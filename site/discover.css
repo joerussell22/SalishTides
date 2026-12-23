@@ -112,7 +112,7 @@ body.st-nowind .mk.wind{display:none!important}
 .wp-top{position:relative;padding:var(--s4) 60px var(--s2) var(--s4)}
 .wp-top .x{top:10px;right:10px}
 .wp-top h3{margin:6px 0 0;font-size:20px;line-height:1.2}
-.chip.wp{background:#E8EDF2;color:#0F141A}
+.chip.wp{background:#E8EDF2;color:#0F141A;font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.1em}
 .wp-coord{font-variant-numeric:tabular-nums}
 .wp-name{display:flex;flex-direction:column;gap:4px;margin:var(--s3) 0 0;font-size:12px;color:var(--muted)}
 .wp-name input{height:44px;padding:0 12px;border-radius:var(--r1);border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:var(--text);font:500 15px/1 Inter,system-ui,sans-serif}

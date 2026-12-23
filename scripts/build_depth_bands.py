@@ -1,43 +1,98 @@
 #!/usr/bin/env python3
-"""Build site/tiles/depth_bands.pmtiles (depth bands + 30 ft contours) for Puget Sound.
+"""Build the SalishTides depth-band vector tiles from NOAA BlueTopo, clipped to the NOAA chart shoreline.
 
-Source: NOAA Office of Coast Survey BlueTopo (public S3 bucket noaa-ocs-nationalbathymetry-pds),
-4 m Cloud-Optimized GeoTIFFs, read straight from S3 with GDAL /vsicurl/ at a 16 m overview.
+Outputs (PMTiles v3, zoom 8-15, layers `bands` and `contours`):
+    site/tiles/depth_bands_sound.pmtiles   Marine Areas 9-11 (Admiralty Inlet south to Tacoma)
+    site/tiles/depth_bands_strait.pmtiles  Marine Areas 4-8: Strait of Juan de Fuca, San Juans,
+                                           Rosario Strait, Bellingham Bay, Skagit/Saratoga
+                                           (US waters only; BlueTopo has no Canadian data)
 
-Vertical datum: the BlueTopo tiles for this area are delivered in NAVD88 (NOAA converted the
-original MLLW surveys with Vyperdatum; see each tile's Vyperdatum_Metadata). We convert back
-to feet below MLLW with the published NAVD88-minus-MLLW offsets from NOAA CO-OPS tidal datums
-(epoch 1983-2001), linearly interpolated by latitude:
-    Tacoma 9446484  47.267 N  0.729 m
-    Seattle 9447130 47.603 N  0.715 m
-    Everett 9447659 47.980 N  0.620 m (held constant north of Everett)
-    depth_ft_below_MLLW = -(elev_NAVD88_m + offset_m) * 3.28084
-The offset varies by about 0.1 m (0.36 ft) across the area, far less than a 30 ft band.
+Method (all distances in metres, UTM 10N / EPSG:26910):
+ 1. BlueTopo 4 m GeoTIFFs (NOAA OCS, public S3 bucket noaa-ocs-nationalbathymetry-pds) are
+    downloaded once into the work folder and mosaicked.
+ 2. Each 8 m cell is the plain mean of the 2x2 native 4 m cells under it (grid aligned to
+    the 4 m grid, so no resampling shift). Processed in 16 km chunks with overlap.
+ 3. NAVD88 -> MLLW: the BlueTopo tiles here are delivered in NAVD88. We add the
+    NAVD88-minus-MLLW separation from NOAA CO-OPS tidal benchmarks (epoch 1983-2001),
+    interpolated linearly between stations (Delaunay triangles; nearest station outside).
+    depth_ft_below_MLLW = -(elev_NAVD88_m + sep_m) * 3.28084
+ 4. Band polygons come straight from marching-squares contours of that grid at
+    0/30/60/90/120/200/300/400 ft (GDAL contour, polygon mode), so every band edge is the
+    interpolated MLLW depth line, and the contour lines are the same edges.
+    Specks: polygons and holes smaller than 2x2 cells (256 m2) are removed (a hole is filled
+    with the band around it). Edges are simplified as one coverage (shared edges stay shared)
+    with a 2 m tolerance, a quarter of a cell.
+ 5. Everything is then cut to water with the NOAA ENC land areas (LNDARE, the charted
+    shoreline, ~MHW), using the largest-scale chart cell that covers each spot (US5 harbour
+    1:12k-22k, then US4 1:45k, then US3). Done after simplification, so no band can be
+    pushed onto land by smoothing. Drying ground (above MLLW) gets no band.
+ 6. tippecanoe: z8-15, no tiny-polygon squares at z15, shared borders simplified together,
+    no feature dropping. z15 keeps ~0.3 m coordinate precision; the map overzooms to 17.
 
-Needs: GDAL with Python bindings (apt install gdal-bin python3-gdal), numpy, tippecanoe >= 2.17.
+Needs: GDAL >= 3.6 with Python bindings, numpy, shapely >= 2.1, scipy, tippecanoe >= 2.17.
 Work files go in ../depthwork (outside the repo); no rasters are written into the repo.
-Usage: python3.12 scripts/build_depth_bands.py [--res 16]   (use the Python that has the GDAL bindings)
+Usage: python3 scripts/build_depth_bands.py [--region sound|strait|all] [--res 8]
+       (use a Python that has the GDAL bindings, e.g. a venv made with --system-site-packages)
 """
 import argparse
 import datetime
+import glob
 import json
 import os
 import subprocess
 import urllib.request
+import zipfile
 
 import numpy as np
+import shapely
 from osgeo import gdal, ogr, osr
+from scipy.interpolate import LinearNDInterpolator, NearestNDInterpolator
+from shapely import wkb
 
 gdal.UseExceptions()
+ogr.UseExceptions()
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = os.environ.get("DEPTHWORK", os.path.join(os.path.dirname(ROOT), "depthwork"))
-OUT = os.path.join(ROOT, "site", "tiles", "depth_bands.pmtiles")
-BBOX = (-122.80, 47.25, -122.25, 48.20)  # Marine Areas 9-11 (W, S, E, N)
+TILES = os.path.join(ROOT, "site", "tiles")
 BUCKET = "https://noaa-ocs-nationalbathymetry-pds.s3.amazonaws.com"
-# (min_ft, max_ft) below MLLW; max None = open-ended
-BANDS = [(0, 30), (30, 60), (60, 90), (90, 120), (120, 200), (200, 300), (300, None)]
-STATIONS = [(47.267, 0.729), (47.603, 0.715), (47.980, 0.620)]  # (lat, NAVD88 - MLLW in m)
+ENC_ZIP = "https://charts.noaa.gov/ENCs/WA_ENCs.zip"
+SOUND = (-122.80, 47.25, -122.25, 48.20)   # W, S, E, N
+STRAIT = (-124.80, 47.95, -122.20, 48.85)  # minus SOUND
+# (min_ft, max_ft) below MLLW; None = open-ended
+BANDS = [(0, 30), (30, 60), (60, 90), (90, 120), (120, 200), (200, 300), (300, 400), (400, None)]
+LEVELS = [0, 30, 60, 90, 120, 200, 300, 400]
+CONTOUR_FT = 30
+# NOAA CO-OPS tidal datums, epoch 1983-2001: NAVD88 minus MLLW (m). Fetched 2026-12-23 from
+# api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/<id>/datums.json. Only stations with
+# a published NAVD88 tie. (Port Townsend, Friday Harbor and Cherry Point have none.)
+STATIONS = [
+    ("9443090", "Neah Bay", 48.3707, -124.6016, 0.256),
+    ("9443361", "Sekiu, Clallam Bay", 48.2633, -124.2970, 0.176),
+    ("9444090", "Port Angeles", 48.1250, -123.4400, 0.129),
+    ("9444122", "Ediz Hook", 48.1400, -123.4130, 0.097),
+    ("9447973", "NAS Whidbey Island", 48.3428, -122.6858, 0.100),
+    ("9449211", "Bellingham", 48.7450, -122.4950, 0.147),
+    ("9449679", "Blaine, Drayton Harbor", 48.9917, -122.7650, 0.310),
+    ("9448043", "Tulare Beach, Port Susan", 48.1068, -122.3473, 0.619),
+    ("9448009", "Spee-Bi-Dah", 48.0883, -122.3223, 0.596),
+    ("9447773", "Tulalip", 48.0650, -122.2880, 0.622),
+    ("9447717", "Priest Point", 48.0349, -122.2272, 0.575),
+    ("9447659", "Everett", 47.9800, -122.2230, 0.620),
+    ("9445246", "Whitney Point", 47.7617, -122.8500, 0.814),
+    ("9447130", "Seattle", 47.6026, -122.3393, 0.715),
+    ("9447110", "Lockheed Shipyard", 47.5850, -122.3620, 0.727),
+    ("9446484", "Tacoma", 47.2667, -122.4133, 0.729),
+]
 M2FT = 3.28084
+# Non-tidal water that BlueTopo also maps: Lake Union, Salmon Bay above the Ballard Locks, the
+# Ship Canal and Lake Washington. Their levels are set by the locks, not the tide, so an MLLW
+# depth is meaningless there; no bands. (lon, lat) ring, drawn on land around the lakes.
+NONTIDAL = [[(-122.3965, 47.640), (-122.3965, 47.672), (-122.300, 47.680), (-122.300, 47.790), (-122.180, 47.790),
+             (-122.180, 47.470), (-122.275, 47.470), (-122.285, 47.580), (-122.300, 47.640)]]
+MIN_AREA_CELLS = 4   # specks/holes under 2x2 cells are removed
+SIMPLIFY_FRAC = 0.25  # coverage simplification tolerance, fraction of a cell
+CHUNK = 2000          # cells per chunk side
+PAD = 24              # overlap cells
 
 
 def sh(*cmd):
@@ -45,7 +100,41 @@ def sh(*cmd):
     subprocess.run(cmd, check=True)
 
 
-def tile_links():
+def utm_srs():
+    s = osr.SpatialReference()
+    s.ImportFromEPSG(26910)
+    s.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
+    return s
+
+
+def wgs_srs():
+    s = osr.SpatialReference()
+    s.ImportFromEPSG(4326)
+    s.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
+    return s
+
+
+UTM, WGS = utm_srs(), wgs_srs()
+LL2UTM = osr.CoordinateTransformation(WGS, UTM)
+UTM2LL = osr.CoordinateTransformation(UTM, WGS)
+
+
+def ll_box_utm(b, n=60):
+    """lon/lat box -> densified polygon in UTM."""
+    w, s, e, nn = b
+    ring = [(w + (e - w) * i / n, s) for i in range(n)] + [(e, s + (nn - s) * i / n) for i in range(n)] + \
+           [(e - (e - w) * i / n, nn) for i in range(n)] + [(w, nn - (nn - s) * i / n) for i in range(n)]
+    return shapely.Polygon([LL2UTM.TransformPoint(x, y)[:2] for x, y in ring])
+
+
+def region_poly(name):
+    if name == "sound":
+        return ll_box_utm(SOUND)
+    return shapely.difference(ll_box_utm(STRAIT), ll_box_utm(SOUND))
+
+
+# ---------- sources ----------
+def bluetopo_tiles(boxes):
     xml = urllib.request.urlopen(BUCKET + "/?list-type=2&prefix=BlueTopo/_BlueTopo_Tile_Scheme/").read().decode()
     key = sorted(k.split("</Key>")[0] for k in xml.split("<Key>")[1:] if k.split("</Key>")[0].endswith(".gpkg"))[-1]
     gpkg = os.path.join(WORK, "scheme", os.path.basename(key))
@@ -54,116 +143,281 @@ def tile_links():
         urllib.request.urlretrieve(BUCKET + "/" + key, gpkg)
     ds = ogr.Open(gpkg)
     lyr = ds.GetLayer(0)
-    lyr.SetSpatialFilterRect(*BBOX)
-    links = sorted({f.GetField("GeoTIFF_Link") for f in lyr if f.GetField("GeoTIFF_Link")})
-    return os.path.basename(key), links
+    links = set()
+    for b in boxes:
+        lyr.SetSpatialFilterRect(*b)
+        links |= {f.GetField("GeoTIFF_Link") for f in lyr if f.GetField("GeoTIFF_Link")}
+    links = sorted(links)
+    d = os.path.join(WORK, "bluetopo")
+    os.makedirs(d, exist_ok=True)
+    paths = []
+    for u in links:
+        p = os.path.join(d, os.path.basename(u))
+        if not os.path.exists(p):
+            print("download", u, flush=True)
+            urllib.request.urlretrieve(u, p + ".part")
+            os.replace(p + ".part", p)
+        paths.append(p)
+    vrt = os.path.join(WORK, "bluetopo_all.vrt")
+    gdal.BuildVRT(vrt, paths, bandList=[1, 2])
+    return os.path.basename(key), len(paths), vrt
+
+
+def enc_land():
+    """Best-scale NOAA ENC land (LNDARE) as one shapely geometry in UTM, cached as GPKG."""
+    out = os.path.join(WORK, "ref", "land.gpkg")
+    if os.path.exists(out):
+        ds = ogr.Open(out)
+        return shapely.union_all([wkb.loads(bytes(f.GetGeometryRef().ExportToWkb())) for f in ds.GetLayer(0)]), json.load(open(out + ".json"))
+    encdir = os.path.join(WORK, "enc_dl")
+    os.makedirs(encdir, exist_ok=True)
+    zp = os.path.join(encdir, "WA_ENCs.zip")
+    if not os.path.exists(zp):
+        urllib.request.urlretrieve(ENC_ZIP, zp)
+    zipfile.ZipFile(zp).extractall(encdir)
+    gdal.SetConfigOption("OGR_S57_OPTIONS", "RETURN_PRIMITIVES=OFF,SPLIT_MULTIPOINT=ON,UPDATES=APPLY")
+    W, S, E, N = STRAIT[0] - 0.05, SOUND[1] - 0.05, STRAIT[2] + 0.05, STRAIT[3] + 0.05
+    cov = {3: [], 4: [], 5: []}
+    land = {3: [], 4: [], 5: []}
+    cells = []
+    for f in sorted(glob.glob(os.path.join(encdir, "**", "*.000"), recursive=True)):
+        cell = os.path.basename(f)[:-4]
+        band = int(cell[2])
+        if band not in cov:
+            continue
+        ds = ogr.Open(f)
+        c = ds.GetLayerByName("M_COVR")
+        if c is None:
+            continue
+        e = c.GetExtent()
+        if e[1] < W or e[0] > E or e[3] < S or e[2] > N:
+            continue
+        ed = ds.GetLayerByName("DSID").GetNextFeature()
+        fld = lambda n: ed.GetField(n) if ed.GetFieldIndex(n) >= 0 else None
+        cells.append(f"{cell} edition {fld('DSID_EDTN')} update {fld('DSID_UPDN')} {fld('DSID_UADT') or fld('DSID_ISDT') or ''}".strip())
+        for lname, dst in (("M_COVR", cov), ("LNDARE", land)):
+            L = ds.GetLayerByName(lname)
+            if L is None:
+                continue
+            tr = osr.CoordinateTransformation(L.GetSpatialRef(), UTM)
+            for ft in L:
+                g = ft.GetGeometryRef()
+                if g is None or g.GetDimension() != 2 or (lname == "M_COVR" and ft.GetField("CATCOV") != 1):
+                    continue
+                g = g.Clone()
+                g.Transform(tr)
+                dst[band].append(shapely.make_valid(wkb.loads(bytes(g.ExportToWkb()))))
+    parts, higher = [], shapely.Polygon()
+    for b in (5, 4, 3):
+        cb = shapely.union_all(cov[b])
+        parts.append(shapely.intersection(shapely.union_all(land[b]), shapely.difference(cb, higher)))
+        higher = shapely.union(higher, cb)
+    L = shapely.make_valid(shapely.union_all(parts))
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    ds = ogr.GetDriverByName("GPKG").CreateDataSource(out)
+    ly = ds.CreateLayer("land", UTM, ogr.wkbMultiPolygon)
+    for g in shapely.get_parts(L):
+        if g.geom_type == "Polygon":
+            f = ogr.Feature(ly.GetLayerDefn())
+            f.SetGeometry(ogr.CreateGeometryFromWkb(shapely.to_wkb(shapely.MultiPolygon([g]))))
+            ly.CreateFeature(f)
+    ds = None
+    json.dump(cells, open(out + ".json", "w"), indent=0)
+    return L, cells
+
+
+def no_band_mask(land):
+    """Land plus non-tidal lakes: nothing is drawn here."""
+    lakes = [shapely.Polygon([LL2UTM.TransformPoint(x, y)[:2] for x, y in ring]) for ring in NONTIDAL]
+    return shapely.union_all([land] + lakes)
+
+
+def datum_sep():
+    pts = np.array([[s[3], s[2]] for s in STATIONS])
+    val = np.array([s[4] for s in STATIONS])
+    lin, near = LinearNDInterpolator(pts, val), NearestNDInterpolator(pts, val)
+
+    def f(lon, lat):
+        v = lin(lon, lat)
+        return np.where(np.isfinite(v), v, near(lon, lat))
+    return f
+
+
+# ---------- geometry helpers ----------
+def clean_small(g, min_area):
+    """Drop parts whose outer ring is smaller than min_area; fill holes smaller than min_area."""
+    out = []
+    for p in shapely.get_parts(g):
+        if p.geom_type != "Polygon" or shapely.area(shapely.Polygon(p.exterior)) < min_area:
+            continue
+        holes = [r for r in p.interiors if shapely.area(shapely.Polygon(r)) >= min_area]
+        out.append(shapely.Polygon(p.exterior, holes))
+    return out
+
+
+def to_ll(g):
+    return shapely.transform(g, lambda xy: np.array(UTM2LL.TransformPoints(xy))[:, :2])
+
+
+def write_feature(fh, geom, props):
+    fh.write(json.dumps({"type": "Feature", "properties": props,
+                         "geometry": json.loads(shapely.to_geojson(shapely.set_precision(geom, 1e-6)))}) + "\n")
+
+
+def mem_layer(name, gtype, fields):
+    ds = ogr.GetDriverByName("Memory").CreateDataSource(name)
+    lyr = ds.CreateLayer(name, UTM, gtype)
+    for fn, ft in fields:
+        lyr.CreateField(ogr.FieldDefn(fn, ft))
+    return ds, lyr
+
+
+# ---------- main build ----------
+def build_region(name, vrt, land, sep, res, stats):
+    region = region_poly(name)
+    minx, miny, maxx, maxy = region.bounds
+    x0 = np.floor((minx - 2) / res) * res + 2  # BlueTopo 4 m grid origins are 2 mod 4 m
+    y0 = np.floor((miny - 2) / res) * res + 2
+    nx = int(np.ceil((maxx - x0) / res))
+    ny = int(np.ceil((maxy - y0) / res))
+    bands_path = os.path.join(WORK, f"bands_{name}.geojsonl")
+    cont_path = os.path.join(WORK, f"contours_{name}.geojsonl")
+    min_area = MIN_AREA_CELLS * res * res
+    land_prep = land
+    shapely.prepare(land_prep)
+    nb = nc = 0
+    with open(bands_path, "w") as fb, open(cont_path, "w") as fc:
+        for cy in range(0, ny, CHUNK):
+            for cx in range(0, nx, CHUNK):
+                core = shapely.box(x0 + cx * res, y0 + cy * res, x0 + min(cx + CHUNK, nx) * res, y0 + min(cy + CHUNK, ny) * res)
+                core = shapely.intersection(core, region)
+                if core.is_empty:
+                    continue
+                bx0, by0 = x0 + (cx - PAD) * res, y0 + (cy - PAD) * res
+                bx1, by1 = x0 + (min(cx + CHUNK, nx) + PAD) * res, y0 + (min(cy + CHUNK, ny) + PAD) * res
+                w = gdal.Warp("", vrt, format="MEM", outputBounds=(bx0, by0, bx1, by1), xRes=res, yRes=res,
+                              resampleAlg="average", dstNodata=np.nan, outputType=gdal.GDT_Float32, multithread=True)
+                z = w.GetRasterBand(1).ReadAsArray()
+                if not np.isfinite(z).any():
+                    continue
+                unc = w.GetRasterBand(2).ReadAsArray()
+                gt = w.GetGeoTransform()
+                # NAVD88 -> MLLW separation on a coarse lattice, bilinear in between (it varies over km)
+                cols = np.linspace(0, z.shape[1], 9)
+                rows = np.linspace(0, z.shape[0], 9)
+                lat_lon = [[UTM2LL.TransformPoint(gt[0] + c * gt[1], gt[3] + r * gt[5])[:2] for c in cols] for r in rows]
+                ll = np.array(lat_lon)
+                coarse = sep(ll[..., 0], ll[..., 1])
+                ri = np.arange(z.shape[0]) * 8 / z.shape[0]
+                ci = np.arange(z.shape[1]) * 8 / z.shape[1]
+                tmp = np.array([np.interp(ci, np.arange(9), coarse[r]) for r in range(9)])
+                offs = np.array([np.interp(ri, np.arange(9), tmp[:, c]) for c in range(tmp.shape[1])]).T
+                depth = (-(z + offs) * M2FT).astype("float32")
+                ok = np.isfinite(depth)
+                # uncertainty stats per band (BlueTopo band 2, metres)
+                for i, (lo, hi) in enumerate(BANDS):
+                    m = ok & (depth >= lo) & ((depth < hi) if hi else True) & np.isfinite(unc)
+                    if m.any():
+                        s = stats.setdefault(f"{lo}-{hi or ''}", [])
+                        s.extend(np.random.default_rng(0).choice(unc[m], min(int(m.sum()), 2000), replace=False).tolist())
+                depth[~ok] = -9999
+                mem = gdal.GetDriverByName("MEM").Create("", z.shape[1], z.shape[0], 1, gdal.GDT_Float32)
+                mem.SetGeoTransform(gt)
+                mem.SetSpatialRef(UTM)
+                bnd = mem.GetRasterBand(1)
+                bnd.SetNoDataValue(-9999)
+                bnd.WriteArray(depth)
+                # band polygons by marching squares
+                pds, ply = mem_layer("p", ogr.wkbMultiPolygon, [("ID", ogr.OFTInteger), ("lo", ogr.OFTReal), ("hi", ogr.OFTReal)])
+                gdal.ContourGenerateEx(bnd, ply, options=["FIXED_LEVELS=" + ",".join(map(str, LEVELS)), "POLYGONIZE=YES",
+                                                          "ID_FIELD=0", "ELEV_FIELD_MIN=1", "ELEV_FIELD_MAX=2"])
+                land_c = shapely.intersection(land_prep, shapely.box(bx0, by0, bx1, by1))
+                polys, keys = [], []
+                for f in ply:
+                    hi = f.GetField("hi")
+                    if hi is None or hi <= 0:
+                        continue  # dry at MLLW
+                    i = LEVELS.index(int(hi)) - 1 if hi < 1e9 else len(BANDS) - 1
+                    g = shapely.make_valid(wkb.loads(bytes(f.GetGeometryRef().ExportToWkb())))
+                    for p in clean_small(g, min_area):
+                        polys.append(p)
+                        keys.append(i)
+                if polys:
+                    simp = shapely.coverage_simplify(np.array(polys, dtype=object), SIMPLIFY_FRAC * res)
+                    by_band = {}
+                    for k, g in zip(keys, simp):
+                        by_band.setdefault(k, []).append(g)
+                    for k, gs in by_band.items():
+                        g = shapely.make_valid(shapely.union_all(gs))
+                        g = shapely.intersection(g, core)
+                        g = shapely.difference(g, land_c)
+                        parts = [p for p in shapely.get_parts(g) if p.geom_type == "Polygon" and p.area >= min_area]
+                        lo, hi = BANDS[k]
+                        for p in parts:
+                            write_feature(fb, to_ll(p), {"min_ft": lo, "max_ft": hi if hi is not None else 9999})
+                            nb += 1
+                # contour lines every CONTOUR_FT from the same grid
+                cds, cly = mem_layer("c", ogr.wkbLineString, [("ID", ogr.OFTInteger), ("depth_ft", ogr.OFTReal)])
+                gdal.ContourGenerateEx(bnd, cly, options=[f"LEVEL_INTERVAL={CONTOUR_FT}", "ID_FIELD=0", "ELEV_FIELD=1"])
+                lines = {}
+                for f in cly:
+                    d = f.GetField("depth_ft")
+                    if d is None or d <= 0:
+                        continue
+                    lines.setdefault(int(round(d)), []).append(wkb.loads(bytes(f.GetGeometryRef().ExportToWkb())))
+                for d, ls in lines.items():
+                    g = shapely.simplify(shapely.union_all(ls), SIMPLIFY_FRAC * res)
+                    g = shapely.intersection(g, core)
+                    if g.is_empty:
+                        continue
+                    g = shapely.difference(g, land_c)
+                    for p in shapely.get_parts(shapely.line_merge(g) if g.geom_type == "MultiLineString" else g):
+                        if p.geom_type == "LineString" and p.length >= 10 * res:
+                            write_feature(fc, to_ll(p), {"depth_ft": d})
+                            nc += 1
+                pds = cds = mem = w = None
+                print(f"{name}: chunk {cx // CHUNK},{cy // CHUNK} done ({nb} band parts, {nc} lines)", flush=True)
+    return bands_path, cont_path
+
+
+def tile(name, bands_path, cont_path):
+    out = os.path.join(TILES, f"depth_bands_{name}.pmtiles")
+    if os.path.exists(out):
+        os.remove(out)
+    sh("tippecanoe", "-q", "-o", out, "-Z", "8", "-z", "15", "--no-tile-size-limit", "--no-feature-limit",
+       "--detect-shared-borders", "--no-simplification-of-shared-nodes", "--no-tiny-polygon-reduction-at-maximum-zoom",
+       "--force", "-n", f"SalishTides depth bands ({name})", "-A", "NOAA OCS BlueTopo; NOAA ENC shoreline; depths ft below MLLW",
+       "-L", json.dumps({"file": bands_path, "layer": "bands"}),
+       "-L", json.dumps({"file": cont_path, "layer": "contours"}))
+    return out
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--res", type=float, default=16.0, help="grid size in metres (default 16)")
+    ap.add_argument("--region", choices=["sound", "strait", "all"], default="all")
+    ap.add_argument("--res", type=float, default=8.0, help="grid size in metres (multiple of 4; default 8)")
     args = ap.parse_args()
     os.makedirs(WORK, exist_ok=True)
-    gdal.SetConfigOption("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR")
-    gdal.SetConfigOption("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", ".tiff,.tif")
-
-    scheme, links = tile_links()
-    print(f"{len(links)} BlueTopo tiles from {scheme}")
-    vrt = os.path.join(WORK, "bluetopo.vrt")
-    gdal.BuildVRT(vrt, ["/vsicurl/" + u for u in links], bandList=[1])
-
-    # 1) mosaic + reproject to UTM 10N at --res metres (reads COG overviews over HTTP)
-    elev = os.path.join(WORK, f"elev_navd88_{int(args.res)}m.tif")
-    if not os.path.exists(elev):
-        gdal.Warp(elev, vrt, dstSRS="EPSG:26910", outputBounds=BBOX, outputBoundsSRS="EPSG:4326",
-                  xRes=args.res, yRes=args.res, resampleAlg="average", dstNodata=np.nan,
-                  creationOptions=["COMPRESS=DEFLATE", "TILED=YES"], multithread=True)
-
-    # 2) NAVD88 metres -> feet below MLLW
-    src = gdal.Open(elev)
-    z = src.GetRasterBand(1).ReadAsArray().astype("float32")
-    gt = src.GetGeoTransform()
-    ny = z.shape[0]
-    tr = osr.CoordinateTransformation(src.GetSpatialRef(), osr.SpatialReference(wkt=osr.SRS_WKT_WGS84_LAT_LONG))
-    ys = gt[3] + gt[5] * (np.arange(ny) + 0.5)
-    lat = np.array([tr.TransformPoint(gt[0] + gt[1] * src.RasterXSize / 2, y)[1] for y in ys])
-    off = np.interp(lat, [s[0] for s in STATIONS], [s[1] for s in STATIONS])  # held constant past ends
-    depth = -(z + off[:, None]) * M2FT
-    depth[depth < 0] = np.nan  # dry at MLLW: no band
-
-    drv = gdal.GetDriverByName("GTiff")
-
-    def write(path, arr, dtype, nodata):
-        d = drv.Create(path, src.RasterXSize, src.RasterYSize, 1, dtype, ["COMPRESS=DEFLATE"])
-        d.SetGeoTransform(gt)
-        d.SetProjection(src.GetProjection())
-        b = d.GetRasterBand(1)
-        b.SetNoDataValue(nodata)
-        b.WriteArray(arr)
-        d.FlushCache()
-        return d
-
-    dpath = os.path.join(WORK, "depth_ft_mllw.tif")
-    write(dpath, np.where(np.isnan(depth), -9999, depth), gdal.GDT_Float32, -9999).Close()
-
-    # 3) classify into bands (1..N, 0 = nodata), drop specks with a sieve, polygonize
-    cls = np.zeros(depth.shape, dtype="uint8")
-    for i, (lo, hi) in enumerate(BANDS, start=1):
-        m = (depth >= lo) & (depth < hi if hi is not None else np.isfinite(depth))
-        cls[m] = i
-    cpath = os.path.join(WORK, "bands.tif")
-    cds = write(cpath, cls, gdal.GDT_Byte, 0)
-    gdal.SieveFilter(cds.GetRasterBand(1), None, cds.GetRasterBand(1), 12, 8)
-    cds.FlushCache()
-
-    raw = os.path.join(WORK, "bands_raw.gpkg")
-    if os.path.exists(raw):
-        os.remove(raw)
-    vds = ogr.GetDriverByName("GPKG").CreateDataSource(raw)
-    lyr = vds.CreateLayer("bands", cds.GetSpatialRef(), ogr.wkbPolygon)
-    lyr.CreateField(ogr.FieldDefn("cls", ogr.OFTInteger))
-    gdal.Polygonize(cds.GetRasterBand(1), cds.GetRasterBand(1), lyr, 0)
-    vds = None
-    cds = None
-
-    # dissolve per band, simplify (~8 m), add min_ft/max_ft, reproject to WGS84 GeoJSON
-    cases_min = " ".join(f"WHEN {i} THEN {lo}" for i, (lo, hi) in enumerate(BANDS, 1))
-    cases_max = " ".join(f"WHEN {i} THEN {hi if hi is not None else 9999}" for i, (lo, hi) in enumerate(BANDS, 1))
-    bands_geojson = os.path.join(WORK, "bands.geojson")
-    sh("ogr2ogr", "-f", "GeoJSON", "-overwrite", bands_geojson, raw, "-dialect", "SQLite", "-sql",
-       f"SELECT CASE cls {cases_min} END AS min_ft, CASE cls {cases_max} END AS max_ft, "
-       f"ST_SimplifyPreserveTopology(ST_Union(geom), 8) AS geom FROM bands GROUP BY cls",
-       "-t_srs", "EPSG:4326", "-explodecollections", "-lco", "COORDINATE_PRECISION=6")
-
-    # 4) 30 ft contours from a lightly smoothed depth grid
-    sm = os.path.join(WORK, "depth_ft_mllw_smooth.tif")
-    gdal.Warp(sm, dpath, xRes=args.res * 2, yRes=args.res * 2, resampleAlg="average", srcNodata=-9999, dstNodata=-9999)
-    cont = os.path.join(WORK, "contours.gpkg")
-    if os.path.exists(cont):
-        os.remove(cont)
-    sh("gdal_contour", "-q", "-a", "depth_ft", "-i", "30", "-snodata", "-9999", sm, cont)
-    cont_geojson = os.path.join(WORK, "contours.geojson")
-    sh("ogr2ogr", "-f", "GeoJSON", "-overwrite", cont_geojson, cont, "-dialect", "SQLite", "-sql",
-       "SELECT CAST(depth_ft AS INTEGER) AS depth_ft, ST_Simplify(geom, 8) AS geom FROM contour "
-       "WHERE depth_ft > 0 AND ST_Length(geom) > 150",
-       "-t_srs", "EPSG:4326", "-lco", "COORDINATE_PRECISION=6")
-
-    # 5) vector tiles
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    if os.path.exists(OUT):
-        os.remove(OUT)
-    sh("tippecanoe", "-q", "-o", OUT, "-Z", "8", "-z", "14", "--no-tile-size-limit",
-       "--coalesce-densest-as-needed", "--detect-shared-borders", "--force",
-       "-n", "SalishTides depth bands", "-A", "NOAA OCS BlueTopo; depths ft below MLLW",
-       "-L", json.dumps({"file": bands_geojson, "layer": "bands"}),
-       "-L", json.dumps({"file": cont_geojson, "layer": "contours"}))
-    meta = {"source": "NOAA OCS BlueTopo", "tile_scheme": scheme, "tiles": len(links),
-            "grid_m": args.res, "datum": "feet below MLLW (from NAVD88 via CO-OPS station offsets)",
-            "as_of": datetime.date.today().isoformat(), "bands_ft": BANDS}
-    with open(os.path.join(WORK, "build_meta.json"), "w") as fh:
+    scheme, ntiles, vrt = bluetopo_tiles([SOUND, STRAIT])
+    print(f"{ntiles} BlueTopo tiles from {scheme}", flush=True)
+    land, cells = enc_land()
+    land = no_band_mask(land)
+    print(f"ENC land from {len(cells)} chart cells", flush=True)
+    sep = datum_sep()
+    meta = {"source": "NOAA OCS BlueTopo", "tile_scheme": scheme, "bluetopo_tiles": ntiles, "enc_cells": len(cells),
+            "grid_m": args.res, "datum": "feet below MLLW (from NAVD88 via CO-OPS benchmark separations, TIN-interpolated)",
+            "as_of": datetime.date.today().isoformat(), "bands_ft": BANDS, "outputs": {}, "uncertainty_m": {}}
+    for name in (["sound", "strait"] if args.region == "all" else [args.region]):
+        stats = {}
+        b, c = build_region(name, vrt, land, sep, args.res, stats)
+        out = tile(name, b, c)
+        meta["outputs"][os.path.basename(out)] = round(os.path.getsize(out) / 1e6, 2)
+        meta["uncertainty_m"][name] = {k: {"median": round(float(np.median(v)), 2), "p95": round(float(np.percentile(v, 95)), 2)}
+                                       for k, v in stats.items() if v}
+        print(f"wrote {out} ({os.path.getsize(out) / 1e6:.2f} MB)", flush=True)
+    with open(os.path.join(WORK, f"build_meta_{args.region}.json"), "w") as fh:
         json.dump(meta, fh, indent=1)
-    print(json.dumps(meta))
-    print(f"wrote {OUT} ({os.path.getsize(OUT) / 1e6:.2f} MB)")
+    print(json.dumps(meta, indent=1))
 
 
 if __name__ == "__main__":

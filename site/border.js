@@ -8,7 +8,7 @@
 (function () {
   "use strict";
   var NEAR_NM = 3, NM = 1852;
-  var LAYERS = ["bd-line", "bd-hit"];
+  var LAYERS = ["bd-halo", "bd-line", "bd-hit"];
   var geo = null, rules = null, lines = [], loading = null, wanted = false;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -82,8 +82,11 @@
   function addLayer(map) {
     if (!geo || map.getSource("border")) return;
     map.addSource("border", { type: "geojson", data: geo, attribution: "Border: NOAA Office of Coast Survey" });
+    // Monochrome: a faint light halo under a thin dark dash reads on the light NOAA chart and on satellite.
+    map.addLayer({ id: "bd-halo", type: "line", source: "border", layout: { visibility: "none" },
+      paint: { "line-color": "#FFFFFF", "line-opacity": 0.55, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 2.5, 12, 4] } });
     map.addLayer({ id: "bd-line", type: "line", source: "border", layout: { visibility: "none", "line-cap": "butt" },
-      paint: { "line-color": "#E8EDF2", "line-opacity": 0.6, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 0.8, 12, 1.4], "line-dasharray": [4, 3] } });
+      paint: { "line-color": "#0F141A", "line-opacity": 0.85, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 1, 12, 1.6], "line-dasharray": [4, 3] } });
     map.addLayer({ id: "bd-hit", type: "line", source: "border", layout: { visibility: "none" }, paint: { "line-color": "#000", "line-opacity": 0, "line-width": 24 } });
     var tl = window.SalishTapLayers = window.SalishTapLayers || [];
     if (tl.indexOf("bd-hit") < 0) tl.push("bd-hit");
@@ -121,9 +124,10 @@
   // ---- the sheet ----
   function ruleHTML(r, hi) {
     var url = safeURL(r.official_url), buy = safeURL(r.buy_url), extra = (r.extra_urls || []).map(safeURL).filter(Boolean);
-    var links = (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">Official page</a>' : "") +
+    var host = function (u) { return u.replace(/^https:\/\/(www\.)?/i, "").split("/")[0]; };
+    var links = (url ? 'Official page: <a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(host(url)) + "</a>" : "") +
       (buy ? ' · <a href="' + esc(buy) + '" target="_blank" rel="noopener">Buy licence online (DFO)</a>' : "") +
-      extra.map(function (u) { var h = u.replace(/^https:\/\/(www\.)?/i, "").split("/")[0]; return ' · <a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(h) + "</a>"; }).join("");
+      extra.map(function (u) { return ' · <a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(host(u)) + "</a>"; }).join("");
     return '<li><details class="bd-item' + (r.checks_belief ? " flag" : "") + (hi ? " hi" : "") + '"' + (hi ? " open" : "") + ' data-id="' + esc(r.id || "") + '">' +
       "<summary>" + esc(r.topic) + "</summary>" +
       '<p class="bd-txt">' + esc(r.plain_english) + "</p>" +
@@ -162,7 +166,7 @@
   }
 
   // ---- one quiet line inside nearby spot cards ----
-  var LINE_SVG = '<svg viewBox="0 0 22 10" aria-hidden="true"><path d="M1 5h20" stroke="#E8EDF2" stroke-width="1.5" stroke-dasharray="4 3" opacity=".7"/></svg>';
+  var LINE_SVG = '<svg viewBox="0 0 22 10" aria-hidden="true"><path d="M1 5h20" stroke="#E8EDF2" stroke-width="1.5" stroke-dasharray="4 3" opacity=".8"/></svg>';
   function onCard(e) {
     var d = e.detail || {}, el = d.el;
     if (!el) return;

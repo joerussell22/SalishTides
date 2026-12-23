@@ -182,7 +182,7 @@
   } });
   register({ name: "Stocked lakes", rank: 35, search: function (q) {
     var S = window.SalishStocking;
-    return top(lists.stocking || [], q, function (w) { return w.name; }, function (w) { return (w.county || "") + " county stocked trout " + (w.species || []).join(" "); }, 20).map(function (w) {
+    return top(lists.stocking || [], q, function (w) { return w.name; }, function (w) { return "stocked " + (w.species || []).join(" "); }, 20).map(function (w) {
       return { title: w.name, sub: "WDFW plant " + (w.ago === 0 ? "today" : w.ago + (w.ago === 1 ? " day" : " days") + " ago") + (w.county ? " · " + w.county + " County" : ""), icon: "stock",
         action: function () { S.openWater(w.id); } };
     });
