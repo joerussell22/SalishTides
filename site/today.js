@@ -234,14 +234,36 @@
       if (seen[r.species]) return;
       seen[r.species] = 1;
       var full = all[r.id] || {}, slack = bestSlackFor(full.where, sl);
-      out.push({ kind: "run", strength: r.strength, slack: slack, run: r, where: full.where || [] });
+      out.push({ kind: "run", strength: r.strength, slack: slack, run: r, where: full.where || [], months: full.months || [] });
     });
     out.sort(function (a, b) { return b.strength - a.strength || (a.slack ? 0 : 1) - (b.slack ? 0 : 1) || (a.slack && b.slack ? a.slack.t - b.slack.t : 0); });
     return out;
   }
+  // Anglers think in "Area # · Name" (WDFW Marine Areas, data/marine_areas.geojson).
+  // A run across most of the Sound just says so; the Strait/San Juans get added.
+  var AREA_NAMES = { "1": "Ilwaco", "2": "Westport-Ocean Shores", "2-1": "Willapa Bay", "2-2": "Grays Harbor", "3": "La Push", "4": "Neah Bay",
+    "5": "Sekiu and Pillar Point", "6": "East Juan de Fuca Strait", "7": "San Juan Islands", "8-1": "Deception Pass and Skagit Bay",
+    "8-2": "Ports Susan and Gardner", "9": "Admiralty Inlet", "10": "Seattle-Bremerton", "11": "Tacoma-Vashon", "12": "Hood Canal", "13": "South Puget Sound" };
+  var SOUND = ["8-1", "8-2", "9", "10", "11", "12", "13"], STRAIT = ["4", "5", "6", "7"];
   function areasText(where) {
     var n = (where || []).map(function (w) { var m = String(w).match(/Marine Area\s*([\d-]+)/i); return m ? m[1] : null; }).filter(Boolean);
-    return n.length ? "Marine Area" + (n.length > 1 ? "s " : " ") + n.slice(0, 4).join(", ") : (where || [])[0] || "";
+    n = n.filter(function (a, i) { return n.indexOf(a) === i; });
+    if (!n.length) return (where || [])[0] || "";
+    var inSound = n.filter(function (a) { return SOUND.indexOf(a) >= 0; }).length, inStrait = n.filter(function (a) { return STRAIT.indexOf(a) >= 0; }).length;
+    if (inSound >= 4) return inStrait ? "Puget Sound-wide + Strait" : "Puget Sound-wide";
+    if (n.length >= 3) return "Areas " + n.join(", ");
+    return n.map(function (a) { return "Area " + a + (AREA_NAMES[a] ? " · " + AREA_NAMES[a] : ""); }).join(" / ");
+  }
+  // Run window from the run calendar months, e.g. "Oct–Apr" (wraps the new year).
+  var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function monthsText(months) {
+    var on = {}; (months || []).forEach(function (x) { if (x && x.m) on[x.m] = true; });
+    var ms = Object.keys(on).map(Number).sort(function (a, b) { return a - b; });
+    if (!ms.length || ms.length === 12) return ms.length ? "year-round" : "";
+    var start = ms[0];
+    for (var i = 0; i < ms.length; i++) { if (!on[((ms[i] + 10) % 12) + 1]) { start = ms[i]; break; } } // first month whose previous month is off
+    var end = start; while (on[(end % 12) + 1] && ((end % 12) + 1) !== start) end = (end % 12) + 1;
+    return MON[start - 1] + (end !== start ? "–" + MON[end - 1] : "");
   }
   function slackText(sl, view) {
     var live = Math.abs(sl.t - view) <= HOUR;
@@ -329,13 +351,14 @@
       if (c.kind === "report") {
         color = COLORS[c.species] || COLORS.report;
         k = esc(cap(c.species)) + " <em>· catch report</em>";
-        b = esc(c.label || ("Area " + c.area));
+        b = esc(c.label || ("Area " + c.area + (AREA_NAMES[c.area] ? " · " + AREA_NAMES[c.area] : "")));
         s = "<strong>" + esc(c.per < 0.1 ? c.per.toFixed(2) : c.per.toFixed(1)) + " " + esc(c.species) + " per angler</strong> (" + esc(c.fish) + " fish, " + esc(c.anglers) + " anglers) · last " + c.days + " days · WDFW ramp sample" + (c.date ? " · latest " + esc(niceISO(c.date)) : "");
       } else if (c.kind === "run") {
         color = c.run.color || COLORS[c.run.species];
         k = esc(cap(c.run.species)) + " <em>· " + esc(STRENGTH[c.strength] || "") + "</em>";
         b = esc(c.run.name);
-        s = c.slack ? cap(slackText(c.slack, view)) : esc(areasText(c.where));
+        var mt = monthsText(c.months), at = areasText(c.where);
+        s = esc(at) + (mt ? " · " + esc(mt) : "") + (c.slack ? "<br>" + cap(slackText(c.slack, view)) : "");
       } else if (c.kind === "hatch") {
         color = COLORS[c.h.species] || COLORS.report;
         k = esc(cap(c.h.species === "trout" ? "trout" : c.h.species)) + " <em>· hatchery trap</em>";
