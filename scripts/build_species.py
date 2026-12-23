@@ -19,10 +19,15 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ORDER = ["chinook", "coho", "pink", "chum", "sockeye", "halibut", "lingcod"]
+ORDER = [
+    "chinook", "coho", "pink", "chum", "sockeye", "halibut", "lingcod",
+    "steelhead", "cutthroat", "rainbow-trout", "kokanee",
+    "bass", "walleye", "catfish", "tiger-muskie",
+]
+GROUPS = {"saltwater", "rivers", "lakes", "both"}
 # Lists whose items must each carry a valid "source" number.
 SOURCED = ["when", "depth", "where", "methods", "gear", "tide_current", "id_tips", "pro_tips"]
-TEXT_FIELDS = ["also_called", "one_line"]
+TEXT_FIELDS = ["group", "also_called", "one_line"]
 
 
 def warn(msg):
@@ -90,7 +95,14 @@ def clean_guide(g, path):
     out = {"id": str(g["id"]), "name": str(g["name"]), "sources": sources}
     for f in TEXT_FIELDS:
         if f in g:
-            out[f] = g[f]
+            if f == "group":
+                grp = str(g[f]).strip().lower()
+                if grp in GROUPS:
+                    out[f] = grp
+                else:
+                    warn(f"{where}: invalid group {g[f]!r}, ignored")
+            else:
+                out[f] = g[f]
     for key in SOURCED:
         items = g.get(key) or []
         if not isinstance(items, list):

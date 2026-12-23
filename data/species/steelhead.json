@@ -1,0 +1,273 @@
+{
+  "id": "steelhead",
+  "name": "Steelhead",
+  "group": "rivers",
+  "also_called": [
+    "sea-run rainbow trout",
+    "winter-run steelhead",
+    "summer-run steelhead"
+  ],
+  "one_line": "Ocean-run rainbow trout that return to rivers in winter and summer runs; fish near bottom.",
+  "when": [
+    {
+      "text": "Steelhead return in two main runs: winter steelhead enter rivers from late fall through early spring, while summer steelhead enter from spring through fall.",
+      "source": 1
+    },
+    {
+      "text": "On coastal Olympic Peninsula rivers such as the Bogachiel and Calawah, early winter hatchery fish often peak in December while wild fish peak from late January through March.",
+      "source": 6
+    },
+    {
+      "text": "Summer-run fish enter rivers earlier and hold in deeper pools and slots for months before spawning in spring; winter-run fish enter closer to spawning and average larger.",
+      "source": 3
+    },
+    {
+      "text": "River openings, selective gear rules, and wild-release requirements change frequently by watershed and emergency rule. Check WDFW before every trip.",
+      "source": 2
+    }
+  ],
+  "depth": [
+    {
+      "label": "River holding runs",
+      "min_ft": 3,
+      "max_ft": 12,
+      "near_bottom": true,
+      "text": "Keep bait, jigs, or drift rigs near the bottom of runs, slots, and pool tailouts where steelhead rest out of the heaviest current.",
+      "source": 3
+    },
+    {
+      "label": "High-water bank travel lanes",
+      "min_ft": 2,
+      "max_ft": 8,
+      "near_bottom": true,
+      "text": "When rivers run high and off-color, steelhead travel and hold in softer water close to the bank; plunk stationary gear near bottom there.",
+      "source": 3
+    }
+  ],
+  "where": [
+    {
+      "place": "Olympic Peninsula rivers (Hoh, Bogachiel, Calawah, Sol Duc)",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Classic winter steelhead rivers on the North Coast with early winter hatchery returns and late-winter wild runs.",
+      "source": 6
+    },
+    {
+      "place": "Skykomish and Snohomish rivers",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Puget Sound rivers with summer and winter steelhead returns; verify current emergency rules before fishing.",
+      "source": 7
+    },
+    {
+      "place": "Cowlitz, Kalama, and Lewis rivers",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Southwest Washington Columbia tributaries fished heavily by bank plunkers, float anglers, and drift boats.",
+      "source": 2
+    },
+    {
+      "place": "Lower Columbia and Klickitat rivers",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Major summer steelhead travel corridors in the Columbia Basin; check reach-specific WDFW regulations.",
+      "source": 3
+    }
+  ],
+  "methods": [
+    {
+      "name": "River bobber and jig / float fishing",
+      "beginner": true,
+      "text": "Drift a weighted marabou jig, bead, or bait under a sliding float so it tracks just off the bottom through seams and tailouts. Set the hook whenever the float dives, stops, or wobbles.",
+      "troll_speed_kt": null,
+      "source": 3
+    },
+    {
+      "name": "River drift fishing and side drifting",
+      "beginner": false,
+      "text": "Bounce pencil lead and a yarnie or roe rig along the riverbed at current speed, using just enough weight to tap bottom every 3 to 5 seconds.",
+      "troll_speed_kt": null,
+      "source": 5
+    },
+    {
+      "name": "Bank plunking",
+      "beginner": true,
+      "text": "Hold a buoyant Spin-N-Glo or bait near bottom in soft bankside travel lanes with heavy lead when rivers rise and turn murky.",
+      "troll_speed_kt": null,
+      "source": 3
+    },
+    {
+      "name": "Back-trolling river plugs",
+      "beginner": false,
+      "text": "Slow a drift boat down long runs and boulder gardens while 2.5 to 4.5 in diving plugs work 40 to 50 ft behind the boat, holding them all the way into the tailout.",
+      "troll_speed_kt": null,
+      "source": 4
+    },
+    {
+      "name": "Casting and swinging river spinners or flies",
+      "beginner": true,
+      "text": "Cast a spinner or fly slightly upstream, let it sink, and swing it naturally across the current toward the bank.",
+      "troll_speed_kt": null,
+      "source": 3
+    }
+  ],
+  "gear": [
+    {
+      "item": "All-purpose steelhead rod and line",
+      "text": "An 8 ft 6 in medium-heavy rod rated for 8-12 lb line covers drift fishing, float fishing, and casting spinners.",
+      "source": 3
+    },
+    {
+      "item": "Side-drifting rod and weights",
+      "text": "Long light-action spinning rod with moderate-to-slow action, 10 lb hi-vis mono mainline, size 7 snap swivel, and assorted lengths of 3/16 in pencil lead.",
+      "source": 5
+    },
+    {
+      "item": "Plug-pulling rod and lures",
+      "text": "7 ft 6 in to 8 ft 6 in heavy fast-action casting rod with 30 lb braid, 5 ft of 25 lb mono/fluoro leader, and 2.5-4.5 in plugs (Mag-Lip, Hot Shot, Wiggle Wart, Kwikfish).",
+      "source": 4
+    },
+    {
+      "item": "Plunking terminal rig",
+      "text": "Angler consensus: run 15-25 lb mainline to a slider with 4-5 oz lead, a 2-3 ft leader, a size 2-4 Spin-N-Glo with beads above it, and a dropper of 0-12 in.",
+      "source": 9
+    }
+  ],
+  "tide_current": [
+    {
+      "text": "Look for walking-speed current seams, boulder pockets, undercut banks, and pool tailouts where steelhead can rest out of the main push.",
+      "source": 4
+    },
+    {
+      "text": "When flows rise after rain, fresh fish move tight to softer shoreline edges where plunking excels.",
+      "source": 3
+    },
+    {
+      "text": "Lower river reaches respond to incoming tides that push fresh fish upstream into tidewater holding slots.",
+      "source": 2
+    }
+  ],
+  "id_tips": [
+    {
+      "text": "Steelhead are ocean-run rainbow trout (Oncorhynchus mykiss) returning after one to three years at sea; ocean-fresh fish are bright chrome with a steel-blue back and white belly.",
+      "source": 1
+    },
+    {
+      "text": "Unlike coastal cutthroat, a steelhead's upper jaw (maxillary) usually does not extend past the back edge of the eye.",
+      "source": 1
+    },
+    {
+      "text": "Check the adipose fin carefully before lifting a fish: hatchery fish have a healed clipped adipose fin, while wild steelhead have an intact adipose fin and must be handled per WDFW fish-handling rules.",
+      "source": 8
+    },
+    {
+      "text": "Unlike Pacific salmon, steelhead can spawn more than once and return to the ocean between spawns.",
+      "source": 3
+    }
+  ],
+  "pro_tips": [
+    {
+      "text": "Cover every part of a run methodically near bottom rather than chasing yesterday's hot report.",
+      "source": 3
+    },
+    {
+      "text": "Match plug size to water clarity, not fish size: downsize plugs in low clear water and step up in high off-color flows.",
+      "source": 4
+    },
+    {
+      "text": "Swap factory treble hooks on plugs to a single sharp Siwash hook on a barrel swivel where selective gear or wild fish encounters are likely.",
+      "source": 4
+    },
+    {
+      "text": "Angler consensus: adding one or two small beads above a plunking Spin-N-Glo streamlines drag in heavy current so lighter lead holds bottom.",
+      "source": 9
+    }
+  ],
+  "rules_links": [
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    },
+    {
+      "label": "WDFW catch record cards & codes",
+      "url": "https://www.eregulations.com/washington/fishing/catch-record-cards-codes"
+    },
+    {
+      "label": "WDFW freshwater fish ID (eRegulations)",
+      "url": "https://www.eregulations.com/washington/fishing/freshwater-fish-identification"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW / eRegulations: Washington Freshwater Fish Identification (2026-2027)",
+      "url": "https://www.eregulations.com/washington/fishing/freshwater-fish-identification",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW: Freshwater salmon and river fishing basics",
+      "url": "https://wdfw.wa.gov/fishing/basics/salmon/freshwater",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "ODFW: How to fish for steelhead",
+      "url": "https://myodfw.com/articles/how-fish-steelhead",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Northwest Fishing Reports: Basic Plug Fishing for Steelhead (Jason Brooks, 2015)",
+      "url": "https://northwestfishingreports.com/Articles/Details/568",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Northwest Fishing Reports: Steelhead Side Drifting 101 (Nathan Nesbit, 2017)",
+      "url": "https://northwestfishingreports.com/Articles/Details/725",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "Northwest Fishing Reports: Olympic Peninsula December Steelhead",
+      "url": "https://www.northwestfishingreports.com/Articles/Details/558",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "Northwest Fishing Reports: Skykomish Summer Kings & Steelhead",
+      "url": "https://www.northwestfishingreports.com/Articles/Details/538",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "WDFW / eRegulations: Washington Fish Handling Rules",
+      "url": "https://www.eregulations.com/washington/fishing/fish-handling-rules",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "Oregon Fishing Forum: Bank plunking for salmon and steelhead (thread)",
+      "url": "https://www.oregonfishingforum.com/threads/bank-plunking-for-salmon-and-steelhead.7814/",
+      "kind": "forum",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

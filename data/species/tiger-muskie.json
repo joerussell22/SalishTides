@@ -1,0 +1,223 @@
+{
+  "id": "tiger-muskie",
+  "name": "Tiger muskie",
+  "group": "lakes",
+  "also_called": [
+    "tiger muskellunge",
+    "tiger musky"
+  ],
+  "one_line": "Sterile trophy ambush predator stocked in select WA lakes; cast big lures and figure-8 at boatside.",
+  "when": [
+    {
+      "text": "WDFW and Washington muskie reports note tiger muskies are most catchable in the warmer summer months (June-September) when water climbs above 64 F.",
+      "source": 2
+    },
+    {
+      "text": "In late spring they move from winter depths onto warm shallow flats; after mid-October they scatter deep and become very hard to locate through winter.",
+      "source": 4
+    },
+    {
+      "text": "Warm overcast days with a light surface chop and low-light dawn/dusk windows outperform bright flat-calm skies or post-cold-front days; Washington tigers feed primarily in daylight.",
+      "source": 4
+    },
+    {
+      "text": "Tiger muskies are strictly regulated trophy fish in Washington. Check current WDFW minimum-size and retention rules before every trip, and consider releasing all fish.",
+      "source": 2
+    }
+  ],
+  "depth": [
+    {
+      "label": "Summer weedbeds, wood, and flats",
+      "min_ft": 2,
+      "max_ft": 15,
+      "near_bottom": false,
+      "text": "During warm months, tiger muskies ambush prey around shallow weeds, submerged stumps and logs, docks, and windward shorelines.",
+      "source": 4
+    },
+    {
+      "label": "Drop-offs and suspended transition water",
+      "min_ft": 15,
+      "max_ft": 40,
+      "near_bottom": false,
+      "text": "In clear Washington reservoirs, muskies also hold off deep drop-offs and suspend near open-water baitfish.",
+      "source": 5
+    }
+  ],
+  "where": [
+    {
+      "place": "Mayfield Lake (Lewis County)",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Cowlitz River impoundment first stocked in 1993; known for producing 25+ lb tiger muskies around weeds, wood, and flats in summer.",
+      "source": [
+        2,
+        3
+      ]
+    },
+    {
+      "place": "Lake Merwin (Cowlitz/Clark County)",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Designated WDFW tiger muskie reservoir stocked to manage northern pikeminnow and provide trophy angling.",
+      "source": 5
+    },
+    {
+      "place": "Lake Tapps (Pierce County)",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Puget Sound-area reservoir stocked with tiger muskies; fish early mornings or mid-week to avoid heavy recreational boat traffic.",
+      "source": 4
+    },
+    {
+      "place": "Newman Lake, Curlew Lake, Evergreen Reservoir, and Silver Lake (Spokane Co.)",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Eastern Washington WDFW-stocked tiger muskie lakes featuring weedbeds, shallow bays, and structural drop-offs.",
+      "source": 5
+    }
+  ],
+  "methods": [
+    {
+      "name": "Lake fan-casting bucktails over weeds and wood",
+      "beginner": true,
+      "text": "Fan-cast large inline bucktail spinners with casts spaced about 20 ft apart; pop the rod tip to start the blade and retrieve steadily without stopping, ticking weed tops.",
+      "troll_speed_kt": null,
+      "source": 5
+    },
+    {
+      "name": "Lake casting crankbaits, jerkbaits, and gliders",
+      "beginner": false,
+      "text": "Work diving crankbaits, pull baits, and jerkbaits with erratic jerks and pauses to imitate a wounded baitfish along drop-offs and submerged timber.",
+      "troll_speed_kt": null,
+      "source": 4
+    },
+    {
+      "name": "Boatside figure-8 trigger",
+      "beginner": true,
+      "text": "Tiger muskies often follow lures right to the boat; dip the rod tip underwater and sweep wide, continuous figure-8 turns without stopping the lure to trigger a strike.",
+      "troll_speed_kt": null,
+      "source": 5
+    },
+    {
+      "name": "Deep jigs and soft plastics",
+      "beginner": false,
+      "text": "Work large jigs and soft plastics ultra-slowly along deep structure when fish drop off the shallows in cool water.",
+      "troll_speed_kt": null,
+      "source": 5
+    }
+  ],
+  "gear": [
+    {
+      "item": "Heavy muskie rod and reel",
+      "text": "Long heavy-power casting rod capable of throwing oversized lures and making wide boatside figure-8 sweeps, paired with heavy-duty line and a bite-proof leader.",
+      "source": 5
+    },
+    {
+      "item": "Search and trigger lures",
+      "text": "Large unweighted bucktails (nickel blades with red or chartreuse tails) for weed tops, single-hook spinnerbaits for thick cover, plus large crankbaits, jerkbaits, and jigs.",
+      "source": 5
+    },
+    {
+      "item": "Landing and release gear",
+      "text": "Large salmon/muskie net, long pliers for unhooking around sharp teeth and razor-sharp gill rakers, and polarized sunglasses to spot follows in clear water.",
+      "source": 4
+    }
+  ],
+  "tide_current": [
+    {
+      "text": "Wind-blown shores push baitfish into shallow pockets and weed edges, pulling active tiger muskies onto the windward bank.",
+      "source": 5
+    },
+    {
+      "text": "Cloudy skies and light wave chop reduce visibility and improve midday bites compared to bright bluebird weather or post-cold-front days.",
+      "source": 5
+    }
+  ],
+  "id_tips": [
+    {
+      "text": "Sterile hybrid cross of a muskellunge and a northern pike; cannot reproduce naturally and depends entirely on WDFW stocking.",
+      "source": 4
+    },
+    {
+      "text": "Long cylindrical body with lobe-shaped dorsal and ventral fins set far back near the tail, a compressed head, prominent duckbill snout, and dark vertical bars or spots on a light background.",
+      "source": 1
+    },
+    {
+      "text": "Know how to distinguish prohibited invasive northern pike: northern pike have light yellow bean-shaped spots on a dark yellow-green body (reverse of tiger muskie bars). Per WDFW, never release or transport live northern pike—report sightings to 1-888-WDFW-AIS.",
+      "source": 1
+    }
+  ],
+  "pro_tips": [
+    {
+      "text": "Wear polarized sunglasses and watch every retrieve all the way to the boat; if a follower turns away, rest the spot for a couple hours and return with a different lure.",
+      "source": 5
+    },
+    {
+      "text": "Make figure-8 turns as wide as possible because long-bodied tiger muskies have blazing straight-line speed but cannot turn tightly.",
+      "source": 5
+    },
+    {
+      "text": "Clear loose lures off the boat deck before netting—a thrashing muskie with sharp teeth and big treble hooks is a hazard. Release promptly upright in the water.",
+      "source": 4
+    },
+    {
+      "text": "Washington prohibits live fish bait; stick to artificials or check water-specific WDFW bait rules.",
+      "source": 4
+    }
+  ],
+  "rules_links": [
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    },
+    {
+      "label": "WDFW freshwater fish ID (eRegulations)",
+      "url": "https://www.eregulations.com/washington/fishing/freshwater-fish-identification"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW / eRegulations: Washington Freshwater Fish Identification (2026-2027)",
+      "url": "https://www.eregulations.com/washington/fishing/freshwater-fish-identification",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW: Mayfield Lake (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/mayfield-lake",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Northwest Fishing Reports: Mayfield Lake area information",
+      "url": "https://northwestfishingreports.com/Area/Details/7349",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Northwest Fishing Reports: Washington's Tiger Muskies (Don W., 2003)",
+      "url": "https://www.northwestfishingreports.com/Articles/Details/7",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Northwest Fishing Reports: Tiger Musky Strategy (Don Wittenberger, 2006)",
+      "url": "https://www.northwestfishingreports.com/Articles/Details/184",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

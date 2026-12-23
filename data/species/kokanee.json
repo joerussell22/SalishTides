@@ -1,0 +1,246 @@
+{
+  "id": "kokanee",
+  "name": "Kokanee",
+  "group": "lakes",
+  "also_called": [
+    "landlocked sockeye",
+    "silver trout"
+  ],
+  "one_line": "Landlocked sockeye salmon that school in open cold lakes; troll slow with small dodgers and corn.",
+  "when": [
+    {
+      "text": "WDFW notes Washington lake kokanee fisheries typically run April through October and peak in spring (April-June), drop deeper near the thermocline in summer, and see a brief fall uptick before late October-early November spawning.",
+      "source": 2
+    },
+    {
+      "text": "Kokanee are temperature-sensitive, preferring 45-54 F water (around 53-56 F optimum) and moving deeper as surface water warms.",
+      "source": 6
+    },
+    {
+      "text": "Because plankton rises in dim light and sinks in bright sun, kokanee often ride shallower at dawn and drop deeper midday.",
+      "source": 6
+    },
+    {
+      "text": "Daily limits and bait-retention rules vary by lake. Check WDFW regulations before fishing.",
+      "source": 1
+    }
+  ],
+  "depth": [
+    {
+      "label": "Early spring surface and top layers",
+      "min_ft": 5,
+      "max_ft": 30,
+      "near_bottom": false,
+      "text": "In cool spring water, kokanee often school high in the water column where long-lining weights or flat-lining works without deep gear.",
+      "source": 5
+    },
+    {
+      "label": "Summer thermocline schools",
+      "min_ft": 30,
+      "max_ft": 100,
+      "near_bottom": false,
+      "text": "In warm summer months, kokanee suspend mid-water in 30-100+ ft following 53-56 F water and zooplankton layers.",
+      "source": 7
+    }
+  ],
+  "where": [
+    {
+      "place": "Lake Stevens and American Lake",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Popular Puget Sound lowland kokanee lakes managed by WDFW with spring-through-fall open-water fisheries.",
+      "source": 3
+    },
+    {
+      "place": "Lake Merwin and Baker Lake",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Strong cold-water reservoir fisheries; WDFW notes Baker Lake is excellent in April-June and again in fall.",
+      "source": 4
+    },
+    {
+      "place": "Lake Chelan, Banks Lake, and Lake Roosevelt",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Large Eastern Washington lakes and reservoirs supporting open-water kokanee schools; NPS notes Lake Roosevelt kokanee average about 1.3 lb.",
+      "source": 2
+    },
+    {
+      "place": "Lake Cushman, Lake Shannon, and Rimrock Lake",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Cool mountain and foothill reservoirs across Washington with established kokanee trolling fisheries.",
+      "source": 7
+    }
+  ],
+  "methods": [
+    {
+      "name": "Lake trolling with kokanee dodger and hoochie/spinner",
+      "beginner": true,
+      "text": "Troll a 4-6 in dodger ahead of a small hoochie, Smile Blade, Wedding Ring spinner, or micro-spoon tipped with cured shoepeg corn at a slow 0.8-1.4 mph (up to 1.8 mph max).",
+      "troll_speed_kt": [
+        0.7,
+        1.4
+      ],
+      "source": 6
+    },
+    {
+      "name": "Lake downrigger trolling for deep summer schools",
+      "beginner": true,
+      "text": "Use sonar to find suspended arches in the thermocline, drop downriggers to match the school's depth, and weave S-turns to trigger following fish.",
+      "troll_speed_kt": [
+        0.7,
+        1.2
+      ],
+      "source": 7
+    },
+    {
+      "name": "Spring surface jigging",
+      "beginner": false,
+      "text": "Early in spring when schools break the surface or stack tightly under the boat, cast or vertically drop small jigs directly into active fish.",
+      "troll_speed_kt": null,
+      "source": 5
+    }
+  ],
+  "gear": [
+    {
+      "item": "Ultralight kokanee rod and reel",
+      "text": "Long limber 7 ft 6 in ultralight rod with medium-slow action to cushion soft mouths, paired with a line-counter reel and 8-12 lb mono (or light braid with a snubber).",
+      "source": 7
+    },
+    {
+      "item": "Dodgers and leader lengths",
+      "text": "4 in dodgers in clear water or 6 in dodgers in stained water; tie non-action lures (Wedding Ring, Smile Blade) 2-2.5x dodger length behind, and action lures (spoons, wiggle hoochies) 3-4x dodger length behind.",
+      "source": 6
+    },
+    {
+      "item": "Lures, bait, and scent",
+      "text": "Hot pink, fluorescent red, orange, chartreuse, and UV/glow micro-lures tipped with one kernel of dyed/cured white shoepeg corn or 1-2 pink maggots plus krill, shrimp, kokanee, garlic, or anise scent.",
+      "source": 6
+    },
+    {
+      "item": "Sonar and depth tools",
+      "text": "A fish finder showing true arches plus GPS speed, and either downriggers, inline dropper weights (3-8 oz), or leadcore line (about 6 ft per color).",
+      "source": 7
+    }
+  ],
+  "tide_current": [
+    {
+      "text": "Kokanee feed on open-water zooplankton rather than shoreline cover—look for wind-blown points, narrow contour squeezes, and subtle lake currents that concentrate plankton.",
+      "source": 6
+    },
+    {
+      "text": "Schools shift horizontally and vertically every day; use sonar and digital contour maps so you track the fish without hanging downriggers on sudden humps.",
+      "source": 5
+    },
+    {
+      "text": "Troll in S-turns and vary speed slightly—kokanee often follow gear for long stretches until a turn or speed change triggers an irritation strike.",
+      "source": 6
+    }
+  ],
+  "id_tips": [
+    {
+      "text": "Non-anadromous (landlocked) sockeye salmon (Oncorhynchus nerka) with blue backs and bright silver sides, turning bright red as they mature to spawn in fall.",
+      "source": 1
+    },
+    {
+      "text": "Unlike rainbow and cutthroat trout, kokanee lack distinct dark spots on their backs and tail fins, and have finer scales, larger eyes, and a deeply forked tail.",
+      "source": 1
+    },
+    {
+      "text": "Like ocean sockeye, kokanee mature in 3-5 years and die after spawning.",
+      "source": 6
+    }
+  ],
+  "pro_tips": [
+    {
+      "text": "Troll much slower than you would for rainbow trout: 0.8-1.4 mph is the sweet spot for kokanee versus 1.5-2.5 mph for trout.",
+      "source": 7
+    },
+    {
+      "text": "Use scent generously and keep sunscreen, fuel, and food odors off lures—kokanee have an acute sense of smell.",
+      "source": 6
+    },
+    {
+      "text": "Avoid overloading hooks with corn; a single shoepeg kernel keeps small lures spinning and wobbling cleanly.",
+      "source": 6
+    },
+    {
+      "text": "Kokanee handle catch-and-release poorly in warm surface water above 60 F—plan to keep legal fish rather than high-grading.",
+      "source": 6
+    }
+  ],
+  "rules_links": [
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW catchable trout plant reports",
+      "url": "https://wdfw.wa.gov/fishing/reports/stocking/trout-plants"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    },
+    {
+      "label": "WDFW freshwater fish ID (eRegulations)",
+      "url": "https://www.eregulations.com/washington/fishing/freshwater-fish-identification"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW / eRegulations: Washington Freshwater Fish Identification (2026-2027)",
+      "url": "https://www.eregulations.com/washington/fishing/freshwater-fish-identification",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW: Banks Lake (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/banks-lake",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "WDFW: Lake Stevens (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-stevens",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "WDFW: Baker Lake (high lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/high-lakes/baker-lake",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "ODFW: Tech Tips for Kokanee Fishing (Jay Remy, 2026)",
+      "url": "https://myodfw.com/articles/tech-tips-kokanee-fishing",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "Mack's Lure: Kokanee Fishing 101, learn the basics (Danny Coyne)",
+      "url": "https://mackslure.com/blogs/mack-attack/kokanee-fishing-101-learn-the-basics",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "Northwest Fishing Reports: Trolling Tactics for Trout and Kokanee (Paul Lewis, 2018)",
+      "url": "https://northwestfishingreports.com/Articles/Details/813",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

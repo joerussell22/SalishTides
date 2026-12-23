@@ -1,0 +1,211 @@
+{
+  "id": "catfish",
+  "name": "Catfish (channel & bullhead)",
+  "group": "both",
+  "also_called": [
+    "channel catfish",
+    "brown bullhead",
+    "yellow bullhead",
+    "whiskerfish"
+  ],
+  "one_line": "Scent-feeding bottom fish in warm lakes and big rivers; bite best from dusk into night.",
+  "when": [
+    {
+      "text": "Warmwater catfish are most active in late spring, summer, and early fall; channel catfish spawn in shoreline cavities once water reaches about 70 F.",
+      "source": 2
+    },
+    {
+      "text": "Brown bullheads can be caught any month, with best fishing from the first warm days of spring through October.",
+      "source": 3
+    },
+    {
+      "text": "Channel catfish peak in late evening (though they also feed by day more than other catfish), while bullheads feed most actively after dark using touch and smell.",
+      "source": 2
+    },
+    {
+      "text": "Retention rules differ between channel catfish and bullheads, and between lakes and rivers. Check WDFW regulations before fishing.",
+      "source": 1
+    }
+  ],
+  "depth": [
+    {
+      "label": "Bullhead muddy shallows",
+      "min_ft": 2,
+      "max_ft": 10,
+      "near_bottom": true,
+      "text": "Brown bullheads cruise directly on mud-bottomed shallows of ponds, lakes, and slow river backwaters.",
+      "source": 3
+    },
+    {
+      "label": "Channel catfish cover and pools",
+      "min_ft": 6,
+      "max_ft": 25,
+      "near_bottom": true,
+      "text": "Channel catfish hold near logs, boulders, cut banks, and cavities in 6-12 ft during warm weather, and in deeper pools and holes in big rivers.",
+      "source": 2
+    }
+  ],
+  "where": [
+    {
+      "place": "Columbia, Snake, and Yakima rivers",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Major warm-water river systems supporting abundant channel catfish in larger pools, deeper holes, and reservoir impoundments.",
+      "source": 2
+    },
+    {
+      "place": "Swofford Pond and Kress Lake (SW Washington)",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Stocked warmwater lakes in Lewis and Cowlitz counties noted for large channel catfish (10-20 lb class reported).",
+      "source": 5
+    },
+    {
+      "place": "Vancouver Lake",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Shallow Southwest Washington lake holding channel catfish alongside brown and yellow bullheads; watch for shifting shallow sandbars.",
+      "source": 5
+    },
+    {
+      "place": "Lowland warmwater lakes statewide (e.g., Mayfield Lake, Moses Lake, Potholes)",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Brown bullheads live in mud-bottomed lowland ponds, lakes, and sloughs statewide; Eastern Washington reservoirs also hold strong channel catfish fisheries.",
+      "source": 6
+    }
+  ],
+  "methods": [
+    {
+      "name": "Bank and lake bottom slip-sinker bait rig",
+      "beginner": true,
+      "text": "Rig a sliding sinker above a barrel swivel and leader so catfish can pick up bait without feeling heavy lead, and fish directly on bottom near cover or drop-offs.",
+      "troll_speed_kt": null,
+      "source": 2
+    },
+    {
+      "name": "Shallow lake bobber and worm rig",
+      "beginner": true,
+      "text": "In shallow mud-bottomed ponds and sloughs, suspend worms or chicken liver right on or just above bottom under a small tapered bobber for bullheads.",
+      "troll_speed_kt": null,
+      "source": 3
+    }
+  ],
+  "gear": [
+    {
+      "item": "Starter warmwater rod and line",
+      "text": "5 ft 6 in to 7 ft medium-action spinning or spincast rod with 6-12 lb line (step up line strength for big river channel catfish).",
+      "source": 4
+    },
+    {
+      "item": "Hooks and weights",
+      "text": "Size 4 or 6 bait-holder hooks for channel catfish, size 6 or 8 hooks for bullheads, paired with sliding sinkers and small barrel swivels.",
+      "source": 2
+    },
+    {
+      "item": "Baits",
+      "text": "Worms (nightcrawlers), chicken livers, strips of cut fish belly, or commercial stink baits; check WDFW rules on legal baits for your waterbody.",
+      "source": 2
+    }
+  ],
+  "tide_current": [
+    {
+      "text": "Channel catfish prefer the warmest stretches of lakes and rivers around logs, debris, boulders, cavities, and cut banks, moving into larger deeper pools in flowing rivers.",
+      "source": 2
+    },
+    {
+      "text": "Bullheads seek calm, shallow mud-bottomed bays, ponds, and backwaters and bite best at dusk or at night.",
+      "source": 3
+    }
+  ],
+  "id_tips": [
+    {
+      "text": "Channel catfish: scaleless blackish-to-silvery skin, often with small irregular dark spots on the sides (fading in older adults), flat head, black barbels, and a deeply forked tail.",
+      "source": 1
+    },
+    {
+      "text": "Bullheads (brown/yellow): scaleless dark-brown to black skin with no side spots, less flattened head, brown or yellow barbels, and a square or rounded unforked tail.",
+      "source": 1
+    },
+    {
+      "text": "Both channel catfish and bullheads have sharp dorsal and pectoral fin spines—grip carefully behind the spines when unhooking.",
+      "source": 2
+    }
+  ],
+  "pro_tips": [
+    {
+      "text": "Fish from late evening into night with a lantern or headlamp on shallow mud flats for the steadiest bullhead and channel catfish action.",
+      "source": 3
+    },
+    {
+      "text": "Keep pliers or a hook disgorger handy and avoid grabbing across the dorsal or pectoral spines.",
+      "source": 2
+    },
+    {
+      "text": "Both channel catfish and properly skinned bullheads make firm, mild table fare.",
+      "source": 3
+    }
+  ],
+  "rules_links": [
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    },
+    {
+      "label": "WDFW freshwater fish ID (eRegulations)",
+      "url": "https://www.eregulations.com/washington/fishing/freshwater-fish-identification"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW / eRegulations: Washington Freshwater Fish Identification (2026-2027)",
+      "url": "https://www.eregulations.com/washington/fishing/freshwater-fish-identification",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "ODFW: Channel catfish species guide",
+      "url": "https://myodfw.com/fishing/species/channel-catfish",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "ODFW: Brown bullhead species guide",
+      "url": "https://myodfw.com/fishing/species/brown-bullhead",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "ODFW: Warmwater fishing introduction",
+      "url": "https://myodfw.com/articles/warmwater-fishing-oregon",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Northwest Fishing Reports: SW Washington Fishing Lake Tips (Stacey Kelsey, 2002)",
+      "url": "https://www.northwestfishingreports.com/Articles/Details/14",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "Northwest Fishing Reports: Mayfield Lake area information",
+      "url": "https://northwestfishingreports.com/Area/Details/7349",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

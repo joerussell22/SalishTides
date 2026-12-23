@@ -1,0 +1,247 @@
+{
+  "id": "rainbow-trout",
+  "name": "Rainbow trout",
+  "group": "lakes",
+  "also_called": [
+    "stocker trout",
+    "triploid rainbow",
+    "redband trout"
+  ],
+  "one_line": "Washington's most stocked lake trout; easy for beginners from shore with bait, spinners, or trolling.",
+  "when": [
+    {
+      "text": "WDFW notes lowland lake rainbow fishing is generally best in spring (April-June) after spring stocking, slows in warm summer water, and picks back up near shore in fall (October-November).",
+      "source": 2
+    },
+    {
+      "text": "In summer heat, lake rainbows drop deeper to stay in cool water (45-60 F) or remain active in cool high-elevation alpine lakes.",
+      "source": 5
+    },
+    {
+      "text": "WDFW stocks millions of catchable rainbows (10-13 in) and larger jumbo/triploid trout across hundreds of Washington lakes; check weekly WDFW trout plant reports.",
+      "source": 6
+    },
+    {
+      "text": "Some lowland lakes are seasonal while others are year-round, and bait rules vary by water. Check WDFW regulations before fishing.",
+      "source": 6
+    }
+  ],
+  "depth": [
+    {
+      "label": "Spring and fall shore cruising",
+      "min_ft": 2,
+      "max_ft": 20,
+      "near_bottom": false,
+      "text": "Freshly stocked and cool-water rainbows cruise shallow drop-offs, points, weed edges, and stream inlets.",
+      "source": 5
+    },
+    {
+      "label": "Summer lake thermocline",
+      "min_ft": 20,
+      "max_ft": 60,
+      "near_bottom": false,
+      "text": "When surface water warms past 70 F in summer, rainbows hold just below the cool, oxygenated thermocline.",
+      "source": 7
+    }
+  ],
+  "where": [
+    {
+      "place": "Lake Roosevelt",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Co-op net pens release roughly 750,000 triploid catchable rainbows annually; NPS notes rainbows average 1-5 lb.",
+      "source": 3
+    },
+    {
+      "place": "American Lake, Banks Lake, and Mayfield Lake",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Managed WDFW catchable rainbow fisheries across Western and Eastern Washington with peak spring and fall fishing.",
+      "source": 2
+    },
+    {
+      "place": "Lake Chelan, Lake Merwin, and Baker Lake",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Large cold-water reservoirs with stocked and holdover rainbows alongside kokanee.",
+      "source": 4
+    },
+    {
+      "place": "Lowland stocked lakes and cool streams statewide",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Hundreds of lowland ponds, urban lakes, high mountain lakes, and cool streams hold stocked or wild rainbow trout.",
+      "source": 5
+    }
+  ],
+  "methods": [
+    {
+      "name": "Lake bank slip-sinker floating bait (Carolina rig)",
+      "beginner": true,
+      "text": "Thread a 1/4-1/2 oz sliding egg sinker and bead above a small swivel, then a 2-8 ft light leader to floating dough bait (PowerBait) or PowerEggs so the bait hovers above bottom weeds.",
+      "troll_speed_kt": null,
+      "source": 6
+    },
+    {
+      "name": "Lake bobber and worm",
+      "beginner": true,
+      "text": "Suspend a piece of nightcrawler or bait 1.5-3 ft below a bobber with a small split shot when trout cruise near the surface or above weed beds.",
+      "troll_speed_kt": null,
+      "source": 5
+    },
+    {
+      "name": "Lake casting spinners and spoons",
+      "beginner": true,
+      "text": "Cast a 1/16 oz spinner or small spoon over drop-offs and structure, let it count down to depth, and vary retrieve speed until trout strike.",
+      "troll_speed_kt": null,
+      "source": 5
+    },
+    {
+      "name": "Lake trolling with Wedding Ring or spoons",
+      "beginner": true,
+      "text": "Troll a 4-6 in dodger with an 8-20 in leader to a Wedding Ring spinner, small spoon, or plug at 1.5-2.5 mph using downriggers, dropper weights, or leadcore line.",
+      "troll_speed_kt": [
+        1.3,
+        2.2
+      ],
+      "source": 7
+    }
+  ],
+  "gear": [
+    {
+      "item": "Beginner bank spinning combo",
+      "text": "6 ft to 7 ft 6 in ultralight spinning rod with a fast, sensitive tip, 1000-2500 spinning reel, and 4-6 lb clear monofilament mainline.",
+      "source": 6
+    },
+    {
+      "item": "Bottom-bait terminal tackle",
+      "text": "1/4-1/2 oz sliding egg sinker, bead, small snap-swivel, 2-4 lb clear mono or fluoro leader, and size 8-10 octopus hooks (for worms/eggs) or size 16-18 treble hooks (for dough bait).",
+      "source": 6
+    },
+    {
+      "item": "Trolling rod and attractors",
+      "text": "7 ft 6 in limber ultralight trolling rod, line-counter reel with 8-12 lb mono, 4-6 in dodgers, Wedding Ring spinners, and small spoons or plugs.",
+      "source": 7
+    },
+    {
+      "item": "Bait and scent",
+      "text": "Floating dough bait (rainbow, pink, orange, chartreuse) for recent hatchery plants, worms for holdover trout, plus garlic or Trophy Trout scent.",
+      "source": 6
+    }
+  ],
+  "tide_current": [
+    {
+      "text": "Look for stream inlets bringing cool oxygenated water and food, steep shoreline drop-offs, points, and aquatic weed edges.",
+      "source": 5
+    },
+    {
+      "text": "In the first 2-3 days after a WDFW stocking, newly planted trout often stay near the boat launch before spreading to deeper drop-offs.",
+      "source": 6
+    },
+    {
+      "text": "When trolling shallow (20 ft or less), use a longer 100 ft setback behind downrigger clips because lake trout can be motor-shy.",
+      "source": 7
+    }
+  ],
+  "id_tips": [
+    {
+      "text": "Body color varies from olive-green with a pink-to-red lateral stripe to bright silvery in large lakes and reservoirs, with numerous closely grouped black spots on the dorsal fin and tail.",
+      "source": 1
+    },
+    {
+      "text": "The upper jaw (maxillary) usually does not extend past the back edge of the eye, distinguishing rainbow trout from cutthroat trout.",
+      "source": 1
+    },
+    {
+      "text": "Unlike kokanee, rainbow trout have prominent black spots across the back, dorsal fin, and tail, and a less deeply forked tail.",
+      "source": 1
+    }
+  ],
+  "pro_tips": [
+    {
+      "text": "Pre-tie several 2-10 ft Carolina-rig leaders on a pool noodle so you can quickly adjust height above bottom weeds (shorter in winter, longer in spring).",
+      "source": 6
+    },
+    {
+      "text": "Make gentle S-turns while trolling and swap lure colors every 30-45 minutes if you are marking fish without strikes.",
+      "source": 7
+    },
+    {
+      "text": "Check WDFW bait retention rules before using PowerBait or scented dough, as bait-caught trout may count toward limits whether kept or released.",
+      "source": 6
+    }
+  ],
+  "rules_links": [
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW catchable trout plant reports",
+      "url": "https://wdfw.wa.gov/fishing/reports/stocking/trout-plants"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    },
+    {
+      "label": "WDFW freshwater fish ID (eRegulations)",
+      "url": "https://www.eregulations.com/washington/fishing/freshwater-fish-identification"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW / eRegulations: Washington Freshwater Fish Identification (2026-2027)",
+      "url": "https://www.eregulations.com/washington/fishing/freshwater-fish-identification",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW: Banks Lake (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/banks-lake",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "National Park Service: Fishing at Lake Roosevelt National Recreation Area",
+      "url": "https://www.nps.gov/laro/planyourvisit/fishing.htm",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "WDFW: Lake Chelan (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-chelan",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "ODFW: How to fish for trout",
+      "url": "https://myodfw.com/articles/how-fish-trout",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "Northwest Fishing Reports: Stocker Trout Fishing 101 (Paul Lewis, 2020)",
+      "url": "https://www.northwestfishingreports.com/Articles/Details/1002",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "Northwest Fishing Reports: Trolling Tactics for Trout and Kokanee (Paul Lewis, 2018)",
+      "url": "https://northwestfishingreports.com/Articles/Details/813",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

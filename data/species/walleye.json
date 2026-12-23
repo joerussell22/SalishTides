@@ -1,0 +1,231 @@
+{
+  "id": "walleye",
+  "name": "Walleye",
+  "group": "both",
+  "also_called": [
+    "marble eyes",
+    "walleyed pike"
+  ],
+  "one_line": "Low-light schooling bottom predators of the Columbia system and Eastern Washington reservoirs.",
+  "when": [
+    {
+      "text": "WDFW notes walleye fishing on Banks Lake and Lake Roosevelt peaks right before and after the April spawn (the spawn itself is harder), stays strong in summer with a hot-weather lull, improves in fall, and remains fair in deeper water in winter.",
+      "source": 2
+    },
+    {
+      "text": "Walleye have eyes adapted for low-light vision; they feed most actively from dusk through dawn and on overcast or choppy days.",
+      "source": 5
+    },
+    {
+      "text": "In warmer water walleye have higher metabolism and chase lures aggressively; in winter cold they hold tight to deep structure and require slow presentations right in front of them.",
+      "source": 4
+    },
+    {
+      "text": "Size restrictions and daily limits differ between rivers and lakes in Washington. Check WDFW regulations before keeping fish.",
+      "source": 1
+    }
+  ],
+  "depth": [
+    {
+      "label": "Low-light and post-spawn shallows",
+      "min_ft": 5,
+      "max_ft": 20,
+      "near_bottom": true,
+      "text": "After the early-spring spawn and at dusk, walleye move inshore along drop-offs and tributary mouths to feed.",
+      "source": 5
+    },
+    {
+      "label": "Columbia River gravel beds and flats",
+      "min_ft": 25,
+      "max_ft": 35,
+      "near_bottom": true,
+      "text": "During daylight on the Columbia River, walleye frequently hold tight to sand and gravel flats at 25-35 ft or drop into deeper holes.",
+      "source": 4
+    }
+  ],
+  "where": [
+    {
+      "place": "Columbia River (Portland to The Dalles, John Day, and McNary pools)",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Premier big-water walleye river producing trophy fish; primarily a boat fishery—monitor wind and river currents carefully.",
+      "source": 4
+    },
+    {
+      "place": "Banks Lake",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Top Grant County reservoir with strong pre-spawn, post-spawn, and fall walleye fisheries.",
+      "source": 2
+    },
+    {
+      "place": "Lake Roosevelt",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Upper Columbia reservoir with a major year-round walleye fishery; verify tribal shoreline permit needs near reservation boundaries.",
+      "source": 3
+    },
+    {
+      "place": "Potholes Reservoir, Moses Lake, Sprague Lake, and Evergreen Reservoir",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Established Columbia Basin walleye lakes noted for schooling fish along bottom contours and channels.",
+      "source": 6
+    }
+  ],
+  "methods": [
+    {
+      "name": "River and lake bottom-walker worm harness",
+      "beginner": true,
+      "text": "Troll a bottom bouncer (bottom walker) ahead of a worm-spinner harness tipped with a nightcrawler tight to the bottom; troll downstream in rivers so bait travels naturally.",
+      "troll_speed_kt": null,
+      "source": 6
+    },
+    {
+      "name": "Vertical jigging near bottom",
+      "beginner": true,
+      "text": "Match boat drift to current so your line stays straight up and down, and work a chartreuse jig head tipped with a nightcrawler or plastic grub in short 12-18 in lifts near bottom.",
+      "troll_speed_kt": null,
+      "source": 4
+    },
+    {
+      "name": "Trolling deep-diving plugs (crankbaits)",
+      "beginner": false,
+      "text": "Troll deep-diving crankbaits in an S-pattern to find the depth band; keep the rod in hand so the plug lip ticks bottom regularly.",
+      "troll_speed_kt": null,
+      "source": 6
+    },
+    {
+      "name": "Vertical blade baits",
+      "beginner": false,
+      "text": "Tie to the nose-most hole of a metal blade bait and hop it vertically 12-18 in off the bottom along gravel flats and ledges.",
+      "troll_speed_kt": null,
+      "source": 6
+    }
+  ],
+  "gear": [
+    {
+      "item": "Jigging and trolling rod",
+      "text": "6-8 ft medium-action rod with a sensitive tip spooled with 12-15 lb braided line to feel subtle bottom taps and light bites.",
+      "source": 4
+    },
+    {
+      "item": "Jigs and harnesses",
+      "text": "Chartreuse jig heads (weight matched to current/depth) with optional trailer hook, worm-spinner harnesses behind bottom walkers, plastic grubs, and blade baits.",
+      "source": 4
+    },
+    {
+      "item": "Electronics and safety gear",
+      "text": "A quality depth/fish finder to read bottom contours and gravel flats, plus a boat of at least 16 ft on big wind-swept Columbia reaches.",
+      "source": 4
+    }
+  ],
+  "tide_current": [
+    {
+      "text": "Walleye hold tight to clean sand or gravel bottoms, drop-off edges, and cold tributary mouths; in rivers, troll or drift downstream because fish face into current.",
+      "source": 5
+    },
+    {
+      "text": "Because walleye are nomadic schoolers, troll an S-pattern across contours until you locate the active depth, then stay on that contour.",
+      "source": 6
+    },
+    {
+      "text": "Columbia River wind builds waves rapidly against river current—check forecasts and put boating safety ahead of fishing.",
+      "source": 4
+    }
+  ],
+  "id_tips": [
+    {
+      "text": "Dark olive-brown to black over a whitish background with no strong vertical crossbars on the sides, plus a distinctive white tip on the lower lobe of the tail fin.",
+      "source": 1
+    },
+    {
+      "text": "Two well-separated dorsal fins with a prominent dark spot at the rear base of the first spiny dorsal fin.",
+      "source": 5
+    },
+    {
+      "text": "Opaque glassy eyes (suited for low-light feeding) and sharp elongated canine teeth—handle carefully.",
+      "source": 5
+    }
+  ],
+  "pro_tips": [
+    {
+      "text": "Walleye inhale lures by flaring their gill plates—use a long, sweeping hook-set immediately rather than a short quick snap.",
+      "source": 6
+    },
+    {
+      "text": "Hook nightcrawlers through the very top tip on spinner harnesses so the worm trails straight without spinning.",
+      "source": 6
+    },
+    {
+      "text": "Keep nightcrawlers on ice cubes out of warm bedding (they weaken above 48 F) so they stay plump and lively.",
+      "source": 6
+    },
+    {
+      "text": "Tune diving crankbaits beside the boat with pliers at the line tie so they track straight and tick bottom cleanly.",
+      "source": 6
+    }
+  ],
+  "rules_links": [
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    },
+    {
+      "label": "WDFW freshwater fish ID (eRegulations)",
+      "url": "https://www.eregulations.com/washington/fishing/freshwater-fish-identification"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW / eRegulations: Washington Freshwater Fish Identification (2026-2027)",
+      "url": "https://www.eregulations.com/washington/fishing/freshwater-fish-identification",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW: Banks Lake (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/banks-lake",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "WDFW: Franklin Roosevelt Lake (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/franklin-roosevelt-lake",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "ODFW: Columbia Walleye Check all the Boxes (Jay Remy, 2026)",
+      "url": "https://myodfw.com/node/1848",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "ODFW: Walleye species guide",
+      "url": "https://myodfw.com/fishing/species/walleye",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "Northwest Fishing Reports: Walleye Tips From A Pro (John Kruse, 2004)",
+      "url": "https://www.northwestfishingreports.com/Articles/Details/36",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    }
+  ]
+}
