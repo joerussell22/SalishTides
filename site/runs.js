@@ -37,8 +37,15 @@
     return 0;
   }
 
-  // Runs present in a month. Pass a Date (odd-year runs drop out in even years)
-  // or a month number 1-12 (odd-year runs stay in, flagged odd_years_only).
+  function runParity(r) { return r.year_parity || (r.odd_years_only ? "odd" : "any"); }
+  function yearOff(r, y) {
+    if (y == null) return false;
+    var p = runParity(r);
+    return (p === "odd" && y % 2 === 0) || (p === "even" && y % 2 === 1);
+  }
+
+  // Runs present in a month. Pass a Date (odd/even-year runs drop out in off years)
+  // or a month number 1-12 (parity runs stay in, flagged odd_years_only / year_parity).
   function activeNow(arg) {
     if (!data) return [];
     var m, y = null;
@@ -46,9 +53,9 @@
     else if (arg instanceof Date) { var pa = arg.toLocaleString("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "numeric" }).split("/"); m = +pa[0]; y = +pa[1]; }
     else m = +arg;
     return data.runs.filter(function (r) {
-      return strengthIn(r, m) > 0 && !(r.odd_years_only && y != null && y % 2 === 0);
+      return strengthIn(r, m) > 0 && !yearOff(r, y);
     }).map(function (r) {
-      return { id: r.id, species: r.species, name: r.name, strength: strengthIn(r, m), odd_years_only: r.odd_years_only, color: COLOR[r.species] };
+      return { id: r.id, species: r.species, name: r.name, strength: strengthIn(r, m), odd_years_only: runParity(r) === "odd", year_parity: runParity(r), units: r.units || [], color: COLOR[r.species] };
     }).sort(function (a, b) { return b.strength - a.strength; });
   }
 
@@ -80,17 +87,17 @@
   }
 
   function lanesHTML() {
-    var now = pacificNow(), even = now.y % 2 === 0, k = 0;
+    var now = pacificNow(), k = 0;
     return SPECIES.filter(function (sp) { return shown(sp.id); }).map(function (sp) {
       var runs = data.runs.filter(function (r) { return r.species === sp.id; });
       return '<div class="rc-lane" style="--c:' + sp.color + '">' +
         '<div class="rc-sp"><i></i><b>' + esc(sp.name) + "</b><span>" + esc(sp.also) + "</span></div>" +
         runs.map(function (r) {
-          var off = r.odd_years_only && even;
+          var off = yearOff(r, now.y), isOdd = runParity(r) === "odd";
           return '<div class="rc-row' + (off ? " off" : "") + '">' +
-            '<button class="rc-name" data-run="' + esc(r.id) + '"><span>' + esc(r.name) + "</span>" + (r.odd_years_only ? '<em class="rc-odd">odd yrs</em>' : "") + "</button>" +
+            '<button class="rc-name" data-run="' + esc(r.id) + '"><span>' + esc(r.name) + "</span>" + (isOdd ? '<em class="rc-odd">odd yrs</em>' : "") + "</button>" +
             '<div class="rc-track">' + segments(r).map(function (seg) {
-              return '<button class="rc-bar' + (r.odd_years_only ? " odd" : "") + (seg.wl ? " wl" : "") + (seg.wr ? " wr" : "") + '" data-run="' + esc(r.id) + '" style="' + barStyle(seg, sp.color) + ";--i:" + (k++) + '" aria-label="' +
+              return '<button class="rc-bar' + (isOdd ? " odd" : "") + (seg.wl ? " wl" : "") + (seg.wr ? " wr" : "") + '" data-run="' + esc(r.id) + '" style="' + barStyle(seg, sp.color) + ";--i:" + (k++) + '" aria-label="' +
                 esc(r.name + ", " + MON[seg.start - 1] + (seg.end > seg.start ? " to " + MON[seg.end - 1] : "")) + '"></button>';
             }).join("") + "</div></div>";
         }).join("") + "</div>";

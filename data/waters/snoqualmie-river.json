@@ -18,6 +18,9 @@
    "id": "snoqualmie-river-chinook",
    "species": "chinook",
    "name": "Kings",
+   "units": [
+    "water:snoqualmie-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -29,6 +32,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Orvis says kings enter the river in early September. WDFW said Snohomish basin kings were near the end of spawning by late October 2024.",
    "sources": [
     {
@@ -49,6 +53,9 @@
    "id": "snoqualmie-river-pink",
    "species": "pink",
    "name": "Pinks (odd years)",
+   "units": [
+    "water:snoqualmie-river"
+   ],
    "months": [
     {
      "m": 8,
@@ -64,6 +71,7 @@
     }
    ],
    "odd_years_only": true,
+   "year_parity": "odd",
    "text": "Odd years only (Orvis). King County names pinks at Chinook Bend and Tolt-MacDonald Park. Months follow the Puget Sound pattern: in by August, spent by late October.",
    "sources": [
     {
@@ -90,6 +98,9 @@
    "id": "snoqualmie-river-coho",
    "species": "coho",
    "name": "Coho",
+   "units": [
+    "water:snoqualmie-river"
+   ],
    "months": [
     {
      "m": 10,
@@ -101,6 +112,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Orvis names October. WDFW opened a late October–early November 2022 coho fishery up to Snoqualmie Falls when returns beat expectations.",
    "sources": [
     {
@@ -121,6 +133,9 @@
    "id": "snoqualmie-river-chum",
    "species": "chum",
    "name": "Chum",
+   "units": [
+    "water:snoqualmie-river"
+   ],
    "months": [
     {
      "m": 11,
@@ -128,6 +143,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Orvis names November for chum. WDFW's Nov. 15, 2002 release had fall chum flooding into Snohomish-system streams in mid-November.",
    "sources": [
     {
@@ -148,6 +164,9 @@
    "id": "snoqualmie-river-steelhead-winter",
    "species": "steelhead",
    "name": "Winter steelhead (Tokul Creek)",
+   "units": [
+    "water:snoqualmie-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -163,6 +182,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Orvis says winter fish enter in November; December and January were the best months in 2006–07. Anglers used to start around Thanksgiving for early hatchery fish at Tokul Creek, but WDFW ended that early program in 2024, so expect fewer early fish.",
    "sources": [
     {

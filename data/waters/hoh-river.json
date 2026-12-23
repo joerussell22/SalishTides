@@ -16,6 +16,9 @@
    "id": "hoh-river-spring-chinook",
    "species": "chinook",
    "name": "Spring/summer kings",
+   "units": [
+    "water:hoh-river"
+   ],
    "months": [
     {
      "m": 5,
@@ -35,6 +38,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "The Hoh has small spring and summer king runs that hold in the river through summer. Shop reports have kings in June and July.",
    "sources": [
     {
@@ -55,6 +59,9 @@
    "id": "hoh-river-fall-chinook",
    "species": "chinook",
    "name": "Fall kings",
+   "units": [
+    "water:hoh-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -70,6 +77,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Salmon fishing runs September to November, with kings arriving earlier. Fall rains around the second week of October push them in.",
    "sources": [
     {
@@ -90,6 +98,9 @@
    "id": "hoh-river-coho",
    "species": "coho",
    "name": "Fall coho",
+   "units": [
+    "water:hoh-river"
+   ],
    "months": [
     {
      "m": 8,
@@ -117,6 +128,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Coho start entering in late August and often own the late-fall catch, through November and into December. NPS lists coho viewing at the Hoh Visitor Center November to January.",
    "sources": [
     {
@@ -149,6 +161,9 @@
    "id": "hoh-river-hatchery-steelhead",
    "species": "steelhead",
    "name": "Hatchery winter steelhead",
+   "units": [
+    "water:hoh-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -164,6 +179,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Hatchery fish start in November and peak around mid-December. The hatchery run slows in late January.",
    "sources": [
     {
@@ -190,6 +206,9 @@
    "id": "hoh-river-wild-steelhead",
    "species": "steelhead",
    "name": "Wild winter steelhead",
+   "units": [
+    "water:hoh-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -209,6 +228,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Big wild fish show in larger numbers from late January. January to April is the best winter window.",
    "sources": [
     {
@@ -235,6 +255,9 @@
    "id": "hoh-river-summer-steelhead",
    "species": "steelhead",
    "name": "Summer steelhead",
+   "units": [
+    "water:hoh-river"
+   ],
    "months": [
     {
      "m": 6,
@@ -250,6 +273,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "A few summer steelhead, June to August. Summer runs travel far up the Hoh.",
    "sources": [
     {

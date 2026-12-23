@@ -18,6 +18,9 @@
    "id": "stillaguamish-river-chinook-summer",
    "species": "chinook",
    "name": "North Fork summer kings",
+   "units": [
+    "water:stillaguamish-river"
+   ],
    "months": [
     {
      "m": 5,
@@ -41,6 +44,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "NOAA says North Fork summer kings arrive as early as late May and start spawning in late August; brood fish are seined late July through September. ESA-listed and protected: check WDFW.",
    "sources": [
     {
@@ -61,6 +65,9 @@
    "id": "stillaguamish-river-chinook-fall",
    "species": "chinook",
    "name": "Fall kings",
+   "units": [
+    "water:stillaguamish-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -76,6 +83,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "NOAA says fall kings spawn mid-September to early November; when they enter the river is uncertain.",
    "sources": [
     {
@@ -90,6 +98,9 @@
    "id": "stillaguamish-river-pink",
    "species": "pink",
    "name": "Pinks (odd years)",
+   "units": [
+    "water:stillaguamish-river"
+   ],
    "months": [
     {
      "m": 8,
@@ -105,6 +116,7 @@
     }
    ],
    "odd_years_only": true,
+   "year_parity": "odd",
    "text": "Odd years only. In early September 2001 the Herald reported good pink numbers, mostly in lower tidewater. Across Puget Sound pinks enter in August and are spent by late October. WDFW says Puget Sound pinks begin to enter rivers in August, most move in from late August into early October, and river runs usually peak in September.",
    "sources": [
     {
@@ -137,6 +149,9 @@
    "id": "stillaguamish-river-coho",
    "species": "coho",
    "name": "Coho",
+   "units": [
+    "water:stillaguamish-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -152,6 +167,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Perfect Fly calls October the best month, with reports into November. The Herald had coho productive above I-5 and near Arlington in mid-October 2004. WDFW cut the limit in September 2024 after big catches next to the river mouth.",
    "sources": [
     {
@@ -184,6 +200,9 @@
    "id": "stillaguamish-river-chum",
    "species": "chum",
    "name": "Chum",
+   "units": [
+    "water:stillaguamish-river"
+   ],
    "months": [
     {
      "m": 11,
@@ -191,6 +210,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Perfect Fly says chum can be caught in November. WDFW's Nov. 15, 2002 release had fall chum flooding into Stillaguamish streams in mid-November.",
    "sources": [
     {
@@ -211,6 +231,9 @@
    "id": "stillaguamish-river-steelhead-summer",
    "species": "steelhead",
    "name": "Summer steelhead (North Fork, Deer Creek)",
+   "units": [
+    "water:stillaguamish-river"
+   ],
    "months": [
     {
      "m": 6,
@@ -226,6 +249,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Perfect Fly says summer runs show in June and July is the top month; the wild summer fish spawn in Deer Creek. Late summer often means low water.",
    "sources": [
     {
@@ -240,6 +264,9 @@
    "id": "stillaguamish-river-steelhead-winter",
    "species": "steelhead",
    "name": "Winter steelhead",
+   "units": [
+    "water:stillaguamish-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -255,6 +282,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Hatchery winter fish. In 2006–07 the North Fork's best months were December and January; Perfect Fly names January and February. Wild spring fish are ESA-threatened: check WDFW rules.",
    "sources": [
     {

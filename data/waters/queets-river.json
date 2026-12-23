@@ -17,6 +17,9 @@
    "id": "queets-river-fall-chinook",
    "species": "chinook",
    "name": "Fall kings",
+   "units": [
+    "water:queets-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -32,6 +35,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Kings enter September through November, and fishing peaks in mid-October. The Queets is best known for fall kings and coho.",
    "sources": [
     {
@@ -58,6 +62,9 @@
    "id": "queets-river-coho",
    "species": "coho",
    "name": "Fall coho",
+   "units": [
+    "water:queets-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -73,6 +80,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Coho enter near the end of September; September–October is the fall salmon window. Rain and river level control the timing.",
    "sources": [
     {
@@ -99,6 +107,9 @@
    "id": "queets-river-chum",
    "species": "chum",
    "name": "Chum",
+   "units": [
+    "water:queets-river"
+   ],
    "months": [
     {
      "m": 10,
@@ -114,6 +125,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Chum run from late October into the winter.",
    "sources": [
     {
@@ -128,6 +140,9 @@
    "id": "queets-river-winter-steelhead",
    "species": "steelhead",
    "name": "Winter steelhead",
+   "units": [
+    "water:queets-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -151,6 +166,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Steelhead are in the river December through April; January and February usually fish best. Summer runs also reach far up the Queets.",
    "sources": [
     {

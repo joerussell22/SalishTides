@@ -15,6 +15,9 @@
    "id": "chico-creek-chum",
    "species": "chum",
    "name": "Fall chum",
+   "units": [
+    "water:chico-creek"
+   ],
    "months": [
     {
      "m": 10,
@@ -30,6 +33,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Kitsap's biggest chum run. Chum start entering in late October when rain raises the creek; Kitsap streams peak in late November. WDFW has closed the tidelands at the mouth from late October to mid-November to stop snagging.",
    "sources": [
     {
@@ -62,6 +66,9 @@
    "id": "chico-creek-coho",
    "species": "coho",
    "name": "Fall coho",
+   "units": [
+    "water:chico-creek"
+   ],
    "months": [
     {
      "m": 10,
@@ -73,6 +80,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Coho usually arrive before the chum and move up on October rains; Kitsap streams peak in late November.",
    "sources": [
     {

@@ -109,9 +109,17 @@ def clean_run(wid, r, i):
     if not srcs:
         return None, f"{label}: needs at least one source with an https URL"
     months.sort(key=lambda m: m["m"])
+    raw_units = r.get("units")
+    if isinstance(raw_units, list) and raw_units and all(isinstance(u, str) and u.strip() for u in raw_units):
+        units = list(dict.fromkeys(u.strip() for u in raw_units))
+    else:
+        units = [f"water:{wid}"]
+    odd = r.get("odd_years_only") is True
+    yp = r.get("year_parity") if r.get("year_parity") in ("any", "odd", "even") else ("odd" if odd else "any")
     return {
         "id": rid.strip(), "species": r["species"], "name": str(r.get("name") or r["species"]).strip(),
-        "months": months, "odd_years_only": r.get("odd_years_only") is True,
+        "units": units,
+        "months": months, "odd_years_only": odd, "year_parity": yp,
         "text": str(r.get("text") or "").strip(),
         "sources": [{"title": str(s.get("title") or s["url"]).strip(), "url": s["url"],
                      "kind": s.get("kind") if s.get("kind") in KINDS else "guide",

@@ -16,6 +16,9 @@
    "id": "drano-lake-spring-chinook",
    "species": "chinook",
    "name": "Spring kings",
+   "units": [
+    "water:drano-lake"
+   ],
    "months": [
     {
      "m": 3,
@@ -35,6 +38,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Spring kings enter Drano from late March through May. Guides say the run usually peaks the first week of May, but fish have been showing later, into June.",
    "sources": [
     {
@@ -61,6 +65,9 @@
    "id": "drano-lake-summer-steelhead",
    "species": "steelhead",
    "name": "Summer steelhead (dip-in fish)",
+   "units": [
+    "water:drano-lake"
+   ],
    "months": [
     {
      "m": 7,
@@ -76,6 +83,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Upriver summer steelhead swing into Drano's cool water to escape the warm Columbia. Bonneville passage is half done around mid-August on average.",
    "sources": [
     {
@@ -102,6 +110,9 @@
    "id": "drano-lake-fall-chinook",
    "species": "chinook",
    "name": "Fall kings (upriver brights)",
+   "units": [
+    "water:drano-lake"
+   ],
    "months": [
     {
      "m": 8,
@@ -117,6 +128,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Fall kings can be in Drano as early as August and hold until they push to the hatchery in late October.",
    "sources": [
     {
@@ -143,6 +155,9 @@
    "id": "drano-lake-coho",
    "species": "coho",
    "name": "Coho",
+   "units": [
+    "water:drano-lake"
+   ],
    "months": [
     {
      "m": 9,
@@ -154,6 +169,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "In 2024 coho were caught in Drano in September, drawn by the cold water. Late coho enter the Columbia mid-September to December.",
    "sources": [
     {

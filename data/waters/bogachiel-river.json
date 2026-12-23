@@ -16,6 +16,9 @@
    "id": "bogachiel-river-hatchery-steelhead",
    "species": "steelhead",
    "name": "Hatchery winter steelhead",
+   "units": [
+    "water:bogachiel-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -31,6 +34,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Hatchery fish come back early: starting around Thanksgiving, peaking in December (around Christmas), holding into January.",
    "sources": [
     {
@@ -63,6 +67,9 @@
    "id": "bogachiel-river-wild-steelhead",
    "species": "steelhead",
    "name": "Wild winter steelhead",
+   "units": [
+    "water:bogachiel-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -82,6 +89,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Big wild fish come later, in late winter and early spring. Peninsula wild fish peak late January through March.",
    "sources": [
     {
@@ -108,6 +116,9 @@
    "id": "bogachiel-river-fall-chinook",
    "species": "chinook",
    "name": "Fall kings",
+   "units": [
+    "water:bogachiel-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -123,6 +134,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). The river has a fall king run; king and coho fishing generally peaks about October.",
    "sources": [
     {
@@ -143,6 +155,9 @@
    "id": "bogachiel-river-coho",
    "species": "coho",
    "name": "Fall coho",
+   "units": [
+    "water:bogachiel-river"
+   ],
    "months": [
     {
      "m": 10,
@@ -154,6 +169,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Coho peak about October; shop reports had the river full of coho at the start of November.",
    "sources": [
     {
@@ -174,6 +190,9 @@
    "id": "bogachiel-river-summer-steelhead",
    "species": "steelhead",
    "name": "Summer steelhead",
+   "units": [
+    "water:bogachiel-river"
+   ],
    "months": [
     {
      "m": 6,
@@ -193,6 +212,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Summer steelhead run June through September, but they're a rare catch here.",
    "sources": [
     {

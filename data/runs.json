@@ -20,6 +20,13 @@
     "Marine Area 12",
     "Marine Area 13"
    ],
+   "units": [
+    "ma:5",
+    "ma:10",
+    "ma:11",
+    "ma:12",
+    "ma:13"
+   ],
    "months": [
     {
      "m": 1,
@@ -51,6 +58,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "path": "Resident kings stay in the Strait and Sound all winter, feeding on herring near the bottom.",
    "text": "Blackmouth are young kings that stay inside all winter. WDFW pages name October–April in South Sound, October–December near Tacoma and February–March in Seattle–Bremerton. Fish near the bottom, 60–200 ft.",
    "sources": [
@@ -104,6 +112,12 @@
     "Mid-Channel Bank",
     "Possession Bar"
    ],
+   "units": [
+    "ma:5",
+    "ma:7",
+    "ma:9",
+    "ma:10"
+   ],
    "months": [
     {
      "m": 6,
@@ -123,6 +137,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "path": "Ocean → Strait (Sekiu) → Admiralty Inlet (Mid-Channel Bank, Possession Bar) → Central Sound → rivers",
    "text": "Big migrating kings pass the Strait first in early summer, then reach Admiralty Inlet in July (Possession Bar lit up around July 20 in 2017).",
    "sources": [
@@ -160,6 +175,9 @@
     "Marine Area 13",
     "Fish Trap"
    ],
+   "units": [
+    "ma:13"
+   ],
    "months": [
     {
      "m": 8,
@@ -175,6 +193,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "path": "Central Sound → Tacoma Narrows → South Sound hatchery creeks",
    "text": "Hatchery kings return to South Sound in late summer and early fall. WDFW names jigging and trolling at Fish Trap.",
    "sources": [
@@ -195,6 +214,11 @@
     "Marine Area 11 (Browns Point)",
     "Marine Area 13",
     "West Point"
+   ],
+   "units": [
+    "ma:10",
+    "ma:11",
+    "ma:13"
    ],
    "months": [
     {
@@ -239,6 +263,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "path": "Stay in Puget Sound all year feeding on krill instead of going to the ocean.",
    "text": "Small silvers that never leave the Sound. WDFW names early summer in Seattle–Bremerton, winter and spring in South Sound, and fall–winter at Browns Point.",
    "sources": [
@@ -274,6 +299,14 @@
     "Marine Area 11",
     "Marine Area 13"
    ],
+   "units": [
+    "ma:5",
+    "ma:7",
+    "ma:9",
+    "ma:10",
+    "ma:11",
+    "ma:13"
+   ],
    "months": [
     {
      "m": 7,
@@ -293,6 +326,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "path": "Ocean → Strait (Sekiu, Port Angeles) → San Juans / Admiralty Inlet → Central & South Sound → rivers",
    "text": "Bigger, wilder silvers back from the ocean. First fish show in late July; the main run is late August and September, with a few late fish in October.",
    "sources": [
@@ -324,6 +358,9 @@
     "Marine Area 13",
     "Fish Trap"
    ],
+   "units": [
+    "ma:13"
+   ],
    "months": [
     {
      "m": 10,
@@ -331,6 +368,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "path": "Released from South Sound net pens → return to the same bays in fall",
    "text": "WDFW says returning net-pen coho are targeted at Fish Trap in October with spinners, cut-plug herring or flies.",
    "sources": [
@@ -354,6 +392,15 @@
     "Marine Area 13",
     "Humpy Hollow (Mukilteo–Edmonds)"
    ],
+   "units": [
+    "ma:5",
+    "ma:6",
+    "ma:7",
+    "ma:8-2",
+    "ma:9",
+    "ma:10",
+    "ma:13"
+   ],
    "months": [
     {
      "m": 6,
@@ -373,6 +420,7 @@
     }
    ],
    "odd_years_only": true,
+   "year_parity": "odd",
    "path": "Ocean → Strait → Admiralty Inlet → Central & South Sound, close to the beaches",
    "text": "Odd years only. Pinks peak mid-August in the Strait and Sound and swim shallow and close to the beach, often within 25–30 ft of the surface. South Sound is best the last week of August into early September.",
    "sources": [
@@ -422,6 +470,19 @@
     "Nooksack",
     "Hood Canal rivers"
    ],
+   "units": [
+    "water:snohomish-river",
+    "water:skagit-river",
+    "water:stillaguamish-river",
+    "water:green-river",
+    "water:puyallup-river",
+    "water:nisqually-river",
+    "water:nooksack-river",
+    "water:dosewallips-river",
+    "water:duckabush-river",
+    "water:hamma-hamma-river",
+    "water:skokomish-river"
+   ],
    "months": [
     {
      "m": 8,
@@ -437,6 +498,7 @@
     }
    ],
    "odd_years_only": true,
+   "year_parity": "odd",
    "path": "River mouths and sloughs (e.g. Ebey Slough) → up the rivers once rain raises the water",
    "text": "Odd years only. Pinks gather at river mouths, start entering rivers in August and peak in the rivers in September.",
    "sources": [
@@ -462,6 +524,10 @@
     "Hood Canal",
     "Strait streams to Dungeness Bay"
    ],
+   "units": [
+    "ma:12",
+    "water:dungeness-river"
+   ],
    "months": [
     {
      "m": 8,
@@ -473,6 +539,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "path": "Strait → Hood Canal → small Hood Canal and Strait streams",
    "text": "A separate early chum run that returns in late August and September. Hood Canal summer chum are ESA-threatened: check WDFW rules before fishing.",
    "sources": [
@@ -509,6 +576,16 @@
     "Stillaguamish",
     "Skokomish"
    ],
+   "units": [
+    "ma:10",
+    "ma:12/hoodsport-hatchery-zone",
+    "ma:13",
+    "water:hoodsport-hatchery-finch-creek",
+    "water:skagit-river",
+    "water:snohomish-river",
+    "water:stillaguamish-river",
+    "water:skokomish-river"
+   ],
    "months": [
     {
      "m": 10,
@@ -520,6 +597,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "path": "Ocean → Strait → Sound → stage at river mouths and hatchery creeks → rivers",
    "text": "The big fall chum run arrives late October through mid-November. Most are caught near river mouths, estuaries and hatchery creeks like Hoodsport, best on an incoming tide. Angler consensus: the 2nd week of November.",
    "sources": [
@@ -557,6 +635,10 @@
     "Nisqually River",
     "South Sound (Marine Area 13)"
    ],
+   "units": [
+    "water:nisqually-river",
+    "ma:13"
+   ],
    "months": [
     {
      "m": 11,
@@ -572,6 +654,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "path": "South Sound → Nisqually Reach → Nisqually River",
    "text": "A late chum run. The Nisqually Tribe says these are the latest-returning chum on the Pacific Rim, entering the river through November and into December, with peak spawning in early January. Angler consensus puts the best fishing around Christmas.",
    "sources": [
@@ -603,6 +686,9 @@
     "Ballard Locks",
     "Lake Washington"
    ],
+   "units": [
+    "water:lake-washington"
+   ],
    "months": [
     {
      "m": 6,
@@ -618,6 +704,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "path": "Shilshole Bay → Ballard Locks fish ladder → Lake Washington",
    "text": "Sockeye pass the Ballard Locks from mid-June through July, often peaking around July 4. Lake openers are rare and need a big return.",
    "sources": [
@@ -649,6 +736,10 @@
     "Skagit River",
     "Baker Lake"
    ],
+   "units": [
+    "water:skagit-river",
+    "water:baker-lake"
+   ],
    "months": [
     {
      "m": 6,
@@ -668,6 +759,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "path": "Strait → Skagit Bay → Skagit River → Baker River → Baker Lake",
    "text": "Baker sockeye come up the Skagit in June–July; Baker Lake fishing peaks in July and August, trolling 35–45 ft. WDFW sets openers by in-season counts.",
    "sources": [
@@ -698,6 +790,9 @@
    "where": [
     "Marine Area 7"
    ],
+   "units": [
+    "ma:7"
+   ],
    "months": [
     {
      "m": 7,
@@ -705,6 +800,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "path": "Ocean → Strait → San Juan Islands → Fraser River (B.C.) and Skagit River",
    "text": "WDFW says schools of sockeye bound for the Fraser and Skagit can be found in the San Juans in July. They need very specific gear to bite.",
    "sources": [

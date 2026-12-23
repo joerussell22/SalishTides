@@ -64,10 +64,15 @@
   function byId(id) { if (data) for (var i = 0; i < data.waters.length; i++) if (data.waters[i].id === id) return data.waters[i]; return null; }
   function runById(w, id) { for (var i = 0; i < w.runs.length; i++) if (w.runs[i].id === id) return w.runs[i]; return null; }
 
-  // Runs in now for one water (odd-year runs drop out in even years).
+  function runParity(r) { return r.year_parity || (r.odd_years_only ? "odd" : "any"); }
+  function yearOff(r, y) {
+    var p = runParity(r);
+    return (p === "odd" && y % 2 === 0) || (p === "even" && y % 2 === 1);
+  }
+  // Runs in now for one water (odd/even-year runs drop out in off years).
   function inNow(w) {
     var n = pacificNow();
-    return w.runs.filter(function (r) { return strengthIn(r, n.m) > 0 && !(r.odd_years_only && n.y % 2 === 0); })
+    return w.runs.filter(function (r) { return strengthIn(r, n.m) > 0 && !yearOff(r, n.y); })
       .map(function (r) { return { run: r, s: strengthIn(r, n.m) }; })
       .sort(function (a, b) { return b.s - a.s; });
   }
@@ -94,17 +99,17 @@
     return "left:" + ((seg.start - 1) / 12 * 100).toFixed(3) + "%;width:" + (n / 12 * 100).toFixed(3) + "%;background:linear-gradient(90deg," + stops.join(",") + ")";
   }
   function lanesHTML(w, ids) {
-    var even = pacificNow().y % 2 === 0, k = 0;
+    var curYear = pacificNow().y, k = 0;
     return SPECIES.filter(function (sp) { return ids.indexOf(sp.id) >= 0; }).map(function (sp) {
       var runs = w.runs.filter(function (r) { return r.species === sp.id; });
       return '<div class="rc-lane" style="--c:' + sp.color + '">' +
         '<div class="rc-sp"><i></i><b>' + esc(sp.name) + "</b><span>" + esc(sp.also) + "</span></div>" +
         runs.map(function (r) {
-          var off = r.odd_years_only && even;
+          var off = yearOff(r, curYear), isOdd = runParity(r) === "odd";
           return '<div class="rc-row' + (off ? " off" : "") + '">' +
-            '<button type="button" class="rc-name" data-wrun="' + esc(r.id) + '"><span>' + esc(r.name) + "</span>" + (r.odd_years_only ? '<em class="rc-odd">odd yrs</em>' : "") + "</button>" +
+            '<button type="button" class="rc-name" data-wrun="' + esc(r.id) + '"><span>' + esc(r.name) + "</span>" + (isOdd ? '<em class="rc-odd">odd yrs</em>' : "") + "</button>" +
             '<div class="rc-track">' + segments(r).map(function (seg) {
-              return '<button type="button" class="rc-bar' + (r.odd_years_only ? " odd" : "") + (seg.wl ? " wl" : "") + (seg.wr ? " wr" : "") + '" data-wrun="' + esc(r.id) + '" style="' + barStyle(seg, sp.color) + ";--i:" + (k++) + '" aria-label="' +
+              return '<button type="button" class="rc-bar' + (isOdd ? " odd" : "") + (seg.wl ? " wl" : "") + (seg.wr ? " wr" : "") + '" data-wrun="' + esc(r.id) + '" style="' + barStyle(seg, sp.color) + ";--i:" + (k++) + '" aria-label="' +
                 esc(r.name + ", " + MON[seg.start - 1] + (seg.end > seg.start ? " to " + MON[seg.end - 1] : "")) + '"></button>';
             }).join("") + "</div></div>";
         }).join("") + "</div>";

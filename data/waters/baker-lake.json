@@ -16,6 +16,9 @@
    "id": "baker-lake-sockeye",
    "species": "sockeye",
    "name": "Summer sockeye",
+   "units": [
+    "water:baker-lake"
+   ],
    "months": [
     {
      "m": 7,
@@ -27,6 +30,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Baker River sockeye are trapped and trucked into the lake. Mack's Lure says July and August are when the action heats up. In 2023 WDFW opened July 8–Aug 31 after record early returns. WDFW says timing and length vary with in-season abundance, so check the Baker River count.",
    "sources": [
     {
@@ -59,6 +63,9 @@
    "id": "baker-lake-kokanee",
    "species": "kokanee",
    "name": "Kokanee",
+   "units": [
+    "water:baker-lake"
+   ],
    "months": [
     {
      "m": 4,
@@ -90,6 +97,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "WDFW says Baker is excellent for kokanee in April, May and June and again in the fall; in summer they're deep offshore.",
    "sources": [
     {
@@ -104,6 +112,9 @@
    "id": "baker-lake-trout",
    "species": "trout",
    "name": "Rainbow trout",
+   "units": [
+    "water:baker-lake"
+   ],
    "months": [
     {
      "m": 3,
@@ -139,6 +150,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools. (WDFW's general wording, not Baker-specific.) Bull trout are ESA-listed: check WDFW rules.",
    "sources": [
     {

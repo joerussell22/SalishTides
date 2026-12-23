@@ -16,6 +16,9 @@
    "id": "cowlitz-river-spring-chinook",
    "species": "chinook",
    "name": "Spring kings",
+   "units": [
+    "water:cowlitz-river"
+   ],
    "months": [
     {
      "m": 3,
@@ -35,6 +38,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Spring kings start in mid-March and peak in April; guides fish them April–May. Washington's lower-river springers mostly pass the lower Columbia in March and April.",
    "sources": [
     {
@@ -61,6 +65,9 @@
    "id": "cowlitz-river-summer-steelhead",
    "species": "steelhead",
    "name": "Summer steelhead",
+   "units": [
+    "water:cowlitz-river"
+   ],
    "months": [
     {
      "m": 5,
@@ -88,6 +95,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Summer steelhead start in late May; most arrive by mid-June and stay into October.",
    "sources": [
     {
@@ -114,6 +122,9 @@
    "id": "cowlitz-river-fall-chinook",
    "species": "chinook",
    "name": "Fall kings",
+   "units": [
+    "water:cowlitz-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -129,6 +140,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Fall kings enter the Cowlitz from early September to late November. Guides fish fall salmon September–November.",
    "sources": [
     {
@@ -149,6 +161,9 @@
    "id": "cowlitz-river-coho",
    "species": "coho",
    "name": "Coho",
+   "units": [
+    "water:cowlitz-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -176,6 +191,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Coho enter from August to January: early fish mid-August–September, late fish late September–October. Fishing reports run into November and January.",
    "sources": [
     {
@@ -202,6 +218,9 @@
    "id": "cowlitz-river-winter-steelhead",
    "species": "steelhead",
    "name": "Winter steelhead",
+   "units": [
+    "water:cowlitz-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -229,6 +248,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Winter steelhead run December through April. The first fish show in late November; hatchery fish arrive late December–January, and guides fish February–April for late fish.",
    "sources": [
     {

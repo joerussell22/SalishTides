@@ -17,6 +17,9 @@
    "id": "chehalis-river-coho",
    "species": "coho",
    "name": "Chehalis coho",
+   "units": [
+    "water:chehalis-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -36,6 +39,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). The Chehalis is a big coho river, September–October and sometimes into early November. Bright late coho can last until Christmas.",
    "sources": [
     {
@@ -56,6 +60,9 @@
    "id": "chehalis-river-fall-chinook",
    "species": "chinook",
    "name": "Chehalis fall kings",
+   "units": [
+    "water:chehalis-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -67,6 +74,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). September and October are the prime salmon months. Kings are not the main target in the mainstem.",
    "sources": [
     {
@@ -87,6 +95,9 @@
    "id": "chehalis-river-satsop-coho",
    "species": "coho",
    "name": "Satsop coho",
+   "units": [
+    "water:chehalis-river"
+   ],
    "months": [
     {
      "m": 10,
@@ -102,6 +113,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Satsop coho run October through December.",
    "sources": [
     {
@@ -116,6 +128,9 @@
    "id": "chehalis-river-satsop-chum",
    "species": "chum",
    "name": "Satsop chum",
+   "units": [
+    "water:chehalis-river"
+   ],
    "months": [
     {
      "m": 10,
@@ -131,6 +146,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Satsop chum peak in November. WDFW's Dec 2026 escapement report had chum at Bingham Creek and Satsop Springs with late-November and early-December record dates.",
    "sources": [
     {
@@ -151,6 +167,9 @@
    "id": "chehalis-river-wynoochee-coho",
    "species": "coho",
    "name": "Wynoochee coho",
+   "units": [
+    "water:chehalis-river"
+   ],
    "months": [
     {
      "m": 10,
@@ -162,6 +181,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Wynoochee coho usually start the first or second week of October, after the first big rains, and many stay through November.",
    "sources": [
     {
@@ -176,6 +196,9 @@
    "id": "chehalis-river-winter-steelhead",
    "species": "steelhead",
    "name": "Winter steelhead",
+   "units": [
+    "water:chehalis-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -199,6 +222,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Steelhead are in from December through March. Wynoochee fish start in late November with the best catches in January–February; Satsop is best January–March.",
    "sources": [
     {
@@ -231,6 +255,9 @@
    "id": "chehalis-river-wynoochee-summer-steelhead",
    "species": "steelhead",
    "name": "Wynoochee summer steelhead",
+   "units": [
+    "water:chehalis-river"
+   ],
    "months": [
     {
      "m": 5,
@@ -254,6 +281,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). The Wynoochee is the summer steelhead river of the system: first fish around Memorial Day, peak July–August, some into fall.",
    "sources": [
     {
@@ -274,6 +302,9 @@
    "id": "chehalis-river-spring-chinook",
    "species": "chinook",
    "name": "Spring kings (small run)",
+   "units": [
+    "water:chehalis-river"
+   ],
    "months": [
     {
      "m": 3,
@@ -301,6 +332,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "The Office of Chehalis Basin says spring kings start entering in March–April, still immature (fall kings start in late August). USGS radio-tagged springers from April to early July 2015 and found them holding with little movement through the July–August heat. No peak month is given. A small run: check WDFW before fishing.",
    "sources": [
     {
