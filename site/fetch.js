@@ -2,7 +2,8 @@
 // fetchOnce(url): one in-flight/resolved JSON promise per normalized URL.
 // Rejected promises are dropped so a later call can retry.
 // Large catalogs (species, waters, rules, stocking, creel, launch details,
-// lake recon) load only after Fish, Search, or a pin/card opens.
+// lake recon) load only after Fish, Search, a pin/card, or a Layers control
+// that needs those files.
 (function () {
   "use strict";
   var cache = {};

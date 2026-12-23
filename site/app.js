@@ -76,14 +76,29 @@
     } else if (asOfRow) asOfRow.hidden = true;
     var tide = boot && boot.tide, slack = boot && boot.slack, moon = boot && boot.moon;
     var tideEl = document.getElementById("tideNow"), slackEl = document.getElementById("slackNow"), moonEl = document.getElementById("moonNow");
-    if (tideEl && tide && tide.status === "ok" && tide.next_high && tide.next_low) {
-      tideEl.textContent = "High " + Number(tide.next_high.height_ft_mllw).toFixed(1) + " ft at " + pt(tide.next_high.time_utc) +
-        " · Low " + Number(tide.next_low.height_ft_mllw).toFixed(1) + " ft at " + pt(tide.next_low.time_utc) +
+    var now = Date.now();
+    var highs = [], lows = [];
+    ((tide && tide.upcoming) || []).forEach(function (e) {
+      if (!e || Date.parse(e.time_utc) <= now) return;
+      if (e.type === "high") highs.push(e);
+      if (e.type === "low") lows.push(e);
+    });
+    var nextHigh = highs[0] || (tide && tide.next_high && Date.parse(tide.next_high.time_utc) > now ? tide.next_high : null);
+    var nextLow = lows[0] || (tide && tide.next_low && Date.parse(tide.next_low.time_utc) > now ? tide.next_low : null);
+    if (tideEl && tide && tide.status === "ok" && nextHigh && nextLow) {
+      tideEl.textContent = "High " + Number(nextHigh.height_ft_mllw).toFixed(1) + " ft at " + pt(nextHigh.time_utc) +
+        " · Low " + Number(nextLow.height_ft_mllw).toFixed(1) + " ft at " + pt(nextLow.time_utc) +
         (bootStale ? " · as of " + (boot.as_of || "") : "");
+    } else if (tideEl && tide && tide.status === "ok") {
+      tideEl.textContent = bootStale ? "as of " + (boot.as_of || "") : "Loading…";
     }
-    if (slackEl && slack && slack.status === "ok" && slack.time_utc) {
-      slackEl.textContent = (slack.spot || slack.station_name || slack.station_id) + ": " + pt(slack.time_utc, true) +
-        (slack.label ? " (" + slack.label + ")" : "") + (bootStale ? " · as of " + (boot.as_of || "") : "");
+    var slacks = ((slack && slack.upcoming) || []).filter(function (e) { return e && Date.parse(e.time_utc) > now; });
+    var nextSlack = slacks[0] || (slack && slack.time_utc && Date.parse(slack.time_utc) > now ? slack : null);
+    if (slackEl && slack && slack.status === "ok" && nextSlack) {
+      slackEl.textContent = (nextSlack.spot || nextSlack.station_name || nextSlack.station_id) + ": " + pt(nextSlack.time_utc, true) +
+        (nextSlack.label ? " (" + nextSlack.label + ")" : "") + (bootStale ? " · as of " + (boot.as_of || "") : "");
+    } else if (slackEl && slack && slack.status === "ok") {
+      slackEl.textContent = "Next slack loading…";
     }
     if (moonEl && moon && moon.status === "ok") {
       moonEl.textContent = moon.phase + (moon.illumination_pct != null ? " · " + moon.illumination_pct + "% illuminated" : "") +
@@ -91,12 +106,13 @@
     }
     var alertRow = document.getElementById("alertRow"), alertEl = document.getElementById("alertNow");
     var alerts = (!bootStale && boot && boot.alerts && boot.alerts.status === "ok" && boot.alerts.alerts) ? boot.alerts.alerts : [];
+    alerts = alerts.filter(function (a) { return !a.ends || Date.parse(a.ends) > Date.now(); });
     if (alertRow && alertEl) {
       if (!alerts.length) { alertRow.hidden = true; alertEl.textContent = ""; }
       else {
         alertRow.hidden = false;
         alertEl.textContent = alerts.map(function (a) {
-          return a.event + (a.ends ? " until " + pt(a.ends, true) : "");
+          return a.event + (a.ends ? " until " + pt(a.ends, true) : " until further notice");
         }).join(" · ");
       }
     }
@@ -1067,6 +1083,23 @@
     var bootBit = bootStale && bootData ? " · as of " + (bootData.as_of || "") : "";
     out.textContent = (h != null ? h.toFixed(1) + " ft" + (window.SalishTime && !window.SalishTime.live() ? "" : " now") : "") + (next ? (h != null ? " · " : "") + TIDE_WORD[tideTag(t.events, next)] + " " + next.height_ft_mllw.toFixed(1) + " ft at " + pt(next.time_utc) : "") + bootBit;
     document.getElementById("tideChart").innerHTML = tideChart(t, now) + swingsHTML(t, now) + TIDE_KEY;
+  }
+  function showDefaultSlack(pred) {
+    if (lastSlackId) return;
+    var now = NOW(), best = null;
+    Object.keys((pred && pred.currents) || {}).forEach(function (id) {
+      var st = pred.currents[id];
+      if (!st || st.status !== "ok") return;
+      var s = currentState(st, now);
+      if (!s.nextSlack) return;
+      var t = Date.parse(s.nextSlack.time_utc);
+      if (!best || t < best.t) best = { t: t, st: st, slack: s.nextSlack };
+    });
+    var el = document.getElementById("slackNow");
+    if (!el) return;
+    if (!best) { el.textContent = "No upcoming slack in the loaded predictions"; return; }
+    el.textContent = best.st.spot + ": " + pt(best.slack.time_utc, true) + (best.slack.label ? " (" + best.slack.label + ")" : "") +
+      (bootStale && bootData ? " · as of " + (bootData.as_of || "") : "");
   }
 
   // ---- wind (markers mount only while Layers > Live wind is on) ----

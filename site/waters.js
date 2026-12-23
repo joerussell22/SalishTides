@@ -449,7 +449,7 @@
     var wrap = document.createElement("div");
     wrap.className = "w-group";
     wrap.innerHTML = '<label><input type="checkbox" id="wLayer"> Rivers &amp; lakes</label>' +
-      '<button type="button" id="wListBtn" class="w-listbtn" disabled>Rivers &amp; Lakes calendars <span class="w-count">…</span></button>';
+      '<button type="button" id="wListBtn" class="w-listbtn">Rivers &amp; Lakes calendars <span class="w-count">…</span></button>';
     var st = lp.querySelector(".st-group");
     if (st) st.appendChild(wrap);
     else {
@@ -459,11 +459,19 @@
       wrap.insertBefore(h, wrap.firstChild);
       if (anchor) lp.insertBefore(wrap, anchor); else lp.appendChild(wrap);
     }
-    document.getElementById("wLayer").addEventListener("change", function (e) { setLayer(e.target.checked); });
+    document.getElementById("wLayer").addEventListener("change", function (e) {
+      var on = e.target.checked;
+      if (window.SalishFetch) window.SalishFetch.needDetails();
+      ready.then(function () {
+        if (window.SalishMap) addMarkers(window.SalishMap);
+        setLayer(on);
+      });
+    });
     document.getElementById("wListBtn").addEventListener("click", function () {
       var lb = document.getElementById("layersBtn");
       lp.hidden = true; if (lb) lb.setAttribute("aria-expanded", "false");
-      open();
+      if (window.SalishFetch) window.SalishFetch.needDetails();
+      ready.then(function () { open(); });
     });
   }
   function addRunsEntry() {
@@ -557,7 +565,13 @@
     ready: ready, open: open, close: close,
     openWater: function (id) { open(id); },
     openCard: function (id) { var w = byId(id); if (w) openCard(w); },
-    show: setLayer,
+    show: function (on) {
+      if (window.SalishFetch) window.SalishFetch.needDetails();
+      ready.then(function () {
+        if (window.SalishMap) addMarkers(window.SalishMap);
+        setLayer(on);
+      });
+    },
     waters: function () { return data ? data.waters.slice() : []; },
     inNow: function (id) { var w = byId(id); return w ? inNow(w).map(function (x) { return { id: x.run.id, species: x.run.species, name: x.run.name, strength: x.s }; }) : []; },
     calendarHTML: function (id) { var w = byId(id); return w ? calendarHTML(w, { compact: true }) : ""; },

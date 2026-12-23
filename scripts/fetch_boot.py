@@ -101,6 +101,21 @@ def next_tide(events, kind, now):
     return None
 
 
+def upcoming_tides(events, now, limit=4):
+    out = []
+    for ev in events or []:
+        t = parse_utc(ev.get("time_utc"))
+        if ev.get("type") in ("high", "low") and t and t > now:
+            out.append({
+                "type": ev["type"],
+                "time_utc": ev["time_utc"],
+                "height_ft_mllw": ev.get("height_ft_mllw"),
+            })
+        if len(out) >= limit:
+            break
+    return out
+
+
 def seattle_from_pred(pred, now):
     tide = ((pred or {}).get("tides") or {}).get(SEATTLE[0]) or {}
     if tide.get("status") != "ok" or not tide.get("events"):
@@ -116,6 +131,7 @@ def seattle_from_pred(pred, now):
         "datum": tide.get("datum") or "MLLW",
         "next_high": high,
         "next_low": low,
+        "upcoming": upcoming_tides(tide["events"], now),
         "source_url": tide.get("source_url") or "https://tidesandcurrents.noaa.gov/stationhome.html?id=9447130",
     }
 
@@ -134,12 +150,12 @@ def seattle_from_noaa(now):
         raise ValueError("NOAA returned no upcoming Seattle high/low")
     return {
         "status": "ok", "station_id": SEATTLE[0], "name": SEATTLE[1], "datum": "MLLW",
-        "next_high": high, "next_low": low, "source_url": url,
+        "next_high": high, "next_low": low, "upcoming": upcoming_tides(events, now), "source_url": url,
     }
 
 
-def next_slack_from_currents(currents, now):
-    best = None
+def upcoming_slacks(currents, now, limit=3):
+    found = []
     for sid, st in (currents or {}).items():
         if not st or st.get("status") != "ok":
             continue
@@ -149,20 +165,33 @@ def next_slack_from_currents(currents, now):
             t = parse_utc(ev.get("time_utc"))
             if not t or t <= now:
                 continue
-            if best is None or t < best[0]:
-                best = (t, sid, st, ev)
+            found.append((t, {
+                "station_id": sid,
+                "station_name": st.get("station_name") or sid,
+                "spot": st.get("spot") or st.get("station_name") or sid,
+                "time_utc": ev["time_utc"],
+                "label": ev.get("label") or "slack",
+                "source_url": st.get("source_url") or ("https://tidesandcurrents.noaa.gov/noaacurrents/predictions?id=" + sid),
+            }))
             break
-    if not best:
+    found.sort(key=lambda row: row[0])
+    return [row[1] for row in found[:limit]]
+
+
+def next_slack_from_currents(currents, now):
+    upcoming = upcoming_slacks(currents, now)
+    if not upcoming:
         raise ValueError("no upcoming slack in current predictions")
-    _t, sid, st, ev = best
+    first = upcoming[0]
     return {
         "status": "ok",
-        "station_id": sid,
-        "station_name": st.get("station_name") or sid,
-        "spot": st.get("spot") or st.get("station_name") or sid,
-        "time_utc": ev["time_utc"],
-        "label": ev.get("label") or "slack",
-        "source_url": st.get("source_url") or ("https://tidesandcurrents.noaa.gov/noaacurrents/predictions?id=" + sid),
+        "station_id": first["station_id"],
+        "station_name": first["station_name"],
+        "spot": first["spot"],
+        "time_utc": first["time_utc"],
+        "label": first["label"],
+        "upcoming": upcoming,
+        "source_url": first["source_url"],
     }
 
 
@@ -212,7 +241,7 @@ def nws_alerts(now):
             aid = p.get("id")
             if not aid or aid in seen or p.get("status") != "Actual":
                 continue
-            ends = p.get("ends") or p.get("expires")
+            ends = p.get("ends")
             end_t = parse_utc(ends) if ends else None
             if end_t and end_t < now:
                 continue
