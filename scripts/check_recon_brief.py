@@ -184,18 +184,28 @@ def audit_recon(page):
         if (fs < 11.9) smallText.push({ tag: el.tagName.toLowerCase(), fs, txt: own.slice(0, 35) });
       }
       const srcDetails = rb.querySelector('[data-slot="sources"] details');
+      const srcLinks = Array.from(rb.querySelectorAll('[data-slot="sources"] a')).map(a => a.href);
+      const stockedSlot = rb.querySelector('[data-slot="stocked"]');
       const fishSlot = rb.querySelector('[data-slot="fish"]');
       const nowLines = Array.from(rb.querySelectorAll('[data-rb-now] li')).map(li => li.textContent.trim());
       const answer = rb.querySelector('[data-rb-answer]')?.textContent?.trim() || '';
       const fullText = rb.innerText || '';
+      const dirEl = rb.querySelector('a.rb-btn.go');
       return {
         present: true,
         kind: rb.getAttribute('data-recon-brief'),
         answer,
         nowLines,
         fishSlotVisible: !!(fishSlot && !fishSlot.hidden),
+        stockedVisible: !!(stockedSlot && !stockedSlot.hidden),
         tier1Words,
         sourcesCollapsed: srcDetails ? !srcDetails.open : true,
+        hasNoaaSource: srcLinks.some(u => /tidesandcurrents\\.noaa\\.gov/i.test(u)),
+        hasCreelSource: srcLinks.some(u => /wdfw\\.wa\\.gov\\/fishing\\/reports\\/creel/i.test(u)),
+        hasMaTap: !!rb.querySelector('[data-tap-place]'),
+        hasStationTap: !!rb.querySelector('[data-tap-station]'),
+        hasDirections: !!(dirEl && dirEl.textContent.includes('Directions')),
+        hasZeroNm: nowLines.some(ln => /\\b0\\.0\\s*nm\\b/i.test(ln)),
         hasPlaceholderNA: /\\bN\\/A\\b|Not listed/i.test(fullText),
         hasInventedRule: /barbless|Buzz Bomb|metal jigs/i.test(fullText),
         hasBlackboardPlate: !!rb.querySelector('svg.rb-plate'),
@@ -214,6 +224,16 @@ def main() -> int:
     th = threading.Thread(target=srv.serve_forever, daemon=True)
     th.start()
     url = f"http://127.0.0.1:{port}/"
+    # Pre-warm remote data cache so local proxy serves predictions within milliseconds (no SW 3s timeout).
+    for rel in ("/data/predictions.json", "/data/live_obs.json", "/data/boot.json", "/data/reports.json"):
+        try:
+            req = urllib.request.Request(LIVE_BASE + rel, headers={"User-Agent": "SalishTides-ReconCheck/1.0"})
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                _REMOTE_CACHE[rel] = (resp.status, resp.headers.get("Content-Type", "application/json"), resp.read())
+        except urllib.error.HTTPError as e:
+            _REMOTE_CACHE[rel] = (e.code, "application/json", b"{}")
+        except Exception:
+            _REMOTE_CACHE[rel] = (404, "application/json", b"{}")
     failures = []
     try:
         with sync_playwright() as pw:
@@ -254,14 +274,29 @@ def main() -> int:
                         failures.append(f"{tag}: placeholder N/A or Not listed shown")
                     if name in ("pier", "beach") and (r["fishSlotVisible"] or r["hasInventedRule"]):
                         failures.append(f"{tag}: pier/beach must hide FISH & USE when no per-place sourced data")
-                    for ln in r["nowLines"]:
+                    for (ln) in r["nowLines"]:
                         if ln.startswith("Tide") and not ln.startswith("Tide · "):
                             failures.append(f"{tag}: NOW tide line missing station name: {ln}")
+                    if r["hasZeroNm"]:
+                        failures.append(f"{tag}: NOW line must hide (0.0 nm): {r['nowLines']}")
+                    if not r["hasMaTap"]:
+                        failures.append(f"{tag}: missing #57 Marine Area tap link ([data-tap-place])")
+                    if name in ("launch", "launch_hood_canal", "pier", "beach") and not r["hasDirections"]:
+                        failures.append(f"{tag}: missing Directions ↗ link")
+                    if any(ln.startswith("Tide · ") for ln in r["nowLines"]) and not r["hasNoaaSource"]:
+                        failures.append(f"{tag}: NOAA tides missing from Sources (N)")
+                    if r["stockedVisible"] and not r["hasCreelSource"]:
+                        failures.append(f"{tag}: WDFW creel missing from Sources (N)")
                     if name == "launch_hood_canal":
                         if "Seattle" in r["answer"] or any("Seattle" in ln for ln in r["nowLines"]) or "Launchable" in r["answer"]:
                             failures.append(f"{tag}: Hood Canal launch must not show Seattle tide claim: {r['answer']} / {r['nowLines']}")
-                    if name == "hotspot" and not r["hasBlackboardPlate"]:
-                        failures.append(f"{tag}: hotspot missing Blackboard depth plate")
+                    if name == "hotspot":
+                        if not r["hasBlackboardPlate"]:
+                            failures.append(f"{tag}: hotspot missing Blackboard depth plate")
+                        if not r["hasStationTap"]:
+                            failures.append(f"{tag}: hotspot missing #57 station tap link ([data-tap-station])")
+                        if not r["hasNoaaSource"]:
+                            failures.append(f"{tag}: hotspot missing NOAA current station in Sources (N)")
                     if len(r["distinctFontSizes"]) > 5:
                         failures.append(f"{tag}: >5 distinct font sizes {r['distinctFontSizes']}")
                     if r["unnamedBtnsCount"] > 0:

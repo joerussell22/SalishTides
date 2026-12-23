@@ -125,7 +125,7 @@
     var out = { cls: "off", text: "", why: "" };
     if (!st) { out.text = "No current station nearby"; return out; }
     var s = window.SalishCurrentState ? window.SalishCurrentState(st.id, now) : null;
-    var where = esc(st.spot || st.name) + " current station, " + st.distance_nm.toFixed(1) + " nm away";
+    var where = esc(st.spot || st.name) + " current station" + (st.distance_nm >= 0.05 ? ", " + st.distance_nm.toFixed(1) + " nm away" : "");
     if (!s) { out.text = window.SalishPredictions ? "No current prediction for this station" : "Loading the tide…"; out.why = where; return out; }
     if (s.phase === "none") { out.text = "No prediction loaded for this time"; out.why = where; return out; }
     var slackIn = s.nextSlack ? Date.parse(s.nextSlack.time_utc) - now : null;
@@ -419,9 +419,21 @@
     var sNow = stNear && window.SalishCurrentState ? window.SalishCurrentState(stNear.id, NOW()) : null;
     if (stNear && sNow && sNow.phase && sNow.phase !== "none") {
       var phWord = sNow.phase === "flood" ? "Flooding" : sNow.phase === "ebb" ? "Ebbing" : "Slack";
-      nowLines.push({ text: phWord + " · " + (stNear.spot || stNear.name) + " (" + stNear.distance_nm.toFixed(1) + " nm)", tone: tone });
+      var stLabel = stNear.spot || stNear.name;
+      var distTxt = stNear.distance_nm >= 0.05 ? " (" + stNear.distance_nm.toFixed(1) + " nm)" : "";
+      nowLines.push({
+        text: phWord + " · " + stLabel + distTxt,
+        tone: tone,
+        stationId: stNear.id || "",
+        stationName: stLabel || ""
+      });
     } else if (st.why) {
-      nowLines.push({ text: st.why.replace(/\.$/, ""), tone: tone });
+      nowLines.push({
+        text: st.why.replace(/\.$/, ""),
+        tone: tone,
+        stationId: stNear && stNear.id ? stNear.id : "",
+        stationName: stNear ? (stNear.spot || stNear.name || "") : ""
+      });
     }
     var cal = h.species_calendar && h.species_calendar.length ? h.species_calendar : h.__parent ? [] : (p.species_calendar || []);
     var curM = window.SalishTime ? window.SalishTime.pt(NOW()).m : new Date().getMonth() + 1;
@@ -501,7 +513,16 @@
         hazards: hz,
         links: val(h, "rules_links") || []
       },
-      sources: (p.sources || []).map(function (x) { return { title: x.title, url: x.url, kind: x.kind, as_of: x.as_of }; })
+      sources: (function () {
+        var list = (p.sources || []).map(function (x) { return { title: x.title, url: x.url, kind: x.kind, as_of: x.as_of }; });
+        if (stNear && stNear.id && !list.some(function (x) { return /tidesandcurrents\.noaa\.gov/i.test(x.url || ""); })) {
+          list.push({
+            title: "NOAA CO-OPS current predictions — " + (stNear.spot || stNear.name) + " (" + stNear.id + ")",
+            url: "https://tidesandcurrents.noaa.gov/noaacurrents/Predictions?id=" + encodeURIComponent(stNear.id)
+          });
+        }
+        return list;
+      })()
     };
   }
 

@@ -97,7 +97,9 @@
     ".rb-kind.launch{background:#FBBF24}.rb-kind.pier{background:#38BDF8}.rb-kind.beach{background:#FB7185}.rb-kind.hole{background:#A3E635}.rb-kind.lake{background:#22D3EE}",
     ".rb-htitle h3{margin:6px 0 0;font:700 20px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.01em;color:var(--st-chalk-primary)}",
     ".rb-body{padding:12px 16px 18px;background:var(--st-board-elevated)}",
-    ".rb-meta{margin:0;font:500 12px/1.35 Inter,system-ui,sans-serif;color:var(--st-chalk-muted);font-variant-numeric:tabular-nums}",
+    ".rb-meta{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:500 12px/1.35 Inter,system-ui,sans-serif;color:var(--st-chalk-muted);font-variant-numeric:tabular-nums}",
+    ".rb-meta .tap-tag{font-size:12px;padding:4px 10px}",
+    ".rb-meta .tap-plain{font-size:12px}",
     ".rb-answer{margin:8px 0 0;font:650 16px/1.3 Inter,system-ui,sans-serif;color:var(--st-chalk-primary);font-variant-numeric:tabular-nums}",
     ".rb-answer.active{color:var(--st-signal-active)}.rb-answer.warn{color:var(--st-signal-warn)}.rb-answer.closed{color:var(--st-signal-closed)}",
     ".rb-acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}",
@@ -112,6 +114,7 @@
     ".rb-now{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}",
     ".rb-now li{font:500 14px/1.35 Inter,system-ui,sans-serif;color:var(--st-chalk-primary);font-variant-numeric:tabular-nums}",
     ".rb-now li.warn{color:var(--st-signal-warn)}.rb-now li.active{color:var(--st-signal-active)}",
+    ".rb-now .tap-link{font-size:14px;color:var(--st-signal-active)}",
     ".rb-pills{display:flex;flex-wrap:wrap;gap:6px;margin:0}",
     ".rb-pill{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--st-chalk-guide);background:transparent;color:var(--st-chalk-primary);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}",
     ".rb-pill.now{border-color:var(--st-signal-active);color:var(--st-signal-active)}",
@@ -219,7 +222,8 @@
       seen[u] = 1;
       out.push({ label: label, url: u });
     }
-    if (area) push("WDFW MA " + area + " rules", WDFW_REGS);
+    var maRuleUrl = area && window.SalishTap && window.SalishTap.wdfwRuleUrl ? (window.SalishTap.wdfwRuleUrl(area) || WDFW_REGS) : WDFW_REGS;
+    if (area) push("WDFW MA " + area + " rules", maRuleUrl);
     else push("WDFW rules", WDFW_REGS);
     push("Emergency rules", WDFW_EMERG);
     if (kind === "beach") push("WA DOH shellfish", DOH_SHELL);
@@ -231,9 +235,60 @@
     });
     return out.slice(0, 4);
   }
-  function renderFold(title, bodyHtml, open) {
+  function renderFold(title, bodyHtml, open, extraAttr) {
     if (!bodyHtml) return "";
-    return '<details class="rb-fold"' + (open ? " open" : "") + "><summary>" + esc(title) + "</summary>" + bodyHtml + "</details>";
+    return '<details class="rb-fold"' + (extraAttr ? " " + extraAttr : "") + (open ? " open" : "") + "><summary>" + esc(title) + "</summary>" + bodyHtml + "</details>";
+  }
+  function renderMetaHTML(spec) {
+    var meta = spec.meta || "";
+    var area = spec.marineArea ? String(spec.marineArea) : "";
+    if (!meta && !area) return "";
+    if (area && window.SalishTap && window.SalishTap.placeTagHTML) {
+      var maRe = new RegExp("^MA\\s+" + area.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&") + "(?:\\s*·\\s*)?", "i");
+      var rest = meta.replace(maRe, "").trim();
+      var tagHtml = '<span data-rb-ma="' + esc(area) + '">' + window.SalishTap.placeTagHTML("MA " + area, { marine_area: area }) + "</span>";
+      return tagHtml + (rest ? "<span>· " + esc(rest) + "</span>" : "");
+    }
+    return esc(meta);
+  }
+  function renderNowItem(ln) {
+    var txt = typeof ln === "string" ? ln : (ln && ln.text) || "";
+    var cls = typeof ln === "object" && ln && ln.tone ? ' class="' + esc(ln.tone) + '"' : "";
+    if (typeof ln === "object" && ln && ln.stationId && ln.stationName) {
+      var btn = '<button type="button" class="tap-link" data-tap-station="' + esc(ln.stationId) +
+        '" aria-label="Open ' + esc(ln.stationName) + ' station card">' + esc(ln.stationName) + " ↗</button>";
+      var idx = txt.indexOf(ln.stationName);
+      if (idx >= 0) {
+        var html = esc(txt.slice(0, idx)) + btn + esc(txt.slice(idx + ln.stationName.length));
+        return "<li" + cls + ">" + html + "</li>";
+      }
+      return "<li" + cls + ">" + esc(txt) + " · " + btn + "</li>";
+    }
+    return "<li" + cls + ">" + esc(txt) + "</li>";
+  }
+  function appendSource(cardEl, title, url) {
+    var u = safeURL(url);
+    if (!cardEl || !title) return;
+    var sec = cardEl.querySelector('[data-slot="sources"]');
+    if (!sec) return;
+    var ul = sec.querySelector("[data-rb-src-list]");
+    var sum = sec.querySelector("details > summary");
+    if (!ul || !sum) return;
+    if (u && ul.querySelector('a[href="' + u.replace(/"/g, '\\"') + '"]')) return;
+    var li = document.createElement("li");
+    if (u) {
+      var a = document.createElement("a");
+      a.href = u;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = title;
+      li.appendChild(a);
+    } else {
+      li.textContent = title;
+    }
+    ul.appendChild(li);
+    sum.textContent = "Sources (" + ul.children.length + ")";
+    sec.hidden = false;
   }
   function renderList(items) {
     if (!items || !items.length) return "";
@@ -256,11 +311,15 @@
       '<button type="button" class="x" aria-label="Close">×</button>' +
       '<div class="rb-htitle"><span class="rb-kind ' + esc(kind) + '">' + esc(kindLabel) + "</span><h3>" + esc(spec.name) + "</h3></div></div>";
 
+    var dirUrl = window.SalishTap && window.SalishTap.directionsUrl
+      ? window.SalishTap.directionsUrl(+spec.lat, +spec.lon)
+      : "https://www.google.com/maps/dir/?api=1&destination=" + (+spec.lat).toFixed(6) + "," + (+spec.lon).toFixed(6);
     var dirBtn = (kind === "launch" || kind === "pier" || kind === "beach" || kind === "lake") && isFinite(+spec.lat) && isFinite(+spec.lon)
-      ? '<a class="rb-btn go" href="https://www.google.com/maps/dir/?api=1&destination=' + (+spec.lat).toFixed(6) + "," + (+spec.lon).toFixed(6) + '" target="_blank" rel="noopener">Directions</a>'
+      ? '<a class="rb-btn go" href="' + esc(dirUrl) + '" target="_blank" rel="noopener">Directions ↗</a>'
       : "";
+    var metaHtml = renderMetaHTML(spec);
     var tier1 = '<div class="rb-tier1" data-recon-tier1>' +
-      (spec.meta ? '<p class="rb-meta">' + esc(spec.meta) + "</p>" : "") +
+      (metaHtml ? '<p class="rb-meta">' + metaHtml + "</p>" : "") +
       (spec.answer ? '<p class="rb-answer' + (spec.answerTone ? " " + esc(spec.answerTone) : "") + '" data-rb-answer>' + esc(spec.answer) + "</p>" : "") +
       '<div class="rb-acts">' +
         '<button type="button" class="rb-btn' + (hasWp ? " on" : "") + '" data-rb-wp="1" aria-pressed="' + hasWp + '">' + (hasWp ? "✓ Waypoint" : "+ Waypoint") + "</button>" +
@@ -273,11 +332,7 @@
     var nowLines = (spec.nowLines || []).filter(Boolean).slice(0, 2);
     var slotNow = '<section class="rb-slot" data-slot="now"' + (nowLines.length ? "" : " hidden") + ">" +
       '<p class="rb-tag">NOW</p>' +
-      '<ul class="rb-now" data-rb-now>' + nowLines.map(function (ln) {
-        var txt = typeof ln === "string" ? ln : ln.text;
-        var cls = typeof ln === "object" && ln.tone ? ' class="' + esc(ln.tone) + '"' : "";
-        return "<li" + cls + ">" + esc(txt) + "</li>";
-      }).join("") + "</ul></section>";
+      '<ul class="rb-now" data-rb-now>' + nowLines.map(renderNowItem).join("") + "</ul></section>";
     tier1 += slotNow + "</div>";
 
     // Slot 3: FISH & USE (species pills, one sourced line each in Tier 2, shore-first on piers/beaches)
@@ -368,15 +423,14 @@
 
     // Slot 7: Sources (N), collapsed
     var srcs = (spec.sources || []).filter(function (s) { return s && (s.title || s.url); });
-    var slotSources = srcs.length
-      ? '<section class="rb-slot" data-slot="sources">' + renderFold("Sources (" + srcs.length + ")",
-        '<ul class="rb-list">' + srcs.map(function (s) {
-          var u = safeURL(s.url);
-          var lbl = u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(s.title || u) + "</a>" : esc(s.title || "");
-          var meta = [s.kind || "", s.as_of ? "read " + s.as_of : ""].filter(Boolean).join(" · ");
-          return "<li>" + lbl + (meta ? " <small>(" + esc(meta) + ")</small>" : "") + "</li>";
-        }).join("") + "</ul>", false) + "</section>"
-      : "";
+    var srcListHtml = '<ul class="rb-list" data-rb-src-list>' + srcs.map(function (s) {
+      var u = safeURL(s.url);
+      var lbl = u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(s.title || u) + "</a>" : esc(s.title || "");
+      var meta = [s.kind || "", s.as_of ? "read " + s.as_of : ""].filter(Boolean).join(" · ");
+      return "<li>" + lbl + (meta ? " <small>(" + esc(meta) + ")</small>" : "") + "</li>";
+    }).join("") + "</ul>";
+    var slotSources = '<section class="rb-slot" data-slot="sources"' + (srcs.length ? "" : " hidden") + ">" +
+      renderFold("Sources (" + srcs.length + ")", srcListHtml, false, 'data-sources="1"') + "</section>";
 
     // Hidden .sp and .wxcard sentinels prevent legacy species.js / weather.js from appending duplicate generic panels
     // outside the 7-slot Recon Brief structure. Live wind hydrates Slot 2 NOW directly via SalishWeather.hours.
@@ -387,8 +441,18 @@
       '<div class="rb-body">' + tier1 + slotFish + slotRecon + slotStocked + slotWhen + slotSources + safety + "</div></div>";
   }
 
-  // ---- Hydrate live NWS wind (Slot 2 NOW) & WDFW creel within 12 mo (Slot 5 STOCKED/CREEL) ----
+  // ---- Hydrate SalishTap Marine Area tag, live NWS wind (Slot 2 NOW), & WDFW creel (Slot 5 + Sources) ----
   function hydrateLive(cardEl, spec) {
+    if (window.SalishTap && window.SalishTap.ready && window.SalishTap.placeTagHTML) {
+      var maHost = cardEl.querySelector("[data-rb-ma]");
+      if (maHost && maHost.querySelector(".tap-plain")) {
+        var areaCode = maHost.getAttribute("data-rb-ma");
+        Promise.resolve(window.SalishTap.ready()).then(function () {
+          if (!cardEl.isConnected || !maHost.isConnected) return;
+          maHost.innerHTML = window.SalishTap.placeTagHTML("MA " + areaCode, { marine_area: areaCode });
+        }).catch(function () {});
+      }
+    }
     var lat = +spec.lat, lon = +spec.lon;
     if (!isFinite(lat) || !isFinite(lon)) return;
     // Live NWS wind -> Slot 2 NOW (keep <= 2 lines total)
@@ -441,6 +505,7 @@
         if (sec && out) {
           out.textContent = "Creel MA " + (area || "Sound") + ": " + rate + " fish/angler · n=" + anglers + (span ? " · " + span : "");
           sec.hidden = false;
+          appendSource(cardEl, "WDFW Puget Sound creel reports", "https://wdfw.wa.gov/fishing/reports/creel/puget");
         }
       }).catch(function () {});
     }

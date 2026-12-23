@@ -137,7 +137,14 @@
     var h = tideHeightAt(best.st, t);
     if (h == null) return null;
     var nxt = (best.st.events || []).filter(function (e) { return Date.parse(e.time_utc) > t; })[0] || null;
-    return { name: best.st.name || "NOAA", nm: best.nm, h: h, nxt: nxt };
+    return { id: best.id, name: best.st.name || "NOAA", nm: best.nm, h: h, nxt: nxt };
+  }
+  function noaaTideSource(info) {
+    if (!info || !info.id) return null;
+    return {
+      title: "NOAA CO-OPS tide predictions — " + info.name + " (" + info.id + ")",
+      url: "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=" + encodeURIComponent(info.id)
+    };
   }
   function localTideLine(info) {
     if (!info) return "";
@@ -184,6 +191,8 @@
     var wdfw = /wdfw\.wa\.gov/.test(srcUrl);
     srcs.push({ title: wdfw ? "WDFW Water Access Sites" : "WA Ecology Coastal Atlas public access inventory", url: srcUrl || (wdfw ? WDFW_PAGE : ECY_PAGE), as_of: p.as_of || "" });
     if (infoUrl && infoUrl !== srcUrl) srcs.push({ title: "Site operator page", url: infoUrl });
+    var tSrc = noaaTideSource(tInfo);
+    if (tSrc) srcs.push(tSrc);
     // FISH & USE: only show sourced per-place species data; hide slot if none (never invent generic tips).
     var fishSpec = Array.isArray(p.species) && p.species.length
       ? { species: p.species.map(function (sp) { return typeof sp === "string" ? { label: sp } : sp; }) }
@@ -268,6 +277,8 @@
     var ph = d.photo && safeURL(d.photo.url) ? d.photo : null;
     if (ph) srcs.push({ title: "Photo: " + (ph.author || "Wikimedia Commons") + (ph.license ? " (" + ph.license + ")" : ""), url: safeURL(ph.page_url) || ph.url });
     if (d.source && d.source.url) srcs.push(d.source);
+    var tSrcL = noaaTideSource(tInfo);
+    if (tSrcL) srcs.push(tSrcL);
     return {
       id: "launch:" + (d.id || p.name),
       kind: "launch",
