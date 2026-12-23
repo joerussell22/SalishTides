@@ -1,0 +1,121 @@
+{
+  "id": "halibut-spreader-bar",
+  "kind": "rig",
+  "name": "Halibut spreader-bar rig",
+  "for": [
+    "halibut"
+  ],
+  "water": [
+    "salt"
+  ],
+  "level": "beginner",
+  "one_line": "An L-shaped wire keeps a big bait off a heavy weight that you bounce on the bottom.",
+  "parts": [
+    {
+      "name": "Heavy rod + braid",
+      "note": "65–80 lb braid; a reel that holds about 300 yards."
+    },
+    {
+      "name": "Swivel",
+      "note": "Connects the mainline to the bar's corner loop."
+    },
+    {
+      "name": "Spreader bar",
+      "note": "L-shaped wire. Keeps the bait from tangling with the heavy weight."
+    },
+    {
+      "name": "Breakaway line",
+      "note": "Short, lighter line to the weight so only the weight is lost on a snag."
+    },
+    {
+      "name": "Weight 1–3 lb",
+      "note": "Ball or square sinker on the short arm. Use enough to stay on bottom."
+    },
+    {
+      "name": "Leader 18–24 in",
+      "note": "100–150 lb mono on the long arm."
+    },
+    {
+      "name": "Hook + bait",
+      "note": "8/0–10/0 octopus or bait hook with whole herring, squid or octopus."
+    }
+  ],
+  "diagram": "rigs/halibut-spreader-bar.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Tie the mainline (through a swivel) to the loop at the bar's corner.",
+      "svg": "rigs/halibut-spreader-bar-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Hang the weight from the short arm on a short piece of lighter line, so a snag only costs the weight.",
+      "svg": "rigs/halibut-spreader-bar-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Snap a short heavy leader and baited hook to the long arm. Drop to the bottom and keep it bouncing as you drift.",
+      "svg": "rigs/halibut-spreader-bar-3.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "Snap a short 20–24 in leader to the long arm and the sinker to the short arm. Use 1–3 lb sinkers, 100–150 lb leader, 8/0–10/0 hooks and 65–80 lb braid.",
+      "source": 1
+    },
+    {
+      "text": "Angler consensus: the classic bar has about a 20 in long arm and 8 in short arm; hang the weight on a short, lighter mono breakaway.",
+      "source": 2
+    },
+    {
+      "text": "Constant contact with the bottom is the No. 1 thing. If your line angles away, add weight.",
+      "source": 3
+    },
+    {
+      "text": "Angler consensus: with bait, let the fish take it and start moving away before you set the hook. Fish downhill on a slope, never up-current, to snag less.",
+      "source": 2
+    },
+    {
+      "text": "Small green-label herring sometimes outfish big ones. Squid, salmon bellies and octopus also work.",
+      "source": 1
+    },
+    {
+      "text": "Halibut seasons are short and set each year. Check WDFW before you go.",
+      "source": 4
+    }
+  ],
+  "knots": [
+    "palomar",
+    "uni"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Riptidefish: Best halibut fishing lures and rigs",
+      "url": "https://riptidefish.com/best-halibut-fishing-lures/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Leeroy's Ramblings: Halibut fishing off Washington & Canadian coasts (personal angler site)",
+      "url": "https://www.leeroysramblings.com/Halibut.htm",
+      "kind": "forum",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Peninsula Daily News: Keep it bouncing on the bottom during Port Angeles Halibut Derby",
+      "url": "https://www.peninsuladailynews.com/?p=268513",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "WDFW: Sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

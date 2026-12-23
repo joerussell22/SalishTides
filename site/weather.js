@@ -16,6 +16,9 @@
   var TTL = 30 * 60000, HOUR = 3600000;
   var MPH_KT = 0.868976, KMH_KT = 0.539957;
   var cache = {};
+  // The viewed moment (time.js scrubber); network caching below stays on real time.
+  function VIEW() { return window.SalishTime ? window.SalishTime.now() : Date.now(); }
+  function isLive() { return !window.SalishTime || window.SalishTime.live(); }
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function pt(t, o) {
@@ -153,7 +156,7 @@
   var CHEV = '<svg class="wchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 
   // ---- daily strip (map center) ----
-  var strip, panel, lastKey = "", seq = 0, current = null;
+  var strip, panel, lastKey = "", seq = 0, current = null, lastDay = null;
 
   function buildStrip() {
     strip = document.createElement("button");
@@ -232,7 +235,7 @@
   }
   function localHour(t) { return +new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", hour12: false }) % 24; }
   function daysFromGrid(g) {
-    var hrs = gridHours(g), now = Date.now(), out = [], byKey = {};
+    var hrs = gridHours(g), now = VIEW(), out = [], byKey = {};
     var maxT = hourlySeries(g.maxTemperature), minT = hourlySeries(g.minTemperature);
     hrs.forEach(function (h) {
       if (h.t < now - HOUR) return;
@@ -260,23 +263,28 @@
 
   function renderStrip(d) {
     var ds = daysFromGrid(d.grid);
-    if (!ds.length) return unavailable();
-    var today = ds[0], nowH = gridHours(d.grid).filter(function (h) { return h.t <= Date.now(); }).slice(-1)[0];
+    strip.hidden = false;
+    // Viewing a day past the NWS grid (about 7 days): hide rather than guess.
+    if (!ds.length || (!isLive() && dayKey(ds[0].t) !== dayKey(VIEW()))) { if (!isLive()) { strip.hidden = true; toggle(false); return; } return unavailable(); }
+    var today = ds[0], nowH = gridHours(d.grid).filter(function (h) { return h.t <= VIEW(); }).slice(-1)[0];
     var nh = nowH ? localHour(nowH.t) : 12, first = nowH ? { shortForecast: gridWords(nowH, nh >= 7 && nh < 17), isDaytime: nh >= 7 && nh < 17 } : today.main;
     var place = d.props.relativeLocation && d.props.relativeLocation.properties ? d.props.relativeLocation.properties.city : "";
-    var top = (d.alerts || [])[0];
+    var al = (d.alerts || []).filter(function (a) { var e = a.ends || a.expires; return !e || Date.parse(e) >= VIEW(); });
+    if (!isLive()) al = al.filter(function (a) { var o = a.onset || a.effective; return !o || Date.parse(o) <= VIEW() + 12 * HOUR; });
+    var top = al[0];
     var hiLo = (today.hi != null ? '<b>' + today.hi + "°</b>" : "") + (today.lo != null ? '<span class="lo">' + today.lo + "°</span>" : "");
     strip.innerHTML =
       icon(first.shortForecast, first.isDaytime, "big") +
-      '<span class="wx-place"><small>Today</small>' + esc(place || "Map center") + "</span>" +
+      '<span class="wx-place"><small>' + (isLive() ? "Today" : esc(pt(VIEW(), { weekday: "short", month: "short", day: "numeric", hour: undefined, minute: undefined }))) + "</small>" + esc(place || "Map center") + "</span>" +
       '<span class="wx-t">' + hiLo + "</span>" +
       '<span class="wx-sep"></span>' +
       '<span class="wx-w">' + arrow(today.wdir) + "<b>" + esc(dirName(today.wdir)) + "</b> " + esc(kt(today.wlo, today.whi)) + "</span>" +
       '<span class="wx-sep"></span>' +
       '<span class="wx-r">' + DROP + today.pop + "%</span>" +
-      (top ? '<span class="wx-adv ' + alertClass(top) + '">' + esc(top.event) + ((d.alerts.length > 1) ? " +" + (d.alerts.length - 1) : "") + "</span>" : "") +
+      (top ? '<span class="wx-adv ' + alertClass(top) + '">' + esc(top.event) + ((al.length > 1) ? " +" + (al.length - 1) : "") + "</span>" : "") +
       CHEV;
-    strip.setAttribute("aria-label", "Today near " + (place || "map center") + ": " + first.shortForecast + ", wind " + dirName(today.wdir) + " " + kt(today.wlo, today.whi) + ", rain chance " + today.pop + "%" + (top ? ", " + top.event : "") + ". Show 7 days.");
+    lastDay = { place: place, short: first.shortForecast, hi: today.hi, lo: today.lo, wlo: today.wlo, whi: today.whi, wdir: dirName(today.wdir), pop: today.pop, alerts: al.map(function (a) { return { event: a.event, level: alertClass(a) }; }), t: today.t };
+    strip.setAttribute("aria-label", (isLive() ? "Today" : "Viewed day") + " near " + (place || "map center") + ": " + first.shortForecast + ", wind " + dirName(today.wdir) + " " + kt(today.wlo, today.whi) + ", rain chance " + today.pop + "%" + (top ? ", " + top.event : "") + ". Show 7 days.");
     strip.classList.toggle("alert", !!top);
     renderPanel(d, ds, place);
   }
@@ -287,7 +295,7 @@
     var rows = ds.map(function (x, i) {
       var lo = x.lo != null ? x.lo : x.hi, hi = x.hi != null ? x.hi : x.lo;
       var a = (lo - mn) / span * 100, b = (hi - mn) / span * 100;
-      return '<li><span class="d">' + (i === 0 ? "Today" : esc(dayName(x.t))) + "</span>" +
+      return '<li><span class="d">' + (i === 0 && isLive() ? "Today" : esc(dayName(x.t))) + "</span>" +
         icon(x.main.shortForecast, x.main.isDaytime) +
         '<span class="s">' + esc(x.main.shortForecast) + "</span>" +
         '<span class="r">' + DROP + x.pop + "%</span>" +
@@ -424,10 +432,11 @@
   function cardSection(lat, lon) {
     var sec = document.createElement("section");
     sec.className = "wxcard";
-    sec.innerHTML = '<h4 class="wxh">Next 24 hours <span>weather</span></h4><div class="wxbody"><div class="wxskel"></div></div>';
+    sec.innerHTML = '<h4 class="wxh">' + (isLive() ? "Next 24 hours" : "Next 24 hours from " + esc(pt(VIEW(), { weekday: "short" }))) + ' <span>weather</span></h4><div class="wxbody"><div class="wxskel"></div></div>';
     var body = sec.querySelector(".wxbody");
     loadHourly(lat, lon).then(function (d) {
-      var c = hourlyChart(d, Date.now());
+      var c = hourlyChart(d, VIEW());
+      if (!c && !isLive()) { sec.remove(); return; } // past the NWS forecast: show nothing invented
       if (!c) throw new Error("no hourly");
       var n = c.nowH, pk = c.peak;
       var facts = '<div class="wxfacts">' +
@@ -473,5 +482,12 @@
   window.addEventListener("salish:card", onCard);
   if (window.SalishReady && window.SalishMap) start();
   else window.addEventListener("salish:ready", start);
-  window.SalishWeather = { refresh: function () { current = null; lastKey = ""; if (window.SalishMap) update(window.SalishMap); } };
+  // Time machine: redraw the strip for the viewed day (hidden past the forecast).
+  if (window.SalishTime) window.SalishTime.onChange(function () {
+    lastDay = null;
+    if (strip && current) renderStrip(current.d);
+    var card = document.getElementById("card"), body = card && card.querySelector(".wxcard h4.wxh");
+    if (body) body.innerHTML = (isLive() ? "Next 24 hours" : "Next 24 hours from " + esc(pt(VIEW(), { weekday: "short" }))) + " <span>weather</span>";
+  });
+  window.SalishWeather = { day: function () { return lastDay; }, refresh: function () { current = null; lastKey = ""; if (window.SalishMap) update(window.SalishMap); } };
 })();

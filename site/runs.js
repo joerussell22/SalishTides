@@ -21,7 +21,7 @@
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function pacificNow() {
-    var p = new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "numeric", day: "numeric" }).split("/");
+    var p = new Date(window.SalishTime ? window.SalishTime.now() : Date.now()).toLocaleString("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "numeric", day: "numeric" }).split("/");
     return { m: +p[0], d: +p[1], y: +p[2] };
   }
   function strengthIn(run, m) {
@@ -35,7 +35,7 @@
     if (!data) return [];
     var m, y = null;
     if (arg == null) { var n = pacificNow(); m = n.m; y = n.y; }
-    else if (arg instanceof Date) { m = arg.getMonth() + 1; y = arg.getFullYear(); }
+    else if (arg instanceof Date) { var pa = arg.toLocaleString("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "numeric" }).split("/"); m = +pa[0]; y = +pa[1]; }
     else m = +arg;
     return data.runs.filter(function (r) {
       return strengthIn(r, m) > 0 && !(r.odd_years_only && y != null && y % 2 === 0);
@@ -90,7 +90,7 @@
   }
 
   function nowChips() {
-    var n = pacificNow(), list = activeNow(new Date(n.y, n.m - 1, n.d));
+    var n = pacificNow(), list = activeNow(new Date(Date.UTC(n.y, n.m - 1, n.d, 20))); // ~noon Pacific
     if (!list.length) return '<span class="rc-none">No runs listed for ' + MONTH_NAMES[n.m - 1] + ".</span>";
     return list.map(function (r) {
       return '<button class="rc-chip" data-run="' + esc(r.id) + '" style="--c:' + r.color + '"><i></i>' + esc(r.name) + (r.strength === 3 ? '<b>peak</b>' : "") + "</button>";
@@ -105,13 +105,15 @@
       ? "<b>" + n.y + " is an odd year</b> — the big pink run is on."
       : "<b>Pinks skip even years.</b> Next big pink run: summer " + nextOdd + ".";
     panel.querySelector(".rc-months").innerHTML = MON.map(function (m, i) {
-      return "<span" + (i === n.m - 1 ? ' class="cur"' : "") + ">" + m.charAt(0) + "<small>" + m.slice(1) + "</small></span>";
+      // Each month is a button: it jumps the app's time machine to the 15th (today.js).
+      return '<button type="button" data-mon="' + (i + 1) + '" aria-label="View ' + MONTH_NAMES[i] + '"' + (i === n.m - 1 ? ' class="cur"' : "") + ">" + m.charAt(0) + "<small>" + m.slice(1) + "</small></button>";
     }).join("");
     var grid = panel.querySelector(".rc-lanes");
     grid.innerHTML = lanesHTML();
     grid.classList.remove("grow"); void grid.offsetWidth; grid.classList.add("grow");
     var tp = todayPct(), tl = panel.querySelector(".rc-today");
     tl.style.left = tp.toFixed(2) + "%";
+    tl.querySelector("span").textContent = window.SalishTime && !window.SalishTime.live() ? "Viewing" : "Today";
     tl.classList.toggle("end", tp > 88);
     tl.classList.toggle("start", tp < 8);
     panel.querySelectorAll(".rc-seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.f === filter)); });
@@ -156,6 +158,15 @@
     return true;
   }
 
+  // Month tapped: view the 15th at noon of that month's next occurrence (this
+  // month counts as now), so date-based layers (runs, chips) follow it.
+  function jumpTo(mon) {
+    var T = window.SalishTime;
+    if (!T) return;
+    var r = T.pt(Date.now()), y = mon < r.m ? r.y + 1 : r.y;
+    T.set(mon === r.m ? null : T.fromPT(y, mon, 15, 12, 0));
+  }
+
   // ---- panel ----
   function build() {
     panel = document.createElement("section");
@@ -188,6 +199,7 @@
       if (!t || t.tagName === "A") return;
       if (t.classList.contains("rc-close")) return close();
       if (t.classList.contains("rs-close")) return closeRun();
+      if (t.dataset.mon) return jumpTo(+t.dataset.mon);
       if (t.dataset.f) { filter = t.dataset.f; closeRun(); return render(); }
       if (t.dataset.run) return openRun(t.dataset.run);
     });
@@ -244,6 +256,13 @@
     document.dispatchEvent(new CustomEvent("salishruns:ready", { detail: { count: d.runs.length } }));
     return d;
   }).catch(function () { btn.disabled = true; btn.title = "Run calendar unavailable offline"; return null; });
+
+  // Time machine: keep the calendar, "in now" chips and the button count in step.
+  if (window.SalishTime) window.SalishTime.onChange(function () {
+    if (panel && !panel.hidden) render();
+    var dot = btn.querySelector(".rc-dot"), n = activeNow().length;
+    if (data) { dot.hidden = !n; dot.textContent = n; btn.setAttribute("aria-label", "Run calendar, " + n + " runs in"); }
+  });
 
   window.SalishRuns = {
     ready: ready,

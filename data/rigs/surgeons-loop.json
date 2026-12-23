@@ -1,0 +1,93 @@
+{
+  "id": "surgeons-loop",
+  "kind": "knot",
+  "name": "Surgeon's loop",
+  "for": [
+    "trout",
+    "kokanee",
+    "coho",
+    "steelhead",
+    "bass"
+  ],
+  "water": [
+    "lake",
+    "river",
+    "salt"
+  ],
+  "level": "beginner",
+  "one_line": "The quickest strong loop in the end of a line, for loop-to-loop leaders or a loose loop that lets a lure swim.",
+  "parts": [
+    {
+      "name": "Loop",
+      "note": "the finished loop"
+    },
+    {
+      "name": "Double overhand",
+      "note": "an overhand with one extra pass"
+    },
+    {
+      "name": "Tag end",
+      "note": "trimmed"
+    },
+    {
+      "name": "Standing line",
+      "note": "goes back to your reel"
+    }
+  ],
+  "diagram": "rigs/surgeons-loop.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Fold the end of the line back on itself to make a doubled section.",
+      "svg": "rigs/surgeons-loop-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Tie a loose overhand knot with the doubled line.",
+      "svg": "rigs/surgeons-loop-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Pass the loop through the overhand a second time.",
+      "svg": "rigs/surgeons-loop-3.svg"
+    },
+    {
+      "n": 4,
+      "text": "Wet it and pull the loop against both lines to tighten. Trim the tag.",
+      "svg": "rigs/surgeons-loop-4.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "It is basically a double overhand, which makes it reliable and easy to learn.",
+      "source": 1
+    },
+    {
+      "text": "Use it for loop-to-loop connections, like hooking two rubber bands together.",
+      "source": 1
+    },
+    {
+      "text": "Wet it and pull every strand tight before you fish it.",
+      "source": 2
+    }
+  ],
+  "knots": [
+    "dropper-loop"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Animated Knots: Surgeon's loop",
+      "url": "https://www.animatedknots.com/surgeons-loop-knot",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "ODFW: Tying better knots",
+      "url": "https://myodfw.com/articles/tying-better-knots",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

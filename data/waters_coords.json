@@ -1,0 +1,428 @@
+{
+ "note": "Map positions found by scripts/build_waters.py from WDFW FishWA lake points and USGS GNIS. Regenerated on each online build; used when those services are down.",
+ "coords": {
+  "american-lake": {
+   "lat": 47.13289,
+   "lon": -122.56196,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D24851&outFields=%2A&f=html",
+   "matched": "American Lake (Pierce County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
+  "banks-lake": {
+   "lat": 47.8536,
+   "lon": -119.17305,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D10989&outFields=%2A&f=html",
+   "matched": "Banks Lake (Grant County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
+  "bogachiel-river": {
+   "lat": 47.91396,
+   "lon": -124.54188,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1516755",
+   "matched": "Bogachiel River, GNIS feature 1516755 (Clallam County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "calawah-river": {
+   "lat": 47.93285,
+   "lon": -124.44743,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1517218",
+   "matched": "Calawah River, GNIS feature 1517218 (Clallam County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "cedar-river": {
+   "lat": 47.50066,
+   "lon": -122.21623,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1517577",
+   "matched": "Cedar River, GNIS feature 1517577 (King County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "chehalis-river": {
+   "lat": 46.95815,
+   "lon": -123.83461,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1503931",
+   "matched": "Chehalis River, GNIS feature 1503931 (Grays Harbor County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "chico-creek": {
+   "lat": 47.60287,
+   "lon": -122.70515,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1505120",
+   "matched": "Chico Creek, GNIS feature 1505120 (Kitsap County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "cowlitz-river": {
+   "lat": 46.09789,
+   "lon": -122.91122,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1518230",
+   "matched": "Cowlitz River, GNIS feature 1518230 (Cowlitz County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "deschutes-river": {
+   "lat": 47.01843,
+   "lon": -122.90347,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1518684",
+   "matched": "Deschutes River, GNIS feature 1518684 (Thurston County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "dosewallips-river": {
+   "lat": 47.68509,
+   "lon": -122.89627,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1518881",
+   "matched": "Dosewallips River, GNIS feature 1518881 (Jefferson County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "duckabush-river": {
+   "lat": 47.6487,
+   "lon": -122.93349,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1531444",
+   "matched": "Duckabush River, GNIS feature 1531444 (Jefferson County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "dungeness-river": {
+   "lat": 48.15093,
+   "lon": -123.13546,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1528593",
+   "matched": "Dungeness River, GNIS feature 1528593 (Clallam County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "elwha-river": {
+   "lat": 48.15064,
+   "lon": -123.55963,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1531449",
+   "matched": "Elwha River, GNIS feature 1531449 (Clallam County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "green-river": {
+   "lat": 47.51177,
+   "lon": -122.30401,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1504604",
+   "matched": "Duwamish River, GNIS feature 1504604 (King County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "hamma-hamma-river": {
+   "lat": 47.54565,
+   "lon": -123.04155,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1531459",
+   "matched": "Hamma Hamma River, GNIS feature 1531459 (Mason County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "hoh-river": {
+   "lat": 47.74952,
+   "lon": -124.43909,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1531464",
+   "matched": "Hoh River, GNIS feature 1531464 (Jefferson County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "hoodsport-hatchery-finch-creek": {
+   "lat": 47.40676,
+   "lon": -123.13793,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1519524",
+   "matched": "Finch Creek, GNIS feature 1519524 (Mason County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "humptulips-river": {
+   "lat": 47.0412,
+   "lon": -124.05434,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1531465",
+   "matched": "Humptulips River, GNIS feature 1531465 (Grays Harbor County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "kalama-river": {
+   "lat": 46.03372,
+   "lon": -122.87039,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1521550",
+   "matched": "Kalama River, GNIS feature 1521550 (Cowlitz County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "klickitat-river": {
+   "lat": 45.69651,
+   "lon": -121.29146,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1521728",
+   "matched": "Klickitat River, GNIS feature 1521728 (Klickitat County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "lake-chelan": {
+   "lat": 48.03069,
+   "lon": -120.34547,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D6287&outFields=%2A&f=html",
+   "matched": "Lake Chelan (Chelan County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
+  "lake-cushman": {
+   "lat": 47.48797,
+   "lon": -123.26647,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D18546&outFields=%2A&f=html",
+   "matched": "Lake Cushman (Mason County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
+  "lake-merwin": {
+   "lat": 45.97914,
+   "lon": -122.44778,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D39528&outFields=%2A&f=html",
+   "matched": "Lake Merwin (Cowlitz County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
+  "lake-sammamish": {
+   "lat": 47.59474,
+   "lon": -122.09766,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D15721&outFields=%2A&f=html",
+   "matched": "Lake Sammamish (King County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
+  "lake-shannon": {
+   "lat": 48.56239,
+   "lon": -121.73435,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D3247&outFields=%2A&f=html",
+   "matched": "Lake Shannon (Skagit County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
+  "lake-stevens": {
+   "lat": 48.00438,
+   "lon": -122.08471,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D10030&outFields=%2A&f=html",
+   "matched": "Lake Stevens (Snohomish County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
+  "lake-washington": {
+   "lat": 47.61146,
+   "lon": -122.27167,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D42943&outFields=%2A&f=html",
+   "matched": "Lake Washington (King County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
+  "lake-wenatchee": {
+   "lat": 47.82267,
+   "lon": -120.77777,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D12443&outFields=%2A&f=html",
+   "matched": "Wenatchee Lake (Chelan County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
+  "lewis-river": {
+   "lat": 45.85123,
+   "lon": -122.78038,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1522046",
+   "matched": "Lewis River, GNIS feature 1522046 (Cowlitz County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "mayfield-lake": {
+   "lat": 46.54464,
+   "lon": -122.52939,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D34658&outFields=%2A&f=html",
+   "matched": "Mayfield Lake (Lewis County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
+  "nisqually-river": {
+   "lat": 47.10871,
+   "lon": -122.70319,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1533598",
+   "matched": "Nisqually River, GNIS feature 1533598 (Thurston County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "nooksack-river": {
+   "lat": 48.77483,
+   "lon": -122.59906,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1523714",
+   "matched": "Nooksack River, GNIS feature 1523714 (Whatcom County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "puyallup-river": {
+   "lat": 47.26954,
+   "lon": -122.42846,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1524711",
+   "matched": "Puyallup River, GNIS feature 1524711 (Pierce County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "queets-river": {
+   "lat": 47.54452,
+   "lon": -124.35602,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1531493",
+   "matched": "Queets River, GNIS feature 1531493 (Jefferson County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "quinault-river": {
+   "lat": 47.34953,
+   "lon": -124.29963,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1531496",
+   "matched": "Quinault River, GNIS feature 1531496 (Grays Harbor County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "riffe-lake": {
+   "lat": 46.47778,
+   "lon": -122.29584,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D34809&outFields=%2A&f=html",
+   "matched": "Riffe Lake (Lewis County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
+  "rimrock-lake": {
+   "lat": 46.63889,
+   "lon": -121.15975,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D41887&outFields=%2A&f=html",
+   "matched": "Rimrock Lake (Yakima County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
+  "samish-river": {
+   "lat": 48.55511,
+   "lon": -122.45572,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1525401",
+   "matched": "Samish River, GNIS feature 1525401 (Skagit County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "skagit-river": {
+   "lat": 48.38733,
+   "lon": -122.36683,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1525850",
+   "matched": "Skagit River, GNIS feature 1525850 (Skagit County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "skokomish-river": {
+   "lat": 47.34009,
+   "lon": -123.11765,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1525867",
+   "matched": "Skokomish River, GNIS feature 1525867 (Mason County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "skykomish-river": {
+   "lat": 47.83038,
+   "lon": -122.04679,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1525899",
+   "matched": "Skykomish River, GNIS feature 1525899 (Snohomish County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "snohomish-river": {
+   "lat": 48.02121,
+   "lon": -122.20847,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1508473",
+   "matched": "Snohomish River, GNIS feature 1508473 (Snohomish County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "snoqualmie-river": {
+   "lat": 47.83038,
+   "lon": -122.04651,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1526021",
+   "matched": "Snoqualmie River, GNIS feature 1526021 (Snohomish County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "sol-duc-river": {
+   "lat": 47.91396,
+   "lon": -124.54188,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1526102",
+   "matched": "Sol Duc River, GNIS feature 1526102 (Clallam County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "spanaway-lake": {
+   "lat": 47.11023,
+   "lon": -122.44804,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D25131&outFields=%2A&f=html",
+   "matched": "Spanaway Lake (Pierce County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
+  "stillaguamish-river": {
+   "lat": 48.23843,
+   "lon": -122.3771,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1508743",
+   "matched": "Stillaguamish River, GNIS feature 1508743 (Snohomish County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "wind-river": {
+   "lat": 45.71317,
+   "lon": -121.79369,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1533062",
+   "matched": "Wind River, GNIS feature 1533062 (Skamania County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  }
+ }
+}

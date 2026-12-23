@@ -34,8 +34,12 @@ jobs:
         run: python3 scripts/fetch_live_obs.py
       - name: Refresh NOAA tide and current predictions (fail-closed)
         run: python3 scripts/fetch_predictions.py
+      - name: Build river and lake run calendars (drops bad runs, never blocks)
+        run: python3 scripts/build_waters.py
       - name: Refresh WDFW lake stocking (fish plants, fail-closed)
         run: python3 scripts/fetch_stocking.py
+      - name: Refresh WDFW Puget Sound creel (catch) reports (fail-closed)
+        run: python3 scripts/fetch_creel.py
       - name: Build places (launches, piers, beaches)
         run: python3 scripts/build_places.py
       - name: Build species guides (drops unsourced items, never blocks)

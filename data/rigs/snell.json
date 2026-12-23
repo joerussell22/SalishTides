@@ -1,0 +1,86 @@
+{
+  "id": "snell",
+  "kind": "knot",
+  "name": "Snell knot",
+  "for": [
+    "chinook",
+    "coho",
+    "steelhead",
+    "chum",
+    "pink"
+  ],
+  "water": [
+    "river",
+    "salt"
+  ],
+  "level": "intermediate",
+  "one_line": "Ties line along the hook shank instead of to the eye, so a tug pulls the point straight into the fish. Used on bait and egg hooks.",
+  "parts": [
+    {
+      "name": "Shank",
+      "note": "straight part of the hook"
+    },
+    {
+      "name": "Wraps",
+      "note": "7–8 turns around the shank and line"
+    },
+    {
+      "name": "Point side",
+      "note": "the line should come out the eye on this side"
+    },
+    {
+      "name": "Standing line",
+      "note": "goes to your leader"
+    }
+  ],
+  "diagram": "rigs/snell.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Push about 8 inches of line through the eye from the point side and lay the tag along the shank toward the bend.",
+      "svg": "rigs/snell-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Bring the tag back toward the eye to make a loop alongside the shank.",
+      "svg": "rigs/snell-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Wrap the tag around the shank and both lines 7 times, working toward the eye and through the loop.",
+      "svg": "rigs/snell-3.svg"
+    },
+    {
+      "n": 4,
+      "text": "Hold the wraps, pull the tag to snug them, then pull the standing line hard. Trim. The line should come out of the eye on the point side.",
+      "svg": "rigs/snell-4.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "Hold the turns under your fingers while you tighten so they bed down neatly side by side.",
+      "source": 1
+    },
+    {
+      "text": "The snell keeps the line in line with the shank, which is why salmon and steelhead bait anglers like it.",
+      "source": 1
+    },
+    {
+      "text": "Animated Knots shows another way: pass the line through the eye twice and wrap that loop around the shank 7–8 times. Both work.",
+      "source": 1
+    }
+  ],
+  "knots": [
+    "snell-tandem",
+    "egg-loop"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Animated Knots: Snell knot",
+      "url": "https://www.animatedknots.com/snell-knot",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

@@ -1,0 +1,533 @@
+// SalishTides Rivers & Lakes: a run calendar for every river and lake in
+// ./data/waters.json (built by scripts/build_waters.py from data/waters/*.json).
+// Same visual language as the salt-water Run Calendar (runs.js): 12-month
+// lanes, brighter = more fish, a glowing today line, hatched odd-year runs.
+//  - "Rivers & Lakes" button in the Run Calendar header and the Layers panel
+//  - a searchable list grouped by area, with an "In now" summary per water
+//  - one calendar sheet per water: lanes, per-run notes and sources, the WDFW
+//    note, and "Recently stocked" when WDFW planted fish there (stocking.json)
+//  - map pills (Layers: "Rivers & lakes", off by default) for waters with an
+//    official position (WDFW lake points / USGS GNIS river mouths); tapping
+//    one opens the shared spot card with the calendar inside
+//  - follows the app-wide species filter ('salish:species' event)
+// Exports window.SalishWaters.
+(function () {
+  "use strict";
+  var DATA = "./data/waters.json", STOCK = "./data/stocking.json";
+  var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var OP = { 1: 0.38, 2: 0.68, 3: 1 };
+  // Salmon colors come from runs.js so both calendars match; fresh-water species added here.
+  var SPECIES = [
+    { id: "chinook", name: "Chinook", also: "king", color: "#F2B35B" },
+    { id: "coho", name: "Coho", also: "silver", color: "#62C6EA" },
+    { id: "pink", name: "Pink", also: "humpy", color: "#F38DB5" },
+    { id: "chum", name: "Chum", also: "dog", color: "#A3D97E" },
+    { id: "sockeye", name: "Sockeye", also: "red", color: "#F26A5E" },
+    { id: "steelhead", name: "Steelhead", also: "sea-run rainbow", color: "#8FB4FF" },
+    { id: "kokanee", name: "Kokanee", also: "landlocked sockeye", color: "#FF8A4C" },
+    { id: "trout", name: "Trout", also: "rainbow · cutthroat", color: "#5ED6C0" },
+    { id: "lake-trout", name: "Lake trout", also: "mackinaw", color: "#C7B27A" },
+    { id: "walleye", name: "Walleye", also: "", color: "#D9E35A" },
+    { id: "bass", name: "Bass", also: "smallmouth · largemouth", color: "#4FA36B" },
+    { id: "tiger-muskie", name: "Tiger muskie", also: "", color: "#C58CFF" },
+    { id: "perch", name: "Perch", also: "yellow perch", color: "#FFD23F" },
+    { id: "sturgeon", name: "Sturgeon", also: "white sturgeon", color: "#9AA7B4" }
+  ];
+  var RC = (window.SalishRuns && window.SalishRuns.colors) || {};
+  var COLOR = {}, SP = {};
+  SPECIES.forEach(function (s) {
+    if (RC[s.id]) s.color = RC[s.id]; else RC[s.id] = s.color; // share the new colors back
+    COLOR[s.id] = s.color; SP[s.id] = s;
+  });
+  var data = null, stock = null, panel = null, lastFocus = null, query = "", filter = "all", markers = [];
+  var tapLayers = window.SalishTapLayers = window.SalishTapLayers || [];
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
+  function pacificNow() {
+    var p = new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "numeric", day: "numeric" }).split("/");
+    return { m: +p[0], d: +p[1], y: +p[2] };
+  }
+  function strengthIn(run, m) {
+    for (var i = 0; i < run.months.length; i++) if (run.months[i].m === m) return run.months[i].s;
+    return 0;
+  }
+  function rgb(hex) { var v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].join(","); }
+  function todayPct() {
+    var n = pacificNow(), dim = new Date(n.y, n.m, 0).getDate();
+    return ((n.m - 1) + (n.d - 0.5) / dim) / 12 * 100;
+  }
+  function byId(id) { if (data) for (var i = 0; i < data.waters.length; i++) if (data.waters[i].id === id) return data.waters[i]; return null; }
+  function runById(w, id) { for (var i = 0; i < w.runs.length; i++) if (w.runs[i].id === id) return w.runs[i]; return null; }
+
+  // Runs in now for one water (odd-year runs drop out in even years).
+  function inNow(w) {
+    var n = pacificNow();
+    return w.runs.filter(function (r) { return strengthIn(r, n.m) > 0 && !(r.odd_years_only && n.y % 2 === 0); })
+      .map(function (r) { return { run: r, s: strengthIn(r, n.m) }; })
+      .sort(function (a, b) { return b.s - a.s; });
+  }
+  function useFilter(w) { return filter !== "all" && w.species.indexOf(filter) >= 0; }
+
+  // ---- calendar markup (same classes and math as runs.js) ----
+  function segments(run) {
+    var out = [], cur = null;
+    for (var m = 1; m <= 12; m++) {
+      var s = strengthIn(run, m);
+      if (s && cur && cur.end === m - 1) { cur.end = m; cur.s.push(s); }
+      else if (s) { cur = { start: m, end: m, s: [s] }; out.push(cur); }
+    }
+    if (out.length > 1 && out[0].start === 1 && out[out.length - 1].end === 12) { out[0].wl = true; out[out.length - 1].wr = true; }
+    return out;
+  }
+  function barStyle(seg, color) {
+    var n = seg.s.length, stops = seg.s.map(function (s, i) {
+      return "rgba(" + rgb(color) + "," + OP[s] + ") " + ((i + 0.5) / n * 100).toFixed(1) + "%";
+    });
+    if (n === 1) stops = [stops[0].replace(/ [\d.]+%$/, " 0%"), stops[0].replace(/ [\d.]+%$/, " 100%")];
+    return "left:" + ((seg.start - 1) / 12 * 100).toFixed(3) + "%;width:" + (n / 12 * 100).toFixed(3) + "%;background:linear-gradient(90deg," + stops.join(",") + ")";
+  }
+  function lanesHTML(w, ids) {
+    var even = pacificNow().y % 2 === 0, k = 0;
+    return SPECIES.filter(function (sp) { return ids.indexOf(sp.id) >= 0; }).map(function (sp) {
+      var runs = w.runs.filter(function (r) { return r.species === sp.id; });
+      return '<div class="rc-lane" style="--c:' + sp.color + '">' +
+        '<div class="rc-sp"><i></i><b>' + esc(sp.name) + "</b><span>" + esc(sp.also) + "</span></div>" +
+        runs.map(function (r) {
+          var off = r.odd_years_only && even;
+          return '<div class="rc-row' + (off ? " off" : "") + '">' +
+            '<button type="button" class="rc-name" data-wrun="' + esc(r.id) + '"><span>' + esc(r.name) + "</span>" + (r.odd_years_only ? '<em class="rc-odd">odd yrs</em>' : "") + "</button>" +
+            '<div class="rc-track">' + segments(r).map(function (seg) {
+              return '<button type="button" class="rc-bar' + (r.odd_years_only ? " odd" : "") + (seg.wl ? " wl" : "") + (seg.wr ? " wr" : "") + '" data-wrun="' + esc(r.id) + '" style="' + barStyle(seg, sp.color) + ";--i:" + (k++) + '" aria-label="' +
+                esc(r.name + ", " + MON[seg.start - 1] + (seg.end > seg.start ? " to " + MON[seg.end - 1] : "")) + '"></button>';
+            }).join("") + "</div></div>";
+        }).join("") + "</div>";
+    }).join("");
+  }
+  function monthsRow() {
+    var n = pacificNow();
+    return MON.map(function (m, i) { return "<span" + (i === n.m - 1 ? ' class="cur"' : "") + ">" + m.charAt(0) + "<small>" + m.slice(1) + "</small></span>"; }).join("");
+  }
+  function todayLine() {
+    var tp = todayPct();
+    return '<div class="rc-todaywrap"><div class="rc-today' + (tp > 88 ? " end" : tp < 8 ? " start" : "") + '" style="left:' + tp.toFixed(2) + '%"><span>Today</span></div></div>';
+  }
+  function chipsHTML(w, max) {
+    var now = inNow(w), n = pacificNow();
+    if (useFilter(w)) now = now.filter(function (x) { return x.run.species === filter; });
+    if (!now.length) return '<span class="rc-none">Nothing listed for ' + MONTH_NAMES[n.m - 1] + (useFilter(w) ? " (" + esc(SP[filter].name.toLowerCase()) + ")" : "") + ".</span>";
+    var more = max && now.length > max ? now.length - max : 0;
+    return now.slice(0, max || now.length).map(function (x) {
+      return '<button type="button" class="rc-chip" data-wrun="' + esc(x.run.id) + '" data-water="' + esc(w.id) + '" style="--c:' + COLOR[x.run.species] + '"><i></i><span>' + esc(x.run.name) + "</span>" + (x.s === 3 ? "<b>peak</b>" : "") + "</button>";
+    }).join("") + (more ? '<span class="wl-more">+' + more + "</span>" : "");
+  }
+  function stripHTML(run) {
+    return '<div class="rs-strip" style="--c:' + COLOR[run.species] + '">' + MON.map(function (m, i) {
+      return '<span class="s' + strengthIn(run, i + 1) + '"><i></i>' + m.charAt(0) + "</span>";
+    }).join("") + "</div>";
+  }
+  function runsDetail(w, ids) {
+    var order = SPECIES.map(function (x) { return x.id; });
+    return w.runs.filter(function (r) { return ids.indexOf(r.species) >= 0; }).map(function (r, i) { return { r: r, i: i }; })
+      .sort(function (a, b) { return order.indexOf(a.r.species) - order.indexOf(b.r.species) || a.i - b.i; }).map(function (x) {
+      var r = x.r, sp = SP[r.species];
+      return '<details class="wr" data-run="' + esc(r.id) + '" style="--c:' + sp.color + '"><summary><span class="rs-sp"><i></i>' + esc(sp.name) + (r.odd_years_only ? " · odd years" : "") + "</span><b>" + esc(r.name) + "</b></summary>" +
+        stripHTML(r) + (r.text ? '<p class="rs-text">' + esc(r.text) + "</p>" : "") +
+        '<ul class="rs-src">' + r.sources.map(function (s) {
+          return '<li><a href="' + esc(safeURL(s.url)) + '" target="_blank" rel="noopener">' + esc(s.title) + "</a><span>" + esc(s.kind === "forum" ? "angler consensus" : s.kind) + "</span></li>";
+        }).join("") + "</ul></details>";
+    }).join("");
+  }
+
+  // ---- stocking match (WDFW fish plants, stocking.json) ----
+  function nameKey(n) {
+    return String(n || "").toUpperCase().replace(/\(.*?\)/g, " ").replace(/'/g, "").replace(/[^A-Z0-9 ]/g, " ")
+      .split(/\s+/).filter(function (x) { return x && x !== "LAKE" && x !== "THE" && x !== "LK" && x !== "RESERVOIR"; }).sort().join(" ");
+  }
+  function countyOf(w) { var m = /([A-Z][A-Za-z ]+?) County/.exec(w.region || ""); return m ? m[1].trim().toUpperCase() : null; }
+  function stockFor(w) {
+    if (!stock || w.type !== "lake") return null;
+    var k = nameKey(w.name), c = countyOf(w);
+    var hits = stock.waters.filter(function (s) {
+      return s.kind === "lake" && (s.water_id === w.id || (nameKey(s.name) === k && (!c || !s.county || s.county.toUpperCase() === c)));
+    });
+    if (!hits.length) return null;
+    var plants = [];
+    hits.forEach(function (h) { h.plants.forEach(function (p) { plants.push(p); }); });
+    plants.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    return { plants: plants, report: safeURL(stock.report_url), since: stock.since };
+  }
+  function daysAgo(iso) {
+    var t = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }).split("-"), p = iso.split("-");
+    return Math.max(0, Math.round((Date.UTC(+t[0], +t[1] - 1, +t[2]) - Date.UTC(+p[0], +p[1] - 1, +p[2])) / 86400000));
+  }
+  function agoText(d) { return d === 0 ? "Today" : d === 1 ? "Yesterday" : d + " days ago"; }
+  function shortDate(iso) { var p = iso.split("-"); return MON[+p[1] - 1] + " " + (+p[2]); }
+  function stockHTML(w) {
+    var s = stockFor(w);
+    if (!s) return "";
+    return '<div class="ws"><p class="rs-k">Recently stocked</p><div class="ws-strip">' + s.plants.slice(0, 6).map(function (p) {
+      var d = daysAgo(p.date);
+      return '<div class="ws-ev' + (d <= 14 ? " fresh" : "") + '"><span class="st-ago' + (d <= 14 ? " fresh" : "") + '">' + esc(agoText(d)) + "</span><b>" + Number(p.count).toLocaleString("en-US") + "</b><small>" + esc(p.species || p.species_type) + " · " + esc(shortDate(p.date)) + "</small></div>";
+    }).join("") + "</div>" +
+      '<p class="ws-fine">WDFW fish plants since ' + esc(shortDate(s.since)) + " (preliminary)." + (s.report ? ' <a href="' + esc(s.report) + '" target="_blank" rel="noopener">Stocking report</a>' : "") + "</p></div>";
+  }
+
+  // One water's calendar block (used in the sheet, the map card and stocked-lake cards).
+  function calendarHTML(w, opts) {
+    opts = opts || {};
+    var ids = useFilter(w) ? [filter] : w.species.slice();
+    var n = pacificNow();
+    var oddRuns = w.runs.some(function (r) { return r.odd_years_only; });
+    return '<div class="wc' + (opts.compact ? " wc-in" : "") + '" data-water="' + esc(w.id) + '">' +
+      (opts.compact ? '<p class="wc-h">Run calendar<span>' + esc(w.name) + "</span></p>" : "") +
+      '<div class="rc-now wc-now"><p class="rc-nowlab">In now · ' + MONTH_NAMES[n.m - 1] + '</p><div class="rc-chips">' + chipsHTML(w) + "</div></div>" +
+      (filter !== "all" && !useFilter(w) ? '<p class="wc-nofilter">No ' + esc(SP[filter] ? SP[filter].name.toLowerCase() : filter) + " listed here; showing every run.</p>" : "") +
+      '<div class="rc-cal"><div class="rc-grid"><div class="rc-gutter"></div><div class="rc-months">' + monthsRow() + "</div></div>" +
+      '<div class="rc-body"><div class="rc-lanes grow">' + lanesHTML(w, ids) + "</div>" + todayLine() + "</div></div>" +
+      '<div class="rc-legend"><span><i class="l1"></i>A few</span><span><i class="l2"></i>Running</span><span><i class="l3"></i>Peak</span>' + (oddRuns ? '<span><i class="lo"></i>Odd years only</span>' : "") + "</div>" +
+      (oddRuns && n.y % 2 === 0 ? '<p class="rc-oddnote"><b>Pinks skip even years.</b> Next big pink run: ' + (n.y + 1) + ".</p>" : "") +
+      (opts.noStock ? "" : stockHTML(w)) +
+      '<p class="rs-k">The runs</p><div class="wr-list">' + runsDetail(w, ids) + "</div>" +
+      '<p class="rs-warn">' + esc(w.note) + ' <a href="' + esc(safeURL(w.rules_url) || "https://wdfw.wa.gov/fishing/regulations") + '" target="_blank" rel="noopener">WDFW rules</a></p>' +
+      "</div>";
+  }
+  function openRunIn(root, runId) {
+    var d = root && root.querySelector('details[data-run="' + (window.CSS && CSS.escape ? CSS.escape(runId) : runId) + '"]');
+    if (!d) return;
+    d.open = true;
+    d.classList.remove("flash"); void d.offsetWidth; d.classList.add("flash");
+    d.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  // Bars, names and chips inside any calendar jump to that run's notes.
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest(".wc [data-wrun]");
+    if (!t) return;
+    e.preventDefault();
+    openRunIn(t.closest(".wc"), t.getAttribute("data-wrun"));
+  });
+
+  // ---- groups for the list ----
+  var AREAS = [
+    { name: "North Sound", re: /north puget|north cascades|snohomish county|whatcom|skagit/i },
+    { name: "Central Sound & Seattle", re: /central puget|seattle|eastside|kitsap|king county/i },
+    { name: "South Sound", re: /south puget|south sound|tacoma|pierce|thurston|olympia/i },
+    { name: "Hood Canal", re: /hood canal|mason/i },
+    { name: "Strait & Olympic Coast", re: /strait of juan|north coast|olympic|grays harbor|willapa|coast/i },
+    { name: "Lower Columbia & Gorge", re: /lower columbia|columbia gorge/i },
+    { name: "Southwest Washington", re: /southwest|cowlitz|lewis/i },
+    { name: "East of the Cascades", re: /chelan|grant|columbia|yakima|okanogan|spokane|north central|northeast|central cascades|grand coulee/i }
+  ];
+  function areaOf(w) { for (var i = 0; i < AREAS.length; i++) if (AREAS[i].re.test(w.region)) return AREAS[i].name; return w.region || "Other"; }
+  function matches(w, q) {
+    if (!q) return true;
+    var hay = [w.name, w.region, w.type, w.enters || ""].concat(w.species.map(function (s) { return SP[s] ? SP[s].name + " " + SP[s].also : s; }))
+      .concat(w.runs.map(function (r) { return r.name; })).join(" ").toLowerCase();
+    return q.toLowerCase().split(/\s+/).every(function (t) { return hay.indexOf(t) >= 0; });
+  }
+  function listHTML() {
+    var groups = {}, order = [];
+    data.waters.forEach(function (w) {
+      if (!matches(w, query)) return;
+      if (filter !== "all" && w.species.indexOf(filter) < 0) return;
+      var a = areaOf(w);
+      if (!groups[a]) { groups[a] = []; order.push(a); }
+      groups[a].push(w);
+    });
+    var known = AREAS.map(function (a) { return a.name; });
+    order.sort(function (a, b) { var ia = known.indexOf(a), ib = known.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b); });
+    if (!order.length) return '<p class="wl-empty">No rivers or lakes match' + (query ? " “" + esc(query) + "”" : "") + (filter !== "all" ? " with " + esc(SP[filter].name.toLowerCase()) : "") + ".</p>";
+    return order.map(function (a) {
+      var ws = groups[a].sort(function (x, y) { return (x.type === y.type ? 0 : x.type === "river" ? -1 : 1) || x.name.localeCompare(y.name); });
+      return '<section class="wl-group"><h3>' + esc(a) + "<span>" + ws.length + "</span></h3><ul>" + ws.map(function (w) {
+        var dots = w.species.map(function (s) { return '<i style="--c:' + COLOR[s] + '" title="' + esc(SP[s] ? SP[s].name : s) + '"></i>'; }).join("");
+        return '<li><div class="wl-row" data-water="' + esc(w.id) + '"><button type="button" class="wl-open" data-water="' + esc(w.id) + '" aria-label="Open ' + esc(w.name) + ' run calendar">' +
+          '<span class="wl-ic ' + w.type + '" aria-hidden="true"></span><span class="wl-n"><b>' + esc(w.name) + "</b><small>" + esc(w.region) + '</small></span><span class="wl-dots" aria-hidden="true">' + dots + "</span></button>" +
+          '<div class="rc-chips wl-chips">' + chipsHTML(w, 3) + "</div></div></li>";
+      }).join("") + "</ul></section>";
+    }).join("");
+  }
+  function segHTML() {
+    var have = {};
+    data.waters.forEach(function (w) { w.species.forEach(function (s) { have[s] = 1; }); });
+    return '<button type="button" data-f="all" aria-pressed="' + (filter === "all") + '">All</button>' + SPECIES.filter(function (s) { return have[s.id]; }).map(function (s) {
+      return '<button type="button" data-f="' + s.id + '" style="--c:' + s.color + '" aria-pressed="' + (filter === s.id) + '"><i></i>' + esc(s.name) + "</button>";
+    }).join("");
+  }
+
+  // ---- panel ----
+  function render() {
+    if (!panel) return;
+    var n = pacificNow(), cnt = 0;
+    data.waters.forEach(function (w) { if (inNow(w).length) cnt++; });
+    panel.querySelector(".wl-sum").textContent = data.waters.length + " waters · " + cnt + " with fish in now (" + MONTH_NAMES[n.m - 1] + ")";
+    panel.querySelector(".rc-seg").innerHTML = segHTML();
+    panel.querySelector(".wl-list").innerHTML = listHTML();
+  }
+  function build() {
+    panel = document.createElement("section");
+    panel.id = "waters";
+    panel.className = "rc wl";
+    panel.hidden = true;
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "true");
+    panel.setAttribute("aria-labelledby", "wlTitle");
+    panel.innerHTML =
+      '<div class="rc-scroll"><header class="rc-head">' +
+        '<div><p class="rc-eyebrow">Fresh water · Washington</p><h2 id="wlTitle">Rivers &amp; Lakes</h2>' +
+        '<p class="rc-lede">What runs or bites in each river and lake, month by month. Tap a water for its calendar; brighter means more fish.</p></div>' +
+        '<button type="button" class="rc-x wl-close" aria-label="Close rivers and lakes">×</button></header>' +
+      '<label class="wl-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
+        '<input type="search" placeholder="Search rivers, lakes, fish…" aria-label="Search rivers and lakes" autocomplete="off"></label>' +
+      '<div class="rc-seg" role="group" aria-label="Show species"></div>' +
+      '<p class="wl-sum"></p><div class="wl-list"></div>' +
+      '<p class="rc-warn"><b>A run being present doesn\'t mean fishing is open.</b> River and lake rules change often, sometimes mid-season. <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener">Check WDFW rules</a> before every trip.</p>' +
+      '<p class="rc-fine">Run timing from WDFW pages, guides, magazines and angler forums; tap any run for its sources. Map positions: WDFW lake points and USGS GNIS river mouths.</p></div>' +
+      '<div class="rc-sheet wl-sheet" role="region" aria-labelledby="wsTitle" hidden></div>';
+    document.body.appendChild(panel);
+    var input = panel.querySelector("input");
+    input.addEventListener("input", function () { query = input.value.trim(); panel.querySelector(".wl-list").innerHTML = listHTML(); });
+    panel.addEventListener("click", function (e) {
+      var t = e.target.closest("button,a");
+      if (!t || t.tagName === "A") return;
+      if (t.classList.contains("wl-close")) return close();
+      if (t.classList.contains("ws-close")) return closeSheet();
+      if (t.classList.contains("ws-map")) return showOnMap(t.getAttribute("data-water"));
+      if (t.dataset.f) { filter = t.dataset.f; render(); return; }
+      if (t.closest(".wl-sheet")) return; // run links inside the sheet are handled by the .wc delegate
+      var wid = t.getAttribute("data-water");
+      if (wid) { openSheet(wid, t.getAttribute("data-wrun")); }
+    });
+    panel.querySelector(".rc-scroll").addEventListener("click", function (e) {
+      if (panel.classList.contains("sheeted") && !e.target.closest("[data-water]")) closeSheet();
+    });
+  }
+  function sheetHTML(w) {
+    var area = [w.type === "lake" ? "Lake" : "River", w.region].filter(Boolean).join(" · ");
+    return '<div class="grip" aria-hidden="true"></div>' +
+      '<button type="button" class="rc-x rs-close ws-close" aria-label="Close ' + esc(w.name) + '">×</button>' +
+      '<span class="rs-sp ws-type ' + w.type + '"><i></i>' + esc(area) + "</span>" +
+      '<h3 id="wsTitle">' + esc(w.name) + "</h3>" +
+      (w.enters ? '<p class="ws-enters">Enters ' + esc(w.enters) + "</p>" : "") +
+      (w.lat != null ? '<button type="button" class="ws-map" data-water="' + esc(w.id) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#0F141A"/></svg>Show on map</button>' : "") +
+      calendarHTML(w) + coordsNote(w);
+  }
+  function coordsNote(w) {
+    if (w.lat == null) return '<p class="ws-fine">No map position: no single official point was found for this water, so it\'s listed only.</p>';
+    var c = w.coords || {}, u = safeURL(c.url);
+    return '<p class="ws-fine">Map position: ' + esc(c.source || "source data") + (c.point ? " (" + esc(c.point) + ")" : "") + (u ? ' · <a href="' + esc(u) + '" target="_blank" rel="noopener">record</a>' : "") + ".</p>";
+  }
+  function openSheet(id, runId) {
+    var w = byId(id);
+    if (!w) return;
+    if (!panel) build();
+    var sheet = panel.querySelector(".wl-sheet");
+    sheet.style.setProperty("--c", w.type === "lake" ? "#5ED6C0" : "#62C6EA");
+    sheet.innerHTML = sheetHTML(w);
+    sheet.hidden = false;
+    sheet.scrollTop = 0;
+    requestAnimationFrame(function () { sheet.classList.add("open"); panel.classList.add("sheeted"); });
+    sheet.querySelector(".ws-close").focus({ preventScroll: true });
+    if (runId) setTimeout(function () { openRunIn(sheet.querySelector(".wc"), runId); }, 380);
+  }
+  function closeSheet() {
+    var sheet = panel && panel.querySelector(".wl-sheet");
+    if (!sheet || sheet.hidden) return false;
+    sheet.classList.remove("open"); panel.classList.remove("sheeted");
+    setTimeout(function () { if (!sheet.classList.contains("open")) sheet.hidden = true; }, 320);
+    return true;
+  }
+  function open(waterId) {
+    if (!data) return;
+    if (!panel) build();
+    if (panel.hidden) lastFocus = document.activeElement;
+    render();
+    panel.hidden = false;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { panel.classList.add("open"); }); });
+    document.body.classList.add("rc-on");
+    if (waterId) openSheet(waterId); else panel.querySelector(".wl-close").focus({ preventScroll: true });
+  }
+  function close() {
+    if (!panel || panel.hidden) return;
+    closeSheet();
+    panel.classList.remove("open");
+    if (!document.querySelector("#runs.open")) document.body.classList.remove("rc-on");
+    setTimeout(function () { if (!panel.classList.contains("open")) panel.hidden = true; }, 380);
+    if (lastFocus && lastFocus.focus && document.body.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+  }
+  // Escape closes the sheet, then the panel, before runs.js sees it.
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || !panel || panel.hidden) return;
+    e.stopImmediatePropagation();
+    if (!closeSheet()) close();
+  }, true);
+
+  // ---- map: labeled pills + shared card ----
+  function heroURL(lat, lon, half) {
+    var X = lon * 20037508.34 / 180, Y = Math.log(Math.tan((90 + lat) * Math.PI / 360)) * 6378137;
+    var k = 1 / Math.cos(lat * Math.PI / 180), hw = half * k, hh = half / 2 * k;
+    return "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=" +
+      [X - hw, Y - hh, X + hw, Y + hh].map(Math.round).join(",") + "&bboxSR=3857&imageSR=3857&size=800,400&format=jpg&f=image";
+  }
+  function cardHTML(w) {
+    var now = inNow(w), n = pacificNow();
+    var head = now.length ? "In now: " + now.slice(0, 3).map(function (x) { return x.run.name + (x.s === 3 ? " (peak)" : ""); }).join(", ") : "Nothing listed for " + MONTH_NAMES[n.m - 1];
+    return '<div class="hero"><div class="img" style="background-image:url(\'' + heroURL(w.lat, w.lon, w.type === "lake" ? 4000 : 2500) + '\')"></div><div class="shade"></div>' +
+      '<button class="x" aria-label="Close">×</button><span class="pin wpin ' + w.type + '" aria-hidden="true"></span>' +
+      '<div class="title"><span class="chip w-' + w.type + '">' + (w.type === "lake" ? "LAKE" : "RIVER") + "</span><h3>" + esc(w.name) + "</h3></div></div>" +
+      '<div class="body"><div class="big wbig">' + esc(head) + "</div>" +
+      '<div class="sub">' + esc([w.region, w.enters ? "enters " + w.enters : ""].filter(Boolean).join(" · ")) + "</div>" +
+      calendarHTML(w, { compact: true }) +
+      '<div class="pl-links st-links"><a href="https://www.google.com/maps/dir/?api=1&destination=' + w.lat + "," + w.lon + '" target="_blank" rel="noopener">Directions</a></div>' +
+      '<span class="sp" hidden></span>' +
+      '<p class="src">Picture: USGS imagery. ' + coordsNote(w).replace(/^<p class="ws-fine">|<\/p>$/g, "") + "</p></div>";
+  }
+  function openCard(w) {
+    if (!window.SalishOpenCard || w.lat == null) return;
+    window.SalishOpenCard(cardHTML(w), [w.lon, w.lat]);
+  }
+  function showOnMap(id) {
+    var w = byId(id);
+    if (!w) return;
+    close();
+    var rc = document.querySelector("#runs.open");
+    if (rc && window.SalishRuns) window.SalishRuns.close();
+    setLayer(true);
+    setTimeout(function () { openCard(w); }, 200);
+  }
+  function addMarkers(map) {
+    if (markers.length || !window.maplibregl) return;
+    var seen = {};
+    data.waters.forEach(function (w) {
+      if (w.lat == null || w.lon == null) return;
+      var key = w.lat.toFixed(2) + "," + w.lon.toFixed(2), stack = seen[key] = (seen[key] || 0) + 1;
+      var el = document.createElement("button");
+      el.type = "button";
+      el.className = "wpill " + w.type + (inNow(w).length ? " now" : "");
+      el.setAttribute("data-water", w.id);
+      el.setAttribute("aria-label", w.name + (w.type === "lake" ? " (lake)" : " (river)") + " run calendar");
+      el.innerHTML = '<i aria-hidden="true"></i><span>' + esc(w.name) + "</span>";
+      el.addEventListener("click", function (ev) { ev.stopPropagation(); openCard(w); });
+      var m = new maplibregl.Marker({ element: el, anchor: "left", offset: [-8, (stack - 1) * 24] }).setLngLat([w.lon, w.lat]).addTo(map);
+      markers.push(m);
+    });
+    var zoomed = function () { var z = map.getZoom(); markers.forEach(function (m) { m.getElement().classList.toggle("dot", z < 8.3); }); };
+    map.on("zoomend", zoomed); zoomed();
+    paintMarkers();
+    setLayer(document.getElementById("wLayer") ? document.getElementById("wLayer").checked : false);
+  }
+  function paintMarkers() {
+    markers.forEach(function (m) {
+      var el = m.getElement(), w = byId(el.getAttribute("data-water"));
+      el.classList.toggle("faded", !!(w && filter !== "all" && w.species.indexOf(filter) < 0));
+    });
+  }
+  function setLayer(on) {
+    var box = document.getElementById("wLayer");
+    if (box) box.checked = !!on;
+    markers.forEach(function (m) { m.getElement().style.display = on ? "" : "none"; });
+  }
+
+  // ---- entry points: Layers panel + Run Calendar header ----
+  function addPanelEntry() {
+    var lp = document.getElementById("layers");
+    if (!lp || document.getElementById("wLayer")) return;
+    var wrap = document.createElement("div");
+    wrap.className = "w-group";
+    wrap.innerHTML = '<label><input type="checkbox" id="wLayer"> Rivers &amp; lakes</label>' +
+      '<button type="button" id="wListBtn" class="w-listbtn" disabled>Rivers &amp; Lakes calendars <span class="w-count">…</span></button>';
+    var st = lp.querySelector(".st-group");
+    if (st) st.appendChild(wrap);
+    else {
+      var groups = lp.querySelectorAll("p.group"), anchor = null;
+      for (var i = 0; i < groups.length; i++) if (/coming next/i.test(groups[i].textContent)) anchor = groups[i];
+      var h = document.createElement("p"); h.className = "group"; h.textContent = "Fresh water";
+      wrap.insertBefore(h, wrap.firstChild);
+      if (anchor) lp.insertBefore(wrap, anchor); else lp.appendChild(wrap);
+    }
+    document.getElementById("wLayer").addEventListener("change", function (e) { setLayer(e.target.checked); });
+    document.getElementById("wListBtn").addEventListener("click", function () {
+      var lb = document.getElementById("layersBtn");
+      lp.hidden = true; if (lb) lb.setAttribute("aria-expanded", "false");
+      open();
+    });
+  }
+  function addRunsEntry() {
+    var head = document.querySelector("#runs .rc-head > div");
+    if (!head || head.querySelector(".rc-wbtn")) return;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "rc-wbtn";
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c2.5-2 4.5-2 7 0s4.5 2 7 0 3.5-1.5 4-1.5M3 10c2.5-2 4.5-2 7 0s4.5 2 7 0 3.5-1.5 4-1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Rivers &amp; Lakes<span>' + (data ? data.waters.length : "") + "</span>";
+    b.addEventListener("click", function (e) { e.stopPropagation(); open(); });
+    head.appendChild(b);
+  }
+  if (window.MutationObserver) new MutationObserver(function () { if (data) addRunsEntry(); }).observe(document.body, { childList: true });
+
+  // ---- species filter shared with the rest of the app ----
+  window.addEventListener("salish:species", function (e) {
+    var id = e.detail && e.detail.id;
+    filter = id && SP[id] ? id : "all";
+    if (panel && !panel.hidden) {
+      render();
+      var sheet = panel.querySelector(".wl-sheet");
+      if (sheet && !sheet.hidden) { var wc = sheet.querySelector(".wc"); if (wc) openSheet(wc.getAttribute("data-water")); }
+    }
+    paintMarkers();
+  });
+
+  // ---- hook for stocking.js: append a lake's calendar to its stocked-lake card ----
+  function forLake(name, county) {
+    if (!data) return null;
+    var k = nameKey(name), c = county ? String(county).toUpperCase() : null, hits = data.waters.filter(function (w) {
+      var wc = countyOf(w);
+      return w.type === "lake" && nameKey(w.name) === k && (!c || !wc || wc === c);
+    });
+    return hits.length === 1 ? hits[0] : null;
+  }
+  function appendTo(cardEl, stocked) {
+    if (!cardEl || !stocked) return false;
+    var w = (stocked.water_id && byId(stocked.water_id)) || forLake(stocked.name, stocked.county);
+    var body = cardEl.querySelector(".body");
+    if (!w || !body || body.querySelector(".wc")) return false;
+    var div = document.createElement("div");
+    div.innerHTML = calendarHTML(w, { compact: true, noStock: true }); // the card already lists plants
+    var before = body.querySelector(".wxcard") || body.querySelector(".sp") || body.querySelector(".src");
+    body.insertBefore(div.firstChild, before);
+    return true;
+  }
+
+  // ---- start ----
+  addPanelEntry();
+  var ready = fetch(DATA, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (d) {
+    if (!d || !Array.isArray(d.waters)) throw new Error("bad waters.json");
+    data = d;
+    try { var sel = window.SalishSpecies && window.SalishSpecies.selected(); if (sel && SP[sel]) filter = sel; } catch (e) { /* species.js missing */ }
+    var lb = document.getElementById("wListBtn");
+    if (lb) { lb.disabled = false; lb.querySelector(".w-count").textContent = String(d.waters.length); }
+    addRunsEntry();
+    return d;
+  }).catch(function () {
+    var lb = document.getElementById("wListBtn"), c = document.getElementById("wLayer");
+    if (lb) { lb.disabled = true; lb.querySelector(".w-count").textContent = "unavailable"; }
+    if (c) c.disabled = true;
+    return null;
+  });
+  fetch(STOCK, { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (d && d.status === "ok" && Array.isArray(d.waters)) stock = d;
+  }).catch(function () { /* stocking strip just stays off */ });
+  function start() { ready.then(function (d) { if (d && window.SalishMap) addMarkers(window.SalishMap); }); }
+  if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
+
+  window.SalishWaters = {
+    ready: ready, open: open, close: close,
+    openWater: function (id) { open(id); },
+    openCard: function (id) { var w = byId(id); if (w) openCard(w); },
+    show: setLayer,
+    waters: function () { return data ? data.waters.slice() : []; },
+    inNow: function (id) { var w = byId(id); return w ? inNow(w).map(function (x) { return { id: x.run.id, species: x.run.species, name: x.run.name, strength: x.s }; }) : []; },
+    calendarHTML: function (id) { var w = byId(id); return w ? calendarHTML(w, { compact: true }) : ""; },
+    forLake: forLake, appendTo: appendTo, colors: COLOR
+  };
+})();

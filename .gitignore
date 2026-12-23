@@ -12,3 +12,5 @@ __pycache__/
 site/data/live_obs.json
 site/data/predictions.json
 site/data/stocking.json
+site/data/creel.json
+shots/

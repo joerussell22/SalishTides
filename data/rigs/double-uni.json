@@ -1,0 +1,98 @@
+{
+  "id": "double-uni",
+  "kind": "knot",
+  "name": "Double uni knot (line to line)",
+  "for": [
+    "coho",
+    "chinook",
+    "pink",
+    "trout",
+    "kokanee",
+    "steelhead"
+  ],
+  "water": [
+    "lake",
+    "river",
+    "salt"
+  ],
+  "level": "beginner",
+  "one_line": "Joins two lines, like braid main line to a mono or fluorocarbon leader, with two uni knots that slide together.",
+  "parts": [
+    {
+      "name": "Main line",
+      "note": "line from your reel"
+    },
+    {
+      "name": "Leader",
+      "note": "the line that goes to your hook or lure"
+    },
+    {
+      "name": "Two uni knots",
+      "note": "one tied with each tag, around both lines"
+    }
+  ],
+  "diagram": "rigs/double-uni.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Lay the two line ends side by side so they overlap about 6 inches.",
+      "svg": "rigs/double-uni-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "With the main-line tag, tie a uni knot around both lines (5 turns in mono, 8–10 in braid). Snug it.",
+      "svg": "rigs/double-uni-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "With the leader tag, tie a second uni knot around both lines, facing the other way. Snug it.",
+      "svg": "rigs/double-uni-3.svg"
+    },
+    {
+      "n": 4,
+      "text": "Wet both, pull the two standing lines apart so the knots slide together and lock. Trim both tags.",
+      "svg": "rigs/double-uni-4.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "Wrap braid about 10 times and mono or fluoro about 5 times.",
+      "source": 1
+    },
+    {
+      "text": "Tie the two uni knots facing opposite directions and leave plenty of tag on each line.",
+      "source": 2
+    },
+    {
+      "text": "Pull hard on both standing lines before you fish it. Most failures are knots that slip.",
+      "source": 3
+    }
+  ],
+  "knots": [
+    "uni",
+    "albright"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Salt Strong: Uni and double uni knot with braid and fluoro",
+      "url": "https://www.saltstrong.com/?p=16702",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Take Me Fishing: Line joining knots",
+      "url": "https://takemefishing.org/how-to-fish/how-tie-fishing-knots/line-joining-knots",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "ODFW: Tying better knots",
+      "url": "https://myodfw.com/articles/tying-better-knots",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

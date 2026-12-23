@@ -18,7 +18,7 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
   function num(n) { return Number(n).toLocaleString("en-US"); }
-  function todayPT() { return new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }); }
+  function todayPT() { return new Date(window.SalishTime ? window.SalishTime.now() : Date.now()).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }); }
   function dayNum(iso) { var p = iso.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000; }
   function daysAgo(iso) { return Math.max(0, Math.round(dayNum(todayPT()) - dayNum(iso))); }
   function agoText(d) { return d === 0 ? "Today" : d === 1 ? "Yesterday" : d + " days ago"; }
@@ -74,6 +74,7 @@
     if (!open) return;
     closeList();
     open(cardHTML(w), w.lat != null ? [w.lon, w.lat] : null);
+    if (window.SalishWaters) window.SalishWaters.appendTo(document.getElementById("card"), w); // waters.js: the lake's run calendar
   }
 
   // ---- map layer ----
@@ -228,5 +229,26 @@
   });
   function start() { loaded.then(function (d) { if (d && window.SalishMap) addLayer(window.SalishMap); }); }
   if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
-  window.SalishStocking = { open: openList, close: closeList, show: function (on) { var c = document.getElementById("stLayer"); if (c) c.checked = on !== false; setVisible(on !== false); } };
+  // Time machine: "days ago" and the 14-day glow follow the viewed day.
+  if (window.SalishTime) window.SalishTime.onChange(function () {
+    var map = window.SalishMap, src = map && data && map.getSource("st-lakes");
+    if (src) src.setData({ type: "FeatureCollection", features: features() });
+    var cnt = document.querySelector("#stListBtn .st-count");
+    if (cnt && data) cnt.textContent = String(data.waters.filter(function (w) { return recentPlants(w, 7).length; }).length);
+    if (list && !list.hidden) paintList();
+  });
+  // For today.js: waters planted within the last `days` of the viewed day, freshest first.
+  function recent(days) {
+    if (!data) return [];
+    return data.waters.map(function (w) { return { w: w, ps: recentPlants(w, days).filter(function (p) { return dayNum(p.date) <= dayNum(todayPT()); }) }; })
+      .filter(function (r) { return r.ps.length; })
+      .map(function (r) {
+        var fish = r.ps.reduce(function (a, p) { return a + p.count; }, 0), sp = {};
+        r.ps.forEach(function (p) { sp[p.species || p.species_type] = 1; });
+        return { id: r.w.id, name: r.w.name, county: r.w.county, lat: r.w.lat, lon: r.w.lon, last: r.ps[0].date, ago: daysAgo(r.ps[0].date), fish: fish, species: Object.keys(sp) };
+      })
+      .sort(function (a, b) { return a.ago - b.ago || b.fish - a.fish; });
+  }
+  window.SalishStocking = {
+    ready: loaded, recent: recent, openWater: function (id) { var w = data && byId(id); if (w) openWater(w); }, open: openList, close: closeList, show: function (on) { var c = document.getElementById("stLayer"); if (c) c.checked = on !== false; setVisible(on !== false); } };
 })();

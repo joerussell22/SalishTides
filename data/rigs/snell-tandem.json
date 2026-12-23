@@ -1,0 +1,99 @@
+{
+  "id": "snell-tandem",
+  "kind": "knot",
+  "name": "Two-hook snell (mooching leader)",
+  "for": [
+    "chinook",
+    "coho"
+  ],
+  "water": [
+    "salt"
+  ],
+  "level": "intermediate",
+  "one_line": "Two snelled hooks on one leader for plug-cut or whole herring when mooching or trolling bait for salmon.",
+  "parts": [
+    {
+      "name": "Trailing hook",
+      "note": "smaller hook at the end of the leader (about 3/0 for 5–6 in herring)"
+    },
+    {
+      "name": "Front hook",
+      "note": "bigger hook nearer the rod (about 4/0)"
+    },
+    {
+      "name": "Gap",
+      "note": "space between hooks, set to fit your herring"
+    },
+    {
+      "name": "Leader",
+      "note": "to the swivel or mooching sinker"
+    }
+  ],
+  "diagram": "rigs/snell-tandem.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Snell the trailing (smaller) hook at the end of your leader.",
+      "svg": "rigs/snell-tandem-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Pass the long end of the leader through the front hook's eye twice, leaving a loop hanging under the shank.",
+      "svg": "rigs/snell-tandem-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Wrap that loop around the shank and line 7 times, working from the eye toward the bend, then pull the rod end to close it.",
+      "svg": "rigs/snell-tandem-3.svg"
+    },
+    {
+      "n": 4,
+      "text": "Before the final pull, slide the front hook to set the gap so both hooks sit in your herring. Pull tight.",
+      "svg": "rigs/snell-tandem-4.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "WDFW suggests a 4/0 hook closest to the rod and a 3/0 farther away for 5–6 inch 'green pack' herring. Match hook size to bait size.",
+      "source": 1
+    },
+    {
+      "text": "WDFW lists main line of 10–20 lb and leaders of 8–15 lb for mooching; some Puget Sound moochers use heavier 20–30 lb leaders because salmon aren't line shy.",
+      "source": 1
+    },
+    {
+      "text": "A 5–6 foot leader handles well on an 8-foot rod.",
+      "source": 2
+    },
+    {
+      "text": "Washington salmon rules generally require barbless hooks. Pinch barbs flat and check the current rules for your area.",
+      "source": 2
+    }
+  ],
+  "knots": [
+    "snell"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW: Salmon fishing basics, drift fishing and mooching",
+      "url": "https://wdfw.wa.gov/node/22027",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Riptidefish: Master the art of mooching for salmon",
+      "url": "https://riptidefish.com/master-the-art-of-mooching-for-salmon/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Animated Knots: Snell knot",
+      "url": "https://www.animatedknots.com/snell-knot",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

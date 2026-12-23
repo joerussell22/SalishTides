@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Fetch NOAA CO-OPS predictions and write site/data/predictions.json.
 
-- Slack / max current events (next 7 days) for each station in
+- Slack / max current events (next 14 days, EVENT_DAYS) for each station in
   data/current_stations.csv, each slack labelled "before flood" or
   "before ebb" from the event that follows it.
-- High/low tides (next 7 days) for Seattle, 9447130, in feet MLLW.
+- High/low tides (next 14 days) for Seattle, 9447130, in feet MLLW.
+- 30-minute series (current speed, tide height) cover only the next 36 h;
+  the app draws later days from the event times (and says the shape between
+  NOAA times is approximate).
 
 Times are local (Pacific) as NOAA returns them with time_zone=lst_ldt,
 and are stored with an explicit -08:00/-07:00 offset worked out by
@@ -25,6 +28,7 @@ OUT = os.path.join(ROOT, "site", "data", "predictions.json")
 API = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter"
 UA = "SalishTides/0.1 (github.com/joerussell22/SalishTides)"
 TIDE_STATION = ("9447130", "Seattle")
+EVENT_DAYS = 14  # the app's time machine scrubs today ... +13 days
 
 
 def get(params):
@@ -44,7 +48,7 @@ def iso_utc(s):
 
 def currents(station_id, begin):
     data, url = get({"station": station_id, "product": "currents_predictions", "begin_date": begin,
-                     "range": 24 * 7, "interval": "MAX_SLACK"})
+                     "range": 24 * EVENT_DAYS, "interval": "MAX_SLACK"})
     cps = data["current_predictions"]["cp"]
     events = []
     for i, cp in enumerate(cps):
@@ -74,7 +78,7 @@ def tide_series(station_id, begin):
 
 def tides(station_id, begin):
     data, url = get({"station": station_id, "product": "predictions", "begin_date": begin,
-                     "range": 24 * 7, "datum": "MLLW", "interval": "hilo"})
+                     "range": 24 * EVENT_DAYS, "datum": "MLLW", "interval": "hilo"})
     evs = [{"time_utc": iso_utc(p["t"]), "type": "high" if p["type"] == "H" else "low", "height_ft_mllw": float(p["v"])}
            for p in data["predictions"]]
     return {"status": "ok", "datum": "MLLW", "events": evs, "series_ft": tide_series(station_id, begin), "source_url": url}
@@ -84,6 +88,7 @@ def main():
     now = dt.datetime.now(dt.timezone.utc)
     begin = (now - dt.timedelta(hours=3)).strftime("%Y%m%d %H:%M")
     out = {"generated_utc": now.isoformat().replace("+00:00", "Z"), "note": "NOAA predictions, not observations",
+           "event_days": EVENT_DAYS, "series_hours": 36,
            "currents": {}, "tides": {}}
     with open(STATIONS, newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))

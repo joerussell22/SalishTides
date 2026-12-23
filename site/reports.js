@@ -1,0 +1,258 @@
+// SalishTides latest catch reports. Reads ./data/creel.json (built by
+// scripts/fetch_creel.py from WDFW's "Puget Sound Creel Reports" dataset on
+// data.wa.gov, last 60 days) and adds:
+//  - a "Latest catch reports" button in the bottom sheet that opens a list,
+//    newest first, one card per ramp/shore site, day and area fished: fish per
+//    angler and per interview (boat or shore angler) worked out from the row,
+//    and species chips. Filter by marine area, species and 7/14/60 days. The
+//    species filter follows the app-wide 'salish:species' event.
+//  - a "Recent catch at this ramp" strip in a place card, only when the card's
+//    place is one fetch_creel.py tied to a WDFW creel site by a hand-checked
+//    table (same name and position); anything else gets no strip.
+//  - window.SalishReports.hot(days): catch per angler by area and species for
+//    the last N days, for the Home "What's hot" view.
+// WDFW samples a subset of anglers: these are samples, not total catch.
+(function () {
+  "use strict";
+  var DATA = "./data/creel.json";
+  var SP = {
+    chinook: { label: "Chinook", color: "#8FB8DE" }, coho: { label: "Coho", color: "#C9D6E3" },
+    pink: { label: "Pink", color: "#E9A6B8" }, chum: { label: "Chum", color: "#B7A6E0" },
+    sockeye: { label: "Sockeye", color: "#E0715F" }, cutthroat: { label: "Cutthroat", color: "#E6C27A" },
+    halibut: { label: "Halibut", color: "#D8C08A" }, lingcod: { label: "Lingcod", color: "#7FC79A" }
+  };
+  var AREA = { "5": "Sekiu", "6": "E. Strait", "7": "San Juans", "8-1": "Skagit Bay", "8-2": "Port Susan–Everett", "9": "Admiralty Inlet",
+    "10": "Seattle–Bremerton", "11": "Tacoma–Vashon", "12": "Hood Canal", "13": "South Puget Sound" };
+  var data = null, list = null, range = 14, area = "all", species = "all", lastFocus = null;
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
+  function todayPT() { return new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }); }
+  function dayNum(iso) { var p = iso.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000; }
+  function daysAgo(iso) { return Math.max(0, Math.round(dayNum(todayPT()) - dayNum(iso))); }
+  function agoText(d) { return d === 0 ? "Today" : d === 1 ? "Yesterday" : d + " days ago"; }
+  function niceDate(iso) {
+    var p = iso.split("-");
+    return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
+  }
+  function rate(fish, n) { if (!n) return "–"; var r = fish / n; return r === 0 ? "0" : r < 0.1 ? r.toFixed(2) : r.toFixed(r < 10 ? 1 : 0); }
+  function siteName(code) { var s = data.sites[code]; return s ? s.name : code; }
+  function shortName(n) { return n.replace(/\s*\(.*$/, "").replace(/\s+Rm$/, " Ramp") || n; }
+  function areaKey(r) { return r.area || r.catch_area || "?"; }
+  function areaLabel(a) { return AREA[a] ? "Area " + a + " · " + AREA[a] : /^(\d{1,2}|8-\d)$/.test(a) ? "Area " + a : "Catch area " + a; }
+  function fishIn(r, sp) {
+    if (sp && sp !== "all") return r.catch[sp] || 0;
+    var t = 0; for (var k in r.catch) t += r.catch[k]; return t;
+  }
+  function chips(c) {
+    var ks = Object.keys(c).filter(function (k) { return c[k] > 0; });
+    if (!ks.length) return '<span class="cr-none">No fish counted</span>';
+    return ks.map(function (k) {
+      var s = SP[k] || { label: k, color: "#AEB9C5" };
+      return '<span class="cr-chip" style="--c:' + s.color + '"><b>' + c[k] + "</b> " + esc(s.label) + "</span>";
+    }).join("");
+  }
+  function inRange(days) { return data.rows.filter(function (r) { return daysAgo(r.date) <= days; }); }
+
+  // ---- hot(): catch per angler by area and species ----
+  function hot(days) {
+    if (!data) return null;
+    days = +days > 0 ? +days : 7;
+    var byArea = {};
+    inRange(days).forEach(function (r) {
+      var a = areaKey(r), g = byArea[a] || (byArea[a] = { area: a, label: areaLabel(a), samples: 0, anglers: 0, interviews: 0, fish: {}, last_date: r.date });
+      g.samples++; g.anglers += r.anglers; g.interviews += r.interviews || 0;
+      if (r.date > g.last_date) g.last_date = r.date;
+      for (var k in r.catch) g.fish[k] = (g.fish[k] || 0) + r.catch[k];
+    });
+    var areas = Object.keys(byArea).map(function (a) {
+      var g = byArea[a]; g.per_angler = {};
+      data.species.forEach(function (s) { g.per_angler[s] = g.anglers ? +((g.fish[s] || 0) / g.anglers).toFixed(3) : 0; });
+      return g;
+    }).sort(function (x, y) { return y.anglers - x.anglers; });
+    var top = [];
+    areas.forEach(function (g) {
+      data.species.forEach(function (s) {
+        if (g.fish[s]) top.push({ area: g.area, label: g.label, species: s, fish: g.fish[s], anglers: g.anglers, per_angler: g.per_angler[s], last_date: g.last_date });
+      });
+    });
+    top.sort(function (x, y) { return y.per_angler - x.per_angler || y.fish - x.fish; });
+    return { days: days, today: todayPT(), generated_utc: data.generated_utc, latest_date: data.latest_date || null,
+      source_url: data.source_url, note: data.note, areas: areas, top: top };
+  }
+
+  // ---- list ----
+  function areasPresent() {
+    var seen = {};
+    data.rows.forEach(function (r) { seen[areaKey(r)] = 1; });
+    return Object.keys(seen).sort(function (a, b) { return parseFloat(a) - parseFloat(b) || (a < b ? -1 : 1); });
+  }
+  function paintList() {
+    var rows = inRange(range).filter(function (r) { return area === "all" || areaKey(r) === area; });
+    var anglers = 0, fish = 0;
+    rows.forEach(function (r) { anglers += r.anglers; fish += fishIn(r, species); });
+    var shown = species === "all" ? rows : rows.filter(function (r) { return fishIn(r, species) > 0; });
+    var spl = species === "all" ? "fish" : (SP[species] ? SP[species].label : species);
+    list.querySelector(".cr-sum").innerHTML = rows.length ?
+      "<b>" + fish + "</b> " + esc(spl) + " from <b>" + anglers + "</b> anglers sampled · <b>" + rate(fish, anglers) + "</b> per angler" : "";
+    var html = "", day = "";
+    shown.forEach(function (r) {
+      if (r.date !== day) {
+        day = r.date;
+        html += '<li class="cr-day"><b>' + esc(niceDate(r.date)) + "</b><span>" + esc(agoText(daysAgo(r.date))) + "</span></li>";
+      }
+      var n = siteName(r.site), sn = shortName(n), f = fishIn(r, species), all = fishIn(r, "all");
+      html += '<li class="cr-rep"><div class="cr-top"><div class="cr-name"><b>' + esc(sn) + "</b>" +
+        (sn !== n ? '<small title="' + esc(n) + '">' + esc(n.slice(sn.length).replace(/^\s*\(|\)\s*$/g, "")) + "</small>" : "") + "</div>" +
+        '<div class="cr-rate"><b>' + rate(f, r.anglers) + "</b><small>" + esc(species === "all" ? "fish" : spl) + "/angler</small></div></div>" +
+        '<div class="cr-meta"><span class="cr-area">' + esc(areaLabel(areaKey(r))) + "</span>" +
+        "<span>" + r.anglers + (r.anglers === 1 ? " angler" : " anglers") + (r.interviews ? " · " + r.interviews + (r.interviews === 1 ? " interview" : " interviews") + " · " + rate(all, r.interviews) + "/boat" : "") + "</span></div>" +
+        '<div class="cr-chips">' + chips(r.catch) + "</div></li>";
+    });
+    list.querySelector(".cr-rows").innerHTML = html || '<li class="cr-empty">' + (rows.length && species !== "all" ?
+      "No " + esc(spl) + " in " + rows.length + " samples" : "No WDFW samples") + " in the last " + range + " days" +
+      (area !== "all" ? " in " + esc(areaLabel(area)) : "") + "." + (data.latest_date ? " Latest sample: " + esc(niceDate(data.latest_date)) + "." : "") + "</li>";
+    list.querySelectorAll(".cr-seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.r === range)); });
+    list.querySelectorAll(".cr-sp button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.s === species)); });
+    var sel = list.querySelector("select"); if (sel.value !== area) sel.value = area;
+  }
+  function buildList() {
+    list = document.createElement("section");
+    list.className = "cr-list"; list.hidden = true;
+    list.setAttribute("role", "dialog"); list.setAttribute("aria-modal", "true"); list.setAttribute("aria-label", "Latest catch reports");
+    var spBtns = ["all"].concat(data.species).map(function (s) {
+      var t = SP[s]; return '<button type="button" data-s="' + s + '"' + (t ? ' style="--c:' + t.color + '"' : "") + ">" + (t ? esc(t.label) : "All") + "</button>";
+    }).join("");
+    list.innerHTML = '<div class="cr-lh"><h2>Latest catch reports</h2><button type="button" class="x cr-x" aria-label="Close">×</button></div>' +
+      '<p class="cr-lead">WDFW creel checks at Puget Sound ramps and shore sites.</p>' +
+      '<div class="cr-ctl"><div class="cr-seg" role="group" aria-label="Time range"><button type="button" data-r="7">7 days</button><button type="button" data-r="14">14 days</button><button type="button" data-r="' + data.days + '">' + data.days + ' days</button></div>' +
+      '<label class="cr-sel"><span>Area</span><select aria-label="Marine area"><option value="all">All areas</option>' +
+      areasPresent().map(function (a) { return '<option value="' + esc(a) + '">' + esc(areaLabel(a)) + "</option>"; }).join("") + "</select></label></div>" +
+      '<div class="cr-sp" role="group" aria-label="Species">' + spBtns + "</div>" +
+      '<p class="cr-sum"></p><ol class="cr-rows"></ol>' +
+      '<p class="cr-fine">' + esc(data.note) + ". Fish per angler = fish counted ÷ anglers interviewed in that sample. WDFW calls this raw data that may change. " +
+      '<a href="' + esc(safeURL(data.source_url)) + '" target="_blank" rel="noopener">WDFW creel reports</a> · ' +
+      '<a href="' + esc(safeURL(data.dataset_url)) + '" target="_blank" rel="noopener">Dataset</a></p>';
+    document.body.appendChild(list);
+    list.querySelector(".cr-x").addEventListener("click", closeList);
+    list.querySelector("select").addEventListener("change", function (e) { area = e.target.value; paintList(); });
+    list.querySelector(".cr-seg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { range = +b.dataset.r; paintList(); } });
+    list.querySelector(".cr-sp").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { species = b.dataset.s; paintList(); } });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && list && !list.hidden) closeList(); });
+  }
+  function openList(opts) {
+    if (!data) return;
+    if (!list) buildList();
+    opts = opts || {};
+    if (opts.area) area = String(opts.area);
+    if (opts.species && (opts.species === "all" || SP[opts.species])) species = opts.species;
+    if (+opts.days > 0) range = +opts.days;
+    var p = document.getElementById("layers"), lb = document.getElementById("layersBtn");
+    if (p && !p.hidden) { p.hidden = true; if (lb) lb.setAttribute("aria-expanded", "false"); }
+    if (window.SalishCloseCard) { var c = document.getElementById("card"); if (c && !c.hidden) window.SalishCloseCard(); }
+    if (window.SalishStocking && window.SalishStocking.close) window.SalishStocking.close();
+    lastFocus = document.activeElement;
+    paintList();
+    list.hidden = false;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { list.classList.add("open"); }); });
+    list.querySelector(".cr-x").focus({ preventScroll: true });
+  }
+  function closeList() {
+    if (!list || list.hidden) return;
+    list.classList.remove("open");
+    setTimeout(function () { if (!list.classList.contains("open")) list.hidden = true; }, 260);
+    if (lastFocus && lastFocus.focus && document.body.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+  }
+
+  // ---- sheet button ----
+  function addButton() {
+    var sheet = document.getElementById("sheet");
+    if (!sheet || document.getElementById("crBtn")) return;
+    var b = document.createElement("button");
+    b.type = "button"; b.id = "crBtn"; b.className = "cr-btn"; b.disabled = true;
+    b.innerHTML = '<span class="cr-bi" aria-hidden="true"></span><span class="cr-bt"><b>Latest catch reports</b><small>Loading…</small></span><span class="cr-chev" aria-hidden="true">›</span>';
+    var rows = sheet.querySelector(".rows");
+    if (rows && rows.nextSibling) sheet.insertBefore(b, rows.nextSibling); else sheet.appendChild(b);
+    b.addEventListener("click", function () { openList(); });
+  }
+  function setButton(text, ok) {
+    var b = document.getElementById("crBtn");
+    if (!b) return;
+    b.disabled = !ok;
+    b.querySelector("small").textContent = text;
+  }
+
+  // ---- "Recent catch at this ramp" in place cards ----
+  function near(a, b) { // metres, small-distance approximation
+    var dy = (a.lat - b.lat) * 111320, dx = (a.lon - b.lon) * 111320 * Math.cos(a.lat * Math.PI / 180);
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  function siteForCard(el, lat, lon) {
+    var h = el.querySelector(".hero h3"), title = h ? h.textContent.trim() : "";
+    if (!title) return null;
+    for (var code in data.sites) {
+      var ps = data.sites[code].places || [];
+      for (var i = 0; i < ps.length; i++) if (ps[i].name === title && near(ps[i], { lat: lat, lon: lon }) < 80) return code;
+    }
+    return null;
+  }
+  function strip(code) {
+    var rows = data.rows.filter(function (r) { return r.site === code; });
+    if (!rows.length) return null;
+    var anglers = 0, fish = 0;
+    rows.forEach(function (r) { anglers += r.anglers; fish += fishIn(r, "all"); });
+    var sec = document.createElement("section");
+    sec.className = "cr-strip";
+    sec.innerHTML = '<div class="cr-sh"><h4>Recent catch at this ramp</h4><span>' + rate(fish, anglers) + " fish/angler · " + data.days + " days</span></div>" +
+      '<ol class="cr-mini">' + rows.slice(0, 5).map(function (r) {
+        return '<li><span class="cr-md"><b>' + esc(niceDate(r.date)) + "</b><small>" + esc(agoText(daysAgo(r.date))) + " · " + esc(areaLabel(areaKey(r)).replace(/ · .*/, "")) + "</small></span>" +
+          '<span class="cr-mn">' + r.anglers + (r.anglers === 1 ? " angler" : " anglers") + "</span>" +
+          '<span class="cr-chips">' + chips(r.catch) + "</span></li>";
+      }).join("") + "</ol>" +
+      '<p class="cr-sf">WDFW creel sample, ' + esc(siteName(code)) + ". A sample of anglers, not total catch. " +
+      '<button type="button" class="cr-more">All reports</button></p>';
+    sec.querySelector(".cr-more").addEventListener("click", function () {
+      var a = areaKey(rows[0]); openList({ area: a });
+    });
+    return sec;
+  }
+  function onCard(e) {
+    var d = e.detail || {}, el = d.el, lat = +d.lat, lon = +d.lon;
+    if (!el || !isFinite(lat) || !isFinite(lon)) return;
+    var h = el.querySelector(".hero h3"), title = h ? h.textContent : "";
+    loaded.then(function (ok) {
+      if (!ok) return;
+      var h2 = el.querySelector(".hero h3");
+      if (!h2 || h2.textContent !== title || el.querySelector(".cr-strip")) return; // card changed meanwhile
+      var code = siteForCard(el, lat, lon), body = el.querySelector(".body");
+      if (!code || !body) return;
+      var sec = strip(code);
+      if (!sec) return;
+      var links = body.querySelector(".pl-links");
+      if (links && links.parentNode === body) body.insertBefore(sec, links.nextSibling);
+      else { var src = body.querySelector(".src"); if (src && src.parentNode === body) body.insertBefore(sec, src); else body.appendChild(sec); }
+    });
+  }
+
+  // ---- start ----
+  try { var saved = localStorage.getItem("st-species"); if (saved && (saved === "all" || SP[saved])) species = saved; } catch (e) { /* private mode */ }
+  window.addEventListener("salish:species", function (e) {
+    var id = e.detail && e.detail.id;
+    if (id && (id === "all" || SP[id])) { species = id; if (list && !list.hidden) paintList(); }
+  });
+  window.addEventListener("salish:card", onCard);
+  addButton();
+  var loaded = fetch(DATA, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (d) {
+    if (!d || d.status !== "ok" || !Array.isArray(d.rows) || !d.sites) throw new Error("creel unavailable");
+    data = d;
+    var wk = inRange(7).length, latest = d.latest_date;
+    setButton(latest ? (wk ? wk + " samples this week · latest " : "Latest sample ") + niceDate(latest) : "No samples in " + d.days + " days", !!d.rows.length);
+    try { window.dispatchEvent(new CustomEvent("salish:reports", { detail: { latest_date: latest || null, rows: d.rows.length } })); } catch (e) { /* old browser */ }
+    return true;
+  }).catch(function () {
+    setButton("Unavailable right now", false);
+    return false;
+  });
+  window.SalishReports = { open: openList, close: closeList, hot: hot, ready: loaded,
+    rows: function () { return data ? data.rows.slice() : []; }, site: function (code) { return data && data.sites[code] || null; } };
+})();

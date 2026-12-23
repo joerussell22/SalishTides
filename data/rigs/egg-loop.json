@@ -1,0 +1,95 @@
+{
+  "id": "egg-loop",
+  "kind": "knot",
+  "name": "Egg loop",
+  "for": [
+    "chinook",
+    "coho",
+    "steelhead",
+    "chum"
+  ],
+  "water": [
+    "river"
+  ],
+  "level": "intermediate",
+  "one_line": "A snell with a built-in loop that pinches roe, yarn or shrimp onto the hook. A Northwest river classic.",
+  "parts": [
+    {
+      "name": "Short end",
+      "note": "laid along the shank"
+    },
+    {
+      "name": "Wraps",
+      "note": "about 15 turns total"
+    },
+    {
+      "name": "Egg loop",
+      "note": "line pushed back out of the eye to grip bait"
+    },
+    {
+      "name": "Long end",
+      "note": "goes to your main line or swivel"
+    }
+  ],
+  "diagram": "rigs/egg-loop.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Pass the leader through the eye and lay the short end along the shank toward the bend.",
+      "svg": "rigs/egg-loop-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Wrap the long end around the shank and the short end 10–12 times, keeping the turns tight.",
+      "svg": "rigs/egg-loop-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Push the long end back through the eye from the front, so a loop hangs below the shank.",
+      "svg": "rigs/egg-loop-3.svg"
+    },
+    {
+      "n": 4,
+      "text": "Wrap that loop around the shank about 5 more times, then pull the long end to tighten.",
+      "svg": "rigs/egg-loop-4.svg"
+    },
+    {
+      "n": 5,
+      "text": "Push a little line back through the eye to open the egg loop. Put roe or yarn in it and pull the line to pinch it.",
+      "svg": "rigs/egg-loop-5.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "Keep the turns tight and don't let them overlap. Hold the hook and line firmly.",
+      "source": 1
+    },
+    {
+      "text": "The first turn is the most awkward. Pinch it with your thumb and the rest go easy.",
+      "source": 1
+    },
+    {
+      "text": "The loop holds fish eggs, shrimp or roe for salmon and steelhead.",
+      "source": 1
+    }
+  ],
+  "knots": [
+    "snell"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Animated Knots: Egg loop knot",
+      "url": "https://www.animatedknots.com/egg-loop-knot",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Animated Knots: Snell knot",
+      "url": "https://www.animatedknots.com/snell-knot",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

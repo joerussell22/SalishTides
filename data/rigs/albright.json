@@ -1,0 +1,95 @@
+{
+  "id": "albright",
+  "kind": "knot",
+  "name": "Albright knot (braid to leader)",
+  "for": [
+    "coho",
+    "chinook",
+    "pink",
+    "lingcod",
+    "rockfish",
+    "trout",
+    "kokanee"
+  ],
+  "water": [
+    "salt",
+    "lake",
+    "river"
+  ],
+  "level": "intermediate",
+  "one_line": "Joins thin braid to a thicker mono or fluorocarbon leader. Easier for beginners than the FG knot and slim enough for rod guides.",
+  "parts": [
+    {
+      "name": "Leader loop",
+      "note": "bend in the heavier line"
+    },
+    {
+      "name": "Braid",
+      "note": "the thin main line"
+    },
+    {
+      "name": "10–12 wraps",
+      "note": "braid wrapped back over the loop"
+    },
+    {
+      "name": "Tags",
+      "note": "trimmed from both lines"
+    }
+  ],
+  "diagram": "rigs/albright.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Bend the end of the leader into a loop and push the braid in through it.",
+      "svg": "rigs/albright-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Wrap the braid back over itself and both sides of the loop 10–12 times, working toward the loop end.",
+      "svg": "rigs/albright-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Tuck the braid tag back out through the loop on the same side it went in.",
+      "svg": "rigs/albright-3.svg"
+    },
+    {
+      "n": 4,
+      "text": "Wet it, slide the wraps toward the loop end, then pull all four ends tight. Trim both tags.",
+      "svg": "rigs/albright-4.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "Pack the 10–12 wraps tight and don't let them slide off the end of the loop.",
+      "source": 1
+    },
+    {
+      "text": "For extra hold, add a few half hitches with the braid tag before you trim.",
+      "source": 1
+    },
+    {
+      "text": "Ready to step up? The FG knot is thinner still and grips the leader with about 20 wraps finished by half hitches, but it takes practice.",
+      "source": 2
+    }
+  ],
+  "knots": [
+    "double-uni"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Take Me Fishing: How to tie an Albright knot, braid to fluorocarbon",
+      "url": "https://www.takemefishing.org/blog/september-2019/how-to-tie-an-albright-knot-braid-to-fluorocarbon/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Wired2Fish: How to tie the FG knot",
+      "url": "https://www.wired2fish.com/gear/how-to-tie-the-fg-knot/",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

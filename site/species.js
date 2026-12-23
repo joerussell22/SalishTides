@@ -39,7 +39,7 @@
     var R = window.SalishRuns, out = {};
     if (!R || typeof R.activeNow !== "function") return null;
     try {
-      var list = R.activeNow(new Date()) || []; // a Date lets runs.js handle odd-year pinks
+      var list = R.activeNow(new Date(window.SalishTime ? window.SalishTime.now() : Date.now())) || []; // a Date lets runs.js handle odd-year pinks
       list.forEach(function (r) {
         var id = r && String(r.species || "").toLowerCase();
         if (!tabById(id)) return;
@@ -459,6 +459,8 @@
     });
     // runs.js loads its data after this file: rebuild when it says it is ready.
     document.addEventListener("salishruns:ready", function () { build(); placeChips(); });
+    // Time machine: another day can mean other runs in (dots, order, "IN NOW").
+    if (window.SalishTime) window.SalishTime.onChange(function () { build(); placeChips(); });
     // Sit just above the bottom sheet; hide while a spot card or the guide covers it.
     var sheet = document.getElementById("sheet");
     placeChips = function () {
