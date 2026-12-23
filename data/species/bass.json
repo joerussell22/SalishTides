@@ -1,0 +1,297 @@
+{
+  "id": "bass",
+  "name": "Bass (largemouth & smallmouth)",
+  "group": "both",
+  "also_called": [
+    "largemouth bass",
+    "smallmouth bass",
+    "black bass",
+    "smallies"
+  ],
+  "one_line": "Hard-fighting warmwater fish: largemouth hug weeds and docks; smallmouth roam rocks and rivers.",
+  "when": [
+    {
+      "text": "WDFW notes bass fishing improves through spring and peaks around the spawn: smallmouth become active near 55-60 F in May and spawn in late May-June; USFWS notes largemouth spawn in spring at 59-75 F.",
+      "source": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "text": "Mid-summer heat creates a midday lull as bass shift deeper, while dawn and dusk surface bites can be excellent as long as water stays below 80 F.",
+      "source": 5
+    },
+    {
+      "text": "Late summer and early fall trigger a strong feeding surge before cold weather; once water cools below 50 F in winter, both species become sluggish.",
+      "source": 5
+    },
+    {
+      "text": "Slot limits and retention rules differ between lakes and rivers in Washington. Check WDFW regulations for your waterbody.",
+      "source": 1
+    }
+  ],
+  "depth": [
+    {
+      "label": "Spring pre-spawn and spawn shallows",
+      "min_ft": null,
+      "max_ft": null,
+      "near_bottom": true,
+      "text": "As spring water approaches 58-60 F, both species move into shallow flats, coves, docks, and rocky shorelines.",
+      "source": 6
+    },
+    {
+      "label": "Summer midday structure",
+      "min_ft": null,
+      "max_ft": null,
+      "near_bottom": true,
+      "text": "In bright summer heat, bass drop off shallow banks onto deeper weed edges, rock ledges, submerged wood, and drop-offs.",
+      "source": 5
+    }
+  ],
+  "where": [
+    {
+      "place": "Lake Washington and Lake Sammamish",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "WDFW lists largemouth and smallmouth bass as principal game fish in Lake Washington, and smallmouth bass (alongside quality-size largemouth) as main attractions in Lake Sammamish.",
+      "source": [
+        8,
+        11
+      ]
+    },
+    {
+      "place": "Lake Stevens and American Lake",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "WDFW lists largemouth and smallmouth bass as dominant species in Lake Stevens and naturally reproducing populations in American Lake.",
+      "source": [
+        9,
+        12
+      ]
+    },
+    {
+      "place": "Banks Lake and Lake Roosevelt",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Major Eastern Washington reservoirs; WDFW lists smallmouth bass as one of the most popular species in Banks Lake (which also holds largemouth) and a star attraction in Lake Roosevelt.",
+      "source": [
+        10,
+        13
+      ]
+    },
+    {
+      "place": "Warm flowing Pacific Northwest rivers and reservoirs",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Smallmouth bass thrive in warm flowing rivers around deep holes and rocky ledges as well as rocky-shoreline reservoirs; largemouth prefer calm backwaters and vegetated lakes.",
+      "source": [
+        7,
+        6
+      ]
+    }
+  ],
+  "methods": [
+    {
+      "name": "Lake and bank soft-plastic worms and grubs",
+      "beginner": true,
+      "text": "Cast plastic worms or curly-tail grubs around weeds, docks, or rocks. Drag them slowly on the bottom for cool or finicky fish, or hop them off drop-offs; many strikes happen on the initial fall.",
+      "troll_speed_kt": null,
+      "source": 5
+    },
+    {
+      "name": "Lake casting crankbaits and spinnerbaits",
+      "beginner": true,
+      "text": "Use diving crankbaits along rocky drop-offs and spinnerbaits through choppy water or brush to cover water and locate active fish.",
+      "troll_speed_kt": null,
+      "source": 5
+    },
+    {
+      "name": "Topwater lures at dawn and dusk",
+      "beginner": true,
+      "text": "Work poppers, prop baits, or frog lures over calm weed beds and shoreline cover early or late in the day when sun is off the water.",
+      "troll_speed_kt": null,
+      "source": 5
+    },
+    {
+      "name": "Flipping jigs around docks and rocks",
+      "beginner": false,
+      "text": "Pitch skirted lead-head jigs that ride hook-up into wood, dock pilings, and boulders for bigger largemouth and crayfish-eating smallmouth.",
+      "troll_speed_kt": null,
+      "source": 5
+    },
+    {
+      "name": "Large swimbaits for trophy bass",
+      "beginner": false,
+      "text": "Slow-roll 5-8 in soft swimbaits during pre-spawn and summer around deep structure when targeting trophy-sized bass.",
+      "troll_speed_kt": null,
+      "source": 5
+    }
+  ],
+  "gear": [
+    {
+      "item": "Starter all-purpose bass combo",
+      "text": "6 ft to 6 ft 6 in medium-action spinning or baitcasting rod rated for 8-12 lb line and 1/4-3/4 oz lures.",
+      "source": 5
+    },
+    {
+      "item": "Largemouth cover lures",
+      "text": "Plastic worms, weedless jigs, spinnerbaits, topwater frogs/poppers, and diving crankbaits fished around vegetation, sunken logs, and docks.",
+      "source": 6
+    },
+    {
+      "item": "Smallmouth rock and river lures",
+      "text": "Downsized plastic grubs, tubes, smaller crankbaits, and spinners fished around rocky points, boulders, ledges, and drop-offs.",
+      "source": 7
+    }
+  ],
+  "tide_current": [
+    {
+      "text": "Largemouth prefer warm, calm, often murky shallow lakes, ponds, and river backwaters with aquatic weeds, docks, and sunken wood.",
+      "source": 6
+    },
+    {
+      "text": "Smallmouth prefer cooler, clearer water, schooling near rocky points, boulders, ledges, and moving river current.",
+      "source": 7
+    },
+    {
+      "text": "Bass are sun-shy: fish topwater in calm low light (dawn, dusk, overcast) and switch to subsurface crankbaits, spinnerbaits, or deep jigs under bright sun or chop.",
+      "source": 5
+    }
+  ],
+  "id_tips": [
+    {
+      "text": "Largemouth bass: dark green back and sides with a dark horizontal band along the side and white belly; when closed, the upper jaw extends behind the eye.",
+      "source": 1
+    },
+    {
+      "text": "Smallmouth bass: dark olive to brown back, bronze sides with dark vertical bars or blotches (sometimes red eyes), and a smaller jaw that does not extend behind the eye.",
+      "source": 1
+    }
+  ],
+  "pro_tips": [
+    {
+      "text": "Watch your line on the initial drop of a plastic worm or jig—bass frequently grab the bait as it falls before it ever touches bottom.",
+      "source": 5
+    },
+    {
+      "text": "Use smaller lures (grubs, finesse plastics, compact crankbaits) when targeting smallmouth compared to largemouth.",
+      "source": 7
+    },
+    {
+      "text": "In cold early spring or late fall water near 50 F, slow your retrieve down to a crawl along bottom structure.",
+      "source": 6
+    }
+  ],
+  "rules_links": [
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    },
+    {
+      "label": "WDFW freshwater fish ID (eRegulations)",
+      "url": "https://www.eregulations.com/washington/fishing/freshwater-fish-identification"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW / eRegulations: Washington Freshwater Fish Identification (2026-2027)",
+      "url": "https://www.eregulations.com/washington/fishing/freshwater-fish-identification",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW: Smallmouth bass (species page)",
+      "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "WDFW: Largemouth bass (species page)",
+      "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "USFWS: Largemouth bass (species profile)",
+      "url": "https://www.fws.gov/species/largemouth-bass-micropterus-salmoides",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "ODFW: All about the bass",
+      "url": "https://myodfw.com/articles/how-fish-bass",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "ODFW: Largemouth bass species guide",
+      "url": "https://myodfw.com/fishing/species/largemouth-bass",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "ODFW: Smallmouth bass species guide",
+      "url": "https://myodfw.com/fishing/species/smallmouth-bass",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "WDFW: Lake Washington (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-washington",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "WDFW: Lake Stevens (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-stevens",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "WDFW: Banks Lake (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/banks-lake",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 11,
+      "title": "WDFW: Lake Sammamish (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-sammamish",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 12,
+      "title": "WDFW: American Lake (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/american-lake",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 13,
+      "title": "WDFW: Franklin Roosevelt Lake (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/franklin-roosevelt-lake",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

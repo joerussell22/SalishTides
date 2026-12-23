@@ -1,12 +1,13 @@
 # Species guide files
 
-One JSON file per species: `data/species/<id>.json` (ids: chinook, coho, pink, chum, sockeye, halibut, lingcod).
+One JSON file per species: `data/species/<id>.json` (saltwater ids: chinook, coho, pink, chum, sockeye, halibut, lingcod; river & lake ids: steelhead, cutthroat, rainbow-trout, kokanee, bass, walleye, catfish, tiger-muskie).
 Every fact carries a source. If no source says it, it does not go in.
 
 ```json
 {
   "id": "chinook",
   "name": "Chinook (king)",
+  "group": "saltwater|rivers|lakes|both",
   "also_called": ["king", "blackmouth (resident winter Chinook)"],
   "one_line": "Plain-English summary a beginner understands (max 20 words).",
   "when": [{"text": "...", "source": 1}],

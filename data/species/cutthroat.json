@@ -1,0 +1,275 @@
+{
+  "id": "cutthroat",
+  "name": "Cutthroat trout",
+  "group": "both",
+  "also_called": [
+    "coastal cutthroat",
+    "sea-run cutthroat",
+    "westslope cutthroat"
+  ],
+  "one_line": "Native trout with a red jaw slash; fish rivers, estuaries, and cool Western Washington lakes.",
+  "when": [
+    {
+      "text": "On Lake Washington, WDFW notes resident coastal cutthroat fishing is best in spring and fall, with a July-August summer lull as fish move offshore into deeper water and lowest catch in late winter during tributary spawning.",
+      "source": 2
+    },
+    {
+      "text": "Spring brings heavy lake feeding on hatching perch fry and out-migrating salmon smolts near river mouths.",
+      "source": 7
+    },
+    {
+      "text": "Sea-run coastal cutthroat migrate out of saltwater estuaries and return into home rivers in late summer (July-August) and fall.",
+      "source": 5
+    },
+    {
+      "text": "Marine waters and many rivers carry catch-and-release or selective-gear requirements. Check current WDFW regulations before keeping any cutthroat.",
+      "source": 1
+    }
+  ],
+  "depth": [
+    {
+      "label": "Spring lake bays and smolt zones",
+      "min_ft": 0,
+      "max_ft": 50,
+      "near_bottom": false,
+      "text": "In spring on Lake Washington, cutthroat cruise from the surface down to 50+ ft over 35-50 ft bays and 70-120 ft drop-offs.",
+      "source": 7
+    },
+    {
+      "label": "Summer lake thermocline",
+      "min_ft": 30,
+      "max_ft": 100,
+      "near_bottom": false,
+      "text": "During warm July-August weather, lake cutthroat move deeper to stay in cool, oxygenated water near or just below the thermocline.",
+      "source": 8
+    },
+    {
+      "label": "Streams and beaver ponds",
+      "min_ft": null,
+      "max_ft": null,
+      "near_bottom": false,
+      "text": "Resident stream cutthroat hold behind rocks, under undercut banks, and in slower pools waiting for drifting insects and fry.",
+      "source": 6
+    }
+  ],
+  "where": [
+    {
+      "place": "Lake Washington",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Year-round coastal cutthroat fishery; top spring troll zones include the east side of Mercer Island (70-120 ft), the Cedar River mouth, Seward Park shoreline, and Juanita Bay (35-50 ft).",
+      "source": 7
+    },
+    {
+      "place": "Lake Sammamish",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "WDFW lists wild coastal cutthroat trout as one of the lake's main game fish attractions.",
+      "source": 3
+    },
+    {
+      "place": "Lake Cushman",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Hood Canal foothill reservoir; WDFW notes good late-season cutthroat fishing (seasonal drawdowns below 720 ft leave launches unusable).",
+      "source": 4
+    },
+    {
+      "place": "Coastal rivers, Puget Sound estuaries, and alpine lakes",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Coastal cutthroat inhabit coastal drainages, beaver ponds, estuaries, and cool mountain lakes; westslope cutthroat live in eastern Washington streams and high lakes.",
+      "source": 5
+    }
+  ],
+  "methods": [
+    {
+      "name": "Lake trolling with dodger, spinner, or spoon",
+      "beginner": true,
+      "text": "Troll Wedding Ring or Diamond Flash spinners at 1.5-2.0 mph behind a 4-6 in dodger (14-20 in leader), or troll 1.5-3.5 in spoons and small plugs at 2.0-2.5 mph with 18-25 in leaders.",
+      "troll_speed_kt": [
+        1.3,
+        2.2
+      ],
+      "source": 7
+    },
+    {
+      "name": "Lake trolling naked cut-plug herring",
+      "beginner": false,
+      "text": "Troll a tight-spinning cut-plug herring without a dodger to target large predatory Lake Washington cutthroat.",
+      "troll_speed_kt": [
+        1.3,
+        1.7
+      ],
+      "source": 7
+    },
+    {
+      "name": "Casting and swinging river spinners or spoons",
+      "beginner": true,
+      "text": "Cast a small 1/16 oz spinner or spoon slightly upstream in streams, let current swing it toward shore, then retrieve steadily.",
+      "troll_speed_kt": null,
+      "source": 6
+    },
+    {
+      "name": "Fly fishing streams and estuaries",
+      "beginner": false,
+      "text": "Use a 5-weight fly rod with dry flies or nymphs for stream residents, and baitfish streamers for predatory sea-run cutthroat.",
+      "troll_speed_kt": null,
+      "source": 5
+    },
+    {
+      "name": "Lake bank casting and drop-shot jigging",
+      "beginner": true,
+      "text": "Cast spinners or weighted spoons off shoreline drop-offs, or drift-jig small soft plastics over marked bait schools.",
+      "troll_speed_kt": null,
+      "source": 7
+    }
+  ],
+  "gear": [
+    {
+      "item": "Stream spinning setup",
+      "text": "Lightweight 6 ft spinning rod with 4-6 lb monofilament and 1/16 oz spinners or small spoons.",
+      "source": 6
+    },
+    {
+      "item": "Lake trolling setup",
+      "text": "Limber 7 ft 6 in ultralight rod, line-counter reel with 8-12 lb mono, 4-6 in dodgers, Wedding Ring spinners, 1.5-3.5 in spoons (Needlefish, Krocodile), and small Flatfish or Rapala plugs.",
+      "source": 7
+    },
+    {
+      "item": "Fly rod setup",
+      "text": "9 ft 5-weight graphite fly rod, weight-forward floating line, 7.5 ft 4X tapered leader, and 4X-5X tippet.",
+      "source": 6
+    },
+    {
+      "item": "Release tools",
+      "text": "Barbless hooks and hemostats or needle-nosed pliers so wild native cutthroat can be released quickly in the water.",
+      "source": 6
+    }
+  ],
+  "tide_current": [
+    {
+      "text": "In streams, cutthroat hold behind boulders, near undercut banks, and in deeper pools where they can rest from current and ambush drifting insects.",
+      "source": 6
+    },
+    {
+      "text": "In warm summer lake conditions, fish drop below the thermocline where water stays cool and oxygen-rich.",
+      "source": 8
+    },
+    {
+      "text": "On big lakes, make S-turns while trolling so inside lures slow down and outside lures speed up, and hug steep shoreline drop-offs near docks and river mouths.",
+      "source": 7
+    }
+  ],
+  "id_tips": [
+    {
+      "text": "Upper jaw (maxillary) typically extends past the back edge of the eye (noted by WDFW for westslope cutthroat and by ODFW as a key trait separating cutthroat from rainbow trout).",
+      "source": [
+        1,
+        5
+      ]
+    },
+    {
+      "text": "Look for a red or orange slash mark on the underside of the lower jaw (may be faint on bright silver sea-run fish).",
+      "source": 1
+    },
+    {
+      "text": "Coastal cutthroat carry numerous closely grouped black spots across the body, dorsal fin, and tail; westslope cutthroat spots cluster mostly toward the back end with fewer ahead of the dorsal fin.",
+      "source": 5
+    },
+    {
+      "text": "Sea-run cutthroat returning from saltwater can be bright silver up to 18 in long and resemble small steelhead.",
+      "source": 5
+    }
+  ],
+  "pro_tips": [
+    {
+      "text": "Give spoons an 18-25 in leader behind a dodger (or run them naked) so the dodger does not choke off the spoon's own wobble.",
+      "source": 7
+    },
+    {
+      "text": "Vary trolling speed and leader length throughout the day; a small tweak from 14 in to 20 in often turns follows into strikes.",
+      "source": 7
+    },
+    {
+      "text": "Keep wild fish in the water with wet hands and barbless hooks if releasing, and revive them facing into the current.",
+      "source": 6
+    }
+  ],
+  "rules_links": [
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    },
+    {
+      "label": "WDFW freshwater fish ID (eRegulations)",
+      "url": "https://www.eregulations.com/washington/fishing/freshwater-fish-identification"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW / eRegulations: Washington Freshwater Fish Identification (2026-2027)",
+      "url": "https://www.eregulations.com/washington/fishing/freshwater-fish-identification",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW: Lake Washington (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-washington",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "WDFW: Lake Sammamish (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-sammamish",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "WDFW: Lake Cushman (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-cushman",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "ODFW: Cutthroat trout species guide",
+      "url": "https://myodfw.com/fishing/species/cutthroat-trout",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "ODFW: How to fish for trout",
+      "url": "https://myodfw.com/articles/how-fish-trout",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "Northwest Fishing Reports: Lake Washington Cutthroat 101 (Paul Lewis, 2021)",
+      "url": "https://www.northwestfishingreports.com/Articles/Details/1053",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "Northwest Fishing Reports: Trolling Tactics for Trout and Kokanee (Paul Lewis, 2018)",
+      "url": "https://northwestfishingreports.com/Articles/Details/813",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    }
+  ]
+}
