@@ -19,6 +19,9 @@
    "id": "skagit-river-chinook-spring",
    "species": "chinook",
    "name": "Spring kings (Cascade, Sauk, Suiattle)",
+   "units": [
+    "water:skagit-river"
+   ],
    "months": [
     {
      "m": 5,
@@ -38,6 +41,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Early kings for the upper river and the Cascade, Sauk and Suiattle. WDFW forecast hatchery springers back to Marblemount in 2025 and set a late May to mid-July fishery. Upper Sauk and Suiattle springers spawn late July to early September.",
    "sources": [
     {
@@ -58,6 +62,9 @@
    "id": "skagit-river-chinook-summer-fall",
    "species": "chinook",
    "name": "Summer and fall kings",
+   "units": [
+    "water:skagit-river"
+   ],
    "months": [
     {
      "m": 6,
@@ -81,6 +88,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Most Skagit kings. The recovery plan says they enter the river anywhere from May to September; upper-river summers spawn September to early October and lower-river falls peak in mid-October. These wild kings are protected: check WDFW.",
    "sources": [
     {
@@ -101,6 +109,9 @@
    "id": "skagit-river-sockeye",
    "species": "sockeye",
    "name": "Baker River sockeye",
+   "units": [
+    "water:skagit-river"
+   ],
    "months": [
     {
      "m": 6,
@@ -124,6 +135,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Bound for Baker Lake. WDFW says sockeye reach the Baker River trap June to October, peaking in mid-July. WDFW set a June 16 to July 15 river fishery in 2025.",
    "sources": [
     {
@@ -144,6 +156,9 @@
    "id": "skagit-river-pink",
    "species": "pink",
    "name": "Pinks (odd years)",
+   "units": [
+    "water:skagit-river"
+   ],
    "months": [
     {
      "m": 8,
@@ -159,6 +174,7 @@
     }
    ],
    "odd_years_only": true,
+   "year_parity": "odd",
    "text": "Odd years only. Perfect Fly says pinks are best in late summer; the Herald had Skagit pinks excellent in early September 2001 and the run at its best on Sept. 9, 2011. A few hang on into early October. WDFW says Puget Sound pinks begin to enter rivers in August, most move in from late August into early October, and river runs usually peak in September.",
    "sources": [
     {
@@ -197,6 +213,9 @@
    "id": "skagit-river-coho",
    "species": "coho",
    "name": "Coho",
+   "units": [
+    "water:skagit-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -216,6 +235,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Silvers come in behind the pinks. Orvis names October, and an Oct. 12, 2015 report from Marblemount said the fish were in thick. Reports run into early December, and WDFW kept coho open through Dec. 31 in 2024 when the run beat forecast.",
    "sources": [
     {
@@ -248,6 +268,9 @@
    "id": "skagit-river-chum",
    "species": "chum",
    "name": "Chum",
+   "units": [
+    "water:skagit-river"
+   ],
    "months": [
     {
      "m": 10,
@@ -263,6 +286,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Late fall dogs, the fish the bald eagles come for. Orvis names November; Perfect Fly reports chum in December. Hatcheries collect chum mid-October to December.",
    "sources": [
     {
@@ -295,6 +319,9 @@
    "id": "skagit-river-steelhead-winter",
    "species": "steelhead",
    "name": "Winter steelhead (incl. Sauk and Cascade)",
+   "units": [
+    "water:skagit-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -322,6 +349,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Hatchery fish start in November and December (the Cascade was best in December and January in 2006–07). Big wild fish come late; Perfect Fly calls March and April the peak. Wild fisheries open only some years: check WDFW.",
    "sources": [
     {
@@ -354,6 +382,9 @@
    "id": "skagit-river-steelhead-summer",
    "species": "steelhead",
    "name": "Summer steelhead",
+   "units": [
+    "water:skagit-river"
+   ],
    "months": [
     {
      "m": 6,
@@ -365,6 +396,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Perfect Fly says a small run of summer steelhead starts in June.",
    "sources": [
     {

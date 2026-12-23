@@ -17,6 +17,9 @@
    "id": "snohomish-river-chinook-summer",
    "species": "chinook",
    "name": "Summer kings",
+   "units": [
+    "water:snohomish-river"
+   ],
    "months": [
     {
      "m": 5,
@@ -40,6 +43,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Snohomish system kings pass through on the way to the Skykomish, Wallace and Snoqualmie. Hatcheries collect them May to September or October. WDFW said the basin's kings were near the end of spawning by late October 2024.",
    "sources": [
     {
@@ -66,6 +70,9 @@
    "id": "snohomish-river-pink",
    "species": "pink",
    "name": "Pinks (odd years)",
+   "units": [
+    "water:snohomish-river"
+   ],
    "months": [
     {
      "m": 8,
@@ -81,6 +88,7 @@
     }
    ],
    "odd_years_only": true,
+   "year_parity": "odd",
    "text": "The big odd-year run. Riptide Fish says pinks enter the lower river in early August and stay thick through mid-September; the Herald called Sept. 9, 2011 the top of the run. WDFW says Puget Sound pinks begin to enter rivers in August, most move in from late August into early October, and river runs usually peak in September.",
    "sources": [
     {
@@ -113,6 +121,9 @@
    "id": "snohomish-river-coho",
    "species": "coho",
    "name": "Coho",
+   "units": [
+    "water:snohomish-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -128,6 +139,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Silvers arrive September and October and wait in the lower river for rain; a mid-to-late October rain can crowd the river (Riptide). The Herald had coho in the mainstem in mid-October 2012. WDFW opened a late Oct–early Nov 2022 fishery when returns beat expectations.",
    "sources": [
     {
@@ -160,6 +172,9 @@
    "id": "snohomish-river-chum",
    "species": "chum",
    "name": "Chum",
+   "units": [
+    "water:snohomish-river"
+   ],
    "months": [
     {
      "m": 10,
@@ -171,6 +186,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "The Herald says good chum runs start in late October and carry through November; early chums hit the upper river in early October 2004.",
    "sources": [
     {

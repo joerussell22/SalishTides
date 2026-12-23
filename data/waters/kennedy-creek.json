@@ -14,6 +14,9 @@
    "id": "kennedy-creek-chum",
    "species": "chum",
    "name": "Fall chum",
+   "units": [
+    "water:kennedy-creek"
+   ],
    "months": [
     {
      "m": 10,
@@ -29,6 +32,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Chum start coming back in late October, peak viewing is usually mid-November, and spawning goes on until early or mid-December. The Salmon Trail has set open days each fall (Oct 31–Nov 29 in 2026); check the trail's site for this year's dates.",
    "sources": [
     {

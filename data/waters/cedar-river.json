@@ -17,6 +17,9 @@
    "id": "cedar-river-sockeye-locks",
    "species": "sockeye",
    "name": "Sockeye at the Ballard Locks",
+   "units": [
+    "water:cedar-river"
+   ],
    "months": [
     {
      "m": 6,
@@ -32,6 +35,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Every Cedar sockeye first climbs the Ballard Locks fish ladder. WDFW counts them June through July; in 2026 the biggest days were around July 6–7 and July 26, with smaller counts into August.",
    "sources": [
     {
@@ -46,6 +50,9 @@
    "id": "cedar-river-sockeye-spawn",
    "species": "sockeye",
    "name": "Sockeye in the river (spawning)",
+   "units": [
+    "water:cedar-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -61,6 +68,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "After summer in Lake Washington, sockeye run up the Cedar to spawn. Seattle Public Utilities says their peak is September–October; in 2008 they reached the Landsburg trap from Sept 9 to Nov 4. They are the easy red-and-green fish to spot on October viewing weekends.",
    "sources": [
     {
@@ -87,6 +95,9 @@
    "id": "cedar-river-chinook",
    "species": "chinook",
    "name": "Fall kings",
+   "units": [
+    "water:cedar-river"
+   ],
    "months": [
     {
      "m": 7,
@@ -110,6 +121,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Kings pass the Ballard Locks from late July through September (2026 peak about Aug 19), then reach the Cedar. In 2008 they were passed above Landsburg Dam from Sept 3 to Nov 11, mostly late September and early October. Cedar chinook are a threatened run: know the rules before you fish.",
    "sources": [
     {
@@ -136,6 +148,9 @@
    "id": "cedar-river-coho",
    "species": "coho",
    "name": "Fall coho",
+   "units": [
+    "water:cedar-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -159,6 +174,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Coho cross the Locks in September (2026 peak around Sept 13–14). They keep moving up the Cedar for months: in 2008–09 they were passed above Landsburg from Sept 18 to Jan 28, with a lot of fish around Dec 1.",
    "sources": [
     {
@@ -185,6 +201,9 @@
    "id": "cedar-river-steelhead",
    "species": "steelhead",
    "name": "Winter steelhead (very few)",
+   "units": [
+    "water:cedar-river"
+   ],
    "months": [
     {
      "m": 4,
@@ -196,6 +215,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Only a handful are left. The Landsburg counter logged three presumed steelhead in spring 2009 (Apr 24, May 5 and May 21).",
    "sources": [
     {

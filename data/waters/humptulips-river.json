@@ -17,6 +17,9 @@
    "id": "humptulips-river-fall-chinook",
    "species": "chinook",
    "name": "Fall kings",
+   "units": [
+    "water:humptulips-river"
+   ],
    "months": [
     {
      "m": 8,
@@ -36,6 +39,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). A few kings come in August, but the run really starts in September; heaviest in September–October and fish stay through November. Kings stage in tidewater until big rains.",
    "sources": [
     {
@@ -62,6 +66,9 @@
    "id": "humptulips-river-coho",
    "species": "coho",
    "name": "Fall coho",
+   "units": [
+    "water:humptulips-river"
+   ],
    "months": [
     {
      "m": 10,
@@ -77,6 +84,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Coho come after the first big fall rain; best in October, winding down around Thanksgiving with a few into December. Wild coho showed well by the third week of October.",
    "sources": [
     {
@@ -109,6 +117,9 @@
    "id": "humptulips-river-chum",
    "species": "chum",
    "name": "Chum",
+   "units": [
+    "water:humptulips-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -128,6 +139,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Chum pick up as coho slow; late October through November is best, with a few as late as January.",
    "sources": [
     {
@@ -142,6 +154,9 @@
    "id": "humptulips-river-winter-steelhead",
    "species": "steelhead",
    "name": "Winter steelhead",
+   "units": [
+    "water:humptulips-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -165,6 +180,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Hatchery fish return early: first fish in November, peak December–January, dropping off in February with fewer through March.",
    "sources": [
     {
@@ -191,6 +207,9 @@
    "id": "humptulips-river-summer-steelhead",
    "species": "steelhead",
    "name": "Summer steelhead",
+   "units": [
+    "water:humptulips-river"
+   ],
    "months": [
     {
      "m": 6,
@@ -210,6 +229,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). A modest run that starts in June, with better odds in July and August and some fish into fall.",
    "sources": [
     {

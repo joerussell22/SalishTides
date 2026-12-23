@@ -17,6 +17,9 @@
    "id": "nisqually-river-chinook",
    "species": "chinook",
    "name": "Fall kings",
+   "units": [
+    "water:nisqually-river"
+   ],
    "months": [
     {
      "m": 8,
@@ -32,6 +35,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Kings build in August (fair fishing by mid-August), peak in September and taper off in October.",
    "sources": [
     {
@@ -46,6 +50,9 @@
    "id": "nisqually-river-pink",
    "species": "pink",
    "name": "Pinks (odd years)",
+   "units": [
+    "water:nisqually-river"
+   ],
    "months": [
     {
      "m": 7,
@@ -61,6 +68,7 @@
     }
    ],
    "odd_years_only": true,
+   "year_parity": "odd",
    "text": "Odd years only. Pinks often show in late July and fishing stays hot through August into early September. WDFW names the Nisqually as a pink river.",
    "sources": [
     {
@@ -81,6 +89,9 @@
    "id": "nisqually-river-coho",
    "species": "coho",
    "name": "Fall coho",
+   "units": [
+    "water:nisqually-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -92,6 +103,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Coho show in September, but the hatchery fish come a bit later, so October is usually best.",
    "sources": [
     {
@@ -106,6 +118,9 @@
    "id": "nisqually-river-chum",
    "species": "chum",
    "name": "Winter chum",
+   "units": [
+    "water:nisqually-river"
+   ],
    "months": [
     {
      "m": 11,
@@ -121,6 +136,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "The Nisqually has a late \"winter\" chum run that peaks around Christmas. The Nisqually Tribe says they enter through November and into December and spawn in early January.",
    "sources": [
     {

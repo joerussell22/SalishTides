@@ -16,6 +16,9 @@
    "id": "samish-river-chinook",
    "species": "chinook",
    "name": "Hatchery fall kings",
+   "units": [
+    "water:samish-river"
+   ],
    "months": [
     {
      "m": 8,
@@ -31,6 +34,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Samish Hatchery kings. Forum anglers say they show around the third week of August, or September when the river is low. The Herald calls early September the time to target them, and the hatchery takes kings September to October.",
    "sources": [
     {
@@ -63,6 +67,9 @@
    "id": "samish-river-coho",
    "species": "coho",
    "name": "Coho",
+   "units": [
+    "water:samish-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -74,6 +81,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Silvers follow the kings. The Herald names late September and October, and forum anglers say coho start in September (angler consensus). Retention rules vary: check WDFW.",
    "sources": [
     {
@@ -94,6 +102,9 @@
    "id": "samish-river-steelhead-winter",
    "species": "steelhead",
    "name": "Winter steelhead",
+   "units": [
+    "water:samish-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -117,6 +128,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Forum anglers say steelhead are mostly caught November to December (angler consensus). NOAA says most wild Samish winter fish spawn mid-February to mid-June.",
    "sources": [
     {

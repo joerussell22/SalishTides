@@ -17,6 +17,9 @@
    "id": "lake-stevens-kokanee",
    "species": "kokanee",
    "name": "Kokanee",
+   "units": [
+    "water:lake-stevens"
+   ],
    "months": [
     {
      "m": 2,
@@ -56,6 +59,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Stocked as fry. WDFW says the fishery typically lasts April–October and is best in spring, with good harvest especially May to August. On Northwest Fishing Reports' forum, anglers describe a late-winter/early-spring surface bite before the April/May fish show up (angler consensus).",
    "sources": [
     {
@@ -76,6 +80,9 @@
    "id": "lake-stevens-trout",
    "species": "trout",
    "name": "Rainbow trout",
+   "units": [
+    "water:lake-stevens"
+   ],
    "months": [
     {
      "m": 3,
@@ -111,6 +118,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Stocked as fingerlings. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools.",
    "sources": [
     {
@@ -125,6 +133,9 @@
    "id": "lake-stevens-bass",
    "species": "bass",
    "name": "Largemouth & smallmouth bass",
+   "units": [
+    "water:lake-stevens"
+   ],
    "months": [
     {
      "m": 3,
@@ -164,6 +175,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "WDFW calls bass the dominant species here. WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
    "sources": [
     {
@@ -196,6 +208,9 @@
    "id": "lake-stevens-perch",
    "species": "perch",
    "name": "Yellow perch",
+   "units": [
+    "water:lake-stevens"
+   ],
    "months": [
     {
      "m": 1,
@@ -247,6 +262,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "WDFW says yellow perch bite year-round and are best in summer after they spawn in April–May; catch drops in fall, and winter fish are deep.",
    "sources": [
     {

@@ -19,6 +19,9 @@
    "id": "lake-washington-sockeye",
    "species": "sockeye",
    "name": "Summer sockeye",
+   "units": [
+    "water:lake-washington"
+   ],
    "months": [
     {
      "m": 6,
@@ -34,6 +37,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Sockeye come in through the Ballard Locks in early summer. In 2000 WDFW counted them at the Locks from early June and opened the lake July 4–Aug 15. WDFW says any sockeye fishery depends on how many adults return, so it may not open in a given year. Watch the Locks count. WDFW's Locks page says sockeye counts run June through July; the biggest 2026 days were July 6–7.",
    "sources": [
     {
@@ -60,6 +64,9 @@
    "id": "lake-washington-chinook",
    "species": "chinook",
    "name": "Late-summer kings",
+   "units": [
+    "water:lake-washington"
+   ],
    "months": [
     {
      "m": 8,
@@ -71,6 +78,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "WDFW's 2000 release said most chinook don't reach the lake until mid-August. They pass through on the way to the Issaquah hatchery and Cedar River. Openings depend on in-season abundance.",
    "sources": [
     {
@@ -91,6 +99,9 @@
    "id": "lake-washington-coho",
    "species": "coho",
    "name": "Fall coho",
+   "units": [
+    "water:lake-washington"
+   ],
    "months": [
     {
      "m": 9,
@@ -106,6 +117,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Coho pass through the lake in fall. In 2021 WDFW opened the north lake for coho Sept 15–Nov 30. Openings depend on returns each year.",
    "sources": [
     {
@@ -126,6 +138,9 @@
    "id": "lake-washington-trout",
    "species": "trout",
    "name": "Cutthroat",
+   "units": [
+    "water:lake-washington"
+   ],
    "months": [
     {
      "m": 1,
@@ -177,6 +192,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "WDFW says resident cutthroat fishing is best in spring and fall, with a summer lull in July–August as fish move deep, and lowest in late winter while adults spawn in streams.",
    "sources": [
     {
@@ -191,6 +207,9 @@
    "id": "lake-washington-bass",
    "species": "bass",
    "name": "Smallmouth & largemouth bass",
+   "units": [
+    "water:lake-washington"
+   ],
    "months": [
     {
      "m": 3,
@@ -230,6 +249,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
    "sources": [
     {
@@ -262,6 +282,9 @@
    "id": "lake-washington-perch",
    "species": "perch",
    "name": "Yellow perch",
+   "units": [
+    "water:lake-washington"
+   ],
    "months": [
     {
      "m": 1,
@@ -313,6 +336,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "WDFW says yellow perch bite year-round and are best in summer after they spawn in April–May; catch drops in fall, and winter fish are deep. The Everett Herald called the lake's perch a late summer/early fall fishery.",
    "sources": [
     {

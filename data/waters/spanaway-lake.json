@@ -16,6 +16,9 @@
    "id": "spanaway-lake-trout",
    "species": "trout",
    "name": "Rainbow trout",
+   "units": [
+    "water:spanaway-lake"
+   ],
    "months": [
     {
      "m": 1,
@@ -67,6 +70,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "WDFW's lake page notes good harvest of stocked rainbows. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools.",
    "sources": [
     {
@@ -81,6 +85,9 @@
    "id": "spanaway-lake-bass",
    "species": "bass",
    "name": "Largemouth & smallmouth bass",
+   "units": [
+    "water:spanaway-lake"
+   ],
    "months": [
     {
      "m": 4,
@@ -116,6 +123,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "WDFW says bass fishing is good in the spring and summer months. WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
    "sources": [
     {
@@ -148,6 +156,9 @@
    "id": "spanaway-lake-perch",
    "species": "perch",
    "name": "Yellow perch",
+   "units": [
+    "water:spanaway-lake"
+   ],
    "months": [
     {
      "m": 4,
@@ -175,6 +186,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "WDFW says perch are good in the spring and summer months.",
    "sources": [
     {

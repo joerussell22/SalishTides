@@ -14,6 +14,9 @@
    "id": "lake-wenatchee-sockeye",
    "species": "sockeye",
    "name": "Summer sockeye",
+   "units": [
+    "water:lake-wenatchee"
+   ],
    "months": [
     {
      "m": 7,
@@ -25,6 +28,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Upper Columbia sockeye bound for Lake Wenatchee. WDFW opens a lake fishery only when a surplus is projected from counts at Tumwater and Columbia dams. Past openings: Aug 6 in 2008, through Labor Day (closed Sept 1) in 2014, and July 22–Aug 31 in 2024. It can close on short notice.",
    "sources": [
     {

@@ -17,6 +17,9 @@
    "id": "lake-roosevelt-walleye",
    "species": "walleye",
    "name": "Walleye",
+   "units": [
+    "water:lake-roosevelt"
+   ],
    "months": [
     {
      "m": 1,
@@ -68,6 +71,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "WDFW says walleye peak before and after the April spawn (the spawn itself is harder), summer is excellent with a lull in the heat, fall improves and winter is still fair in deeper water. The Park Service says after the early-spring spawn walleye stay in the shallows through spring and early summer, and dusk to dawn is the best time.",
    "sources": [
     {
@@ -88,6 +92,9 @@
    "id": "lake-roosevelt-trout",
    "species": "trout",
    "name": "Rainbow trout (net-pen triploids)",
+   "units": [
+    "water:lake-roosevelt"
+   ],
    "months": [
     {
      "m": 1,
@@ -139,6 +146,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Stocked: WDFW says co-op net pens put about 750,000 triploid catchables in the lake each year. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools.",
    "sources": [
     {
@@ -153,6 +161,9 @@
    "id": "lake-roosevelt-kokanee",
    "species": "kokanee",
    "name": "Kokanee",
+   "units": [
+    "water:lake-roosevelt"
+   ],
    "months": [
     {
      "m": 4,
@@ -184,6 +195,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "WDFW says the kokanee fishery typically lasts April–October and is best in spring; in summer they go deep near the thermocline, with a slight fall uptick before adults leave to spawn in late October–early November.",
    "sources": [
     {
@@ -198,6 +210,9 @@
    "id": "lake-roosevelt-bass",
    "species": "bass",
    "name": "Smallmouth bass",
+   "units": [
+    "water:lake-roosevelt"
+   ],
    "months": [
     {
      "m": 3,
@@ -237,6 +252,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
    "sources": [
     {

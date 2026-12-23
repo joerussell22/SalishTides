@@ -16,6 +16,9 @@
    "id": "sol-duc-river-spring-chinook",
    "species": "chinook",
    "name": "Spring/summer kings",
+   "units": [
+    "water:sol-duc-river"
+   ],
    "months": [
     {
      "m": 3,
@@ -39,6 +42,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "The first kings show in March and April. Catches build in May and June. The Quillayute system also has a summer king run.",
    "sources": [
     {
@@ -65,6 +69,9 @@
    "id": "sol-duc-river-summer-coho",
    "species": "coho",
    "name": "Summer coho",
+   "units": [
+    "water:sol-duc-river"
+   ],
    "months": [
     {
      "m": 7,
@@ -84,6 +91,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Sol Duc coho come in all summer, but mostly late September and early October. Watch them jump Salmon Cascades in fall.",
    "sources": [
     {
@@ -104,6 +112,9 @@
    "id": "sol-duc-river-fall-chinook",
    "species": "chinook",
    "name": "Fall kings",
+   "units": [
+    "water:sol-duc-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -119,6 +130,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Fall kings start in September and peak in October. Fall rains around the second week of October bring them in.",
    "sources": [
     {
@@ -139,6 +151,9 @@
    "id": "sol-duc-river-fall-coho",
    "species": "coho",
    "name": "Fall coho",
+   "units": [
+    "water:sol-duc-river"
+   ],
    "months": [
     {
      "m": 10,
@@ -154,6 +169,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Coho arrive in earnest in October, and catches can peak into November.",
    "sources": [
     {
@@ -174,6 +190,9 @@
    "id": "sol-duc-river-winter-steelhead",
    "species": "steelhead",
    "name": "Winter steelhead (wild)",
+   "units": [
+    "water:sol-duc-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -197,6 +216,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "The Sol Duc no longer gets hatchery plants, so it's a wild fish river. Wild fish peak from late January through March and stay into April.",
    "sources": [
     {
@@ -229,6 +249,9 @@
    "id": "sol-duc-river-summer-steelhead",
    "species": "steelhead",
    "name": "Summer steelhead",
+   "units": [
+    "water:sol-duc-river"
+   ],
    "months": [
     {
      "m": 6,
@@ -248,6 +271,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Summer steelhead run June through September.",
    "sources": [
     {

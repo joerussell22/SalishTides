@@ -220,8 +220,20 @@
     });
     return out;
   }
-  function bestSlackFor(where, sl) {
-    var areas = (where || []).map(function (w) { var m = String(w).match(/Marine Area\s*([\d-]+)/i); return m && m[1]; }).filter(Boolean);
+  function parseMarineUnits(units) {
+    var areas = [], byArea = {};
+    (units || []).forEach(function (u) {
+      var m = String(u).match(/^ma:([\d-]+)(?:\/([a-z0-9-]+))?$/);
+      if (!m) return;
+      var a = m[1], isSub = !!m[2];
+      if (!byArea[a]) { areas.push(a); byArea[a] = { subs: [], whole: false }; }
+      if (isSub) byArea[a].subs.push(String(u));
+      else byArea[a].whole = true;
+    });
+    return { areas: areas, byArea: byArea };
+  }
+  function bestSlackFor(units, sl) {
+    var areas = parseMarineUnits(units).areas;
     return Object.keys(sl).filter(function (id) { return areas.indexOf(STATION_AREA[id]) >= 0; }).map(function (id) { return sl[id]; })
       .sort(function (a, b) { return a.t - b.t; })[0] || null;
   }
@@ -233,26 +245,50 @@
     R.activeNow(new Date(view)).forEach(function (r) { // already strongest first
       if (seen[r.species]) return;
       seen[r.species] = 1;
-      var full = all[r.id] || {}, slack = bestSlackFor(full.where, sl);
-      out.push({ kind: "run", strength: r.strength, slack: slack, run: r, where: full.where || [], months: full.months || [] });
+      var full = all[r.id] || {}, units = full.units || [], slack = bestSlackFor(units, sl);
+      out.push({ kind: "run", strength: r.strength, slack: slack, run: r, units: units, where: full.where || [], months: full.months || [] });
     });
     out.sort(function (a, b) { return b.strength - a.strength || (a.slack ? 0 : 1) - (b.slack ? 0 : 1) || (a.slack && b.slack ? a.slack.t - b.slack.t : 0); });
     return out;
   }
-  // Anglers think in "Area # · Name" (WDFW Marine Areas, data/marine_areas.geojson).
+  // Anglers think in "Area # · Name" (WDFW Marine Areas, data/units/units.json).
   // A run across most of the Sound just says so; the Strait/San Juans get added.
   var AREA_NAMES = { "1": "Ilwaco", "2": "Westport-Ocean Shores", "2-1": "Willapa Bay", "2-2": "Grays Harbor", "3": "La Push", "4": "Neah Bay",
     "5": "Sekiu and Pillar Point", "6": "East Juan de Fuca Strait", "7": "San Juan Islands", "8-1": "Deception Pass and Skagit Bay",
     "8-2": "Ports Susan and Gardner", "9": "Admiralty Inlet", "10": "Seattle-Bremerton", "11": "Tacoma-Vashon", "12": "Hood Canal", "13": "South Puget Sound" };
+  var SUB_AREA_NAMES = {
+    "ma:8-2/tulalip-terminal": "Tulalip Terminal Area",
+    "ma:10/shilshole-bay": "Shilshole Bay",
+    "ma:10/west-elliott-bay": "West Elliott Bay",
+    "ma:10/east-elliott-bay": "East Elliott Bay",
+    "ma:10/harbor-island-duwamish": "Harbor Island / Duwamish Waterway",
+    "ma:10/sinclair-inlet": "Sinclair Inlet / Port Orchard",
+    "ma:10/agate-pass": "Agate Pass",
+    "ma:12/north-ayock": "Hood Canal North of Ayock Point",
+    "ma:12/south-ayock": "Hood Canal South of Ayock Point",
+    "ma:12/tarboo-bay": "Tarboo Bay",
+    "ma:12/hoodsport-hatchery-zone": "Hoodsport Hatchery Zone",
+    "ma:12/skokomish-mouth": "Skokomish River Mouth / Annas Bay"
+  };
   var SOUND = ["8-1", "8-2", "9", "10", "11", "12", "13"], STRAIT = ["4", "5", "6", "7"];
-  function areasText(where) {
-    var n = (where || []).map(function (w) { var m = String(w).match(/Marine Area\s*([\d-]+)/i); return m ? m[1] : null; }).filter(Boolean);
-    n = n.filter(function (a, i) { return n.indexOf(a) === i; });
-    if (!n.length) return (where || [])[0] || "";
+  function unitFallbackName(u) {
+    var s = String(u || "").replace(/^[a-z]+:/, "").replace(/[#\/]/g, " ");
+    return s.split("-").map(function (w) { return w ? w.charAt(0).toUpperCase() + w.slice(1) : ""; }).join(" ");
+  }
+  function areasText(units, where) {
+    var parsed = parseMarineUnits(units), n = parsed.areas;
+    if (!n.length) {
+      if (where && where.length) return where[0];
+      return units && units.length ? unitFallbackName(units[0]) : "";
+    }
     var inSound = n.filter(function (a) { return SOUND.indexOf(a) >= 0; }).length, inStrait = n.filter(function (a) { return STRAIT.indexOf(a) >= 0; }).length;
     if (inSound >= 4) return inStrait ? "Puget Sound-wide + Strait" : "Puget Sound-wide";
     if (n.length >= 3) return "Areas " + n.join(", ");
-    return n.map(function (a) { return "Area " + a + (AREA_NAMES[a] ? " · " + AREA_NAMES[a] : ""); }).join(" / ");
+    return n.map(function (a) {
+      var info = parsed.byArea[a];
+      var label = (!info.whole && info.subs.length === 1 && SUB_AREA_NAMES[info.subs[0]]) || AREA_NAMES[a];
+      return "Area " + a + (label ? " · " + label : "");
+    }).join(" / ");
   }
   // Run window from the run calendar months, e.g. "Oct–Apr" (wraps the new year).
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -357,7 +393,7 @@
         color = c.run.color || COLORS[c.run.species];
         k = esc(cap(c.run.species)) + " <em>· " + esc(STRENGTH[c.strength] || "") + "</em>";
         b = esc(c.run.name);
-        var mt = monthsText(c.months), at = areasText(c.where);
+        var mt = monthsText(c.months), at = areasText(c.units, c.where);
         s = esc(at) + (mt ? " · " + esc(mt) : "") + (c.slack ? "<br>" + cap(slackText(c.slack, view)) : "");
       } else if (c.kind === "hatch") {
         color = COLORS[c.h.species] || COLORS.report;
@@ -453,5 +489,6 @@
     paintCond(T.now());
     if (++polls > 20 || (window.SalishWeather && window.SalishWeather.day && window.SalishWeather.day())) { clearInterval(poll); compute(); }
   }, 3000);
+  window.SalishToday = { areasText: areasText, bestSlackFor: bestSlackFor };
   setInterval(function () { if (T.live() && !document.hidden) { paintDays(); paintHour(); compute(); } }, 60000);
 })();

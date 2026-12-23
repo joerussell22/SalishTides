@@ -15,6 +15,9 @@
    "id": "lake-merwin-kokanee",
    "species": "kokanee",
    "name": "Kokanee",
+   "units": [
+    "water:lake-merwin"
+   ],
    "months": [
     {
      "m": 1,
@@ -58,6 +61,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "WDFW says the fishery typically lasts April–October, best in spring. A kokanee guide site says April–July is best and May is usually the top month, best at first light (fishing often dies by 10–11 am), with some luck through winter.",
    "sources": [
     {
@@ -78,6 +82,9 @@
    "id": "lake-merwin-trout",
    "species": "trout",
    "name": "Rainbow trout",
+   "units": [
+    "water:lake-merwin"
+   ],
    "months": [
     {
      "m": 3,
@@ -113,6 +120,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools. (WDFW's general wording.)",
    "sources": [
     {
