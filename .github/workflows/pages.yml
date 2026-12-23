@@ -60,6 +60,11 @@ jobs:
         run: python3 scripts/fetch_water_temp.py
       - name: Refresh DOH shellfish biotoxin closures (fail-closed)
         run: python3 scripts/fetch_shellfish.py
+      - name: Stamp service worker cache version (built site/ copy only)
+        run: |
+          SHORT_SHA="${GITHUB_SHA::8}"
+          sed -i "s/__BUILD__/${SHORT_SHA}/g" site/sw.js
+          grep -q "const SHELL = \"st-shell-${SHORT_SHA}\";" site/sw.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

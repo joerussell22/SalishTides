@@ -31,6 +31,7 @@ SECRET_PATTERNS = [
 ]
 # In site/, these would break when the site moves hosts or folders.
 ABS_PATH = re.compile(r"""(?:src|href|fetch\()\s*=?\s*["'(]\s*/(?!/)""")
+SW_SHELL_LINE = 'const SHELL = "st-shell-__BUILD__";'
 
 
 def walk():
@@ -61,6 +62,14 @@ def main():
                 for m in ABS_PATH.finditer(text):
                     line = text.count("\n", 0, m.start()) + 1
                     problems.append(f"{rel}:{line}: absolute path; use ./ relative paths")
+    sw_path = os.path.join(ROOT, "site", "sw.js")
+    if os.path.exists(sw_path):
+        with open(sw_path, encoding="utf-8") as fh:
+            sw_lines = [ln.strip() for ln in fh.read().splitlines()]
+        if SW_SHELL_LINE not in sw_lines:
+            problems.append(
+                f"site/sw.js: SHELL must stay {SW_SHELL_LINE!r} (CI stamps the deploy sha; PRs never edit SHELL)"
+            )
     if problems:
         print("check_repo: FAIL")
         for p in problems:
