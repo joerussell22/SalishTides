@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Build site/data/places.geojson from the gathered place tables in data/.
 
-Reads data/places.csv, plus data/launches.csv and data/shore_access.csv if
-they exist (same columns; a missing kind defaults to "launch" for
-launches.csv and "beach" for shore_access.csv). Rows without a usable
+Reads data/places.csv, plus data/launches.csv, data/shore_access.csv and
+data/shore_piers.csv if they exist (same columns; a missing kind defaults to
+"launch" for launches.csv, "beach" for shore_access.csv and "pier" for
+shore_piers.csv). Rows without a usable
 lat/lon, name or kind are skipped and counted; nothing is invented.
 Standard library only. Run: python3 scripts/build_places.py
 """
@@ -14,7 +15,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "site", "data", "places.geojson")
-SOURCES = [("places.csv", None), ("launches.csv", "launch"), ("shore_access.csv", "beach")]
+SOURCES = [("places.csv", None), ("launches.csv", "launch"), ("shore_access.csv", "beach"), ("shore_piers.csv", "pier")]
 KINDS = ("launch", "pier", "beach")
 PROPS = ("name", "owner", "ramp_lanes", "fee", "parking", "restrooms", "ada", "marine_area", "info_url", "source_url", "as_of")
 
