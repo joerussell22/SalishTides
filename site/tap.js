@@ -223,19 +223,25 @@
 
   function findHotspotByName(name) {
     var q = norm(name);
+    var qc = q.replace(/\s+/g, "");
     if (!q || q.length < 4) return null;
-    var i, h;
-    // Exact match first
+    var i, h, hc, base, basec;
+    // Exact match first (including hyphen/space-insensitive match e.g. "Mid-Channel Bank" <-> "Midchannel Bank")
     for (i = 0; i < store.hotspots.length; i++) {
       h = store.hotspots[i];
-      if (h.norm === q) return h;
+      hc = h.norm.replace(/\s+/g, "");
+      base = norm(h.name.replace(/\(.*?\)/g, ""));
+      basec = base.replace(/\s+/g, "");
+      if (h.norm === q || hc === qc || (base && (base === q || basec === qc))) return h;
     }
     // Contained phrase match (avoid noisy short overlaps)
     for (i = 0; i < store.hotspots.length; i++) {
       h = store.hotspots[i];
-      if (h.norm.indexOf(q) >= 0 && q.length >= 6) return h;
-      var base = norm(h.name.replace(/\(.*?\)/g, ""));
-      if (base && base.length >= 6 && q.indexOf(base) >= 0) return h;
+      hc = h.norm.replace(/\s+/g, "");
+      if ((h.norm.indexOf(q) >= 0 || hc.indexOf(qc) >= 0) && q.length >= 6) return h;
+      base = norm(h.name.replace(/\(.*?\)/g, ""));
+      basec = base.replace(/\s+/g, "");
+      if (base && base.length >= 6 && (q.indexOf(base) >= 0 || qc.indexOf(basec) >= 0)) return h;
     }
     return null;
   }

@@ -353,6 +353,15 @@ def main():
         return 1
     if "--publish" in sys.argv:
         publish_site_units()
+    elif os.path.exists(SITE_UNITS_PATH):
+        with open(UNITS_PATH, encoding="utf-8") as fh:
+            src_doc = json.load(fh)
+        with open(SITE_UNITS_PATH, encoding="utf-8") as fh:
+            site_doc = json.load(fh)
+        if src_doc != site_doc:
+            print("check_units: FAIL")
+            print("  - site/data/units.json is out of sync with data/units/units.json (run: python3 scripts/check_units.py --publish)")
+            return 1
     print(f"check_units: PASS ({count} units)")
     return 0
 

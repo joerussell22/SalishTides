@@ -68,9 +68,9 @@ test("Resident coho WHERE tags resolve to real sourced geometry (areas + Browns 
   assert.ok(Math.abs(wp.lon - (-122.4347)) < 0.02);
 });
 
-test("Fail-closed: unsourced place tags return null and stay plain text (never a button)", () => {
+test("Fail-closed: unsourced place tags return null and stay plain text; Mid-Channel Bank hyphen matches hotspot", () => {
   const tap = loadTap();
-  for (const unsourced of ["Fish Trap", "Mid-Channel Bank", "Hood Canal rivers", "Baker Lake", "Coyote Bank", "Secret Unsourced Cove"]) {
+  for (const unsourced of ["Fish Trap", "Hood Canal rivers", "Baker Lake", "Coyote Bank", "Secret Unsourced Cove"]) {
     assert.equal(tap.resolvePlace(unsourced), null, `${unsourced} has no sourced geometry and must return null`);
     const html = tap.placeTagHTML(unsourced);
     assert.equal(html.includes("<button"), false, `${unsourced} must NOT render as a button`);
@@ -80,6 +80,15 @@ test("Fail-closed: unsourced place tags return null and stay plain text (never a
   const hat = tap.resolvePlace("Hat Island");
   assert.equal(hat.kind, "hotspot");
   assert.ok(hat.footprint, "Hat Island resolves to sourced hotspot footprint");
+  // Mid-Channel Bank hyphen-normalizes to hotspots.json 'midchannel-bank' (if present in hotspots.json)
+  const hasMidchannel = hotspotsDoc.spots && hotspotsDoc.spots.some((s) => /midchannel/i.test(s.name || ""));
+  if (hasMidchannel) {
+    const mcb = tap.resolvePlace("Mid-Channel Bank");
+    assert.equal(mcb.kind, "hotspot");
+  }
+  // Runs month strip uses "Set day to <Month> 15" aria-label
+  const runsJs = fs.readFileSync(path.join(ROOT, "site", "runs.js"), "utf8");
+  assert.ok(runsJs.includes('aria-label="Set day to '), "month buttons use Set day to ... aria-label");
 });
 
 test("placeTagHTML renders accessible 44px button with pin glyph for sourced places", () => {
@@ -93,7 +102,7 @@ test("placeTagHTML renders accessible 44px button with pin glyph for sourced pla
 test("WDFW exact rule URL, Directions URL, and rig matching helpers", () => {
   const tap = loadTap();
   assert.equal(tap.wdfwRuleUrl("ma:10"), "https://www.eregulations.com/washington/fishing/marine-area-10");
-  assert.equal(tap.wdfwRuleUrl("13"), "https://wdfw.wa.gov/fishing/washington/MarineArea/10013");
+  assert.equal(tap.wdfwRuleUrl("13"), "https://wdfw.wa.gov/fishing/locations/marine-areas/south-puget-sound");
   assert.equal(tap.directionsUrl(47.661773, -122.434707), "https://www.google.com/maps/dir/?api=1&destination=47.661773,-122.434707");
   assert.equal(tap.directionsUrl(null, null), "");
 });

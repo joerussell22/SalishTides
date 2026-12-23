@@ -144,7 +144,7 @@
     return '<div class="rs-strip" style="--c:' + COLOR[run.species] + '">' + MON.map(function (m, i) {
       var s = strengthIn(run, i + 1);
       if (s > 0) {
-        return '<button type="button" class="tap-mon s' + s + '" data-tap-month="' + (i + 1) + '" aria-label="View ' + MONTH_NAMES[i] + ' on the map"><i></i>' + m.charAt(0) + "</button>";
+        return '<button type="button" class="tap-mon s' + s + '" data-tap-month="' + (i + 1) + '" aria-label="Set day to ' + MONTH_NAMES[i] + ' 15"><i></i>' + m.charAt(0) + "</button>";
       }
       return '<span class="s0"><i></i>' + m.charAt(0) + "</span>";
     }).join("") + "</div>";
