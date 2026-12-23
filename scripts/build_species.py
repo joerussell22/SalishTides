@@ -19,10 +19,34 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ORDER = ["chinook", "coho", "pink", "chum", "sockeye", "halibut", "lingcod"]
+ORDER = ["chinook", "coho", "pink", "chum", "sockeye", "halibut", "lingcod", "rockfish"]
+DEFAULT_GROUPS = [
+    {"id": "saltwater", "label": "Saltwater", "species": ["chinook", "coho", "pink", "chum", "sockeye", "halibut", "lingcod", "rockfish"]},
+    {"id": "rivers", "label": "Rivers", "species": ["chinook", "coho", "pink", "chum", "sockeye", "steelhead", "cutthroat"]},
+    {"id": "lakes", "label": "Lakes", "species": ["sockeye", "chinook", "coho", "rainbow-trout", "cutthroat", "kokanee", "bass", "walleye", "catfish", "tiger-muskie", "perch"]},
+]
+CATALOG_DEFAULTS = {
+    "chinook": {"label": "Chinook", "color": "#8FB8DE"},
+    "coho": {"label": "Coho", "color": "#C9D6E3"},
+    "pink": {"label": "Pink", "color": "#E9A6B8"},
+    "chum": {"label": "Chum", "color": "#B7A6E0"},
+    "sockeye": {"label": "Sockeye", "color": "#E0715F"},
+    "halibut": {"label": "Halibut", "color": "#D8C08A"},
+    "lingcod": {"label": "Lingcod", "color": "#7FC79A"},
+    "rockfish": {"label": "Rockfish", "color": "#D99679"},
+    "steelhead": {"label": "Steelhead", "color": "#8FB4FF"},
+    "cutthroat": {"label": "Cutthroat", "color": "#E5B97A"},
+    "rainbow-trout": {"label": "Rainbow trout", "color": "#7CFFB2"},
+    "kokanee": {"label": "Kokanee", "color": "#E58B8B"},
+    "bass": {"label": "Bass", "color": "#8FD18E"},
+    "walleye": {"label": "Walleye", "color": "#E0C978"},
+    "catfish": {"label": "Catfish", "color": "#A9B5C2"},
+    "tiger-muskie": {"label": "Tiger muskie", "color": "#C7B27A"},
+    "perch": {"label": "Perch", "color": "#E6B86E"},
+}
 # Lists whose items must each carry a valid "source" number.
 SOURCED = ["when", "depth", "where", "methods", "gear", "tide_current", "id_tips", "pro_tips"]
-TEXT_FIELDS = ["also_called", "one_line"]
+TEXT_FIELDS = ["also_called", "one_line", "short_name", "color", "group", "groups", "water_type", "water_types"]
 
 
 def warn(msg):
@@ -129,9 +153,49 @@ def main():
         if c["id"] not in ORDER:
             warn(f"{os.path.basename(path)}: id {c['id']!r} is not a known tab; kept but not shown")
         species[c["id"]] = c
+    groups = [
+        {"id": g["id"], "label": g["label"], "species": list(g["species"])}
+        for g in DEFAULT_GROUPS
+    ]
+    group_by_id = {g["id"]: g for g in groups}
+    catalog = {k: dict(v) for k, v in CATALOG_DEFAULTS.items()}
+    order = list(ORDER)
+
+    def _norm_groups(guide):
+        raw = guide.get("groups") or guide.get("water_types")
+        if raw is None:
+            one = guide.get("group") or guide.get("water_type")
+            raw = [one] if one else []
+        if isinstance(raw, str):
+            raw = [raw]
+        out_g = []
+        alias = {"salt": "saltwater", "marine": "saltwater", "river": "rivers", "stream": "rivers", "lake": "lakes", "freshwater": "lakes"}
+        for item in raw if isinstance(raw, list) else []:
+            key = alias.get(str(item or "").strip().lower(), str(item or "").strip().lower())
+            if key in group_by_id and key not in out_g:
+                out_g.append(key)
+        return out_g
+
+    for sid, guide in species.items():
+        if sid not in catalog:
+            lbl = str(guide.get("short_name") or guide.get("name") or sid).split("(")[0].strip()
+            catalog[sid] = {"label": lbl or sid, "color": str(guide.get("color") or "#9FD3C7")}
+        else:
+            if guide.get("short_name"):
+                catalog[sid]["label"] = str(guide["short_name"]).strip()
+            if guide.get("color"):
+                catalog[sid]["color"] = str(guide["color"]).strip()
+        if sid not in order:
+            order.append(sid)
+        for gid in _norm_groups(guide):
+            if sid not in group_by_id[gid]["species"]:
+                group_by_id[gid]["species"].append(sid)
+
     doc = {
         "generated_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "order": ORDER,
+        "order": order,
+        "groups": groups,
+        "catalog": catalog,
         "species": species,
     }
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)

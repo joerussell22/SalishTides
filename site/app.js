@@ -434,7 +434,7 @@
     // discover.js's one-line empty-state hint (only when nothing is in view) shows in the peek too.
     var hint = head && head.nextElementSibling && head.nextElementSibling.classList.contains("de") && !head.nextElementSibling.hidden ? head.nextElementSibling : null;
     var want = head ? (hint || head).getBoundingClientRect().bottom - r.top + sheet.scrollTop + 4 : 96;
-    var px = Math.round(Math.max(64, Math.min(window.innerHeight * 0.26, want)));
+    var px = Math.round(Math.max(44, Math.min(window.innerHeight * 0.26, want)));
     document.documentElement.style.setProperty("--peek", px + "px");
   }
   if (sheet) {
