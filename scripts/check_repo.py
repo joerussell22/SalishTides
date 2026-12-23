@@ -11,7 +11,12 @@ import os
 import re
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+if SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, SCRIPTS_DIR)
+import check_units
+
+ROOT = os.path.dirname(SCRIPTS_DIR)
 MAX_BYTES = 50 * 1024 * 1024
 SKIP_DIRS = {".git", "node_modules", "build", "tmp", "__pycache__"}
 RASTER = (".tif", ".tiff", ".nc")
@@ -59,6 +64,8 @@ def main():
         print("check_repo: FAIL")
         for p in problems:
             print("  -", p)
+        return 1
+    if check_units.main() != 0:
         return 1
     print("check_repo: PASS")
     return 0
