@@ -51,8 +51,8 @@ HATCH_DAYS = 30
 STALE_DAYS = 14
 
 BALLARD_PAGE = "https://wdfw.wa.gov/fishing/reports/counts/lake-washington"
-BALLARD_LICENSE = ("Washington Department of Fish and Wildlife (WDFW) public salmon count report for "
-                   "Lake Washington / Ballard Locks. Preliminary daily counts, subject to revision.")
+BALLARD_LICENSE = ("Washington Department of Fish and Wildlife (WDFW) and Muckleshoot Indian Tribe "
+                   "joint salmon count report for Lake Washington / Ballard Locks. Preliminary daily counts, subject to revision.")
 
 DART_QUERY = "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php"
 DART_PAGE = "https://www.cbr.washington.edu/dart/query/adult_daily"
@@ -67,11 +67,10 @@ DART_PROJECTS = {
     "IHR": "Ice Harbor Dam",
     "LWG": "Lower Granite Dam",
 }
+# Only Bonneville sits at the top of Lower Columbia (Buoy 10 to Bonneville);
+# upstream dams (TDA, JDA, MCN, IHR, LWG) stay unattached until their own reaches exist.
 DART_WATER = {
     "BON": "lower-columbia-river",
-    "TDA": "lower-columbia-river",
-    "JDA": "lower-columbia-river",
-    "MCN": "lower-columbia-river",
 }
 DART_FORMAT_VERIFIED = True  # verified against live 2026 DART CSVs (BON, TDA, JDA, MCN, IHR, LWG)
 
@@ -122,6 +121,14 @@ def count(v):
     try:
         n = int(float(v))
         return n if n >= 0 else None
+    except (TypeError, ValueError):
+        return None
+
+
+def signed_count(v):
+    """Parse an integer count preserving negative daily corrections (e.g. DART)."""
+    try:
+        return int(float(v))
     except (TypeError, ValueError):
         return None
 
@@ -242,7 +249,8 @@ def parse_ballard_locks_html(html_text, now):
             r_tot = count(cells[2].replace(",", ""))
             if d_cnt is None and r_tot is None:
                 continue
-            rec = {"date": day, "label": cells[0], "daily": d_cnt, "running_total": r_tot}
+            is_range = "-" in cells[0]
+            rec = {"date": day, "label": cells[0], "is_range": is_range, "daily": d_cnt, "running_total": r_tot}
             daily.append(rec)
             if r_tot is not None:
                 running_total = r_tot
@@ -252,13 +260,18 @@ def parse_ballard_locks_html(html_text, now):
         latest = daily[-1]["date"]
         age_days = max(0, (today - dt.date.fromisoformat(latest)).days)
         cut = (dt.date.fromisoformat(latest) - dt.timedelta(days=6)).isoformat()
-        last7 = sum(r["daily"] or 0 for r in daily if r["date"] >= cut)
+        # Exclude multi-day cumulative range rows (e.g. "6/12-8/31") from "last 7 days"
+        single_in_7d = [r for r in daily if r["date"] >= cut and not r["is_range"]]
+        last7 = sum(r["daily"] or 0 for r in single_in_7d) if single_in_7d else None
+        latest_range = daily[-1] if daily[-1]["is_range"] else None
         species_out[sp] = {
             "year": year,
             "latest_date": latest,
             "age_days": age_days,
             "stale": age_days > STALE_DAYS,
             "last_7_days_to_latest": last7,
+            "latest_range_label": latest_range["label"] if latest_range else None,
+            "latest_range_count": latest_range["daily"] if latest_range else None,
             "running_total": running_total,
             "daily": daily,
         }
@@ -327,7 +340,7 @@ def parse_dart_csv(code, text, year, url, now):
         for h, v in zip(header, vals):
             if h.lower() in skip or "temp" in h.lower() or not h:
                 continue
-            n = count(v.strip().replace(",", "")) if v.strip() not in ("", "-", "NA") else None
+            n = signed_count(v.strip().replace(",", "")) if v.strip() not in ("", "-", "NA") else None
             if n is not None:
                 rec[h] = n
                 numeric[h] += 1

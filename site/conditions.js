@@ -122,16 +122,21 @@
     if (!bl || bl.status !== "ok" || bl.stale || !bl.species) return "";
     var rows = ["chinook", "coho", "sockeye"].map(function (sp) {
       var s = bl.species[sp];
-      return s && !s.stale && (s.last_7_days_to_latest > 0 || s.running_total > 0) ? { sp: sp, s: s } : null;
+      return s && !s.stale && ((s.last_7_days_to_latest != null && s.last_7_days_to_latest > 0) || s.latest_range_count > 0 || s.running_total > 0) ? { sp: sp, s: s } : null;
     }).filter(Boolean);
     if (!rows.length) return "";
     var src = safeURL(bl.source_url) || "https://wdfw.wa.gov/fishing/reports/counts/lake-washington";
-    return '<div class="cx cx-locks"><p class="cx-k">Ballard Locks counts<span>last 7 days</span></p><ul class="cx-list">' +
+    var anySingle = rows.some(function (r) { return r.s.last_7_days_to_latest != null; });
+    var hdr = anySingle ? "7 days to " + shortDay(bl.latest_date) : "range counts";
+    return '<div class="cx cx-locks"><p class="cx-k">Ballard Locks counts<span>' + esc(hdr) + '</span></p><ul class="cx-list">' +
       rows.map(function (r) {
-        return "<li><b>" + esc(num(r.s.last_7_days_to_latest || 0)) + "</b><span>" + esc(title(r.sp)) +
+        var useSingle = r.s.last_7_days_to_latest != null;
+        var val = useSingle ? r.s.last_7_days_to_latest : (r.s.latest_range_count || 0);
+        var whenTxt = useSingle ? shortDay(r.s.latest_date) : (r.s.latest_range_label || shortDay(r.s.latest_date));
+        return "<li><b>" + esc(num(val)) + "</b><span>" + esc(title(r.sp)) +
           (r.s.running_total != null ? " <small>season " + esc(num(r.s.running_total)) + "</small>" : "") +
-          "</span><small>" + esc(shortDay(r.s.latest_date)) + "</small></li>";
-      }).join("") + '</ul><p class="cx-f">WDFW Ballard Locks counts, preliminary. <a href="' + esc(src) + '" target="_blank" rel="noopener">WDFW counts</a></p></div>';
+          "</span><small>" + esc(whenTxt) + "</small></li>";
+      }).join("") + '</ul><p class="cx-f">WDFW &amp; Muckleshoot Indian Tribe Ballard Locks counts, preliminary. <a href="' + esc(src) + '" target="_blank" rel="noopener">WDFW counts</a></p></div>';
   }
 
   var DART_LABELS = { Chin: "Chinook", JChin: "Jack Chinook", Stlhd: "Steelhead", Sock: "Sockeye", Coho: "Coho", JCoho: "Jack coho", Chum: "Chum", Pink: "Pink" };
@@ -147,7 +152,7 @@
       .sort(function (a, b) { return (l7[b] || 0) - (l7[a] || 0); }).slice(0, 5);
     if (!items.length) return "";
     var src = safeURL(d.source_url) || "https://www.cbr.washington.edu/dart/query/adult_daily";
-    return '<div class="cx cx-dart"><p class="cx-k">' + esc(p.name) + ' passage<span>last 7 days</span></p><ul class="cx-list">' +
+    return '<div class="cx cx-dart"><p class="cx-k">' + esc(p.name) + ' passage<span>7 days to ' + esc(shortDay(p.latest_date)) + '</span></p><ul class="cx-list">' +
       items.map(function (k) {
         return "<li><b>" + esc(num(l7[k])) + "</b><span>" + esc(DART_LABELS[k]) +
           (p.year_to_date && p.year_to_date[k] != null ? " <small>YTD " + esc(num(p.year_to_date[k])) + "</small>" : "") +
