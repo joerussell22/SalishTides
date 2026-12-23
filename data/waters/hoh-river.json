@@ -58,19 +58,19 @@
    "months": [
     {
      "m": 9,
-     "s": 2
+     "s": 1
     },
     {
      "m": 10,
-     "s": 3
+     "s": 1
     },
     {
      "m": 11,
-     "s": 2
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Salmon fishing runs September to November, with kings arriving earlier. Fall rains around the second week of October push them in.",
+   "text": "Angler reports only (no official source found for these months). Salmon fishing runs September to November, with kings arriving earlier. Fall rains around the second week of October push them in.",
    "sources": [
     {
      "title": "Best Fishing in America: Clallam County rivers",
@@ -110,10 +110,14 @@
     {
      "m": 12,
      "s": 1
+    },
+    {
+     "m": 1,
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Coho start entering in late August and often own the late-fall catch, through November and into December.",
+   "text": "Coho start entering in late August and often own the late-fall catch, through November and into December. NPS lists coho viewing at the Hoh Visitor Center November to January.",
    "sources": [
     {
      "title": "Perfect Fly: Hoh River fishing report",
@@ -126,6 +130,18 @@
      "url": "https://www.bestfishinginamerica.com/?p=7742",
      "kind": "guide",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "NPS Olympic: Coho salmon",
+     "url": "https://www.nps.gov/olym/learn/nature/coho-salmon.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NPS Olympic: Fish brochure (where and when to see fish)",
+     "url": "https://www.nps.gov/olym/planyourvisit/upload/OLYM_Fish_Brochure_2022-0502-508-3.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
    ]
   },
@@ -136,7 +152,7 @@
    "months": [
     {
      "m": 1,
-     "s": 2
+     "s": 1
     },
     {
      "m": 11,
@@ -144,11 +160,11 @@
     },
     {
      "m": 12,
-     "s": 3
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Hatchery fish start in November and peak around mid-December. The hatchery run slows in late January.",
+   "text": "Angler reports only (no official source found for these months). Hatchery fish start in November and peak around mid-December. The hatchery run slows in late January.",
    "sources": [
     {
      "title": "Northwest Fishing Reports: Olympic Peninsula December steelhead",

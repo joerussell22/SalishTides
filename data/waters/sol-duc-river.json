@@ -31,7 +31,7 @@
     },
     {
      "m": 6,
-     "s": 3
+     "s": 2
     },
     {
      "m": 7,
@@ -39,7 +39,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "The first kings show in March and April. Catches build in May and likely peak in June. The Quillayute system also has a summer king run.",
+   "text": "The first kings show in March and April. Catches build in May and June. The Quillayute system also has a summer king run.",
    "sources": [
     {
      "title": "Perfect Fly: Sol Duc River fishing report",
@@ -107,11 +107,11 @@
    "months": [
     {
      "m": 9,
-     "s": 2
+     "s": 1
     },
     {
      "m": 10,
-     "s": 3
+     "s": 1
     },
     {
      "m": 11,
@@ -119,7 +119,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "Fall kings start in September and peak in October. Fall rains around the second week of October bring them in.",
+   "text": "Angler reports only (no official source found for these months). Fall kings start in September and peak in October. Fall rains around the second week of October bring them in.",
    "sources": [
     {
      "title": "Best Fishing in America: Clallam County rivers",
@@ -142,11 +142,11 @@
    "months": [
     {
      "m": 10,
-     "s": 3
+     "s": 1
     },
     {
      "m": 11,
-     "s": 3
+     "s": 1
     },
     {
      "m": 12,
@@ -154,7 +154,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "Coho arrive in earnest in October, and catches can peak into November.",
+   "text": "Angler reports only (no official source found for these months). Coho arrive in earnest in October, and catches can peak into November.",
    "sources": [
     {
      "title": "Best Fishing in America: Clallam County rivers",
@@ -232,23 +232,23 @@
    "months": [
     {
      "m": 6,
-     "s": 2
+     "s": 1
     },
     {
      "m": 7,
-     "s": 2
+     "s": 1
     },
     {
      "m": 8,
-     "s": 2
+     "s": 1
     },
     {
      "m": 9,
-     "s": 2
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Summer steelhead run June through September.",
+   "text": "Angler reports only (no official source found for these months). Summer steelhead run June through September.",
    "sources": [
     {
      "title": "Perfect Fly: Sol Duc River fishing report",

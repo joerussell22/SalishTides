@@ -105,7 +105,7 @@
     }
    ],
    "odd_years_only": true,
-   "text": "Odd years only. In early September 2001 the Herald reported good pink numbers, mostly in lower tidewater. Across Puget Sound pinks enter in August and are spent by late October.",
+   "text": "Odd years only. In early September 2001 the Herald reported good pink numbers, mostly in lower tidewater. Across Puget Sound pinks enter in August and are spent by late October. WDFW says Puget Sound pinks begin to enter rivers in August, most move in from late August into early October, and river runs usually peak in September.",
    "sources": [
     {
      "title": "HeraldNet: Humpies refusing to lose steam (Sept 2001)",
@@ -123,6 +123,12 @@
      "title": "Perfect Fly: Fly fishing the Stillaguamish River",
      "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-stillaguamish-river-washington/",
      "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW (Medium): It's time to think pink salmon",
+     "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
    ]
@@ -185,12 +191,18 @@
     }
    ],
    "odd_years_only": false,
-   "text": "Perfect Fly says chum can be caught in November.",
+   "text": "Perfect Fly says chum can be caught in November. WDFW's Nov. 15, 2002 release had fall chum flooding into Stillaguamish streams in mid-November.",
    "sources": [
     {
      "title": "Perfect Fly: Fly fishing the Stillaguamish River",
      "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-stillaguamish-river-washington/",
      "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW news release (Nov 2002): Three million Puget Sound fall chum",
+     "url": "https://wdfw.wa.gov/newsroom/news-release/three-million-puget-sound-fall-chum-might-be-largest-return-nearly-century",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
    ]
@@ -202,19 +214,19 @@
    "months": [
     {
      "m": 6,
-     "s": 2
+     "s": 1
     },
     {
      "m": 7,
-     "s": 3
+     "s": 1
     },
     {
      "m": 8,
-     "s": 2
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Perfect Fly says summer runs show in June and July is the top month; the wild summer fish spawn in Deer Creek. Late summer often means low water.",
+   "text": "Angler reports only (no official source found for these months). Perfect Fly says summer runs show in June and July is the top month; the wild summer fish spawn in Deer Creek. Late summer often means low water.",
    "sources": [
     {
      "title": "Perfect Fly: Fly fishing the Stillaguamish River",
@@ -231,19 +243,19 @@
    "months": [
     {
      "m": 1,
-     "s": 3
+     "s": 1
     },
     {
      "m": 2,
-     "s": 2
+     "s": 1
     },
     {
      "m": 12,
-     "s": 3
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Hatchery winter fish. In 2006–07 the North Fork's best months were December and January; Perfect Fly names January and February. Spring is closed to protect spawning wild fish.",
+   "text": "Angler reports only (no official source found for these months). Hatchery winter fish. In 2006–07 the North Fork's best months were December and January; Perfect Fly names January and February. Wild spring fish are ESA-threatened: check WDFW rules.",
    "sources": [
     {
      "title": "HeraldNet: Steelhead seem to be on schedule (Nov 2007)",

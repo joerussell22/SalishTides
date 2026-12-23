@@ -18,6 +18,10 @@
    "name": "Spring kings",
    "months": [
     {
+     "m": 3,
+     "s": 1
+    },
+    {
      "m": 4,
      "s": 2
     },
@@ -28,10 +32,14 @@
     {
      "m": 6,
      "s": 2
+    },
+    {
+     "m": 7,
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Hatchery and a few wild spring kings return. Upriver springers peak at Bonneville in late April to mid-May, then reach the Klickitat.",
+   "text": "Hatchery and a few wild spring kings return. The NW Power & Conservation Council's Klickitat master plan says the Lyle Falls trap runs for the whole spring chinook run, typically late March or early April through July. Upriver springers peak at Bonneville in late April to mid-May, just downstream.",
    "sources": [
     {
      "title": "ODFW/WDFW: 2026 Joint Staff Report - spring Chinook, summer Chinook, sockeye, steelhead",
@@ -42,6 +50,12 @@
     {
      "title": "Columbia River DART: Bonneville spring Chinook quick look (historical run timing)",
      "url": "https://www.cbr.washington.edu/node/2089",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NW Power & Conservation Council: Klickitat Subbasin Anadromous Fishery Master Plan (Appendix F)",
+     "url": "https://www.nwcouncil.org/sites/default/files/Appendix_F_Klickitat_Fishery_Master_Plan.pdf",
      "kind": "agency",
      "as_of": "2026-12-23"
     }
@@ -119,7 +133,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "September and October are prime for fall kings.",
+   "text": "September and October are prime for fall kings. The Joint Staff Report says the Klickitat has natural bright and tule fall kings, and fall kings passing Bonneville, just downstream, peak in early to mid-September.",
    "sources": [
     {
      "title": "Northwest Fishing Reports: Fall fishing on the Klickitat",
@@ -131,6 +145,12 @@
      "title": "Big Y Fly Co: Klickitat River",
      "url": "https://bigyflyco.com/pages/klickitat-river",
      "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "ODFW/WDFW: 2026 Fall Joint Staff Report",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
    ]

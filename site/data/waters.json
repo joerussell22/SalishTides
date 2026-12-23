@@ -1,10 +1,10 @@
 {
- "generated_utc": "2026-12-23T12:33:06Z",
+ "generated_utc": "2026-12-23T12:49:58Z",
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
  "rules_url": "https://wdfw.wa.gov/fishing/regulations",
  "coords_note": "Map positions only from official sources: WDFW FishWA lake points (lakes) and USGS GNIS river mouths (rivers). Waters without one are listed only.",
  "count": 53,
- "run_count": 224,
+ "run_count": 231,
  "waters": [
   {
    "id": "lake-wenatchee",
@@ -36,7 +36,7 @@
       },
       {
        "m": 8,
-       "s": 3
+       "s": 2
       }
      ],
      "odd_years_only": false,
@@ -63,7 +63,7 @@
      ]
     }
    ],
-   "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. Bull trout, steelhead and chinook must be released during the sockeye fishery (WDFW 2008).",
+   "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. In past sockeye fisheries WDFW required release of bull trout, steelhead and chinook (2008 rules): check current rules.",
    "rules_url": "https://wdfw.wa.gov/fishing/regulations"
   },
   {
@@ -145,15 +145,15 @@
      "months": [
       {
        "m": 6,
-       "s": 2
+       "s": 1
       },
       {
        "m": 7,
-       "s": 3
+       "s": 1
       },
       {
        "m": 8,
-       "s": 2
+       "s": 1
       },
       {
        "m": 9,
@@ -165,7 +165,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Hatchery summer fish start in June; July is the main steelhead month and fish stay into August (Northwest Fishing Reports). Perfect Fly says summer fishing runs into late fall.",
+     "text": "Angler reports only (no official source found for these months). Hatchery summer fish start in June; July is the main steelhead month and fish stay into August (Northwest Fishing Reports). Perfect Fly says summer fishing runs into late fall.",
      "sources": [
       {
        "title": "Northwest Fishing Reports: Skykomish summer kings & steelhead (June 2014)",
@@ -206,7 +206,7 @@
       }
      ],
      "odd_years_only": true,
-     "text": "Odd years only. Perfect Fly says pinks show in early fall every other year.",
+     "text": "Odd years only. Perfect Fly says pinks show in early fall every other year. WDFW says Puget Sound pinks begin to enter rivers in August, most move in from late August into early October, and river runs usually peak in September.",
      "sources": [
       {
        "title": "Perfect Fly: Fly fishing the Skykomish River",
@@ -218,6 +218,12 @@
        "title": "Sportsman's Warehouse / PacWest Outdoors: Odds of catching pink salmon",
        "url": "https://news.sportsmans.com/how-to/pacwest-outdoors-odds-catching-pink-salmon",
        "kind": "magazine",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW (Medium): It's time to think pink salmon",
+       "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+       "kind": "agency",
        "as_of": "2026-12-23"
       }
      ]
@@ -233,15 +239,15 @@
       },
       {
        "m": 10,
-       "s": 2
+       "s": 1
       },
       {
        "m": 11,
-       "s": 2
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Perfect Fly says silvers show in early fall, with good catches in October and November. The Herald had Sky coho good in early October 2004.",
+     "text": "Angler reports only (no official source found for these months). Perfect Fly says silvers show in early fall, with good catches in October and November. The Herald had Sky coho good in early October 2004.",
      "sources": [
       {
        "title": "Perfect Fly: Fly fishing the Skykomish River",
@@ -272,7 +278,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Perfect Fly says chum peak in November; the Herald says Snohomish and Sky chums start in late October.",
+     "text": "Perfect Fly says chum peak in November; the Herald says Snohomish and Sky chums start in late October. WDFW's Nov. 15, 2002 release had fall chum flooding into Snohomish-system streams in mid-November.",
      "sources": [
       {
        "title": "Perfect Fly: Fly fishing the Skykomish River",
@@ -285,6 +291,12 @@
        "url": "https://www.heraldnet.com/sports/the-10-top-recreational-fishing-prospects-for-the-fall",
        "kind": "magazine",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW news release (Nov 2002): Three million Puget Sound fall chum",
+       "url": "https://wdfw.wa.gov/newsroom/news-release/three-million-puget-sound-fall-chum-might-be-largest-return-nearly-century",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
      ]
     },
@@ -295,19 +307,19 @@
      "months": [
       {
        "m": 1,
-       "s": 3
+       "s": 1
       },
       {
        "m": 2,
-       "s": 2
+       "s": 1
       },
       {
        "m": 12,
-       "s": 3
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Hatchery winter fish peak in December; wild fish build from early January through February (Perfect Fly). December and January were the best months in 2006–07. The late wild run is protected: check WDFW.",
+     "text": "Angler reports only (no official source found for these months). Hatchery winter fish peak in December; wild fish build from early January through February (Perfect Fly). December and January were the best months in 2006–07. The late wild run is protected: check WDFW.",
      "sources": [
       {
        "title": "Perfect Fly: Fly fishing the Skykomish River",
@@ -411,7 +423,7 @@
      "months": [
       {
        "m": 8,
-       "s": 3
+       "s": 2
       },
       {
        "m": 9,
@@ -423,7 +435,7 @@
       }
      ],
      "odd_years_only": true,
-     "text": "The big odd-year run. Riptide Fish says pinks enter the lower river in early August and stay thick through mid-September; the Herald called Sept. 9, 2011 the top of the run.",
+     "text": "The big odd-year run. Riptide Fish says pinks enter the lower river in early August and stay thick through mid-September; the Herald called Sept. 9, 2011 the top of the run. WDFW says Puget Sound pinks begin to enter rivers in August, most move in from late August into early October, and river runs usually peak in September.",
      "sources": [
       {
        "title": "Riptide Fish: Snohomish River salmon fishing",
@@ -441,6 +453,12 @@
        "title": "HeraldNet: Humpies refusing to lose steam (Sept 2001)",
        "url": "https://www.heraldnet.com/life/humpies-refusing-to-lose-steam/",
        "kind": "magazine",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW (Medium): It's time to think pink salmon",
+       "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+       "kind": "agency",
        "as_of": "2026-12-23"
       }
      ]
@@ -503,7 +521,7 @@
       },
       {
        "m": 11,
-       "s": 3
+       "s": 2
       }
      ],
      "odd_years_only": false,
@@ -676,12 +694,18 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Orvis names November for chum.",
+     "text": "Orvis names November for chum. WDFW's Nov. 15, 2002 release had fall chum flooding into Snohomish-system streams in mid-November.",
      "sources": [
       {
        "title": "Orvis fishing report: Snoqualmie River",
        "url": "https://fishingreports.orvis.com/west/washington/snoqualmie-river",
        "kind": "guide",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW news release (Nov 2002): Three million Puget Sound fall chum",
+       "url": "https://wdfw.wa.gov/newsroom/news-release/three-million-puget-sound-fall-chum-might-be-largest-return-nearly-century",
+       "kind": "agency",
        "as_of": "2026-12-23"
       }
      ]
@@ -693,7 +717,7 @@
      "months": [
       {
        "m": 1,
-       "s": 3
+       "s": 1
       },
       {
        "m": 11,
@@ -701,11 +725,11 @@
       },
       {
        "m": 12,
-       "s": 3
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Orvis says winter fish enter in November; December and January were the best months in 2006–07. Anglers used to start around Thanksgiving for early hatchery fish at Tokul Creek, but WDFW ended that early program in 2024, so expect fewer early fish.",
+     "text": "Angler reports only (no official source found for these months). Orvis says winter fish enter in November; December and January were the best months in 2006–07. Anglers used to start around Thanksgiving for early hatchery fish at Tokul Creek, but WDFW ended that early program in 2024, so expect fewer early fish.",
      "sources": [
       {
        "title": "Orvis fishing report: Snoqualmie River",
@@ -758,6 +782,10 @@
      "name": "Spring kings",
      "months": [
       {
+       "m": 3,
+       "s": 1
+      },
+      {
        "m": 4,
        "s": 2
       },
@@ -768,10 +796,14 @@
       {
        "m": 6,
        "s": 2
+      },
+      {
+       "m": 7,
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Hatchery and a few wild spring kings return. Upriver springers peak at Bonneville in late April to mid-May, then reach the Klickitat.",
+     "text": "Hatchery and a few wild spring kings return. The NW Power & Conservation Council's Klickitat master plan says the Lyle Falls trap runs for the whole spring chinook run, typically late March or early April through July. Upriver springers peak at Bonneville in late April to mid-May, just downstream.",
      "sources": [
       {
        "title": "ODFW/WDFW: 2026 Joint Staff Report - spring Chinook, summer Chinook, sockeye, steelhead",
@@ -782,6 +814,12 @@
       {
        "title": "Columbia River DART: Bonneville spring Chinook quick look (historical run timing)",
        "url": "https://www.cbr.washington.edu/node/2089",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "NW Power & Conservation Council: Klickitat Subbasin Anadromous Fishery Master Plan (Appendix F)",
+       "url": "https://www.nwcouncil.org/sites/default/files/Appendix_F_Klickitat_Fishery_Master_Plan.pdf",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -859,7 +897,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "September and October are prime for fall kings.",
+     "text": "September and October are prime for fall kings. The Joint Staff Report says the Klickitat has natural bright and tule fall kings, and fall kings passing Bonneville, just downstream, peak in early to mid-September.",
      "sources": [
       {
        "title": "Northwest Fishing Reports: Fall fishing on the Klickitat",
@@ -871,6 +909,12 @@
        "title": "Big Y Fly Co: Klickitat River",
        "url": "https://bigyflyco.com/pages/klickitat-river",
        "kind": "guide",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "ODFW/WDFW: 2026 Fall Joint Staff Report",
+       "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+       "kind": "agency",
        "as_of": "2026-12-23"
       }
      ]
@@ -1220,7 +1264,7 @@
       },
       {
        "m": 9,
-       "s": 3
+       "s": 2
       },
       {
        "m": 10,
@@ -1356,7 +1400,7 @@
      "months": [
       {
        "m": 10,
-       "s": 3
+       "s": 2
       },
       {
        "m": 11,
@@ -1488,11 +1532,29 @@
       }
      ],
      "odd_years_only": false,
-     "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW gives no spawn month; we read the peak as May–June.",
+     "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
      "sources": [
       {
        "title": "WDFW: Lake Sammamish (lake page)",
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-sammamish",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Smallmouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "USFWS: Largemouth bass (species profile)",
+       "url": "https://www.fws.gov/species/largemouth-bass-micropterus-salmoides",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -1564,7 +1626,7 @@
      ]
     }
    ],
-   "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. WDFW's page says Sammamish kokanee are closed to fishing.",
+   "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. Sammamish kokanee are a protected native run: check WDFW rules.",
    "rules_url": "https://wdfw.wa.gov/fishing/regulations"
   },
   {
@@ -1698,11 +1760,29 @@
       }
      ],
      "odd_years_only": false,
-     "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW gives no spawn month; we read the peak as May–June.",
+     "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
      "sources": [
       {
        "title": "WDFW: Banks Lake (lake page)",
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/banks-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Smallmouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "USFWS: Largemouth bass (species profile)",
+       "url": "https://www.fws.gov/species/largemouth-bass-micropterus-salmoides",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -1900,15 +1980,15 @@
      "months": [
       {
        "m": 9,
-       "s": 2
+       "s": 1
       },
       {
        "m": 10,
-       "s": 3
+       "s": 1
       },
       {
        "m": 11,
-       "s": 2
+       "s": 1
       },
       {
        "m": 12,
@@ -1916,7 +1996,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "The Chehalis is a big coho river, September–October and sometimes into early November. Bright late coho can last until Christmas.",
+     "text": "Angler reports only (no official source found for these months). The Chehalis is a big coho river, September–October and sometimes into early November. Bright late coho can last until Christmas.",
      "sources": [
       {
        "title": "Best Fishing in America: Grays Harbor County rivers",
@@ -1939,15 +2019,15 @@
      "months": [
       {
        "m": 9,
-       "s": 3
+       "s": 1
       },
       {
        "m": 10,
-       "s": 3
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "September and October are the prime salmon months. Kings are not the main target in the mainstem.",
+     "text": "Angler reports only (no official source found for these months). September and October are the prime salmon months. Kings are not the main target in the mainstem.",
      "sources": [
       {
        "title": "Perfect Fly: Chehalis River",
@@ -1970,19 +2050,19 @@
      "months": [
       {
        "m": 10,
-       "s": 3
+       "s": 1
       },
       {
        "m": 11,
-       "s": 3
+       "s": 1
       },
       {
        "m": 12,
-       "s": 2
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Satsop coho run October through December.",
+     "text": "Angler reports only (no official source found for these months). Satsop coho run October through December.",
      "sources": [
       {
        "title": "Best Fishing in America: Grays Harbor County rivers",
@@ -2011,12 +2091,18 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Satsop chum peak in November.",
+     "text": "Satsop chum peak in November. WDFW's Dec 2026 escapement report had chum at Bingham Creek and Satsop Springs with late-November and early-December record dates.",
      "sources": [
       {
        "title": "Best Fishing in America: Grays Harbor County rivers",
        "url": "https://bestfishinginamerica.com/?p=7747",
        "kind": "guide",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Weekly hatchery escapement report, Dec 17, 2026",
+       "url": "https://wdfw.wa.gov/sites/default/files/2026-12/weekly-escapement-12-17-2026.pdf",
+       "kind": "agency",
        "as_of": "2026-12-23"
       }
      ]
@@ -2028,15 +2114,15 @@
      "months": [
       {
        "m": 10,
-       "s": 3
+       "s": 1
       },
       {
        "m": 11,
-       "s": 2
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Wynoochee coho usually start the first or second week of October, after the first big rains, and many stay through November.",
+     "text": "Angler reports only (no official source found for these months). Wynoochee coho usually start the first or second week of October, after the first big rains, and many stay through November.",
      "sources": [
       {
        "title": "Best Fishing in America: Wynoochee River",
@@ -2112,15 +2198,15 @@
       },
       {
        "m": 6,
-       "s": 2
+       "s": 1
       },
       {
        "m": 7,
-       "s": 3
+       "s": 1
       },
       {
        "m": 8,
-       "s": 3
+       "s": 1
       },
       {
        "m": 9,
@@ -2128,7 +2214,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "The Wynoochee is the summer steelhead river of the system: first fish around Memorial Day, peak July–August, some into fall.",
+     "text": "Angler reports only (no official source found for these months). The Wynoochee is the summer steelhead river of the system: first fish around Memorial Day, peak July–August, some into fall.",
      "sources": [
       {
        "title": "Best Fishing in America: Wynoochee River",
@@ -2140,6 +2226,53 @@
        "title": "Best Fishing in America: Grays Harbor County rivers",
        "url": "https://bestfishinginamerica.com/?p=7747",
        "kind": "guide",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "chehalis-river-spring-chinook",
+     "species": "chinook",
+     "name": "Spring kings (small run)",
+     "months": [
+      {
+       "m": 3,
+       "s": 1
+      },
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 2
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "The Office of Chehalis Basin says spring kings start entering in March–April, still immature (fall kings start in late August). USGS radio-tagged springers from April to early July 2015 and found them holding with little movement through the July–August heat. No peak month is given. A small run: check WDFW before fishing.",
+     "sources": [
+      {
+       "title": "Office of Chehalis Basin: Understanding rates of spring and fall Chinook genetic hybridization",
+       "url": "https://officeofchehalisbasin.com/wp-content/uploads/2022/04/Understanding-Rates-of-Spring-and-Fall-Chinook-Genetic-Hybridization.pdf",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "USGS: Behavior and movements of adult spring Chinook salmon in the Chehalis River basin",
+       "url": "https://www.usgs.gov/publications/behavior-and-movements-adult-spring-chinook-salmon-oncorhynchus-tshawytscha-chehalis",
+       "kind": "agency",
        "as_of": "2026-12-23"
       }
      ]
@@ -2181,19 +2314,19 @@
       },
       {
        "m": 9,
-       "s": 3
+       "s": 1
       },
       {
        "m": 10,
-       "s": 3
+       "s": 1
       },
       {
        "m": 11,
-       "s": 2
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "A few kings come in August, but the run really starts in September; heaviest in September–October and fish stay through November. Kings stage in tidewater until big rains.",
+     "text": "Angler reports only (no official source found for these months). A few kings come in August, but the run really starts in September; heaviest in September–October and fish stay through November. Kings stage in tidewater until big rains.",
      "sources": [
       {
        "title": "Best Fishing in America: Humptulips River",
@@ -2222,11 +2355,11 @@
      "months": [
       {
        "m": 10,
-       "s": 3
+       "s": 1
       },
       {
        "m": 11,
-       "s": 2
+       "s": 1
       },
       {
        "m": 12,
@@ -2234,7 +2367,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Coho come after the first big fall rain; best in October, winding down around Thanksgiving with a few into December. Wild coho showed well by the third week of October.",
+     "text": "Angler reports only (no official source found for these months). Coho come after the first big fall rain; best in October, winding down around Thanksgiving with a few into December. Wild coho showed well by the third week of October.",
      "sources": [
       {
        "title": "Best Fishing in America: Humptulips River",
@@ -2273,11 +2406,11 @@
       },
       {
        "m": 10,
-       "s": 2
+       "s": 1
       },
       {
        "m": 11,
-       "s": 3
+       "s": 1
       },
       {
        "m": 12,
@@ -2285,7 +2418,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Chum pick up as coho slow; late October through November is best, with a few as late as January.",
+     "text": "Angler reports only (no official source found for these months). Chum pick up as coho slow; late October through November is best, with a few as late as January.",
      "sources": [
       {
        "title": "Best Fishing in America: Humptulips River",
@@ -2355,11 +2488,11 @@
       },
       {
        "m": 7,
-       "s": 2
+       "s": 1
       },
       {
        "m": 8,
-       "s": 2
+       "s": 1
       },
       {
        "m": 9,
@@ -2367,7 +2500,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "A modest run that starts in June, with better odds in July and August and some fish into fall.",
+     "text": "Angler reports only (no official source found for these months). A modest run that starts in June, with better odds in July and August and some fish into fall.",
      "sources": [
       {
        "title": "Best Fishing in America: Grays Harbor County rivers",
@@ -2410,7 +2543,7 @@
     {
      "id": "dosewallips-river-summer-chum",
      "species": "chum",
-     "name": "Summer chum (threatened: release)",
+     "name": "Summer chum (ESA-threatened)",
      "months": [
       {
        "m": 8,
@@ -2418,11 +2551,11 @@
       },
       {
        "m": 9,
-       "s": 3
+       "s": 2
       }
      ],
      "odd_years_only": false,
-     "text": "A separate early chum run that comes back in late August and September and spawns in only the lowest miles of the river (up to about river mile 4.3 here). Hood Canal summer chum are listed as threatened under the ESA. Release them; don't target them.",
+     "text": "A separate early chum run that comes back in late August and September and spawns in only the lowest miles of the river (up to about river mile 4.3 here). Hood Canal summer chum are listed as threatened under the ESA. Check WDFW rules before fishing.",
      "sources": [
       {
        "title": "Northwest Fishing Reports: Chums! (Jason Brooks, Nov 2017)",
@@ -2555,13 +2688,14 @@
    },
    "species": [
     "chum",
-    "pink"
+    "pink",
+    "steelhead"
    ],
    "runs": [
     {
      "id": "duckabush-river-summer-chum",
      "species": "chum",
-     "name": "Summer chum (threatened: release)",
+     "name": "Summer chum (ESA-threatened)",
      "months": [
       {
        "m": 8,
@@ -2569,11 +2703,11 @@
       },
       {
        "m": 9,
-       "s": 3
+       "s": 2
       }
      ],
      "odd_years_only": false,
-     "text": "A separate early chum run that comes back in late August and September and spawns in only the lowest miles of the river (up to about river mile 3.5 here). Hood Canal summer chum are listed as threatened under the ESA. Release them; don't target them.",
+     "text": "A separate early chum run that comes back in late August and September and spawns in only the lowest miles of the river (up to about river mile 3.5 here). Hood Canal summer chum are listed as threatened under the ESA. Check WDFW rules before fishing.",
      "sources": [
       {
        "title": "Northwest Fishing Reports: Chums! (Jason Brooks, Nov 2017)",
@@ -2684,9 +2818,54 @@
        "as_of": "2026-12-23"
       }
      ]
+    },
+    {
+     "id": "duckabush-river-winter-steelhead",
+     "species": "steelhead",
+     "name": "Winter steelhead (wild, ESA-threatened)",
+     "months": [
+      {
+       "m": 1,
+       "s": 1
+      },
+      {
+       "m": 2,
+       "s": 2
+      },
+      {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 1
+      },
+      {
+       "m": 7,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "text": "Wild winter steelhead, ESA-threatened (Puget Sound DPS). NOAA's Hood Canal steelhead study (2007–2023 redd counts in seven Hood Canal rivers, including this one) found spawning from as early as mid-January to as late as mid-July, with each river's median spawn date between late February and mid-May. Months here follow spawning; no peak is marked. Check WDFW before fishing.",
+     "sources": [
+      {
+       "title": "NOAA (Berejikian et al. 2025): Conservation hatchery effects on abundance and spawn timing of natural steelhead, Hood Canal",
+       "url": "https://repository.library.noaa.gov/view/noaa/72183",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
     }
    ],
-   "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. This river also has chinook, coho and steelhead, but we found no sourced timing for them here. Puget Sound chinook and steelhead are ESA-threatened. Check WDFW before fishing.",
+   "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. This river also has chinook and coho, but we found no sourced timing for them here. Puget Sound chinook and steelhead are ESA-threatened. Check WDFW before fishing.",
    "rules_url": "https://wdfw.wa.gov/fishing/regulations"
   },
   {
@@ -2712,7 +2891,7 @@
     {
      "id": "hamma-hamma-river-summer-chum",
      "species": "chum",
-     "name": "Summer chum (threatened: release)",
+     "name": "Summer chum (ESA-threatened)",
      "months": [
       {
        "m": 8,
@@ -2720,11 +2899,11 @@
       },
       {
        "m": 9,
-       "s": 3
+       "s": 2
       }
      ],
      "odd_years_only": false,
-     "text": "A separate early chum run that comes back in late August and September and spawns in only the lowest miles of the river (up to about river mile 2 here). Hood Canal summer chum are listed as threatened under the ESA. Release them; don't target them.",
+     "text": "A separate early chum run that comes back in late August and September and spawns in only the lowest miles of the river (up to about river mile 2 here). Hood Canal summer chum are listed as threatened under the ESA. Check WDFW rules before fishing.",
      "sources": [
       {
        "title": "Northwest Fishing Reports: Chums! (Jason Brooks, Nov 2017)",
@@ -2948,7 +3127,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "The best-known chum beach in the state. Chum show up in force in late October, peak in mid-November, and fishing lasts a few weeks past that. Tribal nets usually fish Tuesdays and Thursdays.",
+     "text": "The best-known chum beach in the state. Chum show up in force in late October, peak in mid-November, and fishing lasts a few weeks past that. Tribal nets usually fish Tuesdays and Thursdays. WDFW's Nov. 15, 2002 release had fall chum flooding into Hood Canal (Hoodsport hatchery) streams in mid-November. WDFW's Dec 17, 2026 escapement report had 19,101 chum at Hoodsport.",
      "sources": [
       {
        "title": "HeraldNet: Chum salmon plentiful at Hoodsport Hatchery (Oct 2014)",
@@ -2972,6 +3151,18 @@
        "title": "Northwest Fishing Reports: Hoodsport Chum Season Has Arrived (Mike Carey, Nov 2019)",
        "url": "https://northwestfishingreports.com/Articles/Details/899",
        "kind": "guide",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW news release (Nov 2002): Three million Puget Sound fall chum",
+       "url": "https://wdfw.wa.gov/newsroom/news-release/three-million-puget-sound-fall-chum-might-be-largest-return-nearly-century",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Weekly hatchery escapement report, Dec 17, 2026",
+       "url": "https://wdfw.wa.gov/sites/default/files/2026-12/weekly-escapement-12-17-2026.pdf",
+       "kind": "agency",
        "as_of": "2026-12-23"
       }
      ]
@@ -2999,7 +3190,8 @@
     "chinook",
     "coho",
     "chum",
-    "pink"
+    "pink",
+    "steelhead"
    ],
    "runs": [
     {
@@ -3165,9 +3357,50 @@
        "as_of": "2026-12-23"
       }
      ]
+    },
+    {
+     "id": "skokomish-river-winter-steelhead",
+     "species": "steelhead",
+     "name": "Winter steelhead (wild, ESA-threatened)",
+     "months": [
+      {
+       "m": 2,
+       "s": 1
+      },
+      {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 2
+      },
+      {
+       "m": 7,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "text": "Wild winter steelhead, ESA-threatened (Puget Sound DPS). NOAA's Hood Canal steelhead study (South Fork Skokomish among its rivers) found Hood Canal steelhead spawning from mid-January to mid-July, and the Skokomish had the latest median spawn date of the seven rivers, around mid-May. Months follow spawning; no peak is marked. Check WDFW before fishing.",
+     "sources": [
+      {
+       "title": "NOAA (Berejikian et al. 2025): Conservation hatchery effects on abundance and spawn timing of natural steelhead, Hood Canal",
+       "url": "https://repository.library.noaa.gov/view/noaa/72183",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
     }
    ],
-   "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. The original Skokomish summer chum are gone (only strays) and Hood Canal summer chum are ESA-threatened: release them. Steelhead here are ESA-threatened too.",
+   "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. The original Skokomish summer chum are gone (only strays) and Hood Canal summer chum are ESA-threatened: check WDFW rules. Steelhead here are ESA-threatened too.",
    "rules_url": "https://wdfw.wa.gov/fishing/regulations"
   },
   {
@@ -3538,11 +3771,11 @@
      "months": [
       {
        "m": 9,
-       "s": 3
+       "s": 2
       },
       {
        "m": 10,
-       "s": 3
+       "s": 2
       },
       {
        "m": 11,
@@ -3581,11 +3814,11 @@
       },
       {
        "m": 9,
-       "s": 3
+       "s": 2
       },
       {
        "m": 10,
-       "s": 3
+       "s": 2
       },
       {
        "m": 11,
@@ -3626,15 +3859,15 @@
      "months": [
       {
        "m": 1,
-       "s": 3
+       "s": 2
       },
       {
        "m": 2,
-       "s": 3
+       "s": 2
       },
       {
        "m": 3,
-       "s": 3
+       "s": 2
       },
       {
        "m": 4,
@@ -3755,11 +3988,11 @@
       },
       {
        "m": 7,
-       "s": 3
+       "s": 2
       },
       {
        "m": 8,
-       "s": 3
+       "s": 2
       },
       {
        "m": 9,
@@ -3866,11 +4099,11 @@
      "months": [
       {
        "m": 1,
-       "s": 3
+       "s": 2
       },
       {
        "m": 2,
-       "s": 3
+       "s": 2
       },
       {
        "m": 3,
@@ -3946,7 +4179,7 @@
       },
       {
        "m": 5,
-       "s": 3
+       "s": 2
       },
       {
        "m": 6,
@@ -3977,11 +4210,11 @@
      "months": [
       {
        "m": 9,
-       "s": 3
+       "s": 2
       },
       {
        "m": 10,
-       "s": 3
+       "s": 2
       }
      ],
      "odd_years_only": false,
@@ -4016,15 +4249,15 @@
       },
       {
        "m": 9,
-       "s": 3
+       "s": 2
       },
       {
        "m": 10,
-       "s": 3
+       "s": 2
       },
       {
        "m": 11,
-       "s": 3
+       "s": 2
       },
       {
        "m": 12,
@@ -4106,11 +4339,11 @@
      "months": [
       {
        "m": 1,
-       "s": 3
+       "s": 2
       },
       {
        "m": 2,
-       "s": 3
+       "s": 2
       },
       {
        "m": 3,
@@ -4155,7 +4388,8 @@
     "coho",
     "steelhead",
     "sturgeon",
-    "walleye"
+    "walleye",
+    "chum"
    ],
    "runs": [
     {
@@ -4462,7 +4696,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Catch-and-release sturgeon follow the bait: smelt in late winter, shad in late spring–early summer. Astoria fishes best June–July and the Gorge May–July. Fish go deep and slow in winter.",
+     "text": "Sturgeon follow the bait (retention rules change by season and pool: check WDFW): smelt in late winter, shad in late spring–early summer. Astoria fishes best June–July and the Gorge May–July. Fish go deep and slow in winter.",
      "sources": [
       {
        "title": "ODFW: Sturgeon fishing in Oregon",
@@ -4543,6 +4777,39 @@
        "title": "Best Fishing in America: The Dalles Pool walleye",
        "url": "https://www.bestfishinginamerica.com/?p=158",
        "kind": "guide",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "lower-columbia-river-chum",
+     "species": "chum",
+     "name": "Fall chum (ESA-threatened)",
+     "months": [
+      {
+       "m": 1,
+       "s": 1
+      },
+      {
+       "m": 10,
+       "s": 2
+      },
+      {
+       "m": 11,
+       "s": 2
+      },
+      {
+       "m": 12,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "text": "The 2026 Fall Joint Staff Report says Columbia River chum return from early October through mid-December and spawn from late October into early January. Lower Columbia chum are ESA-threatened: check WDFW before fishing.",
+     "sources": [
+      {
+       "title": "ODFW/WDFW: 2026 Fall Joint Staff Report",
+       "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+       "kind": "agency",
        "as_of": "2026-12-23"
       }
      ]
@@ -4693,7 +4960,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools. (WDFW's general wording, not Baker-specific.) Bull trout must be released.",
+     "text": "WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools. (WDFW's general wording, not Baker-specific.) Bull trout are ESA-listed: check WDFW rules.",
      "sources": [
       {
        "title": "WDFW: Baker Lake (lake page)",
@@ -4833,7 +5100,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "WDFW says resident cutthroat fishing is best in spring and fall, with a summer lull in July–August as fish move deep, and lowest in late winter while adults spawn in streams. Bull trout/Dolly Varden must be released.",
+     "text": "WDFW says resident cutthroat fishing is best in spring and fall, with a summer lull in July–August as fish move deep, and lowest in late winter while adults spawn in streams. Bull trout/Dolly Varden are ESA-listed: check WDFW rules.",
      "sources": [
       {
        "title": "WDFW: Lake Shannon (lake page)",
@@ -5089,11 +5356,29 @@
       }
      ],
      "odd_years_only": false,
-     "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW gives no spawn month; we read the peak as May–June. WDFW calls smallmouth fishing fairly good in the lower lake near Chelan and Manson.",
+     "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.) WDFW calls smallmouth fishing fairly good in the lower lake near Chelan and Manson.",
      "sources": [
       {
        "title": "WDFW: Lake Chelan (lake page)",
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-chelan",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Smallmouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "USFWS: Largemouth bass (species profile)",
+       "url": "https://www.fws.gov/species/largemouth-bass-micropterus-salmoides",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -5170,19 +5455,19 @@
      "months": [
       {
        "m": 9,
-       "s": 2
+       "s": 1
       },
       {
        "m": 10,
-       "s": 3
+       "s": 1
       },
       {
        "m": 11,
-       "s": 2
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Salmon fishing runs September to November, with kings arriving earlier. Fall rains around the second week of October push them in.",
+     "text": "Angler reports only (no official source found for these months). Salmon fishing runs September to November, with kings arriving earlier. Fall rains around the second week of October push them in.",
      "sources": [
       {
        "title": "Best Fishing in America: Clallam County rivers",
@@ -5203,6 +5488,10 @@
      "species": "coho",
      "name": "Fall coho",
      "months": [
+      {
+       "m": 1,
+       "s": 1
+      },
       {
        "m": 8,
        "s": 1
@@ -5225,7 +5514,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Coho start entering in late August and often own the late-fall catch, through November and into December.",
+     "text": "Coho start entering in late August and often own the late-fall catch, through November and into December. NPS lists coho viewing at the Hoh Visitor Center November to January.",
      "sources": [
       {
        "title": "Perfect Fly: Hoh River fishing report",
@@ -5238,6 +5527,18 @@
        "url": "https://www.bestfishinginamerica.com/?p=7742",
        "kind": "guide",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "NPS Olympic: Coho salmon",
+       "url": "https://www.nps.gov/olym/learn/nature/coho-salmon.htm",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "NPS Olympic: Fish brochure (where and when to see fish)",
+       "url": "https://www.nps.gov/olym/planyourvisit/upload/OLYM_Fish_Brochure_2022-0502-508-3.pdf",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
      ]
     },
@@ -5248,7 +5549,7 @@
      "months": [
       {
        "m": 1,
-       "s": 2
+       "s": 1
       },
       {
        "m": 11,
@@ -5256,11 +5557,11 @@
       },
       {
        "m": 12,
-       "s": 3
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Hatchery fish start in November and peak around mid-December. The hatchery run slows in late January.",
+     "text": "Angler reports only (no official source found for these months). Hatchery fish start in November and peak around mid-December. The hatchery run slows in late January.",
      "sources": [
       {
        "title": "Northwest Fishing Reports: Olympic Peninsula December steelhead",
@@ -5395,19 +5696,19 @@
      "months": [
       {
        "m": 9,
-       "s": 2
+       "s": 1
       },
       {
        "m": 10,
-       "s": 3
+       "s": 1
       },
       {
        "m": 11,
-       "s": 2
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Kings enter September through November, and fishing peaks in mid-October. The Queets is best known for fall kings and coho.",
+     "text": "Angler reports only (no official source found for these months). Kings enter September through November, and fishing peaks in mid-October. The Queets is best known for fall kings and coho.",
      "sources": [
       {
        "title": "Perfect Fly: Queets River",
@@ -5436,19 +5737,19 @@
      "months": [
       {
        "m": 9,
-       "s": 2
+       "s": 1
       },
       {
        "m": 10,
-       "s": 3
+       "s": 1
       },
       {
        "m": 11,
-       "s": 2
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Coho enter near the end of September; September–October is the fall salmon window. Rain and river level control the timing.",
+     "text": "Angler reports only (no official source found for these months). Coho enter near the end of September; September–October is the fall salmon window. Rain and river level control the timing.",
      "sources": [
       {
        "title": "Perfect Fly: Queets River",
@@ -5481,7 +5782,7 @@
       },
       {
        "m": 11,
-       "s": 2
+       "s": 1
       },
       {
        "m": 12,
@@ -5489,7 +5790,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Chum run from late October into the winter.",
+     "text": "Angler reports only (no official source found for these months). Chum run from late October into the winter.",
      "sources": [
       {
        "title": "Perfect Fly: Queets River",
@@ -5570,7 +5871,8 @@
    "species": [
     "coho",
     "chinook",
-    "steelhead"
+    "steelhead",
+    "sockeye"
    ],
    "runs": [
     {
@@ -5625,7 +5927,7 @@
       },
       {
        "m": 10,
-       "s": 3
+       "s": 2
       }
      ],
      "odd_years_only": false,
@@ -5723,7 +6025,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Upper-river fish are wild and hold in Lake Quinault until ready to spawn, so early December is too early. February through April is the best window overall.",
+     "text": "Upper-river fish are wild and hold in Lake Quinault until ready to spawn, so early December is too early. February through April is the best window overall. NOAA says Olympic Peninsula wild steelhead now return 1–2 months later than in the 1950s, and January is now seen as the start of the wild season.",
      "sources": [
       {
        "title": "Northwest Fishing Reports: Olympic Peninsula December steelhead",
@@ -5736,11 +6038,66 @@
        "url": "https://activelifestylesnw.com/fly-fishing-the-quinault-river-washington/",
        "kind": "guide",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "NOAA Fisheries: New research shows dramatic changes in abundance and run timing of Olympic Peninsula steelhead",
+       "url": "https://www.fisheries.noaa.gov/feature-story/new-research-shows-dramatic-changes-abundance-and-run-timing-olympic-peninsula",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "quinault-river-sockeye",
+     "species": "sockeye",
+     "name": "Quinault 'blueback' sockeye",
+     "months": [
+      {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 11,
+       "s": 1
+      },
+      {
+       "m": 12,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "text": "The Quinault Indian Nation says blueback sockeye return from the ocean in spring, spend 3–10 months in Lake Quinault, then move up to spawn in the upper river and its tributaries; they are seldom caught anywhere but the lower Quinault. NPS says you can see them spawning in November and December (Big Creek is a good spot). The run is much reduced. No peak month is given.",
+     "sources": [
+      {
+       "title": "Quinault Indian Nation: Salmon – River Fisheries",
+       "url": "https://www.quinaultindiannation.com/192/Salmon---River-Fisheries",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "NPS Olympic: Sockeye salmon",
+       "url": "https://www.nps.gov/olym/learn/nature/sockeye-salmon.htm",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "NPS Olympic: Fish brochure (where and when to see fish)",
+       "url": "https://www.nps.gov/olym/planyourvisit/upload/OLYM_Fish_Brochure_2022-0502-508-3.pdf",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
      ]
     }
    ],
-   "note": "The lower Quinault runs through the Quinault Indian Nation; USFWS says a Quinault tribal guide is required there. A run being present doesn't mean fishing is open: check WDFW and the Nation.",
+   "note": "The lower Quinault runs through the Quinault Indian Nation; USFWS's hatchery page (Dec 2026) says a tribal guide must be present there, so check the Nation's current rules. A run being present doesn't mean fishing is open: check WDFW and the Nation.",
    "rules_url": "https://wdfw.wa.gov/fishing/regulations"
   },
   {
@@ -5867,15 +6224,15 @@
       },
       {
        "m": 10,
-       "s": 3
+       "s": 1
       },
       {
        "m": 11,
-       "s": 2
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "The river has a fall king run; king and coho fishing generally peaks about October.",
+     "text": "Angler reports only (no official source found for these months). The river has a fall king run; king and coho fishing generally peaks about October.",
      "sources": [
       {
        "title": "Best Fishing in America: Clallam County rivers",
@@ -5898,15 +6255,15 @@
      "months": [
       {
        "m": 10,
-       "s": 3
+       "s": 1
       },
       {
        "m": 11,
-       "s": 2
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Coho peak about October; shop reports had the river full of coho at the start of November.",
+     "text": "Angler reports only (no official source found for these months). Coho peak about October; shop reports had the river full of coho at the start of November.",
      "sources": [
       {
        "title": "Best Fishing in America: Clallam County rivers",
@@ -5945,7 +6302,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Summer steelhead run June through September, but they're a rare catch here.",
+     "text": "Angler reports only (no official source found for these months). Summer steelhead run June through September, but they're a rare catch here.",
      "sources": [
       {
        "title": "Perfect Fly: Bogachiel River fishing report",
@@ -5992,7 +6349,7 @@
      "months": [
       {
        "m": 1,
-       "s": 2
+       "s": 1
       },
       {
        "m": 2,
@@ -6004,11 +6361,11 @@
       },
       {
        "m": 12,
-       "s": 3
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Hatchery steelhead peak in December, stay strong into early January and slow in February.",
+     "text": "Angler reports only (no official source found for these months). Hatchery steelhead peak in December, stay strong into early January and slow in February.",
      "sources": [
       {
        "title": "Best Fishing in America: Clallam County rivers",
@@ -6047,7 +6404,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Best shot at a big wild fish is late January through early March; fish stay into April.",
+     "text": "Best shot at a big wild fish is late January through early March; fish stay into April. NOAA says Olympic Peninsula wild steelhead now return 1–2 months later than in the 1950s, and January is now seen as the start of the wild season.",
      "sources": [
       {
        "title": "Perfect Fly: Calawah River fishing report",
@@ -6059,6 +6416,12 @@
        "title": "MidCurrent: Olympic Peninsula winter steelhead in February",
        "url": "https://midcurrent.com/v2/olympic-peninsula-winter-steelhead-february-fly-fishing-guide/",
        "kind": "magazine",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "NOAA Fisheries: New research shows dramatic changes in abundance and run timing of Olympic Peninsula steelhead",
+       "url": "https://www.fisheries.noaa.gov/feature-story/new-research-shows-dramatic-changes-abundance-and-run-timing-olympic-peninsula",
+       "kind": "agency",
        "as_of": "2026-12-23"
       }
      ]
@@ -6074,15 +6437,15 @@
       },
       {
        "m": 10,
-       "s": 2
+       "s": 1
       },
       {
        "m": 11,
-       "s": 2
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Shop reports have coho in the river from late September through November.",
+     "text": "Angler reports only (no official source found for these months). Shop reports have coho in the river from late September through November.",
      "sources": [
       {
        "title": "Perfect Fly: Calawah River fishing report",
@@ -6115,7 +6478,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Summer steelhead run June to September, a few more than the Bogachiel but still modest.",
+     "text": "Angler reports only (no official source found for these months). Summer steelhead run June to September, a few more than the Bogachiel but still modest.",
      "sources": [
       {
        "title": "Perfect Fly: Calawah River fishing report",
@@ -6175,7 +6538,7 @@
       },
       {
        "m": 6,
-       "s": 3
+       "s": 2
       },
       {
        "m": 7,
@@ -6183,7 +6546,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "The first kings show in March and April. Catches build in May and likely peak in June. The Quillayute system also has a summer king run.",
+     "text": "The first kings show in March and April. Catches build in May and June. The Quillayute system also has a summer king run.",
      "sources": [
       {
        "title": "Perfect Fly: Sol Duc River fishing report",
@@ -6251,11 +6614,11 @@
      "months": [
       {
        "m": 9,
-       "s": 2
+       "s": 1
       },
       {
        "m": 10,
-       "s": 3
+       "s": 1
       },
       {
        "m": 11,
@@ -6263,7 +6626,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Fall kings start in September and peak in October. Fall rains around the second week of October bring them in.",
+     "text": "Angler reports only (no official source found for these months). Fall kings start in September and peak in October. Fall rains around the second week of October bring them in.",
      "sources": [
       {
        "title": "Best Fishing in America: Clallam County rivers",
@@ -6286,11 +6649,11 @@
      "months": [
       {
        "m": 10,
-       "s": 3
+       "s": 1
       },
       {
        "m": 11,
-       "s": 3
+       "s": 1
       },
       {
        "m": 12,
@@ -6298,7 +6661,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Coho arrive in earnest in October, and catches can peak into November.",
+     "text": "Angler reports only (no official source found for these months). Coho arrive in earnest in October, and catches can peak into November.",
      "sources": [
       {
        "title": "Best Fishing in America: Clallam County rivers",
@@ -6376,23 +6739,23 @@
      "months": [
       {
        "m": 6,
-       "s": 2
+       "s": 1
       },
       {
        "m": 7,
-       "s": 2
+       "s": 1
       },
       {
        "m": 8,
-       "s": 2
+       "s": 1
       },
       {
        "m": 9,
-       "s": 2
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Summer steelhead run June through September.",
+     "text": "Angler reports only (no official source found for these months). Summer steelhead run June through September.",
      "sources": [
       {
        "title": "Perfect Fly: Sol Duc River fishing report",
@@ -6514,7 +6877,7 @@
       },
       {
        "m": 9,
-       "s": 2
+       "s": 3
       },
       {
        "m": 10,
@@ -6522,7 +6885,7 @@
       }
      ],
      "odd_years_only": true,
-     "text": "Pinks come back in odd years only. Anglers reported pinks and coho in the Nooksack in August 2021. Across Puget Sound, pinks enter rivers in August and are spent by late October.",
+     "text": "Pinks come back in odd years only. Anglers reported pinks and coho in the Nooksack in August 2021. Across Puget Sound, pinks enter rivers in August and are spent by late October. WDFW says Puget Sound pinks begin to enter rivers in August, most move in from late August into early October, and river runs usually peak in September.",
      "sources": [
       {
        "title": "Northwest Fishing Reports: Nooksack River report and comments, Aug 2021",
@@ -6540,6 +6903,12 @@
        "title": "Bellingham Herald (via AOL): Salmon season is here, what it means for Whatcom County",
        "url": "https://www.aol.com/salmon-season-does-mean-whatcom-120000088.html",
        "kind": "magazine",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW (Medium): It's time to think pink salmon",
+       "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+       "kind": "agency",
        "as_of": "2026-12-23"
       }
      ]
@@ -6821,15 +7190,15 @@
      "months": [
       {
        "m": 9,
-       "s": 2
+       "s": 1
       },
       {
        "m": 10,
-       "s": 2
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Silvers follow the kings. The Herald names late September and October, and forum anglers say coho start in September (angler consensus). Retention rules vary: check WDFW.",
+     "text": "Angler reports only (no official source found for these months). Silvers follow the kings. The Herald names late September and October, and forum anglers say coho start in September (angler consensus). Retention rules vary: check WDFW.",
      "sources": [
       {
        "title": "HeraldNet: The 10 top recreational fishing prospects for the fall (Aug 2008)",
@@ -7060,7 +7429,7 @@
       }
      ],
      "odd_years_only": true,
-     "text": "Odd years only. Perfect Fly says pinks are best in late summer; the Herald had Skagit pinks excellent in early September 2001 and the run at its best on Sept. 9, 2011. A few hang on into early October.",
+     "text": "Odd years only. Perfect Fly says pinks are best in late summer; the Herald had Skagit pinks excellent in early September 2001 and the run at its best on Sept. 9, 2011. A few hang on into early October. WDFW says Puget Sound pinks begin to enter rivers in August, most move in from late August into early October, and river runs usually peak in September.",
      "sources": [
       {
        "title": "Perfect Fly: Fly fishing the Skagit River",
@@ -7084,6 +7453,12 @@
        "title": "Northwest Fishing Reports: Upper Skagit coho report, Oct 12 2015",
        "url": "https://northwestfishingreports.com/Reports/Details/50363",
        "kind": "forum",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW (Medium): It's time to think pink salmon",
+       "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+       "kind": "agency",
        "as_of": "2026-12-23"
       }
      ]
@@ -7260,7 +7635,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Perfect Fly says a small run of summer steelhead starts in June.",
+     "text": "Angler reports only (no official source found for these months). Perfect Fly says a small run of summer steelhead starts in June.",
      "sources": [
       {
        "title": "Perfect Fly: Fly fishing the Skagit River",
@@ -7388,7 +7763,7 @@
       }
      ],
      "odd_years_only": true,
-     "text": "Odd years only. In early September 2001 the Herald reported good pink numbers, mostly in lower tidewater. Across Puget Sound pinks enter in August and are spent by late October.",
+     "text": "Odd years only. In early September 2001 the Herald reported good pink numbers, mostly in lower tidewater. Across Puget Sound pinks enter in August and are spent by late October. WDFW says Puget Sound pinks begin to enter rivers in August, most move in from late August into early October, and river runs usually peak in September.",
      "sources": [
       {
        "title": "HeraldNet: Humpies refusing to lose steam (Sept 2001)",
@@ -7406,6 +7781,12 @@
        "title": "Perfect Fly: Fly fishing the Stillaguamish River",
        "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-stillaguamish-river-washington/",
        "kind": "guide",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW (Medium): It's time to think pink salmon",
+       "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+       "kind": "agency",
        "as_of": "2026-12-23"
       }
      ]
@@ -7468,12 +7849,18 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Perfect Fly says chum can be caught in November.",
+     "text": "Perfect Fly says chum can be caught in November. WDFW's Nov. 15, 2002 release had fall chum flooding into Stillaguamish streams in mid-November.",
      "sources": [
       {
        "title": "Perfect Fly: Fly fishing the Stillaguamish River",
        "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-stillaguamish-river-washington/",
        "kind": "guide",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW news release (Nov 2002): Three million Puget Sound fall chum",
+       "url": "https://wdfw.wa.gov/newsroom/news-release/three-million-puget-sound-fall-chum-might-be-largest-return-nearly-century",
+       "kind": "agency",
        "as_of": "2026-12-23"
       }
      ]
@@ -7485,19 +7872,19 @@
      "months": [
       {
        "m": 6,
-       "s": 2
+       "s": 1
       },
       {
        "m": 7,
-       "s": 3
+       "s": 1
       },
       {
        "m": 8,
-       "s": 2
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Perfect Fly says summer runs show in June and July is the top month; the wild summer fish spawn in Deer Creek. Late summer often means low water.",
+     "text": "Angler reports only (no official source found for these months). Perfect Fly says summer runs show in June and July is the top month; the wild summer fish spawn in Deer Creek. Late summer often means low water.",
      "sources": [
       {
        "title": "Perfect Fly: Fly fishing the Stillaguamish River",
@@ -7514,19 +7901,19 @@
      "months": [
       {
        "m": 1,
-       "s": 3
+       "s": 1
       },
       {
        "m": 2,
-       "s": 2
+       "s": 1
       },
       {
        "m": 12,
-       "s": 3
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Hatchery winter fish. In 2006–07 the North Fork's best months were December and January; Perfect Fly names January and February. Spring is closed to protect spawning wild fish.",
+     "text": "Angler reports only (no official source found for these months). Hatchery winter fish. In 2006–07 the North Fork's best months were December and January; Perfect Fly names January and February. Wild spring fish are ESA-threatened: check WDFW rules.",
      "sources": [
       {
        "title": "HeraldNet: Steelhead seem to be on schedule (Nov 2007)",
@@ -7786,11 +8173,29 @@
       }
      ],
      "odd_years_only": false,
-     "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW gives no spawn month; we read the peak as May–June.",
+     "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
      "sources": [
       {
        "title": "WDFW: Franklin Roosevelt Lake (lake page)",
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/franklin-roosevelt-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Smallmouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "USFWS: Largemouth bass (species profile)",
+       "url": "https://www.fws.gov/species/largemouth-bass-micropterus-salmoides",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -8178,19 +8583,19 @@
       },
       {
        "m": 10,
-       "s": 2
+       "s": 1
       },
       {
        "m": 11,
-       "s": 3
+       "s": 1
       },
       {
        "m": 12,
-       "s": 2
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Chum run October through December, best in November; a few hang on past New Year's. Tidal Duwamish anglers jig incoming chum around high tide.",
+     "text": "Angler reports only (no official source found for these months). Chum run October through December, best in November; a few hang on past New Year's. Tidal Duwamish anglers jig incoming chum around high tide.",
      "sources": [
       {
        "title": "Best Fishing in America: Green River (Duwamish) fishing",
@@ -8219,11 +8624,11 @@
      "months": [
       {
        "m": 1,
-       "s": 3
+       "s": 1
       },
       {
        "m": 2,
-       "s": 2
+       "s": 1
       },
       {
        "m": 3,
@@ -8231,11 +8636,11 @@
       },
       {
        "m": 12,
-       "s": 3
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "The winter run peaks late December into January and tapers through February and March. Catches have been weak in recent years.",
+     "text": "Angler reports only (no official source found for these months). The winter run peaks late December into January and tapers through February and March. Catches have been weak in recent years.",
      "sources": [
       {
        "title": "Best Fishing in America: Green River (Duwamish) fishing",
@@ -8333,7 +8738,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Sockeye come in through the Ballard Locks in early summer. In 2000 WDFW counted them at the Locks from early June and opened the lake July 4–Aug 15. WDFW says any sockeye fishery depends on how many adults return, so it may not open in a given year. Watch the Locks count.",
+     "text": "Sockeye come in through the Ballard Locks in early summer. In 2000 WDFW counted them at the Locks from early June and opened the lake July 4–Aug 15. WDFW says any sockeye fishery depends on how many adults return, so it may not open in a given year. Watch the Locks count. WDFW's Locks page says sockeye counts run June through July; the biggest 2026 days were July 6–7.",
      "sources": [
       {
        "title": "WDFW news release (2000): Lake Washington sockeye fishing to open July Fourth",
@@ -8344,6 +8749,12 @@
       {
        "title": "WDFW: Lake Washington (lake page)",
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-washington",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Ballard Locks salmon counts",
+       "url": "https://wdfw.wa.gov/node/82925",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -8391,7 +8802,7 @@
       },
       {
        "m": 10,
-       "s": 3
+       "s": 2
       },
       {
        "m": 11,
@@ -8523,11 +8934,29 @@
       }
      ],
      "odd_years_only": false,
-     "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW gives no spawn month; we read the peak as May–June.",
+     "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
      "sources": [
       {
        "title": "WDFW: Lake Washington (lake page)",
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-washington",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Smallmouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "USFWS: Largemouth bass (species profile)",
+       "url": "https://www.fws.gov/species/largemouth-bass-micropterus-salmoides",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -8781,11 +9210,29 @@
       }
      ],
      "odd_years_only": false,
-     "text": "WDFW calls bass the dominant species here. WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW gives no spawn month; we read the peak as May–June.",
+     "text": "WDFW calls bass the dominant species here. WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
      "sources": [
       {
        "title": "WDFW: Lake Stevens (lake page)",
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-stevens",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Smallmouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "USFWS: Largemouth bass (species profile)",
+       "url": "https://www.fws.gov/species/largemouth-bass-micropterus-salmoides",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -8933,7 +9380,7 @@
      ]
     }
    ],
-   "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. In 2024 WDFW closed the lower river below Tumwater Falls during the run to protect staging kings, and said Capitol Lake is closed year-round. This is mostly a viewing run.",
+   "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. In 2024 WDFW closed the lower river below Tumwater Falls during the run to protect staging kings,; Capitol Lake has also been closed to fishing. Check WDFW for current rules. This is mostly a viewing run.",
    "rules_url": "https://wdfw.wa.gov/fishing/regulations"
   },
   {
@@ -8968,7 +9415,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Chum start coming back in late October, peak viewing is usually mid-November, and spawning goes on until early or mid-December. The Salmon Trail is open Oct 31 to Nov 29 in 2026.",
+     "text": "Chum start coming back in late October, peak viewing is usually mid-November, and spawning goes on until early or mid-December. The Salmon Trail has set open days each fall (Oct 31–Nov 29 in 2026); check the trail's site for this year's dates.",
      "sources": [
       {
        "title": "South Puget Sound Salmon Enhancement Group: Kennedy Creek Salmon Trail",
@@ -9017,11 +9464,11 @@
      "months": [
       {
        "m": 8,
-       "s": 2
+       "s": 1
       },
       {
        "m": 9,
-       "s": 3
+       "s": 1
       },
       {
        "m": 10,
@@ -9029,7 +9476,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Kings build in August (fair fishing by mid-August), peak in September and taper off in October.",
+     "text": "Angler reports only (no official source found for these months). Kings build in August (fair fishing by mid-August), peak in September and taper off in October.",
      "sources": [
       {
        "title": "Best Fishing in America: Nisqually River fishing",
@@ -9081,15 +9528,15 @@
      "months": [
       {
        "m": 9,
-       "s": 2
+       "s": 1
       },
       {
        "m": 10,
-       "s": 3
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Coho show in September, but the hatchery fish come a bit later, so October is usually best.",
+     "text": "Angler reports only (no official source found for these months). Coho show in September, but the hatchery fish come a bit later, so October is usually best.",
      "sources": [
       {
        "title": "Best Fishing in America: Nisqually River fishing",
@@ -9118,7 +9565,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "The Nisqually has a late \"winter\" chum run that peaks around Christmas. Many arrive after mid-November and keep coming into early winter.",
+     "text": "The Nisqually has a late \"winter\" chum run that peaks around Christmas. The Nisqually Tribe says they enter through November and into December and spawn in early January.",
      "sources": [
       {
        "title": "Northwest Fishing Reports: Chums! (Jason Brooks, Nov 2017)",
@@ -9135,6 +9582,12 @@
       {
        "title": "Northwest Treaty Tribes: Keeping a close eye on Nisqually winter chum (2011)",
        "url": "https://nwtreatytribes.org/keeping-close-eye-nisqually-winter-chum/",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "Nisqually Indian Tribe: Yil-me-hu newsletter, Spring 2026 (Real-Time Nisqually Winter Chum Management)",
+       "url": "https://www.nisqually-nsn.gov/application/files/2317/7990/5192/YilMeHuSpring2026.pdf",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -9319,11 +9772,29 @@
       }
      ],
      "odd_years_only": false,
-     "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW gives no spawn month; we read the peak as May–June.",
+     "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
      "sources": [
       {
        "title": "WDFW: American Lake (lake page)",
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/american-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Smallmouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "USFWS: Largemouth bass (species profile)",
+       "url": "https://www.fws.gov/species/largemouth-bass-micropterus-salmoides",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -9474,7 +9945,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "WDFW says Spanaway is open year-round with good harvest of stocked rainbows. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools.",
+     "text": "WDFW's lake page notes good harvest of stocked rainbows. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools.",
      "sources": [
       {
        "title": "WDFW: Spanaway Lake (lake page)",
@@ -9523,11 +9994,29 @@
       }
      ],
      "odd_years_only": false,
-     "text": "WDFW says bass fishing is good in the spring and summer months. WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW gives no spawn month; we read the peak as May–June.",
+     "text": "WDFW says bass fishing is good in the spring and summer months. WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
      "sources": [
       {
        "title": "WDFW: Spanaway Lake (lake page)",
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/spanaway-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Smallmouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "USFWS: Largemouth bass (species profile)",
+       "url": "https://www.fws.gov/species/largemouth-bass-micropterus-salmoides",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -9548,15 +10037,15 @@
       },
       {
        "m": 6,
-       "s": 3
+       "s": 2
       },
       {
        "m": 7,
-       "s": 3
+       "s": 2
       },
       {
        "m": 8,
-       "s": 3
+       "s": 2
       },
       {
        "m": 9,
@@ -9610,11 +10099,11 @@
       },
       {
        "m": 7,
-       "s": 3
+       "s": 2
       },
       {
        "m": 8,
-       "s": 3
+       "s": 2
       },
       {
        "m": 9,
@@ -9622,7 +10111,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Introduced in 1993. WDFW says the best tiger musky fishing is in the warmer months; Northwest Fishing Reports says most are caught then and tigers over 25 lb are possible. We read 'warmer months' as June–September. Consider releasing muskies.",
+     "text": "Introduced in 1993. WDFW says the best tiger musky fishing is in the warmer months; Northwest Fishing Reports says most are caught then and tigers over 25 lb are possible. WDFW gives no months, so June–September are shown as the warm season without a single peak month. Consider releasing muskies.",
      "sources": [
       {
        "title": "WDFW: Mayfield Lake (lake page)",
@@ -9702,11 +10191,11 @@
       },
       {
        "m": 5,
-       "s": 3
+       "s": 2
       },
       {
        "m": 6,
-       "s": 3
+       "s": 2
       },
       {
        "m": 7,
@@ -9730,11 +10219,23 @@
       }
      ],
      "odd_years_only": false,
-     "text": "WDFW says only a few largemouth are present. WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW gives no spawn month; we read the peak as May–June.",
+     "text": "WDFW says only a few largemouth are present. WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's largemouth page gives no spawn month and USFWS only says largemouth spawn in spring at 59–75 °F, so no month is marked as the peak here.",
      "sources": [
       {
        "title": "WDFW: Mayfield Lake (lake page)",
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/mayfield-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "USFWS: Largemouth bass (species profile)",
+       "url": "https://www.fws.gov/species/largemouth-bass-micropterus-salmoides",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -9804,7 +10305,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Landlocked hatchery coho (and some chinook); WDFW says landlocked salmon rules apply. A guide service offers trips December–July and says coho are most active late winter into early summer, in roughly 45–55°F water.",
+     "text": "Landlocked hatchery coho (and some chinook). Landlocked salmon have their own rules: check WDFW. A guide service offers trips December–July and says coho are most active late winter into early summer, in roughly 45–55°F water.",
      "sources": [
       {
        "title": "Miller's Sportfishing (Guidesly): Riffe Lake landlocked coho trip",
@@ -9833,23 +10334,23 @@
      "months": [
       {
        "m": 5,
-       "s": 3
+       "s": 1
       },
       {
        "m": 6,
-       "s": 3
+       "s": 1
       },
       {
        "m": 7,
-       "s": 3
+       "s": 1
       },
       {
        "m": 8,
-       "s": 3
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Northwest Fishing Reports (2020) says over 400,000 triploids were stocked and many anglers find them most active May–August.",
+     "text": "Angler reports only (no official source found for these months). Northwest Fishing Reports (2020) says over 400,000 triploids were stocked and many anglers find them most active May–August.",
      "sources": [
       {
        "title": "Northwest Fishing Reports (2020): Riffe Lake – landlocked salmon and triploids in one",
@@ -9902,11 +10403,29 @@
       }
      ],
      "odd_years_only": false,
-     "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW gives no spawn month; we read the peak as May–June.",
+     "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
      "sources": [
       {
        "title": "WDFW: Riffe Lake (lake page)",
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/riffe-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Smallmouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "USFWS: Largemouth bass (species profile)",
+       "url": "https://www.fws.gov/species/largemouth-bass-micropterus-salmoides",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -10132,11 +10651,11 @@
       },
       {
        "m": 10,
-       "s": 3
+       "s": 1
       },
       {
        "m": 11,
-       "s": 3
+       "s": 1
       },
       {
        "m": 12,
@@ -10144,7 +10663,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Coho follow the pinks. Hatchery coho fishing can be decent in October and November.",
+     "text": "Angler reports only (no official source found for these months). Coho follow the pinks. Hatchery coho fishing can be decent in October and November.",
      "sources": [
       {
        "title": "Peninsula Daily News: Dungeness River has biggest salmon run in a half-century (Sept 2013)",
@@ -10171,15 +10690,15 @@
       },
       {
        "m": 8,
-       "s": 2
+       "s": 1
       },
       {
        "m": 9,
-       "s": 2
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "One king stock with a long summer run; fish move upstream into September. These kings are protected.",
+     "text": "Angler reports only (no official source found for these months). One king stock with a long summer run; fish move upstream into September. These kings are ESA-threatened: check WDFW rules.",
      "sources": [
       {
        "title": "Dungeness.com: Salmon in the Dungeness",
@@ -10214,7 +10733,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Only small numbers of marked winter steelhead, mostly November to January.",
+     "text": "Angler reports only (no official source found for these months). Only small numbers of marked winter steelhead, mostly November to January.",
      "sources": [
       {
        "title": "Best Fishing in America: Clallam County rivers",
@@ -10348,11 +10867,11 @@
       },
       {
        "m": 9,
-       "s": 3
+       "s": 2
       }
      ],
      "odd_years_only": true,
-     "text": "Pinks return in odd years, mostly July to September. First pinks above the old dam showed in September 2012. The run is small now; the river has been closed to pink harvest.",
+     "text": "Pinks return in odd years, mostly July to September. First pinks above the old dam showed in September 2012. The run is small now: check WDFW rules.",
      "sources": [
       {
        "title": "NPS Olympic: Pink salmon",
@@ -10375,19 +10894,19 @@
      "months": [
       {
        "m": 10,
-       "s": 2
+       "s": 1
       },
       {
        "m": 11,
-       "s": 2
+       "s": 1
       },
       {
        "m": 12,
-       "s": 2
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Two chum runs: one in October–November and one in December, per local biologists.",
+     "text": "Angler reports only (no official source found for these months). Two chum runs: one in October–November and one in December, per local biologists.",
      "sources": [
       {
        "title": "Encyclopedia of Puget Sound: Elwha series - coho, chum and pink",
@@ -10512,8 +11031,16 @@
      "name": "Fall kings",
      "months": [
       {
+       "m": 6,
+       "s": 1
+      },
+      {
+       "m": 7,
+       "s": 1
+      },
+      {
        "m": 8,
-       "s": 3
+       "s": 2
       },
       {
        "m": 9,
@@ -10521,11 +11048,15 @@
       },
       {
        "m": 10,
+       "s": 2
+      },
+      {
+       "m": 11,
        "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Hatchery kings show from mid-August; late August brings the first good numbers and fishing carries into September. The Puyallup Tribe's fall chinook openings were posted in August 2026.",
+     "text": "Hatchery kings show from mid-August; late August brings the first good numbers and fishing carries into September. The Puyallup Tribe says fall kings enter the lower river as early as June and keep moving up as late as November, with most spawning September to late October.",
      "sources": [
       {
        "title": "Best Fishing in America: Puyallup River fishing",
@@ -10550,6 +11081,12 @@
        "url": "https://wdfw.wa.gov/sites/default/files/2024-10/weekly-escapement-10-24-2024_0.pdf",
        "kind": "agency",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "Puyallup Tribal Fisheries: 2022–2023 Annual Fisheries Report",
+       "url": "https://www.puyalluptribe-nsn.gov/wp-content/uploads/2022-2023-Annual-Fisheries-Report_Final.pdf",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
      ]
     },
@@ -10572,7 +11109,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Coho build through September and are the main October fish. The lower Carbon (Orting area) is a coho spot in fall; Voights Creek Hatchery on the Carbon is where many return.",
+     "text": "Coho build through September and are the main October fish. The Puyallup Tribe says adults enter in early August and spawning peaks late October into early November. The lower Carbon (Orting area) is a coho spot in fall; Voights Creek Hatchery on the Carbon is where many return.",
      "sources": [
       {
        "title": "Best Fishing in America: Puyallup River fishing",
@@ -10603,6 +11140,12 @@
        "url": "https://www.piercecountywa.gov/DocumentCenter/View/109827/Where-To-See-Salmon",
        "kind": "agency",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "Puyallup Tribal Fisheries: 2022–2023 Annual Fisheries Report",
+       "url": "https://www.puyalluptribe-nsn.gov/wp-content/uploads/2022-2023-Annual-Fisheries-Report_Final.pdf",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
      ]
     },
@@ -10621,7 +11164,7 @@
       }
      ],
      "odd_years_only": true,
-     "text": "Odd years only, and they can be big returns. Pinks come in with the late-August kings and keep going into September. WDFW names the Puyallup as a pink river.",
+     "text": "Odd years only, and they can be big returns. Pinks come in with the late-August kings and keep going into September. WDFW names the Puyallup as a pink river. The Puyallup Tribe says pinks enter as early as mid-July and spawning peaks late September to early October.",
      "sources": [
       {
        "title": "Best Fishing in America: Puyallup River fishing",
@@ -10634,6 +11177,12 @@
        "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
        "kind": "agency",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "Puyallup Tribal Fisheries: 2022–2023 Annual Fisheries Report",
+       "url": "https://www.puyalluptribe-nsn.gov/wp-content/uploads/2022-2023-Annual-Fisheries-Report_Final.pdf",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
      ]
     },
@@ -10643,16 +11192,24 @@
      "name": "Fall chum",
      "months": [
       {
+       "m": 1,
+       "s": 1
+      },
+      {
        "m": 10,
        "s": 1
       },
       {
        "m": 11,
+       "s": 2
+      },
+      {
+       "m": 12,
        "s": 3
       }
      ],
      "odd_years_only": false,
-     "text": "The Puyallup Tribe posted chum openings in late October and early November 2026. Guides name the river as a good November chum spot.",
+     "text": "The Puyallup Tribe says chum enter as early as October, spawn mid-November through January and peak in mid-December. The Tribe posted chum openings in late October and early November 2026, and guides name the river as a November chum spot.",
      "sources": [
       {
        "title": "Puyallup Tribe: harvest and regulations (2026 postings)",
@@ -10671,6 +11228,12 @@
        "url": "https://www.bestfishinginamerica.com/?p=6642",
        "kind": "guide",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "Puyallup Tribal Fisheries: 2022–2023 Annual Fisheries Report",
+       "url": "https://www.puyalluptribe-nsn.gov/wp-content/uploads/2022-2023-Annual-Fisheries-Report_Final.pdf",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
      ]
     },
@@ -10688,12 +11251,32 @@
        "s": 1
       },
       {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 3
+      },
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 1
+      },
+      {
+       "m": 11,
+       "s": 1
+      },
+      {
        "m": 12,
        "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Winter steelhead are the biggest steelhead run here, but numbers have crashed since the 1980s. White River hatchery fish are the source; guides call it a modest fishery.",
+     "text": "Numbers have crashed since the 1980s. The Puyallup Tribe says native Puyallup and White river winter steelhead start entering in January, run through June and peak in mid-to-late April into early May, spawning mid-April to early May; most don't head upriver until March. Hatchery-origin winter fish come earlier, entering in November and peaking in mid-December. ESA-threatened: check WDFW before fishing.",
      "sources": [
       {
        "title": "Best Fishing in America: Puyallup River fishing",
@@ -10705,6 +11288,63 @@
        "title": "SportfishingReport: Puyallup River",
        "url": "https://www.sportfishingreport.com/rivers/793/puyallup-river.php",
        "kind": "guide",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "Puyallup Tribal Fisheries: 2022–2023 Annual Fisheries Report",
+       "url": "https://www.puyalluptribe-nsn.gov/wp-content/uploads/2022-2023-Annual-Fisheries-Report_Final.pdf",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "puyallup-river-spring-chinook-white",
+     "species": "chinook",
+     "name": "White River spring kings (ESA-listed)",
+     "months": [
+      {
+       "m": 3,
+       "s": 1
+      },
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 2
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "text": "A native spring run in the White River. The Puyallup Tribe says spring kings enter as early as April (sometimes March), hold through spring and summer while they mature, and spawn from mid-August, typically in September. No peak month is given. Puget Sound chinook are ESA-threatened: check WDFW before fishing.",
+     "sources": [
+      {
+       "title": "Puyallup Tribal Fisheries: 2022–2023 Annual Fisheries Report",
+       "url": "https://www.puyalluptribe-nsn.gov/wp-content/uploads/2022-2023-Annual-Fisheries-Report_Final.pdf",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "NOAA Fisheries: Puget Sound Chinook salmon",
+       "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/puget-sound-chinook-salmon",
+       "kind": "agency",
        "as_of": "2026-12-23"
       }
      ]
@@ -10725,7 +11365,8 @@
    "species": [
     "chinook",
     "coho",
-    "steelhead"
+    "steelhead",
+    "chum"
    ],
    "runs": [
     {
@@ -10739,15 +11380,15 @@
       },
       {
        "m": 9,
-       "s": 3
+       "s": 1
       },
       {
        "m": 10,
-       "s": 3
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Willapa kings are caught mostly in September and October. In the bay, kings arrive in July and often peak in August.",
+     "text": "Angler reports only (no official source found for these months). Willapa kings are caught mostly in September and October. In the bay, kings arrive in July and often peak in August.",
      "sources": [
       {
        "title": "Best Fishing in America: Pacific County (Willapa Bay rivers)",
@@ -10768,15 +11409,15 @@
       },
       {
        "m": 9,
-       "s": 3
+       "s": 1
       },
       {
        "m": 10,
-       "s": 2
+       "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "Modest numbers in August; September and early October usually produce more.",
+     "text": "Angler reports only (no official source found for these months). Modest numbers in August; September and early October usually produce more.",
      "sources": [
       {
        "title": "Best Fishing in America: Pacific County (Willapa Bay rivers)",
@@ -10805,7 +11446,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "Coho run later than kings, often peaking in October (Naselle) and strong in October–November (Willapa). Late coho can last until Christmas.",
+     "text": "Coho run later than kings, often peaking in October (Naselle) and strong in October–November (Willapa). Late coho can last until Christmas. WDFW's Dec 2026 escapement report had coho at Naselle and Forks Creek hatcheries into late November and early December.",
      "sources": [
       {
        "title": "Best Fishing in America: Pacific County (Willapa Bay rivers)",
@@ -10817,6 +11458,12 @@
        "title": "The Columbian: Last call for coho as late fall run peaks (Nov 2017)",
        "url": "https://columbian.com/news/2017/nov/15/last-call-for-coho-as-late-fall-run-peaks",
        "kind": "magazine",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Weekly hatchery escapement report, Dec 17, 2026",
+       "url": "https://wdfw.wa.gov/sites/default/files/2026-12/weekly-escapement-12-17-2026.pdf",
+       "kind": "agency",
        "as_of": "2026-12-23"
       }
      ]
@@ -10855,6 +11502,27 @@
       {
        "title": "WDFW: Coastal steelhead in-season indicators",
        "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal/in-season-indicators",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "willapa-naselle-rivers-chum",
+     "species": "chum",
+     "name": "Fall chum",
+     "months": [
+      {
+       "m": 11,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW's Dec 17, 2026 hatchery escapement report logged chum at Naselle Hatchery (record date Nov 19) and Forks Creek Hatchery (Nov 30). That shows November fish only; we found no official source for the full run window.",
+     "sources": [
+      {
+       "title": "WDFW: Weekly hatchery escapement report, Dec 17, 2026",
+       "url": "https://wdfw.wa.gov/sites/default/files/2026-12/weekly-escapement-12-17-2026.pdf",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -10968,7 +11636,7 @@
       }
      ],
      "odd_years_only": false,
-     "text": "WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools. (WDFW's general wording.) The lake is closed for bull trout.",
+     "text": "WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools. (WDFW's general wording.) Bull trout are ESA-listed: check WDFW rules.",
      "sources": [
       {
        "title": "WDFW: Rimrock Lake (lake page)",

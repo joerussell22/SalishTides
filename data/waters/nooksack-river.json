@@ -99,7 +99,7 @@
     },
     {
      "m": 9,
-     "s": 2
+     "s": 3
     },
     {
      "m": 10,
@@ -107,7 +107,7 @@
     }
    ],
    "odd_years_only": true,
-   "text": "Pinks come back in odd years only. Anglers reported pinks and coho in the Nooksack in August 2021. Across Puget Sound, pinks enter rivers in August and are spent by late October.",
+   "text": "Pinks come back in odd years only. Anglers reported pinks and coho in the Nooksack in August 2021. Across Puget Sound, pinks enter rivers in August and are spent by late October. WDFW says Puget Sound pinks begin to enter rivers in August, most move in from late August into early October, and river runs usually peak in September.",
    "sources": [
     {
      "title": "Northwest Fishing Reports: Nooksack River report and comments, Aug 2021",
@@ -125,6 +125,12 @@
      "title": "Bellingham Herald (via AOL): Salmon season is here, what it means for Whatcom County",
      "url": "https://www.aol.com/salmon-season-does-mean-whatcom-120000088.html",
      "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW (Medium): It's time to think pink salmon",
+     "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
    ]

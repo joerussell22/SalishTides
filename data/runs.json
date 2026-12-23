@@ -27,11 +27,11 @@
     },
     {
      "m": 2,
-     "s": 3
+     "s": 2
     },
     {
      "m": 3,
-     "s": 3
+     "s": 2
     },
     {
      "m": 4,
@@ -111,11 +111,11 @@
     },
     {
      "m": 7,
-     "s": 3
+     "s": 2
     },
     {
      "m": 8,
-     "s": 3
+     "s": 2
     },
     {
      "m": 9,
@@ -167,7 +167,7 @@
     },
     {
      "m": 9,
-     "s": 3
+     "s": 2
     },
     {
      "m": 10,
@@ -219,11 +219,11 @@
     },
     {
      "m": 6,
-     "s": 3
+     "s": 2
     },
     {
      "m": 7,
-     "s": 3
+     "s": 2
     },
     {
      "m": 10,
@@ -327,7 +327,7 @@
    "months": [
     {
      "m": 10,
-     "s": 3
+     "s": 2
     }
    ],
    "odd_years_only": false,
@@ -469,12 +469,12 @@
     },
     {
      "m": 9,
-     "s": 3
+     "s": 2
     }
    ],
    "odd_years_only": false,
    "path": "Strait → Hood Canal → small Hood Canal and Strait streams",
-   "text": "A separate early chum run that returns in late August and September. It is listed as threatened, so it's a fish to release and learn about, not to target.",
+   "text": "A separate early chum run that returns in late August and September. Hood Canal summer chum are ESA-threatened: check WDFW rules before fishing.",
    "sources": [
     {
      "title": "Northwest Fishing Reports: Chums! (Jason Brooks, Nov 2017)",
@@ -565,11 +565,15 @@
     {
      "m": 12,
      "s": 3
+    },
+    {
+     "m": 1,
+     "s": 1
     }
    ],
    "odd_years_only": false,
    "path": "South Sound → Nisqually Reach → Nisqually River",
-   "text": "A late chum run that peaks around Christmas. Angler consensus says November–December.",
+   "text": "A late chum run. The Nisqually Tribe says these are the latest-returning chum on the Pacific Rim, entering the river through November and into December, with peak spawning in early January. Angler consensus puts the best fishing around Christmas.",
    "sources": [
     {
      "title": "Northwest Fishing Reports: Chums! (Jason Brooks, Nov 2017)",
@@ -581,6 +585,12 @@
      "title": "Northwest Fishing Reports forum: chum fishing in puget sound",
      "url": "https://cdn.northwestfishingreports.com/Forum/viewtopic.php?p=146480",
      "kind": "forum",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Nisqually Indian Tribe: Yil-me-hu newsletter, Spring 2026 (Real-Time Nisqually Winter Chum Management)",
+     "url": "https://www.nisqually-nsn.gov/application/files/2317/7990/5192/YilMeHuSpring2026.pdf",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
    ]
@@ -620,6 +630,12 @@
     {
      "title": "WDFW news release: Lake Washington sockeye fishing to open July Fourth (2000, archived)",
      "url": "https://wdfw.wa.gov/newsroom/news-release/lake-washington-sockeye-salmon-fishing-open-july-fourth",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Ballard Locks salmon counts",
+     "url": "https://wdfw.wa.gov/node/82925",
      "kind": "agency",
      "as_of": "2026-12-23"
     }

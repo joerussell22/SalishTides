@@ -21,7 +21,7 @@
     },
     {
      "m": 8,
-     "s": 3
+     "s": 2
     }
    ],
    "odd_years_only": false,
@@ -48,6 +48,6 @@
    ]
   }
  ],
- "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. Bull trout, steelhead and chinook must be released during the sockeye fishery (WDFW 2008).",
+ "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. In past sockeye fisheries WDFW required release of bull trout, steelhead and chinook (2008 rules): check current rules.",
  "rules_url": "https://wdfw.wa.gov/fishing/regulations"
 }

@@ -67,7 +67,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "WDFW says Spanaway is open year-round with good harvest of stocked rainbows. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools.",
+   "text": "WDFW's lake page notes good harvest of stocked rainbows. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools.",
    "sources": [
     {
      "title": "WDFW: Spanaway Lake (lake page)",
@@ -116,11 +116,29 @@
     }
    ],
    "odd_years_only": false,
-   "text": "WDFW says bass fishing is good in the spring and summer months. WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW gives no spawn month; we read the peak as May–June.",
+   "text": "WDFW says bass fishing is good in the spring and summer months. WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
    "sources": [
     {
      "title": "WDFW: Spanaway Lake (lake page)",
      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/spanaway-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Smallmouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Largemouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "USFWS: Largemouth bass (species profile)",
+     "url": "https://www.fws.gov/species/largemouth-bass-micropterus-salmoides",
      "kind": "agency",
      "as_of": "2026-12-23"
     }
@@ -141,15 +159,15 @@
     },
     {
      "m": 6,
-     "s": 3
+     "s": 2
     },
     {
      "m": 7,
-     "s": 3
+     "s": 2
     },
     {
      "m": 8,
-     "s": 3
+     "s": 2
     },
     {
      "m": 9,

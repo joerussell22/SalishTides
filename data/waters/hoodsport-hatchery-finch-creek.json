@@ -99,7 +99,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "The best-known chum beach in the state. Chum show up in force in late October, peak in mid-November, and fishing lasts a few weeks past that. Tribal nets usually fish Tuesdays and Thursdays.",
+   "text": "The best-known chum beach in the state. Chum show up in force in late October, peak in mid-November, and fishing lasts a few weeks past that. Tribal nets usually fish Tuesdays and Thursdays. WDFW's Nov. 15, 2002 release had fall chum flooding into Hood Canal (Hoodsport hatchery) streams in mid-November. WDFW's Dec 17, 2026 escapement report had 19,101 chum at Hoodsport.",
    "sources": [
     {
      "title": "HeraldNet: Chum salmon plentiful at Hoodsport Hatchery (Oct 2014)",
@@ -123,6 +123,18 @@
      "title": "Northwest Fishing Reports: Hoodsport Chum Season Has Arrived (Mike Carey, Nov 2019)",
      "url": "https://northwestfishingreports.com/Articles/Details/899",
      "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW news release (Nov 2002): Three million Puget Sound fall chum",
+     "url": "https://wdfw.wa.gov/newsroom/news-release/three-million-puget-sound-fall-chum-might-be-largest-return-nearly-century",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Weekly hatchery escapement report, Dec 17, 2026",
+     "url": "https://wdfw.wa.gov/sites/default/files/2026-12/weekly-escapement-12-17-2026.pdf",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
    ]

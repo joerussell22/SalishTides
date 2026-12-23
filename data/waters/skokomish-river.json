@@ -10,7 +10,8 @@
   "chinook",
   "coho",
   "chum",
-  "pink"
+  "pink",
+  "steelhead"
  ],
  "runs": [
   {
@@ -176,8 +177,49 @@
      "as_of": "2026-12-23"
     }
    ]
+  },
+  {
+   "id": "skokomish-river-winter-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead (wild, ESA-threatened)",
+   "months": [
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Wild winter steelhead, ESA-threatened (Puget Sound DPS). NOAA's Hood Canal steelhead study (South Fork Skokomish among its rivers) found Hood Canal steelhead spawning from mid-January to mid-July, and the Skokomish had the latest median spawn date of the seven rivers, around mid-May. Months follow spawning; no peak is marked. Check WDFW before fishing.",
+   "sources": [
+    {
+     "title": "NOAA (Berejikian et al. 2025): Conservation hatchery effects on abundance and spawn timing of natural steelhead, Hood Canal",
+     "url": "https://repository.library.noaa.gov/view/noaa/72183",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
   }
  ],
- "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. The original Skokomish summer chum are gone (only strays) and Hood Canal summer chum are ESA-threatened: release them. Steelhead here are ESA-threatened too.",
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. The original Skokomish summer chum are gone (only strays) and Hood Canal summer chum are ESA-threatened: check WDFW rules. Steelhead here are ESA-threatened too.",
  "rules_url": "https://wdfw.wa.gov/fishing/regulations"
 }

@@ -159,7 +159,7 @@
     }
    ],
    "odd_years_only": true,
-   "text": "Odd years only. Perfect Fly says pinks are best in late summer; the Herald had Skagit pinks excellent in early September 2001 and the run at its best on Sept. 9, 2011. A few hang on into early October.",
+   "text": "Odd years only. Perfect Fly says pinks are best in late summer; the Herald had Skagit pinks excellent in early September 2001 and the run at its best on Sept. 9, 2011. A few hang on into early October. WDFW says Puget Sound pinks begin to enter rivers in August, most move in from late August into early October, and river runs usually peak in September.",
    "sources": [
     {
      "title": "Perfect Fly: Fly fishing the Skagit River",
@@ -183,6 +183,12 @@
      "title": "Northwest Fishing Reports: Upper Skagit coho report, Oct 12 2015",
      "url": "https://northwestfishingreports.com/Reports/Details/50363",
      "kind": "forum",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW (Medium): It's time to think pink salmon",
+     "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
    ]
@@ -359,7 +365,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "Perfect Fly says a small run of summer steelhead starts in June.",
+   "text": "Angler reports only (no official source found for these months). Perfect Fly says a small run of summer steelhead starts in June.",
    "sources": [
     {
      "title": "Perfect Fly: Fly fishing the Skagit River",

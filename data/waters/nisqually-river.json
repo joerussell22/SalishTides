@@ -20,11 +20,11 @@
    "months": [
     {
      "m": 8,
-     "s": 2
+     "s": 1
     },
     {
      "m": 9,
-     "s": 3
+     "s": 1
     },
     {
      "m": 10,
@@ -32,7 +32,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "Kings build in August (fair fishing by mid-August), peak in September and taper off in October.",
+   "text": "Angler reports only (no official source found for these months). Kings build in August (fair fishing by mid-August), peak in September and taper off in October.",
    "sources": [
     {
      "title": "Best Fishing in America: Nisqually River fishing",
@@ -84,15 +84,15 @@
    "months": [
     {
      "m": 9,
-     "s": 2
+     "s": 1
     },
     {
      "m": 10,
-     "s": 3
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Coho show in September, but the hatchery fish come a bit later, so October is usually best.",
+   "text": "Angler reports only (no official source found for these months). Coho show in September, but the hatchery fish come a bit later, so October is usually best.",
    "sources": [
     {
      "title": "Best Fishing in America: Nisqually River fishing",
@@ -121,7 +121,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "The Nisqually has a late \"winter\" chum run that peaks around Christmas. Many arrive after mid-November and keep coming into early winter.",
+   "text": "The Nisqually has a late \"winter\" chum run that peaks around Christmas. The Nisqually Tribe says they enter through November and into December and spawn in early January.",
    "sources": [
     {
      "title": "Northwest Fishing Reports: Chums! (Jason Brooks, Nov 2017)",
@@ -138,6 +138,12 @@
     {
      "title": "Northwest Treaty Tribes: Keeping a close eye on Nisqually winter chum (2011)",
      "url": "https://nwtreatytribes.org/keeping-close-eye-nisqually-winter-chum/",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Nisqually Indian Tribe: Yil-me-hu newsletter, Spring 2026 (Real-Time Nisqually Winter Chum Management)",
+     "url": "https://www.nisqually-nsn.gov/application/files/2317/7990/5192/YilMeHuSpring2026.pdf",
      "kind": "agency",
      "as_of": "2026-12-23"
     }

@@ -9,7 +9,8 @@
  "species": [
   "chinook",
   "coho",
-  "steelhead"
+  "steelhead",
+  "chum"
  ],
  "runs": [
   {
@@ -23,15 +24,15 @@
     },
     {
      "m": 9,
-     "s": 3
+     "s": 1
     },
     {
      "m": 10,
-     "s": 3
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Willapa kings are caught mostly in September and October. In the bay, kings arrive in July and often peak in August.",
+   "text": "Angler reports only (no official source found for these months). Willapa kings are caught mostly in September and October. In the bay, kings arrive in July and often peak in August.",
    "sources": [
     {
      "title": "Best Fishing in America: Pacific County (Willapa Bay rivers)",
@@ -52,15 +53,15 @@
     },
     {
      "m": 9,
-     "s": 3
+     "s": 1
     },
     {
      "m": 10,
-     "s": 2
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Modest numbers in August; September and early October usually produce more.",
+   "text": "Angler reports only (no official source found for these months). Modest numbers in August; September and early October usually produce more.",
    "sources": [
     {
      "title": "Best Fishing in America: Pacific County (Willapa Bay rivers)",
@@ -89,7 +90,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "Coho run later than kings, often peaking in October (Naselle) and strong in October–November (Willapa). Late coho can last until Christmas.",
+   "text": "Coho run later than kings, often peaking in October (Naselle) and strong in October–November (Willapa). Late coho can last until Christmas. WDFW's Dec 2026 escapement report had coho at Naselle and Forks Creek hatcheries into late November and early December.",
    "sources": [
     {
      "title": "Best Fishing in America: Pacific County (Willapa Bay rivers)",
@@ -101,6 +102,12 @@
      "title": "The Columbian: Last call for coho as late fall run peaks (Nov 2017)",
      "url": "https://columbian.com/news/2017/nov/15/last-call-for-coho-as-late-fall-run-peaks",
      "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Weekly hatchery escapement report, Dec 17, 2026",
+     "url": "https://wdfw.wa.gov/sites/default/files/2026-12/weekly-escapement-12-17-2026.pdf",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
    ]
@@ -139,6 +146,27 @@
     {
      "title": "WDFW: Coastal steelhead in-season indicators",
      "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal/in-season-indicators",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "willapa-naselle-rivers-chum",
+   "species": "chum",
+   "name": "Fall chum",
+   "months": [
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW's Dec 17, 2026 hatchery escapement report logged chum at Naselle Hatchery (record date Nov 19) and Forks Creek Hatchery (Nov 30). That shows November fish only; we found no official source for the full run window.",
+   "sources": [
+    {
+     "title": "WDFW: Weekly hatchery escapement report, Dec 17, 2026",
+     "url": "https://wdfw.wa.gov/sites/default/files/2026-12/weekly-escapement-12-17-2026.pdf",
      "kind": "agency",
      "as_of": "2026-12-23"
     }

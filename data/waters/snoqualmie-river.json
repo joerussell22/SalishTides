@@ -128,12 +128,18 @@
     }
    ],
    "odd_years_only": false,
-   "text": "Orvis names November for chum.",
+   "text": "Orvis names November for chum. WDFW's Nov. 15, 2002 release had fall chum flooding into Snohomish-system streams in mid-November.",
    "sources": [
     {
      "title": "Orvis fishing report: Snoqualmie River",
      "url": "https://fishingreports.orvis.com/west/washington/snoqualmie-river",
      "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW news release (Nov 2002): Three million Puget Sound fall chum",
+     "url": "https://wdfw.wa.gov/newsroom/news-release/three-million-puget-sound-fall-chum-might-be-largest-return-nearly-century",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
    ]
@@ -145,7 +151,7 @@
    "months": [
     {
      "m": 1,
-     "s": 3
+     "s": 1
     },
     {
      "m": 11,
@@ -153,11 +159,11 @@
     },
     {
      "m": 12,
-     "s": 3
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Orvis says winter fish enter in November; December and January were the best months in 2006–07. Anglers used to start around Thanksgiving for early hatchery fish at Tokul Creek, but WDFW ended that early program in 2024, so expect fewer early fish.",
+   "text": "Angler reports only (no official source found for these months). Orvis says winter fish enter in November; December and January were the best months in 2006–07. Anglers used to start around Thanksgiving for early hatchery fish at Tokul Creek, but WDFW ended that early program in 2024, so expect fewer early fish.",
    "sources": [
     {
      "title": "Orvis fishing report: Snoqualmie River",

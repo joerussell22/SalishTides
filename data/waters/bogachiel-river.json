@@ -115,15 +115,15 @@
     },
     {
      "m": 10,
-     "s": 3
+     "s": 1
     },
     {
      "m": 11,
-     "s": 2
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "The river has a fall king run; king and coho fishing generally peaks about October.",
+   "text": "Angler reports only (no official source found for these months). The river has a fall king run; king and coho fishing generally peaks about October.",
    "sources": [
     {
      "title": "Best Fishing in America: Clallam County rivers",
@@ -146,15 +146,15 @@
    "months": [
     {
      "m": 10,
-     "s": 3
+     "s": 1
     },
     {
      "m": 11,
-     "s": 2
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Coho peak about October; shop reports had the river full of coho at the start of November.",
+   "text": "Angler reports only (no official source found for these months). Coho peak about October; shop reports had the river full of coho at the start of November.",
    "sources": [
     {
      "title": "Best Fishing in America: Clallam County rivers",
@@ -193,7 +193,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "Summer steelhead run June through September, but they're a rare catch here.",
+   "text": "Angler reports only (no official source found for these months). Summer steelhead run June through September, but they're a rare catch here.",
    "sources": [
     {
      "title": "Perfect Fly: Bogachiel River fishing report",

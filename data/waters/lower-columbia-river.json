@@ -12,7 +12,8 @@
   "coho",
   "steelhead",
   "sturgeon",
-  "walleye"
+  "walleye",
+  "chum"
  ],
  "runs": [
   {
@@ -319,7 +320,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "Catch-and-release sturgeon follow the bait: smelt in late winter, shad in late spring–early summer. Astoria fishes best June–July and the Gorge May–July. Fish go deep and slow in winter.",
+   "text": "Sturgeon follow the bait (retention rules change by season and pool: check WDFW): smelt in late winter, shad in late spring–early summer. Astoria fishes best June–July and the Gorge May–July. Fish go deep and slow in winter.",
    "sources": [
     {
      "title": "ODFW: Sturgeon fishing in Oregon",
@@ -400,6 +401,39 @@
      "title": "Best Fishing in America: The Dalles Pool walleye",
      "url": "https://www.bestfishinginamerica.com/?p=158",
      "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lower-columbia-river-chum",
+   "species": "chum",
+   "name": "Fall chum (ESA-threatened)",
+   "months": [
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    },
+    {
+     "m": 1,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "The 2026 Fall Joint Staff Report says Columbia River chum return from early October through mid-December and spawn from late October into early January. Lower Columbia chum are ESA-threatened: check WDFW before fishing.",
+   "sources": [
+    {
+     "title": "ODFW/WDFW: 2026 Fall Joint Staff Report",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
    ]

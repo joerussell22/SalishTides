@@ -18,7 +18,7 @@
    "months": [
     {
      "m": 1,
-     "s": 2
+     "s": 1
     },
     {
      "m": 2,
@@ -30,11 +30,11 @@
     },
     {
      "m": 12,
-     "s": 3
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Hatchery steelhead peak in December, stay strong into early January and slow in February.",
+   "text": "Angler reports only (no official source found for these months). Hatchery steelhead peak in December, stay strong into early January and slow in February.",
    "sources": [
     {
      "title": "Best Fishing in America: Clallam County rivers",
@@ -73,7 +73,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "Best shot at a big wild fish is late January through early March; fish stay into April.",
+   "text": "Best shot at a big wild fish is late January through early March; fish stay into April. NOAA says Olympic Peninsula wild steelhead now return 1–2 months later than in the 1950s, and January is now seen as the start of the wild season.",
    "sources": [
     {
      "title": "Perfect Fly: Calawah River fishing report",
@@ -85,6 +85,12 @@
      "title": "MidCurrent: Olympic Peninsula winter steelhead in February",
      "url": "https://midcurrent.com/v2/olympic-peninsula-winter-steelhead-february-fly-fishing-guide/",
      "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NOAA Fisheries: New research shows dramatic changes in abundance and run timing of Olympic Peninsula steelhead",
+     "url": "https://www.fisheries.noaa.gov/feature-story/new-research-shows-dramatic-changes-abundance-and-run-timing-olympic-peninsula",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
    ]
@@ -100,15 +106,15 @@
     },
     {
      "m": 10,
-     "s": 2
+     "s": 1
     },
     {
      "m": 11,
-     "s": 2
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Shop reports have coho in the river from late September through November.",
+   "text": "Angler reports only (no official source found for these months). Shop reports have coho in the river from late September through November.",
    "sources": [
     {
      "title": "Perfect Fly: Calawah River fishing report",
@@ -141,7 +147,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "Summer steelhead run June to September, a few more than the Bogachiel but still modest.",
+   "text": "Angler reports only (no official source found for these months). Summer steelhead run June to September, a few more than the Bogachiel but still modest.",
    "sources": [
     {
      "title": "Perfect Fly: Calawah River fishing report",

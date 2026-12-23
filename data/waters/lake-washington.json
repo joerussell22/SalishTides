@@ -34,7 +34,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "Sockeye come in through the Ballard Locks in early summer. In 2000 WDFW counted them at the Locks from early June and opened the lake July 4–Aug 15. WDFW says any sockeye fishery depends on how many adults return, so it may not open in a given year. Watch the Locks count.",
+   "text": "Sockeye come in through the Ballard Locks in early summer. In 2000 WDFW counted them at the Locks from early June and opened the lake July 4–Aug 15. WDFW says any sockeye fishery depends on how many adults return, so it may not open in a given year. Watch the Locks count. WDFW's Locks page says sockeye counts run June through July; the biggest 2026 days were July 6–7.",
    "sources": [
     {
      "title": "WDFW news release (2000): Lake Washington sockeye fishing to open July Fourth",
@@ -45,6 +45,12 @@
     {
      "title": "WDFW: Lake Washington (lake page)",
      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-washington",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Ballard Locks salmon counts",
+     "url": "https://wdfw.wa.gov/node/82925",
      "kind": "agency",
      "as_of": "2026-12-23"
     }
@@ -92,7 +98,7 @@
     },
     {
      "m": 10,
-     "s": 3
+     "s": 2
     },
     {
      "m": 11,
@@ -224,11 +230,29 @@
     }
    ],
    "odd_years_only": false,
-   "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW gives no spawn month; we read the peak as May–June.",
+   "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
    "sources": [
     {
      "title": "WDFW: Lake Washington (lake page)",
      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-washington",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Smallmouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Largemouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "USFWS: Largemouth bass (species profile)",
+     "url": "https://www.fws.gov/species/largemouth-bass-micropterus-salmoides",
      "kind": "agency",
      "as_of": "2026-12-23"
     }

@@ -69,7 +69,7 @@
    "months": [
     {
      "m": 8,
-     "s": 3
+     "s": 2
     },
     {
      "m": 9,
@@ -81,7 +81,7 @@
     }
    ],
    "odd_years_only": true,
-   "text": "The big odd-year run. Riptide Fish says pinks enter the lower river in early August and stay thick through mid-September; the Herald called Sept. 9, 2011 the top of the run.",
+   "text": "The big odd-year run. Riptide Fish says pinks enter the lower river in early August and stay thick through mid-September; the Herald called Sept. 9, 2011 the top of the run. WDFW says Puget Sound pinks begin to enter rivers in August, most move in from late August into early October, and river runs usually peak in September.",
    "sources": [
     {
      "title": "Riptide Fish: Snohomish River salmon fishing",
@@ -99,6 +99,12 @@
      "title": "HeraldNet: Humpies refusing to lose steam (Sept 2001)",
      "url": "https://www.heraldnet.com/life/humpies-refusing-to-lose-steam/",
      "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW (Medium): It's time to think pink salmon",
+     "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
    ]
@@ -161,7 +167,7 @@
     },
     {
      "m": 11,
-     "s": 3
+     "s": 2
     }
    ],
    "odd_years_only": false,

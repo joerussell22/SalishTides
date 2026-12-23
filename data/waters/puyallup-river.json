@@ -20,8 +20,16 @@
    "name": "Fall kings",
    "months": [
     {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
      "m": 8,
-     "s": 3
+     "s": 2
     },
     {
      "m": 9,
@@ -29,11 +37,15 @@
     },
     {
      "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
      "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Hatchery kings show from mid-August; late August brings the first good numbers and fishing carries into September. The Puyallup Tribe's fall chinook openings were posted in August 2026.",
+   "text": "Hatchery kings show from mid-August; late August brings the first good numbers and fishing carries into September. The Puyallup Tribe says fall kings enter the lower river as early as June and keep moving up as late as November, with most spawning September to late October.",
    "sources": [
     {
      "title": "Best Fishing in America: Puyallup River fishing",
@@ -58,6 +70,12 @@
      "url": "https://wdfw.wa.gov/sites/default/files/2024-10/weekly-escapement-10-24-2024_0.pdf",
      "kind": "agency",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "Puyallup Tribal Fisheries: 2022–2023 Annual Fisheries Report",
+     "url": "https://www.puyalluptribe-nsn.gov/wp-content/uploads/2022-2023-Annual-Fisheries-Report_Final.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
    ]
   },
@@ -80,7 +98,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "Coho build through September and are the main October fish. The lower Carbon (Orting area) is a coho spot in fall; Voights Creek Hatchery on the Carbon is where many return.",
+   "text": "Coho build through September and are the main October fish. The Puyallup Tribe says adults enter in early August and spawning peaks late October into early November. The lower Carbon (Orting area) is a coho spot in fall; Voights Creek Hatchery on the Carbon is where many return.",
    "sources": [
     {
      "title": "Best Fishing in America: Puyallup River fishing",
@@ -111,6 +129,12 @@
      "url": "https://www.piercecountywa.gov/DocumentCenter/View/109827/Where-To-See-Salmon",
      "kind": "agency",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "Puyallup Tribal Fisheries: 2022–2023 Annual Fisheries Report",
+     "url": "https://www.puyalluptribe-nsn.gov/wp-content/uploads/2022-2023-Annual-Fisheries-Report_Final.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
    ]
   },
@@ -129,7 +153,7 @@
     }
    ],
    "odd_years_only": true,
-   "text": "Odd years only, and they can be big returns. Pinks come in with the late-August kings and keep going into September. WDFW names the Puyallup as a pink river.",
+   "text": "Odd years only, and they can be big returns. Pinks come in with the late-August kings and keep going into September. WDFW names the Puyallup as a pink river. The Puyallup Tribe says pinks enter as early as mid-July and spawning peaks late September to early October.",
    "sources": [
     {
      "title": "Best Fishing in America: Puyallup River fishing",
@@ -140,6 +164,12 @@
     {
      "title": "WDFW (Medium): It's time to think pink salmon (2025)",
      "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Puyallup Tribal Fisheries: 2022–2023 Annual Fisheries Report",
+     "url": "https://www.puyalluptribe-nsn.gov/wp-content/uploads/2022-2023-Annual-Fisheries-Report_Final.pdf",
      "kind": "agency",
      "as_of": "2026-12-23"
     }
@@ -156,11 +186,19 @@
     },
     {
      "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
      "s": 3
+    },
+    {
+     "m": 1,
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "The Puyallup Tribe posted chum openings in late October and early November 2026. Guides name the river as a good November chum spot.",
+   "text": "The Puyallup Tribe says chum enter as early as October, spawn mid-November through January and peak in mid-December. The Tribe posted chum openings in late October and early November 2026, and guides name the river as a November chum spot.",
    "sources": [
     {
      "title": "Puyallup Tribe: harvest and regulations (2026 postings)",
@@ -179,6 +217,12 @@
      "url": "https://www.bestfishinginamerica.com/?p=6642",
      "kind": "guide",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "Puyallup Tribal Fisheries: 2022–2023 Annual Fisheries Report",
+     "url": "https://www.puyalluptribe-nsn.gov/wp-content/uploads/2022-2023-Annual-Fisheries-Report_Final.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
    ]
   },
@@ -187,6 +231,10 @@
    "species": "steelhead",
    "name": "Winter steelhead (small)",
    "months": [
+    {
+     "m": 11,
+     "s": 1
+    },
     {
      "m": 12,
      "s": 1
@@ -198,10 +246,26 @@
     {
      "m": 2,
      "s": 1
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Winter steelhead are the biggest steelhead run here, but numbers have crashed since the 1980s. White River hatchery fish are the source; guides call it a modest fishery.",
+   "text": "Numbers have crashed since the 1980s. The Puyallup Tribe says native Puyallup and White river winter steelhead start entering in January, run through June and peak in mid-to-late April into early May, spawning mid-April to early May; most don't head upriver until March. Hatchery-origin winter fish come earlier, entering in November and peaking in mid-December. ESA-threatened: check WDFW before fishing.",
    "sources": [
     {
      "title": "Best Fishing in America: Puyallup River fishing",
@@ -213,6 +277,63 @@
      "title": "SportfishingReport: Puyallup River",
      "url": "https://www.sportfishingreport.com/rivers/793/puyallup-river.php",
      "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Puyallup Tribal Fisheries: 2022–2023 Annual Fisheries Report",
+     "url": "https://www.puyalluptribe-nsn.gov/wp-content/uploads/2022-2023-Annual-Fisheries-Report_Final.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "puyallup-river-spring-chinook-white",
+   "species": "chinook",
+   "name": "White River spring kings (ESA-listed)",
+   "months": [
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "A native spring run in the White River. The Puyallup Tribe says spring kings enter as early as April (sometimes March), hold through spring and summer while they mature, and spawn from mid-August, typically in September. No peak month is given. Puget Sound chinook are ESA-threatened: check WDFW before fishing.",
+   "sources": [
+    {
+     "title": "Puyallup Tribal Fisheries: 2022–2023 Annual Fisheries Report",
+     "url": "https://www.puyalluptribe-nsn.gov/wp-content/uploads/2022-2023-Annual-Fisheries-Report_Final.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NOAA Fisheries: Puget Sound Chinook salmon",
+     "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/puget-sound-chinook-salmon",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
    ]

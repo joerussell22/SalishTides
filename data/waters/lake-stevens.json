@@ -164,11 +164,29 @@
     }
    ],
    "odd_years_only": false,
-   "text": "WDFW calls bass the dominant species here. WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW gives no spawn month; we read the peak as May–June.",
+   "text": "WDFW calls bass the dominant species here. WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
    "sources": [
     {
      "title": "WDFW: Lake Stevens (lake page)",
      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-stevens",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Smallmouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Largemouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "USFWS: Largemouth bass (species profile)",
+     "url": "https://www.fws.gov/species/largemouth-bass-micropterus-salmoides",
      "kind": "agency",
      "as_of": "2026-12-23"
     }

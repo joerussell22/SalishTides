@@ -111,11 +111,11 @@
     },
     {
      "m": 9,
-     "s": 3
+     "s": 2
     }
    ],
    "odd_years_only": true,
-   "text": "Pinks return in odd years, mostly July to September. First pinks above the old dam showed in September 2012. The run is small now; the river has been closed to pink harvest.",
+   "text": "Pinks return in odd years, mostly July to September. First pinks above the old dam showed in September 2012. The run is small now: check WDFW rules.",
    "sources": [
     {
      "title": "NPS Olympic: Pink salmon",
@@ -138,19 +138,19 @@
    "months": [
     {
      "m": 10,
-     "s": 2
+     "s": 1
     },
     {
      "m": 11,
-     "s": 2
+     "s": 1
     },
     {
      "m": 12,
-     "s": 2
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Two chum runs: one in October–November and one in December, per local biologists.",
+   "text": "Angler reports only (no official source found for these months). Two chum runs: one in October–November and one in December, per local biologists.",
    "sources": [
     {
      "title": "Encyclopedia of Puget Sound: Elwha series - coho, chum and pink",

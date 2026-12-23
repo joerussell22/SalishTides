@@ -70,15 +70,15 @@
    "months": [
     {
      "m": 6,
-     "s": 2
+     "s": 1
     },
     {
      "m": 7,
-     "s": 3
+     "s": 1
     },
     {
      "m": 8,
-     "s": 2
+     "s": 1
     },
     {
      "m": 9,
@@ -90,7 +90,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "Hatchery summer fish start in June; July is the main steelhead month and fish stay into August (Northwest Fishing Reports). Perfect Fly says summer fishing runs into late fall.",
+   "text": "Angler reports only (no official source found for these months). Hatchery summer fish start in June; July is the main steelhead month and fish stay into August (Northwest Fishing Reports). Perfect Fly says summer fishing runs into late fall.",
    "sources": [
     {
      "title": "Northwest Fishing Reports: Skykomish summer kings & steelhead (June 2014)",
@@ -131,7 +131,7 @@
     }
    ],
    "odd_years_only": true,
-   "text": "Odd years only. Perfect Fly says pinks show in early fall every other year.",
+   "text": "Odd years only. Perfect Fly says pinks show in early fall every other year. WDFW says Puget Sound pinks begin to enter rivers in August, most move in from late August into early October, and river runs usually peak in September.",
    "sources": [
     {
      "title": "Perfect Fly: Fly fishing the Skykomish River",
@@ -143,6 +143,12 @@
      "title": "Sportsman's Warehouse / PacWest Outdoors: Odds of catching pink salmon",
      "url": "https://news.sportsmans.com/how-to/pacwest-outdoors-odds-catching-pink-salmon",
      "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW (Medium): It's time to think pink salmon",
+     "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
    ]
@@ -158,15 +164,15 @@
     },
     {
      "m": 10,
-     "s": 2
+     "s": 1
     },
     {
      "m": 11,
-     "s": 2
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Perfect Fly says silvers show in early fall, with good catches in October and November. The Herald had Sky coho good in early October 2004.",
+   "text": "Angler reports only (no official source found for these months). Perfect Fly says silvers show in early fall, with good catches in October and November. The Herald had Sky coho good in early October 2004.",
    "sources": [
     {
      "title": "Perfect Fly: Fly fishing the Skykomish River",
@@ -197,7 +203,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "Perfect Fly says chum peak in November; the Herald says Snohomish and Sky chums start in late October.",
+   "text": "Perfect Fly says chum peak in November; the Herald says Snohomish and Sky chums start in late October. WDFW's Nov. 15, 2002 release had fall chum flooding into Snohomish-system streams in mid-November.",
    "sources": [
     {
      "title": "Perfect Fly: Fly fishing the Skykomish River",
@@ -210,6 +216,12 @@
      "url": "https://www.heraldnet.com/sports/the-10-top-recreational-fishing-prospects-for-the-fall",
      "kind": "magazine",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW news release (Nov 2002): Three million Puget Sound fall chum",
+     "url": "https://wdfw.wa.gov/newsroom/news-release/three-million-puget-sound-fall-chum-might-be-largest-return-nearly-century",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
    ]
   },
@@ -220,19 +232,19 @@
    "months": [
     {
      "m": 1,
-     "s": 3
+     "s": 1
     },
     {
      "m": 2,
-     "s": 2
+     "s": 1
     },
     {
      "m": 12,
-     "s": 3
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Hatchery winter fish peak in December; wild fish build from early January through February (Perfect Fly). December and January were the best months in 2006–07. The late wild run is protected: check WDFW.",
+   "text": "Angler reports only (no official source found for these months). Hatchery winter fish peak in December; wild fish build from early January through February (Perfect Fly). December and January were the best months in 2006–07. The late wild run is protected: check WDFW.",
    "sources": [
     {
      "title": "Perfect Fly: Fly fishing the Skykomish River",

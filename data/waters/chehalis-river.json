@@ -20,15 +20,15 @@
    "months": [
     {
      "m": 9,
-     "s": 2
+     "s": 1
     },
     {
      "m": 10,
-     "s": 3
+     "s": 1
     },
     {
      "m": 11,
-     "s": 2
+     "s": 1
     },
     {
      "m": 12,
@@ -36,7 +36,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "The Chehalis is a big coho river, September–October and sometimes into early November. Bright late coho can last until Christmas.",
+   "text": "Angler reports only (no official source found for these months). The Chehalis is a big coho river, September–October and sometimes into early November. Bright late coho can last until Christmas.",
    "sources": [
     {
      "title": "Best Fishing in America: Grays Harbor County rivers",
@@ -59,15 +59,15 @@
    "months": [
     {
      "m": 9,
-     "s": 3
+     "s": 1
     },
     {
      "m": 10,
-     "s": 3
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "September and October are the prime salmon months. Kings are not the main target in the mainstem.",
+   "text": "Angler reports only (no official source found for these months). September and October are the prime salmon months. Kings are not the main target in the mainstem.",
    "sources": [
     {
      "title": "Perfect Fly: Chehalis River",
@@ -90,19 +90,19 @@
    "months": [
     {
      "m": 10,
-     "s": 3
+     "s": 1
     },
     {
      "m": 11,
-     "s": 3
+     "s": 1
     },
     {
      "m": 12,
-     "s": 2
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Satsop coho run October through December.",
+   "text": "Angler reports only (no official source found for these months). Satsop coho run October through December.",
    "sources": [
     {
      "title": "Best Fishing in America: Grays Harbor County rivers",
@@ -131,12 +131,18 @@
     }
    ],
    "odd_years_only": false,
-   "text": "Satsop chum peak in November.",
+   "text": "Satsop chum peak in November. WDFW's Dec 2026 escapement report had chum at Bingham Creek and Satsop Springs with late-November and early-December record dates.",
    "sources": [
     {
      "title": "Best Fishing in America: Grays Harbor County rivers",
      "url": "https://bestfishinginamerica.com/?p=7747",
      "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Weekly hatchery escapement report, Dec 17, 2026",
+     "url": "https://wdfw.wa.gov/sites/default/files/2026-12/weekly-escapement-12-17-2026.pdf",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
    ]
@@ -148,15 +154,15 @@
    "months": [
     {
      "m": 10,
-     "s": 3
+     "s": 1
     },
     {
      "m": 11,
-     "s": 2
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Wynoochee coho usually start the first or second week of October, after the first big rains, and many stay through November.",
+   "text": "Angler reports only (no official source found for these months). Wynoochee coho usually start the first or second week of October, after the first big rains, and many stay through November.",
    "sources": [
     {
      "title": "Best Fishing in America: Wynoochee River",
@@ -232,15 +238,15 @@
     },
     {
      "m": 6,
-     "s": 2
+     "s": 1
     },
     {
      "m": 7,
-     "s": 3
+     "s": 1
     },
     {
      "m": 8,
-     "s": 3
+     "s": 1
     },
     {
      "m": 9,
@@ -248,7 +254,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "The Wynoochee is the summer steelhead river of the system: first fish around Memorial Day, peak July–August, some into fall.",
+   "text": "Angler reports only (no official source found for these months). The Wynoochee is the summer steelhead river of the system: first fish around Memorial Day, peak July–August, some into fall.",
    "sources": [
     {
      "title": "Best Fishing in America: Wynoochee River",
@@ -260,6 +266,53 @@
      "title": "Best Fishing in America: Grays Harbor County rivers",
      "url": "https://bestfishinginamerica.com/?p=7747",
      "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "chehalis-river-spring-chinook",
+   "species": "chinook",
+   "name": "Spring kings (small run)",
+   "months": [
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "The Office of Chehalis Basin says spring kings start entering in March–April, still immature (fall kings start in late August). USGS radio-tagged springers from April to early July 2015 and found them holding with little movement through the July–August heat. No peak month is given. A small run: check WDFW before fishing.",
+   "sources": [
+    {
+     "title": "Office of Chehalis Basin: Understanding rates of spring and fall Chinook genetic hybridization",
+     "url": "https://officeofchehalisbasin.com/wp-content/uploads/2022/04/Understanding-Rates-of-Spring-and-Fall-Chinook-Genetic-Hybridization.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "USGS: Behavior and movements of adult spring Chinook salmon in the Chehalis River basin",
+     "url": "https://www.usgs.gov/publications/behavior-and-movements-adult-spring-chinook-salmon-oncorhynchus-tshawytscha-chehalis",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
    ]

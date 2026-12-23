@@ -23,11 +23,11 @@
     },
     {
      "m": 7,
-     "s": 3
+     "s": 2
     },
     {
      "m": 8,
-     "s": 3
+     "s": 2
     },
     {
      "m": 9,
@@ -35,7 +35,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "Introduced in 1993. WDFW says the best tiger musky fishing is in the warmer months; Northwest Fishing Reports says most are caught then and tigers over 25 lb are possible. We read 'warmer months' as June–September. Consider releasing muskies.",
+   "text": "Introduced in 1993. WDFW says the best tiger musky fishing is in the warmer months; Northwest Fishing Reports says most are caught then and tigers over 25 lb are possible. WDFW gives no months, so June–September are shown as the warm season without a single peak month. Consider releasing muskies.",
    "sources": [
     {
      "title": "WDFW: Mayfield Lake (lake page)",
@@ -115,11 +115,11 @@
     },
     {
      "m": 5,
-     "s": 3
+     "s": 2
     },
     {
      "m": 6,
-     "s": 3
+     "s": 2
     },
     {
      "m": 7,
@@ -143,11 +143,23 @@
     }
    ],
    "odd_years_only": false,
-   "text": "WDFW says only a few largemouth are present. WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW gives no spawn month; we read the peak as May–June.",
+   "text": "WDFW says only a few largemouth are present. WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's largemouth page gives no spawn month and USFWS only says largemouth spawn in spring at 59–75 °F, so no month is marked as the peak here.",
    "sources": [
     {
      "title": "WDFW: Mayfield Lake (lake page)",
      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/mayfield-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Largemouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "USFWS: Largemouth bass (species profile)",
+     "url": "https://www.fws.gov/species/largemouth-bass-micropterus-salmoides",
      "kind": "agency",
      "as_of": "2026-12-23"
     }

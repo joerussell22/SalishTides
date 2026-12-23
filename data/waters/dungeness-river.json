@@ -71,11 +71,11 @@
     },
     {
      "m": 10,
-     "s": 3
+     "s": 1
     },
     {
      "m": 11,
-     "s": 3
+     "s": 1
     },
     {
      "m": 12,
@@ -83,7 +83,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "Coho follow the pinks. Hatchery coho fishing can be decent in October and November.",
+   "text": "Angler reports only (no official source found for these months). Coho follow the pinks. Hatchery coho fishing can be decent in October and November.",
    "sources": [
     {
      "title": "Peninsula Daily News: Dungeness River has biggest salmon run in a half-century (Sept 2013)",
@@ -110,15 +110,15 @@
     },
     {
      "m": 8,
-     "s": 2
+     "s": 1
     },
     {
      "m": 9,
-     "s": 2
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "One king stock with a long summer run; fish move upstream into September. These kings are protected.",
+   "text": "Angler reports only (no official source found for these months). One king stock with a long summer run; fish move upstream into September. These kings are ESA-threatened: check WDFW rules.",
    "sources": [
     {
      "title": "Dungeness.com: Salmon in the Dungeness",
@@ -153,7 +153,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "Only small numbers of marked winter steelhead, mostly November to January.",
+   "text": "Angler reports only (no official source found for these months). Only small numbers of marked winter steelhead, mostly November to January.",
    "sources": [
     {
      "title": "Best Fishing in America: Clallam County rivers",

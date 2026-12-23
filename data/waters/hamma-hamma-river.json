@@ -14,7 +14,7 @@
   {
    "id": "hamma-hamma-river-summer-chum",
    "species": "chum",
-   "name": "Summer chum (threatened: release)",
+   "name": "Summer chum (ESA-threatened)",
    "months": [
     {
      "m": 8,
@@ -22,11 +22,11 @@
     },
     {
      "m": 9,
-     "s": 3
+     "s": 2
     }
    ],
    "odd_years_only": false,
-   "text": "A separate early chum run that comes back in late August and September and spawns in only the lowest miles of the river (up to about river mile 2 here). Hood Canal summer chum are listed as threatened under the ESA. Release them; don't target them.",
+   "text": "A separate early chum run that comes back in late August and September and spawns in only the lowest miles of the river (up to about river mile 2 here). Hood Canal summer chum are listed as threatened under the ESA. Check WDFW rules before fishing.",
    "sources": [
     {
      "title": "Northwest Fishing Reports: Chums! (Jason Brooks, Nov 2017)",
