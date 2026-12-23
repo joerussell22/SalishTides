@@ -1,0 +1,144 @@
+{
+ "id": "dosewallips-river",
+ "name": "Dosewallips River",
+ "type": "river",
+ "region": "Hood Canal",
+ "enters": "Brinnon, western Hood Canal (Marine Area 12)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chum",
+  "pink"
+ ],
+ "runs": [
+  {
+   "id": "dosewallips-river-summer-chum",
+   "species": "chum",
+   "name": "Summer chum (threatened: release)",
+   "months": [
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "A separate early chum run that comes back in late August and September and spawns in only the lowest miles of the river (up to about river mile 4.3 here). Hood Canal summer chum are listed as threatened under the ESA. Release them; don't target them.",
+   "sources": [
+    {
+     "title": "Northwest Fishing Reports: Chums! (Jason Brooks, Nov 2017)",
+     "url": "https://www.northwestfishingreports.com/Articles/Details/770",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Hood Canal Coordinating Council: Our Hood Canal salmon",
+     "url": "https://hccc.wa.gov/our-hood-canal/salmon/",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "HCCC: Hood Canal Summer Chum Recovery Plan, executive summary (2008)",
+     "url": "https://hccc.wa.gov/wp-content/uploads/2022/09/Hood_Canal_Summer_Chum_Salmon_Recovery_Plan_EXECUTIVE_SUMMARY_2008.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "HCCC: Summer chum returning to Union River",
+     "url": "https://hccc.wa.gov/?p=12042",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NOAA Fisheries: Hood Canal summer-run chum salmon (threatened)",
+     "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/hood-canal-summer-run-chum-salmon",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "dosewallips-river-fall-chum",
+   "species": "chum",
+   "name": "Fall chum",
+   "months": [
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Fall chum are a separate stock here. Hood Canal fall chum pack the canal around mid-November and keep coming for about three weeks after.",
+   "sources": [
+    {
+     "title": "Hood Canal Coordinating Council: stock scoring summary (2014)",
+     "url": "https://hccc.wa.gov/wp-content/uploads/2022/09/HCCC_stock_scoring_summary_2014_final_results_with_March_2014.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Peninsula Daily News: Chum run in full swing along Hood Canal (Nov 2014)",
+     "url": "https://peninsuladailynews.com/sports/outdoors-chum-run-in-full-swing-along-hood-canal",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Fishing Reports: Chums! (Jason Brooks, Nov 2017)",
+     "url": "https://www.northwestfishingreports.com/Articles/Details/770",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "dosewallips-river-pink",
+   "species": "pink",
+   "name": "Pinks (odd years)",
+   "months": [
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 3
+    }
+   ],
+   "odd_years_only": true,
+   "text": "Odd years only. HCCC lists a pink stock here. Pinks reach lower rivers July to September and peak in the rivers in September.",
+   "sources": [
+    {
+     "title": "Hood Canal Coordinating Council: stock scoring summary (2014)",
+     "url": "https://hccc.wa.gov/wp-content/uploads/2022/09/HCCC_stock_scoring_summary_2014_final_results_with_March_2014.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Olympic National Park: Pink salmon",
+     "url": "https://www.nps.gov/olym/naturescience/pink-salmon.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW (Medium): It's time to think pink salmon (2025)",
+     "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. This river also has chinook, coho and steelhead, but we found no sourced timing for them here. Puget Sound chinook and steelhead are ESA-threatened. Check WDFW before fishing.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

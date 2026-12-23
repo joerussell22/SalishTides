@@ -1,0 +1,270 @@
+{
+ "id": "chehalis-river",
+ "name": "Chehalis River (with Satsop and Wynoochee)",
+ "type": "river",
+ "region": "Grays Harbor",
+ "enters": "Grays Harbor at Aberdeen (Marine Area 2-2)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "coho",
+  "chinook",
+  "chum",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "chehalis-river-coho",
+   "species": "coho",
+   "name": "Chehalis coho",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "The Chehalis is a big coho river, September–October and sometimes into early November. Bright late coho can last until Christmas.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Grays Harbor County rivers",
+     "url": "https://bestfishinginamerica.com/?p=7747",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "The Columbian: Last call for coho as late fall run peaks (Nov 2017)",
+     "url": "https://columbian.com/news/2017/nov/15/last-call-for-coho-as-late-fall-run-peaks",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "chehalis-river-fall-chinook",
+   "species": "chinook",
+   "name": "Chehalis fall kings",
+   "months": [
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "September and October are the prime salmon months. Kings are not the main target in the mainstem.",
+   "sources": [
+    {
+     "title": "Perfect Fly: Chehalis River",
+     "url": "https://perfectflystore.com/?p=5475",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Grays Harbor County rivers",
+     "url": "https://bestfishinginamerica.com/?p=7747",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "chehalis-river-satsop-coho",
+   "species": "coho",
+   "name": "Satsop coho",
+   "months": [
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Satsop coho run October through December.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Grays Harbor County rivers",
+     "url": "https://bestfishinginamerica.com/?p=7747",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "chehalis-river-satsop-chum",
+   "species": "chum",
+   "name": "Satsop chum",
+   "months": [
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Satsop chum peak in November.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Grays Harbor County rivers",
+     "url": "https://bestfishinginamerica.com/?p=7747",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "chehalis-river-wynoochee-coho",
+   "species": "coho",
+   "name": "Wynoochee coho",
+   "months": [
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Wynoochee coho usually start the first or second week of October, after the first big rains, and many stay through November.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Wynoochee River",
+     "url": "https://www.bestfishinginamerica.com/?p=12286",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "chehalis-river-winter-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead",
+   "months": [
+    {
+     "m": 1,
+     "s": 3
+    },
+    {
+     "m": 2,
+     "s": 3
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Steelhead are in from December through March. Wynoochee fish start in late November with the best catches in January–February; Satsop is best January–March.",
+   "sources": [
+    {
+     "title": "Perfect Fly: Chehalis River",
+     "url": "https://perfectflystore.com/?p=5475",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Wynoochee River",
+     "url": "https://www.bestfishinginamerica.com/?p=12286",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Grays Harbor County rivers",
+     "url": "https://bestfishinginamerica.com/?p=7747",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Coastal steelhead in-season indicators",
+     "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal/in-season-indicators",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "chehalis-river-wynoochee-summer-steelhead",
+   "species": "steelhead",
+   "name": "Wynoochee summer steelhead",
+   "months": [
+    {
+     "m": 5,
+     "s": 1
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "The Wynoochee is the summer steelhead river of the system: first fish around Memorial Day, peak July–August, some into fall.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Wynoochee River",
+     "url": "https://www.bestfishinginamerica.com/?p=12286",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Grays Harbor County rivers",
+     "url": "https://bestfishinginamerica.com/?p=7747",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

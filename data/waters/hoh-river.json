@@ -1,0 +1,256 @@
+{
+ "id": "hoh-river",
+ "name": "Hoh River",
+ "type": "river",
+ "region": "North Coast",
+ "enters": "Pacific Ocean south of La Push (Marine Area 3)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chinook",
+  "coho",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "hoh-river-spring-chinook",
+   "species": "chinook",
+   "name": "Spring/summer kings",
+   "months": [
+    {
+     "m": 5,
+     "s": 1
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "The Hoh has small spring and summer king runs that hold in the river through summer. Shop reports have kings in June and July.",
+   "sources": [
+    {
+     "title": "NPS Olympic: Chinook salmon",
+     "url": "https://home.nps.gov/olym/learn/nature/chinook-salmon.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Perfect Fly: Hoh River fishing report",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-hoh-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "hoh-river-fall-chinook",
+   "species": "chinook",
+   "name": "Fall kings",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Salmon fishing runs September to November, with kings arriving earlier. Fall rains around the second week of October push them in.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Clallam County rivers",
+     "url": "https://www.bestfishinginamerica.com/?p=7742",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Perfect Fly: Hoh River fishing report",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-hoh-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "hoh-river-coho",
+   "species": "coho",
+   "name": "Fall coho",
+   "months": [
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Coho start entering in late August and often own the late-fall catch, through November and into December.",
+   "sources": [
+    {
+     "title": "Perfect Fly: Hoh River fishing report",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-hoh-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Clallam County rivers",
+     "url": "https://www.bestfishinginamerica.com/?p=7742",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "hoh-river-hatchery-steelhead",
+   "species": "steelhead",
+   "name": "Hatchery winter steelhead",
+   "months": [
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Hatchery fish start in November and peak around mid-December. The hatchery run slows in late January.",
+   "sources": [
+    {
+     "title": "Northwest Fishing Reports: Olympic Peninsula December steelhead",
+     "url": "https://northwestfishingreports.com/Articles/Details/558",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Perfect Fly: Hoh River fishing report",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-hoh-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Clallam County rivers",
+     "url": "https://www.bestfishinginamerica.com/?p=7742",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "hoh-river-wild-steelhead",
+   "species": "steelhead",
+   "name": "Wild winter steelhead",
+   "months": [
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 3
+    },
+    {
+     "m": 3,
+     "s": 3
+    },
+    {
+     "m": 4,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Big wild fish show in larger numbers from late January. January to April is the best winter window.",
+   "sources": [
+    {
+     "title": "Perfect Fly: Hoh River fishing report",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-hoh-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "MidCurrent: Olympic Peninsula winter steelhead in February",
+     "url": "https://midcurrent.com/v2/olympic-peninsula-winter-steelhead-february-fly-fishing-guide/",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NOAA Fisheries: Dramatic changes in abundance and run timing of Olympic Peninsula steelhead",
+     "url": "https://www.fisheries.noaa.gov/feature-story/new-research-shows-dramatic-changes-abundance-and-run-timing-olympic-peninsula",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "hoh-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead",
+   "months": [
+    {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "A few summer steelhead, June to August. Summer runs travel far up the Hoh.",
+   "sources": [
+    {
+     "title": "Perfect Fly: Hoh River fishing report",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-hoh-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NPS Olympic: Steelhead",
+     "url": "https://www.nps.gov/olym/learn/nature/steelhead.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

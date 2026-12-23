@@ -1,0 +1,169 @@
+{
+ "id": "dungeness-river",
+ "name": "Dungeness River",
+ "type": "river",
+ "region": "Strait of Juan de Fuca",
+ "enters": "Dungeness Bay near Sequim (Marine Area 6)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "pink",
+  "coho",
+  "chinook",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "dungeness-river-pink",
+   "species": "pink",
+   "name": "Pink salmon (early and late runs)",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 3
+    }
+   ],
+   "odd_years_only": true,
+   "text": "The big Dungeness run is pinks in odd years, July to September. There is an early run and a late run; late pinks arrive into early September before the coho.",
+   "sources": [
+    {
+     "title": "NPS Olympic: Pink salmon",
+     "url": "https://www.nps.gov/olym/naturescience/pink-salmon.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Peninsula Daily News: Dungeness River has biggest salmon run in a half-century (Sept 2013)",
+     "url": "https://www.peninsuladailynews.com/news/dungeness-river-has-biggest-salmon-run-in-a-half-century-updated",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Dungeness.com: Salmon in the Dungeness",
+     "url": "https://www.dungeness.com/river/salmon.htm",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "North Olympic Land Trust: Phenology Files, September 2023",
+     "url": "https://northolympiclandtrust.org/phenology-files-september-2023/",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "dungeness-river-coho",
+   "species": "coho",
+   "name": "Fall coho",
+   "months": [
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Coho follow the pinks. Hatchery coho fishing can be decent in October and November.",
+   "sources": [
+    {
+     "title": "Peninsula Daily News: Dungeness River has biggest salmon run in a half-century (Sept 2013)",
+     "url": "https://www.peninsuladailynews.com/news/dungeness-river-has-biggest-salmon-run-in-a-half-century-updated",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Clallam County rivers",
+     "url": "https://www.bestfishinginamerica.com/?p=7742",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "dungeness-river-chinook",
+   "species": "chinook",
+   "name": "Summer kings",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "One king stock with a long summer run; fish move upstream into September. These kings are protected.",
+   "sources": [
+    {
+     "title": "Dungeness.com: Salmon in the Dungeness",
+     "url": "https://www.dungeness.com/river/salmon.htm",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "North Olympic Land Trust: Phenology Files, September 2023",
+     "url": "https://northolympiclandtrust.org/phenology-files-september-2023/",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "dungeness-river-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Only small numbers of marked winter steelhead, mostly November to January.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Clallam County rivers",
+     "url": "https://www.bestfishinginamerica.com/?p=7742",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

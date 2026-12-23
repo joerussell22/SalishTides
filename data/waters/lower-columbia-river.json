@@ -1,0 +1,410 @@
+{
+ "id": "lower-columbia-river",
+ "name": "Lower Columbia River (Buoy 10 to Bonneville)",
+ "type": "river",
+ "region": "Lower Columbia",
+ "enters": "Pacific Ocean at the Columbia River bar (Buoy 10)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chinook",
+  "sockeye",
+  "coho",
+  "steelhead",
+  "sturgeon",
+  "walleye"
+ ],
+ "runs": [
+  {
+   "id": "lower-columbia-river-spring-chinook",
+   "species": "chinook",
+   "name": "Spring kings",
+   "months": [
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Springers enter February through June. Big lower-river fish come mid-February–March; upriver fish build after mid-March and peak at Bonneville late April to mid-May (10-year average half-way date May 12).",
+   "sources": [
+    {
+     "title": "ODFW/WDFW: 2026 Joint Staff Report - spring Chinook, summer Chinook, sockeye, steelhead",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR_WA%20Spring%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Columbia River DART: Bonneville spring Chinook quick look (historical run timing)",
+     "url": "https://www.cbr.washington.edu/node/2089",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lower-columbia-river-summer-chinook",
+   "species": "chinook",
+   "name": "Summer kings",
+   "months": [
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Upper Columbia summer kings are counted from mid-June through July.",
+   "sources": [
+    {
+     "title": "ODFW/WDFW: 2026 Joint Staff Report - spring Chinook, summer Chinook, sockeye, steelhead",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR_WA%20Spring%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lower-columbia-river-sockeye",
+   "species": "sockeye",
+   "name": "Sockeye",
+   "months": [
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Sockeye move through the lower river in June and July, peaking at Bonneville around July 1.",
+   "sources": [
+    {
+     "title": "ODFW/WDFW: 2026 Joint Staff Report - spring Chinook, summer Chinook, sockeye, steelhead",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR_WA%20Spring%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lower-columbia-river-fall-chinook",
+   "species": "chinook",
+   "name": "Fall kings (Buoy 10 and upriver)",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Fall kings enter late July through October; lower-river peak mid-August to mid-September. At Buoy 10 in 2025, the best king week was Aug 11–17. Bonneville passage peaks early to mid-September.",
+   "sources": [
+    {
+     "title": "ODFW/WDFW: 2026 Joint Staff Report - fall Chinook, coho, chum, summer steelhead",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lower-columbia-river-coho",
+   "species": "coho",
+   "name": "Coho (early and late runs)",
+   "months": [
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Early coho enter mid-August to early October (peak early September); late coho mid-September through December (peak mid-October). Buoy 10 coho catch builds in late August.",
+   "sources": [
+    {
+     "title": "ODFW/WDFW: 2026 Joint Staff Report - fall Chinook, coho, chum, summer steelhead",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lower-columbia-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead",
+   "months": [
+    {
+     "m": 4,
+     "s": 1
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Summer steelhead enter April through October, mostly late June to mid-September. Lower-river fish peak May–June; upriver fish half-pass Bonneville around August 18 on average.",
+   "sources": [
+    {
+     "title": "ODFW/WDFW: 2026 Joint Staff Report - fall Chinook, coho, chum, summer steelhead",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "ODFW/WDFW: 2026 Joint Staff Report - spring Chinook, summer Chinook, sockeye, steelhead",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR_WA%20Spring%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Columbia River DART: Bonneville steelhead quick look (historical run timing)",
+     "url": "https://www.cbr.washington.edu/node/2090",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lower-columbia-river-winter-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead",
+   "months": [
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Winter steelhead enter November through April. Wild winter fish are protected.",
+   "sources": [
+    {
+     "title": "ODFW/WDFW: 2026 Joint Staff Report - spring Chinook, summer Chinook, sockeye, steelhead",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR_WA%20Spring%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lower-columbia-river-sturgeon",
+   "species": "sturgeon",
+   "name": "White sturgeon",
+   "months": [
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 1
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Catch-and-release sturgeon follow the bait: smelt in late winter, shad in late spring–early summer. Astoria fishes best June–July and the Gorge May–July. Fish go deep and slow in winter.",
+   "sources": [
+    {
+     "title": "ODFW: Sturgeon fishing in Oregon",
+     "url": "https://myodfw.com/articles/sturgeon-fishing-oregon",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Lower Columbia sturgeon",
+     "url": "https://www.bestfishinginamerica.com/?p=156",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lower-columbia-river-walleye",
+   "species": "walleye",
+   "name": "Walleye",
+   "months": [
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 3
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 1
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Walleye are in the Columbia from Portland up. Big females bite pre-spawn in winter (February is a favorite); spawning starts late March, then a second bite in May–June. Most timing reports are from the pools above Bonneville.",
+   "sources": [
+    {
+     "title": "ODFW: Walleye fishing",
+     "url": "https://myodfw.com/node/1848",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "The Columbian: Anglers target big walleye on Columbia River (Feb 2022)",
+     "url": "https://columbian.com/news/2022/feb/02/anglers-target-big-walleye-on-columbia-river",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: The Dalles Pool walleye",
+     "url": "https://www.bestfishinginamerica.com/?p=158",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. Columbia seasons are set by Washington and Oregon and change in-season: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

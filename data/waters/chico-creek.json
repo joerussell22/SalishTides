@@ -1,0 +1,101 @@
+{
+ "id": "chico-creek",
+ "name": "Chico Creek",
+ "type": "river",
+ "region": "Kitsap / Central Puget Sound",
+ "enters": null,
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chum",
+  "coho"
+ ],
+ "runs": [
+  {
+   "id": "chico-creek-chum",
+   "species": "chum",
+   "name": "Fall chum",
+   "months": [
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Kitsap's biggest chum run. Chum start entering in late October when rain raises the creek; Kitsap streams peak in late November. WDFW has closed the tidelands at the mouth from late October to mid-November to stop snagging.",
+   "sources": [
+    {
+     "title": "Northwest Treaty Tribes / Kitsap Sun: Suquamish Tribe discusses this fall's returning salmon (Oct 2011)",
+     "url": "https://nwtreatytribes.org/kitsap-sun-suquamish-tribe-discusses-this-falls-returning-salmon/",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WSU Extension Kitsap: Salmon Tours letter (2018)",
+     "url": "https://wpcdn.web.wsu.edu/extension/uploads/sites/48/2018/10/8.5x11-4-pager-updated-KitsapToursLetter18.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WSU Extension Kitsap: Kitsap Salmon Tours",
+     "url": "https://extension.wsu.edu/kitsap/water-stewardship/kitsap-salmon-tours/",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW emergency rule: Chico Creek and Gorst Creek tidelands closed (Oct 30–Nov 15, 2020)",
+     "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/salmon-fishing-close-chico-creek-and-gorst-creek-tidelands-2020",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "chico-creek-coho",
+   "species": "coho",
+   "name": "Fall coho",
+   "months": [
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Coho usually arrive before the chum and move up on October rains; Kitsap streams peak in late November.",
+   "sources": [
+    {
+     "title": "Northwest Treaty Tribes / Kitsap Sun: Rain helping coho and chum move upstream (Nov 2009)",
+     "url": "https://nwtreatytribes.org/kitsap-sun-rains-helping-coho-and-chum-move-upstream/",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Treaty Tribes / Kitsap Sun: Suquamish Tribe discusses this fall's returning salmon (Oct 2011)",
+     "url": "https://nwtreatytribes.org/kitsap-sun-suquamish-tribe-discusses-this-falls-returning-salmon/",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WSU Extension Kitsap: Salmon Tours letter (2018)",
+     "url": "https://wpcdn.web.wsu.edu/extension/uploads/sites/48/2018/10/8.5x11-4-pager-updated-KitsapToursLetter18.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. The creek is a viewing stream; check WDFW before fishing the mouth.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

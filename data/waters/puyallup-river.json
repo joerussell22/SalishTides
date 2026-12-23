@@ -1,0 +1,223 @@
+{
+ "id": "puyallup-river",
+ "name": "Puyallup River (incl. Carbon River)",
+ "type": "river",
+ "region": "Tacoma / Pierce County",
+ "enters": "Commencement Bay (Marine Area 11)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chinook",
+  "coho",
+  "pink",
+  "chum",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "puyallup-river-chinook",
+   "species": "chinook",
+   "name": "Fall kings",
+   "months": [
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Hatchery kings show from mid-August; late August brings the first good numbers and fishing carries into September. The Puyallup Tribe's fall chinook openings were posted in August 2026.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Puyallup River fishing",
+     "url": "https://www.bestfishinginamerica.com/?p=6642",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "SportfishingReport: Puyallup River",
+     "url": "https://www.sportfishingreport.com/rivers/793/puyallup-river.php",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Puyallup Tribe: harvest and regulations (2026 postings)",
+     "url": "https://puyalluptribe-nsn.gov/member-services/tribal-natural-resources/fisheries/harvest-regulations",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW weekly hatchery escapement report (Oct 24, 2024)",
+     "url": "https://wdfw.wa.gov/sites/default/files/2024-10/weekly-escapement-10-24-2024_0.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "puyallup-river-coho",
+   "species": "coho",
+   "name": "Fall coho",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Coho build through September and are the main October fish. The lower Carbon (Orting area) is a coho spot in fall; Voights Creek Hatchery on the Carbon is where many return.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Puyallup River fishing",
+     "url": "https://www.bestfishinginamerica.com/?p=6642",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "SportfishingReport: Puyallup River",
+     "url": "https://www.sportfishingreport.com/rivers/793/puyallup-river.php",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Puyallup Tribe: harvest and regulations (2026 postings)",
+     "url": "https://puyalluptribe-nsn.gov/member-services/tribal-natural-resources/fisheries/harvest-regulations",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW weekly hatchery escapement report (Oct 24, 2024)",
+     "url": "https://wdfw.wa.gov/sites/default/files/2024-10/weekly-escapement-10-24-2024_0.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Pierce County: Where to see salmon",
+     "url": "https://www.piercecountywa.gov/DocumentCenter/View/109827/Where-To-See-Salmon",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "puyallup-river-pink",
+   "species": "pink",
+   "name": "Pinks (odd years)",
+   "months": [
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 3
+    }
+   ],
+   "odd_years_only": true,
+   "text": "Odd years only, and they can be big returns. Pinks come in with the late-August kings and keep going into September. WDFW names the Puyallup as a pink river.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Puyallup River fishing",
+     "url": "https://www.bestfishinginamerica.com/?p=6642",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW (Medium): It's time to think pink salmon (2025)",
+     "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "puyallup-river-chum",
+   "species": "chum",
+   "name": "Fall chum",
+   "months": [
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "The Puyallup Tribe posted chum openings in late October and early November 2026. Guides name the river as a good November chum spot.",
+   "sources": [
+    {
+     "title": "Puyallup Tribe: harvest and regulations (2026 postings)",
+     "url": "https://puyalluptribe-nsn.gov/member-services/tribal-natural-resources/fisheries/harvest-regulations",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Fishing Reports: November Chums (Jason Brooks, Oct 2015)",
+     "url": "https://northwestfishingreports.com/Articles/Details/621",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Puyallup River fishing",
+     "url": "https://www.bestfishinginamerica.com/?p=6642",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "puyallup-river-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead (small)",
+   "months": [
+    {
+     "m": 12,
+     "s": 1
+    },
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 2,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Winter steelhead are the biggest steelhead run here, but numbers have crashed since the 1980s. White River hatchery fish are the source; guides call it a modest fishery.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Puyallup River fishing",
+     "url": "https://www.bestfishinginamerica.com/?p=6642",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "SportfishingReport: Puyallup River",
+     "url": "https://www.sportfishingreport.com/rivers/793/puyallup-river.php",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. The Carbon and White rivers have their own rules and short seasons.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

@@ -1,0 +1,133 @@
+{
+ "id": "hoodsport-hatchery-finch-creek",
+ "name": "Hoodsport Hatchery (Finch Creek)",
+ "type": "river",
+ "region": "Hood Canal",
+ "enters": "Hood Canal at Hoodsport (Marine Area 12)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chinook",
+  "pink",
+  "chum"
+ ],
+ "runs": [
+  {
+   "id": "hoodsport-hatchery-finch-creek-chinook",
+   "species": "chinook",
+   "name": "Fall kings",
+   "months": [
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Hatchery kings come back to Finch Creek in late summer. WDFW notes: only 36 trapped by Aug 26, 2014, but about 1,900 by Sept 8, 2015 (goal about 2,000), so September is the main push.",
+   "sources": [
+    {
+     "title": "WDFW emergency rule: Hoodsport Hatchery Zone closes (Aug 2014)",
+     "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/salmon-fishing-will-close-hoodsport-hatchery-zone-2014-08",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW emergency rule: Hoodsport Hatchery Zone opens (Sept 2015)",
+     "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/salmon-fishing-will-open-hoodsport-hatchery-zone-2015-09",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW weekly hatchery escapement report (Oct 24, 2024)",
+     "url": "https://wdfw.wa.gov/sites/default/files/2024-10/weekly-escapement-10-24-2024_0.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "hoodsport-hatchery-finch-creek-pink",
+   "species": "pink",
+   "name": "Pinks (odd years)",
+   "months": [
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    }
+   ],
+   "odd_years_only": true,
+   "text": "Odd years only. In July 1997 WDFW said healthy numbers of pinks were returning to the hatchery and the Skokomish Tribe seined in front of it July 21–23.",
+   "sources": [
+    {
+     "title": "WDFW news release: Tribal pink salmon fishing open at Hoodsport Hatchery (July 1997, archived)",
+     "url": "https://wdfw.wa.gov/newsroom/news-release/tribal-pink-salmon-fishing-open-hoodsport-hatchery",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW (Medium): It's time to think pink salmon (2025)",
+     "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "hoodsport-hatchery-finch-creek-chum",
+   "species": "chum",
+   "name": "Fall chum",
+   "months": [
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "The best-known chum beach in the state. Chum show up in force in late October, peak in mid-November, and fishing lasts a few weeks past that. Tribal nets usually fish Tuesdays and Thursdays.",
+   "sources": [
+    {
+     "title": "HeraldNet: Chum salmon plentiful at Hoodsport Hatchery (Oct 2014)",
+     "url": "https://www.heraldnet.com/sports/chum-salmon-plentiful-at-hoodsport-hatchery-on-hood-canal",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "HeraldNet: Hatchery chum season at its peak (Nov 2006)",
+     "url": "https://www.heraldnet.com/sports/hatchery-chum-season-at-its-peak/",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Peninsula Daily News: Chum run in full swing along Hood Canal (Nov 2014)",
+     "url": "https://peninsuladailynews.com/sports/outdoors-chum-run-in-full-swing-along-hood-canal",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Fishing Reports: Hoodsport Chum Season Has Arrived (Mike Carey, Nov 2019)",
+     "url": "https://northwestfishingreports.com/Articles/Details/899",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. WDFW often opens or closes the Hoodsport Hatchery Zone in-season to meet broodstock goals.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}
