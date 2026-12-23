@@ -29,12 +29,16 @@ import math
 import os
 import re
 import sys
+import urllib.parse
+import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_GLOB = os.path.join(ROOT, "data", "launch_details", "batch*.json")
 PLACES = os.path.join(ROOT, "site", "data", "places.geojson")
 OUT = os.path.join(ROOT, "site", "data", "launch_details.json")
 MAX_M = 100
+PHOTO_WARN_M = 300
+UA = "SalishTides/0.1 (github.com/joerussell22/SalishTides)"
 
 ALIASES = {
     "hazards_notes": "hazards", "hazards/notes": "hazards", "notes": "hazards", "hazards": "hazards",
@@ -126,6 +130,48 @@ def low_tide_limit(text):
     return None
 
 
+def check_photo_coords(out):
+    """Optional (--check-photo-coords): warn when a Commons photo's coordinates are > PHOTO_WARN_M from the launch."""
+    by_title = {}
+    for d in out.values():
+        p = d.get("photo")
+        if not p or "/wiki/" not in p.get("page_url", ""):
+            continue
+        title = urllib.parse.unquote(p["page_url"].split("/wiki/", 1)[1]).replace("_", " ")
+        by_title.setdefault(title, []).append(d)
+    titles = sorted(by_title)
+    checked = 0
+    for i in range(0, len(titles), 50):
+        chunk = titles[i:i + 50]
+        cont = {}
+        while True:
+            params = {"action": "query", "format": "json", "prop": "coordinates", "colimit": "max", "titles": "|".join(chunk)}
+            params.update(cont)
+            q = urllib.parse.urlencode(params)
+            req = urllib.request.Request(f"https://commons.wikimedia.org/w/api.php?{q}", headers={"User-Agent": UA})
+            try:
+                with urllib.request.urlopen(req, timeout=20) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+            except Exception as exc:
+                print(f"  photo-coord check skipped ({type(exc).__name__}: {exc})", file=sys.stderr)
+                return
+            for pg in data.get("query", {}).get("pages", {}).values():
+                coords = pg.get("coordinates") or []
+                if not coords:
+                    continue
+                checked += 1
+                plat, plon = coords[0]["lat"], coords[0]["lon"]
+                for d in by_title.get(pg.get("title", ""), []):
+                    dist = metres(d["lat"], d["lon"], plat, plon)
+                    if dist > PHOTO_WARN_M:
+                        print(f"  warn: photo > {PHOTO_WARN_M}m: {d['name']} ({dist:.0f}m) — {pg.get('title')}")
+            if "continue" in data:
+                cont = data["continue"]
+            else:
+                break
+    print(f"  photo-coord check: {checked} geotagged Commons photos checked (warn > {PHOTO_WARN_M}m)")
+
+
 def main():
     today = datetime.date.today()
     with open(PLACES, encoding="utf-8") as fh:
@@ -211,7 +257,7 @@ def main():
         "launches": dict(sorted(out.items())),
     }
     tmp = OUT + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
+    with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(doc, fh, ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, OUT)
     st = {}
@@ -220,6 +266,8 @@ def main():
     print(f"build_launch_details: {len(out)}/{total} records matched to {len(launches)} launches; status {st}; "
           f"hand-carry {sum(1 for d in out.values() if d.get('hand_carry_only'))}; "
           f"low-tide limits {sum(1 for d in out.values() if 'low_tide_limit_ft' in d)}; photos {sum(1 for d in out.values() if 'photo' in d)}")
+    if "--check-photo-coords" in sys.argv:
+        check_photo_coords(out)
     for n in unmatched:
         print(f"  unmatched: {n}")
     for n in dropped:
