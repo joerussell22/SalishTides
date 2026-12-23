@@ -77,7 +77,14 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Banks Lake (Grant County)"
+   ],
+   "units": [
+    "water:banks-lake"
+   ],
+   "year_parity": "any"
   },
   {
    "id": "banks-lake-bass",
@@ -148,7 +155,14 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Banks Lake (Grant County)"
+   ],
+   "units": [
+    "water:banks-lake"
+   ],
+   "year_parity": "any"
   },
   {
    "id": "banks-lake-perch",
@@ -213,7 +227,14 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Banks Lake (Grant County)"
+   ],
+   "units": [
+    "water:banks-lake"
+   ],
+   "year_parity": "any"
   },
   {
    "id": "banks-lake-kokanee",
@@ -258,7 +279,14 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Banks Lake (Grant County)"
+   ],
+   "units": [
+    "water:banks-lake"
+   ],
+   "year_parity": "any"
   },
   {
    "id": "banks-lake-trout",
@@ -306,8 +334,21 @@
      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/banks-lake",
      "kind": "agency",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Banks Lake (Grant County)"
+   ],
+   "units": [
+    "water:banks-lake"
+   ],
+   "year_parity": "any"
   }
  ],
  "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. WDFW says lake whitefish peak in summer and again in early–mid December when they spawn along shore.",

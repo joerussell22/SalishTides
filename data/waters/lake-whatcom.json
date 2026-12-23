@@ -1,0 +1,180 @@
+{
+ "id": "lake-whatcom",
+ "name": "Lake Whatcom",
+ "type": "lake",
+ "region": "North Puget Sound / Whatcom County",
+ "enters": null,
+ "lat": null,
+ "lon": null,
+ "species": [
+  "kokanee",
+  "bass",
+  "perch"
+ ],
+ "runs": [
+  {
+   "id": "lake-whatcom-kokanee",
+   "species": "kokanee",
+   "name": "Kokanee",
+   "where": [
+    "Lake Whatcom (Whatcom County)"
+   ],
+   "units": [
+    "water:lake-whatcom"
+   ],
+   "months": [
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW lists resident kokanee among fishing opportunities on Lake Whatcom, backed by WDFW kokanee plants in data.wa.gov 6fex-3r7d; kokanee fishing is best in spring before fish go deep in summer. Check WDFW for current season and tributary rules.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Whatcom (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-whatcom",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any"
+  },
+  {
+   "id": "lake-whatcom-bass",
+   "species": "bass",
+   "name": "Smallmouth & largemouth bass",
+   "where": [
+    "Lake Whatcom (Whatcom County)"
+   ],
+   "units": [
+    "water:lake-whatcom"
+   ],
+   "months": [
+    {
+     "m": 4,
+     "s": 1
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW lists both smallmouth and largemouth bass on Lake Whatcom; per WDFW species guidance, bass peak around the May-June spawn with a slight summer lull and fall improvement. Check WDFW for current rules.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Whatcom (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-whatcom",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Smallmouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Largemouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any"
+  },
+  {
+   "id": "lake-whatcom-perch",
+   "species": "perch",
+   "name": "Yellow perch",
+   "where": [
+    "Lake Whatcom (Whatcom County)"
+   ],
+   "units": [
+    "water:lake-whatcom"
+   ],
+   "months": [
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW lists yellow perch on Lake Whatcom through late spring and summer.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Whatcom (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-whatcom",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any"
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

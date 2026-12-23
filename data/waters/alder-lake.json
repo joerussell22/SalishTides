@@ -1,0 +1,235 @@
+{
+ "id": "alder-lake",
+ "name": "Alder Lake",
+ "type": "lake",
+ "region": "South Puget Sound / Pierce County",
+ "enters": null,
+ "lat": null,
+ "lon": null,
+ "species": [
+  "kokanee",
+  "bass",
+  "cutthroat",
+  "catfish"
+ ],
+ "runs": [
+  {
+   "id": "alder-lake-kokanee",
+   "species": "kokanee",
+   "name": "Kokanee",
+   "where": [
+    "Alder Lake (Pierce / Thurston County)"
+   ],
+   "units": [
+    "water:alder-lake"
+   ],
+   "months": [
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW notes Alder Reservoir offers good harvest opportunity for stocked kokanee (recorded in data.wa.gov 6fex-3r7d); kokanee fishing is best in spring before fish move deeper in summer. Check WDFW for current rules.",
+   "sources": [
+    {
+     "title": "WDFW: Alder Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/alder-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any"
+  },
+  {
+   "id": "alder-lake-bass",
+   "species": "bass",
+   "name": "Smallmouth & largemouth bass",
+   "where": [
+    "Alder Lake (Pierce / Thurston County)"
+   ],
+   "units": [
+    "water:alder-lake"
+   ],
+   "months": [
+    {
+     "m": 4,
+     "s": 1
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW lists naturally reproducing smallmouth and largemouth bass on Alder Lake; per WDFW species pages, bass peak around the May-June spawn, experience a slight summer lull, and improve in fall. Check WDFW for current rules.",
+   "sources": [
+    {
+     "title": "WDFW: Alder Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/alder-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Smallmouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Largemouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any"
+  },
+  {
+   "id": "alder-lake-cutthroat",
+   "species": "cutthroat",
+   "name": "Coastal cutthroat trout",
+   "where": [
+    "Alder Lake (Pierce / Thurston County)"
+   ],
+   "units": [
+    "water:alder-lake"
+   ],
+   "months": [
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW reports Alder Lake supports a naturally reproducing coastal cutthroat trout population active spring through fall.",
+   "sources": [
+    {
+     "title": "WDFW: Alder Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/alder-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Coastal cutthroat trout (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any"
+  },
+  {
+   "id": "alder-lake-catfish",
+   "species": "catfish",
+   "name": "Brown bullhead catfish",
+   "where": [
+    "Alder Lake (Pierce / Thurston County)"
+   ],
+   "units": [
+    "water:alder-lake"
+   ],
+   "months": [
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW lists naturally reproducing brown bullhead catfish on Alder Lake, most active in warmer late-spring and summer water.",
+   "sources": [
+    {
+     "title": "WDFW: Alder Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/alder-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any"
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

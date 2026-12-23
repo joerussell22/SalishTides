@@ -1,0 +1,80 @@
+{
+ "id": "mineral-lake",
+ "name": "Mineral Lake",
+ "type": "lake",
+ "region": "Southwest Washington / Lewis County",
+ "enters": null,
+ "lat": null,
+ "lon": null,
+ "species": [
+  "trout"
+ ],
+ "runs": [
+  {
+   "id": "mineral-lake-trout",
+   "species": "trout",
+   "name": "Stocked rainbow trout",
+   "where": [
+    "Mineral Lake (Lewis County)"
+   ],
+   "units": [
+    "water:mineral-lake"
+   ],
+   "months": [
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW highlights Mineral Lake for stocked rainbow trout fishing, backed by heavy spring rainbow stocking in data.wa.gov 6fex-3r7d (over 240,000 fish planted across 2025-2026). Check WDFW for lowland lake season dates.",
+   "sources": [
+    {
+     "title": "WDFW: Mineral Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/mineral-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Catchable trout plant reports",
+     "url": "https://wdfw.wa.gov/fishing/reports/stocking/trout-plants",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any"
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

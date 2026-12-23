@@ -1,0 +1,196 @@
+{
+ "id": "sprague-lake",
+ "name": "Sprague Lake",
+ "type": "lake",
+ "region": "Eastern Washington / Adams County",
+ "enters": null,
+ "lat": null,
+ "lon": null,
+ "species": [
+  "trout",
+  "catfish",
+  "bass"
+ ],
+ "runs": [
+  {
+   "id": "sprague-lake-trout",
+   "species": "trout",
+   "name": "Stocked rainbow trout",
+   "where": [
+    "Sprague Lake (Adams / Lincoln County)"
+   ],
+   "units": [
+    "water:sprague-lake"
+   ],
+   "months": [
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW notes Sprague Lake provides good opportunities for large rainbow trout, backed by heavy WDFW rainbow stocking recorded in data.wa.gov 6fex-3r7d (spring and fall peaks).",
+   "sources": [
+    {
+     "title": "WDFW: Sprague Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/sprague-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Catchable trout plant reports",
+     "url": "https://wdfw.wa.gov/fishing/reports/stocking/trout-plants",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any"
+  },
+  {
+   "id": "sprague-lake-catfish",
+   "species": "catfish",
+   "name": "Channel catfish & brown bullhead",
+   "where": [
+    "Sprague Lake (Adams / Lincoln County)"
+   ],
+   "units": [
+    "water:sprague-lake"
+   ],
+   "months": [
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW lists both channel catfish and brown bullhead on Sprague Lake (with channel catfish plants recorded in data.wa.gov 6fex-3r7d); WDFW says channel catfish fishing peaks before the June-July spawn. Check WDFW for current rules.",
+   "sources": [
+    {
+     "title": "WDFW: Sprague Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/sprague-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Channel catfish (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/ictalurus-punctatus",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any"
+  },
+  {
+   "id": "sprague-lake-bass",
+   "species": "bass",
+   "name": "Largemouth bass",
+   "where": [
+    "Sprague Lake (Adams / Lincoln County)"
+   ],
+   "units": [
+    "water:sprague-lake"
+   ],
+   "months": [
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW highlights largemouth bass alongside bluegill and trout on Sprague Lake, with spring-to-early-summer peak activity. Check WDFW for seasonal area closures.",
+   "sources": [
+    {
+     "title": "WDFW: Sprague Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/sprague-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Largemouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any"
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

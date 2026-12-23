@@ -1,0 +1,293 @@
+{
+ "id": "moses-lake",
+ "name": "Moses Lake",
+ "type": "lake",
+ "region": "Columbia Basin / Grant County",
+ "enters": null,
+ "lat": null,
+ "lon": null,
+ "species": [
+  "walleye",
+  "bass",
+  "trout",
+  "perch"
+ ],
+ "runs": [
+  {
+   "id": "moses-lake-walleye",
+   "species": "walleye",
+   "name": "Walleye",
+   "where": [
+    "Moses Lake (Grant County)"
+   ],
+   "units": [
+    "water:moses-lake"
+   ],
+   "months": [
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW fish surveys indicate a high abundance of walleye in Moses Lake (reaching and exceeding 10 pounds). WDFW's Moses Lake page lists year-round opportunity without specifying peak months, so months are marked present-only. Check WDFW for current rules.",
+   "sources": [
+    {
+     "title": "WDFW: Moses Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Walleye (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/sander-vitreus",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any"
+  },
+  {
+   "id": "moses-lake-bass",
+   "species": "bass",
+   "name": "Smallmouth & largemouth bass",
+   "where": [
+    "Moses Lake (Grant County)"
+   ],
+   "units": [
+    "water:moses-lake"
+   ],
+   "months": [
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW surveys show high smallmouth bass abundance (fish over 5 pounds) and excellent largemouth bass in select areas, peaking in late spring through early summer.",
+   "sources": [
+    {
+     "title": "WDFW: Moses Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Smallmouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Largemouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any"
+  },
+  {
+   "id": "moses-lake-trout",
+   "species": "trout",
+   "name": "Stocked rainbow trout",
+   "where": [
+    "Moses Lake (Grant County)"
+   ],
+   "units": [
+    "water:moses-lake"
+   ],
+   "months": [
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW lists rainbow trout alongside warmwater fish on Moses Lake with year-round opportunity (backed by data.wa.gov 6fex-3r7d). WDFW's Moses Lake page does not specify peak trout months, so months are marked present-only. Check WDFW for current rules.",
+   "sources": [
+    {
+     "title": "WDFW: Moses Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Rainbow trout (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-mykiss",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any"
+  },
+  {
+   "id": "moses-lake-perch",
+   "species": "perch",
+   "name": "Yellow perch",
+   "where": [
+    "Moses Lake (Grant County)"
+   ],
+   "units": [
+    "water:moses-lake"
+   ],
+   "months": [
+    {
+     "m": 1,
+     "s": 3
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW says yellow perch fishing is usually very good during fall through winter when fish congregate in large schools, with ice fishing when Moses Lake freezes over.",
+   "sources": [
+    {
+     "title": "WDFW: Moses Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any"
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

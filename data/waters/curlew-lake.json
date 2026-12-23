@@ -1,0 +1,196 @@
+{
+ "id": "curlew-lake",
+ "name": "Curlew Lake",
+ "type": "lake",
+ "region": "Northeast Washington / Ferry County",
+ "enters": null,
+ "lat": null,
+ "lon": null,
+ "species": [
+  "tiger-muskie",
+  "trout",
+  "bass"
+ ],
+ "runs": [
+  {
+   "id": "curlew-lake-tiger-muskie",
+   "species": "tiger-muskie",
+   "name": "Tiger muskie",
+   "where": [
+    "Curlew Lake (Ferry County)"
+   ],
+   "units": [
+    "water:curlew-lake"
+   ],
+   "months": [
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "One of WDFW's seven stocked tiger muskie lakes (verified in data.wa.gov 6fex-3r7d); warm-season trophy activity runs May through October. Check WDFW for current rules.",
+   "sources": [
+    {
+     "title": "WDFW: Curlew Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/curlew-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Tiger muskie (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/esox-masquinongy-x-esox-lucius",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any"
+  },
+  {
+   "id": "curlew-lake-trout",
+   "species": "trout",
+   "name": "Stocked rainbow trout",
+   "where": [
+    "Curlew Lake (Ferry County)"
+   ],
+   "units": [
+    "water:curlew-lake"
+   ],
+   "months": [
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW stocks Curlew Lake with rainbow trout (data.wa.gov 6fex-3r7d), with strongest cool-water bites in spring through June and a fall uptick as water cools. Check WDFW for current rules.",
+   "sources": [
+    {
+     "title": "WDFW: Curlew Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/curlew-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Catchable trout plant reports",
+     "url": "https://wdfw.wa.gov/fishing/reports/stocking/trout-plants",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any"
+  },
+  {
+   "id": "curlew-lake-bass",
+   "species": "bass",
+   "name": "Largemouth bass",
+   "where": [
+    "Curlew Lake (Ferry County)"
+   ],
+   "units": [
+    "water:curlew-lake"
+   ],
+   "months": [
+    {
+     "m": 4,
+     "s": 1
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW lists largemouth bass on Curlew Lake, active through late spring and summer.",
+   "sources": [
+    {
+     "title": "WDFW: Curlew Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/curlew-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Largemouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any"
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

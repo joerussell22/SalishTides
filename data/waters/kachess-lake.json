@@ -1,0 +1,127 @@
+{
+ "id": "kachess-lake",
+ "name": "Kachess Lake",
+ "type": "lake",
+ "region": "Central Cascades / Kittitas County",
+ "enters": null,
+ "lat": null,
+ "lon": null,
+ "species": [
+  "kokanee",
+  "trout"
+ ],
+ "runs": [
+  {
+   "id": "kachess-lake-kokanee",
+   "species": "kokanee",
+   "name": "Kokanee",
+   "where": [
+    "Kachess Lake (Kittitas County)"
+   ],
+   "units": [
+    "water:kachess-lake"
+   ],
+   "months": [
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW says Kachess Lake is good for kokanee by early June and is periodically stocked with kokanee (verified in data.wa.gov 6fex-3r7d). Check WDFW for current rules and bull trout protections.",
+   "sources": [
+    {
+     "title": "WDFW: Kachess Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/kachess-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any"
+  },
+  {
+   "id": "kachess-lake-trout",
+   "species": "trout",
+   "name": "Rainbow & cutthroat trout",
+   "where": [
+    "Kachess Lake (Kittitas County)"
+   ],
+   "units": [
+    "water:kachess-lake"
+   ],
+   "months": [
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW notes rainbow and cutthroat trout are taken alongside kokanee and the lake is periodically stocked with cutthroat fry. Check WDFW for current rules.",
+   "sources": [
+    {
+     "title": "WDFW: Kachess Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/kachess-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Rainbow trout (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-mykiss",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Coastal cutthroat trout (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any"
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}
