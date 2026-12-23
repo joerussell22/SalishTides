@@ -1,0 +1,29 @@
+# SalishTides
+
+A static-first phone web app (PWA) for Puget Sound anglers. It turns NOAA tides and slack current, official bathymetry, wind and WDFW rules into one plain answer: is it worth going, and when?
+
+**Status:** Wave 0 scaffold. Every number in the app comes from an official source and shows its time. For planning, not navigation.
+
+## Layout
+
+| Folder | What lives there |
+| --- | --- |
+| `site/` | The app the phone loads: HTML, CSS, JS, `manifest.webmanifest`, the service worker. Deployed to GitHub Pages as-is. |
+| `site/data/` | Small JSON files the app reads with relative paths (`./data/...`). Built by `scripts/`, never hand-edited. |
+| `site/tiles/` | Clipped Puget Sound PMTiles (each file under 50 MB). |
+| `data/` | Gathered source tables (CSV / GeoJSON) with a source URL and as-of date on every row. |
+| `tiles/` | Tile build recipes and manifests (no raw GeoTIFFs: those stay out of git). |
+| `scripts/` | Build and refresh scripts (Python standard library first). |
+
+## Rules (enforced by CI)
+
+1. Relative paths only (`./data/`, `./tiles/`), so the site moves to any static host unchanged.
+2. No secrets, keys or tokens anywhere. The app uses only keyless public data.
+3. No raw rasters (`*.tif`, `*.tiff`, `*.nc`) in git, and no file over 50 MB.
+4. Every gathered row carries `source_url` and `as_of`.
+5. Depths are MLLW, and every grid states its datum and conversion.
+6. Nothing paid changes the verdict, depth or tide data.
+
+See `CONTRIBUTING.md` for how to add data and review changes.
+
+SalishTides is not affiliated with NOAA, USGS, NWS, WDFW or WA DOH.

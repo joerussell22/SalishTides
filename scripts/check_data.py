@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Data gate for SalishTides gathered tables in data/.
+
+Every CSV row must have source_url (http/https) and as_of (YYYY-MM-DD).
+Rows with lat/lon must sit inside a Washington bounding box.
+Columns named depth_* must say MLLW in the file's datum column or header.
+Exit 1 on any problem. Run: python3 scripts/check_data.py
+"""
+import csv
+import glob
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Washington State, generous box (includes the Strait and the coast).
+LAT_MIN, LAT_MAX = 45.5, 49.1
+LON_MIN, LON_MAX = -125.0, -116.9
+DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def check_csv(path):
+    problems = []
+    rel = os.path.relpath(path, ROOT)
+    with open(path, newline="", encoding="utf-8") as fh:
+        reader = csv.DictReader(fh)
+        cols = reader.fieldnames or []
+        for need in ("source_url", "as_of"):
+            if need not in cols:
+                problems.append(f"{rel}: missing column {need}")
+        depth_cols = [c for c in cols if c.startswith("depth")]
+        has_datum = "datum" in cols or any("mllw" in c.lower() for c in depth_cols)
+        if depth_cols and not has_datum:
+            problems.append(f"{rel}: depth columns need a datum column or _mllw in the name")
+        for n, row in enumerate(reader, start=2):
+            src = (row.get("source_url") or "").strip()
+            if not src.startswith(("http://", "https://")):
+                problems.append(f"{rel}:{n}: source_url missing or not a link")
+            if not DATE.match((row.get("as_of") or "").strip()):
+                problems.append(f"{rel}:{n}: as_of must be YYYY-MM-DD")
+            lat, lon = row.get("lat"), row.get("lon")
+            if lat and lon:
+                try:
+                    la, lo = float(lat), float(lon)
+                    if not (LAT_MIN <= la <= LAT_MAX and LON_MIN <= lo <= LON_MAX):
+                        problems.append(f"{rel}:{n}: {la},{lo} is outside Washington")
+                except ValueError:
+                    problems.append(f"{rel}:{n}: lat/lon not numbers")
+            if "datum" in cols and depth_cols and (row.get("datum") or "").strip().upper() != "MLLW":
+                problems.append(f"{rel}:{n}: depths must be MLLW")
+    return problems
+
+
+def main():
+    files = sorted(glob.glob(os.path.join(ROOT, "data", "*.csv")))
+    problems = []
+    for path in files:
+        problems += check_csv(path)
+    if problems:
+        print("check_data: FAIL")
+        for p in problems:
+            print("  -", p)
+        return 1
+    print(f"check_data: PASS ({len(files)} CSV files)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

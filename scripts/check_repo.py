@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Repo hygiene gate for SalishTides (runs in CI and locally).
+
+Fails (exit 1) on:
+  - any tracked file over 50 MB
+  - raw rasters (.tif/.tiff/.nc) anywhere
+  - likely secrets (API keys, tokens, private keys)
+  - absolute paths in site/ (must be relative: ./data/, ./tiles/)
+"""
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MAX_BYTES = 50 * 1024 * 1024
+SKIP_DIRS = {".git", "node_modules", "build", "tmp", "__pycache__"}
+RASTER = (".tif", ".tiff", ".nc")
+TEXT = (".py", ".js", ".mjs", ".json", ".html", ".css", ".md", ".yml", ".yaml", ".csv", ".geojson", ".webmanifest", ".txt")
+SECRET_PATTERNS = [
+    re.compile(r"AKIA[0-9A-Z]{16}"),
+    re.compile(r"AIza[0-9A-Za-z_\-]{35}"),
+    re.compile(r"gh[pousr]_[0-9A-Za-z]{36,}"),
+    re.compile(r"sk_(live|test)_[0-9A-Za-z]{16,}"),
+    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+]
+# In site/, these would break when the site moves hosts or folders.
+ABS_PATH = re.compile(r"""(?:src|href|fetch\()\s*=?\s*["'(]\s*/(?!/)""")
+
+
+def walk():
+    for base, dirs, files in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        for name in files:
+            yield os.path.join(base, name)
+
+
+def main():
+    problems = []
+    for path in walk():
+        rel = os.path.relpath(path, ROOT)
+        if rel == os.path.join("scripts", "check_repo.py"):
+            continue
+        size = os.path.getsize(path)
+        if size > MAX_BYTES:
+            problems.append(f"{rel}: {size / 1e6:.1f} MB is over the 50 MB limit")
+        if rel.lower().endswith(RASTER):
+            problems.append(f"{rel}: raw rasters do not go in git (build PMTiles instead)")
+        if rel.lower().endswith(TEXT) and size < 5 * 1024 * 1024:
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+            for pat in SECRET_PATTERNS:
+                if pat.search(text):
+                    problems.append(f"{rel}: looks like a secret ({pat.pattern[:20]}...)")
+            if rel.startswith("site" + os.sep) and rel.endswith((".html", ".js", ".css")):
+                for m in ABS_PATH.finditer(text):
+                    line = text.count("\n", 0, m.start()) + 1
+                    problems.append(f"{rel}:{line}: absolute path; use ./ relative paths")
+    if problems:
+        print("check_repo: FAIL")
+        for p in problems:
+            print("  -", p)
+        return 1
+    print("check_repo: PASS")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

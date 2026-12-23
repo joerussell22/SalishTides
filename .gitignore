@@ -1,0 +1,12 @@
+# Raw rasters and build scratch never go in git
+*.tif
+*.tiff
+*.nc
+*.zip
+build/
+tmp/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+site/data/live_obs.json

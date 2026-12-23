@@ -1,0 +1,11 @@
+{
+  "name": "SalishTides",
+  "short_name": "SalishTides",
+  "description": "Tides, slack current, depth and wind for Puget Sound anglers.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0F141A",
+  "theme_color": "#0F141A",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
