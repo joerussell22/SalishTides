@@ -460,13 +460,7 @@
     "low_tide_notes": null,
     "hazards_notes": "One of two island boat launches for motorized craft; hand-carry kayak/canoe put-in. Shallow water at the beach. Quartermaster Harbor.",
     "nearby_fishing": null,
-    "photo": {
-      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Burton%2C_WA_-_Quartermaster_Harbor_01.jpg?width=960",
-      "page_url": "https://commons.wikimedia.org/wiki/File:Burton,_WA_-_Quartermaster_Harbor_01.jpg",
-      "author": "Joe Mabel",
-      "license": "CC BY-SA 3.0",
-      "caption_note": "Quartermaster Harbor shoreline and dock at Burton on Vashon Island"
-    },
+    "photo": null,
     "sources": [
       {
         "title": "Vashon Park District: Jensen Point",

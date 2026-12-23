@@ -522,13 +522,7 @@
     "low_tide_notes": null,
     "hazards_notes": "Hand-launched watercraft only (kayaks, paddle boards, wind-powered); no docks. Day use; no trash service.",
     "nearby_fishing": null,
-    "photo": {
-      "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hood_Canal_Overlook_5876.jpg?width=960",
-      "page_url": "https://commons.wikimedia.org/wiki/File:Hood_Canal_Overlook_5876.jpg",
-      "author": "Chris Light",
-      "license": "CC BY-SA 4.0",
-      "caption_note": "Hood Canal Overlook on SR 104 (~173 m from launch point); area view, not the launch"
-    },
+    "photo": null,
     "sources": [
       {
         "title": "Washington State Parks – Shine Tidelands State Park",

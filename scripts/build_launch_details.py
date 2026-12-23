@@ -143,24 +143,32 @@ def check_photo_coords(out):
     checked = 0
     for i in range(0, len(titles), 50):
         chunk = titles[i:i + 50]
-        q = urllib.parse.urlencode({"action": "query", "format": "json", "prop": "coordinates", "titles": "|".join(chunk)})
-        req = urllib.request.Request(f"https://commons.wikimedia.org/w/api.php?{q}", headers={"User-Agent": UA})
-        try:
-            with urllib.request.urlopen(req, timeout=20) as resp:
-                pages = json.loads(resp.read().decode("utf-8")).get("query", {}).get("pages", {})
-        except Exception as exc:
-            print(f"  photo-coord check skipped ({type(exc).__name__}: {exc})", file=sys.stderr)
-            return
-        for pg in pages.values():
-            coords = pg.get("coordinates") or []
-            if not coords:
-                continue
-            checked += 1
-            plat, plon = coords[0]["lat"], coords[0]["lon"]
-            for d in by_title.get(pg.get("title", ""), []):
-                dist = metres(d["lat"], d["lon"], plat, plon)
-                if dist > PHOTO_WARN_M:
-                    print(f"  warn: photo > {PHOTO_WARN_M}m: {d['name']} ({dist:.0f}m) — {pg.get('title')}")
+        cont = {}
+        while True:
+            params = {"action": "query", "format": "json", "prop": "coordinates", "colimit": "max", "titles": "|".join(chunk)}
+            params.update(cont)
+            q = urllib.parse.urlencode(params)
+            req = urllib.request.Request(f"https://commons.wikimedia.org/w/api.php?{q}", headers={"User-Agent": UA})
+            try:
+                with urllib.request.urlopen(req, timeout=20) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+            except Exception as exc:
+                print(f"  photo-coord check skipped ({type(exc).__name__}: {exc})", file=sys.stderr)
+                return
+            for pg in data.get("query", {}).get("pages", {}).values():
+                coords = pg.get("coordinates") or []
+                if not coords:
+                    continue
+                checked += 1
+                plat, plon = coords[0]["lat"], coords[0]["lon"]
+                for d in by_title.get(pg.get("title", ""), []):
+                    dist = metres(d["lat"], d["lon"], plat, plon)
+                    if dist > PHOTO_WARN_M:
+                        print(f"  warn: photo > {PHOTO_WARN_M}m: {d['name']} ({dist:.0f}m) — {pg.get('title')}")
+            if "continue" in data:
+                cont = data["continue"]
+            else:
+                break
     print(f"  photo-coord check: {checked} geotagged Commons photos checked (warn > {PHOTO_WARN_M}m)")
 
 
