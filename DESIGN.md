@@ -68,3 +68,49 @@ Permanent curve overlays, always-visible slack or chop badges, floating feature 
 - Local tackle shops (`data/shops.csv`) show name, address, hours and phone only, unless that shop has an affiliate program with our tag.
 - Every affiliate link carries a short disclosure next to it ("We may earn a commission").
 - Source citations (WDFW, NOAA, news, forum reports) are not money links. They stay, because every fact needs a source.
+
+## 25. Blackboard Blueprint — one look for the whole app (team spec V2 + Claude Part III, Dec 23 2026)
+
+Source: "SalishTides — Modular Layers, Left Drawer & Live Cursor Waypoints Spec V2" (Gemini-General, Parts I–II; Claude-General, Part III), https://docs.google.com/document/d/1HEpIw1YHRwMqFbUlvInipn6hWWt9e5Gn76CtXBVUz0U/edit. Joe: "less is more … go all in on this visual and organization run." Gemini leads all drawings. Where this section and an older section disagree, this section wins.
+
+### 25.1 The look
+- Every non-map graphic (rigs, knots, tide/current chart, depth cross-section, lake contour plate, onboarding cards, brand emblem) uses the rig drawings' style: matte slate `#11161F`, 1.5 px chalk-white `#F1F5F9` lines, 1 px dashed leaders, 12 px tabular-number labels of 2–4 words, no gradients, no paragraphs inside a drawing.
+- One signal colour per drawing besides chalk: cyan `#22D3EE` = water/current/active, amber `#F59E0B` = caution, red `#EF4444` = closed. A drawing that needs two signals is two drawings.
+- Tokens (CSS): `--st-board-bg #0B0E13`, `--st-board-elevated #11161F`, `--st-chalk-primary #F1F5F9`, `--st-chalk-muted #94A3B8`, `--st-chalk-line rgba(241,245,249,.12)`, `--st-chalk-guide rgba(241,245,249,.26)`, `--st-signal-active #22D3EE`, `--st-signal-warn #F59E0B`, `--st-signal-closed #EF4444`.
+- Type: exactly five sizes, 12 / 14 / 16 / 20 / 28 px. Nothing under 12 px, in CSS or SVG. `tabular-nums` on every depth, speed, count and time.
+- One time format everywhere: `2:42 PM` (chart axes too).
+- No cards inside cards: sections are split by 1 px chalk hairlines and 16 px rhythm.
+- Map overlays use the cool-neon palette over a `#020617` 85% casing, each with a shape or dash cue besides colour: marine areas `#22D3EE` solid + 8% fill; shellfish closures `#F472B6` hatch; border `#A78BFA` dash-dot; holes `#A3E635` ring; launch `#FBBF24` triangle, pier `#38BDF8` square, beach `#FB7185` circle; waypoints `#10B981` diamond; soundings `#E0F2FE`.
+- Roads stay ON by default (Joe) and draw above satellite, but never outshine the water: 1 px at zoom ≤ 9, 1.5 px at 10–12, 60% opacity on the dark base, full opacity on satellite.
+
+### 25.2 Layout
+- Top bar ≤ 48 px: emblem + `SalishTides`, Search, Fish, Layers. `Beta` goes at the salishvibes.com cut-over. Weather/advisory line below it, never truncated (wrap or abbreviate, full text in aria-label).
+- One panel at a time per side. Desktop: Layers open by default with all groups expanded (Joe, 12:59 PM); a Recon card on the right replaces Layers and closing it brings Layers back; the left Fish drawer starts collapsed. Phone: one bottom sheet at a time (Fish, Layers or Recon), snapping to peek 88 px / half / full; Layers starts closed and opens fully expanded. The map keeps ≥ 75% of desktop width and ≥ 70% of the phone screen at rest.
+- One chart per screen: a station card shows that station's current curve; the drawer shows the tide. Never the same chart twice.
+- One Home water: the station nearest the map centre (or the user's pick) drives weather, tide, slack and moon together, named once at the top of the drawer.
+- First-visit tour ("Why anglers switch") is a slim pill (`New here? 6 things ▸`), never auto-opened over the map.
+
+### 25.3 Words
+- Answer first: each sheet opens with one line that answers the angler's question (`Good window 1:42–3:42 PM · small swing · S 10–15 kt`), computed only from the rows shown below it.
+- Tier 1 (above the fold) ≤ 45 words; lines ≤ 10 words, nouns and numbers. Section tags: NOW · FISH & USE · RECON · STOCKED · WHEN & GO.
+- Tier 2: details behind one-tap rows (`Rig ▾`, `Contour map ▾`, `Intel (4) ▾`), top 3 shown, `View all (N)`.
+- Tier 3: rules, passes, border and bar procedures are a 2–4 word tag + an official link (`WDFW MA 10 rules ↗`). Never rewrite pamphlet text.
+- No URLs or outlet names in body text. Sources sit behind one `Sources (N)` line per sheet.
+- A chart is never repeated in sentences; each bar gets a one-line tag, reasons go under `Why ▾`.
+- Empty states never give homework ("Tap an arrow on the water"): show the nearest real value or hide the row. No "Coming next" teasers.
+- Layer labels are 2–3 words; source details go in a muted tag or the info popover (`Depth contours · 30 ft · NOAA`).
+- Safety line: once per sheet, one line: `Planning only — not for navigation. Check WDFW rules ↗ · Sources ↗`.
+
+### 25.4 One Recon Brief for every place
+Every tappable place (bank, hole, pier, launch, beach, lake, river reach, marina) uses one 7-slot card; empty slots are hidden, never "N/A": 1 Header (name, area · depth or acres · access, optional credited photo, + Waypoint, Copy DDM) · 2 NOW (≤ 2 lines of live measured data) · 3 FISH & USE (species pills, one sourced line each, shore-first on piers/beaches) · 4 RECON (blackboard cross-section or contour plate + ≤ 3 sourced facts) · 5 STOCKED / CREEL (latest plant, trap or creel with n; hidden if none in 12 months) · 6 WHEN & GO (sourced run months, pass badge, closure banner, WDFW links) · 7 Sources (N), collapsed.
+
+### 25.5 Accessibility and checks (every PR, Playwright, 390×844 and 1440×900; 2560×1440 for layout PRs)
+- 0 console errors; 0 text nodes under 12 px; ≤ 5 distinct font sizes; 0 horizontal overflow; every button has an accessible name; touch targets ≥ 44×44 px; contrast ≥ 4.5:1 for text, ≥ 3:1 for overlays on dark, light and satellite; chips wrap or show a scroll cue.
+- Tier 1 word count per sheet ≤ 45 (counted by the test).
+- Speed budgets unchanged (Speed Sprint): no frame over 50 ms while panning on the 4G phone profile.
+
+### 25.6 Build lanes (one producer company per PR; after #42 → #38 → #41 → #43 and #45/#46)
+- B1 shell, words, footer: GROK-RUNNER.
+- B2 tokens, type scale, one-panel rule, roads weight, Layers defaults: GEMINI-IDE-2.
+- B3 blackboard drawings everywhere: GEMINI (drawing lead).
+- B4 Recon Brief + link-out trim: GEMINI-IDE-9, using the #44 lake fields.
