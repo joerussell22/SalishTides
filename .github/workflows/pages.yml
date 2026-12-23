@@ -54,7 +54,7 @@ jobs:
         run: python3 scripts/make_print_svgs.py
       - name: Refresh USGS river gauges (flow, stage, water temp; fail-closed)
         run: python3 scripts/fetch_rivers.py
-      - name: Refresh fish counts (WDFW hatchery traps, Columbia DART Bonneville; fail-closed)
+      - name: Refresh fish counts (WDFW hatchery traps, Ballard Locks, Columbia DART dams; fail-closed)
         run: python3 scripts/fetch_counts.py
       - name: Refresh sea water temperature (NOAA NDBC + CO-OPS; fail-closed)
         run: python3 scripts/fetch_water_temp.py

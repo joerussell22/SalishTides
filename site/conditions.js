@@ -2,9 +2,9 @@
 // new on the map). Reads three collector outputs (docs/DATA_COLLECTORS.md):
 //  - ./data/rivers.json      USGS flow / stage / water temp + 24 h trend per gauge,
 //                            keyed to waters.json ids → "River now" row in river cards
-//  - ./data/counts.json      WDFW hatchery trap estimates (last 7 / 30 days), linked
-//                            to waters → "Fish at the hatchery" row + What's hot cards.
-//                            The DART section is never shown (format_verified false).
+//  - ./data/counts.json      WDFW hatchery trap estimates (last 7 / 30 days),
+//                            WDFW Ballard Locks counts, and Columbia River DART
+//                            dam counts (hidden when stale or unavailable).
 //  - ./data/water_temp.json  NOAA NDBC / CO-OPS sea temperature → one line in salt-water
 //                            spot cards when a station is within ~20 km.
 // Fail-closed: a missing file, a non-ok status or an old reading shows its age or
@@ -116,7 +116,51 @@
       '<p class="cx-f">' + (more ? "+" + more + " more · " : "") + "WDFW trap counts, not river totals. Preliminary; latest " + esc(shortDay(h.latest_date)) + '. <a href="' + esc(src) + '" target="_blank" rel="noopener">WDFW dataset</a></p></div>';
   }
 
-  function waterInner(id) { return riverHTML(id) + hatcheryHTML(id); }
+  function ballardHTML(id) {
+    if (id !== "lake-washington" || !countsFresh()) return "";
+    var bl = counts && counts.ballard_locks;
+    if (!bl || bl.status !== "ok" || bl.stale || !bl.species) return "";
+    var rows = ["chinook", "coho", "sockeye"].map(function (sp) {
+      var s = bl.species[sp];
+      return s && !s.stale && ((s.last_7_days_to_latest != null && s.last_7_days_to_latest > 0) || s.latest_range_count > 0 || s.running_total > 0) ? { sp: sp, s: s } : null;
+    }).filter(Boolean);
+    if (!rows.length) return "";
+    var src = safeURL(bl.source_url) || "https://wdfw.wa.gov/fishing/reports/counts/lake-washington";
+    var anySingle = rows.some(function (r) { return r.s.last_7_days_to_latest != null; });
+    var hdr = anySingle ? "7 days to " + shortDay(bl.latest_date) : "range counts";
+    return '<div class="cx cx-locks"><p class="cx-k">Ballard Locks counts<span>' + esc(hdr) + '</span></p><ul class="cx-list">' +
+      rows.map(function (r) {
+        var useSingle = r.s.last_7_days_to_latest != null;
+        var val = useSingle ? r.s.last_7_days_to_latest : (r.s.latest_range_count || 0);
+        var whenTxt = useSingle ? shortDay(r.s.latest_date) : (r.s.latest_range_label || shortDay(r.s.latest_date));
+        return "<li><b>" + esc(num(val)) + "</b><span>" + esc(title(r.sp)) +
+          (r.s.running_total != null ? " <small>season " + esc(num(r.s.running_total)) + "</small>" : "") +
+          "</span><small>" + esc(whenTxt) + "</small></li>";
+      }).join("") + '</ul><p class="cx-f">WDFW &amp; Muckleshoot Indian Tribe Ballard Locks counts, preliminary. <a href="' + esc(src) + '" target="_blank" rel="noopener">WDFW counts</a></p></div>';
+  }
+
+  var DART_LABELS = { Chin: "Chinook", JChin: "Jack Chinook", Stlhd: "Steelhead", Sock: "Sockeye", Coho: "Coho", JCoho: "Jack coho", Chum: "Chum", Pink: "Pink" };
+  function dartHTML(id) {
+    if (!countsFresh()) return "";
+    var d = counts && counts.dart;
+    if (!d || d.status !== "ok" || !d.format_verified || d.stale || !d.projects) return "";
+    var projs = Object.keys(d.projects).map(function (k) { return d.projects[k]; })
+      .filter(function (p) { return p && p.status === "ok" && !p.stale && p.water_id === id && p.last_7_days_to_latest; });
+    if (!projs.length) return "";
+    var p = projs[0], l7 = p.last_7_days_to_latest;
+    var items = Object.keys(DART_LABELS).filter(function (k) { return (l7[k] || 0) > 0; })
+      .sort(function (a, b) { return (l7[b] || 0) - (l7[a] || 0); }).slice(0, 5);
+    if (!items.length) return "";
+    var src = safeURL(d.source_url) || "https://www.cbr.washington.edu/dart/query/adult_daily";
+    return '<div class="cx cx-dart"><p class="cx-k">' + esc(p.name) + ' passage<span>7 days to ' + esc(shortDay(p.latest_date)) + '</span></p><ul class="cx-list">' +
+      items.map(function (k) {
+        return "<li><b>" + esc(num(l7[k])) + "</b><span>" + esc(DART_LABELS[k]) +
+          (p.year_to_date && p.year_to_date[k] != null ? " <small>YTD " + esc(num(p.year_to_date[k])) + "</small>" : "") +
+          "</span><small>" + esc(shortDay(p.latest_date)) + "</small></li>";
+      }).join("") + '</ul><p class="cx-f">Columbia River DART / USACE adult ladder counts, preliminary. <a href="' + esc(src) + '" target="_blank" rel="noopener">DART</a></p></div>';
+  }
+
+  function waterInner(id) { return riverHTML(id) + hatcheryHTML(id) + ballardHTML(id) + dartHTML(id); }
   // waters.js calls this while building a card/sheet; before the data arrive it
   // gets an empty slot that is filled in place once they load.
   function waterHTML(id) {
