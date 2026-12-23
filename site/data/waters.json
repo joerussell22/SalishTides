@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-23T17:59:26Z",
+ "generated_utc": "2026-12-23T18:52:12Z",
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
  "rules_url": "https://wdfw.wa.gov/fishing/regulations",
  "coords_note": "Map positions only from official sources: WDFW FishWA lake points (lakes) and USGS GNIS river mouths (rivers). Waters without one are listed only.",
@@ -953,7 +953,7 @@
      ],
      "odd_years_only": false,
      "year_parity": "any",
-     "text": "WDFW 6fex-3r7d records 56,016 rainbow trout stocked into Moses Lake by Columbia Basin Hatchery and Grant County Conservation District (2024–2026, latest June 2026).",
+     "text": "WDFW 6fex-3r7d records 56,016 rainbow trout stocked into Moses Lake by Columbia Basin Hatchery, Grant County Conservation District, and Spokane Hatchery (2024–2026, latest June 2026).",
      "sources": [
       {
        "title": "WDFW: Moses Lake (lake page)",
@@ -4489,7 +4489,7 @@
      ],
      "odd_years_only": false,
      "year_parity": "any",
-     "text": "2026–27 WDFW special rules list year-round smallmouth and largemouth bass seasons on Lake Cushman. WDFW notes smallmouth become active near 55–60°F in May and spawn late May–June.",
+     "text": "Lake Cushman holds smallmouth and largemouth bass; check WDFW Westside Lakes Special Rules for current seasons and limits. WDFW notes smallmouth become active near 55–60°F in May and spawn late May–June.",
      "sources": [
       {
        "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes A–E (Lake Cushman)",
@@ -6508,7 +6508,7 @@
      ],
      "odd_years_only": false,
      "year_parity": "any",
-     "text": "WDFW's fish stocking dataset (6fex-3r7d) records 262,907 westslope cutthroat trout planted in Lake Chelan across 2024–2026 (Chelan Hatchery). Cutthroat cruise shorelines in spring and fall; check WDFW Eastside Lakes Special Rules for current selective gear and wild-cutthroat release requirements.",
+     "text": "WDFW's fish stocking dataset (6fex-3r7d) records 260,807 westslope cutthroat trout planted into Lake Chelan across 2024–2026 (246,207 from Eastbank Hatchery, 11,900 from Chelan PUD, and 2,700 from Chelan Hatchery; excludes 2,100 released in the Chelan River). Cutthroat cruise shorelines in spring and fall; check WDFW Eastside Lakes Special Rules for current gear and retention rules.",
      "sources": [
       {
        "title": "WDFW: Lake Chelan (lake page)",
@@ -9832,12 +9832,20 @@
      ],
      "months": [
       {
+       "m": 1,
+       "s": 2
+      },
+      {
+       "m": 2,
+       "s": 1
+      },
+      {
        "m": 4,
        "s": 1
       },
       {
        "m": 5,
-       "s": 2
+       "s": 3
       },
       {
        "m": 6,
@@ -9865,7 +9873,7 @@
       },
       {
        "m": 12,
-       "s": 1
+       "s": 2
       }
      ],
      "odd_years_only": false,
@@ -9926,11 +9934,11 @@
       },
       {
        "m": 5,
-       "s": 3
+       "s": 2
       },
       {
        "m": 6,
-       "s": 3
+       "s": 2
       },
       {
        "m": 7,
@@ -9951,11 +9959,15 @@
       {
        "m": 11,
        "s": 2
+      },
+      {
+       "m": 12,
+       "s": 2
       }
      ],
      "odd_years_only": false,
      "year_parity": "any",
-     "text": "Quinault Indian Nation's Salmon & River Fisheries page notes that Quinault sockeye ('Blueback') return in spring and hold in Lake Quinault for 3 to 10 months before moving upstream to spawn in the Upper Quinault River. QIN owns and manages the waters and bed of Lake Quinault, and QIN Lake Quinault sport fishing regulations prohibit fishing for and possession of all salmon in the lake; check QIN regulations for current season dates, permit requirements, and gear rules.",
+     "text": "Quinault Indian Nation's Salmon & River Fisheries page states that Quinault sockeye ('Blueback') return in spring and hold in Lake Quinault for 3 to 10 months before moving upstream to spawn in the Upper Quinault River (QIN gives no specific peak month, so presence is shown flat from spring through the holding window). QIN owns and manages the waters and bed of Lake Quinault; check QIN Lake Quinault Boating and Sport Fish Regulations for current salmon prohibitions, sport season dates, and permit rules.",
      "sources": [
       {
        "title": "Quinault Indian Nation: Salmon & River Fisheries (Blueback sockeye)",
@@ -10561,7 +10573,7 @@
      ],
      "odd_years_only": false,
      "year_parity": "any",
-     "text": "Lake Washington sockeye migrate through the Ballard Locks and Lake Washington Ship Canal into Lake Union in June–July. WDFW and the Muckleshoot Indian Tribe publish daily Ballard Locks counts; waters west of a line 400' east of the Locks are closed year-round and salmon openings depend on in-season abundance.",
+     "text": "Lake Washington sockeye migrate through the Ballard Locks and Lake Washington Ship Canal into Lake Union in June–July. WDFW and the Muckleshoot Indian Tribe publish daily Ballard Locks counts; check WDFW Westside Lakes Special Rules and emergency rules for closed-water boundaries east of Chittenden Locks and any in-season salmon openings.",
      "sources": [
       {
        "title": "WDFW: Lake Washington salmon counts (Ballard Locks, since 1972)",
@@ -11058,7 +11070,7 @@
      ],
      "odd_years_only": false,
      "year_parity": "any",
-     "text": "Coho pass through the lake in fall. In 2021 WDFW opened the north lake for coho Sept 15–Nov 30. Openings depend on returns each year. Ballard Locks coho counts run early September into October; the 2026–27 WDFW pamphlet lists north of SR 520 opening Sept. 11 (verify current emergency rules before fishing). WDFW 6fex-3r7d also records 75,885 coho released in Lake Washington (2024–2026).",
+     "text": "Coho pass through the lake in fall. In 2021 WDFW opened the north lake for coho Sept 15–Nov 30. Openings depend on returns each year. Ballard Locks coho counts run early September into October; check WDFW Westside Lakes Special Rules and emergency rules for current north/south of SR 520 opening dates and retention rules. WDFW 6fex-3r7d also records 75,885 coho released in Lake Washington (2024–2026).",
      "sources": [
       {
        "title": "WDFW emergency rule (2021): Lake Washington and Lake Sammamish open for coho",
@@ -13056,7 +13068,7 @@
      ],
      "odd_years_only": false,
      "year_parity": "any",
-     "text": "WDFW's Riffe Lake page states Riffe provides good fishing for landlocked Chinook and coho under landlocked salmon rules (2026–27 pamphlet: year-round, landlocked salmon rules). WDFW 6fex-3r7d records 974,053 Chinook planted into Riffe Lake (2024–2026, latest Jan. 2026, Fallert Cr. & Kalama Falls hatcheries).",
+     "text": "WDFW's Riffe Lake page states Riffe provides good fishing for landlocked Chinook and coho; check WDFW Westside Lakes Special Rules for current seasons and landlocked salmon rules. WDFW 6fex-3r7d records 974,053 Chinook planted into Riffe Lake (2024–2026, latest Jan. 2026, Fallert Cr. & Kalama Falls hatcheries).",
      "sources": [
       {
        "title": "WDFW: Riffe Lake (lake page)",
@@ -13320,7 +13332,7 @@
      ],
      "odd_years_only": false,
      "year_parity": "any",
-     "text": "WDFW 6fex-3r7d records 69,536 cutthroat stocked into Riffe Lake (2024–2026, latest Oct. 2026, Cowlitz Trout & Mossyrock hatcheries). WDFW states coastal cutthroat fishing is best in spring and fall.",
+     "text": "WDFW 6fex-3r7d records 69,536 cutthroat stocked into Riffe Lake (2024–2026, latest Oct. 2026, Cowlitz Trout, Mossyrock, and Skamania hatcheries). WDFW states coastal cutthroat fishing is best in spring and fall.",
      "sources": [
       {
        "title": "WDFW: Riffe Lake (lake page)",

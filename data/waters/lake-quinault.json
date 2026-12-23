@@ -26,11 +26,11 @@
     },
     {
      "m": 5,
-     "s": 3
+     "s": 2
     },
     {
      "m": 6,
-     "s": 3
+     "s": 2
     },
     {
      "m": 7,
@@ -51,11 +51,15 @@
     {
      "m": 11,
      "s": 2
+    },
+    {
+     "m": 12,
+     "s": 2
     }
    ],
    "odd_years_only": false,
    "year_parity": "any",
-   "text": "Quinault Indian Nation's Salmon & River Fisheries page notes that Quinault sockeye ('Blueback') return in spring and hold in Lake Quinault for 3 to 10 months before moving upstream to spawn in the Upper Quinault River. QIN owns and manages the waters and bed of Lake Quinault, and QIN Lake Quinault sport fishing regulations prohibit fishing for and possession of all salmon in the lake; check QIN regulations for current season dates, permit requirements, and gear rules.",
+   "text": "Quinault Indian Nation's Salmon & River Fisheries page states that Quinault sockeye ('Blueback') return in spring and hold in Lake Quinault for 3 to 10 months before moving upstream to spawn in the Upper Quinault River (QIN gives no specific peak month, so presence is shown flat from spring through the holding window). QIN owns and manages the waters and bed of Lake Quinault; check QIN Lake Quinault Boating and Sport Fish Regulations for current salmon prohibitions, sport season dates, and permit rules.",
    "sources": [
     {
      "title": "Quinault Indian Nation: Salmon & River Fisheries (Blueback sockeye)",
