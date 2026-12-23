@@ -51,12 +51,12 @@ function loadSupportApi(slots = []) {
   return ctx.SalishSupport;
 }
 
-test("ships EMPTY with no invented sponsors, guide listings, or PayPal link and no embedded checkout SDKs", () => {
+test("ships empty sponsors/guides, live allowlisted PayPal.Me URL, and no embedded checkout SDKs", () => {
   assert.deepEqual(guidesData.listings, []);
   assert.deepEqual(siteGuidesData.listings, []);
   assert.deepEqual(sponsorsData.sponsors, []);
   assert.deepEqual(siteSponsorsData.sponsors, []);
-  assert.deepEqual(supportData, { paypal_url: "" });
+  assert.deepEqual(supportData, { paypal_url: "https://paypal.me/SalishTides" });
 
   const combined = sponsorsHtml + guidesHtml + sponsorsJsSrc + guidesJsSrc + supportJsSrc;
   assert.equal(/stripe|braintree|squareup|checkout\.js|paypal\.com\/sdk/i.test(combined), false, "no embedded checkout SDKs");
