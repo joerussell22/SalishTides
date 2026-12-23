@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F141A">
+<title>Local guides &amp; charters · SalishTides</title>
+<meta name="description" content="Human-verified Washington fishing guides and charter boats directory for Puget Sound, the Strait, and the Washington coast.">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./directory.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand-link" href="./index.html"><img src="./icon.svg" alt="" width="24" height="24"><span>SalishTides</span><span class="pill">Beta</span></a>
+    <nav class="nav" aria-label="Site navigation">
+      <a href="./index.html">Live map</a>
+      <a href="./guides.html" aria-current="page">Local guides &amp; charters</a>
+      <a href="./sponsors.html">Sponsors</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Verified local operators</p>
+    <h1>Local guides &amp; charters</h1>
+    <p>Find human-verified Washington fishing guides and charter boats by home port, water, or target species. Standard directory listings are free ($0) — every license is checked before a listing goes live.</p>
+    <div class="hero-actions">
+      <a class="cta" id="submitGuideBtn" href="https://github.com/joerussell22/SalishTides/issues/new?template=guide-listing.yml" target="_blank" rel="noopener noreferrer">List your guide service / charter ↗</a>
+      <a class="cta-sec" href="./sponsors.html">Sponsorship info</a>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="policyHeading">
+    <div class="notice" role="region" aria-labelledby="policyHeading">
+      <p><strong id="policyHeading">Verification standard:</strong> Unverified submissions <strong>never</strong> appear in this directory. Every listed operator has a human-checked <a id="wdfwLookupLink" href="https://wdfw.wa.gov/licenses/commercial/guide" target="_blank" rel="noopener noreferrer">WDFW guide license ↗</a> and/or <a id="uscgLookupLink" href="https://homeport.uscg.mil/missions/merchant-mariners/merchant-mariner-credential-verification" target="_blank" rel="noopener noreferrer">USCG captain credential ↗</a> with a recorded check date.</p>
+      <p><strong>FTC disclosure:</strong> Any paid or featured listing is clearly labeled <strong>Sponsored</strong>. Sponsorship never affects regulations, safety notices, or license verification requirements.</p>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="directoryHeading">
+    <div class="sec-head">
+      <h2 id="directoryHeading">Verified directory</h2>
+      <p class="sec-sub" id="guidesCount">0 verified listings</p>
+    </div>
+
+    <div class="filters" role="search" aria-label="Filter guides and charters">
+      <label>
+        Port or home water
+        <input type="search" id="portFilter" placeholder="e.g. Westport, Neah Bay, Edmonds, Skagit" autocomplete="off">
+      </label>
+      <label>
+        Target species
+        <select id="speciesFilter">
+          <option value="">All species</option>
+          <option value="chinook">Chinook</option>
+          <option value="coho">Coho</option>
+          <option value="pink">Pink</option>
+          <option value="chum">Chum</option>
+          <option value="sockeye">Sockeye</option>
+          <option value="halibut">Halibut</option>
+          <option value="lingcod">Lingcod</option>
+          <option value="rockfish">Rockfish</option>
+          <option value="steelhead">Steelhead</option>
+          <option value="trout">Trout / Cutthroat</option>
+        </select>
+      </label>
+      <div>
+        <div class="seg" role="group" aria-label="Service type">
+          <button type="button" data-type="" aria-pressed="true">All</button>
+          <button type="button" data-type="guide" aria-pressed="false">Guides</button>
+          <button type="button" data-type="charter" aria-pressed="false">Charters</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="activePortBar" class="active-port" hidden></div>
+
+    <div id="guidesList" aria-live="polite">
+      <div class="empty">
+        <h3>No verified guides or charters listed yet</h3>
+        <p>SalishTides ships this directory empty until real Washington guides and charter captains submit their licenses for human verification. No invented listings are ever shown.</p>
+        <p><a class="cta" href="https://github.com/joerussell22/SalishTides/issues/new?template=guide-listing.yml" target="_blank" rel="noopener noreferrer">Submit your guide service / charter ↗</a></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <p>Planning only, not navigation. Always verify operator credentials directly and check official WDFW &amp; DFO rules before every trip.</p>
+    <div class="foot-links">
+      <a href="./index.html">Live map</a>
+      <a href="./guides.html">Local guides &amp; charters</a>
+      <a href="./sponsors.html">Sponsors</a>
+    </div>
+  </footer>
+</main>
+
+<script src="./guides.js"></script>
+</body>
+</html>

@@ -14,6 +14,7 @@ import sys
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
+import check_guides
 import check_runs
 import check_units
 
@@ -78,6 +79,9 @@ def main():
     if check_units.main() != 0:
         return 1
     rc, _ = check_runs.validate_only()
+    if rc != 0:
+        return 1
+    rc, _, _ = check_guides.validate_only()
     if rc != 0:
         return 1
     print("check_repo: PASS")

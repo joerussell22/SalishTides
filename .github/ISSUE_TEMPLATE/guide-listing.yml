@@ -1,0 +1,119 @@
+name: List your guide service or charter
+description: Submit a Washington fishing guide service or charter boat for human license verification and inclusion in the SalishTides directory ($0, no backend).
+title: "[guide-listing] "
+labels:
+  - guides
+  - verification-needed
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for submitting your guide service or charter boat to **SalishTides**.
+
+        **How verification works:**
+        - Every listing is reviewed by a human before it is added to `data/guides/listings.json`.
+        - Unverified submissions **never** appear in the directory.
+        - You must provide a verifiable **WDFW Guide License** ([WDFW Commercial Guide Licensing](https://wdfw.wa.gov/licenses/commercial/guide)) and/or **USCG Captain / Merchant Mariner Credential** ([USCG Homeport Verification](https://homeport.uscg.mil/missions/merchant-mariners/merchant-mariner-credential-verification)).
+        - Standard directory listings are free ($0). Optional sponsored placement inquiries do not collect payment here.
+
+  - type: input
+    id: business_name
+    attributes:
+      label: Business or vessel name
+      description: Official name of your guide service or charter boat.
+      placeholder: e.g. Salish Sound Sportfishing
+    validations:
+      required: true
+
+  - type: dropdown
+    id: service_type
+    attributes:
+      label: Service type
+      options:
+        - guide
+        - charter
+        - both
+    validations:
+      required: true
+
+  - type: input
+    id: port
+    attributes:
+      label: Home port or primary launch town
+      description: Primary port/marina or town you depart from (used to filter directory links from port cards).
+      placeholder: e.g. Westport, Neah Bay, Edmonds, Seattle (Shilshole), Forks
+    validations:
+      required: true
+
+  - type: input
+    id: home_waters
+    attributes:
+      label: Home waters / Marine Areas
+      description: Comma-separated Marine Areas, rivers, or lakes you guide/charter on.
+      placeholder: e.g. Marine Area 9 (Admiralty Inlet), Marine Area 10 (Seattle-Bremerton)
+    validations:
+      required: true
+
+  - type: input
+    id: species
+    attributes:
+      label: Target species
+      description: Comma-separated species you run trips for.
+      placeholder: e.g. chinook, coho, halibut, lingcod, steelhead
+    validations:
+      required: true
+
+  - type: input
+    id: contact_url
+    attributes:
+      label: Website, booking link, or contact email
+      description: Official https:// website/booking page or mailto: email address.
+      placeholder: https://your-guide-site.example
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Short trip description (optional)
+      description: 1–2 factual sentences describing your trips (no unverified season/opening claims).
+      placeholder: Half-day and full-day salmon and bottomfish trips departing...
+    validations:
+      required: false
+
+  - type: input
+    id: wdfw_guide_license
+    attributes:
+      label: WDFW Guide License number
+      description: "Food Fish Guide or Game Fish Guide license number we can verify with WDFW (https://wdfw.wa.gov/licenses/commercial/guide). Required unless providing a USCG credential below."
+      placeholder: e.g. WDFW Food Fish Guide #...
+    validations:
+      required: false
+
+  - type: input
+    id: uscg_captain_license
+    attributes:
+      label: USCG Captain License / MMC reference
+      description: "USCG OUPV / Master credential reference for charter operators (https://homeport.uscg.mil/missions/merchant-mariners/merchant-mariner-credential-verification). Provide this and/or your WDFW license above."
+      placeholder: e.g. USCG OUPV / MMC #...
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: sponsorship_interest
+    attributes:
+      label: Optional sponsored placement inquiry
+      description: No payment is collected here. Paid sponsorship tiers are arranged separately with the site owner and are always labeled "Sponsored".
+      options:
+        - label: I am interested in learning about future Sponsored placement options (optional)
+          required: false
+
+  - type: checkboxes
+    id: verification_terms
+    attributes:
+      label: Verification & disclosure confirmation
+      options:
+        - label: I confirm I hold an active WDFW guide license and/or USCG captain credential that a human reviewer can verify before listing.
+          required: true
+        - label: I understand unverified listings never appear on SalishTides and sponsored listings are always labeled "Sponsored" per FTC guidelines.
+          required: true
