@@ -1,0 +1,218 @@
+{
+ "lake": "priest-rapids-lake",
+ "name": "Priest Rapids Lake (Priest Rapids Dam to Wanapum Dam)",
+ "species_present": [
+  "summer Chinook salmon",
+  "fall Chinook salmon",
+  "sockeye salmon",
+  "white sturgeon",
+  "smallmouth bass",
+  "walleye",
+  "mountain whitefish"
+ ],
+ "facts": {
+  "counties": "Grant, Yakima, Kittitas",
+  "dam": "Priest Rapids Dam (Grant PUD)",
+  "crc_code": "537 (Priest Rapids Dam to Wanapum Dam)",
+  "crc_source": "https://www.eregulations.com/washington/fishing/catch-record-cards-codes",
+  "reg_links": [
+   {
+    "label": "WDFW emergency fishing rules (current seasons, closures)",
+    "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+   },
+   {
+    "label": "Washington Sport Fishing Rules (WDFW pamphlet, eRegulations)",
+    "url": "https://www.eregulations.com/washington/fishing/"
+   },
+   {
+    "label": "WDFW Columbia River white sturgeon page (pool guidelines, retention days)",
+    "url": "https://wdfw.wa.gov/fishing/reports/creel/sturgeon"
+   },
+   {
+    "label": "WDFW white sturgeon species page",
+    "url": "https://wdfw.wa.gov/species-habitats/species/acipenser-transmontanus"
+   },
+   {
+    "label": "Sturgeon rules incl. slot, sanctuaries, dam closures, barbless, handling oversize: see pamphlet Columbia River section",
+    "url": "https://www.eregulations.com/washington/fishing/columbia-river"
+   }
+  ]
+ },
+ "dam_count_station": [
+  {
+   "dart": "PRD",
+   "name": "Priest Rapids Dam",
+   "role": "fish entering pool",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  },
+  {
+   "dart": "WAN",
+   "name": "Wanapum Dam",
+   "role": "upper end",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  }
+ ],
+ "spots": [
+  {
+   "lake": "priest-rapids-lake",
+   "name": "Buckshot",
+   "type": "boat-launch",
+   "lat": 46.71065,
+   "lon": -119.95248,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "access": "Grant County PUD site in WDFW WAS; 1 ramp; restrooms (2014 layer).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "priest-rapids-lake",
+   "name": "Desert Aire launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Named in angler reports only; no official record or coordinates found (Grant PUD page not reached).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://www.northwestfishingreports.com/Reports/Details/53416",
+   "checked_on": "2026-12-23",
+   "official": false
+  },
+  {
+   "lake": "priest-rapids-lake",
+   "name": "Crab Creek mouth",
+   "type": "boat-area",
+   "coords_needed": true,
+   "access": "Angler-named area near Crab Creek inflow.",
+   "species": [
+    "fall Chinook salmon",
+    "white sturgeon"
+   ],
+   "state": "WA",
+   "source_url": "https://www.northwestfishingreports.com/Reports/Details/60071",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "intel": [
+  {
+   "text": "Summer Chinook harvest below Priest Rapids limited to 10% of in-river non-treaty share; most goes upstream.",
+   "who": "2026 WDFW-ODFW summer/fall fishery plan",
+   "year": "2026",
+   "source_url": "https://www.dfw.state.or.us/fish/oscrp/crm/docs/2026/2026-WDFW-ODFW-Columbia-River-summer-fall-fishery-plan.pdf"
+  },
+  {
+   "text": "2026: salmon closed Priest Rapids-Chief Joseph Jul 1-Aug 31 (low sockeye).",
+   "who": "WDFW emergency rule WSR 26-14-018",
+   "year": "2026",
+   "source_url": "https://lawfilesext.leg.wa.gov/law/wsr/2026/14/26-14-018.htm"
+  },
+  {
+   "text": "2025: TAC upgrade to 43,200 opened Wed-Sat sockeye days Priest Rapids-Rocky Reach from Jul 16.",
+   "who": "WDFW fishing rule change bulletin",
+   "year": "2025",
+   "source_url": "https://content.govdelivery.com/accounts/WADFW/bulletins/3e8c8bd"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Wanapum tailrace 'merry-go-round': boats loop through white water for sockeye/kings",
+   "species": "sockeye salmon",
+   "method": "Loop troll; dodger + bare/shrimp hooks",
+   "months": [
+    "Jul"
+   ],
+   "mentions": 6,
+   "distinct_authors": 6,
+   "first_seen": "2011-08-05",
+   "last_seen": "2020-07-12",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/59843",
+    "https://www.northwestfishingreports.com/Reports/Details/53478",
+    "https://www.northwestfishingreports.com/Reports/Details/52628",
+    "https://www.northwestfishingreports.com/Reports/Details/52417",
+    "https://www.northwestfishingreports.com/Reports/Details/52413",
+    "https://www.northwestfishingreports.com/Reports/Details/52255"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Boat-restricted zone and dam closures apply: check rules. Crowded (~50 boats)."
+  },
+  {
+   "lead": "Summer kings: 360 flashers, spinners/Super Baits, 8-16 oz for suspended fish",
+   "species": "summer Chinook salmon",
+   "method": "Troll heavy lead, 20-35 ft",
+   "months": [
+    "Jul"
+   ],
+   "mentions": 4,
+   "distinct_authors": 2,
+   "first_seen": "2020-07-01",
+   "last_seen": "2021-07-08",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/60628",
+    "https://www.northwestfishingreports.com/Reports/Details/60619",
+    "https://www.northwestfishingreports.com/Reports/Details/60071",
+    "https://www.northwestfishingreports.com/Reports/Details/59815"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Low, warm summers: fish move fast; bite early, fades as water drops",
+   "species": "summer Chinook salmon",
+   "method": "Fish mornings",
+   "months": [
+    "Jul"
+   ],
+   "mentions": 2,
+   "distinct_authors": 1,
+   "first_seen": "2021-07-01",
+   "last_seen": "2021-07-08",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/60628",
+    "https://www.northwestfishingreports.com/Reports/Details/60619"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Sturgeon/kings from Desert Aire to powerlines below Crab Creek",
+   "species": "white sturgeon",
+   "method": "Herring, sand shrimp, squid; better after water cools",
+   "months": [
+    "Sep-Oct"
+   ],
+   "mentions": 3,
+   "distinct_authors": 3,
+   "first_seen": "2016-07-18",
+   "last_seen": "2020-09-27",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/60071",
+    "https://www.northwestfishingreports.com/Reports/Details/53478",
+    "https://www.northwestfishingreports.com/Reports/Details/53416"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Catch-and-release zone; see WDFW rules."
+  }
+ ],
+ "notes": [
+  "Several 'Lake Wanapum' list reports describe fishing below Wanapum Dam; they were counted here."
+ ],
+ "sources": [
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/0",
+  "https://www.dfw.state.or.us/fish/oscrp/crm/docs/2026/2026-WDFW-ODFW-Columbia-River-summer-fall-fishery-plan.pdf",
+  "https://lawfilesext.leg.wa.gov/law/wsr/2026/14/26-14-018.htm",
+  "https://content.govdelivery.com/accounts/WADFW/bulletins/3e8c8bd",
+  "https://www.eregulations.com/washington/fishing/catch-record-cards-codes"
+ ],
+ "gaps": [
+  "WDFW 2014 points 'Pool' (46.752,-119.946) and 'Nunnally Lake' were not used (unclear/other water).",
+  "Grant PUD recreation page not reached."
+ ]
+}

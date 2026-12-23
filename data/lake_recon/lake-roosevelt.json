@@ -1,526 +1,748 @@
 {
-  "lake": "lake-roosevelt",
-  "name": "Lake Roosevelt (Franklin D. Roosevelt Lake)",
-  "species_present": [
-    "walleye",
-    "rainbow trout",
-    "kokanee",
-    "smallmouth bass",
-    "largemouth bass",
-    "yellow perch",
-    "black crappie",
-    "bluegill",
-    "pumpkinseed",
-    "brown bullhead",
-    "burbot",
-    "lake whitefish",
-    "mountain whitefish",
-    "white sturgeon",
-    "Chinook salmon",
-    "brown trout",
-    "brook trout",
-    "tiger trout",
-    "signal crayfish"
+ "lake": "lake-roosevelt",
+ "name": "Lake Roosevelt (Franklin D. Roosevelt Lake)",
+ "species_present": [
+  "walleye",
+  "rainbow trout",
+  "kokanee",
+  "smallmouth bass",
+  "largemouth bass",
+  "yellow perch",
+  "black crappie",
+  "bluegill",
+  "pumpkinseed",
+  "brown bullhead",
+  "burbot",
+  "lake whitefish",
+  "mountain whitefish",
+  "white sturgeon",
+  "Chinook salmon",
+  "brown trout",
+  "brook trout",
+  "tiger trout",
+  "signal crayfish"
+ ],
+ "facts": {
+  "acres": 77684.5,
+  "elevation_ft": 1293,
+  "counties": "Stevens, Ferry, Lincoln, Okanogan, Grant",
+  "center": [
+   47.901889,
+   -118.172461
   ],
-  "facts": {
-    "acres": 77684.5,
-    "elevation_ft": 1293,
-    "counties": "Stevens, Ferry, Lincoln, Okanogan, Grant",
-    "center": [
-      47.901889,
-      -118.172461
-    ],
-    "two_pole": true,
-    "lake_level_line": "800-824-4916"
-  },
-  "spots": [
-    {
-      "lake": "lake-roosevelt",
-      "name": "Spring Canyon boat launch",
-      "type": "boat-launch",
-      "coords_needed": true,
-      "access": "NPS launch; usable down to lake elev 1222 ft. NPS launch permit required year-round.",
-      "species": [],
-      "species_note": "source gives no site-specific species; lake-wide list applies",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "checked_on": "2026-12-23",
-      "min_lake_elev_ft": 1222,
-      "nearby_ref": {
-        "lat": 47.9330556,
-        "lon": -118.9390722,
-        "what": "Recreation.gov record for adjacent NPS campground (SPRING CANYON campground 234064), not the ramp",
-        "url": "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area"
-      }
-    },
-    {
-      "lake": "lake-roosevelt",
-      "name": "Seven Bays boat launch",
-      "type": "boat-launch",
-      "coords_needed": true,
-      "access": "NPS launch; usable down to lake elev 1227 ft. NPS launch permit required year-round.",
-      "species": [],
-      "species_note": "source gives no site-specific species; lake-wide list applies",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "checked_on": "2026-12-23",
-      "min_lake_elev_ft": 1227
-    },
-    {
-      "lake": "lake-roosevelt",
-      "name": "Keller Ferry boat launch",
-      "type": "boat-launch",
-      "coords_needed": true,
-      "access": "NPS launch; usable down to lake elev 1229 ft. NPS launch permit required year-round.",
-      "species": [],
-      "species_note": "source gives no site-specific species; lake-wide list applies",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "checked_on": "2026-12-23",
-      "min_lake_elev_ft": 1229
-    },
-    {
-      "lake": "lake-roosevelt",
-      "name": "Hunters Camp boat launch",
-      "type": "boat-launch",
-      "coords_needed": true,
-      "access": "NPS launch; usable down to lake elev 1232 ft. NPS launch permit required year-round.",
-      "species": [],
-      "species_note": "source gives no site-specific species; lake-wide list applies",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "checked_on": "2026-12-23",
-      "min_lake_elev_ft": 1232,
-      "nearby_ref": {
-        "lat": 48.12544,
-        "lon": -118.230877,
-        "what": "Recreation.gov record for adjacent NPS campground (Hunters Campground 10064730), not the ramp",
-        "url": "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area"
-      }
-    },
-    {
-      "lake": "lake-roosevelt",
-      "name": "Kettle Falls boat launch",
-      "type": "boat-launch",
-      "coords_needed": true,
-      "access": "NPS launch; usable down to lake elev 1234 ft. NPS launch permit required year-round. Dock, fish-cleaning station, AIS inspection, accessible restroom (NPS place page).",
-      "species": [],
-      "species_note": "source gives no site-specific species; lake-wide list applies",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "checked_on": "2026-12-23",
-      "min_lake_elev_ft": 1234,
-      "nearby_ref": {
-        "lat": 48.6015,
-        "lon": -118.120277,
-        "what": "Recreation.gov record for adjacent NPS campground (KETTLE FALLS CAMPGROUND 234061), not the ramp",
-        "url": "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area"
-      }
-    },
-    {
-      "lake": "lake-roosevelt",
-      "name": "Porcupine Bay boat launch",
-      "type": "boat-launch",
-      "coords_needed": true,
-      "access": "NPS launch; usable down to lake elev 1243 ft. NPS launch permit required year-round.",
-      "species": [],
-      "species_note": "source gives no site-specific species; lake-wide list applies",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "checked_on": "2026-12-23",
-      "min_lake_elev_ft": 1243
-    },
-    {
-      "lake": "lake-roosevelt",
-      "name": "Lincoln Mill boat launch",
-      "type": "boat-launch",
-      "coords_needed": true,
-      "access": "NPS launch; usable down to lake elev 1245 ft. NPS launch permit required year-round.",
-      "species": [],
-      "species_note": "source gives no site-specific species; lake-wide list applies",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "checked_on": "2026-12-23",
-      "min_lake_elev_ft": 1245
-    },
-    {
-      "lake": "lake-roosevelt",
-      "name": "Fort Spokane boat launch",
-      "type": "boat-launch",
-      "coords_needed": true,
-      "access": "NPS launch; usable down to lake elev 1247 ft. NPS launch permit required year-round.",
-      "species": [],
-      "species_note": "source gives no site-specific species; lake-wide list applies",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "checked_on": "2026-12-23",
-      "min_lake_elev_ft": 1247,
-      "nearby_ref": {
-        "lat": 47.9046028,
-        "lon": -118.3091528,
-        "what": "Recreation.gov record for adjacent NPS campground (FORT SPOKANE campground 234062), not the ramp",
-        "url": "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area"
-      }
-    },
-    {
-      "lake": "lake-roosevelt",
-      "name": "Gifford boat launch",
-      "type": "boat-launch",
-      "coords_needed": true,
-      "access": "NPS launch; usable down to lake elev 1249 ft. NPS launch permit required year-round.",
-      "species": [],
-      "species_note": "source gives no site-specific species; lake-wide list applies",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "checked_on": "2026-12-23",
-      "min_lake_elev_ft": 1249,
-      "nearby_ref": {
-        "lat": 48.288223,
-        "lon": -118.143881,
-        "what": "Recreation.gov record for adjacent NPS campground (Gifford Campground 10064687), not the ramp",
-        "url": "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area"
-      }
-    },
-    {
-      "lake": "lake-roosevelt",
-      "name": "Bradbury Beach boat launch",
-      "type": "boat-launch",
-      "coords_needed": true,
-      "access": "NPS launch; usable down to lake elev 1251 ft. NPS launch permit required year-round.",
-      "species": [],
-      "species_note": "source gives no site-specific species; lake-wide list applies",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "checked_on": "2026-12-23",
-      "min_lake_elev_ft": 1251
-    },
-    {
-      "lake": "lake-roosevelt",
-      "name": "Hanson Harbor boat launch",
-      "type": "boat-launch",
-      "coords_needed": true,
-      "access": "NPS launch; usable down to lake elev 1253 ft. NPS launch permit required year-round.",
-      "species": [],
-      "species_note": "source gives no site-specific species; lake-wide list applies",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "checked_on": "2026-12-23",
-      "min_lake_elev_ft": 1253
-    },
-    {
-      "lake": "lake-roosevelt",
-      "name": "Crescent Bay boat launch",
-      "type": "boat-launch",
-      "coords_needed": true,
-      "access": "NPS launch; usable down to lake elev 1265 ft. NPS launch permit required year-round.",
-      "species": [],
-      "species_note": "source gives no site-specific species; lake-wide list applies",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "checked_on": "2026-12-23",
-      "min_lake_elev_ft": 1265
-    },
-    {
-      "lake": "lake-roosevelt",
-      "name": "Daisy boat launch",
-      "type": "boat-launch",
-      "coords_needed": true,
-      "access": "NPS launch; usable down to lake elev 1265 ft. NPS launch permit required year-round.",
-      "species": [],
-      "species_note": "source gives no site-specific species; lake-wide list applies",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "checked_on": "2026-12-23",
-      "min_lake_elev_ft": 1265
-    },
-    {
-      "lake": "lake-roosevelt",
-      "name": "French Rocks boat launch",
-      "type": "boat-launch",
-      "coords_needed": true,
-      "access": "NPS launch; usable down to lake elev 1265 ft. NPS launch permit required year-round.",
-      "species": [],
-      "species_note": "source gives no site-specific species; lake-wide list applies",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "checked_on": "2026-12-23",
-      "min_lake_elev_ft": 1265
-    },
-    {
-      "lake": "lake-roosevelt",
-      "name": "Jones Bay boat launch",
-      "type": "boat-launch",
-      "coords_needed": true,
-      "access": "NPS launch; usable down to lake elev 1268 ft. NPS launch permit required year-round.",
-      "species": [],
-      "species_note": "source gives no site-specific species; lake-wide list applies",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "checked_on": "2026-12-23",
-      "min_lake_elev_ft": 1268,
-      "nearby_ref": {
-        "lat": 47.9184833,
-        "lon": -118.5824667,
-        "what": "Recreation.gov record for adjacent NPS campground (Jones Bay Campground 275092), not the ramp",
-        "url": "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area"
-      }
-    },
-    {
-      "lake": "lake-roosevelt",
-      "name": "Snag Cove boat launch",
-      "type": "boat-launch",
-      "coords_needed": true,
-      "access": "NPS launch; usable down to lake elev 1277 ft. NPS launch permit required year-round.",
-      "species": [],
-      "species_note": "source gives no site-specific species; lake-wide list applies",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "checked_on": "2026-12-23",
-      "min_lake_elev_ft": 1277,
-      "nearby_ref": {
-        "lat": 48.73305,
-        "lon": -118.06033333,
-        "what": "Recreation.gov record for adjacent NPS campground (Snag Cove Campground 275027), not the ramp",
-        "url": "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area"
-      }
-    },
-    {
-      "lake": "lake-roosevelt",
-      "name": "China Bend boat launch",
-      "type": "boat-launch",
-      "coords_needed": true,
-      "access": "NPS launch; usable down to lake elev 1277 ft. NPS launch permit required year-round.",
-      "species": [],
-      "species_note": "source gives no site-specific species; lake-wide list applies",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "checked_on": "2026-12-23",
-      "min_lake_elev_ft": 1277
-    },
-    {
-      "lake": "lake-roosevelt",
-      "name": "Evans boat launch",
-      "type": "boat-launch",
-      "coords_needed": true,
-      "access": "NPS launch; usable down to lake elev 1280 ft. NPS launch permit required year-round.",
-      "species": [],
-      "species_note": "source gives no site-specific species; lake-wide list applies",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "checked_on": "2026-12-23",
-      "min_lake_elev_ft": 1280,
-      "nearby_ref": {
-        "lat": 48.698247,
-        "lon": -118.01761,
-        "what": "Recreation.gov record for adjacent NPS campground (Evans Campground 10064643), not the ramp",
-        "url": "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area"
-      }
-    },
-    {
-      "lake": "lake-roosevelt",
-      "name": "North Gorge boat launch",
-      "type": "boat-launch",
-      "coords_needed": true,
-      "access": "NPS launch; usable down to lake elev 1280 ft. NPS launch permit required year-round.",
-      "species": [],
-      "species_note": "source gives no site-specific species; lake-wide list applies",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "checked_on": "2026-12-23",
-      "min_lake_elev_ft": 1280,
-      "nearby_ref": {
-        "lat": 48.7858,
-        "lon": -118.00091667,
-        "what": "Recreation.gov record for adjacent NPS campground (North Gorge Campground 274908), not the ramp",
-        "url": "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area"
-      }
-    },
-    {
-      "lake": "lake-roosevelt",
-      "name": "Napoleon Bridge boat launch",
-      "type": "boat-launch",
-      "coords_needed": true,
-      "access": "NPS launch; usable down to lake elev 1280 ft. NPS launch permit required year-round.",
-      "species": [],
-      "species_note": "source gives no site-specific species; lake-wide list applies",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "checked_on": "2026-12-23",
-      "min_lake_elev_ft": 1280
-    },
-    {
-      "lake": "lake-roosevelt",
-      "name": "Hawk Creek boat launch",
-      "type": "boat-launch",
-      "coords_needed": true,
-      "access": "NPS launch; usable down to lake elev 1281 ft. NPS launch permit required year-round.",
-      "species": [],
-      "species_note": "source gives no site-specific species; lake-wide list applies",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "checked_on": "2026-12-23",
-      "min_lake_elev_ft": 1281,
-      "nearby_ref": {
-        "lat": 47.816515,
-        "lon": -118.316381,
-        "what": "Recreation.gov record for adjacent NPS campground (Hawk Creek Campground 275091), not the ramp",
-        "url": "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area"
-      }
-    },
-    {
-      "lake": "lake-roosevelt",
-      "name": "Marcus Island boat launch",
-      "type": "boat-launch",
-      "coords_needed": true,
-      "access": "NPS launch; usable down to lake elev 1281 ft. NPS launch permit required year-round.",
-      "species": [],
-      "species_note": "source gives no site-specific species; lake-wide list applies",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "checked_on": "2026-12-23",
-      "min_lake_elev_ft": 1281,
-      "nearby_ref": {
-        "lat": 48.66575,
-        "lon": -118.05276667,
-        "what": "Recreation.gov record for adjacent NPS campground (Marcus Island Campground 274993), not the ramp",
-        "url": "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area"
-      }
-    }
-  ],
-  "intel": [
-    {
-      "text": "Co-op net pens plant ~750,000 triploid catchable rainbows a year.",
-      "who": "WDFW lake page",
-      "year": "n.d. (read 2026)",
-      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/franklin-roosevelt-lake"
-    },
-    {
-      "text": "Walleye peak before/after April spawn; summer excellent.",
-      "who": "WDFW lake page",
-      "year": "n.d. (read 2026)",
-      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/franklin-roosevelt-lake"
-    },
-    {
-      "text": "Lake whitefish peak summer, again early-mid December.",
-      "who": "WDFW lake page",
-      "year": "n.d. (read 2026)",
-      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/franklin-roosevelt-lake"
-    },
-    {
-      "text": "Mercury advisory: limit walleye meals for pregnant women and kids under 6.",
-      "who": "WDFW lake page",
-      "year": "n.d. (read 2026)",
-      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/franklin-roosevelt-lake"
-    },
-    {
-      "text": "475k 8-12 in triploids released; grow past 18 in, fish ~2 years.",
-      "who": "Chris Donley, WDFW Region 1 fish program mgr",
-      "year": "2021",
-      "source_url": "https://wdfw.wa.gov/newsroom/news-release/wdfw-and-tribes-release-hundreds-thousands-rainbow-trout-month-lake-roosevelt"
-    },
-    {
-      "text": "Spokane Tribe's ~1-lb triploids go into lower third of lake.",
-      "who": "WDFW news release",
-      "year": "2021",
-      "source_url": "https://wdfw.wa.gov/newsroom/news-release/wdfw-and-tribes-release-hundreds-thousands-rainbow-trout-month-lake-roosevelt"
-    },
-    {
-      "text": "Reservoir swings change which launches work; check min elevations.",
-      "who": "NPS Lake Roosevelt NRA",
-      "year": "read 2026",
-      "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm"
-    },
-    {
-      "text": "Reservation shorelines: contact Colville or Spokane Tribe for land access.",
-      "who": "NPS",
-      "year": "read 2026",
-      "source_url": "https://www.nps.gov/thingstodo/boating-at-lake-roosevelt-nra.htm"
-    }
-  ],
-  "angler_leads": [
-    {
-      "lead": "Porcupine Bay / Spokane Arm for late-fall-to-spring walleye",
-      "species": "walleye",
-      "method": "Vertical jig 40-50 ft (Feb); 10-70 ft with pink plastics, blade baits (Nov); drift grubs",
-      "months": [
-        "Nov-May",
-        "Aug"
-      ],
-      "mentions": 9,
-      "first_seen": "~2022-08",
-      "last_seen": "~2024-02",
-      "urls": [
-        "https://www.northwestfishingreports.com/Reports/Details/61789",
-        "https://www.northwestfishingreports.com/Reports/Details/61760",
-        "https://www.northwestfishingreports.com/Reports/Details/61767",
-        "https://www.northwestfishingreports.com/Reports/Details/61758",
-        "https://www.northwestfishingreports.com/Reports/Details/61400",
-        "https://www.northwestfishingreports.com/Reports/Details/61420",
-        "https://www.northwestfishingreports.com/Reports/Details/61483",
-        "https://www.northwestfishingreports.com/Reports/Details/61245",
-        "https://www.northwestfishingreports.com/Reports/Details/61250"
-      ],
-      "corroborated_by": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "status": "corroborated",
-      "note": "NPS confirms Porcupine Bay launch (1243 ft). Years estimated from report-ID sequence (list shows month/day only). 4 distinct authors."
-    },
-    {
-      "lead": "Fort Spokane launch, run main Columbia for winter walleye (~20 in)",
-      "species": "walleye",
-      "method": "Jigging",
-      "months": [
-        "Jan-Feb"
-      ],
-      "mentions": 2,
-      "first_seen": "~2023-01",
-      "last_seen": "~2023-02",
-      "urls": [
-        "https://www.northwestfishingreports.com/Reports/Details/61397",
-        "https://www.northwestfishingreports.com/Reports/Details/61390"
-      ],
-      "corroborated_by": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "status": "corroborated"
-    },
-    {
-      "lead": "Outhouse Flats near Seven Bays",
-      "species": "walleye",
-      "method": "Not stated",
-      "months": [
-        "Jan"
-      ],
-      "mentions": 1,
-      "first_seen": "~2023-01",
-      "last_seen": "~2023-01",
-      "urls": [
-        "https://www.northwestfishingreports.com/Reports/Details/61378"
-      ],
-      "corroborated_by": null,
-      "status": "angler-reported, unverified"
-    },
-    {
-      "lead": "Troll upstream from Porcupine Bay for rainbows; also a wind escape",
-      "species": "rainbow trout",
-      "method": "Trolling",
-      "months": [
-        "Nov-Dec"
-      ],
-      "mentions": 3,
-      "first_seen": "~2022-11",
-      "last_seen": "~2023-12",
-      "urls": [
-        "https://www.northwestfishingreports.com/Reports/Details/61363",
-        "https://www.northwestfishingreports.com/Reports/Details/61362",
-        "https://www.northwestfishingreports.com/Reports/Details/61765"
-      ],
-      "corroborated_by": "https://wdfw.wa.gov/newsroom/news-release/wdfw-and-tribes-release-hundreds-thousands-rainbow-trout-month-lake-roosevelt",
-      "status": "corroborated"
-    },
-    {
-      "lead": "Gifford launch, work north toward Inchelium ferry",
-      "species": "walleye",
-      "method": "Trolling-motor trolling",
-      "months": [
-        "Sep"
-      ],
-      "mentions": 1,
-      "first_seen": "~2022-09",
-      "last_seen": "~2022-09",
-      "urls": [
-        "https://www.northwestfishingreports.com/Reports/Details/61292"
-      ],
-      "corroborated_by": "https://home.nps.gov/laro/planyourvisit/boating.htm",
-      "status": "corroborated"
-    }
-  ],
-  "notes": [
-    "NPS POI GIS and NPS API returned no usable launch coordinates (API rate-limited); all 22 launches marked coords_needed with min elevations; 11 have an adjacent-campground ref point from Recreation.gov.",
-    "WDFW GIS hits in bbox were other lakes (Deep, Waitts, Loon, etc.) \u2014 excluded.",
-    "Recreation.gov group-site records with duplicated longitudes were not used."
-  ],
-  "sources": [
-    "https://wdfw.wa.gov/fishing/locations/lowland-lakes/franklin-roosevelt-lake",
-    "https://home.nps.gov/laro/planyourvisit/boating.htm",
-    "https://wdfw.wa.gov/newsroom/news-release/wdfw-and-tribes-release-hundreds-thousands-rainbow-trout-month-lake-roosevelt",
-    "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area",
-    "https://www.nps.gov/places/kettle-falls-boat-launch.htm",
-    "https://www.nps.gov/thingstodo/boating-at-lake-roosevelt-nra.htm"
+  "two_pole": true,
+  "lake_level_line": "800-824-4916",
+  "crc_code": "549 (Roosevelt Lake)",
+  "crc_source": "https://www.eregulations.com/washington/fishing/catch-record-cards-codes",
+  "reg_links": [
+   {
+    "label": "WDFW emergency fishing rules (current seasons, closures)",
+    "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+   },
+   {
+    "label": "Washington Sport Fishing Rules (WDFW pamphlet, eRegulations)",
+    "url": "https://www.eregulations.com/washington/fishing/"
+   },
+   {
+    "label": "WDFW Lake Roosevelt recreational sturgeon fishery rulemaking (2025-06)",
+    "url": "https://wdfw.wa.gov/about/regulations/development/lake-roosevelt-recreational-sturgeon-fishery"
+   },
+   {
+    "label": "Sturgeon rules (slot, season, barbless, handling): WDFW pamphlet",
+    "url": "https://www.eregulations.com/washington/fishing/"
+   }
   ]
+ },
+ "spots": [
+  {
+   "lake": "lake-roosevelt",
+   "name": "Spring Canyon boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "NPS launch; usable down to lake elev 1222 ft. NPS launch permit required year-round.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "checked_on": "2026-12-23",
+   "min_lake_elev_ft": 1222,
+   "nearby_ref": {
+    "lat": 47.9330556,
+    "lon": -118.9390722,
+    "what": "Recreation.gov record for adjacent NPS campground (SPRING CANYON campground 234064), not the ramp",
+    "url": "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area"
+   }
+  },
+  {
+   "lake": "lake-roosevelt",
+   "name": "Seven Bays boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "NPS launch; usable down to lake elev 1227 ft. NPS launch permit required year-round.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "checked_on": "2026-12-23",
+   "min_lake_elev_ft": 1227
+  },
+  {
+   "lake": "lake-roosevelt",
+   "name": "Keller Ferry boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "NPS launch; usable down to lake elev 1229 ft. NPS launch permit required year-round.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "checked_on": "2026-12-23",
+   "min_lake_elev_ft": 1229
+  },
+  {
+   "lake": "lake-roosevelt",
+   "name": "Hunters Camp boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "NPS launch; usable down to lake elev 1232 ft. NPS launch permit required year-round.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "checked_on": "2026-12-23",
+   "min_lake_elev_ft": 1232,
+   "nearby_ref": {
+    "lat": 48.12544,
+    "lon": -118.230877,
+    "what": "Recreation.gov record for adjacent NPS campground (Hunters Campground 10064730), not the ramp",
+    "url": "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area"
+   }
+  },
+  {
+   "lake": "lake-roosevelt",
+   "name": "Kettle Falls boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "NPS launch; usable down to lake elev 1234 ft. NPS launch permit required year-round. Dock, fish-cleaning station, AIS inspection, accessible restroom (NPS place page).",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "checked_on": "2026-12-23",
+   "min_lake_elev_ft": 1234,
+   "nearby_ref": {
+    "lat": 48.6015,
+    "lon": -118.120277,
+    "what": "Recreation.gov record for adjacent NPS campground (KETTLE FALLS CAMPGROUND 234061), not the ramp",
+    "url": "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area"
+   }
+  },
+  {
+   "lake": "lake-roosevelt",
+   "name": "Porcupine Bay boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "NPS launch; usable down to lake elev 1243 ft. NPS launch permit required year-round.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "checked_on": "2026-12-23",
+   "min_lake_elev_ft": 1243
+  },
+  {
+   "lake": "lake-roosevelt",
+   "name": "Lincoln Mill boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "NPS launch; usable down to lake elev 1245 ft. NPS launch permit required year-round.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "checked_on": "2026-12-23",
+   "min_lake_elev_ft": 1245
+  },
+  {
+   "lake": "lake-roosevelt",
+   "name": "Fort Spokane boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "NPS launch; usable down to lake elev 1247 ft. NPS launch permit required year-round.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "checked_on": "2026-12-23",
+   "min_lake_elev_ft": 1247,
+   "nearby_ref": {
+    "lat": 47.9046028,
+    "lon": -118.3091528,
+    "what": "Recreation.gov record for adjacent NPS campground (FORT SPOKANE campground 234062), not the ramp",
+    "url": "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area"
+   }
+  },
+  {
+   "lake": "lake-roosevelt",
+   "name": "Gifford boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "NPS launch; usable down to lake elev 1249 ft. NPS launch permit required year-round.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "checked_on": "2026-12-23",
+   "min_lake_elev_ft": 1249,
+   "nearby_ref": {
+    "lat": 48.288223,
+    "lon": -118.143881,
+    "what": "Recreation.gov record for adjacent NPS campground (Gifford Campground 10064687), not the ramp",
+    "url": "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area"
+   }
+  },
+  {
+   "lake": "lake-roosevelt",
+   "name": "Bradbury Beach boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "NPS launch; usable down to lake elev 1251 ft. NPS launch permit required year-round.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "checked_on": "2026-12-23",
+   "min_lake_elev_ft": 1251
+  },
+  {
+   "lake": "lake-roosevelt",
+   "name": "Hanson Harbor boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "NPS launch; usable down to lake elev 1253 ft. NPS launch permit required year-round.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "checked_on": "2026-12-23",
+   "min_lake_elev_ft": 1253
+  },
+  {
+   "lake": "lake-roosevelt",
+   "name": "Crescent Bay boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "NPS launch; usable down to lake elev 1265 ft. NPS launch permit required year-round.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "checked_on": "2026-12-23",
+   "min_lake_elev_ft": 1265
+  },
+  {
+   "lake": "lake-roosevelt",
+   "name": "Daisy boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "NPS launch; usable down to lake elev 1265 ft. NPS launch permit required year-round.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "checked_on": "2026-12-23",
+   "min_lake_elev_ft": 1265
+  },
+  {
+   "lake": "lake-roosevelt",
+   "name": "French Rocks boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "NPS launch; usable down to lake elev 1265 ft. NPS launch permit required year-round.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "checked_on": "2026-12-23",
+   "min_lake_elev_ft": 1265
+  },
+  {
+   "lake": "lake-roosevelt",
+   "name": "Jones Bay boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "NPS launch; usable down to lake elev 1268 ft. NPS launch permit required year-round.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "checked_on": "2026-12-23",
+   "min_lake_elev_ft": 1268,
+   "nearby_ref": {
+    "lat": 47.9184833,
+    "lon": -118.5824667,
+    "what": "Recreation.gov record for adjacent NPS campground (Jones Bay Campground 275092), not the ramp",
+    "url": "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area"
+   }
+  },
+  {
+   "lake": "lake-roosevelt",
+   "name": "Snag Cove boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "NPS launch; usable down to lake elev 1277 ft. NPS launch permit required year-round.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "checked_on": "2026-12-23",
+   "min_lake_elev_ft": 1277,
+   "nearby_ref": {
+    "lat": 48.73305,
+    "lon": -118.06033333,
+    "what": "Recreation.gov record for adjacent NPS campground (Snag Cove Campground 275027), not the ramp",
+    "url": "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area"
+   }
+  },
+  {
+   "lake": "lake-roosevelt",
+   "name": "China Bend boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "NPS launch; usable down to lake elev 1277 ft. NPS launch permit required year-round.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "checked_on": "2026-12-23",
+   "min_lake_elev_ft": 1277
+  },
+  {
+   "lake": "lake-roosevelt",
+   "name": "Evans boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "NPS launch; usable down to lake elev 1280 ft. NPS launch permit required year-round.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "checked_on": "2026-12-23",
+   "min_lake_elev_ft": 1280,
+   "nearby_ref": {
+    "lat": 48.698247,
+    "lon": -118.01761,
+    "what": "Recreation.gov record for adjacent NPS campground (Evans Campground 10064643), not the ramp",
+    "url": "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area"
+   }
+  },
+  {
+   "lake": "lake-roosevelt",
+   "name": "North Gorge boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "NPS launch; usable down to lake elev 1280 ft. NPS launch permit required year-round.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "checked_on": "2026-12-23",
+   "min_lake_elev_ft": 1280,
+   "nearby_ref": {
+    "lat": 48.7858,
+    "lon": -118.00091667,
+    "what": "Recreation.gov record for adjacent NPS campground (North Gorge Campground 274908), not the ramp",
+    "url": "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area"
+   }
+  },
+  {
+   "lake": "lake-roosevelt",
+   "name": "Napoleon Bridge boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "NPS launch; usable down to lake elev 1280 ft. NPS launch permit required year-round.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "checked_on": "2026-12-23",
+   "min_lake_elev_ft": 1280
+  },
+  {
+   "lake": "lake-roosevelt",
+   "name": "Hawk Creek boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "NPS launch; usable down to lake elev 1281 ft. NPS launch permit required year-round.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "checked_on": "2026-12-23",
+   "min_lake_elev_ft": 1281,
+   "nearby_ref": {
+    "lat": 47.816515,
+    "lon": -118.316381,
+    "what": "Recreation.gov record for adjacent NPS campground (Hawk Creek Campground 275091), not the ramp",
+    "url": "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area"
+   }
+  },
+  {
+   "lake": "lake-roosevelt",
+   "name": "Marcus Island boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "NPS launch; usable down to lake elev 1281 ft. NPS launch permit required year-round.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "checked_on": "2026-12-23",
+   "min_lake_elev_ft": 1281,
+   "nearby_ref": {
+    "lat": 48.66575,
+    "lon": -118.05276667,
+    "what": "Recreation.gov record for adjacent NPS campground (Marcus Island Campground 274993), not the ramp",
+    "url": "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area"
+   }
+  }
+ ],
+ "intel": [
+  {
+   "text": "Co-op net pens plant ~750,000 triploid catchable rainbows a year.",
+   "who": "WDFW lake page",
+   "year": "n.d. (read 2026)",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/franklin-roosevelt-lake"
+  },
+  {
+   "text": "Walleye peak before/after April spawn; summer excellent.",
+   "who": "WDFW lake page",
+   "year": "n.d. (read 2026)",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/franklin-roosevelt-lake"
+  },
+  {
+   "text": "Lake whitefish peak summer, again early-mid December.",
+   "who": "WDFW lake page",
+   "year": "n.d. (read 2026)",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/franklin-roosevelt-lake"
+  },
+  {
+   "text": "Mercury advisory: limit walleye meals for pregnant women and kids under 6.",
+   "who": "WDFW lake page",
+   "year": "n.d. (read 2026)",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/franklin-roosevelt-lake"
+  },
+  {
+   "text": "475k 8-12 in triploids released; grow past 18 in, fish ~2 years.",
+   "who": "Chris Donley, WDFW Region 1 fish program mgr",
+   "year": "2021",
+   "source_url": "https://wdfw.wa.gov/newsroom/news-release/wdfw-and-tribes-release-hundreds-thousands-rainbow-trout-month-lake-roosevelt"
+  },
+  {
+   "text": "Spokane Tribe's ~1-lb triploids go into lower third of lake.",
+   "who": "WDFW news release",
+   "year": "2021",
+   "source_url": "https://wdfw.wa.gov/newsroom/news-release/wdfw-and-tribes-release-hundreds-thousands-rainbow-trout-month-lake-roosevelt"
+  },
+  {
+   "text": "Reservoir swings change which launches work; check min elevations.",
+   "who": "NPS Lake Roosevelt NRA",
+   "year": "read 2026",
+   "source_url": "https://home.nps.gov/laro/planyourvisit/boating.htm"
+  },
+  {
+   "text": "Reservation shorelines: contact Colville or Spokane Tribe for land access.",
+   "who": "NPS",
+   "year": "read 2026",
+   "source_url": "https://www.nps.gov/thingstodo/boating-at-lake-roosevelt-nra.htm"
+  },
+  {
+   "text": "Rules changed in 2025 to protect weak 2011-2016 wild-caught-larval year classes now growing into harvest size.",
+   "who": "WDFW permanent rule (CR-103P, WSR 25-15-071, eff. Aug 14 2025)",
+   "year": "2025",
+   "source_url": "https://lawfilesext.leg.wa.gov/law/wsr/2025/15/25-15-071.htm"
+  },
+  {
+   "text": "Hatchery sturgeon from 2001-2010 are over-represented; harvest is used to remove them.",
+   "who": "WDFW CR-101 (WSR 25-05-036)",
+   "year": "2025",
+   "source_url": "https://lawfilesext.leg.wa.gov/law/wsr/2025/05/25-05-036.htm"
+  },
+  {
+   "text": "WDFW expects several more Lake Roosevelt sturgeon rule changes over the next few years.",
+   "who": "WDFW rulemaking page (staff contact Kelly Henderson)",
+   "year": "2025",
+   "source_url": "https://wdfw.wa.gov/about/regulations/development/lake-roosevelt-recreational-sturgeon-fishery"
+  },
+  {
+   "text": "Hatchery releases began 2001 (BC) and 2004 (WA); 2,000-12,000 juveniles/yr for 2001-2010 broods; survival beat expectations.",
+   "who": "WDFW emergency rule WSR 23-17-013",
+   "year": "2023",
+   "source_url": "https://lawfilesext.leg.wa.gov/law/wsr/2023/17/23-17-013.htm"
+  },
+  {
+   "text": "Rule drafting: Bill Baker (Colville); implementation: Chris Donley (Spokane), WDFW.",
+   "who": "WDFW CR-102 (WSR 25-09-112)",
+   "year": "2025",
+   "source_url": "https://lawfilesext.leg.wa.gov/law/wsr/2025/09/25-09-112.htm"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Porcupine Bay / Spokane Arm for late-fall-to-spring walleye",
+   "species": "walleye",
+   "method": "Vertical jig 40-50 ft (Feb); 10-70 ft with pink plastics, blade baits (Nov); drift grubs",
+   "months": [
+    "Nov-May",
+    "Aug"
+   ],
+   "mentions": 9,
+   "first_seen": "~2022-08",
+   "last_seen": "~2024-02",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61789",
+    "https://www.northwestfishingreports.com/Reports/Details/61760",
+    "https://www.northwestfishingreports.com/Reports/Details/61767",
+    "https://www.northwestfishingreports.com/Reports/Details/61758",
+    "https://www.northwestfishingreports.com/Reports/Details/61400",
+    "https://www.northwestfishingreports.com/Reports/Details/61420",
+    "https://www.northwestfishingreports.com/Reports/Details/61483",
+    "https://www.northwestfishingreports.com/Reports/Details/61245",
+    "https://www.northwestfishingreports.com/Reports/Details/61250"
+   ],
+   "corroborated_by": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "status": "corroborated",
+   "note": "NPS confirms Porcupine Bay launch (1243 ft). Years estimated from report-ID sequence (list shows month/day only). 4 distinct authors."
+  },
+  {
+   "lead": "Fort Spokane launch, run main Columbia for winter walleye (~20 in)",
+   "species": "walleye",
+   "method": "Jigging",
+   "months": [
+    "Jan-Feb"
+   ],
+   "mentions": 2,
+   "first_seen": "~2023-01",
+   "last_seen": "~2023-02",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61397",
+    "https://www.northwestfishingreports.com/Reports/Details/61390"
+   ],
+   "corroborated_by": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "status": "corroborated"
+  },
+  {
+   "lead": "Outhouse Flats near Seven Bays",
+   "species": "walleye",
+   "method": "Not stated",
+   "months": [
+    "Jan"
+   ],
+   "mentions": 1,
+   "first_seen": "~2023-01",
+   "last_seen": "~2023-01",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61378"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Troll upstream from Porcupine Bay for rainbows; also a wind escape",
+   "species": "rainbow trout",
+   "method": "Trolling",
+   "months": [
+    "Nov-Dec"
+   ],
+   "mentions": 3,
+   "first_seen": "~2022-11",
+   "last_seen": "~2023-12",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61363",
+    "https://www.northwestfishingreports.com/Reports/Details/61362",
+    "https://www.northwestfishingreports.com/Reports/Details/61765"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/newsroom/news-release/wdfw-and-tribes-release-hundreds-thousands-rainbow-trout-month-lake-roosevelt",
+   "status": "corroborated"
+  },
+  {
+   "lead": "Gifford launch, work north toward Inchelium ferry",
+   "species": "walleye",
+   "method": "Trolling-motor trolling",
+   "months": [
+    "Sep"
+   ],
+   "mentions": 1,
+   "first_seen": "~2022-09",
+   "last_seen": "~2022-09",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61292"
+   ],
+   "corroborated_by": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "status": "corroborated"
+  },
+  {
+   "lead": "Sturgeon at Colville River mouth 60-140 ft and Colville Flats sandbar edges",
+   "species": "white sturgeon",
+   "method": "Anchor, pickled herring",
+   "months": [
+    "Jun-Sep"
+   ],
+   "mentions": 3,
+   "distinct_authors": 1,
+   "first_seen": "2019-06-21",
+   "last_seen": "2019-07-18",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/58771",
+    "https://www.northwestfishingreports.com/Reports/Details/58720",
+    "https://www.northwestfishingreports.com/Reports/Details/58630"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Charter reports (single outfitter). Season dates since changed; WDFW links."
+  },
+  {
+   "lead": "Pickled herring or smelt on bottom, 120-250 ft in main channel",
+   "species": "white sturgeon",
+   "method": "Anchored bait, deep water",
+   "months": [
+    "Jun-Sep"
+   ],
+   "mentions": 23,
+   "distinct_authors": 10,
+   "first_seen": "2017-06-15",
+   "last_seen": "2022-07-18",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61200",
+    "https://www.northwestfishingreports.com/Reports/Details/61193",
+    "https://www.northwestfishingreports.com/Reports/Details/60720",
+    "https://www.northwestfishingreports.com/Reports/Details/60662",
+    "https://www.northwestfishingreports.com/Reports/Details/60022",
+    "https://www.northwestfishingreports.com/Reports/Details/58893",
+    "https://www.northwestfishingreports.com/Reports/Details/58847",
+    "https://www.northwestfishingreports.com/Reports/Details/58771"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Kettle Falls launch hub: fish north, south and at the bridge",
+   "species": "white sturgeon",
+   "method": "Anchor and move until fish bite right away",
+   "months": [
+    "Jun-Sep"
+   ],
+   "mentions": 18,
+   "distinct_authors": 10,
+   "first_seen": "2017-06-04",
+   "last_seen": "2022-07-18",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61200",
+    "https://www.northwestfishingreports.com/Reports/Details/60720",
+    "https://www.northwestfishingreports.com/Reports/Details/60022",
+    "https://www.northwestfishingreports.com/Reports/Details/58893",
+    "https://www.northwestfishingreports.com/Reports/Details/58845",
+    "https://www.northwestfishingreports.com/Reports/Details/58847",
+    "https://www.northwestfishingreports.com/Reports/Details/58771",
+    "https://www.northwestfishingreports.com/Reports/Details/58772"
+   ],
+   "corroborated_by": "https://home.nps.gov/laro/planyourvisit/boating.htm",
+   "status": "corroborated",
+   "note": "NPS confirms the Kettle Falls launch; fish location claims unverified."
+  },
+  {
+   "lead": "Marcus Island shore: cast to channel edge, 10-lb rock breakaway weights",
+   "species": "white sturgeon",
+   "method": "Shore/anchored bait, breakaway rock weights",
+   "months": [
+    "Jun-Sep"
+   ],
+   "mentions": 3,
+   "distinct_authors": 3,
+   "first_seen": "2017-07-30",
+   "last_seen": "2021-06-19",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/60577",
+    "https://www.northwestfishingreports.com/Reports/Details/57301",
+    "https://www.northwestfishingreports.com/Reports/Details/54953"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Rickey Point, north of Daisy launch, ~1 mi north of Bradbury Beach",
+   "species": "white sturgeon",
+   "method": "Anchor in 120-140 ft",
+   "months": [
+    "Jul-Aug"
+   ],
+   "mentions": 5,
+   "distinct_authors": 1,
+   "first_seen": "2018-07-29",
+   "last_seen": "2019-08-05",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/58845",
+    "https://www.northwestfishingreports.com/Reports/Details/58771",
+    "https://www.northwestfishingreports.com/Reports/Details/58720",
+    "https://www.northwestfishingreports.com/Reports/Details/57301",
+    "https://www.northwestfishingreports.com/Reports/Details/57139"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Mid-afternoon to dusk flurries after slow mornings",
+   "species": "white sturgeon",
+   "method": "Stay through evening",
+   "months": [
+    "Jun-Sep"
+   ],
+   "mentions": 12,
+   "distinct_authors": 4,
+   "first_seen": "2017-07-05",
+   "last_seen": "2021-09-11",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/60775",
+    "https://www.northwestfishingreports.com/Reports/Details/60776",
+    "https://www.northwestfishingreports.com/Reports/Details/58846",
+    "https://www.northwestfishingreports.com/Reports/Details/58847",
+    "https://www.northwestfishingreports.com/Reports/Details/58772",
+    "https://www.northwestfishingreports.com/Reports/Details/58630",
+    "https://www.northwestfishingreports.com/Reports/Details/57301",
+    "https://www.northwestfishingreports.com/Reports/Details/57195"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Upriver section China Bend to border fished later in season",
+   "species": "white sturgeon",
+   "method": "Anchored bait",
+   "months": [
+    "Sep"
+   ],
+   "mentions": 5,
+   "distinct_authors": 2,
+   "first_seen": "2019-08-05",
+   "last_seen": "2022-07-18",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61200",
+    "https://www.northwestfishingreports.com/Reports/Details/60775",
+    "https://www.northwestfishingreports.com/Reports/Details/60776",
+    "https://www.northwestfishingreports.com/Reports/Details/60662",
+    "https://www.northwestfishingreports.com/Reports/Details/58847"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Area openings vary by year; check WDFW."
+  }
+ ],
+ "notes": [
+  "NPS POI GIS and NPS API returned no usable launch coordinates (API rate-limited); all 22 launches marked coords_needed with min elevations; 11 have an adjacent-campground ref point from Recreation.gov.",
+  "WDFW GIS hits in bbox were other lakes (Deep, Waitts, Loon, etc.) — excluded.",
+  "Recreation.gov group-site records with duplicated longitudes were not used.",
+  "Sturgeon leads come from 2017-2022 reports, written under older season dates and size limits. Use them for where fish hold, not for when it is open."
+ ],
+ "sources": [
+  "https://wdfw.wa.gov/fishing/locations/lowland-lakes/franklin-roosevelt-lake",
+  "https://home.nps.gov/laro/planyourvisit/boating.htm",
+  "https://wdfw.wa.gov/newsroom/news-release/wdfw-and-tribes-release-hundreds-thousands-rainbow-trout-month-lake-roosevelt",
+  "https://www.recreation.gov/api/search?q=Lake%20Roosevelt%20National%20Recreation%20Area",
+  "https://www.nps.gov/places/kettle-falls-boat-launch.htm",
+  "https://www.nps.gov/thingstodo/boating-at-lake-roosevelt-nra.htm",
+  "https://wdfw.wa.gov/about/regulations/development/lake-roosevelt-recreational-sturgeon-fishery",
+  "https://lawfilesext.leg.wa.gov/law/wsr/2025/15/25-15-071.htm",
+  "https://lawfilesext.leg.wa.gov/law/wsr/2025/09/25-09-112.htm",
+  "https://lawfilesext.leg.wa.gov/law/wsr/2025/05/25-05-036.htm",
+  "https://lawfilesext.leg.wa.gov/law/wsr/2023/17/23-17-013.htm",
+  "https://www.eregulations.com/washington/fishing/catch-record-cards-codes",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7186"
+ ],
+ "dam_count_station": null,
+ "dam_count_note": "No salmon/sturgeon passage counts (Grand Coulee blocks passage).",
+ "update_of": "/home/claude/lakescan/out/lake-roosevelt.json",
+ "update_scope": "Batch D: white sturgeon (CRC 549) intel and leads appended; other content unchanged.",
+ "gaps": [
+  "No 2025 or 2026 Lake Roosevelt sturgeon harvest/creel numbers were found online.",
+  "The 2025 concise explanatory statement PDF on wdfw.wa.gov returned 403 to scripted access and was not read.",
+  "Sturgeon spot coordinates (Colville mouth, Marcus Island, Rickey Point) are angler names only, with no official record."
+ ]
 }

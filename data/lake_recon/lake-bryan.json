@@ -1,0 +1,273 @@
+{
+ "lake": "lake-bryan",
+ "name": "Lake Bryan (Snake River, Little Goose Dam to Lower Granite Dam)",
+ "species_present": [
+  "fall Chinook salmon",
+  "spring Chinook salmon",
+  "steelhead",
+  "white sturgeon",
+  "smallmouth bass",
+  "channel catfish",
+  "walleye"
+ ],
+ "facts": {
+  "crc_code": "646 (Little Goose to Lower Granite)",
+  "crc_source": "https://www.eregulations.com/washington/fishing/catch-record-cards-codes",
+  "usace_project": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G409880",
+  "reg_links": [
+   {
+    "label": "WDFW emergency fishing rules (current seasons, closures)",
+    "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+   },
+   {
+    "label": "Washington Sport Fishing Rules (WDFW pamphlet, eRegulations)",
+    "url": "https://www.eregulations.com/washington/fishing/"
+   },
+   {
+    "label": "Snake River rules (WDFW pamphlet)",
+    "url": "https://www.eregulations.com/washington/fishing/snake-river"
+   },
+   {
+    "label": "WDFW Columbia River white sturgeon page (pool guidelines, retention days)",
+    "url": "https://wdfw.wa.gov/fishing/reports/creel/sturgeon"
+   },
+   {
+    "label": "WDFW white sturgeon species page",
+    "url": "https://wdfw.wa.gov/species-habitats/species/acipenser-transmontanus"
+   },
+   {
+    "label": "Sturgeon rules incl. slot, sanctuaries, dam closures, barbless, handling oversize: see pamphlet Columbia River section",
+    "url": "https://www.eregulations.com/washington/fishing/columbia-river"
+   }
+  ]
+ },
+ "dam_count_station": [
+  {
+   "dart": "LGS",
+   "name": "Little Goose Dam",
+   "role": "fish entering pool",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  },
+  {
+   "dart": "LWG",
+   "name": "Lower Granite Dam",
+   "role": "upper end",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  }
+ ],
+ "spots": [
+  {
+   "lake": "lake-bryan",
+   "name": "Boyer Park and Marina",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Managed by others; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G409880",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-bryan",
+   "name": "Central Ferry Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G409880",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-bryan",
+   "name": "Willow Landing",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G409880",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-bryan",
+   "name": "Little Goose Landing",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks, fishing pier",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G409880",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-bryan",
+   "name": "Little Goose North Shore Tailrace",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G409880",
+   "checked_on": "2026-12-23",
+   "type_note": "tailrace fishing area; check closures"
+  }
+ ],
+ "intel": [
+  {
+   "text": "2025 Snake River wild fall Chinook return 11,384 (126% of forecast); 4,498 wild adults passed Lower Granite.",
+   "who": "OR/WA 2026 Fall Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "2025-26 steelhead passage at Lower Granite ~73,449 (about 12,400 B-index, 61,100 A-index).",
+   "who": "OR/WA 2026 Fall Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "Aug 2026: WDFW opened fall Chinook retention in Snake areas on strong upriver bright forecast.",
+   "who": "WDFW emergency rule WSR 26-17-017",
+   "year": "2026",
+   "source_url": "https://lawfilesext.leg.wa.gov/law/wsr/2026/17/26-17-017.htm"
+  },
+  {
+   "text": "Sep 2025: Snake fall Chinook went mark-selective because conversion from Bonneville was well below average.",
+   "who": "WDFW emergency rule WSR 25-19-101",
+   "year": "2025",
+   "source_url": "https://lawfilesext.leg.wa.gov/law/wsr/2025/19/25-19-101.htm"
+  },
+  {
+   "text": "Snake River sturgeon above Ice Harbor: poor production; recreational retention rules changed (see WDFW links).",
+   "who": "2026 Sturgeon Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20Sturgeon%20Joint%20Staff%20Report.pdf"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Sturgeon bank anglers below Lower Granite Dam; spots fill early",
+   "species": "white sturgeon",
+   "method": "Long rods, bait from bank or anchored boat",
+   "months": [
+    "Apr-Jul"
+   ],
+   "mentions": 13,
+   "distinct_authors": 7,
+   "first_seen": "2009-03-23",
+   "last_seen": "2015-06-29",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/53830",
+    "https://www.northwestfishingreports.com/Reports/Details/53805",
+    "https://www.northwestfishingreports.com/Reports/Details/53764",
+    "https://www.northwestfishingreports.com/Reports/Details/53761",
+    "https://www.northwestfishingreports.com/Reports/Details/53760",
+    "https://www.northwestfishingreports.com/Reports/Details/53755",
+    "https://www.northwestfishingreports.com/Reports/Details/53752",
+    "https://www.northwestfishingreports.com/Reports/Details/53743"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Dam closure zone / sturgeon rules: WDFW links only."
+  },
+  {
+   "lead": "Central Ferry: whole smelt just downstream of bridge abutments",
+   "species": "white sturgeon",
+   "method": "Anchor, whole smelt",
+   "months": [
+    "Mar-Sep"
+   ],
+   "mentions": 4,
+   "distinct_authors": 3,
+   "first_seen": "2009-03-23",
+   "last_seen": "2013-05-26",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/53760",
+    "https://www.northwestfishingreports.com/Reports/Details/53618",
+    "https://www.northwestfishingreports.com/Reports/Details/53612",
+    "https://www.northwestfishingreports.com/Reports/Details/53610"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Boyer Park launch for steelhead and sturgeon below Lower Granite",
+   "species": "steelhead",
+   "method": "Plugs; anchored bait for sturgeon",
+   "months": [
+    "Sep-Nov"
+   ],
+   "mentions": 8,
+   "distinct_authors": 7,
+   "first_seen": "2009-04-27",
+   "last_seen": "2016-09-10",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/53853",
+    "https://www.northwestfishingreports.com/Reports/Details/53770",
+    "https://www.northwestfishingreports.com/Reports/Details/53767",
+    "https://www.northwestfishingreports.com/Reports/Details/53763",
+    "https://www.northwestfishingreports.com/Reports/Details/53730",
+    "https://www.northwestfishingreports.com/Reports/Details/53683",
+    "https://www.northwestfishingreports.com/Reports/Details/53655",
+    "https://www.northwestfishingreports.com/Reports/Details/53613"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Illia Dunes area for sturgeon when Little Goose is slow",
+   "species": "white sturgeon",
+   "method": "Anchor + bait",
+   "months": [
+    "Jun"
+   ],
+   "mentions": 1,
+   "distinct_authors": 1,
+   "first_seen": "2011-06-14",
+   "last_seen": "2011-06-14",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/53696"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Fresh crappie as sturgeon bait (one angler, twice)",
+   "species": "white sturgeon",
+   "method": "Bait",
+   "months": [
+    "Apr-Jul"
+   ],
+   "mentions": 2,
+   "distinct_authors": 1,
+   "first_seen": "2013-04-08",
+   "last_seen": "2013-05-02",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/53755",
+    "https://www.northwestfishingreports.com/Reports/Details/53752"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Check bait rules (live/game fish as bait)."
+  }
+ ],
+ "notes": [],
+ "sources": [
+  "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G409880",
+  "https://www.eregulations.com/washington/fishing/catch-record-cards-codes",
+  "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7191"
+ ],
+ "gaps": [
+  "USACE parks (Boyer, Central Ferry, Willow, Little Goose Landing) have no official coordinates.",
+  "Lake Bryan reports are mostly sturgeon (catch-and-release)."
+ ]
+}

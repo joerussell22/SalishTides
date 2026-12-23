@@ -1,0 +1,251 @@
+{
+ "lake": "lake-sacajawea",
+ "name": "Lake Sacajawea (Snake River, Ice Harbor Dam to Lower Monumental Dam)",
+ "species_present": [
+  "fall Chinook salmon",
+  "spring Chinook salmon",
+  "steelhead",
+  "white sturgeon",
+  "smallmouth bass",
+  "channel catfish",
+  "walleye"
+ ],
+ "facts": {
+  "crc_code": "642 (Ice Harbor to Lower Monumental)",
+  "crc_source": "https://www.eregulations.com/washington/fishing/catch-record-cards-codes",
+  "usace_project": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G400608",
+  "reg_links": [
+   {
+    "label": "WDFW emergency fishing rules (current seasons, closures)",
+    "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+   },
+   {
+    "label": "Washington Sport Fishing Rules (WDFW pamphlet, eRegulations)",
+    "url": "https://www.eregulations.com/washington/fishing/"
+   },
+   {
+    "label": "Snake River rules (WDFW pamphlet)",
+    "url": "https://www.eregulations.com/washington/fishing/snake-river"
+   },
+   {
+    "label": "WDFW Columbia River white sturgeon page (pool guidelines, retention days)",
+    "url": "https://wdfw.wa.gov/fishing/reports/creel/sturgeon"
+   },
+   {
+    "label": "WDFW white sturgeon species page",
+    "url": "https://wdfw.wa.gov/species-habitats/species/acipenser-transmontanus"
+   },
+   {
+    "label": "Sturgeon rules incl. slot, sanctuaries, dam closures, barbless, handling oversize: see pamphlet Columbia River section",
+    "url": "https://www.eregulations.com/washington/fishing/columbia-river"
+   }
+  ]
+ },
+ "dam_count_station": [
+  {
+   "dart": "IHR",
+   "name": "Ice Harbor Dam",
+   "role": "fish entering pool",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  },
+  {
+   "dart": "LMN",
+   "name": "Lower Monumental Dam",
+   "role": "upper end",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  }
+ ],
+ "spots": [
+  {
+   "lake": "lake-sacajawea",
+   "name": "Charbonneau Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G400608",
+   "checked_on": "2026-12-23",
+   "nearby_ref": {
+    "lat": 46.25556,
+    "lon": -118.84472,
+    "what": "Recreation.gov Charbonneau Park and Campground 233454 (not the ramp)",
+    "url": "https://www.recreation.gov/api/search?q=Charbonneau%20Park"
+   }
+  },
+  {
+   "lake": "lake-sacajawea",
+   "name": "Fishhook Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks, fishing pier",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G400608",
+   "checked_on": "2026-12-23",
+   "nearby_ref": {
+    "lat": 46.315,
+    "lon": -118.76611,
+    "what": "Recreation.gov FISHHOOK PARK 233499 (not the ramp)",
+    "url": "https://www.recreation.gov/api/search?q=Fishhook%20Park"
+   }
+  },
+  {
+   "lake": "lake-sacajawea",
+   "name": "Levey Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G400608",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-sacajawea",
+   "name": "Windust Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G400608",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-sacajawea",
+   "name": "Matthews Boat Ramp",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G400608",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-sacajawea",
+   "name": "Ice Harbor Dam Boat Ramp",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G400608",
+   "checked_on": "2026-12-23",
+   "access_note": "near dam: check closures"
+  },
+  {
+   "lake": "lake-sacajawea",
+   "name": "Charbonneau Marina",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Managed by others; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G400608",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "intel": [
+  {
+   "text": "2025 Snake River wild fall Chinook return 11,384 (126% of forecast); 4,498 wild adults passed Lower Granite.",
+   "who": "OR/WA 2026 Fall Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "2025-26 steelhead passage at Lower Granite ~73,449 (about 12,400 B-index, 61,100 A-index).",
+   "who": "OR/WA 2026 Fall Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "Aug 2026: WDFW opened fall Chinook retention in Snake areas on strong upriver bright forecast.",
+   "who": "WDFW emergency rule WSR 26-17-017",
+   "year": "2026",
+   "source_url": "https://lawfilesext.leg.wa.gov/law/wsr/2026/17/26-17-017.htm"
+  },
+  {
+   "text": "Sep 2025: Snake fall Chinook went mark-selective because conversion from Bonneville was well below average.",
+   "who": "WDFW emergency rule WSR 25-19-101",
+   "year": "2025",
+   "source_url": "https://lawfilesext.leg.wa.gov/law/wsr/2025/19/25-19-101.htm"
+  },
+  {
+   "text": "Snake River sturgeon above Ice Harbor: poor production; recreational retention rules changed (see WDFW links).",
+   "who": "2026 Sturgeon Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20Sturgeon%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "May 2026: two spring Chinook days opened below Ice Harbor after run update removed the 30% buffer.",
+   "who": "WDFW emergency rule WSR 26-11-019",
+   "year": "2026",
+   "source_url": "https://lawfilesext.leg.wa.gov/law/wsr/2026/11/26-11-019.htm"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Bank steelhead just above Ice Harbor Dam: bobber, eggs or shrimp",
+   "species": "steelhead",
+   "method": "Bobber + eggs/shrimp",
+   "months": [
+    "Oct-Nov"
+   ],
+   "mentions": 4,
+   "distinct_authors": 4,
+   "first_seen": "2009-12-22",
+   "last_seen": "2013-11-15",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/53787",
+    "https://www.northwestfishingreports.com/Reports/Details/53714",
+    "https://www.northwestfishingreports.com/Reports/Details/53679",
+    "https://www.northwestfishingreports.com/Reports/Details/53637"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Thin record (2 reports)."
+  },
+  {
+   "lead": "Big B-run steelhead show in early fall; several keepers per trip",
+   "species": "steelhead",
+   "method": "Mixed",
+   "months": [
+    "Oct"
+   ],
+   "mentions": 3,
+   "distinct_authors": 3,
+   "first_seen": "2011-10-04",
+   "last_seen": "2014-12-31",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/53817",
+    "https://www.northwestfishingreports.com/Reports/Details/53740",
+    "https://www.northwestfishingreports.com/Reports/Details/53708"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  }
+ ],
+ "notes": [],
+ "sources": [
+  "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G400608",
+  "https://www.eregulations.com/washington/fishing/catch-record-cards-codes",
+  "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7189"
+ ],
+ "gaps": [
+  "Thin NWFR record (15 reports, 4 on salmon/steelhead).",
+  "Corps park list has no coordinates; 2 parks have Recreation.gov nearby refs only.",
+  "No WDFW WAS/Shore sites on the pool. Emma Lake, Dalton Lake and Fishhook Pond points are separate waters."
+ ]
+}

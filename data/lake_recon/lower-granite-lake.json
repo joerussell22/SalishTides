@@ -1,0 +1,351 @@
+{
+ "lake": "lower-granite-lake",
+ "name": "Lower Granite Lake (Snake River, Lower Granite Dam to Clarkston/Lewiston)",
+ "species_present": [
+  "fall Chinook salmon",
+  "spring Chinook salmon",
+  "steelhead",
+  "white sturgeon",
+  "smallmouth bass",
+  "channel catfish",
+  "walleye"
+ ],
+ "facts": {
+  "crc_code": "648 (Lower Granite to WA/ID line); 650 upstream",
+  "crc_source": "https://www.eregulations.com/washington/fishing/catch-record-cards-codes",
+  "usace_project": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410180",
+  "reg_links": [
+   {
+    "label": "WDFW emergency fishing rules (current seasons, closures)",
+    "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+   },
+   {
+    "label": "Washington Sport Fishing Rules (WDFW pamphlet, eRegulations)",
+    "url": "https://www.eregulations.com/washington/fishing/"
+   },
+   {
+    "label": "Snake River rules (WDFW pamphlet)",
+    "url": "https://www.eregulations.com/washington/fishing/snake-river"
+   },
+   {
+    "label": "WDFW Columbia River white sturgeon page (pool guidelines, retention days)",
+    "url": "https://wdfw.wa.gov/fishing/reports/creel/sturgeon"
+   },
+   {
+    "label": "WDFW white sturgeon species page",
+    "url": "https://wdfw.wa.gov/species-habitats/species/acipenser-transmontanus"
+   },
+   {
+    "label": "Sturgeon rules incl. slot, sanctuaries, dam closures, barbless, handling oversize: see pamphlet Columbia River section",
+    "url": "https://www.eregulations.com/washington/fishing/columbia-river"
+   }
+  ]
+ },
+ "dam_count_station": [
+  {
+   "dart": "LWG",
+   "name": "Lower Granite Dam",
+   "role": "fish entering pool",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  },
+  {
+   "dart": "LWG",
+   "name": "Lower Granite Dam",
+   "role": "only count station on this pool",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  }
+ ],
+ "spots": [
+  {
+   "lake": "lower-granite-lake",
+   "name": "Chief Timothy Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Managed by others; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410180",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lower-granite-lake",
+   "name": "Greenbelt Ramp",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410180",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lower-granite-lake",
+   "name": "Swallows Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410180",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lower-granite-lake",
+   "name": "Hells Canyon Resort",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Managed by others; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410180",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lower-granite-lake",
+   "name": "Wawawai Landing",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410180",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lower-granite-lake",
+   "name": "Nisqually John Landing",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410180",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lower-granite-lake",
+   "name": "Offield Landing",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410180",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lower-granite-lake",
+   "name": "Blyton Landing",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410180",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lower-granite-lake",
+   "name": "Hells Gate State Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Managed by others; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "ID",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410180",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lower-granite-lake",
+   "name": "Clearwater Ramp",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Managed by others; Corps Lakes lists: courtesy dock, fishing docks, fishing pier",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "ID",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410180",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "intel": [
+  {
+   "text": "2025 Snake River wild fall Chinook return 11,384 (126% of forecast); 4,498 wild adults passed Lower Granite.",
+   "who": "OR/WA 2026 Fall Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "2025-26 steelhead passage at Lower Granite ~73,449 (about 12,400 B-index, 61,100 A-index).",
+   "who": "OR/WA 2026 Fall Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "Aug 2026: WDFW opened fall Chinook retention in Snake areas on strong upriver bright forecast.",
+   "who": "WDFW emergency rule WSR 26-17-017",
+   "year": "2026",
+   "source_url": "https://lawfilesext.leg.wa.gov/law/wsr/2026/17/26-17-017.htm"
+  },
+  {
+   "text": "Sep 2025: Snake fall Chinook went mark-selective because conversion from Bonneville was well below average.",
+   "who": "WDFW emergency rule WSR 25-19-101",
+   "year": "2025",
+   "source_url": "https://lawfilesext.leg.wa.gov/law/wsr/2025/19/25-19-101.htm"
+  },
+  {
+   "text": "Snake River sturgeon above Ice Harbor: poor production; recreational retention rules changed (see WDFW links).",
+   "who": "2026 Sturgeon Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20Sturgeon%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "2026 plan models ~5,365 Snake wild fall Chinook passing Lower Granite Dam.",
+   "who": "2026 WDFW-ODFW summer/fall fishery plan",
+   "year": "2026",
+   "source_url": "https://www.dfw.state.or.us/fish/oscrp/crm/docs/2026/2026-WDFW-ODFW-Columbia-River-summer-fall-fishery-plan.pdf"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Night trolling plugs (some lighted) for steelhead near Clarkston",
+   "species": "steelhead",
+   "method": "Troll plugs after dark",
+   "months": [
+    "Oct-Dec"
+   ],
+   "mentions": 6,
+   "distinct_authors": 3,
+   "first_seen": "2010-02-10",
+   "last_seen": "2018-12-03",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/57809",
+    "https://www.northwestfishingreports.com/Reports/Details/57791",
+    "https://www.northwestfishingreports.com/Reports/Details/57754",
+    "https://www.northwestfishingreports.com/Reports/Details/53710",
+    "https://www.northwestfishingreports.com/Reports/Details/53707",
+    "https://www.northwestfishingreports.com/Reports/Details/53643"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Spring Chinook near Clarkston/Clearwater confluence: herring or Super Baits behind flashers",
+   "species": "spring Chinook salmon",
+   "method": "Troll",
+   "months": [
+    "May"
+   ],
+   "mentions": 13,
+   "distinct_authors": 11,
+   "first_seen": "2008-05-07",
+   "last_seen": "2021-10-02",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/60826",
+    "https://www.northwestfishingreports.com/Reports/Details/57754",
+    "https://www.northwestfishingreports.com/Reports/Details/53849",
+    "https://www.northwestfishingreports.com/Reports/Details/53848",
+    "https://www.northwestfishingreports.com/Reports/Details/53847",
+    "https://www.northwestfishingreports.com/Reports/Details/53826",
+    "https://www.northwestfishingreports.com/Reports/Details/53825",
+    "https://www.northwestfishingreports.com/Reports/Details/53796"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Confluence is ID side; ID license/rules apply east of state line."
+  },
+  {
+   "lead": "Steelhead around Wawawai Landing; bank and boat",
+   "species": "steelhead",
+   "method": "Bobber/jig, plugs",
+   "months": [
+    "Sep-Feb"
+   ],
+   "mentions": 8,
+   "distinct_authors": 8,
+   "first_seen": "2008-09-01",
+   "last_seen": "2019-05-24",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/58464",
+    "https://www.northwestfishingreports.com/Reports/Details/57763",
+    "https://www.northwestfishingreports.com/Reports/Details/53842",
+    "https://www.northwestfishingreports.com/Reports/Details/53729",
+    "https://www.northwestfishingreports.com/Reports/Details/53705",
+    "https://www.northwestfishingreports.com/Reports/Details/53703",
+    "https://www.northwestfishingreports.com/Reports/Details/53636",
+    "https://www.northwestfishingreports.com/Reports/Details/53607"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Pull plugs up and down current; colors change through the day",
+   "species": "steelhead",
+   "method": "Plug pulling",
+   "months": [
+    "Oct-Dec"
+   ],
+   "mentions": 5,
+   "distinct_authors": 4,
+   "first_seen": "2011-10-03",
+   "last_seen": "2018-11-26",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/57791",
+    "https://www.northwestfishingreports.com/Reports/Details/57754",
+    "https://www.northwestfishingreports.com/Reports/Details/53849",
+    "https://www.northwestfishingreports.com/Reports/Details/53812",
+    "https://www.northwestfishingreports.com/Reports/Details/53707"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Bobber + jig (often shrimp-tipped) for steelhead",
+   "species": "steelhead",
+   "method": "Float/jig",
+   "months": [
+    "Aug-Dec"
+   ],
+   "mentions": 10,
+   "distinct_authors": 8,
+   "first_seen": "2009-12-11",
+   "last_seen": "2018-12-07",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/57821",
+    "https://www.northwestfishingreports.com/Reports/Details/57791",
+    "https://www.northwestfishingreports.com/Reports/Details/57763",
+    "https://www.northwestfishingreports.com/Reports/Details/53836",
+    "https://www.northwestfishingreports.com/Reports/Details/53821",
+    "https://www.northwestfishingreports.com/Reports/Details/53812",
+    "https://www.northwestfishingreports.com/Reports/Details/53783",
+    "https://www.northwestfishingreports.com/Reports/Details/53702"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  }
+ ],
+ "notes": [
+  "Pool straddles WA/ID at Clarkston-Lewiston; mark ID-side spots."
+ ],
+ "sources": [
+  "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410180",
+  "https://www.eregulations.com/washington/fishing/catch-record-cards-codes",
+  "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7192"
+ ],
+ "gaps": [
+  "Hells Gate SP, Clearwater Ramp and Chief Looking Glass are in Idaho (state ID, ID rules).",
+  "No WDFW WAS/Shore sites on the pool. Golf Course Pond and West Evans Pond are separate waters."
+ ]
+}
