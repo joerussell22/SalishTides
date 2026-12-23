@@ -8,7 +8,7 @@
  "lon": null,
  "species": [
   "kokanee",
-  "trout",
+  "rainbow-trout",
   "bass",
   "perch"
  ],
@@ -17,9 +17,6 @@
    "id": "american-lake-kokanee",
    "species": "kokanee",
    "name": "Kokanee",
-   "units": [
-    "water:american-lake"
-   ],
    "months": [
     {
      "m": 4,
@@ -51,24 +48,30 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
-   "text": "Stocked. WDFW says the kokanee fishery typically lasts April–October and is best in spring; in summer they go deep near the thermocline, with a slight fall uptick before adults leave to spawn in late October–early November.",
+   "text": "Stocked. WDFW says the kokanee fishery typically lasts April–October and is best in spring; in summer they go deep near the thermocline, with a slight fall uptick before adults leave to spawn in late October–early November. WDFW 6fex-3r7d records 1,553,579 kokanee planted in American Lake (2024–2026, latest Oct. 2026).",
    "sources": [
     {
      "title": "WDFW: American Lake (lake page)",
      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/american-lake",
      "kind": "agency",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:american-lake"
    ]
   },
   {
-   "id": "american-lake-trout",
-   "species": "trout",
+   "id": "american-lake-rainbow-trout",
+   "species": "rainbow-trout",
    "name": "Rainbow trout",
-   "units": [
-    "water:american-lake"
-   ],
    "months": [
     {
      "m": 1,
@@ -120,24 +123,30 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
-   "text": "Stocked; WDFW says they can be caught year-round. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools.",
+   "text": "Stocked; WDFW says they can be caught year-round. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools. WDFW 6fex-3r7d records 84,046 rainbow trout stocked (2024–2026, latest Nov. 2026).",
    "sources": [
     {
      "title": "WDFW: American Lake (lake page)",
      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/american-lake",
      "kind": "agency",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:american-lake"
    ]
   },
   {
    "id": "american-lake-bass",
    "species": "bass",
    "name": "Smallmouth & largemouth bass",
-   "units": [
-    "water:american-lake"
-   ],
    "months": [
     {
      "m": 3,
@@ -177,7 +186,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
    "sources": [
     {
@@ -204,15 +212,16 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:american-lake"
    ]
   },
   {
    "id": "american-lake-perch",
    "species": "perch",
    "name": "Yellow perch",
-   "units": [
-    "water:american-lake"
-   ],
    "months": [
     {
      "m": 1,
@@ -264,7 +273,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "WDFW says yellow perch bite year-round and are best in summer after they spawn in April–May; catch drops in fall, and winter fish are deep.",
    "sources": [
     {
@@ -273,6 +281,10 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:american-lake"
    ]
   }
  ],

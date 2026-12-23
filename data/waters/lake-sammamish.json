@@ -9,7 +9,7 @@
  "species": [
   "chinook",
   "coho",
-  "trout",
+  "cutthroat",
   "bass",
   "perch"
  ],
@@ -18,9 +18,6 @@
    "id": "lake-sammamish-chinook",
    "species": "chinook",
    "name": "Late-summer kings",
-   "units": [
-    "water:lake-sammamish"
-   ],
    "months": [
     {
      "m": 8,
@@ -36,7 +33,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "Issaquah hatchery kings move from Lake Washington into Sammamish in late summer. WDFW's 1998 release said they migrate in 'through October'; in 2023 WDFW opened chinook retention from Sept 22. Openings depend on in-season abundance.",
    "sources": [
     {
@@ -57,15 +53,16 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-sammamish"
    ]
   },
   {
    "id": "lake-sammamish-coho",
    "species": "coho",
    "name": "Fall coho",
-   "units": [
-    "water:lake-sammamish"
-   ],
    "months": [
     {
      "m": 10,
@@ -77,7 +74,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "In 2021 WDFW opened Lake Sammamish for coho Oct 1–Nov 30. Openings depend on returns.",
    "sources": [
     {
@@ -91,16 +87,23 @@
      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-sammamish",
      "kind": "agency",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-sammamish"
    ]
   },
   {
-   "id": "lake-sammamish-trout",
-   "species": "trout",
-   "name": "Cutthroat",
-   "units": [
-    "water:lake-sammamish"
-   ],
+   "id": "lake-sammamish-cutthroat",
+   "species": "cutthroat",
+   "name": "Coastal cutthroat",
    "months": [
     {
      "m": 1,
@@ -152,7 +155,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "WDFW says resident cutthroat fishing is best in spring and fall, with a summer lull in July–August as fish move deep, and lowest in late winter while adults spawn in streams.",
    "sources": [
     {
@@ -161,15 +163,16 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-sammamish"
    ]
   },
   {
    "id": "lake-sammamish-bass",
    "species": "bass",
    "name": "Smallmouth & largemouth bass",
-   "units": [
-    "water:lake-sammamish"
-   ],
    "months": [
     {
      "m": 3,
@@ -209,7 +212,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
    "sources": [
     {
@@ -236,15 +238,16 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-sammamish"
    ]
   },
   {
    "id": "lake-sammamish-perch",
    "species": "perch",
    "name": "Yellow perch",
-   "units": [
-    "water:lake-sammamish"
-   ],
    "months": [
     {
      "m": 1,
@@ -296,7 +299,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "WDFW says yellow perch bite year-round and are best in summer after they spawn in April–May; catch drops in fall, and winter fish are deep.",
    "sources": [
     {
@@ -305,9 +307,13 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-sammamish"
    ]
   }
  ],
  "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. Sammamish kokanee are a protected native run: check WDFW rules.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z"
 }

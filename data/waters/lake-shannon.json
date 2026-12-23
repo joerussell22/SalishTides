@@ -8,16 +8,13 @@
  "lon": null,
  "species": [
   "kokanee",
-  "trout"
+  "cutthroat"
  ],
  "runs": [
   {
    "id": "lake-shannon-kokanee",
    "species": "kokanee",
    "name": "Kokanee",
-   "units": [
-    "water:lake-shannon"
-   ],
    "months": [
     {
      "m": 4,
@@ -49,7 +46,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "WDFW says the kokanee fishery typically lasts April–October and is best in spring; in summer they go deep near the thermocline, with a slight fall uptick before adults leave to spawn in late October–early November. A 2007 Northwest Fishing Reports trip in August found 'school after school' of kokanee, best early in the morning.",
    "sources": [
     {
@@ -63,16 +59,23 @@
      "url": "https://northwestfishingreports.com/Articles/Details/220",
      "kind": "magazine",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-shannon"
    ]
   },
   {
-   "id": "lake-shannon-trout",
-   "species": "trout",
-   "name": "Cutthroat",
-   "units": [
-    "water:lake-shannon"
-   ],
+   "id": "lake-shannon-cutthroat",
+   "species": "cutthroat",
+   "name": "Coastal cutthroat",
    "months": [
     {
      "m": 1,
@@ -124,7 +127,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "WDFW says resident cutthroat fishing is best in spring and fall, with a summer lull in July–August as fish move deep, and lowest in late winter while adults spawn in streams. Bull trout/Dolly Varden are ESA-listed: check WDFW rules.",
    "sources": [
     {
@@ -133,9 +135,13 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-shannon"
    ]
   }
  ],
  "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z"
 }

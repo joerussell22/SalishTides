@@ -8,18 +8,16 @@
  "lon": null,
  "species": [
   "walleye",
-  "trout",
+  "rainbow-trout",
   "kokanee",
-  "bass"
+  "bass",
+  "chinook"
  ],
  "runs": [
   {
    "id": "lake-roosevelt-walleye",
    "species": "walleye",
    "name": "Walleye",
-   "units": [
-    "water:lake-roosevelt"
-   ],
    "months": [
     {
      "m": 1,
@@ -71,7 +69,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "WDFW says walleye peak before and after the April spawn (the spawn itself is harder), summer is excellent with a lull in the heat, fall improves and winter is still fair in deeper water. The Park Service says after the early-spring spawn walleye stay in the shallows through spring and early summer, and dusk to dawn is the best time.",
    "sources": [
     {
@@ -86,15 +83,16 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-roosevelt"
    ]
   },
   {
-   "id": "lake-roosevelt-trout",
-   "species": "trout",
+   "id": "lake-roosevelt-rainbow-trout",
+   "species": "rainbow-trout",
    "name": "Rainbow trout (net-pen triploids)",
-   "units": [
-    "water:lake-roosevelt"
-   ],
    "months": [
     {
      "m": 1,
@@ -146,24 +144,30 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
-   "text": "Stocked: WDFW says co-op net pens put about 750,000 triploid catchables in the lake each year. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools.",
+   "text": "Stocked: WDFW says co-op net pens put about 750,000 triploid catchables in the lake each year. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools. WDFW 6fex-3r7d records over 1.19M net-pen and hatchery rainbow trout released (2024–2026, latest June 2026).",
    "sources": [
     {
      "title": "WDFW: Franklin Roosevelt Lake (lake page)",
      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/franklin-roosevelt-lake",
      "kind": "agency",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-roosevelt"
    ]
   },
   {
    "id": "lake-roosevelt-kokanee",
    "species": "kokanee",
    "name": "Kokanee",
-   "units": [
-    "water:lake-roosevelt"
-   ],
    "months": [
     {
      "m": 4,
@@ -195,7 +199,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "WDFW says the kokanee fishery typically lasts April–October and is best in spring; in summer they go deep near the thermocline, with a slight fall uptick before adults leave to spawn in late October–early November.",
    "sources": [
     {
@@ -204,15 +207,16 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-roosevelt"
    ]
   },
   {
    "id": "lake-roosevelt-bass",
    "species": "bass",
    "name": "Smallmouth bass",
-   "units": [
-    "water:lake-roosevelt"
-   ],
    "months": [
     {
      "m": 3,
@@ -252,7 +256,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
    "sources": [
     {
@@ -279,9 +282,88 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-roosevelt"
+   ]
+  },
+  {
+   "id": "lake-roosevelt-chinook",
+   "species": "chinook",
+   "name": "Landlocked Chinook",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW 6fex-3r7d records 59,847 Chinook released into Lake Roosevelt (including Kettle Falls net pens) by Sherman Creek Hatchery (2024). Check 2026–27 WDFW Eastside Lakes special rules for Lake Roosevelt salmon regulations.",
+   "sources": [
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026–27 Sport Fishing Rules: Eastside Lakes Q–Z (Lake Roosevelt)",
+     "url": "https://www.eregulations.com/washington/fishing/eastside-lakes-special-rules-q-z",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-roosevelt"
    ]
   }
  ],
  "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. WDFW says white sturgeon harvest is open only by emergency rule, so there are no fixed months.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/eastside-lakes-special-rules-q-z"
 }

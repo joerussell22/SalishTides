@@ -1,0 +1,386 @@
+{
+ "id": "lake-union-ship-canal",
+ "name": "Lake Union & Ship Canal",
+ "type": "lake",
+ "region": "Seattle / King County",
+ "county": "King",
+ "enters": "Puget Sound (Ballard Locks / Shilshole Bay)",
+ "lat": 47.64655,
+ "lon": -122.34334,
+ "coords_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D15353&outFields=*&f=html",
+ "species": [
+  "sockeye",
+  "chinook",
+  "coho",
+  "cutthroat",
+  "bass",
+  "catfish",
+  "perch"
+ ],
+ "runs": [
+  {
+   "id": "lake-union-ship-canal-sockeye",
+   "species": "sockeye",
+   "name": "Migratory sockeye (via Ballard Locks)",
+   "months": [
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Lake Washington sockeye migrate through the Ballard Locks and Lake Washington Ship Canal into Lake Union in June–July. WDFW and the Muckleshoot Indian Tribe publish daily Ballard Locks counts; waters west of a line 400' east of the Locks are closed year-round and salmon openings depend on in-season abundance.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Washington salmon counts (Ballard Locks, since 1972)",
+     "url": "https://wdfw.wa.gov/fishing/reports/counts/lake-washington",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Lake Union (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-union",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes Q–Z (Lake Washington Ship Canal)",
+     "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-union-ship-canal",
+    "water:lake-washington#ship-canal"
+   ]
+  },
+  {
+   "id": "lake-union-ship-canal-chinook",
+   "species": "chinook",
+   "name": "Migratory Chinook (via Ballard Locks)",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Lake Washington basin Chinook pass through Ballard Locks and the Ship Canal from late July through September per WDFW Ballard Locks counts. Check WDFW Ship Canal special rules and closed-waters boundaries before fishing.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Washington salmon counts (Ballard Locks, since 1972)",
+     "url": "https://wdfw.wa.gov/fishing/reports/counts/lake-washington",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Lake Union (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-union",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes Q–Z (Lake Washington Ship Canal)",
+     "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-union-ship-canal",
+    "water:lake-washington#ship-canal"
+   ]
+  },
+  {
+   "id": "lake-union-ship-canal-coho",
+   "species": "coho",
+   "name": "Migratory coho (via Ballard Locks)",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Ballard Locks coho counts typically run early September into October as coho move through the Ship Canal and Lake Union toward Lake Washington tributaries. Check current WDFW emergency rules.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Washington salmon counts (Ballard Locks, since 1972)",
+     "url": "https://wdfw.wa.gov/fishing/reports/counts/lake-washington",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Lake Union (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-union",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes Q–Z (Lake Washington Ship Canal)",
+     "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-union-ship-canal",
+    "water:lake-washington#ship-canal"
+   ]
+  },
+  {
+   "id": "lake-union-ship-canal-cutthroat",
+   "species": "cutthroat",
+   "name": "Coastal cutthroat",
+   "months": [
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW's Lake Union page notes resident coastal cutthroat are present, with best fishing in spring and fall and a summer lull in July–August.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Union (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-union",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-union-ship-canal",
+    "water:lake-washington#ship-canal"
+   ]
+  },
+  {
+   "id": "lake-union-ship-canal-bass",
+   "species": "bass",
+   "name": "Smallmouth & largemouth bass",
+   "months": [
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW's Lake Union page lists smallmouth and largemouth bass; smallmouth become active near 55–60°F in May and spawn late May–June.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Union (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-union",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Smallmouth bass (species profile)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Largemouth bass (species profile)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-union-ship-canal",
+    "water:lake-washington#ship-canal"
+   ]
+  },
+  {
+   "id": "lake-union-ship-canal-catfish",
+   "species": "catfish",
+   "name": "Brown bullhead (catfish)",
+   "months": [
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW's Lake Union page lists brown bullhead present in Lake Union; warm-month presence shown conservatively without a single peak month.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Union (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-union",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-union-ship-canal",
+    "water:lake-washington#ship-canal"
+   ]
+  },
+  {
+   "id": "lake-union-ship-canal-perch",
+   "species": "perch",
+   "name": "Yellow perch",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW's Lake Union page notes yellow perch can be caught year-round, best in summer after April–May spawning.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Union (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-union",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-union-ship-canal",
+    "water:lake-washington#ship-canal"
+   ]
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. WDFW rules close waters west of a north-south line 400' east of the eastern end of the northern wing wall of Chittenden Locks; check WDFW Westside Lakes Special Rules and emergency rules.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z"
+}

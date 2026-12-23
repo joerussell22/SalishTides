@@ -7,19 +7,93 @@
  "lat": null,
  "lon": null,
  "species": [
+  "chinook",
   "lake-trout",
   "kokanee",
-  "trout",
+  "cutthroat",
+  "rainbow-trout",
   "bass"
  ],
  "runs": [
   {
+   "id": "lake-chelan-chinook",
+   "species": "chinook",
+   "name": "Landlocked Chinook",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW lists Lake Chelan as a premier Washington landlocked Chinook fishery, with fish found deep in the lower basin in winter/spring and moving up-lake as summer progresses. Check WDFW Eastside Lakes Special Rules for current Lake Chelan salmon seasons, size rules, daily limits, and catch record card requirements.",
+   "sources": [
+    {
+     "title": "WDFW 2026–27 Sport Fishing Rules: Eastside Lakes A–F (Lake Chelan)",
+     "url": "https://www.eregulations.com/washington/fishing/eastside-lakes-special-rules-a-f",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Lake Chelan (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-chelan",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-chelan"
+   ]
+  },
+  {
    "id": "lake-chelan-lake-trout",
    "species": "lake-trout",
    "name": "Mackinaw (lake trout)",
-   "units": [
-    "water:lake-chelan"
-   ],
    "months": [
     {
      "m": 1,
@@ -71,7 +145,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "Chelan is a trophy mackinaw lake (WDFW: state record 35.63 lb, 2013). Jason Brooks says macks are there and biting any time of year; fall is his favorite, winter is calm and good, spring is windy and hit-or-miss. A Herald guide piece says summer on the bar is best for big fish, early or late in the day.",
    "sources": [
     {
@@ -92,15 +165,16 @@
      "kind": "magazine",
      "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-chelan"
    ]
   },
   {
    "id": "lake-chelan-kokanee",
    "species": "kokanee",
    "name": "Kokanee",
-   "units": [
-    "water:lake-chelan"
-   ],
    "months": [
     {
      "m": 4,
@@ -132,7 +206,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "WDFW says Chelan kokanee are usually best mid-April through June; summer fish are deep near the thermocline. Brooks says they drop down-lake in early spring and head back up-lake toward spawning grounds in late summer.",
    "sources": [
     {
@@ -147,15 +220,73 @@
      "kind": "magazine",
      "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-chelan"
    ]
   },
   {
-   "id": "lake-chelan-trout",
-   "species": "trout",
-   "name": "Rainbow & cutthroat",
+   "id": "lake-chelan-cutthroat",
+   "species": "cutthroat",
+   "name": "Westslope cutthroat",
+   "months": [
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW's fish stocking dataset (6fex-3r7d) records 262,907 westslope cutthroat trout planted in Lake Chelan across 2024–2026 (Chelan Hatchery). Cutthroat cruise shorelines in spring and fall; check WDFW Eastside Lakes Special Rules for current selective gear and wild-cutthroat release requirements.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Chelan (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-chelan",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026–27 Sport Fishing Rules: Eastside Lakes A–F (Lake Chelan)",
+     "url": "https://www.eregulations.com/washington/fishing/eastside-lakes-special-rules-a-f",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
    "units": [
     "water:lake-chelan"
-   ],
+   ]
+  },
+  {
+   "id": "lake-chelan-rainbow-trout",
+   "species": "rainbow-trout",
+   "name": "Rainbow trout",
    "months": [
     {
      "m": 3,
@@ -182,6 +313,10 @@
      "s": 1
     },
     {
+     "m": 9,
+     "s": 2
+    },
+    {
      "m": 10,
      "s": 2
     },
@@ -191,24 +326,30 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
-   "text": "WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools. WDFW says catchable cutthroat are planted (stocked) in June and July.",
+   "text": "WDFW 6fex-3r7d records 29,260 rainbow trout stocked into Lake Chelan by Chelan PUD Hatchery (2024–2026, latest Oct. 2026). WDFW notes rainbow fishing is generally best in spring through June and again in fall as water cools.",
    "sources": [
     {
      "title": "WDFW: Lake Chelan (lake page)",
      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-chelan",
      "kind": "agency",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-chelan"
    ]
   },
   {
    "id": "lake-chelan-bass",
    "species": "bass",
    "name": "Smallmouth bass",
-   "units": [
-    "water:lake-chelan"
-   ],
    "months": [
     {
      "m": 3,
@@ -248,7 +389,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.) WDFW calls smallmouth fishing fairly good in the lower lake near Chelan and Manson.",
    "sources": [
     {
@@ -275,9 +415,13 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-chelan"
    ]
   }
  ],
  "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. WDFW says a few landlocked chinook are caught while fishing for mackinaw and kokanee.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/eastside-lakes-special-rules-a-f"
 }

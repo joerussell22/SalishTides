@@ -8,16 +8,14 @@
  "lon": null,
  "species": [
   "kokanee",
-  "trout"
+  "rainbow-trout",
+  "tiger-muskie"
  ],
  "runs": [
   {
    "id": "lake-merwin-kokanee",
    "species": "kokanee",
    "name": "Kokanee",
-   "units": [
-    "water:lake-merwin"
-   ],
    "months": [
     {
      "m": 1,
@@ -61,8 +59,7 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
-   "text": "WDFW says the fishery typically lasts April–October, best in spring. A kokanee guide site says April–July is best and May is usually the top month, best at first light (fishing often dies by 10–11 am), with some luck through winter.",
+   "text": "WDFW says the fishery typically lasts April–October, best in spring. A kokanee guide site says April–July is best and May is usually the top month, best at first light (fishing often dies by 10–11 am), with some luck through winter. WDFW 6fex-3r7d records 285,501 kokanee planted by Speelyai Hatchery (2024–2026, latest Dec. 2026).",
    "sources": [
     {
      "title": "WDFW: Lake Merwin (lake page)",
@@ -75,16 +72,23 @@
      "url": "https://kokanee.fish/lake-merwin-kokanee-fishing-guide-best-tactics-gear-seasonal-tips/",
      "kind": "guide",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-merwin"
    ]
   },
   {
-   "id": "lake-merwin-trout",
-   "species": "trout",
+   "id": "lake-merwin-rainbow-trout",
+   "species": "rainbow-trout",
    "name": "Rainbow trout",
-   "units": [
-    "water:lake-merwin"
-   ],
    "months": [
     {
      "m": 3,
@@ -120,7 +124,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools. (WDFW's general wording.)",
    "sources": [
     {
@@ -128,10 +131,63 @@
      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-merwin",
      "kind": "agency",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-merwin"
+   ]
+  },
+  {
+   "id": "lake-merwin-tiger-muskie",
+   "species": "tiger-muskie",
+   "name": "Tiger muskie",
+   "months": [
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW 6fex-3r7d records 4,758 tiger muskie stocked into Lake Merwin by Meseberg Hatchery (2024–2026, latest Apr. 2026). Warm-season presence shown conservatively without a single peak month; check WDFW minimum size rules.",
+   "sources": [
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes F–P (Lake Merwin)",
+     "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-f-p",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-merwin"
    ]
   }
  ],
  "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. Tiger muskie were planted in 1995 (WDFW) and are a popular target, but we found no sourced best months for them here.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-f-p"
 }

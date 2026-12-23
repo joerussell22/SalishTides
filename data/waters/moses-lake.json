@@ -1,0 +1,253 @@
+{
+ "id": "moses-lake",
+ "name": "Moses Lake",
+ "type": "lake",
+ "region": "Columbia Basin / Grant County",
+ "county": "Grant",
+ "enters": null,
+ "lat": 47.18456,
+ "lon": -119.35898,
+ "coords_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D23863&outFields=*&f=html",
+ "species": [
+  "walleye",
+  "rainbow-trout",
+  "bass",
+  "perch"
+ ],
+ "runs": [
+  {
+   "id": "moses-lake-walleye",
+   "species": "walleye",
+   "name": "Walleye",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 3
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW annual Fall Walleye Index Netting (FWIN) surveys show high walleye abundance in Moses Lake; WDFW highlights April shore fishing at the Alder Street Fill alongside spring/summer peaks.",
+   "sources": [
+    {
+     "title": "WDFW: Moses Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:moses-lake"
+   ]
+  },
+  {
+   "id": "moses-lake-rainbow-trout",
+   "species": "rainbow-trout",
+   "name": "Rainbow trout",
+   "months": [
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW 6fex-3r7d records 56,016 rainbow trout stocked into Moses Lake by Columbia Basin Hatchery and Grant County Conservation District (2024–2026, latest June 2026).",
+   "sources": [
+    {
+     "title": "WDFW: Moses Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:moses-lake"
+   ]
+  },
+  {
+   "id": "moses-lake-bass",
+   "species": "bass",
+   "name": "Smallmouth bass",
+   "months": [
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW fish surveys indicate high smallmouth bass abundance in Moses Lake; smallmouth become active near 55–60°F in May and spawn late May–June.",
+   "sources": [
+    {
+     "title": "WDFW: Moses Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Smallmouth bass (species profile)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:moses-lake"
+   ]
+  },
+  {
+   "id": "moses-lake-perch",
+   "species": "perch",
+   "name": "Yellow perch",
+   "months": [
+    {
+     "m": 1,
+     "s": 3
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW's Moses Lake page states that yellow perch fishing is usually very good during the fall through winter (including winter ice fishing when safe ice forms). Check WDFW Eastside Lakes Special Rules.",
+   "sources": [
+    {
+     "title": "WDFW: Moses Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:moses-lake"
+   ]
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. Check current WDFW regulations before fishing.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/eastside-lakes-special-rules-g-p"
+}

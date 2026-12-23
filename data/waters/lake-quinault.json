@@ -1,0 +1,83 @@
+{
+ "id": "lake-quinault",
+ "name": "Lake Quinault",
+ "type": "lake",
+ "region": "Olympic Peninsula / Grays Harbor County",
+ "county": "Grays Harbor",
+ "enters": "Quinault River (Pacific Coast)",
+ "lat": 47.4753,
+ "lon": -123.86907,
+ "coords_url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1531495",
+ "species": [
+  "sockeye"
+ ],
+ "runs": [
+  {
+   "id": "lake-quinault-sockeye",
+   "species": "sockeye",
+   "name": "Quinault Blueback sockeye (tribal waters; salmon fishing prohibited)",
+   "units": [
+    "water:lake-quinault"
+   ],
+   "months": [
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "year_parity": "any",
+   "text": "Quinault Indian Nation's Salmon & River Fisheries page notes that Quinault sockeye ('Blueback') return in spring and hold in Lake Quinault for 3 to 10 months before moving upstream to spawn in the Upper Quinault River. QIN owns and manages the waters and bed of Lake Quinault, and QIN Lake Quinault sport fishing regulations prohibit fishing for and possession of all salmon in the lake; check QIN regulations for current season dates, permit requirements, and gear rules.",
+   "sources": [
+    {
+     "title": "Quinault Indian Nation: Salmon & River Fisheries (Blueback sockeye)",
+     "url": "https://www.quinaultindiannation.com/192/Salmon---River-Fisheries",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Quinault Indian Nation: Lake Quinault management",
+     "url": "https://www.quinaultindiannation.com/224/Lake-Quinault",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Quinault Indian Nation: Lake Quinault Boating and Sport Fish Regulations (PDF)",
+     "url": "https://www.quinaultindiannation.com/DocumentCenter/View/1491/Lake-Quinault-Boating-and-Sport-Fish-Regulation-PDF",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "The Quinault Indian Nation owns and manages the waters and bed of Lake Quinault. QIN Lake Quinault sport fishing regulations prohibit fishing for and possession of all salmon and require a QIN permit; check QIN regulations and WDFW rules before fishing.",
+ "rules_url": "https://www.quinaultindiannation.com/DocumentCenter/View/1491/Lake-Quinault-Boating-and-Sport-Fish-Regulation-PDF"
+}

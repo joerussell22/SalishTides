@@ -7,18 +7,99 @@
  "lat": null,
  "lon": null,
  "species": [
+  "chinook",
   "coho",
-  "trout",
-  "bass"
+  "rainbow-trout",
+  "bass",
+  "cutthroat",
+  "catfish"
  ],
  "runs": [
+  {
+   "id": "riffe-lake-chinook",
+   "species": "chinook",
+   "name": "Landlocked Chinook",
+   "months": [
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW's Riffe Lake page states Riffe provides good fishing for landlocked Chinook and coho under landlocked salmon rules (2026–27 pamphlet: year-round, landlocked salmon rules). WDFW 6fex-3r7d records 974,053 Chinook planted into Riffe Lake (2024–2026, latest Jan. 2026, Fallert Cr. & Kalama Falls hatcheries).",
+   "sources": [
+    {
+     "title": "WDFW: Riffe Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/riffe-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes Q–Z (Riffe Lake)",
+     "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:riffe-lake"
+   ]
+  },
   {
    "id": "riffe-lake-coho",
    "species": "coho",
    "name": "Landlocked coho",
-   "units": [
-    "water:riffe-lake"
-   ],
    "months": [
     {
      "m": 1,
@@ -54,8 +135,7 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
-   "text": "Landlocked hatchery coho (and some chinook). Landlocked salmon have their own rules: check WDFW. A guide service offers trips December–July and says coho are most active late winter into early summer, in roughly 45–55°F water.",
+   "text": "Landlocked hatchery coho (and some chinook). Landlocked salmon have their own rules: check WDFW. A guide service offers trips December–July and says coho are most active late winter into early summer, in roughly 45–55°F water. WDFW 6fex-3r7d records 303,624 coho planted into Riffe Lake (2024).",
    "sources": [
     {
      "title": "Miller's Sportfishing (Guidesly): Riffe Lake landlocked coho trip",
@@ -74,16 +154,29 @@
      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/riffe-lake",
      "kind": "agency",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes Q–Z (Riffe Lake)",
+     "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:riffe-lake"
    ]
   },
   {
-   "id": "riffe-lake-trout",
-   "species": "trout",
+   "id": "riffe-lake-rainbow-trout",
+   "species": "rainbow-trout",
    "name": "Triploid rainbows",
-   "units": [
-    "water:riffe-lake"
-   ],
    "months": [
     {
      "m": 5,
@@ -103,7 +196,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Northwest Fishing Reports (2020) says over 400,000 triploids were stocked and many anglers find them most active May–August.",
    "sources": [
     {
@@ -111,16 +203,23 @@
      "url": "https://northwestfishingreports.com/Articles/Details/948",
      "kind": "magazine",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Riffe Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/riffe-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:riffe-lake"
    ]
   },
   {
    "id": "riffe-lake-bass",
    "species": "bass",
    "name": "Smallmouth & largemouth bass",
-   "units": [
-    "water:riffe-lake"
-   ],
    "months": [
     {
      "m": 3,
@@ -160,7 +259,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
    "sources": [
     {
@@ -187,9 +285,117 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:riffe-lake"
+   ]
+  },
+  {
+   "id": "riffe-lake-cutthroat",
+   "species": "cutthroat",
+   "name": "Coastal cutthroat",
+   "months": [
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW 6fex-3r7d records 69,536 cutthroat stocked into Riffe Lake (2024–2026, latest Oct. 2026, Cowlitz Trout & Mossyrock hatcheries). WDFW states coastal cutthroat fishing is best in spring and fall.",
+   "sources": [
+    {
+     "title": "WDFW: Riffe Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/riffe-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:riffe-lake"
+   ]
+  },
+  {
+   "id": "riffe-lake-catfish",
+   "species": "catfish",
+   "name": "Brown bullhead (catfish)",
+   "months": [
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW's Riffe Lake page notes brown bullheads are present alongside warmwater panfish; warm-month presence shown conservatively without an agency-stated peak month.",
+   "sources": [
+    {
+     "title": "WDFW: Riffe Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/riffe-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:riffe-lake"
    ]
   }
  ],
  "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. WDFW says there are no kokanee in Riffe.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z"
 }

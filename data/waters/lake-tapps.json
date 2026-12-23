@@ -1,0 +1,229 @@
+{
+ "id": "lake-tapps",
+ "name": "Lake Tapps",
+ "type": "lake",
+ "region": "South Sound / Pierce County",
+ "county": "Pierce",
+ "enters": null,
+ "lat": 47.21446,
+ "lon": -122.16943,
+ "coords_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D23714&outFields=*&f=html",
+ "species": [
+  "tiger-muskie",
+  "rainbow-trout",
+  "bass",
+  "perch"
+ ],
+ "runs": [
+  {
+   "id": "lake-tapps-tiger-muskie",
+   "species": "tiger-muskie",
+   "name": "Tiger muskie",
+   "months": [
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW's Lake Tapps page highlights very good tiger muskie opportunities; WDFW 6fex-3r7d records 3,901 tiger muskie stocked by Meseberg Hatchery (2024–2026, latest May 2026). Warm-season presence shown conservatively without a single peak month.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Tapps (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-tapps",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-tapps"
+   ]
+  },
+  {
+   "id": "lake-tapps-rainbow-trout",
+   "species": "rainbow-trout",
+   "name": "Rainbow trout",
+   "months": [
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW 6fex-3r7d records 194,683 rainbow trout stocked into Lake Tapps by Puyallup Hatchery (2024–2026, latest Aug. 2026). WDFW states rainbow fishing is generally best in spring through June and again in fall.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Tapps (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-tapps",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-tapps"
+   ]
+  },
+  {
+   "id": "lake-tapps-bass",
+   "species": "bass",
+   "name": "Smallmouth & largemouth bass",
+   "months": [
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW's Lake Tapps page notes very good largemouth and smallmouth bass fishing. Smallmouth become active near 55–60°F in May and spawn late May–June.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Tapps (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-tapps",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Smallmouth bass (species profile)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Largemouth bass (species profile)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-tapps"
+   ]
+  },
+  {
+   "id": "lake-tapps-perch",
+   "species": "perch",
+   "name": "Yellow perch",
+   "months": [
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Warmwater Enhancement Program surveys document yellow perch in Lake Tapps; best fishing is typically summer after April–May spawning.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Tapps (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-tapps",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-tapps"
+   ]
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. Lake levels and special rules (including intake canal boundaries) apply: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z"
+}

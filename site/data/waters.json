@@ -1,10 +1,10 @@
 {
- "generated_utc": "2026-12-23T17:11:45Z",
+ "generated_utc": "2026-12-23T17:59:26Z",
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
  "rules_url": "https://wdfw.wa.gov/fishing/regulations",
  "coords_note": "Map positions only from official sources: WDFW FishWA lake points (lakes) and USGS GNIS river mouths (rivers). Waters without one are listed only.",
- "count": 53,
- "run_count": 231,
+ "count": 59,
+ "run_count": 263,
  "waters": [
   {
    "id": "lake-wenatchee",
@@ -12,14 +12,11 @@
    "type": "lake",
    "region": "Central Cascades / Chelan County",
    "enters": null,
-   "lat": 47.82267,
-   "lon": -120.77777,
+   "lat": 47.82269,
+   "lon": -120.7774,
    "coords": {
-    "source": "WDFW FishWA Lowland Lakes",
-    "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D12443&outFields=%2A&f=html",
-    "matched": "Wenatchee Lake (Chelan County)",
-    "point": "lake point",
-    "as_of": "2026-12-23"
+    "source": "data/waters/lake-wenatchee.json",
+    "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1527903"
    },
    "species": [
     "sockeye"
@@ -63,12 +60,18 @@
        "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/lake-wenatchee-sockeye-fishery-season-close-end-labor-day-2014",
        "kind": "agency",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW 2026–27 Sport Fishing Rules: Eastside Lakes Q–Z (Lake Wenatchee)",
+       "url": "https://www.eregulations.com/washington/fishing/eastside-lakes-special-rules-q-z",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
      ]
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. In past sockeye fisheries WDFW required release of bull trout, steelhead and chinook (2008 rules): check current rules.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://www.eregulations.com/washington/fishing/eastside-lakes-special-rules-q-z"
   },
   {
    "id": "skykomish-river",
@@ -820,6 +823,596 @@
    "rules_url": "https://wdfw.wa.gov/fishing/regulations"
   },
   {
+   "id": "moses-lake",
+   "name": "Moses Lake",
+   "type": "lake",
+   "region": "Columbia Basin / Grant County",
+   "enters": null,
+   "lat": 47.18456,
+   "lon": -119.35898,
+   "coords": {
+    "source": "data/waters/moses-lake.json",
+    "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D23863&outFields=*&f=html"
+   },
+   "species": [
+    "walleye",
+    "rainbow-trout",
+    "bass",
+    "perch"
+   ],
+   "runs": [
+    {
+     "id": "moses-lake-walleye",
+     "species": "walleye",
+     "name": "Walleye",
+     "units": [
+      "water:moses-lake"
+     ],
+     "months": [
+      {
+       "m": 1,
+       "s": 1
+      },
+      {
+       "m": 2,
+       "s": 1
+      },
+      {
+       "m": 3,
+       "s": 3
+      },
+      {
+       "m": 4,
+       "s": 3
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      },
+      {
+       "m": 11,
+       "s": 2
+      },
+      {
+       "m": 12,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW annual Fall Walleye Index Netting (FWIN) surveys show high walleye abundance in Moses Lake; WDFW highlights April shore fishing at the Alder Street Fill alongside spring/summer peaks.",
+     "sources": [
+      {
+       "title": "WDFW: Moses Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "moses-lake-rainbow-trout",
+     "species": "rainbow-trout",
+     "name": "Rainbow trout",
+     "units": [
+      "water:moses-lake"
+     ],
+     "months": [
+      {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 3
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 1
+      },
+      {
+       "m": 8,
+       "s": 1
+      },
+      {
+       "m": 10,
+       "s": 2
+      },
+      {
+       "m": 11,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW 6fex-3r7d records 56,016 rainbow trout stocked into Moses Lake by Columbia Basin Hatchery and Grant County Conservation District (2024–2026, latest June 2026).",
+     "sources": [
+      {
+       "title": "WDFW: Moses Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "moses-lake-bass",
+     "species": "bass",
+     "name": "Smallmouth bass",
+     "units": [
+      "water:moses-lake"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW fish surveys indicate high smallmouth bass abundance in Moses Lake; smallmouth become active near 55–60°F in May and spawn late May–June.",
+     "sources": [
+      {
+       "title": "WDFW: Moses Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Smallmouth bass (species profile)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "moses-lake-perch",
+     "species": "perch",
+     "name": "Yellow perch",
+     "units": [
+      "water:moses-lake"
+     ],
+     "months": [
+      {
+       "m": 1,
+       "s": 3
+      },
+      {
+       "m": 2,
+       "s": 2
+      },
+      {
+       "m": 3,
+       "s": 1
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 3
+      },
+      {
+       "m": 11,
+       "s": 3
+      },
+      {
+       "m": 12,
+       "s": 3
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW's Moses Lake page states that yellow perch fishing is usually very good during the fall through winter (including winter ice fishing when safe ice forms). Check WDFW Eastside Lakes Special Rules.",
+     "sources": [
+      {
+       "title": "WDFW: Moses Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    }
+   ],
+   "note": "A run or bite being listed doesn't mean fishing is open. Check current WDFW regulations before fishing.",
+   "rules_url": "https://www.eregulations.com/washington/fishing/eastside-lakes-special-rules-g-p"
+  },
+  {
+   "id": "potholes-reservoir",
+   "name": "Potholes Reservoir",
+   "type": "lake",
+   "region": "Columbia Basin / Grant County",
+   "enters": null,
+   "lat": 46.99641,
+   "lon": -119.29831,
+   "coords": {
+    "source": "data/waters/potholes-reservoir.json",
+    "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D25729&outFields=*&f=html"
+   },
+   "species": [
+    "walleye",
+    "catfish",
+    "rainbow-trout",
+    "bass",
+    "perch"
+   ],
+   "runs": [
+    {
+     "id": "potholes-reservoir-walleye",
+     "species": "walleye",
+     "name": "Walleye",
+     "units": [
+      "water:potholes-reservoir"
+     ],
+     "months": [
+      {
+       "m": 1,
+       "s": 1
+      },
+      {
+       "m": 2,
+       "s": 1
+      },
+      {
+       "m": 3,
+       "s": 3
+      },
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      },
+      {
+       "m": 11,
+       "s": 2
+      },
+      {
+       "m": 12,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW conducts annual Fall Walleye Index Netting (FWIN) surveys on Potholes Reservoir and notes walleye peak before and after the April spawn, with excellent summer fishing and a fall uptick.",
+     "sources": [
+      {
+       "title": "WDFW: Potholes Reservoir (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/potholes-reservoir",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "potholes-reservoir-catfish",
+     "species": "catfish",
+     "name": "Channel catfish",
+     "units": [
+      "water:potholes-reservoir"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW 6fex-3r7d records 5,950 channel catfish stocked into Potholes Reservoir by Columbia Basin Hatchery (2024–2026, latest June 2026). Check WDFW statewide channel catfish regulations.",
+     "sources": [
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Channel catfish (species profile)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/ictalurus-punctatus",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Potholes Reservoir (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/potholes-reservoir",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "potholes-reservoir-rainbow-trout",
+     "species": "rainbow-trout",
+     "name": "Rainbow trout (net-pen & hatchery)",
+     "units": [
+      "water:potholes-reservoir"
+     ],
+     "months": [
+      {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 3
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 1
+      },
+      {
+       "m": 8,
+       "s": 1
+      },
+      {
+       "m": 10,
+       "s": 2
+      },
+      {
+       "m": 11,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW and MarDon Resort operate a cooperative net-pen program releasing sub-catchable rainbows, and WDFW 6fex-3r7d records 270,127 rainbow trout stocked by Columbia Basin Hatchery (2024–2026, latest Oct. 2026).",
+     "sources": [
+      {
+       "title": "WDFW: Potholes Reservoir (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/potholes-reservoir",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "potholes-reservoir-bass",
+     "species": "bass",
+     "name": "Smallmouth & largemouth bass",
+     "units": [
+      "water:potholes-reservoir"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW's Potholes Reservoir page lists smallmouth and largemouth bass as primary target species; smallmouth become active near 55–60°F in May and spawn late May–June.",
+     "sources": [
+      {
+       "title": "WDFW: Potholes Reservoir (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/potholes-reservoir",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Smallmouth bass (species profile)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species profile)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "potholes-reservoir-perch",
+     "species": "perch",
+     "name": "Yellow perch",
+     "units": [
+      "water:potholes-reservoir"
+     ],
+     "months": [
+      {
+       "m": 1,
+       "s": 1
+      },
+      {
+       "m": 2,
+       "s": 1
+      },
+      {
+       "m": 3,
+       "s": 1
+      },
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 1
+      },
+      {
+       "m": 11,
+       "s": 1
+      },
+      {
+       "m": 12,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW's Potholes Reservoir page states yellow perch can be caught year-round, peaking in summer after April–May spawning.",
+     "sources": [
+      {
+       "title": "WDFW: Potholes Reservoir (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/potholes-reservoir",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    }
+   ],
+   "note": "A run or bite being listed doesn't mean fishing is open. Check WDFW regulations for North Potholes Reserve Pond seasonal closures.",
+   "rules_url": "https://www.eregulations.com/washington/fishing/eastside-lakes-special-rules-g-p"
+  },
+  {
    "id": "klickitat-river",
    "name": "Klickitat River",
    "type": "river",
@@ -1254,9 +1847,12 @@
    "type": "lake",
    "region": "Columbia Gorge",
    "enters": "Columbia River (Bonneville Pool)",
-   "lat": null,
-   "lon": null,
-   "coords": null,
+   "lat": 45.71339,
+   "lon": -121.63638,
+   "coords": {
+    "source": "data/waters/drano-lake.json",
+    "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1504537"
+   },
    "species": [
     "chinook",
     "steelhead",
@@ -1309,6 +1905,12 @@
        "url": "https://www.cbr.washington.edu/node/2089",
        "kind": "agency",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes A–E (Drano Lake)",
+       "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-a-e",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
      ]
     },
@@ -1352,6 +1954,12 @@
       {
        "title": "ODFW/WDFW: 2026 Joint Staff Report - fall Chinook, coho, chum, summer steelhead",
        "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes A–E (Drano Lake)",
+       "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-a-e",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -1399,6 +2007,12 @@
        "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
        "kind": "agency",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes A–E (Drano Lake)",
+       "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-a-e",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
      ]
     },
@@ -1434,12 +2048,18 @@
        "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
        "kind": "agency",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes A–E (Drano Lake)",
+       "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-a-e",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
      ]
     }
    ],
    "note": "Drano Lake is a backwater bay at the mouth of the Little White Salmon River. A run being present doesn't mean fishing is open: check WDFW.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-a-e"
   },
   {
    "id": "lake-sammamish",
@@ -1459,7 +2079,7 @@
    "species": [
     "chinook",
     "coho",
-    "trout",
+    "cutthroat",
     "bass",
     "perch"
    ],
@@ -1541,13 +2161,19 @@
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-sammamish",
        "kind": "agency",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
      ]
     },
     {
-     "id": "lake-sammamish-trout",
-     "species": "trout",
-     "name": "Cutthroat",
+     "id": "lake-sammamish-cutthroat",
+     "species": "cutthroat",
+     "name": "Coastal cutthroat",
      "units": [
       "water:lake-sammamish"
      ],
@@ -1759,7 +2385,7 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. Sammamish kokanee are a protected native run: check WDFW rules.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z"
   },
   {
    "id": "banks-lake",
@@ -1781,7 +2407,7 @@
     "bass",
     "perch",
     "kokanee",
-    "trout"
+    "rainbow-trout"
    ],
    "runs": [
     {
@@ -2047,8 +2673,8 @@
      ]
     },
     {
-     "id": "banks-lake-trout",
-     "species": "trout",
+     "id": "banks-lake-rainbow-trout",
+     "species": "rainbow-trout",
      "name": "Rainbow trout",
      "units": [
       "water:banks-lake"
@@ -2089,11 +2715,17 @@
      ],
      "odd_years_only": false,
      "year_parity": "any",
-     "text": "WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools.",
+     "text": "WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools. WDFW 6fex-3r7d records 602,960 rainbow trout stocked in Banks Lake (2024–2026, latest Oct. 2026).",
      "sources": [
       {
        "title": "WDFW: Banks Lake (lake page)",
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/banks-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -2101,7 +2733,7 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. WDFW says lake whitefish peak in summer and again in early–mid December when they spawn along shore.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://www.eregulations.com/washington/fishing/eastside-lakes-special-rules-a-f"
   },
   {
    "id": "chehalis-river",
@@ -3696,7 +4328,8 @@
    },
    "species": [
     "kokanee",
-    "trout"
+    "cutthroat",
+    "bass"
    ],
    "runs": [
     {
@@ -3749,9 +4382,9 @@
      ]
     },
     {
-     "id": "lake-cushman-trout",
-     "species": "trout",
-     "name": "Cutthroat",
+     "id": "lake-cushman-cutthroat",
+     "species": "cutthroat",
+     "name": "Coastal cutthroat",
      "units": [
       "water:lake-cushman"
      ],
@@ -3816,10 +4449,71 @@
        "as_of": "2026-12-23"
       }
      ]
+    },
+    {
+     "id": "lake-cushman-bass",
+     "species": "bass",
+     "name": "Smallmouth & largemouth bass",
+     "units": [
+      "water:lake-cushman"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "2026–27 WDFW special rules list year-round smallmouth and largemouth bass seasons on Lake Cushman. WDFW notes smallmouth become active near 55–60°F in May and spawn late May–June.",
+     "sources": [
+      {
+       "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes A–E (Lake Cushman)",
+       "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-a-e",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Smallmouth bass (species profile)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species profile)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
     }
    ],
-   "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "note": "A run or bite being listed doesn't mean fishing is open. Tacoma Power and the Skokomish Indian Tribe operate salmon reintroduction facilities (including a floating juvenile fish collector) at Lake Cushman, and WDFW Westside Lakes Special Rules prohibit fishing for or retention of salmon in Lake Cushman; check WDFW rules.",
+   "rules_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-a-e"
   },
   {
    "id": "chico-creek",
@@ -5222,7 +5916,7 @@
    "species": [
     "sockeye",
     "kokanee",
-    "trout"
+    "rainbow-trout"
    ],
    "runs": [
     {
@@ -5244,7 +5938,7 @@
      ],
      "odd_years_only": false,
      "year_parity": "any",
-     "text": "Baker River sockeye are trapped and trucked into the lake. Mack's Lure says July and August are when the action heats up. In 2023 WDFW opened July 8–Aug 31 after record early returns. WDFW says timing and length vary with in-season abundance, so check the Baker River count.",
+     "text": "WDFW's fish stocking dataset (6fex-3r7d) records 24,705,409 Baker Lake Hatchery sockeye fry/smolts planted across 2024–2026. Adult sockeye trapped at Baker River are trucked above Upper Baker Dam into the reservoir, supporting a popular mid-July through August boat fishery. Season dates and daily limits vary by return size — check WDFW Westside Lakes Special Rules and emergency rules.",
      "sources": [
       {
        "title": "WDFW news release (2023): Baker Lake sockeye fishery opens July 8",
@@ -5267,6 +5961,18 @@
       {
        "title": "WDFW: Baker Lake (lake page)",
        "url": "https://wdfw.wa.gov/fishing/locations/high-lakes/baker-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes A–E (Baker Lake)",
+       "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-a-e",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -5322,8 +6028,8 @@
      ]
     },
     {
-     "id": "baker-lake-trout",
-     "species": "trout",
+     "id": "baker-lake-rainbow-trout",
+     "species": "rainbow-trout",
      "name": "Rainbow trout",
      "units": [
       "water:baker-lake"
@@ -5376,7 +6082,7 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-a-e"
   },
   {
    "id": "lake-shannon",
@@ -5395,7 +6101,7 @@
    },
    "species": [
     "kokanee",
-    "trout"
+    "cutthroat"
    ],
    "runs": [
     {
@@ -5450,13 +6156,19 @@
        "url": "https://northwestfishingreports.com/Articles/Details/220",
        "kind": "magazine",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
      ]
     },
     {
-     "id": "lake-shannon-trout",
-     "species": "trout",
-     "name": "Cutthroat",
+     "id": "lake-shannon-cutthroat",
+     "species": "cutthroat",
+     "name": "Coastal cutthroat",
      "units": [
       "water:lake-shannon"
      ],
@@ -5524,7 +6236,7 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z"
   },
   {
    "id": "lake-chelan",
@@ -5542,12 +6254,89 @@
     "as_of": "2026-12-23"
    },
    "species": [
+    "chinook",
     "lake-trout",
     "kokanee",
-    "trout",
+    "cutthroat",
+    "rainbow-trout",
     "bass"
    ],
    "runs": [
+    {
+     "id": "lake-chelan-chinook",
+     "species": "chinook",
+     "name": "Landlocked Chinook",
+     "units": [
+      "water:lake-chelan"
+     ],
+     "months": [
+      {
+       "m": 1,
+       "s": 1
+      },
+      {
+       "m": 2,
+       "s": 1
+      },
+      {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 2
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      },
+      {
+       "m": 11,
+       "s": 2
+      },
+      {
+       "m": 12,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW lists Lake Chelan as a premier Washington landlocked Chinook fishery, with fish found deep in the lower basin in winter/spring and moving up-lake as summer progresses. Check WDFW Eastside Lakes Special Rules for current Lake Chelan salmon seasons, size rules, daily limits, and catch record card requirements.",
+     "sources": [
+      {
+       "title": "WDFW 2026–27 Sport Fishing Rules: Eastside Lakes A–F (Lake Chelan)",
+       "url": "https://www.eregulations.com/washington/fishing/eastside-lakes-special-rules-a-f",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Lake Chelan (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-chelan",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
     {
      "id": "lake-chelan-lake-trout",
      "species": "lake-trout",
@@ -5685,9 +6474,66 @@
      ]
     },
     {
-     "id": "lake-chelan-trout",
-     "species": "trout",
-     "name": "Rainbow & cutthroat",
+     "id": "lake-chelan-cutthroat",
+     "species": "cutthroat",
+     "name": "Westslope cutthroat",
+     "units": [
+      "water:lake-chelan"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW's fish stocking dataset (6fex-3r7d) records 262,907 westslope cutthroat trout planted in Lake Chelan across 2024–2026 (Chelan Hatchery). Cutthroat cruise shorelines in spring and fall; check WDFW Eastside Lakes Special Rules for current selective gear and wild-cutthroat release requirements.",
+     "sources": [
+      {
+       "title": "WDFW: Lake Chelan (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-chelan",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW 2026–27 Sport Fishing Rules: Eastside Lakes A–F (Lake Chelan)",
+       "url": "https://www.eregulations.com/washington/fishing/eastside-lakes-special-rules-a-f",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "lake-chelan-rainbow-trout",
+     "species": "rainbow-trout",
+     "name": "Rainbow trout",
      "units": [
       "water:lake-chelan"
      ],
@@ -5717,6 +6563,10 @@
        "s": 1
       },
       {
+       "m": 9,
+       "s": 2
+      },
+      {
        "m": 10,
        "s": 2
       },
@@ -5727,11 +6577,17 @@
      ],
      "odd_years_only": false,
      "year_parity": "any",
-     "text": "WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools. WDFW says catchable cutthroat are planted (stocked) in June and July.",
+     "text": "WDFW 6fex-3r7d records 29,260 rainbow trout stocked into Lake Chelan by Chelan PUD Hatchery (2024–2026, latest Oct. 2026). WDFW notes rainbow fishing is generally best in spring through June and again in fall as water cools.",
      "sources": [
       {
        "title": "WDFW: Lake Chelan (lake page)",
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-chelan",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -5814,7 +6670,7 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. WDFW says a few landlocked chinook are caught while fishing for mackinaw and kokanee.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://www.eregulations.com/washington/fishing/eastside-lakes-special-rules-a-f"
   },
   {
    "id": "hoh-river",
@@ -8592,9 +9448,10 @@
    "coords": null,
    "species": [
     "walleye",
-    "trout",
+    "rainbow-trout",
     "kokanee",
-    "bass"
+    "bass",
+    "chinook"
    ],
    "runs": [
     {
@@ -8673,8 +9530,8 @@
      ]
     },
     {
-     "id": "lake-roosevelt-trout",
-     "species": "trout",
+     "id": "lake-roosevelt-rainbow-trout",
+     "species": "rainbow-trout",
      "name": "Rainbow trout (net-pen triploids)",
      "units": [
       "water:lake-roosevelt"
@@ -8731,11 +9588,17 @@
      ],
      "odd_years_only": false,
      "year_parity": "any",
-     "text": "Stocked: WDFW says co-op net pens put about 750,000 triploid catchables in the lake each year. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools.",
+     "text": "Stocked: WDFW says co-op net pens put about 750,000 triploid catchables in the lake each year. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools. WDFW 6fex-3r7d records over 1.19M net-pen and hatchery rainbow trout released (2024–2026, latest June 2026).",
      "sources": [
       {
        "title": "WDFW: Franklin Roosevelt Lake (lake page)",
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/franklin-roosevelt-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -8864,10 +9727,259 @@
        "as_of": "2026-12-23"
       }
      ]
+    },
+    {
+     "id": "lake-roosevelt-chinook",
+     "species": "chinook",
+     "name": "Landlocked Chinook",
+     "units": [
+      "water:lake-roosevelt"
+     ],
+     "months": [
+      {
+       "m": 1,
+       "s": 1
+      },
+      {
+       "m": 2,
+       "s": 1
+      },
+      {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 2
+      },
+      {
+       "m": 7,
+       "s": 1
+      },
+      {
+       "m": 8,
+       "s": 1
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      },
+      {
+       "m": 11,
+       "s": 2
+      },
+      {
+       "m": 12,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW 6fex-3r7d records 59,847 Chinook released into Lake Roosevelt (including Kettle Falls net pens) by Sherman Creek Hatchery (2024). Check 2026–27 WDFW Eastside Lakes special rules for Lake Roosevelt salmon regulations.",
+     "sources": [
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW 2026–27 Sport Fishing Rules: Eastside Lakes Q–Z (Lake Roosevelt)",
+       "url": "https://www.eregulations.com/washington/fishing/eastside-lakes-special-rules-q-z",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. WDFW says white sturgeon harvest is open only by emergency rule, so there are no fixed months.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://www.eregulations.com/washington/fishing/eastside-lakes-special-rules-q-z"
+  },
+  {
+   "id": "lake-ozette",
+   "name": "Lake Ozette",
+   "type": "lake",
+   "region": "Olympic Peninsula / Clallam County",
+   "enters": "Ozette River (Pacific Coast)",
+   "lat": 48.09474,
+   "lon": -124.63722,
+   "coords": {
+    "source": "data/waters/lake-ozette.json",
+    "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1531490"
+   },
+   "species": [
+    "sockeye"
+   ],
+   "runs": [
+    {
+     "id": "lake-ozette-sockeye",
+     "species": "sockeye",
+     "name": "Lake Ozette sockeye (ESA Threatened; catch-and-release)",
+     "units": [
+      "water:lake-ozette"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 1
+      },
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 1
+      },
+      {
+       "m": 9,
+       "s": 1
+      },
+      {
+       "m": 10,
+       "s": 2
+      },
+      {
+       "m": 11,
+       "s": 2
+      },
+      {
+       "m": 12,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "NOAA Fisheries listed the Lake Ozette sockeye salmon ESU as Threatened under the ESA on March 25, 1999 (including naturally spawned fish and the Umbrella Creek/Big River Hatchery program). NOAA's Lake Ozette climate vulnerability report notes adults migrate up the Ozette River from April to mid-August and spawn from early October to early February on beaches and in tributaries. Olympic National Park fishing regulations list Lake Ozette (Zone A) as open seasonally for catch-and-release (release-all); check NPS and WDFW rules for current dates and gear rules.",
+     "sources": [
+      {
+       "title": "NOAA Fisheries: Lake Ozette Sockeye Salmon (ESA Threatened, March 25, 1999)",
+       "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/lake-ozette-sockeye-salmon",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "NOAA Fisheries: Lake Ozette Sockeye Salmon Climate Vulnerability Assessment (PDF)",
+       "url": "https://www.st.nmfs.noaa.gov/data-and-tools/Salmon_CVA/pdf/Salmon_CVA_Name_Lake_Ozette_sockeye.pdf",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "NPS Olympic National Park: Fishing Regulations (Zone A — Lake Ozette catch-and-release)",
+       "url": "https://www.nps.gov/olym/planyourvisit/fishing.htm",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    }
+   ],
+   "note": "Lake Ozette sockeye are ESA-listed Threatened (NOAA Fisheries). Olympic National Park lists Lake Ozette (Zone A) as seasonal catch-and-release only (release all); check NPS Olympic National Park fishing regulations and WDFW rules before fishing.",
+   "rules_url": "https://www.nps.gov/olym/planyourvisit/fishing.htm"
+  },
+  {
+   "id": "lake-quinault",
+   "name": "Lake Quinault",
+   "type": "lake",
+   "region": "Olympic Peninsula / Grays Harbor County",
+   "enters": "Quinault River (Pacific Coast)",
+   "lat": 47.4753,
+   "lon": -123.86907,
+   "coords": {
+    "source": "data/waters/lake-quinault.json",
+    "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1531495"
+   },
+   "species": [
+    "sockeye"
+   ],
+   "runs": [
+    {
+     "id": "lake-quinault-sockeye",
+     "species": "sockeye",
+     "name": "Quinault Blueback sockeye (tribal waters; salmon fishing prohibited)",
+     "units": [
+      "water:lake-quinault"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      },
+      {
+       "m": 11,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "Quinault Indian Nation's Salmon & River Fisheries page notes that Quinault sockeye ('Blueback') return in spring and hold in Lake Quinault for 3 to 10 months before moving upstream to spawn in the Upper Quinault River. QIN owns and manages the waters and bed of Lake Quinault, and QIN Lake Quinault sport fishing regulations prohibit fishing for and possession of all salmon in the lake; check QIN regulations for current season dates, permit requirements, and gear rules.",
+     "sources": [
+      {
+       "title": "Quinault Indian Nation: Salmon & River Fisheries (Blueback sockeye)",
+       "url": "https://www.quinaultindiannation.com/192/Salmon---River-Fisheries",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "Quinault Indian Nation: Lake Quinault management",
+       "url": "https://www.quinaultindiannation.com/224/Lake-Quinault",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "Quinault Indian Nation: Lake Quinault Boating and Sport Fish Regulations (PDF)",
+       "url": "https://www.quinaultindiannation.com/DocumentCenter/View/1491/Lake-Quinault-Boating-and-Sport-Fish-Regulation-PDF",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    }
+   ],
+   "note": "The Quinault Indian Nation owns and manages the waters and bed of Lake Quinault. QIN Lake Quinault sport fishing regulations prohibit fishing for and possession of all salmon and require a QIN permit; check QIN regulations and WDFW rules before fishing.",
+   "rules_url": "https://www.quinaultindiannation.com/DocumentCenter/View/1491/Lake-Quinault-Boating-and-Sport-Fish-Regulation-PDF"
   },
   {
    "id": "cedar-river",
@@ -9404,6 +10516,394 @@
    "rules_url": "https://wdfw.wa.gov/fishing/regulations"
   },
   {
+   "id": "lake-union-ship-canal",
+   "name": "Lake Union & Ship Canal",
+   "type": "lake",
+   "region": "Seattle / King County",
+   "enters": "Puget Sound (Ballard Locks / Shilshole Bay)",
+   "lat": 47.64655,
+   "lon": -122.34334,
+   "coords": {
+    "source": "data/waters/lake-union-ship-canal.json",
+    "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D15353&outFields=*&f=html"
+   },
+   "species": [
+    "sockeye",
+    "chinook",
+    "coho",
+    "cutthroat",
+    "bass",
+    "catfish",
+    "perch"
+   ],
+   "runs": [
+    {
+     "id": "lake-union-ship-canal-sockeye",
+     "species": "sockeye",
+     "name": "Migratory sockeye (via Ballard Locks)",
+     "units": [
+      "water:lake-union-ship-canal",
+      "water:lake-washington#ship-canal"
+     ],
+     "months": [
+      {
+       "m": 6,
+       "s": 2
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "Lake Washington sockeye migrate through the Ballard Locks and Lake Washington Ship Canal into Lake Union in June–July. WDFW and the Muckleshoot Indian Tribe publish daily Ballard Locks counts; waters west of a line 400' east of the Locks are closed year-round and salmon openings depend on in-season abundance.",
+     "sources": [
+      {
+       "title": "WDFW: Lake Washington salmon counts (Ballard Locks, since 1972)",
+       "url": "https://wdfw.wa.gov/fishing/reports/counts/lake-washington",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Lake Union (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-union",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes Q–Z (Lake Washington Ship Canal)",
+       "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "lake-union-ship-canal-chinook",
+     "species": "chinook",
+     "name": "Migratory Chinook (via Ballard Locks)",
+     "units": [
+      "water:lake-union-ship-canal",
+      "water:lake-washington#ship-canal"
+     ],
+     "months": [
+      {
+       "m": 7,
+       "s": 1
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "Lake Washington basin Chinook pass through Ballard Locks and the Ship Canal from late July through September per WDFW Ballard Locks counts. Check WDFW Ship Canal special rules and closed-waters boundaries before fishing.",
+     "sources": [
+      {
+       "title": "WDFW: Lake Washington salmon counts (Ballard Locks, since 1972)",
+       "url": "https://wdfw.wa.gov/fishing/reports/counts/lake-washington",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Lake Union (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-union",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes Q–Z (Lake Washington Ship Canal)",
+       "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "lake-union-ship-canal-coho",
+     "species": "coho",
+     "name": "Migratory coho (via Ballard Locks)",
+     "units": [
+      "water:lake-union-ship-canal",
+      "water:lake-washington#ship-canal"
+     ],
+     "months": [
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 3
+      },
+      {
+       "m": 11,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW Ballard Locks coho counts typically run early September into October as coho move through the Ship Canal and Lake Union toward Lake Washington tributaries. Check current WDFW emergency rules.",
+     "sources": [
+      {
+       "title": "WDFW: Lake Washington salmon counts (Ballard Locks, since 1972)",
+       "url": "https://wdfw.wa.gov/fishing/reports/counts/lake-washington",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Lake Union (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-union",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes Q–Z (Lake Washington Ship Canal)",
+       "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "lake-union-ship-canal-cutthroat",
+     "species": "cutthroat",
+     "name": "Coastal cutthroat",
+     "units": [
+      "water:lake-union-ship-canal",
+      "water:lake-washington#ship-canal"
+     ],
+     "months": [
+      {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 3
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 3
+      },
+      {
+       "m": 11,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW's Lake Union page notes resident coastal cutthroat are present, with best fishing in spring and fall and a summer lull in July–August.",
+     "sources": [
+      {
+       "title": "WDFW: Lake Union (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-union",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "lake-union-ship-canal-bass",
+     "species": "bass",
+     "name": "Smallmouth & largemouth bass",
+     "units": [
+      "water:lake-union-ship-canal",
+      "water:lake-washington#ship-canal"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW's Lake Union page lists smallmouth and largemouth bass; smallmouth become active near 55–60°F in May and spawn late May–June.",
+     "sources": [
+      {
+       "title": "WDFW: Lake Union (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-union",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Smallmouth bass (species profile)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species profile)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "lake-union-ship-canal-catfish",
+     "species": "catfish",
+     "name": "Brown bullhead (catfish)",
+     "units": [
+      "water:lake-union-ship-canal",
+      "water:lake-washington#ship-canal"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 2
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW's Lake Union page lists brown bullhead present in Lake Union; warm-month presence shown conservatively without a single peak month.",
+     "sources": [
+      {
+       "title": "WDFW: Lake Union (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-union",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "lake-union-ship-canal-perch",
+     "species": "perch",
+     "name": "Yellow perch",
+     "units": [
+      "water:lake-union-ship-canal",
+      "water:lake-washington#ship-canal"
+     ],
+     "months": [
+      {
+       "m": 1,
+       "s": 1
+      },
+      {
+       "m": 2,
+       "s": 1
+      },
+      {
+       "m": 3,
+       "s": 1
+      },
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 1
+      },
+      {
+       "m": 11,
+       "s": 1
+      },
+      {
+       "m": 12,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW's Lake Union page notes yellow perch can be caught year-round, best in summer after April–May spawning.",
+     "sources": [
+      {
+       "title": "WDFW: Lake Union (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-union",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    }
+   ],
+   "note": "A run or bite being listed doesn't mean fishing is open. WDFW rules close waters west of a north-south line 400' east of the eastern end of the northern wing wall of Chittenden Locks; check WDFW Westside Lakes Special Rules and emergency rules.",
+   "rules_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z"
+  },
+  {
    "id": "lake-washington",
    "name": "Lake Washington",
    "type": "lake",
@@ -9422,9 +10922,10 @@
     "sockeye",
     "chinook",
     "coho",
-    "trout",
+    "cutthroat",
     "bass",
-    "perch"
+    "perch",
+    "kokanee"
    ],
    "runs": [
     {
@@ -9432,7 +10933,10 @@
      "species": "sockeye",
      "name": "Summer sockeye",
      "units": [
-      "water:lake-washington"
+      "water:lake-washington",
+      "water:lake-washington#north-of-520",
+      "water:lake-washington#south-of-520",
+      "water:lake-washington#ship-canal"
      ],
      "months": [
       {
@@ -9469,6 +10973,12 @@
        "url": "https://wdfw.wa.gov/node/82925",
        "kind": "agency",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Lake Washington salmon counts (Ballard Locks, since 1972)",
+       "url": "https://wdfw.wa.gov/fishing/reports/counts/lake-washington",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
      ]
     },
@@ -9477,7 +10987,10 @@
      "species": "chinook",
      "name": "Late-summer kings",
      "units": [
-      "water:lake-washington"
+      "water:lake-washington",
+      "water:lake-washington#north-of-520",
+      "water:lake-washington#south-of-520",
+      "water:lake-washington#ship-canal"
      ],
      "months": [
       {
@@ -9491,7 +11004,7 @@
      ],
      "odd_years_only": false,
      "year_parity": "any",
-     "text": "WDFW's 2000 release said most chinook don't reach the lake until mid-August. They pass through on the way to the Issaquah hatchery and Cedar River. Openings depend on in-season abundance.",
+     "text": "WDFW's 2000 release said most chinook don't reach the lake until mid-August. They pass through on the way to the Issaquah hatchery and Cedar River. Openings depend on in-season abundance. WDFW and the Muckleshoot Indian Tribe count Chinook at Ballard Locks late July–September.",
      "sources": [
       {
        "title": "WDFW news release (2000): Lake Washington sockeye fishing to open July Fourth",
@@ -9504,6 +11017,18 @@
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-washington",
        "kind": "agency",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Lake Washington salmon counts (Ballard Locks, since 1972)",
+       "url": "https://wdfw.wa.gov/fishing/reports/counts/lake-washington",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
      ]
     },
@@ -9512,7 +11037,10 @@
      "species": "coho",
      "name": "Fall coho",
      "units": [
-      "water:lake-washington"
+      "water:lake-washington",
+      "water:lake-washington#north-of-520",
+      "water:lake-washington#south-of-520",
+      "water:lake-washington#ship-canal"
      ],
      "months": [
       {
@@ -9530,7 +11058,7 @@
      ],
      "odd_years_only": false,
      "year_parity": "any",
-     "text": "Coho pass through the lake in fall. In 2021 WDFW opened the north lake for coho Sept 15–Nov 30. Openings depend on returns each year.",
+     "text": "Coho pass through the lake in fall. In 2021 WDFW opened the north lake for coho Sept 15–Nov 30. Openings depend on returns each year. Ballard Locks coho counts run early September into October; the 2026–27 WDFW pamphlet lists north of SR 520 opening Sept. 11 (verify current emergency rules before fishing). WDFW 6fex-3r7d also records 75,885 coho released in Lake Washington (2024–2026).",
      "sources": [
       {
        "title": "WDFW emergency rule (2021): Lake Washington and Lake Sammamish open for coho",
@@ -9543,13 +11071,31 @@
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-washington",
        "kind": "agency",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Lake Washington salmon counts (Ballard Locks, since 1972)",
+       "url": "https://wdfw.wa.gov/fishing/reports/counts/lake-washington",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes Q–Z (Lake Washington)",
+       "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
      ]
     },
     {
-     "id": "lake-washington-trout",
-     "species": "trout",
-     "name": "Cutthroat",
+     "id": "lake-washington-cutthroat",
+     "species": "cutthroat",
+     "name": "Coastal cutthroat",
      "units": [
       "water:lake-washington"
      ],
@@ -9764,10 +11310,65 @@
        "as_of": "2026-12-23"
       }
      ]
+    },
+    {
+     "id": "lake-washington-kokanee",
+     "species": "kokanee",
+     "name": "Kokanee",
+     "units": [
+      "water:lake-washington"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 3
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 2
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW's Lake Washington page states the kokanee fishery typically runs April–October (best in spring before fish move deeper in summer, with a fall uptick before tributary spawning in late October–early November). Check WDFW rules north/south of SR 520.",
+     "sources": [
+      {
+       "title": "WDFW: Lake Washington (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-washington",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes Q–Z (Lake Washington)",
+       "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z"
   },
   {
    "id": "lake-stevens",
@@ -9786,9 +11387,10 @@
    },
    "species": [
     "kokanee",
-    "trout",
+    "rainbow-trout",
     "bass",
-    "perch"
+    "perch",
+    "catfish"
    ],
    "runs": [
     {
@@ -9838,7 +11440,7 @@
      ],
      "odd_years_only": false,
      "year_parity": "any",
-     "text": "Stocked as fry. WDFW says the fishery typically lasts April–October and is best in spring, with good harvest especially May to August. On Northwest Fishing Reports' forum, anglers describe a late-winter/early-spring surface bite before the April/May fish show up (angler consensus).",
+     "text": "Stocked as fry. WDFW says the fishery typically lasts April–October and is best in spring, with good harvest especially May to August. On Northwest Fishing Reports' forum, anglers describe a late-winter/early-spring surface bite before the April/May fish show up (angler consensus). WDFW 6fex-3r7d records 525,000 kokanee planted by Chambers Creek Hatchery (2024–2026, latest Apr. 2026).",
      "sources": [
       {
        "title": "WDFW: Lake Stevens (lake page)",
@@ -9851,12 +11453,18 @@
        "url": "https://cdn.northwestfishingreports.com/Forum/viewtopic.php?p=226102",
        "kind": "forum",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
      ]
     },
     {
-     "id": "lake-stevens-trout",
-     "species": "trout",
+     "id": "lake-stevens-rainbow-trout",
+     "species": "rainbow-trout",
      "name": "Rainbow trout",
      "units": [
       "water:lake-stevens"
@@ -10050,10 +11658,57 @@
        "as_of": "2026-12-23"
       }
      ]
+    },
+    {
+     "id": "lake-stevens-catfish",
+     "species": "catfish",
+     "name": "Channel catfish",
+     "units": [
+      "water:lake-stevens"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 2
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW Westside Lakes Special Rules include a channel catfish fishery in Lake Stevens, with warmer late-spring through early-fall nights typically most active. Check WDFW Westside Lakes Special Rules for current seasons, size rules, and daily limits.",
+     "sources": [
+      {
+       "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes Q–Z (Lake Stevens)",
+       "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Channel catfish (species profile)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/ictalurus-punctatus",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z"
   },
   {
    "id": "deschutes-river",
@@ -10386,7 +12041,7 @@
    },
    "species": [
     "kokanee",
-    "trout",
+    "rainbow-trout",
     "bass",
     "perch"
    ],
@@ -10430,19 +12085,25 @@
      ],
      "odd_years_only": false,
      "year_parity": "any",
-     "text": "Stocked. WDFW says the kokanee fishery typically lasts April–October and is best in spring; in summer they go deep near the thermocline, with a slight fall uptick before adults leave to spawn in late October–early November.",
+     "text": "Stocked. WDFW says the kokanee fishery typically lasts April–October and is best in spring; in summer they go deep near the thermocline, with a slight fall uptick before adults leave to spawn in late October–early November. WDFW 6fex-3r7d records 1,553,579 kokanee planted in American Lake (2024–2026, latest Oct. 2026).",
      "sources": [
       {
        "title": "WDFW: American Lake (lake page)",
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/american-lake",
        "kind": "agency",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
      ]
     },
     {
-     "id": "american-lake-trout",
-     "species": "trout",
+     "id": "american-lake-rainbow-trout",
+     "species": "rainbow-trout",
      "name": "Rainbow trout",
      "units": [
       "water:american-lake"
@@ -10499,11 +12160,17 @@
      ],
      "odd_years_only": false,
      "year_parity": "any",
-     "text": "Stocked; WDFW says they can be caught year-round. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools.",
+     "text": "Stocked; WDFW says they can be caught year-round. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools. WDFW 6fex-3r7d records 84,046 rainbow trout stocked (2024–2026, latest Nov. 2026).",
      "sources": [
       {
        "title": "WDFW: American Lake (lake page)",
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/american-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -10658,6 +12325,237 @@
    "rules_url": "https://wdfw.wa.gov/fishing/regulations"
   },
   {
+   "id": "lake-tapps",
+   "name": "Lake Tapps",
+   "type": "lake",
+   "region": "South Sound / Pierce County",
+   "enters": null,
+   "lat": 47.21446,
+   "lon": -122.16943,
+   "coords": {
+    "source": "data/waters/lake-tapps.json",
+    "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D23714&outFields=*&f=html"
+   },
+   "species": [
+    "tiger-muskie",
+    "rainbow-trout",
+    "bass",
+    "perch"
+   ],
+   "runs": [
+    {
+     "id": "lake-tapps-tiger-muskie",
+     "species": "tiger-muskie",
+     "name": "Tiger muskie",
+     "units": [
+      "water:lake-tapps"
+     ],
+     "months": [
+      {
+       "m": 6,
+       "s": 2
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW's Lake Tapps page highlights very good tiger muskie opportunities; WDFW 6fex-3r7d records 3,901 tiger muskie stocked by Meseberg Hatchery (2024–2026, latest May 2026). Warm-season presence shown conservatively without a single peak month.",
+     "sources": [
+      {
+       "title": "WDFW: Lake Tapps (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-tapps",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "lake-tapps-rainbow-trout",
+     "species": "rainbow-trout",
+     "name": "Rainbow trout",
+     "units": [
+      "water:lake-tapps"
+     ],
+     "months": [
+      {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 3
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 1
+      },
+      {
+       "m": 8,
+       "s": 1
+      },
+      {
+       "m": 10,
+       "s": 2
+      },
+      {
+       "m": 11,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW 6fex-3r7d records 194,683 rainbow trout stocked into Lake Tapps by Puyallup Hatchery (2024–2026, latest Aug. 2026). WDFW states rainbow fishing is generally best in spring through June and again in fall.",
+     "sources": [
+      {
+       "title": "WDFW: Lake Tapps (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-tapps",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "lake-tapps-bass",
+     "species": "bass",
+     "name": "Smallmouth & largemouth bass",
+     "units": [
+      "water:lake-tapps"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW's Lake Tapps page notes very good largemouth and smallmouth bass fishing. Smallmouth become active near 55–60°F in May and spawn late May–June.",
+     "sources": [
+      {
+       "title": "WDFW: Lake Tapps (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-tapps",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Smallmouth bass (species profile)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species profile)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "lake-tapps-perch",
+     "species": "perch",
+     "name": "Yellow perch",
+     "units": [
+      "water:lake-tapps"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW Warmwater Enhancement Program surveys document yellow perch in Lake Tapps; best fishing is typically summer after April–May spawning.",
+     "sources": [
+      {
+       "title": "WDFW: Lake Tapps (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-tapps",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    }
+   ],
+   "note": "A run or bite being listed doesn't mean fishing is open. Lake levels and special rules (including intake canal boundaries) apply: check WDFW.",
+   "rules_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z"
+  },
+  {
    "id": "spanaway-lake",
    "name": "Spanaway Lake",
    "type": "lake",
@@ -10673,14 +12571,14 @@
     "as_of": "2026-12-23"
    },
    "species": [
-    "trout",
+    "rainbow-trout",
     "bass",
     "perch"
    ],
    "runs": [
     {
-     "id": "spanaway-lake-trout",
-     "species": "trout",
+     "id": "spanaway-lake-rainbow-trout",
+     "species": "rainbow-trout",
      "name": "Rainbow trout",
      "units": [
       "water:spanaway-lake"
@@ -10737,11 +12635,17 @@
      ],
      "odd_years_only": false,
      "year_parity": "any",
-     "text": "WDFW's lake page notes good harvest of stocked rainbows. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools.",
+     "text": "WDFW's lake page notes good harvest of stocked rainbows. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools. WDFW 6fex-3r7d records 45,097 rainbow trout stocked in Spanaway Lake (2024–2026, latest Mar. 2026).",
      "sources": [
       {
        "title": "WDFW: Spanaway Lake (lake page)",
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/spanaway-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -10884,7 +12788,7 @@
    },
    "species": [
     "tiger-muskie",
-    "trout",
+    "rainbow-trout",
     "bass"
    ],
    "runs": [
@@ -10915,7 +12819,7 @@
      ],
      "odd_years_only": false,
      "year_parity": "any",
-     "text": "Introduced in 1993. WDFW says the best tiger musky fishing is in the warmer months; Northwest Fishing Reports says most are caught then and tigers over 25 lb are possible. WDFW gives no months, so June–September are shown as the warm season without a single peak month. Consider releasing muskies.",
+     "text": "Introduced in 1993. WDFW says the best tiger musky fishing is in the warmer months; Northwest Fishing Reports says most are caught then and tigers over 25 lb are possible. WDFW gives no months, so June–September are shown as the warm season without a single peak month. Consider releasing muskies. WDFW 6fex-3r7d records 2,539 tiger muskie stocked by Meseberg Hatchery (2024–2026, latest May 2026).",
      "sources": [
       {
        "title": "WDFW: Mayfield Lake (lake page)",
@@ -10928,12 +12832,18 @@
        "url": "https://northwestfishingreports.com/Area/Details/7349",
        "kind": "magazine",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
      ]
     },
     {
-     "id": "mayfield-lake-trout",
-     "species": "trout",
+     "id": "mayfield-lake-rainbow-trout",
+     "species": "rainbow-trout",
      "name": "Rainbow trout",
      "units": [
       "water:mayfield-lake"
@@ -10974,11 +12884,17 @@
      ],
      "odd_years_only": false,
      "year_parity": "any",
-     "text": "WDFW says the lake is managed for (stocked) catchable rainbows. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools.",
+     "text": "WDFW says the lake is managed for (stocked) catchable rainbows. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools. WDFW 6fex-3r7d records 201,873 rainbow trout stocked (2024–2026, latest Aug. 2026).",
      "sources": [
       {
        "title": "WDFW: Mayfield Lake (lake page)",
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/mayfield-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -11055,7 +12971,7 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. WDFW says surplus hatchery coho and fall chinook may be placed in the lake.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-f-p"
   },
   {
    "id": "riffe-lake",
@@ -11073,11 +12989,95 @@
     "as_of": "2026-12-23"
    },
    "species": [
+    "chinook",
     "coho",
-    "trout",
-    "bass"
+    "rainbow-trout",
+    "bass",
+    "cutthroat",
+    "catfish"
    ],
    "runs": [
+    {
+     "id": "riffe-lake-chinook",
+     "species": "chinook",
+     "name": "Landlocked Chinook",
+     "units": [
+      "water:riffe-lake"
+     ],
+     "months": [
+      {
+       "m": 1,
+       "s": 2
+      },
+      {
+       "m": 2,
+       "s": 2
+      },
+      {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 2
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 1
+      },
+      {
+       "m": 9,
+       "s": 1
+      },
+      {
+       "m": 10,
+       "s": 2
+      },
+      {
+       "m": 11,
+       "s": 2
+      },
+      {
+       "m": 12,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW's Riffe Lake page states Riffe provides good fishing for landlocked Chinook and coho under landlocked salmon rules (2026–27 pamphlet: year-round, landlocked salmon rules). WDFW 6fex-3r7d records 974,053 Chinook planted into Riffe Lake (2024–2026, latest Jan. 2026, Fallert Cr. & Kalama Falls hatcheries).",
+     "sources": [
+      {
+       "title": "WDFW: Riffe Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/riffe-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes Q–Z (Riffe Lake)",
+       "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
     {
      "id": "riffe-lake-coho",
      "species": "coho",
@@ -11121,7 +13121,7 @@
      ],
      "odd_years_only": false,
      "year_parity": "any",
-     "text": "Landlocked hatchery coho (and some chinook). Landlocked salmon have their own rules: check WDFW. A guide service offers trips December–July and says coho are most active late winter into early summer, in roughly 45–55°F water.",
+     "text": "Landlocked hatchery coho (and some chinook). Landlocked salmon have their own rules: check WDFW. A guide service offers trips December–July and says coho are most active late winter into early summer, in roughly 45–55°F water. WDFW 6fex-3r7d records 303,624 coho planted into Riffe Lake (2024).",
      "sources": [
       {
        "title": "Miller's Sportfishing (Guidesly): Riffe Lake landlocked coho trip",
@@ -11140,12 +13140,24 @@
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/riffe-lake",
        "kind": "agency",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes Q–Z (Riffe Lake)",
+       "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
      ]
     },
     {
-     "id": "riffe-lake-trout",
-     "species": "trout",
+     "id": "riffe-lake-rainbow-trout",
+     "species": "rainbow-trout",
      "name": "Triploid rainbows",
      "units": [
       "water:riffe-lake"
@@ -11176,6 +13188,12 @@
        "title": "Northwest Fishing Reports (2020): Riffe Lake – landlocked salmon and triploids in one",
        "url": "https://northwestfishingreports.com/Articles/Details/948",
        "kind": "magazine",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Riffe Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/riffe-lake",
+       "kind": "agency",
        "as_of": "2026-12-23"
       }
      ]
@@ -11254,10 +13272,114 @@
        "as_of": "2026-12-23"
       }
      ]
+    },
+    {
+     "id": "riffe-lake-cutthroat",
+     "species": "cutthroat",
+     "name": "Coastal cutthroat",
+     "units": [
+      "water:riffe-lake"
+     ],
+     "months": [
+      {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 3
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 2
+      },
+      {
+       "m": 7,
+       "s": 1
+      },
+      {
+       "m": 8,
+       "s": 1
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 3
+      },
+      {
+       "m": 11,
+       "s": 3
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW 6fex-3r7d records 69,536 cutthroat stocked into Riffe Lake (2024–2026, latest Oct. 2026, Cowlitz Trout & Mossyrock hatcheries). WDFW states coastal cutthroat fishing is best in spring and fall.",
+     "sources": [
+      {
+       "title": "WDFW: Riffe Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/riffe-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "riffe-lake-catfish",
+     "species": "catfish",
+     "name": "Brown bullhead (catfish)",
+     "units": [
+      "water:riffe-lake"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 2
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW's Riffe Lake page notes brown bullheads are present alongside warmwater panfish; warm-month presence shown conservatively without an agency-stated peak month.",
+     "sources": [
+      {
+       "title": "WDFW: Riffe Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/riffe-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. WDFW says there are no kokanee in Riffe.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z"
   },
   {
    "id": "lake-merwin",
@@ -11276,7 +13398,8 @@
    },
    "species": [
     "kokanee",
-    "trout"
+    "rainbow-trout",
+    "tiger-muskie"
    ],
    "runs": [
     {
@@ -11330,7 +13453,7 @@
      ],
      "odd_years_only": false,
      "year_parity": "any",
-     "text": "WDFW says the fishery typically lasts April–October, best in spring. A kokanee guide site says April–July is best and May is usually the top month, best at first light (fishing often dies by 10–11 am), with some luck through winter.",
+     "text": "WDFW says the fishery typically lasts April–October, best in spring. A kokanee guide site says April–July is best and May is usually the top month, best at first light (fishing often dies by 10–11 am), with some luck through winter. WDFW 6fex-3r7d records 285,501 kokanee planted by Speelyai Hatchery (2024–2026, latest Dec. 2026).",
      "sources": [
       {
        "title": "WDFW: Lake Merwin (lake page)",
@@ -11343,12 +13466,18 @@
        "url": "https://kokanee.fish/lake-merwin-kokanee-fishing-guide-best-tactics-gear-seasonal-tips/",
        "kind": "guide",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
      ]
     },
     {
-     "id": "lake-merwin-trout",
-     "species": "trout",
+     "id": "lake-merwin-rainbow-trout",
+     "species": "rainbow-trout",
      "name": "Rainbow trout",
      "units": [
       "water:lake-merwin"
@@ -11396,12 +13525,61 @@
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-merwin",
        "kind": "agency",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ]
+    },
+    {
+     "id": "lake-merwin-tiger-muskie",
+     "species": "tiger-muskie",
+     "name": "Tiger muskie",
+     "units": [
+      "water:lake-merwin"
+     ],
+     "months": [
+      {
+       "m": 6,
+       "s": 2
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "year_parity": "any",
+     "text": "WDFW 6fex-3r7d records 4,758 tiger muskie stocked into Lake Merwin by Meseberg Hatchery (2024–2026, latest Apr. 2026). Warm-season presence shown conservatively without a single peak month; check WDFW minimum size rules.",
+     "sources": [
+      {
+       "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes F–P (Lake Merwin)",
+       "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-f-p",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
      ]
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. Tiger muskie were planted in 1995 (WDFW) and are a popular target, but we found no sourced best months for them here.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-f-p"
   },
   {
    "id": "dungeness-river",
@@ -12465,7 +14643,7 @@
    },
    "species": [
     "kokanee",
-    "trout"
+    "rainbow-trout"
    ],
    "runs": [
     {
@@ -12518,8 +14696,8 @@
      ]
     },
     {
-     "id": "rimrock-lake-trout",
-     "species": "trout",
+     "id": "rimrock-lake-rainbow-trout",
+     "species": "rainbow-trout",
      "name": "Rainbow trout",
      "units": [
       "water:rimrock-lake"
@@ -12572,7 +14750,7 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://www.eregulations.com/washington/fishing/eastside-lakes-special-rules-q-z"
   }
  ]
 }

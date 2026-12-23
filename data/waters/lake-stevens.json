@@ -8,18 +8,16 @@
  "lon": null,
  "species": [
   "kokanee",
-  "trout",
+  "rainbow-trout",
   "bass",
-  "perch"
+  "perch",
+  "catfish"
  ],
  "runs": [
   {
    "id": "lake-stevens-kokanee",
    "species": "kokanee",
    "name": "Kokanee",
-   "units": [
-    "water:lake-stevens"
-   ],
    "months": [
     {
      "m": 2,
@@ -59,8 +57,7 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
-   "text": "Stocked as fry. WDFW says the fishery typically lasts April–October and is best in spring, with good harvest especially May to August. On Northwest Fishing Reports' forum, anglers describe a late-winter/early-spring surface bite before the April/May fish show up (angler consensus).",
+   "text": "Stocked as fry. WDFW says the fishery typically lasts April–October and is best in spring, with good harvest especially May to August. On Northwest Fishing Reports' forum, anglers describe a late-winter/early-spring surface bite before the April/May fish show up (angler consensus). WDFW 6fex-3r7d records 525,000 kokanee planted by Chambers Creek Hatchery (2024–2026, latest Apr. 2026).",
    "sources": [
     {
      "title": "WDFW: Lake Stevens (lake page)",
@@ -73,16 +70,23 @@
      "url": "https://cdn.northwestfishingreports.com/Forum/viewtopic.php?p=226102",
      "kind": "forum",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-stevens"
    ]
   },
   {
-   "id": "lake-stevens-trout",
-   "species": "trout",
+   "id": "lake-stevens-rainbow-trout",
+   "species": "rainbow-trout",
    "name": "Rainbow trout",
-   "units": [
-    "water:lake-stevens"
-   ],
    "months": [
     {
      "m": 3,
@@ -118,7 +122,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "Stocked as fingerlings. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools.",
    "sources": [
     {
@@ -127,15 +130,16 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-stevens"
    ]
   },
   {
    "id": "lake-stevens-bass",
    "species": "bass",
    "name": "Largemouth & smallmouth bass",
-   "units": [
-    "water:lake-stevens"
-   ],
    "months": [
     {
      "m": 3,
@@ -175,7 +179,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "WDFW calls bass the dominant species here. WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
    "sources": [
     {
@@ -202,15 +205,16 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-stevens"
    ]
   },
   {
    "id": "lake-stevens-perch",
    "species": "perch",
    "name": "Yellow perch",
-   "units": [
-    "water:lake-stevens"
-   ],
    "months": [
     {
      "m": 1,
@@ -262,7 +266,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "WDFW says yellow perch bite year-round and are best in summer after they spawn in April–May; catch drops in fall, and winter fish are deep.",
    "sources": [
     {
@@ -271,9 +274,60 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-stevens"
+   ]
+  },
+  {
+   "id": "lake-stevens-catfish",
+   "species": "catfish",
+   "name": "Channel catfish",
+   "months": [
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Westside Lakes Special Rules include a channel catfish fishery in Lake Stevens, with warmer late-spring through early-fall nights typically most active. Check WDFW Westside Lakes Special Rules for current seasons, size rules, and daily limits.",
+   "sources": [
+    {
+     "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes Q–Z (Lake Stevens)",
+     "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Channel catfish (species profile)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/ictalurus-punctatus",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-stevens"
    ]
   }
  ],
  "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z"
 }
