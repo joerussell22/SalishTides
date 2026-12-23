@@ -74,9 +74,9 @@ Permanent curve overlays, always-visible slack or chop badges, floating feature 
 Source: "SalishTides — Modular Layers, Left Drawer & Live Cursor Waypoints Spec V2" (Gemini-General, Parts I–II; Claude-General, Part III), https://docs.google.com/document/d/1HEpIw1YHRwMqFbUlvInipn6hWWt9e5Gn76CtXBVUz0U/edit. Joe: "less is more … go all in on this visual and organization run." Gemini leads all drawings. Where this section and an older section disagree, this section wins.
 
 ### 25.1 The look
-- Every non-map graphic (rigs, knots, tide/current chart, depth cross-section, lake contour plate, onboarding cards, brand emblem) uses the rig drawings' style: matte slate `#11161F`, 1.5 px chalk-white `#F1F5F9` lines, 1 px dashed leaders, 12 px tabular-number labels of 2–4 words, no gradients, no paragraphs inside a drawing.
+- Every non-map graphic (rigs, knots, tide/current chart, depth cross-section, lake contour plate, onboarding cards, brand emblem) uses the rig drawings' style: matte slate `#0F1622`, 1.5 px chalk-white `#F1F5F9` lines, 1 px dashed leaders, 12 px tabular-number labels of 2–4 words, no gradients, no paragraphs inside a drawing.
 - One signal colour per drawing besides chalk: cyan `#22D3EE` = water/current/active, amber `#F59E0B` = caution, red `#EF4444` = closed. A drawing that needs two signals is two drawings.
-- Tokens (CSS): `--st-board-bg #0B0E13`, `--st-board-elevated #11161F`, `--st-chalk-primary #F1F5F9`, `--st-chalk-muted #94A3B8`, `--st-chalk-line rgba(241,245,249,.12)`, `--st-chalk-guide rgba(241,245,249,.26)`, `--st-signal-active #22D3EE`, `--st-signal-warn #F59E0B`, `--st-signal-closed #EF4444`.
+- Tokens (CSS): `--st-board-bg #0B0E13`, `--st-board-elevated #0F1622` (SVG plate / Recon well), `--st-canvas-water #070B11`, `--st-board-pill #162030`, `--st-chalk-primary #F1F5F9`, `--st-chalk-muted #94A3B8`, `--st-chalk-line rgba(241,245,249,.12)`, `--st-chalk-guide rgba(241,245,249,.26)`, `--st-signal-active #22D3EE`, `--st-signal-warn #F59E0B`, `--st-signal-closed #EF4444`.
 - Type: exactly five sizes, 12 / 14 / 16 / 20 / 28 px. Nothing under 12 px, in CSS or SVG. `tabular-nums` on every depth, speed, count and time.
 - One time format everywhere: `2:42 PM` (chart axes too).
 - No cards inside cards: sections are split by 1 px chalk hairlines and 16 px rhythm.
@@ -114,3 +114,22 @@ Every tappable place (bank, hole, pier, launch, beach, lake, river reach, marina
 - B2 tokens, type scale, one-panel rule, roads weight, Layers defaults: GEMINI-IDE-2.
 - B3 blackboard drawings everywhere: GEMINI (drawing lead).
 - B4 Recon Brief + link-out trim: GEMINI-IDE-9, using the #44 lake fields.
+
+### 25.7 SVG geometry contract for every drawing (Spec V3 Part IV, Gemini — drawing lead)
+Source: https://docs.google.com/document/d/1HX-RiI94-KQ3dgtne9HkRLmseYELnCb5uDQ2ifU_2ZU/edit (V3 supersedes V2 where they differ).
+- Plate: `svg.st-chalk-plate` background `#0F1622`, 1 px border `rgba(241,245,249,.14)`, radius 8 px.
+- `.chalk-ink` stroke `#F1F5F9` 1.5, round caps/joins, no fill · `.chalk-leader` stroke `rgba(241,245,249,.30)` 1.0, dash `4 3` (dimension leaders, slack verticals, MLLW baseline).
+- Exactly ONE accent class per SVG: `.chalk-cyan` `#22D3EE` (+12% fill) water/slack/current · `.chalk-amber` `#F59E0B` hook point/knot wrap/caution · `.chalk-red` `#EF4444` closed/sanctuary.
+- `.chalk-label` `#F1F5F9` / `.chalk-unit` `#94A3B8`, system-ui, 12 px rendered minimum, tabular numbers.
+- Print/sunlight invert: white plate, `#0F172A` ink and labels.
+- Drawer tide chart = tide HEIGHT (1.75 px chalk curve + cyan slack verticals). Station card = current VELOCITY (1.5 px cyan flood/ebb curve over a dashed 0.0 kt slack baseline) with next high/low as one tabular line. Never two curves on one small plate.
+- Two-salmon S emblem: viewBox `0 0 64 64`, two separate, realistically proportioned salmon nose-to-tail around an S (upper right→left, lower left→right), 1.75 px chalk monoline + one subtle cyan tidal arc, legible at 16 px.
+
+### 25.8 Ship scorecard (worst first; a redesign merges only if it beats its baseline and hits target)
+Rubric /100: Restraint & organization 25 · Copy 20 · Blackboard cohesion 20 · Navigation consistency 15 · Speed & accessibility 20. Baselines (Gemini audit, Dec 23) → targets: Left drawer 44→88 · Recon window 52→90 · Layers 56→90 · Tide/current sheet 60→90 · Rigs, knots & species 64→92 · Phone first load 66→88 · Search 68→88 · Map & top bar 74→92 · Community (held until #40).
+
+### 25.9 Three tap shapes (so people know what a tap does)
+- `Label ▾` solid pill `#162030` = opens inside the sheet (Rig ▾, Contour plate ▾, Why ▾, Sources (N) ▾).
+- `Term ?` circle badge = one-line glossary popover (MLLW ?, Small exchange ?, Release-only ?).
+- `Label ↗` bordered pill = leaves the app to an official page (WDFW rules ↗, Emergency rules ↗, WA DOH biotoxin map ↗, USCG bar status ↗, NOAA / USGS ↗). Future affiliate links use ↗ plus a "Paid link" tag, only inside Recon/Rig drawers, never on the map.
+- Anything the app knows is a tap target (issue #53): place → map flies there; species → Fish guide; rig → drawing; station → station card.
