@@ -209,9 +209,13 @@ For units with `jurisdiction: CA`, the state is always `not_verified`, with `rea
 | Group | Species (ids) |
 |---|---|
 | Saltwater | `chinook`, `coho`, `pink`, `chum`, `sockeye`, `halibut`, `lingcod`, `rockfish` |
-| Rivers | `steelhead`, `cutthroat`, `chinook`, `coho`, `pink`, `chum`, `sockeye` |
-| Lakes | `rainbow-trout`, `cutthroat`, `kokanee`, `bass`, `walleye`, `catfish`, `tiger-muskie`, `perch` |
+| Rivers | `chinook` (spring / summer / fall runs by reach), `coho`, `pink` (odd years), `chum`, `sockeye`, `steelhead`, `cutthroat` (incl. sea-run) |
+| Lakes | `sockeye`, `chinook`, `coho`, `rainbow-trout`, `cutthroat`, `kokanee`, `bass`, `walleye`, `catfish`, `tiger-muskie`, `perch` |
 
+- **Salmon in all three groups (Joe, Dec 23, via GEMINI-GENERAL 8:20 AM PT).** Salmon chips appear in Saltwater, Rivers **and** Lakes:
+  - **Lakes with salmon:** Lake Washington + Lake Union / Ship Canal (sockeye, Chinook, coho passing the Ballard Locks; WDFW Lake Washington counts), Baker Lake (sockeye), Lake Wenatchee (sockeye), Drano Lake (Chinook, coho), Lake Quinault and Lake Ozette (sockeye), and lakes with landlocked Chinook/coho (Lake Chelan, Riffe Lake, Lake Cushman). Lake Washington gets units north/south of SR 520 and for the Ship Canal.
+  - **Rivers:** every WA river with an applicable Pacific salmon run gets runs **by reach** (`water:<river>#<reach>`): spring/summer/fall Chinook, coho, odd-year pink, chum, sockeye, plus steelhead and sea-run cutthroat, across Puget Sound/Strait, the Coast and the Columbia + tributaries. Each run links its USGS flow gauge and its count source (Ballard Locks, Bonneville/DART, hatchery escapement) where one exists, and its WDFW rule page.
+  - Count feeds are shown only when the source is verified and fresh (DART counts stay hidden until verified, as today).
 - **New ids added by General:** `steelhead`, `cutthroat`, `rainbow-trout`, `bass`, `catfish`, `walleye`, `kokanee`, `tiger-muskie`. Joe also named the existing `rockfish` (a hotspot species today).
 - **Data with no guide yet.** `data/waters` already uses `steelhead`, `kokanee`, `bass`, `walleye`, `tiger-muskie`, `perch` and an umbrella `trout`. None of them has a `data/species/*.json` guide yet. A chip without a guide shows "guide coming". It keeps the existing `soon` style and adds no unsourced text.
 - **Selection state.** `st-species` becomes `{"group":"saltwater","ids":["coho"]}`. The old array format is still read as Saltwater.
