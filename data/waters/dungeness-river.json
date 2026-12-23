@@ -1,16 +1,46 @@
 {
  "id": "dungeness-river",
+ "unit": "water:dungeness-river",
+ "units": [
+  "water:dungeness-river",
+  "water:dungeness-river#lower",
+  "water:dungeness-river#upper"
+ ],
  "name": "Dungeness River",
  "type": "river",
  "region": "Strait of Juan de Fuca",
  "enters": "Dungeness Bay near Sequim (Marine Area 6)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:dungeness-river#lower",
+   "name": "Lower Dungeness (Dungeness Bay to Hwy 101)",
+   "usgs_gauge": "12048000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  },
+  {
+   "id": "water:dungeness-river#upper",
+   "name": "Upper Dungeness (Hwy 101 to Dungeness Hatchery)",
+   "usgs_gauge": "12048000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12048000",
+   "name": "DUNGENESS RIVER NEAR SEQUIM, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12048000/",
+   "primary": true
+  }
+ ],
  "species": [
   "pink",
   "coho",
   "chinook",
-  "steelhead"
+  "steelhead",
+  "chum",
+  "cutthroat"
  ],
  "runs": [
   {
@@ -58,7 +88,27 @@
      "kind": "magazine",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Dungeness (Dungeness Bay to Hwy 101)",
+    "Upper Dungeness (Hwy 101 to Dungeness Hatchery)"
+   ],
+   "units": [
+    "water:dungeness-river#lower",
+    "water:dungeness-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12048000",
+    "name": "DUNGENESS RIVER NEAR SEQUIM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12048000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Dungeness & Hurd Creek Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "dungeness-river-coho",
@@ -96,8 +146,34 @@
      "url": "https://www.bestfishinginamerica.com/?p=7742",
      "kind": "guide",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Dungeness (Dungeness Bay to Hwy 101)",
+    "Upper Dungeness (Hwy 101 to Dungeness Hatchery)"
+   ],
+   "units": [
+    "water:dungeness-river#lower",
+    "water:dungeness-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12048000",
+    "name": "DUNGENESS RIVER NEAR SEQUIM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12048000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Dungeness & Hurd Creek Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "dungeness-river-chinook",
@@ -131,8 +207,34 @@
      "url": "https://northolympiclandtrust.org/phenology-files-september-2023/",
      "kind": "magazine",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Dungeness (Dungeness Bay to Hwy 101)",
+    "Upper Dungeness (Hwy 101 to Dungeness Hatchery)"
+   ],
+   "units": [
+    "water:dungeness-river#lower",
+    "water:dungeness-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12048000",
+    "name": "DUNGENESS RIVER NEAR SEQUIM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12048000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Dungeness & Hurd Creek Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "dungeness-river-steelhead",
@@ -141,6 +243,22 @@
    "months": [
     {
      "m": 1,
+     "s": 1
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
      "s": 1
     },
     {
@@ -153,17 +271,161 @@
     }
    ],
    "odd_years_only": false,
-   "text": "Angler reports only (no official source found for these months). Only small numbers of marked winter steelhead, mostly November to January.",
+   "text": "Hatchery winter fish return November–January and ESA-threatened wild winter steelhead enter and spawn February through May. Verify current WDFW rules.",
    "sources": [
     {
      "title": "Best Fishing in America: Clallam County rivers",
      "url": "https://www.bestfishinginamerica.com/?p=7742",
      "kind": "guide",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "NOAA Fisheries: Puget Sound Steelhead DPS",
+     "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/puget-sound-steelhead",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "where": [
+    "Lower Dungeness (Dungeness Bay to Hwy 101)",
+    "Upper Dungeness (Hwy 101 to Dungeness Hatchery)"
+   ],
+   "units": [
+    "water:dungeness-river#lower",
+    "water:dungeness-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12048000",
+    "name": "DUNGENESS RIVER NEAR SEQUIM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12048000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Dungeness & Hurd Creek Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  },
+  {
+   "id": "dungeness-river-fall-chum",
+   "species": "chum",
+   "name": "Fall chum",
+   "where": [
+    "Lower Dungeness (Dungeness Bay to Hwy 101)",
+    "Upper Dungeness (Hwy 101 to Dungeness Hatchery)"
+   ],
+   "units": [
+    "water:dungeness-river#lower",
+    "water:dungeness-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12048000",
+    "name": "DUNGENESS RIVER NEAR SEQUIM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12048000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Dungeness & Hurd Creek Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Fall chum enter the lower Dungeness River October through December. Check current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW: Chum salmon species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-keta",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "dungeness-river-sea-run-cutthroat",
+   "species": "cutthroat",
+   "name": "Sea-run cutthroat",
+   "where": [
+    "Lower Dungeness (Dungeness Bay to Hwy 101)",
+    "Upper Dungeness (Hwy 101 to Dungeness Hatchery)"
+   ],
+   "units": [
+    "water:dungeness-river#lower",
+    "water:dungeness-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12048000",
+    "name": "DUNGENESS RIVER NEAR SEQUIM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12048000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Dungeness & Hurd Creek Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Anadromous coastal cutthroat move from estuaries into the Dungeness River behind returning salmon in late summer and fall, with overwintering and spring spawning presence. Verify current WDFW selective-gear and release rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW: Coastal Cutthroat Trout (Oncorhynchus clarkii) species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026-27 Sport Fishing Rules (River Special Rules)",
+     "url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
    ]
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
 }

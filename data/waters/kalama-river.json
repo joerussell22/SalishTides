@@ -1,15 +1,44 @@
 {
  "id": "kalama-river",
+ "unit": "water:kalama-river",
+ "units": [
+  "water:kalama-river",
+  "water:kalama-river#lower",
+  "water:kalama-river#upper"
+ ],
  "name": "Kalama River",
  "type": "river",
  "region": "Lower Columbia",
  "enters": "Columbia River at Kalama",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:kalama-river#lower",
+   "name": "Lower Kalama (mouth to Modrow Bridge / Fallert Creek)",
+   "usgs_gauge": "14223500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k"
+  },
+  {
+   "id": "water:kalama-river#upper",
+   "name": "Upper Kalama (Fallert Creek to Kalama Falls Hatchery)",
+   "usgs_gauge": "14223500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "14223500",
+   "name": "KALAMA RIVER BELOW ITALIAN CREEK NEAR KALAMA, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/14223500/",
+   "primary": true
+  }
+ ],
  "species": [
   "chinook",
   "steelhead",
-  "coho"
+  "coho",
+  "cutthroat"
  ],
  "runs": [
   {
@@ -53,7 +82,27 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Kalama (mouth to Modrow Bridge / Fallert Creek)",
+    "Upper Kalama (Fallert Creek to Kalama Falls Hatchery)"
+   ],
+   "units": [
+    "water:kalama-river#lower",
+    "water:kalama-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "14223500",
+    "name": "KALAMA RIVER BELOW ITALIAN CREEK NEAR KALAMA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14223500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Kalama Falls & Fallert Creek Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k"
   },
   {
    "id": "kalama-river-summer-steelhead",
@@ -100,7 +149,27 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Kalama (mouth to Modrow Bridge / Fallert Creek)",
+    "Upper Kalama (Fallert Creek to Kalama Falls Hatchery)"
+   ],
+   "units": [
+    "water:kalama-river#lower",
+    "water:kalama-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "14223500",
+    "name": "KALAMA RIVER BELOW ITALIAN CREEK NEAR KALAMA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14223500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Kalama Falls & Fallert Creek Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k"
   },
   {
    "id": "kalama-river-fall-chinook",
@@ -129,7 +198,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Kalama (mouth to Modrow Bridge / Fallert Creek)",
+    "Upper Kalama (Fallert Creek to Kalama Falls Hatchery)"
+   ],
+   "units": [
+    "water:kalama-river#lower",
+    "water:kalama-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "14223500",
+    "name": "KALAMA RIVER BELOW ITALIAN CREEK NEAR KALAMA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14223500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Kalama Falls & Fallert Creek Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k"
   },
   {
    "id": "kalama-river-coho",
@@ -172,7 +261,27 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Kalama (mouth to Modrow Bridge / Fallert Creek)",
+    "Upper Kalama (Fallert Creek to Kalama Falls Hatchery)"
+   ],
+   "units": [
+    "water:kalama-river#lower",
+    "water:kalama-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "14223500",
+    "name": "KALAMA RIVER BELOW ITALIAN CREEK NEAR KALAMA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14223500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Kalama Falls & Fallert Creek Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k"
   },
   {
    "id": "kalama-river-winter-steelhead",
@@ -219,9 +328,92 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Lower Kalama (mouth to Modrow Bridge / Fallert Creek)",
+    "Upper Kalama (Fallert Creek to Kalama Falls Hatchery)"
+   ],
+   "units": [
+    "water:kalama-river#lower",
+    "water:kalama-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "14223500",
+    "name": "KALAMA RIVER BELOW ITALIAN CREEK NEAR KALAMA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14223500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Kalama Falls & Fallert Creek Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k"
+  },
+  {
+   "id": "kalama-river-sea-run-cutthroat",
+   "species": "cutthroat",
+   "name": "Sea-run cutthroat",
+   "where": [
+    "Lower Kalama (mouth to Modrow Bridge / Fallert Creek)",
+    "Upper Kalama (Fallert Creek to Kalama Falls Hatchery)"
+   ],
+   "units": [
+    "water:kalama-river#lower",
+    "water:kalama-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "14223500",
+    "name": "KALAMA RIVER BELOW ITALIAN CREEK NEAR KALAMA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14223500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Kalama Falls & Fallert Creek Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Anadromous coastal cutthroat move from estuaries into the Kalama River behind returning salmon in late summer and fall, with overwintering and spring spawning presence. Verify current WDFW selective-gear and release rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW: Coastal Cutthroat Trout (Oncorhynchus clarkii) species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026-27 Sport Fishing Rules (River Special Rules)",
+     "url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
    ]
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k"
 }

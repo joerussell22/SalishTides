@@ -1,0 +1,266 @@
+{
+ "id": "cascade-river",
+ "unit": "water:cascade-river",
+ "units": [
+  "water:cascade-river",
+  "water:cascade-river#lower",
+  "water:cascade-river#upper"
+ ],
+ "name": "Cascade River",
+ "type": "river",
+ "region": "North Puget Sound",
+ "enters": "Skagit River at Marblemount (Skagit Bay, MA 8-1)",
+ "lat": 48.52623,
+ "lon": -121.4154,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/12182500/",
+ "reaches": [
+  {
+   "id": "water:cascade-river#lower",
+   "name": "Lower Cascade (Marblemount mouth to Rockport-Cascade Rd)",
+   "usgs_gauge": "12182500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  },
+  {
+   "id": "water:cascade-river#upper",
+   "name": "Upper Cascade (above Rockport-Cascade Rd)",
+   "usgs_gauge": "12182500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12182500",
+   "name": "CASCADE RIVER AT MARBLEMOUNT, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12182500/",
+   "primary": true
+  }
+ ],
+ "species": [
+  "chinook",
+  "pink",
+  "coho",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "cascade-river-spring-chinook",
+   "species": "chinook",
+   "name": "Spring Chinook (Marblemount Hatchery & wild)",
+   "where": [
+    "Lower Cascade (Marblemount mouth to Rockport-Cascade Rd)"
+   ],
+   "units": [
+    "water:cascade-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12182500",
+    "name": "CASCADE RIVER AT MARBLEMOUNT, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12182500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Marblemount Hatchery)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c",
+   "months": [
+    {
+     "m": 5,
+     "s": 1
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Hatchery spring Chinook return to Marblemount Hatchery via the lower Cascade May through mid-July, peaking in June. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports (Marblemount Hatchery)",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026-27 Sport Fishing Rules (A-C)",
+     "url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "cascade-river-pink",
+   "species": "pink",
+   "name": "Pinks (odd years)",
+   "where": [
+    "Lower Cascade (Marblemount mouth to Rockport-Cascade Rd)"
+   ],
+   "units": [
+    "water:cascade-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12182500",
+    "name": "CASCADE RIVER AT MARBLEMOUNT, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12182500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Marblemount Hatchery)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c",
+   "months": [
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": true,
+   "text": "Odd years only. Pink salmon enter the lower Cascade in August–September. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "WDFW: Pink salmon species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-gorbuscha",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "cascade-river-coho",
+   "species": "coho",
+   "name": "Fall coho",
+   "where": [
+    "Lower Cascade (Marblemount mouth to Rockport-Cascade Rd)",
+    "Upper Cascade (above Rockport-Cascade Rd)"
+   ],
+   "units": [
+    "water:cascade-river#lower",
+    "water:cascade-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12182500",
+    "name": "CASCADE RIVER AT MARBLEMOUNT, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12182500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Marblemount Hatchery)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Marblemount Hatchery and natural coho enter the Cascade River September through December, peaking in October. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports (Marblemount Hatchery)",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Coho salmon species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-kisutch",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "cascade-river-winter-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead",
+   "where": [
+    "Lower Cascade (Marblemount mouth to Rockport-Cascade Rd)",
+    "Upper Cascade (above Rockport-Cascade Rd)"
+   ],
+   "units": [
+    "water:cascade-river#lower",
+    "water:cascade-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12182500",
+    "name": "CASCADE RIVER AT MARBLEMOUNT, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12182500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Marblemount Hatchery)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c",
+   "months": [
+    {
+     "m": 12,
+     "s": 2
+    },
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Early hatchery winter steelhead historically arrived December–January with wild Skagit/Cascade fish running February–April. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "NOAA Fisheries: Puget Sound Steelhead DPS",
+     "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/puget-sound-steelhead",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports (Marblemount)",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+}

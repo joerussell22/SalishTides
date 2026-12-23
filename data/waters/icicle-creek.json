@@ -1,0 +1,147 @@
+{
+ "id": "icicle-creek",
+ "unit": "water:icicle-creek",
+ "units": [
+  "water:icicle-creek",
+  "water:icicle-creek#lower"
+ ],
+ "name": "Icicle Creek",
+ "type": "river",
+ "region": "North Central / Upper Columbia",
+ "enters": "Wenatchee River at Leavenworth",
+ "lat": 47.54092,
+ "lon": -120.72006,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/12458000/",
+ "reaches": [
+  {
+   "id": "water:icicle-creek#lower",
+   "name": "Lower Icicle Creek (Wenatchee mouth to Leavenworth NFH)",
+   "usgs_gauge": "12458000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12458000",
+   "name": "ICICLE CREEK ABOVE SNOW CREEK NEAR LEAVENWORTH, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12458000/",
+   "primary": true
+  }
+ ],
+ "species": [
+  "chinook",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "icicle-creek-spring-chinook",
+   "species": "chinook",
+   "name": "Spring Chinook (Leavenworth NFH)",
+   "where": [
+    "Lower Icicle Creek (Wenatchee mouth to Leavenworth NFH)"
+   ],
+   "units": [
+    "water:icicle-creek#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12458000",
+    "name": "ICICLE CREEK ABOVE SNOW CREEK NEAR LEAVENWORTH, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12458000/"
+   },
+   "count_source": {
+    "name": "USFWS Leavenworth National Fish Hatchery & Rock Island Counts",
+    "url": "https://www.fws.gov/locations/leavenworth-national-fish-hatchery",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Leavenworth National Fish Hatchery spring Chinook return to lower Icicle Creek May through early July, peaking in June. Check WDFW emergency rules.",
+   "sources": [
+    {
+     "title": "USFWS: Leavenworth National Fish Hatchery",
+     "url": "https://www.fws.gov/locations/leavenworth-national-fish-hatchery",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026-27 Sport Fishing Rules (D-K)",
+     "url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "icicle-creek-summer-steelhead",
+   "species": "steelhead",
+   "name": "Upper Columbia summer steelhead (ESA-threatened)",
+   "where": [
+    "Lower Icicle Creek (Wenatchee mouth to Leavenworth NFH)"
+   ],
+   "units": [
+    "water:icicle-creek#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12458000",
+    "name": "ICICLE CREEK ABOVE SNOW CREEK NEAR LEAVENWORTH, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12458000/"
+   },
+   "count_source": {
+    "name": "Chelan County PUD Fish Counts (Rock Island & Tumwater Dams)",
+    "url": "https://www.chelanpud.org/environment/fish-and-wildlife/fish-counts",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "ESA-threatened Upper Columbia summer steelhead enter lower Icicle Creek in fall and spring. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "NOAA Fisheries: Upper Columbia River Steelhead",
+     "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/upper-columbia-river-steelhead",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k"
+}

@@ -1,16 +1,52 @@
 {
  "id": "chehalis-river",
+ "unit": "water:chehalis-river",
+ "units": [
+  "water:chehalis-river",
+  "water:chehalis-river#lower",
+  "water:chehalis-river#middle",
+  "water:chehalis-river#upper"
+ ],
  "name": "Chehalis River (with Satsop and Wynoochee)",
  "type": "river",
  "region": "Grays Harbor",
  "enters": "Grays Harbor at Aberdeen (Marine Area 2-2)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:chehalis-river#lower",
+   "name": "Lower Chehalis (Grays Harbor to Montesano / Satsop confluence)",
+   "usgs_gauge": "12031000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  },
+  {
+   "id": "water:chehalis-river#middle",
+   "name": "Middle Chehalis (Satsop confluence to Porter / Centralia)",
+   "usgs_gauge": "12031000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  },
+  {
+   "id": "water:chehalis-river#upper",
+   "name": "Upper Chehalis (Centralia to Pe Ell)",
+   "usgs_gauge": "12031000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12031000",
+   "name": "CHEHALIS RIVER AT PORTER, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12031000/",
+   "primary": true
+  }
+ ],
  "species": [
   "coho",
   "chinook",
   "chum",
-  "steelhead"
+  "steelhead",
+  "cutthroat"
  ],
  "runs": [
   {
@@ -49,8 +85,36 @@
      "url": "https://columbian.com/news/2017/nov/15/last-call-for-coho-as-late-fall-run-peaks",
      "kind": "magazine",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Chehalis (Grays Harbor to Montesano / Satsop confluence)",
+    "Middle Chehalis (Satsop confluence to Porter / Centralia)",
+    "Upper Chehalis (Centralia to Pe Ell)"
+   ],
+   "units": [
+    "water:chehalis-river#lower",
+    "water:chehalis-river#middle",
+    "water:chehalis-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12031000",
+    "name": "CHEHALIS RIVER AT PORTER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12031000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Bingham Creek & Satsop Springs Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "chehalis-river-fall-chinook",
@@ -80,8 +144,36 @@
      "url": "https://bestfishinginamerica.com/?p=7747",
      "kind": "guide",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Chehalis (Grays Harbor to Montesano / Satsop confluence)",
+    "Middle Chehalis (Satsop confluence to Porter / Centralia)",
+    "Upper Chehalis (Centralia to Pe Ell)"
+   ],
+   "units": [
+    "water:chehalis-river#lower",
+    "water:chehalis-river#middle",
+    "water:chehalis-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12031000",
+    "name": "CHEHALIS RIVER AT PORTER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12031000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Bingham Creek & Satsop Springs Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "chehalis-river-satsop-coho",
@@ -109,8 +201,36 @@
      "url": "https://bestfishinginamerica.com/?p=7747",
      "kind": "guide",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Chehalis (Grays Harbor to Montesano / Satsop confluence)",
+    "Middle Chehalis (Satsop confluence to Porter / Centralia)",
+    "Upper Chehalis (Centralia to Pe Ell)"
+   ],
+   "units": [
+    "water:chehalis-river#lower",
+    "water:chehalis-river#middle",
+    "water:chehalis-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12031000",
+    "name": "CHEHALIS RIVER AT PORTER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12031000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Bingham Creek & Satsop Springs Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "chehalis-river-satsop-chum",
@@ -145,7 +265,29 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Chehalis (Grays Harbor to Montesano / Satsop confluence)",
+    "Middle Chehalis (Satsop confluence to Porter / Centralia)",
+    "Upper Chehalis (Centralia to Pe Ell)"
+   ],
+   "units": [
+    "water:chehalis-river#lower",
+    "water:chehalis-river#middle",
+    "water:chehalis-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12031000",
+    "name": "CHEHALIS RIVER AT PORTER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12031000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Bingham Creek & Satsop Springs Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "chehalis-river-wynoochee-coho",
@@ -169,8 +311,36 @@
      "url": "https://www.bestfishinginamerica.com/?p=12286",
      "kind": "guide",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Chehalis (Grays Harbor to Montesano / Satsop confluence)",
+    "Middle Chehalis (Satsop confluence to Porter / Centralia)",
+    "Upper Chehalis (Centralia to Pe Ell)"
+   ],
+   "units": [
+    "water:chehalis-river#lower",
+    "water:chehalis-river#middle",
+    "water:chehalis-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12031000",
+    "name": "CHEHALIS RIVER AT PORTER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12031000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Bingham Creek & Satsop Springs Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "chehalis-river-winter-steelhead",
@@ -225,7 +395,29 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Chehalis (Grays Harbor to Montesano / Satsop confluence)",
+    "Middle Chehalis (Satsop confluence to Porter / Centralia)",
+    "Upper Chehalis (Centralia to Pe Ell)"
+   ],
+   "units": [
+    "water:chehalis-river#lower",
+    "water:chehalis-river#middle",
+    "water:chehalis-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12031000",
+    "name": "CHEHALIS RIVER AT PORTER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12031000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Bingham Creek & Satsop Springs Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "chehalis-river-wynoochee-summer-steelhead",
@@ -267,8 +459,36 @@
      "url": "https://bestfishinginamerica.com/?p=7747",
      "kind": "guide",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Coastal Steelhead Management",
+     "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Chehalis (Grays Harbor to Montesano / Satsop confluence)",
+    "Middle Chehalis (Satsop confluence to Porter / Centralia)",
+    "Upper Chehalis (Centralia to Pe Ell)"
+   ],
+   "units": [
+    "water:chehalis-river#lower",
+    "water:chehalis-river#middle",
+    "water:chehalis-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12031000",
+    "name": "CHEHALIS RIVER AT PORTER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12031000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Bingham Creek & Satsop Springs Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "chehalis-river-spring-chinook",
@@ -315,9 +535,96 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Lower Chehalis (Grays Harbor to Montesano / Satsop confluence)",
+    "Middle Chehalis (Satsop confluence to Porter / Centralia)",
+    "Upper Chehalis (Centralia to Pe Ell)"
+   ],
+   "units": [
+    "water:chehalis-river#lower",
+    "water:chehalis-river#middle",
+    "water:chehalis-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12031000",
+    "name": "CHEHALIS RIVER AT PORTER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12031000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Bingham Creek & Satsop Springs Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  },
+  {
+   "id": "chehalis-river-sea-run-cutthroat",
+   "species": "cutthroat",
+   "name": "Sea-run cutthroat",
+   "where": [
+    "Lower Chehalis (Grays Harbor to Montesano / Satsop confluence)",
+    "Middle Chehalis (Satsop confluence to Porter / Centralia)",
+    "Upper Chehalis (Centralia to Pe Ell)"
+   ],
+   "units": [
+    "water:chehalis-river#lower",
+    "water:chehalis-river#middle",
+    "water:chehalis-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12031000",
+    "name": "CHEHALIS RIVER AT PORTER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12031000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Bingham Creek & Satsop Springs Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Anadromous coastal cutthroat move from estuaries into the Chehalis River (with Satsop and Wynoochee) behind returning salmon in late summer and fall, with overwintering and spring spawning presence. Verify current WDFW selective-gear and release rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW: Coastal Cutthroat Trout (Oncorhynchus clarkii) species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026-27 Sport Fishing Rules (River Special Rules)",
+     "url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
    ]
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
 }

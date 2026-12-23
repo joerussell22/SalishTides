@@ -1,16 +1,45 @@
 {
  "id": "quinault-river",
+ "unit": "water:quinault-river",
+ "units": [
+  "water:quinault-river",
+  "water:quinault-river#lower",
+  "water:quinault-river#upper"
+ ],
  "name": "Quinault River",
  "type": "river",
  "region": "North Coast",
  "enters": "Pacific Ocean at Taholah (Marine Area 2)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:quinault-river#lower",
+   "name": "Lower Quinault (Pacific Ocean to Lake Quinault — Quinault Indian Nation)",
+   "usgs_gauge": "12039500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+  },
+  {
+   "id": "water:quinault-river#upper",
+   "name": "Upper Quinault (above Lake Quinault to ONP)",
+   "usgs_gauge": "12039500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12039500",
+   "name": "QUINAULT RIVER AT QUINAULT LAKE, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12039500/",
+   "primary": true
+  }
+ ],
  "species": [
   "coho",
   "chinook",
   "steelhead",
-  "sockeye"
+  "sockeye",
+  "cutthroat"
  ],
  "runs": [
   {
@@ -52,7 +81,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Quinault (Pacific Ocean to Lake Quinault — Quinault Indian Nation)",
+    "Upper Quinault (above Lake Quinault to ONP)"
+   ],
+   "units": [
+    "water:quinault-river#lower",
+    "water:quinault-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12039500",
+    "name": "QUINAULT RIVER AT QUINAULT LAKE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12039500/"
+   },
+   "count_source": {
+    "name": "Quinault Indian Nation Salmon & River Fisheries",
+    "url": "https://www.quinaultindiannation.com/192/Salmon---River-Fisheries",
+    "kind": "co_manager_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "quinault-river-fall-chinook",
@@ -89,7 +138,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Quinault (Pacific Ocean to Lake Quinault — Quinault Indian Nation)",
+    "Upper Quinault (above Lake Quinault to ONP)"
+   ],
+   "units": [
+    "water:quinault-river#lower",
+    "water:quinault-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12039500",
+    "name": "QUINAULT RIVER AT QUINAULT LAKE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12039500/"
+   },
+   "count_source": {
+    "name": "Quinault Indian Nation Salmon & River Fisheries",
+    "url": "https://www.quinaultindiannation.com/192/Salmon---River-Fisheries",
+    "kind": "co_manager_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "quinault-river-hatchery-steelhead",
@@ -138,7 +207,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Quinault (Pacific Ocean to Lake Quinault — Quinault Indian Nation)",
+    "Upper Quinault (above Lake Quinault to ONP)"
+   ],
+   "units": [
+    "water:quinault-river#lower",
+    "water:quinault-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12039500",
+    "name": "QUINAULT RIVER AT QUINAULT LAKE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12039500/"
+   },
+   "count_source": {
+    "name": "Quinault Indian Nation Salmon & River Fisheries",
+    "url": "https://www.quinaultindiannation.com/192/Salmon---River-Fisheries",
+    "kind": "co_manager_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "quinault-river-wild-steelhead",
@@ -183,7 +272,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Quinault (Pacific Ocean to Lake Quinault — Quinault Indian Nation)",
+    "Upper Quinault (above Lake Quinault to ONP)"
+   ],
+   "units": [
+    "water:quinault-river#lower",
+    "water:quinault-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12039500",
+    "name": "QUINAULT RIVER AT QUINAULT LAKE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12039500/"
+   },
+   "count_source": {
+    "name": "Quinault Indian Nation Salmon & River Fisheries",
+    "url": "https://www.quinaultindiannation.com/192/Salmon---River-Fisheries",
+    "kind": "co_manager_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "quinault-river-sockeye",
@@ -232,9 +341,151 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Lower Quinault (Pacific Ocean to Lake Quinault — Quinault Indian Nation)",
+    "Upper Quinault (above Lake Quinault to ONP)"
+   ],
+   "units": [
+    "water:quinault-river#lower",
+    "water:quinault-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12039500",
+    "name": "QUINAULT RIVER AT QUINAULT LAKE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12039500/"
+   },
+   "count_source": {
+    "name": "Quinault Indian Nation Salmon & River Fisheries",
+    "url": "https://www.quinaultindiannation.com/192/Salmon---River-Fisheries",
+    "kind": "co_manager_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+  },
+  {
+   "id": "quinault-river-spring-chinook",
+   "species": "chinook",
+   "name": "Spring/summer Chinook",
+   "where": [
+    "Lower Quinault (Pacific Ocean to Lake Quinault — Quinault Indian Nation)",
+    "Upper Quinault (above Lake Quinault to ONP)"
+   ],
+   "units": [
+    "water:quinault-river#lower",
+    "water:quinault-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12039500",
+    "name": "QUINAULT RIVER AT QUINAULT LAKE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12039500/"
+   },
+   "count_source": {
+    "name": "Quinault Indian Nation Salmon & River Fisheries",
+    "url": "https://www.quinaultindiannation.com/192/Salmon---River-Fisheries",
+    "kind": "co_manager_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+   "months": [
+    {
+     "m": 4,
+     "s": 1
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Spring/summer Chinook enter the Quinault River April through July ahead of fall Chinook. Verify Quinault Indian Nation and WDFW rules.",
+   "sources": [
+    {
+     "title": "Quinault Indian Nation: Salmon & River Fisheries",
+     "url": "https://www.quinaultindiannation.com/192/Salmon---River-Fisheries",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Chinook salmon species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-tshawytscha",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "quinault-river-sea-run-cutthroat",
+   "species": "cutthroat",
+   "name": "Sea-run cutthroat",
+   "where": [
+    "Lower Quinault (Pacific Ocean to Lake Quinault — Quinault Indian Nation)",
+    "Upper Quinault (above Lake Quinault to ONP)"
+   ],
+   "units": [
+    "water:quinault-river#lower",
+    "water:quinault-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12039500",
+    "name": "QUINAULT RIVER AT QUINAULT LAKE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12039500/"
+   },
+   "count_source": {
+    "name": "Quinault Indian Nation Salmon & River Fisheries",
+    "url": "https://www.quinaultindiannation.com/192/Salmon---River-Fisheries",
+    "kind": "co_manager_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Anadromous coastal cutthroat move from estuaries into the Quinault River behind returning salmon in late summer and fall, with overwintering and spring spawning presence. Verify current WDFW selective-gear and release rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW: Coastal Cutthroat Trout (Oncorhynchus clarkii) species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026-27 Sport Fishing Rules (River Special Rules)",
+     "url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
    ]
   }
  ],
- "note": "The lower Quinault runs through the Quinault Indian Nation; USFWS's hatchery page (Dec 2026) says a tribal guide must be present there, so check the Nation's current rules. A run being present doesn't mean fishing is open: check WDFW and the Nation.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "note": "The lower Quinault runs through the Quinault Indian Nation; USFWS's hatchery page (Dec 2026) notes tribal permit/guide requirements on reservation reaches, so check the Nation's current rules. A run being present doesn't mean fishing is open: check WDFW and the Nation.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
 }

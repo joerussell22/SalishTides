@@ -1,0 +1,383 @@
+{
+ "id": "quillayute-river",
+ "unit": "water:quillayute-river",
+ "units": [
+  "water:quillayute-river",
+  "water:quillayute-river#mainstem"
+ ],
+ "name": "Quillayute River",
+ "type": "river",
+ "region": "North Coast (Quillayute system)",
+ "enters": "Pacific Ocean at La Push (Marine Area 3)",
+ "lat": 47.89442,
+ "lon": -124.35709,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/12042800/",
+ "reaches": [
+  {
+   "id": "water:quillayute-river#mainstem",
+   "name": "Quillayute Mainstem (Bogachiel/Sol Duc confluence to Quileute Reservation / La Push)",
+   "usgs_gauge": "12042800",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12042800",
+   "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12042800/",
+   "primary": true
+  },
+  {
+   "site_id": "12042500",
+   "name": "SOLEDUCK RIVER NEAR QUILLAYUTE, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12042500/",
+   "primary": false
+  }
+ ],
+ "species": [
+  "chinook",
+  "coho",
+  "steelhead",
+  "cutthroat"
+ ],
+ "runs": [
+  {
+   "id": "quillayute-river-spring-summer-chinook",
+   "species": "chinook",
+   "name": "Spring/summer Chinook",
+   "where": [
+    "Quillayute Mainstem (Bogachiel/Sol Duc confluence to Quileute Reservation / La Push)"
+   ],
+   "units": [
+    "water:quillayute-river#mainstem"
+   ],
+   "usgs_gauge": {
+    "site_id": "12042800",
+    "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12042800/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Sol Duc & Bogachiel Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+   "months": [
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Spring and summer Chinook bound for the Sol Duc and Bogachiel transit the mainstem Quillayute May through August. Check WDFW and Quileute Tribe rules.",
+   "sources": [
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports (Sol Duc Hatchery)",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026-27 Sport Fishing Rules (L-R)",
+     "url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "quillayute-river-fall-chinook",
+   "species": "chinook",
+   "name": "Fall Chinook",
+   "where": [
+    "Quillayute Mainstem (Bogachiel/Sol Duc confluence to Quileute Reservation / La Push)"
+   ],
+   "units": [
+    "water:quillayute-river#mainstem"
+   ],
+   "usgs_gauge": {
+    "site_id": "12042800",
+    "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12042800/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Sol Duc & Bogachiel Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Fall Chinook enter the Quillayute September through November on fall freshets, peaking in October. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports (Sol Duc & Bogachiel)",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "quillayute-river-coho",
+   "species": "coho",
+   "name": "Summer & fall coho",
+   "where": [
+    "Quillayute Mainstem (Bogachiel/Sol Duc confluence to Quileute Reservation / La Push)"
+   ],
+   "units": [
+    "water:quillayute-river#mainstem"
+   ],
+   "usgs_gauge": {
+    "site_id": "12042800",
+    "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12042800/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Sol Duc & Bogachiel Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+   "months": [
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Sol Duc summer coho enter late August–September followed by major fall coho runs peaking in October–November. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports (Sol Duc & Bogachiel)",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Coho salmon species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-kisutch",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "quillayute-river-winter-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead (hatchery & wild)",
+   "where": [
+    "Quillayute Mainstem (Bogachiel/Sol Duc confluence to Quileute Reservation / La Push)"
+   ],
+   "units": [
+    "water:quillayute-river#mainstem"
+   ],
+   "usgs_gauge": {
+    "site_id": "12042800",
+    "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12042800/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management & Escapement (Quillayute System)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+   "months": [
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 2
+    },
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Hatchery winter steelhead arrive late November–January; wild Quillayute winter steelhead build January through April. Check WDFW coastal steelhead rules.",
+   "sources": [
+    {
+     "title": "WDFW Coastal Steelhead Management",
+     "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports (Bogachiel)",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "quillayute-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead",
+   "where": [
+    "Quillayute Mainstem (Bogachiel/Sol Duc confluence to Quileute Reservation / La Push)"
+   ],
+   "units": [
+    "water:quillayute-river#mainstem"
+   ],
+   "usgs_gauge": {
+    "site_id": "12042800",
+    "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12042800/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management & Escapement (Quillayute System)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+   "months": [
+    {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Summer steelhead bound for the Calawah, Bogachiel, and Sol Duc transit the Quillayute June through September. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "WDFW Coastal Steelhead Management",
+     "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "quillayute-river-sea-run-cutthroat",
+   "species": "cutthroat",
+   "name": "Sea-run cutthroat",
+   "where": [
+    "Quillayute Mainstem (Bogachiel/Sol Duc confluence to Quileute Reservation / La Push)"
+   ],
+   "units": [
+    "water:quillayute-river#mainstem"
+   ],
+   "usgs_gauge": {
+    "site_id": "12042800",
+    "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12042800/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management & Escapement (Quillayute System)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Sea-run cutthroat move through the Quillayute estuary and mainstem late summer through fall. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "WDFW: Coastal Cutthroat Trout species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+}

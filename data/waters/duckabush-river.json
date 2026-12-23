@@ -1,15 +1,38 @@
 {
  "id": "duckabush-river",
+ "unit": "water:duckabush-river",
+ "units": [
+  "water:duckabush-river",
+  "water:duckabush-river#lower"
+ ],
  "name": "Duckabush River",
  "type": "river",
  "region": "Hood Canal",
  "enters": "Western Hood Canal (Marine Area 12)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:duckabush-river#lower",
+   "name": "Lower Duckabush (mouth to Ranger Station / Olympic National Forest)",
+   "usgs_gauge": "12054000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12054000",
+   "name": "DUCKABUSH RIVER NEAR BRINNON, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12054000/",
+   "primary": true
+  }
+ ],
  "species": [
   "chum",
   "pink",
-  "steelhead"
+  "steelhead",
+  "coho",
+  "cutthroat"
  ],
  "runs": [
   {
@@ -59,7 +82,25 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Duckabush (mouth to Ranger Station / Olympic National Forest)"
+   ],
+   "units": [
+    "water:duckabush-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12054000",
+    "name": "DUCKABUSH RIVER NEAR BRINNON, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12054000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Hood Canal / NOAA Steelhead Supplementation)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "duckabush-river-fall-chum",
@@ -100,7 +141,25 @@
      "kind": "magazine",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Duckabush (mouth to Ranger Station / Olympic National Forest)"
+   ],
+   "units": [
+    "water:duckabush-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12054000",
+    "name": "DUCKABUSH RIVER NEAR BRINNON, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12054000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Hood Canal / NOAA Steelhead Supplementation)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "duckabush-river-pink",
@@ -137,7 +196,25 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Duckabush (mouth to Ranger Station / Olympic National Forest)"
+   ],
+   "units": [
+    "water:duckabush-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12054000",
+    "name": "DUCKABUSH RIVER NEAR BRINNON, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12054000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Hood Canal / NOAA Steelhead Supplementation)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "duckabush-river-winter-steelhead",
@@ -182,9 +259,145 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Lower Duckabush (mouth to Ranger Station / Olympic National Forest)"
+   ],
+   "units": [
+    "water:duckabush-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12054000",
+    "name": "DUCKABUSH RIVER NEAR BRINNON, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12054000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Hood Canal / NOAA Steelhead Supplementation)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  },
+  {
+   "id": "duckabush-river-coho",
+   "species": "coho",
+   "name": "Fall coho",
+   "where": [
+    "Lower Duckabush (mouth to Ranger Station / Olympic National Forest)"
+   ],
+   "units": [
+    "water:duckabush-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12054000",
+    "name": "DUCKABUSH RIVER NEAR BRINNON, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12054000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Hood Canal / NOAA Steelhead Supplementation)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Hood Canal natural-origin coho enter West Hood Canal rivers September through December (typically strongest October–November). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW: Coho salmon (Oncorhynchus kisutch) species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-kisutch",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "duckabush-river-sea-run-cutthroat",
+   "species": "cutthroat",
+   "name": "Sea-run cutthroat",
+   "where": [
+    "Lower Duckabush (mouth to Ranger Station / Olympic National Forest)"
+   ],
+   "units": [
+    "water:duckabush-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12054000",
+    "name": "DUCKABUSH RIVER NEAR BRINNON, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12054000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Hood Canal / NOAA Steelhead Supplementation)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Anadromous coastal cutthroat move from estuaries into the Duckabush River behind returning salmon in late summer and fall, with overwintering and spring spawning presence. Verify current WDFW selective-gear and release rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW: Coastal Cutthroat Trout (Oncorhynchus clarkii) species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026-27 Sport Fishing Rules (River Special Rules)",
+     "url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
    ]
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. This river also has chinook and coho, but we found no sourced timing for them here. Puget Sound chinook and steelhead are ESA-threatened. Check WDFW before fishing.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
 }

@@ -1,17 +1,46 @@
 {
  "id": "puyallup-river",
+ "unit": "water:puyallup-river",
+ "units": [
+  "water:puyallup-river",
+  "water:puyallup-river#lower",
+  "water:puyallup-river#upper"
+ ],
  "name": "Puyallup River (incl. Carbon River)",
  "type": "river",
  "region": "Tacoma / Pierce County",
  "enters": "Commencement Bay (Marine Area 11)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:puyallup-river#lower",
+   "name": "Lower Puyallup (Commencement Bay to Puyallup / White River confluence)",
+   "usgs_gauge": "12101500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+  },
+  {
+   "id": "water:puyallup-river#upper",
+   "name": "Upper Puyallup (Sumner to Electron / Carbon confluence)",
+   "usgs_gauge": "12101500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12101500",
+   "name": "PUYALLUP RIVER AT PUYALLUP, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12101500/",
+   "primary": true
+  }
+ ],
  "species": [
   "chinook",
   "coho",
   "pink",
   "chum",
-  "steelhead"
+  "steelhead",
+  "cutthroat"
  ],
  "runs": [
   {
@@ -77,7 +106,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Puyallup (Commencement Bay to Puyallup / White River confluence)",
+    "Upper Puyallup (Sumner to Electron / Carbon confluence)"
+   ],
+   "units": [
+    "water:puyallup-river#lower",
+    "water:puyallup-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12101500",
+    "name": "PUYALLUP RIVER AT PUYALLUP, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12101500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Voights Creek & Puyallup Tribal Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "puyallup-river-coho",
@@ -136,7 +185,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Puyallup (Commencement Bay to Puyallup / White River confluence)",
+    "Upper Puyallup (Sumner to Electron / Carbon confluence)"
+   ],
+   "units": [
+    "water:puyallup-river#lower",
+    "water:puyallup-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12101500",
+    "name": "PUYALLUP RIVER AT PUYALLUP, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12101500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Voights Creek & Puyallup Tribal Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "puyallup-river-pink",
@@ -173,7 +242,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Puyallup (Commencement Bay to Puyallup / White River confluence)",
+    "Upper Puyallup (Sumner to Electron / Carbon confluence)"
+   ],
+   "units": [
+    "water:puyallup-river#lower",
+    "water:puyallup-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12101500",
+    "name": "PUYALLUP RIVER AT PUYALLUP, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12101500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Voights Creek & Puyallup Tribal Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "puyallup-river-chum",
@@ -224,7 +313,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Puyallup (Commencement Bay to Puyallup / White River confluence)",
+    "Upper Puyallup (Sumner to Electron / Carbon confluence)"
+   ],
+   "units": [
+    "water:puyallup-river#lower",
+    "water:puyallup-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12101500",
+    "name": "PUYALLUP RIVER AT PUYALLUP, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12101500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Voights Creek & Puyallup Tribal Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "puyallup-river-steelhead",
@@ -285,7 +394,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Puyallup (Commencement Bay to Puyallup / White River confluence)",
+    "Upper Puyallup (Sumner to Electron / Carbon confluence)"
+   ],
+   "units": [
+    "water:puyallup-river#lower",
+    "water:puyallup-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12101500",
+    "name": "PUYALLUP RIVER AT PUYALLUP, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12101500/"
+   },
+   "count_source": {
+    "name": "Puyallup Tribe Hatchery & Buckley Trap Programs",
+    "url": "https://www.puyalluptribe-nsn.gov/member-services/tribal-natural-resources/fisheries/hatchery/",
+    "kind": "co_manager_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "puyallup-river-spring-chinook-white",
@@ -336,9 +465,92 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Lower Puyallup (Commencement Bay to Puyallup / White River confluence)",
+    "Upper Puyallup (Sumner to Electron / Carbon confluence)"
+   ],
+   "units": [
+    "water:puyallup-river#lower",
+    "water:puyallup-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12101500",
+    "name": "PUYALLUP RIVER AT PUYALLUP, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12101500/"
+   },
+   "count_source": {
+    "name": "Puyallup Tribe Hatchery & Buckley Trap Programs",
+    "url": "https://www.puyalluptribe-nsn.gov/member-services/tribal-natural-resources/fisheries/hatchery/",
+    "kind": "co_manager_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+  },
+  {
+   "id": "puyallup-river-sea-run-cutthroat",
+   "species": "cutthroat",
+   "name": "Sea-run cutthroat",
+   "where": [
+    "Lower Puyallup (Commencement Bay to Puyallup / White River confluence)",
+    "Upper Puyallup (Sumner to Electron / Carbon confluence)"
+   ],
+   "units": [
+    "water:puyallup-river#lower",
+    "water:puyallup-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12101500",
+    "name": "PUYALLUP RIVER AT PUYALLUP, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12101500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Voights Creek & Puyallup Tribal Hatcheries)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Anadromous coastal cutthroat move from estuaries into the Puyallup River (incl. Carbon River) behind returning salmon in late summer and fall, with overwintering and spring spawning presence. Verify current WDFW selective-gear and release rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW: Coastal Cutthroat Trout (Oncorhynchus clarkii) species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026-27 Sport Fishing Rules (River Special Rules)",
+     "url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
    ]
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. The Carbon and White rivers have their own rules and short seasons.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
 }

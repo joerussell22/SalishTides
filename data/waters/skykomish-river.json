@@ -1,17 +1,46 @@
 {
  "id": "skykomish-river",
+ "unit": "water:skykomish-river",
+ "units": [
+  "water:skykomish-river",
+  "water:skykomish-river#lower",
+  "water:skykomish-river#upper"
+ ],
  "name": "Skykomish River",
  "type": "river",
  "region": "Central Puget Sound",
  "enters": "Joins the Snoqualmie to form the Snohomish River → Possession Sound (Marine Area 8-2)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:skykomish-river#lower",
+   "name": "Lower Skykomish (Monroe confluence to Sultan)",
+   "usgs_gauge": "12134500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
+  },
+  {
+   "id": "water:skykomish-river#upper",
+   "name": "Upper Skykomish (Sultan to Reiter / Index)",
+   "usgs_gauge": "12134500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12134500",
+   "name": "SKYKOMISH RIVER NEAR GOLD BAR, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12134500/",
+   "primary": true
+  }
+ ],
  "species": [
   "chinook",
   "steelhead",
   "pink",
   "coho",
-  "chum"
+  "chum",
+  "cutthroat"
  ],
  "runs": [
   {
@@ -61,7 +90,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Skykomish (Monroe confluence to Sultan)",
+    "Upper Skykomish (Sultan to Reiter / Index)"
+   ],
+   "units": [
+    "water:skykomish-river#lower",
+    "water:skykomish-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12134500",
+    "name": "SKYKOMISH RIVER NEAR GOLD BAR, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12134500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Wallace River Hatchery & Reiter Ponds)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
   },
   {
    "id": "skykomish-river-steelhead-summer",
@@ -109,8 +158,34 @@
      "url": "https://fishingreports.orvis.com/west/washington/skykomish-river",
      "kind": "guide",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "NOAA Fisheries: Puget Sound Steelhead DPS",
+     "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/puget-sound-steelhead",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Skykomish (Monroe confluence to Sultan)",
+    "Upper Skykomish (Sultan to Reiter / Index)"
+   ],
+   "units": [
+    "water:skykomish-river#lower",
+    "water:skykomish-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12134500",
+    "name": "SKYKOMISH RIVER NEAR GOLD BAR, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12134500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Wallace River Hatchery & Reiter Ponds)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
   },
   {
    "id": "skykomish-river-pink",
@@ -151,7 +226,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Skykomish (Monroe confluence to Sultan)",
+    "Upper Skykomish (Sultan to Reiter / Index)"
+   ],
+   "units": [
+    "water:skykomish-river#lower",
+    "water:skykomish-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12134500",
+    "name": "SKYKOMISH RIVER NEAR GOLD BAR, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12134500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Wallace River Hatchery & Reiter Ponds)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
   },
   {
    "id": "skykomish-river-coho",
@@ -185,8 +280,34 @@
      "url": "https://www.heraldnet.com/life/beware-coho-anglers-the-dogs-are-out/",
      "kind": "magazine",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Skykomish (Monroe confluence to Sultan)",
+    "Upper Skykomish (Sultan to Reiter / Index)"
+   ],
+   "units": [
+    "water:skykomish-river#lower",
+    "water:skykomish-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12134500",
+    "name": "SKYKOMISH RIVER NEAR GOLD BAR, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12134500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Wallace River Hatchery & Reiter Ponds)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
   },
   {
    "id": "skykomish-river-chum",
@@ -223,7 +344,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Skykomish (Monroe confluence to Sultan)",
+    "Upper Skykomish (Sultan to Reiter / Index)"
+   ],
+   "units": [
+    "water:skykomish-river#lower",
+    "water:skykomish-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12134500",
+    "name": "SKYKOMISH RIVER NEAR GOLD BAR, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12134500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Wallace River Hatchery & Reiter Ponds)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
   },
   {
    "id": "skykomish-river-steelhead-winter",
@@ -236,6 +377,18 @@
     },
     {
      "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
      "s": 1
     },
     {
@@ -263,10 +416,99 @@
      "url": "https://fishingreports.orvis.com/west/washington/skykomish-river",
      "kind": "guide",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "NOAA Fisheries: Puget Sound Steelhead DPS",
+     "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/puget-sound-steelhead",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "where": [
+    "Lower Skykomish (Monroe confluence to Sultan)",
+    "Upper Skykomish (Sultan to Reiter / Index)"
+   ],
+   "units": [
+    "water:skykomish-river#lower",
+    "water:skykomish-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12134500",
+    "name": "SKYKOMISH RIVER NEAR GOLD BAR, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12134500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Wallace River Hatchery & Reiter Ponds)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
+  },
+  {
+   "id": "skykomish-river-sea-run-cutthroat",
+   "species": "cutthroat",
+   "name": "Sea-run cutthroat",
+   "where": [
+    "Lower Skykomish (Monroe confluence to Sultan)",
+    "Upper Skykomish (Sultan to Reiter / Index)"
+   ],
+   "units": [
+    "water:skykomish-river#lower",
+    "water:skykomish-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12134500",
+    "name": "SKYKOMISH RIVER NEAR GOLD BAR, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12134500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Wallace River Hatchery & Reiter Ponds)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Anadromous coastal cutthroat move from estuaries into the Skykomish River behind returning salmon in late summer and fall, with overwintering and spring spawning presence. Verify current WDFW selective-gear and release rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW: Coastal Cutthroat Trout (Oncorhynchus clarkii) species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026-27 Sport Fishing Rules (River Special Rules)",
+     "url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
    ]
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
 }

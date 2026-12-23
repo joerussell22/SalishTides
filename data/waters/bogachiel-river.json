@@ -1,15 +1,44 @@
 {
  "id": "bogachiel-river",
+ "unit": "water:bogachiel-river",
+ "units": [
+  "water:bogachiel-river",
+  "water:bogachiel-river#lower",
+  "water:bogachiel-river#upper"
+ ],
  "name": "Bogachiel River",
  "type": "river",
  "region": "North Coast (Quillayute system)",
  "enters": "Joins the Sol Duc to form the Quillayute, Pacific at La Push (Marine Area 3)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:bogachiel-river#lower",
+   "name": "Lower Bogachiel (Quillayute confluence to Bogachiel Hatchery / Hwy 101)",
+   "usgs_gauge": "12042800",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  },
+  {
+   "id": "water:bogachiel-river#upper",
+   "name": "Upper Bogachiel (Hwy 101 to Olympic National Park)",
+   "usgs_gauge": "12042800",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12042800",
+   "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12042800/",
+   "primary": true
+  }
+ ],
  "species": [
   "steelhead",
   "chinook",
-  "coho"
+  "coho",
+  "cutthroat"
  ],
  "runs": [
   {
@@ -57,7 +86,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Bogachiel (Quillayute confluence to Bogachiel Hatchery / Hwy 101)",
+    "Upper Bogachiel (Hwy 101 to Olympic National Park)"
+   ],
+   "units": [
+    "water:bogachiel-river#lower",
+    "water:bogachiel-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12042800",
+    "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12042800/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Bogachiel Hatchery)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "bogachiel-river-wild-steelhead",
@@ -102,7 +151,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Bogachiel (Quillayute confluence to Bogachiel Hatchery / Hwy 101)",
+    "Upper Bogachiel (Hwy 101 to Olympic National Park)"
+   ],
+   "units": [
+    "water:bogachiel-river#lower",
+    "water:bogachiel-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12042800",
+    "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12042800/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Bogachiel Hatchery)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "bogachiel-river-fall-chinook",
@@ -136,8 +205,34 @@
      "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-bogachiel-river-washington/",
      "kind": "guide",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Bogachiel (Quillayute confluence to Bogachiel Hatchery / Hwy 101)",
+    "Upper Bogachiel (Hwy 101 to Olympic National Park)"
+   ],
+   "units": [
+    "water:bogachiel-river#lower",
+    "water:bogachiel-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12042800",
+    "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12042800/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Bogachiel Hatchery)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "bogachiel-river-coho",
@@ -167,8 +262,34 @@
      "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-bogachiel-river-washington/",
      "kind": "guide",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Bogachiel (Quillayute confluence to Bogachiel Hatchery / Hwy 101)",
+    "Upper Bogachiel (Hwy 101 to Olympic National Park)"
+   ],
+   "units": [
+    "water:bogachiel-river#lower",
+    "water:bogachiel-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12042800",
+    "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12042800/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Bogachiel Hatchery)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "bogachiel-river-summer-steelhead",
@@ -206,10 +327,99 @@
      "url": "https://www.bestfishinginamerica.com/?p=7742",
      "kind": "guide",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Coastal Steelhead Management",
+     "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "where": [
+    "Lower Bogachiel (Quillayute confluence to Bogachiel Hatchery / Hwy 101)",
+    "Upper Bogachiel (Hwy 101 to Olympic National Park)"
+   ],
+   "units": [
+    "water:bogachiel-river#lower",
+    "water:bogachiel-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12042800",
+    "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12042800/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Bogachiel Hatchery)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  },
+  {
+   "id": "bogachiel-river-sea-run-cutthroat",
+   "species": "cutthroat",
+   "name": "Sea-run cutthroat",
+   "where": [
+    "Lower Bogachiel (Quillayute confluence to Bogachiel Hatchery / Hwy 101)",
+    "Upper Bogachiel (Hwy 101 to Olympic National Park)"
+   ],
+   "units": [
+    "water:bogachiel-river#lower",
+    "water:bogachiel-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12042800",
+    "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12042800/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Bogachiel Hatchery)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Anadromous coastal cutthroat move from estuaries into the Bogachiel River behind returning salmon in late summer and fall, with overwintering and spring spawning presence. Verify current WDFW selective-gear and release rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW: Coastal Cutthroat Trout (Oncorhynchus clarkii) species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026-27 Sport Fishing Rules (River Special Rules)",
+     "url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
    ]
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
 }

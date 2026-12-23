@@ -1,0 +1,273 @@
+{
+ "id": "methow-river",
+ "unit": "water:methow-river",
+ "units": [
+  "water:methow-river",
+  "water:methow-river#lower",
+  "water:methow-river#upper"
+ ],
+ "name": "Methow River",
+ "type": "river",
+ "region": "North Central / Upper Columbia",
+ "enters": "Upper Columbia River at Pateros (above Wells Dam)",
+ "lat": 48.07736,
+ "lon": -119.98507,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/12449950/",
+ "reaches": [
+  {
+   "id": "water:methow-river#lower",
+   "name": "Lower Methow (Pateros mouth to Twisp)",
+   "usgs_gauge": "12449950",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-l-n"
+  },
+  {
+   "id": "water:methow-river#upper",
+   "name": "Upper Methow (Twisp to Winthrop NFH)",
+   "usgs_gauge": "12449950",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-l-n"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12449950",
+   "name": "METHOW RIVER NEAR PATEROS, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12449950/",
+   "primary": true
+  }
+ ],
+ "species": [
+  "chinook",
+  "coho",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "methow-river-spring-chinook",
+   "species": "chinook",
+   "name": "Methow spring Chinook (ESA-endangered / Winthrop NFH)",
+   "where": [
+    "Lower Methow (Pateros mouth to Twisp)",
+    "Upper Methow (Twisp to Winthrop NFH)"
+   ],
+   "units": [
+    "water:methow-river#lower",
+    "water:methow-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12449950",
+    "name": "METHOW RIVER NEAR PATEROS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12449950/"
+   },
+   "count_source": {
+    "name": "Fish Passage Center Adult Dam Counts (Wells Dam)",
+    "url": "https://www.fpc.org/currentdaily/HistFishTwo_7day-ytd_Adults.htm",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-l-n",
+   "months": [
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Spring Chinook pass Wells Dam into the Methow May through July (natural and Winthrop NFH). Check WDFW rules.",
+   "sources": [
+    {
+     "title": "NOAA Fisheries: Upper Columbia River Spring-Run Chinook Salmon",
+     "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/upper-columbia-river-spring-run-chinook-salmon",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "USFWS: Winthrop National Fish Hatchery",
+     "url": "https://www.fws.gov/locations/winthrop-national-fish-hatchery",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "methow-river-summer-chinook",
+   "species": "chinook",
+   "name": "Methow summer Chinook",
+   "where": [
+    "Lower Methow (Pateros mouth to Twisp)"
+   ],
+   "units": [
+    "water:methow-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12449950",
+    "name": "METHOW RIVER NEAR PATEROS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12449950/"
+   },
+   "count_source": {
+    "name": "Fish Passage Center Adult Dam Counts (Wells Dam)",
+    "url": "https://www.fpc.org/currentdaily/HistFishTwo_7day-ytd_Adults.htm",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-l-n",
+   "months": [
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Upper Columbia summer Chinook pass Wells Dam into the Methow July through September. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "Fish Passage Center Adult Dam Counts (Wells Dam)",
+     "url": "https://www.fpc.org/currentdaily/HistFishTwo_7day-ytd_Adults.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026-27 Sport Fishing Rules (L-N)",
+     "url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-l-n",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "methow-river-coho",
+   "species": "coho",
+   "name": "Methow coho",
+   "where": [
+    "Lower Methow (Pateros mouth to Twisp)",
+    "Upper Methow (Twisp to Winthrop NFH)"
+   ],
+   "units": [
+    "water:methow-river#lower",
+    "water:methow-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12449950",
+    "name": "METHOW RIVER NEAR PATEROS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12449950/"
+   },
+   "count_source": {
+    "name": "Fish Passage Center Adult Dam Counts (Wells Dam)",
+    "url": "https://www.fpc.org/currentdaily/HistFishTwo_7day-ytd_Adults.htm",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-l-n",
+   "months": [
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Reintroduced Methow coho return September through November. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "USFWS: Winthrop National Fish Hatchery",
+     "url": "https://www.fws.gov/locations/winthrop-national-fish-hatchery",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Fish Passage Center Adult Dam Counts (Wells Dam)",
+     "url": "https://www.fpc.org/currentdaily/HistFishTwo_7day-ytd_Adults.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "methow-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Upper Columbia summer steelhead (ESA-threatened)",
+   "where": [
+    "Lower Methow (Pateros mouth to Twisp)",
+    "Upper Methow (Twisp to Winthrop NFH)"
+   ],
+   "units": [
+    "water:methow-river#lower",
+    "water:methow-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12449950",
+    "name": "METHOW RIVER NEAR PATEROS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12449950/"
+   },
+   "count_source": {
+    "name": "Fish Passage Center Adult Dam Counts (Wells Dam)",
+    "url": "https://www.fpc.org/currentdaily/HistFishTwo_7day-ytd_Adults.htm",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-l-n",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Summer steelhead pass Wells Dam into the Methow fall through early winter and spawn in spring. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "NOAA Fisheries: Upper Columbia River Steelhead",
+     "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/upper-columbia-river-steelhead",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Fish Passage Center Adult Dam Counts (Wells Dam)",
+     "url": "https://www.fpc.org/currentdaily/HistFishTwo_7day-ytd_Adults.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-l-n"
+}

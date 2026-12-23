@@ -1,0 +1,352 @@
+{
+ "id": "yakima-river",
+ "unit": "water:yakima-river",
+ "units": [
+  "water:yakima-river",
+  "water:yakima-river#lower",
+  "water:yakima-river#middle",
+  "water:yakima-river#upper"
+ ],
+ "name": "Yakima River",
+ "type": "river",
+ "region": "Central WA / Mid-Columbia",
+ "enters": "Columbia River near Richland (McNary Pool)",
+ "lat": 46.25347,
+ "lon": -119.47808,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/12510500/",
+ "reaches": [
+  {
+   "id": "water:yakima-river#lower",
+   "name": "Lower Yakima (Richland mouth to Prosser Dam)",
+   "usgs_gauge": "12510500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+  },
+  {
+   "id": "water:yakima-river#middle",
+   "name": "Middle Yakima (Prosser Dam to Union Gap)",
+   "usgs_gauge": "12500450",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+  },
+  {
+   "id": "water:yakima-river#upper",
+   "name": "Upper Yakima (Union Gap to Roza Dam & Cle Elum)",
+   "usgs_gauge": "12500450",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12510500",
+   "name": "YAKIMA RIVER AT KIONA, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12510500/",
+   "primary": true
+  },
+  {
+   "site_id": "12500450",
+   "name": "YAKIMA RIVER ABOVE AHTANUM CREEK AT UNION GAP, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12500450/",
+   "primary": false
+  }
+ ],
+ "species": [
+  "chinook",
+  "coho",
+  "sockeye",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "yakima-river-spring-chinook",
+   "species": "chinook",
+   "name": "Yakima spring Chinook",
+   "where": [
+    "Lower Yakima (Richland mouth to Prosser Dam)",
+    "Middle Yakima (Prosser Dam to Union Gap)",
+    "Upper Yakima (Union Gap to Roza Dam & Cle Elum)"
+   ],
+   "units": [
+    "water:yakima-river#lower",
+    "water:yakima-river#middle",
+    "water:yakima-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12510500",
+    "name": "YAKIMA RIVER AT KIONA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12510500/"
+   },
+   "count_source": {
+    "name": "Yakama Nation Fisheries Adult Counts (Prosser & Roza Dams)",
+    "url": "https://yakamafish-nsn.gov/fish-data",
+    "kind": "co_manager_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Yakima spring Chinook pass Prosser and Roza Dams April through June, peaking in May (counted by Yakama Nation Fisheries). Check WDFW rules.",
+   "sources": [
+    {
+     "title": "Yakama Nation Fisheries: Prosser & Roza Adult Counts",
+     "url": "https://yakamafish-nsn.gov/fish-data",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "ODFW/WDFW: 2026 Spring Joint Staff Report",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR_WA%20Spring%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "yakima-river-fall-chinook",
+   "species": "chinook",
+   "name": "Yakima fall Chinook",
+   "where": [
+    "Lower Yakima (Richland mouth to Prosser Dam)",
+    "Middle Yakima (Prosser Dam to Union Gap)"
+   ],
+   "units": [
+    "water:yakima-river#lower",
+    "water:yakima-river#middle"
+   ],
+   "usgs_gauge": {
+    "site_id": "12510500",
+    "name": "YAKIMA RIVER AT KIONA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12510500/"
+   },
+   "count_source": {
+    "name": "Yakama Nation Fisheries Adult Counts (Prosser Dam)",
+    "url": "https://yakamafish-nsn.gov/fish-data",
+    "kind": "co_manager_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Upriver bright fall Chinook ascend the lower and middle Yakima September through November, peaking in October at Prosser Dam. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "Yakama Nation Fisheries: Prosser Dam Adult Counts",
+     "url": "https://yakamafish-nsn.gov/fish-data",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "ODFW/WDFW: 2026 Fall Joint Staff Report",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "yakima-river-coho",
+   "species": "coho",
+   "name": "Yakima coho",
+   "where": [
+    "Lower Yakima (Richland mouth to Prosser Dam)",
+    "Middle Yakima (Prosser Dam to Union Gap)",
+    "Upper Yakima (Union Gap to Roza Dam & Cle Elum)"
+   ],
+   "units": [
+    "water:yakima-river#lower",
+    "water:yakima-river#middle",
+    "water:yakima-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12510500",
+    "name": "YAKIMA RIVER AT KIONA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12510500/"
+   },
+   "count_source": {
+    "name": "Yakama Nation Fisheries Adult Counts (Prosser Dam)",
+    "url": "https://yakamafish-nsn.gov/fish-data",
+    "kind": "co_manager_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Reintroduced Yakima Basin coho pass Prosser Dam September through November. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "Yakama Nation Fisheries: Prosser Dam Adult Counts",
+     "url": "https://yakamafish-nsn.gov/fish-data",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "yakima-river-sockeye",
+   "species": "sockeye",
+   "name": "Yakima / Cle Elum sockeye (reintroduction)",
+   "where": [
+    "Lower Yakima (Richland mouth to Prosser Dam)",
+    "Middle Yakima (Prosser Dam to Union Gap)",
+    "Upper Yakima (Union Gap to Roza Dam & Cle Elum)"
+   ],
+   "units": [
+    "water:yakima-river#lower",
+    "water:yakima-river#middle",
+    "water:yakima-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12510500",
+    "name": "YAKIMA RIVER AT KIONA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12510500/"
+   },
+   "count_source": {
+    "name": "Yakama Nation Fisheries Adult Counts (Prosser & Roza Dams)",
+    "url": "https://yakamafish-nsn.gov/fish-data",
+    "kind": "co_manager_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Reintroduced Cle Elum sockeye pass Prosser and Roza Dams June through August. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "Yakama Nation Fisheries: Prosser & Roza Adult Counts",
+     "url": "https://yakamafish-nsn.gov/fish-data",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "yakima-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Middle Columbia summer steelhead (ESA-threatened)",
+   "where": [
+    "Lower Yakima (Richland mouth to Prosser Dam)",
+    "Middle Yakima (Prosser Dam to Union Gap)",
+    "Upper Yakima (Union Gap to Roza Dam & Cle Elum)"
+   ],
+   "units": [
+    "water:yakima-river#lower",
+    "water:yakima-river#middle",
+    "water:yakima-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12510500",
+    "name": "YAKIMA RIVER AT KIONA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12510500/"
+   },
+   "count_source": {
+    "name": "Yakama Nation Fisheries Adult Counts (Prosser Dam)",
+    "url": "https://yakamafish-nsn.gov/fish-data",
+    "kind": "co_manager_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    },
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "ESA-threatened Middle Columbia wild summer steelhead pass Prosser Dam September through April (fall and late-winter/spring pulses). Check WDFW rules.",
+   "sources": [
+    {
+     "title": "NOAA Fisheries: Middle Columbia River Steelhead",
+     "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/middle-columbia-river-steelhead",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Yakama Nation Fisheries: Prosser Dam Adult Counts",
+     "url": "https://yakamafish-nsn.gov/fish-data",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+}

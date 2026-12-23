@@ -1,16 +1,38 @@
 {
  "id": "cedar-river",
+ "unit": "water:cedar-river",
+ "units": [
+  "water:cedar-river",
+  "water:cedar-river#lower"
+ ],
  "name": "Cedar River (Lake Washington system)",
  "type": "river",
  "region": "Seattle / King County",
  "enters": "Lake Washington, then Puget Sound (Marine Area 10) through the Ballard Locks",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:cedar-river#lower",
+   "name": "Lower Cedar (Lake Washington mouth to Renton / Landsburg)",
+   "usgs_gauge": "12119000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12119000",
+   "name": "CEDAR RIVER AT RENTON, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12119000/",
+   "primary": true
+  }
+ ],
  "species": [
   "sockeye",
   "chinook",
   "coho",
-  "steelhead"
+  "steelhead",
+  "cutthroat"
  ],
  "runs": [
   {
@@ -40,7 +62,25 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Cedar (Lake Washington mouth to Renton / Landsburg)"
+   ],
+   "units": [
+    "water:cedar-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12119000",
+    "name": "CEDAR RIVER AT RENTON, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12119000/"
+   },
+   "count_source": {
+    "name": "WDFW Lake Washington Salmon Counts (Ballard Locks)",
+    "url": "https://wdfw.wa.gov/fishing/reports/counts/lake-washington",
+    "kind": "wdfw_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "cedar-river-sockeye-spawn",
@@ -81,7 +121,25 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Cedar (Lake Washington mouth to Renton / Landsburg)"
+   ],
+   "units": [
+    "water:cedar-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12119000",
+    "name": "CEDAR RIVER AT RENTON, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12119000/"
+   },
+   "count_source": {
+    "name": "WDFW Lake Washington Salmon Counts (Ballard Locks)",
+    "url": "https://wdfw.wa.gov/fishing/reports/counts/lake-washington",
+    "kind": "wdfw_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "cedar-river-chinook",
@@ -130,7 +188,25 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Cedar (Lake Washington mouth to Renton / Landsburg)"
+   ],
+   "units": [
+    "water:cedar-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12119000",
+    "name": "CEDAR RIVER AT RENTON, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12119000/"
+   },
+   "count_source": {
+    "name": "WDFW Lake Washington Salmon Counts (Ballard Locks)",
+    "url": "https://wdfw.wa.gov/fishing/reports/counts/lake-washington",
+    "kind": "wdfw_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "cedar-river-coho",
@@ -179,7 +255,25 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Cedar (Lake Washington mouth to Renton / Landsburg)"
+   ],
+   "units": [
+    "water:cedar-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12119000",
+    "name": "CEDAR RIVER AT RENTON, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12119000/"
+   },
+   "count_source": {
+    "name": "WDFW Lake Washington Salmon Counts (Ballard Locks)",
+    "url": "https://wdfw.wa.gov/fishing/reports/counts/lake-washington",
+    "kind": "wdfw_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "cedar-river-steelhead",
@@ -204,9 +298,88 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Lower Cedar (Lake Washington mouth to Renton / Landsburg)"
+   ],
+   "units": [
+    "water:cedar-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12119000",
+    "name": "CEDAR RIVER AT RENTON, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12119000/"
+   },
+   "count_source": {
+    "name": "WDFW Lake Washington Salmon Counts (Ballard Locks)",
+    "url": "https://wdfw.wa.gov/fishing/reports/counts/lake-washington",
+    "kind": "wdfw_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  },
+  {
+   "id": "cedar-river-sea-run-cutthroat",
+   "species": "cutthroat",
+   "name": "Sea-run cutthroat",
+   "where": [
+    "Lower Cedar (Lake Washington mouth to Renton / Landsburg)"
+   ],
+   "units": [
+    "water:cedar-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12119000",
+    "name": "CEDAR RIVER AT RENTON, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12119000/"
+   },
+   "count_source": {
+    "name": "WDFW Lake Washington Salmon Counts (Ballard Locks)",
+    "url": "https://wdfw.wa.gov/fishing/reports/counts/lake-washington",
+    "kind": "wdfw_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Anadromous coastal cutthroat move from estuaries into the Cedar River (Lake Washington system) behind returning salmon in late summer and fall, with overwintering and spring spawning presence. Verify current WDFW selective-gear and release rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW: Coastal Cutthroat Trout (Oncorhynchus clarkii) species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026-27 Sport Fishing Rules (River Special Rules)",
+     "url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
    ]
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. Lake Washington and the Cedar have their own rules, and openings depend on in-season counts at the Locks.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
 }

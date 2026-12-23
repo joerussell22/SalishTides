@@ -1,16 +1,45 @@
 {
  "id": "humptulips-river",
+ "unit": "water:humptulips-river",
+ "units": [
+  "water:humptulips-river",
+  "water:humptulips-river#lower",
+  "water:humptulips-river#upper"
+ ],
  "name": "Humptulips River",
  "type": "river",
  "region": "Grays Harbor",
  "enters": "North Bay of Grays Harbor (Marine Area 2-2)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:humptulips-river#lower",
+   "name": "Lower Humptulips (Grays Harbor to Hwy 101)",
+   "usgs_gauge": "12039005",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  },
+  {
+   "id": "water:humptulips-river#upper",
+   "name": "Upper Humptulips (Hwy 101 to East/West Forks & Hatchery)",
+   "usgs_gauge": "12039005",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12039005",
+   "name": "HUMPTULIPS RIVER BELOW HWY 101 NR HUMPTULIPS, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12039005/",
+   "primary": true
+  }
+ ],
  "species": [
   "chinook",
   "coho",
   "chum",
-  "steelhead"
+  "steelhead",
+  "cutthroat"
  ],
  "runs": [
   {
@@ -55,8 +84,34 @@
      "url": "https://riptidefish.com/humptulips-river-salmon-fishing-primer/",
      "kind": "magazine",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Humptulips (Grays Harbor to Hwy 101)",
+    "Upper Humptulips (Hwy 101 to East/West Forks & Hatchery)"
+   ],
+   "units": [
+    "water:humptulips-river#lower",
+    "water:humptulips-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12039005",
+    "name": "HUMPTULIPS RIVER BELOW HWY 101 NR HUMPTULIPS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12039005/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Humptulips Hatchery)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "humptulips-river-coho",
@@ -102,8 +157,34 @@
      "url": "https://columbian.com/news/2017/nov/15/last-call-for-coho-as-late-fall-run-peaks",
      "kind": "magazine",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Humptulips (Grays Harbor to Hwy 101)",
+    "Upper Humptulips (Hwy 101 to East/West Forks & Hatchery)"
+   ],
+   "units": [
+    "water:humptulips-river#lower",
+    "water:humptulips-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12039005",
+    "name": "HUMPTULIPS RIVER BELOW HWY 101 NR HUMPTULIPS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12039005/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Humptulips Hatchery)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "humptulips-river-chum",
@@ -135,8 +216,34 @@
      "url": "https://www.bestfishinginamerica.com/?p=12254",
      "kind": "guide",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Humptulips (Grays Harbor to Hwy 101)",
+    "Upper Humptulips (Hwy 101 to East/West Forks & Hatchery)"
+   ],
+   "units": [
+    "water:humptulips-river#lower",
+    "water:humptulips-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12039005",
+    "name": "HUMPTULIPS RIVER BELOW HWY 101 NR HUMPTULIPS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12039005/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Humptulips Hatchery)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "humptulips-river-winter-steelhead",
@@ -185,7 +292,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Humptulips (Grays Harbor to Hwy 101)",
+    "Upper Humptulips (Hwy 101 to East/West Forks & Hatchery)"
+   ],
+   "units": [
+    "water:humptulips-river#lower",
+    "water:humptulips-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12039005",
+    "name": "HUMPTULIPS RIVER BELOW HWY 101 NR HUMPTULIPS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12039005/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Humptulips Hatchery)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "humptulips-river-summer-steelhead",
@@ -223,10 +350,99 @@
      "url": "https://www.bestfishinginamerica.com/?p=12254",
      "kind": "guide",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Coastal Steelhead Management",
+     "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "where": [
+    "Lower Humptulips (Grays Harbor to Hwy 101)",
+    "Upper Humptulips (Hwy 101 to East/West Forks & Hatchery)"
+   ],
+   "units": [
+    "water:humptulips-river#lower",
+    "water:humptulips-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12039005",
+    "name": "HUMPTULIPS RIVER BELOW HWY 101 NR HUMPTULIPS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12039005/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Humptulips Hatchery)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  },
+  {
+   "id": "humptulips-river-sea-run-cutthroat",
+   "species": "cutthroat",
+   "name": "Sea-run cutthroat",
+   "where": [
+    "Lower Humptulips (Grays Harbor to Hwy 101)",
+    "Upper Humptulips (Hwy 101 to East/West Forks & Hatchery)"
+   ],
+   "units": [
+    "water:humptulips-river#lower",
+    "water:humptulips-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12039005",
+    "name": "HUMPTULIPS RIVER BELOW HWY 101 NR HUMPTULIPS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12039005/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Humptulips Hatchery)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Anadromous coastal cutthroat move from estuaries into the Humptulips River behind returning salmon in late summer and fall, with overwintering and spring spawning presence. Verify current WDFW selective-gear and release rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW: Coastal Cutthroat Trout (Oncorhynchus clarkii) species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026-27 Sport Fishing Rules (River Special Rules)",
+     "url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
    ]
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
 }
