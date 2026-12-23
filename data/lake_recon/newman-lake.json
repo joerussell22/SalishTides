@@ -1,0 +1,263 @@
+{
+ "lake": "newman-lake",
+ "name": "Newman Lake",
+ "species_present": [
+  "largemouth bass",
+  "smallmouth bass",
+  "tiger muskie",
+  "yellow perch",
+  "black crappie",
+  "bluegill",
+  "pumpkinseed",
+  "brown bullhead",
+  "brook trout",
+  "signal crayfish"
+ ],
+ "facts": {
+  "acres": 1099,
+  "elevation_ft": 2130,
+  "counties": "Spokane",
+  "center": [
+   47.777189,
+   -117.100543
+  ],
+  "two_pole": true,
+  "ice": "Good ice-fishing lake"
+ },
+ "water_level_gauge": {
+  "station_id": null,
+  "note": "No USBR/USGS lake-elevation station found near Newman Lake (USGS site search, lake type)."
+ },
+ "spots": [
+  {
+   "lake": "newman-lake",
+   "name": "Newman Lake (WDFW access)",
+   "type": "boat-launch",
+   "lat": 47.77329,
+   "lon": -117.08474,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "access": "Concrete ramp; restroom; fishing dock. Small launch, crowded on weekends (anglers). WDFW site (Discover Pass/WDFW Vehicle Access Pass).",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/newman-lake",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "newman-lake",
+   "name": "WDFW shore site: fishing pier",
+   "type": "pier/dock",
+   "lat": 47.77283,
+   "lon": -117.08509,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Fishing pier and limited shore.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "newman-lake",
+   "name": "WDFW shore site, north end",
+   "type": "shore",
+   "lat": 47.79006,
+   "lon": -117.11011,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Limited shore fishing.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "newman-lake",
+   "name": "McKenzie Conservation Area (north end)",
+   "type": "shore",
+   "coords_needed": true,
+   "access": "WDFW: boat-in and hike-in shoreline access (Spokane County).",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/newman-lake",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "intel": [
+  {
+   "text": "Tiger muskies have been stocked.",
+   "who": "WDFW lake page",
+   "year": "n.d. (read 2026)",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/newman-lake"
+  },
+  {
+   "text": "Good ice-fishing lake; perch and crappie through the ice when safe.",
+   "who": "WDFW lake page",
+   "year": "n.d. (read 2026)",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/newman-lake"
+  },
+  {
+   "text": "Panfish plus tiger muskie; muskie action slows as weather cools.",
+   "who": "WDFW Eastern Region page",
+   "year": "2025-26",
+   "source_url": "https://wdfw.wa.gov/places-to-go/life-outdoors/eastern"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Docks and lily pads: largemouth at first light and after sunset",
+   "species": "largemouth bass",
+   "method": "Chatterbait, drop shot, 1/4-oz jigs",
+   "months": [
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep"
+   ],
+   "mentions": 8,
+   "distinct_authors": 5,
+   "first_seen": "2016-04-19",
+   "last_seen": "2020-08-14",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/59941",
+    "https://www.northwestfishingreports.com/Reports/Details/59072",
+    "https://www.northwestfishingreports.com/Reports/Details/38285",
+    "https://www.northwestfishingreports.com/Reports/Details/38286",
+    "https://www.northwestfishingreports.com/Reports/Details/38336",
+    "https://www.northwestfishingreports.com/Reports/Details/38493",
+    "https://www.northwestfishingreports.com/Reports/Details/37574",
+    "https://www.northwestfishingreports.com/Reports/Details/57277"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "West bank docks in evening shade: big smallmouth mixed in",
+   "species": "smallmouth bass",
+   "method": "Flip jigs",
+   "months": [
+    "Jul"
+   ],
+   "mentions": 2,
+   "distinct_authors": 1,
+   "first_seen": "2016-07-20",
+   "last_seen": "2016-07-20",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/38286",
+    "https://www.northwestfishingreports.com/Reports/Details/38285"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Crappie on NW shoreline and Sutton Bay older docks",
+   "species": "black crappie",
+   "method": "Small shad-color jigs/grubs, 1/16–1/8 oz",
+   "months": [
+    "May",
+    "Aug"
+   ],
+   "mentions": 4,
+   "distinct_authors": 4,
+   "first_seen": "2016-05-02",
+   "last_seen": "2019-05-30",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/37754",
+    "https://www.northwestfishingreports.com/Reports/Details/37691",
+    "https://www.northwestfishingreports.com/Reports/Details/38437",
+    "https://www.northwestfishingreports.com/Reports/Details/58517"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Tigers shallow (≤10 ft) in early spring; later over weed beds",
+   "species": "tiger muskie",
+   "method": "Cast spinners/spoons over weeds and shorelines",
+   "months": [
+    "Apr",
+    "Jun",
+    "Jul"
+   ],
+   "mentions": 5,
+   "distinct_authors": 5,
+   "first_seen": "2014-06-13",
+   "last_seen": "2017-07-30",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/35722",
+    "https://www.northwestfishingreports.com/Reports/Details/54954",
+    "https://www.northwestfishingreports.com/Reports/Details/38328",
+    "https://www.northwestfishingreports.com/Reports/Details/34140",
+    "https://www.northwestfishingreports.com/Reports/Details/36654"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/newman-lake",
+   "status": "corroborated"
+  },
+  {
+   "lead": "Rock island area for tigers in August",
+   "species": "tiger muskie",
+   "method": "Casting",
+   "months": [
+    "Aug"
+   ],
+   "mentions": 1,
+   "distinct_authors": 1,
+   "first_seen": "2013-08-08",
+   "last_seen": "2013-08-08",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/32348"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Ice bluegill on jigs + maggots, 10 in of ice reported",
+   "species": "bluegill",
+   "method": "Ice jigging",
+   "months": [
+    "Jan"
+   ],
+   "mentions": 1,
+   "distinct_authors": 1,
+   "first_seen": "2023-01-02",
+   "last_seen": "2023-01-02",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61375"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/newman-lake",
+   "status": "corroborated"
+  },
+  {
+   "lead": "Edge of NE flats for early pre-spawn largemouth",
+   "species": "largemouth bass",
+   "method": "Slow plastics",
+   "months": [
+    "Mar",
+    "Apr"
+   ],
+   "mentions": 2,
+   "distinct_authors": 2,
+   "first_seen": "2013-03-27",
+   "last_seen": "2015-04-11",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/30842",
+    "https://www.northwestfishingreports.com/Reports/Details/35752"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  }
+ ],
+ "notes": [
+  "Smallmouth appear in angler posts and WDFW page text but not the WDFW species chart.",
+  "Seasons and limits: see https://wdfw.wa.gov/fishing/regulations."
+ ],
+ "sources": [
+  "https://wdfw.wa.gov/fishing/locations/lowland-lakes/newman-lake",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+  "https://wdfw.wa.gov/places-to-go/life-outdoors/eastern",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7224"
+ ],
+ "gaps": [
+  "No dated WDFW survey found for Newman.",
+  "McKenzie Conservation Area coordinates not from an official GIS yet.",
+  "Sutton Bay, Bass Point, Hampton Bay are angler names; unmapped."
+ ]
+}

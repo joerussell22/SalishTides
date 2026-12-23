@@ -1,0 +1,221 @@
+{
+ "lake": "silver-lake-spokane",
+ "name": "Silver Lake (Spokane County)",
+ "species_present": [
+  "largemouth bass",
+  "smallmouth bass",
+  "tiger muskie",
+  "yellow perch",
+  "black crappie",
+  "bluegill",
+  "pumpkinseed",
+  "brown bullhead",
+  "brown trout",
+  "tench"
+ ],
+ "facts": {
+  "acres": 418.1,
+  "elevation_ft": 2345,
+  "counties": "Spokane",
+  "center": [
+   47.544484,
+   -117.653158
+  ],
+  "two_pole": true,
+  "ice": "Popular perch ice fishery"
+ },
+ "water_level_gauge": {
+  "station_id": null,
+  "note": "No USBR/USGS lake-elevation station found for Silver Lake (Spokane Co.)."
+ },
+ "spots": [
+  {
+   "lake": "silver-lake-spokane",
+   "name": "Silver Lake (WDFW access)",
+   "type": "boat-launch",
+   "lat": 47.57188,
+   "lon": -117.65697,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "access": "Concrete ramp; restrooms; fishing dock. WDFW site (Discover Pass/WDFW Vehicle Access Pass).",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/silver-lake-spokane",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "silver-lake-spokane",
+   "name": "WDFW shore site: fishing pier",
+   "type": "pier/dock",
+   "lat": 47.57207,
+   "lon": -117.65583,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Fishing pier and limited shore.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "intel": [
+  {
+   "text": "Stocked with tiger muskies; managed as a trophy tiger fishery.",
+   "who": "WDFW lake page",
+   "year": "n.d. (read 2026)",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/silver-lake-spokane"
+  },
+  {
+   "text": "Popular winter perch spot when ice is safe.",
+   "who": "WDFW lake page",
+   "year": "n.d. (read 2026)",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/silver-lake-spokane"
+  },
+  {
+   "text": "Shore access limited to WDFW site and two resorts; shoreline mostly residential.",
+   "who": "WDFW lake page",
+   "year": "n.d. (read 2026)",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/silver-lake-spokane"
+  },
+  {
+   "text": "Tench (invasive) present.",
+   "who": "WDFW lake page",
+   "year": "n.d. (read 2026)",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/silver-lake-spokane"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Ice perch in 30–40 ft, ~1 ft off bottom",
+   "species": "yellow perch",
+   "method": "Swedish Pimple + maggots",
+   "months": [
+    "Jan"
+   ],
+   "mentions": 4,
+   "distinct_authors": 3,
+   "first_seen": "2016-01-03",
+   "last_seen": "2017-01-15",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/38860",
+    "https://www.northwestfishingreports.com/Reports/Details/37196",
+    "https://www.northwestfishingreports.com/Reports/Details/37222",
+    "https://www.northwestfishingreports.com/Reports/Details/38863"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/silver-lake-spokane",
+   "status": "corroborated"
+  },
+  {
+   "lead": "Early ice near the launch looks sketchy; check thickness",
+   "species": "—",
+   "method": "Ice safety",
+   "months": [
+    "Jan"
+   ],
+   "mentions": 2,
+   "distinct_authors": 1,
+   "first_seen": "2016-01-08",
+   "last_seen": "2016-01-18",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/37201",
+    "https://www.northwestfishingreports.com/Reports/Details/37222"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Drop-shot the sunken trees (west and east sides) at dawn",
+   "species": "largemouth bass",
+   "method": "Drop shot",
+   "months": [
+    "Jun",
+    "Jul",
+    "Aug"
+   ],
+   "mentions": 3,
+   "distinct_authors": 1,
+   "first_seen": "2015-06-27",
+   "last_seen": "2016-07-30",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/38341",
+    "https://www.northwestfishingreports.com/Reports/Details/36598",
+    "https://www.northwestfishingreports.com/Reports/Details/36556"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Bass off dock edges in ~10 ft and the stump field",
+   "species": "largemouth bass",
+   "method": "Jigs",
+   "months": [
+    "May",
+    "Oct"
+   ],
+   "mentions": 2,
+   "distinct_authors": 2,
+   "first_seen": "2016-05-02",
+   "last_seen": "2020-10-08",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/37698",
+    "https://www.northwestfishingreports.com/Reports/Details/60110"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Spring tigers lying in south-end weeds once water nears 60°F",
+   "species": "tiger muskie",
+   "method": "Large tube, topwater over weeds",
+   "months": [
+    "Apr",
+    "May",
+    "Jun"
+   ],
+   "mentions": 4,
+   "distinct_authors": 2,
+   "first_seen": "2016-04-12",
+   "last_seen": "2017-06-25",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/37513",
+    "https://www.northwestfishingreports.com/Reports/Details/54381",
+    "https://www.northwestfishingreports.com/Reports/Details/54596",
+    "https://www.northwestfishingreports.com/Reports/Details/54650"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/silver-lake-spokane",
+   "status": "corroborated"
+  },
+  {
+   "lead": "High water hides the islands and rock point; south end very shallow",
+   "species": "—",
+   "method": "Run carefully",
+   "months": [
+    "May",
+    "Sep"
+   ],
+   "mentions": 2,
+   "distinct_authors": 2,
+   "first_seen": "2015-09-11",
+   "last_seen": "2017-05-28",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/54338",
+    "https://www.northwestfishingreports.com/Reports/Details/36940"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  }
+ ],
+ "notes": [
+  "One 2017 angler post says a rotenone treatment happened; not verified with WDFW, not used.",
+  "Seasons and limits: see https://wdfw.wa.gov/fishing/regulations."
+ ],
+ "sources": [
+  "https://wdfw.wa.gov/fishing/locations/lowland-lakes/silver-lake-spokane",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7225"
+ ],
+ "gaps": [
+  "No dated WDFW survey found.",
+  "Resort launches private; not mapped.",
+  "Latest detailed post Oct 2021."
+ ]
+}

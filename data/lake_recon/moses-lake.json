@@ -1,0 +1,571 @@
+{
+ "lake": "moses-lake",
+ "name": "Moses Lake",
+ "species_present": [
+  "walleye",
+  "smallmouth bass",
+  "largemouth bass",
+  "yellow perch",
+  "black crappie",
+  "bluegill",
+  "channel catfish",
+  "lake whitefish",
+  "rainbow trout",
+  "common carp"
+ ],
+ "facts": {
+  "acres": 6728,
+  "elevation_ft": 1050,
+  "counties": "Grant",
+  "center": [
+   47.185,
+   -119.359
+  ],
+  "two_pole": true,
+  "ice": "Freezes some winters"
+ },
+ "water_level_gauge": {
+  "agency": "USGS",
+  "station_id": "12471000",
+  "name": "MOSES LAKE AT MOSES LAKE, WA",
+  "parameter": "62614 lake water-surface elevation (daily)",
+  "url": "https://waterdata.usgs.gov/monitoring-location/12471000/",
+  "data_url": "https://waterservices.usgs.gov/nwis/dv/?format=json&sites=12471000&parameterCd=62614&period=P30D",
+  "checked_on": "2026-12-23",
+  "note": "Daily values available through 2026-12-22 per USGS series catalog."
+ },
+ "spots": [
+  {
+   "lake": "moses-lake",
+   "name": "North Moses Lake Public Access (SR-17)",
+   "type": "boat-launch",
+   "lat": 47.22969,
+   "lon": -119.42867,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "access": "Concrete ramp; no restroom. WDFW site (Discover Pass/WDFW Vehicle Access Pass).",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "Outlet",
+   "type": "shore",
+   "lat": 47.08354,
+   "lon": -119.33335,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "access": "No ramp; restroom. WDFW site (Discover Pass/WDFW Vehicle Access Pass).",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "Blue Heron Park",
+   "type": "access-point",
+   "lat": 47.10635,
+   "lon": -119.32785,
+   "coord_source": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "access": "City water-trail access. WDFW: most popular ice-fishing spot is near Blue Heron Park.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "Cascade Park",
+   "type": "access-point",
+   "lat": 47.13887,
+   "lon": -119.31406,
+   "coord_source": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "access": "City of Moses Lake water-trail access point; launch type not stated in the record.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "Cascade Marina",
+   "type": "access-point",
+   "lat": 47.13588,
+   "lon": -119.31803,
+   "coord_source": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "access": "City of Moses Lake water-trail access point; launch type not stated in the record.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "Connelly Park",
+   "type": "access-point",
+   "lat": 47.18688,
+   "lon": -119.35131,
+   "coord_source": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "access": "City of Moses Lake water-trail access point; launch type not stated in the record.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "Montlake Park",
+   "type": "access-point",
+   "lat": 47.10883,
+   "lon": -119.28386,
+   "coord_source": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "access": "City of Moses Lake water-trail access point; launch type not stated in the record.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "Lower Peninsula Park",
+   "type": "access-point",
+   "lat": 47.09092,
+   "lon": -119.31134,
+   "coord_source": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "access": "City of Moses Lake water-trail access point; launch type not stated in the record.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "Marina Park",
+   "type": "access-point",
+   "lat": 47.11959,
+   "lon": -119.30018,
+   "coord_source": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "access": "City of Moses Lake water-trail access point; launch type not stated in the record.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "Neppel Landing",
+   "type": "access-point",
+   "lat": 47.13254,
+   "lon": -119.27864,
+   "coord_source": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "access": "City of Moses Lake water-trail access point; launch type not stated in the record.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "Don Beckley Landing",
+   "type": "access-point",
+   "lat": 47.13052,
+   "lon": -119.28219,
+   "coord_source": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "access": "City of Moses Lake water-trail access point; launch type not stated in the record.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "South Winona Street",
+   "type": "access-point",
+   "lat": 47.10186,
+   "lon": -119.30084,
+   "coord_source": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "access": "City of Moses Lake water-trail access point; launch type not stated in the record.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "Moses Lake Sand Dunes",
+   "type": "access-point",
+   "lat": 47.06328,
+   "lon": -119.32228,
+   "coord_source": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "access": "City of Moses Lake water-trail access point; launch type not stated in the record.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "Irrigation Dam (Sand Dunes)",
+   "type": "access-point",
+   "lat": 47.08396,
+   "lon": -119.33354,
+   "coord_source": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "access": "City of Moses Lake water-trail access point; launch type not stated in the record.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "Bureau Dam (Sand Dunes Rd)",
+   "type": "access-point",
+   "lat": 47.07991,
+   "lon": -119.33376,
+   "coord_source": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "access": "City of Moses Lake water-trail access point; launch type not stated in the record.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "WDFW shore site, south-end sand (200+ m)",
+   "type": "shore",
+   "lat": 47.0633,
+   "lon": -119.32438,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "200+ m shore; caution driving on sand.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "WDFW shore site near outlet dams",
+   "type": "shore",
+   "lat": 47.07954,
+   "lon": -119.33344,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Multiple shore areas. Same point is also listed by WDFW under Potholes Reservoir.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "WDFW shore site near outlet dams (2)",
+   "type": "shore",
+   "lat": 47.08432,
+   "lon": -119.33252,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Multiple shore areas. Same point is also listed under Potholes Reservoir.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "WDFW shore site, Peninsula (1–2 spots)",
+   "type": "shore",
+   "lat": 47.09063,
+   "lon": -119.31108,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "1–2 shore spots.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "WDFW shore site at I-90 / Blue Heron",
+   "type": "pier/dock",
+   "lat": 47.10372,
+   "lon": -119.32531,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "100+ m shore to the north; dock fishing; fishing from the bridge crossing.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "WDFW shore site (50+ m)",
+   "type": "shore",
+   "lat": 47.10869,
+   "lon": -119.28413,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "50+ m shore.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "WDFW shore site, limited parking",
+   "type": "shore",
+   "lat": 47.13585,
+   "lon": -119.27816,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Limited parking; 50+ m shore.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "WDFW shore site near Cascade (100+ m)",
+   "type": "shore",
+   "lat": 47.13897,
+   "lon": -119.31491,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "100+ m shore.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "WDFW shore site, north (300+ m)",
+   "type": "shore",
+   "lat": 47.18604,
+   "lon": -119.34935,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Many shore areas, 300+ m.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "WDFW shore site, Rocky Ford Creek mouth",
+   "type": "shore",
+   "lat": 47.2406,
+   "lon": -119.44874,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Park and hike to dam at mouth of Rocky Ford Creek; limited shore.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "moses-lake",
+   "name": "Alder Street Fill",
+   "type": "shore",
+   "coords_needed": true,
+   "access": "WDFW: best spring shore walleye spot, in April.",
+   "species": [
+    "walleye"
+   ],
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "intel": [
+  {
+   "text": "2023 FWIN ~36 walleye/net vs 17-yr avg 35; 22% over 20 in.",
+   "who": "WDFW Region 2 warmwater team",
+   "year": "2024",
+   "source_url": "https://wdfw.wa.gov/sites/default/files/publications/02499/wdfw02499.pdf"
+  },
+  {
+   "text": "2023 creel: 3,270 walleye kept over 3,639 trips (~0.9/trip).",
+   "who": "WDFW Region 2 warmwater team",
+   "year": "2024",
+   "source_url": "https://wdfw.wa.gov/sites/default/files/publications/02499/wdfw02499.pdf"
+  },
+  {
+   "text": "Spring 2023 electrofishing: 1,026 bass, 93% smallmouth.",
+   "who": "WDFW Region 2 warmwater team",
+   "year": "2024",
+   "source_url": "https://wdfw.wa.gov/sites/default/files/publications/02499/wdfw02499.pdf"
+  },
+  {
+   "text": "Walleye can top 10 lb, smallmouth 5 lb; largemouth excellent in select areas.",
+   "who": "WDFW Region 2 warmwater team",
+   "year": "2024",
+   "source_url": "https://wdfw.wa.gov/sites/default/files/publications/02499/wdfw02499.pdf"
+  },
+  {
+   "text": "Perch usually good fall through winter; top ice spot near Blue Heron Park.",
+   "who": "WDFW Region 2 warmwater team",
+   "year": "2024",
+   "source_url": "https://wdfw.wa.gov/sites/default/files/publications/02499/wdfw02499.pdf"
+  },
+  {
+   "text": "Best spring shore walleye at the Alder Street Fill in April.",
+   "who": "WDFW lake page",
+   "year": "n.d. (read 2026)",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake"
+  },
+  {
+   "text": "Lake whitefish deep in summer; shoreline spawning peak early–mid December.",
+   "who": "WDFW lake page",
+   "year": "n.d. (read 2026)",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake"
+  },
+  {
+   "text": "Channel catfish peak before the June–July spawn.",
+   "who": "WDFW lake page",
+   "year": "n.d. (read 2026)",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "I-90 bridge corners at first light for walleye; then under bridge",
+   "species": "walleye, black crappie",
+   "method": "Cast lipless rattle bait at corners; small jigs under bridge",
+   "months": [
+    "Oct",
+    "Nov",
+    "Dec"
+   ],
+   "mentions": 4,
+   "distinct_authors": 2,
+   "first_seen": "2018-12-03",
+   "last_seen": "2021-10-15",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/59197",
+    "https://www.northwestfishingreports.com/Reports/Details/59188",
+    "https://www.northwestfishingreports.com/Reports/Details/57810",
+    "https://www.northwestfishingreports.com/Reports/Details/60847"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Dunes-side corners named; bite fades after daylight."
+  },
+  {
+   "lead": "Alder Street Fill after dark in early April",
+   "species": "walleye",
+   "method": "Jigs from shore at night",
+   "months": [
+    "Apr"
+   ],
+   "mentions": 2,
+   "distinct_authors": 1,
+   "first_seen": "2019-04-03",
+   "last_seen": "2019-04-07",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/58177",
+    "https://www.northwestfishingreports.com/Reports/Details/58157"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake",
+   "status": "corroborated"
+  },
+  {
+   "lead": "North end walleye in shallow 5–12 ft during May",
+   "species": "walleye",
+   "method": "Slow-death/worm harness 1.0–1.5 mph",
+   "months": [
+    "Apr",
+    "May"
+   ],
+   "mentions": 6,
+   "distinct_authors": 2,
+   "first_seen": "2017-05-08",
+   "last_seen": "2018-05-14",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/56650",
+    "https://www.northwestfishingreports.com/Reports/Details/56549",
+    "https://www.northwestfishingreports.com/Reports/Details/54246",
+    "https://www.northwestfishingreports.com/Reports/Details/54179",
+    "https://www.northwestfishingreports.com/Reports/Details/54137",
+    "https://www.northwestfishingreports.com/Reports/Details/56489"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Pre-spawn walleye stacked at 18–23 ft near Blue Heron",
+   "species": "walleye",
+   "method": "Troll 1.0–1.2 mph, water ~45°F",
+   "months": [
+    "Apr"
+   ],
+   "mentions": 2,
+   "distinct_authors": 1,
+   "first_seen": "2018-04-06",
+   "last_seen": "2018-04-09",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/56346",
+    "https://www.northwestfishingreports.com/Reports/Details/56366"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake",
+   "status": "corroborated",
+   "note": "WDFW: walleye spawn in April."
+  },
+  {
+   "lead": "Smallmouth on rocks at 14–16 ft above the gravel pit",
+   "species": "smallmouth bass",
+   "method": "4-in watermelon lizard, fished very slowly",
+   "months": [
+    "Apr",
+    "May"
+   ],
+   "mentions": 3,
+   "distinct_authors": 1,
+   "first_seen": "2018-04-20",
+   "last_seen": "2019-04-18",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/58238",
+    "https://www.northwestfishingreports.com/Reports/Details/56433",
+    "https://www.northwestfishingreports.com/Reports/Details/56548"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/sites/default/files/publications/02499/wdfw02499.pdf",
+   "status": "corroborated",
+   "note": "WDFW confirms high smallmouth abundance, not the spot."
+  },
+  {
+   "lead": "Blue Heron bay and I-90 bridge: fall perch on worms",
+   "species": "yellow perch",
+   "method": "Bait on bottom",
+   "months": [
+    "Nov"
+   ],
+   "mentions": 3,
+   "distinct_authors": 1,
+   "first_seen": "2017-11-07",
+   "last_seen": "2018-11-19",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/55882",
+    "https://www.northwestfishingreports.com/Reports/Details/55819",
+    "https://www.northwestfishingreports.com/Reports/Details/57774"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/sites/default/files/publications/02499/wdfw02499.pdf",
+   "status": "corroborated"
+  }
+ ],
+ "notes": [
+  "City water-trail points (City of Moses Lake ArcGIS) do not state ramp vs. hand-launch; typed access-point.",
+  "Seasons and limits: see https://wdfw.wa.gov/fishing/regulations (not stated here)."
+ ],
+ "sources": [
+  "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake",
+  "https://wdfw.wa.gov/sites/default/files/2021-05/region_2_warmwater_fishing_opportunities_for_2021.pdf",
+  "https://wdfw.wa.gov/sites/default/files/publications/02439/wdfw02439.pdf",
+  "https://wdfw.wa.gov/sites/default/files/publications/02499/wdfw02499.pdf",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+  "https://services3.arcgis.com/EhVTEJ0Ki1rmDSHF/arcgis/rest/services/Water_Trail_Access/FeatureServer/0 (City of Moses Lake)",
+  "https://waterdata.usgs.gov/monitoring-location/12471000/",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7767"
+ ],
+ "gaps": [
+  "Alder Street Fill has no official coordinates.",
+  "Angler posts in fetched set run 2017–2021; few 2022–2024 detailed posts.",
+  "Ramp type at city parks not confirmed from city pages."
+ ]
+}
