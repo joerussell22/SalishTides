@@ -279,7 +279,9 @@
   function isNum(v) { return typeof v === "number" && isFinite(v); }
   function rangeText(b) {
     var lo = isNum(b.min_ft), hi = isNum(b.max_ft);
-    return lo && hi ? (b.min_ft === b.max_ft ? b.min_ft + " ft MLLW" : b.min_ft + "–" + b.max_ft + " ft MLLW") : lo ? b.min_ft + "+ ft MLLW" : hi ? "to " + b.max_ft + " ft MLLW" : "";
+    // MLLW is the chart/seafloor datum. near_bottom bands are bottom depths; suspended and lake bands are feet below the live surface.
+    var unit = b.near_bottom ? " ft MLLW" : " ft";
+    return lo && hi ? (b.min_ft === b.max_ft ? b.min_ft + unit : b.min_ft + "–" + b.max_ft + unit) : lo ? b.min_ft + "+" + unit : hi ? "to " + b.max_ft + unit : "";
   }
   function depthChart(all, color, width) {
     // Bands with at least one number get a lane; open ends run to the edge.
@@ -308,7 +310,7 @@
         '<text x="' + L + '" y="' + (y + 9) + '" class="lab">' + (shown !== name ? "<title>" + esc(name) + "</title>" : "") + esc(shown) + "</text>" +
         '<text x="' + (W - R) + '" y="' + (y + 9) + '" class="rng" text-anchor="end">' + esc(rng) + "</text>";
     }).join("");
-    return '<svg class="sp-depth" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Depth ranges, surface to 300 feet MLLW: ' +
+    return '<svg class="sp-depth" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Depth ranges, surface to 300 feet: ' +
       esc(bands.map(function (b) { return (b.label ? b.label + " " : "") + b.txt; }).join("; ")) + '">' +
       '<defs><linearGradient id="' + id + '" x1="0" x2="1"><stop offset="0" stop-color="' + color + '" stop-opacity=".55"/><stop offset="1" stop-color="' + color + '"/></linearGradient>' +
       '<linearGradient id="' + id + 'o" x1="0" x2="1"><stop offset="0" stop-color="' + color + '" stop-opacity="0"/><stop offset="1" stop-color="' + color + '"/></linearGradient></defs>' +
