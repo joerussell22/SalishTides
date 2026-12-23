@@ -1,0 +1,6 @@
+kind,name,lat,lon,owner,ramp_lanes,fee,parking,restrooms,ada,marine_area,info_url,source_url,as_of
+launch,Westport Marina Boat Launch,46.904000,-124.105968,Port of Grays Harbor,,Yes,Yes (paved),Yes,No,2-2,https://www.portofgraysharbor.com/westport-marina,https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D48&outFields=%2A&f=html,2026-12-23
+launch,Ocean Shores Marina Boat Launch,46.948889,-124.131030,City of Ocean Shores,,,Yes,Yes,No,2-2,https://www.osgov.com/news_detail_T6_R1376.php,https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D71&outFields=%2A&f=html,2026-12-23
+launch,Ilwaco Boat Launch,46.302708,-124.037336,Port of Ilwaco,,,Yes,Yes,Yes,1,,https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D1109&outFields=%2A&f=html,2026-12-23
+launch,La Push Marina #1,47.911599,-124.635524,Quileute Tribe,,,Yes,Yes,No,3,,https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D91&outFields=%2A&f=html,2026-12-23
+launch,Makah Marina,48.366317,-124.610921,Makah Tribe,,Yes,Yes,Yes,Yes,4,,https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D108&outFields=%2A&f=html,2026-12-23

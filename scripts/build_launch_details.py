@@ -50,6 +50,7 @@ GENERIC_SRC = re.compile(r"gis\.ecology\.wa\.gov|commons\.wikimedia\.org", re.I)
 RULES = [
     {"status": "closed", "re": r"closed indefinitely", "say": "Boat launch closed indefinitely"},
     {"status": "closed", "re": r"permanently closed", "say": "Ramp listed as permanently closed", "src": r"whidbeycamano|southwhidbeyrecord"},
+    {"status": "closed", "re": r"marina construction area is closed to public access", "say": "Marina construction area closed to public access (USACE emergency repairs)", "src": r"osgov\.com", "date": True},
     {"status": "caution", "re": r"road to (the )?boat launch closed", "say": "Road to the launch closed", "date": True},
     {"status": "caution", "re": r"docks? removed for the winter", "say": "Docks removed for the winter", "months": [10, 11, 12, 1, 2, 3, 4], "date": True},
     {"status": "caution", "re": r"floats? removed for (the )?winter", "say": "Boarding floats removed for the winter", "months": [10, 11, 12, 1, 2, 3, 4]},
@@ -178,6 +179,9 @@ def main():
             d = {"name": name, "lat": c[1], "lon": c[0]}
             if raw.get("marine_area"):
                 d["marine_area"] = str(raw["marine_area"])
+            for meta_key in ("ocean_marine_area", "unit_id", "coast_bar", "wave_buoy", "tide_station", "current_station"):
+                if raw.get(meta_key):
+                    d[meta_key] = str(raw[meta_key])
             fields = {k: clean_text(rec.get(k)) for k in TEXT_FIELDS}
             if fields.get("official_url") and not https(fields["official_url"]):
                 fields["official_url"] = None

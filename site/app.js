@@ -336,7 +336,7 @@
     }).join("");
     var notes = (kinds.small ? "<p><b>Small swing</b> — softer current, longer fishable window (good for halibut/bottomfish).</p>" : "") +
       (kinds.big ? "<p><b>Big swing</b> — strong current, short slack.</p>" : "");
-    return '<div class="swings"><p class="sw-h">Tide swings · Seattle</p><ul>' + rows + "</ul>" + notes + '<p class="sw-src">' + SWING_SRC + "</p></div>";
+    return '<div class="swings"><p class="sw-h">Tide swings · ' + esc(tide.name || "Seattle") + "</p><ul>" + rows + "</ul>" + notes + '<p class="sw-src">' + SWING_SRC + "</p></div>";
   }
 
   // ---- zoomed USGS satellite picture for the spot card (about 12 x 6 km) ----
@@ -479,7 +479,7 @@
   }
   window.SalishSheet = { open: function () { setSheet(true); }, close: function () { setSheet(false); }, isOpen: function () { return !!(sheet && sheet.classList.contains("open")); }, measure: measurePeek };
 
-  function openCard(html, lngLat) {
+  function openCard(html, lngLat, extra) {
     openCurrent = null;
     if (phone()) setSheet(false); // the card covers the bottom; come back to the peek
     card.innerHTML = html;
@@ -488,7 +488,11 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () { card.classList.add("open"); }); });
     card.querySelector(".x").addEventListener("click", closeCard);
     if (window.SalishSpecies) window.SalishSpecies.render(card); // species.js: "How to fish here" tabs
-    if (lngLat) { var ll = maplibregl.LngLat.convert(lngLat); try { window.dispatchEvent(new CustomEvent("salish:card", { detail: { lat: ll.lat, lon: ll.lng, el: card } })); } catch (e) { /* old browser */ } } // weather.js
+    if (lngLat) {
+      var ll = maplibregl.LngLat.convert(lngLat), detail = { lat: ll.lat, lon: ll.lng, el: card };
+      if (extra) Object.keys(extra).forEach(function (k) { detail[k] = extra[k]; });
+      try { window.dispatchEvent(new CustomEvent("salish:card", { detail: detail })); } catch (e) { /* old browser */ }
+    } // weather.js, conditions.js, coast.js, affiliate.js
     if (lngLat) map.easeTo({ center: lngLat, zoom: Math.max(map.getZoom(), 10.5), offset: [0, -150], duration: 700 });
   }
   function closeCard() {
@@ -557,7 +561,7 @@
       (tideNear ? tideHeroChart(tideNear, now, tideNear.name + " tide") : "") + currentLine(st, now) + slackVsTide(st, tideNear, now) + TIDE_KEY +
       win +
       '<section class="chop" data-chop><p class="chop-h">Chop · wind vs current</p><p class="chop-v">Checking the NWS hourly wind for this spot…</p></section>' +
-      swingsHTML(predData && predData.tides && predData.tides["9447130"], now) +
+      swingsHTML(tideNear || (predData && predData.tides && predData.tides["9447130"]), now) +
       '<div class="pills">' + s.upcoming.map(function (e) { return '<span class="pill2"><b>' + esc(pt(e.time_utc, true)) + "</b>" + esc(e.label) + "</span>"; }).join("") + "</div>" +
       (peak ? '<div class="sub">' + esc(peak) + "</div>" : "") +
       '<div class="boatrow"><button type="button" class="boat-gpx">Send to my boat</button><span class="boat-ok" role="status" hidden></span></div>' +
@@ -582,7 +586,7 @@
   function showCurrent(id) {
     var st = predData && predData.currents[id];
     if (!st || st.status !== "ok") return;
-    openCard(currentCard(id, st), [st.lon, st.lat]);
+    openCard(currentCard(id, st), [st.lon, st.lat], { currentId: id });
     openCurrent = id;
     slackRow(id);
     wireCurrent(id);
@@ -703,8 +707,26 @@
     recluster();
   }
 
+  var activeTideId = "9447130";
+  function pickSheetTide(pred) {
+    var c = map && map.getCenter ? map.getCenter() : null;
+    if (c && pred && pred.tides) {
+      var best = null;
+      Object.keys(pred.tides).forEach(function (k) {
+        var t = pred.tides[k];
+        if (!t || t.status !== "ok" || !t.events || t.lat == null || t.lon == null) return;
+        var dy = t.lat - c.lat, dx = (t.lon - c.lng) * Math.cos(c.lat * Math.PI / 180), d = dx * dx + dy * dy;
+        if (!best || d < best.d) best = { d: d, id: k, t: t };
+      });
+      if (best) return best;
+    }
+    var fallback = (pred && pred.tides || {})["9447130"];
+    return fallback ? { id: "9447130", t: fallback } : null;
+  }
   function showTide(pred) {
-    var t = (pred.tides || {})["9447130"], out = document.getElementById("tideNow");
+    var picked = pickSheetTide(pred), t = picked && picked.t, out = document.getElementById("tideNow"), lab = document.getElementById("tideLabel");
+    if (picked) activeTideId = picked.id;
+    if (lab) lab.textContent = "Tide · " + ((t && t.name) || "Seattle");
     if (!t || t.status !== "ok") { out.textContent = "Unavailable right now"; return; }
     var now = NOW(), next = t.events.filter(function (e) { return Date.parse(e.time_utc) > now; })[0];
     if (!inRange(t.events, now, t.series_ft)) { out.textContent = "No prediction loaded for this day"; document.getElementById("tideChart").innerHTML = ""; return; }
@@ -712,6 +734,11 @@
     out.textContent = (h != null ? h.toFixed(1) + " ft" + (window.SalishTime && !window.SalishTime.live() ? "" : " now") : "") + (next ? (h != null ? " · " : "") + TIDE_WORD[tideTag(t.events, next)] + " " + next.height_ft_mllw.toFixed(1) + " ft at " + pt(next.time_utc) : "");
     document.getElementById("tideChart").innerHTML = tideChart(t, now) + swingsHTML(t, now) + TIDE_KEY;
   }
+  map.on("moveend", function () {
+    if (!predData) return;
+    var picked = pickSheetTide(predData);
+    if (picked && picked.id !== activeTideId) showTide(predData);
+  });
 
   // ---- wind (markers mount only while Layers > Live wind is on) ----
   function addWind(obs) {
@@ -780,13 +807,27 @@
       card.querySelector(".x").addEventListener("click", closeCard);
       wireCurrent(id);
       if (window.SalishSpecies) window.SalishSpecies.render(card);
-      try { window.dispatchEvent(new CustomEvent("salish:card", { detail: { lat: st.lat, lon: st.lon, el: card } })); } catch (e) { /* old browser */ }
+      try { window.dispatchEvent(new CustomEvent("salish:card", { detail: { lat: st.lat, lon: st.lon, el: card, currentId: id } })); } catch (e) { /* old browser */ }
       card.scrollTop = top;
     }
   });
-  // For today.js: open a current station's card, and read a station's state at a moment.
+  // For today.js & coast.js: open a current station's card, read station state, or render the shared tide chart.
   window.SalishOpenCurrent = showCurrent;
   window.SalishCurrentState = function (id, t) { var st = predData && predData.currents[id]; return st && st.status === "ok" ? currentState(st, t == null ? NOW() : t) : null; };
+  window.SalishTideChart = {
+    render: function (stationId, t) {
+      var st = predData && predData.tides && predData.tides[stationId];
+      if (!st || st.status !== "ok" || !st.events) return "";
+      var now = t == null ? NOW() : t;
+      return tideHeroChart(st, now, st.name + " tide (" + stationId + ")") + swingsHTML(st, now) + TIDE_KEY;
+    },
+    currentLine: function (stationId, t) {
+      var st = predData && predData.currents && predData.currents[stationId];
+      if (!st || st.status !== "ok" || !st.events) return "";
+      return currentLine(st, t == null ? NOW() : t);
+    },
+    nearestTide: nearestTide
+  };
 
   if ("serviceWorker" in navigator) { navigator.serviceWorker.register("./sw.js").catch(function () {}); }
 })();
