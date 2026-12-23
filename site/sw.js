@@ -4,7 +4,7 @@
 // Stale-while-revalidate: slow-changing dossiers, guides, places, borders.
 // PMTiles: cache viewed Range slices only; never download the 36 MB file up front.
 // api.weather.gov is not cached here; weather.js keeps the last reading and its time.
-const SHELL = "st-shell-v28";
+const SHELL = "st-shell-v29";
 const FILES = ["./", "./index.html", "./app.css", "./app.js", "./time.js", "./depth.js", "./soundings.js", "./species.js", "./rigs.js", "./places.js", "./runs.js", "./weather.js", "./stocking.js", "./waters.js", "./reports.js", "./today.js", "./discover.js", "./discover.css", "./border.js", "./hotspots.js", "./data/border.geojson", "./data/border.json", "./manifest.webmanifest", "./icon.svg", "./conditions.js", "./overlays.js", "./affiliate.js", "./data/marine_areas.geojson"];
 const NET_FIRST = {
   "predictions.json": 1,
