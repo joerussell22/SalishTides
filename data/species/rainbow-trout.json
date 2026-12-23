@@ -10,7 +10,7 @@
   "one_line": "Washington's most stocked lake trout; easy for beginners from shore with bait, spinners, or trolling.",
   "when": [
     {
-      "text": "WDFW notes lowland lake rainbow fishing is generally best in spring (April-June) after spring stocking, slows in warm summer water, and picks back up near shore in fall (October-November).",
+      "text": "WDFW notes lowland lake rainbow fishing is generally best in spring after stocking, stays high into June, gradually declines as summer water warms and fish move offshore, and picks back up near shore in fall as waters cool.",
       "source": 2
     },
     {
@@ -29,16 +29,16 @@
   "depth": [
     {
       "label": "Spring and fall shore cruising",
-      "min_ft": 2,
-      "max_ft": 20,
+      "min_ft": null,
+      "max_ft": null,
       "near_bottom": false,
       "text": "Freshly stocked and cool-water rainbows cruise shallow drop-offs, points, weed edges, and stream inlets.",
       "source": 5
     },
     {
       "label": "Summer lake thermocline",
-      "min_ft": 20,
-      "max_ft": 60,
+      "min_ft": null,
+      "max_ft": null,
       "near_bottom": false,
       "text": "When surface water warms past 70 F in summer, rainbows hold just below the cool, oxygenated thermocline.",
       "source": 7
@@ -50,32 +50,42 @@
       "marine_area": null,
       "lat": null,
       "lon": null,
-      "text": "Co-op net pens release roughly 750,000 triploid catchable rainbows annually; NPS notes rainbows average 1-5 lb.",
-      "source": 3
+      "text": "WDFW notes cooperative net-pen projects plant approximately 750,000 triploid catchable rainbow trout annually; NPS notes rainbows average 1-5 lb.",
+      "source": [
+        8,
+        3
+      ]
     },
     {
-      "place": "American Lake, Banks Lake, and Mayfield Lake",
+      "place": "Banks Lake, American Lake, and Mayfield Lake",
       "marine_area": null,
       "lat": null,
       "lon": null,
-      "text": "Managed WDFW catchable rainbow fisheries across Western and Eastern Washington with peak spring and fall fishing.",
-      "source": 2
+      "text": "WDFW-managed rainbow trout lakes across Eastern and Western Washington (year-round stocked fisheries at Banks and American lakes; catchable rainbow trout managed at Mayfield Lake).",
+      "source": [
+        2,
+        9,
+        10
+      ]
     },
     {
-      "place": "Lake Chelan, Lake Merwin, and Baker Lake",
+      "place": "Lake Stevens",
       "marine_area": null,
       "lat": null,
       "lon": null,
-      "text": "Large cold-water reservoirs with stocked and holdover rainbows alongside kokanee.",
-      "source": 4
+      "text": "Snohomish County year-round lake where WDFW stocks rainbow trout as spring fingerlings alongside kokanee and bass.",
+      "source": 11
     },
     {
-      "place": "Lowland stocked lakes and cool streams statewide",
+      "place": "Lowland stocked lakes and wild streams statewide",
       "marine_area": null,
       "lat": null,
       "lon": null,
-      "text": "Hundreds of lowland ponds, urban lakes, high mountain lakes, and cool streams hold stocked or wild rainbow trout.",
-      "source": 5
+      "text": "WDFW notes thousands of wild populations live statewide alongside millions of rainbow trout stocked each year across Washington lakes.",
+      "source": [
+        4,
+        5
+      ]
     }
   ],
   "methods": [
@@ -217,8 +227,8 @@
     },
     {
       "n": 4,
-      "title": "WDFW: Lake Chelan (lowland lake page)",
-      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-chelan",
+      "title": "WDFW: Rainbow trout (Oncorhynchus mykiss) species page",
+      "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-mykiss",
       "kind": "agency",
       "as_of": "2026-12-23"
     },
@@ -241,6 +251,34 @@
       "title": "Northwest Fishing Reports: Trolling Tactics for Trout and Kokanee (Paul Lewis, 2018)",
       "url": "https://northwestfishingreports.com/Articles/Details/813",
       "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "WDFW: Franklin Roosevelt Lake (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/franklin-roosevelt-lake",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "WDFW: American Lake (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/american-lake",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "WDFW: Mayfield Lake (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/mayfield-lake",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 11,
+      "title": "WDFW: Lake Stevens (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-stevens",
+      "kind": "agency",
       "as_of": "2026-12-23"
     }
   ]

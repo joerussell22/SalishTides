@@ -15,7 +15,7 @@
       "source": 2
     },
     {
-      "text": "Brown bullheads can be caught any month, with best fishing from the first warm days of spring through October.",
+      "text": "Brown bullheads can be caught any month, with best fishing from the first warm days of February through October.",
       "source": 3
     },
     {
@@ -30,24 +30,24 @@
   "depth": [
     {
       "label": "Bullhead muddy shallows",
-      "min_ft": 2,
-      "max_ft": 10,
+      "min_ft": null,
+      "max_ft": null,
       "near_bottom": true,
       "text": "Brown bullheads cruise directly on mud-bottomed shallows of ponds, lakes, and slow river backwaters.",
       "source": 3
     },
     {
-      "label": "Channel catfish cover and pools",
+      "label": "Channel catfish cover and spawning cavities",
       "min_ft": 6,
-      "max_ft": 25,
+      "max_ft": 12,
       "near_bottom": true,
-      "text": "Channel catfish hold near logs, boulders, cut banks, and cavities in 6-12 ft during warm weather, and in deeper pools and holes in big rivers.",
+      "text": "Channel catfish hold near logs, boulders, cut banks, and cavities in 6-12 ft during warm weather, and in larger pools and deeper holes in big rivers.",
       "source": 2
     }
   ],
   "where": [
     {
-      "place": "Columbia, Snake, and Yakima rivers",
+      "place": "Columbia and Snake rivers and impoundments",
       "marine_area": null,
       "lat": null,
       "lon": null,
@@ -71,12 +71,17 @@
       "source": 5
     },
     {
-      "place": "Lowland warmwater lakes statewide (e.g., Mayfield Lake, Moses Lake, Potholes)",
+      "place": "Lowland Washington lakes (Banks Lake, American Lake, Lake Stevens, Lake Sammamish)",
       "marine_area": null,
       "lat": null,
       "lon": null,
-      "text": "Brown bullheads live in mud-bottomed lowland ponds, lakes, and sloughs statewide; Eastern Washington reservoirs also hold strong channel catfish fisheries.",
-      "source": 6
+      "text": "WDFW lists channel catfish in Banks Lake and brown bullhead populations in American Lake, Lake Stevens, and Lake Sammamish.",
+      "source": [
+        6,
+        7,
+        8,
+        9
+      ]
     }
   ],
   "methods": [
@@ -202,9 +207,30 @@
     },
     {
       "n": 6,
-      "title": "Northwest Fishing Reports: Mayfield Lake area information",
-      "url": "https://northwestfishingreports.com/Area/Details/7349",
-      "kind": "magazine",
+      "title": "WDFW: Banks Lake (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/banks-lake",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "WDFW: American Lake (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/american-lake",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "WDFW: Lake Stevens (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-stevens",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "WDFW: Lake Sammamish (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-sammamish",
+      "kind": "agency",
       "as_of": "2026-12-23"
     }
   ]

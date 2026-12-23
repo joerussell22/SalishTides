@@ -9,7 +9,7 @@
   "one_line": "Low-light schooling bottom predators of the Columbia system and Eastern Washington reservoirs.",
   "when": [
     {
-      "text": "WDFW notes walleye fishing on Banks Lake and Lake Roosevelt peaks right before and after the April spawn (the spawn itself is harder), stays strong in summer with a hot-weather lull, improves in fall, and remains fair in deeper water in winter.",
+      "text": "WDFW notes walleye fishing on Banks Lake peaks right before and after the April spawn (the spawn itself is harder), stays strong in summer with a hot-weather lull, improves in fall, and remains fair in deeper water in winter.",
       "source": 2
     },
     {
@@ -28,8 +28,8 @@
   "depth": [
     {
       "label": "Low-light and post-spawn shallows",
-      "min_ft": 5,
-      "max_ft": 20,
+      "min_ft": null,
+      "max_ft": null,
       "near_bottom": true,
       "text": "After the early-spring spawn and at dusk, walleye move inshore along drop-offs and tributary mouths to feed.",
       "source": 5
@@ -65,8 +65,11 @@
       "marine_area": null,
       "lat": null,
       "lon": null,
-      "text": "Upper Columbia reservoir with a major year-round walleye fishery; verify tribal shoreline permit needs near reservation boundaries.",
-      "source": 3
+      "text": "Upper Columbia reservoir co-managed by WDFW, the Colville Tribes, and the Spokane Tribe with a year-round walleye fishery; NPS advises anglers near reservation shorelines to check with the tribes regarding additional license requirements.",
+      "source": [
+        3,
+        7
+      ]
     },
     {
       "place": "Potholes Reservoir, Moses Lake, Sprague Lake, and Evergreen Reservoir",
@@ -140,7 +143,7 @@
   ],
   "id_tips": [
     {
-      "text": "Dark olive-brown to black over a whitish background with no strong vertical crossbars on the sides, plus a distinctive white tip on the lower lobe of the tail fin.",
+      "text": "Dark olive-brown to black over a whitish background with no strong vertical crossbars on the sides; the lower portion of the tail fin is whitish.",
       "source": 1
     },
     {
@@ -225,6 +228,13 @@
       "title": "Northwest Fishing Reports: Walleye Tips From A Pro (John Kruse, 2004)",
       "url": "https://www.northwestfishingreports.com/Articles/Details/36",
       "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "National Park Service: Fishing at Lake Roosevelt National Recreation Area",
+      "url": "https://www.nps.gov/laro/planyourvisit/fishing.htm",
+      "kind": "agency",
       "as_of": "2026-12-23"
     }
   ]

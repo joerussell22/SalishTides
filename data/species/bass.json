@@ -34,16 +34,16 @@
   "depth": [
     {
       "label": "Spring pre-spawn and spawn shallows",
-      "min_ft": 1,
-      "max_ft": 10,
+      "min_ft": null,
+      "max_ft": null,
       "near_bottom": true,
       "text": "As spring water approaches 58-60 F, both species move into shallow flats, coves, docks, and rocky shorelines.",
       "source": 6
     },
     {
       "label": "Summer midday structure",
-      "min_ft": 10,
-      "max_ft": 30,
+      "min_ft": null,
+      "max_ft": null,
       "near_bottom": true,
       "text": "In bright summer heat, bass drop off shallow banks onto deeper weed edges, rock ledges, submerged wood, and drop-offs.",
       "source": 5
@@ -55,32 +55,44 @@
       "marine_area": null,
       "lat": null,
       "lon": null,
-      "text": "Major Puget Sound-area lakes holding both smallmouth bass (rocky shorelines and drop-offs) and largemouth bass (docks and lily pads).",
-      "source": 8
+      "text": "WDFW lists largemouth and smallmouth bass as principal game fish in Lake Washington, and smallmouth bass (alongside quality-size largemouth) as main attractions in Lake Sammamish.",
+      "source": [
+        8,
+        11
+      ]
     },
     {
       "place": "Lake Stevens and American Lake",
       "marine_area": null,
       "lat": null,
       "lon": null,
-      "text": "WDFW notes bass are a dominant warmwater fishery in Lake Stevens, with strong spring-through-fall action in western lowland lakes.",
-      "source": 9
+      "text": "WDFW lists largemouth and smallmouth bass as dominant species in Lake Stevens and naturally reproducing populations in American Lake.",
+      "source": [
+        9,
+        12
+      ]
     },
     {
       "place": "Banks Lake and Lake Roosevelt",
       "marine_area": null,
       "lat": null,
       "lon": null,
-      "text": "Premier Eastern Washington reservoirs; Banks Lake holds both smallmouth and largemouth while Lake Roosevelt is known for rocky-shoreline smallmouth.",
-      "source": 10
+      "text": "Major Eastern Washington reservoirs; WDFW lists smallmouth bass as one of the most popular species in Banks Lake (which also holds largemouth) and a star attraction in Lake Roosevelt.",
+      "source": [
+        10,
+        13
+      ]
     },
     {
-      "place": "Columbia, Snake, and Yakima rivers",
+      "place": "Warm flowing Pacific Northwest rivers and reservoirs",
       "marine_area": null,
       "lat": null,
       "lon": null,
-      "text": "Smallmouth bass thrive in warm flowing rivers around boulders, rocky ledges, and current seams; largemouth prefer quiet backwater sloughs.",
-      "source": 7
+      "text": "Smallmouth bass thrive in warm flowing rivers around deep holes and rocky ledges as well as rocky-shoreline reservoirs; largemouth prefer calm backwaters and vegetated lakes.",
+      "source": [
+        7,
+        6
+      ]
     }
   ],
   "methods": [
@@ -257,6 +269,27 @@
       "n": 10,
       "title": "WDFW: Banks Lake (lowland lake page)",
       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/banks-lake",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 11,
+      "title": "WDFW: Lake Sammamish (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-sammamish",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 12,
+      "title": "WDFW: American Lake (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/american-lake",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 13,
+      "title": "WDFW: Franklin Roosevelt Lake (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/franklin-roosevelt-lake",
       "kind": "agency",
       "as_of": "2026-12-23"
     }

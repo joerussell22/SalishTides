@@ -9,12 +9,15 @@
   "one_line": "Landlocked sockeye salmon that school in open cold lakes; troll slow with small dodgers and corn.",
   "when": [
     {
-      "text": "WDFW notes Washington lake kokanee fisheries typically run April through October and peak in spring (April-June), drop deeper near the thermocline in summer, and see a brief fall uptick before late October-early November spawning.",
+      "text": "WDFW notes the kokanee fishery typically lasts April through October before adults leave lakes to spawn in tributaries starting in late October and early November; fishing is best in spring before fish move deeper near the thermocline in summer, with a possible slight fall uptick near shore.",
       "source": 2
     },
     {
-      "text": "Kokanee are temperature-sensitive, preferring 45-54 F water (around 53-56 F optimum) and moving deeper as surface water warms.",
-      "source": 6
+      "text": "Kokanee are temperature-sensitive, preferring 45-54 F water (Mack's Lure notes 53 F optimum; ODFW notes around 56 F) and moving deeper as surface water warms.",
+      "source": [
+        6,
+        5
+      ]
     },
     {
       "text": "Because plankton rises in dim light and sinks in bright sun, kokanee often ride shallower at dawn and drop deeper midday.",
@@ -28,10 +31,10 @@
   "depth": [
     {
       "label": "Early spring surface and top layers",
-      "min_ft": 5,
-      "max_ft": 30,
+      "min_ft": null,
+      "max_ft": null,
       "near_bottom": false,
-      "text": "In cool spring water, kokanee often school high in the water column where long-lining weights or flat-lining works without deep gear.",
+      "text": "In cool spring water, kokanee often school high near the surface where long-lining weights or flat-lining works without deep gear.",
       "source": 5
     },
     {
@@ -39,7 +42,7 @@
       "min_ft": 30,
       "max_ft": 100,
       "near_bottom": false,
-      "text": "In warm summer months, kokanee suspend mid-water in 30-100+ ft following 53-56 F water and zooplankton layers.",
+      "text": "In warm summer months, kokanee suspend mid-water in 30-100+ ft following cool water and zooplankton layers.",
       "source": 7
     }
   ],
@@ -49,32 +52,42 @@
       "marine_area": null,
       "lat": null,
       "lon": null,
-      "text": "Popular Puget Sound lowland kokanee lakes managed by WDFW with spring-through-fall open-water fisheries.",
-      "source": 3
+      "text": "WDFW-managed Puget Sound lowland kokanee lakes (stocked as spring fry in Lake Stevens, especially May-August; year-round stocked kokanee in American Lake).",
+      "source": [
+        3,
+        10
+      ]
     },
     {
       "place": "Lake Merwin and Baker Lake",
       "marine_area": null,
       "lat": null,
       "lon": null,
-      "text": "Strong cold-water reservoir fisheries; WDFW notes Baker Lake is excellent in April-June and again in fall.",
-      "source": 4
+      "text": "WDFW notes kokanee are the main target in Lake Merwin, and Baker Lake kokanee fishing can be excellent in April-June and again in fall.",
+      "source": [
+        11,
+        4
+      ]
     },
     {
       "place": "Lake Chelan, Banks Lake, and Lake Roosevelt",
       "marine_area": null,
       "lat": null,
       "lon": null,
-      "text": "Large Eastern Washington lakes and reservoirs supporting open-water kokanee schools; NPS notes Lake Roosevelt kokanee average about 1.3 lb.",
-      "source": 2
+      "text": "WDFW notes Lake Chelan kokanee are usually best mid-April through June and Banks Lake runs April-October; NPS notes Lake Roosevelt kokanee average about 1.3 lb.",
+      "source": [
+        9,
+        2,
+        8
+      ]
     },
     {
-      "place": "Lake Cushman, Lake Shannon, and Rimrock Lake",
+      "place": "Lake Cushman",
       "marine_area": null,
       "lat": null,
       "lon": null,
-      "text": "Cool mountain and foothill reservoirs across Washington with established kokanee trolling fisheries.",
-      "source": 7
+      "text": "Hood Canal foothill reservoir; WDFW notes summer kokanee fishing (launches are usable between Memorial Day and Labor Day when reservoir elevation is held near 735-738 ft).",
+      "source": 12
     }
   ],
   "methods": [
@@ -180,10 +193,6 @@
       "url": "https://wdfw.wa.gov/fishing/regulations"
     },
     {
-      "label": "WDFW catchable trout plant reports",
-      "url": "https://wdfw.wa.gov/fishing/reports/stocking/trout-plants"
-    },
-    {
       "label": "WDFW emergency rule changes",
       "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
     },
@@ -216,8 +225,8 @@
     },
     {
       "n": 4,
-      "title": "WDFW: Baker Lake (high lake page)",
-      "url": "https://wdfw.wa.gov/fishing/locations/high-lakes/baker-lake",
+      "title": "WDFW: Baker Lake (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/baker-lake",
       "kind": "agency",
       "as_of": "2026-12-23"
     },
@@ -240,6 +249,41 @@
       "title": "Northwest Fishing Reports: Trolling Tactics for Trout and Kokanee (Paul Lewis, 2018)",
       "url": "https://northwestfishingreports.com/Articles/Details/813",
       "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "National Park Service: Fishing at Lake Roosevelt National Recreation Area",
+      "url": "https://www.nps.gov/laro/planyourvisit/fishing.htm",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "WDFW: Lake Chelan (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-chelan",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "WDFW: American Lake (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/american-lake",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 11,
+      "title": "WDFW: Lake Merwin (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-merwin",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 12,
+      "title": "WDFW: Lake Cushman (lowland lake page)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-cushman",
+      "kind": "agency",
       "as_of": "2026-12-23"
     }
   ]

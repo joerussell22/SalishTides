@@ -10,7 +10,7 @@
   "one_line": "Native trout with a red jaw slash; fish rivers, estuaries, and cool Western Washington lakes.",
   "when": [
     {
-      "text": "In Western Washington lakes such as Lake Washington, Lake Sammamish, and Lake Cushman, WDFW notes resident cutthroat fishing is best in spring (April-May) and fall (October-November), with a July-August summer lull as fish move deeper.",
+      "text": "On Lake Washington, WDFW notes resident coastal cutthroat fishing is best in spring and fall, with a July-August summer lull as fish move offshore into deeper water and lowest catch in late winter during tributary spawning.",
       "source": 2
     },
     {
@@ -45,8 +45,8 @@
     },
     {
       "label": "Streams and beaver ponds",
-      "min_ft": 1,
-      "max_ft": 10,
+      "min_ft": null,
+      "max_ft": null,
       "near_bottom": false,
       "text": "Resident stream cutthroat hold behind rocks, under undercut banks, and in slower pools waiting for drifting insects and fry.",
       "source": 6
@@ -66,7 +66,7 @@
       "marine_area": null,
       "lat": null,
       "lon": null,
-      "text": "WDFW-documented resident cutthroat lake with peak fishing in spring and fall.",
+      "text": "WDFW lists wild coastal cutthroat trout as one of the lake's main game fish attractions.",
       "source": 3
     },
     {
@@ -74,7 +74,7 @@
       "marine_area": null,
       "lat": null,
       "lon": null,
-      "text": "Hood Canal foothill reservoir with resident cutthroat peaking in spring and fall.",
+      "text": "Hood Canal foothill reservoir; WDFW notes good late-season cutthroat fishing (seasonal drawdowns below 720 ft leave launches unusable).",
       "source": 4
     },
     {
@@ -167,8 +167,11 @@
   ],
   "id_tips": [
     {
-      "text": "Upper jaw (maxillary) usually extends beyond the back edge of the eye on both coastal and westslope cutthroat, separating them from rainbow trout.",
-      "source": 1
+      "text": "Upper jaw (maxillary) typically extends past the back edge of the eye (noted by WDFW for westslope cutthroat and by ODFW as a key trait separating cutthroat from rainbow trout).",
+      "source": [
+        1,
+        5
+      ]
     },
     {
       "text": "Look for a red or orange slash mark on the underside of the lower jaw (may be faint on bright silver sea-run fish).",

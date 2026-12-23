@@ -14,31 +14,34 @@
       "source": 1
     },
     {
-      "text": "On coastal Olympic Peninsula rivers such as the Bogachiel and Calawah, early winter hatchery fish often peak in December while wild fish peak from late January through March.",
+      "text": "On coastal Olympic Peninsula rivers such as the Bogachiel and Calawah, early winter hatchery steelhead fishing peaks around Christmas in December.",
       "source": 6
     },
     {
-      "text": "Summer-run fish enter rivers earlier and hold in deeper pools and slots for months before spawning in spring; winter-run fish enter closer to spawning and average larger.",
-      "source": 3
+      "text": "WDFW notes steelhead have summer and winter runs: most summer runs are east of the Cascades (entering in summer to reach spawning grounds by spring), while winter runs return closer to spawning and ODFW notes they average larger.",
+      "source": [
+        2,
+        3
+      ]
     },
     {
-      "text": "River openings, selective gear rules, and wild-release requirements change frequently by watershed and emergency rule. Check WDFW before every trip.",
-      "source": 2
+      "text": "River openings and selective-gear rules change in-season by watershed via emergency rules. Check WDFW Sport Fishing Rules and emergency rule changes before every trip.",
+      "source": 10
     }
   ],
   "depth": [
     {
       "label": "River holding runs",
-      "min_ft": 3,
-      "max_ft": 12,
+      "min_ft": null,
+      "max_ft": null,
       "near_bottom": true,
       "text": "Keep bait, jigs, or drift rigs near the bottom of runs, slots, and pool tailouts where steelhead rest out of the heaviest current.",
       "source": 3
     },
     {
       "label": "High-water bank travel lanes",
-      "min_ft": 2,
-      "max_ft": 8,
+      "min_ft": null,
+      "max_ft": null,
       "near_bottom": true,
       "text": "When rivers run high and off-color, steelhead travel and hold in softer water close to the bank; plunk stationary gear near bottom there.",
       "source": 3
@@ -46,36 +49,34 @@
   ],
   "where": [
     {
-      "place": "Olympic Peninsula rivers (Hoh, Bogachiel, Calawah, Sol Duc)",
+      "place": "Olympic Peninsula rivers (Bogachiel, Calawah, Hoh, Sol Duc)",
       "marine_area": null,
       "lat": null,
       "lon": null,
-      "text": "Classic winter steelhead rivers on the North Coast with early winter hatchery returns and late-winter wild runs.",
+      "text": "Classic North Coast winter steelhead rivers with December hatchery fishing (Bogachiel peaking around Christmas).",
       "source": 6
     },
     {
-      "place": "Skykomish and Snohomish rivers",
+      "place": "Skykomish River",
       "marine_area": null,
       "lat": null,
       "lon": null,
-      "text": "Puget Sound rivers with summer and winter steelhead returns; verify current emergency rules before fishing.",
-      "source": 7
+      "text": "Puget Sound river with summer steelhead runs; verify current WDFW emergency rules before fishing.",
+      "source": [
+        7,
+        10
+      ]
     },
     {
-      "place": "Cowlitz, Kalama, and Lewis rivers",
+      "place": "Western Washington and Lower Columbia rivers",
       "marine_area": null,
       "lat": null,
       "lon": null,
-      "text": "Southwest Washington Columbia tributaries fished heavily by bank plunkers, float anglers, and drift boats.",
-      "source": 2
-    },
-    {
-      "place": "Lower Columbia and Klickitat rivers",
-      "marine_area": null,
-      "lat": null,
-      "lon": null,
-      "text": "Major summer steelhead travel corridors in the Columbia Basin; check reach-specific WDFW regulations.",
-      "source": 3
+      "text": "WDFW notes coastal steelhead occur in western Washington and the lower Columbia River, while most summer runs are east of the Cascades; check reach-specific WDFW regulations.",
+      "source": [
+        2,
+        10
+      ]
     }
   ],
   "methods": [
@@ -145,28 +146,33 @@
     {
       "text": "When flows rise after rain, fresh fish move tight to softer shoreline edges where plunking excels.",
       "source": 3
-    },
-    {
-      "text": "Lower river reaches respond to incoming tides that push fresh fish upstream into tidewater holding slots.",
-      "source": 2
     }
   ],
   "id_tips": [
     {
-      "text": "Steelhead are ocean-run rainbow trout (Oncorhynchus mykiss) returning after one to three years at sea; ocean-fresh fish are bright chrome with a steel-blue back and white belly.",
-      "source": 1
+      "text": "Steelhead are ocean-run rainbow trout (Oncorhynchus mykiss) returning after one to three years at sea; WDFW notes they average 8-11 lb (up to 40+ lb) with dark spots over the body and tail.",
+      "source": [
+        1,
+        2
+      ]
     },
     {
       "text": "Unlike coastal cutthroat, a steelhead's upper jaw (maxillary) usually does not extend past the back edge of the eye.",
       "source": 1
     },
     {
-      "text": "Check the adipose fin carefully before lifting a fish: hatchery fish have a healed clipped adipose fin, while wild steelhead have an intact adipose fin and must be handled per WDFW fish-handling rules.",
-      "source": 8
+      "text": "Per WDFW mass-marking, a hatchery fish has its adipose fin removed while a wild fish has an intact adipose fin; in mark-selective fisheries release unmarked steelhead and keep released fish in the water per WDFW fish-handling rules.",
+      "source": [
+        11,
+        8
+      ]
     },
     {
-      "text": "Unlike Pacific salmon, steelhead can spawn more than once and return to the ocean between spawns.",
-      "source": 3
+      "text": "Unlike most Pacific salmon, steelhead can survive spawning and spawn in multiple years.",
+      "source": [
+        2,
+        3
+      ]
     }
   ],
   "pro_tips": [
@@ -215,8 +221,8 @@
     },
     {
       "n": 2,
-      "title": "WDFW: Freshwater salmon and river fishing basics",
-      "url": "https://wdfw.wa.gov/fishing/basics/salmon/freshwater",
+      "title": "WDFW: Rainbow trout and steelhead (Oncorhynchus mykiss) species page",
+      "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-mykiss",
       "kind": "agency",
       "as_of": "2026-12-23"
     },
@@ -267,6 +273,20 @@
       "title": "Oregon Fishing Forum: Bank plunking for salmon and steelhead (thread)",
       "url": "https://www.oregonfishingforum.com/threads/bank-plunking-for-salmon-and-steelhead.7814/",
       "kind": "forum",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "WDFW: Emergency fishing and shellfishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 11,
+      "title": "WDFW: Hatchery fish mass-marking",
+      "url": "https://wdfw.wa.gov/fishing/management/hatcheries/mass-marking",
+      "kind": "agency",
       "as_of": "2026-12-23"
     }
   ]
