@@ -44,7 +44,9 @@
     ".cx-v{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;font-size:15px}",
     ".cx-v b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}",
     ".cx-v small{font-size:13px;color:var(--muted)}",
-    ".cx-tr{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:650}",
+    ".cx-m{white-space:nowrap}",
+    ".cx-sub{margin:0 0 4px;font-size:13px;color:var(--muted)}",
+    ".cx-tr{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:650}",
     ".cx-tr.rising{color:#62C6EA}.cx-tr.falling{color:#E0A84F}.cx-tr.steady{color:var(--muted)}",
     ".cx-tr svg{width:14px;height:14px}",
     ".cx-f{margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--muted)}",
@@ -53,7 +55,8 @@
     ".cx-list{list-style:none;margin:0;padding:0}",
     ".cx-list li{display:flex;align-items:baseline;gap:8px;padding:3px 0;font-size:14px}",
     ".cx-list li b{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}",
-    ".cx-list li small{margin-left:auto;font-size:12px;color:var(--muted);text-align:right}",
+    ".cx-list li small{font-size:12px;color:var(--muted)}",
+    ".cx-list li>small{margin-left:auto;text-align:right}",
     ".cx-sea{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-size:14px;line-height:1.35}",
     ".cx-sea svg{flex:none;width:18px;height:18px}",
     ".cx-sea small{display:block;font-size:12px;color:var(--muted)}.cx-sea a{color:var(--teal)}"
@@ -78,14 +81,14 @@
       return '<div class="cx cx-river">' + head + '<p class="cx-f">This USGS gauge isn\'t reporting right now. <a href="' + esc(page) + '" target="_blank" rel="noopener">USGS gauge page</a></p></div>';
     }
     var old = ageH(latest.observed_utc) > STALE_H, v = [];
-    if (f && f.value != null) v.push("<b>" + num(Math.round(f.value)) + "</b><small>cfs</small>");
+    if (f && f.value != null) v.push('<span class="cx-m"><b>' + num(Math.round(f.value)) + "</b> <small>cfs</small></span>");
     var tr = g.trend_24h;
     if (f && f.value != null && tr && ARROW[tr.direction]) {
       var pct = tr.change_pct != null ? Math.abs(Math.round(tr.change_pct)) + "% " : "";
-      v.push('<span class="cx-tr ' + tr.direction + '">' + ARROW[tr.direction] + esc(tr.direction) + (tr.direction === "steady" ? "" : " " + esc(pct)) + "<small>24 h</small></span>");
+      v.push('<span class="cx-tr ' + tr.direction + '">' + ARROW[tr.direction] + esc(tr.direction) + (tr.direction === "steady" ? "" : " " + esc(pct)) + " <small>in 24 h</small></span>");
     }
-    if (s && s.value != null) v.push("<b>" + esc(s.value.toFixed(1)) + "</b><small>ft stage</small>");
-    if (t && t.value != null) v.push("<b>" + esc(t.value_f != null ? Math.round(t.value_f) : Math.round(t.value * 9 / 5 + 32)) + "°F</b><small>water</small>");
+    if (s && s.value != null) v.push('<span class="cx-m"><b>' + esc(s.value.toFixed(1)) + "</b> <small>ft stage</small></span>");
+    if (t && t.value != null) v.push('<span class="cx-m"><b>' + esc(t.value_f != null ? Math.round(t.value_f) : Math.round(t.value * 9 / 5 + 32)) + "°F</b> <small>water</small></span>");
     return '<div class="cx cx-river">' + head + '<div class="cx-v">' + v.join("") + "</div>" +
       '<p class="cx-f"><span class="' + (old ? "cx-old" : "") + '">' + (old ? "Last reading " : "USGS reading ") + esc(when(latest.observed_utc)) + "</span> · provisional · " +
       '<a href="' + esc(page) + '" target="_blank" rel="noopener">USGS gauge</a></p></div>';
@@ -102,10 +105,13 @@
     var gs = h.groups.filter(function (g) { return g.water_id === id && (g.adult_7d > 0 || g.jack_7d > 0); })
       .sort(function (a, b) { return (b.adult_7d + b.jack_7d) - (a.adult_7d + a.jack_7d); });
     if (!gs.length) return "";
-    var more = gs.length > 5 ? gs.length - 5 : 0;
+    var more = gs.length > 5 ? gs.length - 5 : 0, fac = {};
+    gs.forEach(function (g) { fac[g.facility] = 1; });
+    var one = Object.keys(fac).length === 1 ? title(gs[0].facility) : "";
     var src = safeURL(h.source_url) || "https://data.wa.gov/d/9q4e-xhag";
-    return '<div class="cx cx-hatch"><p class="cx-k">Fish at the hatchery<span>last 7 days</span></p><ul class="cx-list">' + gs.slice(0, 5).map(function (g) {
-      return "<li><b>" + esc(num(g.adult_7d + g.jack_7d)) + "</b><span>" + esc(fishWord(g)) + (g.origin && g.origin !== "unknown" ? " · " + esc(g.origin) : "") + "</span><small>" + esc(title(g.facility)) + "</small></li>";
+    return '<div class="cx cx-hatch"><p class="cx-k">Fish at the hatchery<span>last 7 days</span></p>' +
+      '<p class="cx-sub">' + (one ? esc(one) + " · " : "") + "adults counted at the trap</p>" + '<ul class="cx-list">' + gs.slice(0, 5).map(function (g) {
+      return "<li><b>" + esc(num(g.adult_7d || 0)) + "</b><span>" + esc(fishWord(g)) + (g.origin && g.origin !== "unknown" ? " · " + esc(g.origin) : "") + (g.jack_7d ? " <small>+" + esc(num(g.jack_7d)) + " jack" + (g.jack_7d === 1 ? "" : "s") + "</small>" : "") + "</span>" + (one ? "" : "<small>" + esc(title(g.facility)) + "</small>") + "</li>";
     }).join("") + "</ul>" +
       '<p class="cx-f">' + (more ? "+" + more + " more · " : "") + "WDFW trap counts, not river totals. Preliminary; latest " + esc(shortDay(h.latest_date)) + '. <a href="' + esc(src) + '" target="_blank" rel="noopener">WDFW dataset</a></p></div>';
   }

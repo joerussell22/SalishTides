@@ -10,8 +10,8 @@ Output: site/tiles/depth_bands.pmtiles (PMTiles v3, zoom 8-15, layers `bands` an
 Method (all distances in metres, UTM 10N / EPSG:26910):
  1. BlueTopo 4 m GeoTIFFs (NOAA OCS, public S3 bucket noaa-ocs-nationalbathymetry-pds) are
     downloaded once into the work folder and mosaicked.
- 2. Each 8 m cell is the plain mean of the 2x2 native 4 m cells under it (grid aligned to
-    the 4 m grid, so no resampling shift). Processed in 16 km chunks with overlap.
+ 2. Each 8 m cell is the plain mean of the valid native 4 m cells under it (2x2, grid aligned
+    to the 4 m grid, so no resampling shift). Processed in 16 km chunks with overlap.
  3. NAVD88 -> MLLW: the BlueTopo tiles here are delivered in NAVD88. We add the
     NAVD88-minus-MLLW separation from NOAA CO-OPS tidal benchmarks (epoch 1983-2001),
     interpolated linearly between stations (Delaunay triangles; nearest station outside).
@@ -246,6 +246,39 @@ def datum_sep():
     return f
 
 
+def read_block(vrt, x0, y0, x1, y1, res):
+    """Native 4 m BlueTopo cells -> res-m cells by plain mean of the valid 4 m cells under each.
+    (Done in numpy: gdal.Warp 'average' from the tile mosaic left stray empty rows at some tile seams.)"""
+    src = gdal.Open(vrt)
+    sgt = src.GetGeoTransform()
+    k = int(round(res / sgt[1]))
+    c0 = int(round((x0 - sgt[0]) / sgt[1]))
+    r0 = int(round((sgt[3] - y1) / -sgt[5]))
+    ncol, nrow = int(round((x1 - x0) / res)) * k, int(round((y1 - y0) / res)) * k
+    # window clipped to the mosaic, then placed into a NaN block
+    cc0, rr0 = max(c0, 0), max(r0, 0)
+    cc1, rr1 = min(c0 + ncol, src.RasterXSize), min(r0 + nrow, src.RasterYSize)
+    if cc1 <= cc0 or rr1 <= rr0:
+        return None, None, None
+    out = []
+    for b in (1, 2):
+        a = np.full((nrow, ncol), np.nan, dtype="float32")
+        band = src.GetRasterBand(b)
+        v = band.ReadAsArray(cc0, rr0, cc1 - cc0, rr1 - rr0).astype("float32")
+        nd = band.GetNoDataValue()
+        if nd is not None and np.isfinite(nd):
+            v[v == nd] = np.nan
+        a[rr0 - r0:rr1 - r0, cc0 - c0:cc1 - c0] = v
+        a = a.reshape(nrow // k, k, ncol // k, k)
+        n = np.isfinite(a).sum(axis=(1, 3))
+        with np.errstate(invalid="ignore"):
+            m = np.nansum(a, axis=(1, 3)) / n
+        m[n == 0] = np.nan
+        out.append(m.astype("float32"))
+    gt = (sgt[0] + c0 * sgt[1], res, 0.0, sgt[3] + r0 * sgt[5], 0.0, -res)
+    return out[0], out[1], gt
+
+
 # ---------- geometry helpers ----------
 def clean_small(g, min_area):
     """Drop parts whose outer ring is smaller than min_area; fill holes smaller than min_area."""
@@ -300,13 +333,9 @@ def build_region(name, vrt, land, sep, res, stats):
                     continue
                 bx0, by0 = x0 + (cx - PAD) * res, y0 + (cy - PAD) * res
                 bx1, by1 = x0 + (min(cx + CHUNK, nx) + PAD) * res, y0 + (min(cy + CHUNK, ny) + PAD) * res
-                w = gdal.Warp("", vrt, format="MEM", outputBounds=(bx0, by0, bx1, by1), xRes=res, yRes=res,
-                              resampleAlg="average", dstNodata=np.nan, outputType=gdal.GDT_Float32, multithread=True)
-                z = w.GetRasterBand(1).ReadAsArray()
-                if not np.isfinite(z).any():
+                z, unc, gt = read_block(vrt, bx0, by0, bx1, by1, res)
+                if z is None or not np.isfinite(z).any():
                     continue
-                unc = w.GetRasterBand(2).ReadAsArray()
-                gt = w.GetGeoTransform()
                 # NAVD88 -> MLLW separation on a coarse lattice, bilinear in between (it varies over km)
                 cols = np.linspace(0, z.shape[1], 9)
                 rows = np.linspace(0, z.shape[0], 9)

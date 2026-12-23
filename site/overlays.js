@@ -143,9 +143,9 @@
       "</div>" +
       (!fresh ? '<p class="ov-note">This copy of the DOH data is more than 48 hours old or could not be checked, so the app won\'t say whether this beach is open or closed.</p>' : "") +
       (state === "open" ? '<p class="ov-note">No biotoxin closure doesn\'t mean safe or open: beaches can still be closed for pollution, by season or by WDFW rules.</p>' : "") +
-      '<p class="ov-warn"><b>Check the DOH map before harvesting.</b> <a href="' + esc(link) + '" target="_blank" rel="noopener">DOH Shellfish Safety Map</a> · hotline 1-800-562-5632</p>' +
+      '<p class="ov-warn"><b>Check the DOH map before harvesting.</b> <a href="' + esc(link) + '" target="_blank" rel="noopener">DOH Shellfish Safety Map</a></p>' +
       '<p class="ov-link"><a href="https://wdfw.wa.gov/fishing/shellfishing-regulations" target="_blank" rel="noopener">WDFW shellfish seasons and rules</a></p>' +
-      '<p class="src">WA DOH Biotoxin Closure Zones. DOH makes no warranty of accuracy or timeliness. Biotoxin closures only.</p></div>';
+      '<p class="src">WA DOH Biotoxin Closure Zones. DOH makes no warranty of accuracy or timeliness. Biotoxin closures only.</p><span class="sp" hidden></span></div>';
   }
   function marineSheet(p) {
     var url = safeURL(p.wdfw_url) || "https://wdfw.wa.gov/fishing/regulations";
@@ -155,7 +155,7 @@
       '<p class="ov-link"><a href="' + esc(url) + '" target="_blank" rel="noopener">WDFW rules for Marine Area ' + esc(p.area) + "</a></p>" +
       '<p class="ov-link"><a href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener">WDFW emergency rules</a></p>' +
       '<p class="ov-note">Seasons and limits change, sometimes mid-season. Check WDFW before every trip.</p>' +
-      '<p class="src">Lines: WDFW GIS, display only. Legal boundaries are in WAC 220-56-185. Planning only, not for navigation.</p></div>';
+      '<p class="src">Lines: WDFW GIS, display only. Legal boundaries are in WAC 220-56-185. Planning only, not for navigation.</p><span class="sp" hidden></span></div>';
   }
   function openSheet(html) { if (window.SalishOpenCard) { window.SalishOpenCard(html); var c = document.getElementById("card"); if (c) c.scrollTop = 0; } }
 

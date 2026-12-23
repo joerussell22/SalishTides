@@ -371,7 +371,7 @@
     } else if (c.kind === "hatch") {
       point(c.h.species);
       var Wt = window.SalishWaters, wl = Wt && Wt.waters ? Wt.waters().filter(function (w) { return w.id === c.h.water_id; })[0] : null;
-      if (Wt && wl && wl.lat != null) { Wt.show(true); Wt.openCard(wl.id); } else if (Wt) Wt.openWater(c.h.water_id);
+      if (Wt && wl && wl.lat != null) Wt.openCard(wl.id); else if (Wt) Wt.openWater(c.h.water_id);
     } else if (c.kind === "lake") {
       var St = window.SalishStocking;
       if (St) { St.show(true); St.openWater(c.lake.id); }
