@@ -1,0 +1,2923 @@
+{
+  "as_of": "2026-12-23",
+  "title": "Puget Sound (WA) Empirical Good-Fishing-Day Factors",
+  "policy": "Only environmental factors passing all 5 statistical validation gates (FDR q<0.05, half-month FE p<0.05, ISO-week FE sign agreement, split-period 2017-2021 vs 2022-2026 replication, >=5% practical effect, N>=100 area-days & >=1,000 anglers) are marked shown_to_anglers=true.",
+  "sources": [
+    {
+      "name": "WDFW Puget Sound Creel Reports (baxp-it9f)",
+      "url": "https://data.wa.gov/d/baxp-it9f",
+      "coverage": "2017-05-01 to 2026-12-19 (35,681 Puget Sound MA 5-13 ramp samples; 959,567 sampled anglers)"
+    },
+    {
+      "name": "NOAA CO-OPS Tide Predictions (hilo, MLLW)",
+      "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter",
+      "stations": [
+        "9443090 (Neah Bay)",
+        "9444900 (Port Townsend)",
+        "9447659 (Everett)",
+        "9447130 (Seattle)",
+        "9446484 (Tacoma)"
+      ]
+    },
+    {
+      "name": "NOAA NDBC Historical Standard Meteorological Data (stdmet)",
+      "url": "https://www.ndbc.noaa.gov/",
+      "stations": [
+        "wpow1 (West Point WA)",
+        "46088 (New Dungeness)",
+        "sisw1 (Smith Island)"
+      ]
+    }
+  ],
+  "fisheries": {
+    "chinook": {
+      "species": "chinook",
+      "label": "Chinook salmon",
+      "category": "salmon",
+      "n_area_days": 7501,
+      "n_dates": 2066,
+      "n_strata": 431,
+      "total_anglers": 780194,
+      "total_fish": 100739,
+      "mean_cpue": 0.1291,
+      "date_range": "2017-05-01..2026-11-21"
+    },
+    "coho": {
+      "species": "coho",
+      "label": "Coho salmon",
+      "category": "salmon",
+      "n_area_days": 6045,
+      "n_dates": 1357,
+      "n_strata": 311,
+      "total_anglers": 733285,
+      "total_fish": 262060,
+      "mean_cpue": 0.3574,
+      "date_range": "2017-07-01..2026-10-31"
+    },
+    "pink": {
+      "species": "pink",
+      "label": "Pink salmon (odd years)",
+      "category": "salmon",
+      "n_area_days": 2484,
+      "n_dates": 496,
+      "n_strata": 120,
+      "total_anglers": 344500,
+      "total_fish": 109473,
+      "mean_cpue": 0.3178,
+      "date_range": "2017-07-01..2025-09-30"
+    },
+    "chum": {
+      "species": "chum",
+      "label": "Chum salmon",
+      "category": "salmon",
+      "n_area_days": 477,
+      "n_dates": 367,
+      "n_strata": 41,
+      "total_anglers": 20879,
+      "total_fish": 7000,
+      "mean_cpue": 0.3353,
+      "date_range": "2017-10-01..2026-10-31"
+    },
+    "all_salmon": {
+      "species": "all_salmon",
+      "label": "All salmon combined",
+      "category": "salmon",
+      "n_area_days": 8806,
+      "n_dates": 2270,
+      "n_strata": 528,
+      "total_anglers": 831286,
+      "total_fish": 479768,
+      "mean_cpue": 0.5771,
+      "date_range": "2017-05-01..2026-11-21"
+    },
+    "halibut": {
+      "species": "halibut",
+      "label": "Pacific halibut",
+      "category": "bottomfish",
+      "n_area_days": 1579,
+      "n_dates": 689,
+      "n_strata": 114,
+      "total_anglers": 175428,
+      "total_fish": 15014,
+      "mean_cpue": 0.0856,
+      "date_range": "2017-05-04..2026-09-30"
+    },
+    "lingcod": {
+      "species": "lingcod",
+      "label": "Lingcod",
+      "category": "bottomfish",
+      "n_area_days": 2347,
+      "n_dates": 792,
+      "n_strata": 156,
+      "total_anglers": 165907,
+      "total_fish": 12064,
+      "mean_cpue": 0.0727,
+      "date_range": "2017-05-01..2026-06-30"
+    },
+    "bottomfish": {
+      "species": "bottomfish",
+      "label": "Bottomfish (halibut + lingcod)",
+      "category": "bottomfish",
+      "n_area_days": 3175,
+      "n_dates": 1019,
+      "n_strata": 202,
+      "total_anglers": 275435,
+      "total_fish": 27167,
+      "mean_cpue": 0.0986,
+      "date_range": "2017-05-01..2026-09-30"
+    }
+  },
+  "underpowered_species": {
+    "sockeye": {
+      "total_fish_ma5_13": 91,
+      "reason": "Too few creel catch events in Puget Sound MA 5-13 for reliable statistical testing."
+    },
+    "cutthroat": {
+      "total_fish_ma5_13": 10,
+      "reason": "Too few creel catch events in Puget Sound MA 5-13 for reliable statistical testing."
+    }
+  },
+  "validated_factors": [
+    {
+      "species": "all_salmon",
+      "species_label": "All salmon combined",
+      "category": "salmon",
+      "factor": "tide_big_gt_12",
+      "factor_group": "tide",
+      "badge": "Big tide day (>12 ft range)",
+      "direction": "negative",
+      "condition": "daily_tide_range_ft > 12",
+      "contrast": ">12 ft vs <=12 ft daily range",
+      "effect_pct": -5.92,
+      "ci_95_pct": [
+        -10.21,
+        -1.63
+      ],
+      "effect_cpue": -0.03417,
+      "ci_95_cpue": [
+        -0.05894,
+        -0.00941
+      ],
+      "p_value": 0.00686,
+      "q_value": 0.03217,
+      "n_area_days": 8806,
+      "total_anglers": 831286,
+      "replication_pct": {
+        "2017_2021": -9.6,
+        "2022_2026": -4.19
+      },
+      "half_month_fe_pct": -4.55,
+      "week_fe_pct": -4.27,
+      "shown_to_anglers": true,
+      "summary": "Across all Puget Sound salmon combined, very big >12 ft daily tide ranges modestly reduce catch per angler."
+    },
+    {
+      "species": "bottomfish",
+      "species_label": "Bottomfish (halibut + lingcod)",
+      "category": "bottomfish",
+      "factor": "wind_high_gt_12kt",
+      "factor_group": "wind",
+      "badge": "Windy morning (>12 kt)",
+      "direction": "negative",
+      "condition": "morning_wind_kt > 12",
+      "contrast": ">12 kt vs <=12 kt morning",
+      "effect_pct": -38.49,
+      "ci_95_pct": [
+        -47.83,
+        -29.14
+      ],
+      "effect_cpue": -0.03792,
+      "ci_95_cpue": [
+        -0.04712,
+        -0.02871
+      ],
+      "p_value": 1.896e-15,
+      "q_value": 2.578e-13,
+      "n_area_days": 2992,
+      "total_anglers": 259490,
+      "replication_pct": {
+        "2017_2021": -36.52,
+        "2022_2026": -38.39
+      },
+      "half_month_fe_pct": -31.07,
+      "week_fe_pct": -36.0,
+      "shown_to_anglers": true,
+      "summary": "Bottomfish (halibut + lingcod) catch per angler drops sharply when morning wind exceeds 12 kt."
+    },
+    {
+      "species": "bottomfish",
+      "species_label": "Bottomfish (halibut + lingcod)",
+      "category": "bottomfish",
+      "factor": "morning_wind_kt",
+      "factor_group": "wind",
+      "badge": "Lower morning wind",
+      "direction": "negative",
+      "condition": "morning_wind_kt",
+      "contrast": "per +5 kt morning wind",
+      "effect_pct": -13.64,
+      "ci_95_pct": [
+        -17.77,
+        -9.51
+      ],
+      "effect_cpue": -0.01343,
+      "ci_95_cpue": [
+        -0.0175,
+        -0.00936
+      ],
+      "p_value": 1.482e-10,
+      "q_value": 4.03e-09,
+      "n_area_days": 2992,
+      "total_anglers": 259490,
+      "replication_pct": {
+        "2017_2021": -12.79,
+        "2022_2026": -13.99
+      },
+      "half_month_fe_pct": -11.32,
+      "week_fe_pct": -13.27,
+      "shown_to_anglers": true,
+      "summary": "Stronger morning wind consistently reduces bottomfish catch per angler."
+    },
+    {
+      "species": "bottomfish",
+      "species_label": "Bottomfish (halibut + lingcod)",
+      "category": "bottomfish",
+      "factor": "morning_exchange_ft",
+      "factor_group": "tide",
+      "badge": "Softer morning tide",
+      "direction": "negative",
+      "condition": "morning_exchange_ft",
+      "contrast": "per +4 ft morning exchange",
+      "effect_pct": -14.02,
+      "ci_95_pct": [
+        -19.45,
+        -8.59
+      ],
+      "effect_cpue": -0.01377,
+      "ci_95_cpue": [
+        -0.01911,
+        -0.00844
+      ],
+      "p_value": 4.818e-07,
+      "q_value": 9.36e-06,
+      "n_area_days": 3157,
+      "total_anglers": 274620,
+      "replication_pct": {
+        "2017_2021": -14.7,
+        "2022_2026": -13.9
+      },
+      "half_month_fe_pct": -13.23,
+      "week_fe_pct": -14.84,
+      "shown_to_anglers": true,
+      "summary": "Smaller morning tide exchanges improve combined bottomfish catch per angler."
+    },
+    {
+      "species": "bottomfish",
+      "species_label": "Bottomfish (halibut + lingcod)",
+      "category": "bottomfish",
+      "factor": "wind_calm_le_8kt",
+      "factor_group": "wind",
+      "badge": "Calm morning (<=8 kt)",
+      "direction": "positive",
+      "condition": "morning_wind_kt <= 8",
+      "contrast": "<=8 kt vs >8 kt morning",
+      "effect_pct": 15.54,
+      "ci_95_pct": [
+        9.17,
+        21.9
+      ],
+      "effect_cpue": 0.01531,
+      "ci_95_cpue": [
+        0.00904,
+        0.02157
+      ],
+      "p_value": 1.921e-06,
+      "q_value": 3.265e-05,
+      "n_area_days": 2992,
+      "total_anglers": 259490,
+      "replication_pct": {
+        "2017_2021": 17.27,
+        "2022_2026": 13.76
+      },
+      "half_month_fe_pct": 14.16,
+      "week_fe_pct": 15.1,
+      "shown_to_anglers": true,
+      "summary": "Light morning winds (<=8 kt) lift combined bottomfish catch per angler."
+    },
+    {
+      "species": "bottomfish",
+      "species_label": "Bottomfish (halibut + lingcod)",
+      "category": "bottomfish",
+      "factor": "moon_spring_idx",
+      "factor_group": "tide_lunar",
+      "badge": "Neap tide cycle",
+      "direction": "negative",
+      "condition": "neap_tide_cycle (quarter moons vs new/full)",
+      "contrast": "spring (new/full) vs neap (quarter)",
+      "effect_pct": -18.48,
+      "ci_95_pct": [
+        -26.5,
+        -10.46
+      ],
+      "effect_cpue": -0.01823,
+      "ci_95_cpue": [
+        -0.02614,
+        -0.01032
+      ],
+      "p_value": 6.821e-06,
+      "q_value": 8.434e-05,
+      "n_area_days": 3175,
+      "total_anglers": 275435,
+      "replication_pct": {
+        "2017_2021": -26.91,
+        "2022_2026": -12.81
+      },
+      "half_month_fe_pct": -19.16,
+      "week_fe_pct": -30.92,
+      "shown_to_anglers": true,
+      "summary": "Neap tide weeks around quarter moons outperform spring tide weeks for bottomfish."
+    },
+    {
+      "species": "bottomfish",
+      "species_label": "Bottomfish (halibut + lingcod)",
+      "category": "bottomfish",
+      "factor": "tide_big_gt_12",
+      "factor_group": "tide",
+      "badge": "Big tide day (>12 ft range)",
+      "direction": "negative",
+      "condition": "daily_tide_range_ft > 12",
+      "contrast": ">12 ft vs <=12 ft daily range",
+      "effect_pct": -17.63,
+      "ci_95_pct": [
+        -26.19,
+        -9.07
+      ],
+      "effect_cpue": -0.01732,
+      "ci_95_cpue": [
+        -0.02573,
+        -0.00892
+      ],
+      "p_value": 5.668e-05,
+      "q_value": 0.0004534,
+      "n_area_days": 3157,
+      "total_anglers": 274620,
+      "replication_pct": {
+        "2017_2021": -19.52,
+        "2022_2026": -15.15
+      },
+      "half_month_fe_pct": -17.52,
+      "week_fe_pct": -23.13,
+      "shown_to_anglers": true,
+      "summary": "Big >12 ft daily tide ranges reduce combined bottomfish catch per angler."
+    },
+    {
+      "species": "bottomfish",
+      "species_label": "Bottomfish (halibut + lingcod)",
+      "category": "bottomfish",
+      "factor": "max_exchange_ft",
+      "factor_group": "tide",
+      "badge": "Smaller peak exchange",
+      "direction": "negative",
+      "condition": "max_exchange_ft",
+      "contrast": "per +4 ft max exchange",
+      "effect_pct": -15.33,
+      "ci_95_pct": [
+        -23.01,
+        -7.66
+      ],
+      "effect_cpue": -0.01506,
+      "ci_95_cpue": [
+        -0.0226,
+        -0.00752
+      ],
+      "p_value": 9.432e-05,
+      "q_value": 0.0007127,
+      "n_area_days": 3157,
+      "total_anglers": 274620,
+      "replication_pct": {
+        "2017_2021": -13.41,
+        "2022_2026": -18.27
+      },
+      "half_month_fe_pct": -12.99,
+      "week_fe_pct": -14.85,
+      "shown_to_anglers": true,
+      "summary": "Smaller peak daily tide swings improve combined bottomfish catch per angler."
+    },
+    {
+      "species": "bottomfish",
+      "species_label": "Bottomfish (halibut + lingcod)",
+      "category": "bottomfish",
+      "factor": "daily_tide_range_ft",
+      "factor_group": "tide",
+      "badge": "Smaller daily tide range",
+      "direction": "negative",
+      "condition": "daily_tide_range_ft",
+      "contrast": "per +4 ft daily range",
+      "effect_pct": -13.75,
+      "ci_95_pct": [
+        -20.95,
+        -6.55
+      ],
+      "effect_cpue": -0.01351,
+      "ci_95_cpue": [
+        -0.02058,
+        -0.00643
+      ],
+      "p_value": 0.0001892,
+      "q_value": 0.001355,
+      "n_area_days": 3157,
+      "total_anglers": 274620,
+      "replication_pct": {
+        "2017_2021": -14.0,
+        "2022_2026": -14.19
+      },
+      "half_month_fe_pct": -11.48,
+      "week_fe_pct": -10.06,
+      "shown_to_anglers": true,
+      "summary": "Smaller daily tide ranges improve combined bottomfish catch per angler."
+    },
+    {
+      "species": "bottomfish",
+      "species_label": "Bottomfish (halibut + lingcod)",
+      "category": "bottomfish",
+      "factor": "morn_ex_soft_le_6",
+      "factor_group": "tide",
+      "badge": "Soft morning exchange (<=6 ft)",
+      "direction": "positive",
+      "condition": "morning_exchange_ft <= 6",
+      "contrast": "<=6 ft vs >6 ft morning exchange",
+      "effect_pct": 11.67,
+      "ci_95_pct": [
+        4.17,
+        19.17
+      ],
+      "effect_cpue": 0.01147,
+      "ci_95_cpue": [
+        0.0041,
+        0.01884
+      ],
+      "p_value": 0.00232,
+      "q_value": 0.01372,
+      "n_area_days": 3157,
+      "total_anglers": 274620,
+      "replication_pct": {
+        "2017_2021": 17.29,
+        "2022_2026": 8.13
+      },
+      "half_month_fe_pct": 10.16,
+      "week_fe_pct": 6.95,
+      "shown_to_anglers": true,
+      "summary": "Soft <=6 ft morning exchanges lift bottomfish catch per angler."
+    },
+    {
+      "species": "bottomfish",
+      "species_label": "Bottomfish (halibut + lingcod)",
+      "category": "bottomfish",
+      "factor": "tide_small_lt_8",
+      "factor_group": "tide",
+      "badge": "Soft tide day (<8 ft range)",
+      "direction": "positive",
+      "condition": "daily_tide_range_ft < 8",
+      "contrast": "<8 ft vs >=8 ft daily range",
+      "effect_pct": 9.11,
+      "ci_95_pct": [
+        2.12,
+        16.11
+      ],
+      "effect_cpue": 0.00895,
+      "ci_95_cpue": [
+        0.00208,
+        0.01583
+      ],
+      "p_value": 0.01073,
+      "q_value": 0.04707,
+      "n_area_days": 3157,
+      "total_anglers": 274620,
+      "replication_pct": {
+        "2017_2021": 8.72,
+        "2022_2026": 10.6
+      },
+      "half_month_fe_pct": 8.57,
+      "week_fe_pct": 5.75,
+      "shown_to_anglers": true,
+      "summary": "Soft <8 ft daily tide range days produce higher combined bottomfish catch per angler."
+    },
+    {
+      "species": "chinook",
+      "species_label": "Chinook salmon",
+      "category": "salmon",
+      "factor": "tide_small_lt_8",
+      "factor_group": "tide",
+      "badge": "Very flat tide (<8 ft range)",
+      "direction": "negative",
+      "condition": "daily_tide_range_ft < 8",
+      "contrast": "<8 ft vs >=8 ft daily range",
+      "effect_pct": -9.09,
+      "ci_95_pct": [
+        -15.56,
+        -2.61
+      ],
+      "effect_cpue": -0.01173,
+      "ci_95_cpue": [
+        -0.02009,
+        -0.00337
+      ],
+      "p_value": 0.005976,
+      "q_value": 0.02902,
+      "n_area_days": 7501,
+      "total_anglers": 780194,
+      "replication_pct": {
+        "2017_2021": -9.2,
+        "2022_2026": -8.05
+      },
+      "half_month_fe_pct": -6.78,
+      "week_fe_pct": -5.47,
+      "shown_to_anglers": true,
+      "summary": "Very flat <8 ft daily tide days modestly underperform moving-tide days for Puget Sound Chinook."
+    },
+    {
+      "species": "coho",
+      "species_label": "Coho salmon",
+      "category": "salmon",
+      "factor": "moon_spring_idx",
+      "factor_group": "tide_lunar",
+      "badge": "Neap tide cycle",
+      "direction": "negative",
+      "condition": "neap_tide_cycle (quarter moons vs new/full)",
+      "contrast": "spring (new/full) vs neap (quarter)",
+      "effect_pct": -16.24,
+      "ci_95_pct": [
+        -23.71,
+        -8.77
+      ],
+      "effect_cpue": -0.05803,
+      "ci_95_cpue": [
+        -0.08473,
+        -0.03133
+      ],
+      "p_value": 2.148e-05,
+      "q_value": 0.0002247,
+      "n_area_days": 6045,
+      "total_anglers": 733285,
+      "replication_pct": {
+        "2017_2021": -8.1,
+        "2022_2026": -19.56
+      },
+      "half_month_fe_pct": -16.77,
+      "week_fe_pct": -13.87,
+      "shown_to_anglers": true,
+      "summary": "Quarter-moon neap tide cycles outperform spring tides for Puget Sound coho (replicated in 9 of 10 years; moon brightness itself shows zero effect)."
+    },
+    {
+      "species": "coho",
+      "species_label": "Coho salmon",
+      "category": "salmon",
+      "factor": "morning_wind_kt",
+      "factor_group": "wind",
+      "badge": "Lower morning wind",
+      "direction": "negative",
+      "condition": "morning_wind_kt",
+      "contrast": "per +5 kt morning wind",
+      "effect_pct": -8.89,
+      "ci_95_pct": [
+        -13.04,
+        -4.74
+      ],
+      "effect_cpue": -0.03227,
+      "ci_95_cpue": [
+        -0.04733,
+        -0.01721
+      ],
+      "p_value": 2.811e-05,
+      "q_value": 0.0002731,
+      "n_area_days": 5655,
+      "total_anglers": 698827,
+      "replication_pct": {
+        "2017_2021": -7.5,
+        "2022_2026": -9.3
+      },
+      "half_month_fe_pct": -7.41,
+      "week_fe_pct": -6.82,
+      "shown_to_anglers": true,
+      "summary": "Stronger morning winds reduce Puget Sound coho catch per angler."
+    },
+    {
+      "species": "coho",
+      "species_label": "Coho salmon",
+      "category": "salmon",
+      "factor": "tide_big_gt_12",
+      "factor_group": "tide",
+      "badge": "Big tide day (>12 ft range)",
+      "direction": "negative",
+      "condition": "daily_tide_range_ft > 12",
+      "contrast": ">12 ft vs <=12 ft daily range",
+      "effect_pct": -8.39,
+      "ci_95_pct": [
+        -14.06,
+        -2.72
+      ],
+      "effect_cpue": -0.02997,
+      "ci_95_cpue": [
+        -0.05025,
+        -0.0097
+      ],
+      "p_value": 0.003783,
+      "q_value": 0.02058,
+      "n_area_days": 6045,
+      "total_anglers": 733285,
+      "replication_pct": {
+        "2017_2021": -4.22,
+        "2022_2026": -10.17
+      },
+      "half_month_fe_pct": -5.4,
+      "week_fe_pct": -8.04,
+      "shown_to_anglers": true,
+      "summary": "Very large >12 ft daily tide ranges modestly reduce Puget Sound coho catch per angler."
+    },
+    {
+      "species": "halibut",
+      "species_label": "Pacific halibut",
+      "category": "bottomfish",
+      "factor": "wind_high_gt_12kt",
+      "factor_group": "wind",
+      "badge": "Windy morning (>12 kt)",
+      "direction": "negative",
+      "condition": "morning_wind_kt > 12",
+      "contrast": ">12 kt vs <=12 kt morning",
+      "effect_pct": -52.11,
+      "ci_95_pct": [
+        -65.03,
+        -39.2
+      ],
+      "effect_cpue": -0.04388,
+      "ci_95_cpue": [
+        -0.05475,
+        -0.03301
+      ],
+      "p_value": 1.042e-14,
+      "q_value": 6.786e-13,
+      "n_area_days": 1431,
+      "total_anglers": 161095,
+      "replication_pct": {
+        "2017_2021": -41.36,
+        "2022_2026": -61.78
+      },
+      "half_month_fe_pct": -48.91,
+      "week_fe_pct": -49.28,
+      "shown_to_anglers": true,
+      "summary": "Halibut catch per angler drops sharply when morning buoy winds exceed 12 kt."
+    },
+    {
+      "species": "halibut",
+      "species_label": "Pacific halibut",
+      "category": "bottomfish",
+      "factor": "morning_wind_kt",
+      "factor_group": "wind",
+      "badge": "Lower morning wind",
+      "direction": "negative",
+      "condition": "morning_wind_kt",
+      "contrast": "per +5 kt morning wind",
+      "effect_pct": -21.75,
+      "ci_95_pct": [
+        -27.17,
+        -16.32
+      ],
+      "effect_cpue": -0.01831,
+      "ci_95_cpue": [
+        -0.02288,
+        -0.01375
+      ],
+      "p_value": 1.497e-14,
+      "q_value": 6.786e-13,
+      "n_area_days": 1431,
+      "total_anglers": 161095,
+      "replication_pct": {
+        "2017_2021": -17.57,
+        "2022_2026": -26.0
+      },
+      "half_month_fe_pct": -21.34,
+      "week_fe_pct": -22.59,
+      "shown_to_anglers": true,
+      "summary": "Every +5 kt of morning wind lowers halibut catch per angler across Puget Sound and Strait banks."
+    },
+    {
+      "species": "halibut",
+      "species_label": "Pacific halibut",
+      "category": "bottomfish",
+      "factor": "wind_calm_le_8kt",
+      "factor_group": "wind",
+      "badge": "Calm morning (<=8 kt)",
+      "direction": "positive",
+      "condition": "morning_wind_kt <= 8",
+      "contrast": "<=8 kt vs >8 kt morning",
+      "effect_pct": 29.55,
+      "ci_95_pct": [
+        20.92,
+        38.17
+      ],
+      "effect_cpue": 0.02488,
+      "ci_95_cpue": [
+        0.01762,
+        0.03214
+      ],
+      "p_value": 3.899e-11,
+      "q_value": 1.326e-09,
+      "n_area_days": 1431,
+      "total_anglers": 161095,
+      "replication_pct": {
+        "2017_2021": 30.61,
+        "2022_2026": 31.55
+      },
+      "half_month_fe_pct": 29.75,
+      "week_fe_pct": 31.83,
+      "shown_to_anglers": true,
+      "summary": "Calm mornings (<=8 kt) produce substantially higher halibut catch per angler."
+    },
+    {
+      "species": "halibut",
+      "species_label": "Pacific halibut",
+      "category": "bottomfish",
+      "factor": "morning_exchange_ft",
+      "factor_group": "tide",
+      "badge": "Softer morning tide",
+      "direction": "negative",
+      "condition": "morning_exchange_ft",
+      "contrast": "per +4 ft morning exchange",
+      "effect_pct": -22.75,
+      "ci_95_pct": [
+        -30.81,
+        -14.69
+      ],
+      "effect_cpue": -0.01947,
+      "ci_95_cpue": [
+        -0.02637,
+        -0.01257
+      ],
+      "p_value": 4.279e-08,
+      "q_value": 9.698e-07,
+      "n_area_days": 1566,
+      "total_anglers": 174747,
+      "replication_pct": {
+        "2017_2021": -25.52,
+        "2022_2026": -20.66
+      },
+      "half_month_fe_pct": -21.11,
+      "week_fe_pct": -22.84,
+      "shown_to_anglers": true,
+      "summary": "Smaller morning tide exchanges make it easier to hold bottom on deep halibut banks."
+    },
+    {
+      "species": "halibut",
+      "species_label": "Pacific halibut",
+      "category": "bottomfish",
+      "factor": "moon_spring_idx",
+      "factor_group": "tide_lunar",
+      "badge": "Neap tide cycle",
+      "direction": "negative",
+      "condition": "neap_tide_cycle (quarter moons vs new/full)",
+      "contrast": "spring (new/full) vs neap (quarter)",
+      "effect_pct": -29.4,
+      "ci_95_pct": [
+        -41.56,
+        -17.25
+      ],
+      "effect_cpue": -0.02517,
+      "ci_95_cpue": [
+        -0.03557,
+        -0.01476
+      ],
+      "p_value": 2.478e-06,
+      "q_value": 3.745e-05,
+      "n_area_days": 1579,
+      "total_anglers": 175428,
+      "replication_pct": {
+        "2017_2021": -33.89,
+        "2022_2026": -26.13
+      },
+      "half_month_fe_pct": -26.28,
+      "week_fe_pct": -39.97,
+      "shown_to_anglers": true,
+      "summary": "Quarter-moon neap tide weeks outperform new/full-moon spring tide weeks for halibut (driven by weaker tidal currents, not moonlight)."
+    },
+    {
+      "species": "halibut",
+      "species_label": "Pacific halibut",
+      "category": "bottomfish",
+      "factor": "tide_big_gt_12",
+      "factor_group": "tide",
+      "badge": "Big tide day (>12 ft range)",
+      "direction": "negative",
+      "condition": "daily_tide_range_ft > 12",
+      "contrast": ">12 ft vs <=12 ft daily range",
+      "effect_pct": -50.91,
+      "ci_95_pct": [
+        -72.56,
+        -29.27
+      ],
+      "effect_cpue": -0.04358,
+      "ci_95_cpue": [
+        -0.06211,
+        -0.02506
+      ],
+      "p_value": 4.619e-06,
+      "q_value": 6.281e-05,
+      "n_area_days": 1566,
+      "total_anglers": 174747,
+      "replication_pct": {
+        "2017_2021": -56.84,
+        "2022_2026": -35.37
+      },
+      "half_month_fe_pct": -56.26,
+      "week_fe_pct": -74.18,
+      "shown_to_anglers": true,
+      "summary": "Halibut catch per angler falls sharply on big >12 ft daily tide range days."
+    },
+    {
+      "species": "halibut",
+      "species_label": "Pacific halibut",
+      "category": "bottomfish",
+      "factor": "daily_tide_range_ft",
+      "factor_group": "tide",
+      "badge": "Smaller daily tide range",
+      "direction": "negative",
+      "condition": "daily_tide_range_ft",
+      "contrast": "per +4 ft daily range",
+      "effect_pct": -21.27,
+      "ci_95_pct": [
+        -30.9,
+        -11.64
+      ],
+      "effect_cpue": -0.01821,
+      "ci_95_cpue": [
+        -0.02645,
+        -0.00996
+      ],
+      "p_value": 1.677e-05,
+      "q_value": 0.0001901,
+      "n_area_days": 1566,
+      "total_anglers": 174747,
+      "replication_pct": {
+        "2017_2021": -22.91,
+        "2022_2026": -19.57
+      },
+      "half_month_fe_pct": -18.05,
+      "week_fe_pct": -13.41,
+      "shown_to_anglers": true,
+      "summary": "Smaller daily tide ranges are linked to higher halibut catch per angler."
+    },
+    {
+      "species": "halibut",
+      "species_label": "Pacific halibut",
+      "category": "bottomfish",
+      "factor": "max_exchange_ft",
+      "factor_group": "tide",
+      "badge": "Smaller peak exchange",
+      "direction": "negative",
+      "condition": "max_exchange_ft",
+      "contrast": "per +4 ft max exchange",
+      "effect_pct": -21.7,
+      "ci_95_pct": [
+        -31.87,
+        -11.53
+      ],
+      "effect_cpue": -0.01857,
+      "ci_95_cpue": [
+        -0.02728,
+        -0.00987
+      ],
+      "p_value": 3.17e-05,
+      "q_value": 0.0002863,
+      "n_area_days": 1566,
+      "total_anglers": 174747,
+      "replication_pct": {
+        "2017_2021": -25.29,
+        "2022_2026": -19.41
+      },
+      "half_month_fe_pct": -19.66,
+      "week_fe_pct": -21.29,
+      "shown_to_anglers": true,
+      "summary": "Days with smaller peak tide swings produce higher halibut catch per angler."
+    },
+    {
+      "species": "halibut",
+      "species_label": "Pacific halibut",
+      "category": "bottomfish",
+      "factor": "morn_ex_soft_le_6",
+      "factor_group": "tide",
+      "badge": "Soft morning exchange (<=6 ft)",
+      "direction": "positive",
+      "condition": "morning_exchange_ft <= 6",
+      "contrast": "<=6 ft vs >6 ft morning exchange",
+      "effect_pct": 19.19,
+      "ci_95_pct": [
+        10.16,
+        28.21
+      ],
+      "effect_cpue": 0.01642,
+      "ci_95_cpue": [
+        0.0087,
+        0.02415
+      ],
+      "p_value": 3.368e-05,
+      "q_value": 0.0002863,
+      "n_area_days": 1566,
+      "total_anglers": 174747,
+      "replication_pct": {
+        "2017_2021": 27.26,
+        "2022_2026": 13.51
+      },
+      "half_month_fe_pct": 14.51,
+      "week_fe_pct": 10.95,
+      "shown_to_anglers": true,
+      "summary": "Mornings with <=6 ft tide exchange outperform bigger swings for halibut."
+    },
+    {
+      "species": "halibut",
+      "species_label": "Pacific halibut",
+      "category": "bottomfish",
+      "factor": "tide_small_lt_8",
+      "factor_group": "tide",
+      "badge": "Soft tide day (<8 ft range)",
+      "direction": "positive",
+      "condition": "daily_tide_range_ft < 8",
+      "contrast": "<8 ft vs >=8 ft daily range",
+      "effect_pct": 14.41,
+      "ci_95_pct": [
+        6.12,
+        22.7
+      ],
+      "effect_cpue": 0.01234,
+      "ci_95_cpue": [
+        0.00524,
+        0.01943
+      ],
+      "p_value": 0.0006779,
+      "q_value": 0.00439,
+      "n_area_days": 1566,
+      "total_anglers": 174747,
+      "replication_pct": {
+        "2017_2021": 17.18,
+        "2022_2026": 14.21
+      },
+      "half_month_fe_pct": 14.94,
+      "week_fe_pct": 11.72,
+      "shown_to_anglers": true,
+      "summary": "Soft <8 ft daily tide range days produce higher halibut catch per angler."
+    },
+    {
+      "species": "lingcod",
+      "species_label": "Lingcod",
+      "category": "bottomfish",
+      "factor": "wind_high_gt_12kt",
+      "factor_group": "wind",
+      "badge": "Windy morning (>12 kt)",
+      "direction": "negative",
+      "condition": "morning_wind_kt > 12",
+      "contrast": ">12 kt vs <=12 kt morning",
+      "effect_pct": -18.84,
+      "ci_95_pct": [
+        -29.49,
+        -8.2
+      ],
+      "effect_cpue": -0.01424,
+      "ci_95_cpue": [
+        -0.02228,
+        -0.0062
+      ],
+      "p_value": 0.0005393,
+      "q_value": 0.003667,
+      "n_area_days": 2225,
+      "total_anglers": 157680,
+      "replication_pct": {
+        "2017_2021": -27.35,
+        "2022_2026": -8.94
+      },
+      "half_month_fe_pct": -11.22,
+      "week_fe_pct": -14.99,
+      "shown_to_anglers": true,
+      "summary": "Lingcod catch per angler drops when morning winds exceed 12 kt on exposed reefs and banks."
+    }
+  ],
+  "crowding_context_factors": [
+    {
+      "species": "chinook",
+      "factor": "is_weekend",
+      "contrast": "Sat/Sun vs Mon-Fri",
+      "effect_pct": -21.89,
+      "ci_95_pct": [
+        -26.84,
+        -16.94
+      ],
+      "p_value": 8.43e-18,
+      "q_value": 6.744e-17,
+      "n_area_days": 7501,
+      "total_anglers": 780194,
+      "shown_to_anglers": false,
+      "note": "Reflects weekend fleet pressure and casual-vs-veteran angler mix rather than fish biology or weather."
+    },
+    {
+      "species": "coho",
+      "factor": "is_weekend",
+      "contrast": "Sat/Sun vs Mon-Fri",
+      "effect_pct": -13.94,
+      "ci_95_pct": [
+        -19.55,
+        -8.33
+      ],
+      "p_value": 1.209e-06,
+      "q_value": 3.223e-06,
+      "n_area_days": 6045,
+      "total_anglers": 733285,
+      "shown_to_anglers": false,
+      "note": "Reflects weekend fleet pressure and casual-vs-veteran angler mix rather than fish biology or weather."
+    },
+    {
+      "species": "all_salmon",
+      "factor": "is_weekend",
+      "contrast": "Sat/Sun vs Mon-Fri",
+      "effect_pct": -12.15,
+      "ci_95_pct": [
+        -16.37,
+        -7.92
+      ],
+      "p_value": 1.934e-08,
+      "q_value": 7.737e-08,
+      "n_area_days": 8806,
+      "total_anglers": 831286,
+      "shown_to_anglers": false,
+      "note": "Reflects weekend fleet pressure and casual-vs-veteran angler mix rather than fish biology or weather."
+    }
+  ],
+  "not_validated_count": 110,
+  "not_validated_factors": [
+    {
+      "species": "chinook",
+      "factor": "daily_tide_range_ft",
+      "factor_group": "tide",
+      "contrast": "per +4 ft daily range",
+      "effect_pct": 3.09,
+      "ci_95_pct": [
+        -2.7,
+        8.88
+      ],
+      "p_value": 0.2954,
+      "q_value": 0.5286,
+      "n_area_days": 7501,
+      "total_anglers": 780194,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.5286 >= 0.05; half-month FE p=0.3324; |effect|=3.1% < 5%"
+    },
+    {
+      "species": "chinook",
+      "factor": "max_exchange_ft",
+      "factor_group": "tide",
+      "contrast": "per +4 ft max exchange",
+      "effect_pct": 3.48,
+      "ci_95_pct": [
+        -2.71,
+        9.67
+      ],
+      "p_value": 0.2703,
+      "q_value": 0.4968,
+      "n_area_days": 7501,
+      "total_anglers": 780194,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.4968 >= 0.05; half-month FE p=0.4663; |effect|=3.5% < 5%"
+    },
+    {
+      "species": "chinook",
+      "factor": "morning_exchange_ft",
+      "factor_group": "tide",
+      "contrast": "per +4 ft morning exchange",
+      "effect_pct": 1.79,
+      "ci_95_pct": [
+        -2.8,
+        6.39
+      ],
+      "p_value": 0.4438,
+      "q_value": 0.6707,
+      "n_area_days": 7501,
+      "total_anglers": 780194,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.6707 >= 0.05; half-month FE p=0.7261; split-period sign flip (-0.5% vs +3.7%); |effect|=1.8% < 5%"
+    },
+    {
+      "species": "chinook",
+      "factor": "tide_big_gt_12",
+      "factor_group": "tide",
+      "contrast": ">12 ft vs <=12 ft daily range",
+      "effect_pct": -2.4,
+      "ci_95_pct": [
+        -9.22,
+        4.42
+      ],
+      "p_value": 0.4904,
+      "q_value": 0.7021,
+      "n_area_days": 7501,
+      "total_anglers": 780194,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.7021 >= 0.05; half-month FE p=0.2381; ISO-week FE sign flip (+0.2%); |effect|=2.4% < 5%"
+    },
+    {
+      "species": "chinook",
+      "factor": "morn_ex_soft_le_6",
+      "factor_group": "tide",
+      "contrast": "<=6 ft vs >6 ft morning exchange",
+      "effect_pct": -0.49,
+      "ci_95_pct": [
+        -8.52,
+        7.54
+      ],
+      "p_value": 0.9045,
+      "q_value": 0.9374,
+      "n_area_days": 7501,
+      "total_anglers": 780194,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9374 >= 0.05; half-month FE p=0.9795; ISO-week FE sign flip (+3.6%); split-period sign flip (+2.1% vs -2.5%); |effect|=0.5% < 5%"
+    },
+    {
+      "species": "chinook",
+      "factor": "has_long_stand",
+      "factor_group": "tide",
+      "contrast": "day with long stand vs without",
+      "effect_pct": -3.87,
+      "ci_95_pct": [
+        -9.28,
+        1.54
+      ],
+      "p_value": 0.1612,
+      "q_value": 0.3985,
+      "n_area_days": 7501,
+      "total_anglers": 780194,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.3985 >= 0.05; half-month FE p=0.0946; |effect|=3.9% < 5%"
+    },
+    {
+      "species": "chinook",
+      "factor": "morning_flood_dominant",
+      "factor_group": "tide",
+      "contrast": "flood vs ebb morning",
+      "effect_pct": 1.86,
+      "ci_95_pct": [
+        -3.18,
+        6.91
+      ],
+      "p_value": 0.4691,
+      "q_value": 0.686,
+      "n_area_days": 7501,
+      "total_anglers": 780194,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.6860 >= 0.05; half-month FE p=0.4294; |effect|=1.9% < 5%"
+    },
+    {
+      "species": "chinook",
+      "factor": "slack_near_dawn",
+      "factor_group": "tide_sun",
+      "contrast": "dawn slack vs none",
+      "effect_pct": 0.33,
+      "ci_95_pct": [
+        -4.43,
+        5.08
+      ],
+      "p_value": 0.893,
+      "q_value": 0.9374,
+      "n_area_days": 7501,
+      "total_anglers": 780194,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9374 >= 0.05; half-month FE p=0.2050; split-period sign flip (+3.0% vs -1.8%); |effect|=0.3% < 5%"
+    },
+    {
+      "species": "chinook",
+      "factor": "moon_illum",
+      "factor_group": "moon",
+      "contrast": "full (1.0) vs new (0.0) moon",
+      "effect_pct": 5.05,
+      "ci_95_pct": [
+        -1.94,
+        12.04
+      ],
+      "p_value": 0.1569,
+      "q_value": 0.3952,
+      "n_area_days": 7501,
+      "total_anglers": 780194,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.3952 >= 0.05; half-month FE p=0.7378; ISO-week FE sign flip (-2.1%)"
+    },
+    {
+      "species": "chinook",
+      "factor": "near_full_moon",
+      "factor_group": "moon",
+      "contrast": "full moon window vs other days",
+      "effect_pct": 0.02,
+      "ci_95_pct": [
+        -6.84,
+        6.89
+      ],
+      "p_value": 0.9949,
+      "q_value": 0.9949,
+      "n_area_days": 7501,
+      "total_anglers": 780194,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9949 >= 0.05; half-month FE p=0.5871; ISO-week FE sign flip (-7.7%); split-period sign flip (-5.8% vs +5.3%); |effect|=0.0% < 5%"
+    },
+    {
+      "species": "chinook",
+      "factor": "moon_spring_idx",
+      "factor_group": "tide_lunar",
+      "contrast": "spring (new/full) vs neap (quarter)",
+      "effect_pct": 2.07,
+      "ci_95_pct": [
+        -4.75,
+        8.88
+      ],
+      "p_value": 0.5522,
+      "q_value": 0.7435,
+      "n_area_days": 7501,
+      "total_anglers": 780194,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.7435 >= 0.05; half-month FE p=0.2824; split-period sign flip (-6.2% vs +8.6%); |effect|=2.1% < 5%"
+    },
+    {
+      "species": "chinook",
+      "factor": "morning_wind_kt",
+      "factor_group": "wind",
+      "contrast": "per +5 kt morning wind",
+      "effect_pct": 3.74,
+      "ci_95_pct": [
+        -0.01,
+        7.49
+      ],
+      "p_value": 0.05053,
+      "q_value": 0.1676,
+      "n_area_days": 7081,
+      "total_anglers": 745737,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.1676 >= 0.05; half-month FE p=0.2683; |effect|=3.7% < 5%"
+    },
+    {
+      "species": "chinook",
+      "factor": "wind_calm_le_8kt",
+      "factor_group": "wind",
+      "contrast": "<=8 kt vs >8 kt morning",
+      "effect_pct": -3.79,
+      "ci_95_pct": [
+        -9.49,
+        1.9
+      ],
+      "p_value": 0.1914,
+      "q_value": 0.4489,
+      "n_area_days": 7081,
+      "total_anglers": 745737,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.4489 >= 0.05; half-month FE p=0.2329; |effect|=3.8% < 5%"
+    },
+    {
+      "species": "chinook",
+      "factor": "wind_high_gt_12kt",
+      "factor_group": "wind",
+      "contrast": ">12 kt vs <=12 kt morning",
+      "effect_pct": 1.18,
+      "ci_95_pct": [
+        -8.49,
+        10.85
+      ],
+      "p_value": 0.8113,
+      "q_value": 0.9374,
+      "n_area_days": 7081,
+      "total_anglers": 745737,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9374 >= 0.05; half-month FE p=0.2715; ISO-week FE sign flip (-6.7%); split-period sign flip (-4.0% vs +5.1%); |effect|=1.2% < 5%"
+    },
+    {
+      "species": "chinook",
+      "factor": "pressure_hpa",
+      "factor_group": "weather",
+      "contrast": "per +10 hPa morning pressure",
+      "effect_pct": -0.64,
+      "ci_95_pct": [
+        -6.76,
+        5.49
+      ],
+      "p_value": 0.8381,
+      "q_value": 0.9374,
+      "n_area_days": 7031,
+      "total_anglers": 736318,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9374 >= 0.05; half-month FE p=0.2149; split-period sign flip (-2.0% vs +1.1%); |effect|=0.6% < 5%"
+    },
+    {
+      "species": "chinook",
+      "factor": "pressure_24h_delta_hpa",
+      "factor_group": "weather",
+      "contrast": "per +5 hPa 24-hr rise",
+      "effect_pct": 0.75,
+      "ci_95_pct": [
+        -2.27,
+        3.78
+      ],
+      "p_value": 0.6252,
+      "q_value": 0.7873,
+      "n_area_days": 7030,
+      "total_anglers": 736293,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.7873 >= 0.05; half-month FE p=0.5527; split-period sign flip (+1.9% vs -0.1%); |effect|=0.8% < 5%"
+    },
+    {
+      "species": "coho",
+      "factor": "daily_tide_range_ft",
+      "factor_group": "tide",
+      "contrast": "per +4 ft daily range",
+      "effect_pct": -3.75,
+      "ci_95_pct": [
+        -8.72,
+        1.23
+      ],
+      "p_value": 0.1399,
+      "q_value": 0.3659,
+      "n_area_days": 6045,
+      "total_anglers": 733285,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.3659 >= 0.05; |effect|=3.8% < 5%"
+    },
+    {
+      "species": "coho",
+      "factor": "max_exchange_ft",
+      "factor_group": "tide",
+      "contrast": "per +4 ft max exchange",
+      "effect_pct": -4.24,
+      "ci_95_pct": [
+        -9.79,
+        1.31
+      ],
+      "p_value": 0.1341,
+      "q_value": 0.3649,
+      "n_area_days": 6045,
+      "total_anglers": 733285,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.3649 >= 0.05; |effect|=4.2% < 5%"
+    },
+    {
+      "species": "coho",
+      "factor": "morning_exchange_ft",
+      "factor_group": "tide",
+      "contrast": "per +4 ft morning exchange",
+      "effect_pct": -2.19,
+      "ci_95_pct": [
+        -6.19,
+        1.81
+      ],
+      "p_value": 0.2828,
+      "q_value": 0.5128,
+      "n_area_days": 6045,
+      "total_anglers": 733285,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.5128 >= 0.05; |effect|=2.2% < 5%"
+    },
+    {
+      "species": "coho",
+      "factor": "tide_small_lt_8",
+      "factor_group": "tide",
+      "contrast": "<8 ft vs >=8 ft daily range",
+      "effect_pct": 2.34,
+      "ci_95_pct": [
+        -3.9,
+        8.57
+      ],
+      "p_value": 0.4621,
+      "q_value": 0.6832,
+      "n_area_days": 6045,
+      "total_anglers": 733285,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.6832 >= 0.05; half-month FE p=0.1683; |effect|=2.3% < 5%"
+    },
+    {
+      "species": "coho",
+      "factor": "morn_ex_soft_le_6",
+      "factor_group": "tide",
+      "contrast": "<=6 ft vs >6 ft morning exchange",
+      "effect_pct": -0.36,
+      "ci_95_pct": [
+        -7.22,
+        6.5
+      ],
+      "p_value": 0.918,
+      "q_value": 0.9387,
+      "n_area_days": 6045,
+      "total_anglers": 733285,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9387 >= 0.05; half-month FE p=0.2306; ISO-week FE sign flip (+2.0%); split-period sign flip (-1.7% vs +0.8%); |effect|=0.4% < 5%"
+    },
+    {
+      "species": "coho",
+      "factor": "has_long_stand",
+      "factor_group": "tide",
+      "contrast": "day with long stand vs without",
+      "effect_pct": 8.16,
+      "ci_95_pct": [
+        2.75,
+        13.57
+      ],
+      "p_value": 0.003138,
+      "q_value": 0.01778,
+      "n_area_days": 6045,
+      "total_anglers": 733285,
+      "shown_to_anglers": false,
+      "why_excluded": "split-period sign flip (-0.0% vs +10.1%)"
+    },
+    {
+      "species": "coho",
+      "factor": "morning_flood_dominant",
+      "factor_group": "tide",
+      "contrast": "flood vs ebb morning",
+      "effect_pct": 5.6,
+      "ci_95_pct": [
+        0.28,
+        10.92
+      ],
+      "p_value": 0.03921,
+      "q_value": 0.1367,
+      "n_area_days": 6045,
+      "total_anglers": 733285,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.1367 >= 0.05; split-period sign flip (-1.0% vs +8.0%)"
+    },
+    {
+      "species": "coho",
+      "factor": "slack_near_dawn",
+      "factor_group": "tide_sun",
+      "contrast": "dawn slack vs none",
+      "effect_pct": 2.97,
+      "ci_95_pct": [
+        -1.91,
+        7.84
+      ],
+      "p_value": 0.2331,
+      "q_value": 0.4831,
+      "n_area_days": 6045,
+      "total_anglers": 733285,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.4831 >= 0.05; half-month FE p=0.1536; |effect|=3.0% < 5%"
+    },
+    {
+      "species": "coho",
+      "factor": "moon_illum",
+      "factor_group": "moon",
+      "contrast": "full (1.0) vs new (0.0) moon",
+      "effect_pct": -1.03,
+      "ci_95_pct": [
+        -9.51,
+        7.44
+      ],
+      "p_value": 0.8108,
+      "q_value": 0.9374,
+      "n_area_days": 6045,
+      "total_anglers": 733285,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9374 >= 0.05; half-month FE p=0.5005; ISO-week FE sign flip (+11.8%); |effect|=1.0% < 5%"
+    },
+    {
+      "species": "coho",
+      "factor": "near_full_moon",
+      "factor_group": "moon",
+      "contrast": "full moon window vs other days",
+      "effect_pct": -6.01,
+      "ci_95_pct": [
+        -15.35,
+        3.32
+      ],
+      "p_value": 0.2064,
+      "q_value": 0.4679,
+      "n_area_days": 6045,
+      "total_anglers": 733285,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.4679 >= 0.05; half-month FE p=0.1480; split-period sign flip (+4.6% vs -9.1%)"
+    },
+    {
+      "species": "coho",
+      "factor": "wind_calm_le_8kt",
+      "factor_group": "wind",
+      "contrast": "<=8 kt vs >8 kt morning",
+      "effect_pct": 6.83,
+      "ci_95_pct": [
+        0.9,
+        12.76
+      ],
+      "p_value": 0.02392,
+      "q_value": 0.0957,
+      "n_area_days": 5655,
+      "total_anglers": 698827,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.0957 >= 0.05"
+    },
+    {
+      "species": "coho",
+      "factor": "wind_high_gt_12kt",
+      "factor_group": "wind",
+      "contrast": ">12 kt vs <=12 kt morning",
+      "effect_pct": -14.84,
+      "ci_95_pct": [
+        -25.24,
+        -4.44
+      ],
+      "p_value": 0.005188,
+      "q_value": 0.02613,
+      "n_area_days": 5655,
+      "total_anglers": 698827,
+      "shown_to_anglers": false,
+      "why_excluded": "half-month FE p=0.0617"
+    },
+    {
+      "species": "coho",
+      "factor": "pressure_hpa",
+      "factor_group": "weather",
+      "contrast": "per +10 hPa morning pressure",
+      "effect_pct": 0.88,
+      "ci_95_pct": [
+        -7.54,
+        9.29
+      ],
+      "p_value": 0.8383,
+      "q_value": 0.9374,
+      "n_area_days": 5531,
+      "total_anglers": 686342,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9374 >= 0.05; split-period sign flip (+9.6% vs -2.5%); |effect|=0.9% < 5%"
+    },
+    {
+      "species": "coho",
+      "factor": "pressure_24h_delta_hpa",
+      "factor_group": "weather",
+      "contrast": "per +5 hPa 24-hr rise",
+      "effect_pct": -0.64,
+      "ci_95_pct": [
+        -5.39,
+        4.11
+      ],
+      "p_value": 0.7915,
+      "q_value": 0.936,
+      "n_area_days": 5529,
+      "total_anglers": 686276,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9360 >= 0.05; half-month FE p=0.9850; ISO-week FE sign flip (+1.9%); split-period sign flip (+5.9% vs -3.0%); |effect|=0.6% < 5%"
+    },
+    {
+      "species": "pink",
+      "factor": "daily_tide_range_ft",
+      "factor_group": "tide",
+      "contrast": "per +4 ft daily range",
+      "effect_pct": 10.1,
+      "ci_95_pct": [
+        -7.83,
+        28.02
+      ],
+      "p_value": 0.2689,
+      "q_value": 0.4968,
+      "n_area_days": 2484,
+      "total_anglers": 344500,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.4968 >= 0.05; half-month FE p=0.2316; split-period sign flip (-24.0% vs +40.1%)"
+    },
+    {
+      "species": "pink",
+      "factor": "max_exchange_ft",
+      "factor_group": "tide",
+      "contrast": "per +4 ft max exchange",
+      "effect_pct": 9.08,
+      "ci_95_pct": [
+        -10.77,
+        28.93
+      ],
+      "p_value": 0.3691,
+      "q_value": 0.5838,
+      "n_area_days": 2484,
+      "total_anglers": 344500,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.5838 >= 0.05; half-month FE p=0.2796; split-period sign flip (-30.4% vs +40.6%)"
+    },
+    {
+      "species": "pink",
+      "factor": "morning_exchange_ft",
+      "factor_group": "tide",
+      "contrast": "per +4 ft morning exchange",
+      "effect_pct": 6.65,
+      "ci_95_pct": [
+        -6.22,
+        19.51
+      ],
+      "p_value": 0.3104,
+      "q_value": 0.5338,
+      "n_area_days": 2484,
+      "total_anglers": 344500,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.5338 >= 0.05; half-month FE p=0.3134; split-period sign flip (-15.9% vs +23.5%)"
+    },
+    {
+      "species": "pink",
+      "factor": "tide_big_gt_12",
+      "factor_group": "tide",
+      "contrast": ">12 ft vs <=12 ft daily range",
+      "effect_pct": -5.19,
+      "ci_95_pct": [
+        -23.11,
+        12.73
+      ],
+      "p_value": 0.5695,
+      "q_value": 0.7562,
+      "n_area_days": 2484,
+      "total_anglers": 344500,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.7562 >= 0.05; half-month FE p=0.4309; ISO-week FE sign flip (+0.0%); split-period sign flip (-30.0% vs +9.0%)"
+    },
+    {
+      "species": "pink",
+      "factor": "tide_small_lt_8",
+      "factor_group": "tide",
+      "contrast": "<8 ft vs >=8 ft daily range",
+      "effect_pct": -11.61,
+      "ci_95_pct": [
+        -30.28,
+        7.06
+      ],
+      "p_value": 0.2224,
+      "q_value": 0.4812,
+      "n_area_days": 2484,
+      "total_anglers": 344500,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.4812 >= 0.05; half-month FE p=0.1107; ISO-week FE sign flip (+2.5%); split-period sign flip (+25.9% vs -33.3%)"
+    },
+    {
+      "species": "pink",
+      "factor": "morn_ex_soft_le_6",
+      "factor_group": "tide",
+      "contrast": "<=6 ft vs >6 ft morning exchange",
+      "effect_pct": -12.87,
+      "ci_95_pct": [
+        -34.71,
+        8.97
+      ],
+      "p_value": 0.2475,
+      "q_value": 0.4837,
+      "n_area_days": 2484,
+      "total_anglers": 344500,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.4837 >= 0.05; half-month FE p=0.2531; split-period sign flip (+14.5% vs -30.4%)"
+    },
+    {
+      "species": "pink",
+      "factor": "has_long_stand",
+      "factor_group": "tide",
+      "contrast": "day with long stand vs without",
+      "effect_pct": -6.3,
+      "ci_95_pct": [
+        -23.82,
+        11.23
+      ],
+      "p_value": 0.4806,
+      "q_value": 0.6953,
+      "n_area_days": 2484,
+      "total_anglers": 344500,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.6953 >= 0.05; half-month FE p=0.3134; ISO-week FE sign flip (+1.7%); split-period sign flip (+14.8% vs -13.8%)"
+    },
+    {
+      "species": "pink",
+      "factor": "morning_flood_dominant",
+      "factor_group": "tide",
+      "contrast": "flood vs ebb morning",
+      "effect_pct": -10.72,
+      "ci_95_pct": [
+        -26.97,
+        5.52
+      ],
+      "p_value": 0.1951,
+      "q_value": 0.4498,
+      "n_area_days": 2484,
+      "total_anglers": 344500,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.4498 >= 0.05; half-month FE p=0.1257; split-period sign flip (+7.4% vs -19.3%)"
+    },
+    {
+      "species": "pink",
+      "factor": "slack_near_dawn",
+      "factor_group": "tide_sun",
+      "contrast": "dawn slack vs none",
+      "effect_pct": 3.81,
+      "ci_95_pct": [
+        -10.26,
+        17.88
+      ],
+      "p_value": 0.5952,
+      "q_value": 0.771,
+      "n_area_days": 2484,
+      "total_anglers": 344500,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.7710 >= 0.05; half-month FE p=0.7931; split-period sign flip (-1.0% vs +6.1%); |effect|=3.8% < 5%"
+    },
+    {
+      "species": "pink",
+      "factor": "moon_illum",
+      "factor_group": "moon",
+      "contrast": "full (1.0) vs new (0.0) moon",
+      "effect_pct": -10.55,
+      "ci_95_pct": [
+        -31.45,
+        10.35
+      ],
+      "p_value": 0.3219,
+      "q_value": 0.5405,
+      "n_area_days": 2484,
+      "total_anglers": 344500,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.5405 >= 0.05; half-month FE p=0.9032; split-period sign flip (+9.6% vs -21.3%)"
+    },
+    {
+      "species": "pink",
+      "factor": "near_full_moon",
+      "factor_group": "moon",
+      "contrast": "full moon window vs other days",
+      "effect_pct": -1.71,
+      "ci_95_pct": [
+        -23.71,
+        20.28
+      ],
+      "p_value": 0.8784,
+      "q_value": 0.9374,
+      "n_area_days": 2484,
+      "total_anglers": 344500,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9374 >= 0.05; half-month FE p=0.5361; ISO-week FE sign flip (+3.9%); split-period sign flip (+4.5% vs -4.0%); |effect|=1.7% < 5%"
+    },
+    {
+      "species": "pink",
+      "factor": "moon_spring_idx",
+      "factor_group": "tide_lunar",
+      "contrast": "spring (new/full) vs neap (quarter)",
+      "effect_pct": 17.02,
+      "ci_95_pct": [
+        -6.25,
+        40.28
+      ],
+      "p_value": 0.1513,
+      "q_value": 0.3882,
+      "n_area_days": 2484,
+      "total_anglers": 344500,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.3882 >= 0.05; half-month FE p=0.1347; split-period sign flip (-9.3% vs +29.8%)"
+    },
+    {
+      "species": "pink",
+      "factor": "morning_wind_kt",
+      "factor_group": "wind",
+      "contrast": "per +5 kt morning wind",
+      "effect_pct": 2.13,
+      "ci_95_pct": [
+        -9.55,
+        13.8
+      ],
+      "p_value": 0.7206,
+      "q_value": 0.8909,
+      "n_area_days": 2422,
+      "total_anglers": 341992,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.8909 >= 0.05; half-month FE p=0.9651; ISO-week FE sign flip (-4.5%); split-period sign flip (-14.8% vs +10.5%); |effect|=2.1% < 5%"
+    },
+    {
+      "species": "pink",
+      "factor": "wind_calm_le_8kt",
+      "factor_group": "wind",
+      "contrast": "<=8 kt vs >8 kt morning",
+      "effect_pct": -5.33,
+      "ci_95_pct": [
+        -21.67,
+        11.01
+      ],
+      "p_value": 0.5217,
+      "q_value": 0.724,
+      "n_area_days": 2422,
+      "total_anglers": 341992,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.7240 >= 0.05; half-month FE p=0.6478; ISO-week FE sign flip (+2.2%); split-period sign flip (+23.9% vs -18.7%)"
+    },
+    {
+      "species": "pink",
+      "factor": "wind_high_gt_12kt",
+      "factor_group": "wind",
+      "contrast": ">12 kt vs <=12 kt morning",
+      "effect_pct": -2.04,
+      "ci_95_pct": [
+        -28.7,
+        24.62
+      ],
+      "p_value": 0.8807,
+      "q_value": 0.9374,
+      "n_area_days": 2422,
+      "total_anglers": 341992,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9374 >= 0.05; half-month FE p=0.9541; split-period sign flip (-19.9% vs +9.1%); |effect|=2.0% < 5%"
+    },
+    {
+      "species": "pink",
+      "factor": "pressure_hpa",
+      "factor_group": "weather",
+      "contrast": "per +10 hPa morning pressure",
+      "effect_pct": -40.61,
+      "ci_95_pct": [
+        -64.3,
+        -16.93
+      ],
+      "p_value": 0.0008145,
+      "q_value": 0.005035,
+      "n_area_days": 2427,
+      "total_anglers": 343097,
+      "shown_to_anglers": false,
+      "why_excluded": "ISO-week FE sign flip (+4.0%)"
+    },
+    {
+      "species": "pink",
+      "factor": "pressure_24h_delta_hpa",
+      "factor_group": "weather",
+      "contrast": "per +5 hPa 24-hr rise",
+      "effect_pct": -0.2,
+      "ci_95_pct": [
+        -12.28,
+        11.87
+      ],
+      "p_value": 0.9734,
+      "q_value": 0.9835,
+      "n_area_days": 2427,
+      "total_anglers": 343097,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9835 >= 0.05; half-month FE p=0.9164; ISO-week FE sign flip (+0.3%); split-period sign flip (-5.2% vs +3.0%); |effect|=0.2% < 5%"
+    },
+    {
+      "species": "chum",
+      "factor": "daily_tide_range_ft",
+      "factor_group": "tide",
+      "contrast": "per +4 ft daily range",
+      "effect_pct": -1.26,
+      "ci_95_pct": [
+        -16.23,
+        13.7
+      ],
+      "p_value": 0.8681,
+      "q_value": 0.9374,
+      "n_area_days": 477,
+      "total_anglers": 20879,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9374 >= 0.05; half-month FE p=0.1409; split-period sign flip (+7.4% vs -22.1%); |effect|=1.3% < 5%"
+    },
+    {
+      "species": "chum",
+      "factor": "max_exchange_ft",
+      "factor_group": "tide",
+      "contrast": "per +4 ft max exchange",
+      "effect_pct": -9.31,
+      "ci_95_pct": [
+        -27.29,
+        8.67
+      ],
+      "p_value": 0.3094,
+      "q_value": 0.5338,
+      "n_area_days": 477,
+      "total_anglers": 20879,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.5338 >= 0.05"
+    },
+    {
+      "species": "chum",
+      "factor": "morning_exchange_ft",
+      "factor_group": "tide",
+      "contrast": "per +4 ft morning exchange",
+      "effect_pct": 6.17,
+      "ci_95_pct": [
+        -8.92,
+        21.26
+      ],
+      "p_value": 0.4216,
+      "q_value": 0.6443,
+      "n_area_days": 477,
+      "total_anglers": 20879,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.6443 >= 0.05; half-month FE p=0.4183"
+    },
+    {
+      "species": "chum",
+      "factor": "tide_big_gt_12",
+      "factor_group": "tide",
+      "contrast": ">12 ft vs <=12 ft daily range",
+      "effect_pct": 8.96,
+      "ci_95_pct": [
+        -8.09,
+        26.0
+      ],
+      "p_value": 0.3021,
+      "q_value": 0.5336,
+      "n_area_days": 477,
+      "total_anglers": 20879,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.5336 >= 0.05; half-month FE p=0.1530; ISO-week FE sign flip (-5.6%); split-period sign flip (+15.1% vs -7.3%)"
+    },
+    {
+      "species": "chum",
+      "factor": "tide_small_lt_8",
+      "factor_group": "tide",
+      "contrast": "<8 ft vs >=8 ft daily range",
+      "effect_pct": 11.88,
+      "ci_95_pct": [
+        -14.0,
+        37.77
+      ],
+      "p_value": 0.3672,
+      "q_value": 0.5838,
+      "n_area_days": 477,
+      "total_anglers": 20879,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.5838 >= 0.05; split-period sign flip (-6.3% vs +76.8%)"
+    },
+    {
+      "species": "chum",
+      "factor": "morn_ex_soft_le_6",
+      "factor_group": "tide",
+      "contrast": "<=6 ft vs >6 ft morning exchange",
+      "effect_pct": -11.78,
+      "ci_95_pct": [
+        -58.13,
+        34.56
+      ],
+      "p_value": 0.6174,
+      "q_value": 0.7847,
+      "n_area_days": 477,
+      "total_anglers": 20879,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.7847 >= 0.05; half-month FE p=0.1983"
+    },
+    {
+      "species": "chum",
+      "factor": "has_long_stand",
+      "factor_group": "tide",
+      "contrast": "day with long stand vs without",
+      "effect_pct": 1.97,
+      "ci_95_pct": [
+        -22.18,
+        26.12
+      ],
+      "p_value": 0.8727,
+      "q_value": 0.9374,
+      "n_area_days": 477,
+      "total_anglers": 20879,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9374 >= 0.05; half-month FE p=0.7706; split-period sign flip (+18.7% vs -17.5%); |effect|=2.0% < 5%"
+    },
+    {
+      "species": "chum",
+      "factor": "morning_flood_dominant",
+      "factor_group": "tide",
+      "contrast": "flood vs ebb morning",
+      "effect_pct": -3.92,
+      "ci_95_pct": [
+        -15.49,
+        7.64
+      ],
+      "p_value": 0.5052,
+      "q_value": 0.7083,
+      "n_area_days": 477,
+      "total_anglers": 20879,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.7083 >= 0.05; half-month FE p=0.6268; |effect|=3.9% < 5%"
+    },
+    {
+      "species": "chum",
+      "factor": "slack_near_dawn",
+      "factor_group": "tide_sun",
+      "contrast": "dawn slack vs none",
+      "effect_pct": -3.37,
+      "ci_95_pct": [
+        -24.62,
+        17.87
+      ],
+      "p_value": 0.7551,
+      "q_value": 0.9169,
+      "n_area_days": 477,
+      "total_anglers": 20879,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9169 >= 0.05; half-month FE p=0.5140; ISO-week FE sign flip (+3.8%); |effect|=3.4% < 5%"
+    },
+    {
+      "species": "chum",
+      "factor": "moon_illum",
+      "factor_group": "moon",
+      "contrast": "full (1.0) vs new (0.0) moon",
+      "effect_pct": -16.03,
+      "ci_95_pct": [
+        -51.58,
+        19.51
+      ],
+      "p_value": 0.3757,
+      "q_value": 0.5873,
+      "n_area_days": 477,
+      "total_anglers": 20879,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.5873 >= 0.05; half-month FE p=0.4792; ISO-week FE sign flip (+26.9%)"
+    },
+    {
+      "species": "chum",
+      "factor": "near_full_moon",
+      "factor_group": "moon",
+      "contrast": "full moon window vs other days",
+      "effect_pct": -30.1,
+      "ci_95_pct": [
+        -57.65,
+        -2.55
+      ],
+      "p_value": 0.03233,
+      "q_value": 0.1188,
+      "n_area_days": 477,
+      "total_anglers": 20879,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.1188 >= 0.05"
+    },
+    {
+      "species": "chum",
+      "factor": "moon_spring_idx",
+      "factor_group": "tide_lunar",
+      "contrast": "spring (new/full) vs neap (quarter)",
+      "effect_pct": -32.52,
+      "ci_95_pct": [
+        -60.4,
+        -4.65
+      ],
+      "p_value": 0.02234,
+      "q_value": 0.09208,
+      "n_area_days": 477,
+      "total_anglers": 20879,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.0921 >= 0.05"
+    },
+    {
+      "species": "chum",
+      "factor": "morning_wind_kt",
+      "factor_group": "wind",
+      "contrast": "per +5 kt morning wind",
+      "effect_pct": 15.31,
+      "ci_95_pct": [
+        -0.79,
+        31.41
+      ],
+      "p_value": 0.06234,
+      "q_value": 0.1927,
+      "n_area_days": 472,
+      "total_anglers": 20201,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.1927 >= 0.05; half-month FE p=0.6171; ISO-week FE sign flip (-1.8%)"
+    },
+    {
+      "species": "chum",
+      "factor": "wind_calm_le_8kt",
+      "factor_group": "wind",
+      "contrast": "<=8 kt vs >8 kt morning",
+      "effect_pct": -27.39,
+      "ci_95_pct": [
+        -49.45,
+        -5.32
+      ],
+      "p_value": 0.01513,
+      "q_value": 0.06429,
+      "n_area_days": 472,
+      "total_anglers": 20201,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.0643 >= 0.05; half-month FE p=0.5301"
+    },
+    {
+      "species": "chum",
+      "factor": "wind_high_gt_12kt",
+      "factor_group": "wind",
+      "contrast": ">12 kt vs <=12 kt morning",
+      "effect_pct": 34.17,
+      "ci_95_pct": [
+        -3.18,
+        71.53
+      ],
+      "p_value": 0.07283,
+      "q_value": 0.2201,
+      "n_area_days": 472,
+      "total_anglers": 20201,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.2201 >= 0.05; half-month FE p=0.5984; split-period sign flip (+80.8% vs -0.3%)"
+    },
+    {
+      "species": "chum",
+      "factor": "pressure_hpa",
+      "factor_group": "weather",
+      "contrast": "per +10 hPa morning pressure",
+      "effect_pct": 8.49,
+      "ci_95_pct": [
+        -16.16,
+        33.14
+      ],
+      "p_value": 0.4985,
+      "q_value": 0.7063,
+      "n_area_days": 472,
+      "total_anglers": 20201,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.7063 >= 0.05; half-month FE p=0.1618; split-period sign flip (-4.6% vs +15.6%)"
+    },
+    {
+      "species": "chum",
+      "factor": "pressure_24h_delta_hpa",
+      "factor_group": "weather",
+      "contrast": "per +5 hPa 24-hr rise",
+      "effect_pct": -1.33,
+      "ci_95_pct": [
+        -11.17,
+        8.51
+      ],
+      "p_value": 0.7905,
+      "q_value": 0.936,
+      "n_area_days": 471,
+      "total_anglers": 20160,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9360 >= 0.05; half-month FE p=0.9709; ISO-week FE sign flip (+2.5%); |effect|=1.3% < 5%"
+    },
+    {
+      "species": "all_salmon",
+      "factor": "daily_tide_range_ft",
+      "factor_group": "tide",
+      "contrast": "per +4 ft daily range",
+      "effect_pct": 0.25,
+      "ci_95_pct": [
+        -3.99,
+        4.49
+      ],
+      "p_value": 0.9071,
+      "q_value": 0.9374,
+      "n_area_days": 8806,
+      "total_anglers": 831286,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9374 >= 0.05; half-month FE p=0.9658; ISO-week FE sign flip (-1.3%); split-period sign flip (-7.6% vs +5.5%); |effect|=0.2% < 5%"
+    },
+    {
+      "species": "all_salmon",
+      "factor": "max_exchange_ft",
+      "factor_group": "tide",
+      "contrast": "per +4 ft max exchange",
+      "effect_pct": -0.37,
+      "ci_95_pct": [
+        -5.08,
+        4.34
+      ],
+      "p_value": 0.8773,
+      "q_value": 0.9374,
+      "n_area_days": 8806,
+      "total_anglers": 831286,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9374 >= 0.05; half-month FE p=0.8668; split-period sign flip (-10.1% vs +5.8%); |effect|=0.4% < 5%"
+    },
+    {
+      "species": "all_salmon",
+      "factor": "morning_exchange_ft",
+      "factor_group": "tide",
+      "contrast": "per +4 ft morning exchange",
+      "effect_pct": 0.36,
+      "ci_95_pct": [
+        -2.83,
+        3.55
+      ],
+      "p_value": 0.8253,
+      "q_value": 0.9374,
+      "n_area_days": 8806,
+      "total_anglers": 831286,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9374 >= 0.05; half-month FE p=0.9987; ISO-week FE sign flip (-0.3%); split-period sign flip (-5.9% vs +4.2%); |effect|=0.4% < 5%"
+    },
+    {
+      "species": "all_salmon",
+      "factor": "tide_small_lt_8",
+      "factor_group": "tide",
+      "contrast": "<8 ft vs >=8 ft daily range",
+      "effect_pct": -2.63,
+      "ci_95_pct": [
+        -7.11,
+        1.84
+      ],
+      "p_value": 0.249,
+      "q_value": 0.4837,
+      "n_area_days": 8806,
+      "total_anglers": 831286,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.4837 >= 0.05; half-month FE p=0.1571; ISO-week FE sign flip (+0.1%); split-period sign flip (+4.5% vs -6.9%); |effect|=2.6% < 5%"
+    },
+    {
+      "species": "all_salmon",
+      "factor": "morn_ex_soft_le_6",
+      "factor_group": "tide",
+      "contrast": "<=6 ft vs >6 ft morning exchange",
+      "effect_pct": -2.8,
+      "ci_95_pct": [
+        -8.44,
+        2.84
+      ],
+      "p_value": 0.3302,
+      "q_value": 0.5476,
+      "n_area_days": 8806,
+      "total_anglers": 831286,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.5476 >= 0.05; half-month FE p=0.5300; ISO-week FE sign flip (+1.4%); split-period sign flip (+4.1% vs -7.4%); |effect|=2.8% < 5%"
+    },
+    {
+      "species": "all_salmon",
+      "factor": "has_long_stand",
+      "factor_group": "tide",
+      "contrast": "day with long stand vs without",
+      "effect_pct": 2.69,
+      "ci_95_pct": [
+        -1.9,
+        7.29
+      ],
+      "p_value": 0.2501,
+      "q_value": 0.4837,
+      "n_area_days": 8806,
+      "total_anglers": 831286,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.4837 >= 0.05; half-month FE p=0.2231; |effect|=2.7% < 5%"
+    },
+    {
+      "species": "all_salmon",
+      "factor": "morning_flood_dominant",
+      "factor_group": "tide",
+      "contrast": "flood vs ebb morning",
+      "effect_pct": 1.07,
+      "ci_95_pct": [
+        -3.64,
+        5.77
+      ],
+      "p_value": 0.6573,
+      "q_value": 0.8201,
+      "n_area_days": 8806,
+      "total_anglers": 831286,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.8201 >= 0.05; half-month FE p=0.6246; |effect|=1.1% < 5%"
+    },
+    {
+      "species": "all_salmon",
+      "factor": "slack_near_dawn",
+      "factor_group": "tide_sun",
+      "contrast": "dawn slack vs none",
+      "effect_pct": 2.34,
+      "ci_95_pct": [
+        -1.52,
+        6.19
+      ],
+      "p_value": 0.2344,
+      "q_value": 0.4831,
+      "n_area_days": 8806,
+      "total_anglers": 831286,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.4831 >= 0.05; half-month FE p=0.0840; |effect|=2.3% < 5%"
+    },
+    {
+      "species": "all_salmon",
+      "factor": "moon_illum",
+      "factor_group": "moon",
+      "contrast": "full (1.0) vs new (0.0) moon",
+      "effect_pct": -2.92,
+      "ci_95_pct": [
+        -9.07,
+        3.23
+      ],
+      "p_value": 0.3519,
+      "q_value": 0.5766,
+      "n_area_days": 8806,
+      "total_anglers": 831286,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.5766 >= 0.05; half-month FE p=0.5300; ISO-week FE sign flip (+1.3%); split-period sign flip (+2.2% vs -4.4%); |effect|=2.9% < 5%"
+    },
+    {
+      "species": "all_salmon",
+      "factor": "near_full_moon",
+      "factor_group": "moon",
+      "contrast": "full moon window vs other days",
+      "effect_pct": -4.8,
+      "ci_95_pct": [
+        -11.08,
+        1.48
+      ],
+      "p_value": 0.134,
+      "q_value": 0.3649,
+      "n_area_days": 8806,
+      "total_anglers": 831286,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.3649 >= 0.05; half-month FE p=0.3567; split-period sign flip (+0.2% vs -6.9%); |effect|=4.8% < 5%"
+    },
+    {
+      "species": "all_salmon",
+      "factor": "moon_spring_idx",
+      "factor_group": "tide_lunar",
+      "contrast": "spring (new/full) vs neap (quarter)",
+      "effect_pct": -5.29,
+      "ci_95_pct": [
+        -11.53,
+        0.94
+      ],
+      "p_value": 0.09611,
+      "q_value": 0.2781,
+      "n_area_days": 8806,
+      "total_anglers": 831286,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.2781 >= 0.05"
+    },
+    {
+      "species": "all_salmon",
+      "factor": "morning_wind_kt",
+      "factor_group": "wind",
+      "contrast": "per +5 kt morning wind",
+      "effect_pct": -3.04,
+      "ci_95_pct": [
+        -6.13,
+        0.05
+      ],
+      "p_value": 0.05366,
+      "q_value": 0.1726,
+      "n_area_days": 8296,
+      "total_anglers": 793278,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.1726 >= 0.05; |effect|=3.0% < 5%"
+    },
+    {
+      "species": "all_salmon",
+      "factor": "wind_calm_le_8kt",
+      "factor_group": "wind",
+      "contrast": "<=8 kt vs >8 kt morning",
+      "effect_pct": 1.16,
+      "ci_95_pct": [
+        -3.31,
+        5.63
+      ],
+      "p_value": 0.6114,
+      "q_value": 0.7844,
+      "n_area_days": 8296,
+      "total_anglers": 793278,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.7844 >= 0.05; half-month FE p=0.1425; split-period sign flip (+7.7% vs -1.5%); |effect|=1.2% < 5%"
+    },
+    {
+      "species": "all_salmon",
+      "factor": "wind_high_gt_12kt",
+      "factor_group": "wind",
+      "contrast": ">12 kt vs <=12 kt morning",
+      "effect_pct": -6.85,
+      "ci_95_pct": [
+        -13.83,
+        0.13
+      ],
+      "p_value": 0.05456,
+      "q_value": 0.1726,
+      "n_area_days": 8296,
+      "total_anglers": 793278,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.1726 >= 0.05; half-month FE p=0.0614"
+    },
+    {
+      "species": "all_salmon",
+      "factor": "pressure_hpa",
+      "factor_group": "weather",
+      "contrast": "per +10 hPa morning pressure",
+      "effect_pct": -7.3,
+      "ci_95_pct": [
+        -12.88,
+        -1.72
+      ],
+      "p_value": 0.01043,
+      "q_value": 0.04707,
+      "n_area_days": 8180,
+      "total_anglers": 780974,
+      "shown_to_anglers": false,
+      "why_excluded": "half-month FE p=0.7382; ISO-week FE sign flip (+1.6%); split-period sign flip (+0.6% vs -11.6%)"
+    },
+    {
+      "species": "all_salmon",
+      "factor": "pressure_24h_delta_hpa",
+      "factor_group": "weather",
+      "contrast": "per +5 hPa 24-hr rise",
+      "effect_pct": -0.3,
+      "ci_95_pct": [
+        -3.02,
+        2.42
+      ],
+      "p_value": 0.8292,
+      "q_value": 0.9374,
+      "n_area_days": 8177,
+      "total_anglers": 780883,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9374 >= 0.05; half-month FE p=0.7672; ISO-week FE sign flip (+1.2%); split-period sign flip (+1.8% vs -1.6%); |effect|=0.3% < 5%"
+    },
+    {
+      "species": "halibut",
+      "factor": "has_long_stand",
+      "factor_group": "tide",
+      "contrast": "day with long stand vs without",
+      "effect_pct": 8.63,
+      "ci_95_pct": [
+        0.99,
+        16.28
+      ],
+      "p_value": 0.02693,
+      "q_value": 0.1046,
+      "n_area_days": 1566,
+      "total_anglers": 174747,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.1046 >= 0.05; half-month FE p=0.2305"
+    },
+    {
+      "species": "halibut",
+      "factor": "morning_flood_dominant",
+      "factor_group": "tide",
+      "contrast": "flood vs ebb morning",
+      "effect_pct": -6.25,
+      "ci_95_pct": [
+        -16.47,
+        3.97
+      ],
+      "p_value": 0.2303,
+      "q_value": 0.4831,
+      "n_area_days": 1566,
+      "total_anglers": 174747,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.4831 >= 0.05; half-month FE p=0.2234"
+    },
+    {
+      "species": "halibut",
+      "factor": "slack_near_dawn",
+      "factor_group": "tide_sun",
+      "contrast": "dawn slack vs none",
+      "effect_pct": 4.71,
+      "ci_95_pct": [
+        -3.43,
+        12.85
+      ],
+      "p_value": 0.2561,
+      "q_value": 0.4837,
+      "n_area_days": 1566,
+      "total_anglers": 174747,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.4837 >= 0.05; half-month FE p=0.0663; |effect|=4.7% < 5%"
+    },
+    {
+      "species": "halibut",
+      "factor": "moon_illum",
+      "factor_group": "moon",
+      "contrast": "full (1.0) vs new (0.0) moon",
+      "effect_pct": -4.64,
+      "ci_95_pct": [
+        -15.71,
+        6.43
+      ],
+      "p_value": 0.4107,
+      "q_value": 0.6347,
+      "n_area_days": 1579,
+      "total_anglers": 175428,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.6347 >= 0.05; |effect|=4.6% < 5%"
+    },
+    {
+      "species": "halibut",
+      "factor": "near_full_moon",
+      "factor_group": "moon",
+      "contrast": "full moon window vs other days",
+      "effect_pct": -10.08,
+      "ci_95_pct": [
+        -22.5,
+        2.34
+      ],
+      "p_value": 0.1117,
+      "q_value": 0.3164,
+      "n_area_days": 1579,
+      "total_anglers": 175428,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.3164 >= 0.05; half-month FE p=0.0549"
+    },
+    {
+      "species": "halibut",
+      "factor": "pressure_hpa",
+      "factor_group": "weather",
+      "contrast": "per +10 hPa morning pressure",
+      "effect_pct": 2.98,
+      "ci_95_pct": [
+        -6.51,
+        12.46
+      ],
+      "p_value": 0.5383,
+      "q_value": 0.7379,
+      "n_area_days": 1439,
+      "total_anglers": 161184,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.7379 >= 0.05; half-month FE p=0.2639; split-period sign flip (-1.8% vs +7.8%); |effect|=3.0% < 5%"
+    },
+    {
+      "species": "halibut",
+      "factor": "pressure_24h_delta_hpa",
+      "factor_group": "weather",
+      "contrast": "per +5 hPa 24-hr rise",
+      "effect_pct": -0.46,
+      "ci_95_pct": [
+        -5.55,
+        4.63
+      ],
+      "p_value": 0.858,
+      "q_value": 0.9374,
+      "n_area_days": 1439,
+      "total_anglers": 161184,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9374 >= 0.05; half-month FE p=0.7256; split-period sign flip (-4.4% vs +3.3%); |effect|=0.5% < 5%"
+    },
+    {
+      "species": "lingcod",
+      "factor": "daily_tide_range_ft",
+      "factor_group": "tide",
+      "contrast": "per +4 ft daily range",
+      "effect_pct": -3.86,
+      "ci_95_pct": [
+        -12.11,
+        4.38
+      ],
+      "p_value": 0.3583,
+      "q_value": 0.5801,
+      "n_area_days": 2333,
+      "total_anglers": 165198,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.5801 >= 0.05; half-month FE p=0.2795; |effect|=3.9% < 5%"
+    },
+    {
+      "species": "lingcod",
+      "factor": "max_exchange_ft",
+      "factor_group": "tide",
+      "contrast": "per +4 ft max exchange",
+      "effect_pct": -5.18,
+      "ci_95_pct": [
+        -15.26,
+        4.91
+      ],
+      "p_value": 0.314,
+      "q_value": 0.5338,
+      "n_area_days": 2333,
+      "total_anglers": 165198,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.5338 >= 0.05; half-month FE p=0.2762"
+    },
+    {
+      "species": "lingcod",
+      "factor": "morning_exchange_ft",
+      "factor_group": "tide",
+      "contrast": "per +4 ft morning exchange",
+      "effect_pct": -4.23,
+      "ci_95_pct": [
+        -11.34,
+        2.87
+      ],
+      "p_value": 0.2426,
+      "q_value": 0.4837,
+      "n_area_days": 2333,
+      "total_anglers": 165198,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.4837 >= 0.05; half-month FE p=0.1372; |effect|=4.2% < 5%"
+    },
+    {
+      "species": "lingcod",
+      "factor": "tide_big_gt_12",
+      "factor_group": "tide",
+      "contrast": ">12 ft vs <=12 ft daily range",
+      "effect_pct": -10.85,
+      "ci_95_pct": [
+        -20.64,
+        -1.06
+      ],
+      "p_value": 0.02993,
+      "q_value": 0.1131,
+      "n_area_days": 2333,
+      "total_anglers": 165198,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.1131 >= 0.05; half-month FE p=0.1146; ISO-week FE sign flip (+5.5%)"
+    },
+    {
+      "species": "lingcod",
+      "factor": "tide_small_lt_8",
+      "factor_group": "tide",
+      "contrast": "<8 ft vs >=8 ft daily range",
+      "effect_pct": -3.27,
+      "ci_95_pct": [
+        -14.73,
+        8.19
+      ],
+      "p_value": 0.5757,
+      "q_value": 0.7562,
+      "n_area_days": 2333,
+      "total_anglers": 165198,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.7562 >= 0.05; half-month FE p=0.8650; |effect|=3.3% < 5%"
+    },
+    {
+      "species": "lingcod",
+      "factor": "morn_ex_soft_le_6",
+      "factor_group": "tide",
+      "contrast": "<=6 ft vs >6 ft morning exchange",
+      "effect_pct": -0.86,
+      "ci_95_pct": [
+        -13.34,
+        11.62
+      ],
+      "p_value": 0.8924,
+      "q_value": 0.9374,
+      "n_area_days": 2333,
+      "total_anglers": 165198,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9374 >= 0.05; half-month FE p=0.8398; |effect|=0.9% < 5%"
+    },
+    {
+      "species": "lingcod",
+      "factor": "has_long_stand",
+      "factor_group": "tide",
+      "contrast": "day with long stand vs without",
+      "effect_pct": 2.92,
+      "ci_95_pct": [
+        -6.49,
+        12.33
+      ],
+      "p_value": 0.5425,
+      "q_value": 0.7379,
+      "n_area_days": 2333,
+      "total_anglers": 165198,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.7379 >= 0.05; half-month FE p=0.1912; |effect|=2.9% < 5%"
+    },
+    {
+      "species": "lingcod",
+      "factor": "morning_flood_dominant",
+      "factor_group": "tide",
+      "contrast": "flood vs ebb morning",
+      "effect_pct": -3.04,
+      "ci_95_pct": [
+        -10.96,
+        4.88
+      ],
+      "p_value": 0.4517,
+      "q_value": 0.6751,
+      "n_area_days": 2333,
+      "total_anglers": 165198,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.6751 >= 0.05; half-month FE p=0.1871; split-period sign flip (-13.1% vs +2.0%); |effect|=3.0% < 5%"
+    },
+    {
+      "species": "lingcod",
+      "factor": "slack_near_dawn",
+      "factor_group": "tide_sun",
+      "contrast": "dawn slack vs none",
+      "effect_pct": -0.47,
+      "ci_95_pct": [
+        -8.62,
+        7.68
+      ],
+      "p_value": 0.9099,
+      "q_value": 0.9374,
+      "n_area_days": 2333,
+      "total_anglers": 165198,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9374 >= 0.05; half-month FE p=0.8847; split-period sign flip (+1.4% vs -3.4%); |effect|=0.5% < 5%"
+    },
+    {
+      "species": "lingcod",
+      "factor": "moon_illum",
+      "factor_group": "moon",
+      "contrast": "full (1.0) vs new (0.0) moon",
+      "effect_pct": 18.24,
+      "ci_95_pct": [
+        5.5,
+        30.98
+      ],
+      "p_value": 0.005082,
+      "q_value": 0.02613,
+      "n_area_days": 2347,
+      "total_anglers": 165907,
+      "shown_to_anglers": false,
+      "why_excluded": "ISO-week FE sign flip (-17.0%)"
+    },
+    {
+      "species": "lingcod",
+      "factor": "near_full_moon",
+      "factor_group": "moon",
+      "contrast": "full moon window vs other days",
+      "effect_pct": -2.42,
+      "ci_95_pct": [
+        -16.87,
+        12.03
+      ],
+      "p_value": 0.7425,
+      "q_value": 0.9098,
+      "n_area_days": 2347,
+      "total_anglers": 165907,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9098 >= 0.05; half-month FE p=0.1060; split-period sign flip (-10.5% vs +0.7%); |effect|=2.4% < 5%"
+    },
+    {
+      "species": "lingcod",
+      "factor": "moon_spring_idx",
+      "factor_group": "tide_lunar",
+      "contrast": "spring (new/full) vs neap (quarter)",
+      "effect_pct": -12.98,
+      "ci_95_pct": [
+        -25.49,
+        -0.47
+      ],
+      "p_value": 0.04207,
+      "q_value": 0.143,
+      "n_area_days": 2347,
+      "total_anglers": 165907,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.1430 >= 0.05"
+    },
+    {
+      "species": "lingcod",
+      "factor": "morning_wind_kt",
+      "factor_group": "wind",
+      "contrast": "per +5 kt morning wind",
+      "effect_pct": -3.59,
+      "ci_95_pct": [
+        -8.8,
+        1.63
+      ],
+      "p_value": 0.1776,
+      "q_value": 0.4312,
+      "n_area_days": 2225,
+      "total_anglers": 157680,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.4312 >= 0.05; half-month FE p=0.3861; split-period sign flip (-6.7% vs +0.2%); |effect|=3.6% < 5%"
+    },
+    {
+      "species": "lingcod",
+      "factor": "wind_calm_le_8kt",
+      "factor_group": "wind",
+      "contrast": "<=8 kt vs >8 kt morning",
+      "effect_pct": 0.14,
+      "ci_95_pct": [
+        -8.93,
+        9.2
+      ],
+      "p_value": 0.9763,
+      "q_value": 0.9835,
+      "n_area_days": 2225,
+      "total_anglers": 157680,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9835 >= 0.05; half-month FE p=0.9999; split-period sign flip (+4.1% vs -4.0%); |effect|=0.1% < 5%"
+    },
+    {
+      "species": "lingcod",
+      "factor": "pressure_hpa",
+      "factor_group": "weather",
+      "contrast": "per +10 hPa morning pressure",
+      "effect_pct": -7.0,
+      "ci_95_pct": [
+        -19.02,
+        5.01
+      ],
+      "p_value": 0.2528,
+      "q_value": 0.4837,
+      "n_area_days": 2209,
+      "total_anglers": 157313,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.4837 >= 0.05; half-month FE p=0.3662; split-period sign flip (-13.6% vs +0.5%)"
+    },
+    {
+      "species": "lingcod",
+      "factor": "pressure_24h_delta_hpa",
+      "factor_group": "weather",
+      "contrast": "per +5 hPa 24-hr rise",
+      "effect_pct": -5.01,
+      "ci_95_pct": [
+        -10.71,
+        0.7
+      ],
+      "p_value": 0.08522,
+      "q_value": 0.252,
+      "n_area_days": 2209,
+      "total_anglers": 157313,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.2520 >= 0.05; half-month FE p=0.0580"
+    },
+    {
+      "species": "bottomfish",
+      "factor": "has_long_stand",
+      "factor_group": "tide",
+      "contrast": "day with long stand vs without",
+      "effect_pct": 5.83,
+      "ci_95_pct": [
+        0.32,
+        11.35
+      ],
+      "p_value": 0.03827,
+      "q_value": 0.1367,
+      "n_area_days": 3157,
+      "total_anglers": 274620,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.1367 >= 0.05; split-period sign flip (+15.1% vs -0.3%)"
+    },
+    {
+      "species": "bottomfish",
+      "factor": "morning_flood_dominant",
+      "factor_group": "tide",
+      "contrast": "flood vs ebb morning",
+      "effect_pct": -3.82,
+      "ci_95_pct": [
+        -9.97,
+        2.33
+      ],
+      "p_value": 0.2229,
+      "q_value": 0.4812,
+      "n_area_days": 3157,
+      "total_anglers": 274620,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.4812 >= 0.05; half-month FE p=0.0832; |effect|=3.8% < 5%"
+    },
+    {
+      "species": "bottomfish",
+      "factor": "slack_near_dawn",
+      "factor_group": "tide_sun",
+      "contrast": "dawn slack vs none",
+      "effect_pct": 1.54,
+      "ci_95_pct": [
+        -3.89,
+        6.97
+      ],
+      "p_value": 0.5783,
+      "q_value": 0.7562,
+      "n_area_days": 3157,
+      "total_anglers": 274620,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.7562 >= 0.05; half-month FE p=0.1644; |effect|=1.5% < 5%"
+    },
+    {
+      "species": "bottomfish",
+      "factor": "moon_illum",
+      "factor_group": "moon",
+      "contrast": "full (1.0) vs new (0.0) moon",
+      "effect_pct": 5.74,
+      "ci_95_pct": [
+        -2.67,
+        14.14
+      ],
+      "p_value": 0.1808,
+      "q_value": 0.4313,
+      "n_area_days": 3175,
+      "total_anglers": 275435,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.4313 >= 0.05; half-month FE p=0.4705; ISO-week FE sign flip (-14.1%)"
+    },
+    {
+      "species": "bottomfish",
+      "factor": "near_full_moon",
+      "factor_group": "moon",
+      "contrast": "full moon window vs other days",
+      "effect_pct": -5.44,
+      "ci_95_pct": [
+        -14.15,
+        3.28
+      ],
+      "p_value": 0.2214,
+      "q_value": 0.4812,
+      "n_area_days": 3175,
+      "total_anglers": 275435,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.4812 >= 0.05"
+    },
+    {
+      "species": "bottomfish",
+      "factor": "pressure_hpa",
+      "factor_group": "weather",
+      "contrast": "per +10 hPa morning pressure",
+      "effect_pct": -1.12,
+      "ci_95_pct": [
+        -8.8,
+        6.55
+      ],
+      "p_value": 0.7743,
+      "q_value": 0.9318,
+      "n_area_days": 2955,
+      "total_anglers": 255369,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.9318 >= 0.05; half-month FE p=0.4765; ISO-week FE sign flip (+5.4%); split-period sign flip (-4.5% vs +1.7%); |effect|=1.1% < 5%"
+    },
+    {
+      "species": "bottomfish",
+      "factor": "pressure_24h_delta_hpa",
+      "factor_group": "weather",
+      "contrast": "per +5 hPa 24-hr rise",
+      "effect_pct": -2.85,
+      "ci_95_pct": [
+        -6.62,
+        0.92
+      ],
+      "p_value": 0.1381,
+      "q_value": 0.3659,
+      "n_area_days": 2955,
+      "total_anglers": 255369,
+      "shown_to_anglers": false,
+      "why_excluded": "FDR q=0.3659 >= 0.05; half-month FE p=0.2771; |effect|=2.9% < 5%"
+    }
+  ]
+}
