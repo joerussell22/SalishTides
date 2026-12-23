@@ -192,5 +192,11 @@
     try { window.dispatchEvent(new Event("salish:conditions")); } catch (e) { /* old browser */ }
   });
 
-  window.SalishConditions = { ready: ready, waterHTML: waterHTML, hatcheryHot: hatcheryHot, seaTempNear: seaTempNear };
+  function riverFor(id) {
+    if (!rivers || rivers.status !== "ok" || !rivers.waters || !rivers.waters[id]) return null;
+    var g = rivers.gauges && rivers.gauges[rivers.waters[id].primary];
+    return g ? { id: rivers.waters[id].primary, gauge: g } : null;
+  }
+
+  window.SalishConditions = { ready: ready, waterHTML: waterHTML, hatcheryHot: hatcheryHot, seaTempNear: seaTempNear, riverFor: riverFor };
 })();

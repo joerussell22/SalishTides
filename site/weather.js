@@ -615,7 +615,7 @@
     var card = document.getElementById("card"), body = card && card.querySelector(".wxcard h4.wxh");
     if (body) body.innerHTML = (isLive() ? "Next 24 hours" : "Next 24 hours from " + esc(pt(VIEW(), { weekday: "short" }))) + " <span>weather</span>";
   });
-  // hours(lat, lon): the NWS gridded hourly wind for a spot (app.js chop state).
-  function hoursAt(lat, lon) { return loadHourly(lat, lon).then(function (d) { return { hours: gridHours(d.grid), office: d.props && d.props.gridId, updated: d.grid && d.grid.updateTime }; }); }
+  // hours(lat, lon): the NWS gridded hourly wind + active alerts for a spot (app.js chop, why-today.js).
+  function hoursAt(lat, lon) { return loadHourly(lat, lon).then(function (d) { return { hours: gridHours(d.grid), office: d.props && d.props.gridId, updated: d.grid && d.grid.updateTime, alerts: d.alerts }; }); }
   window.SalishWeather = { hours: hoursAt, day: function () { return lastDay; }, refresh: function () { current = null; lastKey = ""; if (window.SalishMap) update(window.SalishMap); } };
 })();

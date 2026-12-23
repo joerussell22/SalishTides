@@ -1,0 +1,7 @@
+{
+  "schema": "salishtides.good_day_factors.v1",
+  "status": "pending",
+  "note": "No validated WA creel factors loaded yet. Populated only after docs/research/good-day-factors.md verifies real effect sizes in Washington creel data.",
+  "source_doc": "docs/research/good-day-factors.md",
+  "factors": []
+}
