@@ -268,7 +268,7 @@
       ]
     ]
   },
-  "footprint_source": "BlueTopo 16 m grid: water 0-150 ft below MLLW on the ridge, clipped to 48.024-48.052 N, 122.370-122.325 W. 2.1 km².",
+  "footprint_source": "BlueTopo 16 m grid: water 18-150 ft below MLLW on the ridge, clipped to 48.024-48.052 N, 122.370-122.325 W. 2.1 km².",
   "structure_type": "ridge",
   "summary": "An underwater ridge from the north end of Hat Island to Camano Head. The crown is mostly 50-125 ft, with 300-550 ft on both sides. Bait often lines the ridge.",
   "summary_src": [
