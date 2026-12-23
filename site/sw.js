@@ -1,63 +1,9 @@
 // Low-signal ("Lie-Fi") service worker.
-// Cache-first: app shell and rig SVGs.
-// Network-first (3 s) with cache fallback: predictions and every pages.yml refresh.
-// Stale-while-revalidate: slow-changing dossiers, guides, places, borders.
-// PMTiles: cache viewed Range slices only; never download the 36 MB file up front.
-// api.weather.gov is not cached here; weather.js keeps the last reading and its time.
+// Install precache is the app shell only (fewer than 5 files). No /data/* on install.
+// /data/*.json: stale-while-revalidate with a 3 s network race.
+// api.weather.gov is never cached here; weather.js keeps the last reading and its time.
 const SHELL = "st-shell-__BUILD__";
-const FILES = [
-  "./",
-  "./affiliate.js",
-  "./app.css",
-  "./app.js",
-  "./border.js",
-  "./conditions.js",
-  "./data/border.geojson",
-  "./data/border.json",
-  "./data/marine_areas.geojson",
-  "./depth.js",
-  "./discover.css",
-  "./discover.js",
-  "./hotspots.js",
-  "./icon.svg",
-  "./index.html",
-  "./manifest.webmanifest",
-  "./overlays.js",
-  "./places.js",
-  "./reports.js",
-  "./rigs.js",
-  "./runs.js",
-  "./soundings.js",
-  "./species.js",
-  "./stocking.js",
-  "./time.js",
-  "./today.js",
-  "./waters.js",
-  "./weather.js",
-];
-const NET_FIRST = {
-  "predictions.json": 1,
-  "live_obs.json": 1,
-  "launch_details.json": 1,
-  "shellfish.json": 1,
-  "shellfish_zones.geojson": 1,
-  "rivers.json": 1,
-  "counts.json": 1,
-  "water_temp.json": 1,
-  "stocking.json": 1,
-  "creel.json": 1
-};
-const SWR_DATA = {
-  "hotspots.json": 1,
-  "species.json": 1,
-  "rigs.json": 1,
-  "runs.json": 1,
-  "waters.json": 1,
-  "places.geojson": 1,
-  "marine_areas.geojson": 1,
-  "border.geojson": 1,
-  "border.json": 1
-};
+const FILES = ["./index.html", "./app.css", "./fetch.js", "./app.js"];
 const MAP_HOSTS = {
   "cdn.jsdelivr.net": 1,
   "tiles.openfreemap.org": 1,
@@ -65,30 +11,16 @@ const MAP_HOSTS = {
   "basemap.nationalmap.gov": 1
 };
 const WX_HOST = "api.weather.gov";
-const MAP_LIBS = [
-  "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css",
-  "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js",
-  "https://cdn.jsdelivr.net/npm/pmtiles@3/dist/pmtiles.js",
-  "https://tiles.openfreemap.org/styles/liberty"
-];
 const NET_TIMEOUT = 3000;
 const MAP_CACHE_CAP = 240;
 const TILE_CACHE_CAP = 160;
 
-function fileName(url) {
-  const p = url.pathname.replace(/\/+$/, "") || "/";
-  const i = p.lastIndexOf("/");
-  return i >= 0 ? p.slice(i + 1) : p;
+function isDataJson(url) {
+  return url.pathname.includes("/data/") && /\.json$/i.test(url.pathname);
 }
 
-function isNetFirst(url) {
-  return url.pathname.includes("/data/") && NET_FIRST[fileName(url)];
-}
-
-function isSwrData(url) {
-  if (!url.pathname.includes("/data/")) return false;
-  const name = fileName(url);
-  return !!SWR_DATA[name] || /^waters.*\.json$/i.test(name);
+function isDataFile(url) {
+  return url.pathname.includes("/data/");
 }
 
 function isRigSvg(url) {
@@ -110,7 +42,6 @@ function cacheKey(url) {
 }
 
 function rangeKey(url, range) {
-  // Cache Storage ignores URL fragments, so the Range lives in a query key.
   return cacheKey(url) + "?st-range=" + encodeURIComponent(range || "full");
 }
 
@@ -118,13 +49,6 @@ async function putOk(cache, key, response) {
   if (response && response.ok && response.status === 200) {
     try { await cache.put(key, response.clone()); } catch (err) { /* quota */ }
   }
-}
-
-async function precacheOne(cache, path) {
-  try {
-    const resp = await fetch(path, { cache: "reload" });
-    await putOk(cache, path, resp);
-  } catch (err) { /* missing gitignored data is fine at install */ }
 }
 
 function pinnedTileKey(url) {
@@ -153,8 +77,6 @@ self.addEventListener("install", (e) => {
   e.waitUntil((async () => {
     const cache = await caches.open(SHELL);
     await cache.addAll(FILES);
-    await Promise.all(Object.keys(NET_FIRST).concat(Object.keys(SWR_DATA)).map((name) => precacheOne(cache, "./data/" + name)));
-    await Promise.all(MAP_LIBS.map((p) => precacheOne(cache, p)));
     await self.skipWaiting();
   })());
 });
@@ -182,49 +104,37 @@ function cachedFallback(hit) {
   return hit.blob().then((body) => new Response(body, { status: hit.status, statusText: hit.statusText, headers: headers }));
 }
 
-async function networkFirst(event, request) {
-  // 3 s applies to response headers only. A slow body must not abort a good download.
-  const cache = await caches.open(SHELL);
+async function raceNetwork(request, ms) {
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), NET_TIMEOUT);
-  let resp;
+  const timer = setTimeout(() => ctl.abort(), ms);
   try {
-    resp = await fetch(request, { signal: ctl.signal, cache: "no-store" });
-  } catch (err) {
-    const hit = await cache.match(request);
-    if (hit) return cachedFallback(hit);
-    return new Response("", { status: 503, statusText: "Offline" });
+    return await fetch(request, { signal: ctl.signal, cache: "no-store" });
   } finally {
     clearTimeout(timer);
   }
-  if (resp && resp.ok) {
-    event.waitUntil(putOk(cache, request, resp.clone()));
-    return resp;
-  }
-  const hit = await cache.match(request);
-  if (hit) return cachedFallback(hit);
-  return resp;
 }
 
-async function staleWhileRevalidate(event, request) {
+// Stale-while-revalidate with a 3 s race: a cached copy is served at once while
+// the network updates the cache in the background. A miss waits up to 3 s.
+async function swrRace(event, request) {
   const cache = await caches.open(SHELL);
   const hit = await cache.match(request);
-  const fetching = fetch(request).then(async (resp) => {
-    await putOk(cache, request, resp);
+  const fetching = raceNetwork(request, NET_TIMEOUT).then(async (resp) => {
+    if (resp && resp.ok) await putOk(cache, request, resp.clone());
     return resp;
-  }).catch(() => hit);
+  });
   if (hit) {
     event.waitUntil(fetching.then(() => {}, () => {}));
-    return hit;
+    return cachedFallback(hit);
   }
-  const resp = await fetching;
-  if (resp) return resp;
-  return new Response("Offline", { status: 503, statusText: "Offline" });
+  try {
+    const resp = await fetching;
+    if (resp) return resp;
+  } catch (err) { /* timeout or offline */ }
+  return new Response("", { status: 503, statusText: "Offline" });
 }
 
 async function handlePmtiles(request, url) {
-  // Cache each viewed Range under url#Range. A miss goes to the network.
-  // 206 bodies are stored as 200 with Content-Range kept in a header.
   const cache = await caches.open(SHELL);
   const range = request.headers.get("Range") || "";
   const key = rangeKey(url, range);
@@ -271,7 +181,7 @@ async function handlePmtiles(request, url) {
 }
 
 async function handleWeather(request) {
-  // Pass NWS through. weather.js owns the 3 s abort and the saved reading.
+  // Pass NWS through. Never store api.weather.gov in Cache Storage.
   try {
     return await fetch(request);
   } catch (err) {
@@ -331,9 +241,8 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(handlePmtiles(request, url));
     return;
   }
-  if (url.pathname.includes("/data/")) {
-    if (isSwrData(url)) e.respondWith(staleWhileRevalidate(e, request));
-    else e.respondWith(networkFirst(e, request));
+  if (isDataJson(url) || isDataFile(url)) {
+    e.respondWith(swrRace(e, request));
     return;
   }
   if (isRigSvg(url) || isShellPath(url)) {

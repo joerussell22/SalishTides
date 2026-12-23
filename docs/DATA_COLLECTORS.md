@@ -15,6 +15,7 @@ Last checked: 2026-12-23. Each endpoint was tested with curl before its collecto
 |---|---|---|---|---|
 | `fetch_live_obs.py` | `site/data/live_obs.json` | NOAA NDBC realtime2 | every run | working (existing) |
 | `fetch_predictions.py` | `site/data/predictions.json` | NOAA CO-OPS predictions | every run | working, now has 12 current stations and 5 tide stations |
+| `fetch_boot.py` | `site/data/boot.json` | NOAA CO-OPS + NWS alerts PZZ130–135 + moon fact | every run, after predictions | working: first-paint file, under 15 KB |
 | `fetch_stocking.py` | `site/data/stocking.json` | WDFW Fish Plants (data.wa.gov) | every run | working (existing) |
 | `fetch_creel.py` | `site/data/creel.json` | WDFW Puget Sound creel (data.wa.gov) | every run | working (existing) |
 | `fetch_rivers.py` | `site/data/rivers.json` | USGS Water Services IV | every run | **working**: 33/34 gauges |

@@ -213,20 +213,28 @@
 
   // ---- start ----
   addPanel();
-  var loaded = fetch(DATA, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (d) {
-    if (!d || d.status !== "ok" || !Array.isArray(d.waters)) throw new Error("stocking unavailable");
-    data = d;
-    var n = d.waters.filter(function (w) { return recentPlants(w, 7).length; }).length;
-    var cnt = document.querySelector("#stListBtn .st-count");
-    if (cnt) cnt.textContent = String(n);
-    return d;
-  }).catch(function () {
-    var b = document.getElementById("stListBtn");
-    if (b) { b.disabled = true; b.querySelector(".st-count").textContent = "unavailable"; }
-    var c = document.getElementById("stLayer");
-    if (c) c.disabled = true;
-    return null;
-  });
+  var loadedResolve;
+  var loaded = new Promise(function (resolve) { loadedResolve = resolve; });
+  function loadStocking() {
+    var req = window.fetchOnce ? window.fetchOnce(DATA) : fetch(DATA, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    req.then(function (d) {
+      if (!d || d.status !== "ok" || !Array.isArray(d.waters)) throw new Error("stocking unavailable");
+      data = d;
+      var n = d.waters.filter(function (w) { return recentPlants(w, 7).length; }).length;
+      var cnt = document.querySelector("#stListBtn .st-count");
+      if (cnt) cnt.textContent = String(n);
+      loadedResolve(d);
+      return d;
+    }).catch(function () {
+      var b = document.getElementById("stListBtn");
+      if (b) { b.disabled = true; b.querySelector(".st-count").textContent = "unavailable"; }
+      var c = document.getElementById("stLayer");
+      if (c) c.disabled = true;
+      loadedResolve(null);
+    });
+  }
+  if (window.SalishFetch) window.SalishFetch.whenDetails(loadStocking);
+  else loadStocking();
   function start() { loaded.then(function (d) { if (d && window.SalishMap) addLayer(window.SalishMap); }); }
   if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
   // Time machine: "days ago" and the 14-day glow follow the viewed day.

@@ -40,8 +40,8 @@
   function tabOf(it) { return it.kind === "knot" ? "knots" : (it.water && it.water[0] === "salt" ? "salt" : "river"); }
 
   function load() {
-    if (!dataP) dataP = fetch("./data/rigs.json", { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    if (!dataP) dataP = (window.fetchOnce ? window.fetchOnce("./data/rigs.json") : fetch("./data/rigs.json", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }))
       .catch(function () { return { items: [] }; })
       .then(function (d) {
         data = d && Array.isArray(d.items) ? d : { items: [] };

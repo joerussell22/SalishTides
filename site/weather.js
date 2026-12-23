@@ -616,8 +616,13 @@
     window.addEventListener("online", function () { if (window.SalishMap) { current = null; update(window.SalishMap); } });
   }
   window.addEventListener("salish:card", onCard);
-  if (window.SalishReady && window.SalishMap) start();
-  else window.addEventListener("salish:ready", start);
+  function startAfterPaint() {
+    var go = function () { start(); };
+    if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(go);
+    else go();
+  }
+  if (window.SalishReady && window.SalishMap) startAfterPaint();
+  else window.addEventListener("salish:ready", startAfterPaint);
   // Time machine: redraw the strip for the viewed day (hidden past the forecast).
   if (window.SalishTime) window.SalishTime.onChange(function () {
     lastDay = null;

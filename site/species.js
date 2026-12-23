@@ -34,11 +34,16 @@
   function safeURL(u) { return /^https?:\/\//i.test(u || "") ? u : "#"; }
   function tabById(id) { return TABS.filter(function (t) { return t.id === id; })[0]; }
   function load() {
-    if (!dataP) dataP = fetch("./data/species.json", { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    if (!dataP) dataP = (window.fetchOnce ? window.fetchOnce("./data/species.json") : fetch("./data/species.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }))
       .catch(function () { return { species: {} }; })
       .then(function (d) { data = d; return d; });
     return dataP;
+  }
+  function loadWhenNeeded() {
+    if (window.SalishFetch && !window.SalishFetch.detailsReady()) {
+      return new Promise(function (resolve) { window.SalishFetch.whenDetails(function () { resolve(load()); }); });
+    }
+    return load();
   }
 
   // ---- runs in now (from runs.js, if loaded) ----
@@ -374,6 +379,7 @@
     }).join("");
   }
   function markSoon(row) {
+    if (!(window.SalishFetch && window.SalishFetch.detailsReady()) && !data) return;
     load().then(function (d) { Array.prototype.forEach.call(row.querySelectorAll(".sp-tab[data-id]"), function (b) { var id = b.getAttribute("data-id"); if (id !== "all" && !(d.species || {})[id]) b.classList.add("soon"); }); });
   }
 
@@ -445,7 +451,7 @@
       if (t) { t.scrollIntoView({ behavior: "smooth", block: "center" }); if (t.animate) t.animate([{ background: "rgba(95,179,163,.28)" }, { background: "rgba(95,179,163,0)" }], { duration: 1400 }); }
     });
     markSoon(tabsEl);
-    load().then(function () { paint(cur); });
+    loadWhenNeeded().then(function () { paint(cur); });
     paint(cur);
     return sec;
   }
@@ -567,14 +573,18 @@
   // Apply the remembered picks to the depth layer once both are ready.
   function tuneWhenReady() {
     var tries = 0;
-    load().then(function () {
-      (function go() { if (!picks.length || tuneMap() || ++tries > 40) return; setTimeout(go, 500); })();
-      // Tell other layers about remembered picks once the page has loaded.
-      if (picks.length) {
-        var f = function () { fire(true); };
-        if (document.readyState === "complete") setTimeout(f, 0); else addEventListener("load", f);
-      }
-    });
+    var run = function () {
+      load().then(function () {
+        (function go() { if (!picks.length || tuneMap() || ++tries > 40) return; setTimeout(go, 500); })();
+        // Tell other layers about remembered picks once the page has loaded.
+        if (picks.length) {
+          var f = function () { fire(true); };
+          if (document.readyState === "complete") setTimeout(f, 0); else addEventListener("load", f);
+        }
+      });
+    };
+    if (window.SalishFetch) window.SalishFetch.whenDetails(run);
+    else run();
   }
 
   function wire() {
@@ -590,7 +600,7 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire); else wire();
 
   window.SalishSpecies = {
-    render: render, open: open, close: close, load: load,
+    render: render, open: open, close: close, load: loadWhenNeeded,
     // legacy single-species API: select(id) = only that fish ("all" clears); selected() = first pick or "all"
     select: function (id) { if (id === "all" || tabById(id)) select(id); },
     selected: firstOrAll,

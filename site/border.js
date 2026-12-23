@@ -13,7 +13,10 @@
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
-  function getJSON(u) { return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); }
+  function getJSON(u) {
+    if (window.fetchOnce) return window.fetchOnce(u);
+    return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+  }
   function fmtDate(d) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || "");
     return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) : esc(d);
@@ -191,7 +194,10 @@
   window.SalishBorder = { open: open, distanceNm: distanceNm, near: near, ready: function () { return load(); } };
 
   addPanel();
-  load();
-  function start() { load().then(function () { if (window.SalishMap) addLayer(window.SalishMap); }); }
+  function start() {
+    var go = function () { load().then(function () { if (window.SalishMap) addLayer(window.SalishMap); }); };
+    if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(go);
+    else go();
+  }
   if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
 })();

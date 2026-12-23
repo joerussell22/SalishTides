@@ -34,6 +34,8 @@ jobs:
         run: python3 scripts/fetch_live_obs.py
       - name: Refresh NOAA tide and current predictions (fail-closed)
         run: python3 scripts/fetch_predictions.py
+      - name: Write first-paint boot.json (fail-closed)
+        run: python3 scripts/fetch_boot.py
       - name: Build river and lake run calendars (drops bad runs, never blocks)
         run: python3 scripts/build_waters.py
       - name: Refresh WDFW lake stocking (fish plants, fail-closed)

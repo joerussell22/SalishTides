@@ -250,17 +250,26 @@
   });
   window.addEventListener("salish:card", onCard);
   addButton();
-  var loaded = fetch(DATA, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (d) {
-    if (!d || d.status !== "ok" || !Array.isArray(d.rows) || !d.sites) throw new Error("creel unavailable");
-    data = d;
-    var wk = inRange(7).length, latest = d.latest_date;
-    setButton(latest ? (wk ? wk + " samples this week · latest " : "Latest sample ") + niceDate(latest) : "No samples in " + d.days + " days", !!d.rows.length);
-    try { window.dispatchEvent(new CustomEvent("salish:reports", { detail: { latest_date: latest || null, rows: d.rows.length } })); } catch (e) { /* old browser */ }
-    return true;
-  }).catch(function () {
-    setButton("Unavailable right now", false);
-    return false;
-  });
+  var loadedResolve;
+  var loaded = new Promise(function (resolve) { loadedResolve = resolve; });
+  function loadCreel() {
+    var req = window.fetchOnce ? window.fetchOnce(DATA) : fetch(DATA, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    req.then(function (d) {
+      if (!d || d.status !== "ok" || !Array.isArray(d.rows) || !d.sites) throw new Error("creel unavailable");
+      data = d;
+      var wk = inRange(7).length, latest = d.latest_date;
+      setButton(latest ? (wk ? wk + " samples this week · latest " : "Latest sample ") + niceDate(latest) : "No samples in " + d.days + " days", !!d.rows.length);
+      try { window.dispatchEvent(new CustomEvent("salish:reports", { detail: { latest_date: latest || null, rows: d.rows.length } })); } catch (e) { /* old browser */ }
+      loadedResolve(true);
+      return true;
+    }).catch(function () {
+      setButton("Unavailable right now", false);
+      loadedResolve(false);
+      return false;
+    });
+  }
+  if (window.SalishFetch) window.SalishFetch.whenDetails(loadCreel);
+  else loadCreel();
   window.SalishReports = { open: openList, close: closeList, hot: hot, ready: loaded,
     rows: function () { return data ? data.rows.slice() : []; }, site: function (code) { return data && data.sites[code] || null; } };
 })();

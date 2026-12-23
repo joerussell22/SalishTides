@@ -520,27 +520,36 @@
 
   // ---- start ----
   addPanelEntry();
-  var ready = fetch(DATA, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (d) {
-    if (!d || !Array.isArray(d.waters)) throw new Error("bad waters.json");
-    data = d;
-    try {
-      var S = window.SalishSpecies;
-      if (S && S.selectedList) { filter = S.selectedList(); showNow = S.showNow(); }
-      else { var sel = S && S.selected(); if (sel && SP[sel]) filter = [sel]; }
-    } catch (e) { /* species.js missing */ }
-    var lb = document.getElementById("wListBtn");
-    if (lb) { lb.disabled = false; lb.querySelector(".w-count").textContent = String(d.waters.length); }
-    addRunsEntry();
-    return d;
-  }).catch(function () {
-    var lb = document.getElementById("wListBtn"), c = document.getElementById("wLayer");
-    if (lb) { lb.disabled = true; lb.querySelector(".w-count").textContent = "unavailable"; }
-    if (c) c.disabled = true;
-    return null;
-  });
-  fetch(STOCK, { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-    if (d && d.status === "ok" && Array.isArray(d.waters)) stock = d;
-  }).catch(function () { /* stocking strip just stays off */ });
+  var readyResolve;
+  var ready = new Promise(function (resolve) { readyResolve = resolve; });
+  function loadWaters() {
+    var req = window.fetchOnce ? window.fetchOnce(DATA) : fetch(DATA, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    req.then(function (d) {
+      if (!d || !Array.isArray(d.waters)) throw new Error("bad waters.json");
+      data = d;
+      try {
+        var S = window.SalishSpecies;
+        if (S && S.selectedList) { filter = S.selectedList(); showNow = S.showNow(); }
+        else { var sel = S && S.selected(); if (sel && SP[sel]) filter = [sel]; }
+      } catch (e) { /* species.js missing */ }
+      var lb = document.getElementById("wListBtn");
+      if (lb) { lb.disabled = false; lb.querySelector(".w-count").textContent = String(d.waters.length); }
+      addRunsEntry();
+      readyResolve(d);
+      return d;
+    }).catch(function () {
+      var lb = document.getElementById("wListBtn"), c = document.getElementById("wLayer");
+      if (lb) { lb.disabled = true; lb.querySelector(".w-count").textContent = "unavailable"; }
+      if (c) c.disabled = true;
+      readyResolve(null);
+    });
+    var stockReq = window.fetchOnce ? window.fetchOnce(STOCK).catch(function () { return null; }) : fetch(STOCK, { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; });
+    stockReq.then(function (d) {
+      if (d && d.status === "ok" && Array.isArray(d.waters)) stock = d;
+    }).catch(function () { /* stocking strip just stays off */ });
+  }
+  if (window.SalishFetch) window.SalishFetch.whenDetails(loadWaters);
+  else loadWaters();
   function start() { ready.then(function (d) { if (d && window.SalishMap) addMarkers(window.SalishMap); }); }
   if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
 
