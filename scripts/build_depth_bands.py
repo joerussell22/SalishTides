@@ -89,8 +89,9 @@ M2FT = 3.28084
 # Non-tidal water that BlueTopo also maps: Lake Union, Salmon Bay above the Ballard Locks, the
 # Ship Canal and Lake Washington. Their levels are set by the locks, not the tide, so an MLLW
 # depth is meaningless there; no bands. (lon, lat) ring, drawn on land around the lakes.
-NONTIDAL = [[(-122.3965, 47.640), (-122.3965, 47.672), (-122.300, 47.680), (-122.300, 47.790), (-122.180, 47.790),
-             (-122.180, 47.470), (-122.275, 47.470), (-122.285, 47.580), (-122.300, 47.640)]]
+NONTIDAL = [[(-122.3960, 47.6600), (-122.3960, 47.6720), (-122.300, 47.680), (-122.300, 47.790), (-122.180, 47.790),
+             (-122.180, 47.470), (-122.275, 47.470), (-122.285, 47.580), (-122.300, 47.615), (-122.345, 47.622),
+             (-122.375, 47.642)]]
 MAX_UNC_M = 10.0      # BlueTopo uncertainty above this: no band
 MIN_AREA_CELLS = 4   # specks/holes under 2x2 cells are removed
 SIMPLIFY_FRAC = 0.25  # coverage simplification tolerance, fraction of a cell

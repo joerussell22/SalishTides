@@ -9,15 +9,24 @@
 //   SalishDepth.highlight(minFt, maxFt)  bands overlapping [minFt, maxFt) glow teal; others dim
 //   SalishDepth.highlightRanges([[lo, hi], ...])  same, for the union of several ranges
 //   SalishDepth.clear()                  back to the default 90-120 ft highlight
-//   SalishDepth.setVisible(on)           show or hide bands and contours
+//   SalishDepth.setVisible(on)           the opt-in "glow follows your fish" mode on/off
+//   SalishDepth.setDepth(on)             the calm default depth shading + faint contours on/off
 //   SalishDepth.add(map)                 called once by app.js on map load
+//
+// Default look (Joe, Dec 23 2026: depth yes, nav chart off by default): on the dark
+// base map, a calm neutral depth layer: subtle blue shading by band (lighter =
+// shallower) and faint 30 ft contours. No species glow unless the Layers toggle
+// "Depth bands (glow follows your fish)" is on. Outside the BlueTopo coverage
+// (see tiles/README.md) nothing is drawn: no fake shading.
 (function () {
   "use strict";
   var SRC = "depth", URL = "./tiles/depth_bands.pmtiles";
   var BASE = ["#d6ecf7", "#b9dcef", "#9ccbe6", "#7fb9dc", "#6aa6cf", "#5a92bf", "#4b7fae", "#3e6c9b"]; // shallow to deep
+  // Calm default on the dark base map: shallow water a touch lighter, deep water near the base.
+  var CALM = ["#4C86A3", "#3D7593", "#326683", "#295874", "#214B66", "#1A3F58", "#14344B", "#0F2A3E"];
   var GLOW = "#00d1c1";
   var DEF = [90, 120];
-  var state = { map: null, min: DEF[0], max: DEF[1], ranges: null, visible: true };
+  var state = { map: null, min: DEF[0], max: DEF[1], ranges: null, visible: false, depth: true };
 
   if (window.pmtiles && window.maplibregl && !window.__pmtilesProtocol) {
     window.__pmtilesProtocol = new pmtiles.Protocol();
@@ -28,13 +37,22 @@
   function overlaps(lo, hi) {
     return ["all", ["<", ["get", "min_ft"], hi], [">", ["get", "max_ft"], lo]];
   }
-  function baseColor() {
-    return ["step", ["get", "min_ft"], BASE[0], 30, BASE[1], 60, BASE[2], 90, BASE[3], 120, BASE[4], 200, BASE[5], 300, BASE[6], 400, BASE[7]];
+  function baseColor(P) {
+    P = P || BASE;
+    return ["step", ["get", "min_ft"], P[0], 30, P[1], 60, P[2], 90, P[3], 120, P[4], 200, P[5], 300, P[6], 400, P[7]];
   }
 
   function apply() {
     var m = state.map;
     if (!m || !m.getLayer("bands")) return;
+    if (!state.visible) { // calm default: no glow, no species tie-in
+      m.setPaintProperty("bands", "fill-color", baseColor(CALM));
+      m.setPaintProperty("bands", "fill-opacity", 0.5);
+      m.setPaintProperty("contours", "line-color", "#A9CDE0");
+      m.setPaintProperty("contours", "line-opacity", 0.16);
+      return;
+    }
+    m.setPaintProperty("contours", "line-opacity", 0.7);
     var rs = state.ranges && state.ranges.length ? state.ranges : [[state.min, state.max]];
     var hit = ["any"].concat(rs.map(function (r) { return overlaps(r[0], r[1]); }));
     var line = ["any"].concat(rs.map(function (r) { return ["all", [">=", ["get", "depth_ft"], r[0]], ["<=", ["get", "depth_ft"], r[1]]]; }));
@@ -51,14 +69,21 @@
     var at = ids.indexOf("chart"), before = at >= 0 && at + 1 < ids.length ? ids[at + 1] : undefined;
     map.addSource(SRC, { type: "vector", url: "pmtiles://" + URL, attribution: "Depth bands: NOAA OCS BlueTopo, NOAA ENC shoreline (ft below MLLW)" });
     map.addLayer({ id: "bands", type: "fill", source: SRC, "source-layer": "bands",
-      paint: { "fill-color": baseColor(), "fill-opacity": 0.12, "fill-antialias": false } }, before);
-    map.addLayer({ id: "contours", type: "line", source: SRC, "source-layer": "contours", minzoom: 10, filter: ["<=", ["get", "depth_ft"], 300],
+      paint: { "fill-color": baseColor(CALM), "fill-opacity": 0.5, "fill-antialias": false } }, before);
+    map.addLayer({ id: "contours", type: "line", source: SRC, "source-layer": "contours", minzoom: 9, filter: ["<=", ["get", "depth_ft"], 300],
       paint: { "line-color": "#3d6f96", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.4, 14, 1.2], "line-opacity": 0.7 } }, before);
-    apply();
-    // Opt-in layer: start from the Layers checkbox (off by default), so picking fish changes nothing on the map until it is on.
-    var box = document.querySelector('input[data-layer="bands"]');
+    // Glow is opt-in: start from the Layers checkbox (off by default), so picking fish changes nothing on the map until it is on.
+    var box = document.querySelector('input[data-layer="bands"]'), dbox = document.querySelector('input[data-layer="depth"]');
     if (box) state.visible = box.checked;
-    setVisible(state.visible);
+    if (dbox) state.depth = dbox.checked;
+    show();
+  }
+  function show() {
+    var m = state.map, on = state.visible || state.depth;
+    ["bands", "contours"].forEach(function (id) {
+      if (m && m.getLayer(id)) m.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+    });
+    apply();
   }
 
   function highlight(minFt, maxFt) {
@@ -77,13 +102,8 @@
   }
   function clear() { state.min = DEF[0]; state.max = DEF[1]; state.ranges = null; apply(); }
 
-  function setVisible(on) {
-    state.visible = !!on;
-    var m = state.map;
-    ["bands", "contours"].forEach(function (id) {
-      if (m && m.getLayer(id)) m.setLayoutProperty(id, "visibility", on ? "visible" : "none");
-    });
-  }
+  function setVisible(on) { state.visible = !!on; show(); }
+  function setDepth(on) { state.depth = !!on; show(); }
 
-  window.SalishDepth = { add: add, highlight: highlight, highlightRanges: highlightRanges, clear: clear, setVisible: setVisible, state: state };
+  window.SalishDepth = { add: add, highlight: highlight, highlightRanges: highlightRanges, clear: clear, setVisible: setVisible, setDepth: setDepth, state: state };
 })();

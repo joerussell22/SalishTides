@@ -575,7 +575,7 @@
   }
   function depthBox(lat, lon) {
     var b = bandAt(lat, lon), on = document.querySelector('input[data-layer="bands"]');
-    if (b) return '<div class="wp-depth"><b>' + esc(b.text) + "</b> below MLLW<small>Depth band from NOAA BlueTopo survey data on an 8 m grid. Edges are good to about ±1 ft (±2 ft in Admiralty Inlet, where no tide station ties MLLW to NAVD88). Planning only; check the NOAA chart soundings too.</small></div>";
+    if (b) return '<div class="wp-depth"><b>' + esc(b.text) + "</b> below MLLW<small>Depth band from NOAA BlueTopo survey data on an 8 m grid. Edges are good to about ±1 ft (±2 ft in Admiralty Inlet and the eastern Strait, where no tide station ties MLLW to NAVD88; more in deep water). Planning only; check the NOAA chart soundings too.</small></div>";
     var covered = (lat >= 47.25 && lat <= 48.2 && lon >= -122.8 && lon <= -122.25) || (lat >= 47.95 && lat <= 48.85 && lon >= -124.8 && lon <= -122.2);
     return '<div class="wp-depth">' + (covered && on && !on.checked ? "Depth band not loaded" : "No depth band here") +
       "<small>" + (covered ? "Read the NOAA chart soundings (feet below MLLW)." : "The survey bands cover US waters of Puget Sound, the Strait and the San Juans; read the NOAA chart soundings here.") + "</small>" +
@@ -724,7 +724,7 @@
   function overlayToggles() {
     return Array.prototype.slice.call(document.querySelectorAll('#layers input[type="checkbox"]')).filter(function (b) {
       var l = b.getAttribute("data-layer");
-      return !(l === "chart" || l === "bands" || b.id === "spNow");
+      return !(l === "chart" || l === "bands" || l === "depth" || b.id === "spNow");
     });
   }
   function inView() {
