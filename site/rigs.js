@@ -357,6 +357,7 @@
     }
     if (tips.length) h += '<section class="rg-sec"><h4>Tips</h4><ul class="rg-tips">' + tips.map(function (t) { return "<li>" + esc(t.text) + cite(t.source) + "</li>"; }).join("") + "</ul></section>";
     h += '<p class="rg-rule">Hook rules, seasons and limits change. Check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener">WDFW sport fishing rules ↗</a> before every trip.</p>';
+    if (window.SalishMoney) h += window.SalishMoney.rigGear(it); // empty until an affiliate program is approved
     if (it.sources && it.sources.length) {
       h += '<section class="rg-sec"><h4>Sources</h4><ol class="rg-src">' + it.sources.map(function (s) {
         return '<li data-n="' + esc(s.n) + '"><span class="n">' + esc(s.n) + '</span><span><a href="' + esc(safeURL(s.url)) + '" target="_blank" rel="noopener">' + esc(s.title || s.url) + "</a>" +

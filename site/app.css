@@ -766,3 +766,9 @@ html body .mk.cl{color:#fff;font:700 13px/1 Inter,system-ui,sans-serif;font-vari
 html body button[data-f="all"]{min-width:44px;justify-content:center}
 html body .cr-sp button{min-width:44px}
 html body .card .src a{padding:14px 4px;margin:-14px -4px}
+
+/* money links (affiliate.js, DESIGN.md s24) */
+.money{margin:12px 0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04)}
+.money h4{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.money-l{display:flex;align-items:center;min-height:44px;font-weight:600}
+.money-d{margin:4px 0 0;font-size:12px;opacity:.65}

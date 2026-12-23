@@ -64,7 +64,7 @@ Permanent curve overlays, always-visible slack or chop badges, floating feature 
 ## 24. Money links (Joe, 2026-12-23)
 
 - A store or gear link goes in the app only if it earns us money: an approved affiliate link with our tag. No plain store links.
-- Programs are set up by Joe (accounts, tax and payout are his). Tags live in `data/affiliates.json`; until a program is approved its tag is empty and no link for it is drawn.
+- Programs are set up by Joe (accounts, tax and payout are his). Tags live in `site/data/affiliates.json`; until a program is approved its tag is empty and no link for it is drawn.
 - Local tackle shops (`data/shops.csv`) show name, address, hours and phone only, unless that shop has an affiliate program with our tag.
 - Every affiliate link carries a short disclosure next to it ("We may earn a commission").
 - Source citations (WDFW, NOAA, news, forum reports) are not money links. They stay, because every fact needs a source.
