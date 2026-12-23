@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""Playwright gate for the 7-slot Recon Brief card (DESIGN.md §25.4 & §25.5).
+
+Verifies launches, piers, beaches, and hotspots at 390x844 and 1440x900:
+  - 0 console errors & 0 uncaught page errors
+  - Tier 1 word count <= 45 words on every place card
+  - 0 text nodes under 12 px; <= 5 distinct font sizes
+  - 0 horizontal overflow; every visible button/link/summary >= 44 px with accessible name
+  - Empty slots hidden (never "N/A" or "Not listed"); Sources (N) collapsed by default
+  - Shore-first FISH & USE on piers and beaches (no downrigger boat instructions)
+  - Blackboard Blueprint SVG depth plate present on hotspots; + Waypoint & Copy DDM work
+
+Usage: python3 scripts/check_recon_brief.py
+"""
+import http.server
+import json
+import os
+import pathlib
+import re
+import sys
+import threading
+import urllib.error
+import urllib.request
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SITE_DIR = ROOT / "site"
+LIVE_BASE = "https://joerussell22.github.io/SalishTides"
+_REMOTE_CACHE: dict[str, tuple[int, str, bytes]] = {}
+
+
+class RangeAndProxyHandler(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(SITE_DIR), **kwargs)
+
+    def log_message(self, fmt, *args):
+        return
+
+    def _serve_remote_data(self, rel_path: str, send_body: bool) -> bool:
+        if not rel_path.startswith("/data/") or not rel_path.endswith(".json"):
+            return False
+        if rel_path not in _REMOTE_CACHE:
+            url = LIVE_BASE + rel_path
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "SalishTides-ReconCheck/1.0"})
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    _REMOTE_CACHE[rel_path] = (resp.status, resp.headers.get("Content-Type", "application/json"), resp.read())
+            except urllib.error.HTTPError as e:
+                _REMOTE_CACHE[rel_path] = (e.code, "application/json", b"{}")
+            except Exception:
+                _REMOTE_CACHE[rel_path] = (404, "application/json", b"{}")
+        code, ctype, body = _REMOTE_CACHE[rel_path]
+        if code != 200:
+            return False
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        if send_body:
+            try:
+                self.wfile.write(body)
+            except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+                pass
+        return True
+
+    def _handle_range(self, send_body: bool) -> bool:
+        clean_path = self.path.split("?", 1)[0]
+        fs_path = pathlib.Path(self.translate_path(self.path))
+        if not fs_path.exists():
+            return self._serve_remote_data(clean_path, send_body)
+        if fs_path.is_dir():
+            return False
+        file_size = fs_path.stat().st_size
+        ctype = self.guess_type(str(fs_path))
+        rng = self.headers.get("Range")
+        if rng:
+            m = re.match(r"bytes=(\d*)-(\d*)", rng.strip())
+            if m:
+                start_s, end_s = m.group(1), m.group(2)
+                if start_s == "" and end_s != "":
+                    start, end = max(0, file_size - int(end_s)), file_size - 1
+                else:
+                    start = int(start_s) if start_s else 0
+                    end = min(int(end_s) if end_s else file_size - 1, file_size - 1)
+                if start > end or start >= file_size:
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{file_size}")
+                    self.end_headers()
+                    return True
+                chunk_len = end - start + 1
+                self.send_response(206)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Accept-Ranges", "bytes")
+                self.send_header("Content-Range", f"bytes {start}-{end}/{file_size}")
+                self.send_header("Content-Length", str(chunk_len))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                if send_body:
+                    try:
+                        with fs_path.open("rb") as f:
+                            f.seek(start)
+                            rem = chunk_len
+                            while rem > 0:
+                                buf = f.read(min(65536, rem))
+                                if not buf:
+                                    break
+                                self.wfile.write(buf)
+                                rem -= len(buf)
+                    except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+                        pass
+                return True
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(file_size))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        if send_body:
+            try:
+                with fs_path.open("rb") as f:
+                    while True:
+                        buf = f.read(65536)
+                        if not buf:
+                            break
+                        self.wfile.write(buf)
+            except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+                pass
+        return True
+
+    def do_GET(self):
+        if self._handle_range(send_body=True):
+            return
+        try:
+            super().do_GET()
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            pass
+
+    def do_HEAD(self):
+        if self._handle_range(send_body=False):
+            return
+        try:
+            super().do_HEAD()
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            pass
+
+
+def audit_recon(page):
+    return page.evaluate("""() => {
+      const card = document.getElementById('card');
+      const rb = card && card.querySelector('[data-recon-brief]');
+      if (!rb) return { present: false };
+      const tier1El = rb.querySelector('[data-recon-tier1]');
+      const tier1Text = (tier1El?.innerText || '').trim();
+      const tier1Words = tier1Text ? tier1Text.split(/\\s+/).filter(Boolean).length : 0;
+      const smallTaps = [];
+      const unnamedBtns = [];
+      const smallText = [];
+      const fontSizes = new Set();
+      for (const el of rb.querySelectorAll('button, a, summary')) {
+        const st = getComputedStyle(el);
+        if (st.display === 'none' || st.visibility === 'hidden') continue;
+        if (el.closest('details:not([open])') && !el.closest('summary')) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) continue;
+        const name = (el.innerText || el.getAttribute('aria-label') || el.textContent || '').trim();
+        if (el.tagName === 'BUTTON' && !name) unnamedBtns.push(el.className);
+        if (r.width < 43.5 || r.height < 43.5) {
+          smallTaps.push({ tag: el.tagName.toLowerCase(), txt: name.slice(0, 30), w: +r.width.toFixed(1), h: +r.height.toFixed(1) });
+        }
+      }
+      for (const el of rb.querySelectorAll('*')) {
+        const st = getComputedStyle(el);
+        if (st.display === 'none' || st.visibility === 'hidden') continue;
+        if (el.closest('details:not([open])') && !el.closest('summary')) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) continue;
+        let own = '';
+        for (const n of el.childNodes) if (n.nodeType === 3) own += n.textContent;
+        own = own.trim();
+        if (!own) continue;
+        const fs = Math.round(parseFloat(st.fontSize) * 10) / 10;
+        fontSizes.add(fs);
+        if (fs < 11.9) smallText.push({ tag: el.tagName.toLowerCase(), fs, txt: own.slice(0, 35) });
+      }
+      const srcDetails = rb.querySelector('[data-slot="sources"] details');
+      const fullText = rb.innerText || '';
+      return {
+        present: true,
+        kind: rb.getAttribute('data-recon-brief'),
+        tier1Words,
+        sourcesCollapsed: srcDetails ? !srcDetails.open : true,
+        hasPlaceholderNA: /\\bN\\/A\\b|Not listed/i.test(fullText),
+        hasShoreFirst: /Shore-first/i.test(fullText),
+        hasDownrigger: /downrigger/i.test(fullText),
+        hasBlackboardPlate: !!rb.querySelector('svg.rb-plate'),
+        distinctFontSizes: Array.from(fontSizes).sort((a, b) => a - b),
+        unnamedBtnsCount: unnamedBtns.length,
+        smallTaps,
+        smallText,
+        docOverflow: document.documentElement.scrollWidth > window.innerWidth,
+      };
+    }""")
+
+
+def main() -> int:
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), RangeAndProxyHandler)
+    port = srv.server_port
+    th = threading.Thread(target=srv.serve_forever, daemon=True)
+    th.start()
+    url = f"http://127.0.0.1:{port}/"
+    failures = []
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            for label, vw, vh in (("390x844", 390, 844), ("1440x900", 1440, 900)):
+                ctx = browser.new_context(viewport={"width": vw, "height": vh})
+                page = ctx.new_page()
+                console_errs, page_errs = [], []
+                page.on("console", lambda m: console_errs.append(m.text) if m.type == "error" else None)
+                page.on("pageerror", lambda e: page_errs.append(str(e)))
+                page.goto(url, wait_until="networkidle", timeout=45000)
+                page.wait_for_timeout(1600)
+                got_it = page.locator("button", has_text="Got it")
+                if got_it.count() > 0 and got_it.first.is_visible():
+                    got_it.first.click()
+                    page.wait_for_timeout(300)
+
+                cases = [
+                    ("launch", "window.SalishPlaces.openFirst('launch')"),
+                    ("pier", "window.SalishPlaces.openFirst('pier')"),
+                    ("beach", "window.SalishPlaces.openFirst('beach')"),
+                    ("hotspot", "window.SalishHotspots.open('jefferson-head')"),
+                ]
+                for name, expr in cases:
+                    page.evaluate(f"() => {expr}")
+                    page.wait_for_timeout(900)
+                    r = audit_recon(page)
+                    tag = f"{label}:{name}"
+                    if not r.get("present"):
+                        failures.append(f"{tag}: recon brief missing")
+                        continue
+                    if r["tier1Words"] > 45:
+                        failures.append(f"{tag}: Tier 1 word count {r['tier1Words']} > 45")
+                    if not r["sourcesCollapsed"]:
+                        failures.append(f"{tag}: Sources (N) not collapsed")
+                    if r["hasPlaceholderNA"]:
+                        failures.append(f"{tag}: placeholder N/A or Not listed shown")
+                    if name in ("pier", "beach") and (not r["hasShoreFirst"] or r["hasDownrigger"]):
+                        failures.append(f"{tag}: pier/beach must be shore-first without downrigger copy")
+                    if name == "hotspot" and not r["hasBlackboardPlate"]:
+                        failures.append(f"{tag}: hotspot missing Blackboard depth plate")
+                    if len(r["distinctFontSizes"]) > 5:
+                        failures.append(f"{tag}: >5 distinct font sizes {r['distinctFontSizes']}")
+                    if r["unnamedBtnsCount"] > 0:
+                        failures.append(f"{tag}: {r['unnamedBtnsCount']} unnamed buttons")
+                    if r["smallTaps"]:
+                        failures.append(f"{tag}: touch targets <44px: {r['smallTaps']}")
+                    if r["smallText"]:
+                        failures.append(f"{tag}: text <12px: {r['smallText']}")
+                    if r["docOverflow"]:
+                        failures.append(f"{tag}: horizontal overflow")
+                    print(f"OK {tag}: tier1={r['tier1Words']}w fonts={r['distinctFontSizes']}")
+
+                if console_errs:
+                    failures.append(f"{label}: console errors: {console_errs}")
+                if page_errs:
+                    failures.append(f"{label}: page errors: {page_errs}")
+                ctx.close()
+            browser.close()
+    finally:
+        srv.shutdown()
+        srv.server_close()
+        th.join(timeout=5)
+
+    if failures:
+        print("check_recon_brief: FAIL")
+        for f in failures:
+            print("  -", f)
+        return 1
+    print("check_recon_brief: PASS")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

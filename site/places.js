@@ -102,9 +102,202 @@
       esc(label) + "<b>" + esc(known ? value : "Not listed") + "</b></span></div>";
   }
 
-  function placeCard(p, lng, lat) {
+  function nextTideSummary(t) {
+    var st = window.SalishPredictions && window.SalishPredictions.tides && window.SalishPredictions.tides["9447130"];
+    if (!st || st.status !== "ok") return "";
+    var h = seattleTide(t);
+    if (h == null) return "";
+    var nxt = (st.events || []).filter(function (e) { return Date.parse(e.time_utc) > t; })[0];
+    var nxtTxt = nxt ? " · next " + nxt.type + " " + new Date(Date.parse(nxt.time_utc)).toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit", hour12: true }) : "";
+    return "Tide " + ft(h) + nxtTxt;
+  }
+
+  function shoreFishSpec(p) {
+    var area = p.marine_area ? String(p.marine_area) : "";
+    var active = {};
+    if (window.SalishRuns && window.SalishRuns.activeNow) {
+      try {
+        (window.SalishRuns.activeNow(new Date(window.SalishTime ? window.SalishTime.now() : Date.now())) || []).forEach(function (r) {
+          if (r && r.species) active[String(r.species).toLowerCase()] = true;
+        });
+      } catch (e) { /* ignore */ }
+    }
+    var species = [
+      { label: "Coho", inSeason: !!active.coho },
+      { label: "Pink (odd yrs)", inSeason: !!active.pink },
+      { label: "Chinook", inSeason: !!active.chinook }
+    ];
+    if (p.kind === "pier") species.push({ label: "Squid", inSeason: false });
+    var lines = p.kind === "pier"
+      ? [
+          { k: "Coho & Pink", v: "Cast 1–2 oz metal jigs or spoons from the deck around high tide." },
+          { k: "Chinook", v: "Jig near bottom on tide changes; single barbless hook." },
+          { k: "Squid", v: "Evening light-line jigging under pier lights in fall and winter." }
+        ]
+      : [
+          { k: "Coho & Pink", v: "Cast Buzz Bombs or spinners from the beach 2 h around high tide." },
+          { k: "Chum", v: "Float-and-jig or cast spoons near creek mouths on incoming tide." },
+          { k: "Shore gear", v: "8.5–10 ft spinning rod, 15–20 lb line, single barbless hooks." }
+        ];
+    return { species: species, lines: lines, foldLabel: "Shore tips (" + lines.length + ")" };
+  }
+
+  function placeReconSpec(p, lng, lat) {
     var det = p.kind === "launch" ? detailFor(p.name, lat, lng) : null;
-    if (det) return launchCard(p, det, lng, lat);
+    if (det) return launchReconSpec(p, det, lng, lat);
+    var k = KINDS[p.kind] || KINDS.launch;
+    var area = p.marine_area ? "MA " + p.marine_area : "";
+    var access = p.owner || (p.fee === "No" ? "Free" : "");
+    var meta = [area, k.noun, access].filter(Boolean).join(" · ");
+    var T = window.SalishTime, nowMs = T ? T.now() : Date.now();
+    var nowLines = [];
+    var tLine = nextTideSummary(nowMs);
+    if (tLine) nowLines.push(tLine);
+    var answer, tone = "";
+    if (p.kind === "launch") {
+      answer = "Check launch status before going";
+      tone = "warn";
+    } else if (p.kind === "pier") {
+      answer = ["Shore pier", area || "Puget Sound", p.parking === "Yes" ? "parking" : ""].filter(Boolean).join(" · ");
+      tone = "active";
+    } else {
+      answer = ["Shore access", area || "Puget Sound", "check WDFW"].filter(Boolean).join(" · ");
+    }
+    var facilities = [];
+    if (p.owner) facilities.push({ k: "Operator", v: p.owner });
+    if (p.fee) facilities.push({ k: "Fee", v: p.fee });
+    if (p.parking) facilities.push({ k: "Parking", v: p.parking });
+    if (p.restrooms) facilities.push({ k: "Restrooms", v: p.restrooms });
+    if (p.ada) facilities.push({ k: "Accessible", v: p.ada });
+    var banner = null;
+    if (p.kind === "launch") {
+      banner = { title: "Check before you go", text: "Launch status unavailable in this copy." };
+    } else if (p.kind === "beach") {
+      banner = { title: "Check WDFW & WA DOH", text: "Verify shellfish & season status before harvest." };
+    }
+    var srcs = [];
+    var srcUrl = safeURL(p.source_url), infoUrl = safeURL(p.info_url);
+    var wdfw = /wdfw\.wa\.gov/.test(srcUrl);
+    srcs.push({ title: wdfw ? "WDFW Water Access Sites" : "WA Ecology Coastal Atlas public access inventory", url: srcUrl || (wdfw ? WDFW_PAGE : ECY_PAGE), as_of: p.as_of || "" });
+    if (infoUrl && infoUrl !== srcUrl) srcs.push({ title: "Site operator page", url: infoUrl });
+    return {
+      id: p.kind + ":" + p.name,
+      kind: p.kind,
+      kindLabel: k.chip,
+      name: p.name,
+      lat: lat,
+      lon: lng,
+      marineArea: p.marine_area || "",
+      heroUrl: heroURL(lat, lng),
+      meta: meta,
+      answer: answer,
+      answerTone: tone,
+      nowLines: nowLines,
+      fish: (p.kind === "pier" || p.kind === "beach") ? shoreFishSpec(p) : null,
+      recon: null,
+      when: {
+        passBadge: p.fee === "No" ? "Free" : (p.fee && p.fee !== "Yes" ? p.fee : ""),
+        banner: banner,
+        facilities: facilities
+      },
+      sources: srcs
+    };
+  }
+
+  function launchReconSpec(p, d, lng, lat) {
+    var lanes = d.lanes != null ? String(d.lanes) : p.ramp_lanes || "";
+    var area = d.marine_area || p.marine_area || "";
+    var meta = [area ? "MA " + area : "", d.hand_carry_only ? "Hand-carry" : (lanes ? lanes + (lanes === "1" ? " lane" : " lanes") : "Boat launch"), d.operator || p.owner || ""].filter(Boolean).join(" · ");
+    var stale = DETAILS_META.stale || DETAILS_META.missing;
+    var age = dataAgeText(d.as_of || DETAILS_META.generated_utc);
+    var T = window.SalishTime, nowMs = T ? T.now() : Date.now();
+    var lim = typeof d.low_tide_limit_ft === "number" ? d.low_tide_limit_ft : null;
+    var curTide = seattleTide(nowMs);
+    var nowLines = [];
+    if (lim != null && curTide != null) {
+      var ok = curTide >= lim;
+      nowLines.push({ text: "Tide " + ft(curTide) + " · " + (ok ? "above" : "below") + " " + ft(lim) + " limit", tone: ok ? "active" : "warn" });
+    } else {
+      var tLine = nextTideSummary(nowMs);
+      if (tLine) nowLines.push(tLine);
+    }
+    var answer, tone = "";
+    if (d.status === "closed") {
+      answer = "Closed — " + (d.say ? String(d.say).split(".")[0].slice(0, 44) : "check operator");
+      tone = "closed";
+    } else if (lim != null && curTide != null) {
+      answer = (curTide >= lim ? "Launchable tide " + ft(curTide) : "Below " + ft(lim) + " ramp limit") + (lanes ? " · " + lanes + (lanes === "1" ? " lane" : " lanes") : "");
+      tone = curTide >= lim ? "active" : "warn";
+    } else if (d.status === "caution" || stale) {
+      answer = "Check status before launching";
+      tone = "warn";
+    } else {
+      answer = (d.hand_carry_only ? "Hand-carry launch" : (lanes ? lanes + (lanes === "1" ? " lane" : " lanes") + " launch" : "Boat launch")) + (area ? " · MA " + area : "");
+      tone = "active";
+    }
+    var banner = null;
+    if (d.status === "closed") {
+      banner = { closed: true, title: "Closed", text: d.say || "Boat launch closed." };
+    } else if (d.status === "caution") {
+      banner = { title: "Check before you go", text: d.say || "Check current launch status." };
+    } else if (stale) {
+      banner = { title: "Check before you go", text: "Launch status not confirmed live" + (age ? " (" + age + ")" : "") + "." };
+    }
+    var reconFacts = [];
+    if (d.low_tide) reconFacts.push({ k: "Low tide", v: d.low_tide });
+    if (d.hazards) reconFacts.push({ k: "Caution", v: d.hazards });
+    if (d.boarding_float) reconFacts.push({ k: "Float", v: d.boarding_float });
+    var facilities = [
+      ["Operator", d.operator || p.owner],
+      ["Ramp", [lanes ? lanes + (lanes === "1" ? " lane" : " lanes") : "", d.surface].filter(Boolean).join(" · ")],
+      ["Fee", d.fee || p.fee],
+      ["Payment", d.payment],
+      ["Parking", d.parking || p.parking],
+      ["Hours", d.hours],
+      ["Restrooms", d.restrooms || p.restrooms],
+      ["Fuel nearby", d.fuel_nearby]
+    ].filter(function (r) { return r[1] != null && r[1] !== ""; }).map(function (r) { return { k: r[0], v: r[1] }; });
+    var srcs = (d.sources || []).slice();
+    var ph = d.photo && safeURL(d.photo.url) ? d.photo : null;
+    if (ph) srcs.push({ title: "Photo: " + (ph.author || "Wikimedia Commons") + (ph.license ? " (" + ph.license + ")" : ""), url: safeURL(ph.page_url) || ph.url });
+    if (d.source && d.source.url) srcs.push(d.source);
+    return {
+      id: "launch:" + (d.id || p.name),
+      kind: "launch",
+      kindLabel: "LAUNCH",
+      name: p.name,
+      lat: lat,
+      lon: lng,
+      marineArea: area,
+      heroUrl: heroURL(lat, lng),
+      meta: meta,
+      answer: answer,
+      answerTone: tone,
+      nowLines: nowLines,
+      fish: d.nearby_fishing ? { lines: [{ k: "Nearby water", v: d.nearby_fishing }], foldLabel: "Nearby fishing" } : null,
+      recon: (lim != null || reconFacts.length || ph) ? {
+        plate: lim != null ? { mode: "ramp", limitFt: lim, tideFt: curTide } : null,
+        facts: reconFacts.slice(0, 3),
+        photo: ph ? { url: ph.url, alt: ph.caption_note || "Photo of " + d.name, caption: ph.caption_note, author: ph.author, license: ph.license } : null
+      } : null,
+      when: {
+        passBadge: d.fee && /free|none/i.test(d.fee) ? "Free" : "",
+        banner: banner,
+        facilities: facilities
+      },
+      sources: srcs
+    };
+  }
+
+  function openPlace(p, lng, lat, openCard) {
+    if (window.SalishRecon) {
+      window.SalishRecon.open(placeReconSpec(p, lng, lat), [lng, lat]);
+    } else {
+      openCard(placeCard(p, lng, lat), [lng, lat]);
+    }
+  }
+  function placeCard(p, lng, lat) {
+    if (window.SalishRecon) return window.SalishRecon.render(placeReconSpec(p, lng, lat));
     if (p.kind === "launch") {
       var k0 = KINDS.launch;
       var age0 = dataAgeText(DETAILS_META.generated_utc || p.as_of);
@@ -334,6 +527,7 @@
     Promise.all([placesP, detailsP])
       .then(function (res) {
         var fc = res[0];
+        allFeatures = (fc && fc.features) || [];
         indexDetails(res[1]);
         fc.features.forEach(function (f) { // closed launches get the muted marker; stale "open" is never treated as open
           var c = f.geometry.coordinates, d = f.properties.kind === "launch" ? detailFor(f.properties.name, c[1], c[0]) : null;
@@ -372,7 +566,7 @@
       var f = e.features && e.features[0];
       if (!f) return;
       var c = f.geometry.coordinates;
-      openCard(placeCard(f.properties, c[0], c[1]), c);
+      openPlace(f.properties, c[0], c[1], openCard);
     });
     map.on("click", id + "-cl", function (e) {
       var f = e.features && e.features[0];
@@ -391,11 +585,21 @@
     });
   }
 
+  var allFeatures = [];
   function start() {
     var go = function () { if (window.SalishMap && window.SalishOpenCard) setup(window.SalishMap, window.SalishOpenCard); };
     if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(go);
     else go();
   }
+  window.SalishPlaces = {
+    openFirst: function (kind) {
+      var f = allFeatures.filter(function (x) { return x && x.properties && x.properties.kind === kind; })[0];
+      if (!f || !window.SalishOpenCard) return null;
+      var c = f.geometry.coordinates;
+      openPlace(f.properties, c[0], c[1], window.SalishOpenCard);
+      return f.properties.name;
+    }
+  };
   if (window.SalishReady) start();
   else window.addEventListener("salish:ready", start);
 })();
