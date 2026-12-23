@@ -273,7 +273,7 @@
       if (ph) txt += '<text x="' + ph.x.toFixed(1) + '" y="' + rowTick + '" class="tick" style="text-anchor:' + ph.anc + '">' + hl + "</text>";
     }
     var head = '<p class="chart-h"><b>Tide (ft)</b><span class="tk">' + esc(name) + " · MLLW</span></p>";
-    var legend = '<p class="tlegend"><i aria-hidden="true"></i><span>Slack window: ±1 h around each high and low, where the tide turns and stands. The brighter band is the next one. ↑↓ = swing in ft between turns (<b class="lg-s">small</b> · <b class="lg-b">big</b>).</span></p>';
+    var legend = '<p class="tlegend"><i aria-hidden="true"></i><span>Tide-turn window: ±1 h around each high and low, where the tide turns and stands. The brighter band is the next one. This is the tide clock, not slack current at a nearby pass. ↑↓ = swing in ft between turns (<b class="lg-s">small</b> · <b class="lg-b">big</b>).</span></p>';
     return head + '<svg class="chart tchart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(name) + ' tide height in feet above MLLW for the next 24 hours, with slack windows an hour either side of each high and low">' +
       bands + grid + '<path d="' + line + '" class="curve tide"/>' + dots +
       '<line x1="' + nx.toFixed(1) + '" x2="' + nx.toFixed(1) + '" y1="' + T + '" y2="' + pb + '" class="nowline"/>' +
@@ -625,12 +625,31 @@
   var card = document.getElementById("card"), sheet = document.getElementById("sheet");
 
   // ---- bottom sheet (phones): rests as a peek ("What's hot" + day picker),
-  // tap the grip or drag up to open, drag down to close. Desktop: side panel.
+  // tap the grip or drag up to open, drag down to close.
+  // Desktop Map Mode: the same sheet starts collapsed to a launcher + species pills.
   var grip = document.getElementById("sheetGrip"), sheetDrag = null, sheetMoved = false;
+  var hotToggle = document.getElementById("hotToggle"), deskHotOpen = false;
   function phone() { return window.innerWidth < 900; }
   function peekPx() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--peek")) || 240; }
+  function setDeskHot(open) {
+    deskHotOpen = !!open;
+    if (!sheet) return;
+    var desk = !phone();
+    sheet.classList.toggle("desk-collapsed", desk && !deskHotOpen);
+    sheet.classList.toggle("desk-open", desk && deskHotOpen);
+    document.body.classList.toggle("hot-open", desk && deskHotOpen);
+    if (hotToggle) {
+      hotToggle.hidden = !desk;
+      hotToggle.setAttribute("aria-expanded", String(desk && deskHotOpen));
+      hotToggle.setAttribute("aria-label", deskHotOpen ? "Hide What's hot today" : "Show What's hot today");
+      var lab = hotToggle.querySelector("span");
+      if (lab) lab.textContent = deskHotOpen ? "Hide What's hot" : "What's hot today";
+    }
+    if (desk && deskHotOpen) sheet.scrollTop = 0;
+  }
   function setSheet(open) {
     if (!sheet) return;
+    if (!phone()) { setDeskHot(open); return; }
     sheet.classList.toggle("open", !!open);
     sheet.style.transform = "";
     if (!open) sheet.scrollTop = 0;
@@ -680,14 +699,16 @@
     window.addEventListener("pointerup", endDrag);
     window.addEventListener("pointercancel", endDrag);
     sheet.addEventListener("click", function (e) { if (sheetMoved && !e.target.closest(".grip")) { e.stopPropagation(); e.preventDefault(); } }, true);
-    window.addEventListener("resize", measurePeek);
+    window.addEventListener("resize", function () { measurePeek(); setDeskHot(deskHotOpen); });
     window.addEventListener("load", measurePeek);
+    if (hotToggle) hotToggle.addEventListener("click", function () { setDeskHot(!deskHotOpen); });
+    setDeskHot(false);
     window.addEventListener("salish:time", function () { requestAnimationFrame(measurePeek); });
     if (window.ResizeObserver) new ResizeObserver(function () { measurePeek(); }).observe(sheet);
     if (window.MutationObserver) new MutationObserver(function () { requestAnimationFrame(measurePeek); }).observe(sheet, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
     requestAnimationFrame(measurePeek);
   }
-  window.SalishSheet = { open: function () { setSheet(true); }, close: function () { setSheet(false); }, isOpen: function () { return !!(sheet && sheet.classList.contains("open")); }, measure: measurePeek };
+  window.SalishSheet = { open: function () { setSheet(true); }, close: function () { setSheet(false); }, isOpen: function () { return !!(sheet && (phone() ? sheet.classList.contains("open") : deskHotOpen)); }, measure: measurePeek };
 
   function openCard(html, lngLat) {
     openCurrent = null;
@@ -715,24 +736,37 @@
   map.on("load", function () { window.SalishReady = true; window.dispatchEvent(new Event("salish:ready")); });
 
   function currentState(st, now) {
-    var ev = st.events, prev = null, nextSlack = null, nextPeak = null;
+    var ev = st.events, prev = null, next = null, nextSlack = null, nextPeak = null;
     for (var i = 0; i < ev.length; i++) {
       var t = Date.parse(ev[i].time_utc);
       if (t <= now) prev = ev[i];
       else {
+        if (!next) next = ev[i];
         if (!nextSlack && ev[i].type === "slack") nextSlack = ev[i];
         if (!nextPeak && ev[i].type !== "slack") nextPeak = ev[i];
       }
     }
-    var phase = "slack";
-    if (!inRange(ev, now, st.series_kt)) return { phase: "none", nextSlack: null, nextPeak: null, upcoming: [] };
-    if (prev) {
+    if (!inRange(ev, now, st.series_kt)) return { phase: "none", nextSlack: null, nextPeak: null, upcoming: [], speed: null };
+    // Prefer the NOAA 30-min speed series for "right now". Event lists can start
+    // after the viewed moment (fetch begins near generation time), and defaulting
+    // a missing previous event to slack made cards say "Slack water now" while
+    // the next slack was still hours away.
+    var speed = covers(st.series_kt, now, now) ? valueAt(st.series_kt, now) : valueAt(currentFromEvents(st.events, now - HOUR, now + HOUR), now);
+    var phase = "ebb";
+    if (speed != null && isFinite(speed)) {
+      if (Math.abs(speed) < 0.15) phase = "slack";
+      else phase = speed < 0 ? "ebb" : "flood";
+    } else if (prev) {
       if (prev.type === "flood" || prev.type === "ebb") phase = prev.type;
       else if (prev.label === "before flood") phase = "flood";
       else if (prev.label === "before ebb") phase = "ebb";
+    } else if (next) {
+      if (next.type === "slack") phase = next.label === "before ebb" ? "flood" : "ebb";
+      else phase = next.type;
     }
     if (nextSlack && Date.parse(nextSlack.time_utc) - now < 20 * 60000) phase = "slack";
-    return { phase: phase, nextSlack: nextSlack, nextPeak: nextPeak,
+    if (prev && prev.type === "slack" && now - Date.parse(prev.time_utc) < 20 * 60000) phase = "slack";
+    return { phase: phase, nextSlack: nextSlack, nextPeak: nextPeak, speed: speed,
       upcoming: ev.filter(function (e) { return Date.parse(e.time_utc) > now && e.type === "slack"; }).slice(0, 4) };
   }
 
@@ -748,22 +782,32 @@
       '<div class="sub">The app carries NOAA current predictions for the next 14 days. Pick a nearer day, or tap Back to now.</div>' +
       '<p class="src">NOAA prediction, ' + esc(st.station_name) + '. <a href="https://tidesandcurrents.noaa.gov/noaacurrents/predictions?id=' + esc(id) + '" target="_blank" rel="noopener">NOAA predictions</a></p></div>';
     var dir = s.phase === "flood" ? st.flood_dir_deg : s.phase === "ebb" ? st.ebb_dir_deg : null;
-    var speed = covers(st.series_kt, now, now) ? valueAt(st.series_kt, now) : valueAt(currentFromEvents(st.events, now - HOUR, now + HOUR), now);
-    var head = s.phase === "slack" ? "Slack water" + (window.SalishTime && !window.SalishTime.live() ? "" : " now") :
-      (s.phase === "flood" ? "Flooding" : "Ebbing") + " toward " + compass(dir) + (speed != null ? " · " + Math.abs(speed).toFixed(1) + " kt" : "");
-    var sub = s.nextSlack ? "Slack current in " + inWords(Date.parse(s.nextSlack.time_utc) - now) + " · " + pt(s.nextSlack.time_utc) + ", " + s.nextSlack.label : "";
-    // Slack window = ±1 h around the next high/low at the nearest tide station: the same band
-    // the chart draws brighter (tideHeroChart / nextTurn).
+    var speed = s.speed != null ? s.speed : (covers(st.series_kt, now, now) ? valueAt(st.series_kt, now) : valueAt(currentFromEvents(st.events, now - HOUR, now + HOUR), now));
+    var kt = speed != null && isFinite(speed) ? Math.abs(speed) : null;
+    var away = window.SalishTime && !window.SalishTime.live();
+    var head, chip = s.phase, chipText = s.phase.toUpperCase();
+    if (s.phase === "slack") head = "Slack current" + (away ? "" : " now") + (kt != null ? " · " + kt.toFixed(1) + " kt" : "");
+    else if (kt != null && kt < WEAK_KT) {
+      chip = "slack"; chipText = "NEAR SLACK";
+      head = "Near slack · " + (s.phase === "flood" ? "flooding" : "ebbing") + (dir != null ? " toward " + compass(dir) : "") + " · " + kt.toFixed(1) + " kt";
+    } else head = (s.phase === "flood" ? "Flooding" : "Ebbing") + " toward " + compass(dir) + (kt != null ? " · " + kt.toFixed(1) + " kt" : "");
+    var slackSoon = s.nextSlack && Date.parse(s.nextSlack.time_utc) - now < 20 * 60000;
+    var sub = !s.nextSlack ? "" : (s.phase === "slack" && slackSoon)
+      ? "Slack at " + pt(s.nextSlack.time_utc) + ", " + s.nextSlack.label
+      : "Next slack current in " + inWords(Date.parse(s.nextSlack.time_utc) - now) + " · " + pt(s.nextSlack.time_utc) + ", " + s.nextSlack.label;
+    // Tide-turn window = ±1 h around the next high/low at the nearest tide station.
+    // That is the tide clock. Slack current at this station is a separate NOAA prediction.
     var tideNear = nearestTide(st.lat, st.lon), win = "", nt = tideNear && nextTurn(tideNear, now);
     if (nt) {
-      var te = Date.parse(nt.time_utc), away = window.SalishTime && !window.SalishTime.live(), inWin = now >= te - HOUR && now <= te + HOUR, tg = tideTag(tideNear.events, nt);
-      win = '<div class="slackbox' + (inWin ? " live" : "") + '"><b>' + (inWin ? "In the slack window" + (away ? "" : " now") : "Next slack window") + "</b>" +
-        "<span>" + esc(pt(te - HOUR) + " – " + pt(te + HOUR)) + "</span><small>" + esc(tg + " " + nt.height_ft_mllw.toFixed(1) + " ft at " + pt(te) + " (" + tideNear.name + " tide, " + TIDE_WORD[tg] + "): the tide turns and stands. ") +
+      var te = Date.parse(nt.time_utc), inWin = now >= te - HOUR && now <= te + HOUR, tg = tideTag(tideNear.events, nt);
+      win = '<div class="slackbox tidewin' + (inWin ? " live" : "") + '"><b>' + (inWin ? "Tide turning" + (away ? "" : " now") + " · " + esc(tideNear.name) : "Next tide turn · " + esc(tideNear.name)) + "</b>" +
+        "<span>" + esc(tg + " " + nt.height_ft_mllw.toFixed(1) + " ft at " + pt(te)) + "</span><small>" + esc("Turn window " + pt(te - HOUR) + " – " + pt(te + HOUR) + " (" + TIDE_WORD[tg] + "). The tide stands around the high or low. ") +
+        "Slack current at " + esc(st.spot) + " is a separate NOAA prediction and often lags this turn. " +
         SLACK_SRC + "</small></div>";
     }
     var peak = s.nextPeak ? "Strongest next: " + s.nextPeak.speed_kt.toFixed(1) + " kt " + s.nextPeak.type + " at " + pt(s.nextPeak.time_utc) : "";
-    return hero(st.lat, st.lon, s.phase, s.phase.toUpperCase(), st.spot) +
-      '<div class="body"><div class="big">' + esc(head) + "</div>" + (sub ? '<div class="sub">' + esc(sub) + "</div>" : "") +
+    return hero(st.lat, st.lon, chip, chipText, st.spot) +
+      '<div class="body"><div class="nowgrid"><div class="nowcard"><span class="k">Current at ' + esc(st.spot) + "</span><div class=\"big\">" + esc(head) + "</div>" + (sub ? '<div class="sub">' + esc(sub) + "</div>" : "") + "</div></div>" +
       (tideNear ? tideHeroChart(tideNear, now, tideNear.name + " tide") : "") + currentLine(st, now) + slackVsTide(st, tideNear, now) + TIDE_KEY +
       win +
       '<section class="chop" data-chop><p class="chop-h">Chop · wind vs current</p><p class="chop-v">Checking the NWS hourly wind for this spot…</p></section>' +
@@ -822,7 +866,8 @@
       else if (angDiff((h.dir + 180) % 360, cdir) <= 60) verdict = "Wind with tide: flatter than the wind alone suggests";
       else verdict = "Cross wind: wind and current not opposed";
       var wl = "Wind from " + compass(h.dir) + " (" + Math.round(h.dir) + "°) " + h.kt + " kt" + (h.gust != null ? ", gusts " + h.gust : "") + " · NWS " + esc(r.office || "") + " hourly for " + esc(pt(h.t)) + " PT" + (r.updated ? " (updated " + esc(pt(r.updated, true)) + ")" : "");
-      var cl = s.phase === "slack" || cdir == null ? "Current: slack around " + esc(pt(t)) : "Current: " + (s.phase === "flood" ? "flooding" : "ebbing") + " toward " + compass(cdir) + " (" + Math.round(cdir) + "°)" + (kt != null ? " " + kt.toFixed(1) + " kt" : "") + " at " + esc(pt(t)) + " · NOAA prediction";
+      var slackAt = s.nextSlack && Math.abs(Date.parse(s.nextSlack.time_utc) - t) <= 20 * 60000 ? s.nextSlack : (st.events || []).filter(function (e) { return e.type === "slack" && Math.abs(Date.parse(e.time_utc) - t) <= 20 * 60000; })[0];
+      var cl = s.phase === "slack" || cdir == null ? "Current: slack" + (slackAt ? " at " + esc(pt(slackAt.time_utc)) + (slackAt.label ? ", " + slackAt.label : "") : " now") + " · NOAA current station" : "Current: " + (s.phase === "flood" ? "flooding" : "ebbing") + " toward " + compass(cdir) + " (" + Math.round(cdir) + "°)" + (kt != null ? " " + kt.toFixed(1) + " kt" : "") + " at " + esc(pt(t)) + " · NOAA prediction";
       box.className = "chop " + cls;
       v.innerHTML = "<b>" + esc(verdict) + "</b><small>" + wl + "</small><small>" + cl + "</small><small>\"Against\" = the wind comes from within ±60° of the way the current runs.</small>";
     }).catch(function () {

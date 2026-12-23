@@ -192,9 +192,9 @@
     ".sp sup a,.sp-src a{color:var(--teal);text-decoration:none}",
     ".sp sup{font-size:10px;margin-left:2px;font-weight:700}",
     ".sp-depth{display:block;width:100%;height:auto;margin:4px 0 0}",
-    ".sp-depth text{font:600 10px/1 Inter,system-ui,sans-serif;fill:#AEB9C5}",
-    ".sp-depth .lab{fill:#E8EDF2;font-size:11px}",
-    ".sp-depth .rng{fill:#AEB9C5;font-size:10px;font-variant-numeric:tabular-nums}",
+    ".sp-depth text{font:600 12px/1 Inter,system-ui,sans-serif;fill:#AEB9C5}",
+    ".sp-depth .lab{fill:#E8EDF2;font-size:12px}",
+    ".sp-depth .rng{fill:#AEB9C5;font-size:12px;font-variant-numeric:tabular-nums}",
     ".sp-src{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}",
     ".sp-src li{display:flex;gap:8px;border-radius:10px}",
     ".sp-src .n{flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);font:700 11px/1 Inter,system-ui,sans-serif;color:var(--text)}",
@@ -205,8 +205,7 @@
     ".sp-rules a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(95,179,163,.45);color:var(--teal);font-size:13px;font-weight:600;text-decoration:none}",
     ".sp-note{font-size:12px;color:var(--muted);margin:8px 0 0}",
     // chip row: multi-select toggles docked at the top of the bottom sheet.
-    // 36 px chips, 44 px hit area (the ::after reaches 4 px past each edge).
-    ".spm{margin:0 -16px}",
+    ".spm{margin:0 -16px;position:relative}",
     ".spm .sp-tabs{margin:0;gap:8px;padding:4px 16px;border:0;border-radius:0;background:none;box-shadow:none;scroll-snap-type:none}",
     ".spm .sp-tab{height:36px;padding:0 12px;gap:6px;font-size:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--muted)}",
     ".spm .sp-tab::after{content:'';position:absolute;inset:-4px -4px}",
@@ -287,26 +286,27 @@
       return { label: b.label, near_bottom: b.near_bottom, min_ft: isNum(b.min_ft) ? b.min_ft : 0, open_top: !isNum(b.min_ft), max_ft: isNum(b.max_ft) ? b.max_ft : MAX_FT + 1, txt: rangeText(b) };
     });
     if (!bands.length) return "";
-    var id = "spd" + (++uid), W = Math.round(Math.max(300, Math.min(width || 340, 720))), L = 8, R = 8, top = 22, lane = 34, H = top + bands.length * lane + 6;
+    var id = "spd" + (++uid), W = Math.round(Math.max(300, Math.min(width || 340, 720))), L = 8, R = 8, top = 26, lane = 40, H = top + bands.length * lane + 8;
     var x = function (ft) { return L + Math.min(ft, MAX_FT) / MAX_FT * (W - L - R); };
     var grid = "";
+    var labelEvery = W < 420 ? 100 : 50;
     for (var f = 0; f <= MAX_FT; f += 50) {
       var gx = x(f).toFixed(1);
-      grid += '<line x1="' + gx + '" x2="' + gx + '" y1="' + (top - 4) + '" y2="' + (H - 4) + '" stroke="rgba(255,255,255,' + (f % 100 ? ".05" : ".1") + ')"/>' +
-        '<text x="' + gx + '" y="12" text-anchor="' + (f === 0 ? "start" : f === MAX_FT ? "end" : "middle") + '">' + (f === 0 ? "Surface" : f + (f === MAX_FT ? " ft" : "")) + "</text>";
+      grid += '<line x1="' + gx + '" x2="' + gx + '" y1="' + (top - 4) + '" y2="' + (H - 4) + '" stroke="rgba(255,255,255,' + (f % 100 ? ".05" : ".1") + ')"/>';
+      if (f % labelEvery === 0) grid += '<text x="' + gx + '" y="14" text-anchor="' + (f === 0 ? "start" : f === MAX_FT ? "end" : "middle") + '">' + (f === 0 ? "Surface" : f + (f === MAX_FT ? " ft" : "")) + "</text>";
     }
     var rows = bands.map(function (b, i) {
       var y = top + i * lane, x0 = x(b.min_ft), x1 = Math.max(x(b.max_ft), x0 + 6), deep = b.max_ft > MAX_FT;
       var rng = b.txt + (b.near_bottom ? " · near bottom" : "");
       // Name on the left and range on the right of one line, bar below.
-      var room = Math.floor((W - L - R - rng.length * 5.6 - 12) / 6.2), name = String(b.label || "");
+      var room = Math.floor((W - L - R - rng.length * 6.6 - 12) / 7.2), name = String(b.label || "");
       var shown = name.length > room ? name.slice(0, Math.max(4, room - 1)) + "…" : name;
-      return '<rect x="' + L + '" y="' + (y + 14) + '" width="' + (W - L - R) + '" height="10" rx="5" fill="rgba(255,255,255,.04)"/>' +
-        '<rect x="' + x0.toFixed(1) + '" y="' + (y + 14) + '" width="' + (x1 - x0).toFixed(1) + '" height="10" rx="5" fill="url(#' + id + (b.open_top ? "o" : "") + ')"/>' +
-        (b.near_bottom ? '<rect x="' + (x1 - 3).toFixed(1) + '" y="' + (y + 12) + '" width="3" height="14" rx="1.5" fill="#fff"/>' : "") +
-        (deep ? '<path d="M' + (W - R - 2) + " " + (y + 15) + 'l5 4-5 4z" fill="' + color + '"/>' : "") +
-        '<text x="' + L + '" y="' + (y + 9) + '" class="lab">' + (shown !== name ? "<title>" + esc(name) + "</title>" : "") + esc(shown) + "</text>" +
-        '<text x="' + (W - R) + '" y="' + (y + 9) + '" class="rng" text-anchor="end">' + esc(rng) + "</text>";
+      return '<rect x="' + L + '" y="' + (y + 18) + '" width="' + (W - L - R) + '" height="10" rx="5" fill="rgba(255,255,255,.04)"/>' +
+        '<rect x="' + x0.toFixed(1) + '" y="' + (y + 18) + '" width="' + (x1 - x0).toFixed(1) + '" height="10" rx="5" fill="url(#' + id + (b.open_top ? "o" : "") + ')"/>' +
+        (b.near_bottom ? '<rect x="' + (x1 - 3).toFixed(1) + '" y="' + (y + 16) + '" width="3" height="14" rx="1.5" fill="#fff"/>' : "") +
+        (deep ? '<path d="M' + (W - R - 2) + " " + (y + 19) + 'l5 4-5 4z" fill="' + color + '"/>' : "") +
+        '<text x="' + L + '" y="' + (y + 12) + '" class="lab">' + (shown !== name ? "<title>" + esc(name) + "</title>" : "") + esc(shown) + "</text>" +
+        '<text x="' + (W - R) + '" y="' + (y + 12) + '" class="rng" text-anchor="end">' + esc(rng) + "</text>";
     }).join("");
     return '<svg class="sp-depth" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Depth ranges, surface to 300 feet: ' +
       esc(bands.map(function (b) { return (b.label ? b.label + " " : "") + b.txt; }).join("; ")) + '">' +
@@ -515,6 +515,15 @@
       row = wrap.querySelector(".sp-tabs");
       row.scrollLeft = left;
       markSoon(row);
+      row.addEventListener("scroll", paintFade);
+      paintFade();
+      requestAnimationFrame(paintFade);
+    }
+    function paintFade() {
+      if (!row) return;
+      var max = row.scrollWidth - row.clientWidth;
+      wrap.classList.toggle("fade-l", row.scrollLeft > 4);
+      wrap.classList.toggle("fade-r", max > 4 && row.scrollLeft < max - 4);
     }
     function paint() {
       Array.prototype.forEach.call(row.children, function (b) {
@@ -523,8 +532,10 @@
       });
     }
     build();
-    onSelect(function () { build(); row.scrollLeft = 0; });
+    onSelect(function () { build(); row.scrollLeft = 0; paintFade(); });
     nowFns.push(build);
+    wrap.addEventListener("scroll", paintFade, true);
+    window.addEventListener("resize", paintFade);
     wrap.addEventListener("click", function (e) {
       var b = e.target.closest(".sp-tab");
       if (!b) return;

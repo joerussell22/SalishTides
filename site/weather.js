@@ -247,7 +247,7 @@
     if (!document.getElementById("wxLieCss")) {
       var css = document.createElement("style");
       css.id = "wxLieCss";
-      css.textContent = ".wxstrip.liefi{height:auto;min-height:32px;flex-wrap:wrap;white-space:normal;border-radius:16px;padding-top:4px;padding-bottom:4px}.wx-lie{flex:1 0 100%;color:var(--muted);font-weight:600;font-size:12px;line-height:1.2;padding:0 4px 1px}";
+      css.textContent = ".wxstrip.liefi{height:auto;min-height:44px;flex-wrap:wrap;white-space:normal;border-radius:16px;padding-top:8px;padding-bottom:8px}.wx-lie{flex:1 0 100%;color:var(--muted);font-weight:600;font-size:12px;line-height:1.2;padding:0 4px 1px}";
       document.head.appendChild(css);
     }
     panel = document.createElement("section");
