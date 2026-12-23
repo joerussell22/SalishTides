@@ -16,6 +16,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html, body {
   margin: 0;
@@ -66,7 +67,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .brand-link img { display: block; }
 
 .pill {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -128,7 +129,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .hero h1 {
   margin: 0 0 8px;
-  font-size: clamp(24px, 4vw, 34px);
+  font-size: 28px;
   line-height: 1.18;
   letter-spacing: -.02em;
 }
@@ -194,7 +195,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .sec-sub {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 
@@ -245,7 +246,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .card-box h3 {
   margin: 0;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.25;
 }
 
@@ -260,7 +261,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   align-items: center;
   padding: 2px 9px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: .04em;
   text-transform: uppercase;
@@ -315,7 +316,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   border-radius: var(--r1);
   background: rgba(95, 179, 163, .06);
   border: 1px solid rgba(95, 179, 163, .22);
-  font-size: 13px;
+  font-size: 12px;
   color: var(--muted);
 }
 .ver-box div + div { margin-top: 3px; }
@@ -340,7 +341,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 .empty h3 {
   margin: 0 0 6px;
-  font-size: 17px;
+  font-size: 16px;
   color: var(--text);
 }
 .empty p { margin: 0 0 12px; max-width: 64ch; }
@@ -375,7 +376,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   border: 1px solid var(--line);
   background: var(--bg);
   color: var(--text);
-  font: 14px/1.2 inherit;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.2;
 }
 
 .seg {
@@ -393,7 +396,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   border-radius: 999px;
   background: transparent;
   color: var(--muted);
-  font: 600 13px/1 inherit;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1;
   cursor: pointer;
 }
 
@@ -431,14 +437,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   justify-content: space-between;
   gap: 16px;
 }
-.contact-card h3 { margin: 0 0 4px; font-size: 18px; }
+.contact-card h3 { margin: 0 0 4px; font-size: 16px; }
 .contact-card p { margin: 0; color: var(--muted); max-width: 60ch; font-size: 14px; }
 
 .site-foot {
   margin-top: 40px;
   padding-top: 18px;
   border-top: 1px solid var(--line);
-  font-size: 13px;
+  font-size: 12px;
   color: var(--muted);
   display: flex;
   flex-wrap: wrap;

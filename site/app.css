@@ -36,7 +36,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:16px/
 .panel-link{display:flex;align-items:center;justify-content:space-between;min-height:40px;font-size:15px;color:var(--text);text-decoration:none;border-radius:8px;padding:0 4px}
 .panel-link::after{content:"→";color:var(--teal);font-weight:600}
 .panel-link:hover{color:#9FD3C7;background:rgba(255,255,255,.05)}
-.panel .support-note{margin:2px 4px 4px;font-size:11px;line-height:1.35;color:var(--muted)}
+.panel .support-note{margin:2px 4px 4px;font-size:12px;line-height:1.35;color:var(--muted)}
 .soon{margin:var(--s1) 0 0;font-size:13px;color:var(--muted)}
 
 /* bottom sheet: a peek ("What's hot" + day picker) that drags/taps open; a side panel on desktop */

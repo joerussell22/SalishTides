@@ -18,7 +18,7 @@ Directory data for **Local Guides & Charters** rendered on `site/guides.html` (v
   "as_of": "2026-12-23",
   "verification_policy": "Only listings with verification.status === 'verified' and a human-checked WDFW guide license or USCG captain credential are shown. Unverified submissions are never displayed.",
   "ftc_disclosure": "Listings labeled 'Sponsored' are paid placements in accordance with FTC disclosure guidelines (16 CFR Part 255). Sponsorship never affects WDFW/DFO regulations, safety notices, or open/closed status.",
-  "wdfw_license_lookup_url": "https://wdfw.wa.gov/licenses/commercial/guide",
+  "wdfw_license_lookup_url": "https://wdfw.wa.gov/fishing/commercial/charters-guides",
   "uscg_lookup_url": "https://homeport.uscg.mil/missions/merchant-mariners/merchant-mariner-credential-verification",
   "submission_url": "https://github.com/joerussell22/SalishTides/issues/new?template=guide-listing.yml",
   "listings": []
@@ -88,7 +88,7 @@ The examples below illustrate the required JSON shape. **They are synthetic plac
         "status": "verified",
         "wdfw_guide_license": "WDFW-EXAMPLE-0000",
         "uscg_captain_license": null,
-        "license_lookup_url": "https://wdfw.wa.gov/licenses/commercial/guide",
+        "license_lookup_url": "https://wdfw.wa.gov/fishing/commercial/charters-guides",
         "checked_on": "2026-12-23",
         "checked_by": "human-reviewer"
       }
@@ -118,7 +118,7 @@ The examples below illustrate the required JSON shape. **They are synthetic plac
         "status": "verified",
         "wdfw_guide_license": "WDFW-EXAMPLE-1111",
         "uscg_captain_license": "USCG-MMC-EXAMPLE-2222",
-        "license_lookup_url": "https://wdfw.wa.gov/licenses/commercial/guide",
+        "license_lookup_url": "https://wdfw.wa.gov/fishing/commercial/charters-guides",
         "checked_on": "2026-12-23",
         "checked_by": "human-reviewer"
       }

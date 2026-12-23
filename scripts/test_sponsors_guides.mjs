@@ -85,7 +85,7 @@ test("guides.js fail-closed gate: unverified listings NEVER show", () => {
       status: "verified",
       wdfw_guide_license: "WDFW-12345",
       uscg_captain_license: null,
-      license_lookup_url: "https://wdfw.wa.gov/licenses/commercial/guide",
+      license_lookup_url: "https://wdfw.wa.gov/fishing/commercial/charters-guides",
       checked_on: "2026-12-23",
       checked_by: "reviewer",
     },
@@ -159,8 +159,8 @@ test("guides.js fail-closed gate: unverified listings NEVER show", () => {
   assert.ok(standardHtml.includes("WDFW-12345"), "shows verified WDFW license");
 });
 
-test("sponsors.js labels every rendered sponsor 'Sponsored' with rel=sponsored", () => {
-  const { validSponsor, renderSponsorCard } = loadSponsorsApi();
+test("sponsors.js labels every rendered sponsor 'Sponsored' and hides mailto until real contact_email is set", () => {
+  const { safeEmail, validSponsor, renderSponsorCard } = loadSponsorsApi();
   const s = { name: "Test Tackle Shop", url: "https://example.com/tackle", tier: "Local Partner", summary: "Puget Sound gear." };
   assert.equal(validSponsor(s), true);
   assert.equal(validSponsor({ name: "Bad", url: "http://insecure.example" }), false);
@@ -168,7 +168,13 @@ test("sponsors.js labels every rendered sponsor 'Sponsored' with rel=sponsored",
   assert.ok(html.includes(">Sponsored<"), "sponsor card must carry Sponsored label");
   assert.ok(html.includes('rel="sponsored noopener noreferrer"'), "sponsor link must carry rel=sponsored");
   assert.ok(sponsorsHtml.includes("FTC disclosure"), "sponsors.html includes FTC disclosure");
-  assert.ok(sponsorsHtml.includes("mailto:"), "sponsors.html includes mailto placeholder contact");
+  assert.equal(safeEmail(""), "");
+  assert.equal(safeEmail("sponsors@salishtides.example"), "");
+  assert.equal(safeEmail("joe@example.com"), "");
+  assert.equal(safeEmail("partners@salishvibes.com"), "partners@salishvibes.com");
+  assert.equal(sponsorsData.contact_email, "", "ships with empty contact_email until Joe supplies a real address");
+  assert.equal(sponsorsHtml.includes(".example"), false, "no .example placeholder address in sponsors.html");
+  assert.equal(guidesData.wdfw_license_lookup_url, "https://wdfw.wa.gov/fishing/commercial/charters-guides");
 });
 
 test("support.js enforces strict PayPal allowlist, hides when empty, labels 'Support SalishTides' (not 'Donate')", () => {

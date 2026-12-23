@@ -135,9 +135,13 @@ def check_sponsors_doc(doc):
         p.append("data/sponsors/sponsors.json: as_of must be YYYY-MM-DD")
     if "Sponsored" not in str(doc.get("ftc_disclosure") or ""):
         p.append("data/sponsors/sponsors.json: ftc_disclosure must mention 'Sponsored'")
-    email = str(doc.get("contact_email") or "").strip()
-    if "@" not in email or " " in email:
-        p.append("data/sponsors/sponsors.json: contact_email must be a valid email address")
+    email = doc.get("contact_email")
+    if not isinstance(email, str):
+        p.append("data/sponsors/sponsors.json: contact_email must be a string (empty until real address is set)")
+    elif email.strip():
+        s = email.strip()
+        if "@" not in s or " " in s or s.lower().endswith(".example"):
+            p.append("data/sponsors/sponsors.json: contact_email must be empty or a real non-.example email address")
     sponsors = doc.get("sponsors")
     if not isinstance(sponsors, list):
         return p + ["data/sponsors/sponsors.json: sponsors must be a list"]

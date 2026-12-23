@@ -16,6 +16,16 @@
     return /^https:\/\//i.test(s) ? s : "";
   }
 
+  // Fail closed: reject empty, malformed, or reserved RFC 2606 placeholder emails.
+  function safeEmail(raw) {
+    if (typeof raw !== "string") return "";
+    var s = raw.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) return "";
+    var dom = s.split("@")[1].toLowerCase();
+    if (dom === "example.com" || dom === "example.org" || dom === "example.net" || /\.example$/.test(dom)) return "";
+    return s;
+  }
+
   function validSponsor(item) {
     if (!item || typeof item !== "object") return false;
     if (!item.name || !String(item.name).trim()) return false;
@@ -39,19 +49,28 @@
   function renderSponsors(doc) {
     var listEl = document.getElementById("sponsorsList");
     var ftcEl = document.getElementById("ftcText");
-    var emailText = document.getElementById("contactEmailText");
+    var contactNote = document.getElementById("contactNote");
     var mailtoA = document.getElementById("contactMailto");
     var heroBtn = document.getElementById("becomeSponsorBtn");
 
     if (doc && doc.ftc_disclosure && ftcEl) {
       ftcEl.textContent = doc.ftc_disclosure;
     }
-    var email = doc && typeof doc.contact_email === "string" && doc.contact_email.indexOf("@") > 0
-      ? doc.contact_email.trim() : "sponsors@salishtides.example";
-    var mailHref = "mailto:" + email + "?subject=" + encodeURIComponent("SalishTides Sponsorship Inquiry");
-    if (emailText) emailText.textContent = email;
-    if (mailtoA) mailtoA.setAttribute("href", mailHref);
-    if (heroBtn) heroBtn.setAttribute("href", mailHref);
+    var email = safeEmail(doc && doc.contact_email);
+    if (email) {
+      var mailHref = "mailto:" + email + "?subject=" + encodeURIComponent("SalishTides Sponsorship Inquiry");
+      if (mailtoA) { mailtoA.setAttribute("href", mailHref); mailtoA.hidden = false; }
+      if (heroBtn) { heroBtn.setAttribute("href", mailHref); heroBtn.hidden = false; }
+      if (contactNote) {
+        contactNote.textContent = "Interested in supporting SalishTides? Reach out directly by email. No online checkout is active.";
+      }
+    } else {
+      if (mailtoA) { mailtoA.hidden = true; mailtoA.removeAttribute("href"); }
+      if (heroBtn) { heroBtn.hidden = true; heroBtn.removeAttribute("href"); }
+      if (contactNote) {
+        contactNote.textContent = "Sponsorship inquiries will open once the site owner publishes a contact address. No online payment or automated checkout is active yet.";
+      }
+    }
 
     if (!listEl) return;
     var items = ((doc && doc.sponsors) || []).filter(validSponsor);
@@ -66,11 +85,12 @@
   if (typeof fetch === "function" && typeof document !== "undefined") {
     fetch("./data/sponsors.json")
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (doc) { if (doc) renderSponsors(doc); })
-      .catch(function () { /* keep static empty state */ });
+      .then(function (doc) { renderSponsors(doc); })
+      .catch(function () { renderSponsors(null); });
   }
 
   window.SalishSponsors = {
+    safeEmail: safeEmail,
     validSponsor: validSponsor,
     renderSponsorCard: renderSponsorCard,
     renderSponsors: renderSponsors

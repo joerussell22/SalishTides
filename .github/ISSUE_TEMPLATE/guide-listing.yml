@@ -13,7 +13,7 @@ body:
         **How verification works:**
         - Every listing is reviewed by a human before it is added to `data/guides/listings.json`.
         - Unverified submissions **never** appear in the directory.
-        - You must provide a verifiable **WDFW Guide License** ([WDFW Commercial Guide Licensing](https://wdfw.wa.gov/licenses/commercial/guide)) and/or **USCG Captain / Merchant Mariner Credential** ([USCG Homeport Verification](https://homeport.uscg.mil/missions/merchant-mariners/merchant-mariner-credential-verification)).
+        - You must provide a verifiable **WDFW Guide License** ([WDFW Commercial Guide Licensing](https://wdfw.wa.gov/fishing/commercial/charters-guides)) and/or **USCG Captain / Merchant Mariner Credential** ([USCG Homeport Verification](https://homeport.uscg.mil/missions/merchant-mariners/merchant-mariner-credential-verification)).
         - Standard directory listings are free ($0). Optional sponsored placement inquiries do not collect payment here.
 
   - type: input
@@ -85,7 +85,7 @@ body:
     id: wdfw_guide_license
     attributes:
       label: WDFW Guide License number
-      description: "Food Fish Guide or Game Fish Guide license number we can verify with WDFW (https://wdfw.wa.gov/licenses/commercial/guide). Required unless providing a USCG credential below."
+      description: "Food Fish Guide or Game Fish Guide license number we can verify with WDFW (https://wdfw.wa.gov/fishing/commercial/charters-guides). Required unless providing a USCG credential below."
       placeholder: e.g. WDFW Food Fish Guide #...
     validations:
       required: false

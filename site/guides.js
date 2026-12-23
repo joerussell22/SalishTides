@@ -7,7 +7,7 @@
 
   var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   var DEFAULT_SUBMIT_URL = "https://github.com/joerussell22/SalishTides/issues/new?template=guide-listing.yml";
-  var DEFAULT_WDFW_URL = "https://wdfw.wa.gov/licenses/commercial/guide";
+  var DEFAULT_WDFW_URL = "https://wdfw.wa.gov/fishing/commercial/charters-guides";
   var DEFAULT_USCG_URL = "https://homeport.uscg.mil/missions/merchant-mariners/merchant-mariner-credential-verification";
 
   function esc(s) {
