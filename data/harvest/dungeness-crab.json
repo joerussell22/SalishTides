@@ -8,15 +8,15 @@
   "one_line": "Puget Sound's prized hard-shell crab; drop weighted pots or rings over sandy mud and eelgrass edges.",
   "when": [
     {
-      "text": "Puget Sound Dungeness crab seasons are split into managed summer and fall/winter fisheries, and open days of the week vary by marine area. Check WDFW crab seasons and emergency rules before setting gear.",
+      "text": "Puget Sound Dungeness crab seasons are split into managed summer and winter fisheries, and open days of the week vary by marine area. Check WDFW crab seasons and emergency rules before setting gear.",
       "source": 1
     },
     {
       "text": "Some Puget Sound areas stay closed for conservation in certain seasons, and openings can close early if harvest shares are met or crabs are soft-shelled. Verify your specific marine area on WDFW's website every trip.",
-      "source": 2
+      "source": 1
     },
     {
-      "text": "Do not state or assume prior-year dates, open days, size minimums, or bag limits still apply; verify current rules and Catch Record Card reporting deadlines with WDFW before heading out.",
+      "text": "Do not assume prior-year dates, open days, size minimums, or bag limits still apply; verify current rules and Puget Sound Catch Record Card reporting deadlines with WDFW before heading out.",
       "source": 4
     },
     {
@@ -30,7 +30,7 @@
       "marine_area": "7",
       "lat": null,
       "lon": null,
-      "text": "WDFW notes Dungeness crab are most abundant north of Seattle; check the Marine Area 7 seasonal page for sub-area openings around Bellingham Bay and the islands.",
+      "text": "WDFW notes Dungeness crab are most abundant north of Seattle and prefer sandy or muddy substrates near eelgrass beds; check WDFW's Marine Area 7 crab page for current sub-area openings.",
       "source": 5
     },
     {
@@ -38,39 +38,39 @@
       "marine_area": "8-1",
       "lat": null,
       "lon": null,
-      "text": "Major North Puget Sound crabbing basin managed separately by WDFW; watch strong currents near Deception Pass and verify open dates before dropping pots.",
+      "text": "WDFW Marine Area 8-1 crab management area; check WDFW for current seasonal openings, open days, and emergency rules before setting gear.",
       "source": 1
     },
     {
-      "place": "Port Susan, Port Gardner, and Everett",
+      "place": "Port Susan and Everett",
       "marine_area": "8-2",
       "lat": null,
       "lon": null,
-      "text": "Sandy and muddy shelves off Everett and Port Susan are classic Dungeness habitat near eelgrass beds; confirm current Marine Area 8-2 status with WDFW.",
+      "text": "WDFW Marine Area 8-2 crab management area; check WDFW's Marine Area 8-2 page for current seasonal openings and closures before dropping pots.",
       "source": 6
     },
     {
-      "place": "Admiralty Inlet, Port Townsend, and Whidbey shorelines",
+      "place": "Admiralty Inlet",
       "marine_area": "9",
       "lat": null,
       "lon": null,
-      "text": "Productive sandy shelves along Admiralty Inlet and Port Ludlow/Port Gamble approaches; verify Marine Area 9 open days and beware heavy tidal currents.",
+      "text": "WDFW Marine Area 9 crab management area; check WDFW for current seasonal openings, days open, and emergency rules.",
       "source": 1
     },
     {
-      "place": "Seattle-Bremerton waterfronts and bays",
+      "place": "Seattle-Bremerton",
       "marine_area": "10",
       "lat": null,
       "lon": null,
-      "text": "Accessible central Sound crabbing around Shilshole, Elliott Bay approaches, and Kitsap bays; stay well clear of ferry and commercial shipping lanes.",
-      "source": 2
+      "text": "WDFW Marine Area 10 crab management area; check WDFW for seasonal openings or conservation closures before setting gear.",
+      "source": 1
     },
     {
       "place": "Tacoma-Vashon Island",
       "marine_area": "11",
       "lat": null,
       "lon": null,
-      "text": "Central-south Sound bays around Vashon and Commencement Bay; check WDFW for open days and conservation updates before setting pots.",
+      "text": "WDFW Marine Area 11 crab management area; check WDFW for seasonal status and conservation closures before setting gear.",
       "source": 1
     },
     {
@@ -78,15 +78,15 @@
       "marine_area": "12",
       "lat": null,
       "lon": null,
-      "text": "WDFW highlights Hood Canal as a productive Dungeness region, managed in separate north and south sub-areas with distinct seasonal schedules.",
+      "text": "WDFW highlights Hood Canal as one of the areas where Dungeness crab are most abundant; check WDFW for separate north and south Ayock Point seasonal rules.",
       "source": 5
     },
     {
-      "place": "Public piers (Edmonds, Des Moines, and other Puget Sound piers)",
+      "place": "Public fishing piers",
       "marine_area": null,
       "lat": null,
       "lon": null,
-      "text": "WDFW notes piers can be crowded and offer more limited Dungeness opportunity than boats, though ring nets and castable snares are popular shore options where open.",
+      "text": "WDFW notes piers are often crowded and offer more limited Dungeness opportunity than boats; check WDFW's public fishing piers directory and local marine area crab rules.",
       "source": 2
     }
   ],
@@ -94,25 +94,31 @@
     {
       "name": "Boat crab potting",
       "beginner": true,
-      "text": "WDFW notes boating is the preferred way to reach productive sandy or muddy flats and eelgrass edges. Drop weighted pots outside ferry and shipping lanes, mark drops on GPS, and sort catch gently at the boat.",
+      "text": "WDFW notes boating is the preferred way to reach productive crab waters in Puget Sound. Drop weighted pots outside ferry and shipping lanes, mark drops on GPS, and sort catch gently at the boat.",
       "source": 2
     },
     {
       "name": "Ring nets and star traps",
       "beginner": true,
-      "text": "Open-style gear that lies flat on the bottom until lifted, allowing crabs to enter and exit freely. Pull steadily every 20-30 minutes from a pier or small boat so crabs stay in the net.",
+      "text": "WDFW requires all parts of ring nets and star traps to lie flat on the sea bottom and not restrict free movement of crab until lifted.",
       "source": 3
     },
     {
-      "name": "Wading, dip netting, and snare casting",
+      "name": "Ring-net soak timing and even retrieval",
       "beginner": true,
-      "text": "WDFW allows harvesting crab by hand while wading or diving, with a dip net or dip rake, or with castable crab snares on a fishing rod. Methods that pierce the shell or use chemicals are illegal.",
-      "source": 2
+      "text": "Riptidefish's Puget Sound crab rigging guide recommends soaking crab rings for about 20 to 45 minutes in shallow water and pulling them up evenly so crabs do not crawl out the edge.",
+      "source": 10
     },
     {
-      "name": "Soak timing around slack tides",
+      "name": "Snares, wading, dip nets, and hand harvest",
       "beginner": true,
-      "text": "Angler consensus: setting and pulling pots around slower tidal exchanges reduces pot drag, makes buoys easier to spot, and produces cleaner soaks than fighting peak tidal rips.",
+      "text": "WDFW allows harvesting crab using pots, traps — including rings, snares, and nets — by hand, or with a dipnet; hand-operated instruments may not penetrate the shell.",
+      "source": 1
+    },
+    {
+      "name": "Timing sets for mild tidal currents",
+      "beginner": true,
+      "text": "Riptidefish's Puget Sound crabbing guide notes crabbing is best during mild tidal currents rather than strong tidal exchanges.",
       "source": 9
     }
   ],
@@ -155,8 +161,8 @@
       "source": 7
     },
     {
-      "topic": "Clean crab viscera and chill catch",
-      "text": "Keep harvested crab chilled and cook thoroughly to at least 145 F internal temperature; avoid eating crab viscera ('crab butter') where biotoxins can concentrate, and follow all DOH advisories.",
+      "topic": "Chill promptly and cook thoroughly",
+      "text": "Keep harvested shellfish chilled and cook thoroughly to an internal temperature of at least 145 F for 15 seconds per WA DOH food safety guidance.",
       "source": 8
     },
     {
@@ -260,9 +266,16 @@
     },
     {
       "n": 9,
-      "title": "r/FishingWashington Puget Sound Crabbing Community Discussions",
-      "url": "https://www.reddit.com/r/FishingWashington/",
-      "kind": "forum",
+      "title": "Riptidefish: The Ultimate Puget Sound Dungeness Crabbing Guide",
+      "url": "https://riptidefish.com/puget-sound-dungeness-crabbing/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "Riptidefish: Rigging and Setup for Dungeness Crab",
+      "url": "https://riptidefish.com/crabbing-rigging-setup/",
+      "kind": "guide",
       "as_of": "2026-12-23"
     }
   ]

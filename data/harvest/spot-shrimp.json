@@ -8,20 +8,20 @@
   "one_line": "Puget Sound's largest prawn; set heavy weighted pots deep along steep dropoffs during brief WDFW openers.",
   "when": [
     {
-      "text": "Puget Sound spot shrimp openings are tightly managed, often lasting only a few hours or selected days in spring and early summer, and some marine areas remain closed in low-abundance years. Check WDFW's marine area shrimp page before planning a trip.",
-      "source": 2
+      "text": "Puget Sound spot shrimp seasons are tightly managed and hours vary by area, from a few hours (such as Hood Canal) to all day; some marine areas remain closed in low-abundance years. Check the WDFW shrimp area page before planning a trip.",
+      "source": 1
     },
     {
       "text": "Additional openers may be added or scheduled days cancelled mid-season if harvest quotas are reached; verify exact open dates, hours, depth caps, and daily limits on WDFW emergency rules right before launching.",
-      "source": 2
+      "source": 1
     },
     {
       "text": "Later non-spot shrimp fisheries (coonstripe and pink shrimp only) may open in selected areas with maximum depth limits and immediate spot-shrimp release rules; check WDFW for area-specific rules.",
-      "source": 2
+      "source": 1
     },
     {
       "text": "All shellfish gear must be removed from the water by the end of each open period or within WDFW's sunset window; check the specific marine area's gear-pull cutoff time.",
-      "source": 2
+      "source": 1
     }
   ],
   "where": [
@@ -30,7 +30,7 @@
       "marine_area": "12",
       "lat": null,
       "lon": null,
-      "text": "WDFW identifies Hood Canal as one of Puget Sound's primary spot shrimp waters; openers are typically restricted to short daytime windows and boat launches fill early.",
+      "text": "WDFW identifies Hood Canal as one of Puget Sound's primary spot shrimp waters; check Marine Area 12's WDFW tab for current opener windows and boat launch access.",
       "source": 1
     },
     {
@@ -39,7 +39,7 @@
       "lat": null,
       "lon": null,
       "text": "WDFW manages Marine Area 7 in separate sub-areas (Iceberg Point/Salmon Bank, northern Rosario Strait/Sucia/Matia, and San Juan/Spieden Channels) with distinct opener schedules.",
-      "source": 2
+      "source": 1
     },
     {
       "place": "Eastern Strait of Juan de Fuca and Discovery Bay Shrimp District",
@@ -47,7 +47,7 @@
       "lat": null,
       "lon": null,
       "text": "Managed separately inside and outside the Discovery Bay Shrimp District (bounded by McCurdy Point, Protection Island, and Rocky Point); verify sub-area rules before dropping pots.",
-      "source": 2
+      "source": 1
     },
     {
       "place": "Saratoga Passage, Port Susan, Port Gardner, and Everett",
@@ -55,7 +55,7 @@
       "lat": null,
       "lon": null,
       "text": "Northern Puget Sound channels that have experienced conservation closures for spot shrimp in low-abundance years; check WDFW for current spot and non-spot shrimp status.",
-      "source": 2
+      "source": 1
     },
     {
       "place": "Admiralty Inlet, Elliott Bay, Tacoma-Vashon, and South Sound",
@@ -63,81 +63,87 @@
       "lat": null,
       "lon": null,
       "text": "Central and South Sound basins are closely managed and can be closed for spot shrimp depending on annual stock assessments; verify WDFW marine area status before going.",
-      "source": 2
+      "source": 1
     }
   ],
   "methods": [
     {
       "name": "Deep-water weighted shrimp potting",
       "beginner": false,
-      "text": "Angler consensus: target steep underwater shelves, canyons, and rocky-mud transitions roughly 200 to 350 feet deep, adjusting depth until pots come up full of spot prawns rather than smaller shrimp.",
-      "source": 7
+      "text": "Riptidefish's Puget Sound spot shrimp guide notes spot shrimp concentrate on steep underwater ledges and gradients at 200 to 350 feet, shifting depth with light conditions.",
+      "source": 6
     },
     {
-      "name": "Timed short soaks and boat-deck sorting",
+      "name": "Soak timing and staggered depths",
       "beginner": true,
-      "text": "Angler consensus: soak pots 45 to 90 minutes, haul with a mechanical pot puller, keep each harvester's catch in a separate named container as required by WDFW, and ice tails immediately.",
-      "source": 7
+      "text": "Riptidefish recommends soaking shrimp pots about one to two hours, staggering initial pot depths to locate schools, and aiming for two sets of pulls during four-hour openers.",
+      "source": 6
+    },
+    {
+      "name": "Separate catch containers onboard",
+      "beginner": true,
+      "text": "WDFW requires every harvester to keep their catch in a separate container, either in their possession or identified with their name.",
+      "source": 1
     },
     {
       "name": "Handling spot vs. non-spot catch",
       "beginner": true,
       "text": "WDFW allows removing and discarding heads in the field only if retaining spot shrimp exclusively; if retaining any other shrimp species, heads must be kept until ashore. Check WDFW's shrimp ID guide.",
-      "source": 4
+      "source": 3
     }
   ],
   "gear": [
     {
       "item": "Legal shrimp pot (perimeter, height, tunnels, mesh)",
       "text": "WDFW requires shrimp pots not to exceed 10 feet in perimeter and 18 inches in height, with side-only tunnels totaling no more than half the bottom perimeter, no liners, and 1-inch minimum mesh (7/8-inch square peg or 1-3/4 inch flexible stretch) during spot shrimp seasons.",
-      "source": 3
+      "source": 2
     },
     {
       "item": "Solid yellow marked buoy and weighted sinking mainline",
-      "text": "Every shrimp pot must have its own durable yellow buoy permanently marked with one harvester's full name and permanent address, plus weighted or leaded sinking line (commonly 400 feet or more for deep drops).",
-      "source": 3
+      "text": "Every shrimp pot must have its own durable yellow buoy permanently marked with one harvester's full name and permanent address, plus sinking or weighted line so rope never floats on the surface.",
+      "source": 2
     },
     {
-      "item": "Heavy pot ballast and pot puller",
-      "text": "WDFW advises weighting pots heavily and using enough extra line scope for local depth and currents; angler consensus favors 25 to 35 pounds total pot weight and an electric or hydraulic pot puller for deep hauls.",
-      "source": 7
+      "item": "Pot weighting and extra line scope",
+      "text": "WDFW gear-loss guidance advises properly weighting all shellfish pots (many store-bought pots are sold without weights), attaching buoys flat-side up, and rigging adequate extra line length for local depth and strong tidal currents.",
+      "source": 2
     },
     {
       "item": "Biodegradable rot cord",
       "text": "All shrimp pots must have untreated 100% natural fiber rot cord (cotton, hemp, jute, or sisal, thread size 120 or smaller) securing the lid latch, lid loops, or a 3x5 inch escape panel.",
-      "source": 3
+      "source": 2
     },
     {
       "item": "Separate named catch containers",
       "text": "WDFW requires every shrimper onboard to maintain a separate container for their catch, either in their immediate possession or labeled with their name.",
-      "source": 2
+      "source": 1
     }
   ],
   "safety": [
     {
       "topic": "Deep-water pot drift, under-buoyed gear, and strong currents",
-      "text": "Deep shrimp pots set in strong tidal currents can walk into deeper trenches and pull buoys underwater. Weight pots heavily, carry ample line scope, use high-buoyancy yellow floats, and avoid shipping and ferry lanes.",
-      "source": 3
-    },
-    {
-      "topic": "Pot-puller load and small-boat stability",
-      "text": "Hauling heavy deep-water pots over one gunwale in wind chop or current can destabilize small boats. Keep weight centered, watch for snagged pots pulling the bow or stern down, and carry a sharp knife to cut a fouled line in an emergency.",
-      "source": 5
-    },
-    {
-      "topic": "Biotoxin vs. shellfish safety check",
-      "text": "WDFW and WA DOH note that spot shrimp are not a marine biotoxin risk even when bivalve biotoxin closures are active in Hood Canal; still check the WA DOH Shellfish Safety Map (https://fortress.wa.gov/doh/biotoxin/biotoxin.html) if harvesting any clams, oysters, or crabs on the same trip.",
+      "text": "WDFW warns shellfish pots can be lost when placed too deep, moved by wind, currents, or waves, or entangled with kelp or vessels. Weight pots properly, carry ample line scope, and stay out of shipping and ferry lanes.",
       "source": 2
     },
     {
+      "topic": "Derelict gear entanglement and vessel safety",
+      "text": "WDFW warns derelict shellfish gear can damage boat propellers and rudders, entangle divers, and endanger crews with vessel capsizing; stay clear of fouled derelict gear and never attempt unsafe salvage.",
+      "source": 4
+    },
+    {
+      "topic": "Biotoxin vs. shellfish safety check",
+      "text": "WDFW notes that spot prawns are not a biotoxin risk per WA DOH even when bivalve biotoxin closures are active in Hood Canal; still check the WA DOH Shellfish Safety Map (https://fortress.wa.gov/doh/biotoxin/biotoxin.html) if harvesting any clams, oysters, or crabs on the same trip.",
+      "source": 1
+    },
+    {
       "topic": "Chill shrimp immediately and cook thoroughly",
-      "text": "Keep shrimp cold on ice immediately after hauling to prevent spoilage and Vibrio growth, and cook shellfish thoroughly to 145 F internal temperature per WA DOH food safety guidance.",
-      "source": 6
+      "text": "Keep shrimp cold after harvesting to prevent bacterial growth and cook shellfish thoroughly to at least 145 F for 15 seconds per WA DOH food safety guidance.",
+      "source": 5
     },
     {
       "topic": "Lost gear reporting and Hood Canal salvage permit",
       "text": "Report lost shrimp pots via WDFW's no-fault lost-gear tool. WDFW notes you must not attempt to salvage lost shellfish gear in Hood Canal without first getting a permit from WDFW Enforcement.",
-      "source": 3
+      "source": 2
     }
   ],
   "rules_links": [
@@ -169,51 +175,44 @@
   "sources": [
     {
       "n": 1,
-      "title": "WDFW Recreational Shrimp Fishing",
-      "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/shrimp",
-      "kind": "agency",
-      "as_of": "2026-12-23"
-    },
-    {
-      "n": 2,
       "title": "WDFW Recreational Shrimp Fishing Regulations by Marine Area",
       "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/shrimp/areas",
       "kind": "agency",
       "as_of": "2026-12-23"
     },
     {
-      "n": 3,
+      "n": 2,
       "title": "WDFW Statewide Shellfish Gear Rules",
       "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/gear-rules",
       "kind": "agency",
       "as_of": "2026-12-23"
     },
     {
-      "n": 4,
+      "n": 3,
       "title": "WDFW Spot Shrimp (Pandalus platyceros)",
       "url": "https://wdfw.wa.gov/species-habitats/species/pandalus-platyceros",
       "kind": "agency",
       "as_of": "2026-12-23"
     },
     {
-      "n": 5,
+      "n": 4,
       "title": "WDFW Derelict Fishing Gear Removal and Safety",
       "url": "https://wdfw.wa.gov/species-habitats/habitat-recovery/derelict-gear",
       "kind": "agency",
       "as_of": "2026-12-23"
     },
     {
-      "n": 6,
+      "n": 5,
       "title": "WA DOH Shellfish Handling, Storing, and Cooking",
       "url": "https://doh.wa.gov/community-and-environment/shellfish/recreational-shellfish/illness-prevention/handle-store-and-cook",
       "kind": "agency",
       "as_of": "2026-12-23"
     },
     {
-      "n": 7,
-      "title": "r/FishingWashington Puget Sound Spot Shrimp Community Discussions",
-      "url": "https://www.reddit.com/r/FishingWashington/",
-      "kind": "forum",
+      "n": 6,
+      "title": "Riptidefish: Puget Sound Spot Shrimp Guide",
+      "url": "https://riptidefish.com/puget-sound-spot-shrimp/",
+      "kind": "guide",
       "as_of": "2026-12-23"
     }
   ]

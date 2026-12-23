@@ -9,11 +9,11 @@
   "one_line": "Beginner-friendly night pier jigging under lights during fall and winter Puget Sound squid migrations.",
   "when": [
     {
-      "text": "WDFW notes market squid generally move southward through Washington waters: Neah Bay in late spring, Port Angeles in summer, Edmonds starting around early fall, then Seattle/Elliott Bay, Des Moines, Tacoma, and South Sound through late fall and winter.",
+      "text": "WDFW notes market squid generally move southward through Washington waters: Neah Bay in late May, Port Angeles in summer, Edmonds starting around September, then Seattle/Elliott Bay, Des Moines, Tacoma, and South Sound through late fall and winter.",
       "source": 1
     },
     {
-      "text": "Check WDFW shellfishing regulations and emergency rules for current squid limits, license requirements, gear limits, and marine preserve or conservation area closures before fishing.",
+      "text": "A Shellfish/Seaweed or Combination license is required for squid; check WDFW shellfishing regulations and emergency rules for current limits, gear rules, and marine preserve or conservation area closures before fishing.",
       "source": 2
     },
     {
@@ -25,143 +25,151 @@
     {
       "place": "Edmonds Pier",
       "marine_area": "9",
-      "lat": 47.81004,
-      "lon": -122.386789,
-      "text": "WDFW-listed squid pier with overhead lights, rain cover, railings, restrooms, and fish cleaning station; tall pole lights shine far out, so WDFW notes many successful anglers cast a single jig out to the light edge.",
+      "lat": 47.811149,
+      "lon": -122.388825,
+      "text": "Public fishing pier in Snohomish County listed on WDFW's squid guide; coordinates from WDFW Public Fishing Piers GIS (MajorFishingArea/MapServer/1). Check WDFW for pier amenities and hours.",
       "source": 3
     },
     {
-      "place": "Seacrest Park Pier (West Seattle)",
+      "place": "Seacrest Park Pier",
       "marine_area": "10",
-      "lat": 47.589171,
-      "lon": -122.380561,
-      "text": "WDFW-listed squid pier on Elliott Bay with lights, railings, restrooms, and adjacent tackle/food; squid typically arrive here after the Edmonds waterfront.",
-      "source": 4
+      "lat": 47.589526,
+      "lon": -122.380432,
+      "text": "Public fishing pier in King County on Elliott Bay listed on WDFW's squid guide; coordinates from WDFW Public Fishing Piers GIS (MajorFishingArea/MapServer/1).",
+      "source": 3
     },
     {
       "place": "Des Moines Marina Pier",
       "marine_area": "11",
-      "lat": 47.402475,
-      "lon": -122.330213,
-      "text": "WDFW-listed squid pier with lights, railings, restrooms, and fish cleaning station; note WDFW lists the parking lot closed 10 p.m. to 5 a.m.",
-      "source": 5
+      "lat": 47.40233,
+      "lon": -122.331306,
+      "text": "Public fishing pier in King County listed on WDFW's squid guide; coordinates from WDFW Public Fishing Piers GIS (MajorFishingArea/MapServer/1). Verify local pier and parking hours.",
+      "source": 3
     },
     {
-      "place": "Les Davis Pier (Tacoma Ruston Way)",
+      "place": "Les Davis Pier",
       "marine_area": "11",
-      "lat": 47.282814,
-      "lon": -122.482206,
-      "text": "Open 24-hour WDFW-listed squid pier with overhead lights, rain cover, railings, and cleaning station; prime late-fall and winter South-Central Sound stop.",
-      "source": 6
+      "lat": 47.282886,
+      "lon": -122.481959,
+      "text": "Public fishing pier in Pierce County along Tacoma's Ruston Way listed on WDFW's squid guide; coordinates from WDFW Public Fishing Piers GIS (MajorFishingArea/MapServer/1).",
+      "source": 3
     },
     {
-      "place": "Everett 10th Street Marine Park Pier",
+      "place": "Everett - 10th Street Marine Park Pier",
       "marine_area": "8-2",
-      "lat": 48.004042,
-      "lon": -122.221511,
-      "text": "Public pier listed on WDFW's squid page serving Snohomish/Everett waterfront squidders.",
-      "source": 7
+      "lat": 48.004539,
+      "lon": -122.222986,
+      "text": "Public fishing pier in Snohomish County listed on WDFW's squid guide; coordinates from WDFW Public Fishing Piers GIS (MajorFishingArea/MapServer/1).",
+      "source": 3
     },
     {
       "place": "Waterman Point Pier (Sinclair Inlet)",
       "marine_area": "10",
-      "lat": 47.573087,
-      "lon": -122.581165,
-      "text": "Kitsap-side public pier listed on WDFW's squid fishing page; verify pier lighting and bring a portable lantern if fishing dark sections.",
-      "source": 8
+      "lat": 47.573083,
+      "lon": -122.581208,
+      "text": "Public fishing pier in Kitsap County listed on WDFW's squid guide; coordinates from WDFW Public Fishing Piers GIS (MajorFishingArea/MapServer/1).",
+      "source": 3
     },
     {
-      "place": "Port Townsend Union Wharf",
+      "place": "Port Townsend - Union Wharf",
       "marine_area": "9",
-      "lat": 48.114052,
-      "lon": -122.756149,
-      "text": "North Admiralty Inlet public pier listed on WDFW's squid page.",
-      "source": 9
+      "lat": 48.114049,
+      "lon": -122.756211,
+      "text": "Public fishing pier in Jefferson County listed on WDFW's squid guide; coordinates from WDFW Public Fishing Piers GIS (MajorFishingArea/MapServer/1).",
+      "source": 3
     },
     {
       "place": "Port Angeles City Pier",
       "marine_area": "6",
-      "lat": 48.119954,
-      "lon": -123.429527,
-      "text": "Strait of Juan de Fuca public pier where WDFW notes squid typically show up earlier in summer before moving into Puget Sound.",
-      "source": 10
+      "lat": 48.120842,
+      "lon": -123.428545,
+      "text": "Public fishing pier in Clallam County listed on WDFW's squid guide; coordinates from WDFW Public Fishing Piers GIS (MajorFishingArea/MapServer/1).",
+      "source": 3
     },
     {
-      "place": "Indianola Pier and Illahee State Park Pier",
+      "place": "Indianola Pier",
       "marine_area": "10",
-      "lat": 47.747499,
-      "lon": -122.525751,
-      "text": "Additional Kitsap public piers linked from WDFW's squid guide (coordinates shown are Indianola Pier; check WDFW pier pages for hours and access).",
-      "source": 11
+      "lat": 47.746652,
+      "lon": -122.525833,
+      "text": "Public fishing pier in Kitsap County listed on WDFW's squid guide; coordinates from WDFW Public Fishing Piers GIS (MajorFishingArea/MapServer/1).",
+      "source": 3
+    },
+    {
+      "place": "Illahee State Park Pier",
+      "marine_area": "10",
+      "lat": 47.59956,
+      "lon": -122.595669,
+      "text": "Public fishing pier in Kitsap County listed on WDFW's squid guide; coordinates from WDFW Public Fishing Piers GIS (MajorFishingArea/MapServer/1).",
+      "source": 3
     }
   ],
   "methods": [
     {
       "name": "Single-jig cast and retrieve",
       "beginner": true,
-      "text": "WDFW notes a single weighted squid jig works best on tall-lit piers like Edmonds: cast out toward the shadow line where light meets dark water, let it sink to the school's depth, and work back with steady snaps or jigs.",
+      "text": "WDFW notes a single squid lure works best on tall-lit piers like Edmonds: cast out toward the lighted edge, let it sink to the school's depth, and retrieve with steady jerks or jigs.",
       "source": 1
     },
     {
       "name": "Multi-jig dropper rig (vertical jigging)",
       "beginner": true,
-      "text": "WDFW describes tying multiple luminous jigs (within WDFW's legal lure count) on 4-inch dropper loops spaced about 16 inches apart above a 1-ounce bottom weight to test colors and depths just off bottom.",
+      "text": "WDFW describes rigging multiple luminous lures (within WDFW's legal lure count) on 4-inch dropper lines spaced 16 inches apart above a 1-ounce bottom weight to test colors and depths just off bottom.",
       "source": 1
     },
     {
       "name": "Steady tension on the lift",
       "beginner": true,
-      "text": "Squid wrap tentacles around the jig rather than biting. WDFW advises jerking upward at any subtle weight change and keeping smooth, continuous upward tension because barbless prongs drop squid on slack line.",
+      "text": "Squid wrap tentacles around the lure rather than biting. WDFW advises jerking upward at any subtle change in gear feel and keeping smooth, continuous upward motion because barbless prongs drop squid on slack line.",
       "source": 1
     },
     {
-      "name": "Working the shadow line and school depth",
+      "name": "Nighttime flood tides and shadow lines",
       "beginner": true,
-      "text": "Angler consensus: count your jig down by seconds to track exact school depth, keep jigs moving along the dark-to-light fringe, and recharge glow jigs with a UV flashlight between drops.",
-      "source": 13
+      "text": "The Outdoor Line reports nighttime flood tides are usually the most productive window as squid lurk in the dark, shadowy edges of lighted pier water and dart into the light to feed.",
+      "source": 5
     }
   ],
   "gear": [
     {
-      "item": "Light, sensitive spinning rod and 6-10 lb line",
-      "text": "WDFW recommends a 'light and long' sensitive rod that telegraphs subtle hits; while 6 to 20 lb line works, lighter line gives better sensitivity and sink rate in pier currents.",
+      "item": "Light, sensitive rod and light line",
+      "text": "WDFW recommends a 'light and long' sensitive rod that telegraphs slight changes; anglers use 6 to 20 pound line, with lighter line giving better chances of feeling subtle hits.",
       "source": 1
     },
     {
       "item": "Luminous or reflective squid jigs (2 to 4 inches)",
-      "text": "Barbless pronged squid lures in translucent/glow colors (pink, green, orange, blue, white, clear); carry 1-ounce weights if using unweighted floating jigs or casting in current. Check WDFW for maximum lures per line.",
+      "text": "Barbless pronged squid lures in tinted, semitransparent luminous plastic (blue, pink, green, red, orange, amber, or clear); carry 1-ounce lead weights if using unweighted lures. Check WDFW for legal lure limits.",
       "source": 1
     },
     {
-      "item": "Portable light or lantern and UV torch",
-      "text": "WDFW recommends a camping lantern or strong light for unlit piers to draw baitfish and squid; check local pier rules regarding generators or light stands.",
+      "item": "Camping lantern or large flashlight",
+      "text": "WDFW recommends bringing a camping lantern or large flashlight for unlit piers to draw squid into lighted water; respect pier owners' rules and policies.",
       "source": 1
     },
     {
-      "item": "Separate bucket per harvester and ice",
-      "text": "WDFW requires a separate container for each harvester. Tilt hooked squid head-down over the bucket to let them slide off barbless prongs while avoiding ink spray, then chill promptly.",
+      "item": "Separate container per harvester",
+      "text": "WDFW requires a separate container for each harvester; chill landed squid promptly after fishing.",
       "source": 1
     }
   ],
   "safety": [
     {
-      "topic": "Night pier footing, cold rain, and railing rules",
-      "text": "Peak Puget Sound squidding happens on dark, wet fall and winter nights. Wear warm waterproof layers and non-slip footwear, respect pier-owner closing hours and railing policies, and watch for slick ink on planks.",
+      "topic": "Night pier access, weather, and owner policies",
+      "text": "Peak Puget Sound squidding happens after dark in fall and winter rain; respect pier owners' and managers' closing hours, railing rules, and private property policies.",
       "source": 1
     },
     {
       "topic": "WA DOH Shellfish Safety Map and food safety",
-      "text": "Check the WA DOH Shellfish Safety Map (https://fortress.wa.gov/doh/biotoxin/biotoxin.html) for area advisories, keep squid cold on ice immediately after landing, and follow WA DOH safe handling and cooking practices.",
-      "source": 12
+      "text": "Check the WA DOH Shellfish Safety Map (https://fortress.wa.gov/doh/biotoxin/biotoxin.html) for area advisories, keep squid chilled after harvest, and cook thoroughly to at least 145 F for 15 seconds per WA DOH guidance.",
+      "source": 4
     },
     {
-      "topic": "Crowded pier etiquette and barbless jig safety",
-      "text": "Angler consensus: on crowded lighted piers, cast straight out with the prevailing current to avoid crossing neighbors' lines, and watch sharp multi-needle jig crowns behind you when casting.",
-      "source": 13
+      "topic": "Ink spray and sharp jig prongs on crowded piers",
+      "text": "The Outdoor Line notes Puget Sound piers attract heavy nighttime crowds and landed squid squirt dark ink; watch sharp upward-slanting jig prongs around nearby anglers and point squid away from faces and clothing.",
+      "source": 6
     },
     {
-      "topic": "Incidental octopus and marine preserves",
-      "text": "WDFW notes marine preserves and conservation areas may be closed to squid fishing and incidental octopus retention has strict species and daily rules—verify current WDFW regulations before keeping anything.",
+      "topic": "Marine preserves and incidental octopus rules",
+      "text": "WDFW notes some marine preserves and conservation areas are closed to squid fishing and incidental octopus retention is strictly regulated—verify current WDFW regulations before keeping anything.",
       "source": 1
     }
   ],
@@ -204,79 +212,30 @@
     },
     {
       "n": 3,
-      "title": "WDFW Edmonds Pier",
-      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/edmonds-pier",
+      "title": "WDFW Public Fishing Piers GIS (MajorFishingArea/MapServer/1)",
+      "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_Projects/MajorFishingArea/MapServer/1",
       "kind": "agency",
       "as_of": "2026-12-23"
     },
     {
       "n": 4,
-      "title": "WDFW Seacrest Park Pier",
-      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/seacrest-park-pier",
-      "kind": "agency",
-      "as_of": "2026-12-23"
-    },
-    {
-      "n": 5,
-      "title": "WDFW Des Moines Marina Pier",
-      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/des-moines-marina-pier",
-      "kind": "agency",
-      "as_of": "2026-12-23"
-    },
-    {
-      "n": 6,
-      "title": "WDFW Les Davis Pier",
-      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/les-davis-pier",
-      "kind": "agency",
-      "as_of": "2026-12-23"
-    },
-    {
-      "n": 7,
-      "title": "WDFW Everett 10th Street Marine Park Pier",
-      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/everett-10th-street-marine-park-pier",
-      "kind": "agency",
-      "as_of": "2026-12-23"
-    },
-    {
-      "n": 8,
-      "title": "WDFW Waterman Point Pier (Sinclair Inlet)",
-      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/waterman-point-pier-sinclair-inlet",
-      "kind": "agency",
-      "as_of": "2026-12-23"
-    },
-    {
-      "n": 9,
-      "title": "WDFW Port Townsend Union Wharf",
-      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/port-townsend-union-wharf",
-      "kind": "agency",
-      "as_of": "2026-12-23"
-    },
-    {
-      "n": 10,
-      "title": "WDFW Port Angeles City Pier",
-      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/port-angeles-city-pier",
-      "kind": "agency",
-      "as_of": "2026-12-23"
-    },
-    {
-      "n": 11,
-      "title": "WDFW Indianola Pier",
-      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/indianola-pier",
-      "kind": "agency",
-      "as_of": "2026-12-23"
-    },
-    {
-      "n": 12,
       "title": "WA DOH Shellfish Handling, Storing, and Cooking",
       "url": "https://doh.wa.gov/community-and-environment/shellfish/recreational-shellfish/illness-prevention/handle-store-and-cook",
       "kind": "agency",
       "as_of": "2026-12-23"
     },
     {
-      "n": 13,
-      "title": "r/FishingWashington Puget Sound Squid Jigging Discussions",
-      "url": "https://www.reddit.com/r/FishingWashington/",
-      "kind": "forum",
+      "n": 5,
+      "title": "The Outdoor Line: Squid jigging around Puget Sound picks up for pier and boat anglers",
+      "url": "https://theoutdoorline.com/squid-jigging-around-puget-sound-finally-picks-up-for-pier-and-boat-anglers-plus-several-other-worthwhile-fishing-adventures/",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "The Outdoor Line: Doing the jig around Puget Sound for squid",
+      "url": "https://theoutdoorline.com/time-to-kick-up-your-feet-doing-the-jig-around-puget-sound-and-reel-in-a-bucket-of-squid/",
+      "kind": "magazine",
       "as_of": "2026-12-23"
     }
   ]

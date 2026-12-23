@@ -19,8 +19,8 @@
       "source": 1
     },
     {
-      "text": "Plan around minus tides: arrive as the tide recedes so you can harvest exposed clam beds and oyster zones quickly, especially in warm weather when Vibrio risk rises.",
-      "source": 4
+      "text": "Plan around minus tides: harvest as soon as possible with the receding tide so shellfish are freshly uncovered and never exposed to sun for more than one hour, especially in warm weather when Vibrio risk rises.",
+      "source": 3
     }
   ],
   "where": [
@@ -29,108 +29,108 @@
       "marine_area": "12",
       "lat": 47.68712,
       "lon": -122.89554,
-      "text": "Classic Hood Canal public tidelands (BIDN 270200) known for clams and Pacific oysters; check both WDFW beach season and WA DOH map for Hood Canal biotoxin status before digging.",
-      "source": 6
+      "text": "Public Hood Canal shellfish beach (BIDN 270200); coordinates from WA DOH Recreational Shellfish Beaches GIS. Check both WDFW beach season and WA DOH map for biotoxin status before digging.",
+      "source": 5
     },
     {
       "place": "Quilcene Bay Tidelands",
       "marine_area": "12",
       "lat": 47.81392,
       "lon": -122.86638,
-      "text": "Public Quilcene Bay shellfish beach (BIDN 270500) on northern Hood Canal; check WDFW beach boundaries and WA DOH status the same day.",
-      "source": 6
+      "text": "Public Quilcene Bay shellfish beach (BIDN 270500); coordinates from WA DOH Recreational Shellfish Beaches GIS. Check WDFW beach boundaries and WA DOH status the same day.",
+      "source": 5
     },
     {
       "place": "Point Whitney Tidelands",
       "marine_area": "12",
       "lat": 47.76054,
       "lon": -122.85257,
-      "text": "Public tidelands on Dabob/Quilcene Bay (BIDN 270170); check WDFW seasonal openings and WA DOH biotoxin/Vibrio advisories before harvesting.",
-      "source": 6
+      "text": "Public tidelands on Quilcene Bay (BIDN 270170); coordinates from WA DOH Recreational Shellfish Beaches GIS. Check WDFW seasonal openings and WA DOH biotoxin/Vibrio advisories before harvesting.",
+      "source": 5
     },
     {
       "place": "Seal Rock Campground Beach",
       "marine_area": "12",
       "lat": 47.70878,
       "lon": -122.88991,
-      "text": "Public Dabob Bay beach (BIDN 270210) on Hood Canal; verify WDFW season and WA DOH closure status before you go.",
-      "source": 6
+      "text": "Public Dabob Bay beach (BIDN 270210); coordinates from WA DOH Recreational Shellfish Beaches GIS. Verify WDFW season and WA DOH closure status before you go.",
+      "source": 5
     },
     {
       "place": "Potlatch State Park",
       "marine_area": "12",
       "lat": 47.35109,
       "lon": -123.1562,
-      "text": "Southern Hood Canal public shellfish beach (BIDN 270440); verify WDFW beach season and WA DOH biotoxin or pollution status same-day.",
-      "source": 6
+      "text": "Southern Hood Canal public shellfish beach (BIDN 270440); coordinates from WA DOH Recreational Shellfish Beaches GIS. Verify WDFW beach season and WA DOH biotoxin or pollution status same-day.",
+      "source": 5
     },
     {
       "place": "Belfair State Park",
       "marine_area": "12",
       "lat": 47.42887,
       "lon": -122.8775,
-      "text": "Hood Canal public tidelands (BIDN 270470) at the head of Lynch Cove; check WA DOH health status and WDFW seasons before harvesting.",
-      "source": 6
+      "text": "Hood Canal public tidelands (BIDN 270470); coordinates from WA DOH Recreational Shellfish Beaches GIS. Check WA DOH health status and WDFW seasons before harvesting.",
+      "source": 5
     },
     {
       "place": "Twanoh State Park",
       "marine_area": "12",
       "lat": 47.37887,
       "lon": -122.97106,
-      "text": "Public Hood Canal beach (BIDN 270460) classified Conditionally Open by WA DOH; always check same-day rainfall/pollution and biotoxin status on the DOH map.",
-      "source": 6
+      "text": "Public Hood Canal beach (BIDN 270460) classified Conditionally Open by WA DOH; coordinates from WA DOH Recreational Shellfish Beaches GIS. Always check same-day rainfall/pollution and biotoxin status on the DOH map.",
+      "source": 5
     },
     {
       "place": "Fort Flagler State Park (Kilisut Harbor)",
       "marine_area": "9",
       "lat": 48.09938,
       "lon": -122.71154,
-      "text": "Public beach on Marrowstone Island (BIDN 250260); check WDFW seasonal dates and WA DOH biotoxin status before digging.",
-      "source": 6
+      "text": "Public beach on Kilisut Harbor (BIDN 250260); coordinates from WA DOH Recreational Shellfish Beaches GIS. Check WDFW seasonal dates and WA DOH biotoxin status before digging.",
+      "source": 5
     },
     {
       "place": "Double Bluff County Park (Useless Bay, Whidbey Island)",
       "marine_area": "9",
       "lat": 47.97109,
       "lon": -122.52921,
-      "text": "Expansive sandy-gravel public beach (BIDN 260110) exposed on minus tides; confirm WDFW season and WA DOH status before digging.",
-      "source": 6
+      "text": "Public beach on Useless Bay (BIDN 260110); coordinates from WA DOH Recreational Shellfish Beaches GIS. Confirm WDFW season and WA DOH status before digging.",
+      "source": 5
     },
     {
       "place": "Penrose Point State Park (Carr Inlet)",
       "marine_area": "13",
       "lat": 47.25924,
       "lon": -122.74457,
-      "text": "South Puget Sound public beach (BIDN 280680) with both open and closed parcels; verify exact posted beach boundaries on the WDFW/DOH maps before harvesting.",
-      "source": 6
+      "text": "South Puget Sound public beach (BIDN 280680) with both open and closed parcels; coordinates from WA DOH Recreational Shellfish Beaches GIS. Verify exact posted beach boundaries on the WDFW/DOH maps before harvesting.",
+      "source": 5
     },
     {
       "place": "Birch Bay State Park",
       "marine_area": "7",
       "lat": 48.90632,
       "lon": -122.76727,
-      "text": "North Sound public beach (BIDN 200060) with broad low-tide flats; check WDFW season and WA DOH status the day you dig.",
-      "source": 6
+      "text": "North Sound public beach (BIDN 200060); coordinates from WA DOH Recreational Shellfish Beaches GIS. Check WDFW season and WA DOH status the day you dig.",
+      "source": 5
     }
   ],
   "methods": [
     {
       "name": "Raking and digging intertidal clams",
       "beginner": true,
-      "text": "Follow the receding tide onto gravel-sand beaches, dig gently to avoid breaking shells, keep every harvester's catch in a separate container, and refill every hole before leaving so juvenile clams survive.",
+      "text": "Keep every harvester's catch in a separate container while actively participating, and refill every hole created while digging so clams survive and beaches stay safe.",
       "source": 1
     },
     {
-      "name": "Harvesting and shucking Pacific oysters on the beach",
+      "name": "Shucking oysters on the beach (statewide rule)",
       "beginner": true,
-      "text": "Check WDFW public-beach rules before picking oysters: most Puget Sound public beaches require shucking oysters on the beach and leaving the shells on the tideflats to provide substrate for future oyster sets.",
-      "source": 2
+      "text": "Under statewide Washington law (WAC 220-330-010), oysters taken for personal use must be shucked before leaving the intertidal zone and the shells returned to the tidelands at about the same tide height from which they were taken.",
+      "source": 6
     },
     {
-      "name": "Timing the minus-tide window",
+      "name": "Harvesting with the receding tide",
       "beginner": true,
-      "text": "Angler consensus: arrive 60 to 90 minutes before dead low water on a minus tide so you follow the dropping water down to the freshest beds and get off the flats before the flood tide pushes back in.",
-      "source": 7
+      "text": "WA DOH advises checking NOAA tide predictions for low-tide times and harvesting as soon as possible with the receding tide so shellfish do not sit exposed in warm sun.",
+      "source": 3
     }
   ],
   "gear": [
@@ -141,49 +141,49 @@
     },
     {
       "item": "Separate container per harvester",
-      "text": "WDFW requires every recreational shellfish harvester to carry their own separate bucket or mesh bag; never combine limits in a single bucket.",
+      "text": "WDFW requires every recreational shellfish harvester to carry their own separate bucket or container; never combine limits in a single bucket.",
       "source": 1
     },
     {
-      "item": "Shellfish gauge, oyster knife, and cut-resistant gloves",
-      "text": "Carry a gauge to verify current WDFW species size minimums (such as cockles or oysters) and sturdy gloves plus an oyster knife for safe on-beach shucking.",
-      "source": 1
+      "item": "Shellfish caliper gauge and oyster knife",
+      "text": "Carry a caliper gauge to verify current WDFW species size minimums across the widest shell dimension, plus an oyster knife for mandatory intertidal shucking.",
+      "source": 6
     },
     {
       "item": "Cooler with ice and clean damp towel",
-      "text": "WA DOH directs harvesters to chill shellfish immediately after harvest and never store them in stagnant seawater; store fresh live shellfish chilled in an open container under a damp towel.",
-      "source": 5
+      "text": "WA DOH directs harvesters to chill shellfish immediately after harvest and never store them in stagnant water; store fresh live shellfish chilled in an open container under a damp towel.",
+      "source": 4
     },
     {
-      "item": "Waterproof boots and tide chart",
-      "text": "Wear grippy boots for slippery oyster shells and mudflats, and check NOAA low-tide height and turn time before walking far out onto wide tideflats.",
-      "source": 4
+      "item": "Headlamp or lantern and tide chart",
+      "text": "WA DOH's Shellfish Harvest Planner advises checking NOAA low-tide predictions before heading out and always bringing a headlamp, flashlight, or lantern for night digs.",
+      "source": 7
     }
   ],
   "safety": [
     {
       "topic": "WA DOH Shellfish Safety Map and Biotoxin Hotline (same-day mandatory check)",
       "text": "Check the WA DOH Shellfish Safety Map (https://fortress.wa.gov/doh/biotoxin/biotoxin.html) or call 1-800-562-5632 the day you dig. Toxic shellfish look, smell, and taste normal, and cooking or freezing does NOT destroy biotoxins (PSP, ASP, DSP).",
-      "source": 3
+      "source": 2
     },
     {
       "topic": "Butter and varnish clam toxin retention and posted beach signs",
       "text": "WA DOH warns that butter and varnish clams can retain biotoxins long after an algae bloom ends, and mussels accumulate toxins fastest. Always obey posted beach warning signs even if an older schedule looked open.",
-      "source": 3
+      "source": 2
     },
     {
       "topic": "Vibrio bacteria and warm minus-tide timing",
       "text": "WA DOH warns Vibrio parahaemolyticus multiplies rapidly in warm summer air and shallow water. Harvest as soon as the tide recedes, do not harvest shellfish exposed to sun for more than one hour, chill immediately, and cook to 145 F internal temperature for 15 seconds.",
-      "source": 4
+      "source": 3
     },
     {
       "topic": "Pollution closures and conditional beaches",
-      "text": "Stormwater runoff, rainfall, and marinas cause permanent or temporary pollution closures that are separate from biotoxin zones; verify the exact beach parcel status on the DOH map before harvesting.",
-      "source": 6
+      "text": "Stormwater runoff, rainfall, and contamination cause permanent or conditional pollution closures that are separate from biotoxin zones; verify the exact beach parcel status on the WA DOH map before harvesting.",
+      "source": 5
     },
     {
-      "topic": "Minus-tide hazards and incoming water",
-      "text": "Angler consensus: wide Puget Sound tideflats and sandbars can flood quickly behind you on the incoming tide, and oyster beds have razor-sharp shells; watch the tide turn, wear sturdy footwear, and avoid deep soft mud.",
+      "topic": "Tide, weather, buddy, and night-dig safety",
+      "text": "WA DOH's Shellfish Harvest Planner advises checking NOAA tide predictions and National Weather Service forecasts before digging, never digging alone, bringing a light for night tides, staying aware of water and surroundings, and refilling holes to prevent tripping hazards.",
       "source": 7
     }
   ],
@@ -195,6 +195,10 @@
     {
       "label": "WDFW Shellfishing Regulations Hub",
       "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations"
+    },
+    {
+      "label": "WAC 220-330-010 Shellfish Personal-Use Rules (Oyster Shucking & Caliper Measurement)",
+      "url": "https://lawfilesext.leg.wa.gov/Law/WAC/WAC%20220%20%20TITLE/WAC%20220%20-330%20%20CHAPTER/WAC%20220%20-330%20-010.htm"
     },
     {
       "label": "WDFW Emergency Fishing and Shellfishing Rules",
@@ -219,44 +223,44 @@
     },
     {
       "n": 2,
-      "title": "WDFW Shellfishing Regulations",
-      "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations",
-      "kind": "agency",
-      "as_of": "2026-12-23"
-    },
-    {
-      "n": 3,
       "title": "WA DOH Marine Biotoxins",
       "url": "https://doh.wa.gov/community-and-environment/shellfish/recreational-shellfish/illnesses/biotoxins",
       "kind": "agency",
       "as_of": "2026-12-23"
     },
     {
-      "n": 4,
+      "n": 3,
       "title": "WA DOH Vibrio in Shellfish (Vibriosis)",
       "url": "https://doh.wa.gov/community-and-environment/shellfish/recreational-shellfish/illnesses/vibriosis",
       "kind": "agency",
       "as_of": "2026-12-23"
     },
     {
-      "n": 5,
+      "n": 4,
       "title": "WA DOH Shellfish Handling, Storing, and Cooking",
       "url": "https://doh.wa.gov/community-and-environment/shellfish/recreational-shellfish/illness-prevention/handle-store-and-cook",
       "kind": "agency",
       "as_of": "2026-12-23"
     },
     {
-      "n": 6,
+      "n": 5,
       "title": "WA DOH Recreational Shellfish Beaches ArcGIS FeatureServer (Layer 0)",
       "url": "https://services8.arcgis.com/rGGrs6HCnw87OFOT/ArcGIS/rest/services/Recreational_Shellfish_Beaches/FeatureServer/0",
       "kind": "agency",
       "as_of": "2026-12-23"
     },
     {
+      "n": 6,
+      "title": "WAC 220-330-010 Shellfish — Daily limits, size restrictions, and unlawful acts",
+      "url": "https://lawfilesext.leg.wa.gov/Law/WAC/WAC%20220%20%20TITLE/WAC%20220%20-330%20%20CHAPTER/WAC%20220%20-330%20-010.htm",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
       "n": 7,
-      "title": "r/FishingWashington Puget Sound Clam and Oyster Community Discussions",
-      "url": "https://www.reddit.com/r/FishingWashington/",
-      "kind": "forum",
+      "title": "WA DOH Shellfish Harvest Planner",
+      "url": "https://doh.wa.gov/community-and-environment/shellfish/recreational-shellfish/illness-prevention/shellfish-harvest-planner",
+      "kind": "agency",
       "as_of": "2026-12-23"
     }
   ]

@@ -17,8 +17,8 @@
       "source": 2
     },
     {
-      "text": "WDFW notes crabbers do not record red rock crab on a Dungeness Catch Record Card, though a valid Washington fishing or shellfish license is required and Dungeness gear rules still apply when targeting crab in Puget Sound.",
-      "source": 2
+      "text": "Puget Sound crabbers need a Shellfish/Seaweed or Combination license plus the Puget Sound crab endorsement (regardless of age; check WDFW licensing). WDFW does not require reporting red rock crab on a Dungeness Catch Record Card, though Puget Sound crab gear rules still apply.",
+      "source": 1
     },
     {
       "text": "Setting or pulling shellfish gear from a vessel is prohibited from one hour after official sunset to one hour before official sunrise, and all gear must be removed on closed days.",
@@ -27,86 +27,86 @@
   ],
   "where": [
     {
-      "place": "Rocky shorelines, riprap, and eelgrass edges throughout Puget Sound",
+      "place": "Rocky shorelines, eelgrass, and shellfish beds throughout Puget Sound",
       "marine_area": null,
       "lat": null,
       "lon": null,
-      "text": "WDFW reports red rock crab are common throughout Puget Sound from the mid-intertidal zone down to about 260 feet, favoring rocky substrates as well as eelgrass and shellfish beds.",
+      "text": "WDFW reports red rock crab are common throughout Puget Sound from the mid-intertidal zone down to depths of about 260 feet, preferring rocky substrates as well as eelgrass, soft-bottom habitat, and shellfish beds.",
       "source": 2
     },
     {
       "place": "Edmonds Pier",
       "marine_area": "9",
-      "lat": 47.81004,
-      "lon": -122.386789,
-      "text": "Public WDFW-listed fishing pier with railings, restrooms, and rock/piling structure; check Marine Area 9 crab season status before dropping ring nets or pots.",
+      "lat": 47.811149,
+      "lon": -122.388825,
+      "text": "Public fishing pier in Snohomish County; coordinates from WDFW Public Fishing Piers GIS (MajorFishingArea/MapServer/1). Check WDFW Marine Area 9 crab season status before dropping gear.",
       "source": 5
     },
     {
-      "place": "Seacrest Park Pier (West Seattle)",
+      "place": "Seacrest Park Pier",
       "marine_area": "10",
-      "lat": 47.589171,
-      "lon": -122.380561,
-      "text": "Public pier along rocky West Seattle shoreline in Marine Area 10; check WDFW Marine Area 10 crab openings and local pier rules before crabbing.",
-      "source": 6
+      "lat": 47.589526,
+      "lon": -122.380432,
+      "text": "Public fishing pier in King County; coordinates from WDFW Public Fishing Piers GIS (MajorFishingArea/MapServer/1). Check WDFW Marine Area 10 crab openings and local pier rules before crabbing.",
+      "source": 5
     },
     {
       "place": "Des Moines Marina Pier",
       "marine_area": "11",
-      "lat": 47.402475,
-      "lon": -122.330213,
-      "text": "Public pier in Marine Area 11 with railings and parking (parking lot closed 10 p.m. to 5 a.m.); verify Marine Area 11 crab status on WDFW.",
-      "source": 7
+      "lat": 47.40233,
+      "lon": -122.331306,
+      "text": "Public fishing pier in King County; coordinates from WDFW Public Fishing Piers GIS (MajorFishingArea/MapServer/1). Check WDFW Marine Area 11 crab status and local parking hours.",
+      "source": 5
     },
     {
-      "place": "Les Davis Pier (Tacoma)",
+      "place": "Les Davis Pier",
       "marine_area": "11",
-      "lat": 47.282814,
-      "lon": -122.482206,
-      "text": "Open 24-hour public pier along Ruston Way over rocky dropoffs in Marine Area 11; confirm current Marine Area 11 crab regulations before fishing.",
-      "source": 8
+      "lat": 47.282886,
+      "lon": -122.481959,
+      "text": "Public fishing pier in Pierce County; coordinates from WDFW Public Fishing Piers GIS (MajorFishingArea/MapServer/1). Confirm current Marine Area 11 crab regulations before fishing.",
+      "source": 5
     },
     {
-      "place": "San Juan Islands and Strait rocky bays",
+      "place": "San Juan Islands",
       "marine_area": "7",
       "lat": null,
       "lon": null,
-      "text": "Rocky bays, kelp edges, and gravel flats in Marine Area 7 hold abundant red rock crab; verify sub-area crab seasons on WDFW.",
+      "text": "WDFW Marine Area 7 crab management area; red rock crab are common throughout Puget Sound. Check WDFW for current Marine Area 7 seasonal status.",
       "source": 2
     },
     {
-      "place": "Hood Canal rocky beaches and shallow shelves",
+      "place": "Hood Canal",
       "marine_area": "12",
       "lat": null,
       "lon": null,
-      "text": "Intertidal rock shelves and cobble beds in Hood Canal hold red rock crab; confirm north/south Ayock Point crab rules on WDFW.",
-      "source": 2
+      "text": "WDFW Marine Area 12 crab management area; confirm north and south Ayock Point crab rules on WDFW before setting gear.",
+      "source": 1
     }
   ],
   "methods": [
     {
-      "name": "Pier ring nets and star traps",
+      "name": "Ring nets and star traps",
       "beginner": true,
-      "text": "Drop baited ring nets or collapsible star traps next to pier pilings and rocky ledges where red rock crab shelter. WDFW requires ring nets and star traps to lie flat on the bottom until lifted.",
+      "text": "WDFW requires all parts of ring nets and star traps to lie flat on the sea bottom and not restrict free movement of crab until lifted.",
       "source": 3
     },
     {
-      "name": "Boat crab pots near rocky edges",
+      "name": "Ring-net soak timing and even retrieval",
       "beginner": true,
-      "text": "Set weighted legal crab pots along the transition between rocky structure and sand or eelgrass. Avoid dropping pots directly into tangled kelp beds where gear can snag and be lost.",
+      "text": "Riptidefish's Puget Sound crab rigging guide recommends soaking crab rings for about 20 to 45 minutes in shallow water and pulling them up evenly so crabs cannot crawl out the edge.",
+      "source": 8
+    },
+    {
+      "name": "Boat crab pots",
+      "beginner": true,
+      "text": "Set properly weighted legal crab pots in open areas clear of kelp beds where WDFW warns gear can entangle and become lost.",
       "source": 3
     },
     {
-      "name": "Wading or diving at low tide",
+      "name": "Snares, wading, dip nets, and hand harvest",
       "beginner": true,
-      "text": "WDFW allows harvesting crab by hand while wading or diving, or with a dip net or dip rake; never use spears or any tool that pierces the shell.",
-      "source": 4
-    },
-    {
-      "name": "Handling heavy claws and sorting catch",
-      "beginner": true,
-      "text": "Angler consensus: red rock crab have much stronger crushing claws than Dungeness, so grip them firmly behind the rear swimming legs or use tongs when measuring and sorting.",
-      "source": 11
+      "text": "WDFW allows harvesting crab using pots, traps — including rings, snares, and nets — by hand, or with a dipnet; hand-operated instruments may not penetrate the shell.",
+      "source": 1
     }
   ],
   "gear": [
@@ -122,12 +122,12 @@
     },
     {
       "item": "Bait cage and sturdy bait",
-      "text": "WDFW notes fish carcasses, clams, squid, chicken, and turkey attract crab well inside a secure bait box that lets scent drift without crab stripping it immediately.",
+      "text": "WDFW notes fish carcasses, clams, squid, chicken, and turkey attract crab well inside a vented bait container that lets scent drift while forcing crab to enter the trap.",
       "source": 4
     },
     {
-      "item": "Crab gauge and heavy gloves or tongs",
-      "text": "Carry a crab caliper to verify legal carapace width against current WDFW rules and release all soft-shelled crab immediately; red rock crab are identified by red shells and black claw tips.",
+      "item": "Crab caliper",
+      "text": "Carry a rigid crab caliper to measure carapace width inside the points against current WDFW rules and release all soft-shelled crab immediately; red rock crab have red coloration and black claw tips.",
       "source": 2
     }
   ],
@@ -135,12 +135,12 @@
     {
       "topic": "WA DOH Shellfish Safety Map and marine biotoxins",
       "text": "Check the WA DOH Shellfish Safety Map (https://fortress.wa.gov/doh/biotoxin/biotoxin.html) or call 1-800-562-5632 on the day of harvest. Cooking or freezing does not destroy marine biotoxins.",
-      "source": 9
+      "source": 6
     },
     {
-      "topic": "Clean crab viscera and chill before cooking",
-      "text": "Keep crab cold after harvest, discard viscera before cooking when biotoxin advisories apply, and cook thoroughly to at least 145 F internal temperature per WA DOH food safety guidance.",
-      "source": 10
+      "topic": "Chill promptly and cook thoroughly",
+      "text": "Keep harvested shellfish cold and cook thoroughly to an internal temperature of at least 145 F for 15 seconds per WA DOH food safety guidance.",
+      "source": 7
     },
     {
       "topic": "Pot drift, kelp snags, and tidal currents",
@@ -148,8 +148,8 @@
       "source": 3
     },
     {
-      "topic": "Pinch hazard and species ID",
-      "text": "Red rock crab have powerful black-tipped crushing claws; handle from the rear of the carapace, never keep claws only (illegal under WDFW rules), and release all female or undersized Dungeness caught incidentally.",
+      "topic": "Large claws, species ID, and whole-crab retention",
+      "text": "Red rock crab are characterized by large black-tipped claws; handle carefully, never keep claws only (illegal under WDFW rules), and release all female, soft-shelled, or undersized Dungeness crab gently back to the water.",
       "source": 4
     }
   ],
@@ -165,6 +165,10 @@
     {
       "label": "WDFW Statewide Shellfish Gear Rules",
       "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/gear-rules"
+    },
+    {
+      "label": "WDFW Public Fishing Piers Directory",
+      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers"
     },
     {
       "label": "WDFW Emergency Fishing and Shellfishing Rules",
@@ -206,51 +210,30 @@
     },
     {
       "n": 5,
-      "title": "WDFW Edmonds Pier",
-      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/edmonds-pier",
+      "title": "WDFW Public Fishing Piers GIS (MajorFishingArea/MapServer/1)",
+      "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_Projects/MajorFishingArea/MapServer/1",
       "kind": "agency",
       "as_of": "2026-12-23"
     },
     {
       "n": 6,
-      "title": "WDFW Seacrest Park Pier",
-      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/seacrest-park-pier",
-      "kind": "agency",
-      "as_of": "2026-12-23"
-    },
-    {
-      "n": 7,
-      "title": "WDFW Des Moines Marina Pier",
-      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/des-moines-marina-pier",
-      "kind": "agency",
-      "as_of": "2026-12-23"
-    },
-    {
-      "n": 8,
-      "title": "WDFW Les Davis Pier",
-      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/les-davis-pier",
-      "kind": "agency",
-      "as_of": "2026-12-23"
-    },
-    {
-      "n": 9,
       "title": "WA DOH Marine Biotoxins and Shellfish Safety Map",
       "url": "https://doh.wa.gov/community-and-environment/shellfish/recreational-shellfish/illnesses/biotoxins",
       "kind": "agency",
       "as_of": "2026-12-23"
     },
     {
-      "n": 10,
+      "n": 7,
       "title": "WA DOH Shellfish Handling, Storing, and Cooking",
       "url": "https://doh.wa.gov/community-and-environment/shellfish/recreational-shellfish/illness-prevention/handle-store-and-cook",
       "kind": "agency",
       "as_of": "2026-12-23"
     },
     {
-      "n": 11,
-      "title": "r/FishingWashington Puget Sound Crabbing Community Discussions",
-      "url": "https://www.reddit.com/r/FishingWashington/",
-      "kind": "forum",
+      "n": 8,
+      "title": "Riptidefish: Rigging and Setup for Dungeness Crab",
+      "url": "https://riptidefish.com/crabbing-rigging-setup/",
+      "kind": "guide",
       "as_of": "2026-12-23"
     }
   ]
