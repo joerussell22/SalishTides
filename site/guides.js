@@ -8,7 +8,6 @@
   var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   var DEFAULT_SUBMIT_URL = "https://github.com/joerussell22/SalishTides/issues/new?template=guide-listing.yml";
   var DEFAULT_WDFW_URL = "https://wdfw.wa.gov/fishing/commercial/charters-guides";
-  var DEFAULT_USCG_URL = "https://homeport.uscg.mil/missions/merchant-mariners/merchant-mariner-credential-verification";
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -248,8 +247,6 @@
           if (subBtn && doc && safeHttps(doc.submission_url)) subBtn.href = doc.submission_url;
           var wdfwA = document.getElementById("wdfwLookupLink");
           if (wdfwA && doc && safeHttps(doc.wdfw_license_lookup_url)) wdfwA.href = doc.wdfw_license_lookup_url;
-          var uscgA = document.getElementById("uscgLookupLink");
-          if (uscgA && doc && safeHttps(doc.uscg_lookup_url)) uscgA.href = doc.uscg_lookup_url;
           paint();
         })
         .catch(function () { paint(); });

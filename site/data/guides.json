@@ -4,7 +4,6 @@
  "verification_policy": "Only listings with verification.status === 'verified' and a human-checked WDFW guide license or USCG captain credential are shown. Unverified submissions are never displayed.",
  "ftc_disclosure": "Listings labeled 'Sponsored' are paid placements in accordance with FTC disclosure guidelines (16 CFR Part 255). Sponsorship never affects WDFW/DFO regulations, safety notices, or open/closed status.",
  "wdfw_license_lookup_url": "https://wdfw.wa.gov/fishing/commercial/charters-guides",
- "uscg_lookup_url": "https://homeport.uscg.mil/missions/merchant-mariners/merchant-mariner-credential-verification",
  "submission_url": "https://github.com/joerussell22/SalishTides/issues/new?template=guide-listing.yml",
  "listings": []
 }

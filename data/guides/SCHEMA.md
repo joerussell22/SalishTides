@@ -19,7 +19,6 @@ Directory data for **Local Guides & Charters** rendered on `site/guides.html` (v
   "verification_policy": "Only listings with verification.status === 'verified' and a human-checked WDFW guide license or USCG captain credential are shown. Unverified submissions are never displayed.",
   "ftc_disclosure": "Listings labeled 'Sponsored' are paid placements in accordance with FTC disclosure guidelines (16 CFR Part 255). Sponsorship never affects WDFW/DFO regulations, safety notices, or open/closed status.",
   "wdfw_license_lookup_url": "https://wdfw.wa.gov/fishing/commercial/charters-guides",
-  "uscg_lookup_url": "https://homeport.uscg.mil/missions/merchant-mariners/merchant-mariner-credential-verification",
   "submission_url": "https://github.com/joerussell22/SalishTides/issues/new?template=guide-listing.yml",
   "listings": []
 }
@@ -50,7 +49,7 @@ Directory data for **Local Guides & Charters** rendered on `site/guides.html` (v
 | `status` | `"verified" \| "pending" \| "suspended"` | Yes | **Only `"verified"` listings render on `site/guides.html`.** Any other status is hidden fail-closed. |
 | `wdfw_guide_license` | `string \| null` | Conditional | WDFW Food Fish Guide or Game Fish Guide license number. At least one of `wdfw_guide_license` or `uscg_captain_license` is required when `status === "verified"`. |
 | `uscg_captain_license` | `string \| null` | Conditional | USCG Merchant Mariner Credential / OUPV / Master license reference (e.g. `"USCG OUPV #..."`). Required for inspected/uninspected saltwater passenger charters if WDFW guide license is not the primary credential. |
-| `license_lookup_url` | `string` | Yes | Official `https://` lookup URL used during verification (WDFW guide licensing or USCG Homeport credential verification). |
+| `license_lookup_url` | `string` | Yes | Official verified `https://` lookup URL used during verification (e.g. WDFW charters/guides licensing). Never link retired portals such as `homeport.uscg.mil`. |
 | `checked_on` | `string` | Yes | ISO date (`YYYY-MM-DD`) when a human last verified the license. |
 | `checked_by` | `string` | Yes | Handle or name of the reviewer who verified the license. |
 

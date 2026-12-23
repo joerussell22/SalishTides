@@ -13,7 +13,7 @@ body:
         **How verification works:**
         - Every listing is reviewed by a human before it is added to `data/guides/listings.json`.
         - Unverified submissions **never** appear in the directory.
-        - You must provide a verifiable **WDFW Guide License** ([WDFW Commercial Guide Licensing](https://wdfw.wa.gov/fishing/commercial/charters-guides)) and/or **USCG Captain / Merchant Mariner Credential** ([USCG Homeport Verification](https://homeport.uscg.mil/missions/merchant-mariners/merchant-mariner-credential-verification)).
+        - You must provide a verifiable **WDFW Guide License** ([WDFW Commercial Guide Licensing](https://wdfw.wa.gov/fishing/commercial/charters-guides)) and/or **USCG Captain / Merchant Mariner Credential**.
         - Standard directory listings are free ($0). Optional sponsored placement inquiries do not collect payment here.
 
   - type: input
@@ -94,7 +94,7 @@ body:
     id: uscg_captain_license
     attributes:
       label: USCG Captain License / MMC reference
-      description: "USCG OUPV / Master credential reference for charter operators (https://homeport.uscg.mil/missions/merchant-mariners/merchant-mariner-credential-verification). Provide this and/or your WDFW license above."
+      description: "USCG OUPV / Master Merchant Mariner Credential reference for charter operators (verified by a human reviewer via the USCG National Maritime Center). Provide this and/or your WDFW license above."
       placeholder: e.g. USCG OUPV / MMC #...
     validations:
       required: false

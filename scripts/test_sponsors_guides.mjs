@@ -104,7 +104,7 @@ test("guides.js fail-closed gate: unverified listings NEVER show", () => {
       status: "verified",
       wdfw_guide_license: null,
       uscg_captain_license: "USCG-OUPV-99999",
-      license_lookup_url: "https://homeport.uscg.mil/missions/merchant-mariners/merchant-mariner-credential-verification",
+      license_lookup_url: "https://wdfw.wa.gov/fishing/commercial/charters-guides",
       checked_on: "2026-12-23",
       checked_by: "reviewer",
     },
@@ -175,6 +175,20 @@ test("sponsors.js labels every rendered sponsor 'Sponsored' and hides mailto unt
   assert.equal(sponsorsData.contact_email, "", "ships with empty contact_email until Joe supplies a real address");
   assert.equal(sponsorsHtml.includes(".example"), false, "no .example placeholder address in sponsors.html");
   assert.equal(guidesData.wdfw_license_lookup_url, "https://wdfw.wa.gov/fishing/commercial/charters-guides");
+  // Retired USCG Homeport portal (shut down April 2025) must never appear anywhere
+  const issueForm = fs.readFileSync(path.join(ROOT, ".github", "ISSUE_TEMPLATE", "guide-listing.yml"), "utf8");
+  const schemaMd = fs.readFileSync(path.join(ROOT, "data", "guides", "SCHEMA.md"), "utf8");
+  for (const [name, txt] of [
+    ["guides.html", guidesHtml],
+    ["guides.js", guidesJsSrc],
+    ["listings.json", JSON.stringify(guidesData)],
+    ["site/data/guides.json", JSON.stringify(siteGuidesData)],
+    ["guide-listing.yml", issueForm],
+  ]) {
+    assert.equal(/homeport\.uscg\.mil/i.test(txt), false, `${name} must not link retired homeport.uscg.mil`);
+  }
+  assert.equal(guidesHtml.includes("uscgLookupLink"), false, "guides.html must not carry dead #uscgLookupLink");
+  assert.equal(/https:\/\/homeport\.uscg\.mil/i.test(schemaMd), false, "SCHEMA.md must not link retired homeport.uscg.mil");
 });
 
 test("support.js enforces strict PayPal allowlist, hides when empty, labels 'Support SalishTides' (not 'Donate')", () => {

@@ -59,9 +59,11 @@ def check_guides_doc(doc, valid_units=None):
         p.append("data/guides/listings.json: as_of must be YYYY-MM-DD")
     if "Sponsored" not in str(doc.get("ftc_disclosure") or ""):
         p.append("data/guides/listings.json: ftc_disclosure must mention 'Sponsored'")
-    for url_field in ("wdfw_license_lookup_url", "uscg_lookup_url", "submission_url"):
+    for url_field in ("wdfw_license_lookup_url", "submission_url"):
         if not is_https(doc.get(url_field)):
             p.append(f"data/guides/listings.json: {url_field} must be https://")
+    if "homeport.uscg.mil" in json.dumps(doc).lower():
+        p.append("data/guides/listings.json: retired homeport.uscg.mil URL is not allowed")
     listings = doc.get("listings")
     if not isinstance(listings, list):
         return p + ["data/guides/listings.json: listings must be a list"]
@@ -185,6 +187,8 @@ def validate_only():
         for need in ("wdfw_guide_license", "uscg_captain_license", "Sponsored"):
             if need not in form_txt:
                 problems.append(f".github/ISSUE_TEMPLATE/guide-listing.yml: missing required field/disclosure '{need}'")
+        if "homeport.uscg.mil" in form_txt.lower():
+            problems.append(".github/ISSUE_TEMPLATE/guide-listing.yml: retired homeport.uscg.mil URL is not allowed")
 
     valid_units = load_unit_ids()
     with open(GUIDES_SRC, encoding="utf-8") as fh:
