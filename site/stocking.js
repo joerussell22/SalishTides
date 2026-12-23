@@ -250,5 +250,5 @@
       .sort(function (a, b) { return a.ago - b.ago || b.fish - a.fish; });
   }
   window.SalishStocking = {
-    ready: loaded, recent: recent, openWater: function (id) { var w = data && byId(id); if (w) openWater(w); }, open: openList, close: closeList, show: function (on) { var c = document.getElementById("stLayer"); if (c) c.checked = on !== false; setVisible(on !== false); } };
+    ready: loaded, recent: recent, waters: function () { return data ? data.waters.slice() : []; }, openWater: function (id) { var w = data && byId(id); if (w) openWater(w); }, open: openList, close: closeList, show: function (on) { var c = document.getElementById("stLayer"); if (c) c.checked = on !== false; setVisible(on !== false); } };
 })();

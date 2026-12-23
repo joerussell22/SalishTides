@@ -716,6 +716,8 @@
   // ---- wind (markers mount only while Layers > Live wind is on) ----
   function addWind(obs) {
     groups.wind.obs = obs;
+    window.SalishLiveObs = obs;
+    try { window.dispatchEvent(new CustomEvent("salish:liveobs", { detail: obs })); } catch (e) { /* old browser */ }
     var box = document.querySelector('input[data-layer="wind"]');
     if (box && box.checked) setGroup("wind", true);
   }
