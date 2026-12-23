@@ -1,5 +1,5 @@
 // Offline shell: cache the app files; always try the network first for data.
-const SHELL = "st-shell-v23";
+const SHELL = "st-shell-v24";
 const FILES = ["./", "./index.html", "./app.css", "./app.js", "./time.js", "./depth.js", "./species.js", "./rigs.js", "./places.js", "./runs.js", "./weather.js", "./stocking.js", "./waters.js", "./reports.js", "./today.js", "./discover.js", "./discover.css", "./border.js", "./hotspots.js", "./data/border.geojson", "./data/border.json", "./manifest.webmanifest", "./icon.svg", "./conditions.js", "./overlays.js", "./affiliate.js", "./data/marine_areas.geojson"];
 
 self.addEventListener("install", (e) => {

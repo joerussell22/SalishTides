@@ -3,7 +3,7 @@
    search, the "Why anglers switch" drawer, empty-state hints and sheets. */
 
 /* ---- declutter: small, monochrome, quiet markers ---- */
-.mk{width:30px;height:30px;border:1.5px solid rgba(255,255,255,.85);background:rgba(17,23,30,.82);box-shadow:0 1px 4px rgba(0,0,0,.4);position:relative}
+.mk{width:30px;height:30px;border:1.5px solid rgba(255,255,255,.85);background:rgba(17,23,30,.82);box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .mk::before{content:"";position:absolute;inset:-7px;border-radius:50%} /* 44 px touch target */
 .mk svg{width:16px;height:16px}
 .mk.flood,.mk.ebb,.mk.slack,.mk.none{background:rgba(17,23,30,.82)}
