@@ -77,7 +77,7 @@ body.st-nowind .mk.wind{display:none!important}
 .dw-pv svg,.dw-pv img{display:block;width:100%;height:100%}
 .dw-pv img{object-fit:contain;padding:6px}
 .dw-cb{flex:1;display:flex;flex-direction:column;padding:var(--s3)}
-.dw-n{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--teal)}
+.dw-n{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--teal)}
 .dw-cb h3{margin:2px 0 var(--s1);font-size:16px;line-height:1.25}
 .dw-cb p{margin:0;font-size:13px;line-height:1.4;color:var(--muted)}
 .dw-live{margin-top:var(--s2)!important;color:var(--text)!important;font-size:12px!important}

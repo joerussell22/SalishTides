@@ -420,7 +420,7 @@
       for (var k = 0; k <= 30; k++) path += (k ? "L" : "M") + (16 + k * (W - 32) / 30).toFixed(1) + " " + (mid - Math.sin(k / 30 * Math.PI * 2.2) * 34).toFixed(1);
       nowXY = [16 + 6 * (W - 32) / 30, mid - Math.sin(6 / 30 * Math.PI * 2.2) * 34];
     }
-    return '<svg viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><text x="16" y="20" fill="#AEB9C5" font-size="10" font-weight="700" letter-spacing="1">FLOOD</text><text x="16" y="112" fill="#AEB9C5" font-size="10" font-weight="700" letter-spacing="1">EBB</text>' +
+    return '<svg viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><text x="16" y="20" fill="#AEB9C5" font-size="12" font-weight="700" letter-spacing="1">FLOOD</text><text x="16" y="112" fill="#AEB9C5" font-size="12" font-weight="700" letter-spacing="1">EBB</text>' +
       '<line x1="16" x2="' + (W - 16) + '" y1="' + mid + '" y2="' + mid + '" stroke="#5FB3A3" stroke-width="1.5" stroke-dasharray="3 4"/>' +
       '<path d="' + path + '" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
       (nowXY ? '<line x1="' + nowXY[0].toFixed(1) + '" x2="' + nowXY[0].toFixed(1) + '" y1="18" y2="110" stroke="rgba(255,255,255,.25)"/><circle cx="' + nowXY[0].toFixed(1) + '" cy="' + nowXY[1].toFixed(1) + '" r="5.5" fill="#F2B35B" stroke="#0F141A" stroke-width="2"/>' : "") + "</svg>";
@@ -429,7 +429,7 @@
     var cols = ["#d6ecf7", "#b9dcef", "#9ccbe6", "#7fb9dc", "#6aa6cf", "#5a92bf", "#4b7fae", "#3e6c9b"], y = [14, 25, 36, 47, 58, 72, 86, 102, 118], s = "";
     for (var i = 0; i < 8; i++) s += '<rect x="0" y="' + y[i] + '" width="300" height="' + (y[i + 1] - y[i]) + '" fill="' + (i === 3 ? "#00d1c1" : cols[i]) + '" opacity="' + (i === 3 ? 0.5 : 0.16) + '"/>';
     var lab = ["0", "30", "60", "90", "120", "200", "300", "400+"];
-    for (var j = 0; j < 8; j++) s += '<text x="294" y="' + (y[j] + 10) + '" text-anchor="end" fill="' + (j === 3 ? "#9FD3C7" : "#AEB9C5") + '" font-size="9" font-weight="700">' + lab[j] + " ft</text>";
+    for (var j = 0; j < 8; j++) s += '<text x="294" y="' + (y[j] + 11) + '" text-anchor="end" fill="' + (j === 3 ? "#9FD3C7" : "#AEB9C5") + '" font-size="12" font-weight="700">' + lab[j] + " ft</text>";
     return '<svg viewBox="0 0 300 120" aria-hidden="true">' + s +
       '<path d="M0 16 C40 18 60 40 90 56 S140 104 170 100 S220 60 250 52 L250 120 L0 120 Z" fill="#0F141A" opacity=".0"/>' +
       '<path d="M0 16 C40 18 60 40 90 56 S140 104 170 100 S220 62 250 56" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' +
@@ -437,7 +437,7 @@
   }
   function previewLanes() {
     var lanes = [[1, 5, 0.9], [6, 9, 0.6], [8, 11, 1], [0, 3, 0.4]], s = "";
-    for (var m = 0; m < 12; m++) s += '<text x="' + (22 + m * 22.5) + '" y="16" text-anchor="middle" fill="#AEB9C5" font-size="9" font-weight="700">' + "JFMAMJJASOND".charAt(m) + "</text>";
+    for (var m = 0; m < 12; m++) s += '<text x="' + (22 + m * 22.5) + '" y="16" text-anchor="middle" fill="#AEB9C5" font-size="12" font-weight="700">' + "JFMAMJJASOND".charAt(m) + "</text>";
     lanes.forEach(function (l, i) {
       var yy = 28 + i * 22;
       s += '<rect x="12" y="' + yy + '" width="276" height="14" rx="7" fill="rgba(255,255,255,.05)"/><rect x="' + (12 + l[0] * 22.5) + '" y="' + yy + '" width="' + ((l[1] - l[0] + 1) * 22.5) + '" height="14" rx="7" fill="#5FB3A3" opacity="' + l[2] + '"/>';
@@ -449,8 +449,8 @@
     return '<svg viewBox="0 0 300 120" aria-hidden="true"><rect x="118" y="10" width="64" height="104" rx="12" fill="none" stroke="#fff" stroke-width="2"/>' +
       '<path d="M126 62c8-6 16-6 24 0s16 6 24 0" fill="none" stroke="#5FB3A3" stroke-width="2" stroke-linecap="round"/>' +
       '<path d="M150 50s-8-8-8-14a8 8 0 0 1 16 0c0 6-8 14-8 14Z" fill="#F2B35B"/><circle cx="150" cy="36" r="3" fill="#0F141A"/>' +
-      '<path d="M204 54h40m-10-10 10 10-10 10" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="224" y="84" text-anchor="middle" fill="#AEB9C5" font-size="10" font-weight="700">GPX</text>' +
-      '<text x="70" y="64" text-anchor="middle" fill="#AEB9C5" font-size="11" font-weight="700">NO LOGIN</text></svg>';
+      '<path d="M204 54h40m-10-10 10 10-10 10" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="224" y="84" text-anchor="middle" fill="#AEB9C5" font-size="12" font-weight="700">GPX</text>' +
+      '<text x="70" y="64" text-anchor="middle" fill="#AEB9C5" font-size="12" font-weight="700">NO LOGIN</text></svg>';
   }
   function previewReports() {
     var b = [44, 70, 30, 86, 58], s = "";
@@ -488,7 +488,7 @@
   function previewHot() {
     return '<svg viewBox="0 0 300 120" aria-hidden="true"><path d="M20 90c40-30 80-40 130-30s90 0 130-20" fill="none" stroke="#5FB3A3" stroke-width="2"/>' +
       '<circle cx="110" cy="62" r="7" fill="none" stroke="#fff" stroke-width="2"/><circle cx="110" cy="62" r="2.5" fill="#fff"/><circle cx="196" cy="54" r="7" fill="none" stroke="#fff" stroke-width="2"/><circle cx="196" cy="54" r="3" fill="#F2B35B"/>' +
-      '<rect x="160" y="14" width="112" height="28" rx="8" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.2)"/><text x="216" y="32" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">DOSSIER</text></svg>';
+      '<rect x="160" y="14" width="112" height="28" rx="8" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.2)"/><text x="216" y="32" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">DOSSIER</text></svg>';
   }
   function openWelcome() {
     if (dw) return;
