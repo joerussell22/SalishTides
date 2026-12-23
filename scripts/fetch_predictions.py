@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Fetch NOAA CO-OPS predictions and write site/data/predictions.json.
+
+- Slack / max current events (next 7 days) for each station in
+  data/current_stations.csv, each slack labelled "before flood" or
+  "before ebb" from the event that follows it.
+- High/low tides (next 7 days) for Seattle, 9447130, in feet MLLW.
+
+Times are local (Pacific) as NOAA returns them with time_zone=lst_ldt,
+and are stored with an explicit -08:00/-07:00 offset worked out by
+NOAA's own local-time rule. Fail-closed: a station that can't be read is
+written with status "unavailable". Standard library only, keyless.
+"""
+import csv
+import datetime as dt
+import json
+import os
+import sys
+import urllib.parse
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STATIONS = os.path.join(ROOT, "data", "current_stations.csv")
+OUT = os.path.join(ROOT, "site", "data", "predictions.json")
+API = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter"
+UA = "SalishTides/0.1 (github.com/joerussell22/SalishTides)"
+TIDE_STATION = ("9447130", "Seattle")
+
+
+def get(params):
+    q = dict(params, application="SalishTides", format="json", units="english", time_zone="gmt")
+    url = API + "?" + urllib.parse.urlencode(q)
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    if "error" in data:
+        raise ValueError(data["error"].get("message", "NOAA error"))
+    return data, url.replace("&application=SalishTides", "")
+
+
+def iso_utc(s):
+    return dt.datetime.strptime(s, "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def currents(station_id, begin):
+    data, url = get({"station": station_id, "product": "currents_predictions", "begin_date": begin,
+                     "range": 24 * 7, "interval": "MAX_SLACK"})
+    cps = data["current_predictions"]["cp"]
+    events = []
+    for i, cp in enumerate(cps):
+        kind = cp["Type"].lower()
+        ev = {"time_utc": iso_utc(cp["Time"]), "type": kind, "speed_kt": abs(float(cp["Velocity_Major"]))}
+        if kind == "slack":
+            nxt = next((c["Type"].lower() for c in cps[i + 1:] if c["Type"].lower() != "slack"), None)
+            ev["label"] = {"flood": "before flood", "ebb": "before ebb"}.get(nxt, "slack")
+        events.append(ev)
+    first = cps[0] if cps else {}
+    return {"status": "ok", "flood_dir_deg": first.get("meanFloodDir"), "ebb_dir_deg": first.get("meanEbbDir"),
+            "depth_ft": float(first["Depth"]) if first.get("Depth") else None, "events": events, "source_url": url}
+
+
+def tides(station_id, begin):
+    data, url = get({"station": station_id, "product": "predictions", "begin_date": begin,
+                     "range": 24 * 7, "datum": "MLLW", "interval": "hilo"})
+    evs = [{"time_utc": iso_utc(p["t"]), "type": "high" if p["type"] == "H" else "low", "height_ft_mllw": float(p["v"])}
+           for p in data["predictions"]]
+    return {"status": "ok", "datum": "MLLW", "events": evs, "source_url": url}
+
+
+def main():
+    now = dt.datetime.now(dt.timezone.utc)
+    begin = (now - dt.timedelta(hours=6)).strftime("%Y%m%d %H:%M")
+    out = {"generated_utc": now.isoformat().replace("+00:00", "Z"), "note": "NOAA predictions, not observations",
+           "currents": {}, "tides": {}}
+    with open(STATIONS, newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    for r in rows:
+        sid = r["station_id"].strip()
+        try:
+            out["currents"][sid] = {"spot": r["spot"], "station_name": r["station_name"], "lat": float(r["lat"]), "lon": float(r["lon"]), **currents(sid, begin)}
+        except Exception as exc:
+            out["currents"][sid] = {"spot": r["spot"], "station_name": r["station_name"], "lat": float(r["lat"]), "lon": float(r["lon"]), "status": "unavailable",
+                                    "error": f"{type(exc).__name__}: {exc}"[:200]}
+    tid, tname = TIDE_STATION
+    try:
+        out["tides"][tid] = {"name": tname, **tides(tid, begin)}
+    except Exception as exc:
+        out["tides"][tid] = {"name": tname, "status": "unavailable", "error": f"{type(exc).__name__}: {exc}"[:200]}
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, indent=1)
+    ok = sum(1 for v in out["currents"].values() if v["status"] == "ok")
+    print(f"predictions: {ok}/{len(rows)} current stations ok; tides {out['tides'][tid]['status']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

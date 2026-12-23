@@ -1,0 +1,6 @@
+spot,station_id,station_name,lat,lon,source_url,as_of
+Point No Point,PUG1606,"Point No Point, 1.2 mi. E of",47.912491,-122.501968,https://tidesandcurrents.noaa.gov/noaacurrents/predictions?id=PUG1606,2026-12-23
+Possession Sound,PUG1605,Possession Sound Entrance,47.899300,-122.360100,https://tidesandcurrents.noaa.gov/noaacurrents/predictions?id=PUG1605,2026-12-23
+Jefferson Head,PUG1509,"Point Jefferson, East of",47.744469,-122.468018,https://tidesandcurrents.noaa.gov/noaacurrents/predictions?id=PUG1509,2026-12-23
+West Point,PUG1515,"West Point, West of",47.662071,-122.441681,https://tidesandcurrents.noaa.gov/noaacurrents/predictions?id=PUG1515,2026-12-23
+Point Wilson,PCT1496,"Point Wilson, 0.8 mile east of",48.150002,-122.733330,https://tidesandcurrents.noaa.gov/noaacurrents/predictions?id=PCT1496,2026-12-23

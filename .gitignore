@@ -10,3 +10,4 @@ __pycache__/
 .env
 .DS_Store
 site/data/live_obs.json
+site/data/predictions.json

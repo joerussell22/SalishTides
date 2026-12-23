@@ -32,6 +32,8 @@ jobs:
         run: python3 scripts/check_data.py
       - name: Refresh live observations (fail-closed)
         run: python3 scripts/fetch_live_obs.py
+      - name: Refresh NOAA tide and current predictions (fail-closed)
+        run: python3 scripts/fetch_predictions.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -62,9 +62,9 @@ def main():
     for st in stations:
         sid = st["station_id"].strip()
         try:
-            out["stations"][sid] = {"name": st.get("name", sid), **read_ndbc(sid)}
+            out["stations"][sid] = {"name": st.get("name", sid), "lat": float(st["lat"]) if st.get("lat") else None, "lon": float(st["lon"]) if st.get("lon") else None, **read_ndbc(sid)}
         except Exception as exc:  # fail closed, say why
-            out["stations"][sid] = {"name": st.get("name", sid), "status": "unavailable",
+            out["stations"][sid] = {"name": st.get("name", sid), "lat": float(st["lat"]) if st.get("lat") else None, "lon": float(st["lon"]) if st.get("lon") else None, "status": "unavailable",
                                     "error": f"{type(exc).__name__}: {exc}"[:200]}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:

@@ -1,3 +1,3 @@
 station_id,source,name,lat,lon,source_url,as_of
-WPOW1,ndbc,West Point WA (C-MAN),,,https://www.ndbc.noaa.gov/station_page.php?station=wpow1,2026-12-23
-46088,ndbc,New Dungeness (Strait of Juan de Fuca buoy),,,https://www.ndbc.noaa.gov/station_page.php?station=46088,2026-12-23
+WPOW1,ndbc,West Point WA (C-MAN),47.662,-122.435,https://www.ndbc.noaa.gov/station_page.php?station=wpow1,2026-12-23
+46088,ndbc,New Dungeness (Strait of Juan de Fuca buoy),48.332,-123.179,https://www.ndbc.noaa.gov/station_page.php?station=46088,2026-12-23

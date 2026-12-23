@@ -4,28 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0F141A">
-<title>SalishTides</title>
+<title>SalishTides · Puget Sound fishing map</title>
+<meta name="description" content="Where, when and how to fish Puget Sound: official NOAA chart depths, slack tides, currents and live wind.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="stylesheet" href="./app.css">
 </head>
 <body>
-<header class="top">
-  <h1>SalishTides</h1>
-  <span class="pill">Beta · sample screens</span>
+<div id="map" aria-label="Fishing map of Puget Sound"></div>
+
+<header class="bar">
+  <div class="brand"><img src="./icon.svg" alt="" width="28" height="28"><b>SalishTides</b><span class="pill">Beta</span></div>
+  <button id="layersBtn" class="btn" aria-expanded="false" aria-controls="layers">Layers</button>
 </header>
-<main>
-  <section class="card">
-    <h2>Live wind on the water</h2>
-    <p class="muted">From NOAA NDBC stations, refreshed about every 20 minutes. Every reading shows its time.</p>
-    <ul id="obs" class="obs"><li class="muted">Loading…</li></ul>
-  </section>
-  <section class="card">
-    <h2>Coming next</h2>
-    <p>Depth-band map, slack markers, the 3-second verdict and "how to fish it here" guides, as soon as the team's verified data passes review.</p>
-  </section>
-</main>
-<footer class="muted">For planning, not navigation. Check WDFW and WA DOH before every trip. Not affiliated with NOAA, USGS, NWS, WDFW or WA DOH.</footer>
+
+<aside id="layers" class="panel" hidden>
+  <h2>Layers</h2>
+  <p class="group">Base map</p>
+  <label><input type="radio" name="base" value="map" checked> Map</label>
+  <label><input type="radio" name="base" value="sat"> Satellite (USGS)</label>
+  <p class="group">Water</p>
+  <label><input type="checkbox" data-layer="chart" checked> Depths and contours (NOAA chart)</label>
+  <label><input type="checkbox" data-layer="currents" checked> Currents and slack</label>
+  <label><input type="checkbox" data-layer="wind" checked> Live wind</label>
+  <p class="group">Coming next</p>
+  <p class="soon">Depth bands (90–120 ft), launches, piers, beaches, shops, fishing areas and rules.</p>
+</aside>
+
+<section id="sheet" class="sheet">
+  <div class="grip" aria-hidden="true"></div>
+  <h2>Right now</h2>
+  <div class="rows">
+    <div class="row"><span class="k">Tide (Seattle)</span><span id="tideNow" class="v">Loading…</span></div>
+    <div class="row"><span class="k">Next slack</span><span id="slackNow" class="v">Tap a current arrow</span></div>
+    <div class="row"><span class="k">Moon</span><span id="moonNow" class="v">…</span></div>
+  </div>
+  <p class="fine">Planning only, not navigation. Chart depths from NOAA, in feet below MLLW. Tide and current times are NOAA predictions. Check WDFW rules before every trip. Not affiliated with NOAA, USGS or WDFW.</p>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="./app.js"></script>
 </body>
 </html>
