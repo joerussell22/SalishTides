@@ -8,8 +8,7 @@
  "lon": null,
  "species": [
   "tiger-muskie",
-  "bass",
-  "trout"
+  "bass"
  ],
  "runs": [
   {
@@ -119,61 +118,6 @@
     {
      "title": "WDFW: Largemouth bass (species page)",
      "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
-     "kind": "agency",
-     "as_of": "2026-12-23"
-    }
-   ]
-  },
-  {
-   "id": "newman-lake-trout",
-   "species": "trout",
-   "name": "Stocked rainbow trout",
-   "where": [
-    "Newman Lake (Spokane County)"
-   ],
-   "units": [
-    "water:newman-lake"
-   ],
-   "months": [
-    {
-     "m": 4,
-     "s": 3
-    },
-    {
-     "m": 5,
-     "s": 3
-    },
-    {
-     "m": 6,
-     "s": 2
-    },
-    {
-     "m": 9,
-     "s": 2
-    },
-    {
-     "m": 10,
-     "s": 2
-    }
-   ],
-   "odd_years_only": false,
-   "text": "WDFW plants rainbow trout in Newman Lake (data.wa.gov 6fex-3r7d), with best cool-water fishing in spring and fall.",
-   "sources": [
-    {
-     "title": "WDFW: Newman Lake (lake page)",
-     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/newman-lake",
-     "kind": "agency",
-     "as_of": "2026-12-23"
-    },
-    {
-     "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
-     "url": "https://data.wa.gov/d/6fex-3r7d",
-     "kind": "agency",
-     "as_of": "2026-12-23"
-    },
-    {
-     "title": "WDFW: Catchable trout plant reports",
-     "url": "https://wdfw.wa.gov/fishing/reports/stocking/trout-plants",
      "kind": "agency",
      "as_of": "2026-12-23"
     }

@@ -13,8 +13,7 @@
   "steelhead",
   "sturgeon",
   "walleye",
-  "chum",
-  "catfish"
+  "chum"
  ],
  "runs": [
   {
@@ -58,12 +57,6 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ],
-   "where": [
-    "Lower Columbia River (Buoy 10 to Bonneville)"
-   ],
-   "units": [
-    "water:lower-columbia-river"
    ]
   },
   {
@@ -89,12 +82,6 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ],
-   "where": [
-    "Lower Columbia River (Buoy 10 to Bonneville)"
-   ],
-   "units": [
-    "water:lower-columbia-river"
    ]
   },
   {
@@ -120,12 +107,6 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ],
-   "where": [
-    "Lower Columbia River (Buoy 10 to Bonneville)"
-   ],
-   "units": [
-    "water:lower-columbia-river"
    ]
   },
   {
@@ -159,12 +140,6 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ],
-   "where": [
-    "Lower Columbia River (Buoy 10 to Bonneville)"
-   ],
-   "units": [
-    "water:lower-columbia-river"
    ]
   },
   {
@@ -202,12 +177,6 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ],
-   "where": [
-    "Lower Columbia River (Buoy 10 to Bonneville)"
-   ],
-   "units": [
-    "water:lower-columbia-river"
    ]
   },
   {
@@ -265,12 +234,6 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ],
-   "where": [
-    "Lower Columbia River (Buoy 10 to Bonneville)"
-   ],
-   "units": [
-    "water:lower-columbia-river"
    ]
   },
   {
@@ -312,12 +275,6 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ],
-   "where": [
-    "Lower Columbia River (Buoy 10 to Bonneville)"
-   ],
-   "units": [
-    "water:lower-columbia-river"
    ]
   },
   {
@@ -377,12 +334,6 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ],
-   "where": [
-    "Lower Columbia River (Buoy 10 to Bonneville)"
-   ],
-   "units": [
-    "water:lower-columbia-river"
    ]
   },
   {
@@ -452,12 +403,6 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ],
-   "where": [
-    "Lower Columbia River (Buoy 10 to Bonneville)"
-   ],
-   "units": [
-    "water:lower-columbia-river"
    ]
   },
   {
@@ -488,59 +433,6 @@
     {
      "title": "ODFW/WDFW: 2026 Fall Joint Staff Report",
      "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
-     "kind": "agency",
-     "as_of": "2026-12-23"
-    }
-   ],
-   "where": [
-    "Lower Columbia River (Buoy 10 to Bonneville)"
-   ],
-   "units": [
-    "water:lower-columbia-river"
-   ]
-  },
-  {
-   "id": "lower-columbia-river-catfish",
-   "species": "catfish",
-   "name": "Channel catfish",
-   "where": [
-    "Lower Columbia River (sloughs & backwaters)"
-   ],
-   "units": [
-    "water:lower-columbia-river"
-   ],
-   "months": [
-    {
-     "m": 5,
-     "s": 2
-    },
-    {
-     "m": 6,
-     "s": 3
-    },
-    {
-     "m": 7,
-     "s": 3
-    },
-    {
-     "m": 8,
-     "s": 3
-    },
-    {
-     "m": 9,
-     "s": 2
-    },
-    {
-     "m": 10,
-     "s": 1
-    }
-   ],
-   "odd_years_only": false,
-   "text": "WDFW documents channel catfish in Columbia River mainstem pools and sloughs, most active during warmer late-spring through early-fall water temperatures. Check WDFW for current rules.",
-   "sources": [
-    {
-     "title": "WDFW: Channel catfish (species page)",
-     "url": "https://wdfw.wa.gov/species-habitats/species/ictalurus-punctatus",
      "kind": "agency",
      "as_of": "2026-12-23"
     }

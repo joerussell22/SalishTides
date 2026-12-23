@@ -22,6 +22,10 @@
    ],
    "months": [
     {
+     "m": 4,
+     "s": 1
+    },
+    {
      "m": 5,
      "s": 2
     },
@@ -43,21 +47,29 @@
     },
     {
      "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
      "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "WDFW manages a prominent Skamania-stock hatchery summer steelhead return to the Washougal River (tracked in WDFW hatchery escapement reports), entering from late spring and peaking June-July with fish holding into fall. Check WDFW for current river rules.",
+   "text": "WDFW Skamania Hatchery trap estimates on the Washougal River (data.wa.gov 9q4e-xhag, 2022-2026) show summer steelhead arriving from April, peaking in June (1,839 adults) and July (3,132 adults), and tapering through November-December. Check WDFW for current river rules.",
    "sources": [
     {
-     "title": "WDFW: Steelhead fishery management",
-     "url": "https://wdfw.wa.gov/fishing/management/steelhead",
+     "title": "WDFW-Hatchery Adult Salmon Returns (data.wa.gov 9q4e-xhag, Skamania Hatchery trap estimates 2022-2026)",
+     "url": "https://data.wa.gov/d/9q4e-xhag",
      "kind": "agency",
      "as_of": "2026-12-23"
     },
     {
-     "title": "WDFW: Hatchery escapement reports",
-     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "title": "WDFW: Steelhead fishery management",
+     "url": "https://wdfw.wa.gov/fishing/management/steelhead",
      "kind": "agency",
      "as_of": "2026-12-23"
     }
@@ -91,26 +103,26 @@
      "s": 1
     },
     {
-     "m": 11,
+     "m": 5,
      "s": 1
     },
     {
      "m": 12,
-     "s": 2
+     "s": 3
     }
    ],
    "odd_years_only": false,
-   "text": "WDFW tracks winter steelhead returns to the Washougal River via hatchery escapement reports; fish enter late fall and peak in January-February. Check WDFW for wild-release and closure rules.",
+   "text": "WDFW Skamania Hatchery trap estimates on the Washougal River (data.wa.gov 9q4e-xhag, 2022-2026) show winter steelhead peaking in December (1,266 adults), January (1,275), and February (1,058), with late-winter returns continuing into March-May. Check WDFW for wild-release and closure rules.",
    "sources": [
     {
-     "title": "WDFW: Steelhead fishery management",
-     "url": "https://wdfw.wa.gov/fishing/management/steelhead",
+     "title": "WDFW-Hatchery Adult Salmon Returns (data.wa.gov 9q4e-xhag, Skamania Hatchery trap estimates 2022-2026)",
+     "url": "https://data.wa.gov/d/9q4e-xhag",
      "kind": "agency",
      "as_of": "2026-12-23"
     },
     {
-     "title": "WDFW: Hatchery escapement reports",
-     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "title": "WDFW: Steelhead fishery management",
+     "url": "https://wdfw.wa.gov/fishing/management/steelhead",
      "kind": "agency",
      "as_of": "2026-12-23"
     }

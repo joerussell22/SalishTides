@@ -1,10 +1,10 @@
 {
- "generated_utc": "2026-12-23T16:53:39Z",
+ "generated_utc": "2026-12-23T17:32:52Z",
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
  "rules_url": "https://wdfw.wa.gov/fishing/regulations",
  "coords_note": "Map positions only from official sources: WDFW FishWA lake points (lakes) and USGS GNIS river mouths (rivers). Waters without one are listed only.",
  "count": 67,
- "run_count": 287,
+ "run_count": 274,
  "waters": [
   {
    "id": "lake-wenatchee",
@@ -521,9 +521,7 @@
     "chinook",
     "pink",
     "coho",
-    "chum",
-    "cutthroat",
-    "steelhead"
+    "chum"
    ],
    "runs": [
     {
@@ -576,9 +574,6 @@
        "kind": "magazine",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Snohomish River"
      ]
     },
     {
@@ -629,9 +624,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Snohomish River"
      ]
     },
     {
@@ -682,9 +674,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Snohomish River"
      ]
     },
     {
@@ -731,166 +720,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Snohomish River"
-     ]
-    },
-    {
-     "id": "snohomish-river-sea-run-cutthroat",
-     "species": "cutthroat",
-     "name": "Sea-run cutthroat",
-     "units": [
-      "water:snohomish-river"
-     ],
-     "months": [
-      {
-       "m": 3,
-       "s": 2
-      },
-      {
-       "m": 4,
-       "s": 2
-      },
-      {
-       "m": 5,
-       "s": 2
-      },
-      {
-       "m": 8,
-       "s": 2
-      },
-      {
-       "m": 9,
-       "s": 3
-      },
-      {
-       "m": 10,
-       "s": 3
-      },
-      {
-       "m": 11,
-       "s": 2
-      }
-     ],
-     "odd_years_only": false,
-     "text": "Sea-run coastal cutthroat use the Snohomish estuary in spring and move upriver behind pink, coho, and chum runs in late summer and fall. Check WDFW for selective-gear and release rules.",
-     "sources": [
-      {
-       "title": "WDFW: Coastal cutthroat trout (species page)",
-       "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
-       "kind": "agency",
-       "as_of": "2026-12-23"
-      }
-     ],
-     "where": [
-      "Snohomish River & estuary"
-     ]
-    },
-    {
-     "id": "snohomish-river-steelhead-winter",
-     "species": "steelhead",
-     "name": "Winter steelhead",
-     "units": [
-      "water:snohomish-river"
-     ],
-     "months": [
-      {
-       "m": 1,
-       "s": 3
-      },
-      {
-       "m": 2,
-       "s": 3
-      },
-      {
-       "m": 3,
-       "s": 2
-      },
-      {
-       "m": 4,
-       "s": 1
-      },
-      {
-       "m": 11,
-       "s": 1
-      },
-      {
-       "m": 12,
-       "s": 2
-      }
-     ],
-     "odd_years_only": false,
-     "text": "Winter steelhead migrate through the Snohomish mainstem bound for the Skykomish (Reiter Ponds) and Snoqualmie (Tokul Creek) hatcheries and wild tributaries, tracked in WDFW steelhead management and hatchery escapement reports. Check WDFW for current rules.",
-     "sources": [
-      {
-       "title": "WDFW: Steelhead fishery management",
-       "url": "https://wdfw.wa.gov/fishing/management/steelhead",
-       "kind": "agency",
-       "as_of": "2026-12-23"
-      },
-      {
-       "title": "WDFW: Hatchery escapement reports",
-       "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
-       "kind": "agency",
-       "as_of": "2026-12-23"
-      }
-     ],
-     "where": [
-      "Snohomish River (transit to Skykomish & Snoqualmie)"
-     ]
-    },
-    {
-     "id": "snohomish-river-steelhead-summer",
-     "species": "steelhead",
-     "name": "Summer steelhead",
-     "units": [
-      "water:snohomish-river"
-     ],
-     "months": [
-      {
-       "m": 5,
-       "s": 1
-      },
-      {
-       "m": 6,
-       "s": 2
-      },
-      {
-       "m": 7,
-       "s": 3
-      },
-      {
-       "m": 8,
-       "s": 2
-      },
-      {
-       "m": 9,
-       "s": 2
-      },
-      {
-       "m": 10,
-       "s": 1
-      }
-     ],
-     "odd_years_only": false,
-     "text": "Summer steelhead pass through the Snohomish mainstem heading to the Skykomish system from late spring through early fall, tracked in WDFW hatchery escapement reports. Check WDFW for current rules.",
-     "sources": [
-      {
-       "title": "WDFW: Steelhead fishery management",
-       "url": "https://wdfw.wa.gov/fishing/management/steelhead",
-       "kind": "agency",
-       "as_of": "2026-12-23"
-      },
-      {
-       "title": "WDFW: Hatchery escapement reports",
-       "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
-       "kind": "agency",
-       "as_of": "2026-12-23"
-      }
-     ],
-     "where": [
-      "Snohomish River (transit to Skykomish)"
      ]
     }
    ],
@@ -3019,8 +2848,7 @@
    },
    "species": [
     "tiger-muskie",
-    "bass",
-    "trout"
+    "bass"
    ],
    "runs": [
     {
@@ -3127,61 +2955,6 @@
       {
        "title": "WDFW: Largemouth bass (species page)",
        "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
-       "kind": "agency",
-       "as_of": "2026-12-23"
-      }
-     ],
-     "where": [
-      "Newman Lake (Spokane County)"
-     ]
-    },
-    {
-     "id": "newman-lake-trout",
-     "species": "trout",
-     "name": "Stocked rainbow trout",
-     "units": [
-      "water:newman-lake"
-     ],
-     "months": [
-      {
-       "m": 4,
-       "s": 3
-      },
-      {
-       "m": 5,
-       "s": 3
-      },
-      {
-       "m": 6,
-       "s": 2
-      },
-      {
-       "m": 9,
-       "s": 2
-      },
-      {
-       "m": 10,
-       "s": 2
-      }
-     ],
-     "odd_years_only": false,
-     "text": "WDFW plants rainbow trout in Newman Lake (data.wa.gov 6fex-3r7d), with best cool-water fishing in spring and fall.",
-     "sources": [
-      {
-       "title": "WDFW: Newman Lake (lake page)",
-       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/newman-lake",
-       "kind": "agency",
-       "as_of": "2026-12-23"
-      },
-      {
-       "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
-       "url": "https://data.wa.gov/d/6fex-3r7d",
-       "kind": "agency",
-       "as_of": "2026-12-23"
-      },
-      {
-       "title": "WDFW: Catchable trout plant reports",
-       "url": "https://wdfw.wa.gov/fishing/reports/stocking/trout-plants",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -4074,8 +3847,7 @@
     "coho",
     "chinook",
     "chum",
-    "steelhead",
-    "cutthroat"
+    "steelhead"
    ],
    "runs": [
     {
@@ -4118,9 +3890,6 @@
        "kind": "magazine",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Chehalis River (with Satsop and Wynoochee)"
      ]
     },
     {
@@ -4155,9 +3924,6 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Chehalis River (with Satsop and Wynoochee)"
      ]
     },
     {
@@ -4190,9 +3956,6 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Chehalis River (with Satsop and Wynoochee)"
      ]
     },
     {
@@ -4231,9 +3994,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Chehalis River (with Satsop and Wynoochee)"
      ]
     },
     {
@@ -4262,9 +4022,6 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Chehalis River (with Satsop and Wynoochee)"
      ]
     },
     {
@@ -4323,9 +4080,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Chehalis River (with Satsop and Wynoochee)"
      ]
     },
     {
@@ -4372,9 +4126,6 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Chehalis River (with Satsop and Wynoochee)"
      ]
     },
     {
@@ -4425,52 +4176,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Chehalis River (with Satsop and Wynoochee)"
-     ]
-    },
-    {
-     "id": "chehalis-river-sea-run-cutthroat",
-     "species": "cutthroat",
-     "name": "Sea-run cutthroat",
-     "units": [
-      "water:chehalis-river"
-     ],
-     "months": [
-      {
-       "m": 7,
-       "s": 2
-      },
-      {
-       "m": 8,
-       "s": 3
-      },
-      {
-       "m": 9,
-       "s": 3
-      },
-      {
-       "m": 10,
-       "s": 3
-      },
-      {
-       "m": 11,
-       "s": 2
-      }
-     ],
-     "odd_years_only": false,
-     "text": "Sea-run coastal cutthroat migrate from Grays Harbor into the Chehalis system from late summer through fall. Check WDFW for current rules.",
-     "sources": [
-      {
-       "title": "WDFW: Coastal cutthroat trout (species page)",
-       "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
-       "kind": "agency",
-       "as_of": "2026-12-23"
-      }
-     ],
-     "where": [
-      "Chehalis River & Grays Harbor tributaries"
      ]
     }
    ],
@@ -5447,8 +5152,7 @@
     "coho",
     "chum",
     "pink",
-    "steelhead",
-    "cutthroat"
+    "steelhead"
    ],
    "runs": [
     {
@@ -5487,9 +5191,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Skokomish River"
      ]
     },
     {
@@ -5534,9 +5235,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Skokomish River"
      ]
     },
     {
@@ -5587,9 +5285,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Skokomish River"
      ]
     },
     {
@@ -5634,9 +5329,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Skokomish River"
      ]
     },
     {
@@ -5681,64 +5373,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Skokomish River"
-     ]
-    },
-    {
-     "id": "skokomish-river-sea-run-cutthroat",
-     "species": "cutthroat",
-     "name": "Sea-run cutthroat",
-     "units": [
-      "water:skokomish-river"
-     ],
-     "months": [
-      {
-       "m": 3,
-       "s": 2
-      },
-      {
-       "m": 4,
-       "s": 2
-      },
-      {
-       "m": 5,
-       "s": 2
-      },
-      {
-       "m": 7,
-       "s": 2
-      },
-      {
-       "m": 8,
-       "s": 3
-      },
-      {
-       "m": 9,
-       "s": 3
-      },
-      {
-       "m": 10,
-       "s": 3
-      },
-      {
-       "m": 11,
-       "s": 2
-      }
-     ],
-     "odd_years_only": false,
-     "text": "Sea-run coastal cutthroat are active around Hood Canal estuaries in spring and enter the Skokomish system in late summer and fall. Check WDFW for current rules.",
-     "sources": [
-      {
-       "title": "WDFW: Coastal cutthroat trout (species page)",
-       "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
-       "kind": "agency",
-       "as_of": "2026-12-23"
-      }
-     ],
-     "where": [
-      "Skokomish River & Hood Canal estuary"
      ]
     }
    ],
@@ -6020,8 +5654,7 @@
    "species": [
     "chinook",
     "steelhead",
-    "coho",
-    "cutthroat"
+    "coho"
    ],
    "runs": [
     {
@@ -6070,9 +5703,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Cowlitz River"
      ]
     },
     {
@@ -6129,9 +5759,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Cowlitz River"
      ]
     },
     {
@@ -6170,9 +5797,6 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Cowlitz River"
      ]
     },
     {
@@ -6229,9 +5853,6 @@
        "kind": "magazine",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Cowlitz River"
      ]
     },
     {
@@ -6288,58 +5909,6 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Cowlitz River"
-     ]
-    },
-    {
-     "id": "cowlitz-river-sea-run-cutthroat",
-     "species": "cutthroat",
-     "name": "Sea-run cutthroat",
-     "units": [
-      "water:cowlitz-river"
-     ],
-     "months": [
-      {
-       "m": 7,
-       "s": 2
-      },
-      {
-       "m": 8,
-       "s": 3
-      },
-      {
-       "m": 9,
-       "s": 3
-      },
-      {
-       "m": 10,
-       "s": 3
-      },
-      {
-       "m": 11,
-       "s": 2
-      }
-     ],
-     "odd_years_only": false,
-     "text": "WDFW hatchery escapement reports and coastal cutthroat profiles document sea-run cutthroat returning to the Cowlitz River from mid-summer through late fall. Check WDFW for current rules.",
-     "sources": [
-      {
-       "title": "WDFW: Coastal cutthroat trout (species page)",
-       "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
-       "kind": "agency",
-       "as_of": "2026-12-23"
-      },
-      {
-       "title": "WDFW: Hatchery escapement reports",
-       "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
-       "kind": "agency",
-       "as_of": "2026-12-23"
-      }
-     ],
-     "where": [
-      "Cowlitz River (Southwest WA)"
      ]
     }
    ],
@@ -6859,8 +6428,7 @@
     "steelhead",
     "sturgeon",
     "walleye",
-    "chum",
-    "catfish"
+    "chum"
    ],
    "runs": [
     {
@@ -6907,9 +6475,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Lower Columbia River (Buoy 10 to Bonneville)"
      ]
     },
     {
@@ -6938,9 +6503,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Lower Columbia River (Buoy 10 to Bonneville)"
      ]
     },
     {
@@ -6969,9 +6531,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Lower Columbia River (Buoy 10 to Bonneville)"
      ]
     },
     {
@@ -7008,9 +6567,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Lower Columbia River (Buoy 10 to Bonneville)"
      ]
     },
     {
@@ -7051,9 +6607,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Lower Columbia River (Buoy 10 to Bonneville)"
      ]
     },
     {
@@ -7114,9 +6667,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Lower Columbia River (Buoy 10 to Bonneville)"
      ]
     },
     {
@@ -7161,9 +6711,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Lower Columbia River (Buoy 10 to Bonneville)"
      ]
     },
     {
@@ -7226,9 +6773,6 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Lower Columbia River (Buoy 10 to Bonneville)"
      ]
     },
     {
@@ -7301,9 +6845,6 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Lower Columbia River (Buoy 10 to Bonneville)"
      ]
     },
     {
@@ -7340,56 +6881,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Lower Columbia River (Buoy 10 to Bonneville)"
-     ]
-    },
-    {
-     "id": "lower-columbia-river-catfish",
-     "species": "catfish",
-     "name": "Channel catfish",
-     "units": [
-      "water:lower-columbia-river"
-     ],
-     "months": [
-      {
-       "m": 5,
-       "s": 2
-      },
-      {
-       "m": 6,
-       "s": 3
-      },
-      {
-       "m": 7,
-       "s": 3
-      },
-      {
-       "m": 8,
-       "s": 3
-      },
-      {
-       "m": 9,
-       "s": 2
-      },
-      {
-       "m": 10,
-       "s": 1
-      }
-     ],
-     "odd_years_only": false,
-     "text": "WDFW documents channel catfish in Columbia River mainstem pools and sloughs, most active during warmer late-spring through early-fall water temperatures. Check WDFW for current rules.",
-     "sources": [
-      {
-       "title": "WDFW: Channel catfish (species page)",
-       "url": "https://wdfw.wa.gov/species-habitats/species/ictalurus-punctatus",
-       "kind": "agency",
-       "as_of": "2026-12-23"
-      }
-     ],
-     "where": [
-      "Lower Columbia River (sloughs & backwaters)"
      ]
     }
    ],
@@ -8015,8 +7506,7 @@
    "species": [
     "chinook",
     "coho",
-    "steelhead",
-    "cutthroat"
+    "steelhead"
    ],
    "runs": [
     {
@@ -8059,9 +7549,6 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Hoh River"
      ]
     },
     {
@@ -8100,9 +7587,6 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Hoh River"
      ]
     },
     {
@@ -8165,9 +7649,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Hoh River"
      ]
     },
     {
@@ -8212,9 +7693,6 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Hoh River"
      ]
     },
     {
@@ -8263,9 +7741,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Hoh River"
      ]
     },
     {
@@ -8304,52 +7779,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Hoh River"
-     ]
-    },
-    {
-     "id": "hoh-river-sea-run-cutthroat",
-     "species": "cutthroat",
-     "name": "Sea-run cutthroat",
-     "units": [
-      "water:hoh-river"
-     ],
-     "months": [
-      {
-       "m": 7,
-       "s": 2
-      },
-      {
-       "m": 8,
-       "s": 3
-      },
-      {
-       "m": 9,
-       "s": 3
-      },
-      {
-       "m": 10,
-       "s": 3
-      },
-      {
-       "m": 11,
-       "s": 2
-      }
-     ],
-     "odd_years_only": false,
-     "text": "Coastal sea-run cutthroat enter Olympic Peninsula coastal rivers including the Hoh from mid-summer through fall. Check WDFW for coastal river rules.",
-     "sources": [
-      {
-       "title": "WDFW: Coastal cutthroat trout (species page)",
-       "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
-       "kind": "agency",
-       "as_of": "2026-12-23"
-      }
-     ],
-     "where": [
-      "Hoh River (Olympic Peninsula)"
      ]
     }
    ],
@@ -10081,8 +9510,7 @@
     "pink",
     "coho",
     "chum",
-    "steelhead",
-    "cutthroat"
+    "steelhead"
    ],
    "runs": [
     {
@@ -10125,9 +9553,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Skagit River"
      ]
     },
     {
@@ -10174,9 +9599,6 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Skagit River"
      ]
     },
     {
@@ -10223,9 +9645,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Skagit River"
      ]
     },
     {
@@ -10282,9 +9701,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Skagit River"
      ]
     },
     {
@@ -10339,9 +9755,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Skagit River"
      ]
     },
     {
@@ -10392,9 +9805,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Skagit River"
      ]
     },
     {
@@ -10457,9 +9867,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Skagit River"
      ]
     },
     {
@@ -10488,64 +9895,6 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Skagit River"
-     ]
-    },
-    {
-     "id": "skagit-river-sea-run-cutthroat",
-     "species": "cutthroat",
-     "name": "Sea-run cutthroat",
-     "units": [
-      "water:skagit-river"
-     ],
-     "months": [
-      {
-       "m": 3,
-       "s": 2
-      },
-      {
-       "m": 4,
-       "s": 2
-      },
-      {
-       "m": 5,
-       "s": 2
-      },
-      {
-       "m": 7,
-       "s": 2
-      },
-      {
-       "m": 8,
-       "s": 3
-      },
-      {
-       "m": 9,
-       "s": 3
-      },
-      {
-       "m": 10,
-       "s": 3
-      },
-      {
-       "m": 11,
-       "s": 2
-      }
-     ],
-     "odd_years_only": false,
-     "text": "Coastal sea-run cutthroat trout migrate between Skagit Bay and the Skagit River, feeding on out-migrating salmon fry in spring and returning into the river behind summer/fall salmon runs. Check WDFW for selective-gear and release rules.",
-     "sources": [
-      {
-       "title": "WDFW: Coastal cutthroat trout (species page)",
-       "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
-       "kind": "agency",
-       "as_of": "2026-12-23"
-      }
-     ],
-     "where": [
-      "Skagit River & estuary"
      ]
     }
    ],
@@ -10573,8 +9922,7 @@
     "pink",
     "coho",
     "chum",
-    "steelhead",
-    "cutthroat"
+    "steelhead"
    ],
    "runs": [
     {
@@ -10621,9 +9969,6 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Stillaguamish River"
      ]
     },
     {
@@ -10656,9 +10001,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Stillaguamish River"
      ]
     },
     {
@@ -10709,9 +10051,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Stillaguamish River"
      ]
     },
     {
@@ -10762,9 +10101,6 @@
        "kind": "magazine",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Stillaguamish River"
      ]
     },
     {
@@ -10795,9 +10131,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Stillaguamish River"
      ]
     },
     {
@@ -10830,9 +10163,6 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Stillaguamish River"
      ]
     },
     {
@@ -10871,60 +10201,6 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Stillaguamish River"
-     ]
-    },
-    {
-     "id": "stillaguamish-river-sea-run-cutthroat",
-     "species": "cutthroat",
-     "name": "Sea-run cutthroat",
-     "units": [
-      "water:stillaguamish-river"
-     ],
-     "months": [
-      {
-       "m": 3,
-       "s": 2
-      },
-      {
-       "m": 4,
-       "s": 2
-      },
-      {
-       "m": 5,
-       "s": 2
-      },
-      {
-       "m": 8,
-       "s": 2
-      },
-      {
-       "m": 9,
-       "s": 3
-      },
-      {
-       "m": 10,
-       "s": 3
-      },
-      {
-       "m": 11,
-       "s": 2
-      }
-     ],
-     "odd_years_only": false,
-     "text": "WDFW documents coastal sea-run cutthroat trout in Puget Sound rivers including the Stillaguamish, moving between estuary feeding in spring and river entry in late summer and fall. Check WDFW for current river rules.",
-     "sources": [
-      {
-       "title": "WDFW: Coastal cutthroat trout (species page)",
-       "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
-       "kind": "agency",
-       "as_of": "2026-12-23"
-      }
-     ],
-     "where": [
-      "Stillaguamish River & estuary"
      ]
     }
    ],
@@ -12911,9 +12187,7 @@
     "chinook",
     "pink",
     "coho",
-    "chum",
-    "cutthroat",
-    "steelhead"
+    "chum"
    ],
    "runs": [
     {
@@ -12946,9 +12220,6 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Nisqually River"
      ]
     },
     {
@@ -12987,9 +12258,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Nisqually River"
      ]
     },
     {
@@ -13018,9 +12286,6 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Nisqually River"
      ]
     },
     {
@@ -13071,103 +12336,6 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
-     ],
-     "where": [
-      "Nisqually River"
-     ]
-    },
-    {
-     "id": "nisqually-river-sea-run-cutthroat",
-     "species": "cutthroat",
-     "name": "Sea-run cutthroat",
-     "units": [
-      "water:nisqually-river"
-     ],
-     "months": [
-      {
-       "m": 3,
-       "s": 2
-      },
-      {
-       "m": 4,
-       "s": 2
-      },
-      {
-       "m": 5,
-       "s": 2
-      },
-      {
-       "m": 7,
-       "s": 2
-      },
-      {
-       "m": 8,
-       "s": 3
-      },
-      {
-       "m": 9,
-       "s": 3
-      },
-      {
-       "m": 10,
-       "s": 2
-      }
-     ],
-     "odd_years_only": false,
-     "text": "Sea-run coastal cutthroat patrol Nisqually Reach and enter the lower river from summer through fall following salmon runs. Check WDFW for river and tribal boundary rules.",
-     "sources": [
-      {
-       "title": "WDFW: Coastal cutthroat trout (species page)",
-       "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
-       "kind": "agency",
-       "as_of": "2026-12-23"
-      }
-     ],
-     "where": [
-      "Nisqually River & Nisqually Reach"
-     ]
-    },
-    {
-     "id": "nisqually-river-steelhead-winter",
-     "species": "steelhead",
-     "name": "Winter steelhead",
-     "units": [
-      "water:nisqually-river"
-     ],
-     "months": [
-      {
-       "m": 1,
-       "s": 2
-      },
-      {
-       "m": 2,
-       "s": 3
-      },
-      {
-       "m": 3,
-       "s": 3
-      },
-      {
-       "m": 4,
-       "s": 2
-      },
-      {
-       "m": 12,
-       "s": 1
-      }
-     ],
-     "odd_years_only": false,
-     "text": "Wild winter steelhead enter the Nisqually River from winter into spring (peak February-March), managed under WDFW Puget Sound steelhead plans; closures are common, so always check WDFW.",
-     "sources": [
-      {
-       "title": "WDFW: Steelhead fishery management",
-       "url": "https://wdfw.wa.gov/fishing/management/steelhead",
-       "kind": "agency",
-       "as_of": "2026-12-23"
-      }
-     ],
-     "where": [
-      "Nisqually River"
      ]
     }
    ],
@@ -14715,6 +13883,10 @@
      ],
      "months": [
       {
+       "m": 4,
+       "s": 1
+      },
+      {
        "m": 5,
        "s": 2
       },
@@ -14736,21 +13908,29 @@
       },
       {
        "m": 10,
+       "s": 2
+      },
+      {
+       "m": 11,
+       "s": 2
+      },
+      {
+       "m": 12,
        "s": 1
       }
      ],
      "odd_years_only": false,
-     "text": "WDFW manages a prominent Skamania-stock hatchery summer steelhead return to the Washougal River (tracked in WDFW hatchery escapement reports), entering from late spring and peaking June-July with fish holding into fall. Check WDFW for current river rules.",
+     "text": "WDFW Skamania Hatchery trap estimates on the Washougal River (data.wa.gov 9q4e-xhag, 2022-2026) show summer steelhead arriving from April, peaking in June (1,839 adults) and July (3,132 adults), and tapering through November-December. Check WDFW for current river rules.",
      "sources": [
       {
-       "title": "WDFW: Steelhead fishery management",
-       "url": "https://wdfw.wa.gov/fishing/management/steelhead",
+       "title": "WDFW-Hatchery Adult Salmon Returns (data.wa.gov 9q4e-xhag, Skamania Hatchery trap estimates 2022-2026)",
+       "url": "https://data.wa.gov/d/9q4e-xhag",
        "kind": "agency",
        "as_of": "2026-12-23"
       },
       {
-       "title": "WDFW: Hatchery escapement reports",
-       "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+       "title": "WDFW: Steelhead fishery management",
+       "url": "https://wdfw.wa.gov/fishing/management/steelhead",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -14784,26 +13964,26 @@
        "s": 1
       },
       {
-       "m": 11,
+       "m": 5,
        "s": 1
       },
       {
        "m": 12,
-       "s": 2
+       "s": 3
       }
      ],
      "odd_years_only": false,
-     "text": "WDFW tracks winter steelhead returns to the Washougal River via hatchery escapement reports; fish enter late fall and peak in January-February. Check WDFW for wild-release and closure rules.",
+     "text": "WDFW Skamania Hatchery trap estimates on the Washougal River (data.wa.gov 9q4e-xhag, 2022-2026) show winter steelhead peaking in December (1,266 adults), January (1,275), and February (1,058), with late-winter returns continuing into March-May. Check WDFW for wild-release and closure rules.",
      "sources": [
       {
-       "title": "WDFW: Steelhead fishery management",
-       "url": "https://wdfw.wa.gov/fishing/management/steelhead",
+       "title": "WDFW-Hatchery Adult Salmon Returns (data.wa.gov 9q4e-xhag, Skamania Hatchery trap estimates 2022-2026)",
+       "url": "https://data.wa.gov/d/9q4e-xhag",
        "kind": "agency",
        "as_of": "2026-12-23"
       },
       {
-       "title": "WDFW: Hatchery escapement reports",
-       "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+       "title": "WDFW: Steelhead fishery management",
+       "url": "https://wdfw.wa.gov/fishing/management/steelhead",
        "kind": "agency",
        "as_of": "2026-12-23"
       }

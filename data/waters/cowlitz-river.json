@@ -9,8 +9,7 @@
  "species": [
   "chinook",
   "steelhead",
-  "coho",
-  "cutthroat"
+  "coho"
  ],
  "runs": [
   {
@@ -56,12 +55,6 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ],
-   "where": [
-    "Cowlitz River"
-   ],
-   "units": [
-    "water:cowlitz-river"
    ]
   },
   {
@@ -115,12 +108,6 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ],
-   "where": [
-    "Cowlitz River"
-   ],
-   "units": [
-    "water:cowlitz-river"
    ]
   },
   {
@@ -156,12 +143,6 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ],
-   "where": [
-    "Cowlitz River"
-   ],
-   "units": [
-    "water:cowlitz-river"
    ]
   },
   {
@@ -215,12 +196,6 @@
      "kind": "magazine",
      "as_of": "2026-12-23"
     }
-   ],
-   "where": [
-    "Cowlitz River"
-   ],
-   "units": [
-    "water:cowlitz-river"
    ]
   },
   {
@@ -272,61 +247,6 @@
      "title": "Washington State Fishing Guides: Cowlitz River",
      "url": "https://cindy-scillo-h25b.squarespace.com/washington-rivers/cowlitz-river",
      "kind": "guide",
-     "as_of": "2026-12-23"
-    }
-   ],
-   "where": [
-    "Cowlitz River"
-   ],
-   "units": [
-    "water:cowlitz-river"
-   ]
-  },
-  {
-   "id": "cowlitz-river-sea-run-cutthroat",
-   "species": "cutthroat",
-   "name": "Sea-run cutthroat",
-   "where": [
-    "Cowlitz River (Southwest WA)"
-   ],
-   "units": [
-    "water:cowlitz-river"
-   ],
-   "months": [
-    {
-     "m": 7,
-     "s": 2
-    },
-    {
-     "m": 8,
-     "s": 3
-    },
-    {
-     "m": 9,
-     "s": 3
-    },
-    {
-     "m": 10,
-     "s": 3
-    },
-    {
-     "m": 11,
-     "s": 2
-    }
-   ],
-   "odd_years_only": false,
-   "text": "WDFW hatchery escapement reports and coastal cutthroat profiles document sea-run cutthroat returning to the Cowlitz River from mid-summer through late fall. Check WDFW for current rules.",
-   "sources": [
-    {
-     "title": "WDFW: Coastal cutthroat trout (species page)",
-     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
-     "kind": "agency",
-     "as_of": "2026-12-23"
-    },
-    {
-     "title": "WDFW: Hatchery escapement reports",
-     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
-     "kind": "agency",
      "as_of": "2026-12-23"
     }
    ]

@@ -10,9 +10,7 @@
   "chinook",
   "coho",
   "pink",
-  "chum",
-  "cutthroat",
-  "steelhead"
+  "chum"
  ],
  "runs": [
   {
@@ -42,12 +40,6 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ],
-   "where": [
-    "Nisqually River"
-   ],
-   "units": [
-    "water:nisqually-river"
    ]
   },
   {
@@ -83,12 +75,6 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ],
-   "where": [
-    "Nisqually River"
-   ],
-   "units": [
-    "water:nisqually-river"
    ]
   },
   {
@@ -114,12 +100,6 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ],
-   "where": [
-    "Nisqually River"
-   ],
-   "units": [
-    "water:nisqually-river"
    ]
   },
   {
@@ -164,106 +144,6 @@
     {
      "title": "Nisqually Indian Tribe: Yil-me-hu newsletter, Spring 2026 (Real-Time Nisqually Winter Chum Management)",
      "url": "https://www.nisqually-nsn.gov/application/files/2317/7990/5192/YilMeHuSpring2026.pdf",
-     "kind": "agency",
-     "as_of": "2026-12-23"
-    }
-   ],
-   "where": [
-    "Nisqually River"
-   ],
-   "units": [
-    "water:nisqually-river"
-   ]
-  },
-  {
-   "id": "nisqually-river-sea-run-cutthroat",
-   "species": "cutthroat",
-   "name": "Sea-run cutthroat",
-   "where": [
-    "Nisqually River & Nisqually Reach"
-   ],
-   "units": [
-    "water:nisqually-river"
-   ],
-   "months": [
-    {
-     "m": 3,
-     "s": 2
-    },
-    {
-     "m": 4,
-     "s": 2
-    },
-    {
-     "m": 5,
-     "s": 2
-    },
-    {
-     "m": 7,
-     "s": 2
-    },
-    {
-     "m": 8,
-     "s": 3
-    },
-    {
-     "m": 9,
-     "s": 3
-    },
-    {
-     "m": 10,
-     "s": 2
-    }
-   ],
-   "odd_years_only": false,
-   "text": "Sea-run coastal cutthroat patrol Nisqually Reach and enter the lower river from summer through fall following salmon runs. Check WDFW for river and tribal boundary rules.",
-   "sources": [
-    {
-     "title": "WDFW: Coastal cutthroat trout (species page)",
-     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
-     "kind": "agency",
-     "as_of": "2026-12-23"
-    }
-   ]
-  },
-  {
-   "id": "nisqually-river-steelhead-winter",
-   "species": "steelhead",
-   "name": "Winter steelhead",
-   "where": [
-    "Nisqually River"
-   ],
-   "units": [
-    "water:nisqually-river"
-   ],
-   "months": [
-    {
-     "m": 1,
-     "s": 2
-    },
-    {
-     "m": 2,
-     "s": 3
-    },
-    {
-     "m": 3,
-     "s": 3
-    },
-    {
-     "m": 4,
-     "s": 2
-    },
-    {
-     "m": 12,
-     "s": 1
-    }
-   ],
-   "odd_years_only": false,
-   "text": "Wild winter steelhead enter the Nisqually River from winter into spring (peak February-March), managed under WDFW Puget Sound steelhead plans; closures are common, so always check WDFW.",
-   "sources": [
-    {
-     "title": "WDFW: Steelhead fishery management",
-     "url": "https://wdfw.wa.gov/fishing/management/steelhead",
      "kind": "agency",
      "as_of": "2026-12-23"
     }
