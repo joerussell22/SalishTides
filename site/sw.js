@@ -4,8 +4,8 @@
 // Stale-while-revalidate: slow-changing dossiers, guides, places, borders.
 // PMTiles: cache viewed Range slices only; never download the 36 MB file up front.
 // api.weather.gov is not cached here; weather.js keeps the last reading and its time.
-const SHELL = "st-shell-v27";
-const FILES = ["./", "./index.html", "./app.css", "./app.js", "./time.js", "./depth.js", "./species.js", "./rigs.js", "./places.js", "./runs.js", "./weather.js", "./stocking.js", "./waters.js", "./reports.js", "./today.js", "./discover.js", "./discover.css", "./border.js", "./hotspots.js", "./data/border.geojson", "./data/border.json", "./manifest.webmanifest", "./icon.svg", "./conditions.js", "./overlays.js", "./affiliate.js", "./data/marine_areas.geojson"];
+const SHELL = "st-shell-v28";
+const FILES = ["./", "./index.html", "./app.css", "./app.js", "./time.js", "./depth.js", "./soundings.js", "./species.js", "./rigs.js", "./places.js", "./runs.js", "./weather.js", "./stocking.js", "./waters.js", "./reports.js", "./today.js", "./discover.js", "./discover.css", "./border.js", "./hotspots.js", "./data/border.geojson", "./data/border.json", "./manifest.webmanifest", "./icon.svg", "./conditions.js", "./overlays.js", "./affiliate.js", "./data/marine_areas.geojson"];
 const NET_FIRST = {
   "predictions.json": 1,
   "live_obs.json": 1,
@@ -291,6 +291,8 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(request.url);
 
   if (url.origin !== location.origin) {
+    // Pass NOAA ENC Direct soundings & datum-area queries straight through so outages fail closed.
+    if (/\/encdirect\//i.test(url.pathname)) return;
     if (MAP_HOSTS[url.hostname]) e.respondWith(handleMapAsset(request));
     else if (url.hostname === WX_HOST) e.respondWith(handleWeather(request));
     return;
