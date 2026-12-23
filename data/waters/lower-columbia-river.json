@@ -20,6 +20,9 @@
    "id": "lower-columbia-river-spring-chinook",
    "species": "chinook",
    "name": "Spring kings",
+   "units": [
+    "water:lower-columbia-river"
+   ],
    "months": [
     {
      "m": 2,
@@ -43,6 +46,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Springers enter February through June. Big lower-river fish come mid-February–March; upriver fish build after mid-March and peak at Bonneville late April to mid-May (10-year average half-way date May 12).",
    "sources": [
     {
@@ -63,6 +67,9 @@
    "id": "lower-columbia-river-summer-chinook",
    "species": "chinook",
    "name": "Summer kings",
+   "units": [
+    "water:lower-columbia-river"
+   ],
    "months": [
     {
      "m": 6,
@@ -74,6 +81,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Upper Columbia summer kings are counted from mid-June through July.",
    "sources": [
     {
@@ -88,6 +96,9 @@
    "id": "lower-columbia-river-sockeye",
    "species": "sockeye",
    "name": "Sockeye",
+   "units": [
+    "water:lower-columbia-river"
+   ],
    "months": [
     {
      "m": 6,
@@ -99,6 +110,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Sockeye move through the lower river in June and July, peaking at Bonneville around July 1.",
    "sources": [
     {
@@ -113,6 +125,9 @@
    "id": "lower-columbia-river-fall-chinook",
    "species": "chinook",
    "name": "Fall kings (Buoy 10 and upriver)",
+   "units": [
+    "water:lower-columbia-river"
+   ],
    "months": [
     {
      "m": 7,
@@ -132,6 +147,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Fall kings enter late July through October; lower-river peak mid-August to mid-September. At Buoy 10 in 2025, the best king week was Aug 11–17. Bonneville passage peaks early to mid-September.",
    "sources": [
     {
@@ -146,6 +162,9 @@
    "id": "lower-columbia-river-coho",
    "species": "coho",
    "name": "Coho (early and late runs)",
+   "units": [
+    "water:lower-columbia-river"
+   ],
    "months": [
     {
      "m": 8,
@@ -169,6 +188,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Early coho enter mid-August to early October (peak early September); late coho mid-September through December (peak mid-October). Buoy 10 coho catch builds in late August.",
    "sources": [
     {
@@ -183,6 +203,9 @@
    "id": "lower-columbia-river-summer-steelhead",
    "species": "steelhead",
    "name": "Summer steelhead",
+   "units": [
+    "water:lower-columbia-river"
+   ],
    "months": [
     {
      "m": 4,
@@ -214,6 +237,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Summer steelhead enter April through October, mostly late June to mid-September. Lower-river fish peak May–June; upriver fish half-pass Bonneville around August 18 on average.",
    "sources": [
     {
@@ -240,6 +264,9 @@
    "id": "lower-columbia-river-winter-steelhead",
    "species": "steelhead",
    "name": "Winter steelhead",
+   "units": [
+    "water:lower-columbia-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -267,6 +294,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Winter steelhead enter November through April. Wild winter fish are protected.",
    "sources": [
     {
@@ -281,6 +309,9 @@
    "id": "lower-columbia-river-sturgeon",
    "species": "sturgeon",
    "name": "White sturgeon",
+   "units": [
+    "water:lower-columbia-river"
+   ],
    "months": [
     {
      "m": 2,
@@ -320,6 +351,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Sturgeon follow the bait (retention rules change by season and pool: check WDFW): smelt in late winter, shad in late spring–early summer. Astoria fishes best June–July and the Gorge May–July. Fish go deep and slow in winter.",
    "sources": [
     {
@@ -340,6 +372,9 @@
    "id": "lower-columbia-river-walleye",
    "species": "walleye",
    "name": "Walleye",
+   "units": [
+    "water:lower-columbia-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -383,6 +418,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Walleye are in the Columbia from Portland up. Big females bite pre-spawn in winter (February is a favorite); spawning starts late March, then a second bite in May–June. Most timing reports are from the pools above Bonneville.",
    "sources": [
     {
@@ -409,6 +445,9 @@
    "id": "lower-columbia-river-chum",
    "species": "chum",
    "name": "Fall chum (ESA-threatened)",
+   "units": [
+    "water:lower-columbia-river"
+   ],
    "months": [
     {
      "m": 10,
@@ -428,6 +467,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "The 2026 Fall Joint Staff Report says Columbia River chum return from early October through mid-December and spawn from late October into early January. Lower Columbia chum are ESA-threatened: check WDFW before fishing.",
    "sources": [
     {

@@ -17,6 +17,9 @@
    "id": "dungeness-river-pink",
    "species": "pink",
    "name": "Pink salmon (early and late runs)",
+   "units": [
+    "water:dungeness-river"
+   ],
    "months": [
     {
      "m": 7,
@@ -32,6 +35,7 @@
     }
    ],
    "odd_years_only": true,
+   "year_parity": "odd",
    "text": "The big Dungeness run is pinks in odd years, July to September. There is an early run and a late run; late pinks arrive into early September before the coho.",
    "sources": [
     {
@@ -64,6 +68,9 @@
    "id": "dungeness-river-coho",
    "species": "coho",
    "name": "Fall coho",
+   "units": [
+    "water:dungeness-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -83,6 +90,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Coho follow the pinks. Hatchery coho fishing can be decent in October and November.",
    "sources": [
     {
@@ -103,6 +111,9 @@
    "id": "dungeness-river-chinook",
    "species": "chinook",
    "name": "Summer kings",
+   "units": [
+    "water:dungeness-river"
+   ],
    "months": [
     {
      "m": 7,
@@ -118,6 +129,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). One king stock with a long summer run; fish move upstream into September. These kings are ESA-threatened: check WDFW rules.",
    "sources": [
     {
@@ -138,6 +150,9 @@
    "id": "dungeness-river-steelhead",
    "species": "steelhead",
    "name": "Winter steelhead",
+   "units": [
+    "water:dungeness-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -153,6 +168,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Only small numbers of marked winter steelhead, mostly November to January.",
    "sources": [
     {

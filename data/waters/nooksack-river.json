@@ -18,6 +18,9 @@
    "id": "nooksack-river-chinook-spring",
    "species": "chinook",
    "name": "North/Middle Fork spring kings",
+   "units": [
+    "water:nooksack-river"
+   ],
    "months": [
     {
      "m": 5,
@@ -41,6 +44,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Early kings bound for the North and Middle forks. NOAA lists Kendall Creek Hatchery taking these fish May to early September, and spawner surveys run July to mid-October. Small, protected run: check WDFW before you go.",
    "sources": [
     {
@@ -61,6 +65,9 @@
    "id": "nooksack-river-chinook-fall",
    "species": "chinook",
    "name": "Fall kings",
+   "units": [
+    "water:nooksack-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -72,6 +79,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Later kings. The Bellingham Herald says kings start up the Nooksack in September, and the NOAA opinion notes a mid-September cutoff at Kendall Creek to keep fall kings out of the spring broodstock.",
    "sources": [
     {
@@ -92,6 +100,9 @@
    "id": "nooksack-river-pink",
    "species": "pink",
    "name": "Pinks (odd years)",
+   "units": [
+    "water:nooksack-river"
+   ],
    "months": [
     {
      "m": 8,
@@ -107,6 +118,7 @@
     }
    ],
    "odd_years_only": true,
+   "year_parity": "odd",
    "text": "Pinks come back in odd years only. Anglers reported pinks and coho in the Nooksack in August 2021. Across Puget Sound, pinks enter rivers in August and are spent by late October. WDFW says Puget Sound pinks begin to enter rivers in August, most move in from late August into early October, and river runs usually peak in September.",
    "sources": [
     {
@@ -139,6 +151,9 @@
    "id": "nooksack-river-coho",
    "species": "coho",
    "name": "Coho",
+   "units": [
+    "water:nooksack-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -166,6 +181,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Silvers. The Bellingham Herald says they peak in September and October. Hatcheries take coho September to January, and an angler reported bright coho in early January 2018.",
    "sources": [
     {
@@ -198,6 +214,9 @@
    "id": "nooksack-river-chum",
    "species": "chum",
    "name": "Chum",
+   "units": [
+    "water:nooksack-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -217,6 +236,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Dogs are the late run. Hatcheries collect chum October to January, high water hit egg-taking in November and December 2023, and WDFW raised chum limits in late November 2024 when the run came in strong.",
    "sources": [
     {
@@ -243,6 +263,9 @@
    "id": "nooksack-river-steelhead-winter",
    "species": "steelhead",
    "name": "Winter steelhead",
+   "units": [
+    "water:nooksack-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -266,6 +289,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Hatchery fish show in December (WDFW managed a December 2024 hatchery steelhead fishery). NOAA says wild fish reach the South Fork from about Feb. 1 and spawn mid-February to mid-June. Wild fish are protected: check WDFW.",
    "sources": [
     {
@@ -292,6 +316,9 @@
    "id": "nooksack-river-steelhead-summer",
    "species": "steelhead",
    "name": "South Fork summer steelhead",
+   "units": [
+    "water:nooksack-river"
+   ],
    "months": [
     {
      "m": 4,
@@ -323,6 +350,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "A small wild run. NOAA says these fish enter the South Fork April to October and hold until they spawn the next spring.",
    "sources": [
     {

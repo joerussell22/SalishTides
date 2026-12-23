@@ -16,6 +16,9 @@
    "id": "riffe-lake-coho",
    "species": "coho",
    "name": "Landlocked coho",
+   "units": [
+    "water:riffe-lake"
+   ],
    "months": [
     {
      "m": 1,
@@ -51,6 +54,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Landlocked hatchery coho (and some chinook). Landlocked salmon have their own rules: check WDFW. A guide service offers trips December–July and says coho are most active late winter into early summer, in roughly 45–55°F water.",
    "sources": [
     {
@@ -77,6 +81,9 @@
    "id": "riffe-lake-trout",
    "species": "trout",
    "name": "Triploid rainbows",
+   "units": [
+    "water:riffe-lake"
+   ],
    "months": [
     {
      "m": 5,
@@ -96,6 +103,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Northwest Fishing Reports (2020) says over 400,000 triploids were stocked and many anglers find them most active May–August.",
    "sources": [
     {
@@ -110,6 +118,9 @@
    "id": "riffe-lake-bass",
    "species": "bass",
    "name": "Smallmouth & largemouth bass",
+   "units": [
+    "water:riffe-lake"
+   ],
    "months": [
     {
      "m": 3,
@@ -149,6 +160,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
    "sources": [
     {

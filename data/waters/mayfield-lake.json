@@ -16,6 +16,9 @@
    "id": "mayfield-lake-tiger-muskie",
    "species": "tiger-muskie",
    "name": "Tiger muskie",
+   "units": [
+    "water:mayfield-lake"
+   ],
    "months": [
     {
      "m": 6,
@@ -35,6 +38,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Introduced in 1993. WDFW says the best tiger musky fishing is in the warmer months; Northwest Fishing Reports says most are caught then and tigers over 25 lb are possible. WDFW gives no months, so June–September are shown as the warm season without a single peak month. Consider releasing muskies.",
    "sources": [
     {
@@ -55,6 +59,9 @@
    "id": "mayfield-lake-trout",
    "species": "trout",
    "name": "Rainbow trout",
+   "units": [
+    "water:mayfield-lake"
+   ],
    "months": [
     {
      "m": 3,
@@ -90,6 +97,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "WDFW says the lake is managed for (stocked) catchable rainbows. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools.",
    "sources": [
     {
@@ -104,6 +112,9 @@
    "id": "mayfield-lake-bass",
    "species": "bass",
    "name": "Largemouth bass",
+   "units": [
+    "water:mayfield-lake"
+   ],
    "months": [
     {
      "m": 3,
@@ -143,6 +154,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "WDFW says only a few largemouth are present. WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's largemouth page gives no spawn month and USFWS only says largemouth spawn in spring at 59–75 °F, so no month is marked as the peak here.",
    "sources": [
     {

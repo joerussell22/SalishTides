@@ -16,6 +16,9 @@
    "id": "kalama-river-spring-chinook",
    "species": "chinook",
    "name": "Spring kings",
+   "units": [
+    "water:kalama-river"
+   ],
    "months": [
     {
      "m": 3,
@@ -39,6 +42,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Spring kings enter March through July; the run peaks late April through May and fades in June.",
    "sources": [
     {
@@ -59,6 +63,9 @@
    "id": "kalama-river-summer-steelhead",
    "species": "steelhead",
    "name": "Summer steelhead",
+   "units": [
+    "water:kalama-river"
+   ],
    "months": [
     {
      "m": 5,
@@ -86,6 +93,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Summer steelhead migrate early June through October, with solid fishing in July and August.",
    "sources": [
     {
@@ -106,6 +114,9 @@
    "id": "kalama-river-fall-chinook",
    "species": "chinook",
    "name": "Fall kings",
+   "units": [
+    "water:kalama-river"
+   ],
    "months": [
     {
      "m": 8,
@@ -121,6 +132,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Fall kings move up the Columbia mid-August to mid-September; peak entry into the Kalama is late August to early September.",
    "sources": [
     {
@@ -135,6 +147,9 @@
    "id": "kalama-river-coho",
    "species": "coho",
    "name": "Coho",
+   "units": [
+    "water:kalama-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -158,6 +173,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Coho enter from early September through February. Early fish mostly mid-August–September, late fish late September–November. Best fishing usually around mid-October.",
    "sources": [
     {
@@ -178,6 +194,9 @@
    "id": "kalama-river-winter-steelhead",
    "species": "steelhead",
    "name": "Winter steelhead",
+   "units": [
+    "water:kalama-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -205,6 +224,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Winter steelhead migrate November through April; the big fish come in January and February.",
    "sources": [
     {
