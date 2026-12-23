@@ -1,0 +1,483 @@
+/* SalishTides visual polish. Loaded after discover.css.
+   DESIGN.md: Ferrari-clean map at rest, 4/8/12/16 spacing, radius 12/16 + pills,
+   one glass style, >=44 px touch, >=12 px text, tabular marine readouts.
+   Shared look lives here so app.css / discover.css stay stable. */
+
+:root{
+  --bg:#0C1117;
+  --card:#151C24;
+  --line:#2A3542;
+  --text:#EAF0F5;
+  --muted:#B4C0CC;
+  --teal:#5FB3A3;
+  --glass:rgba(14,19,26,.84);
+  --glass-2:rgba(18,25,33,.94);
+  --glass-line:rgba(255,255,255,.12);
+  --glass-hi:inset 0 1px 0 rgba(255,255,255,.08);
+  --glass-fx:blur(16px) saturate(1.35);
+  --lift:0 8px 24px rgba(0,0,0,.38);
+  --lift-lg:0 16px 40px rgba(0,0,0,.48);
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--r1:12px;--r2:16px;
+}
+:root[data-theme="light"]{
+  --bg:#EBF0F4;
+  --card:#F8FAFC;
+  --line:#D3DDE6;
+  --text:#12202B;
+  --muted:#4C5E6D;
+  --teal:#187A6B;
+  --glass:rgba(248,250,252,.88);
+  --glass-2:rgba(248,250,252,.95);
+  --glass-line:rgba(18,32,43,.14);
+  --glass-hi:inset 0 1px 0 rgba(255,255,255,.72);
+  --lift:0 8px 24px rgba(18,32,43,.14);
+  --lift-lg:0 16px 40px rgba(18,32,43,.16);
+}
+
+html,body{background:var(--bg);color:var(--text)}
+
+/* ---- glass hierarchy ---- */
+html body .glass,
+html body .brand,
+html body .tools,
+html body .wxstrip,
+html body .panel,
+html body .maplibregl-ctrl-group,
+html body .maplibregl-ctrl-attrib.maplibregl-compact{
+  background:var(--glass);
+  border:1px solid var(--glass-line);
+  box-shadow:var(--glass-hi),var(--lift);
+  backdrop-filter:var(--glass-fx);
+  -webkit-backdrop-filter:var(--glass-fx);
+}
+html body .sheet{
+  background:var(--glass-2);
+  border-top:1px solid var(--glass-line);
+  box-shadow:var(--glass-hi),0 -12px 32px rgba(0,0,0,.4);
+}
+html body .card,
+html body .st-list,
+html body .cr-list,
+html body .wxpanel,
+html body .dw-in,
+html body .spf-in,
+html body .rg-in{
+  background:var(--glass-2);
+  border:1px solid var(--glass-line);
+  box-shadow:var(--glass-hi),var(--lift-lg);
+}
+html body .panel{background:var(--glass-2);padding:var(--s4)}
+html body .wxpanel{padding:var(--s4)}
+
+/* ---- top bar + weather: slim, 44 px hits, full advisory words ---- */
+html body .brand,
+html body .tools{height:var(--bar-h)}
+html body .brand{padding:0 var(--s3) 0 var(--s2);letter-spacing:-.015em}
+html body .btn svg,
+html body .ds-mag svg,
+html body .ds-back svg,
+html body .dl-about svg{width:22px;height:22px;stroke-width:1.8}
+html body .btn:hover{background:rgba(255,255,255,.1)}
+html body .btn[aria-expanded="true"]{background:rgba(95,179,163,.22);color:#B7E3D8}
+html body .btn:focus-visible,
+html body .brand.ds-open:focus-visible,
+html body .wxstrip:focus-visible,
+html body .panel input:focus-visible,
+html body .dl-about:focus-visible,
+html body .ds-chip:focus-visible,
+html body .dw-go:focus-visible,
+html body .dw-ok:focus-visible,
+html body .dw-x:focus-visible,
+html body .spf-x:focus-visible,
+html body .x:focus-visible{
+  outline:2px solid #fff;outline-offset:2px
+}
+html body .wxstrip{
+  min-height:36px;height:36px;
+  padding:0 var(--s3) 0 var(--s2);
+  gap:var(--s2);
+  font-variant-numeric:tabular-nums;
+}
+html body .wxstrip.liefi{height:auto;min-height:36px}
+html body .wxstrip::before{inset:-4px 0}
+html body .wx-t b,
+html body .wx-w b,
+html body .wx7 .d,
+html body .wx7 .tt,
+html body .wxfacts b{font-variant-numeric:tabular-nums}
+html body .wx-advt{
+  max-width:none;
+  overflow:visible;
+  text-overflow:clip;
+  white-space:nowrap;
+  font-size:12px;
+  letter-spacing:.01em;
+}
+@media (max-width:599px){
+  html body .wxstrip{max-width:calc(100vw - 16px)}
+  html body .wxstrip.alert{
+    width:calc(100vw - 16px);
+    max-width:calc(100vw - 16px);
+  }
+  html body .wxstrip.alert .wx-r,
+  html body .wxstrip.alert .wx-place{display:none}
+  html body .wxstrip.alert .wx-w{flex:none}
+  html body .wxstrip.alert .wx-advt{
+    display:inline;
+    flex:1 1 auto;
+    min-width:0;
+    max-width:none;
+    overflow:visible;
+    text-overflow:clip;
+    white-space:nowrap;
+  }
+}
+
+/* ---- tabular marine readouts ---- */
+html body .v,
+html body .big,
+html body .sub,
+html body .slackbox span,
+html body .slackcmp b,
+html body .wp-coord,
+html body .st-n,
+html body .ws-ev b,
+html body .cr-rate b,
+html body .chart text,
+html body .sp-depth text,
+html body .tm-day b,
+html body .tm-hour output,
+html body .row,
+html body .swings li,
+html body .wx7 li{
+  font-variant-numeric:tabular-nums;
+}
+
+/* ---- Layers panel: grouped, scannable ---- */
+html body .panel h2{font-size:18px;letter-spacing:-.02em}
+html body .panel .group{
+  margin:var(--s4) 0 var(--s2);
+  padding-top:var(--s3);
+  border-top:1px solid rgba(255,255,255,.08);
+  font-size:12px;
+  letter-spacing:.1em;
+}
+html body .panel .dl-head + .group,
+html body .panel h2 + .group{border-top:0;padding-top:0;margin-top:var(--s3)}
+html body .panel label,
+html body .w-group label{
+  min-height:44px;
+  margin:0;
+  padding:0 var(--s2);
+  border-radius:var(--r1);
+  gap:var(--s3);
+}
+html body .panel label:hover,
+html body .w-group label:hover{background:rgba(255,255,255,.05)}
+html body .panel input{width:20px;height:20px}
+html body .dl-about{min-height:44px;padding:0 var(--s3)}
+html body .bd-tools{gap:var(--s2);align-items:center}
+html body .bd-tools label{flex:1;min-width:0;white-space:nowrap}
+html body .bd-rulesbtn{min-height:44px;flex:none}
+html body .soon{
+  margin:var(--s2) 0 0;
+  padding:var(--s3);
+  border-radius:var(--r1);
+  border:1px dashed rgba(255,255,255,.14);
+  background:rgba(255,255,255,.03);
+  font-size:13px;
+}
+
+/* ---- cards: title, facts, sections, source pills ---- */
+html body .card .hero{height:176px}
+html body .chip,
+html body .chip.wp{
+  font:700 12px/1 inherit;
+  letter-spacing:.08em;
+  padding:6px 10px;
+  border-radius:999px;
+}
+html body .title h3{font-size:22px;letter-spacing:-.02em}
+html body .card .body{padding:var(--s4) var(--s4) calc(env(safe-area-inset-bottom) + var(--s4))}
+html body .card .big{font-size:20px;letter-spacing:-.015em}
+html body .card .sub{margin-top:var(--s1);line-height:1.4}
+html body .pills{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:var(--s2);
+  margin:var(--s3) 0;
+}
+html body .pill2{
+  gap:var(--s1);
+  padding:var(--s3);
+  border-radius:var(--r1);
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.1);
+  font-size:12px;
+}
+html body .pill2 b{font-size:14px;font-variant-numeric:tabular-nums}
+html body .pl-facts{gap:var(--s2);margin:var(--s3) 0}
+html body .pl-fact{
+  padding:var(--s3);
+  border-radius:var(--r1);
+  border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.05);
+}
+html body .pl-fact svg{width:20px;height:20px}
+html body .slackbox,
+html body .chop,
+html body .wxcard,
+html body .hs-live,
+html body .wp-depth{
+  border-radius:var(--r1);
+}
+html body .chart-h,
+html body .wxh,
+html body .chop-h,
+html body .sw-h,
+html body .sp-sec>h5,
+html body .sp-fold>summary h5{
+  letter-spacing:.1em;
+}
+html body .card .body > .src,
+html body .card .src{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:var(--s2);
+  margin:var(--s4) 0 0;
+  padding-top:var(--s3);
+  border-top:1px solid rgba(255,255,255,.08);
+  font-size:12px;
+  line-height:1.45;
+}
+html body .card .src a,
+html body .wxsrc a,
+html body .st-fine a,
+html body .cr-fine a,
+html body .ws-fine a,
+html body .sp-src a,
+html body .hs-src a{
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  padding:0 var(--s3);
+  margin:0;
+  border-radius:999px;
+  border:1px solid rgba(95,179,163,.4);
+  background:rgba(95,179,163,.1);
+  color:#B7E3D8;
+  font-weight:650;
+  text-decoration:none;
+}
+html body .card .src a:hover,
+html body .pl-links a:hover{border-color:rgba(95,179,163,.7);background:rgba(95,179,163,.16)}
+html body .pl-links a,
+html body .st-links a,
+html body .boat-gpx,
+html body .wp-acts button{
+  min-height:44px;
+  border-radius:999px;
+}
+html body .x,
+html body .wxp-x,
+html body .spf-x,
+html body .dw-x,
+html body .rg-x,
+html body .rg-back{
+  width:44px;height:44px;line-height:44px;
+}
+
+/* ---- drawers: search, welcome, fish ---- */
+html body .ds-h,
+html body .dw-n,
+html body .sp-badge,
+html body .hs-tag,
+html body .hs-n,
+html body .ov-kick,
+html body .bd-kick,
+html body .bd-grp,
+html body .cx-k,
+html body .hot-card .k,
+html body .hot-src,
+html body .approx,
+html body .pill,
+html body .panel .group{
+  font-size:12px;
+}
+html body .ds-lede{font-size:14px;line-height:1.45}
+html body .ds-chip{min-height:44px}
+html body .ds-item{min-height:56px;border-radius:0}
+html body .ds-item:hover,
+html body .ds-item:focus-visible,
+html body .ds-item.kb{background:rgba(95,179,163,.14)}
+html body .ds-none,
+html body .st-empty,
+html body .cr-empty,
+html body .wl-empty,
+html body .hot-empty,
+html body .rg-empty{
+  padding:var(--s4);
+  border-radius:var(--r2);
+  border:1px dashed rgba(255,255,255,.14);
+  background:rgba(255,255,255,.03);
+}
+html body .dw-head h2{font-size:20px}
+html body .dw-card{
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:var(--glass-hi);
+}
+html body .dw-cb{padding:var(--s3) var(--s3) var(--s4);gap:var(--s1)}
+html body .dw-cb h3{font-size:16px;letter-spacing:-.015em}
+html body .dw-go{min-height:44px}
+html body .dw-ok{min-height:44px}
+html body .spf-top h2{letter-spacing:-.02em}
+html body .sp-one{line-height:1.4}
+html body .sp-tile{
+  padding:var(--s3);
+  border-radius:var(--r1);
+  border:1px solid rgba(255,255,255,.1);
+}
+html body .sp-sec{margin-top:var(--s4);padding-top:var(--s3);border-top:1px solid rgba(255,255,255,.07)}
+html body .sp-sec:first-of-type{border-top:0;padding-top:0}
+html body .spm .sp-tab{min-height:44px;height:44px}
+
+/* ---- 12 px floor: beat injected class rules and chart labels ---- */
+html body .sp-depth text,
+html body .sp-depth .lab,
+html body .sp-depth .rng,
+html body .chart text,
+html body .chart .axis,
+html body .wxchart .wk,
+html body .wxchart .wg,
+html body .wxlegend,
+html body .wxmarine small,
+html body .wxfacts small,
+html body .dw-pv svg text,
+html body .hot-card .k,
+html body .hot-src,
+html body .approx,
+html body .tm-day,
+html body .rg-lv,
+html body .rg-k,
+html body .rg-n,
+html body .rg-for i,
+html body .rg-zv,
+html body .rg-sec>h4,
+html body .rg-forrow>span,
+html body .sp-badge,
+html body .sp-sec>h5,
+html body .sp-fold>summary h5,
+html body .sp-fold>summary span,
+html body .sp-src .n,
+html body .sp-riglink small,
+html body .sp sup,
+html body .rg sup,
+html body .hs-n,
+html body .hs-tag,
+html body .ov-kick,
+html body .bd-kick,
+html body .bd-grp,
+html body .cx-k,
+html body .wxp-head small,
+html body .rc-eyebrow,
+html body .rc-chip b,
+html body .rc-months,
+html body .rc-sp span,
+html body .rc-today span,
+html body .rc-odd,
+html body .rs-strip span,
+html body .rs-k,
+html body .rs-src span,
+html body .st-ago,
+html body .cr-rate small,
+html body .rg-zin svg text,
+html body .rg-sv svg text,
+html body .rc-dot,
+html body .rc-wbtn span,
+html body .rg-parts li::before,
+html body .rg-src .n{
+  font-size:12px;
+}
+html body .sp-depth .lab{font-weight:650}
+html body .sp-depth .rng{font-variant-numeric:tabular-nums}
+
+/* ---- sheet peek stays one slim row of chips ---- */
+html body .sheet h2{letter-spacing:-.015em}
+html body .fine{font-size:12px;line-height:1.45}
+html body .de{border-radius:var(--r2);padding:var(--s2) var(--s2) var(--s2) var(--s3)}
+html body .de button{min-height:44px}
+
+@media (min-width:900px){
+  html body .sheet{
+    background:var(--glass-2);
+    border:1px solid var(--glass-line);
+    box-shadow:var(--glass-hi),var(--lift);
+  }
+  html body .card{
+    border-radius:var(--r2);
+    overflow:auto;
+  }
+}
+
+@media (prefers-reduced-motion:reduce){
+  html body .card,
+  html body .sheet,
+  html body .wxpanel,
+  html body .dw,
+  html body .dw-in{transition:none}
+}
+
+/* Keep polish hierarchy readable after the light map theme on main. */
+html[data-theme="light"] body .sheet{
+  background:var(--glass-2);
+  box-shadow:var(--glass-hi),0 -12px 32px rgba(18,32,43,.12);
+}
+html[data-theme="light"] body .panel .group,
+html[data-theme="light"] body .card .src{
+  border-top-color:rgba(18,32,43,.1);
+}
+html[data-theme="light"] body .panel label:hover,
+html[data-theme="light"] body .w-group label:hover{background:rgba(18,32,43,.05)}
+html[data-theme="light"] body .pill2,
+html[data-theme="light"] body .pl-fact,
+html[data-theme="light"] body .sp-tile,
+html[data-theme="light"] body .dw-card{
+  background:rgba(18,32,43,.04);
+  border-color:rgba(18,32,43,.1);
+}
+html[data-theme="light"] body .soon,
+html[data-theme="light"] body .ds-none,
+html[data-theme="light"] body .st-empty,
+html[data-theme="light"] body .cr-empty,
+html[data-theme="light"] body .wl-empty,
+html[data-theme="light"] body .hot-empty,
+html[data-theme="light"] body .rg-empty{
+  border-color:rgba(18,32,43,.16);
+  background:rgba(18,32,43,.03);
+}
+html[data-theme="light"] body .card .src a,
+html[data-theme="light"] body .wxsrc a,
+html[data-theme="light"] body .st-fine a,
+html[data-theme="light"] body .cr-fine a,
+html[data-theme="light"] body .ws-fine a,
+html[data-theme="light"] body .sp-src a,
+html[data-theme="light"] body .hs-src a{
+  border-color:rgba(24,122,107,.4);
+  background:rgba(24,122,107,.1);
+  color:#116357;
+}
+html[data-theme="light"] body .sp-sec{border-top-color:rgba(18,32,43,.1)}
+html[data-theme="light"] body .btn:focus-visible,
+html[data-theme="light"] body .brand.ds-open:focus-visible,
+html[data-theme="light"] body .wxstrip:focus-visible,
+html[data-theme="light"] body .panel input:focus-visible,
+html[data-theme="light"] body .dl-about:focus-visible,
+html[data-theme="light"] body .ds-chip:focus-visible,
+html[data-theme="light"] body .dw-go:focus-visible,
+html[data-theme="light"] body .dw-ok:focus-visible,
+html[data-theme="light"] body .dw-x:focus-visible,
+html[data-theme="light"] body .spf-x:focus-visible,
+html[data-theme="light"] body .x:focus-visible{
+  outline-color:var(--teal);
+}
