@@ -43,8 +43,346 @@
     "detail": "Mainland end of the WDFW Marine Area 8-2 / 9 boundary, which WAC 220-311-010 defines as 'a shipwreck on the opposite shore'. The wreck itself is not charted on the NOAA ENC.",
     "uncertainty_nm": 0.05
   },
-  "footprint": null,
-  "footprint_source": null,
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -122.34497,
+          47.886009
+        ],
+        [
+          -122.335819,
+          47.886002
+        ],
+        [
+          -122.333346,
+          47.893351
+        ],
+        [
+          -122.332952,
+          47.893882
+        ],
+        [
+          -122.332559,
+          47.89396
+        ],
+        [
+          -122.332081,
+          47.893815
+        ],
+        [
+          -122.331997,
+          47.894079
+        ],
+        [
+          -122.331647,
+          47.894244
+        ],
+        [
+          -122.331856,
+          47.894674
+        ],
+        [
+          -122.33216,
+          47.894808
+        ],
+        [
+          -122.332369,
+          47.895098
+        ],
+        [
+          -122.332375,
+          47.895688
+        ],
+        [
+          -122.331873,
+          47.89714
+        ],
+        [
+          -122.331283,
+          47.897552
+        ],
+        [
+          -122.33103,
+          47.899361
+        ],
+        [
+          -122.33067,
+          47.89973
+        ],
+        [
+          -122.330077,
+          47.899777
+        ],
+        [
+          -122.330055,
+          47.900427
+        ],
+        [
+          -122.329885,
+          47.900619
+        ],
+        [
+          -122.328669,
+          47.901065
+        ],
+        [
+          -122.329087,
+          47.901711
+        ],
+        [
+          -122.329062,
+          47.902517
+        ],
+        [
+          -122.328833,
+          47.90297
+        ],
+        [
+          -122.327965,
+          47.903974
+        ],
+        [
+          -122.326701,
+          47.904292
+        ],
+        [
+          -122.32669,
+          47.905082
+        ],
+        [
+          -122.326896,
+          47.905513
+        ],
+        [
+          -122.326762,
+          47.905837
+        ],
+        [
+          -122.325101,
+          47.908255
+        ],
+        [
+          -122.323738,
+          47.909816
+        ],
+        [
+          -122.323289,
+          47.91127
+        ],
+        [
+          -122.323382,
+          47.913015
+        ],
+        [
+          -122.3232,
+          47.913861
+        ],
+        [
+          -122.322178,
+          47.914558
+        ],
+        [
+          -122.321937,
+          47.915359
+        ],
+        [
+          -122.321504,
+          47.915861
+        ],
+        [
+          -122.321183,
+          47.915985
+        ],
+        [
+          -122.320338,
+          47.915987
+        ],
+        [
+          -122.320167,
+          47.916506
+        ],
+        [
+          -122.319467,
+          47.917133
+        ],
+        [
+          -122.318868,
+          47.918223
+        ],
+        [
+          -122.314039,
+          47.922715
+        ],
+        [
+          -122.313117,
+          47.923947
+        ],
+        [
+          -122.311974,
+          47.925078
+        ],
+        [
+          -122.311642,
+          47.925868
+        ],
+        [
+          -122.311611,
+          47.926958
+        ],
+        [
+          -122.311188,
+          47.927808
+        ],
+        [
+          -122.311165,
+          47.929302
+        ],
+        [
+          -122.31187,
+          47.931615
+        ],
+        [
+          -122.311873,
+          47.932634
+        ],
+        [
+          -122.312577,
+          47.935948
+        ],
+        [
+          -122.312437,
+          47.938398
+        ],
+        [
+          -122.312157,
+          47.939096
+        ],
+        [
+          -122.311676,
+          47.9394
+        ],
+        [
+          -122.311458,
+          47.939758
+        ],
+        [
+          -122.311444,
+          47.940604
+        ],
+        [
+          -122.311647,
+          47.941417
+        ],
+        [
+          -122.31107,
+          47.94351
+        ],
+        [
+          -122.310363,
+          47.945239
+        ],
+        [
+          -122.310043,
+          47.945738
+        ],
+        [
+          -122.30966,
+          47.945998
+        ],
+        [
+          -122.321529,
+          47.945998
+        ],
+        [
+          -122.32347,
+          47.941377
+        ],
+        [
+          -122.32407,
+          47.938242
+        ],
+        [
+          -122.324017,
+          47.935852
+        ],
+        [
+          -122.322829,
+          47.93051
+        ],
+        [
+          -122.322834,
+          47.929042
+        ],
+        [
+          -122.327284,
+          47.923966
+        ],
+        [
+          -122.329358,
+          47.922205
+        ],
+        [
+          -122.330675,
+          47.920855
+        ],
+        [
+          -122.332589,
+          47.918481
+        ],
+        [
+          -122.33345,
+          47.917107
+        ],
+        [
+          -122.334812,
+          47.913525
+        ],
+        [
+          -122.335178,
+          47.911086
+        ],
+        [
+          -122.337008,
+          47.90879
+        ],
+        [
+          -122.338367,
+          47.905998
+        ],
+        [
+          -122.340681,
+          47.899527
+        ],
+        [
+          -122.340932,
+          47.898202
+        ],
+        [
+          -122.340946,
+          47.897054
+        ],
+        [
+          -122.341609,
+          47.895957
+        ],
+        [
+          -122.342091,
+          47.894707
+        ],
+        [
+          -122.342443,
+          47.892059
+        ],
+        [
+          -122.34497,
+          47.886009
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW, SalishTides build): water deeper than 30 ft, in the area the sources describe: the mainland shore from the Shipwreck north to just south of the Mukilteo ferry dock, from the 30 ft line out to 0.55 nm off the beach (approximate: the guide only sketches the oval, so the ends and the offshore edge are not exact); cut to water with the NOAA ENC shoreline. BlueTopo depths inside: about 53-646 ft (5th-95th percentile).",
   "approx_radius_nm": null,
   "structure_type": "drop_off",
   "summary": "A steep mainland wall, not a bench. From the beach the bottom falls to 300-600 ft within about a quarter mile, so the 90-120 ft strip is only a boat length or two wide. Pinks bound for the Snohomish cross Possession Bar and school up in the open water between the Shipwreck and Mukilteo: that stretch is Humpy Hollow.",
@@ -153,15 +491,196 @@
     }
   ],
   "verification_status": "cited_local_guide",
-  "verification_notes": "Line and landmark: WAC text and WDFW polygon vertices agree (bearing between the two vertices computes to 110° true). Depths: BlueTopo and NOAA ENC agree. Tactics and names: John's Sporting Goods (Everett tackle shop) newsletter and maps.",
+  "verification_notes": "Line and landmark: WAC text and WDFW polygon vertices agree (bearing between the two vertices computes to 110° true). Depths: BlueTopo and NOAA ENC agree. Tactics and names: John's Sporting Goods (Everett tackle shop) newsletter and maps. Shipwreck Point (Franzen Beach, the wreck of the WWII minesweeper Pacific Queen) is south of Mukilteo near Picnic Point, which matches the WDFW line's end point.",
   "corrections": [
     "Draft said the Shipwreck is an '80-120 ft contour corridor / bench'. NOAA ENC and BlueTopo show a wall to 300-600 ft within a quarter mile; the guide says the pinks are over water deeper than 200 ft and need no bottom contour.",
     "Draft said Humpy Hollow runs Mukilteo to Picnic Point. The guide's map draws it from Mukilteo south to the Shipwreck, which is north of Picnic Point.",
     "Draft said Possession Point is about 3-4 nm across; the straight line is 2.1 nm.",
     "Draft said Mukilteo is a 2-3 nm run; the straight line from Mukilteo Light is about 3.5 nm.",
-    "Draft said the 8-2/9 line runs 'east' from Possession Point; WAC says 110° true (east-southeast)."
+    "Draft said the 8-2/9 line runs 'east' from Possession Point; WAC says 110° true (east-southeast).",
+    "The map showed the Shipwreck as a single point on the beach. It is fished as a stretch of shore: the outline now runs from Shipwreck Point north along the mainland to just south of the Mukilteo ferry dock, from the 30 ft line out to about 0.55 nm, split into The Shipwreck and Humpy Hollow."
   ],
   "sub_holes": [
+    {
+      "spot_id": "the-shipwreck",
+      "parent_complex_id": "shipwreck-humpy-hollow",
+      "kind": "hole",
+      "name": "The Shipwreck",
+      "local_aliases": [
+        "Shipwreck Point",
+        "Franzen Beach",
+        "Shipwreck beach"
+      ],
+      "marine_area": "8-2",
+      "border_alert": {
+        "text": "The Marine Area 8-2 / 9 line comes ashore right at the Shipwreck. WAC 220-311-010 draws it from the south tip of Possession Point 110° true to a shipwreck on the mainland shore. North of the line (toward Mukilteo) is 8-2; south of it (toward Picnic Point) is 9. Seasons and limits often differ, so know which side you are trolling.",
+        "line": [
+          [
+            -122.378766,
+            47.905496
+          ],
+          [
+            -122.328544,
+            47.893062
+          ]
+        ],
+        "areas": [
+          "8-2",
+          "9"
+        ],
+        "distance_nm": 0.0,
+        "src": [
+          1,
+          2
+        ]
+      },
+      "lat": 47.893062,
+      "lon": -122.328544,
+      "coord_source": {
+        "method": "wdfw_boundary_vertex",
+        "detail": "The wreck: mainland end of the WDFW Marine Area 8-2 / 9 line ('a shipwreck on the opposite shore', WAC 220-311-010), at Shipwreck Point (Franzen Beach) south of Mukilteo and north of Picnic Point. The area around it is drawn from the depth grid.",
+        "uncertainty_nm": 0.05
+      },
+      "summary": "The south end of Humpy Hollow, off Shipwreck Point (Franzen Beach) north of Picnic Point, where the 8-2 / 9 line comes ashore. Pinks are trolled along the wall here; it drops from the beach to 300-450 ft within about a quarter mile.",
+      "summary_src": [
+        1,
+        2,
+        4,
+        6,
+        9
+      ],
+      "verification_status": "cited_local_guide",
+      "footprint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.34497,
+              47.886009
+            ],
+            [
+              -122.335819,
+              47.886002
+            ],
+            [
+              -122.333346,
+              47.893351
+            ],
+            [
+              -122.332952,
+              47.893882
+            ],
+            [
+              -122.332559,
+              47.89396
+            ],
+            [
+              -122.332081,
+              47.893815
+            ],
+            [
+              -122.331997,
+              47.894079
+            ],
+            [
+              -122.331647,
+              47.894244
+            ],
+            [
+              -122.331856,
+              47.894674
+            ],
+            [
+              -122.33216,
+              47.894808
+            ],
+            [
+              -122.332369,
+              47.895098
+            ],
+            [
+              -122.332375,
+              47.895688
+            ],
+            [
+              -122.331873,
+              47.89714
+            ],
+            [
+              -122.331283,
+              47.897552
+            ],
+            [
+              -122.33103,
+              47.899361
+            ],
+            [
+              -122.33067,
+              47.89973
+            ],
+            [
+              -122.330077,
+              47.899777
+            ],
+            [
+              -122.330055,
+              47.900427
+            ],
+            [
+              -122.329885,
+              47.900619
+            ],
+            [
+              -122.328669,
+              47.901065
+            ],
+            [
+              -122.329074,
+              47.901629
+            ],
+            [
+              -122.329085,
+              47.901998
+            ],
+            [
+              -122.33974,
+              47.901998
+            ],
+            [
+              -122.340796,
+              47.899094
+            ],
+            [
+              -122.340946,
+              47.897054
+            ],
+            [
+              -122.341609,
+              47.895957
+            ],
+            [
+              -122.342093,
+              47.894698
+            ],
+            [
+              -122.342443,
+              47.892059
+            ],
+            [
+              -122.34497,
+              47.886009
+            ]
+          ]
+        ]
+      },
+      "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW, SalishTides build): water deeper than 30 ft, in the area the sources describe: the mainland shore about half a mile either side of the wreck where the 8-2 / 9 line comes ashore, from the 30 ft line out to 0.55 nm off the beach (approximate: the guide only sketches the oval, so the ends and the offshore edge are not exact); cut to water with the NOAA ENC shoreline. BlueTopo depths inside: about 50-468 ft (5th-95th percentile).",
+      "footprint_method": "bathymetry",
+      "footprint_area_km2": 1.25,
+      "footprint_depth_ft": [
+        50,
+        468
+      ]
+    },
     {
       "spot_id": "humpy-hollow",
       "parent_complex_id": "shipwreck-humpy-hollow",
@@ -176,7 +695,7 @@
       "lon": -122.322,
       "coord_source": {
         "method": "approx_from_guide_map",
-        "detail": "Middle of the oval the John's Sporting Goods map draws along the mainland from just south of the Mukilteo ferry dock to the Shipwreck.",
+        "detail": "Middle of the oval the John's Sporting Goods map draws 0.15-0.45 nm off the mainland, from just south of the Mukilteo ferry dock (the map's 47°56.90'N 122°18.30'W mark) south to the Shipwreck.",
         "uncertainty_nm": 0.6
       },
       "approx_radius_nm": 0.6,
@@ -185,7 +704,257 @@
         4,
         6
       ],
-      "verification_status": "cited_local_guide"
+      "verification_status": "cited_local_guide",
+      "footprint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.339739,
+              47.902002
+            ],
+            [
+              -122.329085,
+              47.902002
+            ],
+            [
+              -122.329062,
+              47.902517
+            ],
+            [
+              -122.328205,
+              47.903797
+            ],
+            [
+              -122.327579,
+              47.90412
+            ],
+            [
+              -122.326701,
+              47.904292
+            ],
+            [
+              -122.32669,
+              47.905082
+            ],
+            [
+              -122.326896,
+              47.905513
+            ],
+            [
+              -122.326762,
+              47.905837
+            ],
+            [
+              -122.325101,
+              47.908255
+            ],
+            [
+              -122.323738,
+              47.909816
+            ],
+            [
+              -122.323289,
+              47.91127
+            ],
+            [
+              -122.323368,
+              47.913415
+            ],
+            [
+              -122.323099,
+              47.914001
+            ],
+            [
+              -122.322178,
+              47.914558
+            ],
+            [
+              -122.321937,
+              47.915359
+            ],
+            [
+              -122.321504,
+              47.915861
+            ],
+            [
+              -122.321183,
+              47.915985
+            ],
+            [
+              -122.320338,
+              47.915987
+            ],
+            [
+              -122.320171,
+              47.9165
+            ],
+            [
+              -122.319467,
+              47.917133
+            ],
+            [
+              -122.318868,
+              47.918223
+            ],
+            [
+              -122.314039,
+              47.922715
+            ],
+            [
+              -122.313117,
+              47.923947
+            ],
+            [
+              -122.311974,
+              47.925078
+            ],
+            [
+              -122.311642,
+              47.925868
+            ],
+            [
+              -122.311611,
+              47.926958
+            ],
+            [
+              -122.311188,
+              47.927808
+            ],
+            [
+              -122.311165,
+              47.929302
+            ],
+            [
+              -122.31187,
+              47.931615
+            ],
+            [
+              -122.311873,
+              47.932634
+            ],
+            [
+              -122.312577,
+              47.935948
+            ],
+            [
+              -122.312437,
+              47.938398
+            ],
+            [
+              -122.312157,
+              47.939096
+            ],
+            [
+              -122.311676,
+              47.9394
+            ],
+            [
+              -122.311458,
+              47.939758
+            ],
+            [
+              -122.311444,
+              47.940604
+            ],
+            [
+              -122.311648,
+              47.941345
+            ],
+            [
+              -122.31107,
+              47.94351
+            ],
+            [
+              -122.310363,
+              47.945239
+            ],
+            [
+              -122.310043,
+              47.945738
+            ],
+            [
+              -122.30966,
+              47.945998
+            ],
+            [
+              -122.321529,
+              47.945998
+            ],
+            [
+              -122.32347,
+              47.941377
+            ],
+            [
+              -122.32407,
+              47.938242
+            ],
+            [
+              -122.324017,
+              47.935852
+            ],
+            [
+              -122.322829,
+              47.93051
+            ],
+            [
+              -122.322834,
+              47.929042
+            ],
+            [
+              -122.327284,
+              47.923966
+            ],
+            [
+              -122.329358,
+              47.922205
+            ],
+            [
+              -122.330675,
+              47.920855
+            ],
+            [
+              -122.333174,
+              47.917601
+            ],
+            [
+              -122.334506,
+              47.914529
+            ],
+            [
+              -122.334929,
+              47.913085
+            ],
+            [
+              -122.335178,
+              47.911086
+            ],
+            [
+              -122.336664,
+              47.909303
+            ],
+            [
+              -122.337503,
+              47.907937
+            ],
+            [
+              -122.338367,
+              47.905998
+            ],
+            [
+              -122.339739,
+              47.902002
+            ]
+          ]
+        ]
+      },
+      "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW, SalishTides build): water deeper than 30 ft, in the area the sources describe: the John's Sporting Goods oval from just south of the Mukilteo ferry dock to the Shipwreck, from the 30 ft line out to 0.55 nm off the beach (approximate: the guide only sketches the oval, so the ends and the offshore edge are not exact); cut to water with the NOAA ENC shoreline. BlueTopo depths inside: about 55-654 ft (5th-95th percentile).",
+      "footprint_method": "bathymetry",
+      "footprint_area_km2": 4.51,
+      "footprint_depth_ft": [
+        55,
+        654
+      ]
     }
   ],
   "sources": [
@@ -212,7 +981,7 @@
     },
     {
       "n": 4,
-      "title": "NOAA OCS BlueTopo bathymetry (16 m grid, feet below MLLW, SalishTides build)",
+      "title": "NOAA OCS BlueTopo bathymetry (8 m grid, feet below MLLW, SalishTides build)",
       "url": "https://www.nauticalcharts.noaa.gov/data/bluetopo.html",
       "kind": "chart",
       "as_of": "2026-12-23"
@@ -244,7 +1013,20 @@
       "url": "https://mukilteowa.gov/?p=2336",
       "kind": "agency",
       "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "Paddling the Salish Sea: Shipwreck Point, Mukilteo (Franzen Beach, the wreck of the Pacific Queen)",
+      "url": "https://paddlingthesalishsea.substack.com/p/shipwreck-point-mukilteo",
+      "kind": "guide",
+      "as_of": "2026-12-23"
     }
   ],
-  "as_of": "2026-12-23"
+  "as_of": "2026-12-23",
+  "footprint_method": "bathymetry",
+  "footprint_area_km2": 5.76,
+  "footprint_depth_ft": [
+    53,
+    646
+  ]
 }

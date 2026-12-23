@@ -66,8 +66,138 @@
     "detail": "ENC sounding 42 ft off the Titlow Park shore, south of the Tacoma Narrows bridges (bridge fog signals on US3WA1DF; Titlow Park point in WA Coastal Atlas).",
     "uncertainty_nm": 0.3
   },
-  "footprint": null,
-  "footprint_source": null,
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -122.557998,
+          47.246481
+        ],
+        [
+          -122.557998,
+          47.245475
+        ],
+        [
+          -122.556904,
+          47.245469
+        ],
+        [
+          -122.556136,
+          47.245899
+        ],
+        [
+          -122.555603,
+          47.246473
+        ],
+        [
+          -122.55485,
+          47.248053
+        ],
+        [
+          -122.555046,
+          47.249639
+        ],
+        [
+          -122.554618,
+          47.2505
+        ],
+        [
+          -122.554595,
+          47.251303
+        ],
+        [
+          -122.55343,
+          47.253447
+        ],
+        [
+          -122.5534,
+          47.254415
+        ],
+        [
+          -122.552677,
+          47.255028
+        ],
+        [
+          -122.552018,
+          47.255974
+        ],
+        [
+          -122.551289,
+          47.256534
+        ],
+        [
+          -122.550703,
+          47.257554
+        ],
+        [
+          -122.550327,
+          47.257898
+        ],
+        [
+          -122.549938,
+          47.258715
+        ],
+        [
+          -122.549577,
+          47.258904
+        ],
+        [
+          -122.548722,
+          47.259998
+        ],
+        [
+          -122.549864,
+          47.259985
+        ],
+        [
+          -122.550094,
+          47.259767
+        ],
+        [
+          -122.551,
+          47.258533
+        ],
+        [
+          -122.554045,
+          47.255248
+        ],
+        [
+          -122.555272,
+          47.253367
+        ],
+        [
+          -122.556398,
+          47.252017
+        ],
+        [
+          -122.556263,
+          47.250307
+        ],
+        [
+          -122.555835,
+          47.249023
+        ],
+        [
+          -122.557064,
+          47.248258
+        ],
+        [
+          -122.55686,
+          47.247626
+        ],
+        [
+          -122.557127,
+          47.24697
+        ],
+        [
+          -122.557998,
+          47.246481
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW, SalishTides build): water 30-80 ft, in the area the sources describe: the rock-wall shore at Titlow Park south of the bridges; cut to water with the NOAA ENC shoreline. BlueTopo depths inside: about 31-76 ft (5th-95th percentile).",
   "approx_radius_nm": 0.4,
   "structure_type": "drop_off",
   "summary": "The rock-wall shoreline at Titlow Park near the Narrows bridges, called the most popular lingcod spot in Puget Sound.",
@@ -215,5 +345,11 @@
       "as_of": "2026-12-23"
     }
   ],
-  "as_of": "2026-12-23"
+  "as_of": "2026-12-23",
+  "footprint_method": "bathymetry",
+  "footprint_area_km2": 0.19,
+  "footprint_depth_ft": [
+    31,
+    76
+  ]
 }

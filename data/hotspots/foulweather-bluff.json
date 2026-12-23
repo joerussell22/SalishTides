@@ -21,8 +21,122 @@
     "detail": "ENC sounding 77 ft just east and south of Foulweather Bluff Lighted Bell Buoy 2 (US5SEAKI), on the guide's drift line.",
     "uncertainty_nm": 0.3
   },
-  "footprint": null,
-  "footprint_source": null,
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -122.597385,
+          47.936366
+        ],
+        [
+          -122.596876,
+          47.93508
+        ],
+        [
+          -122.596656,
+          47.933628
+        ],
+        [
+          -122.595922,
+          47.93161
+        ],
+        [
+          -122.594973,
+          47.929736
+        ],
+        [
+          -122.594125,
+          47.928581
+        ],
+        [
+          -122.593275,
+          47.928004
+        ],
+        [
+          -122.592899,
+          47.928081
+        ],
+        [
+          -122.591813,
+          47.928427
+        ],
+        [
+          -122.591666,
+          47.92857
+        ],
+        [
+          -122.593037,
+          47.929355
+        ],
+        [
+          -122.593535,
+          47.929859
+        ],
+        [
+          -122.594518,
+          47.931665
+        ],
+        [
+          -122.594739,
+          47.932539
+        ],
+        [
+          -122.59473,
+          47.933695
+        ],
+        [
+          -122.594064,
+          47.93666
+        ],
+        [
+          -122.594154,
+          47.937158
+        ],
+        [
+          -122.593182,
+          47.940166
+        ],
+        [
+          -122.592725,
+          47.943565
+        ],
+        [
+          -122.592721,
+          47.944338
+        ],
+        [
+          -122.592849,
+          47.944433
+        ],
+        [
+          -122.594644,
+          47.94456
+        ],
+        [
+          -122.595074,
+          47.944131
+        ],
+        [
+          -122.59598,
+          47.94002
+        ],
+        [
+          -122.596418,
+          47.938798
+        ],
+        [
+          -122.596835,
+          47.938163
+        ],
+        [
+          -122.597385,
+          47.936366
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW, SalishTides build): water 60-90 ft, in the area the sources describe: the drift from just east of the Foulweather Bluff buoy about half a mile south; cut to water with the NOAA ENC shoreline. BlueTopo depths inside: about 61-89 ft (5th-95th percentile).",
   "approx_radius_nm": 0.5,
   "structure_type": "drop_off",
   "summary": "A drift that starts just east of the Foulweather Bluff buoy and runs about half a mile south in 60-90 ft, off the bluff at the mouth of Hood Canal.",
@@ -224,5 +338,11 @@
       "as_of": "2026-12-23"
     }
   ],
-  "as_of": "2026-12-23"
+  "as_of": "2026-12-23",
+  "footprint_method": "bathymetry",
+  "footprint_area_km2": 0.32,
+  "footprint_depth_ft": [
+    61,
+    89
+  ]
 }

@@ -39,8 +39,12 @@ is dropped with a warning, and the build carries on. `site/hotspots.js` reads th
   "coord_source": {"method": "noaa_enc_feature", "detail": "Possession Point Lighted Bell Buoy 1, ENC US5SEAJL", "uncertainty_nm": 0.05},
   //   method: noaa_enc_feature | noaa_enc_depth | bluetopo_depth | wdfw_boundary_vertex |
   //           guide_coordinate_checked (a coordinate printed by a guide, checked on ENC/BlueTopo) | approx_from_guide_map
-  "footprint": null,                       // optional GeoJSON Polygon, ONLY if traced from BlueTopo/ENC contours
-  "footprint_source": null,                // e.g. "BlueTopo 16 m grid, area <= 120 ft MLLW connected to the bar top, clipped to ..."
+  "footprint": {"type": "Polygon", "coordinates": [...]},  // the hole's AREA (Polygon or MultiPolygon, lon/lat);
+                                           //   written by scripts/build_hotspot_footprints.py, never drawn by hand
+  "footprint_source": "...",               // must name BlueTopo or ENC: band, extent the sources give, depths inside
+  "footprint_method": "bathymetry",        // bathymetry (BlueTopo 8 m) | chart (NOAA ENC sea area / depth areas) | approximate
+  "footprint_area_km2": 14.25,
+  "footprint_depth_ft": [22, 111],         // BlueTopo depths inside the outline, 5th-95th percentile (null for chart-only)
   "approx_radius_nm": null,                // when there is no footprint: circle radius, labeled "approximate area"
   "structure_type": "bank",                // bank | shelf | headland_eddy | gravel_bar | drop_off | reef | corridor | ridge | rock_pile
   "summary": "One or two plain sentences: what is under the water and why fish are there.",
@@ -112,6 +116,19 @@ Sub-hole `src` numbers point into the parent's `sources[]`.
 - `src` numbers must exist in `sources`. Rig ids must exist in `data/rigs`, run ids in `data/runs.json`.
 - An `approx_from_guide_map` coordinate must have `approx_radius_nm` (or `uncertainty_nm`).
 - A `footprint` needs a `footprint_source` that names BlueTopo or ENC. Without one, the footprint is dropped.
+  The build adds `bbox` ([west, south, east, north]) for each footprint; the app fits the map to it when the card opens.
+
+## Area footprints (`scripts/build_hotspot_footprints.py`)
+
+Every hole is shown as an area, not a dot. The script takes the extent the sources describe (the guide's
+oval, "within half a mile of the buoy", "Mukilteo to the Shipwreck"), written in its `SPECS` table as a
+circle, ellipse, corridor or shore strip, and keeps the water inside it whose BlueTopo depth (8 m,
+MLLW) is in the hole's band. Canadian water has no BlueTopo, so there it uses NOAA ENC depth areas.
+Land is cut with the NOAA ENC shoreline. If no grid gives an outline, the extent itself is kept and
+marked `approximate` (dashed on the map). Hand-checked ENC sea-area outlines (`KEEP`) are left alone.
+Run it with a Python that has GDAL and shapely (`../depthwork/venv/bin/python`), then the build.
+On the map: the open card's area is filled and the map fits to it; with the Hotspots layer on, every
+complex's area shows as a faint outline from zoom 11 (no labels).
 - The build adds `nearest_current_station` (nearest in `data/current_stations.csv`, with distance)
   and `nearest_launches` (3 nearest in `data/places.csv`, straight-line nm, low-tide or hazard notes
   from `data/launch_details`).

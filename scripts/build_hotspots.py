@@ -185,9 +185,22 @@ def clean_spot(s, nums, rigs, runs, ctx, parent=None):
     if o.get("footprint"):
         fs = str(o.get("footprint_source") or "")
         ring = (o["footprint"].get("coordinates") or [[]])[0] if isinstance(o["footprint"], dict) else []
-        if ("BlueTopo" not in fs and "ENC" not in fs) or o["footprint"].get("type") != "Polygon" or len(ring) < 4:
+        gtype = o["footprint"].get("type") if isinstance(o["footprint"], dict) else None
+        if gtype == "MultiPolygon":
+            polys = o["footprint"].get("coordinates") or []
+            ring = (polys[0] or [[]])[0] if polys else []
+        if ("BlueTopo" not in fs and "ENC" not in fs) or gtype not in ("Polygon", "MultiPolygon") or len(ring) < 4:
             warn(f"{where}: footprint without a BlueTopo/ENC source (or bad polygon), dropped")
             o["footprint"] = None
+    if o.get("footprint"):
+        polys = o["footprint"]["coordinates"] if o["footprint"]["type"] == "MultiPolygon" else [o["footprint"]["coordinates"]]
+        xs = [c[0] for p in polys for c in p[0]]
+        ys = [c[1] for p in polys for c in p[0]]
+        o["bbox"] = [round(min(xs), 6), round(min(ys), 6), round(max(xs), 6), round(max(ys), 6)]
+        if o.get("footprint_method") not in ("bathymetry", "chart", "approximate"):
+            o["footprint_method"] = "bathymetry" if "BlueTopo" in str(o.get("footprint_source")) else "chart"
+    else:
+        o.pop("bbox", None)
     for k in PLAN_KEYS:
         if o.get(k) is not None:
             o[k] = clean_text_item(o[k], nums, f"{where}.{k}")

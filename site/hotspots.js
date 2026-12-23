@@ -4,9 +4,11 @@
 // Map surface (DESIGN.md "Map surface rules"): one Layers toggle under Places,
 // OFF by default and remembered on this device. When on: small monochrome pins,
 // clustered when zoomed out, no labels or badges on the water. Sub-holes show as
-// small rings only from zoom 11.5. A hole's outline (a footprint traced from
-// BlueTopo depths, or a dashed "approximate area" ring) is drawn only while its
-// card is open, and goes away with the card.
+// small rings only from zoom 11.5, and every hole's area as a faint outline from
+// zoom 11 (no fill, no labels). A hole is an AREA, not a dot: its footprint (traced
+// from BlueTopo depths or NOAA ENC depth areas inside the extent its sources give,
+// or a dashed "approximate area") is drawn when its card opens, the map fits to it,
+// and it goes away with the card.
 //
 // Card (via window.SalishOpenCard): name, a one-line tide status ("In phase now",
 // "Slack in 25 min", "Off-tide") worked out from the nearest NOAA current
@@ -21,7 +23,7 @@
 (function () {
   "use strict";
   var URL_DATA = "./data/hotspots.json", KEY = "st-hotspots";
-  var SRC = "hs-pts", SUB = "hs-sub", SEL = "hs-sel";
+  var SRC = "hs-pts", SUB = "hs-sub", SEL = "hs-sel", AREA = "hs-areas";
   var HIT = ["hs-cl", "hs-hit", "hs-sub-hit"];
   var NM = 1852, HOUR = 3600000, SLACK_SOON = 45 * 60000;
   var data = null, loading = null, byId = {}, openId = null, map = null, layersAdded = false;
@@ -180,6 +182,27 @@
     return "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=" +
       [X - hw, Y - hh, X + hw, Y + hh].map(Math.round).join(",") + "&bboxSR=3857&imageSR=3857&size=800,400&format=jpg&f=image";
   }
+  // Hero for a hole with an area: USGS imagery framed on the whole area, with the outline
+  // drawn in an SVG inside the (animated) image layer so they move together.
+  function merc(lon, lat) { return [lon * 20037508.34 / 180, Math.log(Math.tan((90 + lat) * Math.PI / 360)) * 6378137]; }
+  function areaHero(h) {
+    var p = top(h), list = [p].concat(p.sub_holes || []).filter(function (x) { return x.footprint && x.footprint.coordinates; });
+    if (!h.footprint || !list.length) return null;
+    var bx = holeBox(h), a = merc(bx[0], bx[1]), c = merc(bx[2], bx[3]);
+    var cx = (a[0] + c[0]) / 2, cy = (a[1] + c[1]) / 2, hw = Math.max((c[0] - a[0]) / 2, (c[1] - a[1]), 600) * 1.3, hh = hw / 2;
+    var box = [cx - hw, cy - hh, cx + hw, cy + hh];
+    var url = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=" + box.map(Math.round).join(",") + "&bboxSR=3857&imageSR=3857&size=800,400&format=jpg&f=image";
+    var px = function (ll) { var m = merc(ll[0], ll[1]); return ((m[0] - box[0]) / (2 * hw) * 800).toFixed(1) + " " + ((box[3] - m[1]) / (2 * hh) * 400).toFixed(1); };
+    var paths = list.map(function (x) {
+      var polys = x.footprint.type === "MultiPolygon" ? x.footprint.coordinates : [x.footprint.coordinates];
+      var d = polys.map(function (poly) { return poly.map(function (ring) { return "M" + ring.map(px).join("L") + "Z"; }).join(""); }).join("");
+      var on = x === h;
+      return '<path d="' + d + '" fill="rgba(95,179,163,' + (on ? ".22" : ".08") + ')" stroke="#7FD1C1" stroke-opacity="' + (on ? ".95" : ".5") + '" stroke-width="' + (on ? 2.4 : 1.4) + '" fill-rule="evenodd" vector-effect="non-scaling-stroke"' + (x.footprint_method === "approximate" ? ' stroke-dasharray="6 5"' : "") + "/>";
+    }).join("");
+    var pin = px([h.lon, h.lat]).split(" ");
+    return { url: url, svg: '<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">' + paths +
+      '<circle cx="' + pin[0] + '" cy="' + pin[1] + '" r="5" fill="#E8EDF2" stroke="#0F141A" stroke-width="1.5"/></svg>' };
+  }
   function band(h) { var b = val(h, "prime_depth_band_ft_mllw"); return b && b.length === 2 ? b : null; }
   function bandText(b) { return b ? b[0] + "–" + b[1] + " ft" : ""; }
   function maName(h) { var m = val(h, "marine_area"); return m ? "Marine Area " + m : ""; }
@@ -191,8 +214,9 @@
     var p = top(h), b = band(h), alert = h.border_alert || (h.__parent ? null : p.border_alert);
     var sub = [maName(h), STRUCT[val(h, "structure_type")] || "", b ? bandText(b) + " MLLW" : ""].filter(Boolean).join(" · ");
     var sum = h.summary || (h.__parent ? "" : p.summary);
-    return '<div class="hero"><div class="img" style="background-image:url(\'' + heroURL(h.lat, h.lon) + '\')"></div><div class="shade"></div>' +
-      '<button class="x" aria-label="Close">×</button><span class="pin hs-pin" aria-hidden="true"></span>' +
+    var ah = areaHero(h);
+    return '<div class="hero"><div class="img" style="background-image:url(\'' + (ah ? ah.url : heroURL(h.lat, h.lon)) + '\')">' + (ah ? ah.svg : "") + '</div><div class="shade"></div>' +
+      '<button class="x" aria-label="Close">×</button>' + (ah ? "" : '<span class="pin hs-pin" aria-hidden="true"></span>') +
       '<div class="title"><span class="chip hs">' + (h.__parent ? "SUB-HOLE" : "HOLE") + "</span><h3>" + esc(h.name) + "</h3></div></div>" +
       '<div class="body">' +
       '<div class="sub">' + esc(sub) + (h.__parent ? " · part of " + esc(p.name) : "") + "</div>" +
@@ -290,9 +314,10 @@
 
     var cs = h.coord_source || {};
     out += "<h4>How we know</h4><p>" + esc(STATUS[h.verification_status] || h.verification_status) + ". " + esc(val(h, "verification_notes") || "") + "</p>" +
-      "<p>Position: " + esc(cs.detail || cs.method || "") + (cs.method === "approx_from_guide_map" ? " The dashed ring on the map marks this approximate area." : "") + "</p>";
-    var fs = val(h, "footprint_source");
-    if (!h.__parent && fs) out += "<p>Outline on the map: " + esc(fs) + "</p>";
+      "<p>Pin: " + esc(cs.detail || cs.method || "") + "</p>";
+    var fs = h.footprint ? h.footprint_source : null;
+    if (fs) out += "<p>Area on the map" + (h.footprint_area_km2 ? " (" + esc(h.footprint_area_km2) + " km²)" : "") + ": " + esc(fs) + "</p>";
+    else if (h.approx_radius_nm) out += "<p>The dashed ring on the map marks an approximate area.</p>";
     var corr = h.__parent ? null : p.corrections;
     if (corr && corr.length) out += "<h4>What we corrected</h4><ul>" + corr.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>";
     out += "<h4>Sources</h4><ol class=\"hs-src\" style=\"padding-left:18px\">" + srcs.map(function (x) {
@@ -360,6 +385,7 @@
       var el = document.getElementById("card");
       if (el) wire(el, h);
       select(h);
+      fit(h);
     }).catch(function () {});
   }
 
@@ -372,12 +398,37 @@
     }
     return out;
   }
+  // Bounds of a hole's area: the footprint, else its approximate ring, else the pin.
+  function holeBox(x) {
+    if (x.bbox && x.bbox.length === 4) return x.bbox;
+    var r = x.approx_radius_nm || 0.3, k = Math.cos(x.lat * Math.PI / 180);
+    return [x.lon - r / 60 / k, x.lat - r / 60, x.lon + r / 60 / k, x.lat + r / 60];
+  }
+  // Fly to the whole area, clear of the side panel and the card.
+  function fit(h) {
+    var m = map;
+    if (!m || !m.fitBounds) return;
+    var b = holeBox(h);
+    if (!h.__parent && !h.bbox) (h.sub_holes || []).forEach(function (x) { var c = holeBox(x); b = [Math.min(b[0], c[0]), Math.min(b[1], c[1]), Math.max(b[2], c[2]), Math.max(b[3], c[3])]; });
+    var W = window.innerWidth, H = window.innerHeight, cardEl = document.getElementById("card"), sh = document.getElementById("sheet") || document.querySelector(".sheet");
+    var pad = { top: 72, bottom: 40, left: 40, right: 40 };
+    if (phone()) {
+      var top = cardEl && !cardEl.hidden ? cardEl.offsetTop : H * 0.5;
+      pad.bottom = Math.max(40, Math.min(H - top + 16, H - pad.top - 140));
+    } else {
+      if (cardEl && !cardEl.hidden && cardEl.offsetWidth) pad.right = Math.max(40, W - cardEl.offsetLeft + 24);
+      if (sh && sh.offsetWidth && sh.offsetLeft < W / 2) pad.left = Math.max(40, sh.offsetLeft + sh.offsetWidth + 24);
+      if (W - pad.left - pad.right < 200) { pad.left = 40; pad.right = Math.max(40, W - 240 - 40); }
+    }
+    try { m.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: pad, maxZoom: 14, duration: 800 }); } catch (e) { /* bad bounds */ }
+  }
+  function fpKind(x) { return x.footprint_method === "approximate" ? "afp" : "fp"; }
   function selFeatures(h) {
     var p = top(h), feats = [];
     var list = [p].concat(p.sub_holes || []);
     list.forEach(function (x) {
       var on = x === h;
-      if (x.footprint && x.footprint.coordinates) feats.push({ type: "Feature", properties: { kind: "fp", on: on ? 1 : 0 }, geometry: x.footprint });
+      if (x.footprint && x.footprint.coordinates) feats.push({ type: "Feature", properties: { kind: fpKind(x), on: on ? 1 : 0 }, geometry: x.footprint });
       else if (x.approx_radius_nm) feats.push({ type: "Feature", properties: { kind: "approx", on: on ? 1 : 0 }, geometry: { type: "LineString", coordinates: circle(x.lon, x.lat, x.approx_radius_nm, 48) } });
     });
     return { type: "FeatureCollection", features: feats };
@@ -392,12 +443,25 @@
   function ensureSel(m) {
     if (m.getSource(SEL)) return;
     m.addSource(SEL, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-    m.addLayer({ id: "hs-sel-fill", type: "fill", source: SEL, filter: ["==", ["get", "kind"], "fp"],
-      paint: { "fill-color": "#0F141A", "fill-opacity": ["case", ["==", ["get", "on"], 1], 0.14, 0.06] } });
+    // App teal reads on both the light NOAA chart and the dark basemap; the selected area is stronger, the other parts of the complex stay faint.
+    m.addLayer({ id: "hs-sel-fill", type: "fill", source: SEL, filter: ["in", ["get", "kind"], ["literal", ["fp", "afp"]]],
+      paint: { "fill-color": "#5FB3A3", "fill-opacity": ["case", ["==", ["get", "on"], 1], 0.16, 0.06] } });
     m.addLayer({ id: "hs-sel-line", type: "line", source: SEL, filter: ["==", ["get", "kind"], "fp"],
-      paint: { "line-color": "#0F141A", "line-width": 1.6, "line-opacity": 0.75 } });
+      paint: { "line-color": "#2E9C8A", "line-width": ["case", ["==", ["get", "on"], 1], 1.8, 1], "line-opacity": ["case", ["==", ["get", "on"], 1], 0.9, 0.5] } });
+    m.addLayer({ id: "hs-sel-afp", type: "line", source: SEL, filter: ["==", ["get", "kind"], "afp"],
+      paint: { "line-color": "#2E9C8A", "line-width": ["case", ["==", ["get", "on"], 1], 1.8, 1], "line-opacity": ["case", ["==", ["get", "on"], 1], 0.9, 0.5], "line-dasharray": [2, 2] } });
     m.addLayer({ id: "hs-sel-approx", type: "line", source: SEL, filter: ["==", ["get", "kind"], "approx"],
-      paint: { "line-color": "#0F141A", "line-width": ["case", ["==", ["get", "on"], 1], 1.8, 1.1], "line-opacity": ["case", ["==", ["get", "on"], 1], 0.9, 0.45], "line-dasharray": [2, 2] } });
+      paint: { "line-color": "#2E9C8A", "line-width": ["case", ["==", ["get", "on"], 1], 1.8, 1.1], "line-opacity": ["case", ["==", ["get", "on"], 1], 0.9, 0.45], "line-dasharray": [2, 2] } });
+  }
+  // Every hole's area, for the faint outline layer (Hotspots on, zoom >= 11).
+  function areasFC() {
+    var out = [];
+    (data.spots || []).forEach(function (s) {
+      [s].concat(s.sub_holes || []).forEach(function (x) {
+        if (x.footprint && x.footprint.coordinates) out.push({ type: "Feature", properties: { id: x.spot_id, sub: x.__parent ? 1 : 0 }, geometry: x.footprint });
+      });
+    });
+    return { type: "FeatureCollection", features: out };
   }
   function pointsFC() {
     var a = [], b = [];
@@ -413,7 +477,11 @@
     var fc = pointsFC();
     m.addSource(SRC, { type: "geojson", data: fc[0], cluster: true, clusterRadius: 36, clusterMaxZoom: 8, attribution: "Holes: NOAA ENC, NOAA OCS BlueTopo, WDFW; tactics cited in each card" });
     m.addSource(SUB, { type: "geojson", data: fc[1] });
+    m.addSource(AREA, { type: "geojson", data: areasFC() });
     var vis = wanted() ? "visible" : "none";
+    // Faint area outlines only: no fill, no labels on the water (DESIGN.md).
+    m.addLayer({ id: "hs-area", type: "line", source: AREA, minzoom: 11, filter: ["==", ["get", "sub"], 0], layout: { visibility: vis },
+      paint: { "line-color": "#2E9C8A", "line-width": 1, "line-opacity": ["interpolate", ["linear"], ["zoom"], 11, 0.18, 13, 0.3] } });
     m.addLayer({ id: "hs-cl", type: "circle", source: SRC, filter: ["has", "point_count"], layout: { visibility: vis },
       paint: { "circle-color": "rgba(17,23,30,.88)", "circle-stroke-color": "rgba(255,255,255,.85)", "circle-stroke-width": 1.5, "circle-radius": 12 } });
     m.addLayer({ id: "hs-cn", type: "symbol", source: SRC, filter: ["has", "point_count"],
@@ -457,7 +525,7 @@
   function apply() {
     if (!map || !layersAdded) return;
     var v = wanted() ? "visible" : "none";
-    ["hs-cl", "hs-cn", "hs-sub-pt", "hs-pt", "hs-dot", "hs-hit", "hs-sub-hit"].forEach(function (l) { if (map.getLayer(l)) map.setLayoutProperty(l, "visibility", v); });
+    ["hs-area", "hs-cl", "hs-cn", "hs-sub-pt", "hs-pt", "hs-dot", "hs-hit", "hs-sub-hit"].forEach(function (l) { if (map.getLayer(l)) map.setLayoutProperty(l, "visibility", v); });
   }
 
   // ---------- Layers panel ----------
