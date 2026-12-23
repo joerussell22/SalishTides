@@ -1,13 +1,43 @@
 {
  "id": "deschutes-river",
+ "unit": "water:deschutes-river",
+ "units": [
+  "water:deschutes-river",
+  "water:deschutes-river#lower",
+  "water:deschutes-river#upper"
+ ],
  "name": "Deschutes River (Olympia / Tumwater)",
  "type": "river",
  "region": "South Puget Sound",
  "enters": "Budd Inlet (Marine Area 13) through Capitol Lake",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:deschutes-river#lower",
+   "name": "Lower Deschutes (Capitol Lake / Tumwater Falls)",
+   "usgs_gauge": "12080010",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  },
+  {
+   "id": "water:deschutes-river#upper",
+   "name": "Upper Deschutes (above Tumwater Falls)",
+   "usgs_gauge": "12080010",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12080010",
+   "name": "DESCHUTES RIVER AT E ST BRIDGE AT TUMWATER, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12080010/",
+   "primary": true
+  }
+ ],
  "species": [
-  "chinook"
+  "chinook",
+  "coho",
+  "cutthroat"
  ],
  "runs": [
   {
@@ -61,9 +91,147 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Lower Deschutes (Capitol Lake / Tumwater Falls)",
+    "Upper Deschutes (above Tumwater Falls)"
+   ],
+   "units": [
+    "water:deschutes-river#lower",
+    "water:deschutes-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12080010",
+    "name": "DESCHUTES RIVER AT E ST BRIDGE AT TUMWATER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12080010/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Tumwater Falls Hatchery)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  },
+  {
+   "id": "deschutes-river-coho",
+   "species": "coho",
+   "name": "Fall coho",
+   "where": [
+    "Lower Deschutes (Capitol Lake / Tumwater Falls)",
+    "Upper Deschutes (above Tumwater Falls)"
+   ],
+   "units": [
+    "water:deschutes-river#lower",
+    "water:deschutes-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12080010",
+    "name": "DESCHUTES RIVER AT E ST BRIDGE AT TUMWATER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12080010/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Tumwater Falls Hatchery)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Fall coho return to Budd Inlet and Tumwater Falls on the Deschutes River September through November. Check current WDFW rules.",
+   "sources": [
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports (Tumwater Falls)",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Coho salmon species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-kisutch",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "deschutes-river-sea-run-cutthroat",
+   "species": "cutthroat",
+   "name": "Sea-run cutthroat",
+   "where": [
+    "Lower Deschutes (Capitol Lake / Tumwater Falls)",
+    "Upper Deschutes (above Tumwater Falls)"
+   ],
+   "units": [
+    "water:deschutes-river#lower",
+    "water:deschutes-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12080010",
+    "name": "DESCHUTES RIVER AT E ST BRIDGE AT TUMWATER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12080010/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Tumwater Falls Hatchery)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Anadromous coastal cutthroat move from estuaries into the Deschutes River (Olympia / Tumwater) behind returning salmon in late summer and fall, with overwintering and spring spawning presence. Verify current WDFW selective-gear and release rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW: Coastal Cutthroat Trout (Oncorhynchus clarkii) species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026-27 Sport Fishing Rules (River Special Rules)",
+     "url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
    ]
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. In 2024 WDFW closed the lower river below Tumwater Falls during the run to protect staging kings,; Capitol Lake has also been closed to fishing. Check WDFW for current rules. This is mostly a viewing run.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
 }

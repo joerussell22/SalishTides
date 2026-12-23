@@ -1,0 +1,304 @@
+{
+ "id": "elochoman-river",
+ "unit": "water:elochoman-river",
+ "units": [
+  "water:elochoman-river",
+  "water:elochoman-river#lower",
+  "water:elochoman-river#upper"
+ ],
+ "name": "Elochoman River",
+ "type": "river",
+ "region": "Lower Columbia",
+ "enters": "Lower Columbia River at Cathlamet",
+ "lat": 46.22122,
+ "lon": -123.34235,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/14247500/",
+ "reaches": [
+  {
+   "id": "water:elochoman-river#lower",
+   "name": "Lower Elochoman (mouth to Foster Rd Bridge)",
+   "usgs_gauge": "14247500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k"
+  },
+  {
+   "id": "water:elochoman-river#upper",
+   "name": "Upper Elochoman (above Foster Rd Bridge)",
+   "usgs_gauge": "14247500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "14247500",
+   "name": "ELOCHOMAN RIVER NEAR CATHLAMET, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/14247500/",
+   "primary": true
+  }
+ ],
+ "species": [
+  "chinook",
+  "coho",
+  "chum",
+  "steelhead",
+  "cutthroat"
+ ],
+ "runs": [
+  {
+   "id": "elochoman-river-fall-chinook",
+   "species": "chinook",
+   "name": "Fall Chinook",
+   "where": [
+    "Lower Elochoman (mouth to Foster Rd Bridge)",
+    "Upper Elochoman (above Foster Rd Bridge)"
+   ],
+   "units": [
+    "water:elochoman-river#lower",
+    "water:elochoman-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "14247500",
+    "name": "ELOCHOMAN RIVER NEAR CATHLAMET, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14247500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Beaver Creek / Elochoman Basin)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Lower Columbia tule fall Chinook return to the Elochoman August through October. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "NOAA Fisheries: Lower Columbia River Chinook",
+     "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/lower-columbia-river-chinook-salmon",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports (Beaver Creek / Elochoman)",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "elochoman-river-coho",
+   "species": "coho",
+   "name": "Fall coho",
+   "where": [
+    "Lower Elochoman (mouth to Foster Rd Bridge)",
+    "Upper Elochoman (above Foster Rd Bridge)"
+   ],
+   "units": [
+    "water:elochoman-river#lower",
+    "water:elochoman-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "14247500",
+    "name": "ELOCHOMAN RIVER NEAR CATHLAMET, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14247500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Beaver Creek Hatchery)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Fall coho enter the Elochoman September through November, peaking in October. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports (Beaver Creek)",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "elochoman-river-chum",
+   "species": "chum",
+   "name": "Fall chum (ESA-threatened)",
+   "where": [
+    "Lower Elochoman (mouth to Foster Rd Bridge)"
+   ],
+   "units": [
+    "water:elochoman-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "14247500",
+    "name": "ELOCHOMAN RIVER NEAR CATHLAMET, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14247500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Lower Columbia Chum Monitoring)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "ESA-threatened Lower Columbia fall chum spawn in the lower Elochoman October through December. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "ODFW/WDFW: 2026 Fall Joint Staff Report",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "elochoman-river-winter-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead",
+   "where": [
+    "Lower Elochoman (mouth to Foster Rd Bridge)",
+    "Upper Elochoman (above Foster Rd Bridge)"
+   ],
+   "units": [
+    "water:elochoman-river#lower",
+    "water:elochoman-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "14247500",
+    "name": "ELOCHOMAN RIVER NEAR CATHLAMET, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14247500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Beaver Creek Hatchery)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 12,
+     "s": 2
+    },
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Hatchery (Beaver Creek) and wild winter steelhead enter the Elochoman December through March. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports (Beaver Creek Hatchery)",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "elochoman-river-sea-run-cutthroat",
+   "species": "cutthroat",
+   "name": "Sea-run cutthroat",
+   "where": [
+    "Lower Elochoman (mouth to Foster Rd Bridge)"
+   ],
+   "units": [
+    "water:elochoman-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "14247500",
+    "name": "ELOCHOMAN RIVER NEAR CATHLAMET, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14247500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Beaver Creek Hatchery)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Sea-run cutthroat move from the lower Columbia into the Elochoman late summer through fall. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "WDFW: Coastal Cutthroat Trout species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k"
+}

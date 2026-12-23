@@ -1,0 +1,335 @@
+{
+ "id": "wenatchee-river",
+ "unit": "water:wenatchee-river",
+ "units": [
+  "water:wenatchee-river",
+  "water:wenatchee-river#lower",
+  "water:wenatchee-river#upper"
+ ],
+ "name": "Wenatchee River",
+ "type": "river",
+ "region": "North Central / Upper Columbia",
+ "enters": "Upper Columbia River at Wenatchee",
+ "lat": 47.49926,
+ "lon": -120.42449,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/12462500/",
+ "reaches": [
+  {
+   "id": "water:wenatchee-river#lower",
+   "name": "Lower Wenatchee (Columbia mouth / Monitor to Tumwater Canyon)",
+   "usgs_gauge": "12462500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+  },
+  {
+   "id": "water:wenatchee-river#upper",
+   "name": "Upper Wenatchee (Tumwater Dam to Lake Wenatchee)",
+   "usgs_gauge": "12459000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12462500",
+   "name": "WENATCHEE RIVER AT MONITOR, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12462500/",
+   "primary": true
+  },
+  {
+   "site_id": "12459000",
+   "name": "WENATCHEE RIVER AT PESHASTIN, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12459000/",
+   "primary": false
+  }
+ ],
+ "species": [
+  "chinook",
+  "sockeye",
+  "coho",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "wenatchee-river-spring-chinook",
+   "species": "chinook",
+   "name": "Upper Columbia spring Chinook (ESA-endangered)",
+   "where": [
+    "Lower Wenatchee (Columbia mouth / Monitor to Tumwater Canyon)",
+    "Upper Wenatchee (Tumwater Dam to Lake Wenatchee)"
+   ],
+   "units": [
+    "water:wenatchee-river#lower",
+    "water:wenatchee-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12459000",
+    "name": "WENATCHEE RIVER AT PESHASTIN, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12459000/"
+   },
+   "count_source": {
+    "name": "Chelan County PUD Fish Counts (Tumwater Dam)",
+    "url": "https://www.chelanpud.org/environment/fish-and-wildlife/fish-counts",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Spring Chinook pass Tumwater Dam May through July (hatchery fish also bound for Icicle Creek / Leavenworth NFH). Check WDFW rules.",
+   "sources": [
+    {
+     "title": "NOAA Fisheries: Upper Columbia River Spring-Run Chinook Salmon",
+     "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/upper-columbia-river-spring-run-chinook-salmon",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Chelan County PUD Fish Counts (Tumwater Dam)",
+     "url": "https://www.chelanpud.org/environment/fish-and-wildlife/fish-counts",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "wenatchee-river-summer-chinook",
+   "species": "chinook",
+   "name": "Wenatchee summer Chinook",
+   "where": [
+    "Lower Wenatchee (Columbia mouth / Monitor to Tumwater Canyon)",
+    "Upper Wenatchee (Tumwater Dam to Lake Wenatchee)"
+   ],
+   "units": [
+    "water:wenatchee-river#lower",
+    "water:wenatchee-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12462500",
+    "name": "WENATCHEE RIVER AT MONITOR, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12462500/"
+   },
+   "count_source": {
+    "name": "Chelan County PUD Fish Counts (Tumwater Dam)",
+    "url": "https://www.chelanpud.org/environment/fish-and-wildlife/fish-counts",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Summer Chinook enter the Wenatchee July through early October, peaking in August at Tumwater Dam. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "Chelan County PUD Fish Counts (Tumwater Dam)",
+     "url": "https://www.chelanpud.org/environment/fish-and-wildlife/fish-counts",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "ODFW/WDFW: 2026 Spring Joint Staff Report",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR_WA%20Spring%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "wenatchee-river-sockeye",
+   "species": "sockeye",
+   "name": "Lake Wenatchee sockeye",
+   "where": [
+    "Lower Wenatchee (Columbia mouth / Monitor to Tumwater Canyon)",
+    "Upper Wenatchee (Tumwater Dam to Lake Wenatchee)"
+   ],
+   "units": [
+    "water:wenatchee-river#lower",
+    "water:wenatchee-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12459000",
+    "name": "WENATCHEE RIVER AT PESHASTIN, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12459000/"
+   },
+   "count_source": {
+    "name": "Chelan County PUD Fish Counts (Tumwater Dam)",
+    "url": "https://www.chelanpud.org/environment/fish-and-wildlife/fish-counts",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Sockeye ascend the Wenatchee past Tumwater Dam primarily in July and early August en route to Lake Wenatchee. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "Chelan County PUD Fish Counts (Tumwater Dam)",
+     "url": "https://www.chelanpud.org/environment/fish-and-wildlife/fish-counts",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "ODFW/WDFW: 2026 Spring Joint Staff Report",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR_WA%20Spring%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "wenatchee-river-coho",
+   "species": "coho",
+   "name": "Wenatchee coho",
+   "where": [
+    "Lower Wenatchee (Columbia mouth / Monitor to Tumwater Canyon)",
+    "Upper Wenatchee (Tumwater Dam to Lake Wenatchee)"
+   ],
+   "units": [
+    "water:wenatchee-river#lower",
+    "water:wenatchee-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12462500",
+    "name": "WENATCHEE RIVER AT MONITOR, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12462500/"
+   },
+   "count_source": {
+    "name": "Chelan County PUD Fish Counts (Tumwater Dam)",
+    "url": "https://www.chelanpud.org/environment/fish-and-wildlife/fish-counts",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Reintroduced Wenatchee Basin coho pass Tumwater Dam September through November. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "Chelan County PUD Fish Counts (Tumwater Dam)",
+     "url": "https://www.chelanpud.org/environment/fish-and-wildlife/fish-counts",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "wenatchee-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Upper Columbia summer steelhead (ESA-threatened)",
+   "where": [
+    "Lower Wenatchee (Columbia mouth / Monitor to Tumwater Canyon)",
+    "Upper Wenatchee (Tumwater Dam to Lake Wenatchee)"
+   ],
+   "units": [
+    "water:wenatchee-river#lower",
+    "water:wenatchee-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12462500",
+    "name": "WENATCHEE RIVER AT MONITOR, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12462500/"
+   },
+   "count_source": {
+    "name": "Chelan County PUD Fish Counts (Tumwater Dam)",
+    "url": "https://www.chelanpud.org/environment/fish-and-wildlife/fish-counts",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Upper Columbia summer steelhead ascend the Wenatchee late summer through fall and overwinter prior to spring spawning. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "NOAA Fisheries: Upper Columbia River Steelhead",
+     "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/upper-columbia-river-steelhead",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Chelan County PUD Fish Counts (Tumwater Dam)",
+     "url": "https://www.chelanpud.org/environment/fish-and-wildlife/fish-counts",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+}

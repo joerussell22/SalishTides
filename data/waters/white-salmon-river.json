@@ -1,0 +1,275 @@
+{
+ "id": "white-salmon-river",
+ "unit": "water:white-salmon-river",
+ "units": [
+  "water:white-salmon-river",
+  "water:white-salmon-river#lower",
+  "water:white-salmon-river#upper"
+ ],
+ "name": "White Salmon River",
+ "type": "river",
+ "region": "Columbia Gorge",
+ "enters": "Columbia River (Bonneville Pool) near Underwood",
+ "lat": 45.75206,
+ "lon": -121.52702,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/14123500/",
+ "reaches": [
+  {
+   "id": "water:white-salmon-river#lower",
+   "name": "Lower White Salmon (mouth / Bonneville Pool to Husum Falls)",
+   "usgs_gauge": "14123500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+  },
+  {
+   "id": "water:white-salmon-river#upper",
+   "name": "Upper White Salmon (above Husum / former Condit Dam reach)",
+   "usgs_gauge": "14123500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "14123500",
+   "name": "WHITE SALMON RIVER NEAR UNDERWOOD, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/14123500/",
+   "primary": true
+  }
+ ],
+ "species": [
+  "chinook",
+  "coho",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "white-salmon-river-spring-chinook",
+   "species": "chinook",
+   "name": "Spring Chinook",
+   "where": [
+    "Lower White Salmon (mouth / Bonneville Pool to Husum Falls)",
+    "Upper White Salmon (above Husum / former Condit Dam reach)"
+   ],
+   "units": [
+    "water:white-salmon-river#lower",
+    "water:white-salmon-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "14123500",
+    "name": "WHITE SALMON RIVER NEAR UNDERWOOD, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14123500/"
+   },
+   "count_source": {
+    "name": "Fish Passage Center Adult Dam Counts (Bonneville Dam)",
+    "url": "https://www.fpc.org/currentdaily/HistFishTwo_7day-ytd_Adults.htm",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 4,
+     "s": 1
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Spring Chinook pass Bonneville Dam and enter the White Salmon April through June. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "ODFW/WDFW: 2026 Spring Joint Staff Report",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR_WA%20Spring%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026-27 Sport Fishing Rules (T-Z)",
+     "url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "white-salmon-river-fall-chinook",
+   "species": "chinook",
+   "name": "Fall Chinook (tule & upriver bright)",
+   "where": [
+    "Lower White Salmon (mouth / Bonneville Pool to Husum Falls)",
+    "Upper White Salmon (above Husum / former Condit Dam reach)"
+   ],
+   "units": [
+    "water:white-salmon-river#lower",
+    "water:white-salmon-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "14123500",
+    "name": "WHITE SALMON RIVER NEAR UNDERWOOD, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14123500/"
+   },
+   "count_source": {
+    "name": "Fish Passage Center Adult Dam Counts (Bonneville Dam)",
+    "url": "https://www.fpc.org/currentdaily/HistFishTwo_7day-ytd_Adults.htm",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Fall Chinook recolonized above the former Condit Dam site and return August through October, peaking in September. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "ODFW/WDFW: 2026 Fall Joint Staff Report",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NOAA Fisheries: Lower Columbia River Chinook",
+     "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/lower-columbia-river-chinook-salmon",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "white-salmon-river-coho",
+   "species": "coho",
+   "name": "Fall coho",
+   "where": [
+    "Lower White Salmon (mouth / Bonneville Pool to Husum Falls)",
+    "Upper White Salmon (above Husum / former Condit Dam reach)"
+   ],
+   "units": [
+    "water:white-salmon-river#lower",
+    "water:white-salmon-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "14123500",
+    "name": "WHITE SALMON RIVER NEAR UNDERWOOD, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14123500/"
+   },
+   "count_source": {
+    "name": "Fish Passage Center Adult Dam Counts (Bonneville Dam)",
+    "url": "https://www.fpc.org/currentdaily/HistFishTwo_7day-ytd_Adults.htm",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Fall coho enter the White Salmon September through November. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "ODFW/WDFW: 2026 Fall Joint Staff Report",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "white-salmon-river-steelhead",
+   "species": "steelhead",
+   "name": "Summer & winter steelhead (ESA-threatened)",
+   "where": [
+    "Lower White Salmon (mouth / Bonneville Pool to Husum Falls)",
+    "Upper White Salmon (above Husum / former Condit Dam reach)"
+   ],
+   "units": [
+    "water:white-salmon-river#lower",
+    "water:white-salmon-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "14123500",
+    "name": "WHITE SALMON RIVER NEAR UNDERWOOD, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14123500/"
+   },
+   "count_source": {
+    "name": "Fish Passage Center Adult Dam Counts (Bonneville Dam)",
+    "url": "https://www.fpc.org/currentdaily/HistFishTwo_7day-ytd_Adults.htm",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Recolonizing summer (Jul–Oct) and winter (Jan–Apr) steelhead use the White Salmon after Condit Dam removal. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "NOAA Fisheries: Middle Columbia River Steelhead",
+     "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/middle-columbia-river-steelhead",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+}

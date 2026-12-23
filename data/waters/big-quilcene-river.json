@@ -1,0 +1,315 @@
+{
+ "id": "big-quilcene-river",
+ "unit": "water:big-quilcene-river",
+ "units": [
+  "water:big-quilcene-river",
+  "water:big-quilcene-river#lower",
+  "water:big-quilcene-river#upper"
+ ],
+ "name": "Big Quilcene River",
+ "type": "river",
+ "region": "Hood Canal",
+ "enters": "Quilcene Bay (Hood Canal, Marine Area 12)",
+ "lat": 47.78451,
+ "lon": -122.97958,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/12052210/",
+ "reaches": [
+  {
+   "id": "water:big-quilcene-river#lower",
+   "name": "Lower Big Quilcene (Quilcene Bay to Rogers St)",
+   "usgs_gauge": "12052210",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+  },
+  {
+   "id": "water:big-quilcene-river#upper",
+   "name": "Upper Big Quilcene (Rogers St to Quilcene NFH)",
+   "usgs_gauge": "12052210",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12052210",
+   "name": "BIG QUILCENE RIVER BELOW DIVERSION NR QUILCENE, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12052210/",
+   "primary": true
+  }
+ ],
+ "species": [
+  "coho",
+  "chum",
+  "steelhead",
+  "cutthroat"
+ ],
+ "runs": [
+  {
+   "id": "big-quilcene-river-coho",
+   "species": "coho",
+   "name": "Fall coho (Quilcene NFH)",
+   "where": [
+    "Lower Big Quilcene (Quilcene Bay to Rogers St)",
+    "Upper Big Quilcene (Rogers St to Quilcene NFH)"
+   ],
+   "units": [
+    "water:big-quilcene-river#lower",
+    "water:big-quilcene-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12052210",
+    "name": "BIG QUILCENE RIVER BELOW DIVERSION NR QUILCENE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12052210/"
+   },
+   "count_source": {
+    "name": "USFWS Quilcene National Fish Hatchery",
+    "url": "https://www.fws.gov/locations/quilcene-national-fish-hatchery",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+   "months": [
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Early-timed Quilcene National Fish Hatchery coho enter Quilcene Bay and the Big Quilcene River August through October, peaking in September. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "USFWS: Quilcene National Fish Hatchery",
+     "url": "https://www.fws.gov/locations/quilcene-national-fish-hatchery",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026-27 Sport Fishing Rules (L-R)",
+     "url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "big-quilcene-river-summer-chum",
+   "species": "chum",
+   "name": "Summer chum (ESA-threatened)",
+   "where": [
+    "Lower Big Quilcene (Quilcene Bay to Rogers St)",
+    "Upper Big Quilcene (Rogers St to Quilcene NFH)"
+   ],
+   "units": [
+    "water:big-quilcene-river#lower",
+    "water:big-quilcene-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12052210",
+    "name": "BIG QUILCENE RIVER BELOW DIVERSION NR QUILCENE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12052210/"
+   },
+   "count_source": {
+    "name": "USFWS Quilcene National Fish Hatchery",
+    "url": "https://www.fws.gov/locations/quilcene-national-fish-hatchery",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+   "months": [
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "ESA-threatened Hood Canal summer-run chum return to the Big Quilcene August through early October. Verify current WDFW rules.",
+   "sources": [
+    {
+     "title": "NOAA Fisheries: Hood Canal Summer-Run Chum Salmon",
+     "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/hood-canal-summer-run-chum-salmon",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "big-quilcene-river-fall-chum",
+   "species": "chum",
+   "name": "Fall chum",
+   "where": [
+    "Lower Big Quilcene (Quilcene Bay to Rogers St)"
+   ],
+   "units": [
+    "water:big-quilcene-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12052210",
+    "name": "BIG QUILCENE RIVER BELOW DIVERSION NR QUILCENE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12052210/"
+   },
+   "count_source": {
+    "name": "USFWS Quilcene National Fish Hatchery",
+    "url": "https://www.fws.gov/locations/quilcene-national-fish-hatchery",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+   "months": [
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Fall chum return to the Big Quilcene River late October through December. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "WDFW: Chum salmon species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-keta",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "big-quilcene-river-winter-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead (ESA-threatened)",
+   "where": [
+    "Lower Big Quilcene (Quilcene Bay to Rogers St)",
+    "Upper Big Quilcene (Rogers St to Quilcene NFH)"
+   ],
+   "units": [
+    "water:big-quilcene-river#lower",
+    "water:big-quilcene-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12052210",
+    "name": "BIG QUILCENE RIVER BELOW DIVERSION NR QUILCENE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12052210/"
+   },
+   "count_source": {
+    "name": "USFWS Quilcene National Fish Hatchery",
+    "url": "https://www.fws.gov/locations/quilcene-national-fish-hatchery",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+   "months": [
+    {
+     "m": 12,
+     "s": 1
+    },
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "ESA-threatened Puget Sound DPS winter steelhead enter the Big Quilcene December through spring. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "NOAA Fisheries: Puget Sound Steelhead DPS",
+     "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/puget-sound-steelhead",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "big-quilcene-river-sea-run-cutthroat",
+   "species": "cutthroat",
+   "name": "Sea-run cutthroat",
+   "where": [
+    "Lower Big Quilcene (Quilcene Bay to Rogers St)"
+   ],
+   "units": [
+    "water:big-quilcene-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12052210",
+    "name": "BIG QUILCENE RIVER BELOW DIVERSION NR QUILCENE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12052210/"
+   },
+   "count_source": {
+    "name": "USFWS Quilcene National Fish Hatchery",
+    "url": "https://www.fws.gov/locations/quilcene-national-fish-hatchery",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Coastal sea-run cutthroat enter from Quilcene Bay late summer through fall behind coho and chum. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "WDFW: Coastal Cutthroat Trout species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+}

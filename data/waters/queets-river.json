@@ -1,16 +1,45 @@
 {
  "id": "queets-river",
+ "unit": "water:queets-river",
+ "units": [
+  "water:queets-river",
+  "water:queets-river#lower",
+  "water:queets-river#upper"
+ ],
  "name": "Queets River",
  "type": "river",
  "region": "North Coast",
  "enters": "Pacific Ocean at Queets (Marine Area 2/3 line)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:queets-river#lower",
+   "name": "Lower Queets (Quinault Reservation boundary to Clearwater confluence)",
+   "usgs_gauge": "12040500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+  },
+  {
+   "id": "water:queets-river#upper",
+   "name": "Upper Queets (Olympic National Park)",
+   "usgs_gauge": "12040500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12040500",
+   "name": "QUEETS RIVER NEAR CLEARWATER, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12040500/",
+   "primary": true
+  }
+ ],
  "species": [
   "chinook",
   "coho",
   "chum",
-  "steelhead"
+  "steelhead",
+  "cutthroat"
  ],
  "runs": [
   {
@@ -51,8 +80,34 @@
      "url": "https://fishingbooker.com/charters/view/39083",
      "kind": "guide",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Queets (Quinault Reservation boundary to Clearwater confluence)",
+    "Upper Queets (Olympic National Park)"
+   ],
+   "units": [
+    "water:queets-river#lower",
+    "water:queets-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12040500",
+    "name": "QUEETS RIVER NEAR CLEARWATER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12040500/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management & Escapement (Queets River)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "queets-river-coho",
@@ -92,8 +147,34 @@
      "url": "https://fishingbooker.com/charters/view/39083",
      "kind": "guide",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Queets (Quinault Reservation boundary to Clearwater confluence)",
+    "Upper Queets (Olympic National Park)"
+   ],
+   "units": [
+    "water:queets-river#lower",
+    "water:queets-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12040500",
+    "name": "QUEETS RIVER NEAR CLEARWATER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12040500/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management & Escapement (Queets River)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "queets-river-chum",
@@ -121,8 +202,34 @@
      "url": "https://perfectflystore.com/?p=5500",
      "kind": "guide",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Weekly Hatchery Escapement Reports",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Queets (Quinault Reservation boundary to Clearwater confluence)",
+    "Upper Queets (Olympic National Park)"
+   ],
+   "units": [
+    "water:queets-river#lower",
+    "water:queets-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12040500",
+    "name": "QUEETS RIVER NEAR CLEARWATER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12040500/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management & Escapement (Queets River)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "queets-river-winter-steelhead",
@@ -171,9 +278,208 @@
      "kind": "magazine",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Lower Queets (Quinault Reservation boundary to Clearwater confluence)",
+    "Upper Queets (Olympic National Park)"
+   ],
+   "units": [
+    "water:queets-river#lower",
+    "water:queets-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12040500",
+    "name": "QUEETS RIVER NEAR CLEARWATER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12040500/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management & Escapement (Queets River)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+  },
+  {
+   "id": "queets-river-spring-summer-chinook",
+   "species": "chinook",
+   "name": "Spring/summer Chinook",
+   "where": [
+    "Lower Queets (Quinault Reservation boundary to Clearwater confluence)",
+    "Upper Queets (Olympic National Park)"
+   ],
+   "units": [
+    "water:queets-river#lower",
+    "water:queets-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12040500",
+    "name": "QUEETS RIVER NEAR CLEARWATER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12040500/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management & Escapement (Queets River)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+   "months": [
+    {
+     "m": 5,
+     "s": 1
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Wild spring/summer Chinook enter the Queets River May through August and hold in deep pools prior to fall spawning. Check current WDFW and Olympic National Park rules.",
+   "sources": [
+    {
+     "title": "WDFW: Chinook salmon species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-tshawytscha",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026-27 Sport Fishing Rules (L-R)",
+     "url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "queets-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead",
+   "where": [
+    "Lower Queets (Quinault Reservation boundary to Clearwater confluence)",
+    "Upper Queets (Olympic National Park)"
+   ],
+   "units": [
+    "water:queets-river#lower",
+    "water:queets-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12040500",
+    "name": "QUEETS RIVER NEAR CLEARWATER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12040500/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management & Escapement (Queets River)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+   "months": [
+    {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Summer steelhead enter the Queets system June through October. Verify current WDFW and Olympic National Park rules.",
+   "sources": [
+    {
+     "title": "WDFW Coastal Steelhead Management",
+     "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "queets-river-sea-run-cutthroat",
+   "species": "cutthroat",
+   "name": "Sea-run cutthroat",
+   "where": [
+    "Lower Queets (Quinault Reservation boundary to Clearwater confluence)",
+    "Upper Queets (Olympic National Park)"
+   ],
+   "units": [
+    "water:queets-river#lower",
+    "water:queets-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12040500",
+    "name": "QUEETS RIVER NEAR CLEARWATER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12040500/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management & Escapement (Queets River)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Anadromous coastal cutthroat move from estuaries into the Queets River behind returning salmon in late summer and fall, with overwintering and spring spawning presence. Verify current WDFW selective-gear and release rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW: Coastal Cutthroat Trout (Oncorhynchus clarkii) species profile",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026-27 Sport Fishing Rules (River Special Rules)",
+     "url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
    ]
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
 }

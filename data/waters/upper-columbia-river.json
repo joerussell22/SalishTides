@@ -1,0 +1,364 @@
+{
+ "id": "upper-columbia-river",
+ "unit": "water:upper-columbia-river",
+ "units": [
+  "water:upper-columbia-river",
+  "water:upper-columbia-river#priest-rapids-to-rock-island",
+  "water:upper-columbia-river#rock-island-to-wells",
+  "water:upper-columbia-river#wells-to-chief-joseph"
+ ],
+ "name": "Upper Columbia River (Priest Rapids to Chief Joseph Dam)",
+ "type": "river",
+ "region": "North Central / Upper Columbia",
+ "enters": "Mid-Columbia River at Priest Rapids Dam",
+ "lat": 47.52429,
+ "lon": -120.3023,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/12453700/",
+ "reaches": [
+  {
+   "id": "water:upper-columbia-river#priest-rapids-to-rock-island",
+   "name": "Wanapum & Rock Island Reach (Priest Rapids to Rock Island Dam)",
+   "usgs_gauge": "12462600",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-columbia-river"
+  },
+  {
+   "id": "water:upper-columbia-river#rock-island-to-wells",
+   "name": "Wenatchee to Wells Reach (Rock Island Dam to Wells Dam)",
+   "usgs_gauge": "12453700",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-columbia-river"
+  },
+  {
+   "id": "water:upper-columbia-river#wells-to-chief-joseph",
+   "name": "Brewster Pool (Wells Dam to Chief Joseph Dam)",
+   "usgs_gauge": "12450700",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-columbia-river"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12462600",
+   "name": "COLUMBIA RIVER BELOW ROCK ISLAND DAM, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12462600/",
+   "primary": true
+  },
+  {
+   "site_id": "12453700",
+   "name": "COLUMBIA RIVER AT ROCKY REACH DAM, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12453700/",
+   "primary": false
+  },
+  {
+   "site_id": "12450700",
+   "name": "COLUMBIA RIVER BELOW WELLS DAM, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12450700/",
+   "primary": false
+  }
+ ],
+ "species": [
+  "chinook",
+  "sockeye",
+  "coho",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "upper-columbia-spring-chinook",
+   "species": "chinook",
+   "name": "Upper Columbia spring Chinook (ESA-endangered wild / hatchery)",
+   "where": [
+    "Wanapum & Rock Island Reach (Priest Rapids to Rock Island Dam)",
+    "Wenatchee to Wells Reach (Rock Island Dam to Wells Dam)",
+    "Brewster Pool (Wells Dam to Chief Joseph Dam)"
+   ],
+   "units": [
+    "water:upper-columbia-river#priest-rapids-to-rock-island",
+    "water:upper-columbia-river#rock-island-to-wells",
+    "water:upper-columbia-river#wells-to-chief-joseph"
+   ],
+   "usgs_gauge": {
+    "site_id": "12462600",
+    "name": "COLUMBIA RIVER BELOW ROCK ISLAND DAM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12462600/"
+   },
+   "count_source": {
+    "name": "Chelan County PUD Fish Counts (Rock Island & Rocky Reach Dams)",
+    "url": "https://www.chelanpud.org/environment/fish-and-wildlife/fish-counts",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-columbia-river",
+   "months": [
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Upper Columbia spring Chinook pass Rock Island, Rocky Reach, and Wells Dams May through early July. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "NOAA Fisheries: Upper Columbia River Spring-Run Chinook Salmon",
+     "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/upper-columbia-river-spring-run-chinook-salmon",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Chelan County PUD Fish Counts",
+     "url": "https://www.chelanpud.org/environment/fish-and-wildlife/fish-counts",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "upper-columbia-summer-chinook",
+   "species": "chinook",
+   "name": "Upper Columbia summer Chinook",
+   "where": [
+    "Wanapum & Rock Island Reach (Priest Rapids to Rock Island Dam)",
+    "Wenatchee to Wells Reach (Rock Island Dam to Wells Dam)",
+    "Brewster Pool (Wells Dam to Chief Joseph Dam)"
+   ],
+   "units": [
+    "water:upper-columbia-river#priest-rapids-to-rock-island",
+    "water:upper-columbia-river#rock-island-to-wells",
+    "water:upper-columbia-river#wells-to-chief-joseph"
+   ],
+   "usgs_gauge": {
+    "site_id": "12450700",
+    "name": "COLUMBIA RIVER BELOW WELLS DAM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12450700/"
+   },
+   "count_source": {
+    "name": "Chelan County PUD Fish Counts (Rock Island & Rocky Reach Dams)",
+    "url": "https://www.chelanpud.org/environment/fish-and-wildlife/fish-counts",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-columbia-river",
+   "months": [
+    {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Upper Columbia summer Chinook pass Rock Island through Wells Dams late June through September, peaking in July at Brewster Pool and Rocky Reach. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "ODFW/WDFW: 2026 Spring Joint Staff Report",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR_WA%20Spring%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Chelan County PUD Fish Counts",
+     "url": "https://www.chelanpud.org/environment/fish-and-wildlife/fish-counts",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "upper-columbia-sockeye",
+   "species": "sockeye",
+   "name": "Upper Columbia sockeye (Wenatchee & Okanogan)",
+   "where": [
+    "Wanapum & Rock Island Reach (Priest Rapids to Rock Island Dam)",
+    "Wenatchee to Wells Reach (Rock Island Dam to Wells Dam)",
+    "Brewster Pool (Wells Dam to Chief Joseph Dam)"
+   ],
+   "units": [
+    "water:upper-columbia-river#priest-rapids-to-rock-island",
+    "water:upper-columbia-river#rock-island-to-wells",
+    "water:upper-columbia-river#wells-to-chief-joseph"
+   ],
+   "usgs_gauge": {
+    "site_id": "12450700",
+    "name": "COLUMBIA RIVER BELOW WELLS DAM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12450700/"
+   },
+   "count_source": {
+    "name": "Chelan County PUD Fish Counts (Rock Island, Rocky Reach & Wells Dams)",
+    "url": "https://www.chelanpud.org/environment/fish-and-wildlife/fish-counts",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-columbia-river",
+   "months": [
+    {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Sockeye bound for Lake Wenatchee and the Okanogan pass Rock Island, Rocky Reach, and Wells Dams late June through August, peaking in July. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "ODFW/WDFW: 2026 Spring Joint Staff Report",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR_WA%20Spring%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Chelan County PUD Fish Counts",
+     "url": "https://www.chelanpud.org/environment/fish-and-wildlife/fish-counts",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Fish Passage Center Adult Dam Counts",
+     "url": "https://www.fpc.org/currentdaily/HistFishTwo_7day-ytd_Adults.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "upper-columbia-coho",
+   "species": "coho",
+   "name": "Upper Columbia coho",
+   "where": [
+    "Wanapum & Rock Island Reach (Priest Rapids to Rock Island Dam)",
+    "Wenatchee to Wells Reach (Rock Island Dam to Wells Dam)"
+   ],
+   "units": [
+    "water:upper-columbia-river#priest-rapids-to-rock-island",
+    "water:upper-columbia-river#rock-island-to-wells"
+   ],
+   "usgs_gauge": {
+    "site_id": "12462600",
+    "name": "COLUMBIA RIVER BELOW ROCK ISLAND DAM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12462600/"
+   },
+   "count_source": {
+    "name": "Chelan County PUD Fish Counts (Rock Island & Rocky Reach Dams)",
+    "url": "https://www.chelanpud.org/environment/fish-and-wildlife/fish-counts",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-columbia-river",
+   "months": [
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Reintroduced Upper Columbia coho pass Rock Island and Rocky Reach September through November. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "Chelan County PUD Fish Counts",
+     "url": "https://www.chelanpud.org/environment/fish-and-wildlife/fish-counts",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Fish Passage Center Adult Dam Counts",
+     "url": "https://www.fpc.org/currentdaily/HistFishTwo_7day-ytd_Adults.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "upper-columbia-summer-steelhead",
+   "species": "steelhead",
+   "name": "Upper Columbia summer steelhead (ESA-threatened)",
+   "where": [
+    "Wanapum & Rock Island Reach (Priest Rapids to Rock Island Dam)",
+    "Wenatchee to Wells Reach (Rock Island Dam to Wells Dam)",
+    "Brewster Pool (Wells Dam to Chief Joseph Dam)"
+   ],
+   "units": [
+    "water:upper-columbia-river#priest-rapids-to-rock-island",
+    "water:upper-columbia-river#rock-island-to-wells",
+    "water:upper-columbia-river#wells-to-chief-joseph"
+   ],
+   "usgs_gauge": {
+    "site_id": "12453700",
+    "name": "COLUMBIA RIVER AT ROCKY REACH DAM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12453700/"
+   },
+   "count_source": {
+    "name": "Chelan County PUD Fish Counts (Rock Island & Rocky Reach Dams)",
+    "url": "https://www.chelanpud.org/environment/fish-and-wildlife/fish-counts",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-columbia-river",
+   "months": [
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Upper Columbia summer steelhead ascend past Rock Island, Rocky Reach, and Wells Dams August through November, peaking in September. Openings depend on wild impact caps: check WDFW rules.",
+   "sources": [
+    {
+     "title": "NOAA Fisheries: Upper Columbia River Steelhead",
+     "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/upper-columbia-river-steelhead",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Chelan County PUD Fish Counts",
+     "url": "https://www.chelanpud.org/environment/fish-and-wildlife/fish-counts",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-columbia-river"
+}

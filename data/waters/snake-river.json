@@ -1,0 +1,289 @@
+{
+ "id": "snake-river",
+ "unit": "water:snake-river",
+ "units": [
+  "water:snake-river",
+  "water:snake-river#ice-harbor-to-lower-granite",
+  "water:snake-river#lower-granite-to-wa-id"
+ ],
+ "name": "Snake River (Washington — Ice Harbor to Clarkston / WA-ID)",
+ "type": "river",
+ "region": "Southeast WA / Snake Basin",
+ "enters": "Columbia River near Pasco / Burbank",
+ "lat": 46.66766,
+ "lon": -117.44491,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/13343600/",
+ "reaches": [
+  {
+   "id": "water:snake-river#ice-harbor-to-lower-granite",
+   "name": "Lower Snake Pools (Ice Harbor, Lower Monumental, Little Goose to Lower Granite Dam)",
+   "usgs_gauge": "13353000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-o-s"
+  },
+  {
+   "id": "water:snake-river#lower-granite-to-wa-id",
+   "name": "Upper WA Snake (Lower Granite Dam to Clarkston / WA-ID border)",
+   "usgs_gauge": "13343500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-o-s"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "13353000",
+   "name": "SNAKE RIVER BELOW ICE HARBOR DAM, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/13353000/",
+   "primary": true
+  },
+  {
+   "site_id": "13343600",
+   "name": "SNAKE RIVER BELOW LOWER GRANITE DAM, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/13343600/",
+   "primary": false
+  },
+  {
+   "site_id": "13343500",
+   "name": "SNAKE RIVER NEAR CLARKSTON, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/13343500/",
+   "primary": false
+  }
+ ],
+ "species": [
+  "chinook",
+  "coho",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "snake-river-spring-summer-chinook",
+   "species": "chinook",
+   "name": "Snake River spring/summer Chinook",
+   "where": [
+    "Lower Snake Pools (Ice Harbor, Lower Monumental, Little Goose to Lower Granite Dam)",
+    "Upper WA Snake (Lower Granite Dam to Clarkston / WA-ID border)"
+   ],
+   "units": [
+    "water:snake-river#ice-harbor-to-lower-granite",
+    "water:snake-river#lower-granite-to-wa-id"
+   ],
+   "usgs_gauge": {
+    "site_id": "13343600",
+    "name": "SNAKE RIVER BELOW LOWER GRANITE DAM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/13343600/"
+   },
+   "count_source": {
+    "name": "Fish Passage Center Adult Dam Counts (Ice Harbor & Lower Granite Dams)",
+    "url": "https://www.fpc.org/currentdaily/HistFishTwo_7day-ytd_Adults.htm",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-o-s",
+   "months": [
+    {
+     "m": 4,
+     "s": 1
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Snake River spring/summer Chinook pass Ice Harbor and Lower Granite Dams late April through July, peaking in May. Check WDFW in-season emergency rules.",
+   "sources": [
+    {
+     "title": "ODFW/WDFW: 2026 Spring Joint Staff Report",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR_WA%20Spring%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Fish Passage Center Adult Dam Counts",
+     "url": "https://www.fpc.org/currentdaily/HistFishTwo_7day-ytd_Adults.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "snake-river-fall-chinook",
+   "species": "chinook",
+   "name": "Snake River fall Chinook (ESA-threatened wild / hatchery)",
+   "where": [
+    "Lower Snake Pools (Ice Harbor, Lower Monumental, Little Goose to Lower Granite Dam)",
+    "Upper WA Snake (Lower Granite Dam to Clarkston / WA-ID border)"
+   ],
+   "units": [
+    "water:snake-river#ice-harbor-to-lower-granite",
+    "water:snake-river#lower-granite-to-wa-id"
+   ],
+   "usgs_gauge": {
+    "site_id": "13353000",
+    "name": "SNAKE RIVER BELOW ICE HARBOR DAM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/13353000/"
+   },
+   "count_source": {
+    "name": "Fish Passage Center Adult Dam Counts (Ice Harbor & Lower Granite Dams)",
+    "url": "https://www.fpc.org/currentdaily/HistFishTwo_7day-ytd_Adults.htm",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-o-s",
+   "months": [
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Snake River fall Chinook pass Ice Harbor and Lower Granite August through November, peaking September–October. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "NOAA Fisheries: Snake River Fall-Run Chinook Salmon",
+     "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/snake-river-fall-run-chinook-salmon",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Fish Passage Center Adult Dam Counts",
+     "url": "https://www.fpc.org/currentdaily/HistFishTwo_7day-ytd_Adults.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "snake-river-coho",
+   "species": "coho",
+   "name": "Snake River coho",
+   "where": [
+    "Lower Snake Pools (Ice Harbor, Lower Monumental, Little Goose to Lower Granite Dam)",
+    "Upper WA Snake (Lower Granite Dam to Clarkston / WA-ID border)"
+   ],
+   "units": [
+    "water:snake-river#ice-harbor-to-lower-granite",
+    "water:snake-river#lower-granite-to-wa-id"
+   ],
+   "usgs_gauge": {
+    "site_id": "13343600",
+    "name": "SNAKE RIVER BELOW LOWER GRANITE DAM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/13343600/"
+   },
+   "count_source": {
+    "name": "Fish Passage Center Adult Dam Counts (Lower Granite Dam)",
+    "url": "https://www.fpc.org/currentdaily/HistFishTwo_7day-ytd_Adults.htm",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-o-s",
+   "months": [
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Reintroduced Snake/Clearwater coho pass Lower Granite Dam September through November. Check WDFW rules.",
+   "sources": [
+    {
+     "title": "Fish Passage Center Adult Dam Counts (Lower Granite Dam)",
+     "url": "https://www.fpc.org/currentdaily/HistFishTwo_7day-ytd_Adults.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "snake-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Snake River summer steelhead (A- & B-index)",
+   "where": [
+    "Lower Snake Pools (Ice Harbor, Lower Monumental, Little Goose to Lower Granite Dam)",
+    "Upper WA Snake (Lower Granite Dam to Clarkston / WA-ID border)"
+   ],
+   "units": [
+    "water:snake-river#ice-harbor-to-lower-granite",
+    "water:snake-river#lower-granite-to-wa-id"
+   ],
+   "usgs_gauge": {
+    "site_id": "13343600",
+    "name": "SNAKE RIVER BELOW LOWER GRANITE DAM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/13343600/"
+   },
+   "count_source": {
+    "name": "Fish Passage Center Adult Dam Counts (Ice Harbor & Lower Granite Dams)",
+    "url": "https://www.fpc.org/currentdaily/HistFishTwo_7day-ytd_Adults.htm",
+    "kind": "dam_counts",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-o-s",
+   "months": [
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Snake River A- and B-index summer steelhead pass Ice Harbor and Lower Granite August through December (peak September–October) and overwinter in the Snake. Daily limits and closures change in-season: check WDFW rules.",
+   "sources": [
+    {
+     "title": "NOAA Fisheries: Snake River Basin Steelhead",
+     "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/snake-river-basin-steelhead",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Fish Passage Center Adult Dam Counts",
+     "url": "https://www.fpc.org/currentdaily/HistFishTwo_7day-ytd_Adults.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-o-s"
+}
