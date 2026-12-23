@@ -17,8 +17,8 @@
    "depth_max_ft": 120,
    "gear": []
   },
-  "rule_text": "Greenling has no separate row; it is listed in the pamphlet definition of Bottomfish, which is a Year-round season in this area, prohibited in waters deeper than 120'. Marine preserves/conservation areas inside this area can be closed; see WDFW Marine Preserves list. Area bottomfish season: https://www.eregulations.com/washington/fishing/marine-area-9.",
-  "source_url": "https://www.eregulations.com/washington/fishing/definitions",
+  "rule_text": "Greenling has no separate row; it is listed in the pamphlet definition of Bottomfish, which is a Year-round season in this area, prohibited in waters deeper than 120'. Marine preserves/conservation areas inside this area can be closed; see WDFW Marine Preserves list. Area bottomfish season: https://www.eregulations.com/washington/fishing/marine-area-9. Definitions: https://www.eregulations.com/washington/fishing/definitions",
+  "source_url": "https://www.eregulations.com/washington/fishing/marine-area-9",
   "checked_on": "2026-12-23",
   "checked_by": "GROK-SCOUT",
   "reviewed_by": null,
@@ -42,8 +42,8 @@
    "depth_max_ft": 120,
    "gear": []
   },
-  "rule_text": "Greenling has no separate row; it is listed in the pamphlet definition of Bottomfish, which is a Year-round season in this area, prohibited in waters deeper than 120'. Marine preserves/conservation areas inside this area can be closed; see WDFW Marine Preserves list. Area bottomfish season: https://www.eregulations.com/washington/fishing/marine-area-10.",
-  "source_url": "https://www.eregulations.com/washington/fishing/definitions",
+  "rule_text": "Greenling has no separate row; it is listed in the pamphlet definition of Bottomfish, which is a Year-round season in this area, prohibited in waters deeper than 120'. Marine preserves/conservation areas inside this area can be closed; see WDFW Marine Preserves list. Area bottomfish season: https://www.eregulations.com/washington/fishing/marine-area-10. Definitions: https://www.eregulations.com/washington/fishing/definitions",
+  "source_url": "https://www.eregulations.com/washington/fishing/marine-area-10",
   "checked_on": "2026-12-23",
   "checked_by": "GROK-SCOUT",
   "reviewed_by": null,
@@ -67,8 +67,8 @@
    "depth_max_ft": 120,
    "gear": []
   },
-  "rule_text": "Greenling has no separate row; it is listed in the pamphlet definition of Bottomfish, which is a Year-round season in this area, prohibited in waters deeper than 120'. Marine preserves/conservation areas inside this area can be closed; see WDFW Marine Preserves list. Area bottomfish season: https://www.eregulations.com/washington/fishing/marine-area-11.",
-  "source_url": "https://www.eregulations.com/washington/fishing/definitions",
+  "rule_text": "Greenling has no separate row; it is listed in the pamphlet definition of Bottomfish, which is a Year-round season in this area, prohibited in waters deeper than 120'. Marine preserves/conservation areas inside this area can be closed; see WDFW Marine Preserves list. Area bottomfish season: https://www.eregulations.com/washington/fishing/marine-area-11. Definitions: https://www.eregulations.com/washington/fishing/definitions",
+  "source_url": "https://www.eregulations.com/washington/fishing/marine-area-11",
   "checked_on": "2026-12-23",
   "checked_by": "GROK-SCOUT",
   "reviewed_by": null,
@@ -92,8 +92,8 @@
    "depth_max_ft": 120,
    "gear": []
   },
-  "rule_text": "Greenling has no separate row; it is listed in the pamphlet definition of Bottomfish, which is a Year-round season in this area, prohibited in waters deeper than 120'. Marine preserves/conservation areas inside this area can be closed; see WDFW Marine Preserves list. Area bottomfish season: https://www.eregulations.com/washington/fishing/marine-area-13.",
-  "source_url": "https://www.eregulations.com/washington/fishing/definitions",
+  "rule_text": "Greenling has no separate row; it is listed in the pamphlet definition of Bottomfish, which is a Year-round season in this area, prohibited in waters deeper than 120'. Marine preserves/conservation areas inside this area can be closed; see WDFW Marine Preserves list. Area bottomfish season: https://www.eregulations.com/washington/fishing/marine-area-13. Definitions: https://www.eregulations.com/washington/fishing/definitions",
+  "source_url": "https://www.eregulations.com/washington/fishing/marine-area-13",
   "checked_on": "2026-12-23",
   "checked_by": "GROK-SCOUT",
   "reviewed_by": null,
@@ -413,7 +413,7 @@
   "weekdays": null,
   "status": "closed",
   "qualifiers": {
-   "retention": "release_all",
+   "retention": null,
    "depth_max_ft": null,
    "gear": []
   },
@@ -538,7 +538,7 @@
   "weekdays": null,
   "status": "closed",
   "qualifiers": {
-   "retention": "release_all",
+   "retention": null,
    "depth_max_ft": null,
    "gear": []
   },
@@ -825,9 +825,9 @@
   "notice_guids": []
  },
  {
-  "id": "ship-canal-below-locks-coho-2026-27-closed",
+  "id": "ship-canal-locks-east-400ft-coho-2026-27-closed",
   "jurisdiction": "WA",
-  "unit": "water:lake-washington-ship-canal/below-locks",
+  "unit": "water:lake-washington-ship-canal/locks-east-400ft",
   "place_type": "any",
   "species": "coho",
   "pamphlet": "2026-07-01..2027-06-30",
@@ -850,9 +850,9 @@
   "notice_guids": []
  },
  {
-  "id": "ship-canal-below-locks-chinook-2026-27-closed",
+  "id": "ship-canal-locks-east-400ft-chinook-2026-27-closed",
   "jurisdiction": "WA",
-  "unit": "water:lake-washington-ship-canal/below-locks",
+  "unit": "water:lake-washington-ship-canal/locks-east-400ft",
   "place_type": "any",
   "species": "chinook",
   "pamphlet": "2026-07-01..2027-06-30",
@@ -875,9 +875,9 @@
   "notice_guids": []
  },
  {
-  "id": "ship-canal-below-locks-sockeye-2026-27-closed",
+  "id": "ship-canal-locks-east-400ft-sockeye-2026-27-closed",
   "jurisdiction": "WA",
-  "unit": "water:lake-washington-ship-canal/below-locks",
+  "unit": "water:lake-washington-ship-canal/locks-east-400ft",
   "place_type": "any",
   "species": "sockeye",
   "pamphlet": "2026-07-01..2027-06-30",
