@@ -803,6 +803,9 @@ html body .card .src a{padding:14px 4px;margin:-14px -4px}
 .chart .swlab.small{fill:#9FD3C7}.chart .swlab.big{fill:#F2C27F}
 .tlegend{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:12px;line-height:1.4;color:var(--muted)}
 .tlegend i{flex:none;width:16px;height:12px;border-radius:3px;background:rgba(95,179,163,.24);border:1px solid rgba(159,211,199,.55)}
-.slackcmp.curline{margin-top:4px}
 html body .slackbox small a{color:var(--teal);padding:14px 0;margin:-14px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .tlegend .lg-s{color:#9FD3C7;font-weight:650}.tlegend .lg-b{color:#F2C27F;font-weight:650}
+/* station card: current chart stacked under the tide chart, same clock, separate units */
+.cchart{margin-top:4px}
+.clegend i{background:rgba(79,163,224,.28);border-color:rgba(127,189,233,.55)}
+.chart .cchart .zero,.cchart .zero{stroke:rgba(255,255,255,.35);stroke-width:1}
