@@ -4,8 +4,37 @@
 // Stale-while-revalidate: slow-changing dossiers, guides, places, borders.
 // PMTiles: cache viewed Range slices only; never download the 36 MB file up front.
 // api.weather.gov is not cached here; weather.js keeps the last reading and its time.
-const SHELL = "st-shell-v30";
-const FILES = ["./", "./index.html", "./app.css", "./app.js", "./time.js", "./depth.js", "./soundings.js", "./species.js", "./rigs.js", "./places.js", "./runs.js", "./weather.js", "./stocking.js", "./waters.js", "./reports.js", "./today.js", "./discover.js", "./discover.css", "./border.js", "./hotspots.js", "./data/border.geojson", "./data/border.json", "./manifest.webmanifest", "./icon.svg", "./conditions.js", "./overlays.js", "./affiliate.js", "./data/marine_areas.geojson"];
+const SHELL = "st-shell-__BUILD__";
+const FILES = [
+  "./",
+  "./affiliate.js",
+  "./app.css",
+  "./app.js",
+  "./border.js",
+  "./conditions.js",
+  "./data/border.geojson",
+  "./data/border.json",
+  "./data/marine_areas.geojson",
+  "./depth.js",
+  "./discover.css",
+  "./discover.js",
+  "./hotspots.js",
+  "./icon.svg",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./overlays.js",
+  "./places.js",
+  "./reports.js",
+  "./rigs.js",
+  "./runs.js",
+  "./soundings.js",
+  "./species.js",
+  "./stocking.js",
+  "./time.js",
+  "./today.js",
+  "./waters.js",
+  "./weather.js",
+];
 const NET_FIRST = {
   "predictions.json": 1,
   "live_obs.json": 1,
