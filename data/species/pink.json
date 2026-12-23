@@ -1,0 +1,96 @@
+{
+  "id": "pink",
+  "name": "Pink (humpy)",
+  "also_called": ["humpy", "humpie", "humpback salmon"],
+  "one_line": "Small, plentiful odd-year salmon that cruise near shore and shallow. Great first salmon from beach or boat.",
+  "when": [
+    {"text": "Big pink runs come back in odd-numbered years. The next big run after 2025 is 2027.", "source": 1},
+    {"text": "The run peaks in mid-August in the Strait and Puget Sound. South Sound is best the last week of August into early September.", "source": 1},
+    {"text": "Pinks show in local Everett-area waters in late July and early August and keep coming into September.", "source": 2},
+    {"text": "Fish start pushing into rivers in mid to late August if there is enough water, with good numbers by early September.", "source": 2},
+    {"text": "Early morning and just before sunset fish best, but you can catch pinks all day.", "source": 1},
+    {"text": "Seasons, limits and closures change every year (some areas have been closed to keeping pinks). Check WDFW rules and emergency rules before you go.", "source": 1}
+  ],
+  "depth": [
+    {"label": "Beach and low light", "min_ft": 0, "max_ft": 30, "near_bottom": false, "text": "Pinks hug the shoreline and often ride within 25-30 ft of the surface, especially early, late or on cloudy days.", "source": 2},
+    {"label": "Typical saltwater", "min_ft": 0, "max_ft": 50, "near_bottom": false, "text": "Most pinks in the salt are within 50 ft of the surface.", "source": 3},
+    {"label": "Downrigger schools", "min_ft": 40, "max_ft": 80, "near_bottom": false, "text": "A Puget Sound guide looks for schools at 40-60 ft and goes as deep as 80 ft if they are not there.", "source": 6},
+    {"label": "Bright sunny days", "min_ft": 80, "max_ft": 125, "near_bottom": false, "text": "WDFW says pinks can be anywhere from just under the surface to 80-125 ft, and deeper on bright days.", "source": 1}
+  ],
+  "where": [
+    {"place": "Point No Point", "marine_area": null, "lat": null, "lon": null, "text": "Public beach WDFW lists for shore fishing pinks.", "source": 1},
+    {"place": "Edmonds Pier", "marine_area": null, "lat": null, "lon": null, "text": "Public pier WDFW lists for pinks. Piers fill fast in pink years, so come early.", "source": 1},
+    {"place": "Picnic Point / Meadowdale / Mukilteo beach", "marine_area": null, "lat": null, "lon": null, "text": "Snohomish County beaches named as pink spots by a local outdoors writer.", "source": 3},
+    {"place": "Humpy Hollow (off Mukilteo)", "marine_area": null, "lat": null, "lon": null, "text": "Famous boat spot between Mukilteo and the shipwreck, toward the Snohomish River mouth.", "source": 6},
+    {"place": "Snohomish River mouth and sloughs", "marine_area": null, "lat": null, "lon": null, "text": "Boats do well in the Snohomish sloughs (Ebey Slough is a favorite) once fish move in.", "source": 2},
+    {"place": "Possession Bar", "marine_area": null, "lat": null, "lon": null, "text": "Source of the Washington saltwater record pink (11.56 lb, Aug. 25, 2001).", "source": 1},
+    {"place": "Kayak Point Park", "marine_area": null, "lat": null, "lon": null, "text": "Beach just south of the Stillaguamish mouth where pinks stage.", "source": 2},
+    {"place": "South Whidbey State Park / Bush Point", "marine_area": null, "lat": null, "lon": null, "text": "Whidbey Island beaches named as pink spots.", "source": 4},
+    {"place": "Point Defiance (pier, boathouse docks, Owen Beach)", "marine_area": null, "lat": null, "lon": null, "text": "Tacoma shore and boat spots for South Sound pinks.", "source": 5},
+    {"place": "Browns Point", "marine_area": null, "lat": null, "lon": null, "text": "Beach near the Puyallup mouth. Best from an hour after low tide to an hour before high. Parking is tight.", "source": 5},
+    {"place": "Dash Point / Redondo / Les Davis piers", "marine_area": null, "lat": null, "lon": null, "text": "South Sound public piers for pinks.", "source": 7},
+    {"place": "Deception Pass West Beach / Point Wilson", "marine_area": null, "lat": null, "lon": null, "text": "More public shore spots on WDFW's pink list.", "source": 1}
+  ],
+  "methods": [
+    {"name": "Casting jigs from beach or pier", "beginner": true, "text": "Cast a pink Buzz Bomb, Rotator or Point Wilson Dart. Let it sink, lift about 6 inches, then let it flutter down. Most strikes come on the fall.", "troll_speed_kt": null, "source": 7},
+    {"name": "Cast past the school", "beginner": true, "text": "Land your lure past jumping fish and bring it back through. Casting into the school scatters them.", "troll_speed_kt": null, "source": 8},
+    {"name": "Very slow troll: dodger + pink mini squid", "beginner": true, "text": "Troll a small hot pink mini squid 13-16 in behind a white or silver dodger at 1.3-1.8 mph (about 1.1-1.6 kt). Never troll against the current.", "troll_speed_kt": [1.1, 1.6], "source": 1},
+    {"name": "Guide's barely-moving troll", "beginner": true, "text": "Run a small pink hoochie 16-24 in behind a white flasher, so slow there is barely an angle in the downrigger wire.", "troll_speed_kt": null, "source": 6},
+    {"name": "Troll without a downrigger", "beginner": true, "text": "Clip a 6-8 oz banana weight a few feet ahead of the dodger and let it out 30-50 ft behind the boat.", "troll_speed_kt": null, "source": 1},
+    {"name": "Jig under a float", "beginner": true, "text": "Hang a pink marabou jig under a bobber from shore or in the river. A float lets wave action work the jig.", "troll_speed_kt": null, "source": 8},
+    {"name": "Fly fishing the beach", "beginner": false, "text": "Cast pink Clousers or spiders into the current, let them drift, and retrieve with short twitches and pauses.", "troll_speed_kt": null, "source": 2}
+  ],
+  "gear": [
+    {"item": "Rod and line", "text": "8-9 ft salmon or trout rod with 8-12 lb line, or a 6-7 weight fly rod.", "source": 1},
+    {"item": "Jigs", "text": "Buzz Bomb, Point Wilson Dart, P-Line Laser Minnow, Crippled Herring. Carry a range of weights.", "source": 1},
+    {"item": "Barbless single hooks", "text": "Store jigs with barbed trebles are illegal for salmon in Marine Areas 1-13. Swap to a 1/0 or 2/0 single barbless hook.", "source": 1},
+    {"item": "Dodger + mini squid (hoochie)", "text": "Small hot pink squid behind a white or silver dodger. An 8-inch dodger with a 15-20 in leader also works.", "source": 1},
+    {"item": "Pink everything", "text": "Pinks like pink. Red, chartreuse, silver and orange also catch fish.", "source": 1},
+    {"item": "Scent", "text": "Shrimp, krill, anise or herring scent on dodgers, squid and jigs.", "source": 8},
+    {"item": "Crab ring for piers", "text": "Use a crab ring as a landing net on piers instead of hoisting fish over the rail.", "source": 8}
+  ],
+  "tide_current": [
+    {"text": "Pinks hug shorelines to avoid strong current, so shore anglers do well an hour before and after the flood. Slack tide can also be good.", "source": 1},
+    {"text": "At Browns Point, fish from an hour after low tide to an hour before high tide. Thea's Park in Tacoma fishes best at high tide.", "source": 5},
+    {"text": "Target spots where current slows or stops, and where baitfish are jumping.", "source": 7},
+    {"text": "Watch for tide rips, tide lines, feeding birds and jumping or rolling fish. One or two jumpers usually means many more below.", "source": 2},
+    {"text": "Do not write off low tide: one Humpy Hollow trip landed 11 pinks in a couple hours on a low.", "source": 9}
+  ],
+  "id_tips": [
+    {"text": "Big oval black blotches on both tail lobes and no silver on the tail.", "source": 10},
+    {"text": "Very small scales and few if any teeth.", "source": 10},
+    {"text": "White mouth with a black gum line. Chinook have a black mouth and big teeth.", "source": 10},
+    {"text": "Coho have spots only on the upper tail lobe and a white gum line. Chum and sockeye lack prominent spots.", "source": 10},
+    {"text": "Most pinks run 3-6 lb. Spawning males grow a hump, hence 'humpy'.", "source": 1}
+  ],
+  "pro_tips": [
+    {"text": "Don't set the hook hard. Pinks have soft jaws, so wait until the rod pulls down.", "source": 1},
+    {"text": "Expect soft takes. Set on any feel, even if it might be weed.", "source": 2},
+    {"text": "Double and triple hookups are common. Circle back to stay on the school.", "source": 1},
+    {"text": "Bleed, clean and ice pinks right away. They go mushy fast in summer heat.", "source": 1},
+    {"text": "Angler consensus: the bite picks up early, around 5:30-7 a.m., and pods of fish passed Browns Point about every 15 minutes.", "source": 11},
+    {"text": "Angler consensus: fish shallower for pinks than for kings, and go before daylight.", "source": 12},
+    {"text": "Chinook or coho may hit pink gear too. Know the rules before you keep one.", "source": 1},
+    {"text": "WDFW calls pinks a great fishery for kids and whole families.", "source": 4}
+  ],
+  "rules_links": [
+    {"label": "WDFW sport fishing rules", "url": "https://wdfw.wa.gov/fishing/regulations"},
+    {"label": "WDFW emergency rules (in-season changes)", "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"},
+    {"label": "WDFW salmon fishing", "url": "https://wdfw.wa.gov/fishing/salmon"},
+    {"label": "WDFW Pacific salmon ID card (PDF)", "url": "https://wdfw.wa.gov/sites/default/files/2024-08/pacific-salmon-id-card-2024-4.pdf"}
+  ],
+  "sources": [
+    {"n": 1, "title": "WDFW: It's time to think pink salmon (2025)", "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77", "kind": "agency", "as_of": "2026-12-23"},
+    {"n": 2, "title": "HeraldNet: Everything I know about pink salmon", "url": "https://www.heraldnet.com/sports/everything-i-know-about-pink-salmon", "kind": "magazine", "as_of": "2026-12-23"},
+    {"n": 3, "title": "HeraldNet: Guide to humpies (2011)", "url": "https://www.heraldnet.com/sports/guide-to-humpies", "kind": "magazine", "as_of": "2026-12-23"},
+    {"n": 4, "title": "HeraldNet: Pinks are a great fish for families (2013)", "url": "https://www.heraldnet.com/life/pinks-are-a-great-fish-for-families", "kind": "magazine", "as_of": "2026-12-23"},
+    {"n": 5, "title": "Northwest Fishing Reports: South Sound Pinks (Jason Brooks, orig. Northwest Sportsman)", "url": "https://northwestfishingreports.com/Articles/Details/466", "kind": "magazine", "as_of": "2026-12-23"},
+    {"n": 6, "title": "Northwest Fishing Reports: Proven Methods to get your limits of Pinks (guides Jambo's Sportfishing, Screamin' Reels)", "url": "https://northwestfishingreports.com/Articles/Details/226", "kind": "guide", "as_of": "2026-12-23"},
+    {"n": 7, "title": "Northwest Fishing Reports: Summer Saltwater Shore Fishing for Salmon", "url": "https://northwestfishingreports.com/Articles/Details/1074", "kind": "magazine", "as_of": "2026-12-23"},
+    {"n": 8, "title": "Mack's Lure: How to target Puget Sound pink salmon (Jason Brooks)", "url": "https://mackslure.com/blogs/mack-attack/brooks-how-to-target-puget-sound-pink-salmon", "kind": "magazine", "as_of": "2026-12-23"},
+    {"n": 9, "title": "HeraldNet: It's not called 'Humpy Hollow' for nothing (2011)", "url": "https://www.heraldnet.com/sports/its-not-called-humpy-hollow-for-nothing", "kind": "magazine", "as_of": "2026-12-23"},
+    {"n": 10, "title": "Washington Sport Fishing Rules: Salmon identification (eRegulations)", "url": "https://www.eregulations.com/washington/fishing/salmon-identification", "kind": "agency", "as_of": "2026-12-23"},
+    {"n": 11, "title": "Washington Fly Fishing Forum: Pink Stink 2015 thread", "url": "https://www.washingtonflyfishing.com/threads/pink-stink-2015-orvis-pink-buzzbomb-award.103894/page-24", "kind": "forum", "as_of": "2026-12-23"},
+    {"n": 12, "title": "iboats forum: Puget Sound Salmon (2013)", "url": "https://forums.iboats.com/threads/puget-sound-salmon.590007", "kind": "forum", "as_of": "2026-12-23"}
+  ]
+}
