@@ -1,0 +1,257 @@
+{
+  "id": "red-rock-crab",
+  "name": "Red rock crab",
+  "also_called": [
+    "red crab",
+    "rock crab",
+    "Cancer productus"
+  ],
+  "one_line": "Brick-red crab with heavy black-tipped claws found around rocks, pilings, and piers across Puget Sound.",
+  "when": [
+    {
+      "text": "Puget Sound red rock crab openings follow WDFW's marine area crab schedules and can differ from Dungeness crab rules or remain open on different days or areas. Check WDFW crab seasons before setting gear.",
+      "source": 1
+    },
+    {
+      "text": "Never assume prior-year open dates, bag limits, or minimum sizes remain unchanged; verify current red rock crab rules and emergency updates on WDFW's website every trip.",
+      "source": 2
+    },
+    {
+      "text": "WDFW notes crabbers do not record red rock crab on a Dungeness Catch Record Card, though a valid Washington fishing or shellfish license is required and Dungeness gear rules still apply when targeting crab in Puget Sound.",
+      "source": 2
+    },
+    {
+      "text": "Setting or pulling shellfish gear from a vessel is prohibited from one hour after official sunset to one hour before official sunrise, and all gear must be removed on closed days.",
+      "source": 3
+    }
+  ],
+  "where": [
+    {
+      "place": "Rocky shorelines, riprap, and eelgrass edges throughout Puget Sound",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "WDFW reports red rock crab are common throughout Puget Sound from the mid-intertidal zone down to about 260 feet, favoring rocky substrates as well as eelgrass and shellfish beds.",
+      "source": 2
+    },
+    {
+      "place": "Edmonds Pier",
+      "marine_area": "9",
+      "lat": 47.81004,
+      "lon": -122.386789,
+      "text": "Public WDFW-listed fishing pier with railings, restrooms, and rock/piling structure; check Marine Area 9 crab season status before dropping ring nets or pots.",
+      "source": 5
+    },
+    {
+      "place": "Seacrest Park Pier (West Seattle)",
+      "marine_area": "10",
+      "lat": 47.589171,
+      "lon": -122.380561,
+      "text": "Public pier along rocky West Seattle shoreline in Marine Area 10; check WDFW Marine Area 10 crab openings and local pier rules before crabbing.",
+      "source": 6
+    },
+    {
+      "place": "Des Moines Marina Pier",
+      "marine_area": "11",
+      "lat": 47.402475,
+      "lon": -122.330213,
+      "text": "Public pier in Marine Area 11 with railings and parking (parking lot closed 10 p.m. to 5 a.m.); verify Marine Area 11 crab status on WDFW.",
+      "source": 7
+    },
+    {
+      "place": "Les Davis Pier (Tacoma)",
+      "marine_area": "11",
+      "lat": 47.282814,
+      "lon": -122.482206,
+      "text": "Open 24-hour public pier along Ruston Way over rocky dropoffs in Marine Area 11; confirm current Marine Area 11 crab regulations before fishing.",
+      "source": 8
+    },
+    {
+      "place": "San Juan Islands and Strait rocky bays",
+      "marine_area": "7",
+      "lat": null,
+      "lon": null,
+      "text": "Rocky bays, kelp edges, and gravel flats in Marine Area 7 hold abundant red rock crab; verify sub-area crab seasons on WDFW.",
+      "source": 2
+    },
+    {
+      "place": "Hood Canal rocky beaches and shallow shelves",
+      "marine_area": "12",
+      "lat": null,
+      "lon": null,
+      "text": "Intertidal rock shelves and cobble beds in Hood Canal hold red rock crab; confirm north/south Ayock Point crab rules on WDFW.",
+      "source": 2
+    }
+  ],
+  "methods": [
+    {
+      "name": "Pier ring nets and star traps",
+      "beginner": true,
+      "text": "Drop baited ring nets or collapsible star traps next to pier pilings and rocky ledges where red rock crab shelter. WDFW requires ring nets and star traps to lie flat on the bottom until lifted.",
+      "source": 3
+    },
+    {
+      "name": "Boat crab pots near rocky edges",
+      "beginner": true,
+      "text": "Set weighted legal crab pots along the transition between rocky structure and sand or eelgrass. Avoid dropping pots directly into tangled kelp beds where gear can snag and be lost.",
+      "source": 3
+    },
+    {
+      "name": "Wading or diving at low tide",
+      "beginner": true,
+      "text": "WDFW allows harvesting crab by hand while wading or diving, or with a dip net or dip rake; never use spears or any tool that pierces the shell.",
+      "source": 4
+    },
+    {
+      "name": "Handling heavy claws and sorting catch",
+      "beginner": true,
+      "text": "Angler consensus: red rock crab have much stronger crushing claws than Dungeness, so grip them firmly behind the rear swimming legs or use tongs when measuring and sorting.",
+      "source": 11
+    }
+  ],
+  "gear": [
+    {
+      "item": "Ring nets, star traps, or legal crab pots",
+      "text": "WDFW counts each pot, ring net, or star trap as one unit of gear. Pots must be under 13 cubic feet with 1-1/2 inch minimum mesh, two 4-1/4 inch escape rings in the upper half, and untreated natural-fiber rot cord.",
+      "source": 3
+    },
+    {
+      "item": "Half red / half white marked buoy and weighted sinking line",
+      "text": "Unattended pots or ring nets must each have a separate durable half-red, half-white buoy marked with one harvester's full name and address, rigged with sinking or weighted line.",
+      "source": 3
+    },
+    {
+      "item": "Bait cage and sturdy bait",
+      "text": "WDFW notes fish carcasses, clams, squid, chicken, and turkey attract crab well inside a secure bait box that lets scent drift without crab stripping it immediately.",
+      "source": 4
+    },
+    {
+      "item": "Crab gauge and heavy gloves or tongs",
+      "text": "Carry a crab caliper to verify legal carapace width against current WDFW rules and release all soft-shelled crab immediately; red rock crab are identified by red shells and black claw tips.",
+      "source": 2
+    }
+  ],
+  "safety": [
+    {
+      "topic": "WA DOH Shellfish Safety Map and marine biotoxins",
+      "text": "Check the WA DOH Shellfish Safety Map (https://fortress.wa.gov/doh/biotoxin/biotoxin.html) or call 1-800-562-5632 on the day of harvest. Cooking or freezing does not destroy marine biotoxins.",
+      "source": 9
+    },
+    {
+      "topic": "Clean crab viscera and chill before cooking",
+      "text": "Keep crab cold after harvest, discard viscera before cooking when biotoxin advisories apply, and cook thoroughly to at least 145 F internal temperature per WA DOH food safety guidance.",
+      "source": 10
+    },
+    {
+      "topic": "Pot drift, kelp snags, and tidal currents",
+      "text": "Weight pots and use extra line scope in current so gear does not drift into deep water, kelp beds, or shipping lanes; report any lost gear immediately through WDFW's no-fault lost-gear tool.",
+      "source": 3
+    },
+    {
+      "topic": "Pinch hazard and species ID",
+      "text": "Red rock crab have powerful black-tipped crushing claws; handle from the rear of the carapace, never keep claws only (illegal under WDFW rules), and release all female or undersized Dungeness caught incidentally.",
+      "source": 4
+    }
+  ],
+  "rules_links": [
+    {
+      "label": "WDFW Crab Seasons and Regulations",
+      "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/crab"
+    },
+    {
+      "label": "WDFW Red Rock Crab Species and Rules Page",
+      "url": "https://wdfw.wa.gov/species-habitats/species/cancer-productus"
+    },
+    {
+      "label": "WDFW Statewide Shellfish Gear Rules",
+      "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/gear-rules"
+    },
+    {
+      "label": "WDFW Emergency Fishing and Shellfishing Rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    },
+    {
+      "label": "WA DOH Shellfish Safety Map (Biotoxins & Closures)",
+      "url": "https://fortress.wa.gov/doh/biotoxin/biotoxin.html"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW Crab Fishing Seasons and Regulations",
+      "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/crab",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW Red Rock Crab (Cancer productus)",
+      "url": "https://wdfw.wa.gov/species-habitats/species/cancer-productus",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "WDFW Statewide Shellfish Gear Rules",
+      "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/gear-rules",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "WDFW Recreational Crabbing in Puget Sound",
+      "url": "https://wdfw.wa.gov/fishing/basics/recreational-crabbing-puget-sound",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "WDFW Edmonds Pier",
+      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/edmonds-pier",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "WDFW Seacrest Park Pier",
+      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/seacrest-park-pier",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "WDFW Des Moines Marina Pier",
+      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/des-moines-marina-pier",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "WDFW Les Davis Pier",
+      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/les-davis-pier",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "WA DOH Marine Biotoxins and Shellfish Safety Map",
+      "url": "https://doh.wa.gov/community-and-environment/shellfish/recreational-shellfish/illnesses/biotoxins",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "WA DOH Shellfish Handling, Storing, and Cooking",
+      "url": "https://doh.wa.gov/community-and-environment/shellfish/recreational-shellfish/illness-prevention/handle-store-and-cook",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 11,
+      "title": "r/FishingWashington Puget Sound Crabbing Community Discussions",
+      "url": "https://www.reddit.com/r/FishingWashington/",
+      "kind": "forum",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

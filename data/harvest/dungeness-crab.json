@@ -1,0 +1,269 @@
+{
+  "id": "dungeness-crab",
+  "name": "Dungeness crab",
+  "also_called": [
+    "dungie",
+    "Metacarcinus magister"
+  ],
+  "one_line": "Puget Sound's prized hard-shell crab; drop weighted pots or rings over sandy mud and eelgrass edges.",
+  "when": [
+    {
+      "text": "Puget Sound Dungeness crab seasons are split into managed summer and fall/winter fisheries, and open days of the week vary by marine area. Check WDFW crab seasons and emergency rules before setting gear.",
+      "source": 1
+    },
+    {
+      "text": "Some Puget Sound areas stay closed for conservation in certain seasons, and openings can close early if harvest shares are met or crabs are soft-shelled. Verify your specific marine area on WDFW's website every trip.",
+      "source": 2
+    },
+    {
+      "text": "Do not state or assume prior-year dates, open days, size minimums, or bag limits still apply; verify current rules and Catch Record Card reporting deadlines with WDFW before heading out.",
+      "source": 4
+    },
+    {
+      "text": "WDFW prohibits setting or pulling shellfish gear from a vessel from one hour after official sunset to one hour before official sunrise, and all gear must be out of the water on closed days.",
+      "source": 3
+    }
+  ],
+  "where": [
+    {
+      "place": "San Juan Islands and Bellingham Bay",
+      "marine_area": "7",
+      "lat": null,
+      "lon": null,
+      "text": "WDFW notes Dungeness crab are most abundant north of Seattle; check the Marine Area 7 seasonal page for sub-area openings around Bellingham Bay and the islands.",
+      "source": 5
+    },
+    {
+      "place": "Deception Pass, Hope Island, and Skagit Bay",
+      "marine_area": "8-1",
+      "lat": null,
+      "lon": null,
+      "text": "Major North Puget Sound crabbing basin managed separately by WDFW; watch strong currents near Deception Pass and verify open dates before dropping pots.",
+      "source": 1
+    },
+    {
+      "place": "Port Susan, Port Gardner, and Everett",
+      "marine_area": "8-2",
+      "lat": null,
+      "lon": null,
+      "text": "Sandy and muddy shelves off Everett and Port Susan are classic Dungeness habitat near eelgrass beds; confirm current Marine Area 8-2 status with WDFW.",
+      "source": 6
+    },
+    {
+      "place": "Admiralty Inlet, Port Townsend, and Whidbey shorelines",
+      "marine_area": "9",
+      "lat": null,
+      "lon": null,
+      "text": "Productive sandy shelves along Admiralty Inlet and Port Ludlow/Port Gamble approaches; verify Marine Area 9 open days and beware heavy tidal currents.",
+      "source": 1
+    },
+    {
+      "place": "Seattle-Bremerton waterfronts and bays",
+      "marine_area": "10",
+      "lat": null,
+      "lon": null,
+      "text": "Accessible central Sound crabbing around Shilshole, Elliott Bay approaches, and Kitsap bays; stay well clear of ferry and commercial shipping lanes.",
+      "source": 2
+    },
+    {
+      "place": "Tacoma-Vashon Island",
+      "marine_area": "11",
+      "lat": null,
+      "lon": null,
+      "text": "Central-south Sound bays around Vashon and Commencement Bay; check WDFW for open days and conservation updates before setting pots.",
+      "source": 1
+    },
+    {
+      "place": "Hood Canal (north and south of Ayock Point)",
+      "marine_area": "12",
+      "lat": null,
+      "lon": null,
+      "text": "WDFW highlights Hood Canal as a productive Dungeness region, managed in separate north and south sub-areas with distinct seasonal schedules.",
+      "source": 5
+    },
+    {
+      "place": "Public piers (Edmonds, Des Moines, and other Puget Sound piers)",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "WDFW notes piers can be crowded and offer more limited Dungeness opportunity than boats, though ring nets and castable snares are popular shore options where open.",
+      "source": 2
+    }
+  ],
+  "methods": [
+    {
+      "name": "Boat crab potting",
+      "beginner": true,
+      "text": "WDFW notes boating is the preferred way to reach productive sandy or muddy flats and eelgrass edges. Drop weighted pots outside ferry and shipping lanes, mark drops on GPS, and sort catch gently at the boat.",
+      "source": 2
+    },
+    {
+      "name": "Ring nets and star traps",
+      "beginner": true,
+      "text": "Open-style gear that lies flat on the bottom until lifted, allowing crabs to enter and exit freely. Pull steadily every 20-30 minutes from a pier or small boat so crabs stay in the net.",
+      "source": 3
+    },
+    {
+      "name": "Wading, dip netting, and snare casting",
+      "beginner": true,
+      "text": "WDFW allows harvesting crab by hand while wading or diving, with a dip net or dip rake, or with castable crab snares on a fishing rod. Methods that pierce the shell or use chemicals are illegal.",
+      "source": 2
+    },
+    {
+      "name": "Soak timing around slack tides",
+      "beginner": true,
+      "text": "Angler consensus: setting and pulling pots around slower tidal exchanges reduces pot drag, makes buoys easier to spot, and produces cleaner soaks than fighting peak tidal rips.",
+      "source": 9
+    }
+  ],
+  "gear": [
+    {
+      "item": "Legal crab pot (mesh, volume, escape rings)",
+      "text": "WDFW gear rules require crab pots to be no larger than 13 cubic feet, have at least 1-1/2 inch mesh, and include two escape rings at least 4-1/4 inches inside diameter in the upper half of the pot.",
+      "source": 3
+    },
+    {
+      "item": "Biodegradable rot cord",
+      "text": "Every crab pot must have untreated 100% natural fiber rot cord (cotton, hemp, jute, or sisal, thread size 120 or smaller) securing the lid latch, lid loops, or a 3x5 inch upper escape panel so lost pots stop ghost fishing.",
+      "source": 3
+    },
+    {
+      "item": "Half red / half white marked buoy and weighted sinking line",
+      "text": "Each unattended pot or ring net requires its own durable half-red, half-white buoy permanently marked with one operator's full name and current address, plus sinking or weighted line so rope never floats into propellers.",
+      "source": 3
+    },
+    {
+      "item": "Pot weights and extra line scope",
+      "text": "WDFW recommends adding 5 to 10 pounds of weight to lighter pots and rigging extra line length beyond high-tide depth to handle Puget Sound currents without submerging the buoy.",
+      "source": 2
+    },
+    {
+      "item": "Bait and vented bait container",
+      "text": "WDFW notes fish carcasses, clams, squid, chicken, and turkey work well inside a vented bait cage or bag that lets scent flow while forcing crabs to enter the trap.",
+      "source": 2
+    },
+    {
+      "item": "Crab caliper and Puget Sound Catch Record Card",
+      "text": "Carry a rigid crab caliper to measure across the carapace inside the points (never estimate with a ruler) and record retained Puget Sound Dungeness crab immediately on your paper or electronic Catch Record Card.",
+      "source": 4
+    }
+  ],
+  "safety": [
+    {
+      "topic": "WA DOH Shellfish Safety Map and marine biotoxins",
+      "text": "Check the WA DOH Shellfish Safety Map (https://fortress.wa.gov/doh/biotoxin/biotoxin.html) or call 1-800-562-5632 before harvesting. Marine biotoxins (PSP, ASP, DSP) are not destroyed by cooking or freezing.",
+      "source": 7
+    },
+    {
+      "topic": "Clean crab viscera and chill catch",
+      "text": "Keep harvested crab chilled and cook thoroughly to at least 145 F internal temperature; avoid eating crab viscera ('crab butter') where biotoxins can concentrate, and follow all DOH advisories.",
+      "source": 8
+    },
+    {
+      "topic": "Pot drift, heavy currents, and vessel lanes",
+      "text": "Do not set pots in ferry lanes, commercial shipping lanes, marina entrances, or extreme tidal rips. Weight pots properly, attach buoys flat-side up, and report any lost gear via WDFW's no-fault lost-gear tool.",
+      "source": 3
+    },
+    {
+      "topic": "Soft-shell release and identification",
+      "text": "Release all soft-shelled crabs, female Dungeness crabs, and undersized crabs gently back to the water immediately; check WDFW's crab ID sheet so you do not confuse Dungeness with red rock crab or invasive European green crab.",
+      "source": 5
+    },
+    {
+      "topic": "Pulling pots safely and night-pulling prohibition",
+      "text": "Never pull someone else's buoy, keep lines clear of props and hands when hauling in current, and never set or retrieve crab gear from a vessel between one hour after sunset and one hour before sunrise.",
+      "source": 2
+    }
+  ],
+  "rules_links": [
+    {
+      "label": "WDFW Crab Seasons and Regulations",
+      "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/crab"
+    },
+    {
+      "label": "WDFW Statewide Shellfish Gear Rules",
+      "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/gear-rules"
+    },
+    {
+      "label": "WDFW Puget Sound Dungeness Crab Catch Record Card",
+      "url": "https://wdfw.wa.gov/licenses/fishing/catch-record-card/dungeness"
+    },
+    {
+      "label": "WDFW Emergency Fishing and Shellfishing Rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    },
+    {
+      "label": "WDFW Report Lost Shellfish Gear",
+      "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/gear-rules/lost-gear"
+    },
+    {
+      "label": "WA DOH Shellfish Safety Map (Biotoxins & Closures)",
+      "url": "https://fortress.wa.gov/doh/biotoxin/biotoxin.html"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW Crab Fishing Seasons and Regulations",
+      "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/crab",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW Recreational Crabbing in Puget Sound",
+      "url": "https://wdfw.wa.gov/fishing/basics/recreational-crabbing-puget-sound",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "WDFW Statewide Shellfish Gear Rules",
+      "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/gear-rules",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "WDFW Puget Sound Dungeness Crab Catch Record Card",
+      "url": "https://wdfw.wa.gov/licenses/fishing/catch-record-card/dungeness",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "WDFW Crab Identification and Soft-Shelled Crab",
+      "url": "https://wdfw.wa.gov/fishing/basics/crab",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "WDFW Marine Area 8-2 (Port Susan/Everett) Crab Seasons",
+      "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/crab/seasons-areas/port-susaneverett-area-8-2",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "WA DOH Marine Biotoxins and Shellfish Safety Map",
+      "url": "https://doh.wa.gov/community-and-environment/shellfish/recreational-shellfish/illnesses/biotoxins",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "WA DOH Shellfish Handling, Storing, and Cooking",
+      "url": "https://doh.wa.gov/community-and-environment/shellfish/recreational-shellfish/illness-prevention/handle-store-and-cook",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "r/FishingWashington Puget Sound Crabbing Community Discussions",
+      "url": "https://www.reddit.com/r/FishingWashington/",
+      "kind": "forum",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

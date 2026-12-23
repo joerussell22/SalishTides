@@ -1,0 +1,283 @@
+{
+  "id": "squid",
+  "name": "Market squid (pier jigging)",
+  "also_called": [
+    "opalescent squid",
+    "California market squid",
+    "Doryteuthis opalescens"
+  ],
+  "one_line": "Beginner-friendly night pier jigging under lights during fall and winter Puget Sound squid migrations.",
+  "when": [
+    {
+      "text": "WDFW notes market squid generally move southward through Washington waters: Neah Bay in late spring, Port Angeles in summer, Edmonds starting around early fall, then Seattle/Elliott Bay, Des Moines, Tacoma, and South Sound through late fall and winter.",
+      "source": 1
+    },
+    {
+      "text": "Check WDFW shellfishing regulations and emergency rules for current squid limits, license requirements, gear limits, and marine preserve or conservation area closures before fishing.",
+      "source": 2
+    },
+    {
+      "text": "WDFW reports squid feed primarily after dark and odds improve on a high tide during cloudy or rainy nights when pier or portable lights stand out sharply against dark water.",
+      "source": 1
+    }
+  ],
+  "where": [
+    {
+      "place": "Edmonds Pier",
+      "marine_area": "9",
+      "lat": 47.81004,
+      "lon": -122.386789,
+      "text": "WDFW-listed squid pier with overhead lights, rain cover, railings, restrooms, and fish cleaning station; tall pole lights shine far out, so WDFW notes many successful anglers cast a single jig out to the light edge.",
+      "source": 3
+    },
+    {
+      "place": "Seacrest Park Pier (West Seattle)",
+      "marine_area": "10",
+      "lat": 47.589171,
+      "lon": -122.380561,
+      "text": "WDFW-listed squid pier on Elliott Bay with lights, railings, restrooms, and adjacent tackle/food; squid typically arrive here after the Edmonds waterfront.",
+      "source": 4
+    },
+    {
+      "place": "Des Moines Marina Pier",
+      "marine_area": "11",
+      "lat": 47.402475,
+      "lon": -122.330213,
+      "text": "WDFW-listed squid pier with lights, railings, restrooms, and fish cleaning station; note WDFW lists the parking lot closed 10 p.m. to 5 a.m.",
+      "source": 5
+    },
+    {
+      "place": "Les Davis Pier (Tacoma Ruston Way)",
+      "marine_area": "11",
+      "lat": 47.282814,
+      "lon": -122.482206,
+      "text": "Open 24-hour WDFW-listed squid pier with overhead lights, rain cover, railings, and cleaning station; prime late-fall and winter South-Central Sound stop.",
+      "source": 6
+    },
+    {
+      "place": "Everett 10th Street Marine Park Pier",
+      "marine_area": "8-2",
+      "lat": 48.004042,
+      "lon": -122.221511,
+      "text": "Public pier listed on WDFW's squid page serving Snohomish/Everett waterfront squidders.",
+      "source": 7
+    },
+    {
+      "place": "Waterman Point Pier (Sinclair Inlet)",
+      "marine_area": "10",
+      "lat": 47.573087,
+      "lon": -122.581165,
+      "text": "Kitsap-side public pier listed on WDFW's squid fishing page; verify pier lighting and bring a portable lantern if fishing dark sections.",
+      "source": 8
+    },
+    {
+      "place": "Port Townsend Union Wharf",
+      "marine_area": "9",
+      "lat": 48.114052,
+      "lon": -122.756149,
+      "text": "North Admiralty Inlet public pier listed on WDFW's squid page.",
+      "source": 9
+    },
+    {
+      "place": "Port Angeles City Pier",
+      "marine_area": "6",
+      "lat": 48.119954,
+      "lon": -123.429527,
+      "text": "Strait of Juan de Fuca public pier where WDFW notes squid typically show up earlier in summer before moving into Puget Sound.",
+      "source": 10
+    },
+    {
+      "place": "Indianola Pier and Illahee State Park Pier",
+      "marine_area": "10",
+      "lat": 47.747499,
+      "lon": -122.525751,
+      "text": "Additional Kitsap public piers linked from WDFW's squid guide (coordinates shown are Indianola Pier; check WDFW pier pages for hours and access).",
+      "source": 11
+    }
+  ],
+  "methods": [
+    {
+      "name": "Single-jig cast and retrieve",
+      "beginner": true,
+      "text": "WDFW notes a single weighted squid jig works best on tall-lit piers like Edmonds: cast out toward the shadow line where light meets dark water, let it sink to the school's depth, and work back with steady snaps or jigs.",
+      "source": 1
+    },
+    {
+      "name": "Multi-jig dropper rig (vertical jigging)",
+      "beginner": true,
+      "text": "WDFW describes tying multiple luminous jigs (within WDFW's legal lure count) on 4-inch dropper loops spaced about 16 inches apart above a 1-ounce bottom weight to test colors and depths just off bottom.",
+      "source": 1
+    },
+    {
+      "name": "Steady tension on the lift",
+      "beginner": true,
+      "text": "Squid wrap tentacles around the jig rather than biting. WDFW advises jerking upward at any subtle weight change and keeping smooth, continuous upward tension because barbless prongs drop squid on slack line.",
+      "source": 1
+    },
+    {
+      "name": "Working the shadow line and school depth",
+      "beginner": true,
+      "text": "Angler consensus: count your jig down by seconds to track exact school depth, keep jigs moving along the dark-to-light fringe, and recharge glow jigs with a UV flashlight between drops.",
+      "source": 13
+    }
+  ],
+  "gear": [
+    {
+      "item": "Light, sensitive spinning rod and 6-10 lb line",
+      "text": "WDFW recommends a 'light and long' sensitive rod that telegraphs subtle hits; while 6 to 20 lb line works, lighter line gives better sensitivity and sink rate in pier currents.",
+      "source": 1
+    },
+    {
+      "item": "Luminous or reflective squid jigs (2 to 4 inches)",
+      "text": "Barbless pronged squid lures in translucent/glow colors (pink, green, orange, blue, white, clear); carry 1-ounce weights if using unweighted floating jigs or casting in current. Check WDFW for maximum lures per line.",
+      "source": 1
+    },
+    {
+      "item": "Portable light or lantern and UV torch",
+      "text": "WDFW recommends a camping lantern or strong light for unlit piers to draw baitfish and squid; check local pier rules regarding generators or light stands.",
+      "source": 1
+    },
+    {
+      "item": "Separate bucket per harvester and ice",
+      "text": "WDFW requires a separate container for each harvester. Tilt hooked squid head-down over the bucket to let them slide off barbless prongs while avoiding ink spray, then chill promptly.",
+      "source": 1
+    }
+  ],
+  "safety": [
+    {
+      "topic": "Night pier footing, cold rain, and railing rules",
+      "text": "Peak Puget Sound squidding happens on dark, wet fall and winter nights. Wear warm waterproof layers and non-slip footwear, respect pier-owner closing hours and railing policies, and watch for slick ink on planks.",
+      "source": 1
+    },
+    {
+      "topic": "WA DOH Shellfish Safety Map and food safety",
+      "text": "Check the WA DOH Shellfish Safety Map (https://fortress.wa.gov/doh/biotoxin/biotoxin.html) for area advisories, keep squid cold on ice immediately after landing, and follow WA DOH safe handling and cooking practices.",
+      "source": 12
+    },
+    {
+      "topic": "Crowded pier etiquette and barbless jig safety",
+      "text": "Angler consensus: on crowded lighted piers, cast straight out with the prevailing current to avoid crossing neighbors' lines, and watch sharp multi-needle jig crowns behind you when casting.",
+      "source": 13
+    },
+    {
+      "topic": "Incidental octopus and marine preserves",
+      "text": "WDFW notes marine preserves and conservation areas may be closed to squid fishing and incidental octopus retention has strict species and daily rules—verify current WDFW regulations before keeping anything.",
+      "source": 1
+    }
+  ],
+  "rules_links": [
+    {
+      "label": "WDFW Catching and Cooking Squid (Rules & Piers)",
+      "url": "https://wdfw.wa.gov/fishing/basics/squid"
+    },
+    {
+      "label": "WDFW Shellfishing Regulations Hub",
+      "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations"
+    },
+    {
+      "label": "WDFW Public Fishing Piers Directory",
+      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers"
+    },
+    {
+      "label": "WDFW Emergency Fishing and Shellfishing Rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    },
+    {
+      "label": "WA DOH Shellfish Safety Map",
+      "url": "https://fortress.wa.gov/doh/biotoxin/biotoxin.html"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW Catching and Cooking Squid",
+      "url": "https://wdfw.wa.gov/fishing/basics/squid",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW Shellfishing Regulations",
+      "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "WDFW Edmonds Pier",
+      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/edmonds-pier",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "WDFW Seacrest Park Pier",
+      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/seacrest-park-pier",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "WDFW Des Moines Marina Pier",
+      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/des-moines-marina-pier",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "WDFW Les Davis Pier",
+      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/les-davis-pier",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "WDFW Everett 10th Street Marine Park Pier",
+      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/everett-10th-street-marine-park-pier",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "WDFW Waterman Point Pier (Sinclair Inlet)",
+      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/waterman-point-pier-sinclair-inlet",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "WDFW Port Townsend Union Wharf",
+      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/port-townsend-union-wharf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "WDFW Port Angeles City Pier",
+      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/port-angeles-city-pier",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 11,
+      "title": "WDFW Indianola Pier",
+      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers/indianola-pier",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 12,
+      "title": "WA DOH Shellfish Handling, Storing, and Cooking",
+      "url": "https://doh.wa.gov/community-and-environment/shellfish/recreational-shellfish/illness-prevention/handle-store-and-cook",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 13,
+      "title": "r/FishingWashington Puget Sound Squid Jigging Discussions",
+      "url": "https://www.reddit.com/r/FishingWashington/",
+      "kind": "forum",
+      "as_of": "2026-12-23"
+    }
+  ]
+}
