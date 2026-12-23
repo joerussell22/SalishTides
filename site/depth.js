@@ -4,6 +4,8 @@
 //
 // API (used by species.js when a species tab is picked):
 //   SalishDepth.highlight(minFt, maxFt)  bands overlapping [minFt, maxFt) glow teal; others dim
+//   SalishDepth.highlightRanges([[lo, hi], ...])  same, for the union of several ranges
+//   SalishDepth.clear()                  back to the default 90-120 ft highlight
 //   SalishDepth.setVisible(on)           show or hide bands and contours
 //   SalishDepth.add(map)                 called once by app.js on map load
 (function () {
@@ -11,7 +13,8 @@
   var SRC = "depth", URL = "./tiles/depth_bands.pmtiles";
   var BASE = ["#d6ecf7", "#b9dcef", "#9ccbe6", "#7fb9dc", "#6aa6cf", "#5a92bf", "#4b7fae"]; // shallow to deep
   var GLOW = "#00d1c1";
-  var state = { map: null, min: 90, max: 120, visible: true };
+  var DEF = [90, 120];
+  var state = { map: null, min: DEF[0], max: DEF[1], ranges: null, visible: true };
 
   if (window.pmtiles && window.maplibregl && !window.__pmtilesProtocol) {
     window.__pmtilesProtocol = new pmtiles.Protocol();
@@ -29,11 +32,12 @@
   function apply() {
     var m = state.map;
     if (!m || !m.getLayer("bands")) return;
-    var hit = overlaps(state.min, state.max);
+    var rs = state.ranges && state.ranges.length ? state.ranges : [[state.min, state.max]];
+    var hit = ["any"].concat(rs.map(function (r) { return overlaps(r[0], r[1]); }));
+    var line = ["any"].concat(rs.map(function (r) { return ["all", [">=", ["get", "depth_ft"], r[0]], ["<=", ["get", "depth_ft"], r[1]]]; }));
     m.setPaintProperty("bands", "fill-color", ["case", hit, GLOW, baseColor()]);
     m.setPaintProperty("bands", "fill-opacity", ["case", hit, 0.45, 0.12]);
-    m.setPaintProperty("contours", "line-color", ["case",
-      ["all", [">=", ["get", "depth_ft"], state.min], ["<=", ["get", "depth_ft"], state.max]], "#00a89b", "#3d6f96"]);
+    m.setPaintProperty("contours", "line-color", ["case", line, "#00a89b", "#3d6f96"]);
   }
 
   function add(map) {
@@ -54,8 +58,18 @@
   function highlight(minFt, maxFt) {
     state.min = Number(minFt) || 0;
     state.max = maxFt == null ? 99999 : Number(maxFt);
+    state.ranges = null;
     apply();
   }
+  function highlightRanges(list) {
+    var rs = (list || []).filter(function (r) { return r && isFinite(r[0]) && isFinite(r[1]); }).map(function (r) { return [Number(r[0]), Number(r[1])]; });
+    if (!rs.length) return clear();
+    state.ranges = rs;
+    state.min = Math.min.apply(null, rs.map(function (r) { return r[0]; }));
+    state.max = Math.max.apply(null, rs.map(function (r) { return r[1]; }));
+    apply();
+  }
+  function clear() { state.min = DEF[0]; state.max = DEF[1]; state.ranges = null; apply(); }
 
   function setVisible(on) {
     state.visible = !!on;
@@ -65,5 +79,5 @@
     });
   }
 
-  window.SalishDepth = { add: add, highlight: highlight, setVisible: setVisible, state: state };
+  window.SalishDepth = { add: add, highlight: highlight, highlightRanges: highlightRanges, clear: clear, setVisible: setVisible, state: state };
 })();

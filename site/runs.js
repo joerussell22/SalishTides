@@ -4,6 +4,10 @@
 // desktop): one lane per species, one bar per run, bar opacity = run strength,
 // a glowing "today" line, and a detail sheet with the run's path and sources.
 // Exports window.SalishRuns.activeNow(dateOrMonth) for the species filter.
+// Follows the app's species picks ('salish:species' {ids}): the calendar opens
+// on the picked salmon (a note says so when no pick is a salmon), and the
+// button's "in now" count covers only picked fish. The Layers toggle "Show
+// what's running now" off ('salish:innow') hides that count.
 (function () {
   "use strict";
   var SPECIES = [
@@ -17,7 +21,11 @@
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var OP = { 1: 0.38, 2: 0.68, 3: 1 };
-  var data = null, filter = "all", panel = null, lastFocus = null;
+  var data = null, filter = [], panel = null, lastFocus = null; // filter: species ids shown ([] = all)
+  var picks = [], showNow = true; // the app-wide picks and in-now toggle (species.js)
+  try { var S0 = window.SalishSpecies; if (S0 && S0.selectedList) { picks = S0.selectedList(); showNow = S0.showNow(); } } catch (e) { /* species.js missing */ }
+  function salmonPicks() { return picks.filter(function (id) { return COLOR[id]; }); }
+  function shown(id) { return !filter.length || filter.indexOf(id) >= 0; }
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function pacificNow() {
@@ -73,7 +81,7 @@
 
   function lanesHTML() {
     var now = pacificNow(), even = now.y % 2 === 0, k = 0;
-    return SPECIES.filter(function (sp) { return filter === "all" || filter === sp.id; }).map(function (sp) {
+    return SPECIES.filter(function (sp) { return shown(sp.id); }).map(function (sp) {
       var runs = data.runs.filter(function (r) { return r.species === sp.id; });
       return '<div class="rc-lane" style="--c:' + sp.color + '">' +
         '<div class="rc-sp"><i></i><b>' + esc(sp.name) + "</b><span>" + esc(sp.also) + "</span></div>" +
@@ -90,7 +98,7 @@
   }
 
   function nowChips() {
-    var n = pacificNow(), list = activeNow(new Date(Date.UTC(n.y, n.m - 1, n.d, 20))); // ~noon Pacific
+    var n = pacificNow(), list = activeNow(new Date(Date.UTC(n.y, n.m - 1, n.d, 20))).filter(function (r) { return shown(r.species); }); // ~noon Pacific
     if (!list.length) return '<span class="rc-none">No runs listed for ' + MONTH_NAMES[n.m - 1] + ".</span>";
     return list.map(function (r) {
       return '<button class="rc-chip" data-run="' + esc(r.id) + '" style="--c:' + r.color + '"><i></i>' + esc(r.name) + (r.strength === 3 ? '<b>peak</b>' : "") + "</button>";
@@ -116,7 +124,10 @@
     tl.querySelector("span").textContent = window.SalishTime && !window.SalishTime.live() ? "Viewing" : "Today";
     tl.classList.toggle("end", tp > 88);
     tl.classList.toggle("start", tp < 8);
-    panel.querySelectorAll(".rc-seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.f === filter)); });
+    panel.querySelectorAll(".rc-seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.f === "all" ? !filter.length : filter.indexOf(b.dataset.f) >= 0)); });
+    var note = panel.querySelector(".rc-picknote"), sp = salmonPicks();
+    note.hidden = !(picks.length && !sp.length && !filter.length);
+    if (!note.hidden) note.textContent = "Your picks aren't salmon, so every run is shown.";
   }
 
   // ---- run detail sheet ----
@@ -185,6 +196,7 @@
       '<div class="rc-seg" role="group" aria-label="Show species">' +
         '<button data-f="all">All</button>' + SPECIES.map(function (s) { return '<button data-f="' + s.id + '" style="--c:' + s.color + '"><i></i>' + s.name + "</button>"; }).join("") +
       "</div>" +
+      '<p class="rc-picknote" hidden></p>' +
       '<div class="rc-cal"><div class="rc-grid"><div class="rc-gutter"></div><div class="rc-months"></div></div>' +
         '<div class="rc-body"><div class="rc-lanes"></div><div class="rc-todaywrap"><div class="rc-today"><span>Today</span></div></div></div></div>' +
       '<div class="rc-legend"><span><i class="l1"></i>A few</span><span><i class="l2"></i>Running</span><span><i class="l3"></i>Peak</span><span><i class="lo"></i>Odd years only</span></div>' +
@@ -200,7 +212,7 @@
       if (t.classList.contains("rc-close")) return close();
       if (t.classList.contains("rs-close")) return closeRun();
       if (t.dataset.mon) return jumpTo(+t.dataset.mon);
-      if (t.dataset.f) { filter = t.dataset.f; closeRun(); return render(); }
+      if (t.dataset.f) { filter = t.dataset.f === "all" ? [] : [t.dataset.f]; closeRun(); return render(); }
       if (t.dataset.run) return openRun(t.dataset.run);
     });
     panel.querySelector(".rc-scroll").addEventListener("click", function (e) {
@@ -215,6 +227,7 @@
   function open() {
     if (!data) return;
     if (!panel) build();
+    filter = salmonPicks(); // open on the app's picks
     lastFocus = document.activeElement;
     render();
     panel.hidden = false;
@@ -251,8 +264,7 @@
     return r.json();
   }).then(function (d) {
     data = d;
-    var n = activeNow().length, dot = btn.querySelector(".rc-dot");
-    if (n) { dot.hidden = false; dot.textContent = n; btn.setAttribute("aria-label", "Run calendar, " + n + " runs in now"); }
+    badge();
     document.dispatchEvent(new CustomEvent("salishruns:ready", { detail: { count: d.runs.length } }));
     return d;
   }).catch(function () { btn.disabled = true; btn.title = "Run calendar unavailable offline"; return null; });
@@ -260,9 +272,22 @@
   // Time machine: keep the calendar, "in now" chips and the button count in step.
   if (window.SalishTime) window.SalishTime.onChange(function () {
     if (panel && !panel.hidden) render();
-    var dot = btn.querySelector(".rc-dot"), n = activeNow().length;
-    if (data) { dot.hidden = !n; dot.textContent = n; btn.setAttribute("aria-label", "Run calendar, " + n + " runs in"); }
+    badge();
   });
+  // "In now" count on the button: picked fish only; hidden when the in-now toggle is off.
+  function badge() {
+    if (!data) return;
+    var dot = btn.querySelector(".rc-dot"), n = activeNow().filter(function (r) { return !picks.length || picks.indexOf(r.species) >= 0; }).length;
+    dot.hidden = !(n && showNow); dot.textContent = n;
+    btn.setAttribute("aria-label", "Run calendar" + (n && showNow ? ", " + n + " runs in now" : ""));
+  }
+  window.addEventListener("salish:species", function (e) {
+    var d = e.detail || {};
+    picks = Array.isArray(d.ids) ? d.ids.slice() : d.id && d.id !== "all" ? [d.id] : [];
+    badge();
+    if (panel && !panel.hidden) { filter = salmonPicks(); closeRun(); render(); }
+  });
+  window.addEventListener("salish:innow", function (e) { showNow = !(e.detail && e.detail.on === false); badge(); });
 
   window.SalishRuns = {
     ready: ready,

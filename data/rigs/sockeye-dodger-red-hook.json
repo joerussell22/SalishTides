@@ -1,0 +1,123 @@
+{
+  "id": "sockeye-dodger-red-hook",
+  "kind": "rig",
+  "name": "Sockeye: bare red hook behind a dodger",
+  "for": [
+    "sockeye"
+  ],
+  "water": [
+    "lake",
+    "river"
+  ],
+  "level": "intermediate",
+  "one_line": "A big dodger and a short, stout leader to a plain red hook, trolled as slowly as the boat will go.",
+  "parts": [
+    {
+      "name": "Mainline",
+      "note": "From the rod to the weight or downrigger."
+    },
+    {
+      "name": "Weight or downrigger",
+      "note": "To put the rig at the fish's depth."
+    },
+    {
+      "name": "Bead-chain swivel",
+      "note": "Stops line twist."
+    },
+    {
+      "name": "Big dodger",
+      "note": "About 8 in or larger; it gives the hook its action."
+    },
+    {
+      "name": "Leader 12–16 in",
+      "note": "Stout 20–25 lb mono; heavy line helps the action."
+    },
+    {
+      "name": "Bare red hook(s)",
+      "note": "Size 1 to 4/0, one hook or two in tandem."
+    }
+  ],
+  "diagram": "rigs/sockeye-dodger-red-hook.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Tie a bead-chain swivel to the main line behind your weight or downrigger.",
+      "svg": "rigs/sockeye-dodger-red-hook-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Clip on a big dodger.",
+      "svg": "rigs/sockeye-dodger-red-hook-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Add a short, stout 12–16 in leader to one or two bare red hooks.",
+      "svg": "rigs/sockeye-dodger-red-hook-3.svg"
+    },
+    {
+      "n": 4,
+      "text": "Troll very slowly, about 0.8–1.2 mph. Stagger rod depths until one gets bit, then match it.",
+      "svg": "rigs/sockeye-dodger-red-hook-4.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "A bare red hook behind a dodger changed sockeye fishing. Hooks run size 1 to 4/0 on a 12–16 in leader; 20–25 lb is fine.",
+      "source": 1
+    },
+    {
+      "text": "Sockeye want a slow troll, about 0.8–1.2 mph. In lakes most fish are 20–50 ft down.",
+      "source": 1
+    },
+    {
+      "text": "On the Columbia, guides run an 8 in or larger dodger with 8–24 in of 40 lb leader, trolling 0.8–1.4 mph and staggering depths.",
+      "source": 2
+    },
+    {
+      "text": "At Baker Lake a leader of about 10–12 in, a slow 0.8 mph troll and 35–45 ft depths are common starting points.",
+      "source": 3
+    },
+    {
+      "text": "Rules differ by water: Lake Wenatchee rules have allowed up to three barbless hooks and no bait or scent.",
+      "source": 1
+    },
+    {
+      "text": "Sockeye seasons open by emergency rule. Check WDFW rules before every trip.",
+      "source": 4
+    }
+  ],
+  "knots": [
+    "snell-tandem",
+    "improved-clinch"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Northwest Fishing Reports: Sockeye Washington 101",
+      "url": "https://northwestfishingreports.com/Articles/Details/540",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Northwest Fishing Reports: Columbia River sockeye techniques",
+      "url": "https://northwestfishingreports.com/Articles/Details/808",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Mack's Lure: Baker Lake sockeye",
+      "url": "https://mackslure.com/blogs/mack-attack/baker-lake-sockeye",
+      "kind": "maker",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "WDFW: Sport fishing rules (seasons, limits, hook and bait rules)",
+      "url": "https://wdfw.wa.gov/fishing/regulations",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

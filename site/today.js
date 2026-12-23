@@ -22,8 +22,13 @@
 //     more fish).
 //  4. Runs with only "a few" fish (strength 1).
 //  5. If that leaves fewer than 3 cards: the next daylight slack windows.
-// Tapping a card sets the species filter (SalishSpecies.select) and flies the
-// map to its spot / opens its card.
+// Species picks (species.js chip row, 'salish:species'): when any fish are
+// picked, run and catch-report cards for other fish are left out (and the
+// trout-lake card, which no chip covers); daylight slacks stay. The Layers
+// toggle "Show what's running now" off ('salish:innow') drops run cards for
+// fish that aren't picked. Tapping a card points the guides and depth glow at
+// its fish (SalishSpecies.focus, no filtering) and flies the map to its spot /
+// opens its card.
 (function () {
   "use strict";
   var T = window.SalishTime;
@@ -109,9 +114,8 @@
     ".hot-empty{font-size:13px;color:var(--muted);margin:0}",
     ".hot-src{margin:6px 0 0;font-size:11px;color:var(--muted)}",
     ".sheet .rows-h{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}",
-    ".sheet{max-height:min(60vh,560px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}",
     ".tm-away .sheet{box-shadow:0 -2px 0 #E0A84F inset,0 -6px 24px rgba(224,168,79,.12)}",
-    "@media (min-width:900px){.sheet{max-height:calc(100vh - 140px)}.tm-away .sheet{box-shadow:0 0 0 1px #E0A84F}}",
+    "@media (min-width:900px){.tm-away .sheet{box-shadow:0 0 0 1px #E0A84F}}",
     ".mk.none{background:#3A4652;opacity:.75}",
     ".approx{margin:4px 0 0;font-size:11px;color:var(--muted)}",
     ".tm-away .mk.wind{opacity:.35}",
@@ -277,12 +281,19 @@
   var COLORS = { chinook: "#F2B35B", coho: "#62C6EA", pink: "#F38DB5", chum: "#A3D97E", sockeye: "#F26A5E", trout: "#7CFFB2", slack: "#9FD3C7", report: "#F2C46B" };
   function cap(s) { s = String(s || ""); return s.charAt(0).toUpperCase() + s.slice(1); }
 
+  // Species picks and the in-now toggle (species.js); nothing picked = every fish.
+  function picked(id) { var S = window.SalishSpecies; return !S || !S.isPicked || S.isPicked(String(id || "").toLowerCase()); }
+  function anyPicks() { var S = window.SalishSpecies; return !!(S && S.selectedList && S.selectedList().length); }
+  function showNow() { var S = window.SalishSpecies; return !S || !S.showNow || S.showNow(); }
+
   var seqN = 0, items = [];
   function compute() {
     var my = ++seqN, view = T.now(), sl = slacks(view);
     reportCards().then(function (reps) {
       if (my !== seqN) return;
-      var runs = runCards(view, sl), list = [];
+      var picks = anyPicks(), now = showNow();
+      reps = reps.filter(function (r) { return picked(r.species); });
+      var runs = runCards(view, sl).filter(function (r) { return picked(r.run.species) && (now || (picks && picked(r.run.species))); }), list = [];
       // Fresh catch reports (14-day window) lead; older ones go after the runs
       // so a weeks-old sample never outranks what is running today.
       var fresh = reps.filter(function (r) { return r.days <= 14; }), stale = reps.filter(function (r) { return r.days > 14; });
@@ -290,7 +301,7 @@
       runs.filter(function (r) { return r.strength >= 2; }).forEach(function (r) { list.push(r); });
       stale.forEach(function (r) { list.push(r); });
       var S = window.SalishStocking, lake = S && S.recent ? S.recent(7).filter(function (w) { return w.lat != null; })[0] : null;
-      if (lake) list.push({ kind: "lake", lake: lake });
+      if (lake && !picks) list.push({ kind: "lake", lake: lake });
       runs.filter(function (r) { return r.strength < 2; }).forEach(function (r) { list.push(r); });
       list = list.slice(0, MAX);
       if (list.length < 3) {
@@ -338,11 +349,12 @@
     var el = e.target.closest(".hot-card"), c = el && items[+el.dataset.i];
     if (!c) return;
     var S = window.SalishSpecies;
+    var point = function (id) { if (S && S.focus) S.focus(id); else if (S && S.select && !anyPicks()) S.select(id); };
     if (c.kind === "report") {
-      if (S && S.select) S.select(c.species);
+      point(c.species);
       if (window.SalishReports && typeof window.SalishReports.open === "function") { try { window.SalishReports.open(); } catch (err) { /* optional */ } }
     } else if (c.kind === "run") {
-      if (S && S.select) S.select(c.run.species);
+      point(c.run.species);
       if (c.slack && window.SalishOpenCurrent) window.SalishOpenCurrent(c.slack.id);
       else if (window.SalishRuns) window.SalishRuns.openRun(c.run.id);
     } else if (c.kind === "lake") {
@@ -394,6 +406,8 @@
   document.addEventListener("salishruns:ready", compute);
   if (window.SalishStocking && window.SalishStocking.ready) window.SalishStocking.ready.then(compute);
   window.addEventListener("salish:reports", compute); // reports.js may announce itself
+  window.addEventListener("salish:species", compute);
+  window.addEventListener("salish:innow", compute);
   // Weather and reports arrive on their own; refresh the line and, when live, the clock.
   var polls = 0, poll = setInterval(function () {
     paintCond(T.now());

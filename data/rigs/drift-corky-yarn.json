@@ -1,0 +1,135 @@
+{
+  "id": "drift-corky-yarn",
+  "kind": "rig",
+  "name": "Drift fishing with corky and yarn",
+  "for": [
+    "steelhead",
+    "coho",
+    "chinook",
+    "pink"
+  ],
+  "water": [
+    "river"
+  ],
+  "level": "intermediate",
+  "one_line": "A light lead bounces along the bottom while a corky and yarn float the hook just above it.",
+  "parts": [
+    {
+      "name": "Mainline",
+      "note": "8½–9 ft rod rated for 15–30 lb line."
+    },
+    {
+      "name": "Sliding snap",
+      "note": "A snap swivel that slides on the main line and carries the weight."
+    },
+    {
+      "name": "Rubber tubing",
+      "note": "Short piece on the snap that grips the pencil lead."
+    },
+    {
+      "name": "Pencil lead",
+      "note": "Or a slinky. Just enough to tick bottom now and then."
+    },
+    {
+      "name": "Bead",
+      "note": "Keeps the snap off the knot."
+    },
+    {
+      "name": "Barrel swivel",
+      "note": "Joins main line to leader."
+    },
+    {
+      "name": "Leader 12–48 in",
+      "note": "Runs downstream from the swivel to the hook."
+    },
+    {
+      "name": "Corky",
+      "note": "A floating drift bobber that lifts the hook off the rocks."
+    },
+    {
+      "name": "Hook + yarn",
+      "note": "Single hook with an egg loop; a tuft of yarn pinched in the loop (bait optional where legal)."
+    }
+  ],
+  "diagram": "rigs/drift-corky-yarn.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Slide a snap swivel and a bead onto the main line, then tie on a barrel swivel.",
+      "svg": "rigs/drift-corky-yarn-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Tie a 12–48 in leader to the swivel and snell a single hook to the other end with an egg-loop knot.",
+      "svg": "rigs/drift-corky-yarn-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Slide a corky down the leader to the hook, then pinch a tuft of yarn in the egg loop.",
+      "svg": "rigs/drift-corky-yarn-3.svg"
+    },
+    {
+      "n": 4,
+      "text": "Push a pencil lead into rubber tubing on the snap (or clip on a slinky).",
+      "svg": "rigs/drift-corky-yarn-4.svg"
+    },
+    {
+      "n": 5,
+      "text": "Cast upstream at 30–45°, let the rig bounce along the bottom, and fish it until it is 30–45° downstream.",
+      "svg": "rigs/drift-corky-yarn-5.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "Drift rig: a 12–48 in leader to a single hook with an egg loop, a corky above the hook and yarn on the hook.",
+      "source": 1
+    },
+    {
+      "text": "For weight, push the snap swivel through ¾ in rubber tubing with a pencil lead, or use a slinky.",
+      "source": 1
+    },
+    {
+      "text": "Cast upstream at a 30–45° angle and let the bait bounce until it is 30–45° downstream.",
+      "source": 1
+    },
+    {
+      "text": "Use 20–25 lb line for Chinook and 10–15 lb for pinks. Roe and sand shrimp are the most popular baits.",
+      "source": 1
+    },
+    {
+      "text": "Use just enough weight to feel the gear tap bottom every 3 to 5 seconds.",
+      "source": 2
+    },
+    {
+      "text": "Check WDFW rules: some waters limit bait or hook types.",
+      "source": 3
+    }
+  ],
+  "knots": [
+    "improved-clinch",
+    "egg-loop"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW: Freshwater salmon fishing (drift, float, plunking, trolling basics)",
+      "url": "https://wdfw.wa.gov/fishing/basics/salmon/freshwater",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Northwest Fishing Reports: Steelhead side drifting 101",
+      "url": "https://northwestfishingreports.com/Articles/Details/725",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "WDFW: Sport fishing rules (seasons, limits, hook and bait rules)",
+      "url": "https://wdfw.wa.gov/fishing/regulations",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

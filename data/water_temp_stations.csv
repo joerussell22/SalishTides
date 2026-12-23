@@ -1,0 +1,13 @@
+station_id,source,name,lat,lon,source_url,as_of
+9444900,coops,Port Townsend (NOAA tide station sensor),48.11122,-122.759674,https://tidesandcurrents.noaa.gov/stationhome.html?id=9444900,2026-12-23
+9446484,coops,Tacoma (NOAA tide station sensor),47.2667,-122.4133,https://tidesandcurrents.noaa.gov/stationhome.html?id=9446484,2026-12-23
+9444090,coops,Port Angeles (NOAA tide station sensor),48.125,-123.44,https://tidesandcurrents.noaa.gov/stationhome.html?id=9444090,2026-12-23
+9443090,coops,Neah Bay (NOAA tide station sensor),48.370724,-124.601585,https://tidesandcurrents.noaa.gov/stationhome.html?id=9443090,2026-12-23
+46088,ndbc,"New Dungeness buoy (17 NM NE of Port Angeles)",48.332,-123.179,https://www.ndbc.noaa.gov/station_page.php?station=46088,2026-12-23
+46087,ndbc,"Neah Bay buoy (6 NM N of Cape Flattery)",48.493,-124.727,https://www.ndbc.noaa.gov/station_page.php?station=46087,2026-12-23
+46041,ndbc,"Cape Elizabeth buoy (45 NM NW of Aberdeen)",47.351,-124.741,https://www.ndbc.noaa.gov/station_page.php?station=46041,2026-12-23
+46211,ndbc,"Grays Harbor wave buoy (CDIP 036)",46.857,-124.243,https://www.ndbc.noaa.gov/station_page.php?station=46211,2026-12-23
+46099,ndbc,"OOI Westport Shelf buoy",46.988,-124.567,https://www.ndbc.noaa.gov/station_page.php?station=46099,2026-12-23
+46120,ndbc,"Point Wells buoy (UW)",47.761,-122.397,https://www.ndbc.noaa.gov/station_page.php?station=46120,2026-12-23
+46125,ndbc,"Hansville buoy (UW)",47.907,-122.627,https://www.ndbc.noaa.gov/station_page.php?station=46125,2026-12-23
+46123,ndbc,"Twanoh buoy, Hood Canal (UW)",47.375,-123.008,https://www.ndbc.noaa.gov/station_page.php?station=46123,2026-12-23

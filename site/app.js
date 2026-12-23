@@ -193,8 +193,71 @@
 
   // ---- spot card ----
   var card = document.getElementById("card"), sheet = document.getElementById("sheet");
+
+  // ---- bottom sheet (phones): rests as a peek ("What's hot" + day picker),
+  // tap the grip or drag up to open, drag down to close. Desktop: side panel.
+  var grip = document.getElementById("sheetGrip"), sheetDrag = null, sheetMoved = false;
+  function phone() { return window.innerWidth < 900; }
+  function peekPx() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--peek")) || 240; }
+  function setSheet(open) {
+    if (!sheet) return;
+    sheet.classList.toggle("open", !!open);
+    sheet.style.transform = "";
+    if (!open) sheet.scrollTop = 0;
+    if (grip) { grip.setAttribute("aria-expanded", String(!!open)); grip.setAttribute("aria-label", open ? "Show less" : "Show more"); }
+  }
+  // Peek = down to the bottom of the day/hour picker (today.js), 160 px to 34% of the screen.
+  function measurePeek() {
+    if (!sheet || !phone()) return;
+    var tm = sheet.querySelector(".tm"), r = sheet.getBoundingClientRect();
+    var want = tm ? tm.getBoundingClientRect().bottom - r.top + sheet.scrollTop + 6 : window.innerHeight * 0.3;
+    var px = Math.round(Math.max(160, Math.min(window.innerHeight * 0.34, want)));
+    document.documentElement.style.setProperty("--peek", px + "px");
+  }
+  if (sheet) {
+    if (grip) grip.addEventListener("click", function () { if (sheetMoved) { sheetMoved = false; return; } setSheet(!sheet.classList.contains("open")); });
+    sheet.addEventListener("pointerdown", function (e) {
+      if (!phone() || (e.pointerType === "mouse" && e.button !== 0)) return;
+      var onGrip = !!e.target.closest(".grip"), open = sheet.classList.contains("open");
+      if (!onGrip && (open || e.target.closest("input,select,textarea"))) return; // open: content scrolls; drag by the grip
+      sheetDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, open: open, h: sheet.offsetHeight, peek: peekPx(), on: false, dy: 0 };
+    });
+    window.addEventListener("pointermove", function (e) {
+      var d = sheetDrag;
+      if (!d || e.pointerId !== d.id) return;
+      var dy = e.clientY - d.y;
+      if (!d.on) {
+        if (Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(e.clientX - d.x)) return;
+        d.on = true; sheet.classList.add("dragging");
+      }
+      var max = d.h - d.peek, y = Math.max(0, Math.min(max, (d.open ? 0 : max) + dy));
+      d.dy = dy;
+      sheet.style.transform = "translateY(" + y + "px)";
+    });
+    var endDrag = function (e) {
+      var d = sheetDrag;
+      if (!d || e.pointerId !== d.id) return;
+      sheetDrag = null;
+      if (!d.on) return;
+      sheet.classList.remove("dragging");
+      sheetMoved = true; setTimeout(function () { sheetMoved = false; }, 0); // swallow the click that ends a drag
+      var max = d.h - d.peek, y = (d.open ? 0 : max) + d.dy;
+      setSheet(d.dy < -40 ? true : d.dy > 40 ? false : y < max / 2);
+    };
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
+    sheet.addEventListener("click", function (e) { if (sheetMoved && !e.target.closest(".grip")) { e.stopPropagation(); e.preventDefault(); } }, true);
+    window.addEventListener("resize", measurePeek);
+    window.addEventListener("load", measurePeek);
+    window.addEventListener("salish:time", function () { requestAnimationFrame(measurePeek); });
+    if (window.ResizeObserver) new ResizeObserver(function () { measurePeek(); }).observe(sheet);
+    requestAnimationFrame(measurePeek);
+  }
+  window.SalishSheet = { open: function () { setSheet(true); }, close: function () { setSheet(false); }, isOpen: function () { return !!(sheet && sheet.classList.contains("open")); }, measure: measurePeek };
+
   function openCard(html, lngLat) {
     openCurrent = null;
+    if (phone()) setSheet(false); // the card covers the bottom; come back to the peek
     card.innerHTML = html;
     card.hidden = false;
     sheet.classList.add("dim");
@@ -213,6 +276,8 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !card.hidden) closeCard(); });
   // Hooks for add-on scripts (places.js): the map, the shared card, and a ready event on map load.
   window.SalishMap = map; window.SalishOpenCard = openCard; window.SalishCloseCard = closeCard;
+  // Start with the compact attribution folded on phones (the "i" button opens it).
+  map.on("load", function () { if (phone()) document.querySelectorAll(".maplibregl-compact-show").forEach(function (el) { el.classList.remove("maplibregl-compact-show"); el.removeAttribute("open"); }); });
   map.on("load", function () { window.SalishReady = true; window.dispatchEvent(new Event("salish:ready")); });
 
   function currentState(st, now) {

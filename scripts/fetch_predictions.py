@@ -4,7 +4,8 @@
 - Slack / max current events (next 14 days, EVENT_DAYS) for each station in
   data/current_stations.csv, each slack labelled "before flood" or
   "before ebb" from the event that follows it.
-- High/low tides (next 14 days) for Seattle, 9447130, in feet MLLW.
+- High/low tides (next 14 days), in feet MLLW, for each station in
+  data/tide_stations.csv (Seattle 9447130 if that file is missing).
 - 30-minute series (current speed, tide height) cover only the next 36 h;
   the app draws later days from the event times (and says the shape between
   NOAA times is approximate).
@@ -24,6 +25,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIONS = os.path.join(ROOT, "data", "current_stations.csv")
+TIDE_STATIONS = os.path.join(ROOT, "data", "tide_stations.csv")
 OUT = os.path.join(ROOT, "site", "data", "predictions.json")
 API = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter"
 UA = "SalishTides/0.1 (github.com/joerussell22/SalishTides)"
@@ -99,16 +101,24 @@ def main():
         except Exception as exc:
             out["currents"][sid] = {"spot": r["spot"], "station_name": r["station_name"], "lat": float(r["lat"]), "lon": float(r["lon"]), "status": "unavailable",
                                     "error": f"{type(exc).__name__}: {exc}"[:200]}
-    tid, tname = TIDE_STATION
-    try:
-        out["tides"][tid] = {"name": tname, **tides(tid, begin)}
-    except Exception as exc:
-        out["tides"][tid] = {"name": tname, "status": "unavailable", "error": f"{type(exc).__name__}: {exc}"[:200]}
+    tide_rows = [{"station_id": TIDE_STATION[0], "name": TIDE_STATION[1]}]
+    if os.path.exists(TIDE_STATIONS):
+        with open(TIDE_STATIONS, newline="", encoding="utf-8") as fh:
+            tide_rows = list(csv.DictReader(fh)) or tide_rows
+    for t in tide_rows:
+        tid, base = t["station_id"].strip(), {"name": t["name"]}
+        if t.get("lat") and t.get("lon"):
+            base.update(lat=float(t["lat"]), lon=float(t["lon"]))
+        try:
+            out["tides"][tid] = {**base, **tides(tid, begin)}
+        except Exception as exc:
+            out["tides"][tid] = {**base, "status": "unavailable", "error": f"{type(exc).__name__}: {exc}"[:200]}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=1)
     ok = sum(1 for v in out["currents"].values() if v["status"] == "ok")
-    print(f"predictions: {ok}/{len(rows)} current stations ok; tides {out['tides'][tid]['status']}")
+    tok = sum(1 for v in out["tides"].values() if v["status"] == "ok")
+    print(f"predictions: {ok}/{len(rows)} current stations ok; {tok}/{len(out['tides'])} tide stations ok")
     return 0
 
 

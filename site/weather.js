@@ -1,8 +1,9 @@
 // SalishTides weather: NWS (api.weather.gov, free, no key) forecasts for the
 // water you're looking at.
-//  1. A compact "today" strip under the top bar for the map center: icon,
-//     high/low, wind in knots, rain chance and any marine advisory. Tap it for
-//     7 days, the marine zone forecast and the full alert text.
+//  1. One slim line under the top bar for the map center: icon, high/low,
+//     wind in knots, rain chance and a dot for any marine advisory (its name
+//     on wider screens). Tap it for 7 days, the marine zone forecast and the
+//     full alert text.
 //  2. A "Next 24 hours" section in every spot card ('salish:card' event from
 //     app.js): hourly rain-chance bars and wind/gusts in knots on the same time
 //     axis as the current chart (now-2h to now+22h), the NWS marine zone text
@@ -273,15 +274,16 @@
     if (!isLive()) al = al.filter(function (a) { var o = a.onset || a.effective; return !o || Date.parse(o) <= VIEW() + 12 * HOUR; });
     var top = al[0];
     var hiLo = (today.hi != null ? '<b>' + today.hi + "°</b>" : "") + (today.lo != null ? '<span class="lo">' + today.lo + "°</span>" : "");
+    var advName = top ? top.event + (al.length > 1 ? " +" + (al.length - 1) : "") : "";
     strip.innerHTML =
-      icon(first.shortForecast, first.isDaytime, "big") +
-      '<span class="wx-place"><small>' + (isLive() ? "Today" : esc(pt(VIEW(), { weekday: "short", month: "short", day: "numeric", hour: undefined, minute: undefined }))) + "</small>" + esc(place || "Map center") + "</span>" +
+      icon(first.shortForecast, first.isDaytime) +
       '<span class="wx-t">' + hiLo + "</span>" +
-      '<span class="wx-sep"></span>' +
+      '<span class="wx-sep" aria-hidden="true"></span>' +
       '<span class="wx-w">' + arrow(today.wdir) + "<b>" + esc(dirName(today.wdir)) + "</b> " + esc(kt(today.wlo, today.whi)) + "</span>" +
-      '<span class="wx-sep"></span>' +
+      '<span class="wx-sep" aria-hidden="true"></span>' +
       '<span class="wx-r">' + DROP + today.pop + "%</span>" +
-      (top ? '<span class="wx-adv ' + alertClass(top) + '">' + esc(top.event) + ((al.length > 1) ? " +" + (al.length - 1) : "") + "</span>" : "") +
+      (top ? '<span class="wx-adv ' + alertClass(top) + '" title="' + esc(advName) + '"></span><span class="wx-advt">' + esc(advName) + "</span>" : "") +
+      '<span class="wx-place">' + (isLive() ? "" : esc(pt(VIEW(), { weekday: "short", hour: undefined, minute: undefined })) + " · ") + esc(place || "Map center") + "</span>" +
       CHEV;
     lastDay = { place: place, short: first.shortForecast, hi: today.hi, lo: today.lo, wlo: today.wlo, whi: today.whi, wdir: dirName(today.wdir), pop: today.pop, alerts: al.map(function (a) { return { event: a.event, level: alertClass(a) }; }), t: today.t };
     strip.setAttribute("aria-label", (isLive() ? "Today" : "Viewed day") + " near " + (place || "map center") + ": " + first.shortForecast + ", wind " + dirName(today.wdir) + " " + kt(today.wlo, today.whi) + ", rain chance " + today.pop + "%" + (top ? ", " + top.event : "") + ". Show 7 days.");

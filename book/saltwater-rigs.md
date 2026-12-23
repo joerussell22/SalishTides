@@ -4,13 +4,15 @@ This chapter shows every saltwater setup a beginner needs, from a jig thrown off
 
 **How to read the drawings.** White lines are line and gear. The dashed teal line is the water's surface. **Orange** marks the part that moves or the thing to do next: the spin of a herring, a clip that lets go, a hook to set. Drawings are not to scale; long leaders are shortened with a break mark ( // ).
 
+**Printing on white paper.** The drawings in this chapter are drawn for the app's dark screen. Print-ready versions, dark lines on white, live in `site/rigs/print/` under the same file names (for example `site/rigs/print/uni-2.svg`). Use those for the printed book. `python3 scripts/make_print_svgs.py` rebuilds them after any drawing changes.
+
 **Rules first.** Hook rules (barbless, single-point, number of hooks), seasons and limits change by marine area and by year. Check the [WDFW sport fishing rules](https://wdfw.wa.gov/fishing/regulations) before every trip. Nothing in this chapter replaces them.
 
 ## Which rig do I need?
 
 | Rig | Fish | Where | Level |
 |---|---|---|---|
-| [Casting jig from beach or pier (Buzz-Bomb style)](#casting-jig-beach) | coho, pink, chinook | From the beach or pier | beginner |
+| [Casting jig from beach or pier (slab-style)](#casting-jig-beach) | coho, pink, chinook | From the beach or pier | beginner |
 | [Pink salmon beach rig (jig or float and jig)](#pink-beach-rig) | pink | From the beach or pier | beginner |
 | [Mooching rig (banana sinker + cut-plug herring)](#mooching-rig) | chinook, coho | Bait rigs | beginner |
 | [Cut-plug herring (how to cut and hook)](#cut-plug-herring) | chinook, coho | Bait rigs | beginner |
@@ -18,7 +20,7 @@ This chapter shows every saltwater setup a beginner needs, from a jig thrown off
 | [Downrigger trolling rig (flasher + lure)](#downrigger-trolling) | chinook, coho, pink | Trolling | beginner |
 | [Flasher + hoochie leader setups](#flasher-hoochie-leader) | chinook, coho, pink | Trolling | beginner |
 | [Diver rig (directional diver + flasher)](#diver-rig) | chinook, coho | Trolling | intermediate |
-| [Sardine-wrapped plug (Kwikfish-style)](#sardine-wrapped-plug) | chinook, coho | Trolling | intermediate |
+| [Sardine-wrapped plug (wobbling)](#sardine-wrapped-plug) | chinook, coho | Trolling | intermediate |
 | [Halibut spreader-bar rig](#halibut-spreader-bar) | halibut | Bottom fish | beginner |
 | [Lingcod jig and swimbait rig](#lingcod-jig-swimbait) | lingcod | Bottom fish | beginner |
 
@@ -30,12 +32,12 @@ No boat needed. Light gear, a heavy jig and a good tide are enough.
 
 <a id="casting-jig-beach"></a>
 
-### Casting jig from beach or pier (Buzz-Bomb style)
+### Casting jig from beach or pier (slab-style)
 
 Cast a heavy jig, let it sink, lift and let it flutter; salmon grab it as it falls.  
 *For: coho, pink, chinook · Level: beginner · Water: salt*
 
-![Casting jig from beach or pier (Buzz-Bomb style), labeled](../site/rigs/casting-jig-beach.svg)
+![Casting jig from beach or pier (slab-style), labeled](../site/rigs/casting-jig-beach.svg)
 
 **What you need**
 
@@ -438,12 +440,12 @@ A diving plate on your line pulls the lure deep and out to the side, with no dow
 
 <a id="sardine-wrapped-plug"></a>
 
-### Sardine-wrapped plug (Kwikfish-style)
+### Sardine-wrapped plug (wobbling)
 
 A wobbling plug with a strip of sardine tied on its belly: action plus scent.  
 *For: chinook, coho · Level: intermediate · Water: salt, river*
 
-![Sardine-wrapped plug (Kwikfish-style), labeled](../site/rigs/sardine-wrapped-plug.svg)
+![Sardine-wrapped plug (wobbling), labeled](../site/rigs/sardine-wrapped-plug.svg)
 
 **What you need**
 

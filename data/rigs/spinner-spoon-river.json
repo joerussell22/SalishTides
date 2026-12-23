@@ -1,0 +1,127 @@
+{
+  "id": "spinner-spoon-river",
+  "kind": "rig",
+  "name": "Spinners and spoons for river coho and pinks",
+  "for": [
+    "coho",
+    "pink"
+  ],
+  "water": [
+    "river"
+  ],
+  "level": "beginner",
+  "one_line": "Cast a spinner or spoon upstream, let it sink, and reel slowly as the current swings it past the fish.",
+  "parts": [
+    {
+      "name": "Mainline",
+      "note": "About 15 lb on a light to medium rod."
+    },
+    {
+      "name": "Swivel",
+      "note": "Stops a spinning lure from twisting your line."
+    },
+    {
+      "name": "Blade",
+      "note": "Spins and sends a thump you can feel."
+    },
+    {
+      "name": "Body",
+      "note": "Beads or a weighted body that keeps the lure down."
+    },
+    {
+      "name": "Single siwash hook",
+      "note": "1/0–2/0 single hook in place of a treble."
+    },
+    {
+      "name": "Spoon",
+      "note": "A curved metal blade that wobbles side to side."
+    },
+    {
+      "name": "Split ring",
+      "note": "Joins hook and line to the spoon."
+    }
+  ],
+  "diagram": "rigs/spinner-spoon-river.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Swap any treble hook for a single siwash hook (1/0 or 2/0).",
+      "svg": "rigs/spinner-spoon-river-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Tie on a small swivel and short leader ahead of the lure.",
+      "svg": "rigs/spinner-spoon-river-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Cast about 45° upstream and count it down as it sinks.",
+      "svg": "rigs/spinner-spoon-river-3.svg"
+    },
+    {
+      "n": 4,
+      "text": "Reel slowly as the current swings it downstream. Reel just fast enough to feel the blade thump.",
+      "svg": "rigs/spinner-spoon-river-4.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "3/8–5/8 oz spinners and spoons work well in local rivers. Replace trebles with siwash hooks, 1/0 or 2/0.",
+      "source": 1
+    },
+    {
+      "text": "Cast upstream 45°, let the spoon sink to depth, and reel slowly; the right speed is when you feel it thumping.",
+      "source": 1
+    },
+    {
+      "text": "For coho, a small spoon in pinks and reds is a good start. If the current is fast, reel slow; if it is slow, reel faster.",
+      "source": 2
+    },
+    {
+      "text": "Coho hold in 'frog water' with little current: behind points, back eddies, inside bends and around wood and boulders.",
+      "source": 2
+    },
+    {
+      "text": "WDFW suggests thin spoons on about 15 lb line: ½–1½ in for pinks and 2–3 in for coho.",
+      "source": 3
+    },
+    {
+      "text": "Hook and treble rules vary by water. Check WDFW rules before you fish.",
+      "source": 4
+    }
+  ],
+  "knots": [
+    "improved-clinch",
+    "palomar"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Northwest Fishing Reports: Pink salmon river techniques",
+      "url": "https://www.northwestfishingreports.com/Articles/Details/1078",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Northwest Fishing Reports: Coho river fishing primer",
+      "url": "https://northwestfishingreports.com/Articles/Details/691",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "WDFW: Freshwater salmon fishing (drift, float, plunking, trolling basics)",
+      "url": "https://wdfw.wa.gov/fishing/basics/salmon/freshwater",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "WDFW: Sport fishing rules (seasons, limits, hook and bait rules)",
+      "url": "https://wdfw.wa.gov/fishing/regulations",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

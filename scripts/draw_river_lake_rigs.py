@@ -236,7 +236,7 @@ def fixed_float_river():
     b += sv
     b += arrow(176, 70, 176, 44, ACC, 2) + arrow(176, 82, 176, 108, ACC, 2)
     b += T(188, 62, "slide float up = deeper", 11, ACC, "start", 600) + T(188, 100, "slide down = shallower", 11, ACC, "start", 600)
-    b += dim_v(176, end[1] + 2, 206, "", None) + T(186, 192, "bait just off bottom", 10.5, LAB, "start")
+    b += T(186, 192, "bait just off bottom", 10.5, LAB, "start")
     steps.append(("Set depth by sliding the float", b, 236))
     save("fixed-float-river", main, steps, "Fixed float rig for rivers")
 
@@ -305,7 +305,7 @@ def drift_corky_yarn():
     b += P("M180 206 L76 92", LAB, 0.8, dash="2 3") + P("M180 206 L278 108", LAB, 0.8, dash="2 3")
     b += T(70, 140, "cast up", 11, ACC, "end", 600) + T(70, 153, "30–45°", 11, ACC, "end", 600)
     b += T(288, 140, "drift until", 11, LAB, "start") + T(288, 153, "30–45°", 11, LAB, "start") + T(288, 166, "downstream", 11, LAB, "start")
-    b += T(180, 80, "bait bounces along the bottom", 11, WATER, "middle", 600)
+    b += T(180, 62, "bait bounces along the bottom", 11, WATER, "middle", 600)
     steps.append(("Cast up and across, let it bounce down", b, 222))
     save("drift-corky-yarn", main, steps, "Drift fishing with corky and yarn")
 
@@ -529,7 +529,7 @@ def side_drifting():
     s += label(186, 204, 260, 150, "Boat")
     # side view inset
     sy = 314
-    s += T(14, 300, "SIDE VIEW", 11, LAB, "start", 700, 0.8)
+    s += T(346, 300, "SIDE VIEW", 11, LAB, "end", 700, 0.8)
     s += water_fill(sy, 440) + surface(sy) + riverbed(436, H - 12, seed=5)
     s += f'<path d="M40 {sy-12} L104 {sy-12} L96 {sy+2} L46 {sy+2} Z" fill="rgba(232,237,242,0.10)" stroke="{LINE}" stroke-width="2"/>'
     s += P(f"M92 {sy-12} L112 {sy-34}", LINE, 2.6) + P(f"M112 {sy-34} Q144 {sy-14} 150 428", LINE, 1.6)
@@ -649,7 +649,7 @@ def worm_and_bobber():
     b += rod(10, 104, 130, 46) + P("M130 46 Q190 60 232 92", LINE, 1.4)
     b += f'<g transform="translate(232 92)">{k_roundbobber()[0]}</g>'
     b += P("M212 124 Q232 118 252 124 M204 134 Q232 126 260 134", WATER, 1.4)
-    b += T(268, 100, "it bobs,", 11, LAB) + T(268, 114, "then dunks:", 11, ACC, "start", 600) + T(268, 128, "reel + lift!", 11, ACC, "start", 600)
+    b += T(268, 66, "it bobs,", 11, LAB) + T(268, 80, "then dunks:", 11, ACC, "start", 600) + T(268, 94, "reel + lift!", 11, ACC, "start", 600)
     b += T(20, 170, "Wait for the bobber to go under, then reel in slack and lift.", 10.5, LAB)
     steps.append(("Watch the bobber", b, 190))
     save("worm-and-bobber", main, steps, "Worm and bobber for kids")

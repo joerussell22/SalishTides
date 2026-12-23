@@ -15,9 +15,11 @@
 <div id="map" aria-label="Fishing map of Puget Sound"></div>
 
 <header class="bar">
-  <div class="brand"><img src="./icon.svg" alt="" width="28" height="28"><b>SalishTides</b><span class="pill">Beta</span></div>
-  <button id="fishBtn" class="btn" aria-expanded="false" aria-haspopup="dialog">Fish</button>
-  <button id="layersBtn" class="btn" aria-expanded="false" aria-controls="layers">Layers</button>
+  <div class="brand"><img src="./icon.svg" alt="" width="24" height="24"><b>SalishTides</b><span class="pill">Beta</span></div>
+  <div class="tools">
+    <button id="fishBtn" class="btn" aria-expanded="false" aria-haspopup="dialog">Fish</button>
+    <button id="layersBtn" class="btn" aria-expanded="false" aria-controls="layers" aria-label="Layers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z" fill="currentColor" opacity=".9"/><path d="m3 12.5 9 5 9-5M3 16.5l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Layers</span></button>
+  </div>
 </header>
 
 <aside id="layers" class="panel" hidden>
@@ -40,8 +42,8 @@
 
 <article id="card" class="card" hidden aria-live="polite"></article>
 
-<section id="sheet" class="sheet">
-  <div class="grip" aria-hidden="true"></div>
+<section id="sheet" class="sheet" aria-label="What's hot">
+  <div class="sheet-head"><button type="button" class="grip" id="sheetGrip" aria-controls="sheet" aria-expanded="false" aria-label="Show more"></button></div>
   <h2>Right now</h2>
   <div class="rows">
     <div class="row"><span class="k">Tide · Seattle</span><span id="tideNow" class="v">Loading…</span></div>
@@ -58,6 +60,7 @@
 <script src="./depth.js"></script>
 <script src="./app.js"></script>
 <script src="./species.js"></script>
+<script src="./rigs.js"></script>
 <script src="./places.js"></script>
 <script src="./runs.js"></script>
 <script src="./weather.js"></script>

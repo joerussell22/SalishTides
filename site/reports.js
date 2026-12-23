@@ -235,10 +235,18 @@
   }
 
   // ---- start ----
-  try { var saved = localStorage.getItem("st-species"); if (saved && (saved === "all" || SP[saved])) species = saved; } catch (e) { /* private mode */ }
+  // App-wide picks (species.js): one picked fish filters the list; none or several shows all.
+  // st-species is a JSON array of ids (older builds stored one id as a string).
+  function fromPicks(ids) { ids = (ids || []).filter(function (id) { return SP[id]; }); return ids.length === 1 ? ids[0] : "all"; }
+  try {
+    var saved = localStorage.getItem("st-species"), arr = [];
+    if (saved && saved.charAt(0) === "[") arr = JSON.parse(saved); else if (saved && saved !== "all") arr = [saved];
+    species = fromPicks(Array.isArray(arr) ? arr : []);
+  } catch (e) { /* private mode */ }
   window.addEventListener("salish:species", function (e) {
-    var id = e.detail && e.detail.id;
-    if (id && (id === "all" || SP[id])) { species = id; if (list && !list.hidden) paintList(); }
+    var d = e.detail || {};
+    species = fromPicks(Array.isArray(d.ids) ? d.ids : d.id && d.id !== "all" ? [d.id] : []);
+    if (list && !list.hidden) paintList();
   });
   window.addEventListener("salish:card", onCard);
   addButton();

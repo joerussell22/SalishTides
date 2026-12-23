@@ -44,6 +44,18 @@ jobs:
         run: python3 scripts/build_places.py
       - name: Build species guides (drops unsourced items, never blocks)
         run: python3 scripts/build_species.py
+      - name: Build rigs and knots (drops items that fail checks, never blocks)
+        run: python3 scripts/build_rigs.py
+      - name: Print-ready rig drawings (dark on white, site/rigs/print/)
+        run: python3 scripts/make_print_svgs.py
+      - name: Refresh USGS river gauges (flow, stage, water temp; fail-closed)
+        run: python3 scripts/fetch_rivers.py
+      - name: Refresh fish counts (WDFW hatchery traps, Columbia DART Bonneville; fail-closed)
+        run: python3 scripts/fetch_counts.py
+      - name: Refresh sea water temperature (NOAA NDBC + CO-OPS; fail-closed)
+        run: python3 scripts/fetch_water_temp.py
+      - name: Refresh DOH shellfish biotoxin closures (fail-closed)
+        run: python3 scripts/fetch_shellfish.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

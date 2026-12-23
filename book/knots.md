@@ -4,6 +4,8 @@ Almost every fish lost on a first trip is lost at the knot. The good news: you o
 
 **How to read the drawings.** The white line is the *standing line*, the part that goes back to your reel. The orange line is the *tag end*, the short end you tie with. Dashed orange arrows show your next move. Where one line crosses another, the line with the little gap around it goes *over* the other one.
 
+**Printing on white paper.** The drawings in this chapter are drawn for the app's dark screen. Print-ready versions, dark lines on white, live in `site/rigs/print/` under the same file names (for example `site/rigs/print/uni-2.svg`). Use those for the printed book. `python3 scripts/make_print_svgs.py` rebuilds them after any drawing changes.
+
 ## Four rules for every knot
 
 1. **Leave enough tag.** About 6 inches (15 cm) is plenty to start. Running short is the #1 beginner mistake.

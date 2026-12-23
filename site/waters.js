@@ -9,7 +9,10 @@
 //  - map pills (Layers: "Rivers & lakes", off by default) for waters with an
 //    official position (WDFW lake points / USGS GNIS river mouths); tapping
 //    one opens the shared spot card with the calendar inside
-//  - follows the app-wide species filter ('salish:species' event)
+//  - follows the app-wide species picks ('salish:species' {ids}): calendars
+//    show only the picked fish's lanes, the list keeps waters with a pick,
+//    map pills of other waters fade; the in-now toggle ('salish:innow') turns
+//    off the pills' in-now glow
 // Exports window.SalishWaters.
 (function () {
   "use strict";
@@ -40,7 +43,7 @@
     if (RC[s.id]) s.color = RC[s.id]; else RC[s.id] = s.color; // share the new colors back
     COLOR[s.id] = s.color; SP[s.id] = s;
   });
-  var data = null, stock = null, panel = null, lastFocus = null, query = "", filter = "all", markers = [];
+  var data = null, stock = null, panel = null, lastFocus = null, query = "", filter = [], markers = [], showNow = true; // filter: species ids ([] = all)
   var tapLayers = window.SalishTapLayers = window.SalishTapLayers || [];
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -68,7 +71,9 @@
       .map(function (r) { return { run: r, s: strengthIn(r, n.m) }; })
       .sort(function (a, b) { return b.s - a.s; });
   }
-  function useFilter(w) { return filter !== "all" && w.species.indexOf(filter) >= 0; }
+  function hasPick(w) { return w.species.some(function (s) { return filter.indexOf(s) >= 0; }); }
+  function useFilter(w) { return filter.length > 0 && hasPick(w); }
+  function pickNames() { return filter.map(function (id) { return SP[id] ? SP[id].name.toLowerCase() : id; }).join(" or "); }
 
   // ---- calendar markup (same classes and math as runs.js) ----
   function segments(run) {
@@ -115,8 +120,8 @@
   }
   function chipsHTML(w, max) {
     var now = inNow(w), n = pacificNow();
-    if (useFilter(w)) now = now.filter(function (x) { return x.run.species === filter; });
-    if (!now.length) return '<span class="rc-none">Nothing listed for ' + MONTH_NAMES[n.m - 1] + (useFilter(w) ? " (" + esc(SP[filter].name.toLowerCase()) + ")" : "") + ".</span>";
+    if (useFilter(w)) now = now.filter(function (x) { return filter.indexOf(x.run.species) >= 0; });
+    if (!now.length) return '<span class="rc-none">Nothing listed for ' + MONTH_NAMES[n.m - 1] + (useFilter(w) ? " (" + esc(pickNames()) + ")" : "") + ".</span>";
     var more = max && now.length > max ? now.length - max : 0;
     return now.slice(0, max || now.length).map(function (x) {
       return '<button type="button" class="rc-chip" data-wrun="' + esc(x.run.id) + '" data-water="' + esc(w.id) + '" style="--c:' + COLOR[x.run.species] + '"><i></i><span>' + esc(x.run.name) + "</span>" + (x.s === 3 ? "<b>peak</b>" : "") + "</button>";
@@ -177,13 +182,13 @@
   // One water's calendar block (used in the sheet, the map card and stocked-lake cards).
   function calendarHTML(w, opts) {
     opts = opts || {};
-    var ids = useFilter(w) ? [filter] : w.species.slice();
+    var ids = useFilter(w) ? w.species.filter(function (s) { return filter.indexOf(s) >= 0; }) : w.species.slice();
     var n = pacificNow();
     var oddRuns = w.runs.some(function (r) { return r.odd_years_only; });
     return '<div class="wc' + (opts.compact ? " wc-in" : "") + '" data-water="' + esc(w.id) + '">' +
       (opts.compact ? '<p class="wc-h">Run calendar<span>' + esc(w.name) + "</span></p>" : "") +
       '<div class="rc-now wc-now"><p class="rc-nowlab">In now · ' + MONTH_NAMES[n.m - 1] + '</p><div class="rc-chips">' + chipsHTML(w) + "</div></div>" +
-      (filter !== "all" && !useFilter(w) ? '<p class="wc-nofilter">No ' + esc(SP[filter] ? SP[filter].name.toLowerCase() : filter) + " listed here; showing every run.</p>" : "") +
+      (filter.length && !useFilter(w) ? '<p class="wc-nofilter">No ' + esc(pickNames()) + " listed here; showing every run.</p>" : "") +
       '<div class="rc-cal"><div class="rc-grid"><div class="rc-gutter"></div><div class="rc-months">' + monthsRow() + "</div></div>" +
       '<div class="rc-body"><div class="rc-lanes grow">' + lanesHTML(w, ids) + "</div>" + todayLine() + "</div></div>" +
       '<div class="rc-legend"><span><i class="l1"></i>A few</span><span><i class="l2"></i>Running</span><span><i class="l3"></i>Peak</span>' + (oddRuns ? '<span><i class="lo"></i>Odd years only</span>' : "") + "</div>" +
@@ -230,14 +235,14 @@
     var groups = {}, order = [];
     data.waters.forEach(function (w) {
       if (!matches(w, query)) return;
-      if (filter !== "all" && w.species.indexOf(filter) < 0) return;
+      if (filter.length && !hasPick(w)) return;
       var a = areaOf(w);
       if (!groups[a]) { groups[a] = []; order.push(a); }
       groups[a].push(w);
     });
     var known = AREAS.map(function (a) { return a.name; });
     order.sort(function (a, b) { var ia = known.indexOf(a), ib = known.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b); });
-    if (!order.length) return '<p class="wl-empty">No rivers or lakes match' + (query ? " “" + esc(query) + "”" : "") + (filter !== "all" ? " with " + esc(SP[filter].name.toLowerCase()) : "") + ".</p>";
+    if (!order.length) return '<p class="wl-empty">No rivers or lakes match' + (query ? " “" + esc(query) + "”" : "") + (filter.length ? " with " + esc(pickNames()) : "") + ".</p>";
     return order.map(function (a) {
       var ws = groups[a].sort(function (x, y) { return (x.type === y.type ? 0 : x.type === "river" ? -1 : 1) || x.name.localeCompare(y.name); });
       return '<section class="wl-group"><h3>' + esc(a) + "<span>" + ws.length + "</span></h3><ul>" + ws.map(function (w) {
@@ -251,8 +256,8 @@
   function segHTML() {
     var have = {};
     data.waters.forEach(function (w) { w.species.forEach(function (s) { have[s] = 1; }); });
-    return '<button type="button" data-f="all" aria-pressed="' + (filter === "all") + '">All</button>' + SPECIES.filter(function (s) { return have[s.id]; }).map(function (s) {
-      return '<button type="button" data-f="' + s.id + '" style="--c:' + s.color + '" aria-pressed="' + (filter === s.id) + '"><i></i>' + esc(s.name) + "</button>";
+    return '<button type="button" data-f="all" aria-pressed="' + !filter.length + '">All</button>' + SPECIES.filter(function (s) { return have[s.id]; }).map(function (s) {
+      return '<button type="button" data-f="' + s.id + '" style="--c:' + s.color + '" aria-pressed="' + (filter.indexOf(s.id) >= 0) + '"><i></i>' + esc(s.name) + "</button>";
     }).join("");
   }
 
@@ -294,7 +299,7 @@
       if (t.classList.contains("wl-close")) return close();
       if (t.classList.contains("ws-close")) return closeSheet();
       if (t.classList.contains("ws-map")) return showOnMap(t.getAttribute("data-water"));
-      if (t.dataset.f) { filter = t.dataset.f; render(); return; }
+      if (t.dataset.f) { filter = t.dataset.f === "all" ? [] : [t.dataset.f]; render(); return; }
       if (t.closest(".wl-sheet")) return; // run links inside the sheet are handled by the .wc delegate
       var wid = t.getAttribute("data-water");
       if (wid) { openSheet(wid, t.getAttribute("data-wrun")); }
@@ -404,7 +409,7 @@
       var key = w.lat.toFixed(2) + "," + w.lon.toFixed(2), stack = seen[key] = (seen[key] || 0) + 1;
       var el = document.createElement("button");
       el.type = "button";
-      el.className = "wpill " + w.type + (inNow(w).length ? " now" : "");
+      el.className = "wpill " + w.type + (inNow(w).length && showNow ? " now" : "");
       el.setAttribute("data-water", w.id);
       el.setAttribute("aria-label", w.name + (w.type === "lake" ? " (lake)" : " (river)") + " run calendar");
       el.innerHTML = '<i aria-hidden="true"></i><span>' + esc(w.name) + "</span>";
@@ -420,7 +425,8 @@
   function paintMarkers() {
     markers.forEach(function (m) {
       var el = m.getElement(), w = byId(el.getAttribute("data-water"));
-      el.classList.toggle("faded", !!(w && filter !== "all" && w.species.indexOf(filter) < 0));
+      el.classList.toggle("faded", !!(w && filter.length && !hasPick(w)));
+      el.classList.toggle("now", !!(w && showNow && inNow(w).length));
     });
   }
   function setLayer(on) {
@@ -466,9 +472,16 @@
   if (window.MutationObserver) new MutationObserver(function () { if (data) addRunsEntry(); }).observe(document.body, { childList: true });
 
   // ---- species filter shared with the rest of the app ----
+  function fromDetail(d) {
+    var ids = d && Array.isArray(d.ids) ? d.ids : d && d.id && d.id !== "all" ? [d.id] : [];
+    return ids.filter(function (id) { return SP[id]; });
+  }
+  window.addEventListener("salish:innow", function (e) { showNow = !(e.detail && e.detail.on === false); paintMarkers(); });
   window.addEventListener("salish:species", function (e) {
-    var id = e.detail && e.detail.id;
-    filter = id && SP[id] ? id : "all";
+    var d = e.detail || {}, all = Array.isArray(d.ids) ? d.ids : d.id && d.id !== "all" ? [d.id] : [];
+    filter = fromDetail(d);
+    // Picks that are all salt-water fish (halibut, lingcod): rivers and lakes have none of them.
+    if (all.length && !filter.length) filter = all.slice();
     if (panel && !panel.hidden) {
       render();
       var sheet = panel.querySelector(".wl-sheet");
@@ -503,7 +516,11 @@
   var ready = fetch(DATA, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (d) {
     if (!d || !Array.isArray(d.waters)) throw new Error("bad waters.json");
     data = d;
-    try { var sel = window.SalishSpecies && window.SalishSpecies.selected(); if (sel && SP[sel]) filter = sel; } catch (e) { /* species.js missing */ }
+    try {
+      var S = window.SalishSpecies;
+      if (S && S.selectedList) { filter = S.selectedList(); showNow = S.showNow(); }
+      else { var sel = S && S.selected(); if (sel && SP[sel]) filter = [sel]; }
+    } catch (e) { /* species.js missing */ }
     var lb = document.getElementById("wListBtn");
     if (lb) { lb.disabled = false; lb.querySelector(".w-count").textContent = String(d.waters.length); }
     addRunsEntry();
