@@ -200,8 +200,10 @@
   });
   hourEl.addEventListener("input", function () {
     var i = viewDayIndex();
-    if (i < 0) i = 0;
-    go(i, +hourEl.value);
+    if (i >= 0) { go(i, +hourEl.value); return; }
+    // Viewing a day outside the forward 14-day chip strip (e.g., past days from tide chart swipe): keep that day.
+    var p = T.pt(T.now());
+    T.set(T.fromPT(p.y, p.m, p.d, +hourEl.value, 0));
   });
   document.getElementById("tmLive").addEventListener("click", function () { T.set(null); });
 

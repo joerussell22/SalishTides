@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Fetch NOAA CO-OPS predictions and write site/data/predictions.json.
 
-- Slack / max current events (next 14 days, EVENT_DAYS) for each station in
-  data/current_stations.csv, each slack labelled "before flood" or
-  "before ebb" from the event that follows it.
-- High/low tides (next 14 days), in feet MLLW, for each station in
-  data/tide_stations.csv (Seattle 9447130 if that file is missing).
+- Slack / max current events (7 days back through 14 days ahead, PAST_DAYS +
+  FUTURE_DAYS) for each station in data/current_stations.csv, each slack
+  labelled "before flood" or "before ebb" from the event that follows it.
+- High/low tides (7 days back through 14 days ahead), in feet MLLW, for each
+  station in data/tide_stations.csv (Seattle 9447130 if that file is missing).
 - 30-minute series (current speed, tide height) cover only the next 36 h;
   the app draws later days from the event times (and says the shape between
   NOAA times is approximate).
@@ -30,7 +30,9 @@ OUT = os.path.join(ROOT, "site", "data", "predictions.json")
 API = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter"
 UA = "SalishTides/0.1 (github.com/joerussell22/SalishTides)"
 TIDE_STATION = ("9447130", "Seattle")
-EVENT_DAYS = 14  # the app's time machine scrubs today ... +13 days
+PAST_DAYS = 7
+FUTURE_DAYS = 14
+EVENT_DAYS = PAST_DAYS + FUTURE_DAYS + 1  # -7 days back through +14 days ahead (+1d pad for full 24h edge windows)
 
 
 def get(params):
@@ -48,8 +50,8 @@ def iso_utc(s):
     return dt.datetime.strptime(s, "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc).isoformat().replace("+00:00", "Z")
 
 
-def currents(station_id, begin):
-    data, url = get({"station": station_id, "product": "currents_predictions", "begin_date": begin,
+def currents(station_id, begin_events, begin_series):
+    data, url = get({"station": station_id, "product": "currents_predictions", "begin_date": begin_events,
                      "range": 24 * EVENT_DAYS, "interval": "MAX_SLACK"})
     cps = data["current_predictions"]["cp"]
     events = []
@@ -63,7 +65,7 @@ def currents(station_id, begin):
     first = cps[0] if cps else {}
     return {"status": "ok", "flood_dir_deg": first.get("meanFloodDir"), "ebb_dir_deg": first.get("meanEbbDir"),
             "depth_ft": float(first["Depth"]) if first.get("Depth") else None, "events": events,
-            "series_kt": current_series(station_id, begin), "source_url": url}
+            "series_kt": current_series(station_id, begin_series), "source_url": url}
 
 
 def current_series(station_id, begin):
@@ -78,26 +80,27 @@ def tide_series(station_id, begin):
     return [[iso_utc(p["t"]), round(float(p["v"]), 2)] for p in data["predictions"]]
 
 
-def tides(station_id, begin):
-    data, url = get({"station": station_id, "product": "predictions", "begin_date": begin,
+def tides(station_id, begin_events, begin_series):
+    data, url = get({"station": station_id, "product": "predictions", "begin_date": begin_events,
                      "range": 24 * EVENT_DAYS, "datum": "MLLW", "interval": "hilo"})
     evs = [{"time_utc": iso_utc(p["t"]), "type": "high" if p["type"] == "H" else "low", "height_ft_mllw": float(p["v"])}
            for p in data["predictions"]]
-    return {"status": "ok", "datum": "MLLW", "events": evs, "series_ft": tide_series(station_id, begin), "source_url": url}
+    return {"status": "ok", "datum": "MLLW", "events": evs, "series_ft": tide_series(station_id, begin_series), "source_url": url}
 
 
 def main():
     now = dt.datetime.now(dt.timezone.utc)
-    begin = (now - dt.timedelta(hours=3)).strftime("%Y%m%d %H:%M")
+    begin_events = (now - dt.timedelta(days=PAST_DAYS, hours=6)).strftime("%Y%m%d %H:%M")
+    begin_series = (now - dt.timedelta(hours=3)).strftime("%Y%m%d %H:%M")
     out = {"generated_utc": now.isoformat().replace("+00:00", "Z"), "note": "NOAA predictions, not observations",
-           "event_days": EVENT_DAYS, "series_hours": 36,
+           "past_days": PAST_DAYS, "future_days": FUTURE_DAYS, "event_days": EVENT_DAYS, "series_hours": 36,
            "currents": {}, "tides": {}}
     with open(STATIONS, newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
     for r in rows:
         sid = r["station_id"].strip()
         try:
-            out["currents"][sid] = {"spot": r["spot"], "station_name": r["station_name"], "lat": float(r["lat"]), "lon": float(r["lon"]), **currents(sid, begin)}
+            out["currents"][sid] = {"spot": r["spot"], "station_name": r["station_name"], "lat": float(r["lat"]), "lon": float(r["lon"]), **currents(sid, begin_events, begin_series)}
         except Exception as exc:
             out["currents"][sid] = {"spot": r["spot"], "station_name": r["station_name"], "lat": float(r["lat"]), "lon": float(r["lon"]), "status": "unavailable",
                                     "error": f"{type(exc).__name__}: {exc}"[:200]}
@@ -110,7 +113,7 @@ def main():
         if t.get("lat") and t.get("lon"):
             base.update(lat=float(t["lat"]), lon=float(t["lon"]))
         try:
-            out["tides"][tid] = {**base, **tides(tid, begin)}
+            out["tides"][tid] = {**base, **tides(tid, begin_events, begin_series)}
         except Exception as exc:
             out["tides"][tid] = {**base, "status": "unavailable", "error": f"{type(exc).__name__}: {exc}"[:200]}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

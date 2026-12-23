@@ -24,7 +24,14 @@
     "raster-hue-rotate": 180, "raster-saturation": -0.9, "raster-contrast": -0.15 };
   var SAT = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}";
   var markers = { currents: [], wind: [] };
-  var HOUR = 3600000;
+  var HOUR = 3600000, DAY = 86400000;
+  // Swipe window (days back / ahead from today) and low-movement ("long stand") rule:
+  // 2+ consecutive high↔low swings each under SMALL_SWING_MAX_FT count as a long stand.
+  var TIDE_PAST_DAYS = 7;
+  var TIDE_FUTURE_DAYS = 14;
+  var SMALL_SWING_MAX_FT = 4.0;
+  var LONG_STAND_MIN_SWINGS = 2;
+  var NOAA_API = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter";
   // The viewed moment: time.js's SalishTime (the sheet's date/hour scrubber), else real time.
   function NOW() { return window.SalishTime ? window.SalishTime.now() : Date.now(); }
 
@@ -166,14 +173,193 @@
     "The biggest swing is usually HH→LL or LL→HH. Heights in ft above MLLW (mean lower low water).</p>" +
     '<p class="src">NOAA CO-OPS, tide types and datums (MLLW, MHHW): <a href="https://tidesandcurrents.noaa.gov/" target="_blank" rel="noopener">tidesandcurrents.noaa.gov</a></p></details>';
   // Nearest NOAA tide station to a current station (the overlay and the slack-vs-tide line).
-  function nearestTide(lat, lon) {
+  function nearestTideEntry(lat, lon) {
     var best = null, ts = (predData && predData.tides) || {};
     Object.keys(ts).forEach(function (k) {
       var t = ts[k]; if (!t || t.status !== "ok" || !t.events) return;
       var dy = t.lat - lat, dx = (t.lon - lon) * Math.cos(lat * Math.PI / 180), d = dx * dx + dy * dy;
       if (!best || d < best.d) best = { d: d, id: k, t: t };
     });
-    return best && best.t;
+    return best;
+  }
+  function nearestTide(lat, lon) { var e = nearestTideEntry(lat, lon); return e && e.t; }
+
+  // ---- Pacific calendar day helpers + SalishTime sync (-7d .. +14d) ----
+  function ptParts(ms) {
+    if (window.SalishTime && window.SalishTime.pt) return window.SalishTime.pt(ms);
+    var d = new Date(ms);
+    return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate(), h: d.getHours(), mi: d.getMinutes() };
+  }
+  function fromPT(y, m, d, h, mi) {
+    if (window.SalishTime && window.SalishTime.fromPT) return window.SalishTime.fromPT(y, m, d, h, mi);
+    return new Date(y, m - 1, d, h || 0, mi || 0).getTime();
+  }
+  function dayKeyNum(ms) { var p = ptParts(ms); return Date.UTC(p.y, p.m - 1, p.d); }
+  function dayOffset(ms) { return Math.round((dayKeyNum(ms) - dayKeyNum(Date.now())) / DAY); }
+  function stepTideDay(delta) {
+    if (!window.SalishTime) return false;
+    var cur = NOW(), off = dayOffset(cur), nextOff = Math.max(-TIDE_PAST_DAYS, Math.min(TIDE_FUTURE_DAYS, off + delta));
+    if (nextOff === off) return false;
+    if (nextOff === 0) { window.SalishTime.set(null); return true; }
+    var pCur = ptParts(cur);
+    var t0 = fromPT(ptParts(Date.now()).y, ptParts(Date.now()).m, ptParts(Date.now()).d, 12, 0);
+    var pDst = ptParts(t0 + nextOff * DAY);
+    window.SalishTime.set(fromPT(pDst.y, pDst.m, pDst.d, pCur.h, pCur.mi));
+    return true;
+  }
+  function dayStripInfo(ms) {
+    var off = dayOffset(ms), live = !window.SalishTime || window.SalishTime.live();
+    var shortDate = new Date(ms).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric" });
+    var primary = off === 0 ? "Today · " + shortDate : off === -1 ? "Yesterday · " + shortDate : off === 1 ? "Tomorrow · " + shortDate : shortDate;
+    var rel = off === 0 ? (live ? "Live now" : pt(ms)) : (off > 0 ? "+" + off : "−" + Math.abs(off)) + (Math.abs(off) === 1 ? " day" : " days") + " · " + pt(ms);
+    return { offset: off, live: live, primary: primary, secondary: rel, canPrev: off > -TIDE_PAST_DAYS, canNext: off < TIDE_FUTURE_DAYS };
+  }
+
+  // ---- NOAA CO-OPS CORS backfill when viewing days outside the initial predictions.json window ----
+  var backfillState = {};
+  function noaaFmtUTC(ms) {
+    var d = new Date(ms), pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + " " + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes());
+  }
+  function parseNoaaUTC(s) { return String(s || "").replace(" ", "T") + ":00Z"; }
+  function mergeEvents(existing, incoming) {
+    var map = {}, out = [];
+    (existing || []).concat(incoming || []).forEach(function (e) { if (e && e.time_utc) map[e.time_utc] = e; });
+    Object.keys(map).sort().forEach(function (k) { out.push(map[k]); });
+    return out;
+  }
+  function needsBackfill(st, targetMs) {
+    if (!st || st.status !== "ok") return false;
+    var ev = st.events || [];
+    if (!ev.length) return true;
+    var first = Date.parse(ev[0].time_utc), last = Date.parse(ev[ev.length - 1].time_utc);
+    return targetMs - 12 * HOUR < first || targetMs + 26 * HOUR > last;
+  }
+  function ensureStationRange(kind, id, st, targetMs) {
+    if (!id || !st || !needsBackfill(st, targetMs)) return;
+    var off = dayOffset(targetMs);
+    if (off < -TIDE_PAST_DAYS - 1 || off > TIDE_FUTURE_DAYS + 1) return;
+    var key = kind + ":" + id;
+    if (backfillState[key]) return;
+    backfillState[key] = "loading";
+    var begin = noaaFmtUTC(Date.now() - (TIDE_PAST_DAYS + 1) * DAY);
+    var hours = 24 * (TIDE_PAST_DAYS + TIDE_FUTURE_DAYS + 3);
+    var qs = kind === "tides"
+      ? "station=" + encodeURIComponent(id) + "&product=predictions&begin_date=" + encodeURIComponent(begin) + "&range=" + hours + "&datum=MLLW&interval=hilo&units=english&time_zone=gmt&format=json&application=SalishTides"
+      : "station=" + encodeURIComponent(id) + "&product=currents_predictions&begin_date=" + encodeURIComponent(begin) + "&range=" + hours + "&interval=MAX_SLACK&units=english&time_zone=gmt&format=json&application=SalishTides";
+    fetch(NOAA_API + "?" + qs).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (data) {
+      if (!data || data.error) throw new Error("NOAA error");
+      if (kind === "tides") {
+        var evs = (data.predictions || []).map(function (p) {
+          return { time_utc: parseNoaaUTC(p.t), type: p.type === "H" ? "high" : "low", height_ft_mllw: parseFloat(p.v) };
+        });
+        st.events = mergeEvents(st.events, evs);
+        if (typeof WeakMap === "function") tagCache = new WeakMap();
+      } else {
+        var cps = (data.current_predictions && data.current_predictions.cp) || [];
+        var cevs = cps.map(function (cp, i) {
+          var tp = String(cp.Type || "").toLowerCase(), ev = { time_utc: parseNoaaUTC(cp.Time), type: tp, speed_kt: Math.abs(parseFloat(cp.Velocity_Major)) };
+          if (tp === "slack") {
+            var nxt = null;
+            for (var j = i + 1; j < cps.length; j++) { var nt = String(cps[j].Type || "").toLowerCase(); if (nt !== "slack") { nxt = nt; break; } }
+            ev.label = nxt === "flood" ? "before flood" : nxt === "ebb" ? "before ebb" : "slack";
+          }
+          return ev;
+        });
+        st.events = mergeEvents(st.events, cevs);
+      }
+      backfillState[key] = "done";
+      if (predData) repaintTimeViews();
+    }).catch(function () {
+      backfillState[key] = "err";
+      if (predData) repaintTimeViews();
+    });
+  }
+
+  // ---- low-movement ("long stand") stretches + extensible sourced notes hook ----
+  // Detects contiguous runs of >= LONG_STAND_MIN_SWINGS consecutive high↔low swings
+  // where every swing is under SMALL_SWING_MAX_FT (e.g. HH -> HL -> LH with < 4 ft each).
+  function findLongStands(events) {
+    var ex = exchanges(events || []), out = [], run = [];
+    function flush() {
+      if (run.length >= LONG_STAND_MIN_SWINGS) {
+        var turnsList = [run[0].a].concat(run.map(function (r) { return r.b; }));
+        var hs = turnsList.map(function (e) { return e.height_ft_mllw; });
+        out.push({
+          startMs: run[0].t,
+          endMs: run[run.length - 1].tb,
+          hours: (run[run.length - 1].tb - run[0].t) / HOUR,
+          swings: run.slice(),
+          turns: turnsList,
+          minFt: Math.min.apply(null, hs),
+          maxFt: Math.max.apply(null, hs)
+        });
+      }
+      run = [];
+    }
+    for (var i = 0; i < ex.length; i++) {
+      if (ex[i].ft < SMALL_SWING_MAX_FT) run.push(ex[i]);
+      else flush();
+    }
+    flush();
+    return out;
+  }
+  function fmtHours(h) {
+    var r = Math.round(h * 2) / 2;
+    return (r % 1 === 0 ? String(Math.round(r)) : r.toFixed(1)) + " h";
+  }
+  // Extensible sourced-notes registry for long-stand stretches.
+  // Hook for GEMINI-IDE-6 (or future data modules): call
+  //   window.SalishTideStandNotes.add({ id, topic, text, source, url })
+  // Only entries with a verified http(s) source URL are accepted.
+  var standNotes = [
+    {
+      id: "halibut-small-swings",
+      topic: "Halibut & bottomfish",
+      text: "Smaller tide swings bring lighter current and a longer fishable window on the bottom compared with big-swing days.",
+      source: "Piscatorial Pursuits — Halibut Tides",
+      url: "https://piscatorialpursuits.com/halibuttides.htm"
+    },
+    {
+      id: "blackmouth-weak-tide",
+      topic: "Salmon trolling",
+      text: "A weak tide lets you troll across (and even slightly into) the tide without much trouble, though bait may not stack as tightly as on stronger exchanges.",
+      source: "Northwest Fishing Reports — Jeff Head Winter Blackmouth (Moravec, 2020)",
+      url: "https://www.northwestfishingreports.com/Articles/Details/917"
+    }
+  ];
+  window.SalishTideStandNotes = {
+    list: function () { return standNotes.slice(); },
+    add: function (note) {
+      if (!note || !note.text || !note.source || !/^https?:\/\//i.test(String(note.url || ""))) return false;
+      var id = String(note.id || note.url);
+      if (standNotes.some(function (n) { return n.id === id || n.url === note.url; })) return false;
+      standNotes.push({ id: id, topic: note.topic ? String(note.topic) : "", text: String(note.text), source: String(note.source), url: String(note.url) });
+      if (predData) repaintTimeViews();
+      return true;
+    }
+  };
+  window.SalishTideStand = {
+    find: findLongStands,
+    SMALL_SWING_MAX_FT: SMALL_SWING_MAX_FT,
+    LONG_STAND_MIN_SWINGS: LONG_STAND_MIN_SWINGS,
+    TIDE_PAST_DAYS: TIDE_PAST_DAYS,
+    TIDE_FUTURE_DAYS: TIDE_FUTURE_DAYS
+  };
+  function standBoxHTML(stands, events) {
+    if (!stands || !stands.length) return "";
+    var s = stands[0];
+    var hTxt = fmtHours(s.hours);
+    var seq = s.turns.map(function (e) { return tideTag(events, e) + " " + e.height_ft_mllw.toFixed(1) + " ft"; }).join(" → ");
+    var notes = standNotes.map(function (n) {
+      return "<li>" + (n.topic ? "<b>" + esc(n.topic) + ":</b> " : "") + esc(n.text) +
+        ' <span class="standbox-src">— <a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.source) + "</a></span></li>";
+    }).join("");
+    return '<div class="standbox" role="note">' +
+      '<p class="standbox-h">Long stand · low water movement (' + esc(hTxt) + ")</p>" +
+      '<p class="standbox-sub">' + esc(pt(s.startMs) + " – " + pt(s.endMs)) + " · " + s.swings.length + " consecutive swings under " + SMALL_SWING_MAX_FT + " ft (" + esc(seq) + ")</p>" +
+      (notes ? '<ul class="standbox-notes">' + notes + "</ul>" : "") +
+      "</div>";
   }
 
   // ---- the spot card / sheet chart: a fisherman's TIDE chart ----
@@ -181,8 +367,9 @@
   // a thin 0 ft (MLLW) line. Dots only at the peaks and valleys: the tide turns and stands
   // there (slack water), each tagged HH/LH/HL/LL + height + time. Soft bands ±1 h around
   // each turn are the slack windows (SLACK_SRC); the next / current one is brighter and
-  // matches the "Next slack window" box. The swing in ft sits mid-segment between turns.
-  // Current is not plotted here; the card gives it as one text line under the chart.
+  // matches the "Next slack window" box. Consecutive small swings (< SMALL_SWING_MAX_FT)
+  // are shaded as a "Long stand · low water movement" stretch. The swing in ft sits
+  // mid-segment between turns. Swipe left/right, drag, or use ‹ › / arrow keys across -7..+14 days.
   var SLACK_SRC = 'About an hour either side of the turn is the classic window, especially for bottomfish and halibut (' +
     '<a href="https://northwestfishingreports.com/Articles/Details/545" target="_blank" rel="noopener">Northwest Fishing Reports, Fakkema 2014</a>; ' +
     '<a href="https://www.nwyachting.com/?p=27184" target="_blank" rel="noopener">Northwest Yachting</a>).';
@@ -191,15 +378,31 @@
   }
   // The first high/low whose ±1 h slack window has not closed yet.
   function nextTurn(tide, now) { return turns(tide, now - HOUR, Infinity)[0] || null; }
-  function tideHeroChart(tide, now, name) {
-    var W = 340, H = 280, L = 38, R = 8, T = 22, B = 56;
-    var t0 = now - 2 * HOUR, t1 = now + 22 * HOUR, series = tide.series_ft || [], approx = !covers(series, t0, t1);
+  function tideHeroChart(tide, now, name, stationId) {
+    var W = 340, H = 296, L = 38, R = 8, T = 36, B = 56;
+    var t0 = now - 2 * HOUR, t1 = now + 22 * HOUR;
+    var day = dayStripInfo(now);
+    if (stationId && needsBackfill(tide, now)) ensureStationRange("tides", stationId, tide, now);
+    var head = '<p class="chart-h"><b>Tide (ft)</b><span class="tk">' + esc(name) + " · MLLW</span></p>";
+    var nav = '<div class="tchart-nav" role="group" aria-label="Change tide chart day">' +
+      '<button type="button" class="tchart-btn" data-tide-step="-1" aria-label="Previous day"' + (day.canPrev ? "" : " disabled") + ">‹</button>" +
+      '<div class="tchart-day" aria-live="polite"><b>' + esc(day.primary) + "</b><span>" + esc(day.secondary) + "</span></div>" +
+      '<button type="button" class="tchart-now' + (day.live ? " live" : "") + '" data-tide-now="1" aria-label="Jump to now">Now</button>' +
+      '<button type="button" class="tchart-btn" data-tide-step="1" aria-label="Next day"' + (day.canNext ? "" : " disabled") + ">›</button>" +
+      "</div>";
+    var series = tide.series_ft || [], approx = !covers(series, t0, t1);
     if (approx) series = tideFromEvents(tide.events, t0, t1);
     var pts = window24(series, t0, t1).filter(function (p) { return p[0] > t0 && p[0] < t1; });
     var v0 = valueAt(series, t0), v1 = valueAt(series, t1);
     if (v0 != null) pts.unshift([t0, v0]);
     if (v1 != null) pts.push([t1, v1]);
-    if (pts.length < 3) return "";
+    if (pts.length < 3) {
+      var stKey = stationId ? backfillState["tides:" + stationId] : null;
+      var msg = stKey === "loading" ? "Loading NOAA tides for " + esc(day.primary) + "…" : "No NOAA tide prediction loaded for " + esc(day.primary) + ".";
+      return '<div class="tchart-wrap" data-tide-chart>' + head + nav +
+        '<div class="tchart-stage" tabindex="0" role="region" aria-label="' + esc(name) + ' tide chart for ' + esc(day.primary) + '. Swipe left or right or use arrow keys to change days.">' +
+        '<p class="tchart-empty">' + msg + "</p></div></div>";
+    }
     var pb = H - B, vs = pts.map(function (p) { return p[1]; });
     var lo = Math.min(0, Math.min.apply(null, vs)), hi = Math.max.apply(null, vs);
     if (hi - lo < 4) hi = lo + 4;
@@ -217,7 +420,7 @@
       }
       return false;
     }
-    var put = placer(W, L), txt = "", grid = "", dots = "", bands = "", rowTop = 14, rowTick = H - 6;
+    var put = placer(W, L), txt = "", grid = "", dots = "", bands = "", standsSvg = "", rowTop = 14, rowStand = 30, rowTick = H - 6;
     var nx = x(now), nv = valueAt(series, now), nowWord = window.SalishTime && !window.SalishTime.live() ? "viewing" : "now";
     var p0 = put(nx, rowTop, nowWord, "middle");
     if (p0) txt += '<text x="' + p0.x.toFixed(1) + '" y="' + rowTop + '" class="nowlab" style="text-anchor:' + p0.anc + '">' + nowWord + "</text>";
@@ -228,6 +431,20 @@
       grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + gy + '" y2="' + gy + '" class="' + (v === 0 ? "mllw" : "grid") + '"/>';
       txt += '<text x="' + (L - 6) + '" y="' + (+gy + 4).toFixed(1) + '" class="yax">' + v + " ft</text>";
     }
+    // Long-stand stretches (2+ consecutive swings < SMALL_SWING_MAX_FT): shaded softly behind slack bands.
+    var visStands = findLongStands(tide.events).filter(function (s) { return s.endMs > t0 + 30 * 60000 && s.startMs < t1 - 30 * 60000; });
+    visStands.forEach(function (s) {
+      var a = Math.max(x(s.startMs), L), b = Math.min(x(s.endMs), W - R);
+      if (b - a < 8) return;
+      standsSvg += '<rect x="' + a.toFixed(1) + '" y="' + T + '" width="' + (b - a).toFixed(1) + '" height="' + (pb - T) + '" rx="6" class="standband"/>' +
+        '<line x1="' + (a + 3).toFixed(1) + '" x2="' + (b - 3).toFixed(1) + '" y1="' + (T + 1) + '" y2="' + (T + 1) + '" class="standcap"/>';
+      if (b - a >= 36) {
+        var hTxt = fmtHours(s.hours);
+        var lbl = "Long stand · " + hTxt;
+        var ps = put((a + b) / 2, rowStand, lbl, "middle", 12);
+        if (ps) txt += '<text x="' + ps.x.toFixed(1) + '" y="' + rowStand + '" class="standlab" style="text-anchor:' + ps.anc + '">' + esc(lbl) + "</text>";
+      }
+    });
     // slack windows: ±1 h around every high and low
     var tv = turns(tide, t0 - 10 * HOUR, t1 + 10 * HOUR), nt = nextTurn(tide, now);
     tv.forEach(function (e) {
@@ -270,12 +487,77 @@
       var hl = hourLabel(h), ph = put(x(h), rowTick, hl, "middle");
       if (ph) txt += '<text x="' + ph.x.toFixed(1) + '" y="' + rowTick + '" class="tick" style="text-anchor:' + ph.anc + '">' + hl + "</text>";
     }
-    var head = '<p class="chart-h"><b>Tide (ft)</b><span class="tk">' + esc(name) + " · MLLW</span></p>";
-    var legend = '<p class="tlegend"><i aria-hidden="true"></i><span>Slack window: ±1 h around each high and low, where the tide turns and stands. The brighter band is the next one. ↑↓ = swing in ft between turns (<b class="lg-s">small</b> · <b class="lg-b">big</b>).</span></p>';
-    return head + '<svg class="chart tchart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(name) + ' tide height in feet above MLLW for the next 24 hours, with slack windows an hour either side of each high and low">' +
-      bands + grid + '<path d="' + line + '" class="curve tide"/>' + dots +
+    var legend = '<p class="tlegend"><i aria-hidden="true"></i><span>Slack window: ±1 h around each high and low, where the tide turns and stands. The brighter band is the next one. ↑↓ = swing in ft between turns (<b class="lg-s">small</b> · <b class="lg-b">big</b>). Swipe chart or use ‹ › for ' + TIDE_PAST_DAYS + " days back to " + TIDE_FUTURE_DAYS + " days ahead.</span></p>";
+    var standNote = standBoxHTML(visStands, tide.events);
+    return '<div class="tchart-wrap" data-tide-chart>' + head + nav +
+      '<div class="tchart-stage" tabindex="0" role="region" aria-label="' + esc(name) + ' tide height in feet above MLLW for ' + esc(day.primary) + '. Swipe left or right or use arrow keys to change days.">' +
+      '<svg class="chart tchart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(name) + ' tide height in feet above MLLW for ' + esc(day.primary) + ', with slack windows an hour either side of each high and low">' +
+      standsSvg + bands + grid + '<path d="' + line + '" class="curve tide"/>' + dots +
       '<line x1="' + nx.toFixed(1) + '" x2="' + nx.toFixed(1) + '" y1="' + T + '" y2="' + pb + '" class="nowline"/>' +
-      (nv != null ? '<circle cx="' + nx.toFixed(1) + '" cy="' + y(nv).toFixed(1) + '" r="5" class="nowdot"/>' : "") + txt + "</svg>" + legend + (approx ? APPROX : "");
+      (nv != null ? '<circle cx="' + nx.toFixed(1) + '" cy="' + y(nv).toFixed(1) + '" r="5" class="nowdot"/>' : "") + txt + "</svg></div>" +
+      standNote + legend + (approx ? APPROX : "") + "</div>";
+  }
+
+  // ---- interactive wiring for every rendered swipeable tide chart ----
+  var restoreChartFocus = null;
+  function wireTideCharts(root) {
+    if (!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll("[data-tide-chart]"), function (wrap) {
+      if (wrap._tw) return;
+      wrap._tw = true;
+      var stage = wrap.querySelector(".tchart-stage"), svg = wrap.querySelector(".tchart");
+      wrap.addEventListener("click", function (e) {
+        var stepBtn = e.target.closest("[data-tide-step]");
+        if (stepBtn && !stepBtn.disabled) { stepTideDay(+stepBtn.getAttribute("data-tide-step")); return; }
+        var nowBtn = e.target.closest("[data-tide-now]");
+        if (nowBtn && window.SalishTime) window.SalishTime.set(null);
+      });
+      if (!stage) return;
+      stage.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowLeft") { e.preventDefault(); restoreChartFocus = root.id || "card"; stepTideDay(-1); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); restoreChartFocus = root.id || "card"; stepTideDay(1); }
+        else if (e.key === "Home" || e.key === "0") { e.preventDefault(); restoreChartFocus = root.id || "card"; if (window.SalishTime) window.SalishTime.set(null); }
+      });
+      var drag = null;
+      stage.addEventListener("pointerdown", function (e) {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), on: false, dx: 0 };
+      });
+      stage.addEventListener("pointermove", function (e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (!drag.on) {
+          if (Math.abs(dx) < 10) return;
+          if (Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
+          drag.on = true;
+          stage.classList.add("dragging");
+          try { stage.setPointerCapture(e.pointerId); } catch (err) { /* synthetic event */ }
+        }
+        e.preventDefault();
+        var off = dayOffset(NOW());
+        var blocked = (dx > 0 && off <= -TIDE_PAST_DAYS) || (dx < 0 && off >= TIDE_FUTURE_DAYS);
+        drag.dx = blocked ? dx * 0.22 : Math.max(-110, Math.min(110, dx));
+        if (svg) svg.style.transform = "translateX(" + drag.dx.toFixed(1) + "px)";
+      });
+      function finishDrag(e) {
+        if (!drag || (e && e.pointerId !== drag.id)) return;
+        var d = drag; drag = null;
+        stage.classList.remove("dragging");
+        if (!d.on) return;
+        var dt = Date.now() - d.t, stepped = false;
+        if (Math.abs(d.dx) >= 40 || (Math.abs(d.dx) >= 22 && dt < 240)) {
+          stepped = stepTideDay(d.dx < 0 ? 1 : -1);
+        }
+        if (!stepped && svg) svg.style.transform = "";
+      }
+      stage.addEventListener("pointerup", finishDrag);
+      stage.addEventListener("pointercancel", finishDrag);
+    });
+    if (restoreChartFocus && (root.id === restoreChartFocus || (restoreChartFocus === "card" && root === card))) {
+      restoreChartFocus = null;
+      var st = root.querySelector(".tchart-stage");
+      if (st) st.focus({ preventScroll: true });
+    }
   }
   // Current, secondary: one line from the NOAA current station (no plot).
   function currentLine(st, now) {
@@ -303,7 +585,7 @@
       ". NOAA CO-OPS predictions.</p>";
   }
 
-  function tideChart(t, now) { return tideHeroChart(t, now, t.name || "Seattle"); }
+  function tideChart(t, now, stationId) { return tideHeroChart(t, now, t.name || "Seattle", stationId || "9447130"); }
 
   // ---- tide swing size (Seattle prediction): range of each high↔low exchange ----
   // Small = bottom third of the next 7 days' exchanges, or under 4 ft; big = over 10 ft.
@@ -320,7 +602,7 @@
     var wk = all.filter(function (e) { return e.t >= now - 6 * HOUR && e.t <= now + 7 * 24 * HOUR; }).map(function (e) { return e.ft; }).sort(function (a, b) { return a - b; });
     var third = wk.length >= 3 ? wk[Math.floor((wk.length - 1) / 3)] : 0;
     if (ex.ft > 10) return "big";
-    if (ex.ft < 4 || (wk.length >= 3 && ex.ft <= third)) return "small";
+    if (ex.ft < SMALL_SWING_MAX_FT || (wk.length >= 3 && ex.ft <= third)) return "small";
     return "";
   }
   function swingsHTML(tide, now) {
@@ -487,6 +769,7 @@
     sheet.classList.add("dim");
     requestAnimationFrame(function () { requestAnimationFrame(function () { card.classList.add("open"); }); });
     card.querySelector(".x").addEventListener("click", closeCard);
+    wireTideCharts(card);
     if (window.SalishSpecies) window.SalishSpecies.render(card); // species.js: "How to fish here" tabs
     if (lngLat) { var ll = maplibregl.LngLat.convert(lngLat); try { window.dispatchEvent(new CustomEvent("salish:card", { detail: { lat: ll.lat, lon: ll.lng, el: card } })); } catch (e) { /* old browser */ } } // weather.js
     if (lngLat) map.easeTo({ center: lngLat, zoom: Math.max(map.getZoom(), 10.5), offset: [0, -150], duration: 700 });
@@ -534,9 +817,16 @@
 
   function currentCard(id, st) {
     var now = NOW(), s = currentState(st, now);
-    if (s.phase === "none") return hero(st.lat, st.lon, "slack", "NO DATA", st.spot) + '<div class="body"><div class="big">No prediction loaded for this time</div>' +
-      '<div class="sub">The app carries NOAA current predictions for the next 14 days. Pick a nearer day, or tap Back to now.</div>' +
-      '<p class="src">NOAA prediction, ' + esc(st.station_name) + '. <a href="https://tidesandcurrents.noaa.gov/noaacurrents/predictions?id=' + esc(id) + '" target="_blank" rel="noopener">NOAA predictions</a></p></div>';
+    var tideEntry = nearestTideEntry(st.lat, st.lon), tideNear = tideEntry && tideEntry.t, tideId = tideEntry && tideEntry.id;
+    if (s.phase === "none") {
+      ensureStationRange("currents", id, st, now);
+      var cKey = backfillState["currents:" + id];
+      var msg = cKey === "loading" ? "Loading NOAA predictions for this day…" : "No current prediction loaded for this time";
+      return hero(st.lat, st.lon, "slack", cKey === "loading" ? "LOADING" : "NO DATA", st.spot) + '<div class="body"><div class="big">' + msg + "</div>" +
+        '<div class="sub">Swipe the tide chart across ' + TIDE_PAST_DAYS + " days back to " + TIDE_FUTURE_DAYS + " days ahead, or tap Now.</div>" +
+        (tideNear ? tideHeroChart(tideNear, now, tideNear.name + " tide", tideId) + TIDE_KEY : "") +
+        '<p class="src">NOAA prediction, ' + esc(st.station_name) + '. <a href="https://tidesandcurrents.noaa.gov/noaacurrents/predictions?id=' + esc(id) + '" target="_blank" rel="noopener">NOAA predictions</a></p></div>';
+    }
     var dir = s.phase === "flood" ? st.flood_dir_deg : s.phase === "ebb" ? st.ebb_dir_deg : null;
     var speed = covers(st.series_kt, now, now) ? valueAt(st.series_kt, now) : valueAt(currentFromEvents(st.events, now - HOUR, now + HOUR), now);
     var head = s.phase === "slack" ? "Slack water" + (window.SalishTime && !window.SalishTime.live() ? "" : " now") :
@@ -544,7 +834,7 @@
     var sub = s.nextSlack ? "Slack current in " + inWords(Date.parse(s.nextSlack.time_utc) - now) + " · " + pt(s.nextSlack.time_utc) + ", " + s.nextSlack.label : "";
     // Slack window = ±1 h around the next high/low at the nearest tide station: the same band
     // the chart draws brighter (tideHeroChart / nextTurn).
-    var tideNear = nearestTide(st.lat, st.lon), win = "", nt = tideNear && nextTurn(tideNear, now);
+    var win = "", nt = tideNear && nextTurn(tideNear, now);
     if (nt) {
       var te = Date.parse(nt.time_utc), away = window.SalishTime && !window.SalishTime.live(), inWin = now >= te - HOUR && now <= te + HOUR, tg = tideTag(tideNear.events, nt);
       win = '<div class="slackbox' + (inWin ? " live" : "") + '"><b>' + (inWin ? "In the slack window" + (away ? "" : " now") : "Next slack window") + "</b>" +
@@ -554,7 +844,7 @@
     var peak = s.nextPeak ? "Strongest next: " + s.nextPeak.speed_kt.toFixed(1) + " kt " + s.nextPeak.type + " at " + pt(s.nextPeak.time_utc) : "";
     return hero(st.lat, st.lon, s.phase, s.phase.toUpperCase(), st.spot) +
       '<div class="body"><div class="big">' + esc(head) + "</div>" + (sub ? '<div class="sub">' + esc(sub) + "</div>" : "") +
-      (tideNear ? tideHeroChart(tideNear, now, tideNear.name + " tide") : "") + currentLine(st, now) + slackVsTide(st, tideNear, now) + TIDE_KEY +
+      (tideNear ? tideHeroChart(tideNear, now, tideNear.name + " tide", tideId) : "") + currentLine(st, now) + slackVsTide(st, tideNear, now) + TIDE_KEY +
       win +
       '<section class="chop" data-chop><p class="chop-h">Chop · wind vs current</p><p class="chop-v">Checking the NWS hourly wind for this spot…</p></section>' +
       swingsHTML(predData && predData.tides && predData.tides["9447130"], now) +
@@ -704,13 +994,23 @@
   }
 
   function showTide(pred) {
-    var t = (pred.tides || {})["9447130"], out = document.getElementById("tideNow");
+    var t = (pred.tides || {})["9447130"], out = document.getElementById("tideNow"), box = document.getElementById("tideChart");
     if (!t || t.status !== "ok") { out.textContent = "Unavailable right now"; return; }
-    var now = NOW(), next = t.events.filter(function (e) { return Date.parse(e.time_utc) > now; })[0];
-    if (!inRange(t.events, now, t.series_ft)) { out.textContent = "No prediction loaded for this day"; document.getElementById("tideChart").innerHTML = ""; return; }
+    var now = NOW(), off = dayOffset(now), next = t.events.filter(function (e) { return Date.parse(e.time_utc) > now; })[0];
+    if (!inRange(t.events, now, t.series_ft)) {
+      if (off >= -TIDE_PAST_DAYS && off <= TIDE_FUTURE_DAYS) {
+        ensureStationRange("tides", "9447130", t, now);
+        out.textContent = backfillState["tides:9447130"] === "loading" ? "Loading NOAA tides…" : "No prediction loaded for this day";
+        box.innerHTML = tideChart(t, now, "9447130") + TIDE_KEY;
+        wireTideCharts(box);
+        return;
+      }
+      out.textContent = "No prediction loaded for this day"; box.innerHTML = ""; return;
+    }
     var h = covers(t.series_ft, now, now) ? valueAt(t.series_ft, now) : valueAt(tideFromEvents(t.events, now - HOUR, now + HOUR), now);
     out.textContent = (h != null ? h.toFixed(1) + " ft" + (window.SalishTime && !window.SalishTime.live() ? "" : " now") : "") + (next ? (h != null ? " · " : "") + TIDE_WORD[tideTag(t.events, next)] + " " + next.height_ft_mllw.toFixed(1) + " ft at " + pt(next.time_utc) : "");
-    document.getElementById("tideChart").innerHTML = tideChart(t, now) + swingsHTML(t, now) + TIDE_KEY;
+    box.innerHTML = tideChart(t, now, "9447130") + swingsHTML(t, now) + TIDE_KEY;
+    wireTideCharts(box);
   }
 
   // ---- wind (markers mount only while Layers > Live wind is on) ----
@@ -768,7 +1068,7 @@
   });
 
   // Time machine: repaint everything that depends on "now" when the viewed moment changes.
-  if (window.SalishTime) window.SalishTime.onChange(function () {
+  function repaintTimeViews() {
     showMoon();
     if (!predData) return;
     Object.keys(currentEls).forEach(paintMarker);
@@ -778,12 +1078,14 @@
       var id = openCurrent, st = predData.currents[id], top = card.scrollTop;
       card.innerHTML = currentCard(id, st);
       card.querySelector(".x").addEventListener("click", closeCard);
+      wireTideCharts(card);
       wireCurrent(id);
       if (window.SalishSpecies) window.SalishSpecies.render(card);
       try { window.dispatchEvent(new CustomEvent("salish:card", { detail: { lat: st.lat, lon: st.lon, el: card } })); } catch (e) { /* old browser */ }
       card.scrollTop = top;
     }
-  });
+  }
+  if (window.SalishTime) window.SalishTime.onChange(repaintTimeViews);
   // For today.js: open a current station's card, and read a station's state at a moment.
   window.SalishOpenCurrent = showCurrent;
   window.SalishCurrentState = function (id, t) { var st = predData && predData.currents[id]; return st && st.status === "ok" ? currentState(st, t == null ? NOW() : t) : null; };
