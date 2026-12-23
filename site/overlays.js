@@ -20,14 +20,27 @@
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
-  function getJSON(u) { return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); }
+  function getJSON(u) {
+    return fetch(u, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json().then(function (d) {
+        if (d && typeof d === "object") d.__fromCache = r.headers.get("x-st-from-cache") === "1";
+        return d;
+      });
+    });
+  }
   function when(iso) {
     var t = Date.parse(iso);
     return isNaN(t) ? "unknown" : new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " PT";
   }
   function ageH(iso) { var t = Date.parse(iso); return isNaN(t) ? Infinity : (Date.now() - t) / HOUR; }
   // Fresh = we read DOH's layer within 48 h and the collector said ok.
-  function shellFresh() { return !!(shellMeta && shellMeta.status === "ok" && ageH(shellMeta.generated_utc) <= STALE_H); }
+  function shellFresh() {
+    if (navigator.onLine === false) return false;
+    if (shellMeta && shellMeta.__fromCache) return false;
+    if (shell && shell.__fromCache) return false;
+    return !!(shellMeta && shellMeta.status === "ok" && ageH(shellMeta.generated_utc) <= STALE_H);
+  }
 
   var css = document.createElement("style");
   css.id = "overlays-css";
