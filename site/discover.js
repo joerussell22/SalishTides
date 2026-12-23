@@ -33,7 +33,7 @@
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
   function NOW() { return window.SalishTime ? window.SalishTime.now() : Date.now(); }
-  function pt(t) { return new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" }); }
+  function pt(t) { return window.SalishTime && window.SalishTime.clock ? window.SalishTime.clock(typeof t === "number" ? t : Date.parse(t)) : new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" }); }
   function phone() { return window.innerWidth < 900; }
   function map() { return window.SalishMap || null; }
   function call(fn) { try { fn(); } catch (e) { if (window.console) console.warn("SalishTides:", e); } }
@@ -483,6 +483,22 @@
     d.el.classList.remove("show");
     setTimeout(function () { d.el.remove(); }, 240);
     if (!quiet && d.last && d.last.focus) d.last.focus({ preventScroll: true });
+    hideWelcomePill();
+  }
+  function hideWelcomePill() {
+    var p = document.getElementById("welcomePill");
+    if (p) p.remove();
+  }
+  function showWelcomePill() {
+    if (document.getElementById("welcomePill") || lsGet(WELCOME_KEY)) return;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.id = "welcomePill";
+    b.className = "welcome-pill";
+    b.textContent = "New here? 6 things ▸";
+    b.setAttribute("aria-label", "New here? 6 things");
+    b.addEventListener("click", function () { openWelcome(); });
+    document.body.appendChild(b);
   }
 
   // ---------- Layers panel: About button + My waypoints toggle ----------
@@ -500,7 +516,7 @@
       b.className = "dl-about";
       b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About';
       b.setAttribute("aria-label", "About SalishTides: why anglers switch");
-      b.addEventListener("click", function () { closePanels(); openWelcome(); });
+      b.addEventListener("click", function () { closePanels(); openWelcome(); hideWelcomePill(); });
       head.appendChild(b);
     }
     var places = panel.querySelector('input[data-place="beach"]');
@@ -856,10 +872,7 @@
     document.addEventListener("change", function (e) { if (e.target && e.target.closest && e.target.closest("#layers")) emptySoon(); });
     window.addEventListener("salish:species", emptySoon);
     window.addEventListener("salish:predictions", emptySoon);
-    if (!lsGet(WELCOME_KEY)) setTimeout(function () {
-      var c = document.getElementById("card");
-      if (!document.querySelector('[aria-modal="true"]') && (!c || c.hidden)) openWelcome();
-    }, 900);
+    if (!lsGet(WELCOME_KEY)) showWelcomePill();
   }
   function wire() { wireBrand(); wirePanel(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire); else wire();

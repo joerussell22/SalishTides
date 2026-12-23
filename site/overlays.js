@@ -31,7 +31,11 @@
   }
   function when(iso) {
     var t = Date.parse(iso);
-    return isNaN(t) ? "unknown" : new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " PT";
+    if (isNaN(t)) return "unknown";
+    var day = new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric" });
+    var clock = window.SalishTime && window.SalishTime.clock ? window.SalishTime.clock(t) :
+      new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" });
+    return day + " " + clock + " PT";
   }
   function ageH(iso) { var t = Date.parse(iso); return isNaN(t) ? Infinity : (Date.now() - t) / HOUR; }
   // Fresh = we read DOH's layer within 48 h and the collector said ok.

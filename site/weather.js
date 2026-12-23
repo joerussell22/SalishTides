@@ -25,11 +25,17 @@
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function pt(t, o) {
-    var opt = { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" };
-    for (var k in o || {}) opt[k] = o[k];
-    return new Date(t).toLocaleString("en-US", opt);
+    var ms = typeof t === "number" ? t : Date.parse(t);
+    var clock = window.SalishTime && window.SalishTime.clock ? window.SalishTime.clock(ms) :
+      new Date(ms).toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" });
+    if (o && o.weekday) {
+      var wd = new Date(ms).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "short" });
+      if (o.hour === undefined && o.minute === undefined) return wd;
+      return wd + " " + clock;
+    }
+    return clock;
   }
-  function hourLabel(t) { return new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric" }).replace(" ", "").toLowerCase(); }
+  function hourLabel(t) { return pt(t); }
   function dayName(t) { return new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "short" }); }
   function dayKey(t) { return new Date(t).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles" }); }
 
@@ -352,7 +358,7 @@
     if (!ds.length || (!isLive() && dayKey(ds[0].t) !== dayKey(VIEW()))) { if (!isLive()) { strip.hidden = true; toggle(false); return; } return unavailable(); }
     var today = ds[0], nowH = gridHours(d.grid).filter(function (h) { return h.t <= VIEW(); }).slice(-1)[0];
     var nh = nowH ? localHour(nowH.t) : 12, first = nowH ? { shortForecast: gridWords(nowH, nh >= 7 && nh < 17), isDaytime: nh >= 7 && nh < 17 } : today.main;
-    var place = d.props.relativeLocation && d.props.relativeLocation.properties ? d.props.relativeLocation.properties.city : "";
+    var place = (window.SalishHome && window.SalishHome.name) || (d.props.relativeLocation && d.props.relativeLocation.properties ? d.props.relativeLocation.properties.city : "");
     var al = (d.alerts || []).filter(function (a) { var e = a.ends || a.expires; return !e || Date.parse(e) >= VIEW(); });
     if (!isLive()) al = al.filter(function (a) { var o = a.onset || a.effective; return !o || Date.parse(o) <= VIEW() + 12 * HOUR; });
     var top = al[0];
@@ -458,9 +464,12 @@
   }
 
   function update(map) {
-    var c = map.getCenter();
+    var home = window.SalishHome, c = map.getCenter();
+    // Home water (nearest current station to the map centre) drives the strip, so
+    // weather, tide, slack and moon name the same place.
+    var lat0 = home && isFinite(home.lat) ? home.lat : c.lat, lon0 = home && isFinite(home.lon) ? home.lon : c.lng;
     // One forecast per ~0.1° cell (about 11 km); keeps requests low while panning.
-    var lat = Math.round(c.lat * 10) / 10, lon = Math.round(c.lng * 10) / 10, key = lat + "," + lon;
+    var lat = Math.round(lat0 * 10) / 10, lon = Math.round(lon0 * 10) / 10, key = (home && home.id ? home.id + ":" : "") + lat + "," + lon;
     if (key === lastKey && current && Date.now() - current.t < TTL) return;
     if (lat < 45.5 || lat > 49.1 || lon < -125.5 || lon > -116.8) return; // keep to WA waters
     lastKey = key;
@@ -600,6 +609,7 @@
     buildStrip();
     var t = null;
     map.on("moveend", function () { clearTimeout(t); t = setTimeout(function () { update(map); }, 600); });
+    window.addEventListener("salish:home", function () { lastKey = ""; update(map); });
     update(map);
     setInterval(function () { if (!document.hidden && navigator.onLine !== false) { current = null; update(map); } }, TTL);
     window.addEventListener("offline", function () { degraded = true; if (current && current.d) renderStrip(current.d); else unavailable(); });

@@ -20,9 +20,14 @@
   function getJSON(u) { return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); }
   function num(n) { return Number(n).toLocaleString("en-US"); }
   function when(iso) {
-    var t = Date.parse(iso), age = Date.now() - t, o = { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" };
-    if (age > 20 * HOUR) { o.weekday = "short"; o.month = "short"; o.day = "numeric"; }
-    return new Date(t).toLocaleString("en-US", o) + " PT";
+    var t = Date.parse(iso), age = Date.now() - t;
+    var clock = window.SalishTime && window.SalishTime.clock ? window.SalishTime.clock(t) :
+      new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" });
+    if (age > 20 * HOUR) {
+      var day = new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric" });
+      return day + " " + clock + " PT";
+    }
+    return clock + " PT";
   }
   function ageH(iso) { var t = Date.parse(iso); return isNaN(t) ? Infinity : (Date.now() - t) / HOUR; }
   function shortDay(iso) {
