@@ -16,6 +16,7 @@
 
 <header class="bar">
   <div class="brand"><img src="./icon.svg" alt="" width="28" height="28"><b>SalishTides</b><span class="pill">Beta</span></div>
+  <button id="fishBtn" class="btn" aria-expanded="false" aria-haspopup="dialog">Fish</button>
   <button id="layersBtn" class="btn" aria-expanded="false" aria-controls="layers">Layers</button>
 </header>
 
@@ -26,10 +27,15 @@
   <label><input type="radio" name="base" value="sat"> Satellite (USGS)</label>
   <p class="group">Water</p>
   <label><input type="checkbox" data-layer="chart" checked> Depths and contours (NOAA chart)</label>
+  <label><input type="checkbox" data-layer="bands" checked> Depth bands (90–120 ft highlighted)</label>
   <label><input type="checkbox" data-layer="currents" checked> Currents and slack</label>
   <label><input type="checkbox" data-layer="wind" checked> Live wind</label>
+  <p class="group">Places</p>
+  <label><input type="checkbox" data-place="launch" checked> Launches</label>
+  <label><input type="checkbox" data-place="pier"> Piers</label>
+  <label><input type="checkbox" data-place="beach"> Beaches</label>
   <p class="group">Coming next</p>
-  <p class="soon">Depth bands (90–120 ft), launches, piers, beaches, shops, fishing areas and rules.</p>
+  <p class="soon">Shops, fishing areas and rules.</p>
 </aside>
 
 <article id="card" class="card" hidden aria-live="polite"></article>
@@ -47,6 +53,12 @@
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pmtiles@3/dist/pmtiles.js"></script>
+<script src="./depth.js"></script>
 <script src="./app.js"></script>
+<script src="./species.js"></script>
+<script src="./places.js"></script>
+<script src="./runs.js"></script>
+<script src="./weather.js"></script>
 </body>
 </html>

@@ -1,0 +1,476 @@
+// SalishTides weather: NWS (api.weather.gov, free, no key) forecasts for the
+// water you're looking at.
+//  1. A compact "today" strip under the top bar for the map center: icon,
+//     high/low, wind in knots, rain chance and any marine advisory. Tap it for
+//     7 days, the marine zone forecast and the full alert text.
+//  2. A "Next 24 hours" section in every spot card ('salish:card' event from
+//     app.js): hourly rain-chance bars and wind/gusts in knots on the same time
+//     axis as the current chart (now-2h to now+22h), the NWS marine zone text
+//     for today and tonight, and active alerts with their issue times.
+// Facts only, never a go/no-go verdict. Fails closed: if NWS can't be reached
+// we say "Forecast unavailable" and show nothing invented. Responses are kept
+// in memory for at most 30 minutes.
+(function () {
+  "use strict";
+  var API = "https://api.weather.gov";
+  var TTL = 30 * 60000, HOUR = 3600000;
+  var MPH_KT = 0.868976, KMH_KT = 0.539957;
+  var cache = {};
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function pt(t, o) {
+    var opt = { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" };
+    for (var k in o || {}) opt[k] = o[k];
+    return new Date(t).toLocaleString("en-US", opt);
+  }
+  function hourLabel(t) { return new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric" }).replace(" ", "").toLowerCase(); }
+  function dayName(t) { return new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "short" }); }
+  function dayKey(t) { return new Date(t).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles" }); }
+
+  // ---- fetch with a timeout and a 30-minute in-memory cache ----
+  function getJSON(url) {
+    var hit = cache[url], now = Date.now();
+    if (hit && now - hit.t < TTL) return hit.p;
+    var ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, 15000) : null;
+    var p = fetch(url, { headers: { Accept: "application/geo+json" }, cache: "no-store", signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .finally(function () { if (timer) clearTimeout(timer); });
+    cache[url] = { t: now, p: p };
+    p.catch(function () { if (cache[url] && cache[url].p === p) delete cache[url]; });
+    return p;
+  }
+  function ll(lat, lon) { return (+lat).toFixed(4) + "," + (+lon).toFixed(4); }
+
+  function points(lat, lon) { return getJSON(API + "/points/" + ll(lat, lon)).then(function (d) { return d.properties; }); }
+
+  // Marine zone (PZZxxx) for a spot. Points on the water name it directly; for
+  // a point on land (a launch, a pier) look a few km out in four directions.
+  var zoneMemo = {};
+  function marineZone(lat, lon, props) {
+    var fz = props && props.forecastZone ? props.forecastZone.split("/").pop() : "";
+    if (/^PZZ/.test(fz)) return Promise.resolve(fz);
+    var key = lat.toFixed(2) + "," + lon.toFixed(2);
+    if (zoneMemo[key]) return zoneMemo[key];
+    var tries = [[0, 0], [0, -0.07], [0, 0.07], [0.05, 0], [-0.05, 0]];
+    var i = 0;
+    function next() {
+      if (i >= tries.length) return null;
+      var t = tries[i++];
+      return getJSON(API + "/zones?type=marine&point=" + ll(lat + t[0], lon + t[1])).then(function (d) {
+        var f = (d.features || [])[0];
+        return f ? f.properties.id : next();
+      }, function () { return next(); });
+    }
+    zoneMemo[key] = Promise.resolve(next());
+    return zoneMemo[key];
+  }
+  function zoneName(id) {
+    return getJSON(API + "/zones/forecast/" + id).then(function (d) { return d.properties && d.properties.name; }, function () { return null; });
+  }
+
+  // Active alerts for the spot itself plus its marine zone, de-duplicated.
+  function alerts(lat, lon, zone) {
+    var reqs = [getJSON(API + "/alerts/active?point=" + ll(lat, lon))];
+    if (zone) reqs.push(getJSON(API + "/alerts/active/zone/" + zone));
+    return Promise.all(reqs).then(function (rs) {
+      var seen = {}, out = [];
+      rs.forEach(function (r) {
+        (r.features || []).forEach(function (f) {
+          var p = f.properties;
+          if (!p || seen[p.id] || p.status !== "Actual") return;
+          if (p.ends && Date.parse(p.ends) < Date.now()) return;
+          seen[p.id] = 1; out.push(p);
+        });
+      });
+      return out.sort(function (a, b) { return rank(b) - rank(a); });
+    });
+  }
+  function rank(a) {
+    var e = a.event || "";
+    if (/Hurricane|Storm Warning/.test(e)) return 5;
+    if (/Gale Warning|Warning/.test(e)) return 4;
+    if (/Advisory/.test(e)) return 3;
+    if (/Watch/.test(e)) return 2;
+    return 1;
+  }
+  function alertClass(a) { return rank(a) >= 4 ? "red" : rank(a) >= 2 ? "amber" : "info"; }
+
+  // ---- parsing helpers ----
+  var DIRS = { N: 0, NNE: 22.5, NE: 45, ENE: 67.5, E: 90, ESE: 112.5, SE: 135, SSE: 157.5, S: 180, SSW: 202.5, SW: 225, WSW: 247.5, W: 270, WNW: 292.5, NW: 315, NNW: 337.5 };
+  var NAMES = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+  function toDeg(dir) { return typeof dir === "number" ? dir : DIRS[dir]; }
+  function dirName(dir) { return typeof dir === "number" ? NAMES[Math.round(dir / 22.5) % 16] : (dir || ""); }
+  function arrow(fromDir, cls) {
+    var d = toDeg(fromDir);
+    if (d == null || isNaN(d)) return "";
+    // Arrow points where the wind is blowing to (wind "from S" points north).
+    return '<svg class="' + (cls || "warr") + '" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(' + ((d + 180) % 360) + 'deg)"><path d="M12 2 19 20 12 16 5 20Z"/></svg>';
+  }
+  // Expand an NWS gridpoint series ("2026-12-23T03:00:00+00:00/PT2H") into hourly values.
+  function hourlySeries(layer) {
+    var out = {};
+    ((layer && layer.values) || []).forEach(function (v) {
+      var parts = v.validTime.split("/"), t = Date.parse(parts[0]);
+      var m = (parts[1] || "PT1H").match(/P(?:(\d+)D)?T?(?:(\d+)H)?/), hrs = (+(m && m[1]) || 0) * 24 + (+(m && m[2]) || 0) || 1;
+      for (var h = 0; h < hrs; h++) out[t + h * HOUR] = v.value;
+    });
+    return out;
+  }
+
+  // ---- icons (inline SVG, drawn in the app's palette) ----
+  function iconKind(short, isDay) {
+    var s = String(short || "").toLowerCase();
+    if (/thunder|t-storm/.test(s)) return "storm";
+    if (/snow|sleet|flurr|wintry|ice/.test(s)) return "snow";
+    if (/rain|shower|drizzle/.test(s)) return /chance|slight|isolated|scattered/.test(s) ? (isDay ? "sunrain" : "rain") : "rain";
+    if (/fog|haze|smoke/.test(s)) return "fog";
+    if (/partly|mostly sunny|mostly clear|few clouds/.test(s)) return isDay ? "partsun" : "partmoon";
+    if (/cloud|overcast/.test(s)) return "cloud";
+    if (/wind|breezy|blustery/.test(s)) return "wind";
+    if (/sunny|clear|fair/.test(s)) return isDay ? "sun" : "moon";
+    return "cloud";
+  }
+  var CLOUD = '<path class="ic-cloud" d="M7.5 18.5h9.2a4.1 4.1 0 0 0 .4-8.2 5.6 5.6 0 0 0-10.8 1.5 3.4 3.4 0 0 0 1.2 6.7Z"/>';
+  var SUN = '<g class="ic-sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g>';
+  function icon(short, isDay, cls) {
+    var k = iconKind(short, isDay), g = "";
+    var drops = '<path class="ic-drop" d="M9 20.5l-1 2M13 20.5l-1 2M17 20.5l-1 2"/>';
+    if (k === "sun") g = SUN;
+    else if (k === "moon") g = '<path class="ic-moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 13.6A7 7 0 0 1 15.5 3.5Z"/>';
+    else if (k === "partsun") g = '<g transform="translate(-3 -3) scale(.8)">' + SUN + "</g>" + '<g transform="translate(2 1) scale(.85)">' + CLOUD + "</g>";
+    else if (k === "partmoon") g = '<path class="ic-moon" transform="translate(-2 -2) scale(.75)" d="M15.5 3.5a8.5 8.5 0 1 0 5 13.6A7 7 0 0 1 15.5 3.5Z"/><g transform="translate(2 1) scale(.85)">' + CLOUD + "</g>";
+    else if (k === "rain") g = '<g transform="translate(0 -3)">' + CLOUD + "</g>" + drops;
+    else if (k === "sunrain") g = '<g transform="translate(-3 -5) scale(.75)">' + SUN + '</g><g transform="translate(1 -3)">' + CLOUD + "</g>" + drops;
+    else if (k === "snow") g = '<g transform="translate(0 -3)">' + CLOUD + '</g><g class="ic-snow"><circle cx="9" cy="21" r="1"/><circle cx="13" cy="22" r="1"/><circle cx="17" cy="21" r="1"/></g>';
+    else if (k === "storm") g = '<g transform="translate(0 -3)">' + CLOUD + '</g><path class="ic-bolt" d="M13 15.5l-3 4h3l-1.5 4 4-5.2h-3l1.5-2.8Z"/>';
+    else if (k === "fog") g = '<g transform="translate(0 -4)">' + CLOUD + '</g><path class="ic-fog" d="M4 18h16M6 21h12"/>';
+    else if (k === "wind") g = '<path class="ic-fog" d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/>';
+    else g = CLOUD;
+    return '<svg class="wxi ' + (cls || "") + '" viewBox="0 0 24 24" aria-hidden="true">' + g + "</svg>";
+  }
+  var DROP = '<svg class="wdrop" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.4 6-11Z"/></svg>';
+  var CHEV = '<svg class="wchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
+  // ---- daily strip (map center) ----
+  var strip, panel, lastKey = "", seq = 0, current = null;
+
+  function buildStrip() {
+    strip = document.createElement("button");
+    strip.id = "wxStrip";
+    strip.className = "wxstrip";
+    strip.type = "button";
+    strip.setAttribute("aria-expanded", "false");
+    strip.setAttribute("aria-controls", "wxPanel");
+    strip.innerHTML = '<span class="wx-loading">Loading forecast…</span>';
+    panel = document.createElement("section");
+    panel.id = "wxPanel";
+    panel.className = "wxpanel";
+    panel.hidden = true;
+    panel.setAttribute("aria-label", "7-day forecast");
+    var bar = document.querySelector(".bar");
+    if (bar && bar.parentNode) { bar.parentNode.insertBefore(strip, bar.nextSibling); strip.parentNode.insertBefore(panel, strip.nextSibling); }
+    else { document.body.appendChild(strip); document.body.appendChild(panel); }
+    strip.addEventListener("click", function () { toggle(panel.hidden); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) toggle(false); });
+  }
+  function toggle(open) {
+    panel.hidden = !open;
+    strip.setAttribute("aria-expanded", String(open));
+    strip.classList.toggle("open", open);
+    if (open) {
+      panel.style.top = Math.round(strip.getBoundingClientRect().bottom + 8) + "px"; // sits right under the strip, however tall it wraps
+      requestAnimationFrame(function () { panel.classList.add("show"); });
+    } else panel.classList.remove("show");
+  }
+
+  function loadDaily(lat, lon) {
+    return points(lat, lon).then(function (p) {
+      return Promise.all([
+        // The raw grid, not /forecast: open-water cells answer /forecast with 404
+        // "Marine Forecast Not Supported", but the grid has every number we need.
+        getJSON(p.forecastGridData),
+        zoneBundle(lat, lon, p)
+      ]).then(function (r) {
+        var z = r[1][0];
+        return alerts(lat, lon, z).catch(function () { return null; }).then(function (al) {
+          return { lat: lat, lon: lon, props: p, grid: r[0].properties, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al };
+        });
+      });
+    });
+  }
+
+  function zoneBundle(lat, lon, p) {
+    return marineZone(lat, lon, p).then(function (z) {
+      return Promise.all([z, z ? getJSON(API + "/zones/forecast/" + z + "/forecast").catch(function () { return null; }) : null, z ? zoneName(z) : null]);
+    });
+  }
+
+  // ---- raw NWS grid (forecastGridData): works on the water and on land ----
+  var C2F = function (c) { return c == null ? null : Math.round(c * 9 / 5 + 32); };
+  function toKt(v, uom) { return v == null ? null : Math.round(v * (/mi_h|mph/.test(uom || "") ? MPH_KT : /m_s/.test(uom || "") ? 1.943844 : /kn/.test(uom || "") ? 1 : KMH_KT)); }
+  function gridHours(g) {
+    var ws = hourlySeries(g.windSpeed), wg = hourlySeries(g.windGust), wd = hourlySeries(g.windDirection), pop = hourlySeries(g.probabilityOfPrecipitation),
+      tc = hourlySeries(g.temperature), sky = hourlySeries(g.skyCover), wave = hourlySeries(g.waveHeight), wx = hourlySeries(g.weather);
+    var wu = g.windSpeed && g.windSpeed.uom, gu = g.windGust && g.windGust.uom;
+    var waveM = !g.waveHeight || /wmoUnit:m$/.test(g.waveHeight.uom || "wmoUnit:m");
+    return Object.keys(ws).map(Number).sort(function (a, b) { return a - b; }).map(function (t) {
+      return { t: t, kt: toKt(ws[t], wu), gust: toKt(wg[t], gu), dir: wd[t] != null ? wd[t] : null, pop: pop[t] || 0, tempF: C2F(tc[t]),
+        sky: sky[t], wx: wx[t], waveFt: wave[t] != null ? Math.round(wave[t] * (waveM ? 3.28084 : 1) * 10) / 10 : null };
+    });
+  }
+  // NWS sky-cover words, or the grid's own weather coverage ("Likely rain").
+  function gridWords(h, isDay) {
+    var w = (h && h.wx || []).filter(function (x) { return x && x.weather; })[0];
+    if (w) {
+      var kind = String(w.weather).replace(/_/g, " "), cov = String(w.coverage || "").replace(/_/g, " ");
+      return cov ? cov.charAt(0).toUpperCase() + cov.slice(1) + " " + kind : kind.charAt(0).toUpperCase() + kind.slice(1);
+    }
+    var s = h ? h.sky : null;
+    if (s == null) return "";
+    return s > 87 ? "Cloudy" : s > 62 ? "Mostly cloudy" : s > 37 ? "Partly " + (isDay ? "sunny" : "cloudy") : s > 12 ? (isDay ? "Mostly sunny" : "Mostly clear") : (isDay ? "Sunny" : "Clear");
+  }
+  function localHour(t) { return +new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", hour12: false }) % 24; }
+  function daysFromGrid(g) {
+    var hrs = gridHours(g), now = Date.now(), out = [], byKey = {};
+    var maxT = hourlySeries(g.maxTemperature), minT = hourlySeries(g.minTemperature);
+    hrs.forEach(function (h) {
+      if (h.t < now - HOUR) return;
+      var k = dayKey(h.t), d = byKey[k];
+      if (!d) { d = byKey[k] = { key: k, t: h.t, hours: [] }; out.push(d); }
+      d.hours.push(h);
+    });
+    out.forEach(function (d) {
+      var hs = d.hours, mid = hs.filter(function (h) { return localHour(h.t) === 13; })[0] || hs[Math.floor(hs.length / 2)];
+      var mx = hs.filter(function (h) { var lh = localHour(h.t); return lh >= 7 && lh < 18; }).map(function (h) { return maxT[h.t]; }).filter(function (v) { return v != null; });
+      var mn = hs.filter(function (h) { return localHour(h.t) >= 18; }).map(function (h) { return minT[h.t]; }).filter(function (v) { return v != null; });
+      d.hi = mx.length ? C2F(Math.max.apply(null, mx)) : null;
+      d.lo = mn.length ? C2F(Math.min.apply(null, mn)) : null;
+      var isDay = localHour(mid.t) >= 7 && localHour(mid.t) < 17;
+      d.main = { shortForecast: gridWords(mid, isDay), isDaytime: isDay };
+      var ks = hs.map(function (h) { return h.kt; }).filter(function (v) { return v != null; });
+      d.wlo = ks.length ? Math.min.apply(null, ks) : null; d.whi = ks.length ? Math.max.apply(null, ks) : null;
+      d.wdir = mid.dir;
+      d.pop = Math.max.apply(null, hs.map(function (h) { return h.pop; }));
+    });
+    return out.filter(function (d) { return d.hours.length >= 3; }).slice(0, 7);
+  }
+
+  function kt(lo, hi) { return lo == null ? "–" : lo === hi ? lo + " kt" : lo + "–" + hi + " kt"; }
+
+  function renderStrip(d) {
+    var ds = daysFromGrid(d.grid);
+    if (!ds.length) return unavailable();
+    var today = ds[0], nowH = gridHours(d.grid).filter(function (h) { return h.t <= Date.now(); }).slice(-1)[0];
+    var nh = nowH ? localHour(nowH.t) : 12, first = nowH ? { shortForecast: gridWords(nowH, nh >= 7 && nh < 17), isDaytime: nh >= 7 && nh < 17 } : today.main;
+    var place = d.props.relativeLocation && d.props.relativeLocation.properties ? d.props.relativeLocation.properties.city : "";
+    var top = (d.alerts || [])[0];
+    var hiLo = (today.hi != null ? '<b>' + today.hi + "°</b>" : "") + (today.lo != null ? '<span class="lo">' + today.lo + "°</span>" : "");
+    strip.innerHTML =
+      icon(first.shortForecast, first.isDaytime, "big") +
+      '<span class="wx-place"><small>Today</small>' + esc(place || "Map center") + "</span>" +
+      '<span class="wx-t">' + hiLo + "</span>" +
+      '<span class="wx-sep"></span>' +
+      '<span class="wx-w">' + arrow(today.wdir) + "<b>" + esc(dirName(today.wdir)) + "</b> " + esc(kt(today.wlo, today.whi)) + "</span>" +
+      '<span class="wx-sep"></span>' +
+      '<span class="wx-r">' + DROP + today.pop + "%</span>" +
+      (top ? '<span class="wx-adv ' + alertClass(top) + '">' + esc(top.event) + ((d.alerts.length > 1) ? " +" + (d.alerts.length - 1) : "") + "</span>" : "") +
+      CHEV;
+    strip.setAttribute("aria-label", "Today near " + (place || "map center") + ": " + first.shortForecast + ", wind " + dirName(today.wdir) + " " + kt(today.wlo, today.whi) + ", rain chance " + today.pop + "%" + (top ? ", " + top.event : "") + ". Show 7 days.");
+    strip.classList.toggle("alert", !!top);
+    renderPanel(d, ds, place);
+  }
+
+  function renderPanel(d, ds, place) {
+    var all = ds.map(function (x) { return x.hi; }).concat(ds.map(function (x) { return x.lo; })).filter(function (v) { return v != null; });
+    var mn = Math.min.apply(null, all), mx = Math.max.apply(null, all), span = Math.max(1, mx - mn);
+    var rows = ds.map(function (x, i) {
+      var lo = x.lo != null ? x.lo : x.hi, hi = x.hi != null ? x.hi : x.lo;
+      var a = (lo - mn) / span * 100, b = (hi - mn) / span * 100;
+      return '<li><span class="d">' + (i === 0 ? "Today" : esc(dayName(x.t))) + "</span>" +
+        icon(x.main.shortForecast, x.main.isDaytime) +
+        '<span class="s">' + esc(x.main.shortForecast) + "</span>" +
+        '<span class="r">' + DROP + x.pop + "%</span>" +
+        '<span class="w">' + arrow(x.wdir) + esc(kt(x.wlo, x.whi)) + "</span>" +
+        '<span class="tt"><span class="lo">' + (x.lo != null ? x.lo + "°" : "") + '</span><span class="tbar"><i style="left:' + a.toFixed(0) + "%;right:" + (100 - b).toFixed(0) + '%"></i></span><b>' + (x.hi != null ? x.hi + "°" : "") + "</b></span></li>";
+    }).join("");
+    var upd = d.grid.updateTime;
+    panel.innerHTML =
+      '<div class="wxp-head"><div><small>Forecast near</small><h2>' + esc(place || "map center") + "</h2></div>" +
+      '<button class="wxp-x" type="button" aria-label="Close forecast">×</button></div>' +
+      alertsHTML(d.alerts) +
+      '<ul class="wx7">' + rows + "</ul>" +
+      marineHTML(d) +
+      '<p class="wxsrc">NWS ' + esc(d.props.gridId) + " gridded forecast" + (upd ? ", updated " + esc(pt(upd, { weekday: "short" })) : "") +
+      ". Wind converted from km/h to knots. Follows the map center. <a href=\"https://forecast.weather.gov/MapClick.php?lat=" + esc((+d.lat).toFixed(3)) + "&lon=" + esc((+d.lon).toFixed(3)) + '" target="_blank" rel="noopener">weather.gov</a></p>';
+    panel.querySelector(".wxp-x").addEventListener("click", function () { toggle(false); strip.focus(); });
+  }
+
+  function alertsHTML(list) {
+    if (list == null) return '<p class="wxnote">Alerts unavailable right now. Check weather.gov before you go.</p>';
+    if (!list.length) return '<p class="wxnote">No active NWS alerts here.</p>';
+    return list.map(function (a) {
+      var when = (a.onset || a.effective) ? pt(a.onset || a.effective, { weekday: "short" }) : "";
+      var until = a.ends || a.expires;
+      var desc = String(a.description || "").replace(/\n(?!\*)/g, " ").split(/\n+/).map(function (l) { return l.replace(/^\*\s*/, "").trim(); }).filter(Boolean);
+      return '<details class="wxalert ' + alertClass(a) + '"><summary><b>' + esc(a.event) + "</b>" +
+        "<span>" + (when ? esc(when) + " – " : "Until ") + (until ? esc(pt(until, { weekday: "short" })) : "further notice") + "</span>" +
+        "<small>Issued " + esc(pt(a.sent, { weekday: "short" })) + " by " + esc(a.senderName || "NWS") + "</small></summary>" +
+        '<div class="wxa-body">' + desc.map(function (l) {
+          var m = l.match(/^([A-Z ]+)\.\.\.(.*)$/);
+          return m ? "<p><b>" + esc(m[1].charAt(0) + m[1].slice(1).toLowerCase()) + "</b> " + esc(m[2]) + "</p>" : "<p>" + esc(l) + "</p>";
+        }).join("") + "</div></details>";
+    }).join("");
+  }
+
+  function marineHTML(d) {
+    if (!d.zone) return "";
+    var ps = d.zoneFc && d.zoneFc.periods;
+    if (!ps || !ps.length) return '<div class="wxmarine"><h4>Marine forecast · ' + esc(d.zone) + '</h4><p class="wxnote">Marine forecast unavailable right now.</p></div>';
+    return '<div class="wxmarine"><h4>Marine forecast · ' + esc(d.zoneName || d.zone) + ' <span>' + esc(d.zone) + "</span></h4>" +
+      ps.slice(0, 2).map(function (p) { return '<p><b>' + esc(p.name) + "</b> " + hiliteKt(p.detailedForecast) + "</p>"; }).join("") +
+      (d.zoneFc.updated ? '<small>NWS marine forecast issued ' + esc(pt(d.zoneFc.updated, { weekday: "short" })) + ". Wind already in knots.</small>" : "") + "</div>";
+  }
+  // Bold the wind/gust/wave numbers in marine text so they scan fast.
+  function hiliteKt(s) {
+    return esc(s).replace(/(\b[NSEW]{1,3} wind \d+(?: to \d+)? kt|[Gg]usts (?:up )?to \d+ kt|[Ww]aves (?:around )?[\d to]+ ft(?: or less)?|\b\w+ (?:wind )?\d+ to \d+ kt)/g, "<b>$1</b>");
+  }
+
+  function unavailable() {
+    strip.innerHTML = '<span class="wx-off">Forecast unavailable</span>' + CHEV;
+    strip.classList.remove("alert");
+    panel.innerHTML = '<div class="wxp-head"><div><small>Weather</small><h2>Forecast unavailable</h2></div><button class="wxp-x" type="button" aria-label="Close forecast">×</button></div>' +
+      '<p class="wxnote">We couldn\'t reach the National Weather Service. Check <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener">weather.gov/sew</a> or VHF weather radio before you go.</p>';
+    panel.querySelector(".wxp-x").addEventListener("click", function () { toggle(false); });
+  }
+
+  function update(map) {
+    var c = map.getCenter();
+    // One forecast per ~0.1° cell (about 11 km); keeps requests low while panning.
+    var lat = Math.round(c.lat * 10) / 10, lon = Math.round(c.lng * 10) / 10, key = lat + "," + lon;
+    if (key === lastKey && current && Date.now() - current.t < TTL) return;
+    if (lat < 45.5 || lat > 49.1 || lon < -125.5 || lon > -116.8) return; // keep to WA waters
+    lastKey = key;
+    var my = ++seq;
+    strip.classList.add("busy");
+    loadDaily(lat, lon).then(function (d) {
+      if (my !== seq) return;
+      current = { t: Date.now(), d: d };
+      renderStrip(d);
+    }).catch(function () { if (my === seq) { current = null; lastKey = ""; unavailable(); } })
+      .then(function () { if (my === seq) strip.classList.remove("busy"); });
+  }
+
+  // ---- spot card: next 24 hours ----
+  function loadHourly(lat, lon) {
+    return points(lat, lon).then(function (p) {
+      return Promise.all([
+        // The raw grid has every hour (wind, gusts, rain chance, waves) on the water and on land.
+        getJSON(p.forecastGridData),
+        zoneBundle(lat, lon, p)
+      ]).then(function (r) {
+        var z = r[1][0];
+        return alerts(lat, lon, z).catch(function () { return null; }).then(function (al) {
+          return { props: p, grid: r[0].properties, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al };
+        });
+      });
+    });
+  }
+
+  function windColor(k) { return k >= 25 ? "w4" : k >= 18 ? "w3" : k >= 10 ? "w2" : "w1"; }
+
+  function hourlyChart(d, now) {
+    var W = 340, H = 150, L = 8, R = 8;
+    var t0 = now - 2 * HOUR, t1 = now + 22 * HOUR;
+    var x = function (t) { return L + (t - t0) / (t1 - t0) * (W - L - R); };
+    var hrs = gridHours(d.grid).filter(function (h) { return h.t >= t0 - HOUR && h.t < t1; });
+    if (hrs.length < 3) return null;
+    var maxK = Math.max(20, Math.max.apply(null, hrs.map(function (h) { return Math.max(h.kt || 0, h.gust || 0); })));
+    var bw = (W - L - R) / 24;
+    // Layout: arrows + labels (top), wind bars (middle), rain bars (bottom), hour ticks.
+    var wTop = 36, wBot = 98, rTop = 104, rBot = 130;
+    var wy = function (k) { return wBot - k / maxK * (wBot - wTop); };
+    var bars = "", rain = "", arrows = "", gpath = "", lbl = "";
+    hrs.forEach(function (h, i) {
+      var cx = x(h.t + HOUR / 2), bx = x(h.t) + 1.2, w = bw - 2.4;
+      if (h.kt != null) bars += '<rect x="' + bx.toFixed(1) + '" y="' + wy(h.kt).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + (wBot - wy(h.kt)).toFixed(1) + '" rx="2" class="wb ' + windColor(h.kt) + '"/>';
+      if (h.gust != null) gpath += (gpath ? "L" : "M") + cx.toFixed(1) + " " + wy(h.gust).toFixed(1);
+      var rh = h.pop / 100 * (rBot - rTop);
+      rain += '<rect x="' + bx.toFixed(1) + '" y="' + (rBot - rh).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(rh, 0.8).toFixed(1) + '" rx="1.5" class="rb" style="opacity:' + (0.35 + h.pop / 160).toFixed(2) + '"/>';
+      var hk = Math.round((h.t - t0) / HOUR);
+      if (hk % 3 === 0 && h.dir != null) {
+        arrows += '<g transform="translate(' + cx.toFixed(1) + ' 9) rotate(' + ((h.dir + 180) % 360) + ')"><path d="M0 -6 4.5 5.5 0 3 -4.5 5.5Z" class="wa"/></g>';
+        lbl += '<text x="' + cx.toFixed(1) + '" y="25" class="wk">' + (h.kt != null ? h.kt : "") + (h.gust != null && h.gust > (h.kt || 0) ? '<tspan class="wg">/' + h.gust + "</tspan>" : "") + "</text>";
+      }
+    });
+    var ticks = "";
+    for (var tt = Math.ceil(t0 / (6 * HOUR)) * 6 * HOUR; tt <= t1; tt += 6 * HOUR) ticks += '<text x="' + x(tt).toFixed(1) + '" y="' + (H - 6) + '" class="tick">' + hourLabel(tt) + "</text>";
+    var nx = x(now).toFixed(1), past = Math.max(L, x(hrs[0].t));
+    var shadePast = past > L + 1 ? '<rect x="' + L + '" y="' + wTop + '" width="' + (past - L).toFixed(1) + '" height="' + (rBot - wTop) + '" class="wpast"/>' : "";
+    var svg = '<svg class="chart wxchart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Hourly wind in knots and rain chance for the next 24 hours">' +
+      shadePast + '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + wBot + '" y2="' + wBot + '" class="zero"/>' +
+      '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + rBot + '" y2="' + rBot + '" class="zero"/>' +
+      bars + (gpath ? '<path d="' + gpath + '" class="wgust"/>' : "") + rain + arrows + lbl +
+      '<line x1="' + nx + '" x2="' + nx + '" y1="' + wTop + '" y2="' + rBot + '" class="nowline"/>' + ticks + "</svg>";
+    var peak = hrs.filter(function (h) { return h.t >= now - HOUR; }).reduce(function (a, h) { return !a || (h.gust || h.kt || 0) > (a.gust || a.kt || 0) ? h : a; }, null);
+    var wettest = hrs.filter(function (h) { return h.t >= now - HOUR; }).reduce(function (a, h) { return !a || h.pop > a.pop ? h : a; }, null);
+    var nowH = hrs.filter(function (h) { return h.t <= now; }).slice(-1)[0] || hrs[0];
+    var waves = hrs.filter(function (h) { return h.t >= now - HOUR && h.waveFt != null; });
+    var maxWave = waves.length ? waves.reduce(function (a, h) { return h.waveFt > a.waveFt ? h : a; }) : null;
+    return { svg: svg, peak: peak, wettest: wettest, nowH: nowH, maxWave: maxWave };
+  }
+
+  function cardSection(lat, lon) {
+    var sec = document.createElement("section");
+    sec.className = "wxcard";
+    sec.innerHTML = '<h4 class="wxh">Next 24 hours <span>weather</span></h4><div class="wxbody"><div class="wxskel"></div></div>';
+    var body = sec.querySelector(".wxbody");
+    loadHourly(lat, lon).then(function (d) {
+      var c = hourlyChart(d, Date.now());
+      if (!c) throw new Error("no hourly");
+      var n = c.nowH, pk = c.peak;
+      var facts = '<div class="wxfacts">' +
+        '<div><small>Now</small><b>' + arrow(n.dir) + esc(dirName(n.dir)) + " " + (n.kt != null ? n.kt + " kt" : "–") + "</b>" + (n.gust != null ? "<span>gusts " + n.gust + " kt</span>" : "") + "</div>" +
+        (pk ? '<div><small>Strongest</small><b>' + (pk.kt != null ? pk.kt : "–") + (pk.gust != null ? " / " + pk.gust : "") + " kt</b><span>" + esc(dirName(pk.dir)) + " around " + esc(hourLabel(pk.t)) + "</span></div>" : "") +
+        (c.wettest ? '<div><small>Rain chance</small><b>' + c.wettest.pop + "%</b><span>peak at " + esc(hourLabel(c.wettest.t)) + "</span></div>" : "") +
+        (c.maxWave ? '<div><small>Waves</small><b>' + (c.maxWave.waveFt < 1 ? "&lt;1" : c.maxWave.waveFt.toFixed(0)) + " ft</b><span>max, around " + esc(hourLabel(c.maxWave.t)) + "</span></div>" : "") +
+        "</div>";
+      var legend = '<div class="wxlegend"><span><i class="w1"></i>&lt;10</span><span><i class="w2"></i>10–17</span><span><i class="w3"></i>18–24</span><span><i class="w4"></i>25+ kt</span><span><i class="gl"></i>gusts</span><span><i class="rl"></i>rain %</span></div>';
+      body.innerHTML = alertsHTML(d.alerts) + facts + c.svg + legend + marineHTML(d) +
+        '<p class="src">NWS ' + esc(d.props.gridId) + " gridded forecast" + (d.grid.updateTime ? ", updated " + esc(pt(d.grid.updateTime, { weekday: "short" })) : "") +
+        ". Wind and gusts converted from km/h to knots; labels read wind/gusts. Forecasts, not observations.</p>";
+    }).catch(function () {
+      body.innerHTML = '<p class="wxnote">Forecast unavailable. Check <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener">weather.gov/sew</a> or VHF weather radio before you go.</p>';
+    });
+    return sec;
+  }
+
+  function onCard(e) {
+    var dt = e.detail || {}, el = dt.el, lat = +dt.lat, lon = +dt.lon;
+    if (!el || !isFinite(lat) || !isFinite(lon)) return;
+    var body = el.querySelector(".body");
+    if (!body || body.querySelector(".wxcard")) return;
+    var sec = cardSection(lat, lon);
+    var anchor = body.querySelector(".slackbox") || body.querySelector(".chart");
+    if (anchor && anchor.parentNode === body) body.insertBefore(sec, anchor.nextSibling);
+    else {
+      var before = body.querySelector(".sp") || body.querySelector(".src");
+      if (before && before.parentNode === body) body.insertBefore(sec, before); else body.appendChild(sec);
+    }
+  }
+
+  // ---- wire up ----
+  function start() {
+    var map = window.SalishMap;
+    if (!map || strip) return;
+    buildStrip();
+    var t = null;
+    map.on("moveend", function () { clearTimeout(t); t = setTimeout(function () { update(map); }, 600); });
+    update(map);
+    setInterval(function () { if (!document.hidden) { current = null; update(map); } }, TTL);
+  }
+  window.addEventListener("salish:card", onCard);
+  if (window.SalishReady && window.SalishMap) start();
+  else window.addEventListener("salish:ready", start);
+  window.SalishWeather = { refresh: function () { current = null; lastKey = ""; if (window.SalishMap) update(window.SalishMap); } };
+})();

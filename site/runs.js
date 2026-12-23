@@ -1,0 +1,257 @@
+// SalishTides run calendar: when each salmon run moves through the Strait and
+// Puget Sound. Reads ./data/runs.json (built by scripts/check_runs.py), adds a
+// "Runs" button to the top bar, and opens a full-screen calendar (side panel on
+// desktop): one lane per species, one bar per run, bar opacity = run strength,
+// a glowing "today" line, and a detail sheet with the run's path and sources.
+// Exports window.SalishRuns.activeNow(dateOrMonth) for the species filter.
+(function () {
+  "use strict";
+  var SPECIES = [
+    { id: "chinook", name: "Chinook", also: "king · blackmouth", color: "#F2B35B" },
+    { id: "coho", name: "Coho", also: "silver", color: "#62C6EA" },
+    { id: "pink", name: "Pink", also: "humpy", color: "#F38DB5" },
+    { id: "chum", name: "Chum", also: "dog", color: "#A3D97E" },
+    { id: "sockeye", name: "Sockeye", also: "red", color: "#F26A5E" }
+  ];
+  var COLOR = {}; SPECIES.forEach(function (s) { COLOR[s.id] = s.color; });
+  var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var OP = { 1: 0.38, 2: 0.68, 3: 1 };
+  var data = null, filter = "all", panel = null, lastFocus = null;
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function pacificNow() {
+    var p = new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "numeric", day: "numeric" }).split("/");
+    return { m: +p[0], d: +p[1], y: +p[2] };
+  }
+  function strengthIn(run, m) {
+    for (var i = 0; i < run.months.length; i++) if (run.months[i].m === m) return run.months[i].s;
+    return 0;
+  }
+
+  // Runs present in a month. Pass a Date (odd-year runs drop out in even years)
+  // or a month number 1-12 (odd-year runs stay in, flagged odd_years_only).
+  function activeNow(arg) {
+    if (!data) return [];
+    var m, y = null;
+    if (arg == null) { var n = pacificNow(); m = n.m; y = n.y; }
+    else if (arg instanceof Date) { m = arg.getMonth() + 1; y = arg.getFullYear(); }
+    else m = +arg;
+    return data.runs.filter(function (r) {
+      return strengthIn(r, m) > 0 && !(r.odd_years_only && y != null && y % 2 === 0);
+    }).map(function (r) {
+      return { id: r.id, species: r.species, name: r.name, strength: strengthIn(r, m), odd_years_only: r.odd_years_only, color: COLOR[r.species] };
+    }).sort(function (a, b) { return b.strength - a.strength; });
+  }
+
+  // ---- calendar markup ----
+  function segments(run) {
+    // Group consecutive months into bars; each bar carries per-month strengths.
+    var out = [], cur = null;
+    for (var m = 1; m <= 12; m++) {
+      var s = strengthIn(run, m);
+      if (s && cur && cur.end === m - 1) { cur.end = m; cur.s.push(s); }
+      else if (s) { cur = { start: m, end: m, s: [s] }; out.push(cur); }
+    }
+    // A run that spans New Year (Oct–Apr) draws as two bars; square off the
+    // edges that touch the year boundary so it reads as one continuous run.
+    if (out.length > 1 && out[0].start === 1 && out[out.length - 1].end === 12) { out[0].wl = true; out[out.length - 1].wr = true; }
+    return out;
+  }
+  function barStyle(seg, color) {
+    var n = seg.s.length, stops = seg.s.map(function (s, i) {
+      return "rgba(" + rgb(color) + "," + OP[s] + ") " + ((i + 0.5) / n * 100).toFixed(1) + "%";
+    });
+    if (n === 1) stops = [stops[0].replace(/ [\d.]+%$/, " 0%"), stops[0].replace(/ [\d.]+%$/, " 100%")];
+    return "left:" + ((seg.start - 1) / 12 * 100).toFixed(3) + "%;width:" + (n / 12 * 100).toFixed(3) + "%;background:linear-gradient(90deg," + stops.join(",") + ")";
+  }
+  function rgb(hex) { var v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].join(","); }
+  function todayPct() {
+    var n = pacificNow(), dim = new Date(n.y, n.m, 0).getDate();
+    return ((n.m - 1) + (n.d - 0.5) / dim) / 12 * 100;
+  }
+
+  function lanesHTML() {
+    var now = pacificNow(), even = now.y % 2 === 0, k = 0;
+    return SPECIES.filter(function (sp) { return filter === "all" || filter === sp.id; }).map(function (sp) {
+      var runs = data.runs.filter(function (r) { return r.species === sp.id; });
+      return '<div class="rc-lane" style="--c:' + sp.color + '">' +
+        '<div class="rc-sp"><i></i><b>' + esc(sp.name) + "</b><span>" + esc(sp.also) + "</span></div>" +
+        runs.map(function (r) {
+          var off = r.odd_years_only && even;
+          return '<div class="rc-row' + (off ? " off" : "") + '">' +
+            '<button class="rc-name" data-run="' + esc(r.id) + '"><span>' + esc(r.name) + "</span>" + (r.odd_years_only ? '<em class="rc-odd">odd yrs</em>' : "") + "</button>" +
+            '<div class="rc-track">' + segments(r).map(function (seg) {
+              return '<button class="rc-bar' + (r.odd_years_only ? " odd" : "") + (seg.wl ? " wl" : "") + (seg.wr ? " wr" : "") + '" data-run="' + esc(r.id) + '" style="' + barStyle(seg, sp.color) + ";--i:" + (k++) + '" aria-label="' +
+                esc(r.name + ", " + MON[seg.start - 1] + (seg.end > seg.start ? " to " + MON[seg.end - 1] : "")) + '"></button>';
+            }).join("") + "</div></div>";
+        }).join("") + "</div>";
+    }).join("");
+  }
+
+  function nowChips() {
+    var n = pacificNow(), list = activeNow(new Date(n.y, n.m - 1, n.d));
+    if (!list.length) return '<span class="rc-none">No runs listed for ' + MONTH_NAMES[n.m - 1] + ".</span>";
+    return list.map(function (r) {
+      return '<button class="rc-chip" data-run="' + esc(r.id) + '" style="--c:' + r.color + '"><i></i>' + esc(r.name) + (r.strength === 3 ? '<b>peak</b>' : "") + "</button>";
+    }).join("");
+  }
+
+  function render() {
+    var n = pacificNow(), nextOdd = n.y % 2 ? n.y : n.y + 1;
+    panel.querySelector(".rc-nowlab").textContent = "In now · " + MONTH_NAMES[n.m - 1];
+    panel.querySelector(".rc-chips").innerHTML = nowChips();
+    panel.querySelector(".rc-oddnote").innerHTML = n.y % 2
+      ? "<b>" + n.y + " is an odd year</b> — the big pink run is on."
+      : "<b>Pinks skip even years.</b> Next big pink run: summer " + nextOdd + ".";
+    panel.querySelector(".rc-months").innerHTML = MON.map(function (m, i) {
+      return "<span" + (i === n.m - 1 ? ' class="cur"' : "") + ">" + m.charAt(0) + "<small>" + m.slice(1) + "</small></span>";
+    }).join("");
+    var grid = panel.querySelector(".rc-lanes");
+    grid.innerHTML = lanesHTML();
+    grid.classList.remove("grow"); void grid.offsetWidth; grid.classList.add("grow");
+    var tp = todayPct(), tl = panel.querySelector(".rc-today");
+    tl.style.left = tp.toFixed(2) + "%";
+    tl.classList.toggle("end", tp > 88);
+    tl.classList.toggle("start", tp < 8);
+    panel.querySelectorAll(".rc-seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.f === filter)); });
+  }
+
+  // ---- run detail sheet ----
+  function monthStrip(run) {
+    return '<div class="rs-strip" style="--c:' + COLOR[run.species] + '">' + MON.map(function (m, i) {
+      var s = strengthIn(run, i + 1);
+      return '<span class="s' + s + '"><i></i>' + m.charAt(0) + "</span>";
+    }).join("") + "</div>";
+  }
+  function openRun(id) {
+    var r = data && data.runs.filter(function (x) { return x.id === id; })[0];
+    if (!r) return;
+    var sp = SPECIES.filter(function (s) { return s.id === r.species; })[0];
+    var steps = r.path.split(/\s*→\s*/);
+    var sheet = panel.querySelector(".rc-sheet");
+    sheet.style.setProperty("--c", sp.color);
+    sheet.innerHTML = '<div class="grip" aria-hidden="true"></div>' +
+      '<button class="rc-x rs-close" aria-label="Close run details">×</button>' +
+      '<span class="rs-sp"><i></i>' + esc(sp.name) + (r.odd_years_only ? " · odd years only" : "") + "</span>" +
+      '<h3 id="rsTitle">' + esc(r.name) + "</h3>" +
+      '<p class="rs-text">' + esc(r.text) + "</p>" + monthStrip(r) +
+      '<p class="rs-k">' + (steps.length > 1 ? "The route" : "How it moves") + "</p>" +
+      (steps.length > 1 ? '<ol class="rs-path">' + steps.map(function (s, i) { return '<li style="--i:' + i + '">' + esc(s) + "</li>"; }).join("") + "</ol>" : '<p class="rs-move">' + esc(r.path) + "</p>") +
+      '<p class="rs-k">Where</p><div class="rs-where">' + r.where.map(function (w) { return "<span>" + esc(w) + "</span>"; }).join("") + "</div>" +
+      '<p class="rs-warn">' + esc(data.note) + ' <a href="' + esc(data.rules_url) + '" target="_blank" rel="noopener">WDFW rules</a></p>' +
+      '<p class="rs-k">Sources</p><ul class="rs-src">' + r.sources.map(function (s) {
+        return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + "</a><span>" + esc(s.kind === "forum" ? "angler consensus" : s.kind) + "</span></li>";
+      }).join("") + "</ul>";
+    sheet.hidden = false;
+    sheet.scrollTop = 0;
+    requestAnimationFrame(function () { sheet.classList.add("open"); panel.classList.add("sheeted"); });
+    sheet.querySelector(".rs-close").focus({ preventScroll: true });
+  }
+  function closeRun() {
+    var sheet = panel.querySelector(".rc-sheet");
+    if (sheet.hidden) return false;
+    sheet.classList.remove("open"); panel.classList.remove("sheeted");
+    setTimeout(function () { if (!sheet.classList.contains("open")) sheet.hidden = true; }, 320);
+    return true;
+  }
+
+  // ---- panel ----
+  function build() {
+    panel = document.createElement("section");
+    panel.id = "runs";
+    panel.className = "rc";
+    panel.hidden = true;
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "true");
+    panel.setAttribute("aria-labelledby", "rcTitle");
+    panel.innerHTML =
+      '<div class="rc-scroll"><header class="rc-head">' +
+        '<div><p class="rc-eyebrow">Puget Sound · Strait of Juan de Fuca</p><h2 id="rcTitle">Salmon run calendar</h2>' +
+        '<p class="rc-lede">Salmon move through the Strait and the Sound before they enter the rivers. Each bar is a run; brighter means more fish.</p></div>' +
+        '<button class="rc-x rc-close" aria-label="Close run calendar">×</button></header>' +
+      '<div class="rc-now"><p class="rc-nowlab"></p><div class="rc-chips"></div></div>' +
+      '<div class="rc-seg" role="group" aria-label="Show species">' +
+        '<button data-f="all">All</button>' + SPECIES.map(function (s) { return '<button data-f="' + s.id + '" style="--c:' + s.color + '"><i></i>' + s.name + "</button>"; }).join("") +
+      "</div>" +
+      '<div class="rc-cal"><div class="rc-grid"><div class="rc-gutter"></div><div class="rc-months"></div></div>' +
+        '<div class="rc-body"><div class="rc-lanes"></div><div class="rc-todaywrap"><div class="rc-today"><span>Today</span></div></div></div></div>' +
+      '<div class="rc-legend"><span><i class="l1"></i>A few</span><span><i class="l2"></i>Running</span><span><i class="l3"></i>Peak</span><span><i class="lo"></i>Odd years only</span></div>' +
+      '<p class="rc-oddnote"></p>' +
+      '<p class="rc-warn"><b>A run being present doesn\'t mean fishing is open.</b> Seasons, limits and closures change, sometimes mid-season. <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener">Check WDFW rules</a> before every trip.</p>' +
+      '<p class="rc-fine">Run timing from WDFW marine area pages, NOAA, guides, magazines and angler forums. Tap any run for its sources.</p></div>' +
+      '<div class="rc-sheet" role="region" aria-labelledby="rsTitle" hidden></div>';
+    document.body.appendChild(panel);
+
+    panel.addEventListener("click", function (e) {
+      var t = e.target.closest("button,a");
+      if (!t || t.tagName === "A") return;
+      if (t.classList.contains("rc-close")) return close();
+      if (t.classList.contains("rs-close")) return closeRun();
+      if (t.dataset.f) { filter = t.dataset.f; closeRun(); return render(); }
+      if (t.dataset.run) return openRun(t.dataset.run);
+    });
+    panel.querySelector(".rc-scroll").addEventListener("click", function (e) {
+      if (panel.classList.contains("sheeted") && !e.target.closest("[data-run]")) closeRun();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || panel.hidden) return;
+      if (!closeRun()) close();
+    });
+  }
+
+  function open() {
+    if (!data) return;
+    if (!panel) build();
+    lastFocus = document.activeElement;
+    render();
+    panel.hidden = false;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { panel.classList.add("open"); }); });
+    btn.setAttribute("aria-expanded", "true");
+    document.body.classList.add("rc-on");
+    panel.querySelector(".rc-close").focus({ preventScroll: true });
+  }
+  function close() {
+    if (!panel || panel.hidden) return;
+    closeRun();
+    panel.classList.remove("open");
+    btn.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("rc-on");
+    setTimeout(function () { if (!panel.classList.contains("open")) panel.hidden = true; }, 380);
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+
+  // ---- top-bar entry ----
+  var btn = document.createElement("button");
+  btn.id = "runsBtn";
+  btn.className = "btn rc-btn";
+  btn.type = "button";
+  btn.setAttribute("aria-expanded", "false");
+  btn.setAttribute("aria-controls", "runs");
+  btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-5 9-6 13-2l3-3v10l-3-3c-4 4-10 3-13-2Z" fill="currentColor"/><circle cx="7" cy="11" r="1.2" fill="#0F141A"/></svg><span>Runs</span><b class="rc-dot" hidden></b>';
+  btn.addEventListener("click", function () { if (panel && !panel.hidden) close(); else open(); });
+  var bar = document.querySelector(".bar"), first = bar && bar.querySelector(".btn");
+  if (first) first.parentNode.insertBefore(btn, first);
+  else if (bar) bar.appendChild(btn);
+
+  var ready = fetch("./data/runs.json", { cache: "no-cache" }).then(function (r) {
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }).then(function (d) {
+    data = d;
+    var n = activeNow().length, dot = btn.querySelector(".rc-dot");
+    if (n) { dot.hidden = false; dot.textContent = n; btn.setAttribute("aria-label", "Run calendar, " + n + " runs in now"); }
+    document.dispatchEvent(new CustomEvent("salishruns:ready", { detail: { count: d.runs.length } }));
+    return d;
+  }).catch(function () { btn.disabled = true; btn.title = "Run calendar unavailable offline"; return null; });
+
+  window.SalishRuns = {
+    ready: ready,
+    activeNow: activeNow,
+    runs: function () { return data ? data.runs.slice() : []; },
+    colors: COLOR,
+    open: open,
+    close: close,
+    openRun: function (id) { open(); openRun(id); }
+  };
+})();

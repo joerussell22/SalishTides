@@ -64,12 +64,18 @@
       var v = valueAt(series, Date.parse(e.time_utc) + HOUR) || 0, ly = v > 0 ? mid + 17 : mid - 9;
       return '<circle cx="' + cx + '" cy="' + mid + '" r="5" class="slackdot"/><text x="' + cx + '" y="' + ly + '" class="slacklab" text-anchor="' + anc + '">' + esc(short(e.time_utc)) + "</text>";
     }).join("");
+    // Slack window: about an hour either side of each slack (see guide sources).
+    var wins = events.filter(function (e) { var t = Date.parse(e.time_utc); return e.type === "slack" && t >= t0 - HOUR && t <= t1 + HOUR; }).map(function (e) {
+      var t = Date.parse(e.time_utc), a = Math.max(x(t - HOUR), L), b = Math.min(x(t + HOUR), W - R);
+      return b > a ? '<rect x="' + a.toFixed(1) + '" y="' + T + '" width="' + (b - a).toFixed(1) + '" height="' + (H - T - B) + '" rx="6" class="slackwin"/>' : "";
+    }).join("");
     var nx = x(now).toFixed(1), nv = valueAt(series, now);
     return '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Current speed for the next 24 hours">' +
       '<defs><clipPath id="cf"><rect x="0" y="0" width="' + W + '" height="' + mid + '"/></clipPath><clipPath id="ce"><rect x="0" y="' + mid + '" width="' + W + '" height="' + H + '"/></clipPath>' +
       '<linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FA3E0" stop-opacity=".6"/><stop offset="1" stop-color="#4FA3E0" stop-opacity=".05"/></linearGradient>' +
       '<linearGradient id="ge" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E0A84F" stop-opacity=".6"/><stop offset="1" stop-color="#E0A84F" stop-opacity=".05"/></linearGradient></defs>' +
       '<text x="' + (W - R) + '" y="10" class="axis">FLOOD ▲</text><text x="' + (W - R) + '" y="' + (H - B - 2) + '" class="axis">EBB ▼</text>' +
+      wins +
       '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + mid + '" y2="' + mid + '" class="zero"/>' +
       '<path d="' + area + '" fill="url(#gf)" clip-path="url(#cf)"/><path d="' + area + '" fill="url(#ge)" clip-path="url(#ce)"/>' +
       '<path d="' + line + '" class="curve"/>' + dots +
@@ -126,6 +132,7 @@
     map.addLayer({ id: "sat", type: "raster", source: "sat", layout: { visibility: "none" } });
     map.addSource("chart", { type: "raster", tiles: [CHART], tileSize: 512, attribution: "NOAA Office of Coast Survey" });
     map.addLayer({ id: "chart", type: "raster", source: "chart", paint: { "raster-opacity": 0.9 } });
+    if (window.SalishDepth) window.SalishDepth.add(map); // depth.js: depth bands + 30 ft contours
   });
 
   // ---- layers panel ----
@@ -141,6 +148,7 @@
   document.querySelectorAll("input[data-layer]").forEach(function (c) {
     c.addEventListener("change", function () {
       var id = c.getAttribute("data-layer");
+      if (id === "bands") { if (window.SalishDepth) window.SalishDepth.setVisible(c.checked); return; }
       if (id === "chart") { if (map.getLayer("chart")) map.setLayoutProperty("chart", "visibility", c.checked ? "visible" : "none"); return; }
       markers[id].forEach(function (m) { m.getElement().style.display = c.checked ? "" : "none"; });
     });
@@ -154,6 +162,8 @@
     sheet.classList.add("dim");
     requestAnimationFrame(function () { requestAnimationFrame(function () { card.classList.add("open"); }); });
     card.querySelector(".x").addEventListener("click", closeCard);
+    if (window.SalishSpecies) window.SalishSpecies.render(card); // species.js: "How to fish here" tabs
+    if (lngLat) { var ll = maplibregl.LngLat.convert(lngLat); try { window.dispatchEvent(new CustomEvent("salish:card", { detail: { lat: ll.lat, lon: ll.lng, el: card } })); } catch (e) { /* old browser */ } } // weather.js
     if (lngLat) map.easeTo({ center: lngLat, zoom: Math.max(map.getZoom(), 10.5), offset: [0, -150], duration: 700 });
   }
   function closeCard() {
@@ -162,6 +172,9 @@
     setTimeout(function () { card.hidden = true; }, 260);
   }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !card.hidden) closeCard(); });
+  // Hooks for add-on scripts (places.js): the map, the shared card, and a ready event on map load.
+  window.SalishMap = map; window.SalishOpenCard = openCard; window.SalishCloseCard = closeCard;
+  map.on("load", function () { window.SalishReady = true; window.dispatchEvent(new Event("salish:ready")); });
 
   function currentState(st, now) {
     var ev = st.events, prev = null, nextSlack = null, nextPeak = null;
@@ -197,10 +210,17 @@
     var head = s.phase === "slack" ? "Slack water now" :
       (s.phase === "flood" ? "Flooding" : "Ebbing") + " toward " + compass(dir) + (speed != null ? " · " + Math.abs(speed).toFixed(1) + " kt" : "");
     var sub = s.nextSlack ? "Slack in " + inWords(Date.parse(s.nextSlack.time_utc) - now) + " · " + pt(s.nextSlack.time_utc) + ", " + s.nextSlack.label : "";
+    var win = "";
+    if (s.nextSlack) {
+      var ts = Date.parse(s.nextSlack.time_utc), inWin = Math.abs(ts - now) <= HOUR;
+      win = '<div class="slackbox' + (inWin ? " live" : "") + '"><b>' + (inWin ? "In the slack window now" : "Next slack window") + "</b>" +
+        "<span>" + esc(pt(ts - HOUR) + " – " + pt(ts + HOUR)) + "</span><small>About an hour either side of slack is the classic window, especially for bottomfish and halibut.</small></div>";
+    }
     var peak = s.nextPeak ? "Strongest next: " + s.nextPeak.speed_kt.toFixed(1) + " kt " + s.nextPeak.type + " at " + pt(s.nextPeak.time_utc) : "";
     return hero(st.lat, st.lon, s.phase, s.phase.toUpperCase(), st.spot) +
       '<div class="body"><div class="big">' + esc(head) + "</div>" + (sub ? '<div class="sub">' + esc(sub) + "</div>" : "") +
       (st.series_kt ? currentChart(st.series_kt, st.events, now) : "") +
+      win +
       '<div class="pills">' + s.upcoming.map(function (e) { return '<span class="pill2"><b>' + esc(pt(e.time_utc, true)) + "</b>" + esc(e.label) + "</span>"; }).join("") + "</div>" +
       (peak ? '<div class="sub">' + esc(peak) + "</div>" : "") +
       '<p class="src">NOAA prediction, ' + esc(st.station_name) + (st.depth_ft ? ", " + Math.round(st.depth_ft) + " ft" : "") + '. Picture: USGS imagery. <a href="https://tidesandcurrents.noaa.gov/noaacurrents/predictions?id=' + esc(id) + '" target="_blank" rel="noopener">Source</a></p></div>';
@@ -270,7 +290,12 @@
     getJSON("./data/predictions.json").then(function (pred) { addCurrents(pred); showTide(pred); })
       .catch(function () { document.getElementById("tideNow").textContent = "Unavailable right now"; });
   });
-  map.on("click", function () { if (!card.hidden) closeCard(); });
+  map.on("click", function (e) {
+    // Taps on add-on map layers (window.SalishTapLayers) open their own card; don't close it.
+    var tl = (window.SalishTapLayers || []).filter(function (l) { return map.getLayer(l); });
+    if (tl.length && map.queryRenderedFeatures(e.point, { layers: tl }).length) return;
+    if (!card.hidden) closeCard();
+  });
 
   if ("serviceWorker" in navigator) { navigator.serviceWorker.register("./sw.js").catch(function () {}); }
 })();
