@@ -38,6 +38,7 @@
     ".ld-status small{display:block;color:var(--muted);font-size:12px;margin-top:4px}.ld-status small a{color:inherit}",
     ".ld-status.closed{background:rgba(224,90,79,.14);border-color:rgba(224,90,79,.5)}.ld-status.closed b{color:#F08A80}",
     ".ld-status.caution{background:rgba(224,168,79,.12);border-color:rgba(224,168,79,.45)}.ld-status.caution b{color:var(--ebb)}",
+    ".ld-age{margin:10px 0 0;font-size:12px;line-height:1.35;color:var(--muted)}",
     ".ld-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}",
     ".ld-chip{font-size:12px;font-weight:650;padding:3px 10px;border-radius:999px;border:1px solid rgba(95,179,163,.5);color:var(--teal)}",
     ".ld-tide{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(79,163,224,.1);border-left:3px solid var(--flood);font-size:14px;line-height:1.35}",
@@ -85,6 +86,17 @@
   function placeCard(p, lng, lat) {
     var det = p.kind === "launch" ? detailFor(p.name, lat, lng) : null;
     if (det) return launchCard(p, det, lng, lat);
+    if (p.kind === "launch") {
+      var k0 = KINDS.launch;
+      var age0 = dataAgeText(DETAILS_META.generated_utc || p.as_of);
+      return hero(lat, lng, "launch", p.name) +
+        '<div class="body"><div class="big">Boat launch</div>' +
+        '<div class="ld-status caution" role="status"><b>CHECK BEFORE YOU GO</b>Launch status is unavailable from this copy, so it is not shown as open.' +
+        (age0 ? "<small>Data age: " + esc(age0) + "</small>" : "") + "</div>" +
+        '<p class="ld-age">Check WDFW and WA DOH before you leave.</p>' +
+        '<div class="pl-links"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=' + lat.toFixed(6) + "," + lng.toFixed(6) + '" target="_blank" rel="noopener">Directions</a></div>' +
+        '<p class="src">' + esc(k0.noun) + (p.as_of ? ", inventory read " + esc(p.as_of) : "") + ".</p></div>";
+    }
     var k = KINDS[p.kind];
     var big = k.noun + (p.ramp_lanes ? " · " + p.ramp_lanes + (p.ramp_lanes === "1" ? " ramp" : " ramps") : "");
     var sub = [p.marine_area ? "Marine Area " + p.marine_area + (AREA[p.marine_area] ? ", " + AREA[p.marine_area] : "") : "", p.owner || ""].filter(Boolean).join(" · ");
@@ -96,8 +108,14 @@
     var links = '<a class="go" href="https://www.google.com/maps/dir/?api=1&destination=' + lat.toFixed(6) + "," + lng.toFixed(6) + '" target="_blank" rel="noopener">Directions</a>' +
       (info ? '<a href="' + esc(info) + '" target="_blank" rel="noopener">More info</a>' : "") +
       '<a href="' + (wdfw ? WDFW_PAGE : ECY_PAGE) + '" target="_blank" rel="noopener">' + (wdfw ? "WDFW access sites" : "Ecology beach finder") + "</a>";
+    // Safety floor: never say a beach is open or safe for harvest from this inventory copy.
+    var beachSafe = p.kind === "beach"
+      ? '<p class="ld-age" role="status">Harvest status is not shown from this copy' + (p.as_of ? " (read " + esc(p.as_of) + ")" : "") +
+        ". Check WDFW and WA DOH before you leave.</p>"
+      : "";
     return hero(lat, lng, p.kind, p.name) +
       '<div class="body"><div class="big">' + esc(big) + "</div>" + (sub ? '<div class="sub">' + esc(sub) + "</div>" : "") +
+      beachSafe +
       '<div class="pl-facts">' + facts + "</div>" + '<div class="pl-links">' + links + "</div>" +
       '<p class="src">' + (wdfw ? "WDFW Water Access Sites" : "Washington State Department of Ecology, Coastal Atlas public access inventory") +
       (p.as_of ? ", read " + esc(p.as_of) : "") + ". Check posted rules and hours on site. Picture: USGS imagery." +
@@ -106,7 +124,25 @@
 
   // ---- Launch details (site/data/launch_details.json, scripts/build_launch_details.py) ----
   var DETAILS = {}; // name -> [record]
+  var DETAILS_META = { generated_utc: "", stale: false, missing: true };
+  var STALE_MS = 36 * 3600000;
+  function detailsAreStale(doc) {
+    if (!doc || !doc.launches) return true;
+    if (navigator.onLine === false || DETAILS_META.fromCache) return true;
+    var t = Date.parse(doc.generated_utc || "");
+    return !isFinite(t) || (Date.now() - t > STALE_MS);
+  }
+  function dataAgeText(iso) {
+    if (!iso) return "";
+    var t = Date.parse(iso);
+    if (!isFinite(t)) return String(iso);
+    return new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " PT";
+  }
   function indexDetails(doc) {
+    DETAILS = {};
+    DETAILS_META.generated_utc = (doc && doc.generated_utc) || "";
+    DETAILS_META.missing = !(doc && doc.launches);
+    DETAILS_META.stale = detailsAreStale(doc);
     var L = (doc && doc.launches) || {};
     Object.keys(L).forEach(function (id) { var d = L[id]; d.id = id; (DETAILS[d.name] = DETAILS[d.name] || []).push(d); });
   }
@@ -167,10 +203,23 @@
     var area = d.marine_area || p.marine_area;
     var sub = area ? "Marine Area " + area + (AREA[area] ? ", " + AREA[area] : "") : ""; // operator is in the facts list
     var h = "";
-    if (d.status === "closed" || d.status === "caution") {
-      h += '<div class="ld-status ' + d.status + '" role="status"><b>' + (d.status === "closed" ? "CLOSED" : "CHECK BEFORE YOU GO") + "</b>" + esc(d.say) +
-        (d.source ? "<small>" + link(d.source.url, d.source.title) + (d.as_of ? ", as of " + esc(d.as_of) : "") + "</small>" : "") + "</div>";
+    var stale = DETAILS_META.stale || DETAILS_META.missing;
+    var age = dataAgeText(d.as_of || DETAILS_META.generated_utc);
+    // Fail closed: a cached "open" never renders as open. Closures stay closed.
+    if (d.status === "closed") {
+      h += '<div class="ld-status closed" role="status"><b>CLOSED</b>' + esc(d.say || "Boat launch closed") +
+        (d.source ? "<small>" + link(d.source.url, d.source.title) + (age ? ", as of " + esc(age) : "") + "</small>" : (age ? "<small>as of " + esc(age) + "</small>" : "")) + "</div>";
+    } else if (d.status === "caution" || stale || d.status !== "closed") {
+      if (d.status === "caution") {
+        h += '<div class="ld-status caution" role="status"><b>CHECK BEFORE YOU GO</b>' + esc(d.say) +
+          (d.source ? "<small>" + link(d.source.url, d.source.title) + (age ? ", as of " + esc(age) : "") + "</small>" : (age ? "<small>as of " + esc(age) + "</small>" : "")) + "</div>";
+      } else if (stale) {
+        h += '<div class="ld-status caution" role="status"><b>CHECK BEFORE YOU GO</b>Launch status from this copy is not confirmed as open.' +
+          (age ? "<small>Data age: " + esc(age) + "</small>" : "") + "</div>";
+      }
     }
+    if (age) h += '<p class="ld-age">Launch notes as of ' + esc(age) + ". Check WDFW and WA DOH before you leave.</p>";
+    else h += '<p class="ld-age">Check WDFW and WA DOH before you leave.</p>';
     if (d.hand_carry_only) h += '<div class="ld-chips"><span class="ld-chip">Hand-carry only</span></div>';
     if (d.low_tide) {
       var lim = typeof d.low_tide_limit_ft === "number" ? d.low_tide_limit_ft : null, now = lim != null ? tideNowHTML(lim) : "";
@@ -232,12 +281,15 @@
 
   function setup(map, openCard) {
     if (map.getSource("pl-launch")) return;
-    var details = fetch("./data/launch_details.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    var details = fetch("./data/launch_details.json", { cache: "no-store" }).then(function (r) {
+      DETAILS_META.fromCache = r.headers.get("x-st-from-cache") === "1";
+      return r.ok ? r.json() : null;
+    }).catch(function () { return null; });
     Promise.all([fetch("./data/places.geojson", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }), details])
       .then(function (res) {
         var fc = res[0];
         indexDetails(res[1]);
-        fc.features.forEach(function (f) { // closed launches get the muted marker
+        fc.features.forEach(function (f) { // closed launches get the muted marker; stale "open" is never treated as open
           var c = f.geometry.coordinates, d = f.properties.kind === "launch" ? detailFor(f.properties.name, c[1], c[0]) : null;
           if (d && d.status === "closed") f.properties.closed = true;
         });
