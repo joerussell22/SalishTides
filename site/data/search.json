@@ -1,0 +1,92 @@
+{
+  "as_of": "2026-12-23",
+  "note": "Official regulation and access pages. Seasons and limits live on WDFW, not in this file.",
+  "links": [
+    {
+      "id": "crab",
+      "title": "Crab seasons and areas",
+      "queries": [
+        "crab",
+        "dungeness",
+        "dungeness crab",
+        "red rock crab",
+        "crabbing",
+        "red rock"
+      ],
+      "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/crab",
+      "sub": "WDFW crab seasons and areas · check current rules",
+      "source_url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/crab",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "crab-puget-sound",
+      "title": "Crabbing in Puget Sound",
+      "queries": [
+        "crab",
+        "dungeness",
+        "crabbing",
+        "puget sound crab"
+      ],
+      "url": "https://wdfw.wa.gov/fishing/basics/recreational-crabbing-puget-sound",
+      "sub": "WDFW Puget Sound recreational crabbing",
+      "source_url": "https://wdfw.wa.gov/fishing/basics/recreational-crabbing-puget-sound",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "crab-id",
+      "title": "Crab identification",
+      "queries": [
+        "crab",
+        "dungeness",
+        "red rock crab",
+        "crab identification"
+      ],
+      "url": "https://wdfw.wa.gov/fishing/basics/crab",
+      "sub": "WDFW crab identification",
+      "source_url": "https://wdfw.wa.gov/fishing/basics/crab",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "shellfish",
+      "title": "Shellfishing regulations",
+      "queries": [
+        "crab",
+        "shellfish",
+        "shellfishing",
+        "crabbing"
+      ],
+      "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations",
+      "sub": "WDFW shellfishing regulations",
+      "source_url": "https://wdfw.wa.gov/fishing/shellfishing-regulations",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "squid",
+      "title": "Catching and cooking squid",
+      "queries": [
+        "squid",
+        "squid jigging",
+        "market squid",
+        "jigging squid"
+      ],
+      "url": "https://wdfw.wa.gov/fishing/basics/squid",
+      "sub": "WDFW squid rules and public piers · check current rules",
+      "source_url": "https://wdfw.wa.gov/fishing/basics/squid",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "squid-piers",
+      "title": "Public fishing piers",
+      "queries": [
+        "squid",
+        "squid jigging",
+        "fishing pier",
+        "public fishing piers"
+      ],
+      "url": "https://wdfw.wa.gov/places-to-go/fishing-piers",
+      "sub": "WDFW public fishing piers",
+      "source_url": "https://wdfw.wa.gov/places-to-go/fishing-piers",
+      "as_of": "2026-12-23"
+    }
+  ]
+}
