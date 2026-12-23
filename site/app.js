@@ -189,7 +189,7 @@
   // each turn are the slack windows (SLACK_SRC); the next / current one is brighter and
   // matches the "Next slack window" box. The swing in ft sits mid-segment between turns.
   // Current is not plotted here; the card gives it as one text line under the chart.
-  var SLACK_SRC = "About an hour either side of the turn is the classic window, especially for bottomfish and halibut.";
+  var SLACK_SRC = "About an hour either side of the turn is the classic window for salmon and lingcod.";
   function turns(tide, from, to) {
     return (tide.events || []).filter(function (e) { var t = Date.parse(e.time_utc); return (e.type === "high" || e.type === "low") && t >= from && t <= to; });
   }
@@ -312,11 +312,12 @@
   // ---- tide swing size (Seattle prediction): range of each high↔low exchange ----
   // Small = bottom third of the next 7 days' exchanges, or under 4 ft; big = over 10 ft.
   // Angler guidance, not a NOAA product; the source line says so.
-  var SWING_SRC = "Small exchanges give a longer fishable window. Slack is the classic halibut window.";
+  var SWING_SRC = "Small exchanges give a longer fishable window. Concentrate on slack tides for halibut.";
   var SHEET_SOURCES = [
     { href: "https://tidesandcurrents.noaa.gov/", label: "NOAA CO-OPS tide and current predictions" },
     { href: "https://wdfw.wa.gov/fishing/regulations", label: "WDFW fishing regulations" },
     { href: "https://www.sportfishingbc.com/threads/halibut-fishing-help.98814/", label: "Halibut and small-swing notes" },
+    { href: "https://www.spokesman.com/stories/2007/apr/19/theres-hope-for-getting-a-halibut/", label: "Halibut slack-tide notes" },
     { href: "https://northwestfishingreports.com/Articles/Details/545", label: "Slack-window notes (Fakkema 2014)" },
     { href: "https://www.nwyachting.com/?p=27184", label: "Slack-window notes" }
   ];
@@ -326,7 +327,7 @@
       "</ul></details>";
   }
   function safetyHTML(list) {
-    return '<p class="fine">Planning only — not for navigation. <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener">Check WDFW rules ↗</a> · Sources ↗</p>' +
+    return '<p class="fine">Planning only — not for navigation. <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener">Check WDFW rules ↗</a> · <a href="#" class="src-open">Sources ↗</a></p>' +
       sourcesHTML(list || SHEET_SOURCES);
   }
   function exchanges(events) {
@@ -836,6 +837,7 @@
         { href: "https://tidesandcurrents.noaa.gov/", label: "NOAA tide predictions" },
         { href: "https://wdfw.wa.gov/fishing/regulations", label: "WDFW fishing regulations" },
         { href: "https://www.sportfishingbc.com/threads/halibut-fishing-help.98814/", label: "Halibut and small-swing notes" },
+        { href: "https://www.spokesman.com/stories/2007/apr/19/theres-hope-for-getting-a-halibut/", label: "Halibut slack-tide notes" },
         { href: "https://northwestfishingreports.com/Articles/Details/545", label: "Slack-window notes (Fakkema 2014)" },
         { href: "https://www.nwyachting.com/?p=27184", label: "Slack-window notes" }
       ]) + "</div>";
@@ -1008,7 +1010,7 @@
     var st = homeSt || (nearestCurrent(c.lat, c.lng) || {}).st;
     var t = st ? nearestTide(st.lat, st.lon) : (pred.tides || {})["9447130"], out = document.getElementById("tideNow");
     var lab = document.getElementById("tideLab");
-    if (lab) lab.textContent = "Tide";
+    if (lab) lab.textContent = t && t.name ? "Tide · " + t.name : "Tide";
     if (!t || t.status !== "ok") { out.textContent = "Unavailable right now"; return; }
     var now = NOW(), next = t.events.filter(function (e) { return Date.parse(e.time_utc) > now; })[0];
     if (!inRange(t.events, now, t.series_ft)) { out.textContent = "No prediction loaded for this day"; document.getElementById("tideChart").innerHTML = ""; return; }
@@ -1094,5 +1096,12 @@
 
   var srcLink = document.getElementById("sheetSrcLink"), srcBox = document.getElementById("sheetSources");
   if (srcLink && srcBox) srcLink.addEventListener("click", function (e) { e.preventDefault(); srcBox.open = true; srcBox.scrollIntoView({ block: "nearest" }); });
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a.src-open");
+    if (!a) return;
+    e.preventDefault();
+    var box = a.parentNode && a.parentNode.nextElementSibling;
+    if (box && box.classList.contains("srcbox")) { box.open = true; box.scrollIntoView({ block: "nearest" }); }
+  });
   if ("serviceWorker" in navigator) { navigator.serviceWorker.register("./sw.js").catch(function () {}); }
 })();
