@@ -1,0 +1,215 @@
+{
+ "lake": "seep-lakes",
+ "name": "Seep Lakes (south of Potholes Reservoir)",
+ "species_present": [
+  "largemouth bass",
+  "bluegill",
+  "yellow perch",
+  "pumpkinseed",
+  "rainbow trout",
+  "walleye",
+  "black crappie"
+ ],
+ "facts": {
+  "counties": "Grant, Adams",
+  "note": "Chain of seepage lakes below O'Sullivan Dam, in Columbia Basin Wildlife Area; each lake is a separate water."
+ },
+ "water_level_gauge": {
+  "station_id": null,
+  "note": "No official elevation gauge for the individual Seep Lakes."
+ },
+ "spots": [
+  {
+   "lake": "seep-lakes",
+   "name": "Upper Goose Lake",
+   "type": "boat-launch",
+   "lat": 46.94129,
+   "lon": -119.27251,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "access": "Concrete ramp. WDFW site (Discover Pass/WDFW Vehicle Access Pass).",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "seep-lakes",
+   "name": "Lower Goose Lake",
+   "type": "boat-launch",
+   "lat": 46.92419,
+   "lon": -119.29503,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "access": "Unimproved ramp. WDFW site (Discover Pass/WDFW Vehicle Access Pass).",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "seep-lakes",
+   "name": "Blythe",
+   "type": "boat-launch",
+   "lat": 46.96975,
+   "lon": -119.33437,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "access": "Concrete ramp; restrooms. WDFW site (Discover Pass/WDFW Vehicle Access Pass).",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "seep-lakes",
+   "name": "Corral Lake",
+   "type": "boat-launch",
+   "lat": 46.96925,
+   "lon": -119.31113,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "access": "Gravel ramp. WDFW site (Discover Pass/WDFW Vehicle Access Pass).",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "seep-lakes",
+   "name": "Long Lake",
+   "type": "boat-launch",
+   "lat": 46.92846,
+   "lon": -119.19712,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "access": "Unimproved ramp. WDFW site (Discover Pass/WDFW Vehicle Access Pass).",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "seep-lakes",
+   "name": "Windmill-Canal-Heart Lakes",
+   "type": "boat-launch",
+   "lat": 46.93071,
+   "lon": -119.18119,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "access": "3 concrete ramps; restrooms. WDFW site (Discover Pass/WDFW Vehicle Access Pass).",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "seep-lakes",
+   "name": "Lyle Lake",
+   "type": "shore",
+   "lat": 46.8954,
+   "lon": -119.20315,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "access": "No ramp; restroom (Adams Co.). WDFW site (Discover Pass/WDFW Vehicle Access Pass).",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "seep-lakes",
+   "name": "Soda Lake dike",
+   "type": "shore",
+   "lat": 46.95588,
+   "lon": -119.23966,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "400+ m shore along lake and dike.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "intel": [
+  {
+   "text": "Hutchinson/Shiner: 83 ac, mean 11.5 ft; fall 2013 survey led by largemouth, then bluegill.",
+   "who": "WDFW Region 2 warmwater team",
+   "year": "2021",
+   "source_url": "https://wdfw.wa.gov/sites/default/files/2021-05/region_2_warmwater_fishing_opportunities_for_2021.pdf"
+  },
+  {
+   "text": "Lower Goose: 50 ac, mean 25 ft; spring 2013 mostly yellow perch, bluegill, pumpkinseed.",
+   "who": "WDFW Region 2 warmwater team",
+   "year": "2021",
+   "source_url": "https://wdfw.wa.gov/sites/default/files/2021-05/region_2_warmwater_fishing_opportunities_for_2021.pdf"
+  },
+  {
+   "text": "Upper Goose: 130.5 ac, mean 46 ft; fall 2015 mostly perch <9 in; trout fishing good.",
+   "who": "WDFW Region 2 warmwater team",
+   "year": "2021",
+   "source_url": "https://wdfw.wa.gov/sites/default/files/2021-05/region_2_warmwater_fishing_opportunities_for_2021.pdf"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Bass shallow or suspended right at drop-offs pre-spawn",
+   "species": "largemouth bass",
+   "method": "Plastics along breaks",
+   "months": [
+    "May"
+   ],
+   "mentions": 1,
+   "distinct_authors": 1,
+   "first_seen": "2010-05-16",
+   "last_seen": "2010-05-16",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/21486"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Bank trout at Lower Hampton with small spinner",
+   "species": "rainbow trout",
+   "method": "Cast Blue Fox from shore",
+   "months": [
+    "Apr"
+   ],
+   "mentions": 1,
+   "distinct_authors": 1,
+   "first_seen": "2010-04-08",
+   "last_seen": "2010-04-08",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/20732"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Lyle and Herman get weed-choked by July; bank fishing near impossible",
+   "species": "—",
+   "method": "Bring a boat/float tube",
+   "months": [
+    "Jul"
+   ],
+   "mentions": 1,
+   "distinct_authors": 1,
+   "first_seen": "2007-07-11",
+   "last_seen": "2007-07-11",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/12422"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  }
+ ],
+ "notes": [
+  "Each Seep Lake is its own water; split per lake before mapping lake-by-lake.",
+  "Hutchinson/Shiner WDFW access not returned by the Adams County WAS query.",
+  "Seasons and limits: see https://wdfw.wa.gov/fishing/regulations."
+ ],
+ "sources": [
+  "https://wdfw.wa.gov/sites/default/files/2021-05/region_2_warmwater_fishing_opportunities_for_2021.pdf",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7775"
+ ],
+ "gaps": [
+  "Only 33 NWFR posts under 'Seeps Lakes', mostly 2007–2013 and not lake-specific; leads are thin.",
+  "No per-lake WDFW pages read."
+ ]
+}

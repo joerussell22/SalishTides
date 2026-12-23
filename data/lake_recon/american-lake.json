@@ -1,0 +1,218 @@
+{
+ "lake": "american-lake",
+ "name": "American Lake",
+ "county": "Pierce",
+ "acres": 1091.3,
+ "center": [
+  47.13287,
+  -122.562286
+ ],
+ "species_present": [
+  "Kokanee",
+  "Rainbow trout (stocked)",
+  "Coastal cutthroat trout",
+  "Largemouth bass",
+  "Smallmouth bass",
+  "Yellow perch",
+  "Rock bass",
+  "Brown bullhead",
+  "Pumpkinseed"
+ ],
+ "spots": [
+  {
+   "name": "WDFW American Lake boat launch",
+   "type": "boat-launch",
+   "lat": 47.12201,
+   "lon": -122.56793,
+   "access": "Two-lane concrete plank ramp, vault toilets, kiosk; open year-round. Off Portland Ave SW per WDFW 2010.",
+   "species": [],
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "checked_on": "2026-12-23",
+   "wdfw_site_id": 244,
+   "also_source": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/american-lake"
+  },
+  {
+   "name": "WDFW launch shore-fishing area",
+   "type": "shore",
+   "lat": 47.12246,
+   "lon": -122.56831,
+   "access": "400+ ft of shore fishing at the launch.",
+   "species": [],
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23",
+   "wdfw_site_id": 10009
+  },
+  {
+   "name": "Public docks (WDFW shore site 10010)",
+   "type": "pier/dock",
+   "lat": 47.14053,
+   "lon": -122.56112,
+   "access": "Public docks, 300+ ft of shore fishing. Park name not given in source.",
+   "species": [],
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23",
+   "wdfw_site_id": 10010
+  },
+  {
+   "name": "American Lake Park (Lakewood) boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "9222 Veterans Dr SW, north shore; $15/launch (card only).",
+   "species": [],
+   "source_url": "https://cityoflakewood.us/american-lake-park",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Northern basin deep water (80-90 ft)",
+   "type": "boat-area",
+   "lat": 47.13483,
+   "lon": -122.55651,
+   "access": "Inside the WDFW 80 ft contour, just outside the 90 ft contours (WDFW bathymetry layer 19).",
+   "species": [
+    "Kokanee"
+   ],
+   "method_hint": "kokanee usually 40-50 feet deep",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/19",
+   "checked_on": "2026-12-23",
+   "also_source": "https://wdfw.wa.gov/sites/default/files/publications/00348/wdfw00348.pdf"
+  },
+  {
+   "name": "Southern basin shallows",
+   "type": "boat-area",
+   "coords_needed": true,
+   "access": "Shallow southern basin (31 ha, 12 m max).",
+   "species": [
+    "Largemouth bass"
+   ],
+   "source_url": "https://wdfw.wa.gov/sites/default/files/publications/00348/wdfw00348.pdf",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "notes": [
+  "Two basins: shallow south (12 m max) and deep north (27 m); kokanee only caught in north basin, largemouth mostly south (1997 survey).",
+  "Shoreline = moderate-to-steep gravel slopes; plants cover ≤10% of littoral; bottom water oxygen-poor.",
+  "Two-pole allowed; chumming permitted.",
+  "Two county parks offer bank fishing (WDFW; names not given)."
+ ],
+ "intel": [
+  {
+   "text": "Kokanee usually 40–50 ft on 'flashy lures with bait on the hook.'",
+   "who": "WDFW Fishing Prospects",
+   "year": 2010,
+   "source_url": "https://wdfw.wa.gov/sites/default/files/publications/00958/wdfw00958.pdf"
+  },
+  {
+   "text": "Kokanee caught only in northern basin; largemouth mainly southern basin.",
+   "who": "Mueller & Downen, WDFW",
+   "year": 1999,
+   "source_url": "https://wdfw.wa.gov/sites/default/files/publications/00348/wdfw00348.pdf"
+  },
+  {
+   "text": "Prime warmwater nursery habitat limited to a few shallow embayments.",
+   "who": "Mueller & Downen, WDFW",
+   "year": 1999,
+   "source_url": "https://wdfw.wa.gov/sites/default/files/publications/00348/wdfw00348.pdf"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Summer kokanee 35–45 ft on downrigger at 1.2–1.4 mph, near the VA hospital shoreline",
+   "species": "Kokanee",
+   "method": "dodger + moon-jelly/dark hoochie, corn",
+   "months": "Jun–Sep",
+   "mentions": 5,
+   "distinct_authors": 1,
+   "first_seen": "9/11/2023",
+   "last_seen": "8/20/2025",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/62012",
+    "https://www.northwestfishingreports.com/Reports/Details/62003",
+    "https://www.northwestfishingreports.com/Reports/Details/61985",
+    "https://www.northwestfishingreports.com/Reports/Details/61979",
+    "https://www.northwestfishingreports.com/Reports/Details/61713"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/sites/default/files/publications/00958/wdfw00958.pdf",
+   "status": "angler-reported, corroborated"
+  },
+  {
+   "lead": "Kokanee bite done by ~9 am in summer",
+   "species": "Kokanee",
+   "method": "early start",
+   "months": "Jul–Sep",
+   "mentions": 3,
+   "distinct_authors": 1,
+   "first_seen": "9/5/2023",
+   "last_seen": "8/20/2025",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/62012",
+    "https://www.northwestfishingreports.com/Reports/Details/61985",
+    "https://www.northwestfishingreports.com/Reports/Details/61705"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Fall/winter perch on bottom 29–47 ft; humps topping at 15–35 ft",
+   "species": "Yellow perch",
+   "method": "drop-shot, two hooks, nightcrawler pieces",
+   "months": "Oct–Jan",
+   "mentions": 4,
+   "distinct_authors": 1,
+   "first_seen": "10/15/2022",
+   "last_seen": "10/24/2026",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/62057",
+    "https://www.northwestfishingreports.com/Reports/Details/61911",
+    "https://www.northwestfishingreports.com/Reports/Details/61315",
+    "https://www.northwestfishingreports.com/Reports/Details/62034"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/american-lake",
+   "status": "angler-reported, corroborated"
+  },
+  {
+   "lead": "Spring trout troll toward Silcox Island in 40–60 ft",
+   "species": "Rainbow trout",
+   "method": "pop-gear/floating minnow 80–100 ft back",
+   "months": "Mar",
+   "mentions": 1,
+   "distinct_authors": 1,
+   "first_seen": "3/23/2023",
+   "last_seen": "3/23/2023",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61429"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Spring trout high in column: spoon behind flasher 10–20 ft",
+   "species": "Rainbow trout",
+   "method": "flasher + spoon",
+   "months": "Mar–Apr",
+   "mentions": 1,
+   "distinct_authors": 1,
+   "first_seen": "3/29/2026",
+   "last_seen": "3/29/2026",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/62036"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  }
+ ],
+ "sources": [
+  "https://wdfw.wa.gov/fishing/locations/lowland-lakes/american-lake",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/19",
+  "https://wdfw.wa.gov/sites/default/files/publications/00348/wdfw00348.pdf",
+  "https://wdfw.wa.gov/sites/default/files/publications/00958/wdfw00958.pdf",
+  "https://cityoflakewood.us/american-lake-park",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7683"
+ ],
+ "gaps": [
+  "American Lake Park launch and Harry Todd Park have no coordinates from an official GIS here.",
+  "Kokanee and perch leads each rest on one main poster.",
+  "'Hospital' = VA American Lake campus shoreline per angler; not mapped."
+ ]
+}

@@ -1,0 +1,265 @@
+{
+ "lake": "rufus-woods-lake",
+ "name": "Rufus Woods Lake",
+ "species_present": [
+  "rainbow trout (incl. triploid net-pen escapees)",
+  "kokanee",
+  "walleye",
+  "smallmouth bass",
+  "yellow perch",
+  "brown trout",
+  "common carp"
+ ],
+ "facts": {
+  "acres": 8022.5,
+  "elevation_ft": 950,
+  "counties": "Okanogan, Douglas",
+  "center": [
+   48.115698,
+   -119.294834
+  ],
+  "dam": "Chief Joseph Dam (USACE), Grand Coulee Dam upstream"
+ },
+ "water_level_gauge": {
+  "agency": "USACE Northwestern Division (Seattle District)",
+  "station_id": "CHJ",
+  "name": "Chief Joseph Dam and Rufus Woods Lake",
+  "parameter": "CHJ.Elev-Forebay.Inst.1Hour.0.CBT-REV",
+  "url": "https://www.nwd-wc.usace.army.mil/dd/common/projects/www/chj.html",
+  "data_url": "https://www.nwd-wc.usace.army.mil/dd/nwdp/project_hourly/webexec/rep?r=chj&ago=0",
+  "checked_on": "2026-12-23",
+  "note": "Provisional hourly forebay elevation and flows."
+ },
+ "tribal": {
+  "note": "North/east shore lies within the Colville Reservation. Permit and access rules: official links only.",
+  "official_links": [
+   "https://www.colvilletribes.com/lake-rufus-woods",
+   "https://www.colvilletribes.com/s/04-Purchase-Reservation-Permits-Passes.pdf",
+   "https://wdfw.wa.gov/fishing/locations/lowland-lakes/rufus-woods-lake"
+  ]
+ },
+ "spots": [
+  {
+   "lake": "rufus-woods-lake",
+   "name": "Bridgeport State Park",
+   "type": "boat-launch",
+   "lat": 48.00307,
+   "lon": -119.6258,
+   "coord_source": "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2 (Lat_Entrance/Long_Entrance)",
+   "access": "State park with camping and boat launch on Rufus Woods (WDFW). Coordinate is park entrance.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://parks.wa.gov/find-parks/state-parks/bridgeport-state-park",
+   "checked_on": "2026-12-23",
+   "also_source": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/rufus-woods-lake"
+  },
+  {
+   "lake": "rufus-woods-lake",
+   "name": "USACE boat launch above Chief Joseph Dam",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Corps-managed launch (WDFW lists an Army Corps launch). Corps status list shows Rocky Flats/Willow Flats with courtesy docks; which one is the launch is not stated.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G373462",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "rufus-woods-lake",
+   "name": "Colville-side access points (incl. Seaton's Grove)",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "On the Colville Reservation side; tribal rules apply — see official tribal link.",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://www.colvilletribes.com/lake-rufus-woods",
+   "checked_on": "2026-12-23",
+   "tribal_land": true
+  }
+ ],
+ "intel": [
+  {
+   "text": "Permit requirements differ by shore and area; see WDFW and Colville Tribes links.",
+   "who": "WDFW lake page",
+   "year": "n.d. (read 2026)",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/rufus-woods-lake"
+  },
+  {
+   "text": "June 2011 net-pen breach released ~117,500 triploid rainbows (many 4–5 lb).",
+   "who": "WDFW news release (archived)",
+   "year": "2011",
+   "source_url": "https://wdfw.wa.gov/newsroom/news-release/fishing-runaway-triploid-trout-open-below-chief-joseph-dam"
+  },
+  {
+   "text": "Grand Coulee Dam to SR-155 bridge reopened to fishing in 2014 (closed since 2001).",
+   "who": "WDFW emergency rule",
+   "year": "2014",
+   "source_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/closed-section-rufus-woods-lake-will-open-anglers-2014-04"
+  },
+  {
+   "text": "Shore access mainly on the Colville side; a few state-side spots just above the dam.",
+   "who": "WDFW lake page",
+   "year": "n.d. (read 2026)",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/rufus-woods-lake"
+  },
+  {
+   "text": "Pool: full 956 ft, minimum 930 ft (NGVD29); run-of-river.",
+   "who": "USACE Northwestern Division",
+   "year": "2026",
+   "source_url": "https://www.nwd-wc.usace.army.mil/dd/common/projects/www/chj.html"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Triploids hold just downstream of the net pens; drift with current",
+   "species": "rainbow trout (triploid)",
+   "method": "1/16-oz black marabou jig",
+   "months": [
+    "Nov",
+    "Dec",
+    "Feb",
+    "Mar"
+   ],
+   "mentions": 8,
+   "distinct_authors": 5,
+   "first_seen": "2012-10-22",
+   "last_seen": "2017-04-17",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/35559",
+    "https://www.northwestfishingreports.com/Reports/Details/35207",
+    "https://www.northwestfishingreports.com/Reports/Details/32726",
+    "https://www.northwestfishingreports.com/Reports/Details/32852",
+    "https://www.northwestfishingreports.com/Reports/Details/30332",
+    "https://www.northwestfishingreports.com/Reports/Details/30311",
+    "https://www.northwestfishingreports.com/Reports/Details/30660",
+    "https://www.northwestfishingreports.com/Reports/Details/39118"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Net-pen sites change over time; anglers reported lower pens closed in 2014."
+  },
+  {
+   "lead": "Lower lake: troll Okanogan side, state park to Pump #1",
+   "species": "rainbow trout (triploid)",
+   "method": "Downrigger ~15–20 ft; Needlefish spoons",
+   "months": [
+    "Dec",
+    "Jan"
+   ],
+   "mentions": 5,
+   "distinct_authors": 3,
+   "first_seen": "2014-01-02",
+   "last_seen": "2015-09-30",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/32866",
+    "https://www.northwestfishingreports.com/Reports/Details/32935",
+    "https://www.northwestfishingreports.com/Reports/Details/35147",
+    "https://www.northwestfishingreports.com/Reports/Details/32870",
+    "https://www.northwestfishingreports.com/Reports/Details/37000"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Weed beds close to shore between pumps 1 and 4",
+   "species": "rainbow trout (triploid)",
+   "method": "Troll woolly-bugger fly; pitch black jigs/gold spoons",
+   "months": [
+    "Oct",
+    "Nov"
+   ],
+   "mentions": 4,
+   "distinct_authors": 1,
+   "first_seen": "2012-11-08",
+   "last_seen": "2012-11-23",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/30378",
+    "https://www.northwestfishingreports.com/Reports/Details/30380",
+    "https://www.northwestfishingreports.com/Reports/Details/30362",
+    "https://www.northwestfishingreports.com/Reports/Details/30398"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "No current from the dams = slow bite; check flows first",
+   "species": "rainbow trout",
+   "method": "Watch dam ops",
+   "months": [
+    "Nov",
+    "Dec"
+   ],
+   "mentions": 4,
+   "distinct_authors": 3,
+   "first_seen": "2013-12-22",
+   "last_seen": "2019-09-28",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/57836",
+    "https://www.northwestfishingreports.com/Reports/Details/32826",
+    "https://www.northwestfishingreports.com/Reports/Details/32870",
+    "https://www.northwestfishingreports.com/Reports/Details/59092"
+   ],
+   "corroborated_by": "https://www.nwd-wc.usace.army.mil/dd/common/projects/www/chj.html",
+   "status": "corroborated",
+   "note": "USACE hourly forebay/flow data back the variable level/flow only."
+  },
+  {
+   "lead": "Spring walleye from Seaton's Grove toward net pen #1",
+   "species": "walleye",
+   "method": "Jig + worm, or bottom bouncer slow-death",
+   "months": [
+    "Apr",
+    "May"
+   ],
+   "mentions": 3,
+   "distinct_authors": 2,
+   "first_seen": "2017-04-21",
+   "last_seen": "2017-05-10",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/54159",
+    "https://www.northwestfishingreports.com/Reports/Details/39135",
+    "https://www.northwestfishingreports.com/Reports/Details/39132"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Colville-side launch; see tribal link."
+  },
+  {
+   "lead": "Kokanee 21–25 ft down in winter",
+   "species": "kokanee",
+   "method": "Downrigger",
+   "months": [
+    "Oct",
+    "Jan"
+   ],
+   "mentions": 2,
+   "distinct_authors": 2,
+   "first_seen": "2015-10-15",
+   "last_seen": "2016-01-03",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/37194",
+    "https://www.northwestfishingreports.com/Reports/Details/37037"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  }
+ ],
+ "notes": [
+  "WDFW 'Bridgeport Bar' access is on the Columbia below Chief Joseph Dam (other water); excluded.",
+  "Seasons and limits: see https://wdfw.wa.gov/fishing/regulations and https://wdfw.wa.gov/fishing/regulations/emergency-rules (not stated)."
+ ],
+ "sources": [
+  "https://wdfw.wa.gov/fishing/locations/lowland-lakes/rufus-woods-lake",
+  "https://www.nwd-wc.usace.army.mil/dd/common/projects/www/chj.html",
+  "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G373462",
+  "https://www.colvilletribes.com/lake-rufus-woods",
+  "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2 (Lat_Entrance/Long_Entrance)",
+  "https://parks.wa.gov/find-parks/state-parks/bridgeport-state-park",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7511"
+ ],
+ "gaps": [
+  "No WDFW Water Access or Shore Fishing sites on Rufus Woods itself.",
+  "USACE launch and Colville-side launches lack official coordinates.",
+  "Current net-pen locations not in any official dataset; leads may be stale (most 2012–2017)."
+ ]
+}

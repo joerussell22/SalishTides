@@ -1,0 +1,279 @@
+{
+ "lake": "the-dalles-pool",
+ "name": "The Dalles Pool (Lake Celilo)",
+ "species_present": [
+  "white sturgeon",
+  "fall Chinook salmon",
+  "spring Chinook salmon",
+  "steelhead",
+  "coho salmon",
+  "American shad",
+  "walleye",
+  "smallmouth bass"
+ ],
+ "facts": {
+  "dam": "The Dalles Dam (USACE)",
+  "crc_code": "529 (The Dalles Dam to John Day Dam)",
+  "crc_source": "https://www.eregulations.com/washington/fishing/catch-record-cards-codes",
+  "usace_project": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G204400",
+  "reg_links": [
+   {
+    "label": "WDFW emergency fishing rules (current seasons, closures)",
+    "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+   },
+   {
+    "label": "Washington Sport Fishing Rules (WDFW pamphlet, eRegulations)",
+    "url": "https://www.eregulations.com/washington/fishing/"
+   },
+   {
+    "label": "WDFW Columbia River white sturgeon page (pool guidelines, retention days)",
+    "url": "https://wdfw.wa.gov/fishing/reports/creel/sturgeon"
+   },
+   {
+    "label": "WDFW white sturgeon species page",
+    "url": "https://wdfw.wa.gov/species-habitats/species/acipenser-transmontanus"
+   },
+   {
+    "label": "Sturgeon rules incl. slot, sanctuaries, dam closures, barbless, handling oversize: see pamphlet Columbia River section",
+    "url": "https://www.eregulations.com/washington/fishing/columbia-river"
+   }
+  ]
+ },
+ "dam_count_station": [
+  {
+   "dart": "TDA",
+   "name": "The Dalles Dam",
+   "role": "fish entering pool",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  },
+  {
+   "dart": "JDA",
+   "name": "John Day Dam",
+   "role": "upper end",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  }
+ ],
+ "spots": [
+  {
+   "lake": "the-dalles-pool",
+   "name": "Maryhill State Park",
+   "type": "boat-launch",
+   "lat": 45.68224,
+   "lon": -120.8347,
+   "coord_source": "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2 (Lat_Entrance/Long_Entrance)",
+   "access": "Corps Lakes lists ramp, courtesy dock, fishing docks, cleaning station. Coord = park entrance.",
+   "species": [
+    "Chinook salmon"
+   ],
+   "state": "WA",
+   "source_url": "https://parks.wa.gov/find-parks/state-parks/maryhill-state-park",
+   "checked_on": "2026-12-23",
+   "species_source": "https://www.northwestfishingreports.com/Reports/Details/52857"
+  },
+  {
+   "lake": "the-dalles-pool",
+   "name": "Columbia Hills State Park",
+   "type": "boat-launch",
+   "lat": 45.64902,
+   "lon": -121.1239,
+   "coord_source": "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2 (Lat_Entrance/Long_Entrance)",
+   "access": "Corps Lakes lists ramp; fish-cleaning station. Coord = park entrance. Horsethief Lake inside the park is a separate water.",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://parks.wa.gov/find-parks/state-parks/columbia-hills-historical-state-park",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "the-dalles-pool",
+   "name": "Avery Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G204400",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "the-dalles-pool",
+   "name": "The Dalles North Shore",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks; near dam: check closures",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G204400",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "the-dalles-pool",
+   "name": "Celilo Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "OR",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G204400",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "the-dalles-pool",
+   "name": "Heritage Landing",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Managed by others; Corps Lakes lists: courtesy dock, fishing docks; Deschutes River mouth",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "OR",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G204400",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "the-dalles-pool",
+   "name": "Giles French Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks; below John Day Dam, Rufus (listed under John Day project)",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "OR",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G208480",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "intel": [
+  {
+   "text": "2026 guideline 275 sturgeon; ~228 kept over 4 retention days in Feb-Mar, then closed.",
+   "who": "WDFW Columbia River white sturgeon page",
+   "year": "2026",
+   "source_url": "https://wdfw.wa.gov/fishing/reports/creel/sturgeon"
+  },
+  {
+   "text": "Mar 2026: extra retention day added because catch projections showed room under the guideline.",
+   "who": "WDFW emergency rule WSR 26-06-053",
+   "year": "2026",
+   "source_url": "https://lawfilesext.leg.wa.gov/law/wsr/2026/06/26-06-053.htm"
+  },
+  {
+   "text": "Since 2026, Bonneville and The Dalles retention is closed by default; limited winter days considered when effort is low.",
+   "who": "2026 Sturgeon Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20Sturgeon%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "2025: opening-day harvest high; season total 260 fish (95% of guideline).",
+   "who": "2026 Sturgeon Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20Sturgeon%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "2025 Age-0 sturgeon index in The Dalles low, like Bonneville (lowest since 2015).",
+   "who": "2026 Sturgeon Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20Sturgeon%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "2025 Deschutes River fall Chinook return 31,036 adults, 232% of 10-yr average.",
+   "who": "OR/WA 2026 Fall Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Fall kings off the Deschutes mouth; Super Baits behind 11-in flashers",
+   "species": "fall Chinook salmon",
+   "method": "Trolling off the mouth",
+   "months": [
+    "Aug-Oct"
+   ],
+   "mentions": 6,
+   "distinct_authors": 1,
+   "first_seen": "2013-09-18",
+   "last_seen": "2018-09-16",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/57424",
+    "https://www.northwestfishingreports.com/Reports/Details/53463",
+    "https://www.northwestfishingreports.com/Reports/Details/53102",
+    "https://www.northwestfishingreports.com/Reports/Details/52867",
+    "https://www.northwestfishingreports.com/Reports/Details/52854",
+    "https://www.northwestfishingreports.com/Reports/Details/52622"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "One angler's annual trip reports (6 years)."
+  },
+  {
+   "lead": "Anchor off Maryhill with Flatfish, or hover-fish eggs at river mouths",
+   "species": "fall Chinook salmon",
+   "method": "Anchored plugs; hover-fishing eggs",
+   "months": [
+    "Sep"
+   ],
+   "mentions": 11,
+   "distinct_authors": 3,
+   "first_seen": "2011-09-24",
+   "last_seen": "2021-10-23",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/60857",
+    "https://www.northwestfishingreports.com/Reports/Details/60105",
+    "https://www.northwestfishingreports.com/Reports/Details/60064",
+    "https://www.northwestfishingreports.com/Reports/Details/53461",
+    "https://www.northwestfishingreports.com/Reports/Details/53103",
+    "https://www.northwestfishingreports.com/Reports/Details/52857",
+    "https://www.northwestfishingreports.com/Reports/Details/52627",
+    "https://www.northwestfishingreports.com/Reports/Details/52625"
+   ],
+   "corroborated_by": "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2 (Lat_Entrance/Long_Entrance)",
+   "status": "corroborated"
+  },
+  {
+   "lead": "Spring Chinook below John Day Dam; K-14 Kwikfish (wrapped) best",
+   "species": "spring Chinook salmon",
+   "method": "Anchor/troll wrapped Kwikfish",
+   "months": [
+    "Apr-May"
+   ],
+   "mentions": 11,
+   "distinct_authors": 6,
+   "first_seen": "2009-06-17",
+   "last_seen": "2018-09-28",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/57517",
+    "https://www.northwestfishingreports.com/Reports/Details/54415",
+    "https://www.northwestfishingreports.com/Reports/Details/53603",
+    "https://www.northwestfishingreports.com/Reports/Details/53334",
+    "https://www.northwestfishingreports.com/Reports/Details/53332",
+    "https://www.northwestfishingreports.com/Reports/Details/53331",
+    "https://www.northwestfishingreports.com/Reports/Details/53328",
+    "https://www.northwestfishingreports.com/Reports/Details/53327"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Dam boat-restricted zone applies."
+  }
+ ],
+ "notes": [
+  "Most The Dalles Pool reports come from guides; check ads vs. reports."
+ ],
+ "sources": [
+  "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2 (Lat_Entrance/Long_Entrance)",
+  "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G204400",
+  "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G208480",
+  "https://wdfw.wa.gov/fishing/reports/creel/sturgeon",
+  "https://lawfilesext.leg.wa.gov/law/wsr/2026/06/26-06-053.htm",
+  "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20Sturgeon%20Joint%20Staff%20Report.pdf",
+  "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+  "https://www.eregulations.com/washington/fishing/catch-record-cards-codes"
+ ],
+ "gaps": [
+  "WDFW WAS/Shore layers: only Horsethief Lake (separate water) in bbox; excluded.",
+  "Spearfish Park and Rufus Landing listed by Corps but have no fishing amenities; omitted."
+ ]
+}

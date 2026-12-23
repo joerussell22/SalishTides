@@ -1,0 +1,156 @@
+{
+ "lake": "lake-cushman",
+ "name": "Lake Cushman",
+ "county": "Mason",
+ "acres": 4014.6,
+ "center": [
+  47.487901,
+  -123.2669
+ ],
+ "species_present": [
+  "Coastal cutthroat trout",
+  "Kokanee",
+  "Bull trout/Dolly Varden (no take)",
+  "Landlocked chinook (no salmon fishing)"
+ ],
+ "spots": [
+  {
+   "name": "Skokomish Park at Lake Cushman boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Boat launch maintained by Tacoma Power; park run by Skokomish Tribe. Launches unusable below 720 ft pool (outside Memorial–Labor Day).",
+   "species": [],
+   "source_url": "https://www.mytpu.org/wp-content/uploads/5579A_TP_CushmanArea_Map_1125-OUT-2.pdf",
+   "checked_on": "2026-12-23",
+   "also_source": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-cushman"
+  },
+  {
+   "name": "Bear Gulch Picnic Area",
+   "type": "shore",
+   "lat": 47.50397,
+   "lon": -123.314339,
+   "access": "USFS day-use on Tacoma Power land, upper lake.",
+   "species": [],
+   "source_url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0",
+   "checked_on": "2026-12-23",
+   "also_source": "https://www.mytpu.org/wp-content/uploads/5579A_TP_CushmanArea_Map_1125-OUT-2.pdf"
+  },
+  {
+   "name": "Staircase Rd shoreline access sites (5)",
+   "type": "shore",
+   "coords_needed": true,
+   "access": "Five Tacoma Power-owned shoreline access sites along Staircase Rd (west shore).",
+   "species": [],
+   "source_url": "https://www.mytpu.org/wp-content/uploads/5579A_TP_CushmanArea_Map_1125-OUT-2.pdf",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Deer Meadows Boat-In Day-Use Site",
+   "type": "shore",
+   "coords_needed": true,
+   "access": "Boat-in only day-use (Tacoma Power).",
+   "species": [],
+   "source_url": "https://www.mytpu.org/wp-content/uploads/5579A_TP_CushmanArea_Map_1125-OUT-2.pdf",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "notes": [
+  "Tacoma Power reservoir; held 735–738 ft Memorial Day–Labor Day, drawn down otherwise.",
+  "Stumps and sunken debris — run with care (WDFW).",
+  "No rainbows stocked; no salmon fishing; two-pole not allowed.",
+  "WDFW: 'extensive access along western shore but best fished by boat.'"
+ ],
+ "intel": [
+  {
+   "text": "Kokanee in summer; good late-season cutthroat.",
+   "who": "WDFW Fishing Prospects",
+   "year": 2010,
+   "source_url": "https://wdfw.wa.gov/sites/default/files/publications/00958/wdfw00958.pdf"
+  },
+  {
+   "text": "Summer kokanee offshore near the thermocline; cutthroat lull in summer.",
+   "who": "WDFW lake page",
+   "year": 2026,
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-cushman"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Kokanee under the thermocline: ~20 ft layer, fish 25–35 ft",
+   "species": "Kokanee",
+   "method": "downrigger, pink/red hoochie or wedding ring + corn",
+   "months": "May–Jun",
+   "mentions": 4,
+   "distinct_authors": 3,
+   "first_seen": "5/26/2013",
+   "last_seen": "5/13/2017",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/54196",
+    "https://www.northwestfishingreports.com/Reports/Details/31811",
+    "https://www.northwestfishingreports.com/Reports/Details/31962",
+    "https://www.northwestfishingreports.com/Reports/Details/31613"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-cushman",
+   "status": "angler-reported, corroborated"
+  },
+  {
+   "lead": "Kokanee in front of the dam buoys and off the resort",
+   "species": "Kokanee",
+   "method": "troll dodger + squid, shoepeg corn",
+   "months": "May–Jun",
+   "mentions": 1,
+   "distinct_authors": 1,
+   "first_seen": "5/19/2015",
+   "last_seen": "5/19/2015",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/36195"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Late-summer kokanee 30–50 ft, slow troll ~0.9 mph",
+   "species": "Kokanee",
+   "method": "troll",
+   "months": "Sep",
+   "mentions": 2,
+   "distinct_authors": 2,
+   "first_seen": "7/8/2013",
+   "last_seen": "10/1/2015",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/37003",
+    "https://www.northwestfishingreports.com/Reports/Details/32088"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Sunken standing trees rise 60–70 ft off bottom; stay above them",
+   "species": "Kokanee",
+   "method": "depth control",
+   "months": "",
+   "mentions": 1,
+   "distinct_authors": 1,
+   "first_seen": "6/2/2013",
+   "last_seen": "6/2/2013",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/31716"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-cushman",
+   "status": "angler-reported, corroborated"
+  }
+ ],
+ "sources": [
+  "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-cushman",
+  "https://www.mytpu.org/wp-content/uploads/5579A_TP_CushmanArea_Map_1125-OUT-2.pdf",
+  "https://mytpu.org/community-environment/recreation/other-recreational-facilities",
+  "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0",
+  "https://wdfw.wa.gov/sites/default/files/publications/00958/wdfw00958.pdf",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7686"
+ ],
+ "gaps": [
+  "No WDFW access sites, shore sites or bathymetry for Cushman; launch coordinates need Tacoma Power/Skokomish source.",
+  "Angler posts mostly 2013–2017; only 2 posts since 2023.",
+  "Lake Cushman Resort launch mentioned by anglers only."
+ ]
+}

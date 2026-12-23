@@ -1,0 +1,409 @@
+{
+  "lake": "lake-chelan",
+  "name": "Lake Chelan",
+  "species_present": [
+    "kokanee",
+    "lake trout",
+    "rainbow trout",
+    "westslope cutthroat trout",
+    "Chinook salmon",
+    "smallmouth bass",
+    "largemouth bass",
+    "burbot",
+    "pygmy whitefish",
+    "northern pikeminnow",
+    "tench",
+    "peamouth",
+    "chiselmouth",
+    "bridgelip sucker",
+    "largescale sucker",
+    "threespine stickleback",
+    "signal crayfish"
+  ],
+  "facts": {
+    "acres": 32622.7,
+    "elevation_ft": 1102,
+    "county": "Chelan",
+    "center": [
+      48.030244,
+      -120.344078
+    ],
+    "two_pole": true,
+    "length": "50+ mi, Chelan to Stehekin; largest natural lake in WA"
+  },
+  "spots": [
+    {
+      "lake": "lake-chelan",
+      "name": "Lake Chelan State Park",
+      "type": "boat-launch",
+      "lat": 47.87371,
+      "lon": -120.2004,
+      "coord_source": "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2 (Lat_Entrance/Long_Entrance)",
+      "access": "Boat ramp, dock, marina slips (max 18 ft boat). Coordinate is park entrance, not ramp.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://parks.wa.gov/find-parks/state-parks/lake-chelan-state-park",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "lake-chelan",
+      "name": "Twenty-Five Mile Creek State Park",
+      "type": "boat-launch",
+      "lat": 47.99213,
+      "lon": -120.2594,
+      "coord_source": "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2 (Lat_Entrance/Long_Entrance)",
+      "access": "Boat ramp + ADA launch, dock, marina slips (moorage campers only). Coordinate is park entrance.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://parks.wa.gov/find-parks/state-parks/twenty-five-mile-creek-state-park",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "lake-chelan",
+      "name": "Mitchell Creek Campground (boat-in)",
+      "type": "pier/dock",
+      "lat": 47.969869,
+      "lon": -120.192579,
+      "coord_source": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0 (recareaid 57275)",
+      "access": "Boat-in site; dock, 17-boat capacity; picnic shelter. Up-lake, boat-only.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://www.fs.usda.gov/recarea/okawen/recarea/?recid=57275",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "lake-chelan",
+      "name": "Deer Point Campground (boat-in)",
+      "type": "pier/dock",
+      "lat": 48.026112,
+      "lon": -120.312617,
+      "coord_source": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0 (recareaid 57175)",
+      "access": "Boat-in; floating dock, 8 boats; shelter from down-lake winds only. Up-lake, boat-only.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://www.fs.usda.gov/recarea/okawen/recarea/?recid=57175",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "lake-chelan",
+      "name": "Corral Creek Campground (boat-in)",
+      "type": "pier/dock",
+      "lat": 48.045588,
+      "lon": -120.439196,
+      "coord_source": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0 (recareaid 57163)",
+      "access": "Boat-in; floating dock, 6 boats; shelter from down-lake winds. Up-lake, boat-only.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://www.fs.usda.gov/recarea/okawen/recarea/?recid=57163",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "lake-chelan",
+      "name": "Safety Harbor Campground (boat-in) [CLOSED]",
+      "type": "pier/dock",
+      "lat": 48.048628,
+      "lon": -120.377672,
+      "coord_source": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0 (recareaid 57331)",
+      "access": "CLOSED after 2017 Uno Peak Fire (flash-flood risk). Floating dock, 6 boats; sheltered from both winds. Up-lake, boat-only.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://www.fs.usda.gov/recarea/okawen/recarea/?recid=57331",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "lake-chelan",
+      "name": "Graham Harbor Campground (boat-in)",
+      "type": "pier/dock",
+      "lat": 48.0818,
+      "lon": -120.489,
+      "coord_source": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0 (recareaid 57213)",
+      "access": "Boat-in; floating dock, 10 boats; shelter from down-lake winds, not up-lake. Up-lake, boat-only.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://www.fs.usda.gov/recarea/okawen/recarea/?recid=57213",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "lake-chelan",
+      "name": "Prince Creek Campground (boat-in)",
+      "type": "pier/dock",
+      "lat": 48.145283,
+      "lon": -120.494829,
+      "coord_source": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0 (recareaid 57317)",
+      "access": "Boat-in; floating dock, 3 boats; Lakeshore Trail #1247 access. Up-lake, boat-only.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://www.fs.usda.gov/recarea/okawen/recarea/?recid=57317",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "lake-chelan",
+      "name": "Domke Falls Campground (boat-in)",
+      "type": "pier/dock",
+      "lat": 48.1642,
+      "lon": -120.544,
+      "coord_source": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0 (recareaid 57183)",
+      "access": "Boat-in; floating dock, 6 boats; year-round. Up-lake, boat-only.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://www.fs.usda.gov/recarea/okawen/recarea/?recid=57183",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "lake-chelan",
+      "name": "Refrigerator Harbor Campground (boat-in)",
+      "type": "pier/dock",
+      "lat": 48.199321,
+      "lon": -120.587392,
+      "coord_source": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0 (recareaid 57325)",
+      "access": "Boat-in; dock, 3 boats; shelter from down-lake winds, not up-lake. Up-lake, boat-only.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://www.fs.usda.gov/recarea/okawen/recarea/?recid=57325",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "lake-chelan",
+      "name": "Lucerne Campground (boat-in)",
+      "type": "pier/dock",
+      "lat": 48.2016,
+      "lon": -120.589,
+      "coord_source": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0 (recareaid 57257)",
+      "access": "Boat-in; dock and boat basin, 11 boats; by Lucerne Guard Station. Up-lake, boat-only.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://www.fs.usda.gov/recarea/okawen/recarea/?recid=57257",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "lake-chelan",
+      "name": "Moore Point Campground (boat-in)",
+      "type": "pier/dock",
+      "lat": 48.234823,
+      "lon": -120.616566,
+      "coord_source": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0 (recareaid 57285)",
+      "access": "Boat-in; fixed dock, 3 boats. Up-lake, boat-only.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://www.fs.usda.gov/recarea/okawen/recarea/?recid=57285",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "lake-chelan",
+      "name": "Old Mill Park (Manson)",
+      "type": "boat-launch",
+      "coords_needed": true,
+      "access": "Named as launch ~6-7 mi uplake from Chelan by guide (press). No official record checked.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://www.heraldnet.com/sports/nothing-like-fishing-for-macs-on-lake-chelan",
+      "checked_on": "2026-12-23",
+      "status": "angler-reported, unverified"
+    },
+    {
+      "lake": "lake-chelan",
+      "name": "Mill Bay launch",
+      "type": "boat-launch",
+      "coords_needed": true,
+      "access": "Named by guide/anglers as launch nearest 'The Bar'. No official record checked.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://www.heraldnet.com/sports/pick-of-the-week-lake-chelan-mackinaw",
+      "checked_on": "2026-12-23",
+      "status": "angler-reported, unverified"
+    }
+  ],
+  "intel": [
+    {
+      "text": "Kokanee usually best mid-April through June.",
+      "who": "WDFW lake page",
+      "year": "n.d. (read 2026)",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-chelan"
+    },
+    {
+      "text": "Catchable cutthroat planted June-July; anglers do well on ~12-in fish.",
+      "who": "WDFW lake page",
+      "year": "n.d. (read 2026)",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-chelan"
+    },
+    {
+      "text": "Smallmouth fishing fairly good near Chelan and Manson.",
+      "who": "WDFW lake page",
+      "year": "n.d. (read 2026)",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-chelan"
+    },
+    {
+      "text": "State lake trout record broken here, latest Feb 2013 at 35.63 lb.",
+      "who": "WDFW lake page",
+      "year": "2013",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-chelan"
+    },
+    {
+      "text": "Landlocked Chinook less abundant; mostly incidental catches.",
+      "who": "WDFW lake page",
+      "year": "n.d. (read 2026)",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-chelan"
+    },
+    {
+      "text": "DOH fish consumption advisory applies (877-485-7316).",
+      "who": "WDFW lake page",
+      "year": "n.d. (read 2026)",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-chelan"
+    },
+    {
+      "text": "Upper-lake shoreline mostly USFS; boat-in docks give wind shelter by direction.",
+      "who": "USFS recreation records",
+      "year": "read 2026",
+      "source_url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0"
+    }
+  ],
+  "angler_leads": [
+    {
+      "lead": "'The Bar' (aka Mack Bar): hump off Mill Bay toward/SE of Wapato Point, top ~120-170 ft",
+      "species": "lake trout",
+      "method": "Troll 3-10 ft off bottom, ~1.2-1.9 mph; purple-glow T4 Flatfish; early AM/late eve",
+      "months": [
+        "Jun-Sep",
+        "Feb-Mar for 10 lb+"
+      ],
+      "mentions": 3,
+      "first_seen": "2008-07-27",
+      "last_seen": "2016-07-13",
+      "urls": [
+        "https://www.heraldnet.com/sports/nothing-like-fishing-for-macs-on-lake-chelan",
+        "https://www.heraldnet.com/sports/pick-of-the-week-lake-chelan-mackinaw",
+        "https://northwestfishingreports.com/Articles/Details/653"
+      ],
+      "corroborated_by": null,
+      "status": "angler-reported, unverified",
+      "note": "Herald pieces both quote guide Anton Jones (2 independent voices). Location named only; bathymetry check pending. Records older than 3 yr."
+    },
+    {
+      "lead": "Wapato Point ~100-ft shelf; Manson Bay north-shore shelves; south shore off Lake Chelan Yacht Club",
+      "species": "lake trout",
+      "method": "Contour the shelves; yacht-club area early spring and late summer",
+      "months": [
+        "Mar-Apr",
+        "Aug-Sep"
+      ],
+      "mentions": 1,
+      "first_seen": "2016-03-28",
+      "last_seen": "2016-03-28",
+      "urls": [
+        "https://northwestfishingreports.com/Articles/Details/653"
+      ],
+      "corroborated_by": null,
+      "status": "angler-reported, unverified"
+    },
+    {
+      "lead": "Lower basin kokanee: Mill Bay / Red Roof condos / Wapato Point / above yacht club / Darnells-to-Lakeside",
+      "species": "kokanee",
+      "method": "Small dodger + mini squid or hoochie tipped with corn; 20-70 ft in spring",
+      "months": [
+        "Mar-Jun"
+      ],
+      "mentions": 7,
+      "first_seen": "2015-06-03",
+      "last_seen": "2022-04-23",
+      "urls": [
+        "https://www.heraldnet.com/sports/lake-chelan-kokanee",
+        "https://www.northwestfishingreports.com/Reports/Details/61029",
+        "https://www.northwestfishingreports.com/Reports/Details/61046",
+        "https://www.northwestfishingreports.com/Reports/Details/60472",
+        "https://www.northwestfishingreports.com/Reports/Details/59595",
+        "https://www.northwestfishingreports.com/Reports/Details/59664",
+        "https://www.northwestfishingreports.com/Reports/Details/59706"
+      ],
+      "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-chelan",
+      "status": "corroborated",
+      "note": "WDFW corroborates season (mid-Apr-Jun) only, not the spots."
+    },
+    {
+      "lead": "Kokanee go deeper as water warms; late summer they suspend 100-250 ft uplake over 350-400+ ft water",
+      "species": "kokanee",
+      "method": "6-in dodger + small smile-blade lure, scented corn, 1.2-1.4 mph, zig-zag; stay on a strike",
+      "months": [
+        "Jun-Sep"
+      ],
+      "mentions": 2,
+      "first_seen": "2021-06-03",
+      "last_seen": "2025-08-28",
+      "urls": [
+        "https://mackslure.com/blogs/fishing-tips-by-species/late-summer-kokanee-gold-on-lake-chelan",
+        "https://www.northwestfishingreports.com/Reports/Details/60537"
+      ],
+      "corroborated_by": null,
+      "status": "angler-reported, unverified",
+      "note": "Mack's Lure is a tackle-maker blog."
+    },
+    {
+      "lead": "Lake Chelan State Park launch as dawn kokanee jump-off (lines down by ~4:30-5:30 AM)",
+      "species": "kokanee",
+      "method": "Downriggers",
+      "months": [
+        "Mar-Jul"
+      ],
+      "mentions": 5,
+      "first_seen": "2020-03-02",
+      "last_seen": "2021-06-03",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/59787",
+        "https://www.northwestfishingreports.com/Reports/Details/60537",
+        "https://www.northwestfishingreports.com/Reports/Details/59626",
+        "https://www.northwestfishingreports.com/Reports/Details/59427",
+        "https://www.northwestfishingreports.com/Reports/Details/60472"
+      ],
+      "corroborated_by": "https://parks.wa.gov/find-parks/state-parks/lake-chelan-state-park",
+      "status": "corroborated",
+      "note": "Park/launch verified; bite claims unverified."
+    },
+    {
+      "lead": "Winter cutthroat cruising near docks",
+      "species": "westslope cutthroat trout",
+      "method": "Ultralight rod, small trout lures",
+      "months": [
+        "Dec"
+      ],
+      "mentions": 3,
+      "first_seen": "2020-12-08",
+      "last_seen": "2020-12-18",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/60211",
+        "https://www.northwestfishingreports.com/Reports/Details/60198",
+        "https://www.northwestfishingreports.com/Reports/Details/60201"
+      ],
+      "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-chelan",
+      "status": "corroborated",
+      "note": "WDFW confirms cutthroat plants; dock pattern unverified."
+    },
+    {
+      "lead": "Smallmouth hold at shore spots all summer and fall (no boat needed)",
+      "species": "smallmouth bass",
+      "method": "Shore casting",
+      "months": [
+        "Jun-Nov"
+      ],
+      "mentions": 1,
+      "first_seen": "2020-11-05",
+      "last_seen": "2020-11-05",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/60141"
+      ],
+      "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-chelan",
+      "status": "corroborated"
+    }
+  ],
+  "notes": [
+    "WDFW Water Access Sites GIS has no site on Lake Chelan itself (hits in bbox were Methow/Columbia/Roses Lake; excluded).",
+    "Ecology bathymetry service did not respond; 'The Bar' depth not verified.",
+    "Chelan PUD/city launches (Lakeside, Don Morse, Manson Bay) not yet sourced with coordinates."
+  ],
+  "sources": [
+    "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-chelan",
+    "https://parks.wa.gov/find-parks/state-parks/lake-chelan-state-park",
+    "https://parks.wa.gov/find-parks/state-parks/twenty-five-mile-creek-state-park",
+    "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2",
+    "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0",
+    "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1"
+  ]
+}

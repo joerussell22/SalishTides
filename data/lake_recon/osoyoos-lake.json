@@ -1,0 +1,178 @@
+{
+ "lake": "osoyoos-lake",
+ "name": "Osoyoos Lake (US portion)",
+ "species_present": [
+  "sockeye salmon",
+  "kokanee",
+  "rainbow trout",
+  "smallmouth bass",
+  "yellow perch",
+  "Chinook salmon",
+  "steelhead"
+ ],
+ "facts": {
+  "acres": 2062.3,
+  "elevation_ft": 916,
+  "county": "Okanogan",
+  "center": [
+   48.977513,
+   -119.437142
+  ],
+  "two_pole": true,
+  "note": "Lake spans the border; US part ~2,000 of ~5,700 acres.",
+  "reg_links": [
+   {
+    "label": "WDFW emergency fishing rules (current seasons, closures)",
+    "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+   },
+   {
+    "label": "Washington Sport Fishing Rules (WDFW pamphlet, eRegulations)",
+    "url": "https://www.eregulations.com/washington/fishing/"
+   }
+  ]
+ },
+ "dam_count_station": [
+  {
+   "dart": "ZOS",
+   "name": "Zosel Dam (lake outlet, Oroville)",
+   "role": "WDFW opens sockeye retention on predicted returns above Zosel; check DART availability",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  },
+  {
+   "dart": "WEL",
+   "name": "Wells Dam",
+   "role": "downstream proxy for Okanogan sockeye",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  }
+ ],
+ "spots": [
+  {
+   "lake": "osoyoos-lake",
+   "name": "WDFW shore site 10346 (south end, ADA)",
+   "type": "shore",
+   "lat": 48.94939,
+   "lon": -119.430549,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "500+ m of shore fishing, ADA access available (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "osoyoos-lake",
+   "name": "WDFW shore site 10347",
+   "type": "shore",
+   "lat": 48.964309,
+   "lon": -119.441863,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "200+ m of shore fishing (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "osoyoos-lake",
+   "name": "South-end park boat launch (Oroville)",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "WDFW: lake best fished by boat launched at the south-end park; private shoreline elsewhere.",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/osoyoos-lake",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "intel": [
+  {
+   "text": "Sockeye caught only occasionally in good years; they move fast to the cooler north (Canadian) end.",
+   "who": "WDFW lake page",
+   "year": "read 2026",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/osoyoos-lake"
+  },
+  {
+   "text": "Kokanee best in spring; in summer target deeper offshore water near the thermocline; spawn late Oct-Nov.",
+   "who": "WDFW lake page",
+   "year": "read 2026",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/osoyoos-lake"
+  },
+  {
+   "text": "Sockeye retention opens only when returns above Zosel Dam exceed spawning needs; fish not ESA-listed; boundary is the 49th parallel.",
+   "who": "WDFW emergency rule (Jeff Korth, Ryan Fortier)",
+   "year": "2014",
+   "source_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/sockeye-salmon-retention-begins-lake-osoyoos-2014-07"
+  },
+  {
+   "text": "2026 Okanogan sockeye forecast 184,000; 2025 return was 101,551 (forecast 248,000).",
+   "who": "WDFW/ODFW joint forecast table",
+   "year": "2026",
+   "source_url": "https://www.dfw.state.or.us/fish/OSCRP/CRM/docs/2026/2026-Spring-Summer-Fall-Forecasts.pdf"
+  },
+  {
+   "text": "June 2026: Upper Columbia sockeye fisheries kept closed as run tracked well under forecast.",
+   "who": "WDFW news release",
+   "year": "2026",
+   "source_url": "https://content.govdelivery.com/accounts/WADFW/bulletins/41cb726"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Sockeye hold over 100+ ft depths; no structure, troll through schools",
+   "species": "sockeye salmon",
+   "method": "Downrigger trolling mid-lake",
+   "months": [
+    "Jul-Aug"
+   ],
+   "mentions": 1,
+   "first_seen": "2020-07-03",
+   "last_seen": "2020-07-03",
+   "urls": [
+    "https://sportfishingbc.com/threads/osoyoos-lake-sockeye-2020.78874/page-2"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/osoyoos-lake",
+   "status": "corroborated",
+   "note": "Canadian-side forum post (BC regs apply there). WDFW agrees fish move to the deep, cool north basin."
+  },
+  {
+   "lead": "Launch by 6 am, done by 8, before heat and boat traffic",
+   "species": "sockeye salmon",
+   "method": "Early-morning trolling",
+   "months": [
+    "Jul-Aug"
+   ],
+   "mentions": 1,
+   "first_seen": "2020-07-03",
+   "last_seen": "2020-07-03",
+   "urls": [
+    "https://sportfishingbc.com/threads/osoyoos-lake-sockeye-2020.78874/page-2"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Canadian-side forum post."
+  }
+ ],
+ "notes": [
+  "The US side is a thin sockeye fishery; most sockeye effort is on the BC side, under Canadian rules.",
+  "NWFR's Osoyoos page has 8 reports, all bass/no species; none on sockeye."
+ ],
+ "sources": [
+  "https://wdfw.wa.gov/fishing/locations/lowland-lakes/osoyoos-lake",
+  "https://wdfw.wa.gov/fishing/regulations/emergency-rules/sockeye-salmon-retention-begins-lake-osoyoos-2014-07",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+  "https://www.dfw.state.or.us/fish/OSCRP/CRM/docs/2026/2026-Spring-Summer-Fall-Forecasts.pdf",
+  "https://content.govdelivery.com/accounts/WADFW/bulletins/41cb726",
+  "https://sportfishingbc.com/threads/osoyoos-lake-sockeye-2020.78874/page-2"
+ ],
+ "gaps": [
+  "The Osoyoos Lake Veterans Memorial Park launch is not in WA State Parks GIS (now a city park?) or WDFW WAS; it needs coordinates.",
+  "Silver Nail Lake (WDFW site in the bbox) is another water, so it was left out.",
+  "Only 1 public angler source on sockeye (Canadian side). The US-side lead pool is thin.",
+  "Zosel Dam (ZOS) count availability in DART was not confirmed."
+ ]
+}

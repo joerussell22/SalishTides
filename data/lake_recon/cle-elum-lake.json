@@ -1,0 +1,234 @@
+{
+ "lake": "cle-elum-lake",
+ "name": "Cle Elum Lake",
+ "species_present": [
+  "lake trout",
+  "kokanee",
+  "sockeye salmon",
+  "rainbow trout",
+  "westslope cutthroat trout",
+  "brook trout",
+  "brown trout",
+  "burbot",
+  "mountain whitefish"
+ ],
+ "facts": {
+  "acres": 4566.3,
+  "elevation_ft": 2227,
+  "counties": "Kittitas",
+  "center": [
+   47.266596,
+   -121.093567
+  ],
+  "two_pole": true,
+  "owner": "USBR Yakima Project reservoir"
+ },
+ "water_level_gauge": {
+  "agency": "USBR Columbia-Pacific Northwest Hydromet (Yakima)",
+  "station_id": "CLE",
+  "name": "Cle Elum Reservoir",
+  "parameter": "fb (reservoir elevation, ft)",
+  "url": "https://www.usbr.gov/pn/hydromet/yakima/index.html",
+  "data_url": "https://www.usbr.gov/pn-bin/daily.pl?station=cle&format=csv&year=2026&month=12&day=1&year=2026&month=12&day=23&pcode=fb",
+  "checked_on": "2026-12-23",
+  "note": "Verified live 2026-12-23 (~2,128–2,131 ft in mid-Dec). WDFW: no boat launch after mid-summer drawdown."
+ },
+ "spots": [
+  {
+   "lake": "cle-elum-lake",
+   "name": "Speelyi Beach",
+   "type": "boat-launch",
+   "lat": 47.2532,
+   "lon": -121.063,
+   "coord_source": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0",
+   "access": "USFS site; activity marker 'Boating - Motorized'. Launch unusable after mid-summer drawdown (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://www.fs.usda.gov/recarea/okawen/recarea/?recid=57819",
+   "checked_on": "2026-12-23",
+   "coords_note": "USFS recreation-area point"
+  },
+  {
+   "lake": "cle-elum-lake",
+   "name": "Wish Poosh Campground",
+   "type": "boat-launch",
+   "lat": 47.28003,
+   "lon": -121.08525,
+   "coord_source": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0",
+   "access": "USFS campground; WDFW cites Wish Poosh for shore access; anglers launch here. Closed in some years (storm/low water).",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://www.fs.usda.gov/recarea/okawen/recarea/?recid=57919",
+   "checked_on": "2026-12-23",
+   "also_source": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/cle-elum-lake",
+   "coords_note": "campground point"
+  }
+ ],
+ "intel": [
+  {
+   "text": "Lake trout to 20 lb; trolling/jigging deep in spring–early summer; keep them (non-native).",
+   "who": "WDFW lake page",
+   "year": "n.d. (read 2026)",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/cle-elum-lake"
+  },
+  {
+   "text": "No longer stocked with kokanee; sockeye restoration underway.",
+   "who": "WDFW lake page",
+   "year": "n.d. (read 2026)",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/cle-elum-lake"
+  },
+  {
+   "text": "Kokanee rules set to spare juvenile sockeye during Yakama/WDFW reintroduction (2014).",
+   "who": "WDFW emergency rule",
+   "year": "2014",
+   "source_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/fishing-rules-change-june-12-cle-elum-and-cooper-lakes-2014-06"
+  },
+  {
+   "text": "No boat launch after mid-summer due to drawdown.",
+   "who": "WDFW lake page",
+   "year": "n.d. (read 2026)",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/cle-elum-lake"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Lake trout belly-to-bottom on old river-channel drop-offs, 80–100 ft",
+   "species": "lake trout",
+   "method": "Vertical jigging spoons",
+   "months": [
+    "May",
+    "Jun",
+    "Jul",
+    "Nov"
+   ],
+   "mentions": 6,
+   "distinct_authors": 3,
+   "first_seen": "2009-08-01",
+   "last_seen": "2014-04-12",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/32106",
+    "https://www.northwestfishingreports.com/Reports/Details/31904",
+    "https://www.northwestfishingreports.com/Reports/Details/31201",
+    "https://www.northwestfishingreports.com/Reports/Details/32773",
+    "https://www.northwestfishingreports.com/Reports/Details/33329",
+    "https://www.northwestfishingreports.com/Reports/Details/19369"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/cle-elum-lake",
+   "status": "corroborated"
+  },
+  {
+   "lead": "90–100 ft flats north of Wish Poosh launch",
+   "species": "lake trout",
+   "method": "Downrigger near bottom",
+   "months": [
+    "Jun",
+    "Jul"
+   ],
+   "mentions": 4,
+   "distinct_authors": 3,
+   "first_seen": "2018-07-04",
+   "last_seen": "2021-07-03",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/56986",
+    "https://www.northwestfishingreports.com/Reports/Details/58669",
+    "https://www.northwestfishingreports.com/Reports/Details/58614",
+    "https://www.northwestfishingreports.com/Reports/Details/60612"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/cle-elum-lake",
+   "status": "corroborated"
+  },
+  {
+   "lead": "Deep water off the dam: ~100 ft down over 150–170 ft",
+   "species": "lake trout",
+   "method": "Downrigger",
+   "months": [
+    "May"
+   ],
+   "mentions": 2,
+   "distinct_authors": 2,
+   "first_seen": "2009-05-18",
+   "last_seen": "2020-05-12",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/59556",
+    "https://www.northwestfishingreports.com/Reports/Details/17976"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Drawdown: launches close or need 4x4 by late summer",
+   "species": "—",
+   "method": "Check CLE elevation",
+   "months": [
+    "Aug",
+    "Sep",
+    "Oct"
+   ],
+   "mentions": 4,
+   "distinct_authors": 4,
+   "first_seen": "2009-08-24",
+   "last_seen": "2013-10-07",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/19638",
+    "https://www.northwestfishingreports.com/Reports/Details/23569",
+    "https://www.northwestfishingreports.com/Reports/Details/32374",
+    "https://www.northwestfishingreports.com/Reports/Details/32613"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/cle-elum-lake",
+   "status": "corroborated"
+  },
+  {
+   "lead": "Winter wading near rocky drop-offs by the dam",
+   "species": "rainbow trout, lake trout",
+   "method": "Cast Buzz Bombs/rotator jigs",
+   "months": [
+    "Jan",
+    "Oct"
+   ],
+   "mentions": 2,
+   "distinct_authors": 1,
+   "first_seen": "2013-10-06",
+   "last_seen": "2015-01-24",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/35369",
+    "https://www.northwestfishingreports.com/Reports/Details/32604"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Sockeye hit kokanee gear ~35 ft; check rules before keeping",
+   "species": "sockeye salmon, kokanee",
+   "method": "Downrigger",
+   "months": [
+    "Jun",
+    "Jul"
+   ],
+   "mentions": 2,
+   "distinct_authors": 1,
+   "first_seen": "2014-06-02",
+   "last_seen": "2018-07-04",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/34024",
+    "https://www.northwestfishingreports.com/Reports/Details/56986"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Sockeye retention per WDFW rules only."
+  }
+ ],
+ "notes": [
+  "Mill Creek Rd launch mentioned by anglers only; not mapped.",
+  "Seasons and limits: see https://wdfw.wa.gov/fishing/regulations and https://wdfw.wa.gov/fishing/regulations/emergency-rules."
+ ],
+ "sources": [
+  "https://wdfw.wa.gov/fishing/locations/lowland-lakes/cle-elum-lake",
+  "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0",
+  "https://www.usbr.gov/pn/hydromet/yakima/index.html",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7723"
+ ],
+ "gaps": [
+  "USFS points are recreation-area centroids, not ramp-exact.",
+  "River channel/flats are angler names; no bathymetry checked."
+ ]
+}

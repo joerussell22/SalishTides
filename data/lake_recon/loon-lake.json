@@ -1,0 +1,253 @@
+{
+ "lake": "loon-lake",
+ "name": "Loon Lake",
+ "species_present": [
+  "kokanee",
+  "rainbow trout",
+  "tiger trout",
+  "lake trout",
+  "largemouth bass",
+  "smallmouth bass",
+  "yellow perch",
+  "bluegill",
+  "pumpkinseed",
+  "green sunfish",
+  "brown bullhead"
+ ],
+ "facts": {
+  "acres": 1118.5,
+  "elevation_ft": 2381,
+  "counties": "Stevens",
+  "center": [
+   48.044799,
+   -117.622246
+  ]
+ },
+ "water_level_gauge": {
+  "station_id": null,
+  "note": "No USBR/USGS lake-elevation station found for Loon Lake."
+ },
+ "spots": [
+  {
+   "lake": "loon-lake",
+   "name": "Loon Lake (WDFW access)",
+   "type": "boat-launch",
+   "lat": 48.05228,
+   "lon": -117.64428,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "access": "Concrete ramp; restroom; only public access (WDFW site 1537). WDFW site (Discover Pass/WDFW Vehicle Access Pass).",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/loon-lake",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "intel": [
+  {
+   "text": "Kokanee now in good numbers, 11–13 in.",
+   "who": "WDFW lake page",
+   "year": "n.d. (read 2026)",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/loon-lake"
+  },
+  {
+   "text": "Kokanee head to spawning streams late Oct–early Nov.",
+   "who": "WDFW lake page",
+   "year": "n.d. (read 2026)",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/loon-lake"
+  },
+  {
+   "text": "State-record tiger trout 24.49 lb (June 26, 2021) on a nightcrawler, early morning.",
+   "who": "WDFW news release",
+   "year": "2021",
+   "source_url": "https://wdfw.wa.gov/news/state-record-shattered-24-pound-tiger-trout-caught-eastern-washington"
+  },
+  {
+   "text": "Page reports a later record tiger trout of 27 lb 7 oz (2022).",
+   "who": "WDFW lake page",
+   "year": "2022",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/loon-lake"
+  },
+  {
+   "text": "2024 plan: ~115,000 kokanee May–June; ~10,000 tiger trout in October.",
+   "who": "WDFW stocking plan",
+   "year": "2024",
+   "source_url": "https://wdfw.wa.gov/sites/default/files/publications/02496/wdfw02496.pdf"
+  },
+  {
+   "text": "Archived 1999 opener: 14-lb mackinaw the largest fish checked.",
+   "who": "WDFW news release (archived)",
+   "year": "1999",
+   "source_url": "https://wdfw.wa.gov/newsroom/news-release/large-trout-weather-cooperate-lake-fishing-opening-day"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Night kokanee: anchor 29–34 ft off Granite Point (south end)",
+   "species": "kokanee",
+   "method": "Lights; jig glow hook + shoepeg corn + maggot",
+   "months": [
+    "Jun",
+    "Jul",
+    "Aug"
+   ],
+   "mentions": 20,
+   "distinct_authors": 7,
+   "first_seen": "2015-06-18",
+   "last_seen": "2023-07-28",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61569",
+    "https://www.northwestfishingreports.com/Reports/Details/60634",
+    "https://www.northwestfishingreports.com/Reports/Details/59912",
+    "https://www.northwestfishingreports.com/Reports/Details/58691",
+    "https://www.northwestfishingreports.com/Reports/Details/57480",
+    "https://www.northwestfishingreports.com/Reports/Details/57230",
+    "https://www.northwestfishingreports.com/Reports/Details/57133",
+    "https://www.northwestfishingreports.com/Reports/Details/57059",
+    "https://www.northwestfishingreports.com/Reports/Details/57007",
+    "https://www.northwestfishingreports.com/Reports/Details/56752",
+    "https://www.northwestfishingreports.com/Reports/Details/54826",
+    "https://www.northwestfishingreports.com/Reports/Details/54374",
+    "https://www.northwestfishingreports.com/Reports/Details/54353",
+    "https://www.northwestfishingreports.com/Reports/Details/38474",
+    "https://www.northwestfishingreports.com/Reports/Details/38210",
+    "https://www.northwestfishingreports.com/Reports/Details/38190",
+    "https://www.northwestfishingreports.com/Reports/Details/36845",
+    "https://www.northwestfishingreports.com/Reports/Details/36787",
+    "https://www.northwestfishingreports.com/Reports/Details/36557",
+    "https://www.northwestfishingreports.com/Reports/Details/36480"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/loon-lake",
+   "status": "corroborated",
+   "note": "WDFW confirms summer kokanee near the thermocline; Granite Point itself is unofficial."
+  },
+  {
+   "lead": "Bite often starts after dark, ~9–11 pm",
+   "species": "kokanee",
+   "method": "Night jigging",
+   "months": [
+    "Jul",
+    "Aug"
+   ],
+   "mentions": 2,
+   "distinct_authors": 2,
+   "first_seen": "2018-07-15",
+   "last_seen": "2020-08-03",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/59912",
+    "https://www.northwestfishingreports.com/Reports/Details/57059"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Alternate night spot: east shore, 32 ft",
+   "species": "kokanee",
+   "method": "Night jigging",
+   "months": [
+    "Jul"
+   ],
+   "mentions": 2,
+   "distinct_authors": 2,
+   "first_seen": "2016-07-13",
+   "last_seen": "2019-07-15",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/58753",
+    "https://www.northwestfishingreports.com/Reports/Details/38265"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Spring kokanee trolled on north end, 20–40 ft",
+   "species": "kokanee",
+   "method": "2–3 colors leadcore or droppers",
+   "months": [
+    "May"
+   ],
+   "mentions": 4,
+   "distinct_authors": 3,
+   "first_seen": "2015-05-24",
+   "last_seen": "2019-05-05",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/58362",
+    "https://www.northwestfishingreports.com/Reports/Details/37926",
+    "https://www.northwestfishingreports.com/Reports/Details/36244",
+    "https://www.northwestfishingreports.com/Reports/Details/37928"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/loon-lake",
+   "status": "corroborated"
+  },
+  {
+   "lead": "Schools right out of the launch, past the island",
+   "species": "kokanee",
+   "method": "Troll; find schools on sonar",
+   "months": [
+    "May",
+    "Jun"
+   ],
+   "mentions": 3,
+   "distinct_authors": 2,
+   "first_seen": "2017-06-21",
+   "last_seen": "2018-05-22",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/56711",
+    "https://www.northwestfishingreports.com/Reports/Details/56555",
+    "https://www.northwestfishingreports.com/Reports/Details/54603"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Late Aug–Sep kokanee start showing spawn color",
+   "species": "kokanee",
+   "method": "",
+   "months": [
+    "Aug",
+    "Sep"
+   ],
+   "mentions": 2,
+   "distinct_authors": 2,
+   "first_seen": "2016-08-28",
+   "last_seen": "2022-09-08",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/38474",
+    "https://www.northwestfishingreports.com/Reports/Details/61262"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/loon-lake",
+   "status": "corroborated"
+  },
+  {
+   "lead": "Bluegill at ~15 ft near weed tops off Granite Point Resort",
+   "species": "bluegill",
+   "method": "Worm just off bottom",
+   "months": [
+    "Jun"
+   ],
+   "mentions": 1,
+   "distinct_authors": 1,
+   "first_seen": "2015-06-07",
+   "last_seen": "2015-06-07",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/36390"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  }
+ ],
+ "notes": [
+  "Granite Point Resort and other resorts are private.",
+  "Seasons and limits: see https://wdfw.wa.gov/fishing/regulations."
+ ],
+ "sources": [
+  "https://wdfw.wa.gov/fishing/locations/lowland-lakes/loon-lake",
+  "https://wdfw.wa.gov/news/state-record-shattered-24-pound-tiger-trout-caught-eastern-washington",
+  "https://wdfw.wa.gov/sites/default/files/publications/02496/wdfw02496.pdf",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7616"
+ ],
+ "gaps": [
+  "No recent WDFW opening-day creel data for Loon (2025/2026 opener tables omit it).",
+  "Granite Point kokanee hole has no official coordinates.",
+  "Most posts 2015–2019."
+ ]
+}

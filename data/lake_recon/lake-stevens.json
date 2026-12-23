@@ -1,0 +1,195 @@
+{
+ "lake": "lake-stevens",
+ "name": "Lake Stevens",
+ "county": "Snohomish",
+ "acres": 1003.4,
+ "center": [
+  48.00438,
+  -122.084708
+ ],
+ "species_present": [
+  "Kokanee",
+  "Rainbow trout",
+  "Coastal cutthroat trout",
+  "Largemouth bass",
+  "Smallmouth bass",
+  "Yellow perch",
+  "Brown bullhead",
+  "Black crappie"
+ ],
+ "spots": [
+  {
+   "name": "North Cove boat launch (WDFW access)",
+   "type": "boat-launch",
+   "lat": 48.01316,
+   "lon": -122.06575,
+   "access": "City of Lake Stevens manages; 1 concrete ramp with boarding float, parking, ADA restroom; open year-round.",
+   "species": [],
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "checked_on": "2026-12-23",
+   "wdfw_site_id": 441
+  },
+  {
+   "name": "North Cove public dock",
+   "type": "pier/dock",
+   "lat": 48.01404,
+   "lon": -122.06703,
+   "access": "Public dock at WDFW access.",
+   "species": [],
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23",
+   "wdfw_site_id": 10368
+  },
+  {
+   "name": "North Cove public dock (2nd)",
+   "type": "pier/dock",
+   "lat": 48.01307,
+   "lon": -122.06674,
+   "access": "Public dock.",
+   "species": [],
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23",
+   "wdfw_site_id": 10369
+  },
+  {
+   "name": "Davies Park fishing pier",
+   "type": "pier/dock",
+   "lat": 47.99664,
+   "lon": -122.08681,
+   "access": "Public pier; WDFW: 'great summer fishing for perch'. Davies Park (ex-Wyatt) also has a launch.",
+   "species": [
+    "Yellow perch"
+   ],
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23",
+   "wdfw_site_id": 10367,
+   "also_source": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-stevens",
+   "name_basis": "only non-North-Cove WDFW pier on lake; WDFW page names Davies Park pier"
+  },
+  {
+   "name": "Deep basin (150-ft contour)",
+   "type": "boat-area",
+   "lat": 48.00538,
+   "lon": -122.08878,
+   "access": "Centroid of deepest WDFW bathymetry contour.",
+   "species": [
+    "Kokanee"
+   ],
+   "method_hint": "summer kokanee: deeper offshore areas near the thermocline",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/19",
+   "checked_on": "2026-12-23",
+   "also_source": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-stevens"
+  }
+ ],
+ "notes": [
+  "Bathymetry contours to 150 ft (WDFW layer).",
+  "Chumming permitted; two-pole allowed; kokanee limit 10.",
+  "Kokanee stocked as fry, rainbows as fingerlings (WDFW)."
+ ],
+ "intel": [
+  {
+   "text": "Kokanee large, especially May–August, with generous bag limit.",
+   "who": "WDFW Fishing Prospects",
+   "year": 2010,
+   "source_url": "https://wdfw.wa.gov/sites/default/files/publications/00958/wdfw00958.pdf"
+  },
+  {
+   "text": "Rainbows best fall–winter.",
+   "who": "WDFW Fishing Prospects",
+   "year": 2010,
+   "source_url": "https://wdfw.wa.gov/sites/default/files/publications/00958/wdfw00958.pdf"
+  },
+  {
+   "text": "Perch dominated the 1997 survey catch.",
+   "who": "WDFW FPT 17-10 citing Mueller 1999",
+   "year": 2017,
+   "source_url": "https://wdfw.wa.gov/sites/default/files/publications/01944/wdfw01944.pdf"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Kokanee bite is dawn — lines in by first light, often over by 7:30–9 am",
+   "species": "Kokanee",
+   "method": "troll dodger + spoon/hoochie, corn",
+   "months": "Apr–Jul",
+   "mentions": 7,
+   "distinct_authors": 6,
+   "first_seen": "5/10/2020",
+   "last_seen": "5/16/2021",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/60477",
+    "https://www.northwestfishingreports.com/Reports/Details/60439",
+    "https://www.northwestfishingreports.com/Reports/Details/60412",
+    "https://www.northwestfishingreports.com/Reports/Details/60400",
+    "https://www.northwestfishingreports.com/Reports/Details/60394",
+    "https://www.northwestfishingreports.com/Reports/Details/59672",
+    "https://www.northwestfishingreports.com/Reports/Details/59533"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Spring kokanee shallow: topline/longline to 11–40 ft",
+   "species": "Kokanee",
+   "method": "longline 75–150 ft back; downrigger 11–40 ft",
+   "months": "Apr–May",
+   "mentions": 5,
+   "distinct_authors": 4,
+   "first_seen": "5/25/2020",
+   "last_seen": "5/16/2021",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/60477",
+    "https://www.northwestfishingreports.com/Reports/Details/60394",
+    "https://www.northwestfishingreports.com/Reports/Details/59620",
+    "https://www.northwestfishingreports.com/Reports/Details/59621",
+    "https://www.northwestfishingreports.com/Reports/Details/59672"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Summer kokanee drop to 50–75 ft (some to 90–110 ft)",
+   "species": "Kokanee",
+   "method": "downrigger 0.8–1.4 mph",
+   "months": "Jun–Jul",
+   "mentions": 3,
+   "distinct_authors": 3,
+   "first_seen": "6/11/2020",
+   "last_seen": "7/2/2020",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/59792",
+    "https://www.northwestfishingreports.com/Reports/Details/59729",
+    "https://www.northwestfishingreports.com/Reports/Details/59695"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-stevens",
+   "status": "angler-reported, corroborated"
+  },
+  {
+   "lead": "Smallmouth on docks along west side just north of launch",
+   "species": "Smallmouth bass",
+   "method": "senko / crankbait at docks",
+   "months": "Jul",
+   "mentions": 1,
+   "distinct_authors": 1,
+   "first_seen": "7/20/2020",
+   "last_seen": "7/20/2020",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/59867"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  }
+ ],
+ "sources": [
+  "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-stevens",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/19",
+  "https://wdfw.wa.gov/sites/default/files/publications/00958/wdfw00958.pdf",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7829"
+ ],
+ "gaps": [
+  "Davies Park boat launch coordinates not separately sourced.",
+  "NWFR reports for this lake are mostly 2020–2022; few newer posts."
+ ]
+}

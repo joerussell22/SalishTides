@@ -1,0 +1,605 @@
+{
+ "lake": "lake-wallula",
+ "name": "Lake Wallula (McNary Pool)",
+ "species_present": [
+  "fall Chinook salmon",
+  "coho salmon",
+  "steelhead",
+  "sockeye salmon",
+  "white sturgeon",
+  "walleye",
+  "smallmouth bass",
+  "channel catfish"
+ ],
+ "facts": {
+  "counties": "Benton, Franklin, Walla Walla (WA); Umatilla (OR)",
+  "dam": "McNary Dam (USACE)",
+  "crc_code": "533 (McNary Dam to Hwy 395 Bridge, Pasco); Snake below Ice Harbor 640",
+  "crc_source": "https://www.eregulations.com/washington/fishing/catch-record-cards-codes",
+  "usace_project": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410920",
+  "reg_links": [
+   {
+    "label": "WDFW emergency fishing rules (current seasons, closures)",
+    "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+   },
+   {
+    "label": "Washington Sport Fishing Rules (WDFW pamphlet, eRegulations)",
+    "url": "https://www.eregulations.com/washington/fishing/"
+   },
+   {
+    "label": "WDFW Columbia River white sturgeon page (pool guidelines, retention days)",
+    "url": "https://wdfw.wa.gov/fishing/reports/creel/sturgeon"
+   },
+   {
+    "label": "WDFW white sturgeon species page",
+    "url": "https://wdfw.wa.gov/species-habitats/species/acipenser-transmontanus"
+   },
+   {
+    "label": "Sturgeon rules incl. slot, sanctuaries, dam closures, barbless, handling oversize: see pamphlet Columbia River section",
+    "url": "https://www.eregulations.com/washington/fishing/columbia-river"
+   }
+  ]
+ },
+ "dam_count_station": [
+  {
+   "dart": "MCN",
+   "name": "McNary Dam",
+   "role": "outlet dam; fish entering pool",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  },
+  {
+   "dart": "IHR",
+   "name": "Ice Harbor Dam",
+   "role": "Snake arm upper end",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  }
+ ],
+ "spots": [
+  {
+   "lake": "lake-wallula",
+   "name": "WDFW shore site 10380 (near McNary Dam, WA)",
+   "type": "shore",
+   "lat": 45.94411,
+   "lon": -119.29895,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Shore fishing near boat ramp (WDFW). Next to the dam: check closures.",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23",
+   "reg_link": "https://www.eregulations.com/washington/fishing/columbia-river"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "WDFW shore site 10399",
+   "type": "shore",
+   "lat": 46.02583,
+   "lon": -118.93925,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Shore fishing (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "WDFW shore site 10397 (dock near ramp)",
+   "type": "pier/dock",
+   "lat": 46.18436,
+   "lon": -119.03205,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Dock fishing near boat ramp (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "WDFW shore site 10396 (dock)",
+   "type": "pier/dock",
+   "lat": 46.20173,
+   "lon": -119.03749,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Dock fishing (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "WDFW shore site 10398 (bulkhead)",
+   "type": "shore",
+   "lat": 46.2148,
+   "lon": -119.01894,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Shore fishing along bulkhead (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "WDFW shore site 10395 (dock + dikes)",
+   "type": "pier/dock",
+   "lat": 46.21909,
+   "lon": -119.09116,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Dock fishing, shore fishing along dikes to the south (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "WDFW shore site 10394 (dock at ramp)",
+   "type": "pier/dock",
+   "lat": 46.21674,
+   "lon": -119.11591,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Dock fishing at boat ramp (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "WDFW shore site 10393 (dock at ramp)",
+   "type": "pier/dock",
+   "lat": 46.22206,
+   "lon": -119.13826,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Dock fishing at boat ramp (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "WDFW shore site 10392",
+   "type": "pier/dock",
+   "lat": 46.23217,
+   "lon": -119.16264,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Dock fishing, shore fishing (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "WDFW shore site 10390",
+   "type": "pier/dock",
+   "lat": 46.23866,
+   "lon": -119.21899,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Dock fishing, shore fishing (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "WDFW shore site 10391",
+   "type": "pier/dock",
+   "lat": 46.2441,
+   "lon": -119.20551,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Dock fishing, shore fishing (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "WDFW shore site 10388 (dock)",
+   "type": "pier/dock",
+   "lat": 46.26448,
+   "lon": -119.25135,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Dock fishing (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "WDFW shore site 10383 (dock)",
+   "type": "pier/dock",
+   "lat": 46.27495,
+   "lon": -119.26958,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Dock fishing (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "WDFW shore site 10381 (dock)",
+   "type": "pier/dock",
+   "lat": 46.27714,
+   "lon": -119.27074,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Dock fishing (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "WDFW shore site 10382 (dock at ramp)",
+   "type": "pier/dock",
+   "lat": 46.2796,
+   "lon": -119.27062,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Dock fishing at boat ramp (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "WDFW shore site 10385 (dock, Richland)",
+   "type": "pier/dock",
+   "lat": 46.30942,
+   "lon": -119.26204,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Dock fishing (WDFW). Upper end of pool; inside Hanford Reach fall Chinook fishery area.",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "WDFW shore site 10387 (dock, Richland)",
+   "type": "pier/dock",
+   "lat": 46.31437,
+   "lon": -119.26018,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Dock fishing (WDFW). Upper end of pool.",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "WDFW shore site 10389 (primitive launch, Richland)",
+   "type": "shore",
+   "lat": 46.3211,
+   "lon": -119.24876,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Shore fishing at primitive boat launch (WDFW). Upper end of pool.",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "Sacajawea State Park",
+   "type": "boat-launch",
+   "lat": 46.20778,
+   "lon": -119.0492,
+   "coord_source": "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2 (Lat_Entrance/Long_Entrance)",
+   "access": "Snake-Columbia confluence; Corps Lakes lists ramp, courtesy dock, fishing docks. Coord = park entrance.",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://parks.wa.gov/find-parks/state-parks/sacajawea-historical-state-park",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "Hood Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: fishing docks; Recreation.gov campground point used as nearby ref",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410920",
+   "checked_on": "2026-12-23",
+   "nearby_ref": {
+    "lat": 46.21371,
+    "lon": -119.013,
+    "what": "Recreation.gov HOOD PARK campground 233514 (not the ramp)",
+    "url": "https://www.recreation.gov/api/search?q=Hood%20Park"
+   }
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "Two Rivers Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Managed by others; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410920",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "Columbia Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Managed by others; Corps Lakes lists: courtesy dock, fishing docks, fishing pier",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410920",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "Chiawana Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Managed by others; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410920",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "Howard Amon Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Managed by others; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410920",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "Leslie Groves Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Managed by others; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410920",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "Pasco Boat Basin",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Managed by others; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410920",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "Wye Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Managed by others; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410920",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "Hatrock State Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Managed by others; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "OR",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410920",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "Oregon Boat Ramp",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks, fishing pier; near McNary Dam: check closures",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "OR",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410920",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-wallula",
+   "name": "Washington Boat Ramp",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; near McNary Dam: check closures",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410920",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "intel": [
+  {
+   "text": "2025 McNary Dam passage was 117,032 adult fall Chinook, above the 60,000 URB management goal.",
+   "who": "OR/WA 2026 Fall Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "2026 plan: Bonneville Dam to Hwy 395 Bridge fishery open for Chinook/coho from Aug 1, with 7,600 adult Chinook mortalities expected.",
+   "who": "2026 WDFW-ODFW summer/fall fishery plan",
+   "year": "2026",
+   "source_url": "https://www.dfw.state.or.us/fish/oscrp/crm/docs/2026/2026-WDFW-ODFW-Columbia-River-summer-fall-fishery-plan.pdf"
+  },
+  {
+   "text": "2026 McNary escapement projected at 124,300 URB vs 60,000 goal (preseason model).",
+   "who": "2026 WDFW-ODFW summer/fall fishery plan",
+   "year": "2026",
+   "source_url": "https://www.dfw.state.or.us/fish/oscrp/crm/docs/2026/2026-WDFW-ODFW-Columbia-River-summer-fall-fishery-plan.pdf"
+  },
+  {
+   "text": "2026 sockeye fishery below Hwy 395 Bridge cut by 4 retention days after low counts at Bonneville.",
+   "who": "WDFW news release",
+   "year": "2026",
+   "source_url": "https://content.govdelivery.com/accounts/WADFW/bulletins/41cb726"
+  },
+  {
+   "text": "Sturgeon in McNary Pool: poor production upstream of McNary; retention rules set by WDFW (see links).",
+   "who": "2026 Sturgeon Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20Sturgeon%20Joint%20Staff%20Report.pdf"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Steelhead above McNary Dam: slow-troll plugs or bobber and shrimp/bait",
+   "species": "steelhead",
+   "method": "Slow-troll plugs (Mag Lips), bobber + shrimp",
+   "months": [
+    "Sep-Jan"
+   ],
+   "mentions": 7,
+   "distinct_authors": 4,
+   "first_seen": "2008-02-15",
+   "last_seen": "2019-01-07",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/57908",
+    "https://www.northwestfishingreports.com/Reports/Details/53530",
+    "https://www.northwestfishingreports.com/Reports/Details/52471",
+    "https://www.northwestfishingreports.com/Reports/Details/52288",
+    "https://www.northwestfishingreports.com/Reports/Details/52056",
+    "https://www.northwestfishingreports.com/Reports/Details/52055",
+    "https://www.northwestfishingreports.com/Reports/Details/51508"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Dam boat-restricted zones apply near McNary; check rules."
+  },
+  {
+   "lead": "Steelhead pods along the WA-side buoy line and the wall",
+   "species": "steelhead",
+   "method": "Bobber and jig / plugs",
+   "months": [
+    "Sep-Dec"
+   ],
+   "mentions": 3,
+   "distinct_authors": 2,
+   "first_seen": "2010-09-20",
+   "last_seen": "2013-12-01",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/52671",
+    "https://www.northwestfishingreports.com/Reports/Details/52056",
+    "https://www.northwestfishingreports.com/Reports/Details/52055"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Fish only where open; boat-restricted zone at the dam."
+  },
+  {
+   "lead": "Fall kings stage off Bateman Island/Yakima mouth; troll Super Baits downstream",
+   "species": "fall Chinook salmon",
+   "method": "Downstream trolling cut-plug Super Baits behind 360s",
+   "months": [
+    "Aug-Oct"
+   ],
+   "mentions": 5,
+   "distinct_authors": 5,
+   "first_seen": "2013-09-07",
+   "last_seen": "2017-10-24",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/55745",
+    "https://www.northwestfishingreports.com/Reports/Details/55519",
+    "https://www.northwestfishingreports.com/Reports/Details/53477",
+    "https://www.northwestfishingreports.com/Reports/Details/53446",
+    "https://www.northwestfishingreports.com/Reports/Details/52618"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Troll Columbia Park front to Blue Bridge launch for fall kings",
+   "species": "fall Chinook salmon",
+   "method": "Pro-Troll + Super Bait/cut bait",
+   "months": [
+    "Sep-Oct"
+   ],
+   "mentions": 2,
+   "distinct_authors": 2,
+   "first_seen": "2017-09-18",
+   "last_seen": "2019-10-09",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/59153",
+    "https://www.northwestfishingreports.com/Reports/Details/55519"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  }
+ ],
+ "notes": [
+  "The WDFW shore layer labels several Hanford Reach points 'Lake Wallula'. These were moved to hanford-reach by location (north of Richland).",
+  "Kennewick/Pasco/Richland waterfront is mostly dock fishing at city park ramps."
+ ],
+ "sources": [
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+  "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2 (Lat_Entrance/Long_Entrance)",
+  "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410920",
+  "https://www.recreation.gov/api/search?q=Hood%20Park",
+  "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+  "https://www.dfw.state.or.us/fish/oscrp/crm/docs/2026/2026-WDFW-ODFW-Columbia-River-summer-fall-fishery-plan.pdf",
+  "https://content.govdelivery.com/accounts/WADFW/bulletins/41cb726",
+  "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20Sturgeon%20Joint%20Staff%20Report.pdf",
+  "https://www.eregulations.com/washington/fishing/catch-record-cards-codes"
+ ],
+ "gaps": [
+  "WDFW shore points have no names. Corps Lakes park list has no coordinates; city park ramps are still coords_needed.",
+  "WDFW WAS hits Duportail and Hyde Road are on the Yakima River, so they were left out.",
+  "Few NWFR salmon reports (17 for 08-Lake Wallula). Walleye/bass dominate there.",
+  "Oregon-side ramps (Hat Rock, Warehouse Beach, Sand Station) are marked OR and have no coordinates."
+ ]
+}

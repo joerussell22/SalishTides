@@ -1,0 +1,205 @@
+{
+  "lake": "lake-merwin",
+  "name": "Lake Merwin",
+  "species_present": [
+    "kokanee",
+    "rainbow trout",
+    "tiger muskie",
+    "coho salmon",
+    "Chinook salmon",
+    "bull trout (release)",
+    "northern pikeminnow"
+  ],
+  "facts": {
+    "acres": 3835.6,
+    "elevation_ft": 242,
+    "counties": "Cowlitz, Clark",
+    "center": [
+      45.979477,
+      -122.448448
+    ],
+    "two_pole": true,
+    "reservoir_levels": "800-547-1501"
+  },
+  "spots": [
+    {
+      "lake": "lake-merwin",
+      "name": "Speelyai Bay (PacifiCorp launch)",
+      "type": "boat-launch",
+      "coords_needed": true,
+      "access": "PacifiCorp; weekend launch fees; may close at low water. Main access; lot fills many Saturdays (Columbian 2016).",
+      "species": [
+        "kokanee"
+      ],
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-merwin",
+      "checked_on": "2026-12-23",
+      "species_source": "https://columbian.com/news/2016/apr/28/kokanee-fishing-slow-at-merwin-reservoir"
+    },
+    {
+      "lake": "lake-merwin",
+      "name": "Cresap Bay (PacifiCorp launch)",
+      "type": "boat-launch",
+      "coords_needed": true,
+      "access": "Upper end of reservoir; usable only above ~210 ft pool (PacifiCorp via Columbian 2017).",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-merwin",
+      "checked_on": "2026-12-23",
+      "access_source": "https://columbian.com/news/2017/apr/14/speelyai-bay-boat-ramp-closed-cresap-bay-open"
+    }
+  ],
+  "intel": [
+    {
+      "text": "Rainbow best in spring into June; fades as water warms, rebounds in fall.",
+      "who": "WDFW lake page",
+      "year": "n.d. (read 2026)",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-merwin"
+    },
+    {
+      "text": "Kokanee Apr-Oct, best spring; summer fish deeper near thermocline.",
+      "who": "WDFW lake page",
+      "year": "n.d. (read 2026)",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-merwin"
+    },
+    {
+      "text": "Adult kokanee leave to spawn late Oct-early Nov.",
+      "who": "WDFW lake page",
+      "year": "n.d. (read 2026)",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-merwin"
+    },
+    {
+      "text": "PacifiCorp launches at Swift, Yale, Merwin may close at low water.",
+      "who": "WDFW alert",
+      "year": "read 2026",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-merwin"
+    },
+    {
+      "text": "All bull trout and Dolly Varden must be released.",
+      "who": "WDFW",
+      "year": "read 2026",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-merwin"
+    }
+  ],
+  "angler_leads": [
+    {
+      "lead": "Spring kokanee ride shallow: top 15 ft to 20-35 ft; ~10 ft near west end",
+      "species": "kokanee",
+      "method": "Trolling; watch the sonar for marks",
+      "months": [
+        "Apr-May"
+      ],
+      "mentions": 3,
+      "first_seen": "2018-04-12",
+      "last_seen": "2022-05-20",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/61116",
+        "https://www.northwestfishingreports.com/Reports/Details/60527",
+        "https://www.northwestfishingreports.com/Reports/Details/56388"
+      ],
+      "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-merwin",
+      "status": "corroborated",
+      "note": "WDFW confirms spring best / summer deeper."
+    },
+    {
+      "lead": "Speelyai Bay area: crowd's starting point; arrive before dawn (gate line, full lots)",
+      "species": "kokanee",
+      "method": "Trolling",
+      "months": [
+        "Feb-Aug"
+      ],
+      "mentions": 5,
+      "first_seen": "2018-02-21",
+      "last_seen": "2020-08-22",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/59686",
+        "https://www.northwestfishingreports.com/Reports/Details/58672",
+        "https://www.northwestfishingreports.com/Reports/Details/56155",
+        "https://www.northwestfishingreports.com/Reports/Details/59959",
+        "https://www.northwestfishingreports.com/Reports/Details/59408"
+      ],
+      "corroborated_by": "https://columbian.com/news/2016/apr/28/kokanee-fishing-slow-at-merwin-reservoir",
+      "status": "corroborated"
+    },
+    {
+      "lead": "Start near the dam",
+      "species": "kokanee",
+      "method": "Trolling",
+      "months": [
+        "Feb"
+      ],
+      "mentions": 1,
+      "first_seen": "2020-02-24",
+      "last_seen": "2020-02-24",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/59411"
+      ],
+      "corroborated_by": null,
+      "status": "angler-reported, unverified"
+    },
+    {
+      "lead": "Arrow flasher + micro hoochie tipped with corn",
+      "species": "kokanee",
+      "method": "Trolling",
+      "months": [
+        "Jun"
+      ],
+      "mentions": 1,
+      "first_seen": "2019-06-11",
+      "last_seen": "2019-06-11",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/58576"
+      ],
+      "corroborated_by": null,
+      "status": "angler-reported, unverified"
+    },
+    {
+      "lead": "Winter kokanee is a thing: Feb-Mar trips between weather breaks",
+      "species": "kokanee",
+      "method": "Trolling midday",
+      "months": [
+        "Jan-Mar"
+      ],
+      "mentions": 5,
+      "first_seen": "2018-02-06",
+      "last_seen": "2023-01-23",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/61391",
+        "https://www.northwestfishingreports.com/Reports/Details/59373",
+        "https://www.northwestfishingreports.com/Reports/Details/56104",
+        "https://www.northwestfishingreports.com/Reports/Details/56171",
+        "https://www.northwestfishingreports.com/Reports/Details/60310"
+      ],
+      "corroborated_by": null,
+      "status": "angler-reported, unverified"
+    },
+    {
+      "lead": "Tiger muskie on shoreline cover; light chop best; bite into Oct if water warm",
+      "species": "tiger muskie",
+      "method": "Cast big swimbaits, Senkos, long plugs, 6-in flies",
+      "months": [
+        "Jun-Oct"
+      ],
+      "mentions": 3,
+      "first_seen": "2018-08-25",
+      "last_seen": "2022-10-15",
+      "urls": [
+        "https://www.columbian.com/news/2019/jul/10/tiger-muskies-can-provide-exciting-battles/",
+        "https://www.northwestfishingreports.com/Reports/Details/57304",
+        "https://www.northwestfishingreports.com/Reports/Details/61318"
+      ],
+      "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-merwin",
+      "status": "corroborated",
+      "note": "Columbian 2019 quotes guide Mike West (covers Mayfield and Merwin)."
+    }
+  ],
+  "notes": [
+    "No WDFW Water Access Site on Merwin; 'Pigeon Springs' hit is on the Lewis below the dam \u2014 excluded.",
+    "PacifiCorp launch coordinates not found in an official record; coords_needed. Merwin Park not yet sourced."
+  ],
+  "sources": [
+    "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-merwin",
+    "https://columbian.com/news/2016/apr/28/kokanee-fishing-slow-at-merwin-reservoir",
+    "https://columbian.com/news/2017/apr/14/speelyai-bay-boat-ramp-closed-cresap-bay-open",
+    "https://www.columbian.com/news/2019/jul/10/tiger-muskies-can-provide-exciting-battles/"
+  ]
+}

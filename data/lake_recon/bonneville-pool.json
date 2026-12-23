@@ -1,0 +1,268 @@
+{
+ "lake": "bonneville-pool",
+ "name": "Bonneville Pool (Lake Bonneville)",
+ "species_present": [
+  "white sturgeon",
+  "spring Chinook salmon",
+  "fall Chinook salmon (tule and bright)",
+  "coho salmon",
+  "steelhead",
+  "American shad",
+  "walleye",
+  "smallmouth bass"
+ ],
+ "facts": {
+  "dam": "Bonneville Dam (USACE)",
+  "crc_code": "527 (Bonneville Dam to The Dalles Dam)",
+  "crc_source": "https://www.eregulations.com/washington/fishing/catch-record-cards-codes",
+  "usace_project": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G273459",
+  "reg_links": [
+   {
+    "label": "WDFW emergency fishing rules (current seasons, closures)",
+    "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+   },
+   {
+    "label": "Washington Sport Fishing Rules (WDFW pamphlet, eRegulations)",
+    "url": "https://www.eregulations.com/washington/fishing/"
+   },
+   {
+    "label": "WDFW Columbia River white sturgeon page (pool guidelines, retention days)",
+    "url": "https://wdfw.wa.gov/fishing/reports/creel/sturgeon"
+   },
+   {
+    "label": "WDFW white sturgeon species page",
+    "url": "https://wdfw.wa.gov/species-habitats/species/acipenser-transmontanus"
+   },
+   {
+    "label": "Sturgeon rules incl. slot, sanctuaries, dam closures, barbless, handling oversize: see pamphlet Columbia River section",
+    "url": "https://www.eregulations.com/washington/fishing/columbia-river"
+   }
+  ]
+ },
+ "dam_count_station": [
+  {
+   "dart": "BON",
+   "name": "Bonneville Dam",
+   "role": "fish entering pool",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  },
+  {
+   "dart": "TDA",
+   "name": "The Dalles Dam",
+   "role": "upper end",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  }
+ ],
+ "spots": [
+  {
+   "lake": "bonneville-pool",
+   "name": "Doug's Beach State Park",
+   "type": "shore",
+   "lat": 45.6781,
+   "lon": -121.235,
+   "coord_source": "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2 (Lat_Entrance/Long_Entrance)",
+   "access": "Columbia shoreline park east of Lyle. Coord = park entrance.",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://parks.wa.gov/find-parks/state-parks/dougs-beach-state-park",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "bonneville-pool",
+   "name": "Spring Creek Hatchery State Park",
+   "type": "shore",
+   "lat": 45.72308,
+   "lon": -121.5609,
+   "coord_source": "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2 (Lat_Entrance/Long_Entrance)",
+   "access": "Shoreline next to Spring Creek NFH (tule fall Chinook). Coord = park entrance.",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://parks.wa.gov/find-parks/state-parks/spring-creek-hatchery-state-park",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "bonneville-pool",
+   "name": "Home Valley Park",
+   "type": "shore",
+   "coords_needed": true,
+   "access": "Managed by others; Skamania County park at Wind River mouth area",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G273459",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "bonneville-pool",
+   "name": "Klickitat River mouth (Lyle)",
+   "type": "boat-area",
+   "coords_needed": true,
+   "access": "Mainstem Columbia off the Klickitat mouth; WDFW rules list tributary-mouth sanctuaries: check pamphlet.",
+   "species": [
+    "fall Chinook salmon",
+    "coho salmon"
+   ],
+   "state": "WA",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+   "checked_on": "2026-12-23",
+   "reg_link": "https://www.eregulations.com/washington/fishing/columbia-river"
+  },
+  {
+   "lake": "bonneville-pool",
+   "name": "White Salmon River mouth",
+   "type": "boat-area",
+   "coords_needed": true,
+   "access": "Mainstem off the White Salmon mouth; check pamphlet for mouth closures.",
+   "species": [
+    "fall Chinook salmon"
+   ],
+   "state": "WA",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+   "checked_on": "2026-12-23",
+   "reg_link": "https://www.eregulations.com/washington/fishing/columbia-river"
+  }
+ ],
+ "intel": [
+  {
+   "text": "2026 guideline 1,250 sturgeon; ~982 kept on a single retention day (Feb 16), then closed.",
+   "who": "WDFW Columbia River white sturgeon page",
+   "year": "2026",
+   "source_url": "https://wdfw.wa.gov/fishing/reports/creel/sturgeon"
+  },
+  {
+   "text": "2025: 1,365 sturgeon kept on opening day alone, over the 1,250 guideline: immediate closure.",
+   "who": "2026 Sturgeon Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20Sturgeon%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "2025 Bonneville Age-0 sturgeon index lowest since 2015.",
+   "who": "2026 Sturgeon Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20Sturgeon%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "Steller sea lions taking adult sturgeon at Bonneville tailrace are a major threat to the population.",
+   "who": "2026 Sturgeon Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20Sturgeon%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "2026 BPH (Bonneville Pool hatchery tule) forecast 123,800; 2025 return 126,093 vs 183,500 forecast.",
+   "who": "WDFW/ODFW joint forecast table",
+   "year": "2026",
+   "source_url": "https://www.dfw.state.or.us/fish/OSCRP/CRM/docs/2026/2026-Spring-Summer-Fall-Forecasts.pdf"
+  },
+  {
+   "text": "2025 Drano Lake/Little White Salmon spring Chinook return 12,235; 2026 forecast 11,300.",
+   "who": "WDFW/ODFW joint forecast table",
+   "year": "2026",
+   "source_url": "https://www.dfw.state.or.us/fish/OSCRP/CRM/docs/2026/2026-Spring-Summer-Fall-Forecasts.pdf"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Fall kings off the Klickitat mouth: troll mornings, hover eggs afternoons",
+   "species": "fall Chinook salmon",
+   "method": "Pro-Troll flasher + spinner; hover-fishing eggs",
+   "months": [
+    "Sep-Oct"
+   ],
+   "mentions": 4,
+   "distinct_authors": 3,
+   "first_seen": "2015-09-15",
+   "last_seen": "2020-10-11",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/60105",
+    "https://www.northwestfishingreports.com/Reports/Details/57379",
+    "https://www.northwestfishingreports.com/Reports/Details/53461",
+    "https://www.northwestfishingreports.com/Reports/Details/53103"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Kings in front of the White Salmon mouth; slow-troll sardine-wrapped Kwikfish",
+   "species": "fall Chinook salmon",
+   "method": "Slow troll off bottom, wrapped Kwikfish",
+   "months": [
+    "Sep"
+   ],
+   "mentions": 4,
+   "distinct_authors": 2,
+   "first_seen": "2010-02-22",
+   "last_seen": "2011-09-24",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/52275",
+    "https://www.northwestfishingreports.com/Reports/Details/52061",
+    "https://www.northwestfishingreports.com/Reports/Details/52060",
+    "https://www.northwestfishingreports.com/Reports/Details/51919"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Springers off the Wind River mouth: herring/prawn behind flashers, Mag Lips",
+   "species": "spring Chinook salmon",
+   "method": "Troll Fish Flash + cut-plug herring; Mag Lip plugs",
+   "months": [
+    "Apr-May"
+   ],
+   "mentions": 9,
+   "distinct_authors": 7,
+   "first_seen": "2012-09-01",
+   "last_seen": "2021-05-01",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/60428",
+    "https://www.northwestfishingreports.com/Reports/Details/59592",
+    "https://www.northwestfishingreports.com/Reports/Details/56725",
+    "https://www.northwestfishingreports.com/Reports/Details/52847",
+    "https://www.northwestfishingreports.com/Reports/Details/52778",
+    "https://www.northwestfishingreports.com/Reports/Details/52774",
+    "https://www.northwestfishingreports.com/Reports/Details/52773",
+    "https://www.northwestfishingreports.com/Reports/Details/52771"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Wind River itself often closed; check rules."
+  },
+  {
+   "lead": "Sturgeon 'the dip' in front of White Salmon; smelt and squid",
+   "species": "white sturgeon",
+   "method": "Anchor with smelt/squid",
+   "months": [
+    "Feb"
+   ],
+   "mentions": 1,
+   "distinct_authors": 1,
+   "first_seen": "2010-02-22",
+   "last_seen": "2010-02-22",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/51919"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Retention now rare (1 day in 2026); catch-and-release otherwise."
+  }
+ ],
+ "notes": [
+  "Drano Lake has its own file (out/drano-lake.json); its reports were not reused here."
+ ],
+ "sources": [
+  "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2 (Lat_Entrance/Long_Entrance)",
+  "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G273459",
+  "https://wdfw.wa.gov/fishing/reports/creel/sturgeon",
+  "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20Sturgeon%20Joint%20Staff%20Report.pdf",
+  "https://www.dfw.state.or.us/fish/OSCRP/CRM/docs/2026/2026-Spring-Summer-Fall-Forecasts.pdf",
+  "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+  "https://www.eregulations.com/washington/fishing/catch-record-cards-codes"
+ ],
+ "gaps": [
+  "WDFW WAS hits Rowland Lake, Drano Lake and Turkey Hole (Klickitat R.) are other waters, so they were left out.",
+  "Port marinas (Bingen, Hood River, Cascade Locks) were not in an official dataset that was reached. No coordinates."
+ ]
+}

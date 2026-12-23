@@ -1,0 +1,228 @@
+{
+  "lake": "rimrock-lake",
+  "name": "Rimrock Lake",
+  "species_present": [
+    "kokanee",
+    "rainbow trout",
+    "westslope cutthroat trout",
+    "brook trout",
+    "mountain whitefish",
+    "bull trout (closed)"
+  ],
+  "facts": {
+    "acres": 2546.3,
+    "elevation_ft": 2926,
+    "county": "Yakima",
+    "center": [
+      46.63891,
+      -121.159766
+    ],
+    "two_pole": true
+  },
+  "spots": [
+    {
+      "lake": "rimrock-lake",
+      "name": "Horseshoe Cove Boat Launch (USFS)",
+      "type": "boat-launch",
+      "lat": 46.643003,
+      "lon": -121.201659,
+      "coord_source": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0 (58291)",
+      "access": "Launch + day use; no overnight; seasonal (closed Oct 15 in 2024).",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://www.fs.usda.gov/recarea/okawen/recarea/?recid=58291",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "rimrock-lake",
+      "name": "Peninsula / Rimrock Boat Launch (USFS)",
+      "type": "boat-launch",
+      "lat": 46.634318,
+      "lon": -121.14817,
+      "coord_source": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0 (58439)",
+      "access": "On Rimrock Peninsula, north shore just above the dam; seasonal.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://www.fs.usda.gov/recarea/okawen/recarea/?recid=58439",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "rimrock-lake",
+      "name": "Peninsula Campground (USFS)",
+      "type": "boat-launch",
+      "lat": 46.63711,
+      "lon": -121.13774,
+      "coord_source": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0 (58437)",
+      "access": "Dispersed camping, east shore; vault toilets and a boat launch.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://www.fs.usda.gov/recarea/okawen/recarea/?recid=58437",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "rimrock-lake",
+      "name": "South Fork Bay Campground (USFS)",
+      "type": "shore",
+      "lat": 46.627184,
+      "lon": -121.131923,
+      "coord_source": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0 (58547)",
+      "access": "Dispersed camping near the lake; seasonal.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://www.fs.usda.gov/recarea/okawen/recarea/?recid=58547",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "rimrock-lake",
+      "name": "North shore along US-12",
+      "type": "shore",
+      "coords_needed": true,
+      "access": "WDFW: good shore access from Hwy 12 (north); county roads on south side.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/rimrock-lake",
+      "checked_on": "2026-12-23"
+    }
+  ],
+  "intel": [
+    {
+      "text": "Kokanee best in spring, before they drop deep for cooler water.",
+      "who": "WDFW lake page",
+      "year": "n.d. (read 2026)",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/rimrock-lake"
+    },
+    {
+      "text": "Kokanee limit 10; trout 5, no min size; rainbows to 16 in.",
+      "who": "WDFW lake page",
+      "year": "read 2026",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/rimrock-lake"
+    },
+    {
+      "text": "Trolling and still fishing both work; chumming permitted.",
+      "who": "WDFW lake page",
+      "year": "read 2026",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/rimrock-lake"
+    },
+    {
+      "text": "Bull trout closed; release any hooked.",
+      "who": "WDFW",
+      "year": "read 2026",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/rimrock-lake"
+    },
+    {
+      "text": "Forest Service launch fee applies.",
+      "who": "WDFW lake page",
+      "year": "read 2026",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/rimrock-lake"
+    }
+  ],
+  "angler_leads": [
+    {
+      "lead": "Kokanee out of Silver Beach and Horseshoe Cove launches; marks ~20 ft in early July",
+      "species": "kokanee",
+      "method": "Flasher + lure; wind drift works; late bite noted",
+      "months": [
+        "Jun-Jul"
+      ],
+      "mentions": 3,
+      "first_seen": "2013-06-18",
+      "last_seen": "2020-07-03",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/59813",
+        "https://www.northwestfishingreports.com/Reports/Details/59752",
+        "https://www.northwestfishingreports.com/Reports/Details/31905"
+      ],
+      "corroborated_by": "https://www.fs.usda.gov/recarea/okawen/recarea/?recid=58291",
+      "status": "corroborated",
+      "note": "USFS verifies Horseshoe Cove launch; Silver Beach is a private resort (not verified)."
+    },
+    {
+      "lead": "Long-line hoochies on calm days",
+      "species": "kokanee",
+      "method": "Long-line trolling",
+      "months": [
+        "Jul"
+      ],
+      "mentions": 1,
+      "first_seen": "2020-07-10",
+      "last_seen": "2020-07-10",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/59832"
+      ],
+      "corroborated_by": null,
+      "status": "angler-reported, unverified"
+    },
+    {
+      "lead": "Ford Fender + wedding band behind a drop weight",
+      "species": "kokanee",
+      "method": "Trolling",
+      "months": [
+        "Aug"
+      ],
+      "mentions": 1,
+      "first_seen": "2016-08-01",
+      "last_seen": "2016-08-01",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/38357"
+      ],
+      "corroborated_by": null,
+      "status": "angler-reported, unverified"
+    },
+    {
+      "lead": "Southern bank troll",
+      "species": "kokanee",
+      "method": "Trolling",
+      "months": [
+        "Aug"
+      ],
+      "mentions": 1,
+      "first_seen": "2021-08-10",
+      "last_seen": "2021-08-10",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/60691"
+      ],
+      "corroborated_by": null,
+      "status": "angler-reported, unverified"
+    },
+    {
+      "lead": "By mid-Oct launch/access road may be closed",
+      "species": "rainbow trout",
+      "method": "\u2014",
+      "months": [
+        "Oct"
+      ],
+      "mentions": 1,
+      "first_seen": "2022-10-16",
+      "last_seen": "2022-10-16",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/61317"
+      ],
+      "corroborated_by": "https://www.fs.usda.gov/recarea/okawen/recarea/?recid=58291",
+      "status": "corroborated"
+    },
+    {
+      "lead": "Bull trout show up incidentally in spring \u2014 release",
+      "species": "bull trout",
+      "method": "\u2014",
+      "months": [
+        "May"
+      ],
+      "mentions": 1,
+      "first_seen": "2016-05-04",
+      "last_seen": "2016-05-04",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/37736"
+      ],
+      "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/rimrock-lake",
+      "status": "corroborated"
+    }
+  ],
+  "notes": [
+    "No WDFW Water Access Site on Rimrock.",
+    "Silver Beach Resort launch not in an official dataset; omitted as a spot."
+  ],
+  "sources": [
+    "https://wdfw.wa.gov/fishing/locations/lowland-lakes/rimrock-lake",
+    "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0"
+  ]
+}

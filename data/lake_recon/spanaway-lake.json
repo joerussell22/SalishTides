@@ -1,0 +1,167 @@
+{
+ "lake": "spanaway-lake",
+ "name": "Spanaway Lake",
+ "county": "Pierce",
+ "acres": 250.9,
+ "center": [
+  47.110228,
+  -122.448044
+ ],
+ "species_present": [
+  "Rainbow trout (stocked)",
+  "Largemouth bass",
+  "Smallmouth bass",
+  "Rock bass",
+  "Yellow perch",
+  "Pumpkinseed",
+  "Brown bullhead",
+  "Black crappie"
+ ],
+ "spots": [
+  {
+   "name": "Spanaway Park boat launch",
+   "type": "boat-launch",
+   "lat": 47.1174846,
+   "lon": -122.4449989,
+   "access": "Pierce County park, 14904 Gus G. Bresemann Rd S; launch $10, seasonal parking $3. Park closed to vehicles Oct 24 2026–Jan 11 2027 (Fantasy Lights).",
+   "species": [],
+   "source_url": "https://www.piercecountywa.gov/1336/Spanaway-Park",
+   "checked_on": "2026-12-23",
+   "coords_note": "park map marker, not ramp-exact"
+  },
+  {
+   "name": "Spanaway Park fishing dock",
+   "type": "pier/dock",
+   "coords_needed": true,
+   "access": "CLOSED for reconstruction; expected to reopen 2027. Shore fishing still allowed.",
+   "species": [],
+   "source_url": "https://www.piercecountywa.gov/1336/Spanaway-Park",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Spanaway Park shoreline",
+   "type": "shore",
+   "lat": 47.1173422,
+   "lon": -122.445986,
+   "access": "Shore fishing in various areas; park map shows popular spots.",
+   "species": [],
+   "source_url": "https://www.piercecountywa.gov/1336/Spanaway-Park",
+   "checked_on": "2026-12-23",
+   "coords_note": "park center"
+  }
+ ],
+ "notes": [
+  "Max depth ~25 ft (WDFW bathymetry contours 0–25 ft).",
+  "Spring 2000 survey: rock bass ~139/hr electrofishing, perch ~12/hr; LMB/SMB scarce.",
+  "Includes outlet to the dam (~800 ft); open year-round."
+ ],
+ "intel": [
+  {
+   "text": "Some of the best rock bass fishing in the area.",
+   "who": "WDFW lake page",
+   "year": 2026,
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/spanaway-lake"
+  },
+  {
+   "text": "Crappie usually pick up September–November.",
+   "who": "WDFW lake page",
+   "year": 2026,
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/spanaway-lake"
+  },
+  {
+   "text": "Trout return to nearshore areas in fall.",
+   "who": "WDFW lake page",
+   "year": 2026,
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/spanaway-lake"
+  },
+  {
+   "text": "County park on NE shore has ramp and bank access.",
+   "who": "WDFW Fishing Prospects",
+   "year": 2010,
+   "source_url": "https://wdfw.wa.gov/sites/default/files/publications/00958/wdfw00958.pdf"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Spring stocked trout: troll wedding ring + crawler with split shot",
+   "species": "Rainbow trout",
+   "method": "wedding ring spinner",
+   "months": "Mar–Jun",
+   "mentions": 5,
+   "distinct_authors": 5,
+   "first_seen": "4/4/2015",
+   "last_seen": "11/11/2018",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/56370",
+    "https://www.northwestfishingreports.com/Reports/Details/57741",
+    "https://www.northwestfishingreports.com/Reports/Details/39121",
+    "https://www.northwestfishingreports.com/Reports/Details/35687",
+    "https://www.northwestfishingreports.com/Reports/Details/56799"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/spanaway-lake",
+   "status": "angler-reported, corroborated"
+  },
+  {
+   "lead": "Trolled east side; southeast corner best",
+   "species": "Rainbow trout",
+   "method": "wedding ring + worm",
+   "months": "Apr",
+   "mentions": 1,
+   "distinct_authors": 1,
+   "first_seen": "4/4/2015",
+   "last_seen": "4/4/2015",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/35687"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Trout anchored/drift ~50 ft off the park on PowerBait",
+   "species": "Rainbow trout",
+   "method": "PowerBait (orange/pink)",
+   "months": "Apr–May",
+   "mentions": 3,
+   "distinct_authors": 3,
+   "first_seen": "4/27/2017",
+   "last_seen": "5/6/2019",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/54008",
+    "https://www.northwestfishingreports.com/Reports/Details/54210",
+    "https://www.northwestfishingreports.com/Reports/Details/58376"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Fall largemouth on craws in ~3 ft shallows; dusk",
+   "species": "Largemouth bass",
+   "method": "jig/Texas-rig craw, small spinner at dusk",
+   "months": "Aug–Nov",
+   "mentions": 5,
+   "distinct_authors": 1,
+   "first_seen": "8/25/2018",
+   "last_seen": "11/14/2019",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/59244",
+    "https://www.northwestfishingreports.com/Reports/Details/59246",
+    "https://www.northwestfishingreports.com/Reports/Details/57664",
+    "https://www.northwestfishingreports.com/Reports/Details/57534",
+    "https://www.northwestfishingreports.com/Reports/Details/57299"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/spanaway-lake",
+   "status": "angler-reported, corroborated"
+  }
+ ],
+ "sources": [
+  "https://wdfw.wa.gov/fishing/locations/lowland-lakes/spanaway-lake",
+  "https://www.piercecountywa.gov/1336/Spanaway-Park",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/19",
+  "https://wdfw.wa.gov/sites/default/files/publications/00958/wdfw00958.pdf",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7271"
+ ],
+ "gaps": [
+  "Spanaway has no WDFW access or WDFW shore-site points; coordinates are county map markers.",
+  "Angler posts are mostly 2015–2019 (older than 3 years)."
+ ]
+}

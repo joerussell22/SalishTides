@@ -1,0 +1,119 @@
+{
+  "lake": "lake-wenatchee",
+  "name": "Lake Wenatchee",
+  "species_present": [
+    "sockeye salmon",
+    "rainbow trout",
+    "westslope cutthroat trout",
+    "bull trout (closed)",
+    "Chinook salmon",
+    "steelhead",
+    "mountain whitefish",
+    "northern pikeminnow",
+    "common carp",
+    "bridgelip sucker",
+    "signal crayfish"
+  ],
+  "facts": {
+    "acres": 2426.7,
+    "elevation_ft": 1872,
+    "county": "Chelan",
+    "center": [
+      47.82267,
+      -120.777756
+    ],
+    "two_pole": true
+  },
+  "spots": [
+    {
+      "lake": "lake-wenatchee",
+      "name": "Lake Wenatchee State Park",
+      "type": "boat-launch",
+      "lat": 47.80696,
+      "lon": -120.7134,
+      "coord_source": "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2 (Lat_Entrance/Long_Entrance)",
+      "access": "Boat ramp + ADA launch, dock; $7 launch fee. Lower launch lot may close Jul 5 2027-Jun 2028 (construction). Coordinate is park entrance.",
+      "species": [
+        "sockeye salmon"
+      ],
+      "source_url": "https://parks.wa.gov/find-parks/state-parks/lake-wenatchee-state-park",
+      "checked_on": "2026-12-23",
+      "species_source": "https://wdfw.wa.gov/newsroom/news-release/lake-wenatchee-sockeye-fishing-opens-august-6"
+    },
+    {
+      "lake": "lake-wenatchee",
+      "name": "Glacier View Campground (south shore)",
+      "type": "shore",
+      "lat": 47.823292,
+      "lon": -120.810024,
+      "coord_source": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0 (recareaid 58777)",
+      "access": "South shore; 16 walk-in lakeshore sites. WDFW (2008) cites a small primitive USFS launch; angler article names Glacier View.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://www.fs.usda.gov/recarea/okawen/recarea/?recid=58777",
+      "checked_on": "2026-12-23"
+    }
+  ],
+  "intel": [
+    {
+      "text": "Sockeye are the main draw; managed for consistent annual sport fisheries.",
+      "who": "WDFW lake page",
+      "year": "n.d. (read 2026)",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/wenatchee-lake"
+    },
+    {
+      "text": "Closed for bull trout; lake is main rearing area for the basin's char.",
+      "who": "WDFW lake page",
+      "year": "n.d. (read 2026)",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/wenatchee-lake"
+    },
+    {
+      "text": "Sockeye fishery closes when quota hit, likely on short notice.",
+      "who": "Jeff Korth, WDFW N-Central fish program mgr",
+      "year": "2008",
+      "source_url": "https://wdfw.wa.gov/newsroom/news-release/lake-wenatchee-sockeye-fishing-opens-august-6"
+    },
+    {
+      "text": "Sockeye rules then: barbless (up to 3 hooks), no bait/scent, knotless nets, night closure.",
+      "who": "WDFW news release",
+      "year": "2008",
+      "source_url": "https://wdfw.wa.gov/newsroom/news-release/lake-wenatchee-sockeye-fishing-opens-august-6"
+    },
+    {
+      "text": "Rainbow best in spring, stays high into June.",
+      "who": "WDFW lake page",
+      "year": "n.d. (read 2026)",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/wenatchee-lake"
+    }
+  ],
+  "angler_leads": [
+    {
+      "lead": "Sockeye from State Park or Glacier View launches, working the NW end",
+      "species": "sockeye salmon",
+      "method": "Slow troll ~1.2 mph, ~40 ft then deeper as AM goes on; 8-in silver/pink dodger, short leader, red/hot-pink squid, single barbless, no bait",
+      "months": [
+        "Aug-early Sep"
+      ],
+      "mentions": 1,
+      "first_seen": "2020-08-09",
+      "last_seen": "2020-08-09",
+      "urls": [
+        "https://northwestfishingreports.com/Articles/Details/974"
+      ],
+      "corroborated_by": "https://wdfw.wa.gov/newsroom/news-release/lake-wenatchee-sockeye-fishing-opens-august-6",
+      "status": "corroborated",
+      "note": "WDFW corroborates gear rules and launches only. Season only opens by emergency rule in strong-run years."
+    }
+  ],
+  "notes": [
+    "No WDFW Water Access Site on the lake.",
+    "Only one detailed angler source found; more posts needed."
+  ],
+  "sources": [
+    "https://wdfw.wa.gov/fishing/locations/lowland-lakes/wenatchee-lake",
+    "https://wdfw.wa.gov/newsroom/news-release/lake-wenatchee-sockeye-fishing-opens-august-6",
+    "https://parks.wa.gov/find-parks/state-parks/lake-wenatchee-state-park",
+    "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2",
+    "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0"
+  ]
+}

@@ -1,0 +1,400 @@
+{
+ "lake": "brewster-pool",
+ "name": "Brewster Pool (Lake Pateros, Columbia River Wells Dam to Chief Joseph Dam)",
+ "species_present": [
+  "sockeye salmon",
+  "summer Chinook salmon",
+  "fall Chinook salmon",
+  "steelhead",
+  "kokanee",
+  "walleye",
+  "smallmouth bass",
+  "rainbow trout"
+ ],
+ "species_note": "From WDFW rules/bulletins (sockeye, Chinook, steelhead) and angler reports (kokanee, walleye, bass, trout).",
+ "facts": {
+  "county": "Okanogan / Douglas",
+  "reservoir_of": "Wells Dam (Douglas PUD)",
+  "upper_end": "Chief Joseph Dam",
+  "crc_code": "545 (Wells Dam to Chief Joseph Dam)",
+  "crc_source": "https://www.eregulations.com/washington/fishing/catch-record-cards-codes",
+  "two_pole": null,
+  "reg_links": [
+   {
+    "label": "WDFW emergency fishing rules (current seasons, closures)",
+    "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+   },
+   {
+    "label": "Washington Sport Fishing Rules (WDFW pamphlet, eRegulations)",
+    "url": "https://www.eregulations.com/washington/fishing/"
+   },
+   {
+    "label": "WDFW North Central Region fishing contact 509-754-4624 (from WDFW bulletin)",
+    "url": "https://content.govdelivery.com/accounts/WADFW/bulletins/3e8c8bd"
+   }
+  ]
+ },
+ "dam_count_station": [
+  {
+   "dart": "WEL",
+   "name": "Wells Dam",
+   "role": "fish enter pool after passing Wells",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  },
+  {
+   "dart": "ZOS",
+   "name": "Zosel Dam (Okanogan R.)",
+   "role": "sockeye leaving pool toward Osoyoos; check DART availability",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  }
+ ],
+ "spots": [
+  {
+   "lake": "brewster-pool",
+   "name": "Bridgeport Bar",
+   "type": "boat-launch",
+   "lat": 48.07076,
+   "lon": -119.69134,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "access": "WDFW water access site; 1 ramp.",
+   "species": [
+    "Chinook salmon"
+   ],
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "checked_on": "2026-12-23",
+   "species_source": "https://www.northwestfishingreports.com/Reports/Details/57622"
+  },
+  {
+   "lake": "brewster-pool",
+   "name": "WDFW shore site 10355 (Brewster waterfront)",
+   "type": "shore",
+   "lat": 48.090895,
+   "lon": -119.786099,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "400+ m of shore fishing, docks available (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23",
+   "name_note": "Shore layer has no site names; label from layer description/location."
+  },
+  {
+   "lake": "brewster-pool",
+   "name": "WDFW shore site 10354 (Pateros trail)",
+   "type": "shore",
+   "lat": 48.051356,
+   "lon": -119.903923,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Expansive trail with shore fishing throughout, docks available (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "brewster-pool",
+   "name": "WDFW shore site 10351 (Douglas Co. shore, lower pool)",
+   "type": "shore",
+   "lat": 47.984084,
+   "lon": -119.887973,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "400+ ft of scattered shore fishing (WDFW). Near Wells Dam: check dam-area closure rules.",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23",
+   "reg_link": "https://www.eregulations.com/washington/fishing/columbia-river"
+  },
+  {
+   "lake": "brewster-pool",
+   "name": "WDFW shore site 10352 (Bridgeport area)",
+   "type": "shore",
+   "lat": 48.014442,
+   "lon": -119.677649,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "300+ m of shore fishing (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "brewster-pool",
+   "name": "WDFW shore site 10353 (Bridgeport area)",
+   "type": "shore",
+   "lat": 48.017871,
+   "lon": -119.685895,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "300+ m of shore fishing (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "brewster-pool",
+   "name": "Okanogan River mouth (confluence)",
+   "type": "boat-area",
+   "coords_needed": true,
+   "access": "Tribal purse-seine broodstock/C&S work here in summer; give crews space (WDFW 2025).",
+   "species": [
+    "sockeye salmon",
+    "Chinook salmon"
+   ],
+   "state": "WA",
+   "source_url": "https://content.govdelivery.com/accounts/WADFW/bulletins/3e8c8bd",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "intel": [
+  {
+   "text": "2026: summer Chinook downgraded to 38,600 (Jul 6); mainstem Columbia summer Chinook fishery not opened, too little allocation.",
+   "who": "WDFW emergency rule WSR 26-15-033",
+   "year": "2026",
+   "source_url": "https://lawfilesext.leg.wa.gov/law/wsr/2026/15/26-15-033.htm"
+  },
+  {
+   "text": "2026: salmon fishing Priest Rapids-Chief Joseph closed Jul 1-Aug 31 after sockeye ran well below 274,900 forecast.",
+   "who": "WDFW emergency rule WSR 26-14-018",
+   "year": "2026",
+   "source_url": "https://lawfilesext.leg.wa.gov/law/wsr/2026/14/26-14-018.htm"
+  },
+  {
+   "text": "June 2026: managers said they would still consider a Brewster Pool sockeye fishery if the run allowed.",
+   "who": "WDFW news release (Chad Jackson, North Central Region fish program manager)",
+   "year": "2026",
+   "source_url": "https://content.govdelivery.com/accounts/WADFW/bulletins/41cb726"
+  },
+  {
+   "text": "2026 forecast: Okanogan sockeye 184,000 (2025 actual 101,551 vs 248,000 forecast); UC summer Chinook 40,700.",
+   "who": "WDFW/ODFW joint forecast table",
+   "year": "2026",
+   "source_url": "https://www.dfw.state.or.us/fish/OSCRP/CRM/docs/2026/2026-Spring-Summer-Fall-Forecasts.pdf"
+  },
+  {
+   "text": "Colville Tribes purse-seine Chinook broodstock and sockeye at Okanogan confluence; Chief Joseph Hatchery fish feed the fishery.",
+   "who": "WDFW fishing rule change bulletin",
+   "year": "2025",
+   "source_url": "https://content.govdelivery.com/accounts/WADFW/bulletins/3e8c8bd"
+  },
+  {
+   "text": "2025: TAC upgraded summer Chinook to 43,200 on Jul 7, opening hatchery Chinook retention Rocky Reach-Wells.",
+   "who": "WDFW fishing rule change bulletin",
+   "year": "2025",
+   "source_url": "https://content.govdelivery.com/accounts/WADFW/bulletins/3e8c8bd"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Sockeye stack off the Okanogan River mouth, schools 15-25 ft down",
+   "species": "sockeye salmon",
+   "method": "Slow troll through suspended schools",
+   "months": [
+    "Jul-Aug"
+   ],
+   "mentions": 18,
+   "distinct_authors": 12,
+   "first_seen": "2010-07-15",
+   "last_seen": "2021-07-16",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/60658",
+    "https://www.northwestfishingreports.com/Reports/Details/59995",
+    "https://www.northwestfishingreports.com/Reports/Details/57352",
+    "https://www.northwestfishingreports.com/Reports/Details/57089",
+    "https://www.northwestfishingreports.com/Reports/Details/57090",
+    "https://www.northwestfishingreports.com/Reports/Details/52836",
+    "https://www.northwestfishingreports.com/Reports/Details/52835",
+    "https://www.northwestfishingreports.com/Reports/Details/52828"
+   ],
+   "corroborated_by": "https://content.govdelivery.com/accounts/WADFW/bulletins/3e8c8bd",
+   "status": "corroborated",
+   "note": "WDFW confirms fish are seined at the confluence (tribal broodstock/C&S); location corroborated, catch claims not."
+  },
+  {
+   "lead": "Size-0 dodger, short 14-17 in leader, shrimp-tipped spinner or pink hoochie",
+   "species": "sockeye salmon",
+   "method": "Slow troll, ~10-30 ft on line counters/downriggers",
+   "months": [
+    "Jul-Aug"
+   ],
+   "mentions": 50,
+   "distinct_authors": 17,
+   "first_seen": "2010-07-15",
+   "last_seen": "2022-08-07",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61229",
+    "https://www.northwestfishingreports.com/Reports/Details/59920",
+    "https://www.northwestfishingreports.com/Reports/Details/59906",
+    "https://www.northwestfishingreports.com/Reports/Details/59893",
+    "https://www.northwestfishingreports.com/Reports/Details/59874",
+    "https://www.northwestfishingreports.com/Reports/Details/57151",
+    "https://www.northwestfishingreports.com/Reports/Details/57109",
+    "https://www.northwestfishingreports.com/Reports/Details/57113"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Kings run deeper than sockeye: Super Baits/Pro-Trolls behind 360 flashers",
+   "species": "summer Chinook salmon",
+   "method": "Troll deeper, near bottom; tuna-stuffed Super Baits",
+   "months": [
+    "Jul-Sep"
+   ],
+   "mentions": 59,
+   "distinct_authors": 15,
+   "first_seen": "2010-02-23",
+   "last_seen": "2021-07-16",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/60658",
+    "https://www.northwestfishingreports.com/Reports/Details/59995",
+    "https://www.northwestfishingreports.com/Reports/Details/59920",
+    "https://www.northwestfishingreports.com/Reports/Details/59893",
+    "https://www.northwestfishingreports.com/Reports/Details/59883",
+    "https://www.northwestfishingreports.com/Reports/Details/58851",
+    "https://www.northwestfishingreports.com/Reports/Details/57352",
+    "https://www.northwestfishingreports.com/Reports/Details/55430"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Hot, warm Okanogan holds fish in pool; cool years they run through",
+   "species": "sockeye salmon",
+   "method": "Watch Okanogan temps before going",
+   "months": [
+    "Jul-Aug"
+   ],
+   "mentions": 3,
+   "distinct_authors": 2,
+   "first_seen": "2016-07-19",
+   "last_seen": "2020-07-17",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/59874",
+    "https://www.northwestfishingreports.com/Reports/Details/55430",
+    "https://www.northwestfishingreports.com/Reports/Details/53418"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Biology plausible; not checked against an official temperature record."
+  },
+  {
+   "lead": "Best bite at first light; many limit out before 7-8 am",
+   "species": "sockeye salmon",
+   "method": "Be trolling at dawn",
+   "months": [
+    "Jul-Aug"
+   ],
+   "mentions": 17,
+   "distinct_authors": 13,
+   "first_seen": "2010-12-03",
+   "last_seen": "2019-08-24",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/58937",
+    "https://www.northwestfishingreports.com/Reports/Details/57180",
+    "https://www.northwestfishingreports.com/Reports/Details/57134",
+    "https://www.northwestfishingreports.com/Reports/Details/57109",
+    "https://www.northwestfishingreports.com/Reports/Details/57100",
+    "https://www.northwestfishingreports.com/Reports/Details/53430",
+    "https://www.northwestfishingreports.com/Reports/Details/53403",
+    "https://www.northwestfishingreports.com/Reports/Details/53049"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Expect 60-350 boats and 4 am launch lines at Brewster",
+   "species": "sockeye salmon",
+   "method": "Arrive early; jet sleds use dirt launch up Okanogan",
+   "months": [
+    "Jul-Aug"
+   ],
+   "mentions": 19,
+   "distinct_authors": 17,
+   "first_seen": "2011-08-16",
+   "last_seen": "2022-07-22",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61204",
+    "https://www.northwestfishingreports.com/Reports/Details/59883",
+    "https://www.northwestfishingreports.com/Reports/Details/58937",
+    "https://www.northwestfishingreports.com/Reports/Details/57099",
+    "https://www.northwestfishingreports.com/Reports/Details/57100",
+    "https://www.northwestfishingreports.com/Reports/Details/57090",
+    "https://www.northwestfishingreports.com/Reports/Details/53407",
+    "https://www.northwestfishingreports.com/Reports/Details/53071"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Late-season kings: from Bridgeport launch, troll by old hatchery outflow",
+   "species": "summer Chinook salmon",
+   "method": "Troll downstream past hatchery outflow",
+   "months": [
+    "Aug-Oct"
+   ],
+   "mentions": 2,
+   "distinct_authors": 1,
+   "first_seen": "2018-09-03",
+   "last_seen": "2018-10-15",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/57622",
+    "https://www.northwestfishingreports.com/Reports/Details/57352"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Single author; check closures near hatchery outflow/Chief Joseph Dam."
+  },
+  {
+   "lead": "Fall/winter steelhead off the Methow mouth at Pateros: float + jig/prawn",
+   "species": "steelhead",
+   "method": "Float fishing jigs tipped with shrimp/prawn",
+   "months": [
+    "Oct-Mar"
+   ],
+   "mentions": 4,
+   "distinct_authors": 3,
+   "first_seen": "2014-03-03",
+   "last_seen": "2016-01-25",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/53210",
+    "https://www.northwestfishingreports.com/Reports/Details/53129",
+    "https://www.northwestfishingreports.com/Reports/Details/52872",
+    "https://www.northwestfishingreports.com/Reports/Details/52727"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Steelhead seasons here are often closed; WDFW rules only."
+  }
+ ],
+ "notes": [
+  "Brewster Pool is the Columbia from Wells Dam up to Chief Joseph Dam; sockeye concentrate here while the Okanogan is too warm.",
+  "NWFR lists this water as '16 - Lake Pateros' (147 reports); most detailed reports are 2010-2022."
+ ],
+ "sources": [
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/0",
+  "https://content.govdelivery.com/accounts/WADFW/bulletins/3e8c8bd",
+  "https://content.govdelivery.com/accounts/WADFW/bulletins/41cb726",
+  "https://www.dfw.state.or.us/fish/OSCRP/CRM/docs/2026/2026-Spring-Summer-Fall-Forecasts.pdf",
+  "https://lawfilesext.leg.wa.gov/law/wsr/2026/15/26-15-033.htm",
+  "https://lawfilesext.leg.wa.gov/law/wsr/2026/14/26-14-018.htm",
+  "https://www.eregulations.com/washington/fishing/catch-record-cards-codes",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7178"
+ ],
+ "gaps": [
+  "WDFW Water Access Sites has only Bridgeport Bar on the pool; Brewster and Pateros town launches are not in WDFW GIS and Douglas PUD recreation pages were not reachable (coords not added).",
+  "WDFW 2014 layer points 'Pateros', 'Poirier' and 'Indian Dan Canyon' were not used: Methow/upland locations, no launch flagged.",
+  "Washburn Island Pond and Lake Entiat shore points in the bbox are other waters, so they were left out.",
+  "No WDFW Brewster creel results were found for 2024-2026."
+ ]
+}

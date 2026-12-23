@@ -1,0 +1,209 @@
+{
+ "lake": "wanapum-lake",
+ "name": "Wanapum Lake (Wanapum Dam to Rock Island Dam)",
+ "species_present": [
+  "summer Chinook salmon",
+  "fall Chinook salmon",
+  "sockeye salmon",
+  "white sturgeon",
+  "smallmouth bass",
+  "walleye"
+ ],
+ "facts": {
+  "counties": "Grant, Kittitas, Chelan, Douglas",
+  "dam": "Wanapum Dam (Grant PUD)",
+  "crc_code": "539 (Wanapum Dam to Rock Island Dam)",
+  "crc_source": "https://www.eregulations.com/washington/fishing/catch-record-cards-codes",
+  "reg_links": [
+   {
+    "label": "WDFW emergency fishing rules (current seasons, closures)",
+    "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+   },
+   {
+    "label": "Washington Sport Fishing Rules (WDFW pamphlet, eRegulations)",
+    "url": "https://www.eregulations.com/washington/fishing/"
+   },
+   {
+    "label": "WDFW Columbia River white sturgeon page (pool guidelines, retention days)",
+    "url": "https://wdfw.wa.gov/fishing/reports/creel/sturgeon"
+   },
+   {
+    "label": "WDFW white sturgeon species page",
+    "url": "https://wdfw.wa.gov/species-habitats/species/acipenser-transmontanus"
+   },
+   {
+    "label": "Sturgeon rules incl. slot, sanctuaries, dam closures, barbless, handling oversize: see pamphlet Columbia River section",
+    "url": "https://www.eregulations.com/washington/fishing/columbia-river"
+   }
+  ]
+ },
+ "dam_count_station": [
+  {
+   "dart": "WAN",
+   "name": "Wanapum Dam",
+   "role": "fish entering pool",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  },
+  {
+   "dart": "RIS",
+   "name": "Rock Island Dam",
+   "role": "upper end",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  }
+ ],
+ "spots": [
+  {
+   "lake": "wanapum-lake",
+   "name": "Sunland Estates",
+   "type": "boat-launch",
+   "lat": 47.06972,
+   "lon": -120.02532,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "access": "WDFW water access site; 1 ramp.",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "wanapum-lake",
+   "name": "Old Vantage Highway",
+   "type": "boat-launch",
+   "lat": 47.00073,
+   "lon": -119.9902,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/0",
+   "access": "WDFW 2014 access layer: motorized launch.",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "wanapum-lake",
+   "name": "Yoyo Rock",
+   "type": "boat-launch",
+   "lat": 47.28137,
+   "lon": -120.09292,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "access": "WDFW water access site; 1 ramp. Point lies along the Columbia below Rock Island Dam (check).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "checked_on": "2026-12-23",
+   "check": "verify on aerial that the ramp is on the mainstem"
+  },
+  {
+   "lake": "wanapum-lake",
+   "name": "Ginkgo Petrified Forest SP / Wanapum Recreation Area",
+   "type": "boat-launch",
+   "lat": 46.93692,
+   "lon": -119.9909,
+   "coord_source": "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2 (Lat_Entrance/Long_Entrance)",
+   "access": "Wanapum area has the park's launch; coord is the park entrance, not the ramp.",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://parks.wa.gov/find-parks/state-parks/ginkgo-petrified-forest-state-park",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "intel": [
+  {
+   "text": "Sturgeon from Priest Rapids to Chief Joseph Dam: rules in WAC 220-316-010 (see WDFW links; not restated).",
+   "who": "WDFW permanent rule (WSR 25-15-071)",
+   "year": "2025",
+   "source_url": "https://lawfilesext.leg.wa.gov/law/wsr/2025/15/25-15-071.htm"
+  },
+  {
+   "text": "2026: no salmon retention above Priest Rapids Jul 1-Aug 31 (low sockeye, summer Chinook downgrade).",
+   "who": "WDFW emergency rules WSR 26-14-018 / 26-15-033",
+   "year": "2026",
+   "source_url": "https://lawfilesext.leg.wa.gov/law/wsr/2026/14/26-14-018.htm"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Getty's Cove area near Vantage for kings and fall shore fishing",
+   "species": "fall Chinook salmon",
+   "method": "Troll cut plugs/Super Baits ~100 yd off riprap; bank tuna balls",
+   "months": [
+    "Sep-Oct"
+   ],
+   "mentions": 6,
+   "distinct_authors": 5,
+   "first_seen": "2011-10-10",
+   "last_seen": "2016-10-11",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/53486",
+    "https://www.northwestfishingreports.com/Reports/Details/53114",
+    "https://www.northwestfishingreports.com/Reports/Details/52624",
+    "https://www.northwestfishingreports.com/Reports/Details/52582",
+    "https://www.northwestfishingreports.com/Reports/Details/52414",
+    "https://www.northwestfishingreports.com/Reports/Details/52284"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Fall bank anglers: tuna-ball Super Baits, roe or glow spoons, 3-6 am",
+   "species": "fall Chinook salmon",
+   "method": "Bank: weighted Super Baits, roe, spoons",
+   "months": [
+    "Sep-Oct"
+   ],
+   "mentions": 4,
+   "distinct_authors": 3,
+   "first_seen": "2013-09-21",
+   "last_seen": "2017-10-09",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/55671",
+    "https://www.northwestfishingreports.com/Reports/Details/55631",
+    "https://www.northwestfishingreports.com/Reports/Details/53486",
+    "https://www.northwestfishingreports.com/Reports/Details/52628"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Bite drops when dam operators lower the pool."
+  },
+  {
+   "lead": "Guided trips target oversize sturgeon here in spring",
+   "species": "white sturgeon",
+   "method": "Anchor + bait",
+   "months": [
+    "May"
+   ],
+   "mentions": 2,
+   "distinct_authors": 2,
+   "first_seen": "2018-05-22",
+   "last_seen": "2022-05-06",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61073",
+    "https://www.northwestfishingreports.com/Reports/Details/56713"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Catch-and-release only zone; see WDFW rules."
+  }
+ ],
+ "notes": [
+  "NWFR list 13 ('Lake Wanapum') mixes reports from below Wanapum Dam; those were moved to priest-rapids-lake by place name."
+ ],
+ "sources": [
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/0",
+  "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2 (Lat_Entrance/Long_Entrance)",
+  "https://lawfilesext.leg.wa.gov/law/wsr/2025/15/25-15-071.htm",
+  "https://lawfilesext.leg.wa.gov/law/wsr/2026/14/26-14-018.htm",
+  "https://www.eregulations.com/washington/fishing/catch-record-cards-codes"
+ ],
+ "gaps": [
+  "Grant PUD recreation page (Getty's Cove, Vantage launches) not reached; no PUD coordinates.",
+  "The WDFW WAS bbox also covered the Quincy Lakes (Evergreen, Burke, Quincy, Stan Coffin, Caliche), which are other waters and were left out.",
+  "Thin NWFR record (16 relevant reports)."
+ ]
+}

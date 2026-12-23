@@ -1,0 +1,424 @@
+{
+ "lake": "hanford-reach",
+ "name": "Hanford Reach (Columbia River, Richland to Priest Rapids Dam)",
+ "species_present": [
+  "fall Chinook salmon (upriver bright)",
+  "summer Chinook salmon",
+  "sockeye salmon",
+  "coho salmon",
+  "steelhead",
+  "white sturgeon",
+  "mountain whitefish",
+  "smallmouth bass",
+  "walleye"
+ ],
+ "facts": {
+  "counties": "Benton, Franklin, Grant",
+  "note": "Free-flowing reach; flows swing daily with Priest Rapids Dam operations.",
+  "crc_code": "534/535/536 (Hwy 395 Bridge to Priest Rapids)",
+  "crc_source": "https://www.eregulations.com/washington/fishing/catch-record-cards-codes",
+  "reg_links": [
+   {
+    "label": "WDFW emergency fishing rules (current seasons, closures)",
+    "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+   },
+   {
+    "label": "Washington Sport Fishing Rules (WDFW pamphlet, eRegulations)",
+    "url": "https://www.eregulations.com/washington/fishing/"
+   },
+   {
+    "label": "WDFW Columbia River white sturgeon page (pool guidelines, retention days)",
+    "url": "https://wdfw.wa.gov/fishing/reports/creel/sturgeon"
+   },
+   {
+    "label": "WDFW white sturgeon species page",
+    "url": "https://wdfw.wa.gov/species-habitats/species/acipenser-transmontanus"
+   },
+   {
+    "label": "Sturgeon rules incl. slot, sanctuaries, dam closures, barbless, handling oversize: see pamphlet Columbia River section",
+    "url": "https://www.eregulations.com/washington/fishing/columbia-river"
+   }
+  ]
+ },
+ "dam_count_station": [
+  {
+   "dart": "PRD",
+   "name": "Priest Rapids Dam",
+   "role": "upstream boundary",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  },
+  {
+   "dart": "MCN",
+   "name": "McNary Dam",
+   "role": "downstream; MCN minus PRD approximates fish bound for Reach/Snake/Yakima",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  }
+ ],
+ "spots": [
+  {
+   "lake": "hanford-reach",
+   "name": "Vernita Bridge",
+   "type": "boat-launch",
+   "lat": 46.64188,
+   "lon": -119.74009,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "access": "WDFW water access site; 2 ramps.",
+   "species": [
+    "Chinook salmon"
+   ],
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "checked_on": "2026-12-23",
+   "species_source": "https://www.northwestfishingreports.com/Reports/Details/57426"
+  },
+  {
+   "lake": "hanford-reach",
+   "name": "Ringold Springs",
+   "type": "boat-launch",
+   "lat": 46.50526,
+   "lon": -119.2601,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "access": "WDFW water access site; 1 ramp; restrooms (2014 layer).",
+   "species": [
+    "Chinook salmon",
+    "steelhead"
+   ],
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "checked_on": "2026-12-23",
+   "species_source": "https://www.northwestfishingreports.com/Reports/Details/53480"
+  },
+  {
+   "lake": "hanford-reach",
+   "name": "WDFW shore site 10377 (Vernita primitive launch)",
+   "type": "shore",
+   "lat": 46.63992,
+   "lon": -119.74283,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Shore fishing at primitive boat launch (WDFW; layer labels it 'Lake Wallula').",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "hanford-reach",
+   "name": "WDFW shore site 10376 (Vernita primitive launch)",
+   "type": "shore",
+   "lat": 46.63876,
+   "lon": -119.74525,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Shore fishing at primitive boat launch (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "hanford-reach",
+   "name": "WDFW shore site 10378 (White Bluffs)",
+   "type": "shore",
+   "lat": 46.6747,
+   "lon": -119.45397,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Turn south off SR 24 at Exit 63, ~6 mi (WDFW). Matches WDFW 2014 'White Bluffs' point (46.675,-119.453).",
+   "species": [
+    "Chinook salmon"
+   ],
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23",
+   "species_source": "https://www.northwestfishingreports.com/Reports/Details/52642"
+  },
+  {
+   "lake": "hanford-reach",
+   "name": "WDFW shore site 10379 (Ringold-White Bluffs road)",
+   "type": "shore",
+   "lat": 46.58575,
+   "lon": -119.36749,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Rough road 7 miles from Ringold (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "hanford-reach",
+   "name": "WDFW shore site 10384 (Ringold)",
+   "type": "shore",
+   "lat": 46.50842,
+   "lon": -119.26226,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Limited shore fishing; river level affects conditions (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "hanford-reach",
+   "name": "WDFW shore site 10386 (Ringold)",
+   "type": "shore",
+   "lat": 46.50542,
+   "lon": -119.26065,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "access": "Limited shore fishing; river level affects conditions (WDFW).",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "intel": [
+  {
+   "text": "2025 Hanford Reach fall Chinook sport harvest ~7,493 adults kept (+78 coho) from ~18,500 trips, 54% of 10-yr avg.",
+   "who": "OR/WA 2026 Fall Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "2025 Hanford Reach natural spawning escapement 20,181 adults, only 27% of the 75,656 ten-year average.",
+   "who": "OR/WA 2026 Fall Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "2026 URB forecast 270,900 (2025 return 290,428); Hanford Reach sport fishery modeled at ~8,000 kept.",
+   "who": "WDFW/ODFW forecasts and 2026 fishery plan",
+   "year": "2026",
+   "source_url": "https://www.dfw.state.or.us/fish/oscrp/crm/docs/2026/2026-WDFW-ODFW-Columbia-River-summer-fall-fishery-plan.pdf"
+  },
+  {
+   "text": "June 2026: Hanford Reach sockeye fishery opened Jun 16, closed Jun 20 for low returns.",
+   "who": "WDFW news release",
+   "year": "2026",
+   "source_url": "https://content.govdelivery.com/accounts/WADFW/bulletins/41cb726"
+  },
+  {
+   "text": "Sturgeon: McNary Pool/Hanford Reach recreational sturgeon rules changed in 2020 because of poor recruitment.",
+   "who": "2026 Sturgeon Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20Sturgeon%20Joint%20Staff%20Report.pdf"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Early-season kings in the Vernita Bridge stretch; troll downstream below the bridge",
+   "species": "fall Chinook salmon",
+   "method": "Downstream troll spinners/Super Baits",
+   "months": [
+    "Aug-Oct"
+   ],
+   "mentions": 38,
+   "distinct_authors": 21,
+   "first_seen": "2010-06-25",
+   "last_seen": "2021-07-10",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/60660",
+    "https://www.northwestfishingreports.com/Reports/Details/60104",
+    "https://www.northwestfishingreports.com/Reports/Details/59163",
+    "https://www.northwestfishingreports.com/Reports/Details/57558",
+    "https://www.northwestfishingreports.com/Reports/Details/57524",
+    "https://www.northwestfishingreports.com/Reports/Details/57487",
+    "https://www.northwestfishingreports.com/Reports/Details/57432",
+    "https://www.northwestfishingreports.com/Reports/Details/57426"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "'King Hole' below Vernita draws a crowd; 'Hatchery Hole' nearer the dam",
+   "species": "fall Chinook salmon",
+   "method": "Back-troll Super Baits ~35-40 ft in 50 ft",
+   "months": [
+    "Sep-Oct"
+   ],
+   "mentions": 11,
+   "distinct_authors": 8,
+   "first_seen": "2010-09-18",
+   "last_seen": "2018-09-15",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/57417",
+    "https://www.northwestfishingreports.com/Reports/Details/55708",
+    "https://www.northwestfishingreports.com/Reports/Details/55693",
+    "https://www.northwestfishingreports.com/Reports/Details/53474",
+    "https://www.northwestfishingreports.com/Reports/Details/53448",
+    "https://www.northwestfishingreports.com/Reports/Details/53121",
+    "https://www.northwestfishingreports.com/Reports/Details/53110",
+    "https://www.northwestfishingreports.com/Reports/Details/52285"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Hatchery Hole is near Priest Rapids: check dam closure rules."
+  },
+  {
+   "lead": "Tuna-stuffed Super Baits/cut plugs behind 360 or Pro-Troll flashers",
+   "species": "fall Chinook salmon",
+   "method": "Downstream trolling",
+   "months": [
+    "Aug-Oct"
+   ],
+   "mentions": 68,
+   "distinct_authors": 26,
+   "first_seen": "2010-10-03",
+   "last_seen": "2020-10-13",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/60104",
+    "https://www.northwestfishingreports.com/Reports/Details/59163",
+    "https://www.northwestfishingreports.com/Reports/Details/59153",
+    "https://www.northwestfishingreports.com/Reports/Details/59152",
+    "https://www.northwestfishingreports.com/Reports/Details/59112",
+    "https://www.northwestfishingreports.com/Reports/Details/59102",
+    "https://www.northwestfishingreports.com/Reports/Details/59090",
+    "https://www.northwestfishingreports.com/Reports/Details/59069"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Back-trolled plugs (Kwikfish/Flatfish, tuna wrap) or divers with eggs",
+   "species": "fall Chinook salmon",
+   "method": "Back-trolling plugs; divers and eggs",
+   "months": [
+    "Sep-Oct"
+   ],
+   "mentions": 35,
+   "distinct_authors": 20,
+   "first_seen": "2009-09-17",
+   "last_seen": "2019-10-13",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/59163",
+    "https://www.northwestfishingreports.com/Reports/Details/56949",
+    "https://www.northwestfishingreports.com/Reports/Details/55708",
+    "https://www.northwestfishingreports.com/Reports/Details/53480",
+    "https://www.northwestfishingreports.com/Reports/Details/53477",
+    "https://www.northwestfishingreports.com/Reports/Details/53476",
+    "https://www.northwestfishingreports.com/Reports/Details/53474",
+    "https://www.northwestfishingreports.com/Reports/Details/53470"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "White Bluffs: back-troll divers and eggs when the gate is open",
+   "species": "fall Chinook salmon",
+   "method": "Back-troll divers + eggs",
+   "months": [
+    "Sep-Oct"
+   ],
+   "mentions": 12,
+   "distinct_authors": 8,
+   "first_seen": "2010-09-19",
+   "last_seen": "2019-09-05",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/58993",
+    "https://www.northwestfishingreports.com/Reports/Details/53482",
+    "https://www.northwestfishingreports.com/Reports/Details/53466",
+    "https://www.northwestfishingreports.com/Reports/Details/53251",
+    "https://www.northwestfishingreports.com/Reports/Details/53106",
+    "https://www.northwestfishingreports.com/Reports/Details/52644",
+    "https://www.northwestfishingreports.com/Reports/Details/52642",
+    "https://www.northwestfishingreports.com/Reports/Details/52620"
+   ],
+   "corroborated_by": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "status": "corroborated",
+   "note": "Access point is in WDFW shore layer; catches not verified."
+  },
+  {
+   "lead": "Ringold up to the 'Powerline hole' by old Hanford townsite",
+   "species": "fall Chinook salmon",
+   "method": "Back-troll plugs",
+   "months": [
+    "Sep-Oct"
+   ],
+   "mentions": 5,
+   "distinct_authors": 4,
+   "first_seen": "2009-09-17",
+   "last_seen": "2017-10-15",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/55708",
+    "https://www.northwestfishingreports.com/Reports/Details/53490",
+    "https://www.northwestfishingreports.com/Reports/Details/53477",
+    "https://www.northwestfishingreports.com/Reports/Details/53468",
+    "https://www.northwestfishingreports.com/Reports/Details/51840"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Bite follows Priest Rapids flow swings: rising water moves fish",
+   "species": "fall Chinook salmon",
+   "method": "Switch from deep holes to travel lanes when water rises",
+   "months": [
+    "Sep-Oct"
+   ],
+   "mentions": 9,
+   "distinct_authors": 7,
+   "first_seen": "2011-07-17",
+   "last_seen": "2019-10-01",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/59102",
+    "https://www.northwestfishingreports.com/Reports/Details/53482",
+    "https://www.northwestfishingreports.com/Reports/Details/53480",
+    "https://www.northwestfishingreports.com/Reports/Details/53474",
+    "https://www.northwestfishingreports.com/Reports/Details/53473",
+    "https://www.northwestfishingreports.com/Reports/Details/53121",
+    "https://www.northwestfishingreports.com/Reports/Details/53115",
+    "https://www.northwestfishingreports.com/Reports/Details/52860"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Weed mats after big drops; first hours after a drop can be unfishable."
+  },
+  {
+   "lead": "Spring steelhead stage near Ringold hatchery; side-drift beads/corkies",
+   "species": "steelhead",
+   "method": "Side-drift bait or beads",
+   "months": [
+    "Feb-Mar"
+   ],
+   "mentions": 5,
+   "distinct_authors": 3,
+   "first_seen": "2012-09-17",
+   "last_seen": "2017-02-27",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/53567",
+    "https://www.northwestfishingreports.com/Reports/Details/53480",
+    "https://www.northwestfishingreports.com/Reports/Details/53473",
+    "https://www.northwestfishingreports.com/Reports/Details/53134",
+    "https://www.northwestfishingreports.com/Reports/Details/52462"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  }
+ ],
+ "notes": [
+  "NWFR splits this reach into lists 09 (Pasco-Hanford), 10 (Hanford-Vernita) and 11 (Vernita-Priest Rapids); all three were used."
+ ],
+ "sources": [
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/0",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+  "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+  "https://www.dfw.state.or.us/fish/oscrp/crm/docs/2026/2026-WDFW-ODFW-Columbia-River-summer-fall-fishery-plan.pdf",
+  "https://content.govdelivery.com/accounts/WADFW/bulletins/41cb726",
+  "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20Sturgeon%20Joint%20Staff%20Report.pdf",
+  "https://www.eregulations.com/washington/fishing/catch-record-cards-codes",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7171",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7172",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7173"
+ ],
+ "gaps": [
+  "WDFW WAS points Snively Road, Hyde Road and Horn Rapids are on the Yakima River, so they were left out.",
+  "No official coordinates for 'King Hole', 'Hatchery Hole' or 'Powerline hole'. They are angler names only.",
+  "The WDFW shore layer mislabels Reach sites as 'Lake Wallula'. Location was used instead."
+ ]
+}

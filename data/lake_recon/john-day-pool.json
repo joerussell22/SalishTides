@@ -1,0 +1,353 @@
+{
+ "lake": "john-day-pool",
+ "name": "John Day Pool (Lake Umatilla)",
+ "species_present": [
+  "white sturgeon",
+  "fall Chinook salmon",
+  "spring Chinook salmon",
+  "steelhead",
+  "American shad",
+  "walleye",
+  "smallmouth bass"
+ ],
+ "facts": {
+  "dam": "John Day Dam (USACE)",
+  "crc_code": "531 (John Day Dam to McNary Dam)",
+  "crc_source": "https://www.eregulations.com/washington/fishing/catch-record-cards-codes",
+  "usace_project": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G208480",
+  "reg_links": [
+   {
+    "label": "WDFW emergency fishing rules (current seasons, closures)",
+    "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+   },
+   {
+    "label": "Washington Sport Fishing Rules (WDFW pamphlet, eRegulations)",
+    "url": "https://www.eregulations.com/washington/fishing/"
+   },
+   {
+    "label": "WDFW Columbia River white sturgeon page (pool guidelines, retention days)",
+    "url": "https://wdfw.wa.gov/fishing/reports/creel/sturgeon"
+   },
+   {
+    "label": "WDFW white sturgeon species page",
+    "url": "https://wdfw.wa.gov/species-habitats/species/acipenser-transmontanus"
+   },
+   {
+    "label": "Sturgeon rules incl. slot, sanctuaries, dam closures, barbless, handling oversize: see pamphlet Columbia River section",
+    "url": "https://www.eregulations.com/washington/fishing/columbia-river"
+   }
+  ]
+ },
+ "dam_count_station": [
+  {
+   "dart": "JDA",
+   "name": "John Day Dam",
+   "role": "fish entering pool",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  },
+  {
+   "dart": "MCN",
+   "name": "McNary Dam",
+   "role": "upper end",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  }
+ ],
+ "spots": [
+  {
+   "lake": "john-day-pool",
+   "name": "Plymouth Day Use",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G208480",
+   "checked_on": "2026-12-23",
+   "nearby_ref": {
+    "lat": 45.93373,
+    "lon": -119.35071,
+    "what": "Recreation.gov Plymouth Park campground 233587 (not the ramp)",
+    "url": "https://www.recreation.gov/api/search?q=Plymouth%20Park"
+   }
+  },
+  {
+   "lake": "john-day-pool",
+   "name": "Crow Butte Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Managed by others; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G208480",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "john-day-pool",
+   "name": "Sundale Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G208480",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "john-day-pool",
+   "name": "Roosevelt Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G208480",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "john-day-pool",
+   "name": "Railroad Island",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": null,
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G208480",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "john-day-pool",
+   "name": "Umatilla Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Managed by others",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "OR",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G208480",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "john-day-pool",
+   "name": "Irrigon Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Managed by others; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "OR",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G208480",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "john-day-pool",
+   "name": "Boardman Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Managed by others; Corps Lakes lists: courtesy dock, fishing docks, fish-cleaning station",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "OR",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G208480",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "john-day-pool",
+   "name": "Arlington Rv & Marina Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Managed by others; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "OR",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G208480",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "john-day-pool",
+   "name": "Philippi Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "OR",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G208480",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "john-day-pool",
+   "name": "Lepage Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks, fish-cleaning station; John Day River mouth",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "OR",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G208480",
+   "checked_on": "2026-12-23",
+   "nearby_ref": {
+    "lat": 45.72839,
+    "lon": -120.65126,
+    "what": "Recreation.gov LEPAGE PARK 233536 (not the ramp)",
+    "url": "https://www.recreation.gov/api/search?q=LePage%20Park"
+   }
+  }
+ ],
+ "intel": [
+  {
+   "text": "2025 John Day Pool stock assessment: ~31,159 sturgeon; legal-size at recent high; fish under 38 in down 84%.",
+   "who": "2026 Sturgeon Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20Sturgeon%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "Recruitment in John Day Pool extremely poor: only one year with detectable young-of-year since 2012.",
+   "who": "2026 Sturgeon Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20Sturgeon%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "2026: recreational guideline 105 sturgeon; ~99 kept by Jan 9, then retention closed.",
+   "who": "WDFW Columbia River white sturgeon page",
+   "year": "2026",
+   "source_url": "https://wdfw.wa.gov/fishing/reports/creel/sturgeon"
+  },
+  {
+   "text": "Jan 2026 closure: insufficient guideline left at current catch rate (Compact hearing Jan 8).",
+   "who": "WDFW emergency rule WSR 26-03-016",
+   "year": "2026",
+   "source_url": "https://lawfilesext.leg.wa.gov/law/wsr/2026/03/26-03-016.htm"
+  },
+  {
+   "text": "2025: John Day Pool retention ran 72 days, closing Mar 13 at 94 fish (90% of guideline).",
+   "who": "2026 Sturgeon Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20Sturgeon%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "2025 Bonneville Dam-Hwy 395 sport fishery: ~9,749 adult Chinook kept from ~34,870 trips.",
+   "who": "OR/WA 2026 Fall Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Oversize sturgeon bite turns on with the shad run; fresh shad chunks",
+   "species": "white sturgeon",
+   "method": "Anchor, fresh shad bait; squid for shakers",
+   "months": [
+    "Jun-Aug"
+   ],
+   "mentions": 16,
+   "distinct_authors": 10,
+   "first_seen": "2009-06-17",
+   "last_seen": "2021-06-26",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/60607",
+    "https://www.northwestfishingreports.com/Reports/Details/59739",
+    "https://www.northwestfishingreports.com/Reports/Details/59720",
+    "https://www.northwestfishingreports.com/Reports/Details/59708",
+    "https://www.northwestfishingreports.com/Reports/Details/57029",
+    "https://www.northwestfishingreports.com/Reports/Details/56953",
+    "https://www.northwestfishingreports.com/Reports/Details/56865",
+    "https://www.northwestfishingreports.com/Reports/Details/56856"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Catch-and-release of oversize fish; see WDFW handling rules."
+  },
+  {
+   "lead": "Winter keeper sturgeon trips start Jan 1 when the pool is open",
+   "species": "white sturgeon",
+   "method": "Anchor and bait; move until a pod is found",
+   "months": [
+    "Jan-Mar"
+   ],
+   "mentions": 9,
+   "distinct_authors": 2,
+   "first_seen": "2016-05-06",
+   "last_seen": "2019-01-03",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/57895",
+    "https://www.northwestfishingreports.com/Reports/Details/57238",
+    "https://www.northwestfishingreports.com/Reports/Details/56139",
+    "https://www.northwestfishingreports.com/Reports/Details/56075",
+    "https://www.northwestfishingreports.com/Reports/Details/56029",
+    "https://www.northwestfishingreports.com/Reports/Details/53590",
+    "https://www.northwestfishingreports.com/Reports/Details/53586",
+    "https://www.northwestfishingreports.com/Reports/Details/53575"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/fishing/reports/creel/sturgeon",
+   "status": "corroborated",
+   "note": "WDFW page confirms January retention window in 2026; days vary each year."
+  },
+  {
+   "lead": "Umatilla/Plymouth launches for fall Chinook and shad near McNary",
+   "species": "fall Chinook salmon",
+   "method": "Troll; shad on Dick Nites/small spoons",
+   "months": [
+    "Jun-Sep"
+   ],
+   "mentions": 11,
+   "distinct_authors": 7,
+   "first_seen": "2012-02-12",
+   "last_seen": "2020-06-15",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/59708",
+    "https://www.northwestfishingreports.com/Reports/Details/59008",
+    "https://www.northwestfishingreports.com/Reports/Details/58994",
+    "https://www.northwestfishingreports.com/Reports/Details/56856",
+    "https://www.northwestfishingreports.com/Reports/Details/54770",
+    "https://www.northwestfishingreports.com/Reports/Details/54387",
+    "https://www.northwestfishingreports.com/Reports/Details/53562",
+    "https://www.northwestfishingreports.com/Reports/Details/52781"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Sturgeon holes just below McNary Dam out of Umatilla",
+   "species": "white sturgeon",
+   "method": "Anchor in deep holes with bait",
+   "months": [
+    "Jan-Feb"
+   ],
+   "mentions": 2,
+   "distinct_authors": 2,
+   "first_seen": "2014-06-13",
+   "last_seen": "2017-02-23",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/53562",
+    "https://www.northwestfishingreports.com/Reports/Details/52807"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Check dam boat-restricted zone."
+  }
+ ],
+ "notes": [
+  "NWFR list 07 covers The Dalles Dam to McNary (both pools); reports were split by place names."
+ ],
+ "sources": [
+  "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G208480",
+  "https://www.recreation.gov/api/search?q=Plymouth%20Park",
+  "https://www.recreation.gov/api/search?q=LePage%20Park",
+  "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20Sturgeon%20Joint%20Staff%20Report.pdf",
+  "https://wdfw.wa.gov/fishing/reports/creel/sturgeon",
+  "https://lawfilesext.leg.wa.gov/law/wsr/2026/03/26-03-016.htm",
+  "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+  "https://www.eregulations.com/washington/fishing/catch-record-cards-codes"
+ ],
+ "gaps": [
+  "WDFW WAS and Shore layers have no sites on John Day Pool. USACE park list has no coordinates.",
+  "Giles French Park is in the Corps John Day project list but sits below John Day Dam, so it was placed in the-dalles-pool."
+ ]
+}

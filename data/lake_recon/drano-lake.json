@@ -1,0 +1,247 @@
+{
+  "lake": "drano-lake",
+  "name": "Drano Lake",
+  "species_present": [
+    "spring Chinook salmon",
+    "fall Chinook salmon (upriver bright)",
+    "steelhead"
+  ],
+  "species_note": "WDFW lake page lists no species; from FWS hatchery page and WDFW rules.",
+  "facts": {
+    "county": "Skamania",
+    "center": [
+      45.712781,
+      -121.636171
+    ],
+    "two_pole": false
+  },
+  "spots": [
+    {
+      "lake": "drano-lake",
+      "name": "Drano Lake boat launch",
+      "type": "boat-launch",
+      "lat": 45.71043,
+      "lon": -121.63939,
+      "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+      "access": "Skamania County site; concrete ramp; restrooms; year-round. See WDFW Drano parking/access alert.",
+      "species": [
+        "Chinook salmon"
+      ],
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/drano-lake",
+      "checked_on": "2026-12-23",
+      "species_source": "https://www.fws.gov/locations/little-white-salmon-national-fish-hatchery/fishing"
+    },
+    {
+      "lake": "drano-lake",
+      "name": "Bank-only zone, west end",
+      "type": "shore",
+      "coords_needed": true,
+      "access": "Bank-only Apr 16-Jun 30 each year; boats stay off the boundary line.",
+      "species": [
+        "Chinook salmon"
+      ],
+      "source_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/salmon-daily-limit-reduced-drano-lake-2024-02",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "drano-lake",
+      "name": "Accessible fishing ramp & platform",
+      "type": "pier/dock",
+      "coords_needed": true,
+      "access": "Wheelchair-accessible (FWS).",
+      "species": [
+        "Chinook salmon"
+      ],
+      "source_url": "https://www.fws.gov/locations/little-white-salmon-national-fish-hatchery/fishing",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "drano-lake",
+      "name": "Little White Salmon River mouth deadline markers",
+      "type": "boat-area",
+      "coords_needed": true,
+      "access": "Upper fishing boundary just below the hatchery; closed above markers.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/portion-drano-lake-limited-bank-angling-help-protect-summer",
+      "checked_on": "2026-12-23"
+    }
+  ],
+  "intel": [
+    {
+      "text": "2024 forecast 5,273 adult springers; limit 2, only 1 adult.",
+      "who": "Matt Gardner, WDFW district fish biologist",
+      "year": "2024",
+      "source_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/salmon-daily-limit-reduced-drano-lake-2024-02"
+    },
+    {
+      "text": "Fishery runs from markers across from hatchery down to Hwy 14 bridge.",
+      "who": "WDFW emergency rule",
+      "year": "2024",
+      "source_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/salmon-daily-limit-reduced-drano-lake-2024-02"
+    },
+    {
+      "text": "Springers enter late March-May; fall Chinook Aug to late Oct.",
+      "who": "USFWS Little White Salmon NFH",
+      "year": "read 2026",
+      "source_url": "https://www.fws.gov/locations/little-white-salmon-national-fish-hatchery/fishing"
+    },
+    {
+      "text": "May 5-11 2025 creel: 42 boat anglers kept 118 Chinook; 23 bank kept 10.",
+      "who": "WDFW SW WA creel report",
+      "year": "2025",
+      "source_url": "https://wdfw.wa.gov/sites/default/files/2025-05/swwa-fishing-reports-may-5-11-2025.pdf"
+    },
+    {
+      "text": "2021: Aug 25-Oct 31 upper area bank-only to protect summer steelhead.",
+      "who": "WDFW emergency rule",
+      "year": "2021",
+      "source_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/portion-drano-lake-limited-bank-angling-help-protect-summer"
+    },
+    {
+      "text": "Two-pole not allowed; check parking/access alert before going.",
+      "who": "WDFW lake page",
+      "year": "read 2026",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/drano-lake"
+    }
+  ],
+  "angler_leads": [
+    {
+      "lead": "'Toilet Bowl' just inside the entrance: springers enter from the Columbia; boats troll tight circles",
+      "species": "spring Chinook salmon",
+      "method": "Slow troll, lines straight under boat; flasher with fin",
+      "months": [
+        "Apr-Jun"
+      ],
+      "mentions": 1,
+      "first_seen": "2024-05-04",
+      "last_seen": "2024-05-04",
+      "urls": [
+        "https://columbian.com/news/2024/may/04/spring-chinook-head-down-to-drano"
+      ],
+      "corroborated_by": null,
+      "status": "angler-reported, unverified",
+      "note": "Press piece quoting guide Cody Luft and Buzz Ramsey; up to ~80 boats on weekends."
+    },
+    {
+      "lead": "Prawn spinner + small coon shrimp behind flasher early; cut plugs/Spinfish/herring as water warms",
+      "species": "spring Chinook salmon",
+      "method": "~24-in weight-to-flasher, 30-32 in to tandem hooks",
+      "months": [
+        "Apr-Jun"
+      ],
+      "mentions": 3,
+      "first_seen": "2011-05-01",
+      "last_seen": "2024-05-04",
+      "urls": [
+        "https://columbian.com/news/2024/may/04/spring-chinook-head-down-to-drano",
+        "https://www.northwestfishingreports.com/Reports/Details/54321",
+        "https://www.northwestfishingreports.com/Reports/Details/24865"
+      ],
+      "corroborated_by": null,
+      "status": "angler-reported, unverified"
+    },
+    {
+      "lead": "Wiggle Wart plugs ~1.8 mph (boat) / magnum Wiggle Warts and Vibrax (bank)",
+      "species": "spring Chinook salmon",
+      "method": "Plug trolling or casting",
+      "months": [
+        "Apr-May"
+      ],
+      "mentions": 3,
+      "first_seen": "2007-05-03",
+      "last_seen": "2024-05-04",
+      "urls": [
+        "https://columbian.com/news/2024/may/04/spring-chinook-head-down-to-drano",
+        "https://www.northwestfishingreports.com/Reports/Details/11330",
+        "https://www.northwestfishingreports.com/Reports/Details/14396"
+      ],
+      "corroborated_by": null,
+      "status": "angler-reported, unverified"
+    },
+    {
+      "lead": "Bank anglers fish the boat-free boundary zone",
+      "species": "spring Chinook salmon",
+      "method": "Spinners, plugs",
+      "months": [
+        "Apr-Jun"
+      ],
+      "mentions": 2,
+      "first_seen": "2016-08-27",
+      "last_seen": "2024-05-04",
+      "urls": [
+        "https://columbian.com/news/2024/may/04/spring-chinook-head-down-to-drano",
+        "https://www.northwestfishingreports.com/Reports/Details/38479"
+      ],
+      "corroborated_by": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/salmon-daily-limit-reduced-drano-lake-2024-02",
+      "status": "corroborated",
+      "note": "Bank-only zone verified by WDFW rule; Columbian says near mouth, WDFW says west end."
+    },
+    {
+      "lead": "Main lake can be best Thursday mornings after the Wednesday tribal closure",
+      "species": "spring Chinook salmon",
+      "method": "Trolling",
+      "months": [
+        "Apr-Jun"
+      ],
+      "mentions": 2,
+      "first_seen": "2014-04-29",
+      "last_seen": "2024-05-04",
+      "urls": [
+        "https://columbian.com/news/2024/may/04/spring-chinook-head-down-to-drano",
+        "https://www.northwestfishingreports.com/Reports/Details/33526"
+      ],
+      "corroborated_by": null,
+      "status": "angler-reported, unverified",
+      "note": "Wednesday closure in June also in WDFW 2010 rule; confirm current year."
+    },
+    {
+      "lead": "Fall Chinook: morning cut-plug trolling",
+      "species": "fall Chinook salmon",
+      "method": "Cut plug",
+      "months": [
+        "Sep"
+      ],
+      "mentions": 2,
+      "first_seen": "2013-09-10",
+      "last_seen": "2016-09-23",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/32529",
+        "https://www.northwestfishingreports.com/Reports/Details/38619"
+      ],
+      "corroborated_by": "https://www.fws.gov/locations/little-white-salmon-national-fish-hatchery/fishing",
+      "status": "corroborated"
+    },
+    {
+      "lead": "Summer steelhead: short night bite, shrimp",
+      "species": "steelhead",
+      "method": "Shrimp; downrigger spinners",
+      "months": [
+        "Jul-Aug"
+      ],
+      "mentions": 3,
+      "first_seen": "2007-07-15",
+      "last_seen": "2011-09-01",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/26791",
+        "https://www.northwestfishingreports.com/Reports/Details/12483",
+        "https://www.northwestfishingreports.com/Reports/Details/22840"
+      ],
+      "corroborated_by": null,
+      "status": "angler-reported, unverified",
+      "note": "Old; steelhead often closed recently (2021 rule). Check regs."
+    }
+  ],
+  "notes": [
+    "Boat creel catch rate ~2.8 kept/angler vs ~0.4 bank (one 2025 week)."
+  ],
+  "sources": [
+    "https://wdfw.wa.gov/fishing/locations/lowland-lakes/drano-lake",
+    "https://wdfw.wa.gov/fishing/regulations/emergency-rules/salmon-daily-limit-reduced-drano-lake-2024-02",
+    "https://wdfw.wa.gov/fishing/regulations/emergency-rules/portion-drano-lake-limited-bank-angling-help-protect-summer",
+    "https://www.fws.gov/locations/little-white-salmon-national-fish-hatchery/fishing",
+    "https://wdfw.wa.gov/sites/default/files/2025-05/swwa-fishing-reports-may-5-11-2025.pdf",
+    "https://columbian.com/news/2024/may/04/spring-chinook-head-down-to-drano",
+    "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1"
+  ]
+}

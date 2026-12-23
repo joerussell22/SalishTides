@@ -1,0 +1,223 @@
+{
+ "lake": "deer-lake-stevens",
+ "name": "Deer Lake (Stevens County)",
+ "species_present": [
+  "rainbow trout",
+  "brook trout",
+  "lake trout",
+  "kokanee",
+  "largemouth bass",
+  "smallmouth bass",
+  "yellow perch",
+  "black crappie",
+  "pumpkinseed",
+  "green sunfish",
+  "brown bullhead",
+  "yellow bullhead"
+ ],
+ "facts": {
+  "acres": 1146,
+  "elevation_ft": 2482,
+  "counties": "Stevens",
+  "center": [
+   48.111757,
+   -117.586634
+  ],
+  "two_pole": true
+ },
+ "water_level_gauge": {
+  "station_id": null,
+  "note": "No USBR/USGS lake-elevation station found for Deer Lake."
+ },
+ "spots": [
+  {
+   "lake": "deer-lake-stevens",
+   "name": "Deer Lake (WDFW access)",
+   "type": "boat-launch",
+   "lat": 48.10838,
+   "lon": -117.60581,
+   "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+   "access": "Concrete ramp; restroom. WDFW: launch is shallow; shoreline access poor. WDFW site (Discover Pass/WDFW Vehicle Access Pass).",
+   "species": [],
+   "species_note": "source gives no site-specific species; lake-wide list applies",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/deer-lake-stevens",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "intel": [
+  {
+   "text": "Net-pen trout program: 15,000–60,000 released yearly, goal ≥40,000.",
+   "who": "WDFW rulemaking summary",
+   "year": "2024",
+   "source_url": "https://wdfw.wa.gov/sites/default/files/2024-01/8-deer-lake-rulemaking-summary-sheet.pdf"
+  },
+  {
+   "text": "Kokanee stocking stopped late 2000s after predation collapse; restoration failed.",
+   "who": "WDFW rulemaking summary",
+   "year": "2024",
+   "source_url": "https://wdfw.wa.gov/sites/default/files/2024-01/8-deer-lake-rulemaking-summary-sheet.pdf"
+  },
+  {
+   "text": "Smallmouth abundance rose markedly in the early 2000s.",
+   "who": "WDFW rulemaking summary",
+   "year": "2024",
+   "source_url": "https://wdfw.wa.gov/sites/default/files/2024-01/8-deer-lake-rulemaking-summary-sheet.pdf"
+  },
+  {
+   "text": "Lake trout limit set to curb predation on stocked trout; 2024 rule change.",
+   "who": "WDFW rulemaking summary",
+   "year": "2024",
+   "source_url": "https://wdfw.wa.gov/sites/default/files/2024-01/8-deer-lake-rulemaking-summary-sheet.pdf"
+  },
+  {
+   "text": "Brook trout stocked annually.",
+   "who": "WDFW lake page",
+   "year": "n.d. (read 2026)",
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/deer-lake-stevens"
+  },
+  {
+   "text": "Archived 1999 opener: mackinaw to 28 in, rainbows to 18 in.",
+   "who": "WDFW news release (archived)",
+   "year": "1999",
+   "source_url": "https://wdfw.wa.gov/newsroom/news-release/large-trout-weather-cooperate-lake-fishing-opening-day"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "After ice-out, mackinaw cruise west-end sandbar ledges, 12–20 ft",
+   "species": "lake trout",
+   "method": "Troll shallow Rapalas/spinners",
+   "months": [
+    "Mar",
+    "Apr"
+   ],
+   "mentions": 4,
+   "distinct_authors": 4,
+   "first_seen": "2015-04-30",
+   "last_seen": "2017-04-09",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/37548",
+    "https://www.northwestfishingreports.com/Reports/Details/35967",
+    "https://www.northwestfishingreports.com/Reports/Details/39078",
+    "https://www.northwestfishingreports.com/Reports/Details/39050"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Summer mackinaw deep: 40–70 ft, east-side trench and channel",
+   "species": "lake trout",
+   "method": "Downriggers; 6 colors leadcore + spoon; Apex",
+   "months": [
+    "May",
+    "Jun",
+    "Sep"
+   ],
+   "mentions": 6,
+   "distinct_authors": 6,
+   "first_seen": "2013-05-03",
+   "last_seen": "2018-05-10",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/56615",
+    "https://www.northwestfishingreports.com/Reports/Details/31928",
+    "https://www.northwestfishingreports.com/Reports/Details/31700",
+    "https://www.northwestfishingreports.com/Reports/Details/31210",
+    "https://www.northwestfishingreports.com/Reports/Details/55455",
+    "https://www.northwestfishingreports.com/Reports/Details/36365"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Fall rainbows schooled on east bank near the narrows entrance",
+   "species": "rainbow trout",
+   "method": "Long-line flies 2–3 mph; SW bays at 33 ft on rigger",
+   "months": [
+    "Sep",
+    "Oct"
+   ],
+   "mentions": 5,
+   "distinct_authors": 3,
+   "first_seen": "2012-09-16",
+   "last_seen": "2012-10-13",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/30191",
+    "https://www.northwestfishingreports.com/Reports/Details/30130",
+    "https://www.northwestfishingreports.com/Reports/Details/30277",
+    "https://www.northwestfishingreports.com/Reports/Details/30167",
+    "https://www.northwestfishingreports.com/Reports/Details/30244"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Low late-summer water: state launch barely usable; resort alternative",
+   "species": "—",
+   "method": "Check before towing",
+   "months": [
+    "Sep"
+   ],
+   "mentions": 2,
+   "distinct_authors": 2,
+   "first_seen": "2015-09-26",
+   "last_seen": "2017-09-24",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/55559",
+    "https://www.northwestfishingreports.com/Reports/Details/36980"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/deer-lake-stevens",
+   "status": "corroborated",
+   "note": "WDFW: launch is shallow."
+  },
+  {
+   "lead": "Sunken log in 45 ft topping ~6 ft below surface holds fish",
+   "species": "smallmouth bass",
+   "method": "Fish the log",
+   "months": [
+    "Apr"
+   ],
+   "mentions": 1,
+   "distinct_authors": 1,
+   "first_seen": "2015-04-10",
+   "last_seen": "2015-04-10",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/35750"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Spring planters near docks by the public ramp",
+   "species": "rainbow trout",
+   "method": "Cast/troll near docks",
+   "months": [
+    "Apr"
+   ],
+   "mentions": 3,
+   "distinct_authors": 2,
+   "first_seen": "2015-04-02",
+   "last_seen": "2015-04-15",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/35790",
+    "https://www.northwestfishingreports.com/Reports/Details/35750",
+    "https://www.northwestfishingreports.com/Reports/Details/35684"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/sites/default/files/2024-01/8-deer-lake-rulemaking-summary-sheet.pdf",
+   "status": "corroborated"
+  }
+ ],
+ "notes": [
+  "Season/limit changed by 2024 rulemaking; see https://wdfw.wa.gov/sites/default/files/2024-01/8-deer-lake-rulemaking-summary-sheet.pdf and https://wdfw.wa.gov/fishing/regulations (not restated).",
+  "Many detailed posts are 2012–2016; check freshness."
+ ],
+ "sources": [
+  "https://wdfw.wa.gov/fishing/locations/lowland-lakes/deer-lake-stevens",
+  "https://wdfw.wa.gov/sites/default/files/2024-01/8-deer-lake-rulemaking-summary-sheet.pdf",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7610"
+ ],
+ "gaps": [
+  "Latest NWFR post in fetched set is Sept 2019.",
+  "Narrows, laker trench and sandbar are angler names; unmapped."
+ ]
+}

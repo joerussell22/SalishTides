@@ -1,0 +1,259 @@
+{
+ "lake": "lake-west",
+ "name": "Lake Herbert G. West (Snake River, Lower Monumental to Little Goose Dam)",
+ "species_present": [
+  "fall Chinook salmon",
+  "spring Chinook salmon",
+  "steelhead",
+  "white sturgeon",
+  "smallmouth bass",
+  "channel catfish",
+  "walleye"
+ ],
+ "facts": {
+  "crc_code": "644 (Lower Monumental to Little Goose)",
+  "crc_source": "https://www.eregulations.com/washington/fishing/catch-record-cards-codes",
+  "usace_project": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410210",
+  "reg_links": [
+   {
+    "label": "WDFW emergency fishing rules (current seasons, closures)",
+    "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+   },
+   {
+    "label": "Washington Sport Fishing Rules (WDFW pamphlet, eRegulations)",
+    "url": "https://www.eregulations.com/washington/fishing/"
+   },
+   {
+    "label": "Snake River rules (WDFW pamphlet)",
+    "url": "https://www.eregulations.com/washington/fishing/snake-river"
+   },
+   {
+    "label": "WDFW Columbia River white sturgeon page (pool guidelines, retention days)",
+    "url": "https://wdfw.wa.gov/fishing/reports/creel/sturgeon"
+   },
+   {
+    "label": "WDFW white sturgeon species page",
+    "url": "https://wdfw.wa.gov/species-habitats/species/acipenser-transmontanus"
+   },
+   {
+    "label": "Sturgeon rules incl. slot, sanctuaries, dam closures, barbless, handling oversize: see pamphlet Columbia River section",
+    "url": "https://www.eregulations.com/washington/fishing/columbia-river"
+   }
+  ]
+ },
+ "dam_count_station": [
+  {
+   "dart": "LMN",
+   "name": "Lower Monumental Dam",
+   "role": "fish entering pool",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  },
+  {
+   "dart": "LGS",
+   "name": "Little Goose Dam",
+   "role": "upper end",
+   "url": "https://www.cbr.washington.edu/dart/query/adult_daily",
+   "alt": "https://www.fpc.org/"
+  }
+ ],
+ "spots": [
+  {
+   "lake": "lake-west",
+   "name": "Ayer Boat Basin",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410210",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-west",
+   "name": "Devils Bench",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410210",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-west",
+   "name": "Texas Rapids Park",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "USACE-managed; Corps Lakes lists: courtesy dock, fishing docks",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410210",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-west",
+   "name": "Lyons Ferry Marina",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Managed by others; Corps Lakes lists: courtesy dock, fishing docks, fish-cleaning station",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410210",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "lake": "lake-west",
+   "name": "Lyons Ferry State Park",
+   "type": "boat-launch",
+   "lat": 46.59512,
+   "lon": -118.2203,
+   "coord_source": "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2 (Lat_Entrance/Long_Entrance)",
+   "access": "Palouse-Snake confluence. Coord = park entrance.",
+   "species": [],
+   "species_note": "source gives no site-specific species; water-wide list applies",
+   "state": "WA",
+   "source_url": "https://parks.wa.gov/find-parks/state-parks/lyons-ferry-state-park",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "intel": [
+  {
+   "text": "2025 Snake River wild fall Chinook return 11,384 (126% of forecast); 4,498 wild adults passed Lower Granite.",
+   "who": "OR/WA 2026 Fall Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "2025-26 steelhead passage at Lower Granite ~73,449 (about 12,400 B-index, 61,100 A-index).",
+   "who": "OR/WA 2026 Fall Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "Aug 2026: WDFW opened fall Chinook retention in Snake areas on strong upriver bright forecast.",
+   "who": "WDFW emergency rule WSR 26-17-017",
+   "year": "2026",
+   "source_url": "https://lawfilesext.leg.wa.gov/law/wsr/2026/17/26-17-017.htm"
+  },
+  {
+   "text": "Sep 2025: Snake fall Chinook went mark-selective because conversion from Bonneville was well below average.",
+   "who": "WDFW emergency rule WSR 25-19-101",
+   "year": "2025",
+   "source_url": "https://lawfilesext.leg.wa.gov/law/wsr/2025/19/25-19-101.htm"
+  },
+  {
+   "text": "Snake River sturgeon above Ice Harbor: poor production; recreational retention rules changed (see WDFW links).",
+   "who": "2026 Sturgeon Joint Staff Report",
+   "year": "2026",
+   "source_url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20Sturgeon%20Joint%20Staff%20Report.pdf"
+  },
+  {
+   "text": "May 2026: an extra hatchery spring Chinook day opened below Little Goose Dam (quota left).",
+   "who": "WDFW emergency rule WSR 26-12-010",
+   "year": "2026",
+   "source_url": "https://lawfilesext.leg.wa.gov/law/wsr/2026/12/26-12-010.htm"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Fall kings around Lyons Ferry Hatchery: jigging or trolling divers + herring",
+   "species": "fall Chinook salmon",
+   "method": "Jig, or troll dodger/flasher + herring behind divers",
+   "months": [
+    "Sep-Nov"
+   ],
+   "mentions": 11,
+   "distinct_authors": 8,
+   "first_seen": "2009-11-08",
+   "last_seen": "2018-10-07",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/57577",
+    "https://www.northwestfishingreports.com/Reports/Details/53844",
+    "https://www.northwestfishingreports.com/Reports/Details/53834",
+    "https://www.northwestfishingreports.com/Reports/Details/53808",
+    "https://www.northwestfishingreports.com/Reports/Details/53782",
+    "https://www.northwestfishingreports.com/Reports/Details/53766",
+    "https://www.northwestfishingreports.com/Reports/Details/53746",
+    "https://www.northwestfishingreports.com/Reports/Details/53745"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Hatchery outfall areas may be closed; check rules."
+  },
+  {
+   "lead": "Tucannon mouth steelhead: eggs or shrimp under a bobber",
+   "species": "steelhead",
+   "method": "Bobber + eggs/shrimp",
+   "months": [
+    "Oct-Feb"
+   ],
+   "mentions": 4,
+   "distinct_authors": 2,
+   "first_seen": "2012-11-19",
+   "last_seen": "2019-02-02",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/57979",
+    "https://www.northwestfishingreports.com/Reports/Details/57900",
+    "https://www.northwestfishingreports.com/Reports/Details/57577",
+    "https://www.northwestfishingreports.com/Reports/Details/53746"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Springers at Texas Rapids: sardine-wrapped Kwikfish about 17 ft down",
+   "species": "spring Chinook salmon",
+   "method": "Troll wrapped Kwikfish",
+   "months": [
+    "May"
+   ],
+   "mentions": 1,
+   "distinct_authors": 1,
+   "first_seen": "2011-05-17",
+   "last_seen": "2011-05-17",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/53690"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Bank springer crowd 'beach' below Little Goose Dam in May",
+   "species": "spring Chinook salmon",
+   "method": "Bank plunking/bobber",
+   "months": [
+    "May"
+   ],
+   "mentions": 4,
+   "distinct_authors": 4,
+   "first_seen": "2011-05-31",
+   "last_seen": "2014-05-04",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/53794",
+    "https://www.northwestfishingreports.com/Reports/Details/53746",
+    "https://www.northwestfishingreports.com/Reports/Details/53696",
+    "https://www.northwestfishingreports.com/Reports/Details/53695"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified",
+   "note": "Opens by emergency rule only; dam closure zone applies."
+  }
+ ],
+ "notes": [],
+ "sources": [
+  "https://corpslakes.erdc.dren.mil/visitors/projects.cfm?Id=G410210",
+  "https://www.eregulations.com/washington/fishing/catch-record-cards-codes",
+  "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7190",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7191"
+ ],
+ "gaps": [
+  "Lyons Ferry Marina and USACE parks have no official coordinates.",
+  "WDFW shore points in the bbox (Marmes, Orchard, Riparia, Dam Ponds) are ponds, so they were left out."
+ ]
+}
