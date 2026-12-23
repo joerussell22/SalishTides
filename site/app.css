@@ -772,3 +772,20 @@ html body .card .src a{padding:14px 4px;margin:-14px -4px}
 .money h4{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
 .money-l{display:flex;align-items:center;min-height:44px;font-weight:600}
 .money-d{margin:4px 0 0;font-size:12px;opacity:.65}
+/* Current chart: title, zero-line label, faint tide overlay (HH/LH/HL/LL), slack-vs-tide line, tide-type key */
+.chart-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:12px 0 -6px;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chart-h b{color:var(--text);font-weight:700}
+.chart-h .tk{display:inline-flex;align-items:center;gap:6px;letter-spacing:.04em;text-transform:none;font-weight:600;color:#9FD3C7}
+.chart-h .tk i{display:inline-block;width:14px;height:0;border-top:1.5px solid rgba(95,179,163,.8)}
+.chart .zerolab{fill:#C9D3DD;text-anchor:start;paint-order:stroke;stroke:#0F141A;stroke-width:3px;stroke-linejoin:round}
+.chart .tideover{fill:none;stroke:rgba(95,179,163,.7);stroke-width:1.25;stroke-linejoin:round}
+.chart .tideoverdot{fill:#5FB3A3}
+.chart .tideoverlab{fill:#9FD3C7;paint-order:stroke;stroke:#0F141A;stroke-width:3px;stroke-linejoin:round}
+.slackcmp{margin:0 0 4px;font-size:12px;line-height:1.4;color:var(--muted)}
+.slackcmp b{color:var(--text);font-weight:650;font-variant-numeric:tabular-nums}
+.tkey{margin:0 0 10px;font-size:12px;color:var(--muted)}
+.tkey summary{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 -10px;color:#9FD3C7;font-weight:650;cursor:pointer;list-style:none}
+.tkey summary::-webkit-details-marker{display:none}
+.tkey p{margin:6px 0 0;line-height:1.45}.tkey b{color:var(--text)}
+.tkey .src a{color:var(--teal)}
+.swings abbr{text-decoration:none;font-weight:650;color:#9FD3C7}
