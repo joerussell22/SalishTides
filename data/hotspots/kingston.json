@@ -1,0 +1,100 @@
+{
+  "spot_id": "kingston",
+  "name": "Kingston",
+  "local_aliases": [
+    "Apple Cove Point",
+    "Kingston Bar"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "10",
+  "marine_area_source": "WDFW Marine Areas polygon check (site/data/marine_areas.geojson), 2026-12-23",
+  "border_alert": null,
+  "lat": 47.8117,
+  "lon": -122.4779,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "NOAA ENC US5SEAIJ.000 DEPARE 60-300 ft MLLW (0 Land_Area hits)",
+    "uncertainty_nm": 0.1
+  },
+  "footprint": null,
+  "footprint_source": null,
+  "footprint_method": "approximate",
+  "footprint_area_km2": null,
+  "footprint_depth_ft": null,
+  "approx_radius_nm": 0.3,
+  "structure_type": "gravel_bar",
+  "summary": "Well-defined bar north of the Kingston ferry lanes off Apple Cove Point that concentrates bait and Chinook on the flood tide. Planning only, not navigation; stay clear of ferry traffic.",
+  "summary_src": [
+    1
+  ],
+  "prime_depth_band_ft_mllw": [
+    90,
+    100
+  ],
+  "depth_source": "NOAA ENC US5SEAIJ.000 DEPARE 60-300 ft MLLW (live query 2026-12-23)",
+  "fish_depth_note": null,
+  "fish_depth_src": [],
+  "bottom_composition": null,
+  "bottom_source": null,
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": null,
+  "prime_tide_phase": "flood",
+  "combo_hop_spot_ids": [],
+  "species_calendar": [
+    {
+      "species": "chinook",
+      "months": [
+        7,
+        8
+      ],
+      "run": "chinook-summer-kings",
+      "note": "Classic 90-100 ft flood-tide bar troll north of the Kingston ferry lanes.",
+      "src": [
+        1
+      ]
+    },
+    {
+      "species": "coho",
+      "months": [
+        9,
+        10
+      ],
+      "run": "coho-ocean",
+      "note": "Fall Coho travel the Kitsap shoreline off Kingston.",
+      "src": [
+        1
+      ]
+    }
+  ],
+  "rigs": [
+    "downrigger-trolling",
+    "flasher-hoochie-leader",
+    "cut-plug-herring"
+  ],
+  "vessel_class": "small_boat",
+  "hazards": [],
+  "tips": [],
+  "other_plans": [],
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Pin moved to 47.811700, -122.477900 north of the Kingston ferry lane (NOAA ENC 91 ft sounding; harbour 60-300 ft, coastal 60-120 ft). Checked live against NOAA ENC Direct (US5SEAIJ.000, DEPARE 60-300 ft MLLW, 0 Land_Area hits) and WDFW Marine Areas polygon (MA 10) on 2026-12-23. Planning only, not navigation.",
+  "sub_holes": [],
+  "sources": [
+    {
+      "n": 1,
+      "title": "John's Sporting Goods: August 2017 Newsletter (Kingston)",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2017/07/2017-August-Newsletter.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "PNW BestLife: Marine Area 10 Chinook Salmon Fishing",
+      "url": "https://pnwbestlife.com/puget-sound-salmon-fishing/marine-area-10-chinook-salmon-fishing/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

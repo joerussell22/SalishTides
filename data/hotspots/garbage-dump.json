@@ -1,0 +1,90 @@
+{
+  "spot_id": "garbage-dump",
+  "name": "The Garbage Dump",
+  "local_aliases": [
+    "Neah Bay Inside",
+    "Garbage Dump"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "4",
+  "marine_area_source": "WDFW Marine Areas polygon check (site/data/marine_areas.geojson), 2026-12-23",
+  "border_alert": null,
+  "lat": 48.415,
+  "lon": -124.645,
+  "coord_source": {
+    "method": "approx_from_guide_map",
+    "detail": "NOAA ENC US3WA1EE.000 DEPARE 300-600 ft MLLW (0 Land_Area hits)",
+    "uncertainty_nm": 0.3
+  },
+  "footprint": null,
+  "footprint_source": null,
+  "footprint_method": "approximate",
+  "footprint_area_km2": null,
+  "footprint_depth_ft": null,
+  "approx_radius_nm": 0.3,
+  "structure_type": "shelf",
+  "summary": "Well-known inside small-boat Halibut drift in the Strait just north/west of Neah Bay, more sheltered than outside Cape Flattery. Planning only, not navigation.",
+  "summary_src": [
+    1
+  ],
+  "prime_depth_band_ft_mllw": null,
+  "depth_source": "NOAA ENC US3WA1EE.000 DEPARE 300-600 ft MLLW (live query 2026-12-23)",
+  "fish_depth_note": null,
+  "fish_depth_src": [],
+  "bottom_composition": null,
+  "bottom_source": null,
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": null,
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [],
+  "species_calendar": [
+    {
+      "species": "halibut",
+      "months": [
+        5,
+        6
+      ],
+      "run": null,
+      "note": "Inside MA 4 Halibut drift north of Neah Bay (check WDFW open days).",
+      "src": [
+        1
+      ]
+    },
+    {
+      "species": "lingcod",
+      "months": [
+        4,
+        5,
+        6
+      ],
+      "run": null,
+      "note": "Deepwater Lingcod near the shelf.",
+      "src": [
+        1
+      ]
+    }
+  ],
+  "rigs": [
+    "halibut-spreader-bar",
+    "lingcod-jig-swimbait"
+  ],
+  "vessel_class": "sound_18ft",
+  "hazards": [],
+  "tips": [],
+  "other_plans": [],
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Checked live against NOAA ENC Direct (US3WA1EE.000, DEPARE 300-600 ft MLLW, 0 Land_Area hits) and WDFW Marine Areas polygon (MA 4) on 2026-12-23. Planning only, not navigation.",
+  "sub_holes": [],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Breakpoint Maps: Neah Bay Offshore Fishing Guide",
+      "url": "https://breakpointmaps.com/us/washington/neah-bay/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

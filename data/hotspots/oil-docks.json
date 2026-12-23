@@ -1,0 +1,113 @@
+{
+  "spot_id": "oil-docks",
+  "name": "The Oil Docks",
+  "local_aliases": [
+    "Point Wells",
+    "Richmond Beach",
+    "Edwards Point"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "10",
+  "marine_area_source": "WDFW Marine Areas polygon check (site/data/marine_areas.geojson), 2026-12-23",
+  "border_alert": null,
+  "lat": 47.786,
+  "lon": -122.399,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "NOAA ENC US5WA12M.000 DEPARE 60-300 ft MLLW (0 Land_Area hits)",
+    "uncertainty_nm": 0.1
+  },
+  "footprint": null,
+  "footprint_source": null,
+  "footprint_method": "approximate",
+  "footprint_area_km2": null,
+  "footprint_depth_ft": null,
+  "approx_radius_nm": 0.3,
+  "structure_type": "shelf",
+  "summary": "Classic east-side Puget Sound shelf troll lane running south from Edwards Point along Point Wells and Richmond Beach. Planning only, not navigation.",
+  "summary_src": [
+    1
+  ],
+  "prime_depth_band_ft_mllw": [
+    90,
+    120
+  ],
+  "depth_source": "NOAA ENC US5WA12M.000 DEPARE 60-300 ft MLLW (live query 2026-12-23)",
+  "fish_depth_note": null,
+  "fish_depth_src": [],
+  "bottom_composition": null,
+  "bottom_source": null,
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": null,
+  "prime_tide_phase": "either",
+  "combo_hop_spot_ids": [],
+  "species_calendar": [
+    {
+      "species": "chinook",
+      "months": [
+        7,
+        8
+      ],
+      "run": "chinook-summer-kings",
+      "note": "Troll with the current along the 90-120 ft contour off Point Wells.",
+      "src": [
+        1
+      ]
+    },
+    {
+      "species": "coho",
+      "months": [
+        9,
+        10
+      ],
+      "run": "coho-ocean",
+      "note": "Fall Coho corridor along the east-side shelf.",
+      "src": [
+        1
+      ]
+    },
+    {
+      "species": "pink",
+      "months": [
+        8,
+        9
+      ],
+      "run": "pink-saltwater",
+      "note": "Odd-year Pink salmon shoreline and boat troll.",
+      "src": [
+        1
+      ]
+    }
+  ],
+  "rigs": [
+    "downrigger-trolling",
+    "flasher-hoochie-leader",
+    "cut-plug-herring"
+  ],
+  "vessel_class": "small_boat",
+  "hazards": [],
+  "tips": [],
+  "other_plans": [],
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Checked live against NOAA ENC Direct (US5WA12M.000, DEPARE 60-300 ft MLLW, 0 Land_Area hits) and WDFW Marine Areas polygon (MA 10) on 2026-12-23. Planning only, not navigation.",
+  "sub_holes": [],
+  "sources": [
+    {
+      "n": 1,
+      "title": "John's Sporting Goods: August 2017 Newsletter (Point Wells)",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2017/07/2017-August-Newsletter.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "PNW BestLife: Marine Area 10 Chinook Salmon Fishing",
+      "url": "https://pnwbestlife.com/puget-sound-salmon-fishing/marine-area-10-chinook-salmon-fishing/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

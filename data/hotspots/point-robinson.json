@@ -1,0 +1,97 @@
+{
+  "spot_id": "point-robinson",
+  "name": "Point Robinson",
+  "local_aliases": [
+    "Maury Island"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "11",
+  "marine_area_source": "WDFW Marine Areas polygon check (site/data/marine_areas.geojson), 2026-12-23",
+  "border_alert": null,
+  "lat": 47.388,
+  "lon": -122.368,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "NOAA ENC US5SEACL.000 DEPARE 300-600 ft MLLW (0 Land_Area hits)",
+    "uncertainty_nm": 0.1
+  },
+  "footprint": null,
+  "footprint_source": null,
+  "footprint_method": "approximate",
+  "footprint_area_km2": null,
+  "footprint_depth_ft": null,
+  "approx_radius_nm": 0.3,
+  "structure_type": "headland_eddy",
+  "summary": "Prominent Maury Island headland on East Passage generating strong tidal seams that stack bait and migrating salmon. Planning only, not navigation.",
+  "summary_src": [
+    1
+  ],
+  "prime_depth_band_ft_mllw": null,
+  "depth_source": "NOAA ENC US5SEACL.000 DEPARE 300-600 ft MLLW (live query 2026-12-23)",
+  "fish_depth_note": null,
+  "fish_depth_src": [],
+  "bottom_composition": null,
+  "bottom_source": null,
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": null,
+  "prime_tide_phase": "either",
+  "combo_hop_spot_ids": [],
+  "species_calendar": [
+    {
+      "species": "chinook",
+      "months": [
+        6,
+        7,
+        8
+      ],
+      "run": "chinook-summer-kings",
+      "note": "Summer Chinook headland along East Passage.",
+      "src": [
+        1
+      ]
+    },
+    {
+      "species": "coho",
+      "months": [
+        9,
+        10
+      ],
+      "run": "coho-ocean",
+      "note": "Fall Coho off Maury Island.",
+      "src": [
+        1
+      ]
+    }
+  ],
+  "rigs": [
+    "downrigger-trolling",
+    "flasher-hoochie-leader",
+    "mooching-rig"
+  ],
+  "vessel_class": "small_boat",
+  "hazards": [],
+  "tips": [],
+  "other_plans": [],
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Checked live against NOAA ENC Direct (US5SEACL.000, DEPARE 300-600 ft MLLW, 0 Land_Area hits) and WDFW Marine Areas polygon (MA 11) on 2026-12-23. Planning only, not navigation.",
+  "sub_holes": [],
+  "sources": [
+    {
+      "n": 1,
+      "title": "The Outdoor Line: Summer Salmon Fisheries Report",
+      "url": "https://theoutdoorline.com/summer-salmon-fisheries-are-ramping-up-right-now-with-more-options-on-the-near-horizon/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Northwest Fishing Reports: Area 11 Tacoma-Vashon Report #59000",
+      "url": "https://northwestfishingreports.com/Reports/Details/59000",
+      "kind": "forum",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

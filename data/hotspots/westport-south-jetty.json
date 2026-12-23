@@ -1,0 +1,100 @@
+{
+  "spot_id": "westport-south-jetty",
+  "name": "Westport South Jetty",
+  "local_aliases": [
+    "Grays Harbor Bar",
+    "Point Chehalis",
+    "Westport Jetty"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "2-2",
+  "marine_area_source": "WDFW Marine Areas polygon check (site/data/marine_areas.geojson), 2026-12-23",
+  "border_alert": null,
+  "lat": 46.915,
+  "lon": -124.148,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "NOAA ENC US5GHCCD.000 DEPARE 30-60 ft MLLW (0 Land_Area hits)",
+    "uncertainty_nm": 0.1
+  },
+  "footprint": null,
+  "footprint_source": null,
+  "footprint_method": "approximate",
+  "footprint_area_km2": null,
+  "footprint_depth_ft": null,
+  "approx_radius_nm": 0.3,
+  "structure_type": "rock_pile",
+  "summary": "Major rocky coastal jetty and bar entrance sitting right on the boundary between Marine Area 2 (Westport-Ocean Shores) and Marine Area 2-2 (Grays Harbor). Planning only, not navigation; extreme surf, sneaker-wave, and Grays Harbor bar crossing hazards.",
+  "summary_src": [
+    1
+  ],
+  "prime_depth_band_ft_mllw": null,
+  "depth_source": "NOAA ENC US5GHCCD.000 DEPARE 30-60 ft MLLW (live query 2026-12-23)",
+  "fish_depth_note": null,
+  "fish_depth_src": [],
+  "bottom_composition": null,
+  "bottom_source": null,
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": null,
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [],
+  "species_calendar": [
+    {
+      "species": "lingcod",
+      "months": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "run": null,
+      "note": "Rocky jetty Lingcod and Rockfish access.",
+      "src": [
+        1
+      ]
+    },
+    {
+      "species": "rockfish",
+      "months": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "run": null,
+      "note": "Black Rockfish along the outer jetty rocks.",
+      "src": [
+        1
+      ]
+    }
+  ],
+  "rigs": [
+    "lingcod-jig-swimbait",
+    "casting-jig-beach"
+  ],
+  "vessel_class": "shore",
+  "hazards": [],
+  "tips": [],
+  "other_plans": [],
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Pin sits inside WDFW Marine Area 2-2 (Grays Harbor) right on the line dividing Marine Area 2 and Marine Area 2-2 per WDFW Marine Areas layer 6; confirm which side's rules apply before fishing. Checked live against NOAA ENC Direct (US5GHCCD.000, DEPARE 30-60 ft MLLW, 0 Land_Area hits) and WDFW Marine Areas polygon (MA 2-2) on 2026-12-23. Planning only, not navigation.",
+  "sub_holes": [],
+  "sources": [
+    {
+      "n": 1,
+      "title": "All About Fishing: Westport Jetty Saltwater Guide",
+      "url": "https://allaboutfishing.org/places-to-fish/washington/westport-jetty",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

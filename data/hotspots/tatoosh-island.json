@@ -1,0 +1,108 @@
+{
+  "spot_id": "tatoosh-island",
+  "name": "Tatoosh Island",
+  "local_aliases": [
+    "Cape Flattery",
+    "Waddah Island",
+    "Mushroom Rock"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "4",
+  "marine_area_source": "WDFW Marine Areas polygon check (site/data/marine_areas.geojson), 2026-12-23",
+  "border_alert": null,
+  "lat": 48.398,
+  "lon": -124.755,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "NOAA ENC US5WA2YA.000 DEPARE 120-300 ft MLLW (0 Land_Area hits)",
+    "uncertainty_nm": 0.1
+  },
+  "footprint": null,
+  "footprint_source": null,
+  "footprint_method": "approximate",
+  "footprint_area_km2": null,
+  "footprint_depth_ft": null,
+  "approx_radius_nm": 0.3,
+  "structure_type": "reef",
+  "summary": "Exposed nearshore rock and reef structure off Cape Flattery and Tatoosh Island. Planning only, not navigation; intense ocean swell, rocks, and tidal rips.",
+  "summary_src": [
+    1
+  ],
+  "prime_depth_band_ft_mllw": null,
+  "depth_source": "NOAA ENC US5WA2YA.000 DEPARE 120-300 ft MLLW (live query 2026-12-23)",
+  "fish_depth_note": null,
+  "fish_depth_src": [],
+  "bottom_composition": null,
+  "bottom_source": null,
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": null,
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [],
+  "species_calendar": [
+    {
+      "species": "chinook",
+      "months": [
+        6,
+        7,
+        8
+      ],
+      "run": "chinook-summer-kings",
+      "note": "Ocean Chinook staging off Cape Flattery.",
+      "src": [
+        1
+      ]
+    },
+    {
+      "species": "coho",
+      "months": [
+        7,
+        8,
+        9
+      ],
+      "run": "coho-ocean",
+      "note": "Ocean Coho off Tatoosh Island.",
+      "src": [
+        1
+      ]
+    },
+    {
+      "species": "lingcod",
+      "months": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "run": null,
+      "note": "Rocky nearshore Lingcod and Rockfish structure.",
+      "src": [
+        1
+      ]
+    }
+  ],
+  "rigs": [
+    "lingcod-jig-swimbait",
+    "downrigger-trolling",
+    "mooching-rig"
+  ],
+  "vessel_class": "offshore",
+  "hazards": [],
+  "tips": [],
+  "other_plans": [],
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Checked live against NOAA ENC Direct (US5WA2YA.000, DEPARE 120-300 ft MLLW, 0 Land_Area hits) and WDFW Marine Areas polygon (MA 4) on 2026-12-23. Planning only, not navigation.",
+  "sub_holes": [],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Breakpoint Maps: Neah Bay Offshore Fishing Guide",
+      "url": "https://breakpointmaps.com/us/washington/neah-bay/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}
