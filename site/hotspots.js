@@ -440,18 +440,32 @@
     var s = m.getSource(SEL);
     if (s) s.setData(h ? selFeatures(h) : { type: "FeatureCollection", features: [] });
   }
+  function isLight() { return document.documentElement.dataset.theme === "light"; }
+  function applyTheme() {
+    if (!map) return;
+    var light = isLight(), line = light ? "#147566" : "#2E9C8A";
+    if (map.getLayer("hs-area")) {
+      map.setPaintProperty("hs-area", "line-color", line);
+      map.setPaintProperty("hs-area", "line-opacity", ["interpolate", ["linear"], ["zoom"], 11, light ? 0.34 : 0.18, 13, light ? 0.52 : 0.3]);
+    }
+    ["hs-sel-line", "hs-sel-afp", "hs-sel-approx"].forEach(function (id) {
+      if (map.getLayer(id)) map.setPaintProperty(id, "line-color", line);
+    });
+    if (map.getLayer("hs-sel-fill")) map.setPaintProperty("hs-sel-fill", "fill-color", light ? "#1D7F70" : "#5FB3A3");
+  }
   function ensureSel(m) {
     if (m.getSource(SEL)) return;
+    var light = isLight(), line = light ? "#147566" : "#2E9C8A";
     m.addSource(SEL, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
     // App teal reads on both the light NOAA chart and the dark basemap; the selected area is stronger, the other parts of the complex stay faint.
     m.addLayer({ id: "hs-sel-fill", type: "fill", source: SEL, filter: ["in", ["get", "kind"], ["literal", ["fp", "afp"]]],
-      paint: { "fill-color": "#5FB3A3", "fill-opacity": ["case", ["==", ["get", "on"], 1], 0.16, 0.06] } });
+      paint: { "fill-color": light ? "#1D7F70" : "#5FB3A3", "fill-opacity": ["case", ["==", ["get", "on"], 1], 0.18, 0.07] } });
     m.addLayer({ id: "hs-sel-line", type: "line", source: SEL, filter: ["==", ["get", "kind"], "fp"],
-      paint: { "line-color": "#2E9C8A", "line-width": ["case", ["==", ["get", "on"], 1], 1.8, 1], "line-opacity": ["case", ["==", ["get", "on"], 1], 0.9, 0.5] } });
+      paint: { "line-color": line, "line-width": ["case", ["==", ["get", "on"], 1], 1.8, 1], "line-opacity": ["case", ["==", ["get", "on"], 1], 0.9, 0.5] } });
     m.addLayer({ id: "hs-sel-afp", type: "line", source: SEL, filter: ["==", ["get", "kind"], "afp"],
-      paint: { "line-color": "#2E9C8A", "line-width": ["case", ["==", ["get", "on"], 1], 1.8, 1], "line-opacity": ["case", ["==", ["get", "on"], 1], 0.9, 0.5], "line-dasharray": [2, 2] } });
+      paint: { "line-color": line, "line-width": ["case", ["==", ["get", "on"], 1], 1.8, 1], "line-opacity": ["case", ["==", ["get", "on"], 1], 0.9, 0.5], "line-dasharray": [2, 2] } });
     m.addLayer({ id: "hs-sel-approx", type: "line", source: SEL, filter: ["==", ["get", "kind"], "approx"],
-      paint: { "line-color": "#2E9C8A", "line-width": ["case", ["==", ["get", "on"], 1], 1.8, 1.1], "line-opacity": ["case", ["==", ["get", "on"], 1], 0.9, 0.45], "line-dasharray": [2, 2] } });
+      paint: { "line-color": line, "line-width": ["case", ["==", ["get", "on"], 1], 1.8, 1.1], "line-opacity": ["case", ["==", ["get", "on"], 1], 0.9, 0.45], "line-dasharray": [2, 2] } });
   }
   // Every hole's area, for the faint outline layer (Hotspots on, zoom >= 11).
   function areasFC() {
@@ -479,9 +493,10 @@
     m.addSource(SUB, { type: "geojson", data: fc[1] });
     m.addSource(AREA, { type: "geojson", data: areasFC() });
     var vis = wanted() ? "visible" : "none";
+    var light = isLight();
     // Faint area outlines only: no fill, no labels on the water (DESIGN.md).
     m.addLayer({ id: "hs-area", type: "line", source: AREA, minzoom: 11, filter: ["==", ["get", "sub"], 0], layout: { visibility: vis },
-      paint: { "line-color": "#2E9C8A", "line-width": 1, "line-opacity": ["interpolate", ["linear"], ["zoom"], 11, 0.18, 13, 0.3] } });
+      paint: { "line-color": light ? "#147566" : "#2E9C8A", "line-width": 1, "line-opacity": ["interpolate", ["linear"], ["zoom"], 11, light ? 0.34 : 0.18, 13, light ? 0.52 : 0.3] } });
     m.addLayer({ id: "hs-cl", type: "circle", source: SRC, filter: ["has", "point_count"], layout: { visibility: vis },
       paint: { "circle-color": "rgba(17,23,30,.88)", "circle-stroke-color": "rgba(255,255,255,.85)", "circle-stroke-width": 1.5, "circle-radius": 12 } });
     m.addLayer({ id: "hs-cn", type: "symbol", source: SRC, filter: ["has", "point_count"],
@@ -609,6 +624,7 @@
     };
     if (window.SalishTime) window.SalishTime.onChange(refresh);
     window.addEventListener("salish:predictions", refresh);
+    window.addEventListener("salish:theme", applyTheme);
     setInterval(refresh, 60000);
   }
   if (window.SalishReady) start();
