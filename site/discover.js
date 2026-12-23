@@ -37,7 +37,10 @@
   function phone() { return window.innerWidth < 900; }
   function map() { return window.SalishMap || null; }
   function call(fn) { try { fn(); } catch (e) { if (window.console) console.warn("SalishTides:", e); } }
-  function norm(s) { return String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+  function norm(s) {
+    if (window.SalishSearchMatch && window.SalishSearchMatch.norm) return window.SalishSearchMatch.norm(s);
+    return String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  }
 
   // ---------- icons (white lines, orange for the moving part, teal water) ----------
   var ICON = {
@@ -63,8 +66,10 @@
   var MAG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg>';
 
   // ---------- matching ----------
-  // Every word of the query must start a word in the text. Title hits rank first.
-  function score(q, title, more) {
+  // Multi-word queries tokenize and match across title, aliases, kind, area.
+  // Exact / prefix hits rank first, then all-token title hits, then field hits.
+  function score(q, title, more, aliases) {
+    if (window.SalishSearchMatch && window.SalishSearchMatch.score) return window.SalishSearchMatch.score(q, title, more, aliases);
     var qn = norm(q);
     if (!qn) return 0;
     var words = qn.split(" "), t = norm(title), m = norm(more || "");
@@ -96,19 +101,24 @@
     if (ui) { examples = buildExamples(); render(); }
     return true;
   }
-  function top(list, q, title, more, n) {
-    return list.map(function (x) { return { x: x, s: score(q, title(x), more ? more(x) : "") }; })
+  function top(list, q, title, more, n, aliases) {
+    return list.map(function (x) { return { x: x, s: score(q, title(x), more ? more(x) : "", aliases ? aliases(x) : null) }; })
       .filter(function (r) { return r.s > 0; }).sort(function (a, b) { return b.s - a.s; }).slice(0, n || 40)
       .map(function (r) { r.x.__s = r.s; return r.x; });
   }
 
   // Loaded on first open; each resolves to a list the providers read.
-  var lists = { places: null, rigs: null, species: null, stocking: null };
+  var lists = { places: null, rigs: null, species: null, stocking: null, links: null };
   function loadLists() {
     if (!lists.places) {
       lists.places = [];
       (window.fetchOnce ? window.fetchOnce("./data/places.geojson").catch(function () { return null; }) : fetch("./data/places.geojson", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }))
         .then(function (fc) { if (fc && fc.features) { lists.places = fc.features.filter(function (f) { return f.geometry && f.properties && f.properties.name; }); render(); } }).catch(function () {});
+    }
+    if (!lists.links) {
+      lists.links = [];
+      fetch("./data/search.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { lists.links = (d && d.links) || []; render(); }).catch(function () {});
     }
     if (!lists.rigs) {
       lists.rigs = [];
@@ -130,6 +140,20 @@
   }
 
   var KIND = { launch: ["Boat launch", "launch"], pier: ["Fishing pier", "pier"], beach: ["Public beach", "beach"] };
+  var AREA = { "5": "Sekiu and Pillar Point", "6": "East Juan de Fuca Strait", "7": "San Juan Islands", "8-1": "Deception Pass Hope Island Skagit Bay", "8-2": "Ports Susan and Gardner", "9": "Admiralty Inlet", "10": "Seattle-Bremerton", "11": "Tacoma-Vashon", "12": "Hood Canal", "13": "South Puget Sound" };
+  function placeMore(f) {
+    var p = f.properties, k = KIND[p.kind], bits = [];
+    if (k) bits.push(k[0], k[1]);
+    if (p.owner) bits.push(p.owner);
+    if (p.marine_area) { bits.push("marine area " + p.marine_area); if (AREA[p.marine_area]) bits.push(AREA[p.marine_area]); }
+    if (p.squid) bits.push("squid jigging");
+    if (p.aliases && p.aliases.length) bits.push(p.aliases.join(" "));
+    return bits.join(" ");
+  }
+  function openOfficial(url) {
+    if (!/^https:\/\//i.test(url || "")) return;
+    window.open(url, "_blank", "noopener");
+  }
   function closeAll() {
     closeSearch(true);
     closeWelcome();
@@ -158,6 +182,18 @@
     });
   }
 
+  register({ name: "WDFW rules", rank: 8, search: function (q) {
+    var words = norm(q).split(" ").filter(Boolean);
+    function titleHit(L) {
+      var t = " " + norm(L.title);
+      return words.length && words.every(function (w) { return t.indexOf(" " + w) >= 0; });
+    }
+    return top(lists.links || [], q, function (L) { return L.title; }, function (L) { return (L.queries || []).join(" "); }, 8, function (L) { return L.queries || []; })
+      .sort(function (a, b) { return (titleHit(b) - titleHit(a)) || ((b.__s || 0) - (a.__s || 0)); })
+      .map(function (L) {
+        return { title: L.title, sub: L.sub || "WDFW · check current rules", icon: "fish", action: function () { openOfficial(L.url); } };
+      });
+  } });
   register({ name: "Current stations", rank: 10, search: function (q) {
     var P = window.SalishPredictions, cur = (P && P.currents) || {};
     var list = Object.keys(cur).filter(function (id) { return cur[id].status === "ok" && cur[id].lat != null; }).map(function (id) { var s = cur[id]; s.__id = id; return s; });
@@ -168,9 +204,12 @@
     });
   } });
   register({ name: "Places", rank: 20, search: function (q) {
-    return top(lists.places || [], q, function (f) { return f.properties.name; }, function (f) { var k = KIND[f.properties.kind]; return (k ? k[0] : "") + " ramp " + (f.properties.owner || ""); }, 30).map(function (f) {
+    return top(lists.places || [], q, function (f) { return f.properties.name; }, placeMore, 30, function (f) { return f.properties.aliases || []; }).map(function (f) {
       var p = f.properties, k = KIND[p.kind] || ["Place", "dot"];
-      return { title: p.name, sub: k[0] + (p.marine_area ? " · Marine Area " + p.marine_area : ""), icon: k[1], action: function () { openPlace(f); } };
+      var sub = k[0] + (p.marine_area ? " · Marine Area " + p.marine_area : "");
+      if (p.aliases && p.aliases.length && norm(q) !== norm(p.name)) sub += " · " + p.aliases[0];
+      if (p.squid && /\bsquid\b/.test(norm(q))) sub += " · WDFW squid pier list";
+      return { title: p.name, sub: sub, icon: k[1], action: function () { openPlace(f); } };
     });
   } });
   register({ name: "Rivers & lakes", rank: 30, search: function (q) {

@@ -560,8 +560,17 @@
   // ---------- search (discover.js) ----------
   var ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="2.2" fill="#fff"/><path d="M3 20c3-2 6 2 9 0s6 2 9 0" fill="none" stroke="#5FB3A3" stroke-width="1.6" stroke-linecap="round"/></svg>';
   function score(h, q) {
+    var aliases = (h.local_aliases || []).slice();
+    var more = [(h.__parent ? h.__parent.name : ""), h.marine_area ? "marine area " + h.marine_area : "", h.kind || ""].join(" ");
+    if (window.SalishSearchMatch && window.SalishSearchMatch.score) {
+      var best = 0;
+      [h.name].concat(aliases).forEach(function (n) {
+        best = Math.max(best, window.SalishSearchMatch.score(q, n, more, aliases));
+      });
+      return best;
+    }
     var best = 0;
-    [h.name].concat(h.local_aliases || []).forEach(function (n) {
+    [h.name].concat(aliases).forEach(function (n) {
       var t = norm(n);
       if (!t) return;
       if (t === q) best = Math.max(best, 100);
@@ -570,7 +579,7 @@
       else if (t.indexOf(q) >= 0) best = Math.max(best, 40);
     });
     if (!best) {
-      var words = q.split(" "), hay = norm([h.name].concat(h.local_aliases || []).join(" ") + " " + (h.__parent ? h.__parent.name : ""));
+      var words = q.split(" "), hay = norm([h.name].concat(aliases).join(" ") + " " + more);
       if (words.length > 1 && words.every(function (w) { return hay.indexOf(w) >= 0; })) best = 50;
     }
     return best;

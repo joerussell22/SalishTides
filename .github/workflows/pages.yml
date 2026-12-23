@@ -44,6 +44,8 @@ jobs:
         run: python3 scripts/fetch_creel.py
       - name: Build places (launches, piers, beaches)
         run: python3 scripts/build_places.py
+      - name: Build search links (WDFW regulation and access pages)
+        run: python3 scripts/build_search.py
       - name: Build launch details (status, facts, photos; drops unsourced fields, never blocks)
         run: python3 scripts/build_launch_details.py
       - name: Build hotspots and named holes (drops items that fail checks, never blocks)
