@@ -236,11 +236,13 @@
 
   // ---- start ----
   // App-wide picks (species.js): one picked fish filters the list; none or several shows all.
-  // st-species is a JSON array of ids (older builds stored one id as a string).
+  // st-species is {group, ids} (older builds stored a JSON array or one id string).
   function fromPicks(ids) { ids = (ids || []).filter(function (id) { return SP[id]; }); return ids.length === 1 ? ids[0] : "all"; }
   try {
     var saved = localStorage.getItem("st-species"), arr = [];
-    if (saved && saved.charAt(0) === "[") arr = JSON.parse(saved); else if (saved && saved !== "all") arr = [saved];
+    if (saved && saved.charAt(0) === "{") { var obj = JSON.parse(saved); arr = Array.isArray(obj && obj.ids) ? obj.ids : []; }
+    else if (saved && saved.charAt(0) === "[") arr = JSON.parse(saved);
+    else if (saved && saved !== "all") arr = [saved];
     species = fromPicks(Array.isArray(arr) ? arr : []);
   } catch (e) { /* private mode */ }
   window.addEventListener("salish:species", function (e) {

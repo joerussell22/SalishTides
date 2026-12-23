@@ -743,7 +743,7 @@
   function pickNames() {
     var S = window.SalishSpecies, ids = S && S.selectedList ? S.selectedList() : [];
     var names = { chinook: "Chinook", coho: "Coho", pink: "Pink", chum: "Chum", sockeye: "Sockeye", halibut: "Halibut", lingcod: "Lingcod" };
-    return ids.map(function (id) { return { id: id, name: names[id] || id, range: S.depthRange ? S.depthRange(id) : null }; });
+    return ids.map(function (id) { return { id: id, name: (S && S.label ? S.label(id) : null) || names[id] || id, range: S.depthRange ? S.depthRange(id) : null }; });
   }
   function checkEmpty() {
     var sheet = document.getElementById("sheet"), head = sheet && sheet.querySelector(".sheet-head");
