@@ -4,7 +4,7 @@
 // Stale-while-revalidate: slow-changing dossiers, guides, places, borders.
 // PMTiles: cache viewed Range slices only; never download the 36 MB file up front.
 // api.weather.gov is not cached here; weather.js keeps the last reading and its time.
-const SHELL = "st-shell-v25";
+const SHELL = "st-shell-v26";
 const FILES = ["./", "./index.html", "./app.css", "./app.js", "./time.js", "./depth.js", "./species.js", "./rigs.js", "./places.js", "./runs.js", "./weather.js", "./stocking.js", "./waters.js", "./reports.js", "./today.js", "./discover.js", "./discover.css", "./border.js", "./hotspots.js", "./data/border.geojson", "./data/border.json", "./manifest.webmanifest", "./icon.svg", "./conditions.js", "./overlays.js", "./affiliate.js", "./data/marine_areas.geojson"];
 const NET_FIRST = {
   "predictions.json": 1,
@@ -98,9 +98,13 @@ async function precacheOne(cache, path) {
   } catch (err) { /* missing gitignored data is fine at install */ }
 }
 
+function pinnedTileKey(url) {
+  return /st-range=bytes%3D0-/.test(url) || /st-range=full/.test(url);
+}
+
 async function trimPrefixed(cache, pred, cap) {
   const keys = await cache.keys();
-  const hit = keys.filter(pred);
+  const hit = keys.filter((req) => pred(req) && !pinnedTileKey(req.url));
   if (hit.length <= cap) return;
   const extra = hit.length - cap;
   for (let i = 0; i < extra; i++) await cache.delete(hit[i]);
@@ -149,19 +153,14 @@ function cachedFallback(hit) {
   return hit.blob().then((body) => new Response(body, { status: hit.status, statusText: hit.statusText, headers: headers }));
 }
 
-async function networkFirst(request) {
+async function networkFirst(event, request) {
+  // 3 s applies to response headers only. A slow body must not abort a good download.
   const cache = await caches.open(SHELL);
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), NET_TIMEOUT);
+  let resp;
   try {
-    const resp = await fetch(request, { signal: ctl.signal, cache: "no-store" });
-    if (resp && resp.ok) {
-      await putOk(cache, request, resp);
-      return resp;
-    }
-    const hit = await cache.match(request);
-    if (hit) return cachedFallback(hit);
-    return resp;
+    resp = await fetch(request, { signal: ctl.signal, cache: "no-store" });
   } catch (err) {
     const hit = await cache.match(request);
     if (hit) return cachedFallback(hit);
@@ -169,6 +168,13 @@ async function networkFirst(request) {
   } finally {
     clearTimeout(timer);
   }
+  if (resp && resp.ok) {
+    event.waitUntil(putOk(cache, request, resp.clone()));
+    return resp;
+  }
+  const hit = await cache.match(request);
+  if (hit) return cachedFallback(hit);
+  return resp;
 }
 
 async function staleWhileRevalidate(event, request) {
@@ -195,6 +201,9 @@ async function handlePmtiles(request, url) {
   const key = rangeKey(url, range);
   const hit = await cache.match(key);
   if (hit) {
+    if (pinnedTileKey(key)) {
+      try { await cache.put(key, hit.clone()); } catch (err) { /* keep the header slice warm */ }
+    }
     if (!range) return hit;
     const body = await hit.blob();
     const cr = hit.headers.get("Content-Range") || hit.headers.get("X-ST-Content-Range") || "";
@@ -293,7 +302,7 @@ self.addEventListener("fetch", (e) => {
   }
   if (url.pathname.includes("/data/")) {
     if (isSwrData(url)) e.respondWith(staleWhileRevalidate(e, request));
-    else e.respondWith(networkFirst(request));
+    else e.respondWith(networkFirst(e, request));
     return;
   }
   if (isRigSvg(url) || isShellPath(url)) {

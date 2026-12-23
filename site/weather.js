@@ -18,7 +18,7 @@
   var MPH_KT = 0.868976, KMH_KT = 0.539957;
   var cache = {};
   var TIMEOUT = 3000, STORE = "st-nws-v1", LAST = "st-wx-last-v1", MAX_AGE = 12 * 3600000;
-  var degraded = false, lastReadingAt = 0, refreshing = false;
+  var degraded = false, lastReadingAt = 0, refreshing = false, showingSaved = false;
   // The viewed moment (time.js scrubber); network caching below stays on real time.
   function VIEW() { return window.SalishTime ? window.SalishTime.now() : Date.now(); }
   function isLive() { return !window.SalishTime || window.SalishTime.live(); }
@@ -67,8 +67,10 @@
     return dayKey(t) === dayKey(Date.now()) ? clock : dayName(t) + " " + clock;
   }
   function lieFiText() {
-    if (!degraded && navigator.onLine !== false) return "";
-    return lastReadingAt ? "Low signal · as of " + savedClock(lastReadingAt) : "Low signal";
+    if (!showingSaved && !degraded && navigator.onLine !== false) return "";
+    if (!lastReadingAt) return degraded || navigator.onLine === false ? "Low signal" : "";
+    var stamp = "as of " + savedClock(lastReadingAt);
+    return (degraded || navigator.onLine === false) ? "Low signal · " + stamp : stamp;
   }
   function lieFiHTML() {
     var text = lieFiText();
@@ -440,6 +442,7 @@
     var last = readLast();
     if (last && last.d) {
       degraded = true;
+      showingSaved = true;
       lastReadingAt = last.t || lastReadingAt;
       current = { t: last.t, d: last.d };
       renderStrip(last.d);
@@ -466,6 +469,7 @@
     if (last && last.d) {
       lastReadingAt = last.t || lastReadingAt;
       degraded = navigator.onLine === false;
+      showingSaved = true;
       current = { t: last.t, d: last.d };
       renderStrip(last.d);
     }
@@ -475,6 +479,7 @@
       if (my !== seq) return;
       current = { t: Date.now(), d: d };
       if (!degraded) {
+        showingSaved = false;
         lastReadingAt = Date.now();
         writeLast(key, d, lastReadingAt);
       }
@@ -561,7 +566,8 @@
         "</div>";
       var legend = '<div class="wxlegend"><span><i class="w1"></i>&lt;10</span><span><i class="w2"></i>10–17</span><span><i class="w3"></i>18–24</span><span><i class="w4"></i>25+ kt</span><span><i class="gl"></i>gusts</span><span><i class="rl"></i>rain %</span></div>';
       var al = d.alerts && d.alerts.filter(function (a) { var e = a.ends || a.expires; return !e || Date.parse(e) >= VIEW(); }); // viewed time, not real time
-      body.innerHTML = alertsHTML(al) + facts + c.svg + legend + marineHTML(d) +
+      body.innerHTML = (lieFiText() ? '<p class="wxnote">' + esc(lieFiText()) + "</p>" : "") +
+        alertsHTML(al) + facts + c.svg + legend + marineHTML(d) +
         '<p class="src">NWS ' + esc(d.props.gridId) + " gridded forecast" + (d.grid.updateTime ? ", updated " + esc(pt(d.grid.updateTime, { weekday: "short" })) : "") +
         ". Wind and gusts converted from km/h to knots; labels read wind/gusts. Forecasts, not observations.</p>";
     }).catch(function (err) {
