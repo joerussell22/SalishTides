@@ -292,7 +292,8 @@
           swings: run.slice(),
           turns: turnsList,
           minFt: Math.min.apply(null, hs),
-          maxFt: Math.max.apply(null, hs)
+          maxFt: Math.max.apply(null, hs),
+          spanFt: Math.max.apply(null, hs) - Math.min.apply(null, hs)
         });
       }
       run = [];
@@ -308,35 +309,39 @@
     var r = Math.round(h * 2) / 2;
     return (r % 1 === 0 ? String(Math.round(r)) : r.toFixed(1)) + " h";
   }
-  // Extensible sourced-notes registry for long-stand stretches.
-  // Hook for GEMINI-IDE-6 (or future data modules): call
-  //   window.SalishTideStandNotes.add({ id, topic, text, source, url })
-  // Only entries with a verified http(s) source URL are accepted.
-  var standNotes = [
-    {
-      id: "halibut-small-swings",
-      topic: "Halibut & bottomfish",
-      text: "Smaller tide swings bring lighter current and a longer fishable window on the bottom compared with big-swing days.",
-      source: "Piscatorial Pursuits — Halibut Tides",
-      url: "https://piscatorialpursuits.com/halibuttides.htm"
-    },
-    {
-      id: "blackmouth-weak-tide",
-      topic: "Salmon trolling",
-      text: "A weak tide lets you troll across (and even slightly into) the tide without much trouble, though bait may not stack as tightly as on stronger exchanges.",
-      source: "Northwest Fishing Reports — Jeff Head Winter Blackmouth (Moravec, 2020)",
-      url: "https://www.northwestfishingreports.com/Articles/Details/917"
-    }
-  ];
-  window.SalishTideStandNotes = {
-    list: function () { return standNotes.slice(); },
-    add: function (note) {
-      if (!note || !note.text || !note.source || !/^https?:\/\//i.test(String(note.url || ""))) return false;
-      var id = String(note.id || note.url);
-      if (standNotes.some(function (n) { return n.id === id || n.url === note.url; })) return false;
-      standNotes.push({ id: id, topic: note.topic ? String(note.topic) : "", text: String(note.text), source: String(note.source), url: String(note.url) });
+  // Validated-factors hook for GEMINI-IDE-3 (WA creel data analysis).
+  // Fail-closed: no fishing claims or guide/forum quotes are shown on the chart.
+  // A "why it matters" line renders ONLY if GEMINI-IDE-3 supplies a validated
+  // long_stand factor that explicitly passed (passed === true or status === "passed").
+  var validatedStandFactors = [];
+  function parseValidatedFactors(payload) {
+    var raw = Array.isArray(payload) ? payload : (payload && Array.isArray(payload.factors) ? payload.factors : payload ? [payload] : []);
+    return raw.filter(function (f) {
+      if (!f || typeof f !== "object") return false;
+      var key = String(f.id || f.factor || f.applies_to || "").toLowerCase();
+      if (key !== "long_stand" && key !== "long-stand") return false;
+      var passed = f.passed === true || String(f.status || "").toLowerCase() === "passed";
+      var txt = String(f.summary || f.text || "").trim();
+      return passed && !!txt;
+    }).map(function (f) {
+      return {
+        id: String(f.id || f.factor || "long_stand"),
+        text: String(f.summary || f.text).trim(),
+        source: f.source ? String(f.source).trim() : "",
+        url: /^https?:\/\//i.test(String(f.url || "")) ? String(f.url) : ""
+      };
+    });
+  }
+  window.SalishTideStandFactors = {
+    list: function () { return validatedStandFactors.slice(); },
+    load: function (payload) {
+      validatedStandFactors = parseValidatedFactors(payload);
       if (predData) repaintTimeViews();
-      return true;
+      return validatedStandFactors.length;
+    },
+    clear: function () {
+      validatedStandFactors = [];
+      if (predData) repaintTimeViews();
     }
   };
   window.SalishTideStand = {
@@ -350,16 +355,19 @@
     if (!stands || !stands.length) return "";
     var s = stands[0];
     var hTxt = fmtHours(s.hours);
+    var spanTxt = s.spanFt.toFixed(1) + " ft";
     var seq = s.turns.map(function (e) { return tideTag(events, e) + " " + e.height_ft_mllw.toFixed(1) + " ft"; }).join(" → ");
-    var notes = standNotes.map(function (n) {
-      return "<li>" + (n.topic ? "<b>" + esc(n.topic) + ":</b> " : "") + esc(n.text) +
-        ' <span class="standbox-src">— <a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.source) + "</a></span></li>";
-    }).join("");
+    var why = validatedStandFactors.length
+      ? '<ul class="standbox-notes">' + validatedStandFactors.map(function (f) {
+        var src = f.url ? ' <span class="standbox-src">— <a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.source || "Source") + "</a></span>"
+          : f.source ? ' <span class="standbox-src">— ' + esc(f.source) + "</span>" : "";
+        return "<li><b>Why it matters (WA creel):</b> " + esc(f.text) + src + "</li>";
+      }).join("") + "</ul>"
+      : "";
     return '<div class="standbox" role="note">' +
-      '<p class="standbox-h">Long stand · low water movement (' + esc(hTxt) + ")</p>" +
-      '<p class="standbox-sub">' + esc(pt(s.startMs) + " – " + pt(s.endMs)) + " · " + s.swings.length + " consecutive swings under " + SMALL_SWING_MAX_FT + " ft (" + esc(seq) + ")</p>" +
-      (notes ? '<ul class="standbox-notes">' + notes + "</ul>" : "") +
-      "</div>";
+      '<p class="standbox-h">Long stand · ' + esc(spanTxt) + " over " + esc(hTxt) + " · low water movement</p>" +
+      '<p class="standbox-sub">' + esc(pt(s.startMs) + " – " + pt(s.endMs)) + " · " + s.swings.length + " consecutive swings under " + SMALL_SWING_MAX_FT + " ft (" + esc(seq) + ") · NOAA CO-OPS predictions.</p>" +
+      why + "</div>";
   }
 
   // ---- the spot card / sheet chart: a fisherman's TIDE chart ----
@@ -439,10 +447,10 @@
       standsSvg += '<rect x="' + a.toFixed(1) + '" y="' + T + '" width="' + (b - a).toFixed(1) + '" height="' + (pb - T) + '" rx="6" class="standband"/>' +
         '<line x1="' + (a + 3).toFixed(1) + '" x2="' + (b - 3).toFixed(1) + '" y1="' + (T + 1) + '" y2="' + (T + 1) + '" class="standcap"/>';
       if (b - a >= 36) {
-        var hTxt = fmtHours(s.hours);
-        var lbl = "Long stand · " + hTxt;
-        var ps = put((a + b) / 2, rowStand, lbl, "middle", 12);
-        if (ps) txt += '<text x="' + ps.x.toFixed(1) + '" y="' + rowStand + '" class="standlab" style="text-anchor:' + ps.anc + '">' + esc(lbl) + "</text>";
+        var hTxt = fmtHours(s.hours), fullLbl = "Long stand · " + s.spanFt.toFixed(1) + " ft over " + hTxt, shortLbl = "Long stand · " + hTxt;
+        var ps = put((a + b) / 2, rowStand, fullLbl, "middle", 12), chosen = fullLbl;
+        if (!ps) { ps = put((a + b) / 2, rowStand, shortLbl, "middle", 12); chosen = shortLbl; }
+        if (ps) txt += '<text x="' + ps.x.toFixed(1) + '" y="' + rowStand + '" class="standlab" style="text-anchor:' + ps.anc + '">' + esc(chosen) + "</text>";
       }
     });
     // slack windows: ±1 h around every high and low
