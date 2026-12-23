@@ -1,0 +1,111 @@
+{
+  "spot_id": "slip-point",
+  "name": "Slip Point",
+  "local_aliases": [
+    "The Caves",
+    "Sekiu",
+    "Clallam Bay"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "5",
+  "marine_area_source": "WDFW Marine Areas polygon check (site/data/marine_areas.geojson), 2026-12-23",
+  "border_alert": null,
+  "lat": 48.268,
+  "lon": -124.25,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "NOAA ENC US3WA1EE.000 DEPARE 60-120 ft MLLW (0 Land_Area hits)",
+    "uncertainty_nm": 0.1
+  },
+  "footprint": null,
+  "footprint_source": null,
+  "footprint_method": "approximate",
+  "footprint_area_km2": null,
+  "footprint_depth_ft": null,
+  "approx_radius_nm": 0.3,
+  "structure_type": "headland_eddy",
+  "summary": "Iconic Sekiu salmon point east of Clallam Bay anchoring a classic trolling and mooching corridor adjacent to The Caves. Planning only, not navigation.",
+  "summary_src": [
+    1
+  ],
+  "prime_depth_band_ft_mllw": null,
+  "depth_source": "NOAA ENC US3WA1EE.000 DEPARE 60-120 ft MLLW (live query 2026-12-23)",
+  "fish_depth_note": null,
+  "fish_depth_src": [],
+  "bottom_composition": null,
+  "bottom_source": null,
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": null,
+  "prime_tide_phase": "either",
+  "combo_hop_spot_ids": [],
+  "species_calendar": [
+    {
+      "species": "chinook",
+      "months": [
+        7,
+        8
+      ],
+      "run": "chinook-summer-kings",
+      "note": "Premier MA 5 summer Chinook corridor off Sekiu.",
+      "src": [
+        1
+      ]
+    },
+    {
+      "species": "coho",
+      "months": [
+        8,
+        9,
+        10
+      ],
+      "run": "coho-ocean",
+      "note": "Famous Sekiu ocean Coho fishery.",
+      "src": [
+        1
+      ]
+    },
+    {
+      "species": "lingcod",
+      "months": [
+        5,
+        6
+      ],
+      "run": null,
+      "note": "Spring Lingcod along rocky kelp structure.",
+      "src": [
+        1
+      ]
+    }
+  ],
+  "rigs": [
+    "downrigger-trolling",
+    "mooching-rig",
+    "cut-plug-herring"
+  ],
+  "vessel_class": "small_boat",
+  "hazards": [],
+  "tips": [],
+  "other_plans": [],
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Checked live against NOAA ENC Direct (US3WA1EE.000, DEPARE 60-120 ft MLLW, 0 Land_Area hits) and WDFW Marine Areas polygon (MA 5) on 2026-12-23. Planning only, not navigation.",
+  "sub_holes": [],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Peninsula Daily News: Summer Salmon Season Off Sekiu and Port Angeles",
+      "url": "https://www.peninsuladailynews.com/2021/07/01/outdoors-summer-salmon-season-opens-off-sekiu-and-port-angeles/",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Salt Patrol: Puget Sound Salmon Fishing Maps",
+      "url": "https://www.saltpatrol.com/fishing-maps-and-reports",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

@@ -1,0 +1,83 @@
+{
+  "spot_id": "elger-bay",
+  "name": "Elger Bay",
+  "local_aliases": [
+    "Camano Island",
+    "Camano State Park"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "8-1",
+  "marine_area_source": "WDFW Marine Areas polygon check (site/data/marine_areas.geojson), 2026-12-23",
+  "border_alert": null,
+  "lat": 48.1265,
+  "lon": -122.508,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "NOAA ENC US5SEAMJ.000 DEPARE 60-900 ft MLLW (0 Land_Area hits)",
+    "uncertainty_nm": 0.1
+  },
+  "footprint": null,
+  "footprint_source": null,
+  "footprint_method": "approximate",
+  "footprint_area_km2": null,
+  "footprint_depth_ft": null,
+  "approx_radius_nm": 0.3,
+  "structure_type": "drop_off",
+  "summary": "Protected bay on west Camano Island in Saratoga Passage with an L-shaped nearshore contour drop-off past Camano Island State Park. Planning only, not navigation.",
+  "summary_src": [
+    1
+  ],
+  "prime_depth_band_ft_mllw": [
+    80,
+    120
+  ],
+  "depth_source": "NOAA ENC US5SEAMJ.000 DEPARE 60-900 ft MLLW (live query 2026-12-23)",
+  "fish_depth_note": null,
+  "fish_depth_src": [],
+  "bottom_composition": null,
+  "bottom_source": null,
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": null,
+  "prime_tide_phase": "either",
+  "combo_hop_spot_ids": [],
+  "species_calendar": [
+    {
+      "species": "chinook",
+      "months": [
+        2,
+        3,
+        4,
+        7,
+        8
+      ],
+      "run": "chinook-winter-blackmouth",
+      "note": "Angler report cites working the 80-120 ft contour along the bay drop-off.",
+      "src": [
+        1
+      ]
+    }
+  ],
+  "rigs": [
+    "downrigger-trolling",
+    "flasher-hoochie-leader"
+  ],
+  "vessel_class": "small_boat",
+  "hazards": [],
+  "tips": [],
+  "other_plans": [],
+  "verification_status": "forum_tip_unverified",
+  "verification_notes": "Depth band [80, 120] ft comes from a Northwest Fishing Reports angler trip report (forum_tip_unverified); pin placed offshore in Saratoga Passage (MA 8-1) with 0 ENC Land_Area intersection. Checked live against NOAA ENC Direct (US5SEAMJ.000, DEPARE 60-900 ft MLLW, 0 Land_Area hits) and WDFW Marine Areas polygon (MA 8-1) on 2026-12-23. Planning only, not navigation.",
+  "sub_holes": [],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Northwest Fishing Reports: Area 8-2 / Camano Island Report #42397",
+      "url": "https://www.northwestfishingreports.com/reports/details/42397",
+      "kind": "forum",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

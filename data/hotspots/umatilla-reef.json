@@ -1,0 +1,92 @@
+{
+  "spot_id": "umatilla-reef",
+  "name": "Umatilla Reef",
+  "local_aliases": [
+    "Umatilla"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "4",
+  "marine_area_source": "WDFW Marine Areas polygon check (site/data/marine_areas.geojson), 2026-12-23",
+  "border_alert": null,
+  "lat": 48.165,
+  "lon": -124.79,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "NOAA ENC US3WA1EE.000 DEPARE 120-180 ft MLLW (0 Land_Area hits)",
+    "uncertainty_nm": 0.1
+  },
+  "footprint": null,
+  "footprint_source": null,
+  "footprint_method": "approximate",
+  "footprint_area_km2": null,
+  "footprint_depth_ft": null,
+  "approx_radius_nm": 0.3,
+  "structure_type": "reef",
+  "summary": "Exposed offshore reef structure on the outer Olympic Coast south of Cape Flattery holding Lingcod, Rockfish, and ocean salmon. Planning only, not navigation; open-ocean swell hazard.",
+  "summary_src": [
+    1
+  ],
+  "prime_depth_band_ft_mllw": null,
+  "depth_source": "NOAA ENC US3WA1EE.000 DEPARE 120-180 ft MLLW (live query 2026-12-23)",
+  "fish_depth_note": null,
+  "fish_depth_src": [],
+  "bottom_composition": null,
+  "bottom_source": null,
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": null,
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [],
+  "species_calendar": [
+    {
+      "species": "lingcod",
+      "months": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "run": null,
+      "note": "Rocky offshore Lingcod and Rockfish reef.",
+      "src": [
+        1
+      ]
+    },
+    {
+      "species": "chinook",
+      "months": [
+        6,
+        7,
+        8
+      ],
+      "run": "chinook-summer-kings",
+      "note": "Ocean Chinook passing the outer coast.",
+      "src": [
+        1
+      ]
+    }
+  ],
+  "rigs": [
+    "lingcod-jig-swimbait",
+    "downrigger-trolling"
+  ],
+  "vessel_class": "offshore",
+  "hazards": [],
+  "tips": [],
+  "other_plans": [],
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Checked live against NOAA ENC Direct (US3WA1EE.000, DEPARE 120-180 ft MLLW, 0 Land_Area hits) and WDFW Marine Areas polygon (MA 4) on 2026-12-23. Planning only, not navigation.",
+  "sub_holes": [],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Breakpoint Maps: La Push Offshore Fishing Guide",
+      "url": "https://breakpointmaps.com/us/washington/la-push/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

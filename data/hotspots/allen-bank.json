@@ -1,0 +1,95 @@
+{
+  "spot_id": "allen-bank",
+  "name": "Allen Bank",
+  "local_aliases": [
+    "Blake Island"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "10",
+  "marine_area_source": "WDFW Marine Areas polygon check (site/data/marine_areas.geojson), 2026-12-23",
+  "border_alert": null,
+  "lat": 47.525,
+  "lon": -122.46875,
+  "coord_source": {
+    "method": "noaa_enc_feature",
+    "detail": "NOAA ENC US5SEAEK.000 DEPARE 60-300 ft MLLW (0 Land_Area hits)",
+    "uncertainty_nm": 0.1
+  },
+  "footprint": null,
+  "footprint_source": null,
+  "footprint_method": "approximate",
+  "footprint_area_km2": null,
+  "footprint_depth_ft": null,
+  "approx_radius_nm": 0.3,
+  "structure_type": "bank",
+  "summary": "Submerged bank off the south and southwest side of Blake Island in Central Puget Sound that holds baitfish and migrating salmon. Planning only, not navigation.",
+  "summary_src": [
+    1
+  ],
+  "prime_depth_band_ft_mllw": null,
+  "depth_source": "NOAA ENC US5SEAEK.000 DEPARE 60-300 ft MLLW (live query 2026-12-23)",
+  "fish_depth_note": null,
+  "fish_depth_src": [],
+  "bottom_composition": null,
+  "bottom_source": null,
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": null,
+  "prime_tide_phase": "either",
+  "combo_hop_spot_ids": [],
+  "species_calendar": [
+    {
+      "species": "chinook",
+      "months": [
+        7,
+        8
+      ],
+      "run": "chinook-summer-kings",
+      "note": "Steady Central Sound Chinook bank off Blake Island.",
+      "src": [
+        1
+      ]
+    },
+    {
+      "species": "coho",
+      "months": [
+        9,
+        10
+      ],
+      "run": "coho-ocean",
+      "note": "Fall Coho moving past Blake Island.",
+      "src": [
+        1
+      ]
+    }
+  ],
+  "rigs": [
+    "downrigger-trolling",
+    "flasher-hoochie-leader"
+  ],
+  "vessel_class": "small_boat",
+  "hazards": [],
+  "tips": [],
+  "other_plans": [],
+  "verification_status": "cited_local_guide",
+  "verification_notes": "prime_depth_band_ft_mllw set to null pending an HTTPS-verified source explicitly giving an Allen Bank fishing depth. Checked live against NOAA ENC Direct (US5SEAEK.000, DEPARE 60-300 ft MLLW, 0 Land_Area hits) and WDFW Marine Areas polygon (MA 10) on 2026-12-23. Planning only, not navigation.",
+  "sub_holes": [],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Salt Patrol: Puget Sound Salmon Fishing Maps",
+      "url": "https://www.saltpatrol.com/fishing-maps-and-reports",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Seattle Fishing Company: Marine Area 10 Salmon Opening Guide",
+      "url": "https://seattlefishingco.com/blogs/washington-fishing-reports/seattle-s-marine-area-10-opens-to-salmon-fishing-on-june-1st",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}
