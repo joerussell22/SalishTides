@@ -72,6 +72,7 @@
   ],
   "knots": [
     "snell",
+    "snell-tandem",
     "improved-clinch"
   ],
   "sources": [

@@ -283,8 +283,12 @@
     reportCards().then(function (reps) {
       if (my !== seqN) return;
       var runs = runCards(view, sl), list = [];
-      reps.forEach(function (r) { list.push(r); });
+      // Fresh catch reports (14-day window) lead; older ones go after the runs
+      // so a weeks-old sample never outranks what is running today.
+      var fresh = reps.filter(function (r) { return r.days <= 14; }), stale = reps.filter(function (r) { return r.days > 14; });
+      fresh.forEach(function (r) { list.push(r); });
       runs.filter(function (r) { return r.strength >= 2; }).forEach(function (r) { list.push(r); });
+      stale.forEach(function (r) { list.push(r); });
       var S = window.SalishStocking, lake = S && S.recent ? S.recent(7).filter(function (w) { return w.lat != null; })[0] : null;
       if (lake) list.push({ kind: "lake", lake: lake });
       runs.filter(function (r) { return r.strength < 2; }).forEach(function (r) { list.push(r); });

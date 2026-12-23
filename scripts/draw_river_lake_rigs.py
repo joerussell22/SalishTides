@@ -221,22 +221,22 @@ def fixed_float_river():
     s += label(an["hook"][0] + 5, an["hook"][1] - 4, 200, 410, "Hook + bait", "eggs, shrimp or a jig")
     s += T(18, 488, "Best for shallow runs. For deep holes, use a slip float.", 10.5, LAB, op=0.7)
     main = (H, s)
-    v = [("float", "fixedfloat", None), ("l1", "gap", 40), ("shot1", "shot", None), (None, "gap", 8), ("shot2", "shot", None),
-         (None, "gap", 8), ("shot3", "shot", None), (None, "gap", 14), ("swivel", "swivel", None), ("leader", "gap", 40),
+    v = [("float", "fixedfloat", None), ("l1", "gap", 20), ("shot1", "shot", None), (None, "gap", 8), ("shot2", "shot", None),
+         (None, "gap", 8), ("shot3", "shot", None), (None, "gap", 14), ("swivel", "swivel", None), ("leader", "gap", 30),
          ("hook", "hook", {"bait": "eggs"})]
     steps = build_steps(v, [
         ("Slide the float on, pin it with rubbers", ["float"], "float + rubbers"),
         ("Pinch on split shot, spread out", ["l1", "shot1", "shot2", "shot3"], "split shot"),
         ("Tie on a swivel, leader and bait", ["swivel", "leader", "hook"], "swivel + leader + bait"),
-    ], scale=1.25, x0=34)
+    ], scale=1.1, x0=34)
     b = water_fill(70, 216) + surface(70) + riverbed(210, 236, seed=10)
-    sv, an, end = stack(150, 38, [("float", "fixedfloat", None), ("l", "gap", 60), ("s1", "shot", None), (None, "gap", 6),
+    sv, an, end = stack(150, 38, [("float", "fixedfloat", None), ("l", "gap", 30), ("s1", "shot", None), (None, "gap", 6),
                                   ("s2", "shot", None), (None, "gap", 12), ("sw", "swivel", None), (None, "gap", 26),
                                   ("h", "hook", {"bait": "eggs", "s": 0.8})], scale=0.8)
     b += sv
     b += arrow(176, 70, 176, 44, ACC, 2) + arrow(176, 82, 176, 108, ACC, 2)
     b += T(188, 62, "slide float up = deeper", 11, ACC, "start", 600) + T(188, 100, "slide down = shallower", 11, ACC, "start", 600)
-    b += dim_v(120, end[1] + 4, 206, "", None) + T(112, 196, "bait just", 10.5, LAB, "end") + T(112, 208, "off bottom", 10.5, LAB, "end")
+    b += dim_v(176, end[1] + 2, 206, "", None) + T(186, 192, "bait just off bottom", 10.5, LAB, "start")
     steps.append(("Set depth by sliding the float", b, 236))
     save("fixed-float-river", main, steps, "Fixed float rig for rivers")
 
@@ -304,7 +304,7 @@ def drift_corky_yarn():
     b += C(278, 108, 4.5, LINE, 1.4, BAIT)
     b += P("M180 206 L76 92", LAB, 0.8, dash="2 3") + P("M180 206 L278 108", LAB, 0.8, dash="2 3")
     b += T(70, 140, "cast up", 11, ACC, "end", 600) + T(70, 153, "30–45°", 11, ACC, "end", 600)
-    b += T(292, 140, "drift until", 11, LAB, "start") + T(292, 153, "30–45° down", 11, LAB, "start")
+    b += T(288, 140, "drift until", 11, LAB, "start") + T(288, 153, "30–45°", 11, LAB, "start") + T(288, 166, "downstream", 11, LAB, "start")
     b += T(180, 80, "bait bounces along the bottom", 11, WATER, "middle", 600)
     steps.append(("Cast up and across, let it bounce down", b, 222))
     save("drift-corky-yarn", main, steps, "Drift fishing with corky and yarn")
@@ -381,8 +381,8 @@ def plunking_winged_bobber():
 def back_trolling_plugs():
     H = 380
     s = water_fill(110, 330) + riverbed(326, H, seed=21) + surface(110)
-    s += current_arrows([(14, 226, 44), (66, 226, 44), (14, 300, 40)])
-    s += T(14, 216, "current", 10.5, WATER, "start", 600)
+    s += current_arrows([(14, 272, 38), (58, 272, 38)])
+    s += T(14, 262, "current", 10.5, WATER, "start", 600)
     s += driftboat(78, 110, 1.0)
     # rods in holders at the bow (downstream end)
     s += rod(112, 100, 146, 68, 3) + P("M108 104 L116 96", LAB, 2.4)
@@ -418,12 +418,12 @@ def back_trolling_plugs():
         ("Clip on the plug", ["plug"], "plug"),
     ], scale=1.3, x0=30)
     # step 4: let out 40-50 ft (marker at rod tip)
-    b = rod(30, 120, 120, 70, 3.5) + P("M120 70 Q220 80 318 112", LINE, 1.8)
+    b = rod(30, 120, 120, 70, 3.5) + P("M120 70 Q210 80 290 112", LINE, 1.8)
     b += f'<g transform="translate(124 72) rotate(-60)">{k_stop(ACC)[0]}</g>'
-    b += f'<g transform="translate(318 112) rotate(-104) scale(0.8)">{k_plug()[0]}</g>'
-    b += T(132, 104, "stop knot reaches the rod tip", 11, ACC, "start", 600) + T(132, 118, "= same 40–50 ft on every rod", 11, LAB)
-    b += dim_h(124, 318, 54, "40–50 ft")
-    steps.append(("Let line out to the marker", b, 150))
+    b += f'<g transform="translate(290 112) rotate(-104) scale(0.8)">{k_plug()[0]}</g>'
+    b += T(60, 146, "stop knot reaches the rod tip", 11, ACC, "start", 600) + T(60, 160, "= same 40–50 ft on every rod", 11, LAB)
+    b += dim_h(124, 290, 54, "40–50 ft")
+    steps.append(("Let line out to the marker", b, 172))
     # step 5: top view, wall of plugs, rows against current
     b = topview_river(46, 200)
     b += current_arrows([(20, 64, 40), (20, 186, 40)])
@@ -493,7 +493,7 @@ def spinner_spoon_river():
     b += angler(220, 198)
     b += curve_arrow("M220 192 Q160 130 100 92", (100, 92), (107, 97), ACC)
     b += C(96, 88, 4.5, LINE, 1.4, ACC)
-    b += P("M96 88 L96 120", ACC, 1.4, dash="2 3") + T(102, 128, "count 3, 4, 5…", 11, ACC, "start", 600)
+    b += P("M96 88 L96 120", ACC, 1.4, dash="2 3") + T(88, 128, "count 3, 4, 5…", 11, ACC, "end", 600)
     b += T(270, 118, "deeper water =", 11, LAB, "start") + T(270, 132, "count longer", 11, LAB, "start")
     steps.append(("Cast ~45° upstream, let it sink", b, 210))
     b = topview_river(46, 186)
@@ -501,8 +501,8 @@ def spinner_spoon_river():
     b += angler(220, 198)
     b += C(96, 88, 4.5, LINE, 1.4, ACC)
     b += curve_arrow("M98 94 Q140 150 212 180", (212, 180), (204, 176), WATER, 1.6, "2 5")
-    b += T(150, 104, "reel just fast enough", 11, ACC, "start", 600) + T(150, 118, "to feel it thump", 11, ACC, "start", 600)
-    b += T(150, 140, "fast current: reel slower", 11, LAB, "start") + T(150, 154, "slow water: reel faster", 11, LAB, "start")
+    b += T(196, 104, "reel just fast enough", 11, ACC, "start", 600) + T(196, 118, "to feel it thump", 11, ACC, "start", 600)
+    b += T(196, 140, "fast current: reel slower", 11, LAB, "start") + T(196, 154, "slow water: reel faster", 11, LAB, "start")
     steps.append(("Slow retrieve as it swings", b, 210))
     save("spinner-spoon-river", main, steps, "Spinners and spoons for river coho and pinks")
 
@@ -522,7 +522,7 @@ def side_drifting():
         s += C(tx, ty, 4.5, LINE, 1.4, PINK)
         s += arrow(tx + 8, ty, tx + 44, ty, ACC, 1.6, 5, dash="3 3")
     s += arrow(222, 196, 258, 196, ACC, 1.6, 5, dash="3 3")
-    s += T(232, 82, "baits drift at the", 11, ACC, "start", 600) + T(232, 96, "same speed as the boat", 11, ACC, "start", 600)
+    s += T(226, 82, "baits drift at", 11, ACC, "start", 600) + T(226, 96, "the same speed", 11, ACC, "start", 600) + T(226, 110, "as the boat", 11, ACC, "start", 600)
     s += T(14, 100, "Cast ~45°", 12, LAB) + T(14, 114, "upstream,", 12, LAB) + T(14, 128, "near the bank", 10.5, LAB, op=0.75)
     s += P("M84 108 L112 112", LAB, 0.8, op=0.8) + C(112, 112, 1.8, "none", 0, LAB)
     s += label(117, 196, 14, 220, "Kicker motor", "slows the boat")
@@ -561,11 +561,12 @@ def side_drifting():
     b += taps(120, 174) + T(140, 110, "tap … tap … tap", 12, ACC, "start", 600) + T(140, 126, "every 3–5 seconds", 11, LAB)
     b += T(140, 142, "too many taps? lighter lead", 11, LAB)
     steps.append(("Use just enough lead to tap bottom", b, 200))
-    b = P("M40 150 L140 60", LINE, 3.5) + P("M140 60 Q170 70 196 40", ACC, 2.2) + P("M196 40 Q230 90 300 120", LINE, 1.4)
-    b += P("M140 60 L210 30", LINE, 1.4, op=0.35, dash="3 3")
-    b += T(210, 140, "rod tip loads up?", 11, ACC, "start", 600) + T(210, 154, "set the hook", 11, ACC, "start", 600)
-    b += T(40, 176, "Hold the rod at 10 o'clock and watch the tip.", 10.5, LAB)
-    steps.append(("Watch the tip, set on anything odd", b, 190))
+    b = P("M40 170 L196 52", LAB, 2, op=0.5, dash="4 4") + T(200, 48, "still", 10.5, LAB, "start", op=0.7)
+    b += P("M40 170 C110 112 160 76 192 78", LINE, 3.5) + P("M192 78 C204 79 212 86 216 96", ACC, 3)
+    b += P("M216 96 Q236 120 250 176", LINE, 1.2)
+    b += T(232, 92, "tip bends down", 11, ACC, "start", 600) + T(232, 106, "and loads up?", 11, ACC, "start", 600) + T(232, 124, "set the hook", 11, ACC, "start", 600)
+    b += T(40, 194, "Hold the rod at 10 o'clock and watch the tip.", 10.5, LAB)
+    steps.append(("Watch the tip, set on anything odd", b, 206))
     save("side-drifting", main, steps, "Side-drifting (concept)")
 
 
@@ -644,11 +645,12 @@ def worm_and_bobber():
     ]:
         b, an, e = card(items, shown, hl, tag, scale=1.35, x0=30)
         steps.append((title, b, 150))
-    b = water_fill(80, 190) + surface(80)
-    b += rod(20, 150, 120, 50) + P("M120 50 Q180 60 230 74", LINE, 1.4)
-    b += f'<g transform="translate(232 70) rotate(30)">{k_roundbobber()[0]}</g>'
-    b += P("M210 96 Q232 90 254 96 M204 106 Q232 98 260 106", WATER, 1.4)
-    b += T(40, 176, "Wait for the bobber to go under, then reel in slack and lift.", 10.5, LAB)
+    b = water_fill(110, 176) + surface(110)
+    b += rod(10, 104, 130, 46) + P("M130 46 Q190 60 232 92", LINE, 1.4)
+    b += f'<g transform="translate(232 92)">{k_roundbobber()[0]}</g>'
+    b += P("M212 124 Q232 118 252 124 M204 134 Q232 126 260 134", WATER, 1.4)
+    b += T(268, 100, "it bobs,", 11, LAB) + T(268, 114, "then dunks:", 11, ACC, "start", 600) + T(268, 128, "reel + lift!", 11, ACC, "start", 600)
+    b += T(20, 170, "Wait for the bobber to go under, then reel in slack and lift.", 10.5, LAB)
     steps.append(("Watch the bobber", b, 190))
     save("worm-and-bobber", main, steps, "Worm and bobber for kids")
 
@@ -706,7 +708,7 @@ def lake_troll_wedding_ring():
     ], scale=1.15, x0=30, y0=100)
     b = water_fill(60, 186) + surface(60) + motorboat(290, 60)
     b += P("M262 46 Q250 110 220 130 L40 130", LINE, 1.4)
-    b += f'<g transform="translate(60 130) rotate(90) scale(0.7)">{k_laketroll(n=3)[0]}</g>'
+    b += f'<g transform="translate(150 130) rotate(90) scale(0.7)">{k_laketroll(n=3)[0]}</g>'
     b += P("M120 150 C150 164 180 136 210 150", ACC, 1.6, dash="4 4")
     b += T(40, 176, "Go slow, and make gentle S-turns to change the speed.", 10.5, LAB)
     b += arrow(250, 30, 320, 30, ACC, 2) + T(286, 22, "1.2–2.0 mph", 11, ACC, "middle", 600)
@@ -736,10 +738,12 @@ def kokanee_dodger():
         ("Clip on a 4–6 in dodger", ["dodger"], "dodger"),
         ("Add a short leader and two-hook lure", ["leader", "lure"], "leader + lure"),
     ], scale=1.25, x0=30)
-    b = f'<g transform="translate(90 58) scale(2.2)">{k_hoochie_tandem(bait="corn")[0]}</g>'
-    b += T(160, 84, "one kernel of corn or", 11, ACC, "start", 600) + T(160, 98, "two small maggots per hook", 11, ACC, "start", 600)
-    b += T(160, 120, "plus a little shrimp scent", 11, LAB) + T(160, 134, "don't overload the hooks", 11, LAB)
-    steps.append(("Bait lightly, add scent", b, 196))
+    b = P("M20 84 L60 84", LINE, 2, dash="2 4") + f'<g transform="translate(60 84) rotate(-90) scale(2)">{k_hoochie_tandem(bait="corn")[0]}</g>'
+    b += f'<g fill="{PINK}" opacity="0.7"><circle cx="246" cy="70" r="2.6"/><circle cx="256" cy="80" r="2"/><circle cx="240" cy="96" r="1.8"/></g>'
+    b += T(262, 84, "scent", 11, PINK, "start", 600)
+    b += T(40, 146, "One kernel of corn or two small maggots per hook,", 11, ACC, "start", 600)
+    b += T(40, 162, "plus a dab of shrimp scent. Don't overload the hooks.", 11, LAB)
+    steps.append(("Bait lightly, add scent", b, 176))
     b = water_fill(60, 186) + surface(60) + motorboat(290, 60)
     b += P("M262 46 Q250 110 220 130 L40 130", LINE, 1.4)
     b += f'<g transform="translate(110 130) rotate(90) scale(0.8)">{k_dodger()[0]}</g>'
