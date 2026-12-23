@@ -63,11 +63,11 @@
    "checked_on": "2026-12-23"
   },
   {
-   "name": "Northern basin deep water (to 90 ft)",
+   "name": "Northern basin deep water (80-90 ft)",
    "type": "boat-area",
    "lat": 47.13483,
    "lon": -122.55651,
-   "access": "Centroid of deepest WDFW contour (90 ft).",
+   "access": "Inside the WDFW 80 ft contour, just outside the 90 ft contours (WDFW bathymetry layer 19).",
    "species": [
     "Kokanee"
    ],
