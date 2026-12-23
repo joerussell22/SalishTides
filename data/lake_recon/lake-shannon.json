@@ -1,0 +1,138 @@
+{
+ "lake": "lake-shannon",
+ "name": "Lake Shannon",
+ "county": "Skagit",
+ "acres": 2060.0,
+ "center": [
+  48.562399,
+  -121.734075
+ ],
+ "species_present": [
+  "Kokanee",
+  "Coastal cutthroat trout",
+  "Brook trout",
+  "Bull trout/Dolly Varden (closed)"
+ ],
+ "spots": [
+  {
+   "name": "PSE Lake Shannon boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "PSE public launch on the east shore, open year-round; WDFW calls it a difficult gravel launch.",
+   "species": [],
+   "source_url": "https://www.pse.com/en/pages/tours-and-recreation/baker-lake-tours",
+   "checked_on": "2026-12-23",
+   "also_source": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-shannon"
+  },
+  {
+   "name": "Lake Shannon Day-Use Park",
+   "type": "shore",
+   "coords_needed": true,
+   "access": "PSE day-use, open ~Apr 20–Sep 27.",
+   "species": [],
+   "source_url": "https://www.pse.com/en/pages/tours-and-recreation/baker-lake-tours",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "notes": [
+  "Baker River reservoir between Lower and Upper Baker dams; shoreline undeveloped.",
+  "Chumming permitted; two-pole allowed; trout season late Apr–Oct 31 with 6–18 in slot (2017-18).",
+  "WDFW lists no stocking."
+ ],
+ "intel": [
+  {
+   "text": "Expect good kokanee fishing.",
+   "who": "WDFW Fishing Prospects",
+   "year": 2010,
+   "source_url": "https://wdfw.wa.gov/sites/default/files/publications/00958/wdfw00958.pdf"
+  },
+  {
+   "text": "Kokanee best spring; may move back toward shore in fall.",
+   "who": "WDFW lake page",
+   "year": 2026,
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-shannon"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Mid-lake 'bottleneck' channel by the stump fields — big-fish troll",
+   "species": "Kokanee, rainbow, cutthroat",
+   "method": "troll dodger + wedding ring",
+   "months": "May–Jun",
+   "mentions": 3,
+   "distinct_authors": 2,
+   "first_seen": "6/5/2010",
+   "last_seen": "6/10/2012",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/21896",
+    "https://www.northwestfishingreports.com/Reports/Details/21975",
+    "https://www.northwestfishingreports.com/Reports/Details/28952"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Hazard: drowned trees to 120 ft tall, tops 1–2 ft under surface",
+   "species": "—",
+   "method": "run slow, watch sonar",
+   "months": "",
+   "mentions": 4,
+   "distinct_authors": 1,
+   "first_seen": "6/8/2010",
+   "last_seen": "10/24/2018",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/57661",
+    "https://www.northwestfishingreports.com/Reports/Details/28952",
+    "https://www.northwestfishingreports.com/Reports/Details/21975",
+    "https://www.northwestfishingreports.com/Reports/Details/36517"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Low pool blocks the upper lake; need high water to reach the upper-dam cove",
+   "species": "—",
+   "method": "check pool level",
+   "months": "",
+   "mentions": 3,
+   "distinct_authors": 1,
+   "first_seen": "6/22/2015",
+   "last_seen": "9/2/2020",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/36517",
+    "https://www.northwestfishingreports.com/Reports/Details/59655",
+    "https://www.northwestfishingreports.com/Reports/Details/60004"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "South (dam) end deep, >200 ft — open-water trolling",
+   "species": "Kokanee",
+   "method": "troll",
+   "months": "",
+   "mentions": 2,
+   "distinct_authors": 2,
+   "first_seen": "6/5/2011",
+   "last_seen": "6/10/2012",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/28952",
+    "https://www.northwestfishingreports.com/Reports/Details/25566"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  }
+ ],
+ "sources": [
+  "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-shannon",
+  "https://www.pse.com/en/pages/tours-and-recreation/baker-lake-tours",
+  "https://wdfw.wa.gov/sites/default/files/publications/00958/wdfw00958.pdf",
+  "https://wdfw.wa.gov/sites/default/files/publications/01914/2017-18_westside_lakes.pdf",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7415"
+ ],
+ "gaps": [
+  "No coordinates for the PSE launch or day-use park from an official GIS.",
+  "Only 15 angler posts total, latest 2020; no posts in last 3 years.",
+  "No bathymetry source."
+ ]
+}

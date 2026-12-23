@@ -1,0 +1,200 @@
+{
+ "lake": "baker-lake",
+ "name": "Baker Lake",
+ "county": "Whatcom",
+ "acres": 4755.3,
+ "center": [
+  48.726836,
+  -121.628304
+ ],
+ "species_present": [
+  "Sockeye salmon",
+  "Kokanee",
+  "Rainbow trout",
+  "Bull trout (no take)",
+  "Mountain whitefish"
+ ],
+ "spots": [
+  {
+   "name": "Swift Creek Campground boat ramp",
+   "type": "boat-launch",
+   "lat": 48.728214,
+   "lon": -121.657684,
+   "access": "Paved ramp for larger boats + 20-slip dock; day use $8; seasonal.",
+   "species": [],
+   "source_url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0",
+   "checked_on": "2026-12-23",
+   "also_source": "https://www.fs.usda.gov/r06/mbs/recreation/swift-creek-campground",
+   "coords_note": "campground point"
+  },
+  {
+   "name": "Panorama Point boat launch",
+   "type": "boat-launch",
+   "lat": 48.724052,
+   "lon": -121.672715,
+   "access": "Large paved launch parking at campground entrance; very heavy use in sockeye season; NW Forest Pass or $8.",
+   "species": [],
+   "source_url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0",
+   "checked_on": "2026-12-23",
+   "also_source": "https://www.fs.usda.gov/r06/mbs/recreation/panorama-point-campground",
+   "coords_note": "campground point"
+  },
+  {
+   "name": "Horseshoe Cove gravel launch",
+   "type": "boat-launch",
+   "lat": 48.670461,
+   "lon": -121.677031,
+   "access": "Gravel launch with parking (day use); May–Sep.",
+   "species": [],
+   "source_url": "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0",
+   "checked_on": "2026-12-23",
+   "also_source": "https://www.fs.usda.gov/r06/mbs/recreation/horseshoe-cove-campground",
+   "coords_note": "campground point"
+  },
+  {
+   "name": "Kulshan (West Pass Dike) boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "PSE launch, open year-round, south end.",
+   "species": [],
+   "source_url": "https://www.pse.com/en/pages/tours-and-recreation/baker-lake-tours",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "North end (sockeye)",
+   "type": "boat-area",
+   "coords_needed": true,
+   "species": [
+    "Sockeye salmon"
+   ],
+   "method_hint": "slow downrigger trolling at 25 to 50 feet",
+   "source_url": "https://wdfw.medium.com/interstate-5-a-fishy-corridor-from-the-washington-oregon-line-to-u-s-canadian-border-afa391197e37",
+   "checked_on": "2026-12-23"
+  }
+ ],
+ "notes": [
+  "Season 4th Sat in April–Oct 31; trout/kokanee 6–18 in.",
+  "Closed 200-ft radius around the pump discharge at the south end.",
+  "Sockeye season set yearly by emergency rule (e.g., July 8–Aug 31 in 2023); mandatory AIS boat check.",
+  "Kokanee/sockeye generally need a boat (WDFW)."
+ ],
+ "intel": [
+  {
+   "text": "Sockeye best usually at north end; slow-troll 25–50 ft.",
+   "who": "WDFW (Mark Yuasa)",
+   "year": 2026,
+   "source_url": "https://wdfw.medium.com/interstate-5-a-fishy-corridor-from-the-washington-oregon-line-to-u-s-canadian-border-afa391197e37"
+  },
+  {
+   "text": "Kokanee can be excellent April–June and again in fall.",
+   "who": "WDFW Fishing Prospects",
+   "year": 2010,
+   "source_url": "https://wdfw.wa.gov/sites/default/files/publications/00958/wdfw00958.pdf"
+  },
+  {
+   "text": "Sockeye escapement goal 1,500 fish left to spawn naturally.",
+   "who": "WDFW news release",
+   "year": 2023,
+   "source_url": "https://wdfw.wa.gov/newsroom/news-release/baker-lake-sockeye-fishery-opens-july-8-one-week-ahead-schedule"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Sockeye fleet stacks off Noisy Creek; fish 30–50 ft",
+   "species": "Sockeye salmon",
+   "method": "downrigger, dodger + pink hoochie, cured shrimp",
+   "months": "Jul",
+   "mentions": 4,
+   "distinct_authors": 4,
+   "first_seen": "7/19/2019",
+   "last_seen": "7/9/2023",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61554",
+    "https://www.northwestfishingreports.com/Reports/Details/59889",
+    "https://www.northwestfishingreports.com/Reports/Details/58840",
+    "https://www.northwestfishingreports.com/Reports/Details/58776"
+   ],
+   "corroborated_by": "https://wdfw.medium.com/interstate-5-a-fishy-corridor-from-the-washington-oregon-line-to-u-s-canadian-border-afa391197e37",
+   "status": "angler-reported, corroborated"
+  },
+  {
+   "lead": "Escape the fleet: 60 ft water toward Swift Creek",
+   "species": "Sockeye salmon",
+   "method": "downrigger",
+   "months": "Jul",
+   "mentions": 1,
+   "distinct_authors": 1,
+   "first_seen": "7/9/2023",
+   "last_seen": "7/9/2023",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61554"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Sockeye depth 26–50 ft on the wire, pink + cured shrimp",
+   "species": "Sockeye salmon",
+   "method": "downrigger, pink dodger/hoochie, shrimp",
+   "months": "Jul",
+   "mentions": 5,
+   "distinct_authors": 4,
+   "first_seen": "7/18/2019",
+   "last_seen": "7/8/2023",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/60652",
+    "https://www.northwestfishingreports.com/Reports/Details/59897",
+    "https://www.northwestfishingreports.com/Reports/Details/59894",
+    "https://www.northwestfishingreports.com/Reports/Details/58768",
+    "https://www.northwestfishingreports.com/Reports/Details/61553"
+   ],
+   "corroborated_by": "https://wdfw.medium.com/interstate-5-a-fishy-corridor-from-the-washington-oregon-line-to-u-s-canadian-border-afa391197e37",
+   "status": "angler-reported, corroborated"
+  },
+  {
+   "lead": "Morning bite from 4:30 am; second bite ~7 pm",
+   "species": "Sockeye salmon",
+   "method": "time",
+   "months": "Jul",
+   "mentions": 2,
+   "distinct_authors": 1,
+   "first_seen": "7/18/2019",
+   "last_seen": "7/8/2023",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/58768",
+    "https://www.northwestfishingreports.com/Reports/Details/61553"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Flats near Sandy Creek, 30–50 ft — watch stumps",
+   "species": "Sockeye salmon",
+   "method": "downrigger",
+   "months": "Jul",
+   "mentions": 1,
+   "distinct_authors": 1,
+   "first_seen": "7/19/2019",
+   "last_seen": "7/19/2019",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/58776"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  }
+ ],
+ "sources": [
+  "https://wdfw.wa.gov/fishing/locations/lowland-lakes/baker-lake",
+  "https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_RecreationOpportunities_01/MapServer/0",
+  "https://www.pse.com/en/pages/tours-and-recreation/baker-lake-tours",
+  "https://wdfw.medium.com/interstate-5-a-fishy-corridor-from-the-washington-oregon-line-to-u-s-canadian-border-afa391197e37",
+  "https://wdfw.wa.gov/sites/default/files/publications/00958/wdfw00958.pdf",
+  "https://wdfw.wa.gov/sites/default/files/publications/01914/2017-18_westside_lakes.pdf",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7305"
+ ],
+ "gaps": [
+  "USFS points are campground centroids, not ramp-exact.",
+  "Kulshan launch and 'five west-shore launches' (PSE) lack coordinates.",
+  "Noisy Creek, Sandy Creek, north end are not mapped as polygons by any official source."
+ ]
+}

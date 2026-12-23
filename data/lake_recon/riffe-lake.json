@@ -1,0 +1,232 @@
+{
+ "lake": "riffe-lake",
+ "name": "Riffe Lake",
+ "county": "Lewis",
+ "acres": 11325.9,
+ "center": [
+  46.477388,
+  -122.295061
+ ],
+ "species_present": [
+  "Landlocked coho",
+  "Landlocked chinook",
+  "Rainbow trout",
+  "Coastal cutthroat trout",
+  "Smallmouth bass",
+  "Largemouth bass",
+  "Black crappie",
+  "Bluegill",
+  "Brown bullhead",
+  "White sturgeon",
+  "Brown trout (occasional)"
+ ],
+ "spots": [
+  {
+   "name": "Mossyrock Park boat launch",
+   "type": "boat-launch",
+   "lat": 46.516278,
+   "lon": -122.423472,
+   "access": "202 Ajlune Rd, Mossyrock (west end, south of dam). Year-round, lake level permitting; one ramp usable to 708 ft, other to 723 ft. $10 parking weekends/holidays Memorial–Labor Day. Fish cleaning station.",
+   "species": [],
+   "source_url": "https://www.mytpu.org/community-environment/recreation/mossyrock-park",
+   "checked_on": "2026-12-23",
+   "also_source": "https://www.mytpu.org/wp-content/uploads/Riffe-Lake-Recreational-Access-Improvements_041023_FINAL.pdf"
+  },
+  {
+   "name": "Taidnapam Park boat launch",
+   "type": "boat-launch",
+   "lat": 46.468389,
+   "lon": -122.164222,
+   "access": "117 Cayuse Ln, Glenoma (east end). Lake-level dependent; not usable in low water (WDFW).",
+   "species": [],
+   "source_url": "https://www.mytpu.org/community-environment/recreation/taidnapam-park",
+   "checked_on": "2026-12-23",
+   "also_source": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/riffe-lake"
+  },
+  {
+   "name": "Taidnapam North boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "Lane usable to ~719 ft; courtesy dock to ~731 ft (2023).",
+   "species": [],
+   "source_url": "https://www.mytpu.org/wp-content/uploads/Riffe-Lake-Recreational-Access-Improvements_041023_FINAL.pdf",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Kosmos boat launch",
+   "type": "boat-launch",
+   "coords_needed": true,
+   "access": "East end; not usable in low water; extension not feasible.",
+   "species": [],
+   "source_url": "https://www.mytpu.org/wp-content/uploads/Riffe-Lake-Recreational-Access-Improvements_041023_FINAL.pdf",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Mossyrock Dam bank access",
+   "type": "shore",
+   "lat": 46.536841,
+   "lon": -122.425203,
+   "access": "Paved trail beside the dam to a small fishable area.",
+   "species": [],
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23",
+   "wdfw_site_id": 10594,
+   "also_source": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/riffe-lake"
+  },
+  {
+   "name": "Taidnapam fishing bridge",
+   "type": "shore",
+   "coords_needed": true,
+   "access": "Fishing bridge near the upper end.",
+   "species": [],
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/riffe-lake",
+   "checked_on": "2026-12-23"
+  },
+  {
+   "name": "Kosmos (WDFW access)",
+   "type": "shore",
+   "lat": 46.49971,
+   "lon": -122.1941,
+   "access": "WDFW 2014 record: restroom, no launch.",
+   "species": [],
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/0",
+   "checked_on": "2026-12-23",
+   "name_basis": "WDFW FacilityName 'Kosmos'"
+  }
+ ],
+ "notes": [
+  "Max pool lowered from 778.5 to 749 ft in 2017 (spillway seismic concern) — launches often limited; Tacoma Power fishing hotline (888) 502-8690.",
+  "Large drop-off off the Mossyrock Park ramp prevents extension (Tacoma Power).",
+  "Floating logs/debris common.",
+  "Landlocked salmon rules; year-round; two-pole allowed; no kokanee in Riffe."
+ ],
+ "intel": [
+  {
+   "text": "Smallmouth well established; occasional large brown trout.",
+   "who": "WDFW Fishing Prospects",
+   "year": 2010,
+   "source_url": "https://wdfw.wa.gov/sites/default/files/publications/00958/wdfw00958.pdf"
+  },
+  {
+   "text": "Mossyrock launch works most low water; Kosmos/Taidnapam don't.",
+   "who": "WDFW Fishing Prospects",
+   "year": 2010,
+   "source_url": "https://wdfw.wa.gov/sites/default/files/publications/00958/wdfw00958.pdf"
+  },
+  {
+   "text": "Riffe listed as a smallmouth spot along I-5 corridor.",
+   "who": "WDFW (Mark Yuasa)",
+   "year": 2026,
+   "source_url": "https://wdfw.medium.com/interstate-5-a-fishy-corridor-from-the-washington-oregon-line-to-u-s-canadian-border-afa391197e37"
+  },
+  {
+   "text": "Big drop-off at Mossyrock Park ramp; Taidnapam North ramp sits on Cowlitz channel.",
+   "who": "Tacoma Power",
+   "year": 2023,
+   "source_url": "https://www.mytpu.org/wp-content/uploads/Riffe-Lake-Recreational-Access-Improvements_041023_FINAL.pdf"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Bank-fish the dam: shrimp under slip float 4–25 ft for coho/rainbow",
+   "species": "Landlocked coho, rainbow, chinook",
+   "method": "slip float + shrimp",
+   "months": "Jan–Aug",
+   "mentions": 8,
+   "distinct_authors": 5,
+   "first_seen": "2/26/2021",
+   "last_seen": "8/1/2022",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61220",
+    "https://www.northwestfishingreports.com/Reports/Details/61219",
+    "https://www.northwestfishingreports.com/Reports/Details/61093",
+    "https://www.northwestfishingreports.com/Reports/Details/60944",
+    "https://www.northwestfishingreports.com/Reports/Details/60630",
+    "https://www.northwestfishingreports.com/Reports/Details/60541",
+    "https://www.northwestfishingreports.com/Reports/Details/60297",
+    "https://www.northwestfishingreports.com/Reports/Details/60568"
+   ],
+   "corroborated_by": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "status": "angler-reported, corroborated"
+  },
+  {
+   "lead": "Best dam spot: right side at bottom of the stairs; early arrival",
+   "species": "Landlocked coho",
+   "method": "float + shrimp",
+   "months": "Jul",
+   "mentions": 1,
+   "distinct_authors": 1,
+   "first_seen": "7/11/2021",
+   "last_seen": "7/11/2021",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/60630"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Island just west of Mossyrock ramp: deep water meets a flat — fish the ledge edges",
+   "species": "Rainbow, landlocked coho",
+   "method": "downrigger 30 ft over deep water, 0.8–1.2 mph, spinner + corn",
+   "months": "Jun",
+   "mentions": 2,
+   "distinct_authors": 1,
+   "first_seen": "7/7/2022",
+   "last_seen": "7/18/2022",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61198",
+    "https://www.northwestfishingreports.com/Reports/Details/61177"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Winter coho/trout shallow: flatline or 1/4 oz, 25–35 ft, a few miles east of dam",
+   "species": "Landlocked coho, rainbow",
+   "method": "dodger + spinner/spoon, tuna corn",
+   "months": "Feb–Mar",
+   "mentions": 3,
+   "distinct_authors": 3,
+   "first_seen": "2/27/2021",
+   "last_seen": "3/25/2022",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/60295",
+    "https://www.northwestfishingreports.com/Reports/Details/60982",
+    "https://www.northwestfishingreports.com/Reports/Details/61014"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Summer small kings 70–90 ft north of Mossyrock launch",
+   "species": "Landlocked chinook",
+   "method": "downrigger",
+   "months": "Aug",
+   "mentions": 1,
+   "distinct_authors": 1,
+   "first_seen": "8/12/2021",
+   "last_seen": "8/12/2021",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/60758"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  }
+ ],
+ "sources": [
+  "https://wdfw.wa.gov/fishing/locations/lowland-lakes/riffe-lake",
+  "https://www.mytpu.org/community-environment/recreation/mossyrock-park",
+  "https://www.mytpu.org/community-environment/recreation/taidnapam-park",
+  "https://www.mytpu.org/wp-content/uploads/Riffe-Lake-Recreational-Access-Improvements_041023_FINAL.pdf",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/0",
+  "https://wdfw.wa.gov/sites/default/files/publications/00958/wdfw00958.pdf",
+  "https://wdfw.medium.com/interstate-5-a-fishy-corridor-from-the-washington-oregon-line-to-u-s-canadian-border-afa391197e37",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7355"
+ ],
+ "gaps": [
+  "Kosmos and Taidnapam North launch coordinates not in an official GIS here.",
+  "No bathymetry source.",
+  "Whether WDFW 'Kosmos' access sits on Riffe shoreline is inferred from name/location only."
+ ]
+}

@@ -1,0 +1,184 @@
+{
+ "lake": "lake-sammamish",
+ "name": "Lake Sammamish",
+ "county": "King",
+ "acres": 4853.1,
+ "center": [
+  47.594174,
+  -122.098209
+ ],
+ "species_present": [
+  "Coastal cutthroat trout",
+  "Smallmouth bass",
+  "Yellow perch",
+  "Largemouth bass",
+  "Brown bullhead",
+  "Kokanee (closed)",
+  "Pumpkinseed",
+  "Chinook salmon",
+  "Coho salmon",
+  "Sockeye salmon",
+  "Signal crayfish"
+ ],
+ "spots": [
+  {
+   "name": "Lake Sammamish State Park boat launch",
+   "type": "boat-launch",
+   "lat": 47.56425,
+   "lon": -122.05571,
+   "access": "Multi-lane launch with tie-up floats on the south shore; floats/docks give limited shore fishing year-round.",
+   "species": [],
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23",
+   "wdfw_site_id": 10361,
+   "also_source": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-sammamish",
+   "name_basis": "King County Parks polygon within 120 m"
+  },
+  {
+   "name": "Idylwood Beach Park pier",
+   "type": "pier/dock",
+   "lat": 47.64293,
+   "lon": -122.10128,
+   "access": "Public pier (Redmond), north-west shore.",
+   "species": [],
+   "source_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+   "checked_on": "2026-12-23",
+   "wdfw_site_id": 10360,
+   "name_basis": "King County Parks polygon within 120 m"
+  }
+ ],
+ "notes": [
+  "No fishing piers per WDFW lake page other than city parks; shoreline access rated Good.",
+  "Closed within 100 yd of Issaquah Creek mouth Aug 16–Nov 30 (2017-18 regs; check current).",
+  "Kokanee must be released (protected native stock).",
+  "Two-pole fishing not allowed.",
+  "Bass move inshore in spring, offshore in winter (WDFW)."
+ ],
+ "intel": [
+  {
+   "text": "Wild cutthroat and smallmouth are the main draw.",
+   "who": "WDFW Fishing Prospects",
+   "year": 2010,
+   "source_url": "https://wdfw.wa.gov/sites/default/files/publications/00958/wdfw00958.pdf"
+  },
+  {
+   "text": "Smallmouth peak at the spawn; dawn/dusk 'can be very good' in summer.",
+   "who": "WDFW lake page",
+   "year": 2026,
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-sammamish"
+  },
+  {
+   "text": "Perch year-round; winter perch in deep-water schools by boat or ice.",
+   "who": "WDFW lake page",
+   "year": 2026,
+   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-sammamish"
+  },
+  {
+   "text": "Resident chinook 12–15 in make a small share of catch.",
+   "who": "WDFW Fishing Prospects",
+   "year": 2010,
+   "source_url": "https://wdfw.wa.gov/sites/default/files/publications/00958/wdfw00958.pdf"
+  }
+ ],
+ "angler_leads": [
+  {
+   "lead": "Summer smallmouth on drop-shot 12–20 ft, outside the weedline and off deep points",
+   "species": "Smallmouth bass",
+   "method": "drop-shot",
+   "months": "Jun–Aug",
+   "mentions": 6,
+   "distinct_authors": 1,
+   "first_seen": "7/5/2022",
+   "last_seen": "8/13/2024",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61863",
+    "https://www.northwestfishingreports.com/Reports/Details/61857",
+    "https://www.northwestfishingreports.com/Reports/Details/61848",
+    "https://www.northwestfishingreports.com/Reports/Details/61562",
+    "https://www.northwestfishingreports.com/Reports/Details/61557",
+    "https://www.northwestfishingreports.com/Reports/Details/61174"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Spring smallmouth shallow on jerkbait (May–early June), north half",
+   "species": "Smallmouth bass",
+   "method": "jerkbait",
+   "months": "May–Jun",
+   "mentions": 4,
+   "distinct_authors": 1,
+   "first_seen": "6/10/2024",
+   "last_seen": "6/3/2025",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61947",
+    "https://www.northwestfishingreports.com/Reports/Details/61964",
+    "https://www.northwestfishingreports.com/Reports/Details/61966",
+    "https://www.northwestfishingreports.com/Reports/Details/61832"
+   ],
+   "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-sammamish",
+   "status": "angler-reported, corroborated"
+  },
+  {
+   "lead": "Winter cutthroat: troll from state-park launch north past the 'water tester' buoy",
+   "species": "Coastal cutthroat trout",
+   "method": "downrigger, flasher + lure",
+   "months": "Sep–Dec",
+   "mentions": 3,
+   "distinct_authors": 1,
+   "first_seen": "9/30/2022",
+   "last_seen": "12/31/2024",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61920",
+    "https://www.northwestfishingreports.com/Reports/Details/61768",
+    "https://www.northwestfishingreports.com/Reports/Details/61298"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Spring cutthroat fast-troll 2.5–3 mph; wedding ring + crawler near surface",
+   "species": "Coastal cutthroat trout",
+   "method": "fast troll wedding ring/spinner",
+   "months": "May",
+   "mentions": 2,
+   "distinct_authors": 2,
+   "first_seen": "5/20/2024",
+   "last_seen": "5/25/2024",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61825",
+    "https://www.northwestfishingreports.com/Reports/Details/61821"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  },
+  {
+   "lead": "Late-summer cutthroat north end ~35 ft at 2.2 mph",
+   "species": "Coastal cutthroat trout",
+   "method": "troll double whammy + crawler",
+   "months": "Sep",
+   "mentions": 1,
+   "distinct_authors": 1,
+   "first_seen": "9/8/2022",
+   "last_seen": "9/8/2022",
+   "urls": [
+    "https://www.northwestfishingreports.com/Reports/Details/61265"
+   ],
+   "corroborated_by": null,
+   "status": "angler-reported, unverified"
+  }
+ ],
+ "sources": [
+  "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-sammamish",
+  "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/FP_FishMaps/ShoreFishingSites/MapServer/0",
+  "https://gismaps.kingcounty.gov/arcgis/rest/services/Parks/KingCo_ParksTrails/MapServer/3",
+  "https://wdfw.wa.gov/sites/default/files/publications/00958/wdfw00958.pdf",
+  "https://wdfw.wa.gov/sites/default/files/publications/01914/2017-18_westside_lakes.pdf",
+  "https://www.northwestfishingreports.com/Reports/ReportList/7667"
+ ],
+ "gaps": [
+  "No WDFW bathymetry for this lake.",
+  "'Water tester' and 'Fart Hole' are angler nicknames with no official location.",
+  "Smallmouth depth pattern comes from one prolific poster (low independence)."
+ ]
+}

@@ -1,0 +1,183 @@
+{
+  "lake": "mayfield-lake",
+  "name": "Mayfield Lake",
+  "species_present": [
+    "tiger muskie",
+    "rainbow trout",
+    "coastal cutthroat trout",
+    "yellow perch",
+    "largemouth bass",
+    "smallmouth bass",
+    "bluegill",
+    "pumpkinseed",
+    "brown bullhead",
+    "coho salmon",
+    "Chinook salmon",
+    "northern pikeminnow"
+  ],
+  "facts": {
+    "acres": 2021.9,
+    "elevation_ft": 428,
+    "county": "Lewis",
+    "center": [
+      46.545804,
+      -122.530265
+    ],
+    "two_pole": false,
+    "tacoma_power_fishing_line": "888-502-8690"
+  },
+  "spots": [
+    {
+      "lake": "mayfield-lake",
+      "name": "Mayfield Lake Park (Tacoma Power)",
+      "type": "boat-launch",
+      "lat": 46.53186,
+      "lon": -122.55703,
+      "coord_source": "https://www.mytpu.org/community-environment/parks-recreation/mayfield-lake-park (N 46 31 54.7 W 122 33 25.3)",
+      "access": "Launch & day use year-round, lake level permitting; closed Dec 20-Jan 1; $10 parking summer weekends.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://www.mytpu.org/community-environment/parks-recreation/mayfield-lake-park",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "mayfield-lake",
+      "name": "Ike Kinswa State Park",
+      "type": "boat-launch",
+      "lat": 46.55534,
+      "lon": -122.5298,
+      "coord_source": "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2 (Lat_Entrance/Long_Entrance)",
+      "access": "Launch $7/day; concrete ramp ends in washout with ~10-in drop. WDFW rates shore fishing 'fair'. Coordinate is park entrance.",
+      "species": [
+        "tiger muskie",
+        "largemouth bass",
+        "kokanee",
+        "rainbow trout"
+      ],
+      "source_url": "https://parks.wa.gov/find-parks/state-parks/ike-kinswa-state-park",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "mayfield-lake",
+      "name": "Mossyrock Trout Hatchery",
+      "type": "shore",
+      "coords_needed": true,
+      "access": "WDFW lists fair shore fishing.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/mayfield-lake",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "mayfield-lake",
+      "name": "Lewis County park off US-12",
+      "type": "boat-launch",
+      "coords_needed": true,
+      "access": "WDFW lists boating access; park name not given.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/mayfield-lake",
+      "checked_on": "2026-12-23"
+    }
+  ],
+  "intel": [
+    {
+      "text": "Tiger musky is the big attraction; best in warmer months.",
+      "who": "WDFW lake page",
+      "year": "n.d. (read 2026)",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/mayfield-lake"
+    },
+    {
+      "text": "State-record tiger muskie (31+ lb) came from here.",
+      "who": "WDFW lake page",
+      "year": "n.d. (read 2026)",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/mayfield-lake"
+    },
+    {
+      "text": "Surplus hatchery coho and fall Chinook may be stocked.",
+      "who": "WDFW lake page",
+      "year": "n.d. (read 2026)",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/mayfield-lake"
+    },
+    {
+      "text": "Sep 2026 electrofishing: perch 27.7/hr; tiger muskie 3.1/hr; smallmouth 2.7/hr.",
+      "who": "WDFW survey",
+      "year": "2026",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/mayfield-lake"
+    },
+    {
+      "text": "Two-pole fishing not allowed.",
+      "who": "WDFW",
+      "year": "read 2026",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/mayfield-lake"
+    }
+  ],
+  "angler_leads": [
+    {
+      "lead": "Tiger muskie in weed beds, coves and shoreline cover",
+      "species": "tiger muskie",
+      "method": "Troll weed edges or cast big lures; light chop helps",
+      "months": [
+        "Jun-Aug"
+      ],
+      "mentions": 3,
+      "first_seen": "2013-08-05",
+      "last_seen": "2019-07-10",
+      "urls": [
+        "https://www.columbian.com/news/2019/jul/10/tiger-muskies-can-provide-exciting-battles/",
+        "https://www.northwestfishingreports.com/Reports/Details/36507",
+        "https://www.northwestfishingreports.com/Reports/Details/32321"
+      ],
+      "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/mayfield-lake",
+      "status": "corroborated",
+      "note": "All >3 yr old."
+    },
+    {
+      "lead": "Troll rainbows along Ike Kinswa shoreline",
+      "species": "rainbow trout",
+      "method": "Dodger/Ford Fender + wedding ring or mini shrimp spinner, ~1.5 mph; 1-oz dropper",
+      "months": [
+        "May-Oct"
+      ],
+      "mentions": 5,
+      "first_seen": "2014-10-02",
+      "last_seen": "2021-08-14",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/34929",
+        "https://www.northwestfishingreports.com/Reports/Details/60703",
+        "https://www.northwestfishingreports.com/Reports/Details/58566",
+        "https://www.northwestfishingreports.com/Reports/Details/36901",
+        "https://www.northwestfishingreports.com/Reports/Details/37935"
+      ],
+      "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/mayfield-lake",
+      "status": "corroborated"
+    },
+    {
+      "lead": "Bank bait fishing at Ike Kinswa",
+      "species": "rainbow trout",
+      "method": "Bottom bait, switch to lure if slow",
+      "months": [
+        "Oct"
+      ],
+      "mentions": 1,
+      "first_seen": "2012-10-15",
+      "last_seen": "2012-10-15",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/30287"
+      ],
+      "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/mayfield-lake",
+      "status": "corroborated"
+    }
+  ],
+  "notes": [
+    "WDFW GIS 'Barrier Dam' hit is on the Cowlitz below Mayfield \u2014 excluded.",
+    "Survey shows smallmouth, bluegill, pumpkinseed not on WDFW species list; added from survey."
+  ],
+  "sources": [
+    "https://wdfw.wa.gov/fishing/locations/lowland-lakes/mayfield-lake",
+    "https://www.mytpu.org/community-environment/parks-recreation/mayfield-lake-park",
+    "https://parks.wa.gov/find-parks/state-parks/ike-kinswa-state-park",
+    "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2",
+    "https://www.columbian.com/news/2019/jul/10/tiger-muskies-can-provide-exciting-battles/"
+  ]
+}

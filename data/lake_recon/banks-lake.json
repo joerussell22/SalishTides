@@ -1,0 +1,325 @@
+{
+  "lake": "banks-lake",
+  "name": "Banks Lake",
+  "species_present": [
+    "walleye",
+    "smallmouth bass",
+    "largemouth bass",
+    "yellow perch",
+    "black crappie",
+    "bluegill",
+    "rainbow trout",
+    "kokanee",
+    "lake whitefish",
+    "burbot",
+    "channel catfish",
+    "bullheads",
+    "common carp"
+  ],
+  "facts": {
+    "acres": 26888.3,
+    "elevation_ft": 1574,
+    "mean_depth_ft": 46,
+    "counties": "Grant, Douglas",
+    "center": [
+      47.85385,
+      -119.171805
+    ],
+    "length": "~27 mi, Coulee City to Electric City",
+    "two_pole": true,
+    "ice": "Ice-fishable most winters"
+  },
+  "spots": [
+    {
+      "lake": "banks-lake",
+      "name": "Ankeny N",
+      "type": "boat-launch",
+      "lat": 47.63978,
+      "lon": -119.32201,
+      "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+      "access": "Gravel ramp; restrooms; year-round. WDFW site (Discover Pass/WDFW access pass).",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/banks-lake",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "banks-lake",
+      "name": "Ankeny S",
+      "type": "boat-launch",
+      "lat": 47.62837,
+      "lon": -119.3284,
+      "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+      "access": "Unimproved ramp; restrooms; year-round. WDFW site (Discover Pass/WDFW access pass).",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/banks-lake",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "banks-lake",
+      "name": "Million Dollar Mile S",
+      "type": "boat-launch",
+      "lat": 47.71943,
+      "lon": -119.25797,
+      "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+      "access": "Concrete ramp; year-round. WDFW site (Discover Pass/WDFW access pass).",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/banks-lake",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "banks-lake",
+      "name": "Million Dollar Mile N",
+      "type": "boat-launch",
+      "lat": 47.75555,
+      "lon": -119.22461,
+      "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+      "access": "Unimproved ramp; restrooms; year-round. WDFW site (Discover Pass/WDFW access pass).",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/banks-lake",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "banks-lake",
+      "name": "Barker Canyon",
+      "type": "boat-launch",
+      "lat": 47.90273,
+      "lon": -119.16535,
+      "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+      "access": "Concrete ramp; restrooms; year-round. WDFW site (Discover Pass/WDFW access pass).",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/banks-lake",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "banks-lake",
+      "name": "Steamboat Rock State Park",
+      "type": "boat-launch",
+      "lat": 47.86843,
+      "lon": -119.0924,
+      "coord_source": "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2 (Lat_Entrance/Long_Entrance)",
+      "access": "7 launches at 3 locations incl. Northrup Point (24 h) and Crown Point; ~320 ft dock; fish-cleaning stations. Coordinate is park entrance.",
+      "species": [],
+      "species_note": "source gives no site-specific species; lake-wide list applies",
+      "source_url": "https://parks.wa.gov/find-parks/state-parks/steamboat-rock-state-park",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "banks-lake",
+      "name": "South-end jetties",
+      "type": "shore",
+      "coords_needed": true,
+      "species": [
+        "yellow perch",
+        "black crappie"
+      ],
+      "source_url": "https://wdfw.wa.gov/sites/default/files/publications/02439/wdfw02439.pdf",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "banks-lake",
+      "name": "North end, west of Steamboat Rock",
+      "type": "boat-area",
+      "coords_needed": true,
+      "species": [
+        "yellow perch",
+        "black crappie"
+      ],
+      "source_url": "https://wdfw.wa.gov/sites/default/files/publications/02439/wdfw02439.pdf",
+      "checked_on": "2026-12-23"
+    },
+    {
+      "lake": "banks-lake",
+      "name": "Northeast shallow bays",
+      "type": "boat-area",
+      "coords_needed": true,
+      "access": "Seasonal, per WDFW.",
+      "species": [
+        "yellow perch",
+        "black crappie"
+      ],
+      "source_url": "https://wdfw.wa.gov/sites/default/files/publications/02439/wdfw02439.pdf",
+      "checked_on": "2026-12-23"
+    }
+  ],
+  "intel": [
+    {
+      "text": "Walleye abundance at or above long-term average since 2010.",
+      "who": "WDFW Region 2 warmwater team (contact Marc Petersen)",
+      "year": "2023",
+      "source_url": "https://wdfw.wa.gov/sites/default/files/publications/02439/wdfw02439.pdf"
+    },
+    {
+      "text": "Smallmouth fishery growing in popularity.",
+      "who": "WDFW Region 2 warmwater team",
+      "year": "2023",
+      "source_url": "https://wdfw.wa.gov/sites/default/files/publications/02439/wdfw02439.pdf"
+    },
+    {
+      "text": "Perch/crappie: south-end jetties, west of Steamboat Rock, NE shallow bays.",
+      "who": "WDFW Region 2 warmwater team",
+      "year": "2023",
+      "source_url": "https://wdfw.wa.gov/sites/default/files/publications/02439/wdfw02439.pdf"
+    },
+    {
+      "text": "Deepwater burbot and lake whitefish now caught year-round.",
+      "who": "WDFW Region 2 warmwater team",
+      "year": "2022",
+      "source_url": "https://wdfw.wa.gov/sites/default/files/2021-05/region_2_warmwater_fishing_opportunities_for_2021.pdf"
+    },
+    {
+      "text": "Walleye best just before and after spawn; whitefish best summer and early Dec.",
+      "who": "WDFW lake page",
+      "year": "n.d. (read 2026)",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/banks-lake"
+    },
+    {
+      "text": "Good shore access along the eastern shore; WDFW fall walleye netting Oct 2022.",
+      "who": "WDFW lake page",
+      "year": "2022-2023",
+      "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/banks-lake"
+    }
+  ],
+  "angler_leads": [
+    {
+      "lead": "North end around Steamboat Rock (west side) for pre/post-spawn walleye",
+      "species": "walleye",
+      "method": "Bottom bouncer + crawler spinner/slow-death rig; <1 mph early, speed up as water warms",
+      "months": [
+        "Feb-Mar",
+        "May-Jul"
+      ],
+      "mentions": 4,
+      "first_seen": "2020-06-05",
+      "last_seen": "2023-06-01",
+      "urls": [
+        "https://mackslure.com/blogs/mack-attack/coyne-guide-to-banks-lake-walleye-fishing",
+        "https://www.northwestfishingreports.com/Reports/Details/60377",
+        "https://www.northwestfishingreports.com/Reports/Details/59676",
+        "https://www.northwestfishingreports.com/Reports/Details/60520"
+      ],
+      "corroborated_by": "https://wdfw.wa.gov/sites/default/files/publications/02439/wdfw02439.pdf",
+      "status": "corroborated",
+      "note": "WDFW corroborates walleye + spawn timing; spawn slowdown ~early April at >43F (angler)."
+    },
+    {
+      "lead": "South end out of Coulee City: first island and buoy line",
+      "species": "walleye",
+      "method": "Trolling bottom bouncers",
+      "months": [
+        "Jun"
+      ],
+      "mentions": 3,
+      "first_seen": "2019-06-16",
+      "last_seen": "2024-06-13",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/61831",
+        "https://www.northwestfishingreports.com/Reports/Details/61834",
+        "https://www.northwestfishingreports.com/Reports/Details/58604"
+      ],
+      "corroborated_by": null,
+      "status": "angler-reported, unverified"
+    },
+    {
+      "lead": "Walleye on bottom at ~45 ft",
+      "species": "walleye",
+      "method": "Bottom walker + worm",
+      "months": [
+        "May"
+      ],
+      "mentions": 1,
+      "first_seen": "2024-05-13",
+      "last_seen": "2024-05-13",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/61817"
+      ],
+      "corroborated_by": null,
+      "status": "angler-reported, unverified"
+    },
+    {
+      "lead": "Lake whitefish: anchor ~120 ft in Sept; shore-caught in Dec",
+      "species": "lake whitefish",
+      "method": "Anchored, bottom",
+      "months": [
+        "Sep",
+        "Dec"
+      ],
+      "mentions": 3,
+      "first_seen": "2020-11-20",
+      "last_seen": "2023-12-15",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/60163",
+        "https://www.northwestfishingreports.com/Reports/Details/60181",
+        "https://www.northwestfishingreports.com/Reports/Details/61764"
+      ],
+      "corroborated_by": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/banks-lake",
+      "status": "corroborated"
+    },
+    {
+      "lead": "Devils Punch Bowl shoreline for spring largemouth (slow until warm)",
+      "species": "largemouth bass",
+      "method": "Frogs, worms, crankbaits from shore",
+      "months": [
+        "Apr"
+      ],
+      "mentions": 1,
+      "first_seen": "2024-04-09",
+      "last_seen": "2024-04-09",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/61802"
+      ],
+      "corroborated_by": null,
+      "status": "angler-reported, unverified"
+    },
+    {
+      "lead": "North-end launches for summer main-lake walleye: Osborne Bay, Northrup Canyon",
+      "species": "walleye",
+      "method": "Trolling; early AM",
+      "months": [
+        "Jul-Aug"
+      ],
+      "mentions": 2,
+      "first_seen": "2019-07-09",
+      "last_seen": "2019-08-07",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/58853",
+        "https://www.northwestfishingreports.com/Reports/Details/58723"
+      ],
+      "corroborated_by": "https://parks.wa.gov/find-parks/state-parks/steamboat-rock-state-park",
+      "status": "corroborated",
+      "note": "Park confirms Northrup Point launch; Osborn Bay listed there only as campground."
+    },
+    {
+      "lead": "Winter shore trout on bait",
+      "species": "rainbow trout",
+      "method": "Still-fish bait from shore",
+      "months": [
+        "Feb"
+      ],
+      "mentions": 1,
+      "first_seen": "2020-02-04",
+      "last_seen": "2020-02-04",
+      "urls": [
+        "https://www.northwestfishingreports.com/Reports/Details/59375"
+      ],
+      "corroborated_by": "https://wdfw.wa.gov/sites/default/files/publications/02439/wdfw02439.pdf",
+      "status": "corroborated"
+    }
+  ],
+  "notes": [
+    "WDFW GIS also returned 'Fordair', 'Populars' (no launch) and 'Osborn Bay Lake' (separate lake) in the bbox; excluded as not named on the Banks Lake page.",
+    "Walleye slot noted by angler source (2023): 8/day, 12-22 in, one >22 in \u2014 verify current regs."
+  ],
+  "sources": [
+    "https://wdfw.wa.gov/fishing/locations/lowland-lakes/banks-lake",
+    "https://wdfw.wa.gov/sites/default/files/publications/02439/wdfw02439.pdf",
+    "https://wdfw.wa.gov/sites/default/files/2021-05/region_2_warmwater_fishing_opportunities_for_2021.pdf",
+    "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+    "https://services5.arcgis.com/4LKAHwqnBooVDUlX/ArcGIS/rest/services/ParkBoundaries/FeatureServer/2",
+    "https://parks.wa.gov/find-parks/state-parks/steamboat-rock-state-park"
+  ]
+}
