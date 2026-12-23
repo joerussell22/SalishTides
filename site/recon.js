@@ -180,7 +180,7 @@
         '<text x="304" y="16" text-anchor="end" class="psig">' + esc(lo + "–" + hi + " ft band") + "</text>" +
         '<rect x="16" y="' + y0.toFixed(1) + '" width="288" height="' + Math.max(8, y1 - y0).toFixed(1) + '" fill="rgba(34,211,238,.14)" stroke="#22D3EE" stroke-width="1" stroke-dasharray="3 3"/>' +
         '<path d="' + profile + '" fill="none" stroke="#F1F5F9" stroke-width="1.5" stroke-linejoin="round"/>' +
-        '<text x="304" y="98" text-anchor="end" class="pmuted">' + esc(opts.label || "Bottom contour") + "</text></svg>";
+        '<text x="304" y="98" text-anchor="end" class="pmuted">Schematic · ' + esc(opts.label || "Depth profile") + "</text></svg>";
     }
     if (opts.mode === "ramp" && typeof opts.limitFt === "number") {
       var lim = opts.limitFt, cur = typeof opts.tideFt === "number" ? opts.tideFt : null;
@@ -188,13 +188,14 @@
       var yr = function (ft) { return 86 - (ft - loR) / (hiR - loR) * 64; };
       var yLim = yr(lim), yCur = cur != null ? yr(cur) : null, warn = cur != null && cur < lim;
       var sig = warn ? "#F59E0B" : "#22D3EE", sigCls = warn ? "pwarn" : "psig";
-      return '<svg class="rb-plate" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Ramp low-tide limit ' + esc(lim.toFixed(1) + " feet MLLW") + '">' +
+      var stLab = opts.station ? opts.station + " " : "";
+      return '<svg class="rb-plate" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Schematic ramp low-tide limit ' + esc(lim.toFixed(1) + " feet MLLW") + '">' +
         '<path d="M16 26 L190 82 L304 88" fill="none" stroke="#F1F5F9" stroke-width="1.5" stroke-linejoin="round"/>' +
         '<line x1="16" x2="304" y1="' + yLim.toFixed(1) + '" y2="' + yLim.toFixed(1) + '" stroke="' + sig + '" stroke-width="1" stroke-dasharray="4 3"/>' +
         '<text x="16" y="' + Math.max(16, yLim - 5).toFixed(1) + '" class="' + sigCls + '">Limit ' + esc((lim > 0 ? "+" : "") + lim.toFixed(1) + " ft") + "</text>" +
         (yCur != null ? '<line x1="16" x2="304" y1="' + yCur.toFixed(1) + '" y2="' + yCur.toFixed(1) + '" stroke="#22D3EE" stroke-width="1.5"/>' +
-          '<text x="304" y="' + Math.max(16, yCur - 5).toFixed(1) + '" text-anchor="end" class="psig">Tide ' + esc((cur > 0 ? "+" : "") + cur.toFixed(1) + " ft") + "</text>" : "") +
-        '<text x="304" y="98" text-anchor="end" class="pmuted">Ramp profile · MLLW</text></svg>';
+          '<text x="304" y="' + Math.max(16, yCur - 5).toFixed(1) + '" text-anchor="end" class="psig">' + esc(stLab + (cur > 0 ? "+" : "") + cur.toFixed(1) + " ft") + "</text>" : "") +
+        '<text x="304" y="98" text-anchor="end" class="pmuted">Schematic ramp · MLLW</text></svg>';
     }
     if (opts.mode === "lake" && typeof opts.maxDepthFt === "number") {
       var md = Math.round(opts.maxDepthFt);
@@ -425,6 +426,7 @@
           return true;
         });
         if (!matched.length) return;
+        matched.sort(function (a, b) { return Date.parse(b.date || "") - Date.parse(a.date || ""); });
         var anglers = 0, fish = 0;
         matched.forEach(function (r) {
           anglers += +(r.anglers || 0);
@@ -433,9 +435,11 @@
         });
         if (!anglers) return;
         var rate = (fish / anglers).toFixed(2);
+        var newest = matched[0].date || "", oldest = matched[matched.length - 1].date || "";
+        var span = newest && oldest && oldest !== newest ? oldest + "–" + newest : newest;
         var sec = cardEl.querySelector('[data-slot="stocked"]'), out = cardEl.querySelector("[data-rb-creel]");
         if (sec && out) {
-          out.textContent = "Creel MA " + (area || "Sound") + ": " + rate + " fish/angler · n=" + anglers + " · " + (matched[0].date || "");
+          out.textContent = "Creel MA " + (area || "Sound") + ": " + rate + " fish/angler · n=" + anglers + (span ? " · " + span : "");
           sec.hidden = false;
         }
       }).catch(function () {});
@@ -462,8 +466,13 @@
         wp.classList.toggle("on", added);
         wp.setAttribute("aria-pressed", String(added));
         wp.textContent = added ? "✓ Waypoint" : "+ Waypoint";
-        if (added) downloadGPX(spec);
-        flash(added ? "Waypoint saved · GPX downloaded" : "Waypoint removed");
+        flash(added ? "Waypoint saved" : "Waypoint removed");
+        return;
+      }
+      var gpxBtn = e.target.closest("[data-rb-gpx]");
+      if (gpxBtn) {
+        downloadGPX(spec);
+        flash("GPX saved · planning only");
         return;
       }
       var ddmBtn = e.target.closest("[data-rb-ddm]");

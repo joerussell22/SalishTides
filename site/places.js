@@ -102,44 +102,47 @@
       esc(label) + "<b>" + esc(known ? value : "Not listed") + "</b></span></div>";
   }
 
-  function nextTideSummary(t) {
-    var st = window.SalishPredictions && window.SalishPredictions.tides && window.SalishPredictions.tides["9447130"];
-    if (!st || st.status !== "ok") return "";
-    var h = seattleTide(t);
-    if (h == null) return "";
-    var nxt = (st.events || []).filter(function (e) { return Date.parse(e.time_utc) > t; })[0];
-    var nxtTxt = nxt ? " · next " + nxt.type + " " + new Date(Date.parse(nxt.time_utc)).toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit", hour12: true }) : "";
-    return "Tide " + ft(h) + nxtTxt;
-  }
-
-  function shoreFishSpec(p) {
-    var area = p.marine_area ? String(p.marine_area) : "";
-    var active = {};
-    if (window.SalishRuns && window.SalishRuns.activeNow) {
-      try {
-        (window.SalishRuns.activeNow(new Date(window.SalishTime ? window.SalishTime.now() : Date.now())) || []).forEach(function (r) {
-          if (r && r.species) active[String(r.species).toLowerCase()] = true;
-        });
-      } catch (e) { /* ignore */ }
+  // Nearest same-basin NOAA tide station within 15 nm (never apply Seattle to Hood Canal MA 12).
+  var MAX_TIDE_NM = 15;
+  function tideHeightAt(st, t) {
+    if (!st || st.status !== "ok") return null;
+    var s = st.series_ft || [], i, a, b;
+    for (i = 1; i < s.length; i++) {
+      a = Date.parse(s[i - 1][0]); b = Date.parse(s[i][0]);
+      if (t >= a && t <= b) return s[i - 1][1] + (s[i][1] - s[i - 1][1]) * (t - a) / (b - a);
     }
-    var species = [
-      { label: "Coho", inSeason: !!active.coho },
-      { label: "Pink (odd yrs)", inSeason: !!active.pink },
-      { label: "Chinook", inSeason: !!active.chinook }
-    ];
-    if (p.kind === "pier") species.push({ label: "Squid", inSeason: false });
-    var lines = p.kind === "pier"
-      ? [
-          { k: "Coho & Pink", v: "Cast 1–2 oz metal jigs or spoons from the deck around high tide." },
-          { k: "Chinook", v: "Jig near bottom on tide changes; single barbless hook." },
-          { k: "Squid", v: "Evening light-line jigging under pier lights in fall and winter." }
-        ]
-      : [
-          { k: "Coho & Pink", v: "Cast Buzz Bombs or spinners from the beach 2 h around high tide." },
-          { k: "Chum", v: "Float-and-jig or cast spoons near creek mouths on incoming tide." },
-          { k: "Shore gear", v: "8.5–10 ft spinning rod, 15–20 lb line, single barbless hooks." }
-        ];
-    return { species: species, lines: lines, foldLabel: "Shore tips (" + lines.length + ")" };
+    var ev = st.events || [];
+    for (i = 1; i < ev.length; i++) {
+      a = Date.parse(ev[i - 1].time_utc); b = Date.parse(ev[i].time_utc);
+      if (t >= a && t <= b) {
+        var f = (1 - Math.cos(Math.PI * (t - a) / (b - a))) / 2;
+        return ev[i - 1].height_ft_mllw + (ev[i].height_ft_mllw - ev[i - 1].height_ft_mllw) * f;
+      }
+    }
+    return null;
+  }
+  function nearestLocalTide(lat, lon, marineArea, t) {
+    var ts = window.SalishPredictions && window.SalishPredictions.tides;
+    if (!ts || !isFinite(lat) || !isFinite(lon)) return null;
+    // Hood Canal (MA 12) has distinct sill/phase dynamics; never borrow Seattle/Tacoma/PT stations.
+    if (String(marineArea || "") === "12") return null;
+    var best = null;
+    Object.keys(ts).forEach(function (k) {
+      var st = ts[k];
+      if (!st || st.status !== "ok" || st.lat == null || st.lon == null) return;
+      var nm = metres(lat, lon, st.lat, st.lon) / 1852;
+      if (nm <= MAX_TIDE_NM && (!best || nm < best.nm)) best = { id: k, st: st, nm: nm };
+    });
+    if (!best) return null;
+    var h = tideHeightAt(best.st, t);
+    if (h == null) return null;
+    var nxt = (best.st.events || []).filter(function (e) { return Date.parse(e.time_utc) > t; })[0] || null;
+    return { name: best.st.name || "NOAA", nm: best.nm, h: h, nxt: nxt };
+  }
+  function localTideLine(info) {
+    if (!info) return "";
+    var nxtTxt = info.nxt ? " · next " + info.nxt.type + " " + new Date(Date.parse(info.nxt.time_utc)).toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit", hour12: true }) : "";
+    return "Tide · " + info.name + " " + ft(info.h) + nxtTxt;
   }
 
   function placeReconSpec(p, lng, lat) {
@@ -151,7 +154,8 @@
     var meta = [area, k.noun, access].filter(Boolean).join(" · ");
     var T = window.SalishTime, nowMs = T ? T.now() : Date.now();
     var nowLines = [];
-    var tLine = nextTideSummary(nowMs);
+    var tInfo = nearestLocalTide(lat, lng, p.marine_area, nowMs);
+    var tLine = localTideLine(tInfo);
     if (tLine) nowLines.push(tLine);
     var answer, tone = "";
     if (p.kind === "launch") {
@@ -171,7 +175,7 @@
     if (p.ada) facilities.push({ k: "Accessible", v: p.ada });
     var banner = null;
     if (p.kind === "launch") {
-      banner = { title: "Check before you go", text: "Launch status unavailable in this copy." };
+      banner = { title: "Check before you go", text: "Verify current launch status before you go." };
     } else if (p.kind === "beach") {
       banner = { title: "Check WDFW & WA DOH", text: "Verify shellfish & season status before harvest." };
     }
@@ -180,6 +184,10 @@
     var wdfw = /wdfw\.wa\.gov/.test(srcUrl);
     srcs.push({ title: wdfw ? "WDFW Water Access Sites" : "WA Ecology Coastal Atlas public access inventory", url: srcUrl || (wdfw ? WDFW_PAGE : ECY_PAGE), as_of: p.as_of || "" });
     if (infoUrl && infoUrl !== srcUrl) srcs.push({ title: "Site operator page", url: infoUrl });
+    // FISH & USE: only show sourced per-place species data; hide slot if none (never invent generic tips).
+    var fishSpec = Array.isArray(p.species) && p.species.length
+      ? { species: p.species.map(function (sp) { return typeof sp === "string" ? { label: sp } : sp; }) }
+      : null;
     return {
       id: p.kind + ":" + p.name,
       kind: p.kind,
@@ -193,7 +201,7 @@
       answer: answer,
       answerTone: tone,
       nowLines: nowLines,
-      fish: (p.kind === "pier" || p.kind === "beach") ? shoreFishSpec(p) : null,
+      fish: fishSpec,
       recon: null,
       when: {
         passBadge: p.fee === "No" ? "Free" : (p.fee && p.fee !== "Yes" ? p.fee : ""),
@@ -212,22 +220,21 @@
     var age = dataAgeText(d.as_of || DETAILS_META.generated_utc);
     var T = window.SalishTime, nowMs = T ? T.now() : Date.now();
     var lim = typeof d.low_tide_limit_ft === "number" ? d.low_tide_limit_ft : null;
-    var curTide = seattleTide(nowMs);
+    var tInfo = nearestLocalTide(lat, lng, area, nowMs);
     var nowLines = [];
-    if (lim != null && curTide != null) {
-      var ok = curTide >= lim;
-      nowLines.push({ text: "Tide " + ft(curTide) + " · " + (ok ? "above" : "below") + " " + ft(lim) + " limit", tone: ok ? "active" : "warn" });
-    } else {
-      var tLine = nextTideSummary(nowMs);
-      if (tLine) nowLines.push(tLine);
+    if (lim != null && tInfo) {
+      var ok = tInfo.h >= lim;
+      nowLines.push({ text: "Tide · " + tInfo.name + " " + ft(tInfo.h) + " · " + (ok ? "above" : "below") + " " + ft(lim) + " limit", tone: ok ? "active" : "warn" });
+    } else if (tInfo) {
+      nowLines.push(localTideLine(tInfo));
     }
     var answer, tone = "";
     if (d.status === "closed") {
       answer = "Closed — " + (d.say ? String(d.say).split(".")[0].slice(0, 44) : "check operator");
       tone = "closed";
-    } else if (lim != null && curTide != null) {
-      answer = (curTide >= lim ? "Launchable tide " + ft(curTide) : "Below " + ft(lim) + " ramp limit") + (lanes ? " · " + lanes + (lanes === "1" ? " lane" : " lanes") : "");
-      tone = curTide >= lim ? "active" : "warn";
+    } else if (lim != null && tInfo) {
+      answer = "Tide · " + tInfo.name + " " + ft(tInfo.h) + (tInfo.h >= lim ? " · above limit" : " · below " + ft(lim) + " limit");
+      tone = tInfo.h >= lim ? "active" : "warn";
     } else if (d.status === "caution" || stale) {
       answer = "Check status before launching";
       tone = "warn";
@@ -241,7 +248,7 @@
     } else if (d.status === "caution") {
       banner = { title: "Check before you go", text: d.say || "Check current launch status." };
     } else if (stale) {
-      banner = { title: "Check before you go", text: "Launch status not confirmed live" + (age ? " (" + age + ")" : "") + "." };
+      banner = { title: "Check before you go", text: "Verify current launch status before you go" + (age ? " (" + age + ")" : "") + "." };
     }
     var reconFacts = [];
     if (d.low_tide) reconFacts.push({ k: "Low tide", v: d.low_tide });
@@ -276,7 +283,7 @@
       nowLines: nowLines,
       fish: d.nearby_fishing ? { lines: [{ k: "Nearby water", v: d.nearby_fishing }], foldLabel: "Nearby fishing" } : null,
       recon: (lim != null || reconFacts.length || ph) ? {
-        plate: lim != null ? { mode: "ramp", limitFt: lim, tideFt: curTide } : null,
+        plate: lim != null ? { mode: "ramp", limitFt: lim, tideFt: tInfo ? tInfo.h : null, station: tInfo ? tInfo.name : "" } : null,
         facts: reconFacts.slice(0, 3),
         photo: ph ? { url: ph.url, alt: ph.caption_note || "Photo of " + d.name, caption: ph.caption_note, author: ph.author, license: ph.license } : null
       } : null,
@@ -594,6 +601,14 @@
   window.SalishPlaces = {
     openFirst: function (kind) {
       var f = allFeatures.filter(function (x) { return x && x.properties && x.properties.kind === kind; })[0];
+      if (!f || !window.SalishOpenCard) return null;
+      var c = f.geometry.coordinates;
+      openPlace(f.properties, c[0], c[1], window.SalishOpenCard);
+      return f.properties.name;
+    },
+    openByName: function (sub) {
+      var q = String(sub || "").toLowerCase();
+      var f = allFeatures.filter(function (x) { return x && x.properties && String(x.properties.name || "").toLowerCase().indexOf(q) >= 0; })[0];
       if (!f || !window.SalishOpenCard) return null;
       var c = f.geometry.coordinates;
       openPlace(f.properties, c[0], c[1], window.SalishOpenCard);

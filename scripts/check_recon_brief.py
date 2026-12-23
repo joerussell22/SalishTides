@@ -184,15 +184,20 @@ def audit_recon(page):
         if (fs < 11.9) smallText.push({ tag: el.tagName.toLowerCase(), fs, txt: own.slice(0, 35) });
       }
       const srcDetails = rb.querySelector('[data-slot="sources"] details');
+      const fishSlot = rb.querySelector('[data-slot="fish"]');
+      const nowLines = Array.from(rb.querySelectorAll('[data-rb-now] li')).map(li => li.textContent.trim());
+      const answer = rb.querySelector('[data-rb-answer]')?.textContent?.trim() || '';
       const fullText = rb.innerText || '';
       return {
         present: true,
         kind: rb.getAttribute('data-recon-brief'),
+        answer,
+        nowLines,
+        fishSlotVisible: !!(fishSlot && !fishSlot.hidden),
         tier1Words,
         sourcesCollapsed: srcDetails ? !srcDetails.open : true,
         hasPlaceholderNA: /\\bN\\/A\\b|Not listed/i.test(fullText),
-        hasShoreFirst: /Shore-first/i.test(fullText),
-        hasDownrigger: /downrigger/i.test(fullText),
+        hasInventedRule: /barbless|Buzz Bomb|metal jigs/i.test(fullText),
         hasBlackboardPlate: !!rb.querySelector('svg.rb-plate'),
         distinctFontSizes: Array.from(fontSizes).sort((a, b) => a - b),
         unnamedBtnsCount: unnamedBtns.length,
@@ -228,6 +233,7 @@ def main() -> int:
 
                 cases = [
                     ("launch", "window.SalishPlaces.openFirst('launch')"),
+                    ("launch_hood_canal", "window.SalishPlaces.openByName('Summer Tide')"),
                     ("pier", "window.SalishPlaces.openFirst('pier')"),
                     ("beach", "window.SalishPlaces.openFirst('beach')"),
                     ("hotspot", "window.SalishHotspots.open('jefferson-head')"),
@@ -246,8 +252,14 @@ def main() -> int:
                         failures.append(f"{tag}: Sources (N) not collapsed")
                     if r["hasPlaceholderNA"]:
                         failures.append(f"{tag}: placeholder N/A or Not listed shown")
-                    if name in ("pier", "beach") and (not r["hasShoreFirst"] or r["hasDownrigger"]):
-                        failures.append(f"{tag}: pier/beach must be shore-first without downrigger copy")
+                    if name in ("pier", "beach") and (r["fishSlotVisible"] or r["hasInventedRule"]):
+                        failures.append(f"{tag}: pier/beach must hide FISH & USE when no per-place sourced data")
+                    for ln in r["nowLines"]:
+                        if ln.startswith("Tide") and not ln.startswith("Tide · "):
+                            failures.append(f"{tag}: NOW tide line missing station name: {ln}")
+                    if name == "launch_hood_canal":
+                        if "Seattle" in r["answer"] or any("Seattle" in ln for ln in r["nowLines"]) or "Launchable" in r["answer"]:
+                            failures.append(f"{tag}: Hood Canal launch must not show Seattle tide claim: {r['answer']} / {r['nowLines']}")
                     if name == "hotspot" and not r["hasBlackboardPlate"]:
                         failures.append(f"{tag}: hotspot missing Blackboard depth plate")
                     if len(r["distinctFontSizes"]) > 5:
@@ -260,7 +272,7 @@ def main() -> int:
                         failures.append(f"{tag}: text <12px: {r['smallText']}")
                     if r["docOverflow"]:
                         failures.append(f"{tag}: horizontal overflow")
-                    print(f"OK {tag}: tier1={r['tier1Words']}w fonts={r['distinctFontSizes']}")
+                    print(f"OK {tag}: tier1={r['tier1Words']}w fonts={r['distinctFontSizes']} now={r['nowLines']}")
 
                 if console_errs:
                     failures.append(f"{label}: console errors: {console_errs}")
