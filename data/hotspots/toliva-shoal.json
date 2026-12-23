@@ -1,0 +1,237 @@
+{
+  "spot_id": "toliva-shoal",
+  "name": "Toliva Shoal (Fox Island)",
+  "local_aliases": [
+    "Toliva Shoal",
+    "Toliva Shoals",
+    "Toliva"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "13",
+  "marine_area_source": "WDFW Marine_Areas/MapServer/3 point-in-polygon (full-resolution geometry), 2026-12-23",
+  "border_alert": null,
+  "country": "US",
+  "us_canada_line_nm": 69.86,
+  "jurisdiction": "US",
+  "lat": 47.20243,
+  "lon": -122.60703,
+  "coord_source": {
+    "method": "noaa_enc_feature",
+    "detail": "Toliva Shoal Isolated Danger Lighted Bell Buoy DTS, NOAA ENC US5OLMDH.",
+    "uncertainty_nm": 0.05
+  },
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -122.604224,
+          47.203504
+        ],
+        [
+          -122.603879,
+          47.202503
+        ],
+        [
+          -122.604254,
+          47.201456
+        ],
+        [
+          -122.605142,
+          47.200334
+        ],
+        [
+          -122.607078,
+          47.199886
+        ],
+        [
+          -122.609133,
+          47.20069
+        ],
+        [
+          -122.610174,
+          47.201516
+        ],
+        [
+          -122.611355,
+          47.202965
+        ],
+        [
+          -122.611643,
+          47.204012
+        ],
+        [
+          -122.61072,
+          47.20545
+        ],
+        [
+          -122.6092,
+          47.206187
+        ],
+        [
+          -122.609211,
+          47.205522
+        ],
+        [
+          -122.606324,
+          47.205515
+        ],
+        [
+          -122.604224,
+          47.203504
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "NOAA ENC SEAARE 'Toliva Shoal' polygons merged (cells US3WA1DF, US4WA1FJ, US5OLMDH), simplified ~15 m.",
+  "approx_radius_nm": null,
+  "structure_type": "reef",
+  "summary": "A rocky shoal that rises out of deep water near Fox Island in South Sound; a known lingcod spot.",
+  "summary_src": [
+    1,
+    2,
+    3
+  ],
+  "prime_depth_band_ft_mllw": [
+    30,
+    80
+  ],
+  "depth_source": "Band from a Puget Sound guide's usual lingcod zone (30-80 ft). Checked on NOAA ENC: shoal top 21-30 ft, sides falling past 100 ft (6 NOAA ENC soundings in the ground area: 21-306 ft (median 108 ft, middle half 30-114 ft, MLLW)).",
+  "bottom_composition": "rock",
+  "bottom_source": "NOAA ENC SBDARE (rock)",
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": {
+    "text": "Use 3-4 oz jigs at slack and heavier in a strong exchange; slack is easiest for holding the rock.",
+    "src": [
+      1
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [
+    "tacoma-narrows-titlow"
+  ],
+  "species_calendar": [
+    {
+      "species": "lingcod",
+      "months": [
+        5,
+        6
+      ],
+      "run": null,
+      "note": "Spring and early-summer fishery; the 2021 season opened May 1. WDFW sets dates every year.",
+      "src": [
+        1
+      ]
+    }
+  ],
+  "rigs": [
+    "lingcod-jig-swimbait"
+  ],
+  "rig_notes": {
+    "text": "Lead-head jig with a swimbait or grub: 3-4 oz in shallow water or at slack, up to 8 oz in strong tide or deep water. Assist hooks snag less.",
+    "src": [
+      1
+    ]
+  },
+  "rules_note": {
+    "text": "Lingcod in Puget Sound and the eastern Strait must be fished shallower than 120 ft (Marine Area 5 has a halibut-day exception), with a slot limit and a descending device on board for rockfish. Rockfish are closed in Areas 6-13. Seasons and limits change, so check current rules.",
+    "src": [
+      1,
+      2,
+      4
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    },
+    {
+      "label": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut"
+    }
+  ],
+  "vessel_class": "small_boat",
+  "tips": [
+    {
+      "text": "Live herring is one guide's bait here.",
+      "src": [
+        2
+      ]
+    }
+  ],
+  "chop_trigger": null,
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Shoal and buoy on NOAA ENC; WDFW Area 13 by point-in-polygon. NWFR 2021 says Toliva is closed outside the lingcod season; check WDFW.",
+  "nearest_current_station": {
+    "id": "PUG1527",
+    "name": "The Narrows, 0.3 miles North of Bridge",
+    "distance_nm": 5.0
+  },
+  "nearest_launches": [
+    {
+      "name": "Steilacoom Boat Launch",
+      "nm": 1.8,
+      "marine_area": "13",
+      "note": "straight-line distance, not a boat route"
+    },
+    {
+      "name": "Narrows Marina",
+      "nm": 3.0,
+      "marine_area": "13",
+      "note": "straight-line distance, not a boat route"
+    },
+    {
+      "name": "Berg Drive Road End Boat Launch",
+      "nm": 3.9,
+      "marine_area": "13",
+      "note": "straight-line distance, not a boat route"
+    }
+  ],
+  "hazards": [
+    {
+      "text": "Rocky bottom: expect to lose gear.",
+      "src": [
+        1
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "Puget Sound Lingcod, by Jason Brooks (Northwest Fishing Reports, Apr 2021)",
+      "url": "https://northwestfishingreports.com/Articles/Details/1044",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Lingcod Fishing in Puget Sound (Riptidefish, Andrew Moravec, 2018; regs section 2025)",
+      "url": "https://riptidefish.com/puget-sound-lingcod-fishing/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "NOAA ENC chart display service (Maritime Chart Service): named features, soundings, depth areas, seabed",
+      "url": "https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

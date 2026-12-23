@@ -1,0 +1,263 @@
+{
+  "spot_id": "green-point-port-angeles",
+  "name": "Green Point flats (east of Port Angeles)",
+  "local_aliases": [
+    "Green Point",
+    "Green Pt"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "6",
+  "marine_area_source": "WDFW Marine_Areas/MapServer/3 point-in-polygon (full-resolution geometry), 2026-12-23",
+  "border_alert": null,
+  "country": "US",
+  "us_canada_line_nm": 7.87,
+  "jurisdiction": "US",
+  "lat": 48.142801,
+  "lon": -123.277737,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "ENC sounding 84 ft about 1.4 nm north of the charted 'Green Point' land feature (US3WA1EF, chart 18440), on the flats.",
+    "uncertainty_nm": 1.0
+  },
+  "footprint": null,
+  "footprint_source": null,
+  "approx_radius_nm": 1.5,
+  "structure_type": "shelf",
+  "summary": "A series of sandy flats 5-6 miles east of Ediz Hook that has produced most Port Angeles Halibut Derby winners.",
+  "summary_src": [
+    1,
+    2
+  ],
+  "prime_depth_band_ft_mllw": [
+    80,
+    180
+  ],
+  "depth_source": "NOAA ENC: flats of about 40-160 ft off Green Point, reaching the 30-fathom (180 ft) line about 2 nm out (64 NOAA ENC soundings in the ground area: 6-192 ft (median 72 ft, middle half 42-120 ft, MLLW)). Anglers have done well along the 30-fathom line, and fish can be as shallow as 60 ft.",
+  "bottom_composition": "sand, gravel, pebbles, shells",
+  "bottom_source": "NOAA ENC SBDARE (sand/shells x2, pebbles x2, sand/gravel, gravel/shells, mixed)",
+  "flood_plan": null,
+  "ebb_plan": {
+    "text": "Coast Pilot: the ebb is felt most along the south shore of the Strait, with a set to the south and west between New Dungeness Light and Crescent Bay on large tides.",
+    "src": [
+      3
+    ]
+  },
+  "slack_plan": {
+    "text": "Drift with the tide and work slopes downhill toward deeper water; softer tides keep the bait down.",
+    "src": [
+      2,
+      4
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [
+    "freshwater-bay",
+    "dallas-bank"
+  ],
+  "species_calendar": [
+    {
+      "species": "halibut",
+      "months": [
+        4,
+        5
+      ],
+      "run": null,
+      "note": "Short spring season; WDFW sets the open days every year (recent openers fell in April-May). Check WDFW.",
+      "src": [
+        1,
+        2
+      ]
+    }
+  ],
+  "rigs": [
+    "halibut-spreader-bar"
+  ],
+  "rig_notes": {
+    "text": "Spreader bar or heavy jig; keep the bait bouncing on the bottom and add weight until the line stands close to vertical. Herring, squid or octopus are the usual baits.",
+    "src": [
+      5,
+      2,
+      4
+    ]
+  },
+  "rules_note": {
+    "text": "Halibut days and limits change every year, so check WDFW before you go. On halibut trips, lingcod caught deeper than 120 ft may not be kept in Marine Areas 6-10: WAC 220-314-030 allows lingcod and Pacific cod seaward of 120 ft only in Marine Area 5, and WDFW's 2024 update allowed only Pacific cod deeper than 120 ft in Area 6. Rockfish are closed in Areas 6-13, and barbless hooks are required in Areas 5-13. Check current rules.",
+    "src": [
+      6,
+      7,
+      8,
+      1
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut"
+    },
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    }
+  ],
+  "vessel_class": "offshore",
+  "tips": [
+    {
+      "text": "Keep the sinker or jig in constant contact with the bottom with upward sweeps and quick drops.",
+      "src": [
+        2
+      ]
+    }
+  ],
+  "chop_trigger": {
+    "text": "Coast Pilot: tide rips are heavy off Dungeness Spit, at times dangerous to small vessels.",
+    "src": [
+      3
+    ]
+  },
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Green Point is a charted land name; no chart names the fishing flats, so the point is a chart depth on the flats with a 1.5 nm 'approximate area'. Launches: Ediz Hook / Port Angeles (Herald 2007) are not in data/places.csv.",
+  "nearest_current_station": {
+    "id": "PUG1635",
+    "name": "New Dungeness Light, 2.8 mi. NNW of",
+    "distance_nm": 7.9
+  },
+  "nearest_launches": [
+    {
+      "name": "Dungeness Landing County Park",
+      "nm": 5.4,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Ediz Hook Park",
+      "nm": 6.0,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Port Angeles Boat Haven",
+      "nm": 7.0,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    }
+  ],
+  "extra_launches": [
+    {
+      "name": "Dungeness Landing County Park",
+      "lat": 48.150711,
+      "lon": -123.142625,
+      "note": "Official launch-site point; 5.4 nm straight line from this spot.",
+      "src": [
+        9
+      ]
+    },
+    {
+      "name": "Ediz Hook Park",
+      "lat": 48.141529,
+      "lon": -123.426743,
+      "note": "Official launch-site point; 6.0 nm straight line from this spot.",
+      "src": [
+        9
+      ]
+    },
+    {
+      "name": "Port Angeles Boat Haven",
+      "lat": 48.124891,
+      "lon": -123.449423,
+      "note": "Official launch-site point; 7.0 nm straight line from this spot.",
+      "src": [
+        9
+      ]
+    }
+  ],
+  "hazards": [
+    {
+      "text": "Ships cross between the Strait lanes and the Port Angeles pilot station near here.",
+      "src": [
+        3
+      ]
+    },
+    {
+      "text": "This spot sits inside a charted precautionary area (NOAA ENC US3WA1EF.000). Big ships use it: keep a sharp lookout, monitor VHF and never anchor in the lane.",
+      "src": [
+        10
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "Halibut season opens Thursday (Peninsula Daily News, Michael Carman, May 1 2019)",
+      "url": "https://peninsuladailynews.com/sports/outdoors-halibut-season-opens-thursday",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Keep it bouncing on the bottom during Port Angeles Halibut Derby (Peninsula Daily News, Michael Carman, May 22 2026)",
+      "url": "https://www.peninsuladailynews.com/?p=268513",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "U.S. Coast Pilot 10, Chapter 7: Strait of Juan de Fuca, San Juans (20 Dec 2026 edition)",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C07_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Halibut anglers benefit from early opener (Everett Herald, Wayne Kruse, Apr 2006; Gary Krein, All Star Charters)",
+      "url": "https://www.heraldnet.com/sports/halibut-anglers-benefit-from-early-opener",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Halibut season opens today on Strait of Juan de Fuca (Peninsula Daily News, Michael Carman, May 8 2015; Brian Menkal, Brian's Sporting Goods, Sequim)",
+      "url": "https://www.peninsuladailynews.com/sports/outdoors-halibut-season-opens-today-on-strait-of-juan-de-fuca",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "WAC 220-314-030 Halibut seasons, daily and possession limits (WSR 21-16-069)",
+      "url": "https://lawfilesext.leg.wa.gov/Law/WACArchive/2024/htm/WAC%20220%20-314%20%20CHAPTER/WAC%20220%20-314%20-030.htm",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "WDFW emergency rule: 2024 sport fishing halibut season update",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/2024-sport-fishing-halibut-season-update-2024-07",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "WA Ecology Coastal Atlas: Public Beach Access Points 2026 (boat launch sites)",
+      "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "NOAA ENC Direct, coastal cells: traffic separation scheme lanes, zones and precautionary areas",
+      "url": "https://encdirect.noaa.gov/arcgis/rest/services/encdirect/enc_coastal/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

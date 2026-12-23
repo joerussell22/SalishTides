@@ -1,0 +1,218 @@
+{
+  "spot_id": "constance-bank",
+  "name": "Constance Bank (Canada, off Victoria)",
+  "local_aliases": [
+    "Constance Bank",
+    "Constance"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": null,
+  "marine_area_source": "Outside every WDFW Recreational Marine Fishing Area polygon (checked 2026-12-23): Canadian water, no WDFW marine area.",
+  "border_alert": null,
+  "country": "CA",
+  "us_canada_line_nm": 4.71,
+  "jurisdiction": "CA",
+  "border_rules_ref": "see site/data/border.json",
+  "lat": 48.3424,
+  "lon": -123.3596,
+  "dfo_area": null,
+  "coord_source": {
+    "method": "noaa_enc_feature",
+    "detail": "'Constance Bank' label point in NOAA ENC US3WA1EF (taken from Canadian chart CA471223).",
+    "uncertainty_nm": 1.0
+  },
+  "footprint": null,
+  "footprint_source": null,
+  "approx_radius_nm": 1.0,
+  "structure_type": "bank",
+  "summary": "A rocky bank about 2 miles long, 6.8 miles east of William Head off Victoria, in Canadian water. Victoria anglers fish its edges for halibut.",
+  "summary_src": [
+    1,
+    2,
+    3
+  ],
+  "prime_depth_band_ft_mllw": [
+    100,
+    300
+  ],
+  "depth_source": "Coast Pilot: general depths 8-13 fathoms on top, inside the 20-fathom curve. A BC writer says it rises from 400 to 100 ft; band = the slopes. NOAA ENC: 21 NOAA ENC soundings in the ground area: 51-341 ft (median 216 ft, middle half 131-305 ft, MLLW).",
+  "bottom_composition": "rock; sand and gravel",
+  "bottom_source": "Coast Pilot 10 (rocky bottom); NOAA ENC SBDARE (rock, sand, sand/gravel)",
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": {
+    "text": "Fish slow water only; a BC writer says currents over 2 knots ruin the fishing. Days when the tides are close in height are best.",
+    "src": [
+      3,
+      2
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [],
+  "species_calendar": [],
+  "rigs": [
+    "halibut-spreader-bar"
+  ],
+  "rig_notes": {
+    "text": "Spreader bar with herring or a cut plug and a heavy ball; Lucky Jig-type squid lures also work.",
+    "src": [
+      3
+    ]
+  },
+  "rules_note": {
+    "text": "Canadian water: no WDFW marine area. DFO sets seasons, limits and closures; this file does not state them. See site/data/border.json for crossing and licence rules.",
+    "src": [
+      4
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "DFO Pacific recreational fishing (Area 19/20)",
+      "url": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/tidal-maree/a-s19-eng.html"
+    }
+  ],
+  "vessel_class": "offshore",
+  "tips": [
+    {
+      "text": "Edges concentrate fish; leading derby halibut have come off this bank.",
+      "src": [
+        2
+      ]
+    }
+  ],
+  "chop_trigger": {
+    "text": "Coast Pilot: tide rips form in the vicinity of the bank.",
+    "src": [
+      1
+    ]
+  },
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Name from the Canadian chart as shown in the NOAA ENC; checked outside all WDFW marine areas. DFO area pages checked do not name Constance Bank, so no DFO subarea is given. Nearest launches listed are US ones only. Current station: far from any station: nearest NOAA current station in data/current_stations.csv is 11.1 nm (20.6 km) away, so its slack times are only a rough guide here.",
+  "nearest_current_station": {
+    "id": "PUG1635",
+    "name": "New Dungeness Light, 2.8 mi. NNW of",
+    "distance_nm": 11.1,
+    "note": "far from any station: nearest NOAA current station in data/current_stations.csv is 11.1 nm (20.6 km) away, so its slack times are only a rough guide here."
+  },
+  "nearest_launches": [
+    {
+      "name": "Ediz Hook Park",
+      "nm": 12.3,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Port Angeles Boat Haven",
+      "nm": 13.5,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "San Juan County Park",
+      "nm": 14.4,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    }
+  ],
+  "extra_launches": [
+    {
+      "name": "Ediz Hook Park",
+      "lat": 48.141529,
+      "lon": -123.426743,
+      "note": "Official launch-site point; 12.3 nm straight line from this spot.",
+      "src": [
+        6
+      ]
+    },
+    {
+      "name": "Port Angeles Boat Haven",
+      "lat": 48.124891,
+      "lon": -123.449423,
+      "note": "Official launch-site point; 13.5 nm straight line from this spot.",
+      "src": [
+        6
+      ]
+    },
+    {
+      "name": "San Juan County Park",
+      "lat": 48.541719,
+      "lon": -123.159622,
+      "note": "Official launch-site point; 14.4 nm straight line from this spot.",
+      "src": [
+        6
+      ]
+    }
+  ],
+  "hazards": [
+    {
+      "text": "Do not anchor on the bank (Coast Pilot). Anchoring in strong current or wind can swamp a small boat.",
+      "src": [
+        1,
+        2
+      ]
+    },
+    {
+      "text": "About 4.71 nm north of the US/Canada line; from US ramps it is a long open-water run.",
+      "src": [
+        5
+      ]
+    },
+    {
+      "text": "The nearest charted precautionary area is about 0.88 nm away (NOAA ENC US3WA1EF.000). Expect large ships; drifts can carry you toward the lanes.",
+      "src": [
+        7
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "U.S. Coast Pilot 10, Chapter 7: Strait of Juan de Fuca, San Juans (20 Dec 2026 edition)",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C07_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Halibut Time, April 13 2014 (D.C. Reid, On Fishing blog)",
+      "url": "https://onfishingdcreid.blogspot.com/2014/04/halibut-time-april-13-2014.html",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Happy Halibut Hunting (D.C. Reid, BC Adventure Pro Talk; undated)",
+      "url": "https://www.bcadventure.com/adventure/angling/protalk/reid/happytwo.phtml",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "DFO Pacific: BC tidal area 19 (Victoria, Sidney) limits, openings and closures",
+      "url": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/tidal-maree/a-s19-eng.html",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "NOAA US Maritime Limits and Boundaries: US/Canada boundary (copy in site/data/border.geojson)",
+      "url": "https://maritimeboundaries.noaa.gov/arcgis/rest/services/MaritimeBoundaries/US_Maritime_Limits_Boundaries/MapServer/3",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "WA Ecology Coastal Atlas: Public Beach Access Points 2026 (boat launch sites)",
+      "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "NOAA ENC Direct, coastal cells: traffic separation scheme lanes, zones and precautionary areas",
+      "url": "https://encdirect.noaa.gov/arcgis/rest/services/encdirect/enc_coastal/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

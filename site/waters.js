@@ -316,8 +316,10 @@
       '<h3 id="wsTitle">' + esc(w.name) + "</h3>" +
       (w.enters ? '<p class="ws-enters">Enters ' + esc(w.enters) + "</p>" : "") +
       (w.lat != null ? '<button type="button" class="ws-map" data-water="' + esc(w.id) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#0F141A"/></svg>Show on map</button>' : "") +
-      calendarHTML(w) + coordsNote(w);
+      liveHTML(w) + calendarHTML(w) + coordsNote(w);
   }
+  // conditions.js (optional): "River now" (USGS) + "Fish at the hatchery" (WDFW trap counts).
+  function liveHTML(w) { var C = window.SalishConditions; return C && C.waterHTML ? C.waterHTML(w.id) : ""; }
   function coordsNote(w) {
     if (w.lat == null) return '<p class="ws-fine">No map position: no single official point was found for this water, so it\'s listed only.</p>';
     var c = w.coords || {}, u = safeURL(c.url);
@@ -383,7 +385,7 @@
       '<div class="title"><span class="chip w-' + w.type + '">' + (w.type === "lake" ? "LAKE" : "RIVER") + "</span><h3>" + esc(w.name) + "</h3></div></div>" +
       '<div class="body"><div class="big wbig">' + esc(head) + "</div>" +
       '<div class="sub">' + esc([w.region, w.enters ? "enters " + w.enters : ""].filter(Boolean).join(" · ")) + "</div>" +
-      calendarHTML(w, { compact: true }) +
+      liveHTML(w) + calendarHTML(w, { compact: true }) +
       '<div class="pl-links st-links"><a href="https://www.google.com/maps/dir/?api=1&destination=' + w.lat + "," + w.lon + '" target="_blank" rel="noopener">Directions</a></div>' +
       '<span class="sp" hidden></span>' +
       '<p class="src">Picture: USGS imagery. ' + coordsNote(w).replace(/^<p class="ws-fine">|<\/p>$/g, "") + "</p></div>";

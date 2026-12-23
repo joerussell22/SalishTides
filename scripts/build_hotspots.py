@@ -28,6 +28,8 @@ SPECIES = {"chinook", "coho", "pink", "chum", "sockeye", "halibut", "lingcod", "
 PHASES = {"flood", "ebb", "slack", "either", None}
 VESSELS = {"shore", "small_boat", "sound_18ft", "offshore", None}
 PLAN_KEYS = ("flood_plan", "ebb_plan", "slack_plan", "rig_notes", "chop_trigger", "shore_access")
+# Launches with a sourced closure in data/launch_details (status closed).
+CLOSED_LAUNCHES = ("Fort Worden", "Mutiny Bay")
 LIST_KEYS = ("hazards", "tips", "other_plans", "species_calendar", "extra_launches")
 warnings = []
 
@@ -284,11 +286,29 @@ def main():
                     warn(f"{name}:{s['spot_id']}: says Marine Area {s['marine_area']}, display polygons say {got}")
             if stations:
                 st = min(stations, key=lambda t: nm(s["lat"], s["lon"], t["lat"], t["lon"]))
+                dist = round(nm(s["lat"], s["lon"], st["lat"], st["lon"]), 1)
                 s["nearest_current_station"] = {"id": st["id"], "name": st["name"], "spot": st["spot"],
-                                                "distance_nm": round(nm(s["lat"], s["lon"], st["lat"], st["lon"]), 1)}
+                                                "distance_nm": dist}
+                if dist > 8.1:  # ~15 km: predictions there may not match this spot
+                    s["nearest_current_station"]["note"] = "far from any station; tide timing here can differ"
+        # Hand-checked launches near the spot win over the auto-picked list, which
+        # only covers Marine Areas 9-13. Closed launches are never suggested.
+        cand = []
+        for e in top.get("extra_launches") or []:
+            if e.get("lat") is not None and e.get("lon") is not None:
+                cand.append(dict(e, nm=round(nm(top["lat"], top["lon"], e["lat"], e["lon"]), 1)))
         if launches:
-            near = sorted(launches, key=lambda p: nm(top["lat"], top["lon"], p["lat"], p["lon"]))[:3]
-            top["nearest_launches"] = [dict(p, nm=round(nm(top["lat"], top["lon"], p["lat"], p["lon"]), 1)) for p in near]
+            for p in launches:
+                if str(p.get("status", "")).lower() == "closed" or any(k in str(p.get("name", "")) for k in CLOSED_LAUNCHES):
+                    continue
+                cand.append(dict(p, nm=round(nm(top["lat"], top["lon"], p["lat"], p["lon"]), 1)))
+        if cand:
+            seen, out = set(), []
+            for c in sorted(cand, key=lambda c: c["nm"]):
+                if c.get("name") in seen:
+                    continue
+                seen.add(c.get("name")); out.append(c)
+            top["nearest_launches"] = out[:3]
         spots.append(top)
     ids = {s["spot_id"] for s in spots} | {h["spot_id"] for s in spots for h in s["sub_holes"]}
     for s in spots:

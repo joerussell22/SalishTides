@@ -1,0 +1,495 @@
+{
+  "spot_id": "swiftsure-bank",
+  "name": "Swiftsure Bank (Canada) - closed to finfish",
+  "local_aliases": [
+    "Swiftsure Bank",
+    "Swiftsure",
+    "La Perouse"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": null,
+  "marine_area_source": "Outside every WDFW Recreational Marine Fishing Area polygon (checked 2026-12-23): Canadian water, no WDFW marine area.",
+  "border_alert": null,
+  "country": "CA",
+  "us_canada_line_nm": 10.32,
+  "jurisdiction": "CA",
+  "border_rules_ref": "see site/data/border.json",
+  "lat": 48.530991,
+  "lon": -124.980545,
+  "dfo_area": "121 (Swiftsure Bank area: parts of Subareas 121-1 and 121-2)",
+  "dfo_area_src": [
+    1
+  ],
+  "status": "closed",
+  "coord_source": {
+    "method": "noaa_enc_feature",
+    "detail": "Representative point of the NOAA ENC SEAARE 'Swiftsure Bank' polygon (US3WA1ED, US4WA1JB).",
+    "uncertainty_nm": 0.5
+  },
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -124.960245,
+          48.579464
+        ],
+        [
+          -124.952243,
+          48.581277
+        ],
+        [
+          -124.94899,
+          48.581267
+        ],
+        [
+          -124.947892,
+          48.580812
+        ],
+        [
+          -124.949265,
+          48.579701
+        ],
+        [
+          -124.953533,
+          48.57869
+        ],
+        [
+          -124.954988,
+          48.576996
+        ],
+        [
+          -124.956539,
+          48.574136
+        ],
+        [
+          -124.957692,
+          48.573007
+        ],
+        [
+          -124.959765,
+          48.571367
+        ],
+        [
+          -124.962922,
+          48.570502
+        ],
+        [
+          -124.963773,
+          48.569755
+        ],
+        [
+          -124.963786,
+          48.568461
+        ],
+        [
+          -124.963182,
+          48.567669
+        ],
+        [
+          -124.957459,
+          48.565656
+        ],
+        [
+          -124.954769,
+          48.563287
+        ],
+        [
+          -124.954041,
+          48.561565
+        ],
+        [
+          -124.953959,
+          48.559306
+        ],
+        [
+          -124.954123,
+          48.558704
+        ],
+        [
+          -124.955386,
+          48.557939
+        ],
+        [
+          -124.965873,
+          48.5568
+        ],
+        [
+          -124.967794,
+          48.556317
+        ],
+        [
+          -124.975439,
+          48.552882
+        ],
+        [
+          -124.978061,
+          48.550203
+        ],
+        [
+          -124.981053,
+          48.548371
+        ],
+        [
+          -124.981973,
+          48.548718
+        ],
+        [
+          -124.983002,
+          48.550094
+        ],
+        [
+          -124.98443,
+          48.550941
+        ],
+        [
+          -124.986681,
+          48.551524
+        ],
+        [
+          -124.990084,
+          48.551779
+        ],
+        [
+          -124.99309,
+          48.550075
+        ],
+        [
+          -124.99821,
+          48.54818
+        ],
+        [
+          -125.001518,
+          48.546248
+        ],
+        [
+          -125.004332,
+          48.545163
+        ],
+        [
+          -125.021255,
+          48.543432
+        ],
+        [
+          -125.02433,
+          48.542666
+        ],
+        [
+          -125.036381,
+          48.544033
+        ],
+        [
+          -125.03811,
+          48.545109
+        ],
+        [
+          -125.04032,
+          48.548198
+        ],
+        [
+          -125.040375,
+          48.549283
+        ],
+        [
+          -125.039991,
+          48.550249
+        ],
+        [
+          -125.036491,
+          48.552991
+        ],
+        [
+          -125.034006,
+          48.558385
+        ],
+        [
+          -125.032153,
+          48.559989
+        ],
+        [
+          -125.030163,
+          48.560763
+        ],
+        [
+          -125.028379,
+          48.560745
+        ],
+        [
+          -125.025167,
+          48.559852
+        ],
+        [
+          -125.018524,
+          48.560098
+        ],
+        [
+          -125.007749,
+          48.559488
+        ],
+        [
+          -125.006596,
+          48.559142
+        ],
+        [
+          -125.004716,
+          48.557474
+        ],
+        [
+          -125.003508,
+          48.557019
+        ],
+        [
+          -124.997826,
+          48.556818
+        ],
+        [
+          -124.994573,
+          48.557274
+        ],
+        [
+          -124.991526,
+          48.5566
+        ],
+        [
+          -124.990428,
+          48.556645
+        ],
+        [
+          -124.989851,
+          48.557101
+        ],
+        [
+          -124.989577,
+          48.558176
+        ],
+        [
+          -124.99062,
+          48.562895
+        ],
+        [
+          -124.991347,
+          48.565291
+        ],
+        [
+          -124.993228,
+          48.567851
+        ],
+        [
+          -124.993379,
+          48.568844
+        ],
+        [
+          -124.992377,
+          48.570502
+        ],
+        [
+          -124.988753,
+          48.573462
+        ],
+        [
+          -124.987531,
+          48.574009
+        ],
+        [
+          -124.984745,
+          48.574173
+        ],
+        [
+          -124.983633,
+          48.57461
+        ],
+        [
+          -124.980092,
+          48.578317
+        ],
+        [
+          -124.977924,
+          48.579537
+        ],
+        [
+          -124.967726,
+          48.578963
+        ],
+        [
+          -124.960245,
+          48.579464
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "NOAA ENC SEAARE 'Swiftsure Bank' polygons merged (cells US3WA1ED, US4WA1JB), simplified ~15 m. This is the charted bank, not DFO's closure boundary.",
+  "approx_radius_nm": null,
+  "structure_type": "bank",
+  "summary": "A big offshore bank at the mouth of the Strait, in Canadian water. DFO lists the Swiftsure Bank area as closed year-round to finfish fishing, including halibut and lingcod (checked Dec 2026).",
+  "summary_src": [
+    2,
+    3,
+    1
+  ],
+  "prime_depth_band_ft_mllw": null,
+  "depth_source": "No fishing band: closed. NOAA ENC: least depth 18 fathoms (Coast Pilot); 60 NOAA ENC soundings in the ground area: 108-276 ft (median 186 ft, middle half 162-216 ft, MLLW). Before the closure, a 2000 trip fished the Canadian side at 410-470 ft.",
+  "bottom_composition": "rock and sand, some mud, gravel, pebbles",
+  "bottom_source": "NOAA ENC SBDARE (sand x5, rock x5, mud x2, coral x2, mixed)",
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": null,
+  "prime_tide_phase": null,
+  "combo_hop_spot_ids": [],
+  "species_calendar": [],
+  "rigs": [],
+  "rules_note": {
+    "text": "DFO's Area 121 page lists 'Swiftsure Bank' as closed to all finfish (any gear, year round) and closed to halibut, lingcod and rockfish angling year round. Check DFO before any trip; this can change. See site/data/border.json for crossing and licence rules.",
+    "src": [
+      1
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "DFO Area 121 limits, openings and closures",
+      "url": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/tidal-maree/a-s121-eng.html"
+    }
+  ],
+  "vessel_class": "offshore",
+  "tips": [],
+  "chop_trigger": {
+    "text": "Coast Pilot: with wind and swell against the current, a short choppy sea builds near the Strait entrance.",
+    "src": [
+      4
+    ]
+  },
+  "verification_status": "official",
+  "verification_notes": "Kept as a dossier because anglers search for it: chart outline from NOAA ENC, closure from DFO Area 121 (sections updated Nov 2026). Outside all WDFW marine areas. US launch: Makah Marina, Neah Bay. Current station: far from any station: nearest NOAA current station in data/current_stations.csv is 40.0 nm (74.1 km) away, so its slack times are only a rough guide here.",
+  "nearest_current_station": {
+    "id": "PUG1641",
+    "name": "Pillar Point, 6 mi. NNE of",
+    "distance_nm": 40.0,
+    "note": "far from any station: nearest NOAA current station in data/current_stations.csv is 40.0 nm (74.1 km) away, so its slack times are only a rough guide here."
+  },
+  "nearest_launches": [
+    {
+      "name": "Makah Marina",
+      "nm": 17.7,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Olson's Marina - Marina Access",
+      "nm": 31.5,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Sekiu (WDFW water access site)",
+      "nm": 31.5,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WDFW Water Access Sites"
+    }
+  ],
+  "extra_launches": [
+    {
+      "name": "Makah Marina",
+      "lat": 48.366317,
+      "lon": -124.610921,
+      "note": "Official launch-site point; 17.7 nm straight line from this spot.",
+      "src": [
+        6
+      ]
+    },
+    {
+      "name": "Olson's Marina - Marina Access",
+      "lat": 48.265673,
+      "lon": -124.299413,
+      "note": "Official launch-site point; 31.5 nm straight line from this spot.",
+      "src": [
+        6
+      ]
+    },
+    {
+      "name": "Sekiu (WDFW water access site)",
+      "lat": 48.265783,
+      "lon": -124.298906,
+      "note": "Official launch-site point; 31.5 nm straight line from this spot.",
+      "src": [
+        7
+      ]
+    }
+  ],
+  "hazards": [
+    {
+      "text": "Low visibility is common; many fishing boats may be at anchor or trolling here and are hard to see on radar.",
+      "src": [
+        3
+      ]
+    },
+    {
+      "text": "Open Pacific swell; about 3 hours each way from Neah Bay in a charter boat.",
+      "src": [
+        5
+      ]
+    },
+    {
+      "text": "This spot sits inside a charted traffic separation scheme lane (NOAA ENC US3WA1ED.000). Big ships use it: keep a sharp lookout, monitor VHF and never anchor in the lane.",
+      "src": [
+        8
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "DFO Pacific: BC tidal area 121 sport fishing limits, openings and closures (Swiftsure Bank)",
+      "url": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/tidal-maree/a-s121-eng.html",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "NOAA ENC chart display service (Maritime Chart Service): named features, soundings, depth areas, seabed",
+      "url": "https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "U.S. Coast Pilot 10, Chapter 6 (20 Dec 2026 edition)",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C06_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "U.S. Coast Pilot 10, Chapter 7: Strait of Juan de Fuca, San Juans (20 Dec 2026 edition)",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C07_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "The halibut experience (Everett Herald, Wayne Kruse, Jul 2000)",
+      "url": "https://www.heraldnet.com/sports/the-halibut-experience/",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "WA Ecology Coastal Atlas: Public Beach Access Points 2026 (boat launch sites)",
+      "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "WDFW Water Access Sites (boat ramps)",
+      "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "NOAA ENC Direct, coastal cells: traffic separation scheme lanes, zones and precautionary areas",
+      "url": "https://encdirect.noaa.gov/arcgis/rest/services/encdirect/enc_coastal/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

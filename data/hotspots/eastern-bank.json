@@ -1,0 +1,452 @@
+{
+  "spot_id": "eastern-bank",
+  "name": "Eastern Bank",
+  "local_aliases": [
+    "Eastern Bank",
+    "Eastern"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "6",
+  "marine_area_source": "WDFW Marine_Areas/MapServer/3 point-in-polygon (full-resolution geometry), 2026-12-23",
+  "border_alert": null,
+  "country": "US",
+  "us_canada_line_nm": 10.87,
+  "jurisdiction": "US",
+  "lat": 48.259219,
+  "lon": -122.974231,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "ENC sounding 108 ft near the middle of the charted 'Eastern Bank' sea area (US4WA1IH/II/JH/JI, US3WA1EF).",
+    "uncertainty_nm": 0.5
+  },
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -122.940811,
+          48.266472
+        ],
+        [
+          -122.941364,
+          48.2654
+        ],
+        [
+          -122.940871,
+          48.264288
+        ],
+        [
+          -122.941086,
+          48.263267
+        ],
+        [
+          -122.940462,
+          48.262712
+        ],
+        [
+          -122.940821,
+          48.261869
+        ],
+        [
+          -122.942535,
+          48.26046
+        ],
+        [
+          -122.944583,
+          48.260516
+        ],
+        [
+          -122.945865,
+          48.259842
+        ],
+        [
+          -122.946652,
+          48.258952
+        ],
+        [
+          -122.94682,
+          48.257542
+        ],
+        [
+          -122.94541,
+          48.256921
+        ],
+        [
+          -122.944705,
+          48.255637
+        ],
+        [
+          -122.943676,
+          48.255097
+        ],
+        [
+          -122.9438,
+          48.254416
+        ],
+        [
+          -122.944391,
+          48.254101
+        ],
+        [
+          -122.94577,
+          48.254737
+        ],
+        [
+          -122.946265,
+          48.255514
+        ],
+        [
+          -122.950744,
+          48.257359
+        ],
+        [
+          -122.953765,
+          48.257201
+        ],
+        [
+          -122.958062,
+          48.255463
+        ],
+        [
+          -122.963777,
+          48.25445
+        ],
+        [
+          -122.971535,
+          48.254086
+        ],
+        [
+          -122.977693,
+          48.254533
+        ],
+        [
+          -122.98095,
+          48.254258
+        ],
+        [
+          -122.983715,
+          48.254679
+        ],
+        [
+          -122.985417,
+          48.254167
+        ],
+        [
+          -122.987511,
+          48.254055
+        ],
+        [
+          -122.989308,
+          48.25448
+        ],
+        [
+          -122.991485,
+          48.254042
+        ],
+        [
+          -122.992776,
+          48.254596
+        ],
+        [
+          -122.996952,
+          48.257386
+        ],
+        [
+          -123.000062,
+          48.25846
+        ],
+        [
+          -123.00047,
+          48.259508
+        ],
+        [
+          -123.001694,
+          48.260678
+        ],
+        [
+          -123.004787,
+          48.260834
+        ],
+        [
+          -123.007346,
+          48.263018
+        ],
+        [
+          -123.009033,
+          48.263776
+        ],
+        [
+          -123.009443,
+          48.265725
+        ],
+        [
+          -123.010131,
+          48.266473
+        ],
+        [
+          -122.940811,
+          48.266472
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "NOAA ENC SEAARE 'Eastern Bank' polygons (cells US3WA1EF, US4WA1IH, US4WA1II, US4WA1JI) merged, simplified ~15 m.",
+  "approx_radius_nm": null,
+  "structure_type": "bank",
+  "summary": "A large flat-topped bank in the middle of the eastern Strait, southeast of Hein Bank, with rocky pinnacles. Halibut hold on the top and slopes.",
+  "summary_src": [
+    1,
+    2,
+    3
+  ],
+  "prime_depth_band_ft_mllw": [
+    90,
+    200
+  ],
+  "depth_source": "Top of the bank on NOAA ENC is about 96-204 ft; the band keeps to the charted top and upper slopes inside the 80-200 ft drift range a charter skipper gives. 104 NOAA ENC soundings in the ground area: 60-492 ft (median 162 ft, middle half 90-276 ft, MLLW).",
+  "bottom_composition": "sand; mud and sand",
+  "bottom_source": "NOAA ENC SBDARE (sand; mud,sand)",
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": {
+    "text": "Drift on the softer tides with enough lead to stay on the bottom; plan the run around slack.",
+    "src": [
+      4,
+      5
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [
+    "hein-bank",
+    "dallas-bank",
+    "partridge-bank"
+  ],
+  "species_calendar": [
+    {
+      "species": "halibut",
+      "months": [
+        4,
+        5
+      ],
+      "run": null,
+      "note": "Short spring season; WDFW sets the open days every year (recent openers fell in April-May). Check WDFW.",
+      "src": [
+        4,
+        2
+      ]
+    }
+  ],
+  "rigs": [
+    "halibut-spreader-bar"
+  ],
+  "rig_notes": {
+    "text": "Spreader bar or heavy jig; keep the bait bouncing on the bottom and add weight until the line stands close to vertical. Herring, squid or octopus are the usual baits.",
+    "src": [
+      3,
+      6,
+      4
+    ]
+  },
+  "rules_note": {
+    "text": "Halibut days and limits change every year, so check WDFW before you go. On halibut trips, lingcod caught deeper than 120 ft may not be kept in Marine Areas 6-10: WAC 220-314-030 allows lingcod and Pacific cod seaward of 120 ft only in Marine Area 5, and WDFW's 2024 update allowed only Pacific cod deeper than 120 ft in Area 6. Rockfish are closed in Areas 6-13, and barbless hooks are required in Areas 5-13. Check current rules.",
+    "src": [
+      7,
+      8,
+      9,
+      2
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut"
+    },
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    }
+  ],
+  "vessel_class": "offshore",
+  "tips": [
+    {
+      "text": "Work from the shallow top toward deeper water: halibut wait along the edges of drop-offs and plateaus.",
+      "src": [
+        2,
+        6
+      ]
+    }
+  ],
+  "chop_trigger": {
+    "text": "Coast Pilot: tide rips form near the banks of the eastern Strait, at times dangerous to small boats.",
+    "src": [
+      10
+    ]
+  },
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Name and outline on NOAA ENC; WDFW Area 6 by point-in-polygon (PDN 2019 also lists it under Area 6). PDN 2015 calls it a series of rocky pinnacles, PDN 2019 a large underwater tabletop; the chart shows a flat top near 100-200 ft with steep sides.",
+  "nearest_current_station": {
+    "id": "PUG1635",
+    "name": "New Dungeness Light, 2.8 mi. NNW of",
+    "distance_nm": 6.5
+  },
+  "nearest_launches": [
+    {
+      "name": "Dungeness Landing County Park",
+      "nm": 9.4,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Diamond Point Boat Launch",
+      "nm": 10.1,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Mackaye Harbor Boat Launch",
+      "nm": 11.8,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    }
+  ],
+  "extra_launches": [
+    {
+      "name": "Dungeness Landing County Park",
+      "lat": 48.150711,
+      "lon": -123.142625,
+      "note": "Official launch-site point; 9.4 nm straight line from this spot.",
+      "src": [
+        12
+      ]
+    },
+    {
+      "name": "Diamond Point Boat Launch",
+      "lat": 48.095473,
+      "lon": -122.92045,
+      "note": "Official launch-site point; 10.1 nm straight line from this spot.",
+      "src": [
+        12
+      ]
+    },
+    {
+      "name": "Mackaye Harbor Boat Launch",
+      "lat": 48.441816,
+      "lon": -122.863524,
+      "note": "Official launch-site point; 11.8 nm straight line from this spot.",
+      "src": [
+        12
+      ]
+    }
+  ],
+  "hazards": [
+    {
+      "text": "Open water about 10 nm from the nearest launch; pick a calm day and watch the wind.",
+      "src": [
+        11
+      ]
+    },
+    {
+      "text": "The nearest charted traffic separation scheme lane is about 1.85 nm away (NOAA ENC US3WA1EF.000). Expect large ships; drifts can carry you toward the lanes.",
+      "src": [
+        13
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "NOAA ENC chart display service (Maritime Chart Service): named features, soundings, depth areas, seabed",
+      "url": "https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Halibut season opens Thursday (Peninsula Daily News, Michael Carman, May 1 2019)",
+      "url": "https://peninsuladailynews.com/sports/outdoors-halibut-season-opens-thursday",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Halibut season opens today on Strait of Juan de Fuca (Peninsula Daily News, Michael Carman, May 8 2015; Brian Menkal, Brian's Sporting Goods, Sequim)",
+      "url": "https://www.peninsuladailynews.com/sports/outdoors-halibut-season-opens-today-on-strait-of-juan-de-fuca",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Halibut anglers benefit from early opener (Everett Herald, Wayne Kruse, Apr 2006; Gary Krein, All Star Charters)",
+      "url": "https://www.heraldnet.com/sports/halibut-anglers-benefit-from-early-opener",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "WDFW Marine Area 7 - San Juan Islands",
+      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10007/",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "Keep it bouncing on the bottom during Port Angeles Halibut Derby (Peninsula Daily News, Michael Carman, May 22 2026)",
+      "url": "https://www.peninsuladailynews.com/?p=268513",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "WAC 220-314-030 Halibut seasons, daily and possession limits (WSR 21-16-069)",
+      "url": "https://lawfilesext.leg.wa.gov/Law/WACArchive/2024/htm/WAC%20220%20-314%20%20CHAPTER/WAC%20220%20-314%20-030.htm",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "WDFW emergency rule: 2024 sport fishing halibut season update",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/2024-sport-fishing-halibut-season-update-2024-07",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "U.S. Coast Pilot 10, Chapter 7: Strait of Juan de Fuca, San Juans (20 Dec 2026 edition)",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C07_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 11,
+      "title": "Halibut Season, by Tracy Loescher (Whidbey Weekly, Apr 2026)",
+      "url": "https://whidbeyweekly.com/2026/04/12/halibut-season-by-tracy-loescher/",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 12,
+      "title": "WA Ecology Coastal Atlas: Public Beach Access Points 2026 (boat launch sites)",
+      "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 13,
+      "title": "NOAA ENC Direct, coastal cells: traffic separation scheme lanes, zones and precautionary areas",
+      "url": "https://encdirect.noaa.gov/arcgis/rest/services/encdirect/enc_coastal/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

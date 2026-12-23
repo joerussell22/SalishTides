@@ -1,0 +1,233 @@
+{
+  "spot_id": "pillar-point-ridges",
+  "name": "Pillar Point ridges",
+  "local_aliases": [
+    "Pillar Point",
+    "Pillar",
+    "Clallam Bay ridges",
+    "Twin Rivers"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "5",
+  "marine_area_source": "WDFW Marine_Areas/MapServer/3 point-in-polygon (full-resolution geometry), 2026-12-23",
+  "border_alert": null,
+  "country": "US",
+  "us_canada_line_nm": 5.84,
+  "jurisdiction": "US",
+  "lat": 48.215025,
+  "lon": -124.089891,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "ENC sounding 211 ft about 0.6 nm east-northeast of the charted 'Pillar Point' land feature (US3WA1EE).",
+    "uncertainty_nm": 1.0
+  },
+  "footprint": null,
+  "footprint_source": null,
+  "approx_radius_nm": 2.0,
+  "structure_type": "ridge",
+  "summary": "Sloping underwater ridges in 200-400 ft off Kydaka Point, Clallam Bay and Pillar Point: among the most popular halibut areas in Marine Area 5.",
+  "summary_src": [
+    1
+  ],
+  "prime_depth_band_ft_mllw": [
+    200,
+    400
+  ],
+  "depth_source": "Band from WDFW (200-400 ft). Checked on NOAA ENC: 32 NOAA ENC soundings in the ground area: 1-510 ft (median 384 ft, middle half 210-462 ft, MLLW).",
+  "bottom_composition": "rock and sand, some shells, gravel, mud",
+  "bottom_source": "NOAA ENC SBDARE (rock x17, sand x7, mixed)",
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": {
+    "text": "Strong currents are common here; deep water needs a soft tide to keep bait on the bottom.",
+    "src": [
+      1,
+      2
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [
+    "hoko-flats"
+  ],
+  "species_calendar": [
+    {
+      "species": "halibut",
+      "months": [
+        5
+      ],
+      "run": null,
+      "note": "Short spring season; WDFW sets the open days every year (recent openers fell in April-May). Check WDFW.",
+      "src": [
+        3
+      ]
+    }
+  ],
+  "rigs": [
+    "halibut-spreader-bar"
+  ],
+  "rig_notes": {
+    "text": "WDFW: halibut are fished here with jigs or weighted baits.",
+    "src": [
+      1
+    ]
+  },
+  "rules_note": {
+    "text": "Halibut days and limits change every year, so check WDFW. In Marine Area 5, WAC 220-314-030 allows lingcod and Pacific cod seaward of 120 ft on halibut days, but WDFW's 2024 update allowed only Pacific cod and sablefish deeper than 120 ft and no lingcod in Areas 5-10 that year. Barbless hooks are required in Areas 5-13. Check current rules.",
+    "src": [
+      4,
+      5,
+      6
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut"
+    },
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    }
+  ],
+  "vessel_class": "offshore",
+  "tips": [],
+  "chop_trigger": {
+    "text": "Coast Pilot: the Pillar Point anchorage shelters from west swell but not from the brisk east and northeast winds common in winter.",
+    "src": [
+      7
+    ]
+  },
+  "verification_status": "cited_local_guide",
+  "verification_notes": "WDFW describes the ridges but gives no coordinates; the point is a chart depth inside the band off Pillar Point. Launch: Pillar Point County Park (WDFW names a small launch at Pillar Point).",
+  "nearest_current_station": {
+    "id": "PUG1641",
+    "name": "Pillar Point, 6 mi. NNE of",
+    "distance_nm": 5.5
+  },
+  "nearest_launches": [
+    {
+      "name": "Pillar Point County Park",
+      "nm": 1.1,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Clallam Bay Marina",
+      "nm": 8.2,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Sekiu (WDFW water access site)",
+      "nm": 8.9,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WDFW Water Access Sites"
+    }
+  ],
+  "extra_launches": [
+    {
+      "name": "Pillar Point County Park",
+      "lat": 48.198501,
+      "lon": -124.099699,
+      "note": "Official launch-site point; 1.1 nm straight line from this spot.",
+      "src": [
+        8
+      ]
+    },
+    {
+      "name": "Clallam Bay Marina",
+      "lat": 48.257734,
+      "lon": -124.284516,
+      "note": "Official launch-site point; 8.2 nm straight line from this spot.",
+      "src": [
+        8
+      ]
+    },
+    {
+      "name": "Sekiu (WDFW water access site)",
+      "lat": 48.265783,
+      "lon": -124.298906,
+      "note": "Official launch-site point; 8.9 nm straight line from this spot.",
+      "src": [
+        9
+      ]
+    }
+  ],
+  "hazards": [
+    {
+      "text": "Swell from the west and northwest, especially in winter and spring.",
+      "src": [
+        1
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW Marine Area 5 - Sekiu and Pillar Point",
+      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10005",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Halibut anglers benefit from early opener (Everett Herald, Wayne Kruse, Apr 2006; Gary Krein, All Star Charters)",
+      "url": "https://www.heraldnet.com/sports/halibut-anglers-benefit-from-early-opener",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Halibut season opens Thursday (Peninsula Daily News, Michael Carman, May 1 2019)",
+      "url": "https://peninsuladailynews.com/sports/outdoors-halibut-season-opens-thursday",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "WAC 220-314-030 Halibut seasons, daily and possession limits (WSR 21-16-069)",
+      "url": "https://lawfilesext.leg.wa.gov/Law/WACArchive/2024/htm/WAC%20220%20-314%20%20CHAPTER/WAC%20220%20-314%20-030.htm",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "WDFW emergency rule: 2024 sport fishing halibut season update",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/2024-sport-fishing-halibut-season-update-2024-07",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "U.S. Coast Pilot 10, Chapter 7: Strait of Juan de Fuca, San Juans (20 Dec 2026 edition)",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C07_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "WA Ecology Coastal Atlas: Public Beach Access Points 2026 (boat launch sites)",
+      "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "WDFW Water Access Sites (boat ramps)",
+      "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

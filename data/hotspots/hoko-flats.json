@@ -1,0 +1,280 @@
+{
+  "spot_id": "hoko-flats",
+  "name": "Hoko Flats (Sekiu)",
+  "local_aliases": [
+    "Hoko Flats",
+    "Hoko",
+    "Sekiu",
+    "Hoko River",
+    "Kydaka"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "5",
+  "marine_area_source": "WDFW Marine_Areas/MapServer/3 point-in-polygon (full-resolution geometry), 2026-12-23",
+  "border_alert": {
+    "text": "The WDFW Marine Area 5 / 4 line is about 0.95 nm from this spot. Know which side you are on: rules can differ.",
+    "line": [
+      [
+        -124.395397,
+        48.291494
+      ],
+      [
+        -124.395395,
+        48.306782
+      ]
+    ],
+    "areas": [
+      "5",
+      "4"
+    ],
+    "distance_nm": 0.95,
+    "src": [
+      1
+    ]
+  },
+  "country": "US",
+  "us_canada_line_nm": 5.47,
+  "jurisdiction": "US",
+  "lat": 48.299136,
+  "lon": -124.371611,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "ENC sounding 153 ft west-northwest of Kydaka Point (charted land feature, US3WA1EE), between the Hoko and Sekiu river mouths as WDFW describes.",
+    "uncertainty_nm": 1.0
+  },
+  "footprint": null,
+  "footprint_source": null,
+  "approx_radius_nm": 1.5,
+  "structure_type": "shelf",
+  "summary": "Flats in 100-200 ft west-northwest of the Hoko River mouth toward the Sekiu River, a named halibut area off Sekiu.",
+  "summary_src": [
+    2,
+    3
+  ],
+  "prime_depth_band_ft_mllw": [
+    100,
+    200
+  ],
+  "depth_source": "Band from WDFW (100-200 ft). Checked on NOAA ENC: 24 NOAA ENC soundings in the ground area: 5-262 ft (median 149 ft, middle half 41-202 ft, MLLW).",
+  "bottom_composition": "rock, sand, some mud and shells",
+  "bottom_source": "NOAA ENC SBDARE (rock x10, sand x3, sand/mud, mud/shells)",
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": {
+    "text": "WDFW: strong currents are common in Area 5. Fish softer tides so the bait stays down.",
+    "src": [
+      2,
+      4
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [
+    "pillar-point-ridges"
+  ],
+  "species_calendar": [
+    {
+      "species": "halibut",
+      "months": [
+        5
+      ],
+      "run": null,
+      "note": "Short spring season; WDFW sets the open days every year (recent openers fell in April-May). Check WDFW.",
+      "src": [
+        3
+      ]
+    }
+  ],
+  "rigs": [
+    "halibut-spreader-bar"
+  ],
+  "rig_notes": {
+    "text": "Spreader bar or heavy jig; keep the bait bouncing on the bottom and add weight until the line stands close to vertical. Herring, squid or octopus are the usual baits.",
+    "src": [
+      5,
+      6,
+      4
+    ]
+  },
+  "rules_note": {
+    "text": "Halibut days and limits change every year, so check WDFW. In Marine Area 5, WAC 220-314-030 allows lingcod and Pacific cod seaward of 120 ft on halibut days, but WDFW's 2024 update allowed only Pacific cod and sablefish deeper than 120 ft and no lingcod in Areas 5-10 that year. Barbless hooks are required in Areas 5-13. Check current rules.",
+    "src": [
+      7,
+      8,
+      9
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut"
+    },
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    }
+  ],
+  "vessel_class": "offshore",
+  "tips": [],
+  "chop_trigger": {
+    "text": "Coast Pilot: with wind and swell against the current, a short choppy sea builds near the Strait entrance. WDFW reports rough water off the west side of Kydaka Point near the Hoko mouth.",
+    "src": [
+      10,
+      2
+    ]
+  },
+  "verification_status": "cited_local_guide",
+  "verification_notes": "WDFW describes the area but gives no coordinates; the point is a chart depth inside the described stretch. The WDFW 4/5 line is nearby (see border alert). Launch: Sekiu marinas (WDFW, Coast Pilot). Current station: far from any station: nearest NOAA current station in data/current_stations.csv is 13.3 nm (24.7 km) away, so its slack times are only a rough guide here.",
+  "nearest_current_station": {
+    "id": "PUG1641",
+    "name": "Pillar Point, 6 mi. NNE of",
+    "distance_nm": 13.3,
+    "note": "far from any station: nearest NOAA current station in data/current_stations.csv is 13.3 nm (24.7 km) away, so its slack times are only a rough guide here."
+  },
+  "nearest_launches": [
+    {
+      "name": "Olson's Marina - Marina Access",
+      "nm": 3.5,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Sekiu (WDFW water access site)",
+      "nm": 3.5,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WDFW Water Access Sites"
+    },
+    {
+      "name": "Clallam Bay Marina",
+      "nm": 4.3,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    }
+  ],
+  "extra_launches": [
+    {
+      "name": "Olson's Marina - Marina Access",
+      "lat": 48.265673,
+      "lon": -124.299413,
+      "note": "Official launch-site point; 3.5 nm straight line from this spot.",
+      "src": [
+        11
+      ]
+    },
+    {
+      "name": "Sekiu (WDFW water access site)",
+      "lat": 48.265783,
+      "lon": -124.298906,
+      "note": "Official launch-site point; 3.5 nm straight line from this spot.",
+      "src": [
+        12
+      ]
+    },
+    {
+      "name": "Clallam Bay Marina",
+      "lat": 48.257734,
+      "lon": -124.284516,
+      "note": "Official launch-site point; 4.3 nm straight line from this spot.",
+      "src": [
+        11
+      ]
+    }
+  ],
+  "hazards": [
+    {
+      "text": "West and northwest swell reaches Area 5, mostly in winter and spring; small boats should take care. Kydaka Point gives some shelter.",
+      "src": [
+        2
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW Recreational Marine Fishing Areas (Marine_Areas MapServer, layer 3), point-in-polygon",
+      "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/Marine_Areas/MapServer/3",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW Marine Area 5 - Sekiu and Pillar Point",
+      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10005",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Halibut season opens Thursday (Peninsula Daily News, Michael Carman, May 1 2019)",
+      "url": "https://peninsuladailynews.com/sports/outdoors-halibut-season-opens-thursday",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Halibut anglers benefit from early opener (Everett Herald, Wayne Kruse, Apr 2006; Gary Krein, All Star Charters)",
+      "url": "https://www.heraldnet.com/sports/halibut-anglers-benefit-from-early-opener",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Halibut season opens today on Strait of Juan de Fuca (Peninsula Daily News, Michael Carman, May 8 2015; Brian Menkal, Brian's Sporting Goods, Sequim)",
+      "url": "https://www.peninsuladailynews.com/sports/outdoors-halibut-season-opens-today-on-strait-of-juan-de-fuca",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "Keep it bouncing on the bottom during Port Angeles Halibut Derby (Peninsula Daily News, Michael Carman, May 22 2026)",
+      "url": "https://www.peninsuladailynews.com/?p=268513",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "WAC 220-314-030 Halibut seasons, daily and possession limits (WSR 21-16-069)",
+      "url": "https://lawfilesext.leg.wa.gov/Law/WACArchive/2024/htm/WAC%20220%20-314%20%20CHAPTER/WAC%20220%20-314%20-030.htm",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "WDFW emergency rule: 2024 sport fishing halibut season update",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/2024-sport-fishing-halibut-season-update-2024-07",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "U.S. Coast Pilot 10, Chapter 7: Strait of Juan de Fuca, San Juans (20 Dec 2026 edition)",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C07_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 11,
+      "title": "WA Ecology Coastal Atlas: Public Beach Access Points 2026 (boat launch sites)",
+      "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 12,
+      "title": "WDFW Water Access Sites (boat ramps)",
+      "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

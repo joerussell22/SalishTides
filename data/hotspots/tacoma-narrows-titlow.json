@@ -1,0 +1,219 @@
+{
+  "spot_id": "tacoma-narrows-titlow",
+  "name": "Tacoma Narrows rock wall (Titlow)",
+  "local_aliases": [
+    "Titlow",
+    "Titlow Park",
+    "Tacoma Narrows",
+    "Narrows"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "13",
+  "marine_area_source": "WDFW Marine_Areas/MapServer/3 point-in-polygon (full-resolution geometry), 2026-12-23",
+  "border_alert": {
+    "text": "The WDFW Marine Area 13 / 11 line is about 0.84 nm from this spot. Know which side you are on: rules can differ.",
+    "line": [
+      [
+        -122.556897,
+        47.273406
+      ],
+      [
+        -122.545126,
+        47.263945
+      ],
+      [
+        -122.545126,
+        47.263945
+      ],
+      [
+        -122.545156,
+        47.263906
+      ],
+      [
+        -122.556931,
+        47.273369
+      ],
+      [
+        -122.556929,
+        47.273372
+      ],
+      [
+        -122.556897,
+        47.273406
+      ],
+      [
+        -122.556897,
+        47.273406
+      ]
+    ],
+    "areas": [
+      "13",
+      "11"
+    ],
+    "distance_nm": 0.84,
+    "src": [
+      1
+    ]
+  },
+  "country": "US",
+  "us_canada_line_nm": 67.98,
+  "jurisdiction": "US",
+  "lat": 47.251529,
+  "lon": -122.554585,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "ENC sounding 42 ft off the Titlow Park shore, south of the Tacoma Narrows bridges (bridge fog signals on US3WA1DF; Titlow Park point in WA Coastal Atlas).",
+    "uncertainty_nm": 0.3
+  },
+  "footprint": null,
+  "footprint_source": null,
+  "approx_radius_nm": 0.4,
+  "structure_type": "drop_off",
+  "summary": "The rock-wall shoreline at Titlow Park near the Narrows bridges, called the most popular lingcod spot in Puget Sound.",
+  "summary_src": [
+    2,
+    3
+  ],
+  "prime_depth_band_ft_mllw": [
+    30,
+    80
+  ],
+  "depth_source": "Band from a Puget Sound guide's usual lingcod zone (30-80 ft). Checked on NOAA ENC: 4 NOAA ENC soundings in the ground area: 42-168 ft (median 156 ft, middle half 102-168 ft, MLLW).",
+  "bottom_composition": null,
+  "bottom_source": null,
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": {
+    "text": "Fish it on a tide change or a very soft tide.",
+    "src": [
+      3
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [
+    "toliva-shoal"
+  ],
+  "species_calendar": [
+    {
+      "species": "lingcod",
+      "months": [
+        5,
+        6
+      ],
+      "run": null,
+      "note": "Spring and early-summer fishery; the 2021 season opened May 1. WDFW sets dates every year.",
+      "src": [
+        2
+      ]
+    }
+  ],
+  "rigs": [
+    "lingcod-jig-swimbait"
+  ],
+  "rig_notes": {
+    "text": "Lead-head jig with a swimbait or grub: 3-4 oz in shallow water or at slack, up to 8 oz in strong tide or deep water. Assist hooks snag less.",
+    "src": [
+      2
+    ]
+  },
+  "rules_note": {
+    "text": "Lingcod in Puget Sound and the eastern Strait must be fished shallower than 120 ft (Marine Area 5 has a halibut-day exception), with a slot limit and a descending device on board for rockfish. Rockfish are closed in Areas 6-13. Seasons and limits change, so check current rules.",
+    "src": [
+      2,
+      3,
+      4
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    },
+    {
+      "label": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut"
+    }
+  ],
+  "vessel_class": "small_boat",
+  "tips": [
+    {
+      "text": "Large boulders along the Gig Harbor shoreline across the Sound also hold lingcod.",
+      "src": [
+        2
+      ]
+    }
+  ],
+  "chop_trigger": null,
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Sources name the Titlow rock wall but give no coordinates; point is a chart depth off the park. The WDFW Area 11 / 13 line (at the Narrows) is close: see border alert.",
+  "nearest_current_station": {
+    "id": "PUG1527",
+    "name": "The Narrows, 0.3 miles North of Bridge",
+    "distance_nm": 1.4
+  },
+  "nearest_launches": [
+    {
+      "name": "Narrows Marina",
+      "nm": 0.7,
+      "marine_area": "13",
+      "note": "straight-line distance, not a boat route"
+    },
+    {
+      "name": "Berg Drive Road End Boat Launch",
+      "nm": 2.0,
+      "marine_area": "13",
+      "note": "straight-line distance, not a boat route"
+    },
+    {
+      "name": "Wollochet Bay Boat Launch",
+      "nm": 3.3,
+      "marine_area": "13",
+      "note": "straight-line distance, not a boat route"
+    }
+  ],
+  "hazards": [
+    {
+      "text": "Strong Narrows currents: only fish the turn of the tide or a very soft tide.",
+      "src": [
+        3
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW Recreational Marine Fishing Areas (Marine_Areas MapServer, layer 3), point-in-polygon",
+      "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/Marine_Areas/MapServer/3",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Puget Sound Lingcod, by Jason Brooks (Northwest Fishing Reports, Apr 2021)",
+      "url": "https://northwestfishingreports.com/Articles/Details/1044",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Lingcod Fishing in Puget Sound (Riptidefish, Andrew Moravec, 2018; regs section 2025)",
+      "url": "https://riptidefish.com/puget-sound-lingcod-fishing/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

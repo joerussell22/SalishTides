@@ -1,0 +1,264 @@
+{
+  "spot_id": "deception-pass-burrows-allan",
+  "name": "Deception Pass edges, Burrows & Allan islands",
+  "local_aliases": [
+    "Deception Pass",
+    "Burrows Island",
+    "Allan Island",
+    "Alan Island",
+    "Biz Point",
+    "Burrows Bay"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "7",
+  "marine_area_source": "WDFW Marine_Areas/MapServer/3 point-in-polygon (full-resolution geometry), 2026-12-23",
+  "border_alert": null,
+  "country": "US",
+  "us_canada_line_nm": 16.66,
+  "jurisdiction": "US",
+  "lat": 48.470127,
+  "lon": -122.702559,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "ENC sounding 90 ft in the channel between Burrows Island and Allan Island (both charted, US3WA1EF; Burrows Island Light).",
+    "uncertainty_nm": 0.3
+  },
+  "footprint": null,
+  "footprint_source": null,
+  "approx_radius_nm": 1.0,
+  "structure_type": "reef",
+  "summary": "Rocky edges around Burrows and Allan islands, both sides of Biz Point and the edges of Deception Pass: good lingcod water with fierce tides.",
+  "summary_src": [
+    1,
+    2
+  ],
+  "prime_depth_band_ft_mllw": [
+    30,
+    80
+  ],
+  "depth_source": "Band from a Puget Sound guide's usual lingcod zone (30-80 ft). Checked on NOAA ENC: 71 NOAA ENC soundings in the ground area: 3-240 ft (median 108 ft, middle half 72-186 ft, MLLW).",
+  "bottom_composition": "rock, mud, sand and shells",
+  "bottom_source": "NOAA ENC SBDARE in the area (rock x39, mud x23, sand x12, sand/shells x8)",
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": {
+    "text": "Be very careful of the tides here; plan around slack.",
+    "src": [
+      1,
+      3
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [
+    "lawson-reef"
+  ],
+  "species_calendar": [
+    {
+      "species": "lingcod",
+      "months": [
+        5,
+        6
+      ],
+      "run": null,
+      "note": "Spring and early-summer fishery; the 2021 season opened May 1. WDFW sets dates every year.",
+      "src": [
+        4
+      ]
+    }
+  ],
+  "rigs": [
+    "lingcod-jig-swimbait"
+  ],
+  "rig_notes": {
+    "text": "Lead-head jig with a swimbait or grub: 3-4 oz in shallow water or at slack, up to 8 oz in strong tide or deep water. Assist hooks snag less.",
+    "src": [
+      4
+    ]
+  },
+  "rules_note": {
+    "text": "Lingcod in Puget Sound and the eastern Strait must be fished shallower than 120 ft (Marine Area 5 has a halibut-day exception), with a slot limit and a descending device on board for rockfish. Rockfish are closed in Areas 6-13. Seasons and limits change, so check current rules.",
+    "src": [
+      4,
+      2,
+      5
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    },
+    {
+      "label": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut"
+    }
+  ],
+  "vessel_class": "small_boat",
+  "tips": [],
+  "chop_trigger": {
+    "text": "Coast Pilot: with west weather, heavy swells and tide rips form in Deception Pass and make it dangerous for all small craft.",
+    "src": [
+      6
+    ]
+  },
+  "verification_status": "cited_local_guide",
+  "sub_holes": [
+    {
+      "spot_id": "deception-biz-point",
+      "parent_complex_id": "deception-pass-burrows-allan",
+      "kind": "hole",
+      "name": "Biz Point (both sides)",
+      "local_aliases": [
+        "Biz Point"
+      ],
+      "marine_area": "7",
+      "lat": 48.445047,
+      "lon": -122.673371,
+      "coord_source": {
+        "method": "noaa_enc_depth",
+        "detail": "ENC sounding 21 ft just northeast of the charted 'Biz Point' land feature (US3WA1EF).",
+        "uncertainty_nm": 0.4
+      },
+      "approx_radius_nm": 0.5,
+      "prime_tide_phase": "slack",
+      "summary": "Both sides of Biz Point, at the south end of Burrows Bay.",
+      "summary_src": [
+        1,
+        6
+      ],
+      "verification_status": "cited_local_guide"
+    }
+  ],
+  "verification_notes": "Islands and point from NOAA ENC; spot names from Bob Ferber (Herald 2004). Launches named by that source: Deception Pass State Park (Cranberry Lake side) and Cornet Bay. Current station: far from any station: nearest NOAA current station in data/current_stations.csv is 19.2 nm (35.6 km) away, so its slack times are only a rough guide here.",
+  "nearest_current_station": {
+    "id": "PCT1496",
+    "name": "Point Wilson, 0.8 mile east of",
+    "distance_nm": 19.2,
+    "note": "far from any station: nearest NOAA current station in data/current_stations.csv is 19.2 nm (35.6 km) away, so its slack times are only a rough guide here."
+  },
+  "nearest_launches": [
+    {
+      "name": "Washington Park",
+      "nm": 1.8,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Deception Pass State Park - West Entrance",
+      "nm": 4.5,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Cornet Bay Boat Ramp",
+      "nm": 5.3,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    }
+  ],
+  "extra_launches": [
+    {
+      "name": "Washington Park",
+      "lat": 48.499868,
+      "lon": -122.692314,
+      "note": "Official launch-site point; 1.8 nm straight line from this spot.",
+      "src": [
+        7
+      ]
+    },
+    {
+      "name": "Deception Pass State Park - West Entrance",
+      "lat": 48.399904,
+      "lon": -122.663504,
+      "note": "Official launch-site point; 4.5 nm straight line from this spot.",
+      "src": [
+        7
+      ]
+    },
+    {
+      "name": "Cornet Bay Boat Ramp",
+      "lat": 48.399731,
+      "lon": -122.623941,
+      "note": "Official launch-site point; 5.3 nm straight line from this spot.",
+      "src": [
+        7
+      ]
+    }
+  ],
+  "hazards": [
+    {
+      "text": "Currents in the Deception Pass narrows can top 8 knots, with strong eddies along shore.",
+      "src": [
+        6
+      ]
+    },
+    {
+      "text": "The nearest charted precautionary area is about 1.57 nm away (NOAA ENC US3WA1EF.000). Expect large ships; drifts can carry you toward the lanes.",
+      "src": [
+        8
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "Hooking a ling cod isn't easy (Everett Herald, Wayne Kruse, Jun 2004; Gary Krein, John Martinis, Bob Ferber)",
+      "url": "https://www.heraldnet.com/sports/hooking-a-ling-cod-isnt-easy",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Lingcod Fishing in Puget Sound (Riptidefish, Andrew Moravec, 2018; regs section 2025)",
+      "url": "https://riptidefish.com/puget-sound-lingcod-fishing/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "WDFW Marine Area 7 - San Juan Islands",
+      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10007/",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Puget Sound Lingcod, by Jason Brooks (Northwest Fishing Reports, Apr 2021)",
+      "url": "https://northwestfishingreports.com/Articles/Details/1044",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "U.S. Coast Pilot 10, Chapter 7: Strait of Juan de Fuca, San Juans (20 Dec 2026 edition)",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C07_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "WA Ecology Coastal Atlas: Public Beach Access Points 2026 (boat launch sites)",
+      "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "NOAA ENC Direct, coastal cells: traffic separation scheme lanes, zones and precautionary areas",
+      "url": "https://encdirect.noaa.gov/arcgis/rest/services/encdirect/enc_coastal/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

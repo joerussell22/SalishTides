@@ -1,0 +1,534 @@
+{
+  "spot_id": "dallas-bank",
+  "name": "Dallas Bank (north of Protection Island)",
+  "local_aliases": [
+    "Dallas Bank",
+    "Dallas",
+    "Protection Island",
+    "Protection Island triangle"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "6",
+  "marine_area_source": "WDFW Marine_Areas/MapServer/3 point-in-polygon (full-resolution geometry), 2026-12-23",
+  "border_alert": null,
+  "country": "US",
+  "us_canada_line_nm": 15.58,
+  "jurisdiction": "US",
+  "lat": 48.175071,
+  "lon": -122.925859,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "ENC sounding 90 ft on the north edge of the charted 'Dallas Bank' sea area (US4WA1II / US3WA1EF), where Coast Pilot says the bank drops off past the 10-fathom curve.",
+    "uncertainty_nm": 0.5
+  },
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -122.950745,
+          48.115674
+        ],
+        [
+          -122.952129,
+          48.116113
+        ],
+        [
+          -122.95431,
+          48.117902
+        ],
+        [
+          -122.956559,
+          48.118477
+        ],
+        [
+          -122.957968,
+          48.118411
+        ],
+        [
+          -122.96114,
+          48.11758
+        ],
+        [
+          -122.961597,
+          48.116935
+        ],
+        [
+          -122.96192,
+          48.114811
+        ],
+        [
+          -122.962324,
+          48.114261
+        ],
+        [
+          -122.963313,
+          48.113864
+        ],
+        [
+          -122.966051,
+          48.113296
+        ],
+        [
+          -122.966501,
+          48.114548
+        ],
+        [
+          -122.96752,
+          48.114667
+        ],
+        [
+          -122.967738,
+          48.115084
+        ],
+        [
+          -122.965435,
+          48.121688
+        ],
+        [
+          -122.963384,
+          48.125986
+        ],
+        [
+          -122.95854,
+          48.134009
+        ],
+        [
+          -122.952881,
+          48.141886
+        ],
+        [
+          -122.946972,
+          48.152108
+        ],
+        [
+          -122.945171,
+          48.157841
+        ],
+        [
+          -122.949411,
+          48.162593
+        ],
+        [
+          -122.949061,
+          48.163823
+        ],
+        [
+          -122.947491,
+          48.166434
+        ],
+        [
+          -122.947333,
+          48.167658
+        ],
+        [
+          -122.939855,
+          48.172916
+        ],
+        [
+          -122.935699,
+          48.17471
+        ],
+        [
+          -122.928409,
+          48.169943
+        ],
+        [
+          -122.924075,
+          48.168571
+        ],
+        [
+          -122.920854,
+          48.166891
+        ],
+        [
+          -122.919972,
+          48.165389
+        ],
+        [
+          -122.917132,
+          48.162906
+        ],
+        [
+          -122.917708,
+          48.160159
+        ],
+        [
+          -122.917016,
+          48.158372
+        ],
+        [
+          -122.917946,
+          48.1546
+        ],
+        [
+          -122.917728,
+          48.151803
+        ],
+        [
+          -122.913995,
+          48.146746
+        ],
+        [
+          -122.91077,
+          48.139994
+        ],
+        [
+          -122.909521,
+          48.138255
+        ],
+        [
+          -122.909094,
+          48.136477
+        ],
+        [
+          -122.907868,
+          48.135221
+        ],
+        [
+          -122.908027,
+          48.134698
+        ],
+        [
+          -122.911538,
+          48.13233
+        ],
+        [
+          -122.911908,
+          48.131493
+        ],
+        [
+          -122.910892,
+          48.129531
+        ],
+        [
+          -122.908168,
+          48.126942
+        ],
+        [
+          -122.907949,
+          48.125896
+        ],
+        [
+          -122.908844,
+          48.125249
+        ],
+        [
+          -122.909898,
+          48.125174
+        ],
+        [
+          -122.914038,
+          48.12563
+        ],
+        [
+          -122.91773,
+          48.12528
+        ],
+        [
+          -122.92264,
+          48.122585
+        ],
+        [
+          -122.926792,
+          48.120726
+        ],
+        [
+          -122.934758,
+          48.118668
+        ],
+        [
+          -122.937755,
+          48.118396
+        ],
+        [
+          -122.940033,
+          48.119334
+        ],
+        [
+          -122.942643,
+          48.119739
+        ],
+        [
+          -122.943643,
+          48.119441
+        ],
+        [
+          -122.945612,
+          48.118114
+        ],
+        [
+          -122.948664,
+          48.116968
+        ],
+        [
+          -122.950745,
+          48.115674
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "NOAA ENC SEAARE 'Dallas Bank' polygon (cells US3WA1EF, US4WA1II), simplified ~15 m.",
+  "approx_radius_nm": null,
+  "structure_type": "bank",
+  "summary": "A bank that runs north from Protection Island and then drops off sharply into deeper water. Halibut are fished on that north slope.",
+  "summary_src": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "prime_depth_band_ft_mllw": [
+    80,
+    160
+  ],
+  "depth_source": "Band from the cited charter report (80-160 ft). Checked on NOAA ENC: 283 NOAA ENC soundings in the ground area: 2-322 ft (median 77 ft, middle half 32-162 ft, MLLW); Coast Pilot puts the 10-fathom curve about 2.5 mi north of the island, with over 20 fathoms beyond it.",
+  "bottom_composition": "sand, shells, pebbles, some silt and mud",
+  "bottom_source": "NOAA ENC SBDARE points on and around the bank (sand x5, sand/shells x2, pebbles, mud/pebbles, sand/silt)",
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": {
+    "text": "Fish the softer tides. When the tide runs too hard on the bank, tuck in behind Protection Island on either side.",
+    "src": [
+      3,
+      5
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [
+    "eastern-bank",
+    "midchannel-bank"
+  ],
+  "species_calendar": [
+    {
+      "species": "halibut",
+      "months": [
+        4,
+        5
+      ],
+      "run": null,
+      "note": "Short spring season; WDFW sets the open days every year (recent openers fell in April-May). Check WDFW.",
+      "src": [
+        5,
+        4
+      ]
+    }
+  ],
+  "rigs": [
+    "halibut-spreader-bar"
+  ],
+  "rig_notes": {
+    "text": "Spreader bar or heavy jig; keep the bait bouncing on the bottom and add weight until the line stands close to vertical. Herring, squid or octopus are the usual baits.",
+    "src": [
+      6,
+      7,
+      5
+    ]
+  },
+  "rules_note": {
+    "text": "Halibut days and limits change every year, so check WDFW before you go. On halibut trips, lingcod caught deeper than 120 ft may not be kept in Marine Areas 6-10: WAC 220-314-030 allows lingcod and Pacific cod seaward of 120 ft only in Marine Area 5, and WDFW's 2024 update allowed only Pacific cod deeper than 120 ft in Area 6. Rockfish are closed in Areas 6-13, and barbless hooks are required in Areas 5-13. Check current rules.",
+    "src": [
+      8,
+      9,
+      10,
+      4
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut"
+    },
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    }
+  ],
+  "vessel_class": "offshore",
+  "tips": [
+    {
+      "text": "A Sequim tackle shop owner says most big halibut here come from a triangle around Protection Island.",
+      "src": [
+        6
+      ]
+    },
+    {
+      "text": "If dogfish keep stealing bait, try a big double-tail scented jig instead of bait.",
+      "src": [
+        3
+      ]
+    }
+  ],
+  "chop_trigger": {
+    "text": "Coast Pilot says tide rips form near the Strait banks and off Point Wilson and Dungeness Spit, at times dangerous to small boats. Strong tide plus wind makes this spot rough.",
+    "src": [
+      2,
+      3
+    ]
+  },
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Bank outline and position from NOAA ENC SEAARE 'Dallas Bank'; depths from ENC soundings and Coast Pilot 10 ch. 7; WDFW Area 6 by point-in-polygon. Fishing depth is from a 2010 charter report (Herald). Cited launches named by sources: Discovery Bay, Port Townsend, John Wayne Marina, Sequim Bay State Park, Gardiner.",
+  "nearest_current_station": {
+    "id": "PCT1496",
+    "name": "Point Wilson, 0.8 mile east of",
+    "distance_nm": 7.9
+  },
+  "nearest_launches": [
+    {
+      "name": "Diamond Point Boat Launch",
+      "nm": 4.8,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Gardiner (WDFW water access site)",
+      "nm": 7.1,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WDFW Water Access Sites"
+    },
+    {
+      "name": "Port Townsend Boat Haven",
+      "nm": 7.3,
+      "marine_area": "9",
+      "note": "straight-line distance, not a boat route"
+    }
+  ],
+  "extra_launches": [
+    {
+      "name": "Diamond Point Boat Launch",
+      "lat": 48.095473,
+      "lon": -122.92045,
+      "note": "Official launch-site point; 4.8 nm straight line from this spot.",
+      "src": [
+        11
+      ]
+    },
+    {
+      "name": "Gardiner (WDFW water access site)",
+      "lat": 48.056998,
+      "lon": -122.916789,
+      "note": "Official launch-site point; 7.1 nm straight line from this spot.",
+      "src": [
+        12
+      ]
+    }
+  ],
+  "hazards": [
+    {
+      "text": "Strong tide and wind are common here; it is somewhat more sheltered than the open Strait banks.",
+      "src": [
+        3
+      ]
+    },
+    {
+      "text": "Protection Island: the shoal off Kanem Point (southwest end) runs out over 0.2 mile, with 5 fathoms and less 0.5 mile west of the point.",
+      "src": [
+        2
+      ]
+    },
+    {
+      "text": "The nearest charted traffic separation scheme lane is about 0.63 nm away (NOAA ENC US3WA1EF.000). Expect large ships; drifts can carry you toward the lanes.",
+      "src": [
+        13
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "NOAA ENC chart display service (Maritime Chart Service): named features, soundings, depth areas, seabed",
+      "url": "https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "U.S. Coast Pilot 10, Chapter 7: Strait of Juan de Fuca, San Juans (20 Dec 2026 edition)",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C07_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Pick of the week: Dallas Bank halibut (Everett Herald, Wayne Kruse, May 2010; Nick Kester, All Star Charters)",
+      "url": "https://heraldnet.com/sports/pick-of-the-week-dallas-bank-halibut",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Halibut season opens Thursday (Peninsula Daily News, Michael Carman, May 1 2019)",
+      "url": "https://peninsuladailynews.com/sports/outdoors-halibut-season-opens-thursday",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Halibut anglers benefit from early opener (Everett Herald, Wayne Kruse, Apr 2006; Gary Krein, All Star Charters)",
+      "url": "https://www.heraldnet.com/sports/halibut-anglers-benefit-from-early-opener",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "Halibut season opens today on Strait of Juan de Fuca (Peninsula Daily News, Michael Carman, May 8 2015; Brian Menkal, Brian's Sporting Goods, Sequim)",
+      "url": "https://www.peninsuladailynews.com/sports/outdoors-halibut-season-opens-today-on-strait-of-juan-de-fuca",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "Keep it bouncing on the bottom during Port Angeles Halibut Derby (Peninsula Daily News, Michael Carman, May 22 2026)",
+      "url": "https://www.peninsuladailynews.com/?p=268513",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "WAC 220-314-030 Halibut seasons, daily and possession limits (WSR 21-16-069)",
+      "url": "https://lawfilesext.leg.wa.gov/Law/WACArchive/2024/htm/WAC%20220%20-314%20%20CHAPTER/WAC%20220%20-314%20-030.htm",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "WDFW emergency rule: 2024 sport fishing halibut season update",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/2024-sport-fishing-halibut-season-update-2024-07",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 11,
+      "title": "WA Ecology Coastal Atlas: Public Beach Access Points 2026 (boat launch sites)",
+      "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 12,
+      "title": "WDFW Water Access Sites (boat ramps)",
+      "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 13,
+      "title": "NOAA ENC Direct, coastal cells: traffic separation scheme lanes, zones and precautionary areas",
+      "url": "https://encdirect.noaa.gov/arcgis/rest/services/encdirect/enc_coastal/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

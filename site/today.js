@@ -18,6 +18,8 @@
 //     one card per species (its strongest run). Within a strength, runs with a
 //     daylight slack that day at one of our current stations in the run's
 //     marine areas come first, earliest slack first.
+//  2b. (between 1 and 2) WDFW hatchery trap returns in the last 7 days
+//     (conditions.js, counts.json), at most 2, one per species, only counts > 0.
 //  3. The most recently stocked lake in the last 7 days (stocking.json; ties:
 //     more fish).
 //  4. Runs with only "a few" fish (strength 1).
@@ -145,7 +147,7 @@
     "</div>" +
     '<section class="hot" aria-labelledby="hotTitle"><button type="button" class="hot-cond" id="hotCond" aria-label="Conditions; show forecast"></button>' +
       '<div class="hot-cards" id="hotCards"></div><p class="hot-src" id="hotNote" hidden></p>' +
-      '<p class="hot-src">From the NOAA current predictions, run calendar and WDFW stocking data in this app. Check WDFW rules before you go.</p></section>';
+      '<p class="hot-src">From the NOAA current predictions, run calendar, WDFW stocking data and WDFW hatchery trap counts in this app. Check WDFW rules before you go.</p></section>';
   var grip = sheet.querySelector(".grip");
   while (box.firstChild) sheet.insertBefore(box.firstChild, oldH || (grip ? grip.nextSibling : sheet.firstChild));
   if (oldH) { oldH.classList.add("rows-h"); oldH.textContent = "Right now"; }
@@ -278,7 +280,7 @@
     return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12)).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" }) : String(iso || "");
   }
 
-  var COLORS = { chinook: "#F2B35B", coho: "#62C6EA", pink: "#F38DB5", chum: "#A3D97E", sockeye: "#F26A5E", trout: "#7CFFB2", slack: "#9FD3C7", report: "#F2C46B" };
+  var COLORS = { chinook: "#F2B35B", coho: "#62C6EA", pink: "#F38DB5", chum: "#A3D97E", sockeye: "#F26A5E", steelhead: "#8FB4FF", trout: "#7CFFB2", slack: "#9FD3C7", report: "#F2C46B" };
   function cap(s) { s = String(s || ""); return s.charAt(0).toUpperCase() + s.slice(1); }
 
   // Species picks and the in-now toggle (species.js); nothing picked = every fish.
@@ -298,7 +300,11 @@
       // so a weeks-old sample never outranks what is running today.
       var fresh = reps.filter(function (r) { return r.days <= 14; }), stale = reps.filter(function (r) { return r.days > 14; });
       fresh.forEach(function (r) { list.push(r); });
-      runs.filter(function (r) { return r.strength >= 2; }).forEach(function (r) { list.push(r); });
+      runs.filter(function (r) { return r.strength >= 3; }).forEach(function (r) { list.push(r); });
+      // WDFW hatchery trap returns in the last 7 days (conditions.js), after peak runs.
+      var C = window.SalishConditions, hatch = C && C.hatcheryHot ? C.hatcheryHot() : [];
+      hatch.filter(function (h) { return picked(h.species); }).slice(0, 2).forEach(function (h) { list.push({ kind: "hatch", h: h }); });
+      runs.filter(function (r) { return r.strength === 2; }).forEach(function (r) { list.push(r); });
       stale.forEach(function (r) { list.push(r); });
       var S = window.SalishStocking, lake = S && S.recent ? S.recent(7).filter(function (w) { return w.lat != null; })[0] : null;
       if (lake && !picks) list.push({ kind: "lake", lake: lake });
@@ -330,6 +336,11 @@
         k = esc(cap(c.run.species)) + " <em>· " + esc(STRENGTH[c.strength] || "") + "</em>";
         b = esc(c.run.name);
         s = c.slack ? cap(slackText(c.slack, view)) : esc(areasText(c.where));
+      } else if (c.kind === "hatch") {
+        color = COLORS[c.h.species] || COLORS.report;
+        k = esc(cap(c.h.species === "trout" ? "trout" : c.h.species)) + " <em>· hatchery trap</em>";
+        b = esc(c.h.fish) + " arriving";
+        s = "<strong>" + esc(c.h.count) + "</strong> at " + esc(c.h.facility) + " (" + esc(c.h.water) + ") · 7-day trap count, not river totals";
       } else if (c.kind === "lake") {
         color = COLORS.trout;
         var ago = c.lake.ago === 0 ? "today" : c.lake.ago === 1 ? "yesterday" : c.lake.ago + " days ago";
@@ -357,6 +368,10 @@
       point(c.run.species);
       if (c.slack && window.SalishOpenCurrent) window.SalishOpenCurrent(c.slack.id);
       else if (window.SalishRuns) window.SalishRuns.openRun(c.run.id);
+    } else if (c.kind === "hatch") {
+      point(c.h.species);
+      var Wt = window.SalishWaters, wl = Wt && Wt.waters ? Wt.waters().filter(function (w) { return w.id === c.h.water_id; })[0] : null;
+      if (Wt && wl && wl.lat != null) { Wt.show(true); Wt.openCard(wl.id); } else if (Wt) Wt.openWater(c.h.water_id);
     } else if (c.kind === "lake") {
       var St = window.SalishStocking;
       if (St) { St.show(true); St.openWater(c.lake.id); }
@@ -405,6 +420,8 @@
   window.addEventListener("salish:predictions", compute);
   document.addEventListener("salishruns:ready", compute);
   if (window.SalishStocking && window.SalishStocking.ready) window.SalishStocking.ready.then(compute);
+  window.addEventListener("salish:conditions", compute); // conditions.js: hatchery trap counts
+  if (window.SalishWaters && window.SalishWaters.ready) window.SalishWaters.ready.then(compute);
   window.addEventListener("salish:reports", compute); // reports.js may announce itself
   window.addEventListener("salish:species", compute);
   window.addEventListener("salish:innow", compute);

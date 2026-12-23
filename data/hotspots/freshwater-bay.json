@@ -1,0 +1,264 @@
+{
+  "spot_id": "freshwater-bay",
+  "name": "Freshwater Bay (off the mouth, halibut)",
+  "local_aliases": [
+    "Freshwater Bay",
+    "Freshwater"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "6",
+  "marine_area_source": "WDFW Marine_Areas/MapServer/3 point-in-polygon (full-resolution geometry), 2026-12-23",
+  "border_alert": null,
+  "country": "US",
+  "us_canada_line_nm": 4.03,
+  "jurisdiction": "US",
+  "lat": 48.167118,
+  "lon": -123.634081,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "ENC sounding 186 ft about 1 nm north of the charted 'Freshwater Bay' sea area (US4WA1IF/IG).",
+    "uncertainty_nm": 1.0
+  },
+  "footprint": null,
+  "footprint_source": null,
+  "approx_radius_nm": 1.5,
+  "structure_type": "drop_off",
+  "summary": "A broad open bight west of Port Angeles. A 177-lb halibut came from about 180 ft here in 2016; local shops name it as a producer.",
+  "summary_src": [
+    1,
+    2,
+    3
+  ],
+  "prime_depth_band_ft_mllw": [
+    150,
+    210
+  ],
+  "depth_source": "Band centred on the ~180 ft depth in the 2016 report. NOAA ENC: the bay itself is 6-10 fathoms (Coast Pilot); 150-210 ft lies about 1-1.5 nm off the mouth (27 NOAA ENC soundings in the ground area: 4-402 ft (median 174 ft, middle half 96-252 ft, MLLW)).",
+  "bottom_composition": "rock, sand and shells, some boulders",
+  "bottom_source": "NOAA ENC SBDARE off the bay (rock x8, sand/shells x5, sand x2, mud/sand, boulder)",
+  "flood_plan": null,
+  "ebb_plan": {
+    "text": "Coast Pilot: between New Dungeness Light and Crescent Bay the ebb sets south and west, especially on large tides.",
+    "src": [
+      1
+    ]
+  },
+  "slack_plan": {
+    "text": "Fish the softer tides to keep bait on the bottom.",
+    "src": [
+      4
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [
+    "green-point-port-angeles"
+  ],
+  "species_calendar": [
+    {
+      "species": "halibut",
+      "months": [
+        4,
+        5
+      ],
+      "run": null,
+      "note": "Short spring season; WDFW sets the open days every year (recent openers fell in April-May). Check WDFW.",
+      "src": [
+        2,
+        5
+      ]
+    }
+  ],
+  "rigs": [
+    "halibut-spreader-bar"
+  ],
+  "rig_notes": {
+    "text": "Spreader bar or heavy jig; keep the bait bouncing on the bottom and add weight until the line stands close to vertical. Herring, squid or octopus are the usual baits.",
+    "src": [
+      6,
+      7,
+      4
+    ]
+  },
+  "rules_note": {
+    "text": "Halibut days and limits change every year, so check WDFW before you go. On halibut trips, lingcod caught deeper than 120 ft may not be kept in Marine Areas 6-10: WAC 220-314-030 allows lingcod and Pacific cod seaward of 120 ft only in Marine Area 5, and WDFW's 2024 update allowed only Pacific cod deeper than 120 ft in Area 6. Rockfish are closed in Areas 6-13, and barbless hooks are required in Areas 5-13. Check current rules.",
+    "src": [
+      8,
+      9,
+      10,
+      5
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut"
+    },
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    }
+  ],
+  "vessel_class": "offshore",
+  "tips": [
+    {
+      "text": "Big fish are possible: the 177-lb fish took herring and needed a harpoon to land.",
+      "src": [
+        2
+      ]
+    }
+  ],
+  "chop_trigger": null,
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Depth from a single 2016 catch report; position is a chart depth at that depth off the bay mouth, so it is an approximate area.",
+  "nearest_current_station": {
+    "id": "PUG1639",
+    "name": "Angeles Pt., 2 mi. NNE of",
+    "distance_nm": 4.3
+  },
+  "nearest_launches": [
+    {
+      "name": "Freshwater Bay County Park",
+      "nm": 1.3,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Port Angeles Boat Haven",
+      "nm": 7.8,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Ediz Hook Park",
+      "nm": 8.4,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    }
+  ],
+  "extra_launches": [
+    {
+      "name": "Freshwater Bay County Park",
+      "lat": 48.146211,
+      "lon": -123.641666,
+      "note": "Official launch-site point; 1.3 nm straight line from this spot.",
+      "src": [
+        11
+      ]
+    },
+    {
+      "name": "Port Angeles Boat Haven",
+      "lat": 48.124891,
+      "lon": -123.449423,
+      "note": "Official launch-site point; 7.8 nm straight line from this spot.",
+      "src": [
+        11
+      ]
+    },
+    {
+      "name": "Ediz Hook Park",
+      "lat": 48.141529,
+      "lon": -123.426743,
+      "note": "Official launch-site point; 8.4 nm straight line from this spot.",
+      "src": [
+        11
+      ]
+    }
+  ],
+  "hazards": [
+    {
+      "text": "The bay and nearby water are a designated emergency explosives anchorage (33 CFR 110.230).",
+      "src": [
+        1
+      ]
+    },
+    {
+      "text": "A park with a launching ramp is on the southwest shore of the bay.",
+      "src": [
+        1
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "U.S. Coast Pilot 10, Chapter 7: Strait of Juan de Fuca, San Juans (20 Dec 2026 edition)",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C07_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Port Angeles man reels in behemoth halibut in Freshwater Bay (Peninsula Daily News, Chris McDaniel, May 13 2016)",
+      "url": "https://www.peninsuladailynews.com/news/port-angeles-man-reels-in-behemoth-halibut-in-freshwater-bay",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Halibut anglers head to Port Angeles (Everett Herald, Wayne Kruse, May 2007; Bob Aunspach, Swain's)",
+      "url": "https://www.heraldnet.com/sports/halibut-anglers-head-to-port-angeles",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Halibut anglers benefit from early opener (Everett Herald, Wayne Kruse, Apr 2006; Gary Krein, All Star Charters)",
+      "url": "https://www.heraldnet.com/sports/halibut-anglers-benefit-from-early-opener",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Halibut season opens Thursday (Peninsula Daily News, Michael Carman, May 1 2019)",
+      "url": "https://peninsuladailynews.com/sports/outdoors-halibut-season-opens-thursday",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "Halibut season opens today on Strait of Juan de Fuca (Peninsula Daily News, Michael Carman, May 8 2015; Brian Menkal, Brian's Sporting Goods, Sequim)",
+      "url": "https://www.peninsuladailynews.com/sports/outdoors-halibut-season-opens-today-on-strait-of-juan-de-fuca",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "Keep it bouncing on the bottom during Port Angeles Halibut Derby (Peninsula Daily News, Michael Carman, May 22 2026)",
+      "url": "https://www.peninsuladailynews.com/?p=268513",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "WAC 220-314-030 Halibut seasons, daily and possession limits (WSR 21-16-069)",
+      "url": "https://lawfilesext.leg.wa.gov/Law/WACArchive/2024/htm/WAC%20220%20-314%20%20CHAPTER/WAC%20220%20-314%20-030.htm",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "WDFW emergency rule: 2024 sport fishing halibut season update",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/2024-sport-fishing-halibut-season-update-2024-07",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 11,
+      "title": "WA Ecology Coastal Atlas: Public Beach Access Points 2026 (boat launch sites)",
+      "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}
