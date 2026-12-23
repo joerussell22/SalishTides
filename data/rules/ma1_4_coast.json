@@ -3735,7 +3735,7 @@
     "weekdays": null,
     "status": "open",
     "qualifiers": {
-      "retention": "release_chinook",
+      "retention": "release-all",
       "depth_max_ft": null,
       "gear": []
     },
@@ -4120,7 +4120,7 @@
     "weekdays": null,
     "status": "open",
     "qualifiers": {
-      "retention": "release_chinook",
+      "retention": "release-all",
       "depth_max_ft": null,
       "gear": []
     },
@@ -4495,7 +4495,7 @@
     "weekdays": null,
     "status": "open",
     "qualifiers": {
-      "retention": "release_chinook",
+      "retention": "release-all",
       "depth_max_ft": null,
       "gear": []
     },
@@ -5234,7 +5234,7 @@
     "weekdays": null,
     "status": "open",
     "qualifiers": {
-      "retention": "release_chum",
+      "retention": "release-all",
       "depth_max_ft": null,
       "gear": []
     },
@@ -5813,7 +5813,7 @@
     "weekdays": null,
     "status": "open",
     "qualifiers": {
-      "retention": "release_chum",
+      "retention": "release-all",
       "depth_max_ft": null,
       "gear": []
     },
@@ -6113,7 +6113,7 @@
     "weekdays": null,
     "status": "open",
     "qualifiers": {
-      "retention": "release_chinook",
+      "retention": "release-all",
       "depth_max_ft": null,
       "gear": []
     },
@@ -6188,7 +6188,7 @@
     "weekdays": null,
     "status": "open",
     "qualifiers": {
-      "retention": "release_chum",
+      "retention": "release-all",
       "depth_max_ft": null,
       "gear": []
     },
@@ -6488,7 +6488,7 @@
     "weekdays": null,
     "status": "open",
     "qualifiers": {
-      "retention": "release_chinook",
+      "retention": "release-all",
       "depth_max_ft": null,
       "gear": []
     },
@@ -6563,7 +6563,7 @@
     "weekdays": null,
     "status": "open",
     "qualifiers": {
-      "retention": "release_chum",
+      "retention": "release-all",
       "depth_max_ft": null,
       "gear": []
     },
@@ -6863,7 +6863,7 @@
     "weekdays": null,
     "status": "open",
     "qualifiers": {
-      "retention": "release_chinook",
+      "retention": "release-all",
       "depth_max_ft": null,
       "gear": []
     },
@@ -6938,7 +6938,7 @@
     "weekdays": null,
     "status": "open",
     "qualifiers": {
-      "retention": "release_chum",
+      "retention": "release-all",
       "depth_max_ft": null,
       "gear": []
     },
