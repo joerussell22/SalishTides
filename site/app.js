@@ -22,6 +22,8 @@
   // read soundings, so the edge is a soft step, not a seam. Off in Layers if wanted.
   var CHART_PAINT = { "raster-opacity": ["interpolate", ["linear"], ["zoom"], 8, 0.4, 10.5, 0.85], "raster-brightness-min": 0.84, "raster-brightness-max": 0.07,
     "raster-hue-rotate": 180, "raster-saturation": -0.9, "raster-contrast": -0.15 };
+  var CHART_PAINT_LIGHT = { "raster-opacity": ["interpolate", ["linear"], ["zoom"], 8, 0.45, 10.5, 0.9], "raster-brightness-min": 0, "raster-brightness-max": 1,
+    "raster-hue-rotate": 0, "raster-saturation": -0.12, "raster-contrast": 0.04 };
   var SAT = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}";
   var markers = { currents: [], wind: [] };
   var HOUR = 3600000;
@@ -347,47 +349,255 @@
       [X - hw, Y - hh, X + hw, Y + hh].map(Math.round).join(",") + "&bboxSR=3857&imageSR=3857&size=800,400&format=jpg&f=image";
   }
 
+  // ---- theme (dark / light, remembered in localStorage with try/catch) ----
+  var THEME_KEY = "st-theme";
+  var theme = (function () {
+    try { return localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark"; } catch (e) { return "dark"; }
+  })();
+  var SUN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  var MOON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a7.5 7.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+  function applyDocTheme(mode) {
+    document.documentElement.dataset.theme = mode;
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", mode === "light" ? "#EBF0F4" : "#0F141A");
+  }
+  applyDocTheme(theme);
+
   // ---- map ----
+  // OpenFreeMap Positron (keyless, OSM vector tiles + US highway shields) serves as
+  // our single vector base; applyMapTheme() paints it in-place for dark or light mode
+  // so toggling never tears down depth bands, hotspots, places, or open cards.
   var map = new maplibregl.Map({
     container: "map",
-    style: "https://tiles.openfreemap.org/styles/dark", // keyless, free; quieted further in quietBase()
+    style: "https://tiles.openfreemap.org/styles/positron",
     center: [-122.48, 47.78],
     zoom: 9.2,
     minZoom: 6,
     maxZoom: 17,
     attributionControl: { compact: true, customAttribution: "Depth: NOAA OCS BlueTopo · Nautical chart (opt-in): NOAA ENC · Imagery: USGS · Data: NOAA CO-OPS, NDBC" }
   });
+  var themeBtn = null;
+  function syncThemeBtn() {
+    if (!themeBtn) return;
+    var light = theme === "light";
+    themeBtn.innerHTML = light ? MOON_SVG : SUN_SVG;
+    themeBtn.setAttribute("aria-label", light ? "Switch to dark map" : "Switch to light map");
+    themeBtn.setAttribute("title", light ? "Switch to dark map" : "Switch to light map");
+    themeBtn.setAttribute("aria-pressed", String(light));
+  }
+  function ThemeControl() {}
+  ThemeControl.prototype.onAdd = function () {
+    var box = document.createElement("div");
+    box.className = "maplibregl-ctrl maplibregl-ctrl-group";
+    var b = document.createElement("button");
+    b.type = "button";
+    b.id = "themeBtn";
+    b.className = "st-theme-btn";
+    b.addEventListener("click", function () { setTheme(theme === "light" ? "dark" : "light"); });
+    box.appendChild(b);
+    themeBtn = b;
+    syncThemeBtn();
+    this._el = box;
+    return box;
+  };
+  ThemeControl.prototype.onRemove = function () {
+    if (this._el && this._el.parentNode) this._el.parentNode.removeChild(this._el);
+    themeBtn = null;
+  };
   map.addControl(new maplibregl.NavigationControl({ showCompass: true }), "bottom-right");
   map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true }), "bottom-right");
+  map.addControl(new ThemeControl(), "bottom-right");
   map.addControl(new maplibregl.ScaleControl({ unit: "nautical" }), "bottom-left");
 
-  // Dark, quiet base (DESIGN.md map surface rules): app-palette water and land, and
-  // no road names, suburbs, villages or one-way arrows on top of the chart.
-  function quietBase() {
-    var set = function (id, k, v) { if (map.getLayer(id)) { try { map.setPaintProperty(id, k, v); } catch (e) { /* style changed */ } } };
-    set("background", "background-color", "#10151B");
-    set("water", "fill-color", "#0C1822");
-    ["highway_name_other", "highway_name_motorway", "road_oneway", "road_oneway_opposite", "place_other", "place_suburb", "place_village", "aeroway-taxiway", "landcover_wood"].forEach(function (id) {
-      if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", "none");
-    });
-    // Roads and rail: present but faint, so the water reads first.
-    (map.getStyle().layers || []).forEach(function (l) {
-      if (l.type === "line" && /^(highway|railway|road|aeroway)/.test(l.id)) { try { map.setPaintProperty(l.id, "line-opacity", 0.3); } catch (e) { /* skip */ } }
-    });
-        ["place_town", "place_city", "place_city_large", "water_name"].forEach(function (id) { set(id, "text-color", "#7F8B97"); set(id, "text-halo-color", "rgba(10,14,19,.85)"); });
+  // Road network & theme styling:
+  //  - Water side stays Ferrari-clean (zero water labels in either mode).
+  //  - Driving network clearly visible in both modes: interstates, US & state highways,
+  //    major arterials with US/state shields, and launch/pier access roads from zoom 12+.
+  //  - Local/service streets stay faint.
+  var HIDE_BASE = [
+    "water_name", "water_name_point_label", "water_name_line_label", "waterway_line_label",
+    "highway_major_subtle", "highway_major_casing", "highway_major_inner",
+    "highway_motorway_subtle", "highway_motorway_casing", "highway_motorway_inner",
+    "highway_motorway_bridge_casing", "highway_motorway_bridge_inner",
+    "tunnel_motorway_casing", "tunnel_motorway_inner",
+    "highway_minor", "highway_path",
+    "highway-name-path", "highway-name-minor", "highway-name-major",
+    "highway-shield-non-us", "highway-shield-us-interstate", "road_shield_us",
+    "road_oneway", "road_oneway_opposite",
+    "aeroway-taxiway", "airport", "label_other", "place_other", "place_suburb"
+  ];
+  var LINE_GEOM = ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false];
+  var roadsAdded = false;
+  function ensureRoadLayers() {
+    if (roadsAdded || !map.getSource("openmaptiles")) return;
+    roadsAdded = true;
+    HIDE_BASE.forEach(function (id) { if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", "none"); });
+    var roadBefore = map.getLayer("boundary_3") ? "boundary_3" : (map.getLayer("label_town") ? "label_town" : undefined);
+    var labelBefore = map.getLayer("label_village") ? "label_village" : (map.getLayer("label_town") ? "label_town" : undefined);
+    var add = function (spec, before) { if (!map.getLayer(spec.id)) map.addLayer(spec, before); };
+    // 1. Faint local/service spurs (parking lots, boat-ramp spurs at z13+)
+    add({ id: "st-road-service", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 13,
+      filter: ["all", LINE_GEOM, ["match", ["get", "class"], ["service", "track"], true, false]],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-width": ["interpolate", ["exponential", 1.3], ["zoom"], 13, 0.7, 16, 2.2] } }, roadBefore);
+    // 2. Access roads to launches/piers (visible from z12+, still softer than arterials)
+    add({ id: "st-road-minor", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 12,
+      filter: ["all", LINE_GEOM, ["==", ["get", "class"], "minor"]],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-width": ["interpolate", ["exponential", 1.3], ["zoom"], 12, 0.9, 14, 1.9, 17, 5] } }, roadBefore);
+    // 3. Major arterials (secondary, tertiary)
+    add({ id: "st-road-arterial-casing", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 10.5,
+      filter: ["all", LINE_GEOM, ["match", ["get", "class"], ["secondary", "tertiary"], true, false]],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-width": ["interpolate", ["exponential", 1.35], ["zoom"], 10.5, 2.2, 13, 4.2, 16, 9] } }, roadBefore);
+    add({ id: "st-road-arterial", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 9.5,
+      filter: ["all", LINE_GEOM, ["match", ["get", "class"], ["secondary", "tertiary"], true, false]],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-width": ["interpolate", ["exponential", 1.35], ["zoom"], 9.5, 0.9, 12, 2.1, 14, 3.6, 16, 7] } }, roadBefore);
+    // 4. US & state highways (trunk, primary: US 101, US 2, SR 104, SR 20, SR 3, SR 105, SR 520, SR 99)
+    add({ id: "st-road-highway-casing", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 7.5,
+      filter: ["all", LINE_GEOM, ["match", ["get", "class"], ["trunk", "primary"], true, false]],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-width": ["interpolate", ["exponential", 1.35], ["zoom"], 7.5, 2.2, 10, 3.6, 13, 6.2, 16, 12] } }, roadBefore);
+    add({ id: "st-road-highway", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 6.5,
+      filter: ["all", LINE_GEOM, ["match", ["get", "class"], ["trunk", "primary"], true, false]],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-width": ["interpolate", ["exponential", 1.35], ["zoom"], 6.5, 1.0, 9, 1.8, 12, 3.4, 14, 5.2, 16, 9.5] } }, roadBefore);
+    // 5. Interstates (motorway: I-5, I-405, I-90)
+    add({ id: "st-road-motorway-casing", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 6,
+      filter: ["all", LINE_GEOM, ["==", ["get", "class"], "motorway"]],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-width": ["interpolate", ["exponential", 1.35], ["zoom"], 6, 2.8, 9, 4.4, 12, 6.8, 15, 12] } }, roadBefore);
+    add({ id: "st-road-motorway", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 6,
+      filter: ["all", LINE_GEOM, ["==", ["get", "class"], "motorway"]],
+      layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-width": ["interpolate", ["exponential", 1.35], ["zoom"], 6, 1.5, 9, 2.6, 12, 4.4, 15, 9] } }, roadBefore);
+    // 6. Road names (major arterials/highways z12+, access roads to launches z13.5+)
+    var roadText = ["coalesce", ["get", "name_en"], ["get", "name"]];
+    add({ id: "st-road-name-access", type: "symbol", source: "openmaptiles", "source-layer": "transportation_name", minzoom: 13.5,
+      filter: ["all", LINE_GEOM, ["==", ["get", "class"], "minor"], ["has", "name"]],
+      layout: { "symbol-placement": "line", "symbol-spacing": 320, "text-field": roadText, "text-font": ["Noto Sans Regular"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 13.5, 10.5, 16, 12], "text-max-angle": 30, "text-rotation-alignment": "map" },
+      paint: { "text-halo-width": 1.4, "text-halo-blur": 0.4 } }, labelBefore);
+    add({ id: "st-road-name-major", type: "symbol", source: "openmaptiles", "source-layer": "transportation_name", minzoom: 12,
+      filter: ["all", LINE_GEOM, ["match", ["get", "class"], ["trunk", "primary", "secondary", "tertiary"], true, false], ["has", "name"]],
+      layout: { "symbol-placement": "line", "symbol-spacing": 300, "text-field": roadText, "text-font": ["Noto Sans Bold"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 12, 11, 14, 12.5], "text-max-angle": 30, "text-rotation-alignment": "map" },
+      paint: { "text-halo-width": 1.6, "text-halo-blur": 0.4 } }, labelBefore);
+    // 7. Highway shields (US Interstate, US Highway, WA State Route, BC Highway)
+    var clamp3 = ["min", ["max", ["coalesce", ["get", "ref_length"], 1], 1], 3];
+    var clamp6 = ["min", ["max", ["coalesce", ["get", "ref_length"], 1], 1], 6];
+    add({ id: "st-shield-other", type: "symbol", source: "openmaptiles", "source-layer": "transportation_name", minzoom: 9,
+      filter: ["all", LINE_GEOM, ["has", "ref"], ["<=", ["get", "ref_length"], 6],
+        ["match", ["get", "class"], ["motorway", "trunk", "primary"], true, false],
+        ["match", ["get", "network"], ["us-interstate", "us-highway", "us-state"], false, true]],
+      layout: { "icon-image": ["concat", "road_", clamp6], "icon-rotation-alignment": "viewport", "icon-size": 1.05,
+        "symbol-placement": "line", "symbol-spacing": 280, "text-field": ["to-string", ["get", "ref"]],
+        "text-font": ["Noto Sans Bold"], "text-rotation-alignment": "viewport", "text-size": 10 },
+      paint: { "text-color": "#16202A" } }, labelBefore);
+    add({ id: "st-shield-us", type: "symbol", source: "openmaptiles", "source-layer": "transportation_name", minzoom: 8,
+      filter: ["all", LINE_GEOM, ["has", "ref"], ["<=", ["get", "ref_length"], 6],
+        ["match", ["get", "network"], ["us-highway", "us-state"], true, false]],
+      layout: { "icon-image": ["case", ["==", ["get", "network"], "us-highway"], ["concat", "us-highway_", clamp3], ["concat", "us-state_", clamp6]],
+        "icon-rotation-alignment": "viewport", "icon-size": ["interpolate", ["linear"], ["zoom"], 8, 0.95, 12, 1.15],
+        "symbol-placement": "line", "symbol-spacing": 240, "text-field": ["to-string", ["get", "ref"]],
+        "text-font": ["Noto Sans Bold"], "text-rotation-alignment": "viewport",
+        "text-size": ["interpolate", ["linear"], ["zoom"], 8, 9.5, 12, 10.5] },
+      paint: { "text-color": "#16202A" } }, labelBefore);
+    add({ id: "st-shield-interstate", type: "symbol", source: "openmaptiles", "source-layer": "transportation_name", minzoom: 7,
+      filter: ["all", LINE_GEOM, ["has", "ref"], ["<=", ["get", "ref_length"], 6], ["==", ["get", "network"], "us-interstate"]],
+      layout: { "icon-image": ["concat", "us-interstate_", clamp3], "icon-rotation-alignment": "viewport",
+        "icon-size": ["interpolate", ["linear"], ["zoom"], 7, 1.0, 12, 1.2],
+        "symbol-placement": "line", "symbol-spacing": 240, "text-field": ["to-string", ["get", "ref"]],
+        "text-font": ["Noto Sans Bold"], "text-rotation-alignment": "viewport",
+        "text-size": ["interpolate", ["linear"], ["zoom"], 7, 10, 12, 11], "text-offset": [0, 0.12] },
+      paint: { "text-color": "#16202A" } }, labelBefore);
   }
-  // The dark style's wood fill points at a sprite pattern it doesn't ship: give it a blank one.
+
+  function applyMapTheme(mode) {
+    if (!map.getStyle()) return;
+    ensureRoadLayers();
+    var L = mode === "light";
+    var set = function (id, k, v) { if (map.getLayer(id)) { try { map.setPaintProperty(id, k, v); } catch (e) { /* skip */ } } };
+    // Land, parks, water, buildings, rail, boundaries
+    set("background", "background-color", L ? "#EFF1ED" : "#10151B");
+    set("park", "fill-color", L ? "#E2EAE0" : "#131C1A");
+    set("landcover_wood", "fill-color", L ? "#DCE6D9" : "#121A19");
+    set("landcover_wood", "fill-opacity", L ? 0.55 : 0.45);
+    set("landuse_residential", "fill-color", L ? "#E7EAE6" : "#141B22");
+    set("landuse_residential", "fill-opacity", L ? 0.65 : 0.5);
+    set("landcover_ice_shelf", "fill-color", L ? "#F4F7F9" : "#161E26");
+    set("landcover_glacier", "fill-color", L ? "#F4F7F9" : "#18212A");
+    set("water", "fill-color", L ? "#C6DCE9" : "#0C1822");
+    set("waterway", "line-color", L ? "#B6D1E2" : "#112332");
+    set("building", "fill-color", L ? "#E2E5E0" : "#161E26");
+    set("building", "fill-outline-color", L ? "#D3D8D2" : "#1E2833");
+    set("aeroway-area", "fill-color", L ? "#E5E8EC" : "#141C24");
+    set("aeroway-runway-casing", "line-color", L ? "#C8CFD6" : "#222D38");
+    set("aeroway-runway", "line-color", L ? "#F4F6F8" : "#1B242E");
+    set("road_area_pier", "fill-color", L ? "#DFE4E0" : "#1B242E");
+    set("road_pier", "line-color", L ? "#AEB8C2" : "#32404E");
+    ["railway", "railway_transit", "railway_service"].forEach(function (id) { set(id, "line-color", L ? "#C8D0D8" : "#232E3A"); set(id, "line-opacity", 0.55); });
+    ["railway_dashline", "railway_transit_dashline", "railway_service_dashline"].forEach(function (id) { set(id, "line-color", L ? "#EFF1ED" : "#10151B"); set(id, "line-opacity", 0.55); });
+    ["boundary_3", "boundary_2", "boundary_disputed"].forEach(function (id) { set(id, "line-color", L ? "#9EAAB5" : "#2D3B48"); });
+    // Driving road network (highways/arterials clear; local streets stay faint)
+    set("st-road-service", "line-color", L ? "#D8DFE5" : "#1F2A35");
+    set("st-road-service", "line-opacity", L ? 0.45 : 0.42);
+    set("st-road-minor", "line-color", L ? "#CBD4DC" : "#283644");
+    set("st-road-minor", "line-opacity", L ? 0.68 : 0.62);
+    set("st-road-arterial-casing", "line-color", L ? "#B6C1CC" : "#0A1016");
+    set("st-road-arterial", "line-color", L ? "#FFFFFF" : "#4E6174");
+    set("st-road-highway-casing", "line-color", L ? "#A2A89C" : "#090E14");
+    set("st-road-highway", "line-color", L ? "#F8E3AE" : "#738B9F");
+    set("st-road-motorway-casing", "line-color", L ? "#B88438" : "#080D12");
+    set("st-road-motorway", "line-color", L ? "#F2BE63" : "#95ACC2");
+    // Road names & highway shields
+    set("st-road-name-access", "text-color", L ? "#4C5C6B" : "#8FA0B0");
+    set("st-road-name-access", "text-halo-color", L ? "rgba(248,250,252,.92)" : "rgba(12,18,24,.9)");
+    set("st-road-name-major", "text-color", L ? "#314150" : "#B8C7D6");
+    set("st-road-name-major", "text-halo-color", L ? "rgba(248,250,252,.95)" : "rgba(12,18,24,.92)");
+    ["st-shield-interstate", "st-shield-us", "st-shield-other"].forEach(function (id) {
+      set(id, "icon-opacity", L ? 0.98 : 0.9);
+      set(id, "text-color", "#16202A");
+    });
+    // Place labels (land only; water labels stay hidden)
+    ["label_village", "label_town", "label_city", "label_city_capital", "label_state", "label_country_1", "label_country_2", "label_country_3"].forEach(function (id) {
+      set(id, "text-color", L ? "#243442" : "#9AA8B6");
+      set(id, "text-halo-color", L ? "rgba(248,250,252,.92)" : "rgba(10,14,19,.9)");
+      set(id, "text-halo-width", 1.5);
+      set(id, "icon-opacity", L ? 0.45 : 0.25);
+    });
+    // NOAA nautical chart raster (dark inverted vs natural day chart)
+    if (map.getLayer("chart")) {
+      var cp = L ? CHART_PAINT_LIGHT : CHART_PAINT;
+      Object.keys(cp).forEach(function (k) { set("chart", k, cp[k]); });
+    }
+  }
+
+  function setTheme(mode) {
+    mode = mode === "light" ? "light" : "dark";
+    theme = mode;
+    try { localStorage.setItem(THEME_KEY, mode); } catch (e) { /* private mode */ }
+    applyDocTheme(mode);
+    syncThemeBtn();
+    applyMapTheme(mode);
+    try { window.dispatchEvent(new CustomEvent("salish:theme", { detail: { theme: mode } })); } catch (e) { /* old browser */ }
+  }
+  window.SalishTheme = { get: function () { return theme; }, set: setTheme, toggle: function () { setTheme(theme === "light" ? "dark" : "light"); } };
+
+  // Fallback for any missing sprite symbol so MapLibre logs zero console warnings.
   map.on("styleimagemissing", function (e) {
     if (e && e.id && !map.hasImage(e.id)) map.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) });
   });
+  map.once("styledata", function () { applyMapTheme(theme); });
   map.on("load", function () {
-    quietBase();
+    applyMapTheme(theme);
     map.addSource("sat", { type: "raster", tiles: [SAT], tileSize: 256, maxzoom: 16, attribution: "USGS The National Map" });
     map.addLayer({ id: "sat", type: "raster", source: "sat", layout: { visibility: "none" } });
     map.addSource("chart", { type: "raster", tiles: [CHART], tileSize: 512, attribution: "NOAA Office of Coast Survey" });
     // Nautical chart is opt-in (Joe, Dec 23 2026): off at first load, Layers > "Nautical chart (NOAA)".
     var chartBox = document.querySelector('input[data-layer="chart"]');
-    map.addLayer({ id: "chart", type: "raster", source: "chart", paint: CHART_PAINT, layout: { visibility: chartBox && chartBox.checked ? "visible" : "none" } });
+    map.addLayer({ id: "chart", type: "raster", source: "chart", paint: theme === "light" ? CHART_PAINT_LIGHT : CHART_PAINT, layout: { visibility: chartBox && chartBox.checked ? "visible" : "none" } });
     if (window.SalishDepth) window.SalishDepth.add(map); // depth.js: depth bands + 30 ft contours
   });
 

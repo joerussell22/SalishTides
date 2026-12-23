@@ -96,13 +96,28 @@
     map.on("mouseenter", id, function () { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", id, function () { map.getCanvas().style.cursor = ""; });
   }
+  function isLight() { return document.documentElement.dataset.theme === "light"; }
+  function applyTheme() {
+    var map = window.SalishMap;
+    if (!map) return;
+    var ink = isLight() ? "#1E3548" : "#E8EDF2";
+    if (map.getLayer("sh-edge")) {
+      map.setPaintProperty("sh-edge", "line-color", ["match", ["get", "_state"], "closed", "#C95C54", ink]);
+      map.setPaintProperty("sh-edge", "line-opacity", ["match", ["get", "_state"], "closed", 0.7, isLight() ? 0.45 : 0.3]);
+    }
+    if (map.getLayer("ma-line")) {
+      map.setPaintProperty("ma-line", "line-color", ink);
+      map.setPaintProperty("ma-line", "line-opacity", isLight() ? 0.55 : 0.45);
+    }
+  }
   function addShell(map) {
     if (!shell || map.getSource("shellfish")) return;
+    var ink = isLight() ? "#1E3548" : "#E8EDF2";
     map.addSource("shellfish", { type: "geojson", data: shell, attribution: "Shellfish: WA DOH" });
     map.addLayer({ id: "sh-fill", type: "fill", source: "shellfish", filter: ["==", ["get", "_state"], "closed"], layout: { visibility: "none" },
       paint: { "fill-color": "#C95C54", "fill-opacity": 0.28 } });
     map.addLayer({ id: "sh-edge", type: "line", source: "shellfish", layout: { visibility: "none" },
-      paint: { "line-color": ["match", ["get", "_state"], "closed", "#C95C54", "#E8EDF2"], "line-opacity": ["match", ["get", "_state"], "closed", 0.6, 0.3], "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.5, 13, 1.2] } });
+      paint: { "line-color": ["match", ["get", "_state"], "closed", "#C95C54", ink], "line-opacity": ["match", ["get", "_state"], "closed", isLight() ? 0.7 : 0.6, isLight() ? 0.45 : 0.3], "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.5, 13, 1.2] } });
     map.addLayer({ id: "sh-hit", type: "fill", source: "shellfish", layout: { visibility: "none" }, paint: { "fill-color": "#000", "fill-opacity": 0.01 } });
     tap("sh-hit");
   }
@@ -110,7 +125,7 @@
     if (!marine || map.getSource("marine-areas")) return;
     map.addSource("marine-areas", { type: "geojson", data: marine, attribution: "Marine areas: WDFW" });
     map.addLayer({ id: "ma-line", type: "line", source: "marine-areas", layout: { visibility: "none", "line-join": "round" },
-      paint: { "line-color": "#E8EDF2", "line-opacity": 0.45, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 0.6, 12, 1.2], "line-dasharray": [2, 2] } });
+      paint: { "line-color": isLight() ? "#1E3548" : "#E8EDF2", "line-opacity": isLight() ? 0.55 : 0.45, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 0.6, 12, 1.2], "line-dasharray": [2, 2] } });
     map.addLayer({ id: "ma-hit", type: "fill", source: "marine-areas", layout: { visibility: "none" }, paint: { "fill-color": "#000", "fill-opacity": 0.01 } });
     tap("ma-hit");
   }
@@ -210,6 +225,7 @@
     apply();
   }
   if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
+  window.addEventListener("salish:theme", applyTheme);
 
   window.SalishOverlays = { setShellfish: setShellfish, setMarine: setMarine };
 })();

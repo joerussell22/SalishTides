@@ -100,4 +100,5 @@ python3 scripts/check_repo.py
    - Every Marine Area in `site/data/marine_areas.geojson` and `data/marine_areas.csv` has a matching `ma:<area>` unit with matching official name.
    - Every file in `data/waters/*.json` has a matching `water:<id>` unit with matching `water_type`.
    - Every `kind == "pier"` row in `data/places.csv` is mapped to a `pier:` unit.
+   - Every rule row `unit` id in `data/rules/*.json` and `data/rules/**/*.json` exists in `units.json`.
 7. Coordinate bounds and boundary honesty (`sub_area`/`mpa` without polygon geometry must supply `boundary.text` and `boundary.text_source`).
