@@ -1,0 +1,624 @@
+{
+  "spot_id": "midchannel-bank",
+  "name": "Midchannel Bank (Port Townsend)",
+  "local_aliases": [
+    "Midchannel Bank",
+    "Mid Channel Bank",
+    "Mid-Channel",
+    "Midchannel",
+    "Port Townsend bank"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "9",
+  "marine_area_source": "WDFW Marine_Areas layer 3 point query 2026-12-23",
+  "border_alert": {
+    "text": "The west end of the bank is near the Partridge Point - Point Wilson line between Marine Areas 9 and 6. Past it you are in Area 6, with different rules.",
+    "line": [
+      [
+        -122.769542,
+        48.223944
+      ],
+      [
+        -122.754768,
+        48.144346
+      ]
+    ],
+    "areas": [
+      "9",
+      "6"
+    ],
+    "distance_nm": 0.9,
+    "src": [
+      1,
+      2
+    ]
+  },
+  "lat": 48.125,
+  "lon": -122.711,
+  "coord_source": {
+    "method": "bluetopo_depth",
+    "detail": "Between the guide's two published troll points, on the bank (BlueTopo).",
+    "uncertainty_nm": 0.2
+  },
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -122.76014,
+          48.15728
+        ],
+        [
+          -122.76021,
+          48.14318
+        ],
+        [
+          -122.7587,
+          48.14361
+        ],
+        [
+          -122.75934,
+          48.14447
+        ],
+        [
+          -122.75805,
+          48.14461
+        ],
+        [
+          -122.75805,
+          48.14389
+        ],
+        [
+          -122.75504,
+          48.14432
+        ],
+        [
+          -122.75632,
+          48.14533
+        ],
+        [
+          -122.75546,
+          48.14533
+        ],
+        [
+          -122.75353,
+          48.14417
+        ],
+        [
+          -122.75397,
+          48.14374
+        ],
+        [
+          -122.75375,
+          48.14302
+        ],
+        [
+          -122.7572,
+          48.14144
+        ],
+        [
+          -122.76022,
+          48.139
+        ],
+        [
+          -122.76027,
+          48.12849
+        ],
+        [
+          -122.75663,
+          48.12575
+        ],
+        [
+          -122.75384,
+          48.12431
+        ],
+        [
+          -122.75298,
+          48.12445
+        ],
+        [
+          -122.75234,
+          48.12315
+        ],
+        [
+          -122.75148,
+          48.12286
+        ],
+        [
+          -122.75042,
+          48.12142
+        ],
+        [
+          -122.74977,
+          48.12127
+        ],
+        [
+          -122.74785,
+          48.11882
+        ],
+        [
+          -122.74807,
+          48.11853
+        ],
+        [
+          -122.74871,
+          48.11882
+        ],
+        [
+          -122.74893,
+          48.11681
+        ],
+        [
+          -122.74937,
+          48.11652
+        ],
+        [
+          -122.75151,
+          48.1171
+        ],
+        [
+          -122.75238,
+          48.11552
+        ],
+        [
+          -122.75259,
+          48.11639
+        ],
+        [
+          -122.75302,
+          48.11639
+        ],
+        [
+          -122.75431,
+          48.11567
+        ],
+        [
+          -122.75432,
+          48.11524
+        ],
+        [
+          -122.75539,
+          48.11553
+        ],
+        [
+          -122.76035,
+          48.11295
+        ],
+        [
+          -122.7604,
+          48.10028
+        ],
+        [
+          -122.70947,
+          48.10016
+        ],
+        [
+          -122.70732,
+          48.10102
+        ],
+        [
+          -122.70194,
+          48.10201
+        ],
+        [
+          -122.7,
+          48.10287
+        ],
+        [
+          -122.69871,
+          48.10273
+        ],
+        [
+          -122.69764,
+          48.10315
+        ],
+        [
+          -122.69635,
+          48.10315
+        ],
+        [
+          -122.69656,
+          48.10373
+        ],
+        [
+          -122.69527,
+          48.10358
+        ],
+        [
+          -122.69398,
+          48.10401
+        ],
+        [
+          -122.68732,
+          48.10241
+        ],
+        [
+          -122.68668,
+          48.1014
+        ],
+        [
+          -122.6882,
+          48.10011
+        ],
+        [
+          -122.68239,
+          48.10009
+        ],
+        [
+          -122.68282,
+          48.10139
+        ],
+        [
+          -122.68238,
+          48.10239
+        ],
+        [
+          -122.68302,
+          48.10398
+        ],
+        [
+          -122.68216,
+          48.10369
+        ],
+        [
+          -122.68152,
+          48.10196
+        ],
+        [
+          -122.68066,
+          48.10196
+        ],
+        [
+          -122.6798,
+          48.10253
+        ],
+        [
+          -122.68066,
+          48.10282
+        ],
+        [
+          -122.68065,
+          48.10455
+        ],
+        [
+          -122.6815,
+          48.10513
+        ],
+        [
+          -122.68301,
+          48.10499
+        ],
+        [
+          -122.68321,
+          48.10729
+        ],
+        [
+          -122.68364,
+          48.10744
+        ],
+        [
+          -122.68427,
+          48.11017
+        ],
+        [
+          -122.68747,
+          48.11407
+        ],
+        [
+          -122.68961,
+          48.11479
+        ],
+        [
+          -122.69711,
+          48.11971
+        ],
+        [
+          -122.69882,
+          48.12029
+        ],
+        [
+          -122.69925,
+          48.12086
+        ],
+        [
+          -122.6999,
+          48.12087
+        ],
+        [
+          -122.70032,
+          48.12144
+        ],
+        [
+          -122.70268,
+          48.12203
+        ],
+        [
+          -122.71104,
+          48.12651
+        ],
+        [
+          -122.71233,
+          48.12766
+        ],
+        [
+          -122.71383,
+          48.1281
+        ],
+        [
+          -122.71983,
+          48.13272
+        ],
+        [
+          -122.72412,
+          48.13489
+        ],
+        [
+          -122.72668,
+          48.13706
+        ],
+        [
+          -122.73012,
+          48.13865
+        ],
+        [
+          -122.72968,
+          48.1398
+        ],
+        [
+          -122.73118,
+          48.14023
+        ],
+        [
+          -122.73225,
+          48.14153
+        ],
+        [
+          -122.73376,
+          48.14182
+        ],
+        [
+          -122.73333,
+          48.14211
+        ],
+        [
+          -122.73354,
+          48.14254
+        ],
+        [
+          -122.73526,
+          48.14226
+        ],
+        [
+          -122.73955,
+          48.14414
+        ],
+        [
+          -122.7417,
+          48.14443
+        ],
+        [
+          -122.74106,
+          48.14357
+        ],
+        [
+          -122.74192,
+          48.14328
+        ],
+        [
+          -122.74236,
+          48.14141
+        ],
+        [
+          -122.74024,
+          48.13651
+        ],
+        [
+          -122.74024,
+          48.13579
+        ],
+        [
+          -122.74153,
+          48.13522
+        ],
+        [
+          -122.74347,
+          48.1358
+        ],
+        [
+          -122.74775,
+          48.13826
+        ],
+        [
+          -122.75054,
+          48.141
+        ],
+        [
+          -122.7529,
+          48.14143
+        ],
+        [
+          -122.75182,
+          48.14359
+        ],
+        [
+          -122.75159,
+          48.14604
+        ],
+        [
+          -122.75223,
+          48.14633
+        ],
+        [
+          -122.75415,
+          48.15007
+        ],
+        [
+          -122.75843,
+          48.15397
+        ],
+        [
+          -122.75907,
+          48.15627
+        ],
+        [
+          -122.76014,
+          48.15728
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "BlueTopo 16 m grid: water 0-120 ft below MLLW connected to the bank, clipped to 48.10-48.16 N, 122.76-122.67 W. 18.9 km².",
+  "structure_type": "bank",
+  "summary": "A broad, gentle sand-and-gravel bank north of Marrowstone Island toward Point Wilson. Sand lance (candlefish) live in the gravel, which brings summer Chinook in to feed.",
+  "summary_src": [
+    5,
+    6
+  ],
+  "prime_depth_band_ft_mllw": [
+    85,
+    120
+  ],
+  "depth_source": "Guide: troll the 85-120 ft line. BlueTopo: 78-87 ft at the guide's two points; NOAA ENC depth area 60-300 ft (cells US5SEAMG/MH).",
+  "bottom_composition": "sand and gravel (guide)",
+  "bottom_source": "Riptidefish guide article; no ENC seabed sample read here",
+  "ebb_plan": {
+    "text": "The bank is fished on the outgoing tide, trolling with the tide. Early in the ebb fish the east end near Marrowstone; drop back west as the flow builds; in the last hour go as far west as the guide's west point. Keep gear within about 10 ft of the bottom.",
+    "src": [
+      4,
+      5
+    ]
+  },
+  "flood_plan": null,
+  "slack_plan": {
+    "text": "Prime time is about 90 minutes before low tide, when the current is slow enough to troll up and down the bar.",
+    "src": [
+      4
+    ]
+  },
+  "prime_tide_phase": "ebb",
+  "combo_hop_spot_ids": [],
+  "species_calendar": [
+    {
+      "species": "chinook",
+      "months": [
+        7,
+        8
+      ],
+      "run": "chinook-summer-kings",
+      "note": "Months marked on the guide's map.",
+      "src": [
+        4,
+        5
+      ]
+    }
+  ],
+  "rigs": [
+    "downrigger-trolling",
+    "flasher-hoochie-leader"
+  ],
+  "rig_notes": {
+    "text": "A sand-lance-sized spoon behind an 11 in flasher, run just off the clean bottom.",
+    "src": [
+      5
+    ]
+  },
+  "vessel_class": "small_boat",
+  "chop_trigger": null,
+  "hazards": [],
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Guide coordinates checked against BlueTopo (both on the bank, 78-87 ft). Area line from WDFW polygons.",
+  "sub_holes": [
+    {
+      "spot_id": "midchannel-ebb-start",
+      "parent_complex_id": "midchannel-bank",
+      "kind": "hole",
+      "name": "Midchannel Bank, east end (early ebb)",
+      "local_aliases": [
+        "Midchannel east end"
+      ],
+      "lat": 48.112783,
+      "lon": -122.687767,
+      "coord_source": {
+        "method": "guide_coordinate_checked",
+        "detail": "48°06.767'N 122°41.266'W from the guide's map; BlueTopo 78 ft.",
+        "uncertainty_nm": 0.1
+      },
+      "approx_radius_nm": 0.3,
+      "prime_tide_phase": "ebb",
+      "summary": "Start here on the first part of the outgoing tide, then move west as the flow increases.",
+      "summary_src": [
+        4
+      ],
+      "verification_status": "cited_local_guide"
+    },
+    {
+      "spot_id": "midchannel-last-hour",
+      "parent_complex_id": "midchannel-bank",
+      "kind": "hole",
+      "name": "Midchannel Bank, west end (last hour of ebb)",
+      "local_aliases": [
+        "Midchannel west end"
+      ],
+      "lat": 48.137117,
+      "lon": -122.734633,
+      "coord_source": {
+        "method": "guide_coordinate_checked",
+        "detail": "48°08.227'N 122°44.078'W from the guide's map; BlueTopo 82 ft.",
+        "uncertainty_nm": 0.1
+      },
+      "approx_radius_nm": 0.3,
+      "prime_tide_phase": "ebb",
+      "summary": "How far west the guide drops back in the last hour of the outgoing tide.",
+      "summary_src": [
+        4
+      ],
+      "verification_status": "cited_local_guide"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WAC 220-311-010, Marine area codes (Washington Administrative Code)",
+      "url": "https://lawfilesext.leg.wa.gov/Law/WACArchive/2024/pdf/WAC%20220%20-311%20%20CHAPTER/WAC%20220%20-311%20-010.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW Recreational Marine Fishing Areas (Marine_Areas MapServer, layer 3)",
+      "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/Marine_Areas/MapServer/3",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "NOAA OCS BlueTopo bathymetry (16 m grid, feet below MLLW, SalishTides build)",
+      "url": "https://www.nauticalcharts.noaa.gov/data/bluetopo.html",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "John's Sporting Goods fishing map: Mid Channel Bank Chinook",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2015/03/Map_Mid_Channel_Color.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Riptidefish: Mid Channel Bank Chinook salmon fishing (May 2018)",
+      "url": "https://riptidefish.com/mid-channel-bank-chinook-salmon-fishing/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "John's Sporting Goods newsletter, July 2017",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2017/07/2017-July-Newsletter.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

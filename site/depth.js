@@ -52,6 +52,9 @@
     map.addLayer({ id: "contours", type: "line", source: SRC, "source-layer": "contours", minzoom: 10, filter: ["<=", ["get", "depth_ft"], 300],
       paint: { "line-color": "#3d6f96", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.4, 14, 1.2], "line-opacity": 0.7 } }, before);
     apply();
+    // Opt-in layer: start from the Layers checkbox (off by default), so picking fish changes nothing on the map until it is on.
+    var box = document.querySelector('input[data-layer="bands"]');
+    if (box) state.visible = box.checked;
     setVisible(state.visible);
   }
 

@@ -42,6 +42,10 @@ jobs:
         run: python3 scripts/fetch_creel.py
       - name: Build places (launches, piers, beaches)
         run: python3 scripts/build_places.py
+      - name: Build launch details (status, facts, photos; drops unsourced fields, never blocks)
+        run: python3 scripts/build_launch_details.py
+      - name: Build hotspots and named holes (drops items that fail checks, never blocks)
+        run: python3 scripts/build_hotspots.py || true
       - name: Build species guides (drops unsourced items, never blocks)
         run: python3 scripts/build_species.py
       - name: Build rigs and knots (drops items that fail checks, never blocks)

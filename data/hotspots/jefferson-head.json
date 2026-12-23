@@ -1,0 +1,137 @@
+{
+  "spot_id": "jefferson-head",
+  "name": "Jefferson Head (Jeff Head) & President Point",
+  "local_aliases": [
+    "Jeff Head",
+    "Jefferson Head",
+    "Point Jefferson",
+    "President Point",
+    "Presidents Head",
+    "Jeff"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "10",
+  "marine_area_source": "WDFW Marine_Areas layer 3 point query 2026-12-23",
+  "border_alert": null,
+  "lat": 47.7448,
+  "lon": -122.4677,
+  "coord_source": {
+    "method": "guide_coordinate_checked",
+    "detail": "47°44.689'N 122°28.063'W from the guide's map (low-slack lane); BlueTopo 96 ft. NOAA current station PUG1509 is at nearly the same spot.",
+    "uncertainty_nm": 0.1
+  },
+  "footprint": null,
+  "approx_radius_nm": 0.6,
+  "structure_type": "shelf",
+  "summary": "A curving shelf from President Point south around Point Jefferson into Port Madison, 60-150 ft deep, with a 'thumb' reaching east toward the shipping channel before the drop to 300-800 ft.",
+  "summary_src": [
+    2,
+    3,
+    4
+  ],
+  "prime_depth_band_ft_mllw": [
+    90,
+    120
+  ],
+  "depth_source": "Guide: 90-120 ft, out to the 150 ft line if bait is off the bar. BlueTopo: 56-150 ft on the shelf, 300-800 ft east of it.",
+  "bottom_composition": null,
+  "bottom_source": null,
+  "ebb_plan": {
+    "text": "The guide's first choice. Troll the semicircular contour all the way out to the tip of the thumb toward the shipping channel. In the newsletter version: start at Jeff Head, troll southwest into Port Madison about half a mile, turn and troll back.",
+    "src": [
+      3,
+      4
+    ]
+  },
+  "flood_plan": {
+    "text": "Reverse it: just after low slack start close to shore north of President Point, and move out toward the shipping channel later in the tide.",
+    "src": [
+      3
+    ]
+  },
+  "slack_plan": {
+    "text": "At high slack troll the easterly (Indianola) part of the bar, moving north and west around the horseshoe as the tide turns. Low slack is prime time on the far east edge near the shipping channel.",
+    "src": [
+      3
+    ]
+  },
+  "prime_tide_phase": "ebb",
+  "combo_hop_spot_ids": [],
+  "species_calendar": [
+    {
+      "species": "chinook",
+      "months": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "run": null,
+      "note": "Sep-Nov on the guide's map; the August newsletter calls it the go-to Area 10 spot.",
+      "src": [
+        3,
+        4
+      ]
+    },
+    {
+      "species": "coho",
+      "months": [
+        8,
+        9
+      ],
+      "run": "coho-ocean",
+      "note": "Chinook and coho area.",
+      "src": [
+        4
+      ]
+    }
+  ],
+  "rigs": [
+    "downrigger-trolling",
+    "flasher-hoochie-leader"
+  ],
+  "rig_notes": {
+    "text": "Red-racer style flasher with a coho-size spoon or a 3.5 in spoon; go bigger if sand lance and herring are there.",
+    "src": [
+      4
+    ]
+  },
+  "vessel_class": "small_boat",
+  "chop_trigger": null,
+  "hazards": [
+    {
+      "text": "Shipping channel just east of the bar's tip.",
+      "src": [
+        3
+      ]
+    }
+  ],
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Guide coordinate and shelf checked on BlueTopo. Tactics: John's Sporting Goods map and August 2017 newsletter.",
+  "sub_holes": [],
+  "sources": [
+    {
+      "n": 2,
+      "title": "NOAA OCS BlueTopo bathymetry (16 m grid, feet below MLLW, SalishTides build)",
+      "url": "https://www.nauticalcharts.noaa.gov/data/bluetopo.html",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "John's Sporting Goods fishing map: Jefferson Head Salmon",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2015/03/Map_Jeff_Head.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "John's Sporting Goods newsletter, August 2017 (Kingston, Jeff Head, Point Wells)",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2017/07/2017-August-Newsletter.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

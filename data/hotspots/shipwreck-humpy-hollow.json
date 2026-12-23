@@ -1,0 +1,250 @@
+{
+  "spot_id": "shipwreck-humpy-hollow",
+  "name": "The Shipwreck & Humpy Hollow",
+  "local_aliases": [
+    "Shipwreck",
+    "The Shipwreck",
+    "Ship Wreck",
+    "Humpy Hollow",
+    "Humpy Holler",
+    "Mukilteo to the Shipwreck",
+    "Mukilteo pinks"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "8-2",
+  "marine_area_source": "WDFW Marine_Areas layer 3: water just north of the line is 8-2, south of it is 9 (point queries 2026-12-23)",
+  "border_alert": {
+    "text": "The Marine Area 8-2 / 9 line comes ashore right at the Shipwreck. WAC 220-311-010 draws it from the south tip of Possession Point 110° true to a shipwreck on the mainland shore. North of the line (toward Mukilteo) is 8-2; south of it (toward Picnic Point) is 9. Seasons and limits often differ, so know which side you are trolling.",
+    "line": [
+      [
+        -122.378766,
+        47.905496
+      ],
+      [
+        -122.328544,
+        47.893062
+      ]
+    ],
+    "areas": [
+      "8-2",
+      "9"
+    ],
+    "distance_nm": 0.0,
+    "src": [
+      1,
+      2
+    ]
+  },
+  "lat": 47.893062,
+  "lon": -122.328544,
+  "coord_source": {
+    "method": "wdfw_boundary_vertex",
+    "detail": "Mainland end of the WDFW Marine Area 8-2 / 9 boundary, which WAC 220-311-010 defines as 'a shipwreck on the opposite shore'. The wreck itself is not charted on the NOAA ENC.",
+    "uncertainty_nm": 0.05
+  },
+  "footprint": null,
+  "footprint_source": null,
+  "approx_radius_nm": null,
+  "structure_type": "drop_off",
+  "summary": "A steep mainland wall, not a bench. From the beach the bottom falls to 300-600 ft within about a quarter mile, so the 90-120 ft strip is only a boat length or two wide. Pinks bound for the Snohomish cross Possession Bar and school up in the open water between the Shipwreck and Mukilteo: that stretch is Humpy Hollow.",
+  "summary_src": [
+    3,
+    4,
+    5,
+    6
+  ],
+  "prime_depth_band_ft_mllw": [
+    200,
+    600
+  ],
+  "depth_source": "BlueTopo profiles at 47.895-47.942 N: beach to 300-600 ft within 0.2-0.4 nm; NOAA ENC US5SEAJL depth area 300-600 ft (91-183 m) at 47.915 N 122.335 W, 60-120 ft (18-37 m) only right off the beach at 47.895 N.",
+  "fish_depth_note": "Pinks here are suspended, not on the bottom. The guide sets gear 20-30 ft down at daylight, about 60 ft by 8:30, 60-90 ft by 9, and as deep as 120 ft by late morning. The Humpy Hollow map says 30-60 ft, and 60-90 ft after 10 AM.",
+  "fish_depth_src": [
+    5,
+    6
+  ],
+  "bottom_composition": null,
+  "bottom_source": "No seabed sample charted in the ENC here.",
+  "flood_plan": {
+    "text": "No tide side is required for pinks. Troll with the tide, and note which way you were going when you hooked up; one direction usually fishes better on a given tide.",
+    "src": [
+      5
+    ]
+  },
+  "ebb_plan": {
+    "text": "Same as the flood: troll with the tide and keep going back over the school.",
+    "src": [
+      5
+    ]
+  },
+  "slack_plan": null,
+  "prime_tide_phase": "either",
+  "combo_hop_spot_ids": [
+    "possession-point",
+    "possession-bait-box-hole"
+  ],
+  "combo_note": "The tip of Possession Point is 2.1 nm across Possession Sound (straight line, WDFW line end points).",
+  "species_calendar": [
+    {
+      "species": "pink",
+      "months": [
+        8,
+        9
+      ],
+      "run": "pink-saltwater",
+      "note": "Odd years only. The guide targets the Shipwreck after about August 10.",
+      "src": [
+        5,
+        6
+      ]
+    }
+  ],
+  "rigs": [
+    "flasher-hoochie-leader",
+    "downrigger-trolling",
+    "pink-beach-rig"
+  ],
+  "rig_notes": {
+    "text": "Plain white flasher (no reflective tape) with a small pink mini squid on a 14-16 in leader, 2/0 red octopus hook; troll slowly (about 1.5 mph). From shore: a pink lure cast and retrieved, kept off the bottom.",
+    "src": [
+      5,
+      6
+    ]
+  },
+  "extra_launches": [
+    {
+      "name": "Mukilteo Lighthouse Park boat ramp",
+      "lat": 47.94875,
+      "lon": -122.30626,
+      "note": "Coordinate is Mukilteo Light (NOAA ENC landmark); the city ramp is in the same park.",
+      "src": [
+        3,
+        8
+      ]
+    }
+  ],
+  "shore_access": {
+    "text": "Mukilteo's waterfront park is a classic place to cast for pinks from shore, with plenty of parking.",
+    "src": [
+      5
+    ]
+  },
+  "vessel_class": "small_boat",
+  "chop_trigger": null,
+  "hazards": [
+    {
+      "text": "Mukilteo-Clinton ferry route crosses just north of Humpy Hollow.",
+      "src": [
+        6
+      ]
+    },
+    {
+      "text": "Puget Sound regulated navigation area (33 CFR 165.1301/1303) covers this water; see the Coast Pilot.",
+      "src": [
+        3
+      ]
+    },
+    {
+      "text": "Boats crowd the beach in a pink year; the guide suggests the shipping lanes if you want to avoid the traffic close to shore.",
+      "src": [
+        6
+      ]
+    }
+  ],
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Line and landmark: WAC text and WDFW polygon vertices agree (bearing between the two vertices computes to 110° true). Depths: BlueTopo and NOAA ENC agree. Tactics and names: John's Sporting Goods (Everett tackle shop) newsletter and maps.",
+  "corrections": [
+    "Draft said the Shipwreck is an '80-120 ft contour corridor / bench'. NOAA ENC and BlueTopo show a wall to 300-600 ft within a quarter mile; the guide says the pinks are over water deeper than 200 ft and need no bottom contour.",
+    "Draft said Humpy Hollow runs Mukilteo to Picnic Point. The guide's map draws it from Mukilteo south to the Shipwreck, which is north of Picnic Point.",
+    "Draft said Possession Point is about 3-4 nm across; the straight line is 2.1 nm.",
+    "Draft said Mukilteo is a 2-3 nm run; the straight line from Mukilteo Light is about 3.5 nm.",
+    "Draft said the 8-2/9 line runs 'east' from Possession Point; WAC says 110° true (east-southeast)."
+  ],
+  "sub_holes": [
+    {
+      "spot_id": "humpy-hollow",
+      "parent_complex_id": "shipwreck-humpy-hollow",
+      "kind": "hole",
+      "name": "Humpy Hollow",
+      "local_aliases": [
+        "Humpy Hollow",
+        "Mukilteo to the Shipwreck"
+      ],
+      "marine_area": "8-2",
+      "lat": 47.918,
+      "lon": -122.322,
+      "coord_source": {
+        "method": "approx_from_guide_map",
+        "detail": "Middle of the oval the John's Sporting Goods map draws along the mainland from just south of the Mukilteo ferry dock to the Shipwreck.",
+        "uncertainty_nm": 0.6
+      },
+      "approx_radius_nm": 0.6,
+      "summary": "The pink-salmon lane along the mainland between the Mukilteo ferry dock and the Shipwreck. Water is 300-600 ft deep a few hundred yards off the beach.",
+      "summary_src": [
+        4,
+        6
+      ],
+      "verification_status": "cited_local_guide"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WAC 220-311-010, Marine area codes (Washington Administrative Code)",
+      "url": "https://lawfilesext.leg.wa.gov/Law/WACArchive/2024/pdf/WAC%20220%20-311%20%20CHAPTER/WAC%20220%20-311%20-010.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW Recreational Marine Fishing Areas (Marine_Areas MapServer, layer 3)",
+      "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/Marine_Areas/MapServer/3",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "NOAA ENC chart display service (cells US5SEAJL, US5SEAJK)",
+      "url": "https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "NOAA OCS BlueTopo bathymetry (16 m grid, feet below MLLW, SalishTides build)",
+      "url": "https://www.nauticalcharts.noaa.gov/data/bluetopo.html",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "John's Sporting Goods newsletter, August 2013 (Puget Sound pinks)",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2013/03/2013-August.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "John's Sporting Goods fishing map: Humpy Hollow (Mukilteo to the Shipwreck)",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2013/03/Map_Humy_Hollow.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "John's Sporting Goods fishing map: Bait Box Hole Coho",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2015/03/Map_Bait_Box_Hole_Coho.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "City of Mukilteo: About the Boat Ramp (Lighthouse Park)",
+      "url": "https://mukilteowa.gov/?p=2336",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

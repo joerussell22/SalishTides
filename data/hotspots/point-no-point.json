@@ -1,0 +1,146 @@
+{
+  "spot_id": "point-no-point",
+  "name": "Point No Point & Skunk Bay",
+  "local_aliases": [
+    "Point No Point",
+    "PNP",
+    "No Point",
+    "Skunk Bay",
+    "Hansville",
+    "Pilot Point"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "9",
+  "marine_area_source": "WDFW Marine_Areas layer 3 point query 2026-12-23",
+  "border_alert": null,
+  "lat": 47.9,
+  "lon": -122.5115,
+  "coord_source": {
+    "method": "bluetopo_depth",
+    "detail": "On the 90-150 ft line south-east of the lighthouse (BlueTopo 90 ft; NOAA ENC depth area 60-120 ft). Lighthouse: NOAA ENC light at 47.91216 N 122.52681 W.",
+    "uncertainty_nm": 0.1
+  },
+  "footprint": null,
+  "approx_radius_nm": 0.5,
+  "structure_type": "headland_eddy",
+  "summary": "A sharp point at the north tip of the Kitsap Peninsula where Admiralty Inlet currents throw tide rips and a back eddy. Bait gathers in the rips. South of the point a shelf of 60-150 ft runs along shore toward Pilot Point, then the bottom drops to 400-600 ft.",
+  "summary_src": [
+    2,
+    3
+  ],
+  "prime_depth_band_ft_mllw": [
+    90,
+    150
+  ],
+  "depth_source": "Guide: troll the 90-150 ft contour. BlueTopo: 60-150 ft shelf along 122.511-122.517 W south of the point, 200-600 ft beyond.",
+  "bottom_composition": null,
+  "bottom_source": null,
+  "flood_plan": {
+    "text": "Run up to the point, stop short of the rips, and troll south along the 90-150 ft line near the bottom toward Pilot Point; run back and repeat.",
+    "src": [
+      3
+    ]
+  },
+  "ebb_plan": {
+    "text": "Fewer people fish it, but it can be good: go past the rips and follow a contour north and west into Skunk Bay, where big tides push bait.",
+    "src": [
+      3
+    ]
+  },
+  "slack_plan": null,
+  "prime_tide_phase": "either",
+  "other_plans": [
+    {
+      "text": "Moochers and jiggers work the calmer back eddy behind the rips by the lighthouse. Trolling with the tide matters; avoid the swirling rip seams, which tangle gear.",
+      "src": [
+        3
+      ]
+    }
+  ],
+  "combo_hop_spot_ids": [
+    "possession-point"
+  ],
+  "species_calendar": [
+    {
+      "species": "chinook",
+      "months": [
+        7,
+        8
+      ],
+      "run": "chinook-summer-kings",
+      "note": "Summer kings; the guide notes winter blackmouth too.",
+      "src": [
+        3
+      ]
+    },
+    {
+      "species": "coho",
+      "months": [
+        8,
+        9,
+        10
+      ],
+      "run": "coho-ocean",
+      "note": "Troll along the rips, often out toward the shipping lanes.",
+      "src": [
+        3
+      ]
+    }
+  ],
+  "rigs": [
+    "downrigger-trolling",
+    "flasher-hoochie-leader",
+    "mooching-rig",
+    "casting-jig-beach"
+  ],
+  "rig_notes": {
+    "text": "11 in flasher and spoon; 4 in plugs when the current rips.",
+    "src": [
+      3
+    ]
+  },
+  "shore_access": {
+    "text": "Public park at the lighthouse; deep water right off the point, cast metal jigs.",
+    "src": [
+      3
+    ]
+  },
+  "vessel_class": "small_boat",
+  "chop_trigger": null,
+  "hazards": [
+    {
+      "text": "Tide rips with swirling current and floating eelgrass off the point.",
+      "src": [
+        3
+      ]
+    }
+  ],
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Depths and point position: BlueTopo and NOAA ENC. Tactics: one guide article (Riptidefish).",
+  "sub_holes": [],
+  "sources": [
+    {
+      "n": 1,
+      "title": "NOAA ENC chart display service (cells US5SEAJJ)",
+      "url": "https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "NOAA OCS BlueTopo bathymetry (16 m grid, feet below MLLW, SalishTides build)",
+      "url": "https://www.nauticalcharts.noaa.gov/data/bluetopo.html",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Riptidefish: Point No Point Chinook salmon fishing (May 2018)",
+      "url": "https://riptidefish.com/point-no-point-chinook-salmon-fishing/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

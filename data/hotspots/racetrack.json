@@ -1,0 +1,379 @@
+{
+  "spot_id": "racetrack",
+  "name": "The Racetrack (Hat Island to Camano Head)",
+  "local_aliases": [
+    "Racetrack",
+    "The Racetrack",
+    "Race Track",
+    "Hat Island ridge",
+    "Gedney ridge",
+    "Hat Island to Camano Head"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "8-2",
+  "marine_area_source": "WDFW Marine_Areas layer 3 point query 2026-12-23",
+  "border_alert": null,
+  "lat": 48.038,
+  "lon": -122.341,
+  "coord_source": {
+    "method": "bluetopo_depth",
+    "detail": "Middle of the ridge crown between Hat Island and Camano Head (BlueTopo 92 ft; NOAA ENC US5SEALL depth area 60-120 ft).",
+    "uncertainty_nm": 0.1
+  },
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -122.36643,
+          48.052
+        ],
+        [
+          -122.36215,
+          48.05082
+        ],
+        [
+          -122.36151,
+          48.0501
+        ],
+        [
+          -122.36044,
+          48.0498
+        ],
+        [
+          -122.36024,
+          48.04894
+        ],
+        [
+          -122.35896,
+          48.04807
+        ],
+        [
+          -122.35682,
+          48.04734
+        ],
+        [
+          -122.35491,
+          48.04603
+        ],
+        [
+          -122.35234,
+          48.04544
+        ],
+        [
+          -122.34936,
+          48.04312
+        ],
+        [
+          -122.34594,
+          48.04224
+        ],
+        [
+          -122.34466,
+          48.04137
+        ],
+        [
+          -122.34277,
+          48.03804
+        ],
+        [
+          -122.34279,
+          48.03646
+        ],
+        [
+          -122.34215,
+          48.03603
+        ],
+        [
+          -122.34217,
+          48.03516
+        ],
+        [
+          -122.3411,
+          48.03458
+        ],
+        [
+          -122.34111,
+          48.03357
+        ],
+        [
+          -122.33962,
+          48.0327
+        ],
+        [
+          -122.3392,
+          48.03198
+        ],
+        [
+          -122.33925,
+          48.02852
+        ],
+        [
+          -122.33733,
+          48.02722
+        ],
+        [
+          -122.33864,
+          48.02535
+        ],
+        [
+          -122.33844,
+          48.02449
+        ],
+        [
+          -122.33801,
+          48.0242
+        ],
+        [
+          -122.32578,
+          48.02413
+        ],
+        [
+          -122.3262,
+          48.02485
+        ],
+        [
+          -122.32533,
+          48.02556
+        ],
+        [
+          -122.3264,
+          48.026
+        ],
+        [
+          -122.32791,
+          48.02587
+        ],
+        [
+          -122.32832,
+          48.02673
+        ],
+        [
+          -122.33068,
+          48.02718
+        ],
+        [
+          -122.33046,
+          48.02775
+        ],
+        [
+          -122.32894,
+          48.02846
+        ],
+        [
+          -122.32915,
+          48.02933
+        ],
+        [
+          -122.33043,
+          48.02977
+        ],
+        [
+          -122.33063,
+          48.03106
+        ],
+        [
+          -122.33149,
+          48.03107
+        ],
+        [
+          -122.33191,
+          48.03165
+        ],
+        [
+          -122.33383,
+          48.03209
+        ],
+        [
+          -122.33469,
+          48.03267
+        ],
+        [
+          -122.33488,
+          48.03411
+        ],
+        [
+          -122.33807,
+          48.03629
+        ],
+        [
+          -122.33827,
+          48.03744
+        ],
+        [
+          -122.33567,
+          48.0393
+        ],
+        [
+          -122.33566,
+          48.0406
+        ],
+        [
+          -122.33649,
+          48.04218
+        ],
+        [
+          -122.33799,
+          48.04262
+        ],
+        [
+          -122.3382,
+          48.04306
+        ],
+        [
+          -122.34013,
+          48.04292
+        ],
+        [
+          -122.34141,
+          48.0438
+        ],
+        [
+          -122.3416,
+          48.04567
+        ],
+        [
+          -122.3431,
+          48.04596
+        ],
+        [
+          -122.34394,
+          48.04726
+        ],
+        [
+          -122.3463,
+          48.04785
+        ],
+        [
+          -122.34821,
+          48.04916
+        ],
+        [
+          -122.34906,
+          48.05017
+        ],
+        [
+          -122.3497,
+          48.05032
+        ],
+        [
+          -122.35033,
+          48.05191
+        ],
+        [
+          -122.36643,
+          48.052
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "BlueTopo 16 m grid: water 0-150 ft below MLLW on the ridge, clipped to 48.024-48.052 N, 122.370-122.325 W. 2.1 km².",
+  "structure_type": "ridge",
+  "summary": "An underwater ridge from the north end of Hat Island to Camano Head. The crown is mostly 50-125 ft, with 300-550 ft on both sides. Bait often lines the ridge.",
+  "summary_src": [
+    2,
+    3,
+    5
+  ],
+  "prime_depth_band_ft_mllw": [
+    80,
+    120
+  ],
+  "depth_source": "BlueTopo: crown 40-125 ft along 48.029-48.050 N, sides 300-550 ft; NOAA ENC depth area 60-120 ft on the crown.",
+  "bottom_composition": null,
+  "bottom_source": null,
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": null,
+  "prime_tide_phase": null,
+  "combo_hop_spot_ids": [
+    "possession-point"
+  ],
+  "species_calendar": [
+    {
+      "species": "chinook",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        10,
+        11,
+        12
+      ],
+      "run": "chinook-winter-blackmouth",
+      "note": "Winter blackmouth; the reports cited are from March. Months follow the SalishTides blackmouth calendar.",
+      "src": [
+        4,
+        5
+      ]
+    }
+  ],
+  "rigs": [
+    "downrigger-trolling",
+    "flasher-hoochie-leader"
+  ],
+  "rig_notes": {
+    "text": "A local charter skipper's pick: 3-3.5 in spoon (black/white or green/white) behind an 11 in flasher.",
+    "src": [
+      4
+    ]
+  },
+  "tips": [
+    {
+      "text": "Anglers say to fish the 90 ft top or a little off either side, and to watch for suspended fish around 50 ft rather than only bouncing bottom.",
+      "src": [
+        5
+      ],
+      "verification_status": "forum_tip_unverified"
+    }
+  ],
+  "vessel_class": "small_boat",
+  "chop_trigger": null,
+  "hazards": [],
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Ridge position and depths: BlueTopo and NOAA ENC. Name and location: The Outdoor Line (radio show/guide) and The Everett Herald. Fishing depths from a forum are tagged unverified.",
+  "corrections": [
+    "Draft said a ~90 ft crown dropping to 300-400 ft. BlueTopo shows a crown of 40-125 ft and sides to 550 ft on the west."
+  ],
+  "sub_holes": [],
+  "sources": [
+    {
+      "n": 1,
+      "title": "NOAA ENC chart display service (cells US5SEALL)",
+      "url": "https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "NOAA OCS BlueTopo bathymetry (16 m grid, feet below MLLW, SalishTides build)",
+      "url": "https://www.nauticalcharts.noaa.gov/data/bluetopo.html",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "The Outdoor Line: Marine Area 8-2, home water",
+      "url": "https://theoutdoorline.com/marine-area-8-2-home-water/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Everett Herald: Blackmouth fishing jumps from lousy to not too shabby (Mar 23, 2016)",
+      "url": "https://www.heraldnet.com/2016/03/23/blackmouth-fishing-jumps-from-lousy-to-not-too-shabby/",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Northwest Fishing Reports: Area 8-2 report and replies (Mar 2015)",
+      "url": "https://www.northwestfishingreports.com/reports/details/42397",
+      "kind": "forum",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

@@ -10,6 +10,7 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="stylesheet" href="./app.css">
+<link rel="stylesheet" href="./discover.css">
 </head>
 <body>
 <div id="map" aria-label="Fishing map of Puget Sound"></div>
@@ -29,11 +30,11 @@
   <label><input type="radio" name="base" value="sat"> Satellite (USGS)</label>
   <p class="group">Water</p>
   <label><input type="checkbox" data-layer="chart" checked> Depths and contours (NOAA chart)</label>
-  <label><input type="checkbox" data-layer="bands" checked> Depth bands (90–120 ft highlighted)</label>
+  <label><input type="checkbox" data-layer="bands"> Depth bands (glow follows your fish)</label>
   <label><input type="checkbox" data-layer="currents" checked> Currents and slack</label>
-  <label><input type="checkbox" data-layer="wind" checked> Live wind</label>
+  <label><input type="checkbox" data-layer="wind"> Live wind</label>
   <p class="group">Places</p>
-  <label><input type="checkbox" data-place="launch" checked> Launches</label>
+  <label><input type="checkbox" data-place="launch"> Launches</label>
   <label><input type="checkbox" data-place="pier"> Piers</label>
   <label><input type="checkbox" data-place="beach"> Beaches</label>
   <p class="group">Coming next</p>
@@ -68,5 +69,7 @@
 <script src="./waters.js"></script>
 <script src="./reports.js"></script>
 <script src="./today.js"></script>
+<script src="./discover.js"></script>
+<script src="./border.js"></script>
 </body>
 </html>

@@ -1,0 +1,1162 @@
+{
+  "spot_id": "possession-point",
+  "name": "Possession Point & Possession Bar",
+  "local_aliases": [
+    "Possession",
+    "Possession Bar",
+    "Possession Point",
+    "The Bar",
+    "South Whidbey bar"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "9",
+  "marine_area_source": "WDFW Marine_Areas layer 3 point queries 2026-12-23: the bar, its east edge, the Tin Shed Drift and Scatchet Head are Area 9; the Bait Box Hole, north of the point, is 8-2.",
+  "border_alert": {
+    "text": "The Marine Area 8-2 / 9 line starts at the south tip of Possession Point and runs 110° true to the Shipwreck on the mainland. The bar is Area 9; the shoreline north of the point (Bait Box Hole) is 8-2.",
+    "line": [
+      [
+        -122.378766,
+        47.905496
+      ],
+      [
+        -122.328544,
+        47.893062
+      ]
+    ],
+    "areas": [
+      "8-2",
+      "9"
+    ],
+    "distance_nm": 0.6,
+    "src": [
+      1,
+      2
+    ]
+  },
+  "lat": 47.896718,
+  "lon": -122.385435,
+  "coord_source": {
+    "method": "noaa_enc_feature",
+    "detail": "Possession Point Lighted Bell Buoy 1 (NOAA ENC US5SEAJL), on the bar's east edge. The guide's map gives the same buoy position.",
+    "uncertainty_nm": 0.02
+  },
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -122.44862,
+          47.91494
+        ],
+        [
+          -122.44864,
+          47.91322
+        ],
+        [
+          -122.44588,
+          47.91104
+        ],
+        [
+          -122.44504,
+          47.90902
+        ],
+        [
+          -122.44419,
+          47.9083
+        ],
+        [
+          -122.444,
+          47.90657
+        ],
+        [
+          -122.44273,
+          47.90541
+        ],
+        [
+          -122.44187,
+          47.90541
+        ],
+        [
+          -122.44188,
+          47.90483
+        ],
+        [
+          -122.44017,
+          47.90367
+        ],
+        [
+          -122.4404,
+          47.90281
+        ],
+        [
+          -122.43976,
+          47.90209
+        ],
+        [
+          -122.43999,
+          47.90094
+        ],
+        [
+          -122.43936,
+          47.89949
+        ],
+        [
+          -122.44259,
+          47.89764
+        ],
+        [
+          -122.44346,
+          47.89649
+        ],
+        [
+          -122.44369,
+          47.89505
+        ],
+        [
+          -122.44306,
+          47.89447
+        ],
+        [
+          -122.44478,
+          47.89319
+        ],
+        [
+          -122.4461,
+          47.89031
+        ],
+        [
+          -122.44612,
+          47.8883
+        ],
+        [
+          -122.4472,
+          47.8873
+        ],
+        [
+          -122.44787,
+          47.88514
+        ],
+        [
+          -122.44939,
+          47.8827
+        ],
+        [
+          -122.4522,
+          47.87969
+        ],
+        [
+          -122.45244,
+          47.87753
+        ],
+        [
+          -122.4518,
+          47.8771
+        ],
+        [
+          -122.4516,
+          47.87594
+        ],
+        [
+          -122.45334,
+          47.87365
+        ],
+        [
+          -122.45249,
+          47.87264
+        ],
+        [
+          -122.45294,
+          47.87106
+        ],
+        [
+          -122.45168,
+          47.8686
+        ],
+        [
+          -122.45061,
+          47.86802
+        ],
+        [
+          -122.44847,
+          47.86816
+        ],
+        [
+          -122.44848,
+          47.86787
+        ],
+        [
+          -122.44762,
+          47.86801
+        ],
+        [
+          -122.44762,
+          47.86772
+        ],
+        [
+          -122.44505,
+          47.868
+        ],
+        [
+          -122.44506,
+          47.86756
+        ],
+        [
+          -122.44657,
+          47.86628
+        ],
+        [
+          -122.44935,
+          47.86614
+        ],
+        [
+          -122.44956,
+          47.86658
+        ],
+        [
+          -122.45127,
+          47.8663
+        ],
+        [
+          -122.45149,
+          47.86587
+        ],
+        [
+          -122.45064,
+          47.86543
+        ],
+        [
+          -122.44615,
+          47.86527
+        ],
+        [
+          -122.44658,
+          47.86469
+        ],
+        [
+          -122.44594,
+          47.86454
+        ],
+        [
+          -122.4438,
+          47.86497
+        ],
+        [
+          -122.44142,
+          47.86711
+        ],
+        [
+          -122.44141,
+          47.86812
+        ],
+        [
+          -122.44056,
+          47.86797
+        ],
+        [
+          -122.44068,
+          47.87661
+        ],
+        [
+          -122.4413,
+          47.87834
+        ],
+        [
+          -122.43935,
+          47.88107
+        ],
+        [
+          -122.43122,
+          47.88103
+        ],
+        [
+          -122.42889,
+          47.87871
+        ],
+        [
+          -122.4289,
+          47.87727
+        ],
+        [
+          -122.42786,
+          47.87482
+        ],
+        [
+          -122.42554,
+          47.87222
+        ],
+        [
+          -122.42428,
+          47.86962
+        ],
+        [
+          -122.42194,
+          47.86846
+        ],
+        [
+          -122.42151,
+          47.8686
+        ],
+        [
+          -122.42172,
+          47.86889
+        ],
+        [
+          -122.41894,
+          47.86859
+        ],
+        [
+          -122.41722,
+          47.86944
+        ],
+        [
+          -122.41548,
+          47.87231
+        ],
+        [
+          -122.41419,
+          47.87317
+        ],
+        [
+          -122.41268,
+          47.87388
+        ],
+        [
+          -122.41183,
+          47.87359
+        ],
+        [
+          -122.40903,
+          47.87501
+        ],
+        [
+          -122.40879,
+          47.87688
+        ],
+        [
+          -122.40706,
+          47.87875
+        ],
+        [
+          -122.40705,
+          47.87932
+        ],
+        [
+          -122.40555,
+          47.88018
+        ],
+        [
+          -122.40319,
+          47.88017
+        ],
+        [
+          -122.4019,
+          47.88117
+        ],
+        [
+          -122.4021,
+          47.88232
+        ],
+        [
+          -122.40316,
+          47.88261
+        ],
+        [
+          -122.40316,
+          47.88319
+        ],
+        [
+          -122.40273,
+          47.88333
+        ],
+        [
+          -122.40272,
+          47.88419
+        ],
+        [
+          -122.40229,
+          47.88405
+        ],
+        [
+          -122.40078,
+          47.88505
+        ],
+        [
+          -122.40055,
+          47.88677
+        ],
+        [
+          -122.39902,
+          47.88907
+        ],
+        [
+          -122.39878,
+          47.89137
+        ],
+        [
+          -122.40154,
+          47.89383
+        ],
+        [
+          -122.40237,
+          47.89585
+        ],
+        [
+          -122.39831,
+          47.89569
+        ],
+        [
+          -122.39744,
+          47.89612
+        ],
+        [
+          -122.39616,
+          47.89611
+        ],
+        [
+          -122.39126,
+          47.89421
+        ],
+        [
+          -122.38464,
+          47.89302
+        ],
+        [
+          -122.3845,
+          47.90425
+        ],
+        [
+          -122.386,
+          47.90426
+        ],
+        [
+          -122.38643,
+          47.90469
+        ],
+        [
+          -122.38771,
+          47.90456
+        ],
+        [
+          -122.39005,
+          47.90558
+        ],
+        [
+          -122.39369,
+          47.90603
+        ],
+        [
+          -122.39411,
+          47.90646
+        ],
+        [
+          -122.39604,
+          47.90647
+        ],
+        [
+          -122.39604,
+          47.90676
+        ],
+        [
+          -122.39775,
+          47.90677
+        ],
+        [
+          -122.39818,
+          47.90648
+        ],
+        [
+          -122.3986,
+          47.90721
+        ],
+        [
+          -122.40116,
+          47.9078
+        ],
+        [
+          -122.40052,
+          47.90794
+        ],
+        [
+          -122.40008,
+          47.9088
+        ],
+        [
+          -122.39858,
+          47.90908
+        ],
+        [
+          -122.3992,
+          47.91081
+        ],
+        [
+          -122.40006,
+          47.91052
+        ],
+        [
+          -122.4007,
+          47.91067
+        ],
+        [
+          -122.39898,
+          47.9111
+        ],
+        [
+          -122.39749,
+          47.91037
+        ],
+        [
+          -122.39812,
+          47.91152
+        ],
+        [
+          -122.3979,
+          47.91224
+        ],
+        [
+          -122.39685,
+          47.91022
+        ],
+        [
+          -122.39469,
+          47.91165
+        ],
+        [
+          -122.39365,
+          47.90905
+        ],
+        [
+          -122.39281,
+          47.90833
+        ],
+        [
+          -122.39448,
+          47.91179
+        ],
+        [
+          -122.39275,
+          47.91279
+        ],
+        [
+          -122.39275,
+          47.91322
+        ],
+        [
+          -122.39102,
+          47.91465
+        ],
+        [
+          -122.40023,
+          47.9147
+        ],
+        [
+          -122.40453,
+          47.91271
+        ],
+        [
+          -122.40605,
+          47.91113
+        ],
+        [
+          -122.40477,
+          47.91055
+        ],
+        [
+          -122.40499,
+          47.90997
+        ],
+        [
+          -122.40542,
+          47.90998
+        ],
+        [
+          -122.40521,
+          47.90969
+        ],
+        [
+          -122.40372,
+          47.9091
+        ],
+        [
+          -122.40265,
+          47.9091
+        ],
+        [
+          -122.40287,
+          47.90838
+        ],
+        [
+          -122.41399,
+          47.90988
+        ],
+        [
+          -122.41483,
+          47.91075
+        ],
+        [
+          -122.41954,
+          47.91134
+        ],
+        [
+          -122.42209,
+          47.91237
+        ],
+        [
+          -122.42252,
+          47.91237
+        ],
+        [
+          -122.4221,
+          47.91193
+        ],
+        [
+          -122.42274,
+          47.91194
+        ],
+        [
+          -122.42659,
+          47.91253
+        ],
+        [
+          -122.42957,
+          47.91384
+        ],
+        [
+          -122.43043,
+          47.91385
+        ],
+        [
+          -122.42958,
+          47.91298
+        ],
+        [
+          -122.43236,
+          47.91328
+        ],
+        [
+          -122.43492,
+          47.91416
+        ],
+        [
+          -122.43491,
+          47.91488
+        ],
+        [
+          -122.44862,
+          47.91494
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "BlueTopo 16 m grid: water 0-120 ft below MLLW connected to the bar top, clipped to 47.858-47.915 N, 122.465-122.385 W (straight edges are the clip box). 16.3 km².",
+  "approx_radius_nm": null,
+  "structure_type": "bank",
+  "summary": "A broad sand-gravel-shell bar off the south tip of Whidbey. The top is 30-70 ft; its edges drop fast to 400-700 ft on the Puget Sound and Possession Sound sides. Tide water pushed up over the bar pins bait against the edges, about 90-100 ft, where Chinook ambush it. Three fingers run south off the bar with deep troughs between them.",
+  "summary_src": [
+    3,
+    4,
+    5
+  ],
+  "prime_depth_band_ft_mllw": [
+    90,
+    120
+  ],
+  "depth_source": "BlueTopo grid: bar top 30-70 ft, edges 90-150 ft then 200-700 ft; NOAA ENC depth areas 30-60 ft (9-18 m) on the top and 60-120 ft (18-37 m) on the edges. The guide gives the top as 60-90 ft on average and the drop at 90-100 ft.",
+  "bottom_composition": "sand, gravel, shells",
+  "bottom_source": "NOAA ENC US5SEAJK seabed area (survey H-12053) on the bar top",
+  "flood_plan": {
+    "text": "Fish the east side of the bar on the flood. On the Tin Shed map the guide also likes the corner southeast of the drift on an incoming tide.",
+    "src": [
+      6,
+      8
+    ]
+  },
+  "ebb_plan": {
+    "text": "Fish the Tin Shed Drift on the ebb: the outgoing tide pushes bait and salmon up against the steep edge there.",
+    "src": [
+      6,
+      8
+    ]
+  },
+  "slack_plan": null,
+  "prime_tide_phase": "either",
+  "combo_hop_spot_ids": [
+    "shipwreck-humpy-hollow"
+  ],
+  "combo_note": "The Shipwreck is 2.1 nm across Possession Sound from the point's tip.",
+  "species_calendar": [
+    {
+      "species": "chinook",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        10,
+        11,
+        12
+      ],
+      "run": "chinook-winter-blackmouth",
+      "note": "Winter blackmouth hug the bottom along the edges.",
+      "src": [
+        5
+      ]
+    },
+    {
+      "species": "chinook",
+      "months": [
+        7,
+        8
+      ],
+      "run": "chinook-summer-kings",
+      "note": "Summer kings; the guide's July plan is the east side on the flood, Tin Shed on the ebb.",
+      "src": [
+        5,
+        8
+      ]
+    },
+    {
+      "species": "coho",
+      "months": [
+        8,
+        9,
+        10
+      ],
+      "run": "coho-ocean",
+      "note": "Coho show on the west side of the bar by August; the Bait Box Hole is a coho troll Aug-Oct.",
+      "src": [
+        7,
+        10
+      ]
+    },
+    {
+      "species": "pink",
+      "months": [
+        8
+      ],
+      "run": "pink-saltwater",
+      "note": "Odd years: Snohomish pinks cross the bar on the way to Humpy Hollow.",
+      "src": [
+        10
+      ]
+    },
+    {
+      "species": "lingcod",
+      "months": [
+        5,
+        6
+      ],
+      "run": null,
+      "note": "Resident lingcod live on the bar all year; the season opened May 1 in the guide's year. WDFW sets the dates each year.",
+      "src": [
+        9
+      ]
+    }
+  ],
+  "rigs": [
+    "downrigger-trolling",
+    "flasher-hoochie-leader",
+    "whole-herring-spin",
+    "cut-plug-herring",
+    "lingcod-jig-swimbait"
+  ],
+  "rig_notes": {
+    "text": "Tin Shed Drift: red-racer style flasher with a 3.0-3.5 in spoon 42 in behind it (herring-aid or green-spatter colors); 5 in plugs in summer. Lingcod: across the bar face in 60-65 ft, looking for small humps and dips; live sand sole drifted is effective.",
+    "src": [
+      6,
+      9
+    ]
+  },
+  "extra_launches": [
+    {
+      "name": "Possession Beach Waterfront Park (Port of South Whidbey)",
+      "lat": null,
+      "lon": null,
+      "note": "Ramp is unmonitored; floats come out for winter. In Feb 2026 the port warned of a steep drop-off past the eroded ramp and said it is usable only on tides of 4 ft or more until repaired.",
+      "src": [
+        11,
+        12
+      ]
+    }
+  ],
+  "vessel_class": "small_boat",
+  "chop_trigger": null,
+  "hazards": [
+    {
+      "text": "Fish haven (artificial reef obstruction) charted just west of the Possession Point buoy; safe clearance 30 ft (9.1 m).",
+      "src": [
+        3
+      ]
+    },
+    {
+      "text": "Puget Sound traffic lanes run along the west side of the bar; a cable area lies under them (no anchoring or dragging).",
+      "src": [
+        3
+      ]
+    },
+    {
+      "text": "Puget Sound regulated navigation area (33 CFR 165.1301/1303).",
+      "src": [
+        3
+      ]
+    },
+    {
+      "text": "Some years WDFW opens the point to shore fishing only (e.g. 2017: Possession Point to the north edge of Possession Beach park, no fishing from boats). Check the current rules.",
+      "src": [
+        13
+      ]
+    }
+  ],
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Bar shape and depths: BlueTopo and NOAA ENC agree with the guide's maps. Buoys: ENC positions match the coordinates printed on the guide's maps. Sub-hole names: John's Sporting Goods; 'East Bar' and 'West Bar' are the draft's shorthand for the guide's 'east side' and 'west side of the bar'.",
+  "corrections": [
+    "Draft put the Tin Shed Drift 'between East Bar and West Bar' on a horseshoe. The guide's map puts it on the steep east flank of the bar's western finger, on the south face of the bar.",
+    "Draft said lingcod are best right at slack; no cited source says that for this bar (left out).",
+    "Draft listed wind-against-tide chop triggers; no source given (left out)."
+  ],
+  "sub_holes": [
+    {
+      "spot_id": "possession-east-bar",
+      "parent_complex_id": "possession-point",
+      "kind": "hole",
+      "name": "East side of Possession Bar",
+      "local_aliases": [
+        "East Bar",
+        "Possession East Bar",
+        "East side of the bar"
+      ],
+      "marine_area": "9",
+      "lat": 47.887,
+      "lon": -122.401,
+      "coord_source": {
+        "method": "bluetopo_depth",
+        "detail": "Point on the bar's east edge where BlueTopo reads about 100 ft, just south of the Possession Point buoy.",
+        "uncertainty_nm": 0.4
+      },
+      "approx_radius_nm": 0.4,
+      "structure_type": "drop_off",
+      "summary": "The east edge of the bar, facing Possession Sound: about 90-130 ft, then a fast drop to 200-450 ft.",
+      "summary_src": [
+        4
+      ],
+      "prime_depth_band_ft_mllw": [
+        90,
+        130
+      ],
+      "depth_source": "BlueTopo: 85-130 ft along 122.400-122.402 W at 47.884-47.893 N, 170-280 ft 100 m further east.",
+      "flood_plan": {
+        "text": "The guide's flood-tide spot for Chinook.",
+        "src": [
+          8
+        ]
+      },
+      "ebb_plan": null,
+      "prime_tide_phase": "flood",
+      "verification_status": "cited_local_guide"
+    },
+    {
+      "spot_id": "possession-tin-shed-drift",
+      "parent_complex_id": "possession-point",
+      "kind": "hole",
+      "name": "Tin Shed Drift",
+      "local_aliases": [
+        "Tin Shed",
+        "Tin Shed Drift"
+      ],
+      "marine_area": "9",
+      "lat": 47.872,
+      "lon": -122.4375,
+      "coord_source": {
+        "method": "approx_from_guide_map",
+        "detail": "Center of the oval on the John's Sporting Goods Tin Shed Drift map, placed using the two buoys it shows (Scatchet Head and Possession Point). BlueTopo shows the steep edge here: 96 ft to 227 ft within 300 m.",
+        "uncertainty_nm": 0.35
+      },
+      "approx_radius_nm": 0.35,
+      "structure_type": "drop_off",
+      "summary": "A steep edge on the south face of the bar, on the east side of its western finger. Fish are usually suspended along the edge.",
+      "summary_src": [
+        4,
+        6
+      ],
+      "prime_depth_band_ft_mllw": [
+        90,
+        150
+      ],
+      "depth_source": "BlueTopo at 47.872 N: 96-104 ft on the finger, 200-350 ft in the trough to the east. Guide's chart: 16-26 fathoms in the oval.",
+      "ebb_plan": {
+        "text": "The guide's favorite: on the outgoing tide the current pushes bait and salmon up against this steep edge.",
+        "src": [
+          6,
+          8
+        ]
+      },
+      "flood_plan": {
+        "text": "It can fish on the flood too; the guide likes the corner just southeast of the drift on an incoming tide.",
+        "src": [
+          6
+        ]
+      },
+      "prime_tide_phase": "ebb",
+      "species_calendar": [
+        {
+          "species": "chinook",
+          "months": [
+            1,
+            2,
+            3,
+            4,
+            7,
+            8,
+            11
+          ],
+          "run": null,
+          "note": "Months marked on the guide's map.",
+          "src": [
+            6
+          ]
+        }
+      ],
+      "verification_status": "cited_local_guide"
+    },
+    {
+      "spot_id": "possession-bait-box-hole",
+      "parent_complex_id": "possession-point",
+      "kind": "hole",
+      "name": "Bait Box Hole",
+      "local_aliases": [
+        "Bait Box",
+        "Bait Box Hole",
+        "Possession Point to the Bait Co."
+      ],
+      "marine_area": "8-2",
+      "border_alert": {
+        "text": "This water is north of the 8-2 / 9 line, so it is Area 8-2. The line is about 0.3 nm south.",
+        "line": [
+          [
+            -122.378766,
+            47.905496
+          ],
+          [
+            -122.328544,
+            47.893062
+          ]
+        ],
+        "areas": [
+          "8-2",
+          "9"
+        ],
+        "distance_nm": 0.3,
+        "src": [
+          1,
+          2
+        ]
+      },
+      "lat": 47.909967,
+      "lon": -122.372683,
+      "coord_source": {
+        "method": "guide_coordinate_checked",
+        "detail": "47°54.598'N 122°22.361'W as printed on the John's Sporting Goods map; NOAA ENC and BlueTopo confirm deep water (180-240 ft) there, close to the beach.",
+        "uncertainty_nm": 0.1
+      },
+      "approx_radius_nm": 0.3,
+      "structure_type": "drop_off",
+      "summary": "The east shore of Whidbey from Possession Point north to the old Possession Point Bait Co. It gets deep right off the beach, so you troll within a block of shore.",
+      "summary_src": [
+        3,
+        4,
+        7
+      ],
+      "prime_depth_band_ft_mllw": [
+        120,
+        240
+      ],
+      "depth_source": "NOAA ENC US5SEAJL depth area 180-240 ft (55-73 m) at the coordinate; BlueTopo 195 ft.",
+      "species_calendar": [
+        {
+          "species": "coho",
+          "months": [
+            8,
+            9,
+            10
+          ],
+          "run": "coho-ocean",
+          "note": "Months marked on the guide's map.",
+          "src": [
+            7
+          ]
+        }
+      ],
+      "rigs": [
+        "whole-herring-spin",
+        "cut-plug-herring"
+      ],
+      "rig_notes": {
+        "text": "A good place to troll herring without many dogfish.",
+        "src": [
+          7
+        ]
+      },
+      "prime_tide_phase": null,
+      "verification_status": "cited_local_guide"
+    },
+    {
+      "spot_id": "possession-scatchet-head",
+      "parent_complex_id": "possession-point",
+      "kind": "hole",
+      "name": "West side of the bar / Scatchet Head rock pile",
+      "local_aliases": [
+        "West Bar",
+        "Scatchet Head",
+        "Skatchet Head",
+        "Scatchet rock pile",
+        "West side of the bar"
+      ],
+      "marine_area": "9",
+      "lat": 47.90819,
+      "lon": -122.438287,
+      "coord_source": {
+        "method": "noaa_enc_feature",
+        "detail": "Scatchet Head Lighted Gong Buoy 1 (NOAA ENC US5SEAJK). The guide places a large lingcod rock pile near this buoy; its exact spot is not charted.",
+        "uncertainty_nm": 0.3
+      },
+      "approx_radius_nm": 0.3,
+      "structure_type": "rock_pile",
+      "summary": "The west side of the bar, facing Admiralty Inlet. A big rock pile near the Scatchet Head buoy holds lingcod, and coho show on this side in late summer.",
+      "summary_src": [
+        9,
+        10
+      ],
+      "prime_depth_band_ft_mllw": [
+        45,
+        65
+      ],
+      "depth_source": "Guide: lingcod mostly in 45-65 ft on the bar. BlueTopo near the buoy: 26-56 ft.",
+      "species_calendar": [
+        {
+          "species": "lingcod",
+          "months": [
+            5,
+            6
+          ],
+          "run": null,
+          "note": "Season set by WDFW each year.",
+          "src": [
+            9
+          ]
+        },
+        {
+          "species": "coho",
+          "months": [
+            7,
+            8,
+            9
+          ],
+          "run": "coho-ocean",
+          "note": "Resident and ocean coho on the west side of the bar.",
+          "src": [
+            10
+          ]
+        }
+      ],
+      "rigs": [
+        "lingcod-jig-swimbait"
+      ],
+      "prime_tide_phase": null,
+      "verification_status": "cited_local_guide"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WAC 220-311-010, Marine area codes (Washington Administrative Code)",
+      "url": "https://lawfilesext.leg.wa.gov/Law/WACArchive/2024/pdf/WAC%20220%20-311%20%20CHAPTER/WAC%20220%20-311%20-010.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW Recreational Marine Fishing Areas (Marine_Areas MapServer, layer 3)",
+      "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/Marine_Areas/MapServer/3",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "NOAA ENC chart display service (cells US5SEAJL, US5SEAJK)",
+      "url": "https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "NOAA OCS BlueTopo bathymetry (16 m grid, feet below MLLW, SalishTides build)",
+      "url": "https://www.nauticalcharts.noaa.gov/data/bluetopo.html",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "John's Sporting Goods fishing map: Possession Bar Chinook",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2015/03/Map_Possession_Bar_Chinook_Color.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "John's Sporting Goods fishing map: Tin Shed Drift - Possession Bar",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2016/12/Map-Tin-Shed-Drift.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "John's Sporting Goods fishing map: Bait Box Hole Coho",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2015/03/Map_Bait_Box_Hole_Coho.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "John's Sporting Goods newsletter, July 2017 (Area 9 Chinook)",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2017/07/2017-July-Newsletter.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "John's Sporting Goods newsletter, May 2018 (Lingcod, halibut)",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2018/04/2018-May-Newsletter.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "John's Sporting Goods newsletter, August 2013 (pinks, coho)",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2013/03/2013-August.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 11,
+      "title": "Port of South Whidbey: Possession Beach Waterfront Park",
+      "url": "https://portofsouthwhidbey.com/?p=685",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 12,
+      "title": "South Whidbey Record: Port warns of steep drop-off at boat ramp (Feb 6, 2026)",
+      "url": "https://www.southwhidbeyrecord.com/2026/02/06/port-warns-of-steep-drop-off-at-boat-ramp/",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 13,
+      "title": "John's Sporting Goods newsletter, August 2017 (Possession Point shore fishery)",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2017/07/2017-August-Newsletter.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}

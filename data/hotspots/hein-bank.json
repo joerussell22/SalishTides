@@ -1,0 +1,207 @@
+{
+  "spot_id": "hein-bank",
+  "name": "Hein Bank & Middle Bank",
+  "local_aliases": [
+    "Hein Bank",
+    "Hein",
+    "Heinds Bank",
+    "Heins Bank",
+    "Middle Bank"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "7",
+  "marine_area_source": "WDFW Marine_Areas layer 3 point queries 2026-12-23 (both banks)",
+  "border_alert": null,
+  "lat": 48.367071,
+  "lon": -123.03645,
+  "coord_source": {
+    "method": "noaa_enc_feature",
+    "detail": "Hein Bank Lighted Buoy 1 (NOAA ENC US4WA1JH).",
+    "uncertainty_nm": 0.02
+  },
+  "footprint": null,
+  "approx_radius_nm": 1.0,
+  "structure_type": "bank",
+  "summary": "Offshore banks in the eastern Strait, far from shore. The tops are 30-60 ft; halibut are fished on the edges in 90-150 ft, keeping bait on the bottom. Middle Bank, to the northwest, has stronger tides than Hein.",
+  "summary_src": [
+    1,
+    2,
+    3
+  ],
+  "prime_depth_band_ft_mllw": [
+    90,
+    150
+  ],
+  "depth_source": "NOAA ENC US4WA1JH depth areas at the guide's points: 30-60 ft on the top, 60-180 ft on the edges.",
+  "bottom_composition": null,
+  "bottom_source": null,
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": {
+    "text": "Middle Bank has to be fished when the tides are not strong; Hein has strong flows too, but less. Expect 12-24 oz of lead depending on the current.",
+    "src": [
+      2
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [],
+  "species_calendar": [
+    {
+      "species": "halibut",
+      "months": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "run": null,
+      "note": "Months on the guide's map; WDFW sets halibut days each year.",
+      "src": [
+        2
+      ]
+    }
+  ],
+  "rigs": [
+    "halibut-spreader-bar"
+  ],
+  "rig_notes": {
+    "text": "Spreader bar with herring, octopus or squid; a large plastic squid with bait. The guide prefers anchoring, but drifting works.",
+    "src": [
+      2,
+      3
+    ]
+  },
+  "tips": [
+    {
+      "text": "Guide's favorite parts of Hein: the northeast corner and the far south end.",
+      "src": [
+        3
+      ]
+    }
+  ],
+  "vessel_class": "offshore",
+  "chop_trigger": null,
+  "hazards": [
+    {
+      "text": "Open Strait water with strong tidal flows; a long run from any launch.",
+      "src": [
+        2
+      ]
+    }
+  ],
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Buoy from NOAA ENC; the guide's seven printed positions checked against ENC depth areas (all on the banks, 30-180 ft). No BlueTopo coverage here in our build. The nearest current station in our set is far away (see distance).",
+  "corrections": [
+    "Draft gave Hein 80-240 ft south edge and 220-300 ft north slopes for halibut; the cited guide map says 90-150 ft, and the ENC depths at its points agree."
+  ],
+  "sub_holes": [
+    {
+      "spot_id": "hein-bank-west-edge",
+      "parent_complex_id": "hein-bank",
+      "kind": "hole",
+      "name": "Hein Bank, west edge halibut drift",
+      "local_aliases": [
+        "Hein west edge"
+      ],
+      "marine_area": "7",
+      "lat": 48.35855,
+      "lon": -123.058467,
+      "coord_source": {
+        "method": "guide_coordinate_checked",
+        "detail": "48°21.513'N 123°03.508'W from the guide's map; ENC depth area 60-120 ft.",
+        "uncertainty_nm": 0.1
+      },
+      "approx_radius_nm": 0.5,
+      "prime_tide_phase": "slack",
+      "summary": "The halibut oval the guide draws along Hein's west edge, south toward 48°20.086'N 123°04.572'W.",
+      "summary_src": [
+        1,
+        2
+      ],
+      "verification_status": "cited_local_guide"
+    },
+    {
+      "spot_id": "middle-bank",
+      "parent_complex_id": "hein-bank",
+      "kind": "hole",
+      "name": "Middle Bank",
+      "local_aliases": [
+        "Middle Bank"
+      ],
+      "marine_area": "7",
+      "border_alert": {
+        "text": "Middle Bank's west side runs up to the US-Canada boundary (NOAA ENC shows US and Canadian waters meeting here, and the WDFW Area 7 edge is about 0.2 nm away). A US license does not cover Canadian water.",
+        "line": [
+          [
+            -123.159889,
+            48.453513
+          ],
+          [
+            -123.115154,
+            48.422835
+          ],
+          [
+            -123.146632,
+            48.390137
+          ]
+        ],
+        "areas": [
+          "7",
+          "Canada"
+        ],
+        "distance_nm": 0.2,
+        "src": [
+          1,
+          4
+        ]
+      },
+      "lat": 48.40447,
+      "lon": -123.128717,
+      "coord_source": {
+        "method": "guide_coordinate_checked",
+        "detail": "48°24.268'N 123°07.723'W from the guide's map; ENC depth area 60-120 ft.",
+        "uncertainty_nm": 0.1
+      },
+      "approx_radius_nm": 0.5,
+      "prime_tide_phase": "slack",
+      "summary": "The guide's other halibut oval, on Middle Bank toward 48°25.579'N 123°06.752'W. Fish it only on soft tides.",
+      "summary_src": [
+        1,
+        2
+      ],
+      "verification_status": "cited_local_guide"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "NOAA ENC chart display service (cells US4WA1JH)",
+      "url": "https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "John's Sporting Goods fishing map: Hein & Middle Bank Halibut",
+      "url": "https://www.johnssportinggoods.com/wp-content/uploads/2013/03/Halibut_Hein.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "John's Sporting Goods newsletter, May 2018 (halibut banks)",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2018/04/2018-May-Newsletter.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "WDFW Recreational Marine Fishing Areas (Marine_Areas MapServer, layer 3)",
+      "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/Marine_Areas/MapServer/3",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23"
+}
