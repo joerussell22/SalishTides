@@ -56,6 +56,10 @@ body.st-nowind .mk.wind{display:none!important}
 .ds-none{margin:var(--s4) 0 var(--s2);font-size:15px}
 .ds-fine{margin:var(--s4) 0 0;font-size:12px;color:var(--muted)}
 
+.welcome-pill{position:fixed;top:calc(var(--wx-top) + 40px);left:var(--s2);z-index:3;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--glass-line);background:var(--glass);color:var(--text);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer;box-shadow:var(--lift);backdrop-filter:var(--glass-fx);-webkit-backdrop-filter:var(--glass-fx)}
+@media (min-width:900px){.welcome-pill{left:396px}}
+.welcome-pill:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
 /* ---- "Why anglers switch" drawer ---- */
 .dw{position:fixed;inset:0;z-index:35;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,8,12,.35);opacity:0;transition:opacity .22s}
 .dw.show{opacity:1}

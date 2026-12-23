@@ -205,8 +205,11 @@
     ".sp-rules a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(95,179,163,.45);color:var(--teal);font-size:13px;font-weight:600;text-decoration:none}",
     ".sp-note{font-size:12px;color:var(--muted);margin:8px 0 0}",
     // chip row: multi-select toggles docked at the top of the bottom sheet.
+    // 36 px chips, 44 px hit area (the ::after reaches 4 px past each edge).
     ".spm{margin:0 -16px;position:relative}",
-    ".spm .sp-tabs{margin:0;gap:8px;padding:4px 16px;border:0;border-radius:0;background:none;box-shadow:none;scroll-snap-type:none}",
+    ".spm .sp-tabs{margin:0;gap:8px;padding:4px 28px 4px 16px;border:0;border-radius:0;background:none;box-shadow:none;scroll-snap-type:none;flex-wrap:nowrap;overflow-x:auto}",
+    ".spm::after{content:'▸';position:absolute;right:6px;top:50%;transform:translateY(-50%);width:22px;height:44px;display:flex;align-items:center;justify-content:center;pointer-events:none;color:var(--muted);font-size:16px;background:linear-gradient(90deg,transparent,var(--card) 55%)}",
+    "@media (min-width:900px){.spm .sp-tabs{flex-wrap:wrap;overflow-x:visible;padding-right:16px}.spm::after{display:none}}",
     ".spm .sp-tab{height:36px;padding:0 12px;gap:6px;font-size:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--muted)}",
     ".spm .sp-tab::after{content:'';position:absolute;inset:-4px -4px}",
     ".spm .sp-tab:hover{background:rgba(255,255,255,.08)}",

@@ -38,8 +38,6 @@
   <label><input type="checkbox" data-place="launch"> Launches</label>
   <label><input type="checkbox" data-place="pier"> Piers</label>
   <label><input type="checkbox" data-place="beach"> Beaches</label>
-  <p class="group">Coming next</p>
-  <p class="soon">Shops and WDFW emergency rules.</p>
 </aside>
 
 <article id="card" class="card" hidden aria-live="polite"></article>
@@ -53,13 +51,23 @@
     </button>
   </div>
   <h2>Right now</h2>
+  <p class="home-water" id="homeWater">Home water</p>
   <div class="rows">
-    <div class="row"><span class="k">Tide · Seattle</span><span id="tideNow" class="v">Loading…</span></div>
+    <div class="row"><span class="k" id="tideLab">Tide</span><span id="tideNow" class="v">Loading…</span></div>
     <div id="tideChart" class="tidechart"></div>
-    <div class="row"><span class="k">Next slack</span><span id="slackNow" class="v">Tap an arrow on the water</span></div>
+    <div class="row"><span class="k">Next slack</span><span id="slackNow" class="v">Loading…</span></div>
     <div class="row"><span class="k">Moon</span><span id="moonNow" class="v">…</span></div>
   </div>
-  <p class="fine">Planning only, not navigation. Chart depths from NOAA, in feet below MLLW. Tide and current times are NOAA predictions. Check WDFW rules before every trip. Not affiliated with NOAA, USGS or WDFW.</p>
+  <p class="fine" id="sheetSafe">Planning only — not for navigation. <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener">Check WDFW rules ↗</a> · <a href="#sheetSources" id="sheetSrcLink">Sources ↗</a></p>
+  <details class="srcbox" id="sheetSources"><summary>Sources (5)</summary>
+    <ul>
+      <li><a href="https://tidesandcurrents.noaa.gov/" target="_blank" rel="noopener">NOAA CO-OPS tide and current predictions</a></li>
+      <li><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener">WDFW fishing regulations</a></li>
+      <li><a href="https://www.sportfishingbc.com/threads/halibut-fishing-help.98814/" target="_blank" rel="noopener">Halibut and small-swing notes</a></li>
+      <li><a href="https://northwestfishingreports.com/Articles/Details/545" target="_blank" rel="noopener">Slack-window notes (Fakkema 2014)</a></li>
+      <li><a href="https://www.nwyachting.com/?p=27184" target="_blank" rel="noopener">Slack-window notes</a></li>
+    </ul>
+  </details>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>

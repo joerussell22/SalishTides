@@ -44,9 +44,9 @@
   var MOONS = ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"];
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function clock(ms) { return new Date(ms).toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" }); }
-  function longWhen(ms) { return new Date(ms).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).replace(/,(?=[^,]*$)/, ","); }
-  function hourName(h) { return h === 0 ? "12 AM" : h < 12 ? h + " AM" : h === 12 ? "12 PM" : (h - 12) + " PM"; }
+  function clock(ms) { return T.clock ? T.clock(ms) : new Date(ms).toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" }); }
+  function longWhen(ms) { return new Date(ms).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric" }) + ", " + clock(ms); }
+  function hourName(h) { var p = T.pt(T.now()); return clock(T.fromPT(p.y, p.m, p.d, h, 0)); }
   function dayStart(ms) { var p = T.pt(ms); return T.fromPT(p.y, p.m, p.d, 0, 0); }
   function addDays(ms, n) { var p = T.pt(ms + n * DAY + 12 * HOUR); return T.fromPT(p.y, p.m, p.d, 0, 0); } // DST-safe day steps
 
@@ -147,7 +147,7 @@
     "</div>" +
     '<section class="hot" aria-labelledby="hotTitle"><button type="button" class="hot-cond" id="hotCond" aria-label="Conditions; show forecast"></button>' +
       '<div class="hot-cards" id="hotCards"></div><p class="hot-src" id="hotNote" hidden></p>' +
-      '<p class="hot-src">From the NOAA current predictions, run calendar, WDFW stocking data and WDFW hatchery trap counts in this app. Check WDFW rules before you go.</p></section>';
+      "</section>";
   var grip = sheet.querySelector(".grip");
   while (box.firstChild) sheet.insertBefore(box.firstChild, oldH || (grip ? grip.nextSibling : sheet.firstChild));
   if (oldH) { oldH.classList.add("rows-h"); oldH.textContent = "Right now"; }

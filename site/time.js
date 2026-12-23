@@ -10,6 +10,7 @@
 //   SalishTime.onChange(fn) fn(ms, live) after every set(); also fires window "salish:time"
 //   SalishTime.pt(ms)       Pacific wall clock {y, m, d, h, mi, wd}
 //   SalishTime.fromPT(y, m, d, h, mi)  UTC ms of a Pacific wall-clock time (DST-safe)
+//   SalishTime.clock(ms)    one display format everywhere: "2:42 PM"
 (function () {
   "use strict";
   var fixed = null, fns = [];
@@ -43,6 +44,12 @@
     try { window.dispatchEvent(new CustomEvent("salish:time", { detail: { ms: t, live: live } })); } catch (e) { /* old browser */ }
   }
   function onChange(fn) { fns.push(fn); return fn; }
+  function clock(ms) {
+    if (typeof ms === "string") ms = Date.parse(ms);
+    var p = pt(+ms), h = p.h % 12;
+    if (!h) h = 12;
+    return h + ":" + (p.mi < 10 ? "0" : "") + p.mi + " " + (p.h < 12 ? "AM" : "PM");
+  }
 
-  window.SalishTime = { now: now, set: set, onChange: onChange, live: function () { return fixed == null; }, pt: pt, fromPT: fromPT };
+  window.SalishTime = { now: now, set: set, onChange: onChange, live: function () { return fixed == null; }, pt: pt, fromPT: fromPT, clock: clock };
 })();

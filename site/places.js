@@ -136,7 +136,10 @@
     if (!iso) return "";
     var t = Date.parse(iso);
     if (!isFinite(t)) return String(iso);
-    return new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " PT";
+    var day = new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric" });
+    var clock = window.SalishTime && window.SalishTime.clock ? window.SalishTime.clock(t) :
+      new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" });
+    return day + " " + clock + " PT";
   }
   function indexDetails(doc) {
     DETAILS = {};
