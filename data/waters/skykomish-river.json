@@ -18,6 +18,9 @@
    "id": "skykomish-river-chinook-summer",
    "species": "chinook",
    "name": "Summer kings (Wallace River hatchery)",
+   "units": [
+    "water:skykomish-river"
+   ],
    "months": [
     {
      "m": 5,
@@ -41,6 +44,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Hatchery summer kings bound for the Wallace River. Northwest Fishing Reports said kings were caught through the first half of July in 2014; the hatchery collects them May to September. WDFW set a June 10–July 10 lower-river fishery in 2025.",
    "sources": [
     {
@@ -67,6 +71,9 @@
    "id": "skykomish-river-steelhead-summer",
    "species": "steelhead",
    "name": "Summer steelhead (Reiter Ponds)",
+   "units": [
+    "water:skykomish-river"
+   ],
    "months": [
     {
      "m": 6,
@@ -90,6 +97,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Hatchery summer fish start in June; July is the main steelhead month and fish stay into August (Northwest Fishing Reports). Perfect Fly says summer fishing runs into late fall.",
    "sources": [
     {
@@ -116,6 +124,9 @@
    "id": "skykomish-river-pink",
    "species": "pink",
    "name": "Pinks (odd years)",
+   "units": [
+    "water:skykomish-river"
+   ],
    "months": [
     {
      "m": 8,
@@ -131,6 +142,7 @@
     }
    ],
    "odd_years_only": true,
+   "year_parity": "odd",
    "text": "Odd years only. Perfect Fly says pinks show in early fall every other year. WDFW says Puget Sound pinks begin to enter rivers in August, most move in from late August into early October, and river runs usually peak in September.",
    "sources": [
     {
@@ -157,6 +169,9 @@
    "id": "skykomish-river-coho",
    "species": "coho",
    "name": "Coho",
+   "units": [
+    "water:skykomish-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -172,6 +187,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Perfect Fly says silvers show in early fall, with good catches in October and November. The Herald had Sky coho good in early October 2004.",
    "sources": [
     {
@@ -192,6 +208,9 @@
    "id": "skykomish-river-chum",
    "species": "chum",
    "name": "Chum",
+   "units": [
+    "water:skykomish-river"
+   ],
    "months": [
     {
      "m": 10,
@@ -203,6 +222,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Perfect Fly says chum peak in November; the Herald says Snohomish and Sky chums start in late October. WDFW's Nov. 15, 2002 release had fall chum flooding into Snohomish-system streams in mid-November.",
    "sources": [
     {
@@ -229,6 +249,9 @@
    "id": "skykomish-river-steelhead-winter",
    "species": "steelhead",
    "name": "Winter steelhead",
+   "units": [
+    "water:skykomish-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -244,6 +267,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Hatchery winter fish peak in December; wild fish build from early January through February (Perfect Fly). December and January were the best months in 2006–07. The late wild run is protected: check WDFW.",
    "sources": [
     {

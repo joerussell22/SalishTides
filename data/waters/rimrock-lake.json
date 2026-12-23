@@ -15,6 +15,9 @@
    "id": "rimrock-lake-kokanee",
    "species": "kokanee",
    "name": "Kokanee",
+   "units": [
+    "water:rimrock-lake"
+   ],
    "months": [
     {
      "m": 4,
@@ -46,6 +49,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "WDFW says Rimrock is normally one of the best kokanee lakes in Yakima County from early May through August.",
    "sources": [
     {
@@ -60,6 +64,9 @@
    "id": "rimrock-lake-trout",
    "species": "trout",
    "name": "Rainbow trout",
+   "units": [
+    "water:rimrock-lake"
+   ],
    "months": [
     {
      "m": 3,
@@ -95,6 +102,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools. (WDFW's general wording.) Bull trout are ESA-listed: check WDFW rules.",
    "sources": [
     {

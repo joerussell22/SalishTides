@@ -16,6 +16,9 @@
    "id": "hoodsport-hatchery-finch-creek-chinook",
    "species": "chinook",
    "name": "Fall kings",
+   "units": [
+    "water:hoodsport-hatchery-finch-creek"
+   ],
    "months": [
     {
      "m": 8,
@@ -27,6 +30,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Hatchery kings come back to Finch Creek in late summer. WDFW notes: only 36 trapped by Aug 26, 2014, but about 1,900 by Sept 8, 2015 (goal about 2,000), so September is the main push.",
    "sources": [
     {
@@ -53,6 +57,9 @@
    "id": "hoodsport-hatchery-finch-creek-pink",
    "species": "pink",
    "name": "Pinks (odd years)",
+   "units": [
+    "water:hoodsport-hatchery-finch-creek"
+   ],
    "months": [
     {
      "m": 7,
@@ -64,6 +71,7 @@
     }
    ],
    "odd_years_only": true,
+   "year_parity": "odd",
    "text": "Odd years only. In July 1997 WDFW said healthy numbers of pinks were returning to the hatchery and the Skokomish Tribe seined in front of it July 21–23.",
    "sources": [
     {
@@ -84,6 +92,9 @@
    "id": "hoodsport-hatchery-finch-creek-chum",
    "species": "chum",
    "name": "Fall chum",
+   "units": [
+    "water:hoodsport-hatchery-finch-creek"
+   ],
    "months": [
     {
      "m": 10,
@@ -99,6 +110,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "The best-known chum beach in the state. Chum show up in force in late October, peak in mid-November, and fishing lasts a few weeks past that. Tribal nets usually fish Tuesdays and Thursdays. WDFW's Nov. 15, 2002 release had fall chum flooding into Hood Canal (Hoodsport hatchery) streams in mid-November. WDFW's Dec 17, 2026 escapement report had 19,101 chum at Hoodsport.",
    "sources": [
     {

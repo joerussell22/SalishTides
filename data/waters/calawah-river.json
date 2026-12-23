@@ -15,6 +15,9 @@
    "id": "calawah-river-hatchery-steelhead",
    "species": "steelhead",
    "name": "Hatchery winter steelhead",
+   "units": [
+    "water:calawah-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -34,6 +37,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Hatchery steelhead peak in December, stay strong into early January and slow in February.",
    "sources": [
     {
@@ -54,6 +58,9 @@
    "id": "calawah-river-wild-steelhead",
    "species": "steelhead",
    "name": "Wild winter steelhead",
+   "units": [
+    "water:calawah-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -73,6 +80,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Best shot at a big wild fish is late January through early March; fish stay into April. NOAA says Olympic Peninsula wild steelhead now return 1–2 months later than in the 1950s, and January is now seen as the start of the wild season.",
    "sources": [
     {
@@ -99,6 +107,9 @@
    "id": "calawah-river-coho",
    "species": "coho",
    "name": "Fall coho",
+   "units": [
+    "water:calawah-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -114,6 +125,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Shop reports have coho in the river from late September through November.",
    "sources": [
     {
@@ -128,6 +140,9 @@
    "id": "calawah-river-summer-steelhead",
    "species": "steelhead",
    "name": "Summer steelhead",
+   "units": [
+    "water:calawah-river"
+   ],
    "months": [
     {
      "m": 6,
@@ -147,6 +162,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Angler reports only (no official source found for these months). Summer steelhead run June to September, a few more than the Bogachiel but still modest.",
    "sources": [
     {

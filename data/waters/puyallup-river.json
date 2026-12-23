@@ -18,6 +18,9 @@
    "id": "puyallup-river-chinook",
    "species": "chinook",
    "name": "Fall kings",
+   "units": [
+    "water:puyallup-river"
+   ],
    "months": [
     {
      "m": 6,
@@ -45,6 +48,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Hatchery kings show from mid-August; late August brings the first good numbers and fishing carries into September. The Puyallup Tribe says fall kings enter the lower river as early as June and keep moving up as late as November, with most spawning September to late October.",
    "sources": [
     {
@@ -83,6 +87,9 @@
    "id": "puyallup-river-coho",
    "species": "coho",
    "name": "Fall coho",
+   "units": [
+    "water:puyallup-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -98,6 +105,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Coho build through September and are the main October fish. The Puyallup Tribe says adults enter in early August and spawning peaks late October into early November. The lower Carbon (Orting area) is a coho spot in fall; Voights Creek Hatchery on the Carbon is where many return.",
    "sources": [
     {
@@ -142,6 +150,9 @@
    "id": "puyallup-river-pink",
    "species": "pink",
    "name": "Pinks (odd years)",
+   "units": [
+    "water:puyallup-river"
+   ],
    "months": [
     {
      "m": 8,
@@ -153,6 +164,7 @@
     }
    ],
    "odd_years_only": true,
+   "year_parity": "odd",
    "text": "Odd years only, and they can be big returns. Pinks come in with the late-August kings and keep going into September. WDFW names the Puyallup as a pink river. The Puyallup Tribe says pinks enter as early as mid-July and spawning peaks late September to early October.",
    "sources": [
     {
@@ -179,6 +191,9 @@
    "id": "puyallup-river-chum",
    "species": "chum",
    "name": "Fall chum",
+   "units": [
+    "water:puyallup-river"
+   ],
    "months": [
     {
      "m": 10,
@@ -198,6 +213,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "The Puyallup Tribe says chum enter as early as October, spawn mid-November through January and peak in mid-December. The Tribe posted chum openings in late October and early November 2026, and guides name the river as a November chum spot.",
    "sources": [
     {
@@ -230,6 +246,9 @@
    "id": "puyallup-river-steelhead",
    "species": "steelhead",
    "name": "Winter steelhead (small)",
+   "units": [
+    "water:puyallup-river"
+   ],
    "months": [
     {
      "m": 11,
@@ -265,6 +284,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Numbers have crashed since the 1980s. The Puyallup Tribe says native Puyallup and White river winter steelhead start entering in January, run through June and peak in mid-to-late April into early May, spawning mid-April to early May; most don't head upriver until March. Hatchery-origin winter fish come earlier, entering in November and peaking in mid-December. ESA-threatened: check WDFW before fishing.",
    "sources": [
     {
@@ -291,6 +311,9 @@
    "id": "puyallup-river-spring-chinook-white",
    "species": "chinook",
    "name": "White River spring kings (ESA-listed)",
+   "units": [
+    "water:puyallup-river"
+   ],
    "months": [
     {
      "m": 3,
@@ -322,6 +345,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "A native spring run in the White River. The Puyallup Tribe says spring kings enter as early as April (sometimes March), hold through spring and summer while they mature, and spawn from mid-August, typically in September. No peak month is given. Puget Sound chinook are ESA-threatened: check WDFW before fishing.",
    "sources": [
     {

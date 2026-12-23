@@ -15,6 +15,9 @@
    "id": "wind-river-spring-chinook",
    "species": "chinook",
    "name": "Spring kings (Carson hatchery)",
+   "units": [
+    "water:wind-river"
+   ],
    "months": [
     {
      "m": 3,
@@ -34,6 +37,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Spring kings return March through June. The boat fishery at the mouth peaks late April and May; recent runs have shown later, into the end of May.",
    "sources": [
     {
@@ -66,6 +70,9 @@
    "id": "wind-river-summer-steelhead",
    "species": "steelhead",
    "name": "Summer steelhead (wild)",
+   "units": [
+    "water:wind-river"
+   ],
    "months": [
     {
      "m": 5,
@@ -97,6 +104,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Wild summer steelhead migrate May through November.",
    "sources": [
     {
@@ -117,6 +125,9 @@
    "id": "wind-river-fall-chinook",
    "species": "chinook",
    "name": "Fall kings",
+   "units": [
+    "water:wind-river"
+   ],
    "months": [
     {
      "m": 9,
@@ -128,6 +139,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "Tule kings enter in September; bright kings late September to October.",
    "sources": [
     {
@@ -148,6 +160,9 @@
    "id": "wind-river-winter-steelhead",
    "species": "steelhead",
    "name": "Winter steelhead",
+   "units": [
+    "water:wind-river"
+   ],
    "months": [
     {
      "m": 1,
@@ -171,6 +186,7 @@
     }
    ],
    "odd_years_only": false,
+   "year_parity": "any",
    "text": "A small winter run migrates December through April.",
    "sources": [
     {
