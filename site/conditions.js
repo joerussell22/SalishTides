@@ -17,7 +17,10 @@
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
-  function getJSON(u) { return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); }
+  function getJSON(u) {
+    if (window.fetchOnce) return window.fetchOnce(u);
+    return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+  }
   function num(n) { return Number(n).toLocaleString("en-US"); }
   function when(iso) {
     var t = Date.parse(iso), age = Date.now() - t;
@@ -232,14 +235,21 @@
   window.addEventListener("salish:card", onCard);
 
   // ---- load ----
-  var ready = Promise.all([
-    getJSON("./data/rivers.json").then(function (d) { rivers = d; }).catch(function () { rivers = null; }),
-    getJSON("./data/counts.json").then(function (d) { counts = d; }).catch(function () { counts = null; }),
-    getJSON("./data/water_temp.json").then(function (d) { temps = d; }).catch(function () { temps = null; })
-  ]).then(function () {
-    fillSlots();
-    try { window.dispatchEvent(new Event("salish:conditions")); } catch (e) { /* old browser */ }
-  });
+  var readyResolve;
+  var ready = new Promise(function (resolve) { readyResolve = resolve; });
+  function loadConditions() {
+    Promise.all([
+      getJSON("./data/rivers.json").then(function (d) { rivers = d; }).catch(function () { rivers = null; }),
+      getJSON("./data/counts.json").then(function (d) { counts = d; }).catch(function () { counts = null; }),
+      getJSON("./data/water_temp.json").then(function (d) { temps = d; }).catch(function () { temps = null; })
+    ]).then(function () {
+      fillSlots();
+      try { window.dispatchEvent(new Event("salish:conditions")); } catch (e) { /* old browser */ }
+      readyResolve();
+    });
+  }
+  if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(loadConditions);
+  else loadConditions();
 
   window.SalishConditions = { ready: ready, waterHTML: waterHTML, hatcheryHot: hatcheryHot, seaTempNear: seaTempNear };
 })();

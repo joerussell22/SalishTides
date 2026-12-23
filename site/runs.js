@@ -272,15 +272,22 @@
   if (first) first.parentNode.insertBefore(btn, first);
   else if (bar) bar.appendChild(btn);
 
-  var ready = fetch("./data/runs.json", { cache: "no-cache" }).then(function (r) {
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    return r.json();
-  }).then(function (d) {
-    data = d;
-    badge();
-    document.dispatchEvent(new CustomEvent("salishruns:ready", { detail: { count: d.runs.length } }));
-    return d;
-  }).catch(function () { btn.disabled = true; btn.title = "Run calendar unavailable offline"; return null; });
+  var readyResolve;
+  var ready = new Promise(function (resolve) { readyResolve = resolve; });
+  function loadRuns() {
+    (window.fetchOnce ? window.fetchOnce("./data/runs.json") : fetch("./data/runs.json", { cache: "no-cache" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    })).then(function (d) {
+      data = d;
+      badge();
+      document.dispatchEvent(new CustomEvent("salishruns:ready", { detail: { count: d.runs.length } }));
+      readyResolve(d);
+      return d;
+    }).catch(function () { btn.disabled = true; btn.title = "Run calendar unavailable offline"; readyResolve(null); return null; });
+  }
+  if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(loadRuns);
+  else loadRuns();
 
   // Time machine: keep the calendar, "in now" chips and the button count in step.
   if (window.SalishTime) window.SalishTime.onChange(function () {

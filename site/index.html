@@ -53,10 +53,12 @@
   <h2>Right now</h2>
   <p class="home-water" id="homeWater">Home water</p>
   <div class="rows">
+    <div class="row" id="bootAsOfRow" hidden><span class="k">Updated</span><span id="bootAsOf" class="v"></span></div>
     <div class="row"><span class="k" id="tideLab">Tide · Seattle</span><span id="tideNow" class="v">Loading…</span></div>
     <div id="tideChart" class="tidechart"></div>
     <div class="row"><span class="k">Next slack</span><span id="slackNow" class="v">Loading…</span></div>
     <div class="row"><span class="k">Moon</span><span id="moonNow" class="v">…</span></div>
+    <div class="row" id="alertRow" hidden><span class="k">Alerts</span><span id="alertNow" class="v"></span></div>
   </div>
   <p class="fine" id="sheetSafe">Planning only — not for navigation. <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener">Check WDFW rules ↗</a> · <a href="#sheetSources" id="sheetSrcLink">Sources ↗</a></p>
   <details class="srcbox" id="sheetSources"><summary>Sources (6)</summary>
@@ -73,6 +75,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pmtiles@3/dist/pmtiles.js"></script>
+<script src="./fetch.js"></script>
 <script src="./time.js"></script>
 <script src="./depth.js"></script>
 <script src="./soundings.js"></script>

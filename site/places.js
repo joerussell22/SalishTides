@@ -284,11 +284,22 @@
 
   function setup(map, openCard) {
     if (map.getSource("pl-launch")) return;
-    var details = fetch("./data/launch_details.json", { cache: "no-store" }).then(function (r) {
-      DETAILS_META.fromCache = r.headers.get("x-st-from-cache") === "1";
-      return r.ok ? r.json() : null;
-    }).catch(function () { return null; });
-    Promise.all([fetch("./data/places.geojson", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }), details])
+    var detailsP = Promise.resolve(null);
+    if (window.SalishFetch && window.SalishFetch.detailsReady()) {
+      detailsP = (window.fetchOnce ? window.fetchOnce("./data/launch_details.json") : fetch("./data/launch_details.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }))
+        .then(function (d) { DETAILS_META.fromCache = !!(d && d.__fromCache); return d; })
+        .catch(function () { return null; });
+    } else if (window.SalishFetch) {
+      window.SalishFetch.whenDetails(function () {
+        (window.fetchOnce ? window.fetchOnce("./data/launch_details.json") : Promise.resolve(null)).then(function (d) {
+          if (!d) return;
+          DETAILS_META.fromCache = !!d.__fromCache;
+          indexDetails(d);
+        }).catch(function () {});
+      });
+    }
+    var placesP = window.fetchOnce ? window.fetchOnce("./data/places.geojson") : fetch("./data/places.geojson", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    Promise.all([placesP, detailsP])
       .then(function (res) {
         var fc = res[0];
         indexDetails(res[1]);
@@ -349,7 +360,9 @@
   }
 
   function start() {
-    if (window.SalishMap && window.SalishOpenCard) setup(window.SalishMap, window.SalishOpenCard);
+    var go = function () { if (window.SalishMap && window.SalishOpenCard) setup(window.SalishMap, window.SalishOpenCard); };
+    if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(go);
+    else go();
   }
   if (window.SalishReady) start();
   else window.addEventListener("salish:ready", start);

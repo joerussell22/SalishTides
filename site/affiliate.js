@@ -6,7 +6,11 @@
   "use strict";
   var cfg = null;
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  fetch("./data/affiliates.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { cfg = d; }).catch(function () { cfg = null; });
+  function loadAffiliates() {
+    (window.fetchOnce ? window.fetchOnce("./data/affiliates.json").catch(function () { return null; }) : fetch("./data/affiliates.json").then(function (r) { return r.ok ? r.json() : null; })).then(function (d) { cfg = d; }).catch(function () { cfg = null; });
+  }
+  if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(loadAffiliates);
+  else loadAffiliates();
   function prog(id) { var p = cfg && cfg.programs && cfg.programs[id]; return p && p.link_template ? p : null; }
   function href(id, url) {
     var p = prog(id); if (!p || !/^https:\/\//.test(url)) return "";

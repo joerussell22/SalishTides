@@ -107,7 +107,7 @@
   function loadLists() {
     if (!lists.places) {
       lists.places = [];
-      fetch("./data/places.geojson", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; })
+      (window.fetchOnce ? window.fetchOnce("./data/places.geojson").catch(function () { return null; }) : fetch("./data/places.geojson", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }))
         .then(function (fc) { if (fc && fc.features) { lists.places = fc.features.filter(function (f) { return f.geometry && f.properties && f.properties.name; }); render(); } }).catch(function () {});
     }
     if (!lists.rigs) {
@@ -225,6 +225,7 @@
     return ex.concat(BASE_EX).filter(function (x, i, a) { return a.indexOf(x) === i; });
   }
   function openSearch(q) {
+    if (window.SalishFetch) window.SalishFetch.needDetails();
     if (ui) { if (q != null) { ui.input.value = q; render(); } ui.input.focus(); return; }
     loadLists();
     examples = buildExamples();
@@ -452,7 +453,6 @@
   }
   function openWelcome() {
     if (dw) return;
-    loadLists();
     lsSet(WELCOME_KEY, "1");
     var list = cards();
     var el = document.createElement("div");

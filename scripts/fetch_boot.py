@@ -1,0 +1,342 @@
+#!/usr/bin/env python3
+"""Write site/data/boot.json: first-paint "Right now" facts only.
+
+Contains Seattle's next high and next low, the next slack (station + time),
+the moon phase as an astronomical fact, and active NWS alerts for marine
+zones PZZ130-PZZ135. Target size is a few KB (hard cap 15 KB).
+
+Reads site/data/predictions.json when the 20-minute collector has just
+written it; otherwise fetches the same NOAA CO-OPS products. Fail-closed:
+a missing source is written with status "unavailable", never guessed.
+Standard library only, keyless.
+"""
+import datetime as dt
+import json
+import math
+import os
+import sys
+import urllib.parse
+import urllib.request
+from zoneinfo import ZoneInfo
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PRED = os.path.join(ROOT, "site", "data", "predictions.json")
+STATIONS = os.path.join(ROOT, "data", "current_stations.csv")
+OUT = os.path.join(ROOT, "site", "data", "boot.json")
+NOAA = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter"
+NWS = "https://api.weather.gov"
+UA = "SalishTides/0.1 (github.com/joerussell22/SalishTides)"
+PT = ZoneInfo("America/Los_Angeles")
+SEATTLE = ("9447130", "Seattle")
+ZONES = ("PZZ130", "PZZ131", "PZZ132", "PZZ133", "PZZ134", "PZZ135")
+MAX_BYTES = 15 * 1024
+SYNODIC = 29.530588853
+MOON_REF = dt.datetime(2000, 1, 6, 18, 14, tzinfo=dt.timezone.utc)
+MOON_NAMES = (
+    "New moon", "Waxing crescent", "First quarter", "Waxing gibbous",
+    "Full moon", "Waning gibbous", "Last quarter", "Waning crescent",
+)
+
+
+def get_json(url, headers=None, timeout=30):
+    req = urllib.request.Request(url, headers=headers or {"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def noaa(params):
+    q = dict(params, application="SalishTides", format="json", units="english", time_zone="gmt")
+    url = NOAA + "?" + urllib.parse.urlencode(q)
+    data = get_json(url)
+    if "error" in data:
+        raise ValueError(data["error"].get("message", "NOAA error"))
+    return data, url.replace("&application=SalishTides", "")
+
+
+def iso_utc(s):
+    return dt.datetime.strptime(s, "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def parse_utc(s):
+    if not s:
+        return None
+    t = str(s).replace("Z", "+00:00")
+    try:
+        d = dt.datetime.fromisoformat(t)
+    except ValueError:
+        return None
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=dt.timezone.utc)
+    return d.astimezone(dt.timezone.utc)
+
+
+def pt_human(when):
+    local = when.astimezone(PT)
+    hour = local.strftime("%I").lstrip("0") or "12"
+    return local.strftime("%a %b %-d, ") + hour + local.strftime(":%M %p PT")
+
+
+def moon_fact(when):
+    age = ((when - MOON_REF).total_seconds() / 86400.0) % SYNODIC
+    name = MOON_NAMES[int((age / SYNODIC) * 8 + 0.5) % 8]
+    illum = (1.0 - math.cos(2.0 * math.pi * age / SYNODIC)) / 2.0 * 100.0
+    return {
+        "status": "ok",
+        "phase": name,
+        "illumination_pct": round(illum, 1),
+        "age_days": round(age, 2),
+        "note": "Astronomical moon phase from the mean synodic month. Not a fishing forecast.",
+    }
+
+
+def next_tide(events, kind, now):
+    for ev in events or []:
+        t = parse_utc(ev.get("time_utc"))
+        if ev.get("type") == kind and t and t > now:
+            return {
+                "type": kind,
+                "time_utc": ev["time_utc"],
+                "height_ft_mllw": ev.get("height_ft_mllw"),
+            }
+    return None
+
+
+def upcoming_tides(events, now, limit=4):
+    out = []
+    for ev in events or []:
+        t = parse_utc(ev.get("time_utc"))
+        if ev.get("type") in ("high", "low") and t and t > now:
+            out.append({
+                "type": ev["type"],
+                "time_utc": ev["time_utc"],
+                "height_ft_mllw": ev.get("height_ft_mllw"),
+            })
+        if len(out) >= limit:
+            break
+    return out
+
+
+def seattle_from_pred(pred, now):
+    tide = ((pred or {}).get("tides") or {}).get(SEATTLE[0]) or {}
+    if tide.get("status") != "ok" or not tide.get("events"):
+        raise ValueError(tide.get("error") or "Seattle tide missing from predictions.json")
+    high = next_tide(tide["events"], "high", now)
+    low = next_tide(tide["events"], "low", now)
+    if not high or not low:
+        raise ValueError("no upcoming Seattle high/low in predictions")
+    return {
+        "status": "ok",
+        "station_id": SEATTLE[0],
+        "name": tide.get("name") or SEATTLE[1],
+        "datum": tide.get("datum") or "MLLW",
+        "next_high": high,
+        "next_low": low,
+        "upcoming": upcoming_tides(tide["events"], now),
+        "source_url": tide.get("source_url") or "https://tidesandcurrents.noaa.gov/stationhome.html?id=9447130",
+    }
+
+
+def seattle_from_noaa(now):
+    begin = (now - dt.timedelta(hours=3)).strftime("%Y%m%d %H:%M")
+    data, url = noaa({
+        "station": SEATTLE[0], "product": "predictions", "begin_date": begin,
+        "range": 48, "datum": "MLLW", "interval": "hilo",
+    })
+    events = [{"time_utc": iso_utc(p["t"]), "type": "high" if p["type"] == "H" else "low",
+               "height_ft_mllw": float(p["v"])} for p in data["predictions"]]
+    high = next_tide(events, "high", now)
+    low = next_tide(events, "low", now)
+    if not high or not low:
+        raise ValueError("NOAA returned no upcoming Seattle high/low")
+    return {
+        "status": "ok", "station_id": SEATTLE[0], "name": SEATTLE[1], "datum": "MLLW",
+        "next_high": high, "next_low": low, "upcoming": upcoming_tides(events, now), "source_url": url,
+    }
+
+
+def upcoming_slacks(currents, now, limit=3):
+    found = []
+    for sid, st in (currents or {}).items():
+        if not st or st.get("status") != "ok":
+            continue
+        for ev in st.get("events") or []:
+            if ev.get("type") != "slack":
+                continue
+            t = parse_utc(ev.get("time_utc"))
+            if not t or t <= now:
+                continue
+            found.append((t, {
+                "station_id": sid,
+                "station_name": st.get("station_name") or sid,
+                "spot": st.get("spot") or st.get("station_name") or sid,
+                "time_utc": ev["time_utc"],
+                "label": ev.get("label") or "slack",
+                "source_url": st.get("source_url") or ("https://tidesandcurrents.noaa.gov/noaacurrents/predictions?id=" + sid),
+            }))
+            break
+    found.sort(key=lambda row: row[0])
+    return [row[1] for row in found[:limit]]
+
+
+def next_slack_from_currents(currents, now):
+    upcoming = upcoming_slacks(currents, now)
+    if not upcoming:
+        raise ValueError("no upcoming slack in current predictions")
+    first = upcoming[0]
+    return {
+        "status": "ok",
+        "station_id": first["station_id"],
+        "station_name": first["station_name"],
+        "spot": first["spot"],
+        "time_utc": first["time_utc"],
+        "label": first["label"],
+        "upcoming": upcoming,
+        "source_url": first["source_url"],
+    }
+
+
+def slack_from_noaa(now):
+    import csv
+    begin = (now - dt.timedelta(hours=3)).strftime("%Y%m%d %H:%M")
+    currents = {}
+    with open(STATIONS, newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    for r in rows:
+        sid = r["station_id"].strip()
+        try:
+            data, url = noaa({
+                "station": sid, "product": "currents_predictions", "begin_date": begin,
+                "range": 48, "interval": "MAX_SLACK",
+            })
+            cps = data["current_predictions"]["cp"]
+            events = []
+            for i, cp in enumerate(cps):
+                kind = cp["Type"].lower()
+                ev = {"time_utc": iso_utc(cp["Time"]), "type": kind, "speed_kt": abs(float(cp["Velocity_Major"]))}
+                if kind == "slack":
+                    nxt = next((c["Type"].lower() for c in cps[i + 1:] if c["Type"].lower() != "slack"), None)
+                    ev["label"] = {"flood": "before flood", "ebb": "before ebb"}.get(nxt, "slack")
+                events.append(ev)
+            currents[sid] = {"status": "ok", "spot": r["spot"], "station_name": r["station_name"],
+                             "events": events, "source_url": url}
+        except Exception as exc:
+            currents[sid] = {"status": "unavailable", "error": f"{type(exc).__name__}: {exc}"[:200]}
+    return next_slack_from_currents(currents, now)
+
+
+def nws_alerts(now):
+    headers = {"User-Agent": UA, "Accept": "application/geo+json"}
+    seen, alerts, urls = {}, [], []
+    errors = []
+    for zone in ZONES:
+        url = NWS + "/alerts/active?zone=" + zone
+        urls.append(url)
+        try:
+            data = get_json(url, headers=headers, timeout=20)
+        except Exception as exc:
+            errors.append(f"{zone}: {type(exc).__name__}: {exc}"[:160])
+            continue
+        for feat in data.get("features") or []:
+            p = feat.get("properties") or {}
+            aid = p.get("id")
+            if not aid or aid in seen or p.get("status") != "Actual":
+                continue
+            ends = p.get("ends")
+            end_t = parse_utc(ends) if ends else None
+            if end_t and end_t < now:
+                continue
+            seen[aid] = 1
+            alerts.append({
+                "id": aid,
+                "event": p.get("event") or "Alert",
+                "ends": ends,
+                "zone": zone,
+                "severity": p.get("severity"),
+                "headline": p.get("headline"),
+            })
+    if errors and not alerts and len(errors) == len(ZONES):
+        return {"status": "unavailable", "zones": list(ZONES), "alerts": [],
+                "error": "; ".join(errors)[:300], "source_url": urls[0]}
+    alerts.sort(key=lambda a: a.get("ends") or "")
+    out = {"status": "ok", "zones": list(ZONES), "alerts": alerts, "source_url": NWS + "/alerts/active?zone=" + ",".join(ZONES)}
+    if errors:
+        out["partial_errors"] = errors
+    return out
+
+
+def load_predictions():
+    if not os.path.exists(PRED):
+        return None
+    try:
+        with open(PRED, encoding="utf-8") as fh:
+            return json.load(fh)
+    except Exception:
+        return None
+
+
+def main():
+    now = dt.datetime.now(dt.timezone.utc)
+    local = now.astimezone(PT)
+    pred = load_predictions()
+    out = {
+        "generated_utc": now.isoformat().replace("+00:00", "Z"),
+        "as_of": pt_human(now),
+        "as_of_iso": local.isoformat(),
+        "as_of_utc": now.isoformat().replace("+00:00", "Z"),
+        "note": "First-paint facts only. Tide and slack are NOAA predictions. Moon is an astronomical fact. Alerts are NWS.",
+        "license": "NOAA CO-OPS and NWS data are U.S. Government public domain.",
+        "status": "ok",
+    }
+    try:
+        out["tide"] = seattle_from_pred(pred, now) if pred else seattle_from_noaa(now)
+    except Exception as exc:
+        try:
+            out["tide"] = seattle_from_noaa(now)
+        except Exception as exc2:
+            out["tide"] = {"status": "unavailable", "station_id": SEATTLE[0], "name": SEATTLE[1],
+                           "error": f"{type(exc2).__name__}: {exc2}"[:200]}
+            out["status"] = "degraded"
+    try:
+        if pred and pred.get("currents"):
+            out["slack"] = next_slack_from_currents(pred.get("currents"), now)
+        else:
+            out["slack"] = slack_from_noaa(now)
+    except Exception as exc:
+        try:
+            out["slack"] = slack_from_noaa(now)
+        except Exception as exc2:
+            out["slack"] = {"status": "unavailable", "error": f"{type(exc2).__name__}: {exc2}"[:200]}
+            out["status"] = "degraded"
+    out["moon"] = moon_fact(now)
+    try:
+        out["alerts"] = nws_alerts(now)
+        if out["alerts"].get("status") != "ok":
+            out["status"] = "degraded"
+    except Exception as exc:
+        out["alerts"] = {"status": "unavailable", "zones": list(ZONES), "alerts": [],
+                         "error": f"{type(exc).__name__}: {exc}"[:200]}
+        out["status"] = "degraded"
+
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    blob = json.dumps(out, separators=(",", ":"), ensure_ascii=True)
+    raw = blob.encode("utf-8")
+    if len(raw) > MAX_BYTES:
+        # Drop optional headline text first; never invent or drop required facts.
+        for a in (out.get("alerts") or {}).get("alerts") or []:
+            a.pop("headline", None)
+            a.pop("severity", None)
+        blob = json.dumps(out, separators=(",", ":"), ensure_ascii=True)
+        raw = blob.encode("utf-8")
+    if len(raw) > MAX_BYTES:
+        print(f"boot.json: FAIL {len(raw)} bytes exceeds {MAX_BYTES}", file=sys.stderr)
+        return 1
+    with open(OUT, "w", encoding="utf-8") as fh:
+        fh.write(blob)
+        fh.write("\n")
+    n_al = len(((out.get("alerts") or {}).get("alerts")) or [])
+    print(f"boot.json: {len(raw) + 1} bytes, status={out['status']}, alerts={n_al} -> {os.path.relpath(OUT, ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

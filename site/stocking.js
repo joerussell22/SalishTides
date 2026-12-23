@@ -140,8 +140,18 @@
     var groups = panel.querySelectorAll("p.group"), anchor = null;
     for (var i = 0; i < groups.length; i++) if (/coming next/i.test(groups[i].textContent)) anchor = groups[i];
     if (anchor) panel.insertBefore(wrap, anchor); else panel.appendChild(wrap);
-    document.getElementById("stLayer").addEventListener("change", function (e) { setVisible(e.target.checked); });
-    document.getElementById("stListBtn").addEventListener("click", openList);
+    document.getElementById("stLayer").addEventListener("change", function (e) {
+      var on = e.target.checked;
+      if (window.SalishFetch) window.SalishFetch.needDetails();
+      loaded.then(function (d) {
+        if (d && window.SalishMap) addLayer(window.SalishMap);
+        setVisible(on);
+      });
+    });
+    document.getElementById("stListBtn").addEventListener("click", function () {
+      if (window.SalishFetch) window.SalishFetch.needDetails();
+      loaded.then(function () { openList(); });
+    });
   }
 
   // ---- "Stocked this week" list ----
@@ -213,20 +223,28 @@
 
   // ---- start ----
   addPanel();
-  var loaded = fetch(DATA, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (d) {
-    if (!d || d.status !== "ok" || !Array.isArray(d.waters)) throw new Error("stocking unavailable");
-    data = d;
-    var n = d.waters.filter(function (w) { return recentPlants(w, 7).length; }).length;
-    var cnt = document.querySelector("#stListBtn .st-count");
-    if (cnt) cnt.textContent = String(n);
-    return d;
-  }).catch(function () {
-    var b = document.getElementById("stListBtn");
-    if (b) { b.disabled = true; b.querySelector(".st-count").textContent = "unavailable"; }
-    var c = document.getElementById("stLayer");
-    if (c) c.disabled = true;
-    return null;
-  });
+  var loadedResolve;
+  var loaded = new Promise(function (resolve) { loadedResolve = resolve; });
+  function loadStocking() {
+    var req = window.fetchOnce ? window.fetchOnce(DATA) : fetch(DATA, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    req.then(function (d) {
+      if (!d || d.status !== "ok" || !Array.isArray(d.waters)) throw new Error("stocking unavailable");
+      data = d;
+      var n = d.waters.filter(function (w) { return recentPlants(w, 7).length; }).length;
+      var cnt = document.querySelector("#stListBtn .st-count");
+      if (cnt) cnt.textContent = String(n);
+      loadedResolve(d);
+      return d;
+    }).catch(function () {
+      var b = document.getElementById("stListBtn");
+      if (b) { b.disabled = true; b.querySelector(".st-count").textContent = "unavailable"; }
+      var c = document.getElementById("stLayer");
+      if (c) c.disabled = true;
+      loadedResolve(null);
+    });
+  }
+  if (window.SalishFetch) window.SalishFetch.whenDetails(loadStocking);
+  else loadStocking();
   function start() { loaded.then(function (d) { if (d && window.SalishMap) addLayer(window.SalishMap); }); }
   if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
   // Time machine: "days ago" and the 14-day glow follow the viewed day.
@@ -250,5 +268,12 @@
       .sort(function (a, b) { return a.ago - b.ago || b.fish - a.fish; });
   }
   window.SalishStocking = {
-    ready: loaded, recent: recent, openWater: function (id) { var w = data && byId(id); if (w) openWater(w); }, open: openList, close: closeList, show: function (on) { var c = document.getElementById("stLayer"); if (c) c.checked = on !== false; setVisible(on !== false); } };
+    ready: loaded, recent: recent, openWater: function (id) { var w = data && byId(id); if (w) openWater(w); }, open: openList, close: closeList, show: function (on) {
+      var c = document.getElementById("stLayer"); if (c) c.checked = on !== false;
+      if (window.SalishFetch) window.SalishFetch.needDetails();
+      loaded.then(function (d) {
+        if (d && window.SalishMap) addLayer(window.SalishMap);
+        setVisible(on !== false);
+      });
+    } };
 })();

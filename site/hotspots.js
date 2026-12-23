@@ -90,7 +90,7 @@
   function load() {
     if (data) return Promise.resolve(data);
     if (loading) return loading;
-    loading = fetch(URL_DATA, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    loading = (window.fetchOnce ? window.fetchOnce(URL_DATA) : fetch(URL_DATA, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }))
       .then(function (d) {
         data = d; byId = {};
         (d.spots || []).forEach(function (s) {
