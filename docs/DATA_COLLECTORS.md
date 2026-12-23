@@ -140,7 +140,7 @@ returns **HTTP 403** (Varnish/Fastly bot block) to scripted requests. No data.wa
 ## fetch_marine_areas.py: WDFW Marine Areas (one-time, committed)
 - **Endpoint:** `https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/Marine_Areas/MapServer/3/query?where=1=1&outSR=4326&maxAllowableOffset=0.0005&geometryPrecision=5&f=geojson`
 - **License:** WDFW GIS (copyright text "WDFW"). It is a public map service with no license stated. The file
-  is for display only: the legal boundaries are in WAC 220-56-185.
+  is for display only: the legal boundaries are in WAC 220-311-010.
 - **Output:** 16 areas (1, 2, 2-1, 2-2, 3–7, 8-1, 8-2, 9–13), about 356 KB, with properties
   `area, name, wac, wdfw_url`.
 - **Refresh:** run it by hand when WDFW changes boundaries. It is not in the workflow. If the download
