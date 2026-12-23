@@ -18,7 +18,7 @@ Last checked: 2026-12-23. Each endpoint was tested with curl before its collecto
 | `fetch_stocking.py` | `site/data/stocking.json` | WDFW Fish Plants (data.wa.gov) | every run | working (existing) |
 | `fetch_creel.py` | `site/data/creel.json` | WDFW Puget Sound creel (data.wa.gov) | every run | working (existing) |
 | `fetch_rivers.py` | `site/data/rivers.json` | USGS Water Services IV | every run | **working**: 33/34 gauges |
-| `fetch_counts.py` | `site/data/counts.json` | WDFW hatchery returns (data.wa.gov) + Columbia River DART | every run | **working** (see the DART note) |
+| `fetch_counts.py` | `site/data/counts.json` | WDFW hatchery returns (data.wa.gov) + Columbia River DART | every run | hatchery part **working**. DART part **unverified**: DART was offline the whole time it was tested |
 | `fetch_water_temp.py` | `site/data/water_temp.json` | NOAA NDBC + CO-OPS | every run | **working**: 9/12 stations |
 | `fetch_shellfish.py` | `site/data/shellfish.json`, `site/data/shellfish_zones.geojson` | WA DOH Biotoxin Closure Zones (ArcGIS) | every run | **working** |
 | `fetch_marine_areas.py` | `site/data/marine_areas.geojson` (committed) | WDFW Marine_Areas MapServer | by hand | **working** (one-time) |
@@ -75,6 +75,13 @@ Last checked: 2026-12-23. Each endpoint was tested with curl before its collecto
   The counts come from the U.S. Army Corps of Engineers and are preliminary.
 - **Output fields:** `dart.projects.BON`: `columns` (species columns as DART names them), `latest_date`, `latest`,
   `last_7_days_to_latest` (7 days ending at the latest DART date), `year_to_date`, `daily[] {date, <species>: count}`.
+- **NOT YET VERIFIED:** from 03:12 to 04:16 Pacific on 2026-12-23, every DART query redirected to its
+  "Temporarily Unavailable" backup page, so no real CSV was ever seen. The parser is generic: it finds the
+  header row with a `Date` column, reads `YYYY-MM-DD` or `M/D/YYYY` dates, and keeps the numeric columns
+  except temperature. It fails closed if it finds no header or no rows. The output carries
+  `dart.format_verified: false`. **The app must not show DART numbers until someone runs the script
+  outside the backup window, checks `daily`/`columns` against the DART web page, and sets
+  `DART_FORMAT_VERIFIED = True`.**
 - **Known downtime:** DART takes its queries offline every night for backups. On 2026-12-23 the message
   was "Performing backups, up by 04:00 US/Pacific". During that window this section is `unavailable` and
   carries DART's message. The hatchery section is not affected.

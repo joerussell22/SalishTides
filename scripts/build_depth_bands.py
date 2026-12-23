@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Build the SalishTides depth-band vector tiles from NOAA BlueTopo, clipped to the NOAA chart shoreline.
 
-Outputs (PMTiles v3, zoom 8-15, layers `bands` and `contours`):
-    site/tiles/depth_bands_sound.pmtiles   Marine Areas 9-11 (Admiralty Inlet south to Tacoma)
-    site/tiles/depth_bands_strait.pmtiles  Marine Areas 4-8: Strait of Juan de Fuca, San Juans,
-                                           Rosario Strait, Bellingham Bay, Skagit/Saratoga
-                                           (US waters only; BlueTopo has no Canadian data)
+Output: site/tiles/depth_bands.pmtiles (PMTiles v3, zoom 8-15, layers `bands` and `contours`), two regions:
+    sound   Marine Areas 9-11 (Admiralty Inlet south to Tacoma), -122.80..-122.25 W, 47.25..48.20 N
+    strait  Marine Areas 4-8 east of -124.80: Strait of Juan de Fuca, San Juans, Rosario Strait,
+            Bellingham Bay, Skagit/Saratoga (-124.80..-122.20 W, 47.95..48.85 N, minus the sound box).
+            US waters only: BlueTopo has no Canadian data.
 
 Method (all distances in metres, UTM 10N / EPSG:26910):
  1. BlueTopo 4 m GeoTIFFs (NOAA OCS, public S3 bucket noaa-ocs-nationalbathymetry-pds) are
@@ -19,6 +19,8 @@ Method (all distances in metres, UTM 10N / EPSG:26910):
  4. Band polygons come straight from marching-squares contours of that grid at
     0/30/60/90/120/200/300/400 ft (GDAL contour, polygon mode), so every band edge is the
     interpolated MLLW depth line, and the contour lines are the same edges.
+    Cells where BlueTopo's own uncertainty is over 10 m (more than a band; interpolated filler,
+    mostly on the Canadian side of the Strait) get no band.
     Specks: polygons and holes smaller than 2x2 cells (256 m2) are removed (a hole is filled
     with the band around it). Edges are simplified as one coverage (shared edges stay shared)
     with a 2 m tolerance, a quarter of a cell.
@@ -31,7 +33,7 @@ Method (all distances in metres, UTM 10N / EPSG:26910):
 
 Needs: GDAL >= 3.6 with Python bindings, numpy, shapely >= 2.1, scipy, tippecanoe >= 2.17.
 Work files go in ../depthwork (outside the repo); no rasters are written into the repo.
-Usage: python3 scripts/build_depth_bands.py [--region sound|strait|all] [--res 8]
+Usage: python3 scripts/build_depth_bands.py [--region sound|strait|all] [--res 8] [--tile-only]
        (use a Python that has the GDAL bindings, e.g. a venv made with --system-site-packages)
 """
 import argparse
@@ -89,6 +91,7 @@ M2FT = 3.28084
 # depth is meaningless there; no bands. (lon, lat) ring, drawn on land around the lakes.
 NONTIDAL = [[(-122.3965, 47.640), (-122.3965, 47.672), (-122.300, 47.680), (-122.300, 47.790), (-122.180, 47.790),
              (-122.180, 47.470), (-122.275, 47.470), (-122.285, 47.580), (-122.300, 47.640)]]
+MAX_UNC_M = 10.0      # BlueTopo uncertainty above this: no band
 MIN_AREA_CELLS = 4   # specks/holes under 2x2 cells are removed
 SIMPLIFY_FRAC = 0.25  # coverage simplification tolerance, fraction of a cell
 CHUNK = 2000          # cells per chunk side
@@ -260,8 +263,10 @@ def to_ll(g):
 
 
 def write_feature(fh, geom, props):
-    fh.write(json.dumps({"type": "Feature", "properties": props,
-                         "geometry": json.loads(shapely.to_geojson(shapely.set_precision(geom, 1e-6)))}) + "\n")
+    g = shapely.transform(geom, lambda xy: np.round(xy, 7))  # ~1 cm
+    if not g.is_valid:
+        g = shapely.make_valid(g)
+    fh.write(json.dumps({"type": "Feature", "properties": props, "geometry": json.loads(shapely.to_geojson(g))}) + "\n")
 
 
 def mem_layer(name, gtype, fields):
@@ -314,6 +319,13 @@ def build_region(name, vrt, land, sep, res, stats):
                 offs = np.array([np.interp(ri, np.arange(9), tmp[:, c]) for c in range(tmp.shape[1])]).T
                 depth = (-(z + offs) * M2FT).astype("float32")
                 ok = np.isfinite(depth)
+                # No band where NOAA's own 95% uncertainty is over MAX_UNC_M (more than a band):
+                # interpolated filler, mostly the Canadian side of the Strait.
+                rough = ok & np.isfinite(unc) & (unc > MAX_UNC_M)
+                stats.setdefault("_cells", [0, 0])
+                stats["_cells"][0] += int(ok.sum())
+                stats["_cells"][1] += int(rough.sum())
+                ok &= ~rough
                 # uncertainty stats per band (BlueTopo band 2, metres)
                 for i, (lo, hi) in enumerate(BANDS):
                     m = ok & (depth >= lo) & ((depth < hi) if hi else True) & np.isfinite(unc)
@@ -380,44 +392,58 @@ def build_region(name, vrt, land, sep, res, stats):
     return bands_path, cont_path
 
 
-def tile(name, bands_path, cont_path):
-    out = os.path.join(TILES, f"depth_bands_{name}.pmtiles")
+def tile(parts):
+    """One PMTiles file for all regions (each region's features are cut at the shared seam)."""
+    out = os.path.join(TILES, "depth_bands.pmtiles")
     if os.path.exists(out):
         os.remove(out)
+    layers = []
+    for b, c in parts:
+        layers += ["-L", json.dumps({"file": b, "layer": "bands"}), "-L", json.dumps({"file": c, "layer": "contours"})]
     sh("tippecanoe", "-q", "-o", out, "-Z", "8", "-z", "15", "--no-tile-size-limit", "--no-feature-limit",
        "--detect-shared-borders", "--no-simplification-of-shared-nodes", "--no-tiny-polygon-reduction-at-maximum-zoom",
-       "--force", "-n", f"SalishTides depth bands ({name})", "-A", "NOAA OCS BlueTopo; NOAA ENC shoreline; depths ft below MLLW",
-       "-L", json.dumps({"file": bands_path, "layer": "bands"}),
-       "-L", json.dumps({"file": cont_path, "layer": "contours"}))
+       "--force", "-n", "SalishTides depth bands", "-A", "NOAA OCS BlueTopo; NOAA ENC shoreline; depths ft below MLLW", *layers)
     return out
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--region", choices=["sound", "strait", "all"], default="all")
+    ap.add_argument("--region", choices=["sound", "strait", "all"], default="all",
+                    help="rebuild only this region's features (the other region's last build is reused for tiling)")
     ap.add_argument("--res", type=float, default=8.0, help="grid size in metres (multiple of 4; default 8)")
+    ap.add_argument("--tile-only", action="store_true", help="skip the grid work and re-run tippecanoe")
     args = ap.parse_args()
     os.makedirs(WORK, exist_ok=True)
-    scheme, ntiles, vrt = bluetopo_tiles([SOUND, STRAIT])
-    print(f"{ntiles} BlueTopo tiles from {scheme}", flush=True)
-    land, cells = enc_land()
-    land = no_band_mask(land)
-    print(f"ENC land from {len(cells)} chart cells", flush=True)
-    sep = datum_sep()
-    meta = {"source": "NOAA OCS BlueTopo", "tile_scheme": scheme, "bluetopo_tiles": ntiles, "enc_cells": len(cells),
-            "grid_m": args.res, "datum": "feet below MLLW (from NAVD88 via CO-OPS benchmark separations, TIN-interpolated)",
-            "as_of": datetime.date.today().isoformat(), "bands_ft": BANDS, "outputs": {}, "uncertainty_m": {}}
-    for name in (["sound", "strait"] if args.region == "all" else [args.region]):
-        stats = {}
-        b, c = build_region(name, vrt, land, sep, args.res, stats)
-        out = tile(name, b, c)
-        meta["outputs"][os.path.basename(out)] = round(os.path.getsize(out) / 1e6, 2)
-        meta["uncertainty_m"][name] = {k: {"median": round(float(np.median(v)), 2), "p95": round(float(np.percentile(v, 95)), 2)}
-                                       for k, v in stats.items() if v}
-        print(f"wrote {out} ({os.path.getsize(out) / 1e6:.2f} MB)", flush=True)
-    with open(os.path.join(WORK, f"build_meta_{args.region}.json"), "w") as fh:
+    meta_path = os.path.join(WORK, "build_meta.json")
+    meta = json.load(open(meta_path)) if os.path.exists(meta_path) else {}
+    meta.setdefault("regions", {})
+    if not args.tile_only:
+        scheme, ntiles, vrt = bluetopo_tiles([SOUND, STRAIT])
+        print(f"{ntiles} BlueTopo tiles from {scheme}", flush=True)
+        land, cells = enc_land()
+        land = no_band_mask(land)
+        print(f"ENC land from {len(cells)} chart cells", flush=True)
+        sep = datum_sep()
+        meta.update({"source": "NOAA OCS BlueTopo", "tile_scheme": scheme, "bluetopo_tiles": ntiles, "enc_cells": len(cells),
+                     "grid_m": args.res, "datum": "feet below MLLW (from NAVD88 via CO-OPS benchmark separations, TIN-interpolated)",
+                     "as_of": datetime.date.today().isoformat(), "bands_ft": BANDS})
+        for name in (["sound", "strait"] if args.region == "all" else [args.region]):
+            stats = {}
+            build_region(name, vrt, land, sep, args.res, stats)
+            cells = stats.pop("_cells", [0, 0])
+            meta["regions"][name] = {"cells_with_data": cells[0], "cells_dropped_uncertainty_gt_%gm" % MAX_UNC_M: cells[1],
+                                     "uncertainty_m": {k: {"median": round(float(np.median(v)), 2), "p95": round(float(np.percentile(v, 95)), 2)}
+                                                       for k, v in stats.items() if v}}
+    parts = [(os.path.join(WORK, f"bands_{n}.geojsonl"), os.path.join(WORK, f"contours_{n}.geojsonl")) for n in ("sound", "strait")]
+    missing = [p for pr in parts for p in pr if not os.path.exists(p)]
+    if missing:
+        raise SystemExit(f"missing {missing}: run with --region all first")
+    out = tile(parts)
+    meta["output_mb"] = round(os.path.getsize(out) / 1e6, 2)
+    with open(meta_path, "w") as fh:
         json.dump(meta, fh, indent=1)
     print(json.dumps(meta, indent=1))
+    print(f"wrote {out} ({os.path.getsize(out) / 1e6:.2f} MB)")
 
 
 if __name__ == "__main__":

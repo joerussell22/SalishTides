@@ -386,10 +386,10 @@
       (nowXY ? '<line x1="' + nowXY[0].toFixed(1) + '" x2="' + nowXY[0].toFixed(1) + '" y1="18" y2="110" stroke="rgba(255,255,255,.25)"/><circle cx="' + nowXY[0].toFixed(1) + '" cy="' + nowXY[1].toFixed(1) + '" r="5.5" fill="#F2B35B" stroke="#0F141A" stroke-width="2"/>' : "") + "</svg>";
   }
   function previewDepth() {
-    var cols = ["#d6ecf7", "#b9dcef", "#9ccbe6", "#7fb9dc", "#6aa6cf", "#5a92bf", "#4b7fae"], y = [14, 26, 38, 50, 62, 80, 98, 118], s = "";
-    for (var i = 0; i < 7; i++) s += '<rect x="0" y="' + y[i] + '" width="300" height="' + (y[i + 1] - y[i]) + '" fill="' + (i === 3 ? "#00d1c1" : cols[i]) + '" opacity="' + (i === 3 ? 0.5 : 0.16) + '"/>';
-    var lab = ["0", "30", "60", "90", "120", "200", "300+"];
-    for (var j = 0; j < 7; j++) s += '<text x="294" y="' + (y[j] + 10) + '" text-anchor="end" fill="' + (j === 3 ? "#9FD3C7" : "#AEB9C5") + '" font-size="9" font-weight="700">' + lab[j] + " ft</text>";
+    var cols = ["#d6ecf7", "#b9dcef", "#9ccbe6", "#7fb9dc", "#6aa6cf", "#5a92bf", "#4b7fae", "#3e6c9b"], y = [14, 25, 36, 47, 58, 72, 86, 102, 118], s = "";
+    for (var i = 0; i < 8; i++) s += '<rect x="0" y="' + y[i] + '" width="300" height="' + (y[i + 1] - y[i]) + '" fill="' + (i === 3 ? "#00d1c1" : cols[i]) + '" opacity="' + (i === 3 ? 0.5 : 0.16) + '"/>';
+    var lab = ["0", "30", "60", "90", "120", "200", "300", "400+"];
+    for (var j = 0; j < 8; j++) s += '<text x="294" y="' + (y[j] + 10) + '" text-anchor="end" fill="' + (j === 3 ? "#9FD3C7" : "#AEB9C5") + '" font-size="9" font-weight="700">' + lab[j] + " ft</text>";
     return '<svg viewBox="0 0 300 120" aria-hidden="true">' + s +
       '<path d="M0 16 C40 18 60 40 90 56 S140 104 170 100 S220 60 250 52 L250 120 L0 120 Z" fill="#0F141A" opacity=".0"/>' +
       '<path d="M0 16 C40 18 60 40 90 56 S140 104 170 100 S220 62 250 56" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' +
@@ -428,7 +428,7 @@
     var H = window.SalishHotspots, out = [];
     out.push({ t: "Slack and current, right now", p: "NOAA predictions for " + (nSt || "12") + " current stations: which way it runs, how hard, the next slack and the hour either side of it.", live: live, pv: previewCurrent(),
       go: function () { window.SalishOpenCurrent && window.SalishOpenCurrent("PUG1509"); } });
-    out.push({ t: "Depth bands on NOAA survey data", p: "Seven bands from 0 to 300+ ft, built from NOAA BlueTopo surveys for Marine Areas 9 to 11. Switch it on and the glow follows the fish you pick.", pv: previewDepth(),
+    out.push({ t: "Depth bands on NOAA survey data", p: "Eight bands from 0 to 400+ ft from NOAA BlueTopo surveys, cut to the chart shoreline: Puget Sound, Admiralty Inlet, the Strait and the San Juans. Switch it on and the glow follows the fish you pick.", pv: previewDepth(),
       go: function () { setBox('input[data-layer="bands"]', true); var m = map(); if (m) m.flyTo({ center: [-122.45, 47.80], zoom: 11, duration: 1000 }); } });
     if (H) {
       out.push({ t: "Hotspots and local hole dossiers", p: "Local holes under the names anglers use, each with its own dossier card. Search them by nickname.", pv: previewHot(),
@@ -575,10 +575,10 @@
   }
   function depthBox(lat, lon) {
     var b = bandAt(lat, lon), on = document.querySelector('input[data-layer="bands"]');
-    if (b) return '<div class="wp-depth"><b>' + esc(b.text) + "</b> below MLLW<small>Depth band from NOAA BlueTopo survey data (planning only). Check the NOAA chart soundings too.</small></div>";
-    var covered = lat >= 47.25 && lat <= 48.2 && lon >= -122.8 && lon <= -122.25;
+    if (b) return '<div class="wp-depth"><b>' + esc(b.text) + "</b> below MLLW<small>Depth band from NOAA BlueTopo survey data on an 8 m grid. Edges are good to about ±1 ft (±2 ft in Admiralty Inlet, where no tide station ties MLLW to NAVD88). Planning only; check the NOAA chart soundings too.</small></div>";
+    var covered = (lat >= 47.25 && lat <= 48.2 && lon >= -122.8 && lon <= -122.25) || (lat >= 47.95 && lat <= 48.85 && lon >= -124.8 && lon <= -122.2);
     return '<div class="wp-depth">' + (covered && on && !on.checked ? "Depth band not loaded" : "No depth band here") +
-      "<small>" + (covered ? "Read the NOAA chart soundings (feet below MLLW)." : "The survey bands cover Marine Areas 9 to 11; read the NOAA chart soundings here.") + "</small>" +
+      "<small>" + (covered ? "Read the NOAA chart soundings (feet below MLLW)." : "The survey bands cover US waters of Puget Sound, the Strait and the San Juans; read the NOAA chart soundings here.") + "</small>" +
       (covered && on && !on.checked ? '<button type="button" class="wp-bands">Show depth bands</button>' : "") + "</div>";
   }
   function wpHTML(lat, lon, saved) {

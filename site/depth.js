@@ -1,6 +1,9 @@
 // SalishTides depth bands: polygons for 0-30, 30-60, 60-90, 90-120, 120-200,
-// 200-300 and 300+ ft below MLLW, plus 30 ft contours, from NOAA OCS BlueTopo
-// (see tiles/README.md). Served as one PMTiles file from ./tiles/.
+// 200-300, 300-400 and 400+ ft below MLLW, plus 30 ft contours, from NOAA OCS
+// BlueTopo, cut to the NOAA chart shoreline (see tiles/README.md). Puget Sound,
+// Admiralty Inlet, the Strait of Juan de Fuca and the San Juans (US waters), one
+// PMTiles file from ./tiles/. Band edges are the surveyed MLLW depth lines, drawn
+// crisp on purpose: no blur that would hint at more precision than the data has.
 //
 // API (used by species.js when a species tab is picked):
 //   SalishDepth.highlight(minFt, maxFt)  bands overlapping [minFt, maxFt) glow teal; others dim
@@ -11,7 +14,7 @@
 (function () {
   "use strict";
   var SRC = "depth", URL = "./tiles/depth_bands.pmtiles";
-  var BASE = ["#d6ecf7", "#b9dcef", "#9ccbe6", "#7fb9dc", "#6aa6cf", "#5a92bf", "#4b7fae"]; // shallow to deep
+  var BASE = ["#d6ecf7", "#b9dcef", "#9ccbe6", "#7fb9dc", "#6aa6cf", "#5a92bf", "#4b7fae", "#3e6c9b"]; // shallow to deep
   var GLOW = "#00d1c1";
   var DEF = [90, 120];
   var state = { map: null, min: DEF[0], max: DEF[1], ranges: null, visible: true };
@@ -26,7 +29,7 @@
     return ["all", ["<", ["get", "min_ft"], hi], [">", ["get", "max_ft"], lo]];
   }
   function baseColor() {
-    return ["step", ["get", "min_ft"], BASE[0], 30, BASE[1], 60, BASE[2], 90, BASE[3], 120, BASE[4], 200, BASE[5], 300, BASE[6]];
+    return ["step", ["get", "min_ft"], BASE[0], 30, BASE[1], 60, BASE[2], 90, BASE[3], 120, BASE[4], 200, BASE[5], 300, BASE[6], 400, BASE[7]];
   }
 
   function apply() {
@@ -46,7 +49,7 @@
     // Just above the NOAA chart raster (which is near-opaque, so below it the bands would not show).
     var ids = map.getStyle().layers.map(function (l) { return l.id; });
     var at = ids.indexOf("chart"), before = at >= 0 && at + 1 < ids.length ? ids[at + 1] : undefined;
-    map.addSource(SRC, { type: "vector", url: "pmtiles://" + URL, attribution: "Depth bands: NOAA OCS BlueTopo (ft below MLLW)" });
+    map.addSource(SRC, { type: "vector", url: "pmtiles://" + URL, attribution: "Depth bands: NOAA OCS BlueTopo, NOAA ENC shoreline (ft below MLLW)" });
     map.addLayer({ id: "bands", type: "fill", source: SRC, "source-layer": "bands",
       paint: { "fill-color": baseColor(), "fill-opacity": 0.12, "fill-antialias": false } }, before);
     map.addLayer({ id: "contours", type: "line", source: SRC, "source-layer": "contours", minzoom: 10, filter: ["<=", ["get", "depth_ft"], 300],

@@ -48,6 +48,7 @@ DART_LICENSE = ("Columbia River DART, Columbia Basin Research, University of Was
                 "U.S. Army Corps of Engineers. DART asks users to cite 'Columbia River DART, Columbia Basin "
                 "Research, University of Washington' (https://www.cbr.washington.edu/dart). Data are preliminary.")
 DART_PROJECTS = {"BON": "Bonneville Dam"}
+DART_FORMAT_VERIFIED = False  # see note in main()
 
 # Hatchery facility (as WDFW names it) -> our data/waters id. Only facilities
 # that sit on (or trap fish from) that river are listed; others stay unlinked.
@@ -224,7 +225,10 @@ def main():
            "source_url": f"{HATCH_PAGE} ; {DART_PAGE}",
            "license": "See each section.", "note": "Counts copied from WDFW and Columbia River DART; preliminary.",
            "hatchery": hatchery(now),
-           "dart": {"source_url": DART_PAGE, "license": DART_LICENSE, "projects": {}}}
+           "dart": {"source_url": DART_PAGE, "license": DART_LICENSE, "projects": {},
+                    # DART was in its nightly backup window every time this parser was written/tested
+                    # (2026-12-23); flip to True once a real CSV has been checked against the parser.
+                    "format_verified": DART_FORMAT_VERIFIED}}
     for code in DART_PROJECTS:
         try:
             out["dart"]["projects"][code] = dart_project(code, now)
