@@ -1,0 +1,81 @@
+{
+  "id": "dropper-loop",
+  "kind": "knot",
+  "name": "Dropper loop",
+  "for": [
+    "rockfish",
+    "perch",
+    "trout",
+    "lingcod"
+  ],
+  "water": [
+    "salt",
+    "lake",
+    "river"
+  ],
+  "level": "intermediate",
+  "one_line": "Makes a loop that sticks out from the middle of your line, for a second hook or a sinker.",
+  "parts": [
+    {
+      "name": "Dropper loop",
+      "note": "the loop that sticks out from the line"
+    },
+    {
+      "name": "Twists",
+      "note": "5 or more on each side of the loop"
+    },
+    {
+      "name": "Main line",
+      "note": "runs straight through the knot"
+    }
+  ],
+  "diagram": "rigs/dropper-loop.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Make a loop in the line where you want the dropper.",
+      "svg": "rigs/dropper-loop-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Twist the two sides of the loop around each other 5 or more times, keeping a small gap open in the middle.",
+      "svg": "rigs/dropper-loop-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Push the top of the loop down through that middle gap. Hold it there with a finger or pencil.",
+      "svg": "rigs/dropper-loop-3.svg"
+    },
+    {
+      "n": 4,
+      "text": "Wet it and pull both ends of the line evenly. The twists tighten and the loop pops out to the side.",
+      "svg": "rigs/dropper-loop-4.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "Use at least 5 twists.",
+      "source": 1
+    },
+    {
+      "text": "Make the loop big, then cut one side where it leaves the knot to get a single strand you can tie a hook to.",
+      "source": 1
+    },
+    {
+      "text": "Pull the two ends evenly so the loop stands out at a right angle.",
+      "source": 1
+    }
+  ],
+  "knots": [
+    "surgeons-loop"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "NetKnots: Dropper loop",
+      "url": "https://www.netknots.com/fishing_knots/dropper-loop",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

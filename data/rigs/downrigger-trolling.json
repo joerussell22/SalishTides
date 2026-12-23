@@ -1,0 +1,136 @@
+{
+  "id": "downrigger-trolling",
+  "kind": "rig",
+  "name": "Downrigger trolling rig (flasher + lure)",
+  "for": [
+    "chinook",
+    "coho",
+    "pink"
+  ],
+  "water": [
+    "salt"
+  ],
+  "level": "beginner",
+  "one_line": "A heavy ball on a wire takes your lure to an exact depth, and a clip lets go when a fish bites.",
+  "parts": [
+    {
+      "name": "Downrigger + wire cable",
+      "note": "Holds the cannonball at a set depth; read the depth on its line counter."
+    },
+    {
+      "name": "Cannonball",
+      "note": "10–15 lb; heavier balls blow back less."
+    },
+    {
+      "name": "Release clip",
+      "note": "Holds your fishing line just above the ball and pops open when a fish bites."
+    },
+    {
+      "name": "Rod + mainline",
+      "note": "8–10 ft rod rated 12–30 lb line, 20–30 lb mainline."
+    },
+    {
+      "name": "Flasher",
+      "note": "11 in deeper than about 60 ft, 8 in shallower. Rolls about once a second."
+    },
+    {
+      "name": "Leader",
+      "note": "Flasher to lure; length depends on species and flasher size (see the flasher + hoochie chart)."
+    },
+    {
+      "name": "Hoochie or spoon",
+      "note": "The lure. A plug goes on its own 4–8 ft leader with no flasher."
+    }
+  ],
+  "diagram": "rigs/downrigger-trolling.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "With the boat moving, free-spool the lure and flasher out 8–20 ft behind where the release clip will be. Make sure the flasher is turning.",
+      "svg": "rigs/downrigger-trolling-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Pinch the fishing line into the release clip, which sits on the cable just above the ball.",
+      "svg": "rigs/downrigger-trolling-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Lower the ball to the depth you want on the line counter. Put the rod in the holder and reel up slack so the line is tight to the clip.",
+      "svg": "rigs/downrigger-trolling-3.svg"
+    },
+    {
+      "n": 4,
+      "text": "When a fish hits, the clip lets go and the rod tip pops up. Grab the rod and reel. Raise the ball so the fish cannot tangle in the cable.",
+      "svg": "rigs/downrigger-trolling-4.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "Aim for 25–40 degrees of cable blowback (30–35 is best). That is roughly 2–2.5 mph over ground and turns the flasher about once per second.",
+      "source": 1
+    },
+    {
+      "text": "Use an 11 in flasher in water deeper than 60 ft and an 8 in flasher in shallower water with more light.",
+      "source": 1
+    },
+    {
+      "text": "Run an 11 in flasher 8–20 ft behind the ball, or an 8 in flasher 10–20 ft behind.",
+      "source": 2
+    },
+    {
+      "text": "Plugs run on a 4–8 ft leader with no flasher or dodger.",
+      "source": 1
+    },
+    {
+      "text": "Cable drag means your gear runs a few feet above the counter reading. A release made for stacking has two clips so you can fish one bait deep and one shallow.",
+      "source": 3
+    },
+    {
+      "text": "Keep two downriggers at least 5 ft apart, and fit a propeller guard on the kicker. A snagged 10–15 lb ball on 150 lb wire can be dangerous.",
+      "source": 2
+    },
+    {
+      "text": "Troll Chinook under about 2 mph near bottom; troll coho faster, 2–4 mph, near the surface.",
+      "source": 2
+    },
+    {
+      "text": "Hook rules (barbless, number of hooks) differ by marine area. Check the WDFW rules before you go.",
+      "source": 4
+    }
+  ],
+  "knots": [
+    "improved-clinch",
+    "palomar"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Northwest Fishing Reports: Chinook Trolling Techniques A-Z (Gregg Fakkema)",
+      "url": "https://northwestfishingreports.com/Articles/Details/545",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW: Salmon fishing in marine areas (rigging, leader-length table)",
+      "url": "https://wdfw.wa.gov/node/22027",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Northwest Fishing Reports: Using Downriggers to Catch More Fish",
+      "url": "https://northwestfishingreports.com/Articles/Details/896",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "WDFW: Sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

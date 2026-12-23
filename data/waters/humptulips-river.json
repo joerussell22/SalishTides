@@ -1,0 +1,232 @@
+{
+ "id": "humptulips-river",
+ "name": "Humptulips River",
+ "type": "river",
+ "region": "Grays Harbor",
+ "enters": "North Bay of Grays Harbor (Marine Area 2-2)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chinook",
+  "coho",
+  "chum",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "humptulips-river-fall-chinook",
+   "species": "chinook",
+   "name": "Fall kings",
+   "months": [
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). A few kings come in August, but the run really starts in September; heaviest in September–October and fish stay through November. Kings stage in tidewater until big rains.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Humptulips River",
+     "url": "https://www.bestfishinginamerica.com/?p=12254",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Grays Harbor County rivers",
+     "url": "https://bestfishinginamerica.com/?p=7747",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Riptide: Humptulips River salmon fishing primer",
+     "url": "https://riptidefish.com/humptulips-river-salmon-fishing-primer/",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "humptulips-river-coho",
+   "species": "coho",
+   "name": "Fall coho",
+   "months": [
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). Coho come after the first big fall rain; best in October, winding down around Thanksgiving with a few into December. Wild coho showed well by the third week of October.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Humptulips River",
+     "url": "https://www.bestfishinginamerica.com/?p=12254",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Grays Harbor County rivers",
+     "url": "https://bestfishinginamerica.com/?p=7747",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Riptide: Humptulips River salmon fishing primer",
+     "url": "https://riptidefish.com/humptulips-river-salmon-fishing-primer/",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "The Columbian: Last call for coho as late fall run peaks (Nov 2017)",
+     "url": "https://columbian.com/news/2017/nov/15/last-call-for-coho-as-late-fall-run-peaks",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "humptulips-river-chum",
+   "species": "chum",
+   "name": "Chum",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). Chum pick up as coho slow; late October through November is best, with a few as late as January.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Humptulips River",
+     "url": "https://www.bestfishinginamerica.com/?p=12254",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "humptulips-river-winter-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead",
+   "months": [
+    {
+     "m": 1,
+     "s": 3
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Hatchery fish return early: first fish in November, peak December–January, dropping off in February with fewer through March.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Humptulips River",
+     "url": "https://www.bestfishinginamerica.com/?p=12254",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Grays Harbor County rivers",
+     "url": "https://bestfishinginamerica.com/?p=7747",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Coastal steelhead in-season indicators",
+     "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal/in-season-indicators",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "humptulips-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead",
+   "months": [
+    {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). A modest run that starts in June, with better odds in July and August and some fish into fall.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Grays Harbor County rivers",
+     "url": "https://bestfishinginamerica.com/?p=7747",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Humptulips River",
+     "url": "https://www.bestfishinginamerica.com/?p=12254",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

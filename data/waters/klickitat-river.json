@@ -1,0 +1,196 @@
+{
+ "id": "klickitat-river",
+ "name": "Klickitat River",
+ "type": "river",
+ "region": "Columbia Gorge",
+ "enters": "Columbia River at Lyle (Bonneville Pool)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chinook",
+  "steelhead",
+  "coho"
+ ],
+ "runs": [
+  {
+   "id": "klickitat-river-spring-chinook",
+   "species": "chinook",
+   "name": "Spring kings",
+   "months": [
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Hatchery and a few wild spring kings return. The NW Power & Conservation Council's Klickitat master plan says the Lyle Falls trap runs for the whole spring chinook run, typically late March or early April through July. Upriver springers peak at Bonneville in late April to mid-May, just downstream.",
+   "sources": [
+    {
+     "title": "ODFW/WDFW: 2026 Joint Staff Report - spring Chinook, summer Chinook, sockeye, steelhead",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR_WA%20Spring%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Columbia River DART: Bonneville spring Chinook quick look (historical run timing)",
+     "url": "https://www.cbr.washington.edu/node/2089",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NW Power & Conservation Council: Klickitat Subbasin Anadromous Fishery Master Plan (Appendix F)",
+     "url": "https://www.nwcouncil.org/sites/default/files/Appendix_F_Klickitat_Fishery_Master_Plan.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "klickitat-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead",
+   "months": [
+    {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "A few steelhead are around in June, but most action is fall: September through November.",
+   "sources": [
+    {
+     "title": "Big Y Fly Co: Klickitat River",
+     "url": "https://bigyflyco.com/pages/klickitat-river",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Fishing Reports: Fall fishing on the Klickitat",
+     "url": "https://northwestfishingreports.com/Articles/Details/269",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "ODFW/WDFW: 2026 Joint Staff Report - fall Chinook, coho, chum, summer steelhead",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "klickitat-river-fall-chinook",
+   "species": "chinook",
+   "name": "Fall kings",
+   "months": [
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "September and October are prime for fall kings. The Joint Staff Report says the Klickitat has natural bright and tule fall kings, and fall kings passing Bonneville, just downstream, peak in early to mid-September.",
+   "sources": [
+    {
+     "title": "Northwest Fishing Reports: Fall fishing on the Klickitat",
+     "url": "https://northwestfishingreports.com/Articles/Details/269",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Big Y Fly Co: Klickitat River",
+     "url": "https://bigyflyco.com/pages/klickitat-river",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "ODFW/WDFW: 2026 Fall Joint Staff Report",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "klickitat-river-coho",
+   "species": "coho",
+   "name": "Coho (late run)",
+   "months": [
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "The late coho run starts returning around early October; trolling the mouth is the move. Late coho peak entering the Columbia in mid-October.",
+   "sources": [
+    {
+     "title": "The Columbian: Columbia tributaries are the spot for upriver coho (Sept 2024)",
+     "url": "https://columbian.com/news/2024/sep/21/extra-days-guides-say-columbia-river-tributaries-are-spot-for-upriver-coho-salmon",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "ODFW/WDFW: 2026 Joint Staff Report - fall Chinook, coho, chum, summer steelhead",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

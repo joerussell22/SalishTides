@@ -1,0 +1,202 @@
+// SalishTides opt-in rules overlays (DESIGN.md "Opt-in power layers": every
+// overlay starts OFF and vanishes when turned off). Two Layers toggles:
+//  - "Shellfish closures (WA DOH)": ./data/shellfish_zones.geojson + shellfish.json
+//    (scripts/fetch_shellfish.py). Closed zones get a muted red fill; open zones
+//    get no fill, only a faint edge. Tapping a zone opens a sheet with its DOH
+//    status, the species affected, the DOH update time and the DOH link, always
+//    with "Check the DOH map before harvesting". If the data are more than 48 h
+//    old (or not ok) nothing is called open or closed: every zone reads
+//    "status unknown" and the map draws no fills.
+//  - "Marine area lines": ./data/marine_areas.geojson (scripts/fetch_marine_areas.py)
+//    as thin quiet lines. Tapping inside an area opens its name and WDFW rules link.
+// Files load only when a toggle is first switched on.
+// API: window.SalishOverlays.{setShellfish(on), setMarine(on)}
+(function () {
+  "use strict";
+  var HOUR = 3600000, STALE_H = 48;
+  var DOH_MAP = "https://fortress.wa.gov/doh/biotoxin/biotoxin.html";
+  var SH_LAYERS = ["sh-fill", "sh-edge", "sh-hit"], MA_LAYERS = ["ma-line", "ma-hit"];
+  var shell = null, shellMeta = null, marine = null, shLoad = null, maLoad = null, want = { sh: false, ma: false };
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
+  function getJSON(u) { return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); }
+  function when(iso) {
+    var t = Date.parse(iso);
+    return isNaN(t) ? "unknown" : new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " PT";
+  }
+  function ageH(iso) { var t = Date.parse(iso); return isNaN(t) ? Infinity : (Date.now() - t) / HOUR; }
+  // Fresh = we read DOH's layer within 48 h and the collector said ok.
+  function shellFresh() { return !!(shellMeta && shellMeta.status === "ok" && ageH(shellMeta.generated_utc) <= STALE_H); }
+
+  var css = document.createElement("style");
+  css.id = "overlays-css";
+  css.textContent = [
+    ".ov-head{position:relative;padding:18px 64px 4px 16px}",
+    ".ov-head .x{top:12px;right:12px}",
+    ".ov-kick{margin:0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}",
+    ".ov-head h3{margin:4px 0 0;font-size:20px;font-weight:650;line-height:1.25}",
+    ".ov-stat{display:inline-flex;align-items:center;gap:8px;margin:10px 0 0;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:700}",
+    ".ov-stat i{width:10px;height:10px;border-radius:50%;background:currentColor}",
+    ".ov-stat.closed{color:#F2A49B;background:rgba(201,92,84,.18)}",
+    ".ov-stat.open{color:#9FD3C7;background:rgba(95,179,163,.14)}",
+    ".ov-stat.unknown{color:#F2C46B;background:rgba(242,196,107,.14)}",
+    ".ov-rows{margin:12px 0 0;border-top:1px solid rgba(255,255,255,.07)}",
+    ".ov-row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;line-height:1.4}",
+    ".ov-row span{flex:0 0 96px;color:var(--muted)}",
+    ".ov-warn{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(242,196,107,.1);border:1px solid rgba(242,196,107,.35);font-size:14px;line-height:1.4}",
+    ".ov-warn a,.ov-link a{color:var(--teal);font-weight:600}",
+    ".ov-link{margin:12px 0 0;font-size:14px}",
+    ".ov-note{margin:8px 0 0;font-size:13px;color:var(--muted);line-height:1.45}"
+  ].join("\n");
+  document.head.appendChild(css);
+
+  // ---- data ----
+  function loadShell() {
+    if (shLoad) return shLoad;
+    shLoad = Promise.all([getJSON("./data/shellfish_zones.geojson"), getJSON("./data/shellfish.json").catch(function () { return null; })]).then(function (r) {
+      shell = r[0];
+      shellMeta = r[1] || shell;
+      // The map paints a fill only while the data are fresh; stale → every zone unknown.
+      var fresh = shellFresh();
+      (shell.features || []).forEach(function (f, i) {
+        var p = f.properties || (f.properties = {});
+        p._i = i;
+        p._state = !fresh ? "unknown" : p.biotoxin_closure === true ? "closed" : p.biotoxin_closure === false ? "open" : "unknown";
+      });
+    }).catch(function () { shLoad = null; shell = null; throw new Error("shellfish unavailable"); });
+    return shLoad;
+  }
+  function loadMarine() {
+    if (maLoad) return maLoad;
+    maLoad = getJSON("./data/marine_areas.geojson").then(function (g) {
+      marine = g;
+      (g.features || []).forEach(function (f, i) { (f.properties || (f.properties = {}))._i = i; });
+    }).catch(function () { maLoad = null; marine = null; throw new Error("marine areas unavailable"); });
+    return maLoad;
+  }
+
+  // ---- map layers (added on first switch-on, below the app's markers) ----
+  function tap(id) {
+    var tl = window.SalishTapLayers = window.SalishTapLayers || [], map = window.SalishMap;
+    if (tl.indexOf(id) < 0) tl.push(id);
+    map.on("mouseenter", id, function () { map.getCanvas().style.cursor = "pointer"; });
+    map.on("mouseleave", id, function () { map.getCanvas().style.cursor = ""; });
+  }
+  function addShell(map) {
+    if (!shell || map.getSource("shellfish")) return;
+    map.addSource("shellfish", { type: "geojson", data: shell, attribution: "Shellfish: WA DOH" });
+    map.addLayer({ id: "sh-fill", type: "fill", source: "shellfish", filter: ["==", ["get", "_state"], "closed"], layout: { visibility: "none" },
+      paint: { "fill-color": "#C95C54", "fill-opacity": 0.28 } });
+    map.addLayer({ id: "sh-edge", type: "line", source: "shellfish", layout: { visibility: "none" },
+      paint: { "line-color": ["match", ["get", "_state"], "closed", "#C95C54", "#E8EDF2"], "line-opacity": ["match", ["get", "_state"], "closed", 0.6, 0.3], "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.5, 13, 1.2] } });
+    map.addLayer({ id: "sh-hit", type: "fill", source: "shellfish", layout: { visibility: "none" }, paint: { "fill-color": "#000", "fill-opacity": 0.01 } });
+    tap("sh-hit");
+  }
+  function addMarine(map) {
+    if (!marine || map.getSource("marine-areas")) return;
+    map.addSource("marine-areas", { type: "geojson", data: marine, attribution: "Marine areas: WDFW" });
+    map.addLayer({ id: "ma-line", type: "line", source: "marine-areas", layout: { visibility: "none", "line-join": "round" },
+      paint: { "line-color": "#E8EDF2", "line-opacity": 0.45, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 0.6, 12, 1.2], "line-dasharray": [2, 2] } });
+    map.addLayer({ id: "ma-hit", type: "fill", source: "marine-areas", layout: { visibility: "none" }, paint: { "fill-color": "#000", "fill-opacity": 0.01 } });
+    tap("ma-hit");
+  }
+  function vis(map, ids, on) { ids.forEach(function (l) { if (map.getLayer(l)) map.setLayoutProperty(l, "visibility", on ? "visible" : "none"); }); }
+  function apply() {
+    var map = window.SalishMap;
+    if (!map || !window.SalishReady) return;
+    if (want.sh && shell) addShell(map);
+    if (want.ma && marine) addMarine(map);
+    vis(map, SH_LAYERS, want.sh);
+    vis(map, MA_LAYERS, want.ma);
+  }
+  function setShellfish(on) {
+    want.sh = !!on;
+    var box = document.getElementById("shLayer");
+    if (box) box.checked = want.sh;
+    if (!want.sh) return apply();
+    loadShell().then(apply).catch(function () { if (box) { box.checked = false; box.disabled = true; box.parentNode.title = "Shellfish data unavailable right now"; } want.sh = false; });
+  }
+  function setMarine(on) {
+    want.ma = !!on;
+    var box = document.getElementById("maLayer");
+    if (box) box.checked = want.ma;
+    if (!want.ma) return apply();
+    loadMarine().then(apply).catch(function () { if (box) { box.checked = false; box.disabled = true; } want.ma = false; });
+  }
+
+  // ---- sheets ----
+  function shellSheet(p) {
+    var fresh = shellFresh(), state = p._state || "unknown";
+    var label = state === "closed" ? "Biotoxin closure" : state === "open" ? "No biotoxin closure listed" : "Status unknown";
+    var species = state === "closed" ? (p.closed_species || p.doh_text || "Not stated") : state === "open" ? "None listed by DOH" : "—";
+    var meta = shellMeta || {};
+    var link = safeURL(meta.source_url) || DOH_MAP;
+    return '<div class="ov-head"><button class="x" aria-label="Close">×</button><p class="ov-kick">Shellfish · WA DOH biotoxin zone' + (p.zone_id ? " " + esc(p.zone_id) : "") + "</p>" +
+      "<h3>" + esc(p.name || "Shellfish zone") + "</h3>" +
+      '<span class="ov-stat ' + state + '"><i></i>' + esc(label) + "</span></div>" +
+      '<div class="body" style="padding-top:0">' +
+      '<div class="ov-rows">' +
+        '<div class="ov-row"><span>Species</span><b>' + esc(species) + "</b></div>" +
+        '<div class="ov-row"><span>DOH updated</span>' + esc(when(meta.layer_last_edit_utc)) + "</div>" +
+        '<div class="ov-row"><span>Read by app</span>' + esc(when(meta.generated_utc)) + "</div>" +
+      "</div>" +
+      (!fresh ? '<p class="ov-note">This copy of the DOH data is more than 48 hours old or could not be checked, so the app won\'t say whether this beach is open or closed.</p>' : "") +
+      (state === "open" ? '<p class="ov-note">No biotoxin closure doesn\'t mean safe or open: beaches can still be closed for pollution, by season or by WDFW rules.</p>' : "") +
+      '<p class="ov-warn"><b>Check the DOH map before harvesting.</b> <a href="' + esc(link) + '" target="_blank" rel="noopener">DOH Shellfish Safety Map</a></p>' +
+      '<p class="ov-link"><a href="https://wdfw.wa.gov/fishing/shellfishing-regulations" target="_blank" rel="noopener">WDFW shellfish seasons and rules</a></p>' +
+      '<p class="src">WA DOH Biotoxin Closure Zones. DOH makes no warranty of accuracy or timeliness. Biotoxin closures only.</p><span class="sp" hidden></span></div>';
+  }
+  function marineSheet(p) {
+    var url = safeURL(p.wdfw_url) || "https://wdfw.wa.gov/fishing/regulations";
+    return '<div class="ov-head"><button class="x" aria-label="Close">×</button><p class="ov-kick">WDFW Marine Area</p>' +
+      "<h3>Marine Area " + esc(p.area) + (p.name ? " · " + esc(p.name) : "") + "</h3></div>" +
+      '<div class="body" style="padding-top:0">' +
+      '<p class="ov-link"><a href="' + esc(url) + '" target="_blank" rel="noopener">WDFW rules for Marine Area ' + esc(p.area) + "</a></p>" +
+      '<p class="ov-link"><a href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener">WDFW emergency rules</a></p>' +
+      '<p class="ov-note">Seasons and limits change, sometimes mid-season. Check WDFW before every trip.</p>' +
+      '<p class="src">Lines: WDFW GIS, display only. Legal boundaries are in WAC 220-56-185. Planning only, not for navigation.</p><span class="sp" hidden></span></div>';
+  }
+  function openSheet(html) { if (window.SalishOpenCard) { window.SalishOpenCard(html); var c = document.getElementById("card"); if (c) c.scrollTop = 0; } }
+
+  // One tap handler: other tap layers (places, hotspots, border...) win; then a
+  // shellfish zone, then a marine area.
+  function onClick(e) {
+    var map = window.SalishMap, mine = ["sh-hit", "ma-hit"];
+    var others = (window.SalishTapLayers || []).filter(function (l) { return mine.indexOf(l) < 0 && map.getLayer(l) && map.getLayoutProperty(l, "visibility") !== "none"; });
+    if (others.length && map.queryRenderedFeatures(e.point, { layers: others }).length) return;
+    var on = mine.filter(function (l) { return map.getLayer(l) && map.getLayoutProperty(l, "visibility") !== "none"; });
+    if (!on.length) return;
+    var hits = map.queryRenderedFeatures(e.point, { layers: on });
+    var sh = hits.filter(function (f) { return f.layer.id === "sh-hit"; })[0], ma = hits.filter(function (f) { return f.layer.id === "ma-hit"; })[0];
+    if (sh && shell) openSheet(shellSheet(shell.features[sh.properties._i].properties));
+    else if (ma && marine) openSheet(marineSheet(marine.features[ma.properties._i].properties));
+  }
+
+  // ---- Layers panel: a "Rules & safety" group (both off) ----
+  function addPanel() {
+    var panel = document.getElementById("layers");
+    if (!panel || document.getElementById("shLayer")) return;
+    var wrap = document.createElement("div");
+    wrap.className = "ov-group";
+    wrap.innerHTML = '<p class="group">Rules &amp; safety</p>' +
+      '<label><input type="checkbox" id="maLayer"> Marine area lines</label>' +
+      '<label><input type="checkbox" id="shLayer"> Shellfish closures (WA DOH)</label>';
+    var groups = panel.querySelectorAll("p.group"), anchor = null;
+    for (var i = 0; i < groups.length; i++) if (/coming next/i.test(groups[i].textContent)) anchor = groups[i];
+    if (anchor) panel.insertBefore(wrap, anchor); else panel.appendChild(wrap);
+    document.getElementById("shLayer").addEventListener("change", function (e) { setShellfish(e.target.checked); });
+    document.getElementById("maLayer").addEventListener("change", function (e) { setMarine(e.target.checked); });
+  }
+
+  addPanel();
+  function start() {
+    var map = window.SalishMap;
+    if (!map) return;
+    map.on("click", onClick);
+    apply();
+  }
+  if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
+
+  window.SalishOverlays = { setShellfish: setShellfish, setMarine: setMarine };
+})();

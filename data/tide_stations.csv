@@ -1,0 +1,6 @@
+station_id,name,lat,lon,source_url,as_of
+9447130,Seattle,47.60264,-122.3393,https://tidesandcurrents.noaa.gov/stationhome.html?id=9447130,2026-12-23
+9444900,Port Townsend,48.11122,-122.759674,https://tidesandcurrents.noaa.gov/stationhome.html?id=9444900,2026-12-23
+9446484,Tacoma,47.2667,-122.4133,https://tidesandcurrents.noaa.gov/stationhome.html?id=9446484,2026-12-23
+9447659,Everett,47.98,-122.223,https://tidesandcurrents.noaa.gov/stationhome.html?id=9447659,2026-12-23
+9443090,Neah Bay,48.370724,-124.601585,https://tidesandcurrents.noaa.gov/stationhome.html?id=9443090,2026-12-23

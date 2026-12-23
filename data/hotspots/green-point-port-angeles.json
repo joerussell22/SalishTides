@@ -1,0 +1,939 @@
+{
+  "spot_id": "green-point-port-angeles",
+  "name": "Green Point flats (east of Port Angeles)",
+  "local_aliases": [
+    "Green Point",
+    "Green Pt"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "6",
+  "marine_area_source": "WDFW Marine_Areas/MapServer/3 point-in-polygon (full-resolution geometry), 2026-12-23",
+  "border_alert": null,
+  "country": "US",
+  "us_canada_line_nm": 7.87,
+  "jurisdiction": "US",
+  "lat": 48.142801,
+  "lon": -123.277737,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "ENC sounding 84 ft about 1.4 nm north of the charted 'Green Point' land feature (US3WA1EF, chart 18440), on the flats.",
+    "uncertainty_nm": 1.0
+  },
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -123.311456,
+          48.132068
+        ],
+        [
+          -123.310115,
+          48.132
+        ],
+        [
+          -123.309902,
+          48.132144
+        ],
+        [
+          -123.309812,
+          48.132631
+        ],
+        [
+          -123.309471,
+          48.132785
+        ],
+        [
+          -123.308169,
+          48.132643
+        ],
+        [
+          -123.307832,
+          48.132509
+        ],
+        [
+          -123.306785,
+          48.132513
+        ],
+        [
+          -123.306184,
+          48.132734
+        ],
+        [
+          -123.305065,
+          48.132734
+        ],
+        [
+          -123.304745,
+          48.132806
+        ],
+        [
+          -123.304699,
+          48.133173
+        ],
+        [
+          -123.304273,
+          48.133387
+        ],
+        [
+          -123.302994,
+          48.133133
+        ],
+        [
+          -123.30259,
+          48.132812
+        ],
+        [
+          -123.30192,
+          48.13274
+        ],
+        [
+          -123.300765,
+          48.132745
+        ],
+        [
+          -123.299623,
+          48.133169
+        ],
+        [
+          -123.297544,
+          48.133401
+        ],
+        [
+          -123.297167,
+          48.133608
+        ],
+        [
+          -123.295823,
+          48.133406
+        ],
+        [
+          -123.295181,
+          48.133838
+        ],
+        [
+          -123.295427,
+          48.134402
+        ],
+        [
+          -123.295295,
+          48.135259
+        ],
+        [
+          -123.295498,
+          48.135696
+        ],
+        [
+          -123.295516,
+          48.136286
+        ],
+        [
+          -123.295418,
+          48.136494
+        ],
+        [
+          -123.295052,
+          48.136643
+        ],
+        [
+          -123.294282,
+          48.136444
+        ],
+        [
+          -123.293145,
+          48.135644
+        ],
+        [
+          -123.291833,
+          48.135348
+        ],
+        [
+          -123.291595,
+          48.135127
+        ],
+        [
+          -123.291634,
+          48.134783
+        ],
+        [
+          -123.291311,
+          48.134641
+        ],
+        [
+          -123.290156,
+          48.13457
+        ],
+        [
+          -123.289701,
+          48.134645
+        ],
+        [
+          -123.28863,
+          48.135671
+        ],
+        [
+          -123.288742,
+          48.136012
+        ],
+        [
+          -123.289171,
+          48.136315
+        ],
+        [
+          -123.289178,
+          48.136947
+        ],
+        [
+          -123.289703,
+          48.137654
+        ],
+        [
+          -123.289728,
+          48.137984
+        ],
+        [
+          -123.289557,
+          48.138219
+        ],
+        [
+          -123.288805,
+          48.138388
+        ],
+        [
+          -123.288499,
+          48.138348
+        ],
+        [
+          -123.287995,
+          48.137815
+        ],
+        [
+          -123.286894,
+          48.13726
+        ],
+        [
+          -123.2867,
+          48.137027
+        ],
+        [
+          -123.285627,
+          48.136958
+        ],
+        [
+          -123.285115,
+          48.137183
+        ],
+        [
+          -123.284661,
+          48.137176
+        ],
+        [
+          -123.284433,
+          48.13755
+        ],
+        [
+          -123.283718,
+          48.137959
+        ],
+        [
+          -123.282409,
+          48.138262
+        ],
+        [
+          -123.281769,
+          48.13891
+        ],
+        [
+          -123.282417,
+          48.139842
+        ],
+        [
+          -123.282293,
+          48.140157
+        ],
+        [
+          -123.281936,
+          48.14034
+        ],
+        [
+          -123.281285,
+          48.140301
+        ],
+        [
+          -123.280568,
+          48.139982
+        ],
+        [
+          -123.280263,
+          48.139706
+        ],
+        [
+          -123.279309,
+          48.139846
+        ],
+        [
+          -123.278307,
+          48.139606
+        ],
+        [
+          -123.277896,
+          48.139352
+        ],
+        [
+          -123.277143,
+          48.139138
+        ],
+        [
+          -123.276394,
+          48.139212
+        ],
+        [
+          -123.27634,
+          48.139662
+        ],
+        [
+          -123.275859,
+          48.139861
+        ],
+        [
+          -123.275862,
+          48.140797
+        ],
+        [
+          -123.27566,
+          48.141136
+        ],
+        [
+          -123.275298,
+          48.141266
+        ],
+        [
+          -123.274469,
+          48.141232
+        ],
+        [
+          -123.273981,
+          48.142094
+        ],
+        [
+          -123.272752,
+          48.142244
+        ],
+        [
+          -123.27093,
+          48.143183
+        ],
+        [
+          -123.270878,
+          48.143626
+        ],
+        [
+          -123.270182,
+          48.14412
+        ],
+        [
+          -123.269648,
+          48.144841
+        ],
+        [
+          -123.269543,
+          48.145759
+        ],
+        [
+          -123.269854,
+          48.146037
+        ],
+        [
+          -123.269871,
+          48.146344
+        ],
+        [
+          -123.269752,
+          48.146537
+        ],
+        [
+          -123.269351,
+          48.146703
+        ],
+        [
+          -123.268665,
+          48.14661
+        ],
+        [
+          -123.267931,
+          48.146142
+        ],
+        [
+          -123.267378,
+          48.146161
+        ],
+        [
+          -123.266818,
+          48.146028
+        ],
+        [
+          -123.266529,
+          48.145713
+        ],
+        [
+          -123.264944,
+          48.145643
+        ],
+        [
+          -123.264313,
+          48.145816
+        ],
+        [
+          -123.263942,
+          48.145669
+        ],
+        [
+          -123.263839,
+          48.145359
+        ],
+        [
+          -123.261472,
+          48.144933
+        ],
+        [
+          -123.260695,
+          48.144942
+        ],
+        [
+          -123.26037,
+          48.14479
+        ],
+        [
+          -123.258462,
+          48.14494
+        ],
+        [
+          -123.257928,
+          48.145083
+        ],
+        [
+          -123.257065,
+          48.145015
+        ],
+        [
+          -123.256366,
+          48.145375
+        ],
+        [
+          -123.255665,
+          48.145162
+        ],
+        [
+          -123.25513,
+          48.145163
+        ],
+        [
+          -123.253537,
+          48.145994
+        ],
+        [
+          -123.252986,
+          48.146102
+        ],
+        [
+          -123.251585,
+          48.146035
+        ],
+        [
+          -123.251156,
+          48.146179
+        ],
+        [
+          -123.250302,
+          48.147188
+        ],
+        [
+          -123.250412,
+          48.148413
+        ],
+        [
+          -123.250043,
+          48.149007
+        ],
+        [
+          -123.249213,
+          48.149564
+        ],
+        [
+          -123.248185,
+          48.149423
+        ],
+        [
+          -123.247839,
+          48.149569
+        ],
+        [
+          -123.247872,
+          48.150114
+        ],
+        [
+          -123.247522,
+          48.150281
+        ],
+        [
+          -123.246981,
+          48.150291
+        ],
+        [
+          -123.246768,
+          48.150435
+        ],
+        [
+          -123.246547,
+          48.15109
+        ],
+        [
+          -123.245805,
+          48.151445
+        ],
+        [
+          -123.245714,
+          48.15223
+        ],
+        [
+          -123.245379,
+          48.152453
+        ],
+        [
+          -123.245274,
+          48.152737
+        ],
+        [
+          -123.244843,
+          48.152887
+        ],
+        [
+          -123.24539,
+          48.153716
+        ],
+        [
+          -123.245281,
+          48.154954
+        ],
+        [
+          -123.24551,
+          48.15543
+        ],
+        [
+          -123.247276,
+          48.157264
+        ],
+        [
+          -123.249541,
+          48.159192
+        ],
+        [
+          -123.252078,
+          48.160963
+        ],
+        [
+          -123.254862,
+          48.162559
+        ],
+        [
+          -123.257867,
+          48.163964
+        ],
+        [
+          -123.261063,
+          48.165166
+        ],
+        [
+          -123.26442,
+          48.166152
+        ],
+        [
+          -123.267906,
+          48.166913
+        ],
+        [
+          -123.272392,
+          48.167537
+        ],
+        [
+          -123.276958,
+          48.167789
+        ],
+        [
+          -123.281537,
+          48.167665
+        ],
+        [
+          -123.286058,
+          48.167166
+        ],
+        [
+          -123.288715,
+          48.166691
+        ],
+        [
+          -123.291918,
+          48.16592
+        ],
+        [
+          -123.291477,
+          48.164979
+        ],
+        [
+          -123.291852,
+          48.164182
+        ],
+        [
+          -123.292738,
+          48.163507
+        ],
+        [
+          -123.293732,
+          48.163278
+        ],
+        [
+          -123.293851,
+          48.162907
+        ],
+        [
+          -123.294395,
+          48.162754
+        ],
+        [
+          -123.295454,
+          48.162985
+        ],
+        [
+          -123.296642,
+          48.162991
+        ],
+        [
+          -123.296993,
+          48.163156
+        ],
+        [
+          -123.297012,
+          48.16351
+        ],
+        [
+          -123.296108,
+          48.164066
+        ],
+        [
+          -123.295916,
+          48.164632
+        ],
+        [
+          -123.298607,
+          48.163529
+        ],
+        [
+          -123.301543,
+          48.16206
+        ],
+        [
+          -123.30425,
+          48.160405
+        ],
+        [
+          -123.306696,
+          48.158585
+        ],
+        [
+          -123.308868,
+          48.156609
+        ],
+        [
+          -123.310741,
+          48.1545
+        ],
+        [
+          -123.312295,
+          48.152279
+        ],
+        [
+          -123.313244,
+          48.150548
+        ],
+        [
+          -123.314207,
+          48.148181
+        ],
+        [
+          -123.314818,
+          48.145767
+        ],
+        [
+          -123.315043,
+          48.143929
+        ],
+        [
+          -123.315028,
+          48.141476
+        ],
+        [
+          -123.314653,
+          48.139036
+        ],
+        [
+          -123.313925,
+          48.136637
+        ],
+        [
+          -123.312847,
+          48.134293
+        ],
+        [
+          -123.311456,
+          48.132068
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW, SalishTides build): water 80-180 ft, in the area the sources describe: the flats off Green Point, out to the 30-fathom line; cut to water with the NOAA ENC shoreline. BlueTopo depths inside: about 83-164 ft (5th-95th percentile).",
+  "approx_radius_nm": 1.5,
+  "structure_type": "shelf",
+  "summary": "A series of sandy flats 5-6 miles east of Ediz Hook that has produced most Port Angeles Halibut Derby winners.",
+  "summary_src": [
+    1,
+    2
+  ],
+  "prime_depth_band_ft_mllw": [
+    80,
+    180
+  ],
+  "depth_source": "NOAA ENC: flats of about 40-160 ft off Green Point, reaching the 30-fathom (180 ft) line about 2 nm out (64 NOAA ENC soundings in the ground area: 6-192 ft (median 72 ft, middle half 42-120 ft, MLLW)). Anglers have done well along the 30-fathom line, and fish can be as shallow as 60 ft.",
+  "bottom_composition": "sand, gravel, pebbles, shells",
+  "bottom_source": "NOAA ENC SBDARE (sand/shells x2, pebbles x2, sand/gravel, gravel/shells, mixed)",
+  "flood_plan": null,
+  "ebb_plan": {
+    "text": "Coast Pilot: the ebb is felt most along the south shore of the Strait, with a set to the south and west between New Dungeness Light and Crescent Bay on large tides.",
+    "src": [
+      3
+    ]
+  },
+  "slack_plan": {
+    "text": "Drift with the tide and work slopes downhill toward deeper water; softer tides keep the bait down.",
+    "src": [
+      2,
+      4
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [
+    "freshwater-bay",
+    "dallas-bank"
+  ],
+  "species_calendar": [
+    {
+      "species": "halibut",
+      "months": [
+        4,
+        5
+      ],
+      "run": null,
+      "note": "Short spring season; WDFW sets the open days every year (recent openers fell in April-May). Check WDFW.",
+      "src": [
+        1,
+        2
+      ]
+    }
+  ],
+  "rigs": [
+    "halibut-spreader-bar"
+  ],
+  "rig_notes": {
+    "text": "Spreader bar or heavy jig; keep the bait bouncing on the bottom and add weight until the line stands close to vertical. Herring, squid or octopus are the usual baits.",
+    "src": [
+      5,
+      2,
+      4
+    ]
+  },
+  "rules_note": {
+    "text": "Halibut days and limits change every year, so check WDFW before you go. On halibut trips, lingcod caught deeper than 120 ft may not be kept in Marine Areas 6-10: WAC 220-314-030 allows lingcod and Pacific cod seaward of 120 ft only in Marine Area 5, and WDFW's 2024 update allowed only Pacific cod deeper than 120 ft in Area 6. Rockfish are closed in Areas 6-13, and barbless hooks are required in Areas 5-13. Check current rules.",
+    "src": [
+      6,
+      7,
+      8,
+      1
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut"
+    },
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    }
+  ],
+  "vessel_class": "offshore",
+  "tips": [
+    {
+      "text": "Keep the sinker or jig in constant contact with the bottom with upward sweeps and quick drops.",
+      "src": [
+        2
+      ]
+    }
+  ],
+  "chop_trigger": {
+    "text": "Coast Pilot: tide rips are heavy off Dungeness Spit, at times dangerous to small vessels.",
+    "src": [
+      3
+    ]
+  },
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Green Point is a charted land name; no chart names the fishing flats, so the point is a chart depth on the flats with a 1.5 nm 'approximate area'. Launches: Ediz Hook / Port Angeles (Herald 2007) are not in data/places.csv.",
+  "nearest_current_station": {
+    "id": "PUG1635",
+    "name": "New Dungeness Light, 2.8 mi. NNW of",
+    "distance_nm": 7.9
+  },
+  "nearest_launches": [
+    {
+      "name": "Dungeness Landing County Park",
+      "nm": 5.4,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Ediz Hook Park",
+      "nm": 6.0,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Port Angeles Boat Haven",
+      "nm": 7.0,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    }
+  ],
+  "extra_launches": [
+    {
+      "name": "Dungeness Landing County Park",
+      "lat": 48.150711,
+      "lon": -123.142625,
+      "note": "Official launch-site point; 5.4 nm straight line from this spot.",
+      "src": [
+        9
+      ]
+    },
+    {
+      "name": "Ediz Hook Park",
+      "lat": 48.141529,
+      "lon": -123.426743,
+      "note": "Official launch-site point; 6.0 nm straight line from this spot.",
+      "src": [
+        9
+      ]
+    },
+    {
+      "name": "Port Angeles Boat Haven",
+      "lat": 48.124891,
+      "lon": -123.449423,
+      "note": "Official launch-site point; 7.0 nm straight line from this spot.",
+      "src": [
+        9
+      ]
+    }
+  ],
+  "hazards": [
+    {
+      "text": "Ships cross between the Strait lanes and the Port Angeles pilot station near here.",
+      "src": [
+        3
+      ]
+    },
+    {
+      "text": "This spot sits inside a charted precautionary area (NOAA ENC US3WA1EF.000). Big ships use it: keep a sharp lookout, monitor VHF and never anchor in the lane.",
+      "src": [
+        10
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "Halibut season opens Thursday (Peninsula Daily News, Michael Carman, May 1 2019)",
+      "url": "https://peninsuladailynews.com/sports/outdoors-halibut-season-opens-thursday",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Keep it bouncing on the bottom during Port Angeles Halibut Derby (Peninsula Daily News, Michael Carman, May 22 2026)",
+      "url": "https://www.peninsuladailynews.com/?p=268513",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "U.S. Coast Pilot 10, Chapter 7: Strait of Juan de Fuca, San Juans (20 Dec 2026 edition)",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C07_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Halibut anglers benefit from early opener (Everett Herald, Wayne Kruse, Apr 2006; Gary Krein, All Star Charters)",
+      "url": "https://www.heraldnet.com/sports/halibut-anglers-benefit-from-early-opener",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Halibut season opens today on Strait of Juan de Fuca (Peninsula Daily News, Michael Carman, May 8 2015; Brian Menkal, Brian's Sporting Goods, Sequim)",
+      "url": "https://www.peninsuladailynews.com/sports/outdoors-halibut-season-opens-today-on-strait-of-juan-de-fuca",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "WAC 220-314-030 Halibut seasons, daily and possession limits (WSR 21-16-069)",
+      "url": "https://lawfilesext.leg.wa.gov/Law/WACArchive/2024/htm/WAC%20220%20-314%20%20CHAPTER/WAC%20220%20-314%20-030.htm",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "WDFW emergency rule: 2024 sport fishing halibut season update",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/2024-sport-fishing-halibut-season-update-2024-07",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "WA Ecology Coastal Atlas: Public Beach Access Points 2026 (boat launch sites)",
+      "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "NOAA ENC Direct, coastal cells: traffic separation scheme lanes, zones and precautionary areas",
+      "url": "https://encdirect.noaa.gov/arcgis/rest/services/encdirect/enc_coastal/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23",
+  "footprint_method": "bathymetry",
+  "footprint_area_km2": 13.31,
+  "footprint_depth_ft": [
+    83,
+    164
+  ]
+}

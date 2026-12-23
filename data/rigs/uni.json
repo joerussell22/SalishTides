@@ -1,0 +1,94 @@
+{
+  "id": "uni",
+  "kind": "knot",
+  "name": "Uni knot",
+  "for": [
+    "trout",
+    "kokanee",
+    "coho",
+    "chinook",
+    "steelhead",
+    "bass"
+  ],
+  "water": [
+    "lake",
+    "river",
+    "salt"
+  ],
+  "level": "beginner",
+  "one_line": "One knot that does almost everything: hook to line, swivel to line, and (doubled) line to line.",
+  "parts": [
+    {
+      "name": "Eye",
+      "note": "hook, swivel or lure"
+    },
+    {
+      "name": "6 wraps",
+      "note": "through the loop, around both lines"
+    },
+    {
+      "name": "Tag end",
+      "note": "trimmed short"
+    },
+    {
+      "name": "Standing line",
+      "note": "goes back to your reel"
+    }
+  ],
+  "diagram": "rigs/uni.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Run the line through the eye and lay the tag back alongside the standing line.",
+      "svg": "rigs/uni-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Bend the tag over to make a loop, then wrap it 6 times around both lines, passing through the loop each time.",
+      "svg": "rigs/uni-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Wet it and pull the tag to snug the wraps into a neat barrel.",
+      "svg": "rigs/uni-3.svg"
+    },
+    {
+      "n": 4,
+      "text": "Pull the standing line so the knot slides down to the eye. Trim the tag.",
+      "svg": "rigs/uni-4.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "6 turns works for monofilament. Some anglers find it easier to tie than the improved clinch and it holds just as well.",
+      "source": 1
+    },
+    {
+      "text": "Braid is slippery: use more turns (about 8–10) when you tie it in braid.",
+      "source": 2
+    },
+    {
+      "text": "Stop before the knot reaches the eye and you get a small loop that lets a lure swing freely.",
+      "source": 1
+    }
+  ],
+  "knots": [
+    "double-uni"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "NetKnots: Uni knot",
+      "url": "https://www.netknots.com/fishing_knots/uni-knot",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Salt Strong: Uni and double uni knot with braid and fluoro",
+      "url": "https://www.saltstrong.com/?p=16702",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

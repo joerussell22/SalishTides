@@ -1,0 +1,724 @@
+{
+  "spot_id": "mutiny-bay",
+  "name": "Mutiny Bay (outer edge, halibut)",
+  "local_aliases": [
+    "Mutiny Bay",
+    "Mutiny"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "9",
+  "marine_area_source": "WDFW Marine_Areas/MapServer/3 point-in-polygon (full-resolution geometry), 2026-12-23",
+  "border_alert": null,
+  "country": "US",
+  "us_canada_line_nm": 34.07,
+  "jurisdiction": "US",
+  "lat": 47.989419,
+  "lon": -122.564679,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "ENC sounding 102 ft on the outer part of the charted 'Mutiny Bay' sea area (US5SEAKI/KJ/LI/LJ).",
+    "uncertainty_nm": 0.5
+  },
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -122.58284,
+          47.986771
+        ],
+        [
+          -122.582438,
+          47.986575
+        ],
+        [
+          -122.582095,
+          47.986194
+        ],
+        [
+          -122.581241,
+          47.985831
+        ],
+        [
+          -122.580463,
+          47.985721
+        ],
+        [
+          -122.580186,
+          47.985492
+        ],
+        [
+          -122.579834,
+          47.984529
+        ],
+        [
+          -122.579983,
+          47.98407
+        ],
+        [
+          -122.580291,
+          47.983738
+        ],
+        [
+          -122.580287,
+          47.983442
+        ],
+        [
+          -122.58062,
+          47.983146
+        ],
+        [
+          -122.580212,
+          47.982532
+        ],
+        [
+          -122.578844,
+          47.981311
+        ],
+        [
+          -122.577592,
+          47.980418
+        ],
+        [
+          -122.574723,
+          47.978897
+        ],
+        [
+          -122.571472,
+          47.977784
+        ],
+        [
+          -122.569741,
+          47.977393
+        ],
+        [
+          -122.567517,
+          47.977068
+        ],
+        [
+          -122.563867,
+          47.976934
+        ],
+        [
+          -122.562049,
+          47.977047
+        ],
+        [
+          -122.559819,
+          47.977355
+        ],
+        [
+          -122.556402,
+          47.978226
+        ],
+        [
+          -122.553316,
+          47.979523
+        ],
+        [
+          -122.552505,
+          47.980697
+        ],
+        [
+          -122.551042,
+          47.982045
+        ],
+        [
+          -122.549743,
+          47.983551
+        ],
+        [
+          -122.54887,
+          47.985275
+        ],
+        [
+          -122.548283,
+          47.989243
+        ],
+        [
+          -122.547538,
+          47.990524
+        ],
+        [
+          -122.547526,
+          47.991605
+        ],
+        [
+          -122.547197,
+          47.992682
+        ],
+        [
+          -122.547192,
+          47.993257
+        ],
+        [
+          -122.547509,
+          47.993761
+        ],
+        [
+          -122.547828,
+          47.993906
+        ],
+        [
+          -122.549233,
+          47.994066
+        ],
+        [
+          -122.549913,
+          47.994335
+        ],
+        [
+          -122.550453,
+          47.994767
+        ],
+        [
+          -122.550925,
+          47.995574
+        ],
+        [
+          -122.55135,
+          47.995936
+        ],
+        [
+          -122.55327,
+          47.997094
+        ],
+        [
+          -122.553804,
+          47.997312
+        ],
+        [
+          -122.555567,
+          47.997624
+        ],
+        [
+          -122.557228,
+          47.998189
+        ],
+        [
+          -122.56001,
+          47.99892
+        ],
+        [
+          -122.560917,
+          47.999012
+        ],
+        [
+          -122.562492,
+          47.999538
+        ],
+        [
+          -122.563112,
+          47.99994
+        ],
+        [
+          -122.563537,
+          48.000518
+        ],
+        [
+          -122.564494,
+          48.001312
+        ],
+        [
+          -122.565697,
+          48.001534
+        ],
+        [
+          -122.568249,
+          48.001472
+        ],
+        [
+          -122.568888,
+          48.00159
+        ],
+        [
+          -122.569541,
+          48.001482
+        ],
+        [
+          -122.571549,
+          48.001033
+        ],
+        [
+          -122.572325,
+          48.000623
+        ],
+        [
+          -122.57233,
+          48.00012
+        ],
+        [
+          -122.571658,
+          47.998569
+        ],
+        [
+          -122.571923,
+          47.997653
+        ],
+        [
+          -122.571717,
+          47.99666
+        ],
+        [
+          -122.572268,
+          47.994577
+        ],
+        [
+          -122.572508,
+          47.991841
+        ],
+        [
+          -122.572841,
+          47.99066
+        ],
+        [
+          -122.573286,
+          47.990399
+        ],
+        [
+          -122.573694,
+          47.990373
+        ],
+        [
+          -122.575879,
+          47.991034
+        ],
+        [
+          -122.576587,
+          47.991424
+        ],
+        [
+          -122.579025,
+          47.991619
+        ],
+        [
+          -122.580118,
+          47.992445
+        ],
+        [
+          -122.581391,
+          47.993164
+        ],
+        [
+          -122.581976,
+          47.994035
+        ],
+        [
+          -122.582714,
+          47.99252
+        ],
+        [
+          -122.583196,
+          47.99071
+        ],
+        [
+          -122.583277,
+          47.988873
+        ],
+        [
+          -122.58284,
+          47.986771
+        ]
+      ],
+      [
+        [
+          -122.563914,
+          47.987298
+        ],
+        [
+          -122.563323,
+          47.987707
+        ],
+        [
+          -122.563144,
+          47.988523
+        ],
+        [
+          -122.5618,
+          47.990292
+        ],
+        [
+          -122.561458,
+          47.992467
+        ],
+        [
+          -122.561546,
+          47.994755
+        ],
+        [
+          -122.561297,
+          47.995797
+        ],
+        [
+          -122.560896,
+          47.996038
+        ],
+        [
+          -122.559422,
+          47.996019
+        ],
+        [
+          -122.558728,
+          47.995812
+        ],
+        [
+          -122.557495,
+          47.995107
+        ],
+        [
+          -122.557518,
+          47.994722
+        ],
+        [
+          -122.558008,
+          47.994306
+        ],
+        [
+          -122.558013,
+          47.993804
+        ],
+        [
+          -122.557907,
+          47.993661
+        ],
+        [
+          -122.55605,
+          47.993178
+        ],
+        [
+          -122.555784,
+          47.993017
+        ],
+        [
+          -122.555373,
+          47.992469
+        ],
+        [
+          -122.555456,
+          47.991851
+        ],
+        [
+          -122.554931,
+          47.990766
+        ],
+        [
+          -122.555278,
+          47.989534
+        ],
+        [
+          -122.555696,
+          47.988899
+        ],
+        [
+          -122.555707,
+          47.988144
+        ],
+        [
+          -122.55592,
+          47.987749
+        ],
+        [
+          -122.556084,
+          47.986639
+        ],
+        [
+          -122.556401,
+          47.986445
+        ],
+        [
+          -122.557111,
+          47.986385
+        ],
+        [
+          -122.557119,
+          47.985451
+        ],
+        [
+          -122.556562,
+          47.985125
+        ],
+        [
+          -122.556639,
+          47.984654
+        ],
+        [
+          -122.557236,
+          47.98437
+        ],
+        [
+          -122.557964,
+          47.982927
+        ],
+        [
+          -122.558536,
+          47.98272
+        ],
+        [
+          -122.558703,
+          47.982376
+        ],
+        [
+          -122.559551,
+          47.9818
+        ],
+        [
+          -122.559959,
+          47.981774
+        ],
+        [
+          -122.560746,
+          47.982043
+        ],
+        [
+          -122.56154,
+          47.983091
+        ],
+        [
+          -122.562014,
+          47.9834
+        ],
+        [
+          -122.562177,
+          47.983813
+        ],
+        [
+          -122.562798,
+          47.98451
+        ],
+        [
+          -122.563127,
+          47.985545
+        ],
+        [
+          -122.563536,
+          47.986114
+        ],
+        [
+          -122.563548,
+          47.986481
+        ],
+        [
+          -122.563866,
+          47.986609
+        ],
+        [
+          -122.563914,
+          47.987298
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW, SalishTides build): water 90-200 ft, in the area the sources describe: the outer edge of Mutiny Bay that WDFW lists; cut to water with the NOAA ENC shoreline. BlueTopo depths inside: about 92-169 ft (5th-95th percentile).",
+  "approx_radius_nm": 0.75,
+  "structure_type": "drop_off",
+  "summary": "The outer edge of Mutiny Bay on Whidbey's west side, between Bush Point and Double Bluff. WDFW lists the outer edges of Admiralty and Mutiny bays for halibut.",
+  "summary_src": [
+    1,
+    2,
+    3
+  ],
+  "prime_depth_band_ft_mllw": [
+    90,
+    200
+  ],
+  "depth_source": "Band from a Whidbey Weekly guide (offshore of Whidbey, 90-200 ft). Checked on NOAA ENC: 88 NOAA ENC soundings in the ground area: 3-336 ft (median 102 ft, middle half 59-156 ft, MLLW); Coast Pilot gives 10-20 fathoms near the bay centre.",
+  "bottom_composition": "pebbles, sand, shells; some rock",
+  "bottom_source": "NOAA ENC SBDARE (pebbles x4, pebbles/sand x2, sand, shells/mud, shells/pebbles, rock)",
+  "flood_plan": null,
+  "ebb_plan": {
+    "text": "Coast Pilot: strong tide rips occur off Double Bluff, especially on the ebb with strong northwest winds. There is often an eddy in the bay.",
+    "src": [
+      2
+    ]
+  },
+  "slack_plan": {
+    "text": "Fish the softer tides so the bait stays on the bottom.",
+    "src": [
+      3
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [
+    "admiralty-bay",
+    "double-bluff"
+  ],
+  "species_calendar": [
+    {
+      "species": "halibut",
+      "months": [
+        4,
+        5
+      ],
+      "run": null,
+      "note": "Short spring season; WDFW sets the open days every year (recent openers fell in April-May). Check WDFW.",
+      "src": [
+        3,
+        4
+      ]
+    }
+  ],
+  "rigs": [
+    "halibut-spreader-bar"
+  ],
+  "rig_notes": {
+    "text": "Spreader bar or heavy jig; keep the bait bouncing on the bottom and add weight until the line stands close to vertical. Herring, squid or octopus are the usual baits.",
+    "src": [
+      5,
+      6,
+      3
+    ]
+  },
+  "rules_note": {
+    "text": "Halibut days and limits change every year, so check WDFW before you go. On halibut trips, lingcod caught deeper than 120 ft may not be kept in Marine Areas 6-10: WAC 220-314-030 allows lingcod and Pacific cod seaward of 120 ft only in Marine Area 5, and WDFW's 2024 update allowed only Pacific cod deeper than 120 ft in Area 6. Rockfish are closed in Areas 6-13, and barbless hooks are required in Areas 5-13. Check current rules.",
+    "src": [
+      7,
+      8,
+      9
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut"
+    },
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    }
+  ],
+  "vessel_class": "sound_18ft",
+  "tips": [
+    {
+      "text": "Find the bottom type and depth halibut like, then fish there; an anchored chum bag can draw fish in.",
+      "src": [
+        4
+      ]
+    }
+  ],
+  "chop_trigger": {
+    "text": "Ebb plus strong northwest wind makes dangerous rips off Double Bluff.",
+    "src": [
+      2
+    ]
+  },
+  "verification_status": "cited_local_guide",
+  "verification_notes": "WDFW names the outer edges but gives no depth for Mutiny; the band comes from the Whidbey Weekly guide and was checked against NOAA ENC soundings. The Mutiny Bay road-end ramp is left out of nearest launches because data/launch_details lists it as closed.",
+  "nearest_current_station": {
+    "id": "PUG1616",
+    "name": "Admiralty Inlet (off Bush Point)",
+    "distance_nm": 3.9
+  },
+  "nearest_launches": [
+    {
+      "name": "Bush Point Boat Launch",
+      "nm": 3.1,
+      "marine_area": "9",
+      "note": "straight-line distance, not a boat route"
+    },
+    {
+      "name": "Mats Mats Bay Boat Launch",
+      "nm": 5.4,
+      "marine_area": "9",
+      "note": "straight-line distance, not a boat route"
+    },
+    {
+      "name": "Dave Mackie Memorial County Park",
+      "nm": 5.7,
+      "marine_area": "9",
+      "note": "straight-line distance, not a boat route"
+    }
+  ],
+  "hazards": [
+    {
+      "text": "The nearest charted traffic separation scheme lane is about 0.72 nm away (NOAA ENC US3WA1DF.000). Expect large ships; drifts can carry you toward the lanes.",
+      "src": [
+        10
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW Marine Area 9 - Admiralty Inlet",
+      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10009",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "U.S. Coast Pilot 10, Chapter 8: Puget Sound (20 Dec 2026 edition)",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C08_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Halibut anglers benefit from early opener (Everett Herald, Wayne Kruse, Apr 2006; Gary Krein, All Star Charters)",
+      "url": "https://www.heraldnet.com/sports/halibut-anglers-benefit-from-early-opener",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Halibut Season, by Tracy Loescher (Whidbey Weekly, Apr 2026)",
+      "url": "https://whidbeyweekly.com/2026/04/12/halibut-season-by-tracy-loescher/",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Halibut season opens today on Strait of Juan de Fuca (Peninsula Daily News, Michael Carman, May 8 2015; Brian Menkal, Brian's Sporting Goods, Sequim)",
+      "url": "https://www.peninsuladailynews.com/sports/outdoors-halibut-season-opens-today-on-strait-of-juan-de-fuca",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "Keep it bouncing on the bottom during Port Angeles Halibut Derby (Peninsula Daily News, Michael Carman, May 22 2026)",
+      "url": "https://www.peninsuladailynews.com/?p=268513",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "WAC 220-314-030 Halibut seasons, daily and possession limits (WSR 21-16-069)",
+      "url": "https://lawfilesext.leg.wa.gov/Law/WACArchive/2024/htm/WAC%20220%20-314%20%20CHAPTER/WAC%20220%20-314%20-030.htm",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "WDFW emergency rule: 2024 sport fishing halibut season update",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/2024-sport-fishing-halibut-season-update-2024-07",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "NOAA ENC Direct, coastal cells: traffic separation scheme lanes, zones and precautionary areas",
+      "url": "https://encdirect.noaa.gov/arcgis/rest/services/encdirect/enc_coastal/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23",
+  "footprint_method": "bathymetry",
+  "footprint_area_km2": 4.29,
+  "footprint_depth_ft": [
+    92,
+    169
+  ]
+}

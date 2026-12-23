@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""One-time (run by hand when WDFW changes boundaries): download WDFW
+Recreational Marine Fishing Area polygons and write
+site/data/marine_areas.geojson (a static, committed file).
+
+Source: WDFW ArcGIS MapServer "Marine_Areas", layer 3 "Recreational Fishing
+Areas" (keyless). Geometry is simplified server-side with
+maxAllowableOffset (degrees, ~50 m) and 5-decimal precision to keep the file
+well under 2 MB. Simplified edges are for display only — the legal
+boundaries are the WAC 220-56-185 descriptions.
+
+Fail-closed: if the download fails or looks wrong, the existing file is left
+untouched and the script exits 1. Standard library only.
+"""
+import datetime as dt
+import json
+import os
+import sys
+import urllib.parse
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "site", "data", "marine_areas.geojson")
+UA = "SalishTides/0.1 (github.com/joerussell22/SalishTides)"
+LAYER = ("https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/"
+         "Marine_Areas/MapServer/3")
+OFFSET_DEG = 0.0005
+MAX_BYTES = 2_000_000
+LICENSE = ("WDFW GIS data (copyright text: 'WDFW'); public map service, no license stated. "
+           "Display only: legal boundaries are defined in WAC 220-56-185.")
+
+
+def main():
+    q = {"where": "1=1", "outFields": "MACN,WAC,maNumber,maName,WebsiteURL", "outSR": 4326,
+         "maxAllowableOffset": OFFSET_DEG, "geometryPrecision": 5, "orderByFields": "OBJECTID", "f": "geojson"}
+    url = LAYER + "/query?" + urllib.parse.urlencode(q)
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/geo+json"})
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        if data.get("exceededTransferLimit") or data.get("properties", {}).get("exceededTransferLimit"):
+            raise ValueError("server truncated the result (exceededTransferLimit)")
+        feats = data.get("features") or []
+        if len(feats) < 10:
+            raise ValueError(f"only {len(feats)} areas returned")
+    except Exception as exc:
+        print(f"marine_areas: unavailable, existing file kept [{type(exc).__name__}: {exc}]"[:300])
+        return 1
+    out = {"type": "FeatureCollection",
+           "generated_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+           "status": "ok", "source_url": LAYER, "api_url": url, "license": LICENSE,
+           "simplified": f"maxAllowableOffset {OFFSET_DEG} deg, 5 decimals",
+           "features": []}
+    for f in feats:
+        p = f.get("properties") or {}
+        web = (p.get("WebsiteURL") or "").replace("http://", "https://") or None
+        out["features"].append({"type": "Feature",
+                                "properties": {"area": p.get("maNumber") or p.get("MACN"), "name": p.get("maName"),
+                                               "wac": p.get("WAC"), "wdfw_url": web},
+                                "geometry": f.get("geometry")})
+    out["features"].sort(key=lambda f: [int(x) for x in str(f["properties"]["area"]).split("-") if x.isdigit()])
+    text = json.dumps(out, separators=(",", ":"))
+    if len(text) > MAX_BYTES:
+        print(f"marine_areas: result is {len(text)} bytes (> {MAX_BYTES}); existing file kept")
+        return 1
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    print(f"marine_areas: {len(out['features'])} areas, {len(text)//1024} KB -> {os.path.relpath(OUT, ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

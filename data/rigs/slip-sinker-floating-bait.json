@@ -1,0 +1,123 @@
+{
+  "id": "slip-sinker-floating-bait",
+  "kind": "rig",
+  "name": "Slip-sinker floating bait rig for lake trout",
+  "for": [
+    "trout"
+  ],
+  "water": [
+    "lake"
+  ],
+  "level": "beginner",
+  "one_line": "A sliding sinker sits on the bottom while floating dough bait rises on a leader just above the weeds.",
+  "parts": [
+    {
+      "name": "Mainline 4–6 lb",
+      "note": "Monofilament."
+    },
+    {
+      "name": "Sliding egg sinker",
+      "note": "¼–½ oz egg or bullet sinker that slides on the line."
+    },
+    {
+      "name": "Bead",
+      "note": "Protects the knot."
+    },
+    {
+      "name": "Swivel",
+      "note": "Small swivel stops the sinker and joins the leader."
+    },
+    {
+      "name": "Leader 2–4 lb",
+      "note": "Clear mono or fluorocarbon. Start at 2–3 ft; go longer in spring."
+    },
+    {
+      "name": "Small treble",
+      "note": "Size 16–18 holds dough bait best."
+    },
+    {
+      "name": "Floating dough bait",
+      "note": "Molded over the whole hook so it floats."
+    }
+  ],
+  "diagram": "rigs/slip-sinker-floating-bait.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Slide an egg sinker, then a bead, onto the main line.",
+      "svg": "rigs/slip-sinker-floating-bait-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Tie on a small swivel.",
+      "svg": "rigs/slip-sinker-floating-bait-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Tie a 2–3 ft light leader to the swivel and a size 16–18 treble to the end.",
+      "svg": "rigs/slip-sinker-floating-bait-3.svg"
+    },
+    {
+      "n": 4,
+      "text": "Mold a small ball of floating dough bait over the whole treble.",
+      "svg": "rigs/slip-sinker-floating-bait-4.svg"
+    },
+    {
+      "n": 5,
+      "text": "Cast out, let it sink, reel up the slack and wait. A twitching rod tip means a bite.",
+      "svg": "rigs/slip-sinker-floating-bait-5.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "Rig order: main line, sliding sinker, bead, small snap swivel, leader. A ¼–½ oz weight is usually enough.",
+      "source": 1
+    },
+    {
+      "text": "Use 4–6 lb main line and a 2–4 lb leader. Start with 2–3 ft leaders in winter; in spring you may need 6–10 ft.",
+      "source": 1
+    },
+    {
+      "text": "Dough bait stays on a size 16 or 18 treble better than on a single hook. Choose a leader long enough to keep the bait above the weeds.",
+      "source": 1
+    },
+    {
+      "text": "In lowland lakes, spring and fall are best; in summer trout go deeper or to cooler high lakes.",
+      "source": 2
+    },
+    {
+      "text": "When you fish with bait or scent, every trout you catch counts toward your daily limit, kept or released.",
+      "source": 1
+    },
+    {
+      "text": "Limits and bait rules vary by lake. Check WDFW rules.",
+      "source": 3
+    }
+  ],
+  "knots": [
+    "improved-clinch"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Northwest Fishing Reports: Stocker trout fishing 101",
+      "url": "https://www.northwestfishingreports.com/Articles/Details/1002",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW: Trout (where trout hold in lakes and rivers)",
+      "url": "https://wdfw.wa.gov/node/22108",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "WDFW: Sport fishing rules (seasons, limits, hook and bait rules)",
+      "url": "https://wdfw.wa.gov/fishing/regulations",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

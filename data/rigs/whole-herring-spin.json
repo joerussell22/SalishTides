@@ -1,0 +1,89 @@
+{
+  "id": "whole-herring-spin",
+  "kind": "rig",
+  "name": "Whole herring rigged to spin",
+  "for": [
+    "chinook",
+    "coho"
+  ],
+  "water": [
+    "salt"
+  ],
+  "level": "intermediate",
+  "one_line": "Hook a whole herring with a slight bend so it rolls; it lasts longer than a cut plug.",
+  "parts": [
+    {
+      "name": "Leader",
+      "note": "Mooching or trolling leader with two hooks 3–5 in apart (more for big baits)."
+    },
+    {
+      "name": "Rear hook",
+      "note": "Goes into the backbone near the tail."
+    },
+    {
+      "name": "Leader runs along the back",
+      "note": "Pulled tight so the herring takes a slight bend."
+    },
+    {
+      "name": "Front hook",
+      "note": "Through the head."
+    },
+    {
+      "name": "Half hitch",
+      "note": "Optional loop of leader around the head to hold the bend."
+    },
+    {
+      "name": "Slight bend",
+      "note": "The bend is what makes a whole bait roll."
+    }
+  ],
+  "diagram": "rigs/whole-herring-spin.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Push the rear (far) hook into the backbone near the tail.",
+      "svg": "rigs/whole-herring-spin-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Lay the leader forward along the fish and keep it tight so the body takes a slight bend.",
+      "svg": "rigs/whole-herring-spin-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Run the front hook through the head, or throw a half hitch around the head. Pull it beside the boat to check that it rolls.",
+      "svg": "rigs/whole-herring-spin-3.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "Rig herring whole when baits won't hold together from poor brining or strong current. It is the most durable way to fish these soft baits.",
+      "source": 1
+    },
+    {
+      "text": "Rear hook near the tail into the backbone, leader wrapped along the fish, front hook through the head. The bend makes it roll; a half hitch around the head also works.",
+      "source": 1
+    },
+    {
+      "text": "For green-label herring use two needle-sharp 3/0 or 2/0 light-wire hooks, spaced 3–5 in depending on bait size.",
+      "source": 1
+    },
+    {
+      "text": "Chinook like a slow roll and coho a faster spin, so adjust the bend.",
+      "source": 1
+    }
+  ],
+  "knots": [
+    "snell",
+    "snell-tandem"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Northwest Fishing Reports: Fishing Herring for Salmon",
+      "url": "https://northwestfishingreports.com/Articles/Details/957",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

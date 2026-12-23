@@ -34,6 +34,32 @@ jobs:
         run: python3 scripts/fetch_live_obs.py
       - name: Refresh NOAA tide and current predictions (fail-closed)
         run: python3 scripts/fetch_predictions.py
+      - name: Build river and lake run calendars (drops bad runs, never blocks)
+        run: python3 scripts/build_waters.py
+      - name: Refresh WDFW lake stocking (fish plants, fail-closed)
+        run: python3 scripts/fetch_stocking.py
+      - name: Refresh WDFW Puget Sound creel (catch) reports (fail-closed)
+        run: python3 scripts/fetch_creel.py
+      - name: Build places (launches, piers, beaches)
+        run: python3 scripts/build_places.py
+      - name: Build launch details (status, facts, photos; drops unsourced fields, never blocks)
+        run: python3 scripts/build_launch_details.py
+      - name: Build hotspots and named holes (drops items that fail checks, never blocks)
+        run: python3 scripts/build_hotspots.py || true
+      - name: Build species guides (drops unsourced items, never blocks)
+        run: python3 scripts/build_species.py
+      - name: Build rigs and knots (drops items that fail checks, never blocks)
+        run: python3 scripts/build_rigs.py
+      - name: Print-ready rig drawings (dark on white, site/rigs/print/)
+        run: python3 scripts/make_print_svgs.py
+      - name: Refresh USGS river gauges (flow, stage, water temp; fail-closed)
+        run: python3 scripts/fetch_rivers.py
+      - name: Refresh fish counts (WDFW hatchery traps, Columbia DART Bonneville; fail-closed)
+        run: python3 scripts/fetch_counts.py
+      - name: Refresh sea water temperature (NOAA NDBC + CO-OPS; fail-closed)
+        run: python3 scripts/fetch_water_temp.py
+      - name: Refresh DOH shellfish biotoxin closures (fail-closed)
+        run: python3 scripts/fetch_shellfish.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

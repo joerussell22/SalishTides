@@ -1,0 +1,524 @@
+{
+  "spot_id": "double-bluff",
+  "name": "Double Bluff (lingcod drop-off)",
+  "local_aliases": [
+    "Double Bluff",
+    "Useless Bay"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "9",
+  "marine_area_source": "WDFW Marine_Areas/MapServer/3 point-in-polygon (full-resolution geometry), 2026-12-23",
+  "border_alert": null,
+  "country": "US",
+  "us_canada_line_nm": 35.86,
+  "jurisdiction": "US",
+  "lat": 47.962426,
+  "lon": -122.543553,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "ENC sounding 78 ft on the drop-off just south of Double Bluff (charted land feature and light, US3WA1DF / US5SEAKJ).",
+    "uncertainty_nm": 0.3
+  },
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -122.552163,
+          47.963518
+        ],
+        [
+          -122.54992,
+          47.962751
+        ],
+        [
+          -122.549278,
+          47.962605
+        ],
+        [
+          -122.548695,
+          47.962616
+        ],
+        [
+          -122.548208,
+          47.962384
+        ],
+        [
+          -122.546829,
+          47.9623
+        ],
+        [
+          -122.545828,
+          47.962085
+        ],
+        [
+          -122.543279,
+          47.962147
+        ],
+        [
+          -122.542135,
+          47.961978
+        ],
+        [
+          -122.538367,
+          47.96033
+        ],
+        [
+          -122.536658,
+          47.959819
+        ],
+        [
+          -122.535534,
+          47.959885
+        ],
+        [
+          -122.534837,
+          47.959596
+        ],
+        [
+          -122.533977,
+          47.959663
+        ],
+        [
+          -122.53342,
+          47.959517
+        ],
+        [
+          -122.531758,
+          47.95951
+        ],
+        [
+          -122.52818,
+          47.95985
+        ],
+        [
+          -122.524973,
+          47.959914
+        ],
+        [
+          -122.524402,
+          47.959797
+        ],
+        [
+          -122.523801,
+          47.959479
+        ],
+        [
+          -122.5234,
+          47.959475
+        ],
+        [
+          -122.522076,
+          47.959809
+        ],
+        [
+          -122.521338,
+          47.959612
+        ],
+        [
+          -122.52132,
+          47.959907
+        ],
+        [
+          -122.520244,
+          47.962054
+        ],
+        [
+          -122.520221,
+          47.962785
+        ],
+        [
+          -122.519968,
+          47.963363
+        ],
+        [
+          -122.519666,
+          47.96354
+        ],
+        [
+          -122.518513,
+          47.963775
+        ],
+        [
+          -122.518501,
+          47.964155
+        ],
+        [
+          -122.518194,
+          47.964416
+        ],
+        [
+          -122.516914,
+          47.964776
+        ],
+        [
+          -122.517266,
+          47.965351
+        ],
+        [
+          -122.51934,
+          47.96551
+        ],
+        [
+          -122.519909,
+          47.965661
+        ],
+        [
+          -122.520113,
+          47.965851
+        ],
+        [
+          -122.520098,
+          47.966298
+        ],
+        [
+          -122.520309,
+          47.966371
+        ],
+        [
+          -122.521191,
+          47.96652
+        ],
+        [
+          -122.522669,
+          47.966382
+        ],
+        [
+          -122.523202,
+          47.966599
+        ],
+        [
+          -122.524593,
+          47.966605
+        ],
+        [
+          -122.525136,
+          47.965871
+        ],
+        [
+          -122.525031,
+          47.965458
+        ],
+        [
+          -122.524742,
+          47.965343
+        ],
+        [
+          -122.524608,
+          47.965102
+        ],
+        [
+          -122.524944,
+          47.963458
+        ],
+        [
+          -122.524671,
+          47.963068
+        ],
+        [
+          -122.524625,
+          47.962253
+        ],
+        [
+          -122.524915,
+          47.961827
+        ],
+        [
+          -122.525308,
+          47.961748
+        ],
+        [
+          -122.526158,
+          47.961944
+        ],
+        [
+          -122.527413,
+          47.963305
+        ],
+        [
+          -122.527774,
+          47.963497
+        ],
+        [
+          -122.527786,
+          47.964031
+        ],
+        [
+          -122.527081,
+          47.964315
+        ],
+        [
+          -122.526758,
+          47.964672
+        ],
+        [
+          -122.526968,
+          47.965103
+        ],
+        [
+          -122.527474,
+          47.96525
+        ],
+        [
+          -122.527714,
+          47.965034
+        ],
+        [
+          -122.528198,
+          47.964895
+        ],
+        [
+          -122.529941,
+          47.964973
+        ],
+        [
+          -122.530413,
+          47.96486
+        ],
+        [
+          -122.531442,
+          47.964979
+        ],
+        [
+          -122.53191,
+          47.964842
+        ],
+        [
+          -122.532753,
+          47.964839
+        ],
+        [
+          -122.533854,
+          47.963463
+        ],
+        [
+          -122.534591,
+          47.963047
+        ],
+        [
+          -122.534916,
+          47.962617
+        ],
+        [
+          -122.535079,
+          47.961956
+        ],
+        [
+          -122.535956,
+          47.961261
+        ],
+        [
+          -122.536319,
+          47.961133
+        ],
+        [
+          -122.53829,
+          47.961594
+        ],
+        [
+          -122.54092,
+          47.962784
+        ],
+        [
+          -122.541775,
+          47.963003
+        ],
+        [
+          -122.545512,
+          47.963097
+        ],
+        [
+          -122.551215,
+          47.96441
+        ],
+        [
+          -122.552163,
+          47.963518
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW, SalishTides build): water 60-90 ft, in the area the sources describe: the drop-off from just south of Double Bluff east toward Useless Bay; cut to water with the NOAA ENC shoreline. BlueTopo depths inside: about 61-88 ft (5th-95th percentile).",
+  "approx_radius_nm": 0.6,
+  "structure_type": "drop_off",
+  "summary": "The drop-off inside Double Bluff, drifted from just south of the point east toward Useless Bay in 60-90 ft.",
+  "summary_src": [
+    1,
+    2
+  ],
+  "prime_depth_band_ft_mllw": [
+    60,
+    90
+  ],
+  "depth_source": "Band from the cited guide (60-90 ft). Checked on NOAA ENC: 93 NOAA ENC soundings in the ground area: 1-378 ft (median 78 ft, middle half 37-198 ft, MLLW).",
+  "bottom_composition": "sand, gravel, shells; some rock and boulder",
+  "bottom_source": "NOAA ENC SBDARE (sand/shells x2, sand/gravel x2, rock/boulder, pebbles)",
+  "flood_plan": null,
+  "ebb_plan": {
+    "text": "Coast Pilot: strong rips off Double Bluff, particularly on the ebb with strong northwest winds.",
+    "src": [
+      3
+    ]
+  },
+  "slack_plan": {
+    "text": "Slack makes it easier to reach bottom; a running tide makes lings bite harder.",
+    "src": [
+      1
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [
+    "mutiny-bay",
+    "foulweather-bluff",
+    "possession-point"
+  ],
+  "species_calendar": [
+    {
+      "species": "lingcod",
+      "months": [
+        5,
+        6
+      ],
+      "run": null,
+      "note": "Spring and early-summer fishery; the 2021 season opened May 1. WDFW sets dates every year.",
+      "src": [
+        4,
+        5
+      ]
+    }
+  ],
+  "rigs": [
+    "lingcod-jig-swimbait"
+  ],
+  "rig_notes": {
+    "text": "Lead-head jig with a swimbait or grub: 3-4 oz in shallow water or at slack, up to 8 oz in strong tide or deep water. Assist hooks snag less.",
+    "src": [
+      4
+    ]
+  },
+  "rules_note": {
+    "text": "Lingcod in Puget Sound and the eastern Strait must be fished shallower than 120 ft (Marine Area 5 has a halibut-day exception), with a slot limit and a descending device on board for rockfish. Rockfish are closed in Areas 6-13. Seasons and limits change, so check current rules.",
+    "src": [
+      4,
+      2,
+      6
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    },
+    {
+      "label": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut"
+    }
+  ],
+  "vessel_class": "sound_18ft",
+  "tips": [],
+  "chop_trigger": {
+    "text": "Ebb plus strong northwest wind: dangerous rips off the point.",
+    "src": [
+      3
+    ]
+  },
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Point and light from NOAA ENC; drift and depth from John Martinis (Herald 2004); Riptide also names Double Bluff. The Mutiny Bay road-end ramp is left out of nearest launches because data/launch_details lists it as closed.",
+  "nearest_current_station": {
+    "id": "PUG1606",
+    "name": "Point No Point, 1.2 mi. E of",
+    "distance_nm": 3.4
+  },
+  "nearest_launches": [
+    {
+      "name": "Dave Mackie Memorial County Park",
+      "nm": 4.3,
+      "marine_area": "9",
+      "note": "straight-line distance, not a boat route"
+    },
+    {
+      "name": "Bush Point Boat Launch",
+      "nm": 4.9,
+      "marine_area": "9",
+      "note": "straight-line distance, not a boat route"
+    },
+    {
+      "name": "Mats Mats Bay Boat Launch",
+      "nm": 5.8,
+      "marine_area": "9",
+      "note": "straight-line distance, not a boat route"
+    }
+  ],
+  "hazards": [
+    {
+      "text": "The nearest charted traffic separation scheme lane is about 0.15 nm away (NOAA ENC US3WA1DF.000). Expect large ships; drifts can carry you toward the lanes.",
+      "src": [
+        7
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "Hooking a ling cod isn't easy (Everett Herald, Wayne Kruse, Jun 2004; Gary Krein, John Martinis, Bob Ferber)",
+      "url": "https://www.heraldnet.com/sports/hooking-a-ling-cod-isnt-easy",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Lingcod Fishing in Puget Sound (Riptidefish, Andrew Moravec, 2018; regs section 2025)",
+      "url": "https://riptidefish.com/puget-sound-lingcod-fishing/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "U.S. Coast Pilot 10, Chapter 8: Puget Sound (20 Dec 2026 edition)",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C08_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Puget Sound Lingcod, by Jason Brooks (Northwest Fishing Reports, Apr 2021)",
+      "url": "https://northwestfishingreports.com/Articles/Details/1044",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "WDFW Marine Area 9 - Admiralty Inlet",
+      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10009",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "NOAA ENC Direct, coastal cells: traffic separation scheme lanes, zones and precautionary areas",
+      "url": "https://encdirect.noaa.gov/arcgis/rest/services/encdirect/enc_coastal/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23",
+  "footprint_method": "bathymetry",
+  "footprint_area_km2": 0.82,
+  "footprint_depth_ft": [
+    61,
+    88
+  ]
+}

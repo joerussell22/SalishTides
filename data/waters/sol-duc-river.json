@@ -1,0 +1,264 @@
+{
+ "id": "sol-duc-river",
+ "name": "Sol Duc River",
+ "type": "river",
+ "region": "North Coast (Quillayute system)",
+ "enters": "Joins the Bogachiel to form the Quillayute, Pacific at La Push (Marine Area 3)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chinook",
+  "coho",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "sol-duc-river-spring-chinook",
+   "species": "chinook",
+   "name": "Spring/summer kings",
+   "months": [
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 1
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "The first kings show in March and April. Catches build in May and June. The Quillayute system also has a summer king run.",
+   "sources": [
+    {
+     "title": "Perfect Fly: Sol Duc River fishing report",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-sol-duc-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Clallam County rivers",
+     "url": "https://www.bestfishinginamerica.com/?p=7742",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NPS Olympic: Chinook salmon",
+     "url": "https://home.nps.gov/olym/learn/nature/chinook-salmon.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "sol-duc-river-summer-coho",
+   "species": "coho",
+   "name": "Summer coho",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Sol Duc coho come in all summer, but mostly late September and early October. Watch them jump Salmon Cascades in fall.",
+   "sources": [
+    {
+     "title": "NPS Olympic: Coho salmon",
+     "url": "https://www.nps.gov/olym/learn/nature/coho-salmon.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NPS Olympic: Fish brochure 2022 (viewing times)",
+     "url": "https://www.nps.gov/olym/planyourvisit/upload/OLYM_Fish_Brochure_2022-0502-508-3.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "sol-duc-river-fall-chinook",
+   "species": "chinook",
+   "name": "Fall kings",
+   "months": [
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). Fall kings start in September and peak in October. Fall rains around the second week of October bring them in.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Clallam County rivers",
+     "url": "https://www.bestfishinginamerica.com/?p=7742",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Perfect Fly: Sol Duc River fishing report",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-sol-duc-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "sol-duc-river-fall-coho",
+   "species": "coho",
+   "name": "Fall coho",
+   "months": [
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). Coho arrive in earnest in October, and catches can peak into November.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Clallam County rivers",
+     "url": "https://www.bestfishinginamerica.com/?p=7742",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Perfect Fly: Sol Duc River fishing report",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-sol-duc-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "sol-duc-river-winter-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead (wild)",
+   "months": [
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 3
+    },
+    {
+     "m": 3,
+     "s": 3
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "The Sol Duc no longer gets hatchery plants, so it's a wild fish river. Wild fish peak from late January through March and stay into April.",
+   "sources": [
+    {
+     "title": "Northwest Fishing Reports: Olympic Peninsula December steelhead",
+     "url": "https://northwestfishingreports.com/Articles/Details/558",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "MidCurrent: Olympic Peninsula winter steelhead in February",
+     "url": "https://midcurrent.com/v2/olympic-peninsula-winter-steelhead-february-fly-fishing-guide/",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Perfect Fly: Sol Duc River fishing report",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-sol-duc-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NOAA Fisheries: Dramatic changes in abundance and run timing of Olympic Peninsula steelhead",
+     "url": "https://www.fisheries.noaa.gov/feature-story/new-research-shows-dramatic-changes-abundance-and-run-timing-olympic-peninsula",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "sol-duc-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead",
+   "months": [
+    {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). Summer steelhead run June through September.",
+   "sources": [
+    {
+     "title": "Perfect Fly: Sol Duc River fishing report",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-sol-duc-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

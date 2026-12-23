@@ -1,0 +1,2496 @@
+{
+  "spot_id": "possession-point",
+  "name": "Possession Point & Possession Bar",
+  "local_aliases": [
+    "Possession",
+    "Possession Bar",
+    "Possession Point",
+    "The Bar",
+    "South Whidbey bar"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "9",
+  "marine_area_source": "WDFW Marine_Areas layer 3 point queries 2026-12-23: the bar, its east edge, the Tin Shed Drift and Scatchet Head are Area 9; the Bait Box Hole, north of the point, is 8-2.",
+  "border_alert": {
+    "text": "The Marine Area 8-2 / 9 line starts at the south tip of Possession Point and runs 110° true to the Shipwreck on the mainland. The bar is Area 9; the shoreline north of the point (Bait Box Hole) is 8-2.",
+    "line": [
+      [
+        -122.378766,
+        47.905496
+      ],
+      [
+        -122.328544,
+        47.893062
+      ]
+    ],
+    "areas": [
+      "8-2",
+      "9"
+    ],
+    "distance_nm": 0.6,
+    "src": [
+      1,
+      2
+    ]
+  },
+  "lat": 47.896718,
+  "lon": -122.385435,
+  "coord_source": {
+    "method": "noaa_enc_feature",
+    "detail": "Possession Point Lighted Bell Buoy 1 (NOAA ENC US5SEAJL), on the bar's east edge. The guide's map gives the same buoy position.",
+    "uncertainty_nm": 0.02
+  },
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -122.453338,
+          47.873293
+        ],
+        [
+          -122.452614,
+          47.872509
+        ],
+        [
+          -122.452729,
+          47.871697
+        ],
+        [
+          -122.452932,
+          47.871473
+        ],
+        [
+          -122.452832,
+          47.870627
+        ],
+        [
+          -122.452427,
+          47.869932
+        ],
+        [
+          -122.452206,
+          47.869113
+        ],
+        [
+          -122.451783,
+          47.86868
+        ],
+        [
+          -122.451251,
+          47.86839
+        ],
+        [
+          -122.450831,
+          47.868317
+        ],
+        [
+          -122.450613,
+          47.868027
+        ],
+        [
+          -122.449278,
+          47.86812
+        ],
+        [
+          -122.448828,
+          47.868036
+        ],
+        [
+          -122.448583,
+          47.867801
+        ],
+        [
+          -122.44802,
+          47.867891
+        ],
+        [
+          -122.447597,
+          47.867723
+        ],
+        [
+          -122.446444,
+          47.867837
+        ],
+        [
+          -122.445847,
+          47.867785
+        ],
+        [
+          -122.445561,
+          47.867704
+        ],
+        [
+          -122.445371,
+          47.86746
+        ],
+        [
+          -122.445497,
+          47.867057
+        ],
+        [
+          -122.446921,
+          47.866229
+        ],
+        [
+          -122.449028,
+          47.866153
+        ],
+        [
+          -122.4493,
+          47.866253
+        ],
+        [
+          -122.44956,
+          47.866579
+        ],
+        [
+          -122.451489,
+          47.866156
+        ],
+        [
+          -122.451599,
+          47.866032
+        ],
+        [
+          -122.451491,
+          47.865871
+        ],
+        [
+          -122.450642,
+          47.865436
+        ],
+        [
+          -122.447752,
+          47.865245
+        ],
+        [
+          -122.447331,
+          47.864772
+        ],
+        [
+          -122.446774,
+          47.864776
+        ],
+        [
+          -122.446372,
+          47.864551
+        ],
+        [
+          -122.444017,
+          47.864972
+        ],
+        [
+          -122.443353,
+          47.8657
+        ],
+        [
+          -122.442292,
+          47.866258
+        ],
+        [
+          -122.441808,
+          47.866918
+        ],
+        [
+          -122.441427,
+          47.86719
+        ],
+        [
+          -122.441126,
+          47.867742
+        ],
+        [
+          -122.440561,
+          47.868121
+        ],
+        [
+          -122.440339,
+          47.86884
+        ],
+        [
+          -122.440332,
+          47.869486
+        ],
+        [
+          -122.440857,
+          47.870207
+        ],
+        [
+          -122.440638,
+          47.870658
+        ],
+        [
+          -122.440694,
+          47.875373
+        ],
+        [
+          -122.440926,
+          47.876041
+        ],
+        [
+          -122.440791,
+          47.876543
+        ],
+        [
+          -122.441194,
+          47.877397
+        ],
+        [
+          -122.441308,
+          47.878055
+        ],
+        [
+          -122.441133,
+          47.878515
+        ],
+        [
+          -122.440442,
+          47.879134
+        ],
+        [
+          -122.440607,
+          47.879433
+        ],
+        [
+          -122.440477,
+          47.879808
+        ],
+        [
+          -122.43925,
+          47.880931
+        ],
+        [
+          -122.438922,
+          47.881063
+        ],
+        [
+          -122.435418,
+          47.880908
+        ],
+        [
+          -122.432512,
+          47.881176
+        ],
+        [
+          -122.431411,
+          47.880928
+        ],
+        [
+          -122.430696,
+          47.880565
+        ],
+        [
+          -122.430187,
+          47.880138
+        ],
+        [
+          -122.429153,
+          47.878801
+        ],
+        [
+          -122.428801,
+          47.876773
+        ],
+        [
+          -122.428291,
+          47.875914
+        ],
+        [
+          -122.427965,
+          47.874969
+        ],
+        [
+          -122.425903,
+          47.872454
+        ],
+        [
+          -122.425029,
+          47.871007
+        ],
+        [
+          -122.424913,
+          47.870419
+        ],
+        [
+          -122.424174,
+          47.86948
+        ],
+        [
+          -122.423644,
+          47.869118
+        ],
+        [
+          -122.422046,
+          47.868534
+        ],
+        [
+          -122.421621,
+          47.868532
+        ],
+        [
+          -122.421178,
+          47.868745
+        ],
+        [
+          -122.419481,
+          47.868521
+        ],
+        [
+          -122.418409,
+          47.868804
+        ],
+        [
+          -122.417656,
+          47.869231
+        ],
+        [
+          -122.4169,
+          47.869875
+        ],
+        [
+          -122.416288,
+          47.870978
+        ],
+        [
+          -122.415703,
+          47.871668
+        ],
+        [
+          -122.415645,
+          47.872039
+        ],
+        [
+          -122.415036,
+          47.872541
+        ],
+        [
+          -122.413043,
+          47.873557
+        ],
+        [
+          -122.411937,
+          47.873521
+        ],
+        [
+          -122.411533,
+          47.873863
+        ],
+        [
+          -122.409032,
+          47.875018
+        ],
+        [
+          -122.408812,
+          47.875592
+        ],
+        [
+          -122.408809,
+          47.876268
+        ],
+        [
+          -122.408587,
+          47.876527
+        ],
+        [
+          -122.408631,
+          47.876954
+        ],
+        [
+          -122.407172,
+          47.878678
+        ],
+        [
+          -122.406934,
+          47.879338
+        ],
+        [
+          -122.406303,
+          47.879754
+        ],
+        [
+          -122.405386,
+          47.880093
+        ],
+        [
+          -122.403195,
+          47.88017
+        ],
+        [
+          -122.402225,
+          47.880813
+        ],
+        [
+          -122.4019,
+          47.881242
+        ],
+        [
+          -122.401895,
+          47.881673
+        ],
+        [
+          -122.402314,
+          47.882394
+        ],
+        [
+          -122.403094,
+          47.882635
+        ],
+        [
+          -122.403255,
+          47.882985
+        ],
+        [
+          -122.402838,
+          47.883335
+        ],
+        [
+          -122.402694,
+          47.883744
+        ],
+        [
+          -122.402184,
+          47.88434
+        ],
+        [
+          -122.400894,
+          47.88498
+        ],
+        [
+          -122.400537,
+          47.886645
+        ],
+        [
+          -122.399575,
+          47.887924
+        ],
+        [
+          -122.399025,
+          47.889217
+        ],
+        [
+          -122.398788,
+          47.890997
+        ],
+        [
+          -122.398892,
+          47.891518
+        ],
+        [
+          -122.399208,
+          47.89188
+        ],
+        [
+          -122.401113,
+          47.893761
+        ],
+        [
+          -122.401459,
+          47.893929
+        ],
+        [
+          -122.402364,
+          47.895343
+        ],
+        [
+          -122.402273,
+          47.895641
+        ],
+        [
+          -122.402009,
+          47.89577
+        ],
+        [
+          -122.401407,
+          47.895796
+        ],
+        [
+          -122.39895,
+          47.895624
+        ],
+        [
+          -122.398092,
+          47.895763
+        ],
+        [
+          -122.397307,
+          47.896096
+        ],
+        [
+          -122.396593,
+          47.896148
+        ],
+        [
+          -122.390724,
+          47.894141
+        ],
+        [
+          -122.386561,
+          47.893255
+        ],
+        [
+          -122.385002,
+          47.893031
+        ],
+        [
+          -122.385002,
+          47.900945
+        ],
+        [
+          -122.385668,
+          47.900806
+        ],
+        [
+          -122.386362,
+          47.901096
+        ],
+        [
+          -122.387297,
+          47.901197
+        ],
+        [
+          -122.387538,
+          47.901319
+        ],
+        [
+          -122.388366,
+          47.901275
+        ],
+        [
+          -122.38959,
+          47.901835
+        ],
+        [
+          -122.389883,
+          47.901835
+        ],
+        [
+          -122.390084,
+          47.901559
+        ],
+        [
+          -122.390728,
+          47.901288
+        ],
+        [
+          -122.392297,
+          47.901137
+        ],
+        [
+          -122.39269,
+          47.901374
+        ],
+        [
+          -122.392668,
+          47.902066
+        ],
+        [
+          -122.393011,
+          47.902285
+        ],
+        [
+          -122.395875,
+          47.902083
+        ],
+        [
+          -122.396505,
+          47.901592
+        ],
+        [
+          -122.396794,
+          47.901513
+        ],
+        [
+          -122.397456,
+          47.901641
+        ],
+        [
+          -122.397806,
+          47.902021
+        ],
+        [
+          -122.398933,
+          47.90174
+        ],
+        [
+          -122.399413,
+          47.901885
+        ],
+        [
+          -122.399959,
+          47.901883
+        ],
+        [
+          -122.400321,
+          47.902096
+        ],
+        [
+          -122.400475,
+          47.902683
+        ],
+        [
+          -122.400976,
+          47.902714
+        ],
+        [
+          -122.401221,
+          47.902902
+        ],
+        [
+          -122.402049,
+          47.90298
+        ],
+        [
+          -122.402836,
+          47.902813
+        ],
+        [
+          -122.403573,
+          47.903202
+        ],
+        [
+          -122.404452,
+          47.903353
+        ],
+        [
+          -122.404929,
+          47.903145
+        ],
+        [
+          -122.405431,
+          47.903184
+        ],
+        [
+          -122.405815,
+          47.9034
+        ],
+        [
+          -122.405923,
+          47.903647
+        ],
+        [
+          -122.406471,
+          47.903811
+        ],
+        [
+          -122.406559,
+          47.904226
+        ],
+        [
+          -122.407194,
+          47.904733
+        ],
+        [
+          -122.408616,
+          47.904849
+        ],
+        [
+          -122.40922,
+          47.905463
+        ],
+        [
+          -122.4099,
+          47.905582
+        ],
+        [
+          -122.410924,
+          47.906264
+        ],
+        [
+          -122.41167,
+          47.906555
+        ],
+        [
+          -122.412711,
+          47.906706
+        ],
+        [
+          -122.413078,
+          47.906594
+        ],
+        [
+          -122.413807,
+          47.906638
+        ],
+        [
+          -122.414205,
+          47.906432
+        ],
+        [
+          -122.414658,
+          47.906456
+        ],
+        [
+          -122.414945,
+          47.906652
+        ],
+        [
+          -122.415088,
+          47.907293
+        ],
+        [
+          -122.416072,
+          47.907734
+        ],
+        [
+          -122.416681,
+          47.90838
+        ],
+        [
+          -122.417346,
+          47.908529
+        ],
+        [
+          -122.419822,
+          47.908438
+        ],
+        [
+          -122.420337,
+          47.908626
+        ],
+        [
+          -122.421272,
+          47.909555
+        ],
+        [
+          -122.421799,
+          47.909629
+        ],
+        [
+          -122.422018,
+          47.909919
+        ],
+        [
+          -122.422645,
+          47.909929
+        ],
+        [
+          -122.423618,
+          47.910287
+        ],
+        [
+          -122.42466,
+          47.910388
+        ],
+        [
+          -122.425244,
+          47.910728
+        ],
+        [
+          -122.426419,
+          47.910217
+        ],
+        [
+          -122.428584,
+          47.910322
+        ],
+        [
+          -122.429305,
+          47.910714
+        ],
+        [
+          -122.429538,
+          47.91098
+        ],
+        [
+          -122.42928,
+          47.911539
+        ],
+        [
+          -122.429825,
+          47.911537
+        ],
+        [
+          -122.43024,
+          47.911759
+        ],
+        [
+          -122.431296,
+          47.911844
+        ],
+        [
+          -122.433125,
+          47.912205
+        ],
+        [
+          -122.43398,
+          47.91221
+        ],
+        [
+          -122.434838,
+          47.911998
+        ],
+        [
+          -122.435161,
+          47.911784
+        ],
+        [
+          -122.435495,
+          47.911261
+        ],
+        [
+          -122.435858,
+          47.911133
+        ],
+        [
+          -122.43649,
+          47.91128
+        ],
+        [
+          -122.436827,
+          47.911566
+        ],
+        [
+          -122.437194,
+          47.912298
+        ],
+        [
+          -122.437726,
+          47.912516
+        ],
+        [
+          -122.438259,
+          47.912375
+        ],
+        [
+          -122.438563,
+          47.911714
+        ],
+        [
+          -122.439246,
+          47.911583
+        ],
+        [
+          -122.441487,
+          47.912861
+        ],
+        [
+          -122.443803,
+          47.914993
+        ],
+        [
+          -122.448724,
+          47.914998
+        ],
+        [
+          -122.448837,
+          47.914372
+        ],
+        [
+          -122.448525,
+          47.913796
+        ],
+        [
+          -122.448742,
+          47.913292
+        ],
+        [
+          -122.44768,
+          47.912567
+        ],
+        [
+          -122.446032,
+          47.910989
+        ],
+        [
+          -122.445473,
+          47.91012
+        ],
+        [
+          -122.445146,
+          47.909172
+        ],
+        [
+          -122.444315,
+          47.908186
+        ],
+        [
+          -122.444099,
+          47.907561
+        ],
+        [
+          -122.444102,
+          47.906647
+        ],
+        [
+          -122.442511,
+          47.905345
+        ],
+        [
+          -122.442028,
+          47.905235
+        ],
+        [
+          -122.441874,
+          47.904765
+        ],
+        [
+          -122.441344,
+          47.904331
+        ],
+        [
+          -122.440613,
+          47.90398
+        ],
+        [
+          -122.440347,
+          47.903662
+        ],
+        [
+          -122.440396,
+          47.902886
+        ],
+        [
+          -122.440131,
+          47.902608
+        ],
+        [
+          -122.439876,
+          47.901913
+        ],
+        [
+          -122.439992,
+          47.900886
+        ],
+        [
+          -122.439577,
+          47.899607
+        ],
+        [
+          -122.441176,
+          47.898363
+        ],
+        [
+          -122.442593,
+          47.897641
+        ],
+        [
+          -122.443461,
+          47.896566
+        ],
+        [
+          -122.443799,
+          47.895146
+        ],
+        [
+          -122.443329,
+          47.89472
+        ],
+        [
+          -122.443292,
+          47.894446
+        ],
+        [
+          -122.444781,
+          47.893189
+        ],
+        [
+          -122.444801,
+          47.89289
+        ],
+        [
+          -122.445109,
+          47.892543
+        ],
+        [
+          -122.445138,
+          47.892222
+        ],
+        [
+          -122.445438,
+          47.891825
+        ],
+        [
+          -122.44546,
+          47.891223
+        ],
+        [
+          -122.446204,
+          47.890245
+        ],
+        [
+          -122.44613,
+          47.88865
+        ],
+        [
+          -122.447198,
+          47.887299
+        ],
+        [
+          -122.448104,
+          47.885038
+        ],
+        [
+          -122.449165,
+          47.883493
+        ],
+        [
+          -122.449444,
+          47.88283
+        ],
+        [
+          -122.450087,
+          47.881972
+        ],
+        [
+          -122.4522,
+          47.879765
+        ],
+        [
+          -122.452547,
+          47.877553
+        ],
+        [
+          -122.451924,
+          47.876965
+        ],
+        [
+          -122.451772,
+          47.875985
+        ],
+        [
+          -122.452201,
+          47.874997
+        ],
+        [
+          -122.453117,
+          47.87401
+        ],
+        [
+          -122.453338,
+          47.873293
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW, SalishTides build): water 18-120 ft, in the area the sources describe: the bar (beach and shallows left out) connected to the bar top, clipped to 47.858-47.915 N, 122.465-122.385 W (straight edges are the clip box); cut to water with the NOAA ENC shoreline. BlueTopo depths inside: about 22-111 ft (5th-95th percentile).",
+  "approx_radius_nm": null,
+  "structure_type": "bank",
+  "summary": "A broad sand-gravel-shell bar off the south tip of Whidbey. The top is 30-70 ft; its edges drop fast to 400-700 ft on the Puget Sound and Possession Sound sides. Tide water pushed up over the bar pins bait against the edges, about 90-100 ft, where Chinook ambush it. Three fingers run south off the bar with deep troughs between them.",
+  "summary_src": [
+    3,
+    4,
+    5
+  ],
+  "prime_depth_band_ft_mllw": [
+    90,
+    120
+  ],
+  "depth_source": "BlueTopo grid: bar top 30-70 ft, edges 90-150 ft then 200-700 ft; NOAA ENC depth areas 30-60 ft (9-18 m) on the top and 60-120 ft (18-37 m) on the edges. The guide gives the top as 60-90 ft on average and the drop at 90-100 ft.",
+  "bottom_composition": "sand, gravel, shells",
+  "bottom_source": "NOAA ENC US5SEAJK seabed area (survey H-12053) on the bar top",
+  "flood_plan": {
+    "text": "Fish the east side of the bar on the flood. On the Tin Shed map the guide also likes the corner southeast of the drift on an incoming tide.",
+    "src": [
+      6,
+      8
+    ]
+  },
+  "ebb_plan": {
+    "text": "Fish the Tin Shed Drift on the ebb: the outgoing tide pushes bait and salmon up against the steep edge there.",
+    "src": [
+      6,
+      8
+    ]
+  },
+  "slack_plan": null,
+  "prime_tide_phase": "either",
+  "combo_hop_spot_ids": [
+    "shipwreck-humpy-hollow"
+  ],
+  "combo_note": "The Shipwreck is 2.1 nm across Possession Sound from the point's tip.",
+  "species_calendar": [
+    {
+      "species": "chinook",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        10,
+        11,
+        12
+      ],
+      "run": "chinook-winter-blackmouth",
+      "note": "Winter blackmouth hug the bottom along the edges.",
+      "src": [
+        5
+      ]
+    },
+    {
+      "species": "chinook",
+      "months": [
+        7,
+        8
+      ],
+      "run": "chinook-summer-kings",
+      "note": "Summer kings; the guide's July plan is the east side on the flood, Tin Shed on the ebb.",
+      "src": [
+        5,
+        8
+      ]
+    },
+    {
+      "species": "coho",
+      "months": [
+        8,
+        9,
+        10
+      ],
+      "run": "coho-ocean",
+      "note": "Coho show on the west side of the bar by August; the Bait Box Hole is a coho troll Aug-Oct.",
+      "src": [
+        7,
+        10
+      ]
+    },
+    {
+      "species": "pink",
+      "months": [
+        8
+      ],
+      "run": "pink-saltwater",
+      "note": "Odd years: Snohomish pinks cross the bar on the way to Humpy Hollow.",
+      "src": [
+        10
+      ]
+    },
+    {
+      "species": "lingcod",
+      "months": [
+        5,
+        6
+      ],
+      "run": null,
+      "note": "Resident lingcod live on the bar all year; the season opened May 1 in the guide's year. WDFW sets the dates each year.",
+      "src": [
+        9
+      ]
+    }
+  ],
+  "rigs": [
+    "downrigger-trolling",
+    "flasher-hoochie-leader",
+    "whole-herring-spin",
+    "cut-plug-herring",
+    "lingcod-jig-swimbait"
+  ],
+  "rig_notes": {
+    "text": "Tin Shed Drift: red-racer style flasher with a 3.0-3.5 in spoon 42 in behind it (herring-aid or green-spatter colors); 5 in plugs in summer. Lingcod: across the bar face in 60-65 ft, looking for small humps and dips; live sand sole drifted is effective.",
+    "src": [
+      6,
+      9
+    ]
+  },
+  "extra_launches": [
+    {
+      "name": "Possession Beach Waterfront Park (Port of South Whidbey)",
+      "lat": null,
+      "lon": null,
+      "note": "Ramp is unmonitored; floats come out for winter. In Feb 2026 the port warned of a steep drop-off past the eroded ramp and said it is usable only on tides of 4 ft or more until repaired.",
+      "src": [
+        11,
+        12
+      ]
+    }
+  ],
+  "vessel_class": "small_boat",
+  "chop_trigger": null,
+  "hazards": [
+    {
+      "text": "Fish haven (artificial reef obstruction) charted just west of the Possession Point buoy; safe clearance 30 ft (9.1 m).",
+      "src": [
+        3
+      ]
+    },
+    {
+      "text": "Puget Sound traffic lanes run along the west side of the bar; a cable area lies under them (no anchoring or dragging).",
+      "src": [
+        3
+      ]
+    },
+    {
+      "text": "Puget Sound regulated navigation area (33 CFR 165.1301/1303).",
+      "src": [
+        3
+      ]
+    },
+    {
+      "text": "Some years WDFW opens the point to shore fishing only (e.g. 2017: Possession Point to the north edge of Possession Beach park, no fishing from boats). Check the current rules.",
+      "src": [
+        13
+      ]
+    }
+  ],
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Bar shape and depths: BlueTopo and NOAA ENC agree with the guide's maps. Buoys: ENC positions match the coordinates printed on the guide's maps. Sub-hole names: John's Sporting Goods; 'East Bar' and 'West Bar' are the draft's shorthand for the guide's 'east side' and 'west side of the bar'.",
+  "corrections": [
+    "Draft put the Tin Shed Drift 'between East Bar and West Bar' on a horseshoe. The guide's map puts it on the steep east flank of the bar's western finger, on the south face of the bar.",
+    "Draft said lingcod are best right at slack; no cited source says that for this bar (left out).",
+    "Draft listed wind-against-tide chop triggers; no source given (left out)."
+  ],
+  "sub_holes": [
+    {
+      "spot_id": "possession-east-bar",
+      "parent_complex_id": "possession-point",
+      "kind": "hole",
+      "name": "East side of Possession Bar",
+      "local_aliases": [
+        "East Bar",
+        "Possession East Bar",
+        "East side of the bar"
+      ],
+      "marine_area": "9",
+      "lat": 47.887,
+      "lon": -122.401,
+      "coord_source": {
+        "method": "bluetopo_depth",
+        "detail": "Point on the bar's east edge where BlueTopo reads about 100 ft, just south of the Possession Point buoy.",
+        "uncertainty_nm": 0.4
+      },
+      "approx_radius_nm": 0.4,
+      "structure_type": "drop_off",
+      "summary": "The east edge of the bar, facing Possession Sound: about 90-130 ft, then a fast drop to 200-450 ft.",
+      "summary_src": [
+        4
+      ],
+      "prime_depth_band_ft_mllw": [
+        90,
+        130
+      ],
+      "depth_source": "BlueTopo: 85-130 ft along 122.400-122.402 W at 47.884-47.893 N, 170-280 ft 100 m further east.",
+      "flood_plan": {
+        "text": "The guide's flood-tide spot for Chinook.",
+        "src": [
+          8
+        ]
+      },
+      "ebb_plan": null,
+      "prime_tide_phase": "flood",
+      "verification_status": "cited_local_guide",
+      "footprint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.407404,
+              47.880766
+            ],
+            [
+              -122.407027,
+              47.880121
+            ],
+            [
+              -122.406305,
+              47.879377
+            ],
+            [
+              -122.40567,
+              47.879746
+            ],
+            [
+              -122.405162,
+              47.879882
+            ],
+            [
+              -122.403197,
+              47.879954
+            ],
+            [
+              -122.402553,
+              47.880239
+            ],
+            [
+              -122.401797,
+              47.880882
+            ],
+            [
+              -122.401468,
+              47.881599
+            ],
+            [
+              -122.401842,
+              47.881946
+            ],
+            [
+              -122.402099,
+              47.882465
+            ],
+            [
+              -122.402896,
+              47.88287
+            ],
+            [
+              -122.402933,
+              47.883145
+            ],
+            [
+              -122.402085,
+              47.883763
+            ],
+            [
+              -122.401968,
+              47.884297
+            ],
+            [
+              -122.401003,
+              47.884694
+            ],
+            [
+              -122.40068,
+              47.884979
+            ],
+            [
+              -122.400326,
+              47.886443
+            ],
+            [
+              -122.399688,
+              47.887421
+            ],
+            [
+              -122.39881,
+              47.88936
+            ],
+            [
+              -122.398579,
+              47.890599
+            ],
+            [
+              -122.398572,
+              47.891445
+            ],
+            [
+              -122.398781,
+              47.891878
+            ],
+            [
+              -122.400152,
+              47.893612
+            ],
+            [
+              -122.400735,
+              47.894036
+            ],
+            [
+              -122.40119,
+              47.894932
+            ],
+            [
+              -122.401036,
+              47.895104
+            ],
+            [
+              -122.400669,
+              47.895199
+            ],
+            [
+              -122.399678,
+              47.89505
+            ],
+            [
+              -122.398422,
+              47.895045
+            ],
+            [
+              -122.39697,
+              47.89561
+            ],
+            [
+              -122.396393,
+              47.895603
+            ],
+            [
+              -122.394833,
+              47.895242
+            ],
+            [
+              -122.394848,
+              47.896463
+            ],
+            [
+              -122.397327,
+              47.897124
+            ],
+            [
+              -122.401274,
+              47.897079
+            ],
+            [
+              -122.404409,
+              47.897738
+            ],
+            [
+              -122.405027,
+              47.89738
+            ],
+            [
+              -122.405156,
+              47.896866
+            ],
+            [
+              -122.405466,
+              47.896447
+            ],
+            [
+              -122.405475,
+              47.89589
+            ],
+            [
+              -122.405371,
+              47.895369
+            ],
+            [
+              -122.405002,
+              47.894946
+            ],
+            [
+              -122.404636,
+              47.894141
+            ],
+            [
+              -122.403471,
+              47.893056
+            ],
+            [
+              -122.401567,
+              47.8919
+            ],
+            [
+              -122.400721,
+              47.890235
+            ],
+            [
+              -122.400213,
+              47.89027
+            ],
+            [
+              -122.399853,
+              47.890138
+            ],
+            [
+              -122.399768,
+              47.889578
+            ],
+            [
+              -122.400364,
+              47.888345
+            ],
+            [
+              -122.400854,
+              47.888001
+            ],
+            [
+              -122.401232,
+              47.887342
+            ],
+            [
+              -122.40183,
+              47.886855
+            ],
+            [
+              -122.401665,
+              47.885846
+            ],
+            [
+              -122.401813,
+              47.885237
+            ],
+            [
+              -122.402264,
+              47.88478
+            ],
+            [
+              -122.40314,
+              47.88463
+            ],
+            [
+              -122.403465,
+              47.884272
+            ],
+            [
+              -122.40349,
+              47.883453
+            ],
+            [
+              -122.403798,
+              47.883194
+            ],
+            [
+              -122.404129,
+              47.882531
+            ],
+            [
+              -122.403717,
+              47.881925
+            ],
+            [
+              -122.40376,
+              47.881651
+            ],
+            [
+              -122.404305,
+              47.881413
+            ],
+            [
+              -122.405854,
+              47.881333
+            ],
+            [
+              -122.407404,
+              47.880766
+            ]
+          ]
+        ]
+      },
+      "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW, SalishTides build): water 90-130 ft, in the area the sources describe: the bar's east edge just south of the Possession Point buoy; cut to water with the NOAA ENC shoreline. BlueTopo depths inside: about 90-129 ft (5th-95th percentile).",
+      "footprint_method": "bathymetry",
+      "footprint_area_km2": 0.47,
+      "footprint_depth_ft": [
+        90,
+        129
+      ]
+    },
+    {
+      "spot_id": "possession-tin-shed-drift",
+      "parent_complex_id": "possession-point",
+      "kind": "hole",
+      "name": "Tin Shed Drift",
+      "local_aliases": [
+        "Tin Shed",
+        "Tin Shed Drift"
+      ],
+      "marine_area": "9",
+      "lat": 47.872,
+      "lon": -122.4375,
+      "coord_source": {
+        "method": "approx_from_guide_map",
+        "detail": "Center of the oval on the John's Sporting Goods Tin Shed Drift map, placed using the two buoys it shows (Scatchet Head and Possession Point). BlueTopo shows the steep edge here: 96 ft to 227 ft within 300 m.",
+        "uncertainty_nm": 0.35
+      },
+      "approx_radius_nm": 0.35,
+      "structure_type": "drop_off",
+      "summary": "A steep edge on the south face of the bar, on the east side of its western finger. Fish are usually suspended along the edge.",
+      "summary_src": [
+        4,
+        6
+      ],
+      "prime_depth_band_ft_mllw": [
+        90,
+        150
+      ],
+      "depth_source": "BlueTopo at 47.872 N: 96-104 ft on the finger, 200-350 ft in the trough to the east. Guide's chart: 16-26 fathoms in the oval.",
+      "ebb_plan": {
+        "text": "The guide's favorite: on the outgoing tide the current pushes bait and salmon up against this steep edge.",
+        "src": [
+          6,
+          8
+        ]
+      },
+      "flood_plan": {
+        "text": "It can fish on the flood too; the guide likes the corner just southeast of the drift on an incoming tide.",
+        "src": [
+          6
+        ]
+      },
+      "prime_tide_phase": "ebb",
+      "species_calendar": [
+        {
+          "species": "chinook",
+          "months": [
+            1,
+            2,
+            3,
+            4,
+            7,
+            8,
+            11
+          ],
+          "run": null,
+          "note": "Months marked on the guide's map.",
+          "src": [
+            6
+          ]
+        }
+      ],
+      "verification_status": "cited_local_guide",
+      "footprint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.443749,
+              47.876042
+            ],
+            [
+              -122.445113,
+              47.874788
+            ],
+            [
+              -122.445892,
+              47.87346
+            ],
+            [
+              -122.446168,
+              47.87204
+            ],
+            [
+              -122.445922,
+              47.870622
+            ],
+            [
+              -122.445074,
+              47.869164
+            ],
+            [
+              -122.443823,
+              47.868011
+            ],
+            [
+              -122.442187,
+              47.867094
+            ],
+            [
+              -122.440151,
+              47.866449
+            ],
+            [
+              -122.440217,
+              47.86675
+            ],
+            [
+              -122.439919,
+              47.867919
+            ],
+            [
+              -122.440021,
+              47.868336
+            ],
+            [
+              -122.439696,
+              47.86898
+            ],
+            [
+              -122.439688,
+              47.869466
+            ],
+            [
+              -122.44018,
+              47.870207
+            ],
+            [
+              -122.43999,
+              47.871267
+            ],
+            [
+              -122.440197,
+              47.871859
+            ],
+            [
+              -122.440177,
+              47.873735
+            ],
+            [
+              -122.439962,
+              47.874092
+            ],
+            [
+              -122.439841,
+              47.875153
+            ],
+            [
+              -122.440142,
+              47.875736
+            ],
+            [
+              -122.440252,
+              47.876759
+            ],
+            [
+              -122.439817,
+              47.877618
+            ],
+            [
+              -122.441905,
+              47.877023
+            ],
+            [
+              -122.443123,
+              47.876439
+            ],
+            [
+              -122.443385,
+              47.876113
+            ],
+            [
+              -122.443749,
+              47.876042
+            ]
+          ]
+        ]
+      },
+      "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW, SalishTides build): water 90-150 ft, in the area the sources describe: the oval on the guide's Tin Shed Drift map; cut to water with the NOAA ENC shoreline. BlueTopo depths inside: about 92-142 ft (5th-95th percentile).",
+      "footprint_method": "bathymetry",
+      "footprint_area_km2": 0.41,
+      "footprint_depth_ft": [
+        92,
+        142
+      ]
+    },
+    {
+      "spot_id": "possession-bait-box-hole",
+      "parent_complex_id": "possession-point",
+      "kind": "hole",
+      "name": "Bait Box Hole",
+      "local_aliases": [
+        "Bait Box",
+        "Bait Box Hole",
+        "Possession Point to the Bait Co."
+      ],
+      "marine_area": "8-2",
+      "border_alert": {
+        "text": "This water is north of the 8-2 / 9 line, so it is Area 8-2. The line is about 0.3 nm south.",
+        "line": [
+          [
+            -122.378766,
+            47.905496
+          ],
+          [
+            -122.328544,
+            47.893062
+          ]
+        ],
+        "areas": [
+          "8-2",
+          "9"
+        ],
+        "distance_nm": 0.3,
+        "src": [
+          1,
+          2
+        ]
+      },
+      "lat": 47.909967,
+      "lon": -122.372683,
+      "coord_source": {
+        "method": "guide_coordinate_checked",
+        "detail": "47°54.598'N 122°22.361'W as printed on the John's Sporting Goods map; NOAA ENC and BlueTopo confirm deep water (180-240 ft) there, close to the beach.",
+        "uncertainty_nm": 0.1
+      },
+      "approx_radius_nm": 0.3,
+      "structure_type": "drop_off",
+      "summary": "The east shore of Whidbey from Possession Point north to the old Possession Point Bait Co. It gets deep right off the beach, so you troll within a block of shore.",
+      "summary_src": [
+        3,
+        4,
+        7
+      ],
+      "prime_depth_band_ft_mllw": [
+        120,
+        240
+      ],
+      "depth_source": "NOAA ENC US5SEAJL depth area 180-240 ft (55-73 m) at the coordinate; BlueTopo 195 ft.",
+      "species_calendar": [
+        {
+          "species": "coho",
+          "months": [
+            8,
+            9,
+            10
+          ],
+          "run": "coho-ocean",
+          "note": "Months marked on the guide's map.",
+          "src": [
+            7
+          ]
+        }
+      ],
+      "rigs": [
+        "whole-herring-spin",
+        "cut-plug-herring"
+      ],
+      "rig_notes": {
+        "text": "A good place to troll herring without many dogfish.",
+        "src": [
+          7
+        ]
+      },
+      "prime_tide_phase": null,
+      "verification_status": "cited_local_guide",
+      "footprint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.377796,
+              47.901125
+            ],
+            [
+              -122.377162,
+              47.900402
+            ],
+            [
+              -122.375868,
+              47.9007
+            ],
+            [
+              -122.375161,
+              47.900965
+            ],
+            [
+              -122.375592,
+              47.901329
+            ],
+            [
+              -122.37534,
+              47.901682
+            ],
+            [
+              -122.374687,
+              47.901828
+            ],
+            [
+              -122.373256,
+              47.902446
+            ],
+            [
+              -122.372147,
+              47.902462
+            ],
+            [
+              -122.371246,
+              47.9032
+            ],
+            [
+              -122.372002,
+              47.903328
+            ],
+            [
+              -122.372522,
+              47.903901
+            ],
+            [
+              -122.37284,
+              47.904046
+            ],
+            [
+              -122.373922,
+              47.904063
+            ],
+            [
+              -122.374482,
+              47.904243
+            ],
+            [
+              -122.374767,
+              47.904604
+            ],
+            [
+              -122.374571,
+              47.904846
+            ],
+            [
+              -122.373036,
+              47.905562
+            ],
+            [
+              -122.372389,
+              47.906062
+            ],
+            [
+              -122.372709,
+              47.906537
+            ],
+            [
+              -122.372686,
+              47.907135
+            ],
+            [
+              -122.371941,
+              47.907643
+            ],
+            [
+              -122.371931,
+              47.908272
+            ],
+            [
+              -122.372592,
+              47.908729
+            ],
+            [
+              -122.372348,
+              47.90921
+            ],
+            [
+              -122.372692,
+              47.909648
+            ],
+            [
+              -122.372234,
+              47.91002
+            ],
+            [
+              -122.37247,
+              47.910441
+            ],
+            [
+              -122.37239,
+              47.910682
+            ],
+            [
+              -122.371575,
+              47.911384
+            ],
+            [
+              -122.371757,
+              47.912309
+            ],
+            [
+              -122.371454,
+              47.912535
+            ],
+            [
+              -122.371433,
+              47.912995
+            ],
+            [
+              -122.371124,
+              47.913253
+            ],
+            [
+              -122.370795,
+              47.913899
+            ],
+            [
+              -122.370893,
+              47.914405
+            ],
+            [
+              -122.370664,
+              47.915679
+            ],
+            [
+              -122.370856,
+              47.916358
+            ],
+            [
+              -122.369791,
+              47.917276
+            ],
+            [
+              -122.369569,
+              47.917851
+            ],
+            [
+              -122.369544,
+              47.918582
+            ],
+            [
+              -122.36895,
+              47.919287
+            ],
+            [
+              -122.369187,
+              47.920039
+            ],
+            [
+              -122.369235,
+              47.921086
+            ],
+            [
+              -122.369637,
+              47.920729
+            ],
+            [
+              -122.370342,
+              47.919639
+            ],
+            [
+              -122.37094,
+              47.919153
+            ],
+            [
+              -122.371166,
+              47.918417
+            ],
+            [
+              -122.370981,
+              47.917681
+            ],
+            [
+              -122.371828,
+              47.916638
+            ],
+            [
+              -122.371892,
+              47.916118
+            ],
+            [
+              -122.372484,
+              47.91549
+            ],
+            [
+              -122.372652,
+              47.914904
+            ],
+            [
+              -122.373031,
+              47.914486
+            ],
+            [
+              -122.373378,
+              47.912599
+            ],
+            [
+              -122.373411,
+              47.911021
+            ],
+            [
+              -122.373671,
+              47.910303
+            ],
+            [
+              -122.374049,
+              47.910028
+            ],
+            [
+              -122.374267,
+              47.909086
+            ],
+            [
+              -122.37482,
+              47.908432
+            ],
+            [
+              -122.374714,
+              47.908163
+            ],
+            [
+              -122.374178,
+              47.908163
+            ],
+            [
+              -122.373824,
+              47.907921
+            ],
+            [
+              -122.374006,
+              47.906756
+            ],
+            [
+              -122.374522,
+              47.906323
+            ],
+            [
+              -122.375592,
+              47.906365
+            ],
+            [
+              -122.375918,
+              47.905935
+            ],
+            [
+              -122.375866,
+              47.905429
+            ],
+            [
+              -122.376463,
+              47.905147
+            ],
+            [
+              -122.376152,
+              47.904283
+            ],
+            [
+              -122.37541,
+              47.903776
+            ],
+            [
+              -122.374527,
+              47.903402
+            ],
+            [
+              -122.374432,
+              47.903069
+            ],
+            [
+              -122.374974,
+              47.902724
+            ],
+            [
+              -122.376497,
+              47.902339
+            ],
+            [
+              -122.377575,
+              47.901697
+            ],
+            [
+              -122.377791,
+              47.901483
+            ],
+            [
+              -122.377796,
+              47.901125
+            ]
+          ]
+        ]
+      },
+      "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW, SalishTides build): water 120-240 ft, in the area the sources describe: the east shore of Whidbey from Possession Point north to the old bait company, within a few hundred yards of the beach; cut to water with the NOAA ENC shoreline. BlueTopo depths inside: about 121-239 ft (5th-95th percentile).",
+      "footprint_method": "bathymetry",
+      "footprint_area_km2": 0.32,
+      "footprint_depth_ft": [
+        121,
+        239
+      ]
+    },
+    {
+      "spot_id": "possession-scatchet-head",
+      "parent_complex_id": "possession-point",
+      "kind": "hole",
+      "name": "West side of the bar / Scatchet Head rock pile",
+      "local_aliases": [
+        "West Bar",
+        "Scatchet Head",
+        "Skatchet Head",
+        "Scatchet rock pile",
+        "West side of the bar"
+      ],
+      "marine_area": "9",
+      "lat": 47.90819,
+      "lon": -122.438287,
+      "coord_source": {
+        "method": "noaa_enc_feature",
+        "detail": "Scatchet Head Lighted Gong Buoy 1 (NOAA ENC US5SEAJK). The guide places a large lingcod rock pile near this buoy; its exact spot is not charted.",
+        "uncertainty_nm": 0.3
+      },
+      "approx_radius_nm": 0.3,
+      "structure_type": "rock_pile",
+      "summary": "The west side of the bar, facing Admiralty Inlet. A big rock pile near the Scatchet Head buoy holds lingcod, and coho show on this side in late summer.",
+      "summary_src": [
+        9,
+        10
+      ],
+      "prime_depth_band_ft_mllw": [
+        45,
+        65
+      ],
+      "depth_source": "Guide: lingcod mostly in 45-65 ft on the bar. BlueTopo near the buoy: 26-56 ft.",
+      "species_calendar": [
+        {
+          "species": "lingcod",
+          "months": [
+            5,
+            6
+          ],
+          "run": null,
+          "note": "Season set by WDFW each year.",
+          "src": [
+            9
+          ]
+        },
+        {
+          "species": "coho",
+          "months": [
+            7,
+            8,
+            9
+          ],
+          "run": "coho-ocean",
+          "note": "Resident and ocean coho on the west side of the bar.",
+          "src": [
+            10
+          ]
+        }
+      ],
+      "rigs": [
+        "lingcod-jig-swimbait"
+      ],
+      "prime_tide_phase": null,
+      "verification_status": "cited_local_guide",
+      "footprint": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -122.443897,
+              47.911468
+            ],
+            [
+              -122.443049,
+              47.910582
+            ],
+            [
+              -122.442678,
+              47.909664
+            ],
+            [
+              -122.442253,
+              47.909609
+            ],
+            [
+              -122.441957,
+              47.909334
+            ],
+            [
+              -122.441112,
+              47.907508
+            ],
+            [
+              -122.441315,
+              47.906994
+            ],
+            [
+              -122.440254,
+              47.906197
+            ],
+            [
+              -122.439486,
+              47.906016
+            ],
+            [
+              -122.438983,
+              47.905621
+            ],
+            [
+              -122.438663,
+              47.904749
+            ],
+            [
+              -122.438149,
+              47.904179
+            ],
+            [
+              -122.438138,
+              47.903739
+            ],
+            [
+              -122.437716,
+              47.903208
+            ],
+            [
+              -122.436542,
+              47.903332
+            ],
+            [
+              -122.436425,
+              47.904
+            ],
+            [
+              -122.436631,
+              47.904796
+            ],
+            [
+              -122.436495,
+              47.90505
+            ],
+            [
+              -122.436032,
+              47.905167
+            ],
+            [
+              -122.435559,
+              47.905023
+            ],
+            [
+              -122.434485,
+              47.905377
+            ],
+            [
+              -122.433839,
+              47.905806
+            ],
+            [
+              -122.433381,
+              47.906342
+            ],
+            [
+              -122.432007,
+              47.906876
+            ],
+            [
+              -122.432003,
+              47.907306
+            ],
+            [
+              -122.433174,
+              47.907743
+            ],
+            [
+              -122.435098,
+              47.907753
+            ],
+            [
+              -122.435373,
+              47.907455
+            ],
+            [
+              -122.435852,
+              47.907253
+            ],
+            [
+              -122.436121,
+              47.906809
+            ],
+            [
+              -122.436705,
+              47.9064
+            ],
+            [
+              -122.437321,
+              47.906376
+            ],
+            [
+              -122.437681,
+              47.90683
+            ],
+            [
+              -122.438662,
+              47.906931
+            ],
+            [
+              -122.439061,
+              47.907191
+            ],
+            [
+              -122.439172,
+              47.907412
+            ],
+            [
+              -122.439062,
+              47.907845
+            ],
+            [
+              -122.439633,
+              47.908397
+            ],
+            [
+              -122.440433,
+              47.909795
+            ],
+            [
+              -122.442874,
+              47.911822
+            ],
+            [
+              -122.443154,
+              47.911967
+            ],
+            [
+              -122.443897,
+              47.911468
+            ]
+          ]
+        ]
+      },
+      "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW, SalishTides build): water 45-65 ft, in the area the sources describe: the bar near the Scatchet Head buoy; cut to water with the NOAA ENC shoreline. BlueTopo depths inside: about 44-64 ft (5th-95th percentile).",
+      "footprint_method": "bathymetry",
+      "footprint_area_km2": 0.21,
+      "footprint_depth_ft": [
+        44,
+        64
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WAC 220-311-010, Marine area codes (Washington Administrative Code)",
+      "url": "https://lawfilesext.leg.wa.gov/Law/WACArchive/2024/pdf/WAC%20220%20-311%20%20CHAPTER/WAC%20220%20-311%20-010.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW Recreational Marine Fishing Areas (Marine_Areas MapServer, layer 3)",
+      "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/Marine_Areas/MapServer/3",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "NOAA ENC chart display service (cells US5SEAJL, US5SEAJK)",
+      "url": "https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "NOAA OCS BlueTopo bathymetry (8 m grid, feet below MLLW, SalishTides build)",
+      "url": "https://www.nauticalcharts.noaa.gov/data/bluetopo.html",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "John's Sporting Goods fishing map: Possession Bar Chinook",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2015/03/Map_Possession_Bar_Chinook_Color.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "John's Sporting Goods fishing map: Tin Shed Drift - Possession Bar",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2016/12/Map-Tin-Shed-Drift.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "John's Sporting Goods fishing map: Bait Box Hole Coho",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2015/03/Map_Bait_Box_Hole_Coho.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "John's Sporting Goods newsletter, July 2017 (Area 9 Chinook)",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2017/07/2017-July-Newsletter.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "John's Sporting Goods newsletter, May 2018 (Lingcod, halibut)",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2018/04/2018-May-Newsletter.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "John's Sporting Goods newsletter, August 2013 (pinks, coho)",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2013/03/2013-August.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 11,
+      "title": "Port of South Whidbey: Possession Beach Waterfront Park",
+      "url": "https://portofsouthwhidbey.com/?p=685",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 12,
+      "title": "South Whidbey Record: Port warns of steep drop-off at boat ramp (Feb 6, 2026)",
+      "url": "https://www.southwhidbeyrecord.com/2026/02/06/port-warns-of-steep-drop-off-at-boat-ramp/",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 13,
+      "title": "John's Sporting Goods newsletter, August 2017 (Possession Point shore fishery)",
+      "url": "https://johnssportinggoods.com/wp-content/uploads/2017/07/2017-August-Newsletter.pdf",
+      "kind": "shop",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23",
+  "footprint_method": "bathymetry",
+  "footprint_area_km2": 14.25,
+  "footprint_depth_ft": [
+    22,
+    111
+  ]
+}

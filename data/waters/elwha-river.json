@@ -1,0 +1,248 @@
+{
+ "id": "elwha-river",
+ "name": "Elwha River",
+ "type": "river",
+ "region": "Strait of Juan de Fuca",
+ "enters": "Strait of Juan de Fuca west of Port Angeles (Marine Area 6)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chinook",
+  "coho",
+  "pink",
+  "chum",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "elwha-river-chinook",
+   "species": "chinook",
+   "name": "Summer/fall kings",
+   "months": [
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Elwha kings came back after the dams came out. Biologists saw them arrive in August, and spawning peaks in mid to late September.",
+   "sources": [
+    {
+     "title": "Encyclopedia of Puget Sound: Elwha series - coho, chum and pink",
+     "url": "https://www.eopugetsound.org/magazine/elwha-series-coho-chum-and-pink",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Frontiers in Ecology and Evolution (2024, journal): Chinook and steelhead responses to Elwha dam removal",
+     "url": "https://frontiersin.org/articles/10.3389/fevo.2024.1241028/full",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NPS Olympic: Chinook salmon",
+     "url": "https://home.nps.gov/olym/learn/nature/chinook-salmon.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "elwha-river-coho",
+   "species": "coho",
+   "name": "Fall coho",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Coho run in fall. The tribal coho fishery has been set from late September to late October, and early recolonizing coho were seen above the old dam in November.",
+   "sources": [
+    {
+     "title": "NPS: Elwha tribal ceremonial and subsistence coho fishery (May 2024)",
+     "url": "https://www.nps.gov/olym/learn/news/elwha-river-tribal-ceremonial-subsistence-fishery-for-coho-salmon-to-open-fall-2024.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Lower Elwha Klallam Tribe: 2025 Elwha River coho fishery summary",
+     "url": "https://www.elwha.org/wp-content/uploads/2025/09/S25-031-2025-Elwha-River-Coho-Fishery-Summary.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Encyclopedia of Puget Sound: Elwha series - coho, chum and pink",
+     "url": "https://www.eopugetsound.org/magazine/elwha-series-coho-chum-and-pink",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "elwha-river-pink",
+   "species": "pink",
+   "name": "Pink salmon",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": true,
+   "text": "Pinks return in odd years, mostly July to September. First pinks above the old dam showed in September 2012. The run is small now: check WDFW rules.",
+   "sources": [
+    {
+     "title": "NPS Olympic: Pink salmon",
+     "url": "https://www.nps.gov/olym/naturescience/pink-salmon.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Encyclopedia of Puget Sound: Elwha series - coho, chum and pink",
+     "url": "https://www.eopugetsound.org/magazine/elwha-series-coho-chum-and-pink",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "elwha-river-chum",
+   "species": "chum",
+   "name": "Fall chum",
+   "months": [
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). Two chum runs: one in October–November and one in December, per local biologists.",
+   "sources": [
+    {
+     "title": "Encyclopedia of Puget Sound: Elwha series - coho, chum and pink",
+     "url": "https://www.eopugetsound.org/magazine/elwha-series-coho-chum-and-pink",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "elwha-river-winter-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead",
+   "months": [
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Wild winter steelhead are counted from late January or February, and spawning peaks late April through May.",
+   "sources": [
+    {
+     "title": "Frontiers in Ecology and Evolution (2024, journal): Chinook and steelhead responses to Elwha dam removal",
+     "url": "https://frontiersin.org/articles/10.3389/fevo.2024.1241028/full",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NPS: Fish continue to re-colonize Elwha watershed (Sept 2016)",
+     "url": "https://www.nps.gov/olym/learn/news/fish-continue-to-recolonize-elwha-watershed.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "elwha-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead",
+   "months": [
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Summer steelhead come back June to October and head straight upriver; they were seen in August snorkel counts high in the park.",
+   "sources": [
+    {
+     "title": "Frontiers in Ecology and Evolution (2024, journal): Chinook and steelhead responses to Elwha dam removal",
+     "url": "https://frontiersin.org/articles/10.3389/fevo.2024.1241028/full",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NPS: Fish continue to re-colonize Elwha watershed (Sept 2016)",
+     "url": "https://www.nps.gov/olym/learn/news/fish-continue-to-recolonize-elwha-watershed.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "The Elwha was closed to fishing for years while fish came back after the dams were removed. A run being present doesn't mean fishing is open: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

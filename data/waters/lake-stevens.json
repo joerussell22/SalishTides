@@ -1,0 +1,263 @@
+{
+ "id": "lake-stevens",
+ "name": "Lake Stevens",
+ "type": "lake",
+ "region": "Snohomish County",
+ "enters": null,
+ "lat": null,
+ "lon": null,
+ "species": [
+  "kokanee",
+  "trout",
+  "bass",
+  "perch"
+ ],
+ "runs": [
+  {
+   "id": "lake-stevens-kokanee",
+   "species": "kokanee",
+   "name": "Kokanee",
+   "months": [
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Stocked as fry. WDFW says the fishery typically lasts April–October and is best in spring, with good harvest especially May to August. On Northwest Fishing Reports' forum, anglers describe a late-winter/early-spring surface bite before the April/May fish show up (angler consensus).",
+   "sources": [
+    {
+     "title": "WDFW: Lake Stevens (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-stevens",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Fishing Reports forum: Lake Stevens kokanee late February",
+     "url": "https://cdn.northwestfishingreports.com/Forum/viewtopic.php?p=226102",
+     "kind": "forum",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lake-stevens-trout",
+   "species": "trout",
+   "name": "Rainbow trout",
+   "months": [
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Stocked as fingerlings. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Stevens (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-stevens",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lake-stevens-bass",
+   "species": "bass",
+   "name": "Largemouth & smallmouth bass",
+   "months": [
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW calls bass the dominant species here. WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
+   "sources": [
+    {
+     "title": "WDFW: Lake Stevens (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-stevens",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Smallmouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Largemouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "USFWS: Largemouth bass (species profile)",
+     "url": "https://www.fws.gov/species/largemouth-bass-micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lake-stevens-perch",
+   "species": "perch",
+   "name": "Yellow perch",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW says yellow perch bite year-round and are best in summer after they spawn in April–May; catch drops in fall, and winter fish are deep.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Stevens (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-stevens",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

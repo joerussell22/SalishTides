@@ -1,0 +1,653 @@
+{
+  "spot_id": "admiralty-bay",
+  "name": "Admiralty Bay (outer edge, halibut)",
+  "local_aliases": [
+    "Admiralty Bay",
+    "Fort Casey",
+    "Keystone"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "9",
+  "marine_area_source": "WDFW Marine_Areas/MapServer/3 point-in-polygon (full-resolution geometry), 2026-12-23",
+  "border_alert": null,
+  "country": "US",
+  "us_canada_line_nm": 25.41,
+  "jurisdiction": "US",
+  "lat": 48.143078,
+  "lon": -122.637419,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "ENC sounding 138 ft at the outer (southwest) edge of the charted 'Admiralty Bay' sea area (US5SEAMH/MI, US4WA1IJ).",
+    "uncertainty_nm": 0.5
+  },
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -122.65537,
+          48.144064
+        ],
+        [
+          -122.654994,
+          48.144889
+        ],
+        [
+          -122.65415,
+          48.14595
+        ],
+        [
+          -122.654151,
+          48.146147
+        ],
+        [
+          -122.654892,
+          48.146575
+        ],
+        [
+          -122.655138,
+          48.146871
+        ],
+        [
+          -122.655715,
+          48.145574
+        ],
+        [
+          -122.656034,
+          48.144052
+        ],
+        [
+          -122.656047,
+          48.142218
+        ],
+        [
+          -122.655748,
+          48.140694
+        ],
+        [
+          -122.655174,
+          48.139211
+        ],
+        [
+          -122.654333,
+          48.137785
+        ],
+        [
+          -122.652993,
+          48.136185
+        ],
+        [
+          -122.651615,
+          48.134961
+        ],
+        [
+          -122.648976,
+          48.133263
+        ],
+        [
+          -122.645888,
+          48.131941
+        ],
+        [
+          -122.644216,
+          48.131439
+        ],
+        [
+          -122.642043,
+          48.130971
+        ],
+        [
+          -122.638426,
+          48.1306
+        ],
+        [
+          -122.636137,
+          48.130611
+        ],
+        [
+          -122.63386,
+          48.13081
+        ],
+        [
+          -122.631644,
+          48.131194
+        ],
+        [
+          -122.629302,
+          48.131827
+        ],
+        [
+          -122.629301,
+          48.132034
+        ],
+        [
+          -122.629884,
+          48.132595
+        ],
+        [
+          -122.630788,
+          48.134559
+        ],
+        [
+          -122.631628,
+          48.135201
+        ],
+        [
+          -122.631649,
+          48.135506
+        ],
+        [
+          -122.631208,
+          48.135998
+        ],
+        [
+          -122.632096,
+          48.136179
+        ],
+        [
+          -122.63235,
+          48.136372
+        ],
+        [
+          -122.632697,
+          48.138018
+        ],
+        [
+          -122.632585,
+          48.138955
+        ],
+        [
+          -122.633394,
+          48.139618
+        ],
+        [
+          -122.633201,
+          48.140697
+        ],
+        [
+          -122.632893,
+          48.141045
+        ],
+        [
+          -122.632888,
+          48.141314
+        ],
+        [
+          -122.633438,
+          48.141698
+        ],
+        [
+          -122.633477,
+          48.141973
+        ],
+        [
+          -122.632962,
+          48.142639
+        ],
+        [
+          -122.631697,
+          48.142769
+        ],
+        [
+          -122.632511,
+          48.143048
+        ],
+        [
+          -122.632703,
+          48.143362
+        ],
+        [
+          -122.631155,
+          48.144633
+        ],
+        [
+          -122.627621,
+          48.144697
+        ],
+        [
+          -122.626668,
+          48.144892
+        ],
+        [
+          -122.624585,
+          48.144113
+        ],
+        [
+          -122.622872,
+          48.143172
+        ],
+        [
+          -122.621457,
+          48.142868
+        ],
+        [
+          -122.620419,
+          48.142312
+        ],
+        [
+          -122.619015,
+          48.141072
+        ],
+        [
+          -122.618775,
+          48.142402
+        ],
+        [
+          -122.618828,
+          48.144245
+        ],
+        [
+          -122.619398,
+          48.146351
+        ],
+        [
+          -122.620313,
+          48.148089
+        ],
+        [
+          -122.62175,
+          48.149859
+        ],
+        [
+          -122.622434,
+          48.149977
+        ],
+        [
+          -122.623146,
+          48.150296
+        ],
+        [
+          -122.62443,
+          48.151163
+        ],
+        [
+          -122.624877,
+          48.151319
+        ],
+        [
+          -122.625393,
+          48.151814
+        ],
+        [
+          -122.626379,
+          48.152139
+        ],
+        [
+          -122.628824,
+          48.153337
+        ],
+        [
+          -122.631076,
+          48.154136
+        ],
+        [
+          -122.63262,
+          48.154401
+        ],
+        [
+          -122.63333,
+          48.154863
+        ],
+        [
+          -122.634404,
+          48.155154
+        ],
+        [
+          -122.635719,
+          48.155304
+        ],
+        [
+          -122.637951,
+          48.155309
+        ],
+        [
+          -122.63946,
+          48.154667
+        ],
+        [
+          -122.640002,
+          48.154021
+        ],
+        [
+          -122.64013,
+          48.153506
+        ],
+        [
+          -122.64058,
+          48.152896
+        ],
+        [
+          -122.641736,
+          48.152155
+        ],
+        [
+          -122.642007,
+          48.151278
+        ],
+        [
+          -122.643146,
+          48.150504
+        ],
+        [
+          -122.644008,
+          48.150218
+        ],
+        [
+          -122.644402,
+          48.149401
+        ],
+        [
+          -122.645328,
+          48.148195
+        ],
+        [
+          -122.646317,
+          48.147729
+        ],
+        [
+          -122.64761,
+          48.147373
+        ],
+        [
+          -122.649193,
+          48.147211
+        ],
+        [
+          -122.649947,
+          48.146854
+        ],
+        [
+          -122.64995,
+          48.146424
+        ],
+        [
+          -122.648475,
+          48.145431
+        ],
+        [
+          -122.647967,
+          48.144776
+        ],
+        [
+          -122.647846,
+          48.144469
+        ],
+        [
+          -122.648042,
+          48.144227
+        ],
+        [
+          -122.648459,
+          48.144115
+        ],
+        [
+          -122.650493,
+          48.144199
+        ],
+        [
+          -122.651764,
+          48.144362
+        ],
+        [
+          -122.65225,
+          48.144559
+        ],
+        [
+          -122.652761,
+          48.144415
+        ],
+        [
+          -122.652976,
+          48.144272
+        ],
+        [
+          -122.652864,
+          48.143833
+        ],
+        [
+          -122.653522,
+          48.143051
+        ],
+        [
+          -122.653677,
+          48.14241
+        ],
+        [
+          -122.654175,
+          48.142189
+        ],
+        [
+          -122.654698,
+          48.142216
+        ],
+        [
+          -122.654985,
+          48.142398
+        ],
+        [
+          -122.654818,
+          48.142982
+        ],
+        [
+          -122.654922,
+          48.143414
+        ],
+        [
+          -122.65537,
+          48.144064
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW, SalishTides build): water 90-150 ft, in the area the sources describe: the outer (southwest) edge of Admiralty Bay that WDFW lists, within 0.75 nm of the ENC sounding; cut to water with the NOAA ENC shoreline. BlueTopo depths inside: about 93-145 ft (5th-95th percentile).",
+  "approx_radius_nm": 0.75,
+  "structure_type": "drop_off",
+  "summary": "The outer edge of Admiralty Bay, east of Admiralty Head on Whidbey Island. WDFW lists it for halibut in 90-150 ft.",
+  "summary_src": [
+    1,
+    2
+  ],
+  "prime_depth_band_ft_mllw": [
+    90,
+    150
+  ],
+  "depth_source": "Band from WDFW (90-150 ft). Checked on NOAA ENC: inside the bay it is mostly under 80 ft; 62 NOAA ENC soundings in the ground area: 66-228 ft (median 108 ft, middle half 90-138 ft, MLLW) on the outer edge.",
+  "bottom_composition": "hard: rock and shells, some gravel",
+  "bottom_source": "NOAA ENC SBDARE (rock x18, shells x7, gravel x3); Coast Pilot calls the bay bottom hard",
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": {
+    "text": "Fish the softer tides so the bait stays on the bottom.",
+    "src": [
+      3
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [
+    "midchannel-bank",
+    "mutiny-bay"
+  ],
+  "species_calendar": [
+    {
+      "species": "halibut",
+      "months": [
+        4,
+        5
+      ],
+      "run": null,
+      "note": "Short spring season; WDFW sets the open days every year (recent openers fell in April-May). Check WDFW.",
+      "src": [
+        3,
+        4
+      ]
+    }
+  ],
+  "rigs": [
+    "halibut-spreader-bar"
+  ],
+  "rig_notes": {
+    "text": "WDFW: jigging and weighted baits. Spreader bar with herring, squid or octopus.",
+    "src": [
+      1,
+      3
+    ]
+  },
+  "rules_note": {
+    "text": "Halibut days and limits change every year, so check WDFW before you go. On halibut trips, lingcod caught deeper than 120 ft may not be kept in Marine Areas 6-10: WAC 220-314-030 allows lingcod and Pacific cod seaward of 120 ft only in Marine Area 5, and WDFW's 2024 update allowed only Pacific cod deeper than 120 ft in Area 6. Rockfish are closed in Areas 6-13, and barbless hooks are required in Areas 5-13. Check current rules.",
+    "src": [
+      5,
+      6,
+      7
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut"
+    },
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    }
+  ],
+  "vessel_class": "sound_18ft",
+  "tips": [
+    {
+      "text": "Halibut are sparse inside Puget Sound compared with the Strait; expect slow days.",
+      "src": [
+        1
+      ]
+    },
+    {
+      "text": "A charter skipper said most local halibut came from Mutiny and Admiralty bays.",
+      "src": [
+        3
+      ]
+    }
+  ],
+  "chop_trigger": {
+    "text": "Coast Pilot: the bay is exposed to southwest winds and has strong currents.",
+    "src": [
+      8
+    ]
+  },
+  "verification_status": "cited_local_guide",
+  "verification_notes": "WDFW gives the depth; NOAA ENC shows 90-150 ft only on the outer edge, so the point sits there. Launch: Fort Casey / Keystone (places.csv).",
+  "nearest_current_station": {
+    "id": "PUG1619",
+    "name": "Marrowstone Point, 0.8 mi. NE of",
+    "distance_nm": 2.6
+  },
+  "nearest_launches": [
+    {
+      "name": "Fort Casey State Park - Keystone Jetty Unit",
+      "nm": 1.7,
+      "marine_area": "9",
+      "note": "straight-line distance, not a boat route"
+    },
+    {
+      "name": "Fort Flagler State Park - West Entrance",
+      "nm": 4.5,
+      "marine_area": "9",
+      "note": "straight-line distance, not a boat route"
+    },
+    {
+      "name": "Northwest Maritime Center",
+      "nm": 4.9,
+      "marine_area": "9",
+      "note": "straight-line distance, not a boat route"
+    }
+  ],
+  "hazards": [
+    {
+      "text": "Admiralty Inlet currents run 2-7 knots between Point Wilson and Point No Point.",
+      "src": [
+        8
+      ]
+    },
+    {
+      "text": "The nearest charted traffic separation scheme lane is about 1.44 nm away (NOAA ENC US3WA1EF.000). Expect large ships; drifts can carry you toward the lanes.",
+      "src": [
+        9
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW Marine Area 9 - Admiralty Inlet",
+      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10009",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "NOAA ENC chart display service (Maritime Chart Service): named features, soundings, depth areas, seabed",
+      "url": "https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Halibut anglers benefit from early opener (Everett Herald, Wayne Kruse, Apr 2006; Gary Krein, All Star Charters)",
+      "url": "https://www.heraldnet.com/sports/halibut-anglers-benefit-from-early-opener",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Halibut Season, by Tracy Loescher (Whidbey Weekly, Apr 2026)",
+      "url": "https://whidbeyweekly.com/2026/04/12/halibut-season-by-tracy-loescher/",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "WAC 220-314-030 Halibut seasons, daily and possession limits (WSR 21-16-069)",
+      "url": "https://lawfilesext.leg.wa.gov/Law/WACArchive/2024/htm/WAC%20220%20-314%20%20CHAPTER/WAC%20220%20-314%20-030.htm",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "WDFW emergency rule: 2024 sport fishing halibut season update",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/2024-sport-fishing-halibut-season-update-2024-07",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "U.S. Coast Pilot 10, Chapter 8: Puget Sound (20 Dec 2026 edition)",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C08_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "NOAA ENC Direct, coastal cells: traffic separation scheme lanes, zones and precautionary areas",
+      "url": "https://encdirect.noaa.gov/arcgis/rest/services/encdirect/enc_coastal/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23",
+  "footprint_method": "bathymetry",
+  "footprint_area_km2": 4.21,
+  "footprint_depth_ft": [
+    93,
+    145
+  ]
+}

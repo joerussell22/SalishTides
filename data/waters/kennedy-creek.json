@@ -1,0 +1,51 @@
+{
+ "id": "kennedy-creek",
+ "name": "Kennedy Creek",
+ "type": "river",
+ "region": "South Puget Sound",
+ "enters": "Totten Inlet (Marine Area 13)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chum"
+ ],
+ "runs": [
+  {
+   "id": "kennedy-creek-chum",
+   "species": "chum",
+   "name": "Fall chum",
+   "months": [
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Chum start coming back in late October, peak viewing is usually mid-November, and spawning goes on until early or mid-December. The Salmon Trail has set open days each fall (Oct 31–Nov 29 in 2026); check the trail's site for this year's dates.",
+   "sources": [
+    {
+     "title": "South Puget Sound Salmon Enhancement Group: Kennedy Creek Salmon Trail",
+     "url": "https://spsseg.org/kennedy-creek-salmon-trail/",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "HeraldNet: Hatchery chum season at its peak (Nov 2006)",
+     "url": "https://www.heraldnet.com/sports/hatchery-chum-season-at-its-peak/",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. The creek is a viewing site; a 2006 report described a chum fishery nearby similar to Hoodsport.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

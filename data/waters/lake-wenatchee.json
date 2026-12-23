@@ -1,0 +1,53 @@
+{
+ "id": "lake-wenatchee",
+ "name": "Lake Wenatchee",
+ "type": "lake",
+ "region": "Central Cascades / Chelan County",
+ "enters": null,
+ "lat": null,
+ "lon": null,
+ "species": [
+  "sockeye"
+ ],
+ "runs": [
+  {
+   "id": "lake-wenatchee-sockeye",
+   "species": "sockeye",
+   "name": "Summer sockeye",
+   "months": [
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Upper Columbia sockeye bound for Lake Wenatchee. WDFW opens a lake fishery only when a surplus is projected from counts at Tumwater and Columbia dams. Past openings: Aug 6 in 2008, through Labor Day (closed Sept 1) in 2014, and July 22–Aug 31 in 2024. It can close on short notice.",
+   "sources": [
+    {
+     "title": "WDFW emergency rule (2024): Lake Wenatchee opens for sockeye",
+     "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/lake-wenatchee-opens-sockeye-2024-07",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW news release (2008): Lake Wenatchee sockeye fishing opens August 6",
+     "url": "https://wdfw.wa.gov/newsroom/news-release/lake-wenatchee-sockeye-fishing-opens-august-6",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW emergency rule (2014): Lake Wenatchee sockeye closes end of Labor Day",
+     "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/lake-wenatchee-sockeye-fishery-season-close-end-labor-day-2014",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. In past sockeye fisheries WDFW required release of bull trout, steelhead and chinook (2008 rules): check current rules.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

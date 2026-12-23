@@ -1,0 +1,150 @@
+{
+  "id": "slip-bobber-river",
+  "kind": "rig",
+  "name": "Slip bobber (float) rig for rivers",
+  "for": [
+    "coho",
+    "chinook",
+    "pink",
+    "chum",
+    "steelhead"
+  ],
+  "water": [
+    "river"
+  ],
+  "level": "beginner",
+  "one_line": "A float that slides on your line holds a jig or bait at a depth you choose, just above the river bottom.",
+  "parts": [
+    {
+      "name": "Bobber stop",
+      "note": "Small knot or rubber stop on the main line. Slide it to set how deep the bait rides."
+    },
+    {
+      "name": "Bead",
+      "note": "Sits between the stop and the float so the stop can't pull into the float."
+    },
+    {
+      "name": "Slip float",
+      "note": "The line runs through it, so you can fish deeper than your rod is long."
+    },
+    {
+      "name": "Sliding weight",
+      "note": "A small sliding weight or a few split shot to stand the float up and sink the bait."
+    },
+    {
+      "name": "Swivel",
+      "note": "Joins main line to leader and stops line twist."
+    },
+    {
+      "name": "Leader 12–24 in",
+      "note": "Lighter than the main line, so a snag costs you only the leader."
+    },
+    {
+      "name": "Jig",
+      "note": "Marabou jig, or bait such as an egg cluster or sand shrimp on a hook."
+    },
+    {
+      "name": "River bottom",
+      "note": "Keep the bait 1–2 ft above it once the sun is on the water."
+    }
+  ],
+  "diagram": "rigs/slip-bobber-river.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Tie a bobber stop onto the main line and slide on a bead.",
+      "svg": "rigs/slip-bobber-river-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Thread the slip float onto the line under the bead.",
+      "svg": "rigs/slip-bobber-river-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Slide on the weight (or pinch on split shot), then a second bead to protect the knot.",
+      "svg": "rigs/slip-bobber-river-3.svg"
+    },
+    {
+      "n": 4,
+      "text": "Tie the main line to a swivel with an improved clinch knot.",
+      "svg": "rigs/slip-bobber-river-4.svg"
+    },
+    {
+      "n": 5,
+      "text": "Tie on 12–24 in of lighter leader, then a jig, or a hook with an egg cluster.",
+      "svg": "rigs/slip-bobber-river-5.svg"
+    },
+    {
+      "n": 6,
+      "text": "Set depth: find the bottom, then slide the stop down until the bait rides 1–2 ft above it. Shorten 6 in at a time if you snag.",
+      "svg": "rigs/slip-bobber-river-6.svg"
+    },
+    {
+      "n": 7,
+      "text": "Cast upstream of the fish. Let the float drift with the current, mend slack line upstream, and set the hook when the float dips.",
+      "svg": "rigs/slip-bobber-river-7.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "Use a sliding float, a swivel and a 12–24 in leader on a 10–12 ft rod. Set the bobber stop for depth.",
+      "source": 1
+    },
+    {
+      "text": "Early in the morning fish may hold higher; once the sun hits the water, set the bait within a foot of the bottom.",
+      "source": 1
+    },
+    {
+      "text": "Salmon eggs are the top bait; sand shrimp work for Chinook. Marabou jigs work for pinks or in low, clear water.",
+      "source": 1
+    },
+    {
+      "text": "Mend line in current so a hookset reaches the fish.",
+      "source": 1
+    },
+    {
+      "text": "To find depth: touch bottom, reel up, then shorten in 6 in steps. Keep jigs 12–18 in off the bottom.",
+      "source": 2
+    },
+    {
+      "text": "Make the leader lighter than the main line so a snag only costs the leader.",
+      "source": 2
+    },
+    {
+      "text": "Chinook often just nibble the float down. Let it go all the way under before you set; coho usually bite hard.",
+      "source": 2
+    },
+    {
+      "text": "Seasons, limits and bait rules differ by river and change often. Check WDFW rules before you go.",
+      "source": 3
+    }
+  ],
+  "knots": [
+    "improved-clinch",
+    "egg-loop"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW: Freshwater salmon fishing (drift, float, plunking, trolling basics)",
+      "url": "https://wdfw.wa.gov/fishing/basics/salmon/freshwater",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Leeroy's Ramblings: Bobber / float fishing for salmon and steelhead",
+      "url": "https://www.leeroysramblings.com/bobber_float_fishing.html",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "WDFW: Sport fishing rules (seasons, limits, hook and bait rules)",
+      "url": "https://wdfw.wa.gov/fishing/regulations",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

@@ -1,0 +1,452 @@
+{
+  "id": "chinook",
+  "name": "Chinook (king)",
+  "also_called": [
+    "king",
+    "blackmouth (resident winter Chinook)"
+  ],
+  "one_line": "The biggest salmon. Fish slow and deep, usually near bottom, around tide changes.",
+  "when": [
+    {
+      "text": "Summer and fall: migrating kings pass through Puget Sound and the Strait. Check WDFW for which areas and days are open.",
+      "source": 1
+    },
+    {
+      "text": "Winter and early spring: resident Chinook, called blackmouth, are the main target.",
+      "source": 1
+    },
+    {
+      "text": "Openings change every year, and one marine area can be open while the next one is closed. Check WDFW emergency rules before you go.",
+      "source": 5
+    },
+    {
+      "text": "Kings bite best early in the morning or in the evening.",
+      "source": 1
+    },
+    {
+      "text": "Expect a bite at first light.",
+      "source": 9
+    }
+  ],
+  "depth": [
+    {
+      "label": "Winter blackmouth",
+      "min_ft": 60,
+      "max_ft": 200,
+      "near_bottom": true,
+      "text": "Blackmouth usually hold within 10 ft of the bottom in 60-200 ft of water.",
+      "source": 1
+    },
+    {
+      "label": "Blackmouth on the bars",
+      "min_ft": 100,
+      "max_ft": 200,
+      "near_bottom": true,
+      "text": "A charter captain fished within 10-20 ft of bottom in 100-200 ft of water and said staying close to bottom is crucial.",
+      "source": 10
+    },
+    {
+      "label": "Jeff Head blackmouth",
+      "min_ft": 100,
+      "max_ft": 140,
+      "near_bottom": true,
+      "text": "Troll the 100-140 ft depth range and keep gear close to bottom with bottom checks.",
+      "source": 5
+    },
+    {
+      "label": "Summer kings, open water",
+      "min_ft": 40,
+      "max_ft": 80,
+      "near_bottom": false,
+      "text": "Start at 40-80 ft. Kings can be anywhere from the top 20 ft to 200+ ft.",
+      "source": 1
+    },
+    {
+      "label": "Summer kings near kelp",
+      "min_ft": 20,
+      "max_ft": 120,
+      "near_bottom": false,
+      "text": "Fish near kelp beds and other structure at 20-120 ft.",
+      "source": 1
+    },
+    {
+      "label": "Migrating kings, deep water",
+      "min_ft": null,
+      "max_ft": null,
+      "near_bottom": false,
+      "text": "Fish 20-60 ft off the bottom in water 60-200 ft deep. Stay more than 40-60 ft below the surface in bright sun.",
+      "source": 4
+    },
+    {
+      "label": "Low light (dawn, dusk)",
+      "min_ft": 20,
+      "max_ft": 30,
+      "near_bottom": false,
+      "text": "At first light kings can be 20-30 ft down. Go deeper (60, then 80-90 ft) as the sun comes up.",
+      "source": 9
+    }
+  ],
+  "where": [
+    {
+      "place": "Point No Point",
+      "marine_area": "9",
+      "lat": null,
+      "lon": null,
+      "text": "Classic Admiralty Inlet spot for both blackmouth and summer salmon.",
+      "source": 13
+    },
+    {
+      "place": "Possession Bar",
+      "marine_area": "9",
+      "lat": null,
+      "lon": null,
+      "text": "Work the winding west edge. That side fishes well on an incoming tide.",
+      "source": 10
+    },
+    {
+      "place": "Mid Channel Bank (Midchannel Bank)",
+      "marine_area": "9",
+      "lat": null,
+      "lon": null,
+      "text": "North of Marrowstone Island toward Point Wilson, near Port Townsend. Troll the 85-120 ft contour within 10 ft of bottom.",
+      "source": 7
+    },
+    {
+      "place": "Pilot Point",
+      "marine_area": "9",
+      "lat": null,
+      "lon": null,
+      "text": "Named WDFW salmon spot in Admiralty Inlet.",
+      "source": 13
+    },
+    {
+      "place": "Jefferson Head (Jeff Head)",
+      "marine_area": "10",
+      "lat": null,
+      "lon": null,
+      "text": "Winter blackmouth spot. Troll the south and east sides, starting at the horseshoe on the south side.",
+      "source": 5
+    },
+    {
+      "place": "Kingston",
+      "marine_area": "10",
+      "lat": null,
+      "lon": null,
+      "text": "Listed mooching spot in the Seattle-Bainbridge area.",
+      "source": 6
+    },
+    {
+      "place": "Point Defiance",
+      "marine_area": "11",
+      "lat": null,
+      "lon": null,
+      "text": "Tacoma spot near the Point Defiance launch. Chinook often hold near the gravel bottom.",
+      "source": 8
+    },
+    {
+      "place": "Slag Pile and Clay Banks",
+      "marine_area": "11",
+      "lat": null,
+      "lon": null,
+      "text": "Short run from the Point Defiance launch. Troll with downriggers or drift-jig.",
+      "source": 8
+    },
+    {
+      "place": "Three Tree Point",
+      "marine_area": "11",
+      "lat": null,
+      "lon": null,
+      "text": "Listed mooching spot in the Tacoma-Vashon area.",
+      "source": 6
+    },
+    {
+      "place": "Hat Island",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "A charter captain caught blackmouth at the north and south ends of the island.",
+      "source": 10
+    }
+  ],
+  "methods": [
+    {
+      "name": "Trolling with downrigger",
+      "beginner": true,
+      "text": "The most popular saltwater method. Run a flasher and lure 8-20 ft behind the ball. Aim for 25-40 degrees of cable blowback (30-35 is best), about 2-2.5 mph by GPS. Watch the flasher turn about once per second.",
+      "troll_speed_kt": [
+        1.7,
+        2.2
+      ],
+      "source": 4
+    },
+    {
+      "name": "Bottom-bouncing blackmouth troll",
+      "beginner": false,
+      "text": "Drop the ball to bottom, then let speed lift it a bit. Angler consensus: if you are not touching bottom every ten seconds or so, you are not fishing for blackmouth.",
+      "troll_speed_kt": null,
+      "source": 11
+    },
+    {
+      "name": "Motor mooching",
+      "beginner": true,
+      "text": "Troll a plug-cut herring slowly. For Chinook go under 2 mph, near the bottom and near kelp or structure.",
+      "troll_speed_kt": [
+        0,
+        1.7
+      ],
+      "source": 1
+    },
+    {
+      "name": "Mooching (drift)",
+      "beginner": true,
+      "text": "Drift a plug-cut herring under a banana weight. Keep the line near 45 degrees. In fast current, back into it with the motor.",
+      "troll_speed_kt": null,
+      "source": 1
+    },
+    {
+      "name": "Jigging",
+      "beginner": true,
+      "text": "Drift with the current, drop a jig like a Puget Pounder to the bottom and pop it. Near Point Defiance jigging can beat mooching when dogfish are thick.",
+      "troll_speed_kt": null,
+      "source": 8
+    }
+  ],
+  "gear": [
+    {
+      "item": "Downrigger rod and line",
+      "text": "8-10 ft rod rated for 12-30 lb line, with 20-30 lb mainline.",
+      "source": 1
+    },
+    {
+      "item": "Flasher size",
+      "text": "Use an 11 in flasher in water deeper than 60 ft and an 8 in flasher in shallower water.",
+      "source": 4
+    },
+    {
+      "item": "Flasher + spoon",
+      "text": "Spoons 3-4 in for blackmouth, 4-5 in for migrating kings. Use UV or glow finishes below 60 ft.",
+      "source": 4
+    },
+    {
+      "item": "Slim spoon for sand lance",
+      "text": "Blackmouth eat candlefish (sand lance). Fish a Coho Killer or Gibbs Wee Gee behind an 11 in flasher.",
+      "source": 7
+    },
+    {
+      "item": "Flasher + hoochie",
+      "text": "Tie 30-38 in of 40 lb fluorocarbon behind the flasher for hoochies or needlefish.",
+      "source": 4
+    },
+    {
+      "item": "Plug",
+      "text": "Run a 4-6 in plug on a 4-8 ft leader, no flasher. A 4 in Tomic plug caught fish at Jeff Head.",
+      "source": 4
+    },
+    {
+      "item": "Mooching setup",
+      "text": "8 ft to 10 ft 6 in rod, level-wind reel with line counter, 15-20 lb mono, 2-6 oz sinker, 4-8 ft leader with 2/0-4/0 tandem barbless hooks.",
+      "source": 6
+    },
+    {
+      "item": "Jig",
+      "text": "3.5 oz Puget Pounder with a double 4/0 octopus hook leader of 25-30 lb fluorocarbon.",
+      "source": 8
+    },
+    {
+      "item": "Bait",
+      "text": "Plug-cut herring. Plan on 1-3 trays per person per day.",
+      "source": 6
+    },
+    {
+      "item": "Herring for Chinook",
+      "text": "When motor mooching for Chinook, use blue or purple pack herring.",
+      "source": 1
+    },
+    {
+      "item": "Hoochie color",
+      "text": "Green-and-white hoochies are a top choice behind an 11 in flasher.",
+      "source": 9
+    }
+  ],
+  "tide_current": [
+    {
+      "text": "Troll with the tide, never against it. Going against it can park you in one spot.",
+      "source": 4
+    },
+    {
+      "text": "Fish the tide change: start about 1 hour before slack and stay until about 1 hour after.",
+      "source": 4
+    },
+    {
+      "text": "Fish an hour or two on each side of the high or low, not the high or low itself. Troll with the tide or across it.",
+      "source": 9
+    },
+    {
+      "text": "Best bite: a slack tide that lands near sunrise or sunset.",
+      "source": 4
+    },
+    {
+      "text": "Mid Channel Bank fishes best on an outgoing tide.",
+      "source": 7
+    },
+    {
+      "text": "Strong tide exchanges concentrate bait.",
+      "source": 6
+    },
+    {
+      "text": "Angler consensus: treat incoming and outgoing tides as two different rivers. Bait sits in slower water on the lee side of points.",
+      "source": 12
+    }
+  ],
+  "id_tips": [
+    {
+      "text": "Chinook: dark mouth with a black gum line.",
+      "source": 2
+    },
+    {
+      "text": "Chinook: spots on both lobes of the tail and large spots on the back.",
+      "source": 2
+    },
+    {
+      "text": "Coho: light mouth, white gum line, spots only on the upper tail lobe.",
+      "source": 2
+    },
+    {
+      "text": "Pink: white mouth with black gums and large oval tail spots. Chum: white mouth and gums, no tail spots. Sockeye: white mouth and gums, no spots.",
+      "source": 2
+    },
+    {
+      "text": "Pink also has a dark jaw, but its teeth are dull and weak. Chinook teeth are sharp and firmly set.",
+      "source": 3
+    }
+  ],
+  "pro_tips": [
+    {
+      "text": "Watch blowback and flasher action, not the speedometer.",
+      "source": 4
+    },
+    {
+      "text": "Keep multiple downrigger lines at least 5 ft apart in depth. Don't drag cannonballs on rocky bottom.",
+      "source": 1
+    },
+    {
+      "text": "Match the bait. Angler consensus: winter blackmouth eat about 3 in sand lance, so downsize to 2-3 in slim spoons.",
+      "source": 11
+    },
+    {
+      "text": "Mark each fish on your GPS and troll back over the same spot.",
+      "source": 9
+    },
+    {
+      "text": "Add scent to your lure.",
+      "source": 5
+    },
+    {
+      "text": "Angler consensus: the sounder reads about 10 ft less than your cable out, and the gap grows with speed and depth.",
+      "source": 11
+    }
+  ],
+  "rules_links": [
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW salmon ID card (PDF)",
+      "url": "https://wdfw.wa.gov/sites/default/files/2024-08/pacific-salmon-id-card-2024-4.pdf"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW: Salmon fishing in marine areas",
+      "url": "https://wdfw.wa.gov/node/22027",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW Pacific salmon ID card (2024)",
+      "url": "https://wdfw.wa.gov/sites/default/files/2024-08/pacific-salmon-id-card-2024-4.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Oregon Dept. of Fish & Wildlife: Salmonid identification",
+      "url": "https://dfw.state.or.us/mrp/FishID/FishIDSalmonids.asp",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Northwest Fishing Reports: Chinook Trolling Techniques A-Z (Gregg Fakkema, 2014)",
+      "url": "https://northwestfishingreports.com/Articles/Details/545",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Northwest Fishing Reports: Seattle - Jeff Head Winter Blackmouth (Andrew Moravec, 2020)",
+      "url": "https://cdn.northwestfishingreports.com/Articles/Details/917",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "Riptidefish: Mooching is Puget Sound's original salmon fishing method",
+      "url": "https://riptidefish.com/how-to-mooch-for-salmon-puget-sound/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "Riptidefish: Mid Channel Bank Chinook salmon fishing near Port Townsend (2018)",
+      "url": "https://riptidefish.com/mid-channel-bank-chinook-salmon-fishing/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "Riptidefish: Tacoma, Washington 2023 salmon fishing season",
+      "url": "https://riptidefish.com/tacoma-washington-2023-salmon-fishing-season/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "Game & Fish: Spring Kings Heat Up The Sound (Dusty Routh, 2007)",
+      "url": "https://www.gameandfishmag.com/editorial/fishing_salmon-steelhead-fishing_wo_0507_02/245248",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "HeraldNet: Blackmouth are biting, get them while you can (Wayne Kruse, 2003)",
+      "url": "https://www.heraldnet.com/life/blackmouth-are-biting-get-them-while-you-can",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 11,
+      "title": "C-Brats forum: Winter black mouth (2013 thread)",
+      "url": "https://c-brats.com/threads/winter-black-mouth.20584",
+      "kind": "forum",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 12,
+      "title": "Leeroy's Ramblings: Puget Sound Blackmouth Salmon Fishing (personal angler site)",
+      "url": "https://leeroysramblings.com/PS_Blackmouth_fishing.htm",
+      "kind": "forum",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 13,
+      "title": "WDFW: Marine Area 9 - Admiralty Inlet",
+      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10009",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

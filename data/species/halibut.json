@@ -1,0 +1,374 @@
+{
+  "id": "halibut",
+  "name": "Pacific halibut",
+  "also_called": [
+    "hali",
+    "butt",
+    "barn door (very big halibut)"
+  ],
+  "one_line": "Huge flatfish that lies on sandy or gravel banks; you fish bait right on the bottom.",
+  "when": [
+    {
+      "text": "Puget Sound halibut is a short spring fishery, typically open in April and May. Dates change every year, so check WDFW before you go.",
+      "source": 1
+    },
+    {
+      "text": "Best bottomfishing in the San Juans and eastern Strait is around slack tide.",
+      "source": 2
+    },
+    {
+      "text": "Pick calm days. Wind and bad weather make the open banks unsafe for small boats.",
+      "source": 5
+    }
+  ],
+  "depth": [
+    {
+      "label": "Admiralty Bay / Mutiny Bay edges",
+      "min_ft": 90,
+      "max_ft": 150,
+      "near_bottom": true,
+      "text": "WDFW says halibut are found in 90 to 150 feet at Admiralty Bay.",
+      "source": 1
+    },
+    {
+      "label": "Typical Puget Sound drift",
+      "min_ft": 80,
+      "max_ft": 200,
+      "near_bottom": true,
+      "text": "Standard procedure: drift with a spreader bar and enough lead to reach bottom in 80 to 200 feet.",
+      "source": 6
+    },
+    {
+      "label": "Offshore of Whidbey",
+      "min_ft": 90,
+      "max_ft": 200,
+      "near_bottom": true,
+      "text": "Find the bottom type and depth halibut like, usually 90 to 200 feet, and fish there.",
+      "source": 5
+    },
+    {
+      "label": "Strait of Juan de Fuca banks",
+      "min_ft": 60,
+      "max_ft": 300,
+      "near_bottom": true,
+      "text": "Anglers often try 200 to 300 feet, but fish can be as shallow as 60 feet, says a Sequim tackle shop owner.",
+      "source": 9
+    },
+    {
+      "label": "Hein Bank",
+      "min_ft": null,
+      "max_ft": 300,
+      "near_bottom": true,
+      "text": "Hein Bank is fished in depths up to 300 feet. Currents can be strong.",
+      "source": 2
+    }
+  ],
+  "where": [
+    {
+      "place": "Mutiny Bay (outer edges)",
+      "marine_area": "9",
+      "lat": null,
+      "lon": null,
+      "text": "West side of Whidbey Island. WDFW lists the outer edges of Admiralty and Mutiny bays as halibut spots.",
+      "source": 1
+    },
+    {
+      "place": "Admiralty Bay",
+      "marine_area": "9",
+      "lat": null,
+      "lon": null,
+      "text": "Reached from the Fort Casey ramp. A local charter captain said most local halibut came from Mutiny and Admiralty bays.",
+      "source": 6
+    },
+    {
+      "place": "Mid-Channel Bank (Port Townsend)",
+      "marine_area": "9",
+      "lat": null,
+      "lon": null,
+      "text": "WDFW names Mid-Channel Bank as a halibut spot in Admiralty Inlet.",
+      "source": 1
+    },
+    {
+      "place": "Hein Bank",
+      "marine_area": "7",
+      "lat": null,
+      "lon": null,
+      "text": "Popular bank in the eastern Strait. Middle Bank, northeast of it, can hold both halibut and Chinook.",
+      "source": 2
+    },
+    {
+      "place": "Coyote Bank",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "About 13 miles north of Ediz Hook, on the U.S./Canada border. Smoother bottom and easier to fish than the Rock Pile. Know which side of the border you are on for licensing.",
+      "source": 8
+    },
+    {
+      "place": "Rock Pile (north of Port Angeles)",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Produces big halibut but is hard to fish except at high or low slack tide.",
+      "source": 8
+    },
+    {
+      "place": "Green Point (east of Port Angeles)",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "About 5 to 6 miles east of Port Angeles. Has produced most Port Angeles Halibut Derby winners.",
+      "source": 8
+    },
+    {
+      "place": "Dungeness Bar, Dallas Bank, Eastern Bank",
+      "marine_area": "6",
+      "lat": null,
+      "lon": null,
+      "text": "Spots near Sequim. Dallas Bank is around Protection Island; Eastern Bank is a series of rocky pinnacles in Marine Area 6.",
+      "source": 9
+    },
+    {
+      "place": "31-36 Bank",
+      "marine_area": "6",
+      "lat": null,
+      "lon": null,
+      "text": "WDFW says halibut are fished here with jigs or weighted baits. Boat access only.",
+      "source": 3
+    },
+    {
+      "place": "McArthur Bank and Partridge Bank",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Good early-season bets for smaller boats because they are closer to shelter in bad weather.",
+      "source": 6
+    }
+  ],
+  "methods": [
+    {
+      "name": "Drifting with a spreader bar",
+      "beginner": true,
+      "text": "The most popular method. Drift with the tide, keep bait bouncing on the bottom, and work slopes downhill toward deeper water.",
+      "troll_speed_kt": null,
+      "source": 8
+    },
+    {
+      "name": "Bottom bouncing / jigging",
+      "beginner": true,
+      "text": "Lift the rod tip in upward sweeps, then drop it quickly. Halibut almost always hit as the lure falls or at the end of the sweep.",
+      "troll_speed_kt": null,
+      "source": 8
+    },
+    {
+      "name": "Anchoring with a chum bag",
+      "beginner": false,
+      "text": "Anchor on the spot, lower bait to the bottom, reel up two feet, and wait 30 to 45 minutes for the scent trail to work. Many anglers add a mesh bag of frozen chum.",
+      "troll_speed_kt": null,
+      "source": 5
+    },
+    {
+      "name": "Anchor vs. drift (angler consensus)",
+      "beginner": false,
+      "text": "Angler consensus: anchoring works best if you sit on the right spot; drifting covers more ground. Drifting rocky bottom in strong current loses gear, and a sea anchor or drogue slows your drift.",
+      "troll_speed_kt": null,
+      "source": 11
+    },
+    {
+      "name": "Slow trolling",
+      "beginner": false,
+      "text": "Halibut sometimes hit salmon gear trolled near bottom with downriggers, flashers and spoons. Use at least 50-pound leader if you try it.",
+      "troll_speed_kt": null,
+      "source": 5
+    }
+  ],
+  "gear": [
+    {
+      "item": "Spreader bar",
+      "text": "Keeps the leader from tangling with the heavy weight, especially when anchored in deep water (angler consensus).",
+      "source": 11
+    },
+    {
+      "item": "Whole herring",
+      "text": "The favorite bait. Use whole medium to large herring; fresh is best, thaw frozen slowly.",
+      "source": 5
+    },
+    {
+      "item": "Squid or octopus",
+      "text": "A horse herring or a chunk of squid or octopus is the standard bait.",
+      "source": 6
+    },
+    {
+      "item": "Other baits",
+      "text": "Mackerel, clams, salmon heads and bellies also work. Salmon is less effective in Puget Sound.",
+      "source": 9
+    },
+    {
+      "item": "Soft plastics and pipe jigs",
+      "text": "Big eel-style plastics, rubber squids, twin-tail or curly-tail grubs, copper pipe jigs and heavy vertical darts. Add herring scent.",
+      "source": 5
+    },
+    {
+      "item": "Heavy weight",
+      "text": "Constant contact with the bottom is the No. 1 thing. If your line angles away, add more weight.",
+      "source": 9
+    },
+    {
+      "item": "Heavy tackle (angler consensus)",
+      "text": "Angler consensus from a veteran angler: 80 to 100 lb braid, 7/0 to 9/0 hooks, 120 lb leader, and lead up to 32 oz in Strait current.",
+      "source": 10
+    },
+    {
+      "item": "Harpoon or flying gaff",
+      "text": "Angler consensus: net or gaff fish under about 25 lb; for fish around 40 lb and up, use a harpoon or flying gaff.",
+      "source": 10
+    }
+  ],
+  "tide_current": [
+    {
+      "text": "Fish the softer tides. Big currents make it hard to keep bait on the bottom.",
+      "source": 6
+    },
+    {
+      "text": "Slack tide is the key window at the Rock Pile and for anchoring with chum bags.",
+      "source": 8
+    },
+    {
+      "text": "Best bottomfishing in the San Juans area is around slack tides; currents at Hein and Middle banks can be strong.",
+      "source": 2
+    },
+    {
+      "text": "Angler consensus: the best time is a calm day at slack tide. Keep your line no more than 45 degrees off vertical.",
+      "source": 10
+    }
+  ],
+  "id_tips": [
+    {
+      "text": "Both eyes are on one side, almost always the right side. Dark brown-green top, milky white underside.",
+      "source": 4
+    },
+    {
+      "text": "Look for a crescent-shaped tail and a lateral line that arches high over the pectoral fin. Flounder do not have this shape.",
+      "source": 4
+    },
+    {
+      "text": "Diamond-shaped, thick body with a medium to large mouth.",
+      "source": 4
+    }
+  ],
+  "pro_tips": [
+    {
+      "text": "Look for flat spots, humps, plateaus and breaklines rising from deeper water.",
+      "source": 8
+    },
+    {
+      "text": "Halibut are sparse in Puget Sound compared with the Strait and ocean. Expect slow days.",
+      "source": 1
+    },
+    {
+      "text": "Let the fish take the bait before you set the hook (angler consensus).",
+      "source": 10
+    },
+    {
+      "text": "Big fish are real: a 165-pound halibut was harpooned, tied off to a cleat and towed to shore after a two and a half hour fight in Admiralty Bay.",
+      "source": 7
+    },
+    {
+      "text": "Safety (angler consensus): carry a VHF radio (Channel 16 for the Coast Guard), a backup motor, and head in as soon as something feels wrong.",
+      "source": 10
+    }
+  ],
+  "rules_links": [
+    {
+      "label": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    },
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW Marine Area 9 - Admiralty Inlet",
+      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10009",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW Marine Area 7 - San Juan Islands",
+      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10007/",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "WDFW Marine Area 6 - Eastern Strait of Juan de Fuca",
+      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10006",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "WDFW species: Pacific halibut",
+      "url": "https://wdfw.wa.gov/species-habitats/species/hippoglossus-stenolepis",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Halibut Season, by Tracy Loescher (Whidbey Weekly, Apr 2026)",
+      "url": "https://whidbeyweekly.com/2026/04/12/halibut-season-by-tracy-loescher/",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "Halibut anglers benefit from early opener (Everett Herald, Wayne Kruse, 2006; Gary Krein, All Star Charters)",
+      "url": "https://www.heraldnet.com/sports/halibut-anglers-benefit-from-early-opener",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "You don't often hook halibut like this (Everett Herald, 2007)",
+      "url": "https://heraldnet.com/sports/you-dont-often-hook-halibut-like-this",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "Keep it bouncing on the bottom during Port Angeles Halibut Derby (Peninsula Daily News, May 2026)",
+      "url": "https://www.peninsuladailynews.com/?p=268513",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "Halibut season opens today on Strait of Juan de Fuca (Peninsula Daily News, 2015)",
+      "url": "https://www.peninsuladailynews.com/sports/outdoors-halibut-season-opens-today-on-strait-of-juan-de-fuca",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "Halibut Fishing off Washington & Canadian Coasts (Leeroy's Ramblings, personal angler site)",
+      "url": "https://leeroysramblings.com/Halibut.htm",
+      "kind": "forum",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 11,
+      "title": "How do YOU fish for butts? (SportFishing BC forum, 2008)",
+      "url": "https://sportfishingbc.com/threads/how-do-you-fish-for-butts.39133",
+      "kind": "forum",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

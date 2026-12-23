@@ -1,0 +1,215 @@
+{
+ "id": "bogachiel-river",
+ "name": "Bogachiel River",
+ "type": "river",
+ "region": "North Coast (Quillayute system)",
+ "enters": "Joins the Sol Duc to form the Quillayute, Pacific at La Push (Marine Area 3)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "steelhead",
+  "chinook",
+  "coho"
+ ],
+ "runs": [
+  {
+   "id": "bogachiel-river-hatchery-steelhead",
+   "species": "steelhead",
+   "name": "Hatchery winter steelhead",
+   "months": [
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Hatchery fish come back early: starting around Thanksgiving, peaking in December (around Christmas), holding into January.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Clallam County rivers",
+     "url": "https://www.bestfishinginamerica.com/?p=7742",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Fishing Reports: Olympic Peninsula December steelhead",
+     "url": "https://northwestfishingreports.com/Articles/Details/558",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Perfect Fly: Bogachiel River fishing report",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-bogachiel-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Coastal steelhead in-season indicators",
+     "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal/in-season-indicators",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "bogachiel-river-wild-steelhead",
+   "species": "steelhead",
+   "name": "Wild winter steelhead",
+   "months": [
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 3
+    },
+    {
+     "m": 3,
+     "s": 3
+    },
+    {
+     "m": 4,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Big wild fish come later, in late winter and early spring. Peninsula wild fish peak late January through March.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Clallam County rivers",
+     "url": "https://www.bestfishinginamerica.com/?p=7742",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "MidCurrent: Olympic Peninsula winter steelhead in February",
+     "url": "https://midcurrent.com/v2/olympic-peninsula-winter-steelhead-february-fly-fishing-guide/",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NOAA Fisheries: Dramatic changes in abundance and run timing of Olympic Peninsula steelhead",
+     "url": "https://www.fisheries.noaa.gov/feature-story/new-research-shows-dramatic-changes-abundance-and-run-timing-olympic-peninsula",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "bogachiel-river-fall-chinook",
+   "species": "chinook",
+   "name": "Fall kings",
+   "months": [
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). The river has a fall king run; king and coho fishing generally peaks about October.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Clallam County rivers",
+     "url": "https://www.bestfishinginamerica.com/?p=7742",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Perfect Fly: Bogachiel River fishing report",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-bogachiel-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "bogachiel-river-coho",
+   "species": "coho",
+   "name": "Fall coho",
+   "months": [
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). Coho peak about October; shop reports had the river full of coho at the start of November.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Clallam County rivers",
+     "url": "https://www.bestfishinginamerica.com/?p=7742",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Perfect Fly: Bogachiel River fishing report",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-bogachiel-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "bogachiel-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead",
+   "months": [
+    {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). Summer steelhead run June through September, but they're a rare catch here.",
+   "sources": [
+    {
+     "title": "Perfect Fly: Bogachiel River fishing report",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-bogachiel-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Clallam County rivers",
+     "url": "https://www.bestfishinginamerica.com/?p=7742",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

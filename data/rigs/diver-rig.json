@@ -1,0 +1,104 @@
+{
+  "id": "diver-rig",
+  "kind": "rig",
+  "name": "Diver rig (directional diver + flasher)",
+  "for": [
+    "chinook",
+    "coho"
+  ],
+  "water": [
+    "salt"
+  ],
+  "level": "intermediate",
+  "one_line": "A diving plate on your line pulls the lure deep and out to the side, with no downrigger needed.",
+  "parts": [
+    {
+      "name": "Rod + braid mainline",
+      "note": "Graphite rod rated 30–50 lb line; 30–40 lb mainline. Low-stretch braid helps the diver trip."
+    },
+    {
+      "name": "Snap + trip",
+      "note": "Clips the diver to your line; a bite trips it so it stops pulling down."
+    },
+    {
+      "name": "Diver",
+      "note": "A weighted plate that dives and steers to the side. Can reach about 100 ft."
+    },
+    {
+      "name": "Snubber",
+      "note": "Optional shock cord behind the diver; adds stretch to braid."
+    },
+    {
+      "name": "Leader 4–6 ft",
+      "note": "Diver to flasher."
+    },
+    {
+      "name": "Flasher",
+      "note": "Same as downrigger trolling."
+    },
+    {
+      "name": "Hoochie or spoon",
+      "note": "On the flasher leader (see the flasher + hoochie chart)."
+    }
+  ],
+  "diagram": "rigs/diver-rig.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Set the direction dial: 0 dives straight down; 1 to 3 steer the diver out to one side. Set the trip so it holds while trolling but lets go on a strike.",
+      "svg": "rigs/diver-rig-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "With the boat trolling, let line out slowly. More line means deeper. Use the depth chart on the diver package.",
+      "svg": "rigs/diver-rig-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "A bite trips the diver so it rides up flat. Then you just fight the fish.",
+      "svg": "rigs/diver-rig-3.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "Divers can take gear down to about 100 ft and trip on a strike. Use a quality graphite rod rated for 30–50 lb line and 30–40 lb mainline.",
+      "source": 1
+    },
+    {
+      "text": "Running two divers? Set them to opposite sides so the lines spread away from the wake.",
+      "source": 2
+    },
+    {
+      "text": "Braid reaches depth with less line out than the mono the package chart assumes, and faster trolling makes the diver run shallower.",
+      "source": 2
+    },
+    {
+      "text": "Leader from diver to flasher about 4–6 ft; a snubber adds the stretch braid lacks.",
+      "source": 2
+    },
+    {
+      "text": "Leader from flasher to lure follows the same chart as downrigger trolling.",
+      "source": 1
+    }
+  ],
+  "knots": [
+    "palomar",
+    "improved-clinch"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW: Salmon fishing in marine areas (rigging, leader-length table)",
+      "url": "https://wdfw.wa.gov/node/22027",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "FishUSA (tackle shop how-to): What is a Dipsy Diver?",
+      "url": "https://fishusa.com/how-to-fish-a-dipsy-diver",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

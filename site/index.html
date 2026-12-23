@@ -10,13 +10,17 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="stylesheet" href="./app.css">
+<link rel="stylesheet" href="./discover.css">
 </head>
 <body>
 <div id="map" aria-label="Fishing map of Puget Sound"></div>
 
 <header class="bar">
-  <div class="brand"><img src="./icon.svg" alt="" width="28" height="28"><b>SalishTides</b><span class="pill">Beta</span></div>
-  <button id="layersBtn" class="btn" aria-expanded="false" aria-controls="layers">Layers</button>
+  <div class="brand"><img src="./icon.svg" alt="" width="24" height="24"><b>SalishTides</b><span class="pill">Beta</span></div>
+  <div class="tools">
+    <button id="fishBtn" class="btn" aria-expanded="false" aria-haspopup="dialog">Fish</button>
+    <button id="layersBtn" class="btn" aria-expanded="false" aria-controls="layers" aria-label="Layers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z" fill="currentColor" opacity=".9"/><path d="m3 12.5 9 5 9-5M3 16.5l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Layers</span></button>
+  </div>
 </header>
 
 <aside id="layers" class="panel" hidden>
@@ -25,17 +29,23 @@
   <label><input type="radio" name="base" value="map" checked> Map</label>
   <label><input type="radio" name="base" value="sat"> Satellite (USGS)</label>
   <p class="group">Water</p>
-  <label><input type="checkbox" data-layer="chart" checked> Depths and contours (NOAA chart)</label>
+  <label><input type="checkbox" data-layer="depth" checked> Depth (NOAA BlueTopo shading, 30 ft contours)</label>
+  <label><input type="checkbox" data-layer="bands"> Depth bands (glow follows your fish)</label>
+  <label><input type="checkbox" data-layer="chart"> Nautical chart (NOAA: soundings, lanes, buoys)</label>
   <label><input type="checkbox" data-layer="currents" checked> Currents and slack</label>
-  <label><input type="checkbox" data-layer="wind" checked> Live wind</label>
+  <label><input type="checkbox" data-layer="wind"> Live wind</label>
+  <p class="group">Places</p>
+  <label><input type="checkbox" data-place="launch"> Launches</label>
+  <label><input type="checkbox" data-place="pier"> Piers</label>
+  <label><input type="checkbox" data-place="beach"> Beaches</label>
   <p class="group">Coming next</p>
-  <p class="soon">Depth bands (90–120 ft), launches, piers, beaches, shops, fishing areas and rules.</p>
+  <p class="soon">Shops and WDFW emergency rules.</p>
 </aside>
 
 <article id="card" class="card" hidden aria-live="polite"></article>
 
-<section id="sheet" class="sheet">
-  <div class="grip" aria-hidden="true"></div>
+<section id="sheet" class="sheet" aria-label="What's hot">
+  <div class="sheet-head"><button type="button" class="grip" id="sheetGrip" aria-controls="sheet" aria-expanded="false" aria-label="Show more"></button></div>
   <h2>Right now</h2>
   <div class="rows">
     <div class="row"><span class="k">Tide · Seattle</span><span id="tideNow" class="v">Loading…</span></div>
@@ -47,6 +57,24 @@
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pmtiles@3/dist/pmtiles.js"></script>
+<script src="./time.js"></script>
+<script src="./depth.js"></script>
 <script src="./app.js"></script>
+<script src="./species.js"></script>
+<script src="./rigs.js"></script>
+<script src="./places.js"></script>
+<script src="./runs.js"></script>
+<script src="./weather.js"></script>
+<script src="./stocking.js"></script>
+<script src="./waters.js"></script>
+<script src="./reports.js"></script>
+<script src="./today.js"></script>
+<script src="./discover.js"></script>
+<script src="./border.js"></script>
+<script src="./hotspots.js"></script>
+<script src="./conditions.js"></script>
+<script src="./overlays.js"></script>
+<script src="./affiliate.js"></script>
 </body>
 </html>

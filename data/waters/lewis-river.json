@@ -1,0 +1,223 @@
+{
+ "id": "lewis-river",
+ "name": "Lewis River (North and East forks)",
+ "type": "river",
+ "region": "Lower Columbia",
+ "enters": "Columbia River near Woodland",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chinook",
+  "coho",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "lewis-river-spring-chinook",
+   "species": "chinook",
+   "name": "Spring kings",
+   "months": [
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Spring kings enter the Lewis from March through June. Most Washington lower-river springers pass the lower Columbia in March and April.",
+   "sources": [
+    {
+     "title": "Lower Columbia salmon recovery plan: Lewis subbasin (Vol. II G)",
+     "url": "https://nwcouncil.org/sites/default/files/Vol_II_G__Lewis.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "ODFW/WDFW: 2026 Joint Staff Report - spring Chinook, summer Chinook, sockeye, steelhead",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR_WA%20Spring%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lewis-river-fall-chinook",
+   "species": "chinook",
+   "name": "Fall kings (wild brights)",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Lewis wild bright kings are in the Columbia August–October and enter the Lewis in September and October.",
+   "sources": [
+    {
+     "title": "Lower Columbia salmon recovery plan: Lewis subbasin (Vol. II G)",
+     "url": "https://nwcouncil.org/sites/default/files/Vol_II_G__Lewis.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "ODFW/WDFW: 2026 Joint Staff Report - fall Chinook, coho, chum, summer steelhead",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lewis-river-coho",
+   "species": "coho",
+   "name": "Coho",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Coho enter August to January: early fish mid-August–September, late fish late September–November. In mid-November coho fill the river near the Woodland hatchery.",
+   "sources": [
+    {
+     "title": "Lower Columbia salmon recovery plan: Lewis subbasin (Vol. II G)",
+     "url": "https://nwcouncil.org/sites/default/files/Vol_II_G__Lewis.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "The Columbian: Last call for coho as late fall run peaks (Nov 2017)",
+     "url": "https://columbian.com/news/2017/nov/15/last-call-for-coho-as-late-fall-run-peaks",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lewis-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead",
+   "months": [
+    {
+     "m": 5,
+     "s": 1
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Summer steelhead migrate May through November. Wild summer fish live in the Lewis.",
+   "sources": [
+    {
+     "title": "Lower Columbia salmon recovery plan: Lewis subbasin (Vol. II G)",
+     "url": "https://nwcouncil.org/sites/default/files/Vol_II_G__Lewis.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "ODFW/WDFW: 2026 Joint Staff Report - spring Chinook, summer Chinook, sockeye, steelhead",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR_WA%20Spring%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lewis-river-winter-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead",
+   "months": [
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Winter steelhead migrate December through April.",
+   "sources": [
+    {
+     "title": "Lower Columbia salmon recovery plan: Lewis subbasin (Vol. II G)",
+     "url": "https://nwcouncil.org/sites/default/files/Vol_II_G__Lewis.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

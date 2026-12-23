@@ -1,0 +1,483 @@
+{
+  "spot_id": "partridge-bank",
+  "name": "Partridge Bank",
+  "local_aliases": [
+    "Partridge Bank",
+    "Partridge"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "6",
+  "marine_area_source": "WDFW Marine_Areas/MapServer/3 point-in-polygon (full-resolution geometry), 2026-12-23",
+  "border_alert": null,
+  "country": "US",
+  "us_canada_line_nm": 14.06,
+  "jurisdiction": "US",
+  "lat": 48.270399,
+  "lon": -122.847491,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "ENC sounding 162 ft on the north slope of the charted 'Partridge Bank' sea area (US4WA1II, US5SEAOF).",
+    "uncertainty_nm": 0.5
+  },
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -122.847726,
+          48.266472
+        ],
+        [
+          -122.845442,
+          48.265127
+        ],
+        [
+          -122.843011,
+          48.26505
+        ],
+        [
+          -122.838162,
+          48.265617
+        ],
+        [
+          -122.835027,
+          48.26521
+        ],
+        [
+          -122.832481,
+          48.26301
+        ],
+        [
+          -122.831796,
+          48.261472
+        ],
+        [
+          -122.83056,
+          48.260487
+        ],
+        [
+          -122.8253,
+          48.258025
+        ],
+        [
+          -122.820827,
+          48.256742
+        ],
+        [
+          -122.820121,
+          48.255182
+        ],
+        [
+          -122.820188,
+          48.253946
+        ],
+        [
+          -122.819746,
+          48.253347
+        ],
+        [
+          -122.813313,
+          48.251437
+        ],
+        [
+          -122.811182,
+          48.250331
+        ],
+        [
+          -122.807941,
+          48.249242
+        ],
+        [
+          -122.806507,
+          48.248343
+        ],
+        [
+          -122.806344,
+          48.247616
+        ],
+        [
+          -122.812414,
+          48.241929
+        ],
+        [
+          -122.815467,
+          48.241295
+        ],
+        [
+          -122.817665,
+          48.240411
+        ],
+        [
+          -122.82028,
+          48.240402
+        ],
+        [
+          -122.82406,
+          48.239624
+        ],
+        [
+          -122.82527,
+          48.240942
+        ],
+        [
+          -122.827337,
+          48.241128
+        ],
+        [
+          -122.829409,
+          48.241153
+        ],
+        [
+          -122.832469,
+          48.24054
+        ],
+        [
+          -122.836254,
+          48.240266
+        ],
+        [
+          -122.852609,
+          48.244966
+        ],
+        [
+          -122.861729,
+          48.246004
+        ],
+        [
+          -122.863226,
+          48.245715
+        ],
+        [
+          -122.863892,
+          48.246027
+        ],
+        [
+          -122.864325,
+          48.246916
+        ],
+        [
+          -122.863636,
+          48.248941
+        ],
+        [
+          -122.873777,
+          48.265098
+        ],
+        [
+          -122.87339,
+          48.266585
+        ],
+        [
+          -122.874342,
+          48.268664
+        ],
+        [
+          -122.871449,
+          48.271757
+        ],
+        [
+          -122.871534,
+          48.272098
+        ],
+        [
+          -122.873578,
+          48.273519
+        ],
+        [
+          -122.873578,
+          48.273917
+        ],
+        [
+          -122.870938,
+          48.276489
+        ],
+        [
+          -122.870853,
+          48.278663
+        ],
+        [
+          -122.871205,
+          48.279331
+        ],
+        [
+          -122.872163,
+          48.279931
+        ],
+        [
+          -122.872282,
+          48.281717
+        ],
+        [
+          -122.86968,
+          48.281757
+        ],
+        [
+          -122.867521,
+          48.280791
+        ],
+        [
+          -122.865436,
+          48.276589
+        ],
+        [
+          -122.862634,
+          48.275535
+        ],
+        [
+          -122.856567,
+          48.273972
+        ],
+        [
+          -122.85497,
+          48.273084
+        ],
+        [
+          -122.84824,
+          48.266472
+        ],
+        [
+          -122.847726,
+          48.266472
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "NOAA ENC SEAARE 'Partridge Bank' polygons merged (cells US3WA1EF, US4WA1II, US5SEAOF), simplified ~15 m.",
+  "approx_radius_nm": null,
+  "structure_type": "bank",
+  "summary": "A kelp-topped bank off the northwest side of Whidbey Island whose north and east sides fall off fast. Halibut are fished on those drop-offs, south of Smith Island.",
+  "summary_src": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "prime_depth_band_ft_mllw": [
+    80,
+    180
+  ],
+  "depth_source": "Coast Pilot: within the 10-fathom curve, 2.5 fathoms at the shoalest, north and east sides fall to 20-30 fathoms. Band = those slopes inside the 80-200 ft drift range a charter skipper gives. 95 NOAA ENC soundings in the ground area: 15-252 ft (median 65 ft, middle half 42-180 ft, MLLW).",
+  "bottom_composition": "mud, sand, shells, some gravel and rock",
+  "bottom_source": "NOAA ENC SBDARE (mud x5, sand, mud/sand/shells, sand/gravel/shells, shells, rock)",
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": {
+    "text": "Drift the softer tides; currents pull the kelp under when they run hard.",
+    "src": [
+      3,
+      2
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [
+    "smith-island-bank",
+    "eastern-bank",
+    "dallas-bank"
+  ],
+  "species_calendar": [
+    {
+      "species": "halibut",
+      "months": [
+        4,
+        5
+      ],
+      "run": null,
+      "note": "Short spring season; WDFW sets the open days every year (recent openers fell in April-May). Check WDFW.",
+      "src": [
+        3,
+        4
+      ]
+    }
+  ],
+  "rigs": [
+    "halibut-spreader-bar"
+  ],
+  "rig_notes": {
+    "text": "Spreader bar or heavy jig; keep the bait bouncing on the bottom and add weight until the line stands close to vertical. Herring, squid or octopus are the usual baits.",
+    "src": [
+      5,
+      6,
+      3
+    ]
+  },
+  "rules_note": {
+    "text": "Halibut days and limits change every year, so check WDFW before you go. On halibut trips, lingcod caught deeper than 120 ft may not be kept in Marine Areas 6-10: WAC 220-314-030 allows lingcod and Pacific cod seaward of 120 ft only in Marine Area 5, and WDFW's 2024 update allowed only Pacific cod deeper than 120 ft in Area 6. Rockfish are closed in Areas 6-13, and barbless hooks are required in Areas 5-13. Check current rules.",
+    "src": [
+      7,
+      8,
+      9,
+      4
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut"
+    },
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    }
+  ],
+  "vessel_class": "offshore",
+  "tips": [
+    {
+      "text": "Closer to shelter than the open banks, so a good early-season choice for smaller boats.",
+      "src": [
+        3
+      ]
+    }
+  ],
+  "chop_trigger": {
+    "text": "Coast Pilot: tide rips form near the eastern Strait banks, at times dangerous to small boats.",
+    "src": [
+      2
+    ]
+  },
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Outline, buoy and depths from NOAA ENC and Coast Pilot 10 ch. 7; WDFW Area 6 by point-in-polygon (PDN 2019 also lists it in Area 6). Current station: far from any station: nearest NOAA current station in data/current_stations.csv is 8.5 nm (15.8 km) away, so its slack times are only a rough guide here.",
+  "nearest_current_station": {
+    "id": "PCT1496",
+    "name": "Point Wilson, 0.8 mile east of",
+    "distance_nm": 8.5,
+    "note": "far from any station: nearest NOAA current station in data/current_stations.csv is 8.5 nm (15.8 km) away, so its slack times are only a rough guide here."
+  },
+  "nearest_launches": [
+    {
+      "name": "Oak Harbor City Marina",
+      "nm": 8.7,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Fort Casey State Park - Keystone Jetty Unit",
+      "nm": 9.7,
+      "marine_area": "9",
+      "note": "straight-line distance, not a boat route"
+    },
+    {
+      "name": "Northwest Maritime Center",
+      "nm": 10.0,
+      "marine_area": "9",
+      "note": "straight-line distance, not a boat route"
+    }
+  ],
+  "extra_launches": [
+    {
+      "name": "Oak Harbor City Marina",
+      "lat": 48.288031,
+      "lon": -122.632044,
+      "note": "Official launch-site point; 8.7 nm straight line from this spot.",
+      "src": [
+        10
+      ]
+    }
+  ],
+  "hazards": [
+    {
+      "text": "The bank's shallowest spot (2.5 fathoms) is marked by a buoy; kelp covers much of the top.",
+      "src": [
+        2
+      ]
+    },
+    {
+      "text": "A Navy small-arms safety zone is about 5 miles north-northeast of Point Partridge; red flashing lights and flags show during live fire.",
+      "src": [
+        2
+      ]
+    },
+    {
+      "text": "The nearest charted traffic separation scheme lane is about 1.44 nm away (NOAA ENC US3WA1EF.000). Expect large ships; drifts can carry you toward the lanes.",
+      "src": [
+        11
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "NOAA ENC chart display service (Maritime Chart Service): named features, soundings, depth areas, seabed",
+      "url": "https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "U.S. Coast Pilot 10, Chapter 7: Strait of Juan de Fuca, San Juans (20 Dec 2026 edition)",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C07_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Halibut anglers benefit from early opener (Everett Herald, Wayne Kruse, Apr 2006; Gary Krein, All Star Charters)",
+      "url": "https://www.heraldnet.com/sports/halibut-anglers-benefit-from-early-opener",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Halibut season opens Thursday (Peninsula Daily News, Michael Carman, May 1 2019)",
+      "url": "https://peninsuladailynews.com/sports/outdoors-halibut-season-opens-thursday",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Halibut season opens today on Strait of Juan de Fuca (Peninsula Daily News, Michael Carman, May 8 2015; Brian Menkal, Brian's Sporting Goods, Sequim)",
+      "url": "https://www.peninsuladailynews.com/sports/outdoors-halibut-season-opens-today-on-strait-of-juan-de-fuca",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "Keep it bouncing on the bottom during Port Angeles Halibut Derby (Peninsula Daily News, Michael Carman, May 22 2026)",
+      "url": "https://www.peninsuladailynews.com/?p=268513",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "WAC 220-314-030 Halibut seasons, daily and possession limits (WSR 21-16-069)",
+      "url": "https://lawfilesext.leg.wa.gov/Law/WACArchive/2024/htm/WAC%20220%20-314%20%20CHAPTER/WAC%20220%20-314%20-030.htm",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "WDFW emergency rule: 2024 sport fishing halibut season update",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/2024-sport-fishing-halibut-season-update-2024-07",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "WA Ecology Coastal Atlas: Public Beach Access Points 2026 (boat launch sites)",
+      "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 11,
+      "title": "NOAA ENC Direct, coastal cells: traffic separation scheme lanes, zones and precautionary areas",
+      "url": "https://encdirect.noaa.gov/arcgis/rest/services/encdirect/enc_coastal/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23",
+  "footprint_method": "chart",
+  "footprint_area_km2": 11.11
+}

@@ -1,0 +1,593 @@
+// SalishTides species guides and the "What are you after?" filter.
+//  - Spot card: a "How to fish here" section with one tab per species.
+//  - Top bar "Fish" button: the same guide full screen, without a spot.
+//  - Chip row (docked at the top of the bottom sheet): multi-select toggles.
+//    Tap a fish to add or remove it; "All" clears. The whole app follows the
+//    picks: the depth layer (union of the picked fish's depth ranges, via
+//    window.SalishDepth.highlightRanges), the tabs in every card (only the
+//    picked fish), and a window event "salish:species"
+//    {detail:{ids:[...], id: first pick or "all"}} for other layers.
+//    Picks are kept in localStorage "st-species" as a JSON array (the old
+//    single-id string is still read).
+//  - In-now dots: species whose run is in now (window.SalishRuns.activeNow)
+//    get a small dot and sort first, unless the Layers toggle "Show what's
+//    running now" is off (localStorage "st-innow" = "0"; window event
+//    "salish:innow" {detail:{on}}).
+// Reads ./data/species.json (built by scripts/build_species.py from
+// data/species/*.json). Every fact shown links to its numbered source.
+// Self-contained: injects its own styles.
+(function () {
+  "use strict";
+  var TABS = [
+    { id: "chinook", label: "Chinook", color: "#8FB8DE" },
+    { id: "coho", label: "Coho", color: "#C9D6E3" },
+    { id: "pink", label: "Pink", color: "#E9A6B8" },
+    { id: "chum", label: "Chum", color: "#B7A6E0" },
+    { id: "sockeye", label: "Sockeye", color: "#E0715F" },
+    { id: "halibut", label: "Halibut", color: "#D8C08A" },
+    { id: "lingcod", label: "Lingcod", color: "#7FC79A" }
+  ];
+  var MAX_FT = 300, KEY = "st-species", uid = 0, dataP = null, data = null;
+  var GENERIC = { point: 1, pt: 1, head: 1, sound: 1, bay: 1, island: 1, the: 1, of: 1, wa: 1, west: 1, east: 1, north: 1, south: 1, buoy: 1, strait: 1, de: 1, juan: 1, fuca: 1, "c-man": 1, cman: 1, area: 1, new: 1 };
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function safeURL(u) { return /^https?:\/\//i.test(u || "") ? u : "#"; }
+  function tabById(id) { return TABS.filter(function (t) { return t.id === id; })[0]; }
+  function load() {
+    if (!dataP) dataP = fetch("./data/species.json", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .catch(function () { return { species: {} }; })
+      .then(function (d) { data = d; return d; });
+    return dataP;
+  }
+
+  // ---- runs in now (from runs.js, if loaded) ----
+  function runsNow() {
+    var R = window.SalishRuns, out = {};
+    if (!R || typeof R.activeNow !== "function") return null;
+    try {
+      var list = R.activeNow(new Date(window.SalishTime ? window.SalishTime.now() : Date.now())) || []; // a Date lets runs.js handle odd-year pinks
+      list.forEach(function (r) {
+        var id = r && String(r.species || "").toLowerCase();
+        if (!tabById(id)) return;
+        (out[id] = out[id] || []).push(r.name || "");
+      });
+    } catch (e) { return null; }
+    return out;
+  }
+
+  // ---- shared selection: any number of species, remembered ----
+  // [] means no filter ("All"); card tabs then open on the first in-season fish.
+  function normPicks(arr) {
+    return (Array.isArray(arr) ? arr : []).filter(function (id, i, a) { return tabById(id) && a.indexOf(id) === i; });
+  }
+  function parsePicks(v) {
+    if (v == null || v === "" || v === "all") return [];
+    if (String(v).charAt(0) === "[") { try { return normPicks(JSON.parse(v)); } catch (e) { return []; } }
+    return normPicks([v]); // old format: one id
+  }
+  var picks = (function () { try { return parsePicks(localStorage.getItem(KEY)); } catch (e) { return []; } })();
+  var focusId = null; // a fish to open card tabs on without filtering anything (What's hot cards)
+  var NOW_KEY = "st-innow";
+  var showNow = (function () { try { return localStorage.getItem(NOW_KEY) !== "0"; } catch (e) { return true; } })();
+  var listeners = [];
+  function firstOrAll() { return picks.length ? picks[0] : "all"; }
+  function isPicked(id) { return !picks.length || picks.indexOf(id) >= 0; }
+  function depthRange(id) {
+    var g = data && data.species && data.species[id];
+    if (!g || !g.depth || !g.depth.length) return null;
+    var lo = Infinity, hi = -Infinity;
+    g.depth.forEach(function (d) {
+      if (typeof d.min_ft === "number") { lo = Math.min(lo, d.min_ft); hi = Math.max(hi, d.min_ft); }
+      if (typeof d.max_ft === "number") { lo = Math.min(lo, d.max_ft); hi = Math.max(hi, d.max_ft); }
+    });
+    return isFinite(lo) && isFinite(hi) ? [lo, hi] : null;
+  }
+  // Depth glow = union of the picked fish's ranges (or the focused fish's); none = default.
+  function tuneMap() {
+    var D = window.SalishDepth;
+    if (!D) return false;
+    var ids = picks.length ? picks : focusId ? [focusId] : [];
+    var rs = ids.map(depthRange).filter(Boolean);
+    try {
+      if (rs.length && D.highlightRanges) D.highlightRanges(rs);
+      else if (rs.length && D.highlight) D.highlight(rs[0][0], rs[0][1]);
+      else if (D.clear) D.clear();
+    } catch (e) { /* depth layer not ready yet */ return false; }
+    return true;
+  }
+  function fire(initial) {
+    try { window.dispatchEvent(new CustomEvent("salish:species", { detail: { ids: picks.slice(), id: firstOrAll(), initial: !!initial } })); } catch (e) { /* old browser */ }
+  }
+  // hint: a fish just added, so open guides can jump to its tab.
+  function setPicks(list, from, hint) {
+    var next = normPicks(list), changed = next.join() !== picks.join();
+    picks = next; focusId = null;
+    try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch (e) { /* private mode */ }
+    tuneMap();
+    listeners.forEach(function (fn) { if (fn !== from) fn(picks.slice(), hint || null); });
+    if (changed) fire();
+  }
+  function select(id, from) { setPicks(!id || id === "all" ? [] : [id], from, id); } // legacy: just this fish, or "all"
+  function toggle(id) {
+    if (!id || id === "all") return setPicks([]);
+    var n = picks.slice(), i = n.indexOf(id);
+    if (i >= 0) n.splice(i, 1); else n.push(id);
+    setPicks(n, null, i >= 0 ? null : id);
+  }
+  // Point the guides and the depth glow at one fish without filtering the app.
+  function focus(id) {
+    if (!tabById(id)) return;
+    if (picks.length) { if (picks.indexOf(id) >= 0) listeners.forEach(function (fn) { fn(picks.slice(), id); }); return; }
+    focusId = id;
+    tuneMap();
+    listeners.forEach(function (fn) { fn(picks.slice(), id); });
+  }
+  function onSelect(fn) { listeners.push(fn); return fn; }
+  function offSelect(fn) { listeners = listeners.filter(function (f) { return f !== fn; }); }
+  function defaultTab() {
+    if (picks.length) return picks[0];
+    if (focusId) return focusId;
+    var now = runsNow();
+    if (now) for (var i = 0; i < TABS.length; i++) if (now[TABS[i].id]) return TABS[i].id;
+    return "chinook";
+  }
+  function nowMarks() { return showNow ? runsNow() : null; }
+  var nowFns = [];
+  function setShowNow(on) {
+    on = on !== false;
+    if (on === showNow) return;
+    showNow = on;
+    try { localStorage.setItem(NOW_KEY, on ? "1" : "0"); } catch (e) { /* private mode */ }
+    var box = document.getElementById("spNow");
+    if (box) box.checked = on;
+    nowFns.forEach(function (fn) { fn(on); });
+    try { window.dispatchEvent(new CustomEvent("salish:innow", { detail: { on: on } })); } catch (e) { /* old browser */ }
+  }
+
+  // ---- styles ----
+  var css = [
+    ".sp{margin:18px -16px 0;padding:16px 16px 4px;border-top:1px solid rgba(255,255,255,.08)}",
+    ".sp-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 10px}",
+    ".sp-h h4{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em}",
+    ".sp-h span{font-size:12px;color:var(--muted)}",
+    ".sp-tabs{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px;margin:0 -4px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;",
+    "  border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}",
+    ".sp-tabs::-webkit-scrollbar{display:none}",
+    ".sp-tab{position:relative;flex:0 0 auto;scroll-snap-align:start;display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 16px;border-radius:999px;border:1px solid transparent;",
+    "  background:transparent;color:var(--muted);font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s,border-color .2s,box-shadow .2s}",
+    ".sp-tab:hover{color:var(--text);background:rgba(255,255,255,.05)}",
+    ".sp-tab:focus-visible{outline:2px solid var(--teal);outline-offset:1px}",
+    ".sp-tab i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);opacity:.75}",
+    ".sp-tab[aria-selected=true],.sp-tab[aria-pressed=true]{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border-color:rgba(255,255,255,.18);",
+    "  box-shadow:0 4px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18)}",
+    ".sp-tab[aria-selected=true] i,.sp-tab[aria-pressed=true] i{opacity:1}",
+    ".sp-tab.soon{opacity:.62}",
+    ".sp-tab .now{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:#7FE0B0;box-shadow:0 0 0 2px rgba(15,20,26,.9),0 0 8px #7FE0B0;animation:spnow 2.4s ease-in-out infinite}",
+    "@keyframes spnow{50%{box-shadow:0 0 0 2px rgba(15,20,26,.9),0 0 14px #7FE0B0}}",
+    ".sp-pane{animation:spfade .28s ease both}",
+    "@keyframes spfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}",
+    ".sp-one{font-size:16px;font-weight:600;margin:2px 0 4px}",
+    ".sp-aka{font-size:13px;color:var(--muted);margin:0 0 8px}",
+    ".sp-sec{margin:16px 0 0}",
+    ".sp-sec>h5{margin:0 0 8px;font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}",
+    ".sp-fold{border-top:1px solid rgba(255,255,255,.06);padding-top:4px}",
+    ".sp-fold>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}",
+    ".sp-fold>summary::-webkit-details-marker{display:none}",
+    ".sp-fold>summary h5{margin:0;font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}",
+    ".sp-fold>summary span{font:700 11px/1 Inter,system-ui,sans-serif;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--muted)}",
+    ".sp-fold>summary::after{content:'';margin-left:auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}",
+    ".sp-fold[open]>summary::after{transform:rotate(-135deg)}",
+    ".sp-fold[open]>summary{margin-bottom:6px}",
+    ".sp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}",
+    ".sp-list li{font-size:14px;line-height:1.45}",
+    ".sp-tile{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}",
+    ".sp-tile b{display:block;font-size:15px;margin-bottom:2px}",
+    ".sp-tile.here{border-color:rgba(95,179,163,.6);background:linear-gradient(135deg,rgba(95,179,163,.2),rgba(95,179,163,.05));box-shadow:0 0 0 1px rgba(95,179,163,.2),0 6px 20px rgba(95,179,163,.12)}",
+    ".sp-badge{display:inline-block;margin-left:6px;padding:3px 8px;border-radius:999px;font:700 10px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;vertical-align:2px;background:rgba(255,255,255,.1);color:var(--muted)}",
+    ".sp-badge.here{background:var(--teal);color:#0F141A}",
+    ".sp-badge.easy{background:rgba(127,199,154,.2);color:#9FE0B6}",
+    ".sp-speed{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:5px 10px;border-radius:999px;background:rgba(79,163,224,.15);color:#A9D3F2;font:600 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}",
+    ".sp-speed svg{width:14px;height:14px}",
+    ".sp sup a,.sp-src a{color:var(--teal);text-decoration:none}",
+    ".sp sup{font-size:10px;margin-left:2px;font-weight:700}",
+    ".sp-depth{display:block;width:100%;height:auto;margin:4px 0 0}",
+    ".sp-depth text{font:600 10px/1 Inter,system-ui,sans-serif;fill:#AEB9C5}",
+    ".sp-depth .lab{fill:#E8EDF2;font-size:11px}",
+    ".sp-depth .rng{fill:#AEB9C5;font-size:10px;font-variant-numeric:tabular-nums}",
+    ".sp-src{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}",
+    ".sp-src li{display:flex;gap:8px;border-radius:10px}",
+    ".sp-src .n{flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);font:700 11px/1 Inter,system-ui,sans-serif;color:var(--text)}",
+    ".sp-src .meta{color:var(--muted);font-size:12px}",
+    ".sp-soon{display:flex;gap:12px;align-items:center;padding:18px 16px;border-radius:16px;border:1px dashed rgba(255,255,255,.15);background:rgba(255,255,255,.03);color:var(--muted);font-size:14px}",
+    ".sp-soon svg{flex:0 0 28px;height:28px;opacity:.8}",
+    ".sp-rules{display:flex;flex-wrap:wrap;gap:8px}",
+    ".sp-rules a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(95,179,163,.45);color:var(--teal);font-size:13px;font-weight:600;text-decoration:none}",
+    ".sp-note{font-size:12px;color:var(--muted);margin:8px 0 0}",
+    // chip row: multi-select toggles docked at the top of the bottom sheet.
+    // 36 px chips, 44 px hit area (the ::after reaches 4 px past each edge).
+    ".spm{margin:0 -16px}",
+    ".spm .sp-tabs{margin:0;gap:8px;padding:4px 16px;border:0;border-radius:0;background:none;box-shadow:none;scroll-snap-type:none}",
+    ".spm .sp-tab{height:36px;padding:0 12px;gap:6px;font-size:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--muted)}",
+    ".spm .sp-tab::after{content:'';position:absolute;inset:-4px -4px}",
+    ".spm .sp-tab:hover{background:rgba(255,255,255,.08)}",
+    ".spm .sp-tab[aria-pressed=true]{color:#fff;background:color-mix(in srgb,var(--c) 22%,#141B23);border-color:color-mix(in srgb,var(--c) 75%,transparent);box-shadow:none}",
+    ".spm .sp-tab[data-id=all][aria-pressed=true]{background:rgba(95,179,163,.18);border-color:rgba(95,179,163,.7)}",
+    ".spm .sp-tab .now{top:3px;right:3px;width:6px;height:6px;box-shadow:0 0 0 2px #171E26}",
+    ".spm .sp-tab .ck{display:none;width:12px;height:12px;margin-left:-2px}",
+    ".spm .sp-tab[aria-pressed=true]:not([data-id=all]) .ck{display:block}",
+    ".spm .sp-tab[aria-pressed=true]:not([data-id=all]) i{display:none}",
+    ".spm.float{position:fixed;left:8px;right:8px;bottom:8px;z-index:3;margin:0;border-radius:16px;background:rgba(15,20,26,.82)}",
+    // full-screen guide
+    ".spf{position:fixed;inset:0;z-index:30;display:flex;justify-content:center;background:rgba(6,10,14,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .25s}",
+    ".spf.open{opacity:1}",
+    ".spf-in{position:relative;width:100%;max-width:720px;height:100%;overflow:auto;background:rgba(20,27,35,.9);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);",
+    "  border-left:1px solid rgba(255,255,255,.06);border-right:1px solid rgba(255,255,255,.06);transform:translateY(24px);transition:transform .32s cubic-bezier(.2,.8,.2,1)}",
+    ".spf.open .spf-in{transform:none}",
+    ".spf-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(env(safe-area-inset-top) + 14px) 16px 12px;",
+    "  background:rgba(20,27,35,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.06)}",
+    ".spf-top h2{margin:0;font-size:22px;font-weight:750;letter-spacing:-.02em}",
+    ".spf-top p{margin:2px 0 0;font-size:13px;color:var(--muted)}",
+    ".spf-x{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font-size:24px;line-height:1;cursor:pointer}",
+    ".spf .sp{margin:0;border:0;padding:12px 16px calc(env(safe-area-inset-bottom) + 24px)}",
+    ".spf .sp-h{display:none}",
+    ".spf .sp-tabs{position:sticky;top:calc(env(safe-area-inset-top) + 82px);z-index:1;background:rgba(28,36,46,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}",
+    "@media (min-width:900px){.spf{padding:32px 0}.spf-in{height:auto;max-height:100%;border-radius:24px;border:1px solid rgba(255,255,255,.08);box-shadow:0 24px 80px rgba(0,0,0,.5)}.spf-top{border-radius:24px 24px 0 0}}",
+    "@media (prefers-reduced-motion:reduce){.sp-pane,.spf,.spf-in,.spm,.sp-tab .now{animation:none;transition:none}}"
+  ].join("\n");
+  var st = document.createElement("style");
+  st.id = "species-css";
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  // ---- helpers ----
+  function cite(item) {
+    var s = item && item.source;
+    if (s == null) return "";
+    var arr = Array.isArray(s) ? s : [s];
+    return arr.map(function (n) { return '<sup><a href="#" data-src="' + esc(n) + '" aria-label="Source ' + esc(n) + '">[' + esc(n) + "]</a></sup>"; }).join("");
+  }
+  function norm(s) { return String(s || "").toLowerCase().replace(/\(.*?\)/g, " ").replace(/[^a-z0-9\- ]+/g, " ").replace(/\s+/g, " ").trim(); }
+  function tokens(s) { return norm(s).split(" ").filter(function (w) { return w.length > 2 && !GENERIC[w]; }); }
+  function matches(place, spot) {
+    var a = norm(place), b = norm(spot);
+    if (!a || !b) return false;
+    if (a.indexOf(b) >= 0 || b.indexOf(a) >= 0) return true;
+    var tb = tokens(spot);
+    return tokens(place).some(function (w) { return tb.indexOf(w) >= 0; });
+  }
+  function section(title, inner) { return inner ? '<div class="sp-sec"><h5>' + esc(title) + "</h5>" + inner + "</div>" : ""; }
+  // Secondary detail folds away so the card stays short; tap to open.
+  function fold(title, inner, count, open) {
+    return inner ? '<details class="sp-sec sp-fold"' + (open ? " open" : "") + '><summary><h5>' + esc(title) + "</h5>" + (count ? "<span>" + count + "</span>" : "") + "</summary>" + inner + "</details>" : "";
+  }
+  function whereTile(w, here) {
+    return '<li class="sp-tile' + (here ? " here" : "") + '"><b>' + esc(w.place) +
+      (here ? '<span class="sp-badge here">THIS SPOT</span>' : "") + (w.marine_area ? '<span class="sp-badge">MA ' + esc(w.marine_area) + "</span>" : "") + "</b>" +
+      esc(w.text) + cite(w) + "</li>";
+  }
+  function simpleList(items) {
+    if (!items || !items.length) return "";
+    return '<ul class="sp-list">' + items.map(function (it) { return "<li>" + esc(it.text) + cite(it) + "</li>"; }).join("") + "</ul>";
+  }
+  function scrollIntoRow(row, b) {
+    var l = b.offsetLeft - 4, r = l + b.offsetWidth + 8;
+    if (l < row.scrollLeft || r > row.scrollLeft + row.clientWidth) row.scrollTo({ left: Math.max(0, l - 24), behavior: "smooth" });
+  }
+
+  // Depth band chart: surface (0 ft) to 300 ft, one lane per depth range.
+  function isNum(v) { return typeof v === "number" && isFinite(v); }
+  function rangeText(b) {
+    var lo = isNum(b.min_ft), hi = isNum(b.max_ft);
+    return lo && hi ? (b.min_ft === b.max_ft ? b.min_ft + " ft" : b.min_ft + "–" + b.max_ft + " ft") : lo ? b.min_ft + "+ ft" : hi ? "to " + b.max_ft + " ft" : "";
+  }
+  function depthChart(all, color, width) {
+    // Bands with at least one number get a lane; open ends run to the edge.
+    var bands = all.filter(function (b) { return isNum(b.min_ft) || isNum(b.max_ft); }).map(function (b) {
+      return { label: b.label, near_bottom: b.near_bottom, min_ft: isNum(b.min_ft) ? b.min_ft : 0, open_top: !isNum(b.min_ft), max_ft: isNum(b.max_ft) ? b.max_ft : MAX_FT + 1, txt: rangeText(b) };
+    });
+    if (!bands.length) return "";
+    var id = "spd" + (++uid), W = Math.round(Math.max(300, Math.min(width || 340, 720))), L = 8, R = 8, top = 22, lane = 34, H = top + bands.length * lane + 6;
+    var x = function (ft) { return L + Math.min(ft, MAX_FT) / MAX_FT * (W - L - R); };
+    var grid = "";
+    for (var f = 0; f <= MAX_FT; f += 50) {
+      var gx = x(f).toFixed(1);
+      grid += '<line x1="' + gx + '" x2="' + gx + '" y1="' + (top - 4) + '" y2="' + (H - 4) + '" stroke="rgba(255,255,255,' + (f % 100 ? ".05" : ".1") + ')"/>' +
+        '<text x="' + gx + '" y="12" text-anchor="' + (f === 0 ? "start" : f === MAX_FT ? "end" : "middle") + '">' + (f === 0 ? "Surface" : f + (f === MAX_FT ? " ft" : "")) + "</text>";
+    }
+    var rows = bands.map(function (b, i) {
+      var y = top + i * lane, x0 = x(b.min_ft), x1 = Math.max(x(b.max_ft), x0 + 6), deep = b.max_ft > MAX_FT;
+      var rng = b.txt + (b.near_bottom ? " · near bottom" : "");
+      // Name on the left and range on the right of one line, bar below.
+      var room = Math.floor((W - L - R - rng.length * 5.6 - 12) / 6.2), name = String(b.label || "");
+      var shown = name.length > room ? name.slice(0, Math.max(4, room - 1)) + "…" : name;
+      return '<rect x="' + L + '" y="' + (y + 14) + '" width="' + (W - L - R) + '" height="10" rx="5" fill="rgba(255,255,255,.04)"/>' +
+        '<rect x="' + x0.toFixed(1) + '" y="' + (y + 14) + '" width="' + (x1 - x0).toFixed(1) + '" height="10" rx="5" fill="url(#' + id + (b.open_top ? "o" : "") + ')"/>' +
+        (b.near_bottom ? '<rect x="' + (x1 - 3).toFixed(1) + '" y="' + (y + 12) + '" width="3" height="14" rx="1.5" fill="#fff"/>' : "") +
+        (deep ? '<path d="M' + (W - R - 2) + " " + (y + 15) + 'l5 4-5 4z" fill="' + color + '"/>' : "") +
+        '<text x="' + L + '" y="' + (y + 9) + '" class="lab">' + (shown !== name ? "<title>" + esc(name) + "</title>" : "") + esc(shown) + "</text>" +
+        '<text x="' + (W - R) + '" y="' + (y + 9) + '" class="rng" text-anchor="end">' + esc(rng) + "</text>";
+    }).join("");
+    return '<svg class="sp-depth" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Depth ranges, surface to 300 feet: ' +
+      esc(bands.map(function (b) { return (b.label ? b.label + " " : "") + b.txt; }).join("; ")) + '">' +
+      '<defs><linearGradient id="' + id + '" x1="0" x2="1"><stop offset="0" stop-color="' + color + '" stop-opacity=".55"/><stop offset="1" stop-color="' + color + '"/></linearGradient>' +
+      '<linearGradient id="' + id + 'o" x1="0" x2="1"><stop offset="0" stop-color="' + color + '" stop-opacity="0"/><stop offset="1" stop-color="' + color + '"/></linearGradient></defs>' +
+      grid + rows + "</svg>";
+  }
+
+  var SPEED_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg>';
+  var SOON_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-4 7-6 11-6 3.5 0 6 2.5 7 6-1 3.5-3.5 6-7 6-4 0-8-2-11-6z"/><path d="M3 12 1 8M3 12l-2 4"/><circle cx="16" cy="11" r=".9" fill="currentColor"/></svg>';
+
+  function pane(g, tab, spot, width) {
+    if (!g) return '<div class="sp-soon">' + SOON_ICON + '<div><b style="color:var(--text)">' + esc(tab.label) + "</b><br>Guide coming soon — the team is verifying sources.</div></div>";
+    var h = "";
+    if (g.one_line) h += '<p class="sp-one">' + esc(g.one_line) + "</p>";
+    if (g.also_called && g.also_called.length) h += '<p class="sp-aka">Also called ' + esc(g.also_called.join(", ")) + "</p>";
+    var here = [], away = [];
+    (g.where || []).forEach(function (w) { (matches(w.place, spot) ? here : away).push(w); });
+    if (here.length) h += section("At this spot", '<ul class="sp-list">' + here.map(function (w) { return whereTile(w, true); }).join("") + "</ul>");
+    if (g.depth && g.depth.length) {
+      h += section("Depth", depthChart(g.depth, tab.color, width) +
+        '<ul class="sp-list" style="margin-top:8px">' + g.depth.filter(function (d) { return d.text; }).map(function (d) {
+          var r = rangeText(d);
+          return "<li><b>" + esc(d.label || r) + (d.label && r ? ' <span style="color:var(--muted);font-weight:600">' + esc(r) + "</span>" : "") + ":</b> " + esc(d.text) + cite(d) + "</li>";
+        }).join("") + "</ul>");
+    }
+    h += section("When", simpleList(g.when));
+    if (g.methods && g.methods.length) {
+      h += section("How", '<ul class="sp-list">' + g.methods.map(function (m) {
+        var ts = m.troll_speed_kt;
+        return '<li class="sp-tile"><b>' + esc(m.name) + (m.beginner ? '<span class="sp-badge easy">BEGINNER</span>' : "") + "</b>" + esc(m.text) + cite(m) +
+          (ts && ts.length === 2 ? '<div><span class="sp-speed">' + SPEED_ICON + "Troll " + Number(ts[0]).toFixed(1) + "–" + Number(ts[1]).toFixed(1) + " kt</span></div>" : "") +
+          '<span class="sp-rig" data-sp="' + esc(tab.id) + '" data-m="' + esc(m.name) + '"></span></li>'; // rigs.js fills in "See the rig" or removes it
+      }).join("") + "</ul>");
+    }
+    if (g.gear && g.gear.length) {
+      h += fold("Gear", '<ul class="sp-list">' + g.gear.map(function (it) { return "<li><b>" + esc(it.item) + ":</b> " + esc(it.text) + cite(it) + "</li>"; }).join("") + "</ul>", g.gear.length);
+    }
+    if (away.length) h += fold(here.length ? "Other spots" : "Where", '<ul class="sp-list">' + away.map(function (w) { return whereTile(w, false); }).join("") + "</ul>", away.length, !spot);
+    h += section("Tide and current", simpleList(g.tide_current));
+    h += fold("How to tell it apart", simpleList(g.id_tips), (g.id_tips || []).length);
+    h += fold("Pro tips", simpleList(g.pro_tips), (g.pro_tips || []).length);
+    h += section("Rules", '<div class="sp-rules">' + (g.rules_links && g.rules_links.length ? g.rules_links : [{ label: "WDFW sport fishing rules", url: "https://wdfw.wa.gov/fishing/regulations" }]).map(function (l) {
+      return '<a href="' + esc(safeURL(l.url)) + '" target="_blank" rel="noopener">' + esc(l.label) + " ↗</a>";
+    }).join("") + '</div><p class="sp-note">Seasons and limits change. Check the current WDFW rules before every trip.</p>');
+    if (g.sources && g.sources.length) {
+      h += fold("Sources", '<ol class="sp-src">' + g.sources.map(function (s) {
+        return '<li data-n="' + esc(s.n) + '"><span class="n">' + esc(s.n) + '</span><span><a href="' + esc(safeURL(s.url)) + '" target="_blank" rel="noopener">' + esc(s.title || s.url) + "</a>" +
+          '<br><span class="meta">' + esc([s.kind === "forum" ? "angler consensus (forum)" : s.kind, s.as_of ? "checked " + s.as_of : ""].filter(Boolean).join(" · ")) + "</span></span></li>";
+      }).join("") + "</ol>", g.sources.length);
+    }
+    return h;
+  }
+
+  var CHECK = '<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17l9-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // cur: the selected tab id, or an array of pressed ids (chip row).
+  function tabButtons(tabs, cur, attr, now) {
+    return tabs.map(function (t) {
+      var inNow = now && now[t.id], on = Array.isArray(cur) ? cur.indexOf(t.id) >= 0 : t.id === cur;
+      return '<button type="button" class="sp-tab" ' + attr + '="' + on + '" data-id="' + t.id + '"' + (attr === "aria-selected" ? ' role="tab"' : "") +
+        ' style="--c:' + t.color + '"' + (inNow ? ' aria-description="Run in now"' : "") + '><i aria-hidden="true"></i>' + (attr === "aria-pressed" ? CHECK : "") + t.label +
+        (inNow ? '<span class="now" aria-hidden="true"></span>' : "") + "</button>";
+    }).join("");
+  }
+  function markSoon(row) {
+    load().then(function (d) { Array.prototype.forEach.call(row.querySelectorAll(".sp-tab[data-id]"), function (b) { var id = b.getAttribute("data-id"); if (id !== "all" && !(d.species || {})[id]) b.classList.add("soon"); }); });
+  }
+
+  // Build a tabbed guide inside host. spot = current spot name or "".
+  // In cards the tabs are the picked fish only (all fish when nothing is
+  // picked); the full-screen guide (opts.all) always shows every fish.
+  // Tabs only switch the guide: the map filter is set by the chip row.
+  function mount(host, spot, opts) {
+    var every = !!(opts && opts.all);
+    var sec = document.createElement("section");
+    sec.className = "sp";
+    sec.setAttribute("aria-label", "How to fish here");
+    function tabsFor() { return every || !picks.length ? TABS : TABS.filter(function (t) { return picks.indexOf(t.id) >= 0; }); }
+    var tabs = tabsFor(), cur = defaultTab();
+    if (!tabs.some(function (t) { return t.id === cur; })) cur = tabs[0].id;
+    sec.innerHTML = '<div class="sp-h"><h4>How to fish here</h4><span>' + (tabs.length > 1 ? "Pick a fish" : "Your pick") + "</span></div>" +
+      '<div class="sp-tabs" role="tablist" aria-label="Species">' + tabButtons(tabs, cur, "aria-selected", nowMarks()) +
+      '</div><div class="sp-pane" role="tabpanel"><p class="sp-note">Loading guide…</p></div>';
+    host.appendChild(sec);
+    var tabsEl = sec.querySelector(".sp-tabs"), paneEl = sec.querySelector(".sp-pane");
+
+    function paint(id, focusTab) {
+      cur = id;
+      Array.prototype.forEach.call(tabsEl.children, function (b) {
+        var on = b.getAttribute("data-id") === id;
+        b.setAttribute("aria-selected", String(on));
+        b.tabIndex = on ? 0 : -1;
+        if (on && focusTab) b.focus();
+        if (on && tabsEl.clientWidth) scrollIntoRow(tabsEl, b);
+      });
+      if (!data) return;
+      paneEl.innerHTML = pane((data.species || {})[id], tabById(id), spot, paneEl.clientWidth);
+      if (window.SalishRigs) window.SalishRigs.linkify(paneEl);
+      paneEl.style.animation = "none"; void paneEl.offsetWidth; paneEl.style.animation = "";
+    }
+    function rebuild() {
+      tabs = tabsFor();
+      if (!tabs.some(function (t) { return t.id === cur; })) cur = tabs[0].id;
+      tabsEl.innerHTML = tabButtons(tabs, cur, "aria-selected", nowMarks());
+      sec.querySelector(".sp-h span").textContent = tabs.length > 1 ? "Pick a fish" : "Your pick";
+      markSoon(tabsEl);
+    }
+    // Follow the chip row (picks / a focused fish); unhook once removed.
+    var fn = onSelect(function (ids, hint) {
+      if (!sec.isConnected) { offSelect(fn); return; }
+      var before = cur, list = tabs.map(function (t) { return t.id; }).join();
+      rebuild();
+      var want = hint && tabs.some(function (t) { return t.id === hint; }) ? hint : cur;
+      if (want !== before || tabs.map(function (t) { return t.id; }).join() !== list) paint(want);
+    });
+    var nf = function () { if (!sec.isConnected) { nowFns = nowFns.filter(function (f) { return f !== nf; }); return; } rebuild(); };
+    nowFns.push(nf);
+    tabsEl.addEventListener("click", function (e) {
+      var b = e.target.closest(".sp-tab");
+      if (b) { e.stopPropagation(); paint(b.getAttribute("data-id")); }
+    });
+    tabsEl.addEventListener("keydown", function (e) {
+      var ids = tabs.map(function (t) { return t.id; }), i = ids.indexOf(cur);
+      if (e.key === "ArrowRight") { e.preventDefault(); paint(ids[(i + 1) % ids.length], true); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); paint(ids[(i + ids.length - 1) % ids.length], true); }
+    });
+    paneEl.addEventListener("click", function (e) {
+      var a = e.target.closest("a[data-src]");
+      if (!a) return;
+      e.preventDefault();
+      var t = paneEl.querySelector('.sp-src li[data-n="' + a.getAttribute("data-src") + '"]');
+      var fd = t && t.closest("details");
+      if (fd) fd.open = true;
+      if (t) { t.scrollIntoView({ behavior: "smooth", block: "center" }); if (t.animate) t.animate([{ background: "rgba(95,179,163,.28)" }, { background: "rgba(95,179,163,0)" }], { duration: 1400 }); }
+    });
+    markSoon(tabsEl);
+    load().then(function () { paint(cur); });
+    paint(cur);
+    return sec;
+  }
+
+  // ---- public: spot card hook ----
+  function render(cardEl) {
+    if (!cardEl) return;
+    var body = cardEl.querySelector(".body");
+    if (!body || body.querySelector(".sp")) return;
+    var t = cardEl.querySelector(".title h3");
+    mount(body, t ? t.textContent : "");
+  }
+
+  // ---- public: full-screen guide ----
+  var full = null, lastFocus = null;
+  function close() {
+    if (!full) return;
+    var f = full; full = null;
+    f.classList.remove("open");
+    setTimeout(function () { f.remove(); }, 260);
+    var fb = document.getElementById("fishBtn");
+    if (fb) fb.setAttribute("aria-expanded", "false");
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function open() {
+    if (full) return;
+    lastFocus = document.activeElement;
+    full = document.createElement("div");
+    full.className = "spf";
+    full.setAttribute("role", "dialog");
+    full.setAttribute("aria-modal", "true");
+    full.setAttribute("aria-label", "Fish guide");
+    full.innerHTML = '<div class="spf-in"><div class="spf-top"><div><h2>Fish guide</h2><p>Puget Sound salmon and bottomfish, every tip sourced</p></div>' +
+      '<button type="button" class="spf-rigs" aria-label="Rigs and knots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M12 14a4 4 0 1 1-4 4"/><path d="M12 3l3 3"/></svg><span>Rigs &amp; knots</span></button>' +
+      '<button class="spf-x" aria-label="Close fish guide">×</button></div></div>';
+    var inner = full.querySelector(".spf-in");
+    mount(inner, "", { all: true });
+    full.addEventListener("click", function (e) { if (e.target === full) close(); });
+    full.querySelector(".spf-x").addEventListener("click", close);
+    full.querySelector(".spf-rigs").addEventListener("click", function () { if (window.SalishRigs) window.SalishRigs.open({}); });
+    document.body.appendChild(full);
+    var fb = document.getElementById("fishBtn");
+    if (fb) fb.setAttribute("aria-expanded", "true");
+    requestAnimationFrame(function () { requestAnimationFrame(function () { if (full) full.classList.add("open"); }); });
+    var sel = inner.querySelector('.sp-tab[aria-selected="true"]');
+    if (sel) sel.focus({ preventScroll: true });
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && full) { e.stopImmediatePropagation(); close(); } }, true);
+
+  // ---- "What are you after?" chip row (multi-select) ----
+  function chipRow() {
+    if (document.querySelector(".spm")) return;
+    var wrap = document.createElement("nav");
+    wrap.className = "spm";
+    wrap.setAttribute("aria-label", "Show only these fish. Pick one or more; All clears.");
+    var head = document.querySelector("#sheet .sheet-head"), sheet = document.getElementById("sheet");
+    if (head) head.appendChild(wrap);
+    else if (sheet) sheet.insertBefore(wrap, sheet.firstChild);
+    else { wrap.classList.add("float"); document.body.appendChild(wrap); }
+    var row;
+    function build() {
+      var now = nowMarks(), tabs = TABS.slice(), left = row ? row.scrollLeft : 0;
+      // stable sort: picked fish first, then fish whose run is in now
+      var rank = function (t) { return (picks.indexOf(t.id) >= 0 ? 2 : 0) + (now && now[t.id] ? 1 : 0); };
+      tabs.sort(function (a, b) { return rank(b) - rank(a); });
+      wrap.innerHTML = '<div class="sp-tabs">' +
+        '<button type="button" class="sp-tab" aria-pressed="' + !picks.length + '" data-id="all" style="--c:#5FB3A3"><i aria-hidden="true"></i>All</button>' +
+        tabButtons(tabs, picks, "aria-pressed", now) + "</div>";
+      row = wrap.querySelector(".sp-tabs");
+      row.scrollLeft = left;
+      markSoon(row);
+    }
+    function paint() {
+      Array.prototype.forEach.call(row.children, function (b) {
+        var id = b.getAttribute("data-id");
+        b.setAttribute("aria-pressed", String(id === "all" ? !picks.length : picks.indexOf(id) >= 0));
+      });
+    }
+    build();
+    onSelect(function () { build(); row.scrollLeft = 0; });
+    nowFns.push(build);
+    wrap.addEventListener("click", function (e) {
+      var b = e.target.closest(".sp-tab");
+      if (!b) return;
+      e.stopPropagation();
+      var id = b.getAttribute("data-id");
+      if (id === "all") setPicks([]); else toggle(id);
+      paint();
+    });
+    // runs.js loads its data after this file: rebuild when it says it is ready.
+    document.addEventListener("salishruns:ready", build);
+    // Time machine: another day can mean other runs in (dots, order).
+    if (window.SalishTime) window.SalishTime.onChange(build);
+  }
+
+  // Layers panel: "Show what's running now" (in-now dots, run cards, badges).
+  function nowToggle() {
+    var lp = document.getElementById("layers");
+    if (!lp || document.getElementById("spNow")) return;
+    var wrap = document.createElement("div");
+    wrap.className = "sp-lg";
+    wrap.innerHTML = '<p class="group">Fish</p><label><input type="checkbox" id="spNow"' + (showNow ? " checked" : "") + "> Show what's running now</label>";
+    var h = lp.querySelector("h2");
+    lp.insertBefore(wrap, h ? h.nextSibling : lp.firstChild);
+    wrap.querySelector("input").addEventListener("change", function (e) { setShowNow(e.target.checked); });
+  }
+
+  // Apply the remembered picks to the depth layer once both are ready.
+  function tuneWhenReady() {
+    var tries = 0;
+    load().then(function () {
+      (function go() { if (!picks.length || tuneMap() || ++tries > 40) return; setTimeout(go, 500); })();
+      // Tell other layers about remembered picks once the page has loaded.
+      if (picks.length) {
+        var f = function () { fire(true); };
+        if (document.readyState === "complete") setTimeout(f, 0); else addEventListener("load", f);
+      }
+    });
+  }
+
+  function wire() {
+    var fb = document.getElementById("fishBtn");
+    if (fb && !fb._sp) {
+      fb._sp = true;
+      fb.setAttribute("aria-label", "Fish guide");
+      fb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5C5.5 4.3 8.6 4.3 12 6c3.4-1.7 6.5-1.7 9-.5v13c-2.5-1.2-5.6-1.2-9 .5-3.4-1.7-6.5-1.7-9-.5z"/><path d="M12 6v13"/></svg><span>Fish</span>'; fb.addEventListener("click", function () { if (full) close(); else open(); }); }
+    chipRow();
+    nowToggle();
+    tuneWhenReady();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire); else wire();
+
+  window.SalishSpecies = {
+    render: render, open: open, close: close, load: load,
+    // legacy single-species API: select(id) = only that fish ("all" clears); selected() = first pick or "all"
+    select: function (id) { if (id === "all" || tabById(id)) select(id); },
+    selected: firstOrAll,
+    selectedList: function () { return picks.slice(); },
+    setSelected: function (ids) { setPicks(ids); },
+    toggle: function (id) { if (id === "all" || tabById(id)) toggle(id); },
+    isPicked: isPicked,
+    focus: focus,
+    showNow: function () { return showNow; },
+    setShowNow: setShowNow,
+    depthRange: depthRange
+  };
+})();

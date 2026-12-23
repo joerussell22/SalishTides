@@ -1,0 +1,272 @@
+{
+ "id": "skykomish-river",
+ "name": "Skykomish River",
+ "type": "river",
+ "region": "Central Puget Sound",
+ "enters": "Joins the Snoqualmie to form the Snohomish River → Possession Sound (Marine Area 8-2)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chinook",
+  "steelhead",
+  "pink",
+  "coho",
+  "chum"
+ ],
+ "runs": [
+  {
+   "id": "skykomish-river-chinook-summer",
+   "species": "chinook",
+   "name": "Summer kings (Wallace River hatchery)",
+   "months": [
+    {
+     "m": 5,
+     "s": 1
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Hatchery summer kings bound for the Wallace River. Northwest Fishing Reports said kings were caught through the first half of July in 2014; the hatchery collects them May to September. WDFW set a June 10–July 10 lower-river fishery in 2025.",
+   "sources": [
+    {
+     "title": "Northwest Fishing Reports: Skykomish summer kings & steelhead (June 2014)",
+     "url": "https://northwestfishingreports.com/Articles/Details/538",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NOAA Fisheries: Snohomish basin salmon hatchery plans PEPD (2022)",
+     "url": "https://media.fisheries.noaa.gov/2022-03/Snohomish_salmon_HGMP_PEPD.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW rule: Lower Skykomish River opens for hatchery Chinook (2025)",
+     "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/lower-skykomish-river-opens-hatchery-chinook-and-game-fish-upper-river-game-fish-2025-06",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "skykomish-river-steelhead-summer",
+   "species": "steelhead",
+   "name": "Summer steelhead (Reiter Ponds)",
+   "months": [
+    {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). Hatchery summer fish start in June; July is the main steelhead month and fish stay into August (Northwest Fishing Reports). Perfect Fly says summer fishing runs into late fall.",
+   "sources": [
+    {
+     "title": "Northwest Fishing Reports: Skykomish summer kings & steelhead (June 2014)",
+     "url": "https://northwestfishingreports.com/Articles/Details/538",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Perfect Fly: Fly fishing the Skykomish River",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-skykomish-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Orvis fishing report: Skykomish River",
+     "url": "https://fishingreports.orvis.com/west/washington/skykomish-river",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "skykomish-river-pink",
+   "species": "pink",
+   "name": "Pinks (odd years)",
+   "months": [
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": true,
+   "text": "Odd years only. Perfect Fly says pinks show in early fall every other year. WDFW says Puget Sound pinks begin to enter rivers in August, most move in from late August into early October, and river runs usually peak in September.",
+   "sources": [
+    {
+     "title": "Perfect Fly: Fly fishing the Skykomish River",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-skykomish-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Sportsman's Warehouse / PacWest Outdoors: Odds of catching pink salmon",
+     "url": "https://news.sportsmans.com/how-to/pacwest-outdoors-odds-catching-pink-salmon",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW (Medium): It's time to think pink salmon",
+     "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "skykomish-river-coho",
+   "species": "coho",
+   "name": "Coho",
+   "months": [
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). Perfect Fly says silvers show in early fall, with good catches in October and November. The Herald had Sky coho good in early October 2004.",
+   "sources": [
+    {
+     "title": "Perfect Fly: Fly fishing the Skykomish River",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-skykomish-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "HeraldNet: Beware coho anglers: the dogs are out (Oct 2004)",
+     "url": "https://www.heraldnet.com/life/beware-coho-anglers-the-dogs-are-out/",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "skykomish-river-chum",
+   "species": "chum",
+   "name": "Chum",
+   "months": [
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Perfect Fly says chum peak in November; the Herald says Snohomish and Sky chums start in late October. WDFW's Nov. 15, 2002 release had fall chum flooding into Snohomish-system streams in mid-November.",
+   "sources": [
+    {
+     "title": "Perfect Fly: Fly fishing the Skykomish River",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-skykomish-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "HeraldNet: The 10 top recreational fishing prospects for the fall (Aug 2008)",
+     "url": "https://www.heraldnet.com/sports/the-10-top-recreational-fishing-prospects-for-the-fall",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW news release (Nov 2002): Three million Puget Sound fall chum",
+     "url": "https://wdfw.wa.gov/newsroom/news-release/three-million-puget-sound-fall-chum-might-be-largest-return-nearly-century",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "skykomish-river-steelhead-winter",
+   "species": "steelhead",
+   "name": "Winter steelhead",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). Hatchery winter fish peak in December; wild fish build from early January through February (Perfect Fly). December and January were the best months in 2006–07. The late wild run is protected: check WDFW.",
+   "sources": [
+    {
+     "title": "Perfect Fly: Fly fishing the Skykomish River",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-skykomish-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "HeraldNet: Steelhead seem to be on schedule (Nov 2007)",
+     "url": "https://www.heraldnet.com/sports/steelhead-seem-to-be-on-schedule",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Orvis fishing report: Skykomish River",
+     "url": "https://fishingreports.orvis.com/west/washington/skykomish-river",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

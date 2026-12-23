@@ -1,0 +1,578 @@
+{
+  "id": "coho",
+  "name": "Coho (silver)",
+  "also_called": [
+    "silver",
+    "silvers",
+    "hooknose (big males)",
+    "resident coho"
+  ],
+  "one_line": "Fast, shallow-swimming salmon. Troll quick near the surface, or cast jigs from beaches in late summer.",
+  "when": [
+    {
+      "text": "Ocean coho come into the saltwater late July through September; the main run is late August and September.",
+      "source": 5
+    },
+    {
+      "text": "Resident coho seasons usually open in June or July, depending on the rules. South Sound anglers often wait until mid-August for ocean fish.",
+      "source": 3
+    },
+    {
+      "text": "Ocean coho reach outer areas like Sekiu and Port Angeles first, then move into Central Sound.",
+      "source": 3
+    },
+    {
+      "text": "Beach anglers on south Whidbey see coho in mid to late September, after the pinks peak in August.",
+      "source": 6
+    },
+    {
+      "text": "WDFW runs resident coho fisheries in winter and spring in South Sound (Area 13) and early summer in Area 10.",
+      "source": 1
+    },
+    {
+      "text": "Seasons, limits and wild/hatchery rules change every year and sometimes mid-season. Always check WDFW before you go.",
+      "source": 1
+    }
+  ],
+  "depth": [
+    {
+      "label": "General rule",
+      "min_ft": 0,
+      "max_ft": 50,
+      "near_bottom": false,
+      "text": "Coho usually hold in the top 50 ft, day or night. Bright sun can push them deeper.",
+      "source": 1
+    },
+    {
+      "label": "First light",
+      "min_ft": 10,
+      "max_ft": 30,
+      "near_bottom": false,
+      "text": "Start early and shallow in the top 10-30 ft.",
+      "source": 2
+    },
+    {
+      "label": "Later morning",
+      "min_ft": 40,
+      "max_ft": 60,
+      "near_bottom": false,
+      "text": "Drop about 10 ft every hour until you reach 40-60 ft. Follow marks deeper if you see them.",
+      "source": 2
+    },
+    {
+      "label": "Central Sound, fall run",
+      "min_ft": 0,
+      "max_ft": 100,
+      "near_bottom": false,
+      "text": "Surface to 45 ft in the morning, dropping to 60 or even 100 ft later in the day.",
+      "source": 7
+    },
+    {
+      "label": "Resident coho (summer)",
+      "min_ft": 30,
+      "max_ft": 60,
+      "near_bottom": false,
+      "text": "Downriggers at 30-60 ft caught resident coho off West Point.",
+      "source": 11
+    },
+    {
+      "label": "Strait (Sekiu)",
+      "min_ft": 50,
+      "max_ft": 50,
+      "near_bottom": false,
+      "text": "A Sekiu trip limited out with the downrigger at 50 ft over 530-550 ft of water.",
+      "source": 13
+    },
+    {
+      "label": "Ocean",
+      "min_ft": 50,
+      "max_ft": 100,
+      "near_bottom": false,
+      "text": "In the open ocean, fish the top 50-100 ft.",
+      "source": 5
+    },
+    {
+      "label": "Ocean (Oregon agency tip)",
+      "min_ft": 6,
+      "max_ft": 12,
+      "near_bottom": false,
+      "text": "For ocean coho, start 6-12 ft down, just below where you can see the gear. Go deeper only if that fails.",
+      "source": 18
+    }
+  ],
+  "where": [
+    {
+      "place": "Possession Bar",
+      "marine_area": "9",
+      "lat": null,
+      "lon": null,
+      "text": "Strong currents over the bar pile up herring and coho. Called the crossroads of Puget Sound; learn trolling etiquette here.",
+      "source": 10
+    },
+    {
+      "place": "Point No Point",
+      "marine_area": "9",
+      "lat": null,
+      "lon": null,
+      "text": "A named Central Sound coho spot. Mooching herring on the ebb tide is one suggested approach.",
+      "source": 7
+    },
+    {
+      "place": "Bush Point / Lagoon Point (Whidbey)",
+      "marine_area": "9",
+      "lat": null,
+      "lon": null,
+      "text": "Popular beach and boat spots for coho on west Whidbey.",
+      "source": 6
+    },
+    {
+      "place": "Edmonds (marina breakwater, pier, Brown's Bay)",
+      "marine_area": "9",
+      "lat": null,
+      "lon": null,
+      "text": "Steady action south of Edmonds toward Brown's Bay; a derby winner came under 100 yards off the breakwater.",
+      "source": 7
+    },
+    {
+      "place": "Edmonds Fishing Pier",
+      "marine_area": "9",
+      "lat": null,
+      "lon": null,
+      "text": "Pier anglers cast Buzz Bombs for migrating coho from late August.",
+      "source": 16
+    },
+    {
+      "place": "Jefferson Head / Kingston",
+      "marine_area": "10",
+      "lat": null,
+      "lon": null,
+      "text": "Tidal currents over the Jeff Head edge concentrate herring and coho.",
+      "source": 3
+    },
+    {
+      "place": "Shilshole / West Point / Meadow Point",
+      "marine_area": "10",
+      "lat": null,
+      "lon": null,
+      "text": "Central Sound coho water off Seattle. Resident coho were caught trolling the current edge off West Point.",
+      "source": 11
+    },
+    {
+      "place": "Point Defiance / Fox Island",
+      "marine_area": "11",
+      "lat": null,
+      "lon": null,
+      "text": "Named South Sound coho spots.",
+      "source": 3
+    },
+    {
+      "place": "Ediz Hook (Port Angeles)",
+      "marine_area": "6",
+      "lat": null,
+      "lon": null,
+      "text": "A standout shore spot for coho. Fish near high tide and cast toward Vancouver Island.",
+      "source": 9
+    },
+    {
+      "place": "Point Wilson (Port Townsend)",
+      "marine_area": "9",
+      "lat": null,
+      "lon": null,
+      "text": "Coho bound for Puget Sound pass here. Shore fish an hour before to an hour after high tide.",
+      "source": 9
+    },
+    {
+      "place": "Sekiu (Slip Point, Mussolini Rock)",
+      "marine_area": "5",
+      "lat": null,
+      "lon": null,
+      "text": "Called the coho capital of Washington; the state record coho came from here.",
+      "source": 13
+    },
+    {
+      "place": "Neah Bay",
+      "marine_area": "4",
+      "lat": null,
+      "lon": null,
+      "text": "Outer Strait water where bucktailing peaks mid-summer.",
+      "source": 1
+    },
+    {
+      "place": "Westport (ocean)",
+      "marine_area": "2",
+      "lat": null,
+      "lon": null,
+      "text": "Ocean coho grounds off Westport. Not suited to small boats.",
+      "source": 5
+    }
+  ],
+  "methods": [
+    {
+      "name": "Trolling with downrigger (flasher + hoochie)",
+      "beginner": true,
+      "text": "Troll faster than for Chinook, about 2-4 mph near the surface (about 1.7-3.5 kt).",
+      "troll_speed_kt": [
+        1.7,
+        3.5
+      ],
+      "source": 1
+    },
+    {
+      "name": "Fast troll 'hunt' speed",
+      "beginner": false,
+      "text": "One guide trolls 3.3-3.9 mph (about 2.9-3.4 kt) so the flasher spins fully, with a 3-5 second slowdown to trigger followers.",
+      "troll_speed_kt": [
+        2.9,
+        3.4
+      ],
+      "source": 2
+    },
+    {
+      "name": "Longline surface rod",
+      "beginner": true,
+      "text": "Run a third rod straight back with a 2-5 oz mooching weight and a small spoon. It often catches as many as the downriggers.",
+      "troll_speed_kt": null,
+      "source": 4
+    },
+    {
+      "name": "Mooching cut-plug herring",
+      "beginner": true,
+      "text": "Use a 3-4 oz sinker and brined cut-plug herring let back 25-30 ft. You feel the bite and fish often come up.",
+      "troll_speed_kt": null,
+      "source": 3
+    },
+    {
+      "name": "Casting / jigging metal (Buzz Bomb, Laser Minnow)",
+      "beginner": true,
+      "text": "Cast a 1-2 oz jig, let it sink, then lift with a pop and repeat. Coho hit on the drop or the lift.",
+      "troll_speed_kt": null,
+      "source": 15
+    },
+    {
+      "name": "Beach casting",
+      "beginner": true,
+      "text": "Coho travel shallow, within casting range, and are caught off nearly every public beach in Puget Sound.",
+      "troll_speed_kt": null,
+      "source": 15
+    },
+    {
+      "name": "Float-fishing herring from shore",
+      "beginner": true,
+      "text": "Drift a whole herring under a float about 6 ft deep, or a slip float at 10-15 ft.",
+      "troll_speed_kt": null,
+      "source": 6
+    },
+    {
+      "name": "Bucktailing",
+      "beginner": false,
+      "text": "Troll an unweighted fly fast so it skips in the wake. Peaks mid-summer on the outer Strait near Neah Bay. A BC source puts speed at 4-5 kt, sometimes double.",
+      "troll_speed_kt": [
+        4.0,
+        5.0
+      ],
+      "source": 12
+    },
+    {
+      "name": "Fly fishing",
+      "beginner": false,
+      "text": "Coho are the main saltwater fly target. Cast 2-5 in baitfish streamers to feeding fish near tide rips with a 6-8 weight rod.",
+      "troll_speed_kt": null,
+      "source": 1
+    }
+  ],
+  "gear": [
+    {
+      "item": "Flasher + hoochie",
+      "text": "Hoochie with a herring strip, 26-30 in leader behind an 11 in dodger. A go-to color is magnum green splatter glow.",
+      "source": 2
+    },
+    {
+      "item": "Leader lengths",
+      "text": "WDFW leader guide: about 22-30 in behind an 8 in flasher with a hoochie, 26-40 in behind an 11 in flasher.",
+      "source": 1
+    },
+    {
+      "item": "Flasher + spoon",
+      "text": "11 in flasher with a coho spoon on a 30-40 in leader. Skip herring on the spoon; it kills the action.",
+      "source": 3
+    },
+    {
+      "item": "Coho spoons and flies",
+      "text": "Coho Killer spoons (glow green or chartreuse), Grand Slam green bucktails and coho flies all produce. Squids and flies run on 20-32 in leaders.",
+      "source": 7
+    },
+    {
+      "item": "Leader strength",
+      "text": "Use a lighter leader for coho than for Chinook, in the 10-20 lb range.",
+      "source": 1
+    },
+    {
+      "item": "Buzz Bomb / casting jigs",
+      "text": "Buzz Bombs are the most common shore lure. Small spoons and 1 oz darts that look like baitfish also work.",
+      "source": 9
+    },
+    {
+      "item": "Rotator jig",
+      "text": "Rotator jigs with pink trailers work on a steady retrieve; Buzz Bombs need a rise-and-fall motion.",
+      "source": 17
+    },
+    {
+      "item": "Beach rod and reel",
+      "text": "8.5-10 ft medium-heavy spinning rod rated 1/2-3 oz, a 200-300 size reel, and 20 lb mono.",
+      "source": 6
+    },
+    {
+      "item": "Trolling rod",
+      "text": "Use a long, limber rod. Hooks must be barbless, so a soft rod helps keep fish on.",
+      "source": 4
+    },
+    {
+      "item": "Barbless hooks + pliers",
+      "text": "Puget Sound is barbless. Bring pliers.",
+      "source": 15
+    }
+  ],
+  "tide_current": [
+    {
+      "text": "Find tide or current rips. They gather baitfish, and coho follow.",
+      "source": 1
+    },
+    {
+      "text": "Coho gather wherever surface currents meet in a tide rip. Strong currents over banks like Possession Bar and Jeff Head bunch up herring.",
+      "source": 3
+    },
+    {
+      "text": "Best boat windows are just before and after a high or low tide. Coho also bite through midday.",
+      "source": 2
+    },
+    {
+      "text": "One Edmonds-area report favored the last two hours of the incoming tide through high slack.",
+      "source": 7
+    },
+    {
+      "text": "From the beach, fish about two hours before to two hours after high tide.",
+      "source": 15
+    },
+    {
+      "text": "Watch for diving birds over bait, jumping fish, and other anglers hooking up.",
+      "source": 7
+    },
+    {
+      "text": "Fishing for coho on the Narrows shoreline works best just before the tide change through high tide.",
+      "source": 5
+    },
+    {
+      "text": "In the ocean, fish trash lines and current edges where plankton, bait and coho collect.",
+      "source": 18
+    }
+  ],
+  "id_tips": [
+    {
+      "text": "Coho: black spots on the back and only on the UPPER lobe of the tail. White mouth with a white gum line.",
+      "source": 8
+    },
+    {
+      "text": "Chinook: black mouth and BLACK gum line, with spots on both tail lobes.",
+      "source": 8
+    },
+    {
+      "text": "Pink: large oval black blotches on both tail lobes and very small scales.",
+      "source": 8
+    },
+    {
+      "text": "Chum and sockeye: no big spots on the back or tail. Chum show faint vertical bars; sockeye have gold eyes and almost no teeth.",
+      "source": 8
+    },
+    {
+      "text": "Quick check: coho have large eyes and white gums; Chinook have black gums and spotted tails.",
+      "source": 11
+    },
+    {
+      "text": "Coho in Puget Sound usually run 6-12 lb, up to 31 lb.",
+      "source": 19
+    }
+  ],
+  "pro_tips": [
+    {
+      "text": "Check your gear every 20-30 minutes, and add herring strips to hoochies and flies.",
+      "source": 2
+    },
+    {
+      "text": "When you mark fish, circle back. Coho often travel in groups of 4-6 that follow the gear.",
+      "source": 2
+    },
+    {
+      "text": "Don't slow down while fighting a fish. Slack line lets a barbless hook fall out.",
+      "source": 2
+    },
+    {
+      "text": "Coho are curious about propwash, so run the bait closest to the turbulence.",
+      "source": 3
+    },
+    {
+      "text": "Fish away from boat crowds, over fish that aren't seeing lures all day.",
+      "source": 2
+    },
+    {
+      "text": "Angler consensus: most troll about 2.5-3.5 mph, speed up for silvers, and go deeper on bright sunny days.",
+      "source": 14
+    },
+    {
+      "text": "Bonk and bleed your coho right away, then put it on ice for better meat.",
+      "source": 11
+    },
+    {
+      "text": "Talk with anglers at the launch and learn techniques, not just spots.",
+      "source": 10
+    }
+  ],
+  "rules_links": [
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rules (in-season changes)",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    },
+    {
+      "label": "WDFW salmon fishing in marine areas",
+      "url": "https://wdfw.wa.gov/node/22027"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW: Salmon fishing in marine areas",
+      "url": "https://wdfw.wa.gov/node/22027",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Northwest Fishing Reports: Ten Rules of Coho Trolling (Mike Carey, 2018)",
+      "url": "https://www.northwestfishingreports.com/Articles/Details/820",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Riptide Fish: Puget Sound coho salmon guide to fishing success",
+      "url": "https://riptidefish.com/puget-sound-coho-salmon-guide-to-fishing-success/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Mack's Lure: Trolling tips for saltwater coho salmon",
+      "url": "https://mackslure.com/blogs/mack-attack/trolling-tips-for-saltwater-coho-salmon",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Northwest Fishing Reports: Saltwater Coho (Jason Brooks, 2021)",
+      "url": "https://northwestfishingreports.com/Articles/Details/1070",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "Northwest Fishing Reports: South Whidbey Island Beach Salmon (Mike Carey, 2019)",
+      "url": "https://www.northwestfishingreports.com/Articles/Details/889",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "HeraldNet: Silvers are tough and completely unpredictable (Wayne Kruse, 2014)",
+      "url": "https://www.heraldnet.com/sports/salmon-fishing-silvers-are-tough-and-completely-unpredictable/",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "WA fishing regulations (eRegulations): Salmon identification",
+      "url": "https://www.eregulations.com/washington/fishing/salmon-identification",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "Peninsula Daily News: Shore casting spots for hatchery coho (Michael Carman, 2024)",
+      "url": "https://www.peninsuladailynews.com/sports/outdoors-shore-casting-spots-for-hatchery-coho/",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "Northwest Fishing Reports: Puget Sound Coho education (Mike Carey, 2021)",
+      "url": "https://northwestfishingreports.com/Articles/Details/1085",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 11,
+      "title": "Northwest Fishing Reports: Puget Sound Resident Coho (Hannah Pennebaker, 2020)",
+      "url": "https://northwestfishingreports.com/Articles/Details/966",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 12,
+      "title": "Island Fisherman: Bucktailing for coho, a Vancouver Island tradition",
+      "url": "https://islandfishermanmagazine.com/bucktailing-for-coho-a-vancouver-island-tradition/",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 13,
+      "title": "Peninsula Daily News: Sekiu's reputation for coho is well deserved (Michael Carman, 2015)",
+      "url": "https://www.peninsuladailynews.com/sports/outdoors-sekius-reputation-for-coho-is-well-deserved",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 14,
+      "title": "Northwest Fishing Reports forum: Coho / Chinook how you fish for it",
+      "url": "https://cdn.northwestfishingreports.com/Forum/viewtopic.php?p=222083",
+      "kind": "forum",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 15,
+      "title": "Riptide Fish: Puget Sound beaches, salmon fishing from shore",
+      "url": "https://riptidefish.com/puget-sounds-beaches-salmon-fishing-from-shore/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 16,
+      "title": "HeraldNet: Edmonds pier fishing, boats and motors not required (Wayne Kruse, 2012)",
+      "url": "https://www.heraldnet.com/sports/edmonds-pier-fishing-boats-motors-not-required",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 17,
+      "title": "Peninsula Daily News: Coho moving east along Strait of Juan de Fuca (Michael Carman, 2014)",
+      "url": "https://www.peninsuladailynews.com/sports/outdoors-coho-moving-east-along-strait-of-juan-de-fuca-2",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 18,
+      "title": "ODFW: 10 tips for targeting ocean coho",
+      "url": "https://myodfw.com/articles/10-tips-targeting-ocean-coho",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 19,
+      "title": "WDFW: Coho salmon species page",
+      "url": "https://wdfw.wa.gov/fishing/salmon/coho.html/",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+ "id": "snoqualmie-river",
+ "name": "Snoqualmie River",
+ "type": "river",
+ "region": "Central Puget Sound",
+ "enters": "Joins the Skykomish to form the Snohomish River → Possession Sound (Marine Area 8-2)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chinook",
+  "pink",
+  "coho",
+  "chum",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "snoqualmie-river-chinook",
+   "species": "chinook",
+   "name": "Kings",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Orvis says kings enter the river in early September. WDFW said Snohomish basin kings were near the end of spawning by late October 2024.",
+   "sources": [
+    {
+     "title": "Orvis fishing report: Snoqualmie River",
+     "url": "https://fishingreports.orvis.com/west/washington/snoqualmie-river",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW rule: Snohomish, Skykomish and Wallace rivers open salmon seasons Nov. 1 (2024)",
+     "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/snohomish-skykomish-and-wallace-rivers-open-salmon-seasons-nov-1-2024-10",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "snoqualmie-river-pink",
+   "species": "pink",
+   "name": "Pinks (odd years)",
+   "months": [
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": true,
+   "text": "Odd years only (Orvis). King County names pinks at Chinook Bend and Tolt-MacDonald Park. Months follow the Puget Sound pattern: in by August, spent by late October.",
+   "sources": [
+    {
+     "title": "Orvis fishing report: Snoqualmie River",
+     "url": "https://fishingreports.orvis.com/west/washington/snoqualmie-river",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "King County: Spawning salmon viewing locations",
+     "url": "https://kingcounty.gov/services/environment/animals-and-plants/salmon-and-trout/salmon-viewing.aspx",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Sportsman's Warehouse / PacWest Outdoors: Odds of catching pink salmon",
+     "url": "https://news.sportsmans.com/how-to/pacwest-outdoors-odds-catching-pink-salmon",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "snoqualmie-river-coho",
+   "species": "coho",
+   "name": "Coho",
+   "months": [
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Orvis names October. WDFW opened a late October–early November 2022 coho fishery up to Snoqualmie Falls when returns beat expectations.",
+   "sources": [
+    {
+     "title": "Orvis fishing report: Snoqualmie River",
+     "url": "https://fishingreports.orvis.com/west/washington/snoqualmie-river",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW news: Snohomish, Skykomish, Snoqualmie rivers to open for coho fishing (Oct 2022)",
+     "url": "https://wdfw.wa.gov/newsroom/news-release/snohomish-skykomish-snoqualmie-rivers-open-coho-fishing",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "snoqualmie-river-chum",
+   "species": "chum",
+   "name": "Chum",
+   "months": [
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Orvis names November for chum. WDFW's Nov. 15, 2002 release had fall chum flooding into Snohomish-system streams in mid-November.",
+   "sources": [
+    {
+     "title": "Orvis fishing report: Snoqualmie River",
+     "url": "https://fishingreports.orvis.com/west/washington/snoqualmie-river",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW news release (Nov 2002): Three million Puget Sound fall chum",
+     "url": "https://wdfw.wa.gov/newsroom/news-release/three-million-puget-sound-fall-chum-might-be-largest-return-nearly-century",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "snoqualmie-river-steelhead-winter",
+   "species": "steelhead",
+   "name": "Winter steelhead (Tokul Creek)",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). Orvis says winter fish enter in November; December and January were the best months in 2006–07. Anglers used to start around Thanksgiving for early hatchery fish at Tokul Creek, but WDFW ended that early program in 2024, so expect fewer early fish.",
+   "sources": [
+    {
+     "title": "Orvis fishing report: Snoqualmie River",
+     "url": "https://fishingreports.orvis.com/west/washington/snoqualmie-river",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "HeraldNet: Steelhead seem to be on schedule (Nov 2007)",
+     "url": "https://www.heraldnet.com/sports/steelhead-seem-to-be-on-schedule",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Sportsman: With no need for broodstock, Tokul opens early for steelhead (Nov 2024)",
+     "url": "https://nwsportsmanmag.com/with-no-need-for-broodstock-tokul-opens-early-for-steelhead/",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

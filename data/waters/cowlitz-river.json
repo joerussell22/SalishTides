@@ -1,0 +1,257 @@
+{
+ "id": "cowlitz-river",
+ "name": "Cowlitz River",
+ "type": "river",
+ "region": "Lower Columbia",
+ "enters": "Columbia River at Longview/Kelso",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chinook",
+  "steelhead",
+  "coho"
+ ],
+ "runs": [
+  {
+   "id": "cowlitz-river-spring-chinook",
+   "species": "chinook",
+   "name": "Spring kings",
+   "months": [
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Spring kings start in mid-March and peak in April; guides fish them April–May. Washington's lower-river springers mostly pass the lower Columbia in March and April.",
+   "sources": [
+    {
+     "title": "Perfect Fly: Cowlitz River",
+     "url": "https://perfectflystore.com/?p=5610",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Washington State Fishing Guides: Cowlitz River",
+     "url": "https://cindy-scillo-h25b.squarespace.com/washington-rivers/cowlitz-river",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "ODFW/WDFW: 2026 Joint Staff Report - spring Chinook, summer Chinook, sockeye, steelhead",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR_WA%20Spring%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "cowlitz-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead",
+   "months": [
+    {
+     "m": 5,
+     "s": 1
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Summer steelhead start in late May; most arrive by mid-June and stay into October.",
+   "sources": [
+    {
+     "title": "Perfect Fly: Cowlitz River",
+     "url": "https://perfectflystore.com/?p=5610",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Washington State Fishing Guides: Cowlitz River",
+     "url": "https://cindy-scillo-h25b.squarespace.com/washington-rivers/cowlitz-river",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "ODFW/WDFW: 2026 Joint Staff Report - spring Chinook, summer Chinook, sockeye, steelhead",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR_WA%20Spring%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "cowlitz-river-fall-chinook",
+   "species": "chinook",
+   "name": "Fall kings",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Fall kings enter the Cowlitz from early September to late November. Guides fish fall salmon September–November.",
+   "sources": [
+    {
+     "title": "Lower Columbia Fish Recovery Board subbasin plan: Lower Cowlitz (Vol. II Ch. 8)",
+     "url": "https://www.nwcouncil.org/sites/default/files/Vol._II_Ch.8_Cowlitz__Lower_Cowlitz.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Washington State Fishing Guides: Cowlitz River",
+     "url": "https://cindy-scillo-h25b.squarespace.com/washington-rivers/cowlitz-river",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "cowlitz-river-coho",
+   "species": "coho",
+   "name": "Coho",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Coho enter from August to January: early fish mid-August–September, late fish late September–October. Fishing reports run into November and January.",
+   "sources": [
+    {
+     "title": "Lower Columbia Fish Recovery Board subbasin plan: Lower Cowlitz (Vol. II Ch. 8)",
+     "url": "https://www.nwcouncil.org/sites/default/files/Vol._II_Ch.8_Cowlitz__Lower_Cowlitz.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Perfect Fly: Cowlitz River",
+     "url": "https://perfectflystore.com/?p=5610",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "The Columbian: Last call for coho as late fall run peaks (Nov 2017)",
+     "url": "https://columbian.com/news/2017/nov/15/last-call-for-coho-as-late-fall-run-peaks",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "cowlitz-river-winter-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead",
+   "months": [
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Winter steelhead run December through April. The first fish show in late November; hatchery fish arrive late December–January, and guides fish February–April for late fish.",
+   "sources": [
+    {
+     "title": "Lower Columbia Fish Recovery Board subbasin plan: Lower Cowlitz (Vol. II Ch. 8)",
+     "url": "https://www.nwcouncil.org/sites/default/files/Vol._II_Ch.8_Cowlitz__Lower_Cowlitz.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Perfect Fly: Cowlitz River",
+     "url": "https://perfectflystore.com/?p=5610",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Washington State Fishing Guides: Cowlitz River",
+     "url": "https://cindy-scillo-h25b.squarespace.com/washington-rivers/cowlitz-river",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

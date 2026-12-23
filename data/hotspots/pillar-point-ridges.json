@@ -1,0 +1,1011 @@
+{
+  "spot_id": "pillar-point-ridges",
+  "name": "Pillar Point ridges",
+  "local_aliases": [
+    "Pillar Point",
+    "Pillar",
+    "Clallam Bay ridges",
+    "Twin Rivers"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "5",
+  "marine_area_source": "WDFW Marine_Areas/MapServer/3 point-in-polygon (full-resolution geometry), 2026-12-23",
+  "border_alert": null,
+  "country": "US",
+  "us_canada_line_nm": 5.84,
+  "jurisdiction": "US",
+  "lat": 48.215025,
+  "lon": -124.089891,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "ENC sounding 211 ft about 0.6 nm east-northeast of the charted 'Pillar Point' land feature (US3WA1EE).",
+    "uncertainty_nm": 1.0
+  },
+  "footprint": {
+    "type": "MultiPolygon",
+    "coordinates": [
+      [
+        [
+          [
+            -124.133946,
+            48.23011
+          ],
+          [
+            -124.132969,
+            48.229689
+          ],
+          [
+            -124.131763,
+            48.229521
+          ],
+          [
+            -124.131127,
+            48.229203
+          ],
+          [
+            -124.130262,
+            48.229068
+          ],
+          [
+            -124.129526,
+            48.229159
+          ],
+          [
+            -124.12913,
+            48.229083
+          ],
+          [
+            -124.128471,
+            48.22852
+          ],
+          [
+            -124.1283,
+            48.228079
+          ],
+          [
+            -124.126942,
+            48.227384
+          ],
+          [
+            -124.125791,
+            48.226593
+          ],
+          [
+            -124.122104,
+            48.226258
+          ],
+          [
+            -124.118633,
+            48.225333
+          ],
+          [
+            -124.116158,
+            48.224455
+          ],
+          [
+            -124.112262,
+            48.223629
+          ],
+          [
+            -124.10897,
+            48.22314
+          ],
+          [
+            -124.107481,
+            48.222706
+          ],
+          [
+            -124.10511,
+            48.221683
+          ],
+          [
+            -124.100445,
+            48.220072
+          ],
+          [
+            -124.09892,
+            48.220051
+          ],
+          [
+            -124.098444,
+            48.219742
+          ],
+          [
+            -124.097613,
+            48.21866
+          ],
+          [
+            -124.094445,
+            48.217505
+          ],
+          [
+            -124.092955,
+            48.216701
+          ],
+          [
+            -124.092275,
+            48.215831
+          ],
+          [
+            -124.089432,
+            48.213771
+          ],
+          [
+            -124.086282,
+            48.212505
+          ],
+          [
+            -124.081055,
+            48.210722
+          ],
+          [
+            -124.08031,
+            48.210186
+          ],
+          [
+            -124.078864,
+            48.209868
+          ],
+          [
+            -124.077386,
+            48.20935
+          ],
+          [
+            -124.07671,
+            48.209319
+          ],
+          [
+            -124.075216,
+            48.208579
+          ],
+          [
+            -124.073265,
+            48.207949
+          ],
+          [
+            -124.072817,
+            48.207917
+          ],
+          [
+            -124.071633,
+            48.207173
+          ],
+          [
+            -124.069572,
+            48.206472
+          ],
+          [
+            -124.062963,
+            48.204446
+          ],
+          [
+            -124.059932,
+            48.203683
+          ],
+          [
+            -124.057971,
+            48.203376
+          ],
+          [
+            -124.057333,
+            48.202987
+          ],
+          [
+            -124.052857,
+            48.201904
+          ],
+          [
+            -124.051906,
+            48.201633
+          ],
+          [
+            -124.05116,
+            48.201244
+          ],
+          [
+            -124.049809,
+            48.201006
+          ],
+          [
+            -124.049104,
+            48.200687
+          ],
+          [
+            -124.047051,
+            48.200346
+          ],
+          [
+            -124.045172,
+            48.200304
+          ],
+          [
+            -124.043574,
+            48.2027
+          ],
+          [
+            -124.042343,
+            48.20501
+          ],
+          [
+            -124.041368,
+            48.207375
+          ],
+          [
+            -124.040879,
+            48.209107
+          ],
+          [
+            -124.041636,
+            48.209317
+          ],
+          [
+            -124.042499,
+            48.209381
+          ],
+          [
+            -124.043732,
+            48.209314
+          ],
+          [
+            -124.044981,
+            48.209646
+          ],
+          [
+            -124.046109,
+            48.209725
+          ],
+          [
+            -124.047146,
+            48.210202
+          ],
+          [
+            -124.048922,
+            48.210347
+          ],
+          [
+            -124.05052,
+            48.210925
+          ],
+          [
+            -124.05235,
+            48.211882
+          ],
+          [
+            -124.053,
+            48.212092
+          ],
+          [
+            -124.05419,
+            48.212369
+          ],
+          [
+            -124.055426,
+            48.212447
+          ],
+          [
+            -124.057001,
+            48.212919
+          ],
+          [
+            -124.058122,
+            48.213097
+          ],
+          [
+            -124.061982,
+            48.214241
+          ],
+          [
+            -124.06358,
+            48.214167
+          ],
+          [
+            -124.064126,
+            48.214425
+          ],
+          [
+            -124.064363,
+            48.214723
+          ],
+          [
+            -124.065556,
+            48.215215
+          ],
+          [
+            -124.066245,
+            48.215325
+          ],
+          [
+            -124.066643,
+            48.215637
+          ],
+          [
+            -124.067076,
+            48.215777
+          ],
+          [
+            -124.067503,
+            48.215773
+          ],
+          [
+            -124.067546,
+            48.215527
+          ],
+          [
+            -124.067859,
+            48.215329
+          ],
+          [
+            -124.068817,
+            48.21544
+          ],
+          [
+            -124.069986,
+            48.215894
+          ],
+          [
+            -124.07098,
+            48.216062
+          ],
+          [
+            -124.072263,
+            48.216592
+          ],
+          [
+            -124.074013,
+            48.216897
+          ],
+          [
+            -124.074538,
+            48.217219
+          ],
+          [
+            -124.075211,
+            48.217323
+          ],
+          [
+            -124.077355,
+            48.218056
+          ],
+          [
+            -124.078139,
+            48.218087
+          ],
+          [
+            -124.078655,
+            48.218404
+          ],
+          [
+            -124.080082,
+            48.218762
+          ],
+          [
+            -124.080503,
+            48.219179
+          ],
+          [
+            -124.08247,
+            48.219553
+          ],
+          [
+            -124.083975,
+            48.220441
+          ],
+          [
+            -124.085307,
+            48.220439
+          ],
+          [
+            -124.086138,
+            48.220853
+          ],
+          [
+            -124.087132,
+            48.221021
+          ],
+          [
+            -124.087481,
+            48.221288
+          ],
+          [
+            -124.087565,
+            48.222064
+          ],
+          [
+            -124.088075,
+            48.222365
+          ],
+          [
+            -124.088122,
+            48.222921
+          ],
+          [
+            -124.08876,
+            48.222882
+          ],
+          [
+            -124.089417,
+            48.223125
+          ],
+          [
+            -124.089866,
+            48.223157
+          ],
+          [
+            -124.090287,
+            48.223515
+          ],
+          [
+            -124.09023,
+            48.223721
+          ],
+          [
+            -124.089915,
+            48.223898
+          ],
+          [
+            -124.088927,
+            48.224033
+          ],
+          [
+            -124.088459,
+            48.223785
+          ],
+          [
+            -124.087926,
+            48.22389
+          ],
+          [
+            -124.087409,
+            48.223721
+          ],
+          [
+            -124.087284,
+            48.22401
+          ],
+          [
+            -124.088051,
+            48.224721
+          ],
+          [
+            -124.089021,
+            48.224642
+          ],
+          [
+            -124.089501,
+            48.224725
+          ],
+          [
+            -124.089904,
+            48.224887
+          ],
+          [
+            -124.090216,
+            48.225205
+          ],
+          [
+            -124.090805,
+            48.225057
+          ],
+          [
+            -124.091113,
+            48.225094
+          ],
+          [
+            -124.091379,
+            48.225305
+          ],
+          [
+            -124.091412,
+            48.225697
+          ],
+          [
+            -124.091732,
+            48.225694
+          ],
+          [
+            -124.092117,
+            48.225303
+          ],
+          [
+            -124.092863,
+            48.225187
+          ],
+          [
+            -124.093249,
+            48.225492
+          ],
+          [
+            -124.093034,
+            48.22597
+          ],
+          [
+            -124.093355,
+            48.226039
+          ],
+          [
+            -124.093861,
+            48.225797
+          ],
+          [
+            -124.095933,
+            48.225726
+          ],
+          [
+            -124.096038,
+            48.225286
+          ],
+          [
+            -124.096538,
+            48.225149
+          ],
+          [
+            -124.097442,
+            48.22528
+          ],
+          [
+            -124.097771,
+            48.225853
+          ],
+          [
+            -124.098096,
+            48.225993
+          ],
+          [
+            -124.09852,
+            48.225846
+          ],
+          [
+            -124.098687,
+            48.225508
+          ],
+          [
+            -124.09909,
+            48.225409
+          ],
+          [
+            -124.101005,
+            48.226038
+          ],
+          [
+            -124.103925,
+            48.226585
+          ],
+          [
+            -124.106002,
+            48.22682
+          ],
+          [
+            -124.11391,
+            48.229042
+          ],
+          [
+            -124.11444,
+            48.229579
+          ],
+          [
+            -124.115892,
+            48.229726
+          ],
+          [
+            -124.116859,
+            48.230031
+          ],
+          [
+            -124.117364,
+            48.230342
+          ],
+          [
+            -124.118409,
+            48.230498
+          ],
+          [
+            -124.118885,
+            48.230903
+          ],
+          [
+            -124.120096,
+            48.231191
+          ],
+          [
+            -124.121822,
+            48.23217
+          ],
+          [
+            -124.12269,
+            48.23245
+          ],
+          [
+            -124.12302,
+            48.232734
+          ],
+          [
+            -124.124122,
+            48.232973
+          ],
+          [
+            -124.125079,
+            48.233362
+          ],
+          [
+            -124.125789,
+            48.233436
+          ],
+          [
+            -124.126249,
+            48.233692
+          ],
+          [
+            -124.126496,
+            48.234068
+          ],
+          [
+            -124.126815,
+            48.234065
+          ],
+          [
+            -124.126949,
+            48.233825
+          ],
+          [
+            -124.127236,
+            48.23371
+          ],
+          [
+            -124.127797,
+            48.233706
+          ],
+          [
+            -124.128451,
+            48.233866
+          ],
+          [
+            -124.129421,
+            48.234759
+          ],
+          [
+            -124.129853,
+            48.234899
+          ],
+          [
+            -124.132404,
+            48.232441
+          ],
+          [
+            -124.133947,
+            48.230628
+          ],
+          [
+            -124.133946,
+            48.23011
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            -124.073094,
+            48.24221
+          ],
+          [
+            -124.072901,
+            48.242069
+          ],
+          [
+            -124.071842,
+            48.241817
+          ],
+          [
+            -124.071696,
+            48.241544
+          ],
+          [
+            -124.071907,
+            48.240998
+          ],
+          [
+            -124.071147,
+            48.240646
+          ],
+          [
+            -124.067644,
+            48.239915
+          ],
+          [
+            -124.066156,
+            48.238965
+          ],
+          [
+            -124.063911,
+            48.238732
+          ],
+          [
+            -124.062243,
+            48.237417
+          ],
+          [
+            -124.059359,
+            48.2358
+          ],
+          [
+            -124.057659,
+            48.234509
+          ],
+          [
+            -124.048867,
+            48.232325
+          ],
+          [
+            -124.046698,
+            48.230579
+          ],
+          [
+            -124.045471,
+            48.230158
+          ],
+          [
+            -124.047481,
+            48.232554
+          ],
+          [
+            -124.050256,
+            48.235247
+          ],
+          [
+            -124.053409,
+            48.237743
+          ],
+          [
+            -124.05662,
+            48.239842
+          ],
+          [
+            -124.059774,
+            48.240477
+          ],
+          [
+            -124.061027,
+            48.240953
+          ],
+          [
+            -124.064707,
+            48.24093
+          ],
+          [
+            -124.066316,
+            48.241407
+          ],
+          [
+            -124.069247,
+            48.241632
+          ],
+          [
+            -124.069994,
+            48.242093
+          ],
+          [
+            -124.071207,
+            48.242227
+          ],
+          [
+            -124.073094,
+            48.24221
+          ]
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW, SalishTides build): water 200-400 ft, in the area the sources describe: the ridges within 2 nm of Pillar Point (WDFW also names Kydaka Point and Clallam Bay); cut to water with the NOAA ENC shoreline. BlueTopo depths inside: about 209-396 ft (5th-95th percentile).",
+  "approx_radius_nm": 2.0,
+  "structure_type": "ridge",
+  "summary": "Sloping underwater ridges in 200-400 ft off Kydaka Point, Clallam Bay and Pillar Point: among the most popular halibut areas in Marine Area 5.",
+  "summary_src": [
+    1
+  ],
+  "prime_depth_band_ft_mllw": [
+    200,
+    400
+  ],
+  "depth_source": "Band from WDFW (200-400 ft). Checked on NOAA ENC: 32 NOAA ENC soundings in the ground area: 1-510 ft (median 384 ft, middle half 210-462 ft, MLLW).",
+  "bottom_composition": "rock and sand, some shells, gravel, mud",
+  "bottom_source": "NOAA ENC SBDARE (rock x17, sand x7, mixed)",
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": {
+    "text": "Strong currents are common here; deep water needs a soft tide to keep bait on the bottom.",
+    "src": [
+      1,
+      2
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [
+    "hoko-flats"
+  ],
+  "species_calendar": [
+    {
+      "species": "halibut",
+      "months": [
+        5
+      ],
+      "run": null,
+      "note": "Short spring season; WDFW sets the open days every year (recent openers fell in April-May). Check WDFW.",
+      "src": [
+        3
+      ]
+    }
+  ],
+  "rigs": [
+    "halibut-spreader-bar"
+  ],
+  "rig_notes": {
+    "text": "WDFW: halibut are fished here with jigs or weighted baits.",
+    "src": [
+      1
+    ]
+  },
+  "rules_note": {
+    "text": "Halibut days and limits change every year, so check WDFW. In Marine Area 5, WAC 220-314-030 allows lingcod and Pacific cod seaward of 120 ft on halibut days, but WDFW's 2024 update allowed only Pacific cod and sablefish deeper than 120 ft and no lingcod in Areas 5-10 that year. Barbless hooks are required in Areas 5-13. Check current rules.",
+    "src": [
+      4,
+      5,
+      6
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut"
+    },
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    }
+  ],
+  "vessel_class": "offshore",
+  "tips": [],
+  "chop_trigger": {
+    "text": "Coast Pilot: the Pillar Point anchorage shelters from west swell but not from the brisk east and northeast winds common in winter.",
+    "src": [
+      7
+    ]
+  },
+  "verification_status": "cited_local_guide",
+  "verification_notes": "WDFW describes the ridges but gives no coordinates; the point is a chart depth inside the band off Pillar Point. Launch: Pillar Point County Park (WDFW names a small launch at Pillar Point).",
+  "nearest_current_station": {
+    "id": "PUG1641",
+    "name": "Pillar Point, 6 mi. NNE of",
+    "distance_nm": 5.5
+  },
+  "nearest_launches": [
+    {
+      "name": "Pillar Point County Park",
+      "nm": 1.1,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Clallam Bay Marina",
+      "nm": 8.2,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Sekiu (WDFW water access site)",
+      "nm": 8.9,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WDFW Water Access Sites"
+    }
+  ],
+  "extra_launches": [
+    {
+      "name": "Pillar Point County Park",
+      "lat": 48.198501,
+      "lon": -124.099699,
+      "note": "Official launch-site point; 1.1 nm straight line from this spot.",
+      "src": [
+        8
+      ]
+    },
+    {
+      "name": "Clallam Bay Marina",
+      "lat": 48.257734,
+      "lon": -124.284516,
+      "note": "Official launch-site point; 8.2 nm straight line from this spot.",
+      "src": [
+        8
+      ]
+    },
+    {
+      "name": "Sekiu (WDFW water access site)",
+      "lat": 48.265783,
+      "lon": -124.298906,
+      "note": "Official launch-site point; 8.9 nm straight line from this spot.",
+      "src": [
+        9
+      ]
+    }
+  ],
+  "hazards": [
+    {
+      "text": "Swell from the west and northwest, especially in winter and spring.",
+      "src": [
+        1
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW Marine Area 5 - Sekiu and Pillar Point",
+      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10005",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Halibut anglers benefit from early opener (Everett Herald, Wayne Kruse, Apr 2006; Gary Krein, All Star Charters)",
+      "url": "https://www.heraldnet.com/sports/halibut-anglers-benefit-from-early-opener",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Halibut season opens Thursday (Peninsula Daily News, Michael Carman, May 1 2019)",
+      "url": "https://peninsuladailynews.com/sports/outdoors-halibut-season-opens-thursday",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "WAC 220-314-030 Halibut seasons, daily and possession limits (WSR 21-16-069)",
+      "url": "https://lawfilesext.leg.wa.gov/Law/WACArchive/2024/htm/WAC%20220%20-314%20%20CHAPTER/WAC%20220%20-314%20-030.htm",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "WDFW emergency rule: 2024 sport fishing halibut season update",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/2024-sport-fishing-halibut-season-update-2024-07",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "U.S. Coast Pilot 10, Chapter 7: Strait of Juan de Fuca, San Juans (20 Dec 2026 edition)",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C07_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "WA Ecology Coastal Atlas: Public Beach Access Points 2026 (boat launch sites)",
+      "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "WDFW Water Access Sites (boat ramps)",
+      "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23",
+  "footprint_method": "bathymetry",
+  "footprint_area_km2": 6.44,
+  "footprint_depth_ft": [
+    209,
+    396
+  ]
+}

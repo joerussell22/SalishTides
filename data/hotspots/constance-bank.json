@@ -1,0 +1,937 @@
+{
+  "spot_id": "constance-bank",
+  "name": "Constance Bank (Canada, off Victoria)",
+  "local_aliases": [
+    "Constance Bank",
+    "Constance"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": null,
+  "marine_area_source": "Outside every WDFW Recreational Marine Fishing Area polygon (checked 2026-12-23): Canadian water, no WDFW marine area.",
+  "border_alert": null,
+  "country": "CA",
+  "us_canada_line_nm": 4.71,
+  "jurisdiction": "CA",
+  "border_rules_ref": "see site/data/border.json",
+  "lat": 48.3424,
+  "lon": -123.3596,
+  "dfo_area": null,
+  "coord_source": {
+    "method": "noaa_enc_feature",
+    "detail": "'Constance Bank' label point in NOAA ENC US3WA1EF (taken from Canadian chart CA471223).",
+    "uncertainty_nm": 1.0
+  },
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -123.381527,
+          48.353452
+        ],
+        [
+          -123.382902,
+          48.352128
+        ],
+        [
+          -123.38422,
+          48.350559
+        ],
+        [
+          -123.3853,
+          48.348911
+        ],
+        [
+          -123.386134,
+          48.3472
+        ],
+        [
+          -123.386711,
+          48.345443
+        ],
+        [
+          -123.387028,
+          48.343657
+        ],
+        [
+          -123.38708,
+          48.341859
+        ],
+        [
+          -123.386868,
+          48.340066
+        ],
+        [
+          -123.386393,
+          48.338295
+        ],
+        [
+          -123.38566,
+          48.336564
+        ],
+        [
+          -123.384676,
+          48.33489
+        ],
+        [
+          -123.383451,
+          48.333287
+        ],
+        [
+          -123.381996,
+          48.331773
+        ],
+        [
+          -123.380326,
+          48.33036
+        ],
+        [
+          -123.378456,
+          48.329064
+        ],
+        [
+          -123.376405,
+          48.327896
+        ],
+        [
+          -123.374192,
+          48.326868
+        ],
+        [
+          -123.371839,
+          48.325989
+        ],
+        [
+          -123.369368,
+          48.325268
+        ],
+        [
+          -123.366802,
+          48.324713
+        ],
+        [
+          -123.364168,
+          48.324327
+        ],
+        [
+          -123.36149,
+          48.324116
+        ],
+        [
+          -123.358793,
+          48.32408
+        ],
+        [
+          -123.356105,
+          48.324221
+        ],
+        [
+          -123.35345,
+          48.324537
+        ],
+        [
+          -123.350854,
+          48.325025
+        ],
+        [
+          -123.348342,
+          48.32568
+        ],
+        [
+          -123.345939,
+          48.326496
+        ],
+        [
+          -123.343667,
+          48.327465
+        ],
+        [
+          -123.341548,
+          48.328578
+        ],
+        [
+          -123.339603,
+          48.329824
+        ],
+        [
+          -123.33785,
+          48.331192
+        ],
+        [
+          -123.336307,
+          48.332667
+        ],
+        [
+          -123.334988,
+          48.334236
+        ],
+        [
+          -123.333906,
+          48.335883
+        ],
+        [
+          -123.333071,
+          48.337594
+        ],
+        [
+          -123.332492,
+          48.33935
+        ],
+        [
+          -123.332174,
+          48.341136
+        ],
+        [
+          -123.332119,
+          48.342935
+        ],
+        [
+          -123.33233,
+          48.344728
+        ],
+        [
+          -123.332803,
+          48.346498
+        ],
+        [
+          -123.333534,
+          48.34823
+        ],
+        [
+          -123.334517,
+          48.349905
+        ],
+        [
+          -123.335741,
+          48.351508
+        ],
+        [
+          -123.337195,
+          48.353023
+        ],
+        [
+          -123.338864,
+          48.354436
+        ],
+        [
+          -123.340734,
+          48.355733
+        ],
+        [
+          -123.342786,
+          48.356901
+        ],
+        [
+          -123.344999,
+          48.35793
+        ],
+        [
+          -123.347354,
+          48.35881
+        ],
+        [
+          -123.349826,
+          48.359531
+        ],
+        [
+          -123.352393,
+          48.360087
+        ],
+        [
+          -123.355029,
+          48.360473
+        ],
+        [
+          -123.357761,
+          48.360686
+        ],
+        [
+          -123.359918,
+          48.360724
+        ],
+        [
+          -123.361355,
+          48.360312
+        ],
+        [
+          -123.362017,
+          48.360262
+        ],
+        [
+          -123.363218,
+          48.360568
+        ],
+        [
+          -123.364739,
+          48.360402
+        ],
+        [
+          -123.36486,
+          48.359657
+        ],
+        [
+          -123.365138,
+          48.359421
+        ],
+        [
+          -123.365941,
+          48.359356
+        ],
+        [
+          -123.367075,
+          48.359617
+        ],
+        [
+          -123.36811,
+          48.35944
+        ],
+        [
+          -123.369556,
+          48.358878
+        ],
+        [
+          -123.370604,
+          48.358224
+        ],
+        [
+          -123.371744,
+          48.357893
+        ],
+        [
+          -123.372976,
+          48.357361
+        ],
+        [
+          -123.375323,
+          48.356808
+        ],
+        [
+          -123.376933,
+          48.356242
+        ],
+        [
+          -123.377239,
+          48.355965
+        ],
+        [
+          -123.377271,
+          48.355377
+        ],
+        [
+          -123.377566,
+          48.35499
+        ],
+        [
+          -123.379458,
+          48.354544
+        ],
+        [
+          -123.380227,
+          48.35384
+        ],
+        [
+          -123.381527,
+          48.353452
+        ]
+      ],
+      [
+        [
+          -123.373014,
+          48.333123
+        ],
+        [
+          -123.372102,
+          48.333154
+        ],
+        [
+          -123.372347,
+          48.333597
+        ],
+        [
+          -123.372356,
+          48.335382
+        ],
+        [
+          -123.371589,
+          48.336678
+        ],
+        [
+          -123.371814,
+          48.337978
+        ],
+        [
+          -123.371587,
+          48.338976
+        ],
+        [
+          -123.371624,
+          48.340096
+        ],
+        [
+          -123.371025,
+          48.341473
+        ],
+        [
+          -123.371137,
+          48.343186
+        ],
+        [
+          -123.370652,
+          48.344321
+        ],
+        [
+          -123.370771,
+          48.344514
+        ],
+        [
+          -123.371176,
+          48.3447
+        ],
+        [
+          -123.373102,
+          48.344864
+        ],
+        [
+          -123.373372,
+          48.345235
+        ],
+        [
+          -123.373144,
+          48.345475
+        ],
+        [
+          -123.371875,
+          48.346057
+        ],
+        [
+          -123.371551,
+          48.346432
+        ],
+        [
+          -123.371182,
+          48.347333
+        ],
+        [
+          -123.371312,
+          48.348877
+        ],
+        [
+          -123.370604,
+          48.349639
+        ],
+        [
+          -123.369632,
+          48.350219
+        ],
+        [
+          -123.368693,
+          48.351146
+        ],
+        [
+          -123.368137,
+          48.351425
+        ],
+        [
+          -123.367605,
+          48.351567
+        ],
+        [
+          -123.365313,
+          48.351638
+        ],
+        [
+          -123.364918,
+          48.351879
+        ],
+        [
+          -123.364484,
+          48.35252
+        ],
+        [
+          -123.362465,
+          48.353412
+        ],
+        [
+          -123.361035,
+          48.35382
+        ],
+        [
+          -123.359823,
+          48.353978
+        ],
+        [
+          -123.357019,
+          48.354605
+        ],
+        [
+          -123.353892,
+          48.355995
+        ],
+        [
+          -123.349778,
+          48.356665
+        ],
+        [
+          -123.349208,
+          48.356532
+        ],
+        [
+          -123.348142,
+          48.355961
+        ],
+        [
+          -123.34703,
+          48.355996
+        ],
+        [
+          -123.346745,
+          48.355905
+        ],
+        [
+          -123.346585,
+          48.355724
+        ],
+        [
+          -123.346652,
+          48.35545
+        ],
+        [
+          -123.348059,
+          48.354606
+        ],
+        [
+          -123.348739,
+          48.353495
+        ],
+        [
+          -123.348318,
+          48.35286
+        ],
+        [
+          -123.347233,
+          48.352197
+        ],
+        [
+          -123.346718,
+          48.350955
+        ],
+        [
+          -123.347123,
+          48.35033
+        ],
+        [
+          -123.348125,
+          48.349722
+        ],
+        [
+          -123.348163,
+          48.349529
+        ],
+        [
+          -123.347966,
+          48.349284
+        ],
+        [
+          -123.347346,
+          48.348966
+        ],
+        [
+          -123.346096,
+          48.349293
+        ],
+        [
+          -123.345348,
+          48.349053
+        ],
+        [
+          -123.345293,
+          48.348804
+        ],
+        [
+          -123.345459,
+          48.34856
+        ],
+        [
+          -123.346807,
+          48.347955
+        ],
+        [
+          -123.346517,
+          48.34758
+        ],
+        [
+          -123.345474,
+          48.347027
+        ],
+        [
+          -123.345368,
+          48.346686
+        ],
+        [
+          -123.345745,
+          48.346445
+        ],
+        [
+          -123.346266,
+          48.3465
+        ],
+        [
+          -123.34677,
+          48.346391
+        ],
+        [
+          -123.34729,
+          48.346025
+        ],
+        [
+          -123.347355,
+          48.345624
+        ],
+        [
+          -123.347087,
+          48.34468
+        ],
+        [
+          -123.347365,
+          48.344312
+        ],
+        [
+          -123.348175,
+          48.344034
+        ],
+        [
+          -123.348394,
+          48.343819
+        ],
+        [
+          -123.348231,
+          48.343225
+        ],
+        [
+          -123.348334,
+          48.342908
+        ],
+        [
+          -123.350656,
+          48.341139
+        ],
+        [
+          -123.351196,
+          48.340303
+        ],
+        [
+          -123.352408,
+          48.339137
+        ],
+        [
+          -123.35363,
+          48.338352
+        ],
+        [
+          -123.35473,
+          48.337871
+        ],
+        [
+          -123.354615,
+          48.337606
+        ],
+        [
+          -123.353782,
+          48.337298
+        ],
+        [
+          -123.353766,
+          48.336899
+        ],
+        [
+          -123.354728,
+          48.336566
+        ],
+        [
+          -123.355378,
+          48.335591
+        ],
+        [
+          -123.357288,
+          48.335095
+        ],
+        [
+          -123.358168,
+          48.334346
+        ],
+        [
+          -123.35944,
+          48.333744
+        ],
+        [
+          -123.359983,
+          48.333154
+        ],
+        [
+          -123.358396,
+          48.333127
+        ],
+        [
+          -123.358072,
+          48.332881
+        ],
+        [
+          -123.358182,
+          48.332561
+        ],
+        [
+          -123.359906,
+          48.331292
+        ],
+        [
+          -123.361122,
+          48.330825
+        ],
+        [
+          -123.363012,
+          48.33069
+        ],
+        [
+          -123.365671,
+          48.330913
+        ],
+        [
+          -123.366307,
+          48.331061
+        ],
+        [
+          -123.372081,
+          48.330819
+        ],
+        [
+          -123.372433,
+          48.330728
+        ],
+        [
+          -123.372975,
+          48.330072
+        ],
+        [
+          -123.373693,
+          48.329906
+        ],
+        [
+          -123.374029,
+          48.329995
+        ],
+        [
+          -123.374317,
+          48.330254
+        ],
+        [
+          -123.374464,
+          48.331048
+        ],
+        [
+          -123.374159,
+          48.332059
+        ],
+        [
+          -123.373014,
+          48.333123
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "NOAA ENC depth areas (DEPARE) overlapping 100-300 ft (BlueTopo has no data here), in the area the sources describe: the slopes of the charted bank (about 2 miles long), within 1.1 nm of its ENC label point; cut to water with the NOAA ENC shoreline.",
+  "approx_radius_nm": 1.0,
+  "structure_type": "bank",
+  "summary": "A rocky bank about 2 miles long, 6.8 miles east of William Head off Victoria, in Canadian water. Victoria anglers fish its edges for halibut.",
+  "summary_src": [
+    1,
+    2,
+    3
+  ],
+  "prime_depth_band_ft_mllw": [
+    100,
+    300
+  ],
+  "depth_source": "Coast Pilot: general depths 8-13 fathoms on top, inside the 20-fathom curve. A BC writer says it rises from 400 to 100 ft; band = the slopes. NOAA ENC: 21 NOAA ENC soundings in the ground area: 51-341 ft (median 216 ft, middle half 131-305 ft, MLLW).",
+  "bottom_composition": "rock; sand and gravel",
+  "bottom_source": "Coast Pilot 10 (rocky bottom); NOAA ENC SBDARE (rock, sand, sand/gravel)",
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": {
+    "text": "Fish slow water only; a BC writer says currents over 2 knots ruin the fishing. Days when the tides are close in height are best.",
+    "src": [
+      3,
+      2
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [],
+  "species_calendar": [],
+  "rigs": [
+    "halibut-spreader-bar"
+  ],
+  "rig_notes": {
+    "text": "Spreader bar with herring or a cut plug and a heavy ball; Lucky Jig-type squid lures also work.",
+    "src": [
+      3
+    ]
+  },
+  "rules_note": {
+    "text": "Canadian water: no WDFW marine area. DFO sets seasons, limits and closures; this file does not state them. See site/data/border.json for crossing and licence rules.",
+    "src": [
+      4
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "DFO Pacific recreational fishing (Area 19/20)",
+      "url": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/tidal-maree/a-s19-eng.html"
+    }
+  ],
+  "vessel_class": "offshore",
+  "tips": [
+    {
+      "text": "Edges concentrate fish; leading derby halibut have come off this bank.",
+      "src": [
+        2
+      ]
+    }
+  ],
+  "chop_trigger": {
+    "text": "Coast Pilot: tide rips form in the vicinity of the bank.",
+    "src": [
+      1
+    ]
+  },
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Name from the Canadian chart as shown in the NOAA ENC; checked outside all WDFW marine areas. DFO area pages checked do not name Constance Bank, so no DFO subarea is given. Nearest launches listed are US ones only. Current station: far from any station: nearest NOAA current station in data/current_stations.csv is 11.1 nm (20.6 km) away, so its slack times are only a rough guide here.",
+  "nearest_current_station": {
+    "id": "PUG1635",
+    "name": "New Dungeness Light, 2.8 mi. NNW of",
+    "distance_nm": 11.1,
+    "note": "far from any station: nearest NOAA current station in data/current_stations.csv is 11.1 nm (20.6 km) away, so its slack times are only a rough guide here."
+  },
+  "nearest_launches": [
+    {
+      "name": "Ediz Hook Park",
+      "nm": 12.3,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Port Angeles Boat Haven",
+      "nm": 13.5,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "San Juan County Park",
+      "nm": 14.4,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    }
+  ],
+  "extra_launches": [
+    {
+      "name": "Ediz Hook Park",
+      "lat": 48.141529,
+      "lon": -123.426743,
+      "note": "Official launch-site point; 12.3 nm straight line from this spot.",
+      "src": [
+        6
+      ]
+    },
+    {
+      "name": "Port Angeles Boat Haven",
+      "lat": 48.124891,
+      "lon": -123.449423,
+      "note": "Official launch-site point; 13.5 nm straight line from this spot.",
+      "src": [
+        6
+      ]
+    },
+    {
+      "name": "San Juan County Park",
+      "lat": 48.541719,
+      "lon": -123.159622,
+      "note": "Official launch-site point; 14.4 nm straight line from this spot.",
+      "src": [
+        6
+      ]
+    }
+  ],
+  "hazards": [
+    {
+      "text": "Do not anchor on the bank (Coast Pilot). Anchoring in strong current or wind can swamp a small boat.",
+      "src": [
+        1,
+        2
+      ]
+    },
+    {
+      "text": "About 4.71 nm north of the US/Canada line; from US ramps it is a long open-water run.",
+      "src": [
+        5
+      ]
+    },
+    {
+      "text": "The nearest charted precautionary area is about 0.88 nm away (NOAA ENC US3WA1EF.000). Expect large ships; drifts can carry you toward the lanes.",
+      "src": [
+        7
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "U.S. Coast Pilot 10, Chapter 7: Strait of Juan de Fuca, San Juans (20 Dec 2026 edition)",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C07_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Halibut Time, April 13 2014 (D.C. Reid, On Fishing blog)",
+      "url": "https://onfishingdcreid.blogspot.com/2014/04/halibut-time-april-13-2014.html",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Happy Halibut Hunting (D.C. Reid, BC Adventure Pro Talk; undated)",
+      "url": "https://www.bcadventure.com/adventure/angling/protalk/reid/happytwo.phtml",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "DFO Pacific: BC tidal area 19 (Victoria, Sidney) limits, openings and closures",
+      "url": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/tidal-maree/a-s19-eng.html",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "NOAA US Maritime Limits and Boundaries: US/Canada boundary (copy in site/data/border.geojson)",
+      "url": "https://maritimeboundaries.noaa.gov/arcgis/rest/services/MaritimeBoundaries/US_Maritime_Limits_Boundaries/MapServer/3",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "WA Ecology Coastal Atlas: Public Beach Access Points 2026 (boat launch sites)",
+      "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "NOAA ENC Direct, coastal cells: traffic separation scheme lanes, zones and precautionary areas",
+      "url": "https://encdirect.noaa.gov/arcgis/rest/services/encdirect/enc_coastal/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23",
+  "footprint_method": "chart",
+  "footprint_area_km2": 8.99,
+  "footprint_depth_ft": null
+}

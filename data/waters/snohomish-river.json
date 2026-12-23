@@ -1,0 +1,205 @@
+{
+ "id": "snohomish-river",
+ "name": "Snohomish River",
+ "type": "river",
+ "region": "Central Puget Sound",
+ "enters": "Possession Sound / Port Gardner (Marine Area 8-2)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chinook",
+  "pink",
+  "coho",
+  "chum"
+ ],
+ "runs": [
+  {
+   "id": "snohomish-river-chinook-summer",
+   "species": "chinook",
+   "name": "Summer kings",
+   "months": [
+    {
+     "m": 5,
+     "s": 1
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Snohomish system kings pass through on the way to the Skykomish, Wallace and Snoqualmie. Hatcheries collect them May to September or October. WDFW said the basin's kings were near the end of spawning by late October 2024.",
+   "sources": [
+    {
+     "title": "NOAA Fisheries: Snohomish basin salmon hatchery plans PEPD (2022)",
+     "url": "https://media.fisheries.noaa.gov/2022-03/Snohomish_salmon_HGMP_PEPD.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW rule: Snohomish, Skykomish and Wallace rivers open salmon seasons Nov. 1 (2024)",
+     "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/snohomish-skykomish-and-wallace-rivers-open-salmon-seasons-nov-1-2024-10",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Fishing Reports: Skykomish summer kings & steelhead (June 2014)",
+     "url": "https://northwestfishingreports.com/Articles/Details/538",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "snohomish-river-pink",
+   "species": "pink",
+   "name": "Pinks (odd years)",
+   "months": [
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": true,
+   "text": "The big odd-year run. Riptide Fish says pinks enter the lower river in early August and stay thick through mid-September; the Herald called Sept. 9, 2011 the top of the run. WDFW says Puget Sound pinks begin to enter rivers in August, most move in from late August into early October, and river runs usually peak in September.",
+   "sources": [
+    {
+     "title": "Riptide Fish: Snohomish River salmon fishing",
+     "url": "https://riptidefish.com/snohomish-river-salmon-fishing/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "HeraldNet: Skagit, Snohomish rivers yielding larger pinks (Sept 2011)",
+     "url": "https://www.heraldnet.com/sports/skagit-snohomish-rivers-yielding-larger-pinks-2",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "HeraldNet: Humpies refusing to lose steam (Sept 2001)",
+     "url": "https://www.heraldnet.com/life/humpies-refusing-to-lose-steam/",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW (Medium): It's time to think pink salmon",
+     "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "snohomish-river-coho",
+   "species": "coho",
+   "name": "Coho",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Silvers arrive September and October and wait in the lower river for rain; a mid-to-late October rain can crowd the river (Riptide). The Herald had coho in the mainstem in mid-October 2012. WDFW opened a late Oct–early Nov 2022 fishery when returns beat expectations.",
+   "sources": [
+    {
+     "title": "Riptide Fish: Snohomish River salmon fishing",
+     "url": "https://riptidefish.com/snohomish-river-salmon-fishing/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "HeraldNet: Banner year for coho beginning to ebb (Oct 2012)",
+     "url": "https://www.heraldnet.com/sports/banner-year-for-coho-beginning-to-ebb",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "HeraldNet: The 10 top recreational fishing prospects for the fall (Aug 2008)",
+     "url": "https://www.heraldnet.com/sports/the-10-top-recreational-fishing-prospects-for-the-fall",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW news: Snohomish, Skykomish, Snoqualmie rivers to open for coho fishing (Oct 2022)",
+     "url": "https://wdfw.wa.gov/newsroom/news-release/snohomish-skykomish-snoqualmie-rivers-open-coho-fishing",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "snohomish-river-chum",
+   "species": "chum",
+   "name": "Chum",
+   "months": [
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "The Herald says good chum runs start in late October and carry through November; early chums hit the upper river in early October 2004.",
+   "sources": [
+    {
+     "title": "HeraldNet: The 10 top recreational fishing prospects for the fall (Aug 2008)",
+     "url": "https://www.heraldnet.com/sports/the-10-top-recreational-fishing-prospects-for-the-fall",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "HeraldNet: Beware coho anglers: the dogs are out (Oct 2004)",
+     "url": "https://www.heraldnet.com/life/beware-coho-anglers-the-dogs-are-out/",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Riptide Fish: Snohomish River salmon fishing",
+     "url": "https://riptidefish.com/snohomish-river-salmon-fishing/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NOAA Fisheries: Snohomish basin salmon hatchery plans PEPD (2022)",
+     "url": "https://media.fisheries.noaa.gov/2022-03/Snohomish_salmon_HGMP_PEPD.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

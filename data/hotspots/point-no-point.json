@@ -1,0 +1,445 @@
+{
+  "spot_id": "point-no-point",
+  "name": "Point No Point & Skunk Bay",
+  "local_aliases": [
+    "Point No Point",
+    "PNP",
+    "No Point",
+    "Skunk Bay",
+    "Hansville",
+    "Pilot Point"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "9",
+  "marine_area_source": "WDFW Marine_Areas layer 3 point query 2026-12-23",
+  "border_alert": null,
+  "lat": 47.9,
+  "lon": -122.5115,
+  "coord_source": {
+    "method": "bluetopo_depth",
+    "detail": "On the 90-150 ft line south-east of the lighthouse (BlueTopo 90 ft; NOAA ENC depth area 60-120 ft). Lighthouse: NOAA ENC light at 47.91216 N 122.52681 W.",
+    "uncertainty_nm": 0.1
+  },
+  "footprint": {
+    "type": "MultiPolygon",
+    "coordinates": [
+      [
+        [
+          [
+            -122.511699,
+            47.899108
+          ],
+          [
+            -122.510871,
+            47.898126
+          ],
+          [
+            -122.510937,
+            47.897792
+          ],
+          [
+            -122.511312,
+            47.897505
+          ],
+          [
+            -122.510885,
+            47.896687
+          ],
+          [
+            -122.510896,
+            47.89601
+          ],
+          [
+            -122.510345,
+            47.895782
+          ],
+          [
+            -122.510091,
+            47.89549
+          ],
+          [
+            -122.510065,
+            47.893629
+          ],
+          [
+            -122.51042,
+            47.891461
+          ],
+          [
+            -122.510944,
+            47.890827
+          ],
+          [
+            -122.511602,
+            47.889517
+          ],
+          [
+            -122.51161,
+            47.888311
+          ],
+          [
+            -122.510492,
+            47.883855
+          ],
+          [
+            -122.510485,
+            47.882837
+          ],
+          [
+            -122.509904,
+            47.882491
+          ],
+          [
+            -122.509443,
+            47.881548
+          ],
+          [
+            -122.50872,
+            47.878809
+          ],
+          [
+            -122.508819,
+            47.877935
+          ],
+          [
+            -122.50803,
+            47.877012
+          ],
+          [
+            -122.507554,
+            47.876002
+          ],
+          [
+            -122.506168,
+            47.876002
+          ],
+          [
+            -122.5072,
+            47.878203
+          ],
+          [
+            -122.507411,
+            47.880302
+          ],
+          [
+            -122.508132,
+            47.881446
+          ],
+          [
+            -122.508355,
+            47.88225
+          ],
+          [
+            -122.509199,
+            47.883332
+          ],
+          [
+            -122.509374,
+            47.88744
+          ],
+          [
+            -122.509246,
+            47.888169
+          ],
+          [
+            -122.508496,
+            47.890026
+          ],
+          [
+            -122.508265,
+            47.891553
+          ],
+          [
+            -122.508365,
+            47.892258
+          ],
+          [
+            -122.508118,
+            47.892704
+          ],
+          [
+            -122.508616,
+            47.894654
+          ],
+          [
+            -122.509162,
+            47.895946
+          ],
+          [
+            -122.511119,
+            47.89909
+          ],
+          [
+            -122.511699,
+            47.899108
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            -122.53167,
+            47.916
+          ],
+          [
+            -122.531589,
+            47.915675
+          ],
+          [
+            -122.531166,
+            47.915242
+          ],
+          [
+            -122.529776,
+            47.915085
+          ],
+          [
+            -122.529451,
+            47.91495
+          ],
+          [
+            -122.529046,
+            47.914449
+          ],
+          [
+            -122.529036,
+            47.913865
+          ],
+          [
+            -122.528612,
+            47.913576
+          ],
+          [
+            -122.527972,
+            47.913358
+          ],
+          [
+            -122.526272,
+            47.913344
+          ],
+          [
+            -122.524849,
+            47.913023
+          ],
+          [
+            -122.516324,
+            47.908908
+          ],
+          [
+            -122.516018,
+            47.908521
+          ],
+          [
+            -122.516351,
+            47.907837
+          ],
+          [
+            -122.51625,
+            47.90719
+          ],
+          [
+            -122.514213,
+            47.905239
+          ],
+          [
+            -122.51391,
+            47.906243
+          ],
+          [
+            -122.515021,
+            47.907532
+          ],
+          [
+            -122.515176,
+            47.907902
+          ],
+          [
+            -122.515018,
+            47.908278
+          ],
+          [
+            -122.514528,
+            47.908766
+          ],
+          [
+            -122.514417,
+            47.909196
+          ],
+          [
+            -122.514522,
+            47.909412
+          ],
+          [
+            -122.515372,
+            47.909991
+          ],
+          [
+            -122.51601,
+            47.910281
+          ],
+          [
+            -122.518594,
+            47.911045
+          ],
+          [
+            -122.522008,
+            47.912355
+          ],
+          [
+            -122.523372,
+            47.913119
+          ],
+          [
+            -122.52476,
+            47.913557
+          ],
+          [
+            -122.526283,
+            47.913856
+          ],
+          [
+            -122.526739,
+            47.914272
+          ],
+          [
+            -122.527844,
+            47.915998
+          ],
+          [
+            -122.53167,
+            47.916
+          ]
+        ]
+      ]
+    ]
+  },
+  "approx_radius_nm": 0.5,
+  "structure_type": "headland_eddy",
+  "summary": "A sharp point at the north tip of the Kitsap Peninsula where Admiralty Inlet currents throw tide rips and a back eddy. Bait gathers in the rips. South of the point a shelf of 60-150 ft runs along shore toward Pilot Point, then the bottom drops to 400-600 ft.",
+  "summary_src": [
+    2,
+    3
+  ],
+  "prime_depth_band_ft_mllw": [
+    90,
+    150
+  ],
+  "depth_source": "Guide: troll the 90-150 ft contour. BlueTopo: 60-150 ft shelf along 122.511-122.517 W south of the point, 200-600 ft beyond.",
+  "bottom_composition": null,
+  "bottom_source": null,
+  "flood_plan": {
+    "text": "Run up to the point, stop short of the rips, and troll south along the 90-150 ft line near the bottom toward Pilot Point; run back and repeat.",
+    "src": [
+      3
+    ]
+  },
+  "ebb_plan": {
+    "text": "Fewer people fish it, but it can be good: go past the rips and follow a contour north and west into Skunk Bay, where big tides push bait.",
+    "src": [
+      3
+    ]
+  },
+  "slack_plan": null,
+  "prime_tide_phase": "either",
+  "other_plans": [
+    {
+      "text": "Moochers and jiggers work the calmer back eddy behind the rips by the lighthouse. Trolling with the tide matters; avoid the swirling rip seams, which tangle gear.",
+      "src": [
+        3
+      ]
+    }
+  ],
+  "combo_hop_spot_ids": [
+    "possession-point"
+  ],
+  "species_calendar": [
+    {
+      "species": "chinook",
+      "months": [
+        7,
+        8
+      ],
+      "run": "chinook-summer-kings",
+      "note": "Summer kings; the guide notes winter blackmouth too.",
+      "src": [
+        3
+      ]
+    },
+    {
+      "species": "coho",
+      "months": [
+        8,
+        9,
+        10
+      ],
+      "run": "coho-ocean",
+      "note": "Troll along the rips, often out toward the shipping lanes.",
+      "src": [
+        3
+      ]
+    }
+  ],
+  "rigs": [
+    "downrigger-trolling",
+    "flasher-hoochie-leader",
+    "mooching-rig",
+    "casting-jig-beach"
+  ],
+  "rig_notes": {
+    "text": "11 in flasher and spoon; 4 in plugs when the current rips.",
+    "src": [
+      3
+    ]
+  },
+  "shore_access": {
+    "text": "Public park at the lighthouse; deep water right off the point, cast metal jigs.",
+    "src": [
+      3
+    ]
+  },
+  "vessel_class": "small_boat",
+  "chop_trigger": null,
+  "hazards": [
+    {
+      "text": "Tide rips with swirling current and floating eelgrass off the point.",
+      "src": [
+        3
+      ]
+    }
+  ],
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Depths and point position: BlueTopo and NOAA ENC. Tactics: one guide article (Riptidefish).",
+  "sub_holes": [],
+  "sources": [
+    {
+      "n": 1,
+      "title": "NOAA ENC chart display service (cells US5SEAJJ)",
+      "url": "https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "NOAA OCS BlueTopo bathymetry (8 m grid, feet below MLLW, SalishTides build)",
+      "url": "https://www.nauticalcharts.noaa.gov/data/bluetopo.html",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Riptidefish: Point No Point Chinook salmon fishing (May 2018)",
+      "url": "https://riptidefish.com/point-no-point-chinook-salmon-fishing/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23",
+  "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW, SalishTides build): water 90-150 ft, in the area the sources describe: the shelf from the point south along shore toward Pilot Point; cut to water with the NOAA ENC shoreline. BlueTopo depths inside: about 91-147 ft (5th-95th percentile).",
+  "footprint_method": "bathymetry",
+  "footprint_area_km2": 0.5,
+  "footprint_depth_ft": [
+    91,
+    147
+  ]
+}

@@ -1,0 +1,339 @@
+{
+ "id": "nooksack-river",
+ "name": "Nooksack River",
+ "type": "river",
+ "region": "North Puget Sound",
+ "enters": "Bellingham Bay (Marine Area 7)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chinook",
+  "pink",
+  "coho",
+  "chum",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "nooksack-river-chinook-spring",
+   "species": "chinook",
+   "name": "North/Middle Fork spring kings",
+   "months": [
+    {
+     "m": 5,
+     "s": 1
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Early kings bound for the North and Middle forks. NOAA lists Kendall Creek Hatchery taking these fish May to early September, and spawner surveys run July to mid-October. Small, protected run: check WDFW before you go.",
+   "sources": [
+    {
+     "title": "NOAA Fisheries: Nooksack basin hatchery programs PEPD (2025)",
+     "url": "https://www.fisheries.noaa.gov/s3/2025-05/nooksack-pepd-05122025.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NMFS biological opinion: Nooksack and Samish hatchery programs (2025, hosted by WDFW)",
+     "url": "https://wdfw.wa.gov/sites/default/files/2025-03/nmfs-nooksack-samish-biological-opinion-2025-web.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "nooksack-river-chinook-fall",
+   "species": "chinook",
+   "name": "Fall kings",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Later kings. The Bellingham Herald says kings start up the Nooksack in September, and the NOAA opinion notes a mid-September cutoff at Kendall Creek to keep fall kings out of the spring broodstock.",
+   "sources": [
+    {
+     "title": "Bellingham Herald (via AOL): Salmon season is here, what it means for Whatcom County",
+     "url": "https://www.aol.com/salmon-season-does-mean-whatcom-120000088.html",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NMFS biological opinion: Nooksack and Samish hatchery programs (2025, hosted by WDFW)",
+     "url": "https://wdfw.wa.gov/sites/default/files/2025-03/nmfs-nooksack-samish-biological-opinion-2025-web.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "nooksack-river-pink",
+   "species": "pink",
+   "name": "Pinks (odd years)",
+   "months": [
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": true,
+   "text": "Pinks come back in odd years only. Anglers reported pinks and coho in the Nooksack in August 2021. Across Puget Sound, pinks enter rivers in August and are spent by late October. WDFW says Puget Sound pinks begin to enter rivers in August, most move in from late August into early October, and river runs usually peak in September.",
+   "sources": [
+    {
+     "title": "Northwest Fishing Reports: Nooksack River report and comments, Aug 2021",
+     "url": "https://www.northwestfishingreports.com/Reports/Details/60713",
+     "kind": "forum",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Sportsman's Warehouse / PacWest Outdoors: Odds of catching pink salmon",
+     "url": "https://news.sportsmans.com/how-to/pacwest-outdoors-odds-catching-pink-salmon",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Bellingham Herald (via AOL): Salmon season is here, what it means for Whatcom County",
+     "url": "https://www.aol.com/salmon-season-does-mean-whatcom-120000088.html",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW (Medium): It's time to think pink salmon",
+     "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "nooksack-river-coho",
+   "species": "coho",
+   "name": "Coho",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Silvers. The Bellingham Herald says they peak in September and October. Hatcheries take coho September to January, and an angler reported bright coho in early January 2018.",
+   "sources": [
+    {
+     "title": "Bellingham Herald (via AOL): Salmon season is here, what it means for Whatcom County",
+     "url": "https://www.aol.com/salmon-season-does-mean-whatcom-120000088.html",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NOAA Fisheries: Nooksack basin hatchery programs PEPD (2025)",
+     "url": "https://www.fisheries.noaa.gov/s3/2025-05/nooksack-pepd-05122025.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Fishing Reports: Nooksack River coho report, Jan 2018",
+     "url": "https://northwestfishingreports.com/Reports/Details/56016",
+     "kind": "forum",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Fishing Reports: Nooksack River report and comments, Aug 2021",
+     "url": "https://www.northwestfishingreports.com/Reports/Details/60713",
+     "kind": "forum",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "nooksack-river-chum",
+   "species": "chum",
+   "name": "Chum",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Dogs are the late run. Hatcheries collect chum October to January, high water hit egg-taking in November and December 2023, and WDFW raised chum limits in late November 2024 when the run came in strong.",
+   "sources": [
+    {
+     "title": "NOAA Fisheries: Nooksack basin hatchery programs PEPD (2025)",
+     "url": "https://www.fisheries.noaa.gov/s3/2025-05/nooksack-pepd-05122025.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW rule: Chum limits increased in Nooksack River (Nov 2024)",
+     "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/chum-limits-increased-nooksack-river-2024-11",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Sportsman: WDFW, tribes boost chum egg collection on Nooksack (Jan 2024)",
+     "url": "https://nwsportsmanmag.com/?p=76803",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "nooksack-river-steelhead-winter",
+   "species": "steelhead",
+   "name": "Winter steelhead",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Hatchery fish show in December (WDFW managed a December 2024 hatchery steelhead fishery). NOAA says wild fish reach the South Fork from about Feb. 1 and spawn mid-February to mid-June. Wild fish are protected: check WDFW.",
+   "sources": [
+    {
+     "title": "WDFW rule: Nooksack hatchery steelhead retention closes Dec. 12 (2024)",
+     "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/retention-hatchery-steelhead-closes-nooksack-river-and-all-forks-dec-12-all-fishing-close-jan1-2024-12",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NMFS biological opinion: Nooksack and Samish hatchery programs (2025, hosted by WDFW)",
+     "url": "https://wdfw.wa.gov/sites/default/files/2025-03/nmfs-nooksack-samish-biological-opinion-2025-web.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NOAA Fisheries: Nooksack basin hatchery programs PEPD (2025)",
+     "url": "https://www.fisheries.noaa.gov/s3/2025-05/nooksack-pepd-05122025.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "nooksack-river-steelhead-summer",
+   "species": "steelhead",
+   "name": "South Fork summer steelhead",
+   "months": [
+    {
+     "m": 4,
+     "s": 1
+    },
+    {
+     "m": 5,
+     "s": 1
+    },
+    {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "A small wild run. NOAA says these fish enter the South Fork April to October and hold until they spawn the next spring.",
+   "sources": [
+    {
+     "title": "NOAA Fisheries: Nooksack basin hatchery programs PEPD (2025)",
+     "url": "https://www.fisheries.noaa.gov/s3/2025-05/nooksack-pepd-05122025.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

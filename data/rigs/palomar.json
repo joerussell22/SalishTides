@@ -1,0 +1,95 @@
+{
+  "id": "palomar",
+  "kind": "knot",
+  "name": "Palomar knot",
+  "for": [
+    "trout",
+    "kokanee",
+    "coho",
+    "chinook",
+    "pink",
+    "bass",
+    "rockfish"
+  ],
+  "water": [
+    "lake",
+    "river",
+    "salt"
+  ],
+  "level": "beginner",
+  "one_line": "A very strong, easy hook knot. It is the go-to knot for braided line.",
+  "parts": [
+    {
+      "name": "Loop",
+      "note": "the folded end of the doubled line, passed over the hook"
+    },
+    {
+      "name": "Overhand knot",
+      "note": "tied with the doubled line, snugged on the eye"
+    },
+    {
+      "name": "Tag end",
+      "note": "trimmed after tightening"
+    },
+    {
+      "name": "Standing line",
+      "note": "goes back to your reel"
+    }
+  ],
+  "diagram": "rigs/palomar.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Double about 6 inches of line and push the loop through the eye. For a tiny eye, push the end through, then back through from the other side.",
+      "svg": "rigs/palomar-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Tie a loose overhand knot with the doubled line. Let the hook hang down from it.",
+      "svg": "rigs/palomar-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Pass the loop over the whole hook and slide it up above the eye.",
+      "svg": "rigs/palomar-3.svg"
+    },
+    {
+      "n": 4,
+      "text": "Wet it, pull the standing line and the tag together so everything snugs onto the eye. Trim the tag.",
+      "svg": "rigs/palomar-4.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "NetKnots calls the palomar the best knot to use with braided line.",
+      "source": 1
+    },
+    {
+      "text": "Make sure the loop goes all the way over the hook and closes on top of the eye. A loop left sitting under the eye can fail.",
+      "source": 1
+    },
+    {
+      "text": "Great for small lures and jigs. It is hard to pass a big plug or a long spinner through the loop.",
+      "source": 1
+    }
+  ],
+  "knots": [
+    "improved-clinch"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "NetKnots: Palomar knot",
+      "url": "https://www.netknots.com/fishing_knots/palomar-knot",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "ODFW: Tying better knots",
+      "url": "https://myodfw.com/articles/tying-better-knots",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

@@ -1,0 +1,807 @@
+{
+  "spot_id": "smith-island-bank",
+  "name": "Smith Island flats (halibut)",
+  "local_aliases": [
+    "Smith Island",
+    "Smith Island bank",
+    "Smith Island flats"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "6",
+  "marine_area_source": "WDFW Marine_Areas/MapServer/3 point-in-polygon (full-resolution geometry), 2026-12-23",
+  "border_alert": {
+    "text": "The WDFW Marine Area 6 / 7 line is about 0.71 nm from this spot. Know which side you are on: rules can differ.",
+    "line": [
+      [
+        -122.863396,
+        48.315174
+      ],
+      [
+        -122.845299,
+        48.318265
+      ],
+      [
+        -122.845301,
+        48.318214
+      ],
+      [
+        -122.840781,
+        48.320441
+      ],
+      [
+        -122.840832,
+        48.320467
+      ],
+      [
+        -122.827712,
+        48.328893
+      ]
+    ],
+    "areas": [
+      "6",
+      "7"
+    ],
+    "distance_nm": 0.71,
+    "src": [
+      1
+    ]
+  },
+  "country": "US",
+  "us_canada_line_nm": 12.99,
+  "jurisdiction": "US",
+  "lat": 48.307022,
+  "lon": -122.839793,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "ENC sounding 156 ft about 0.7 nm south of Smith Island (island and light on US3WA1EF / US5WA1EN), chosen outside the 33 CFR 334.1180 restricted circle west of the island.",
+    "uncertainty_nm": 1.0
+  },
+  "footprint": {
+    "type": "MultiPolygon",
+    "coordinates": [
+      [
+        [
+          [
+            -122.879645,
+            48.307396
+          ],
+          [
+            -122.877994,
+            48.306153
+          ],
+          [
+            -122.875899,
+            48.304907
+          ],
+          [
+            -122.871485,
+            48.302931
+          ],
+          [
+            -122.868582,
+            48.301939
+          ],
+          [
+            -122.865439,
+            48.30106
+          ],
+          [
+            -122.862078,
+            48.3003
+          ],
+          [
+            -122.858718,
+            48.299697
+          ],
+          [
+            -122.859036,
+            48.300677
+          ],
+          [
+            -122.858821,
+            48.301185
+          ],
+          [
+            -122.857525,
+            48.302046
+          ],
+          [
+            -122.855705,
+            48.302681
+          ],
+          [
+            -122.855022,
+            48.302681
+          ],
+          [
+            -122.854391,
+            48.302474
+          ],
+          [
+            -122.85213,
+            48.30096
+          ],
+          [
+            -122.851376,
+            48.300744
+          ],
+          [
+            -122.850515,
+            48.300743
+          ],
+          [
+            -122.847493,
+            48.301314
+          ],
+          [
+            -122.845226,
+            48.302031
+          ],
+          [
+            -122.844686,
+            48.302461
+          ],
+          [
+            -122.843836,
+            48.30379
+          ],
+          [
+            -122.841782,
+            48.304678
+          ],
+          [
+            -122.839849,
+            48.304613
+          ],
+          [
+            -122.838078,
+            48.304817
+          ],
+          [
+            -122.836156,
+            48.304106
+          ],
+          [
+            -122.835618,
+            48.304105
+          ],
+          [
+            -122.834971,
+            48.304463
+          ],
+          [
+            -122.834588,
+            48.304906
+          ],
+          [
+            -122.833997,
+            48.305182
+          ],
+          [
+            -122.833671,
+            48.305685
+          ],
+          [
+            -122.83324,
+            48.305901
+          ],
+          [
+            -122.833183,
+            48.306207
+          ],
+          [
+            -122.83259,
+            48.306835
+          ],
+          [
+            -122.831876,
+            48.309297
+          ],
+          [
+            -122.830094,
+            48.31115
+          ],
+          [
+            -122.829661,
+            48.311724
+          ],
+          [
+            -122.829175,
+            48.312889
+          ],
+          [
+            -122.82836,
+            48.313522
+          ],
+          [
+            -122.827477,
+            48.314685
+          ],
+          [
+            -122.825567,
+            48.315717
+          ],
+          [
+            -122.824662,
+            48.315911
+          ],
+          [
+            -122.823819,
+            48.315819
+          ],
+          [
+            -122.822646,
+            48.316454
+          ],
+          [
+            -122.821766,
+            48.316392
+          ],
+          [
+            -122.821026,
+            48.316646
+          ],
+          [
+            -122.819419,
+            48.316099
+          ],
+          [
+            -122.81907,
+            48.316172
+          ],
+          [
+            -122.818638,
+            48.316458
+          ],
+          [
+            -122.818525,
+            48.317159
+          ],
+          [
+            -122.818677,
+            48.317464
+          ],
+          [
+            -122.8182,
+            48.318256
+          ],
+          [
+            -122.818034,
+            48.319419
+          ],
+          [
+            -122.817222,
+            48.320342
+          ],
+          [
+            -122.81678,
+            48.321151
+          ],
+          [
+            -122.816246,
+            48.321349
+          ],
+          [
+            -122.815273,
+            48.322067
+          ],
+          [
+            -122.81462,
+            48.323505
+          ],
+          [
+            -122.814619,
+            48.32395
+          ],
+          [
+            -122.816769,
+            48.324719
+          ],
+          [
+            -122.816666,
+            48.324225
+          ],
+          [
+            -122.816947,
+            48.323553
+          ],
+          [
+            -122.81818,
+            48.322573
+          ],
+          [
+            -122.819264,
+            48.321423
+          ],
+          [
+            -122.820012,
+            48.320926
+          ],
+          [
+            -122.820439,
+            48.320837
+          ],
+          [
+            -122.820834,
+            48.320918
+          ],
+          [
+            -122.82121,
+            48.321642
+          ],
+          [
+            -122.821424,
+            48.321714
+          ],
+          [
+            -122.822286,
+            48.321428
+          ],
+          [
+            -122.823583,
+            48.320639
+          ],
+          [
+            -122.823783,
+            48.32036
+          ],
+          [
+            -122.82434,
+            48.320207
+          ],
+          [
+            -122.824556,
+            48.319992
+          ],
+          [
+            -122.824776,
+            48.318908
+          ],
+          [
+            -122.825641,
+            48.318482
+          ],
+          [
+            -122.827371,
+            48.317333
+          ],
+          [
+            -122.828901,
+            48.3161
+          ],
+          [
+            -122.833626,
+            48.313034
+          ],
+          [
+            -122.836986,
+            48.311235
+          ],
+          [
+            -122.837319,
+            48.311158
+          ],
+          [
+            -122.837508,
+            48.310958
+          ],
+          [
+            -122.840972,
+            48.309397
+          ],
+          [
+            -122.845073,
+            48.307968
+          ],
+          [
+            -122.848643,
+            48.307225
+          ],
+          [
+            -122.853193,
+            48.306644
+          ],
+          [
+            -122.854903,
+            48.306298
+          ],
+          [
+            -122.857834,
+            48.306218
+          ],
+          [
+            -122.86075,
+            48.305816
+          ],
+          [
+            -122.861287,
+            48.305863
+          ],
+          [
+            -122.863338,
+            48.305361
+          ],
+          [
+            -122.864908,
+            48.304733
+          ],
+          [
+            -122.865687,
+            48.30479
+          ],
+          [
+            -122.866792,
+            48.304646
+          ],
+          [
+            -122.868306,
+            48.304144
+          ],
+          [
+            -122.86897,
+            48.304156
+          ],
+          [
+            -122.869747,
+            48.304333
+          ],
+          [
+            -122.873286,
+            48.30555
+          ],
+          [
+            -122.874343,
+            48.306022
+          ],
+          [
+            -122.879645,
+            48.307396
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            -122.838993,
+            48.328381
+          ],
+          [
+            -122.836491,
+            48.327536
+          ],
+          [
+            -122.835327,
+            48.326704
+          ],
+          [
+            -122.834573,
+            48.326559
+          ],
+          [
+            -122.833059,
+            48.326555
+          ],
+          [
+            -122.830878,
+            48.326336
+          ],
+          [
+            -122.827262,
+            48.326187
+          ],
+          [
+            -122.826821,
+            48.326321
+          ],
+          [
+            -122.825833,
+            48.32633
+          ],
+          [
+            -122.823922,
+            48.326615
+          ],
+          [
+            -122.827857,
+            48.327332
+          ],
+          [
+            -122.831549,
+            48.327833
+          ],
+          [
+            -122.835358,
+            48.328197
+          ],
+          [
+            -122.838993,
+            48.328381
+          ]
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW, SalishTides build): water 80-200 ft, in the area the sources describe: the drop-offs south and west of Smith Island; cut to water with the NOAA ENC shoreline. BlueTopo depths inside: about 85-194 ft (5th-95th percentile).",
+  "approx_radius_nm": 1.0,
+  "structure_type": "bank",
+  "summary": "Smith Island marks the north end of the sandy flats and drop-offs west of Whidbey Island; Partridge Bank is the south end. A kelp-covered rocky bank runs 2 miles west of the island.",
+  "summary_src": [
+    2,
+    3,
+    4
+  ],
+  "prime_depth_band_ft_mllw": [
+    80,
+    200
+  ],
+  "depth_source": "Coast Pilot: the rocky bank west of the island is 3-6 fathoms. ENC soundings on the drop-offs south and north of the island run 84-156 ft. Band from a charter skipper's 80-200 ft drift range.",
+  "bottom_composition": "mixed: mud, sand, shells, gravel; rock on the bank west of the island",
+  "bottom_source": "NOAA ENC SBDARE around the island; Coast Pilot 10 (rocky bank)",
+  "flood_plan": {
+    "text": "Coast Pilot warns strong currents set in and around the shoal, especially on the flood. Do not let the flood carry you onto the shallow bank.",
+    "src": [
+      3
+    ]
+  },
+  "ebb_plan": null,
+  "slack_plan": {
+    "text": "Bottomfishing here is best around slack tide; drift the softer tides.",
+    "src": [
+      5,
+      6
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [
+    "partridge-bank",
+    "mcarthur-bank"
+  ],
+  "species_calendar": [
+    {
+      "species": "halibut",
+      "months": [
+        4,
+        5
+      ],
+      "run": null,
+      "note": "Short spring season; WDFW sets the open days every year (recent openers fell in April-May). Check WDFW.",
+      "src": [
+        6,
+        2
+      ]
+    }
+  ],
+  "rigs": [
+    "halibut-spreader-bar"
+  ],
+  "rig_notes": {
+    "text": "Spreader bar or heavy jig; keep the bait bouncing on the bottom and add weight until the line stands close to vertical. Herring, squid or octopus are the usual baits.",
+    "src": [
+      7,
+      8,
+      6
+    ]
+  },
+  "rules_note": {
+    "text": "Halibut days and limits change every year, so check WDFW before you go. On halibut trips, lingcod caught deeper than 120 ft may not be kept in Marine Areas 6-10: WAC 220-314-030 allows lingcod and Pacific cod seaward of 120 ft only in Marine Area 5, and WDFW's 2024 update allowed only Pacific cod deeper than 120 ft in Area 6. Rockfish are closed in Areas 6-13, and barbless hooks are required in Areas 5-13. Check current rules.",
+    "src": [
+      9,
+      10,
+      11,
+      2
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut"
+    },
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    }
+  ],
+  "vessel_class": "offshore",
+  "tips": [
+    {
+      "text": "Fish from shallow to deep along the drop-offs; halibut ambush along edges.",
+      "src": [
+        2
+      ]
+    }
+  ],
+  "chop_trigger": {
+    "text": "Coast Pilot: strong currents around the shoal, worst on the flood.",
+    "src": [
+      3
+    ]
+  },
+  "verification_status": "cited_local_guide",
+  "verification_notes": "No chart or source names a 'Smith Island Bank' halibut hole; PDN 2019 names Smith Island as the north end of the flats. The point is a chart depth south of the island, kept outside the restricted circle. The WDFW 6/7 line crosses Smith Island; this point is on the Area 6 side. Current station: far from any station: nearest NOAA current station in data/current_stations.csv is 10.3 nm (19.1 km) away, so its slack times are only a rough guide here.",
+  "nearest_current_station": {
+    "id": "PCT1496",
+    "name": "Point Wilson, 0.8 mile east of",
+    "distance_nm": 10.3,
+    "note": "far from any station: nearest NOAA current station in data/current_stations.csv is 10.3 nm (19.1 km) away, so its slack times are only a rough guide here."
+  },
+  "nearest_launches": [
+    {
+      "name": "Mackaye Harbor Boat Launch",
+      "nm": 8.1,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Oak Harbor City Marina",
+      "nm": 8.4,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Deception Pass State Park - West Entrance",
+      "nm": 9.0,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    }
+  ],
+  "extra_launches": [
+    {
+      "name": "Mackaye Harbor Boat Launch",
+      "lat": 48.441816,
+      "lon": -122.863524,
+      "note": "Official launch-site point; 8.1 nm straight line from this spot.",
+      "src": [
+        13
+      ]
+    },
+    {
+      "name": "Oak Harbor City Marina",
+      "lat": 48.288031,
+      "lon": -122.632044,
+      "note": "Official launch-site point; 8.4 nm straight line from this spot.",
+      "src": [
+        13
+      ]
+    },
+    {
+      "name": "Deception Pass State Park - West Entrance",
+      "lat": 48.399904,
+      "lon": -122.663504,
+      "note": "Official launch-site point; 9.0 nm straight line from this spot.",
+      "src": [
+        13
+      ]
+    }
+  ],
+  "hazards": [
+    {
+      "text": "Restricted area: a 1.25 nm circle just west of Smith Island (centre 48°19'11\"N 122°54'12\"W) is a Navy air-to-surface target range. No one may enter or stay in it 0700-1200 daily.",
+      "src": [
+        12,
+        3
+      ]
+    },
+    {
+      "text": "A rock that bares at lowest tides lies about 0.3 mile west of the island; Minor Island and its spit lie 1 mile northeast.",
+      "src": [
+        3
+      ]
+    },
+    {
+      "text": "The nearest charted traffic separation scheme lane is about 1.76 nm away (NOAA ENC US3WA1EF.000). Expect large ships; drifts can carry you toward the lanes.",
+      "src": [
+        14
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW Recreational Marine Fishing Areas (Marine_Areas MapServer, layer 3), point-in-polygon",
+      "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/Marine_Areas/MapServer/3",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Halibut season opens Thursday (Peninsula Daily News, Michael Carman, May 1 2019)",
+      "url": "https://peninsuladailynews.com/sports/outdoors-halibut-season-opens-thursday",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "U.S. Coast Pilot 10, Chapter 7: Strait of Juan de Fuca, San Juans (20 Dec 2026 edition)",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C07_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "NOAA ENC chart display service (Maritime Chart Service): named features, soundings, depth areas, seabed",
+      "url": "https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "WDFW Marine Area 7 - San Juan Islands",
+      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10007/",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "Halibut anglers benefit from early opener (Everett Herald, Wayne Kruse, Apr 2006; Gary Krein, All Star Charters)",
+      "url": "https://www.heraldnet.com/sports/halibut-anglers-benefit-from-early-opener",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "Halibut season opens today on Strait of Juan de Fuca (Peninsula Daily News, Michael Carman, May 8 2015; Brian Menkal, Brian's Sporting Goods, Sequim)",
+      "url": "https://www.peninsuladailynews.com/sports/outdoors-halibut-season-opens-today-on-strait-of-juan-de-fuca",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "Keep it bouncing on the bottom during Port Angeles Halibut Derby (Peninsula Daily News, Michael Carman, May 22 2026)",
+      "url": "https://www.peninsuladailynews.com/?p=268513",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "WAC 220-314-030 Halibut seasons, daily and possession limits (WSR 21-16-069)",
+      "url": "https://lawfilesext.leg.wa.gov/Law/WACArchive/2024/htm/WAC%20220%20-314%20%20CHAPTER/WAC%20220%20-314%20-030.htm",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "WDFW emergency rule: 2024 sport fishing halibut season update",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/2024-sport-fishing-halibut-season-update-2024-07",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 11,
+      "title": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 12,
+      "title": "U.S. Coast Pilot 10, Chapter 2: 33 CFR 334.1180 Smith Island air-to-surface weapon range",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C02_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 13,
+      "title": "WA Ecology Coastal Atlas: Public Beach Access Points 2026 (boat launch sites)",
+      "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 14,
+      "title": "NOAA ENC Direct, coastal cells: traffic separation scheme lanes, zones and precautionary areas",
+      "url": "https://encdirect.noaa.gov/arcgis/rest/services/encdirect/enc_coastal/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23",
+  "footprint_method": "bathymetry",
+  "footprint_area_km2": 2.4,
+  "footprint_depth_ft": [
+    85,
+    194
+  ]
+}

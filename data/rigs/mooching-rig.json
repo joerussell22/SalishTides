@@ -1,0 +1,116 @@
+{
+  "id": "mooching-rig",
+  "kind": "rig",
+  "name": "Mooching rig (banana sinker + cut-plug herring)",
+  "for": [
+    "chinook",
+    "coho"
+  ],
+  "water": [
+    "salt"
+  ],
+  "level": "beginner",
+  "one_line": "A curved sinker takes a spinning herring down; you drift or creep along and feel for the bite.",
+  "parts": [
+    {
+      "name": "Rod + mainline",
+      "note": "8½–10½ ft rod, level-wind reel with a line counter, 15–20 lb mono."
+    },
+    {
+      "name": "Banana sinker",
+      "note": "Curved weight, 2–6 oz; 3–4 oz covers most of Puget Sound."
+    },
+    {
+      "name": "Bead chain swivel",
+      "note": "Small chain of swivels behind the sinker that keeps the spinning bait from twisting your line."
+    },
+    {
+      "name": "Leader 4–8 ft",
+      "note": "20–30 lb mono with two hooks."
+    },
+    {
+      "name": "Tandem hooks",
+      "note": "2/0–4/0 barbless octopus hooks; bigger hook in front."
+    },
+    {
+      "name": "Cut-plug herring",
+      "note": "Head cut off at an angle so it rolls (see the cut-plug herring guide)."
+    }
+  ],
+  "diagram": "rigs/mooching-rig.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Snell two hooks on a 4–8 ft leader, about 3 in apart. Match hooks to the bait: 4/0 in front and 3/0 behind for green-label herring.",
+      "svg": "rigs/mooching-rig-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Tie the mainline to the front eye of the banana sinker. Clip or tie the leader to the bead chain on the back eye.",
+      "svg": "rigs/mooching-rig-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Drop the bait to your depth, then reel up slowly. Keep the line near 45 degrees; a straight-down line tangles.",
+      "svg": "rigs/mooching-rig-3.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "Rig: 2–6 oz mooching sinker (3–4 oz most of the time), 20–30 lb leader 4–8 ft long, and 2/0–4/0 tandem octopus hooks.",
+      "source": 1
+    },
+    {
+      "text": "Keep the line near 45 degrees. In fast current, back into it with the motor.",
+      "source": 2
+    },
+    {
+      "text": "If the rig tangles on the way down, use a lighter sinker and drop it more slowly.",
+      "source": 1
+    },
+    {
+      "text": "Chinook may follow a bait from 70 ft down to 150 ft; coho are usually in the top 50–100 ft.",
+      "source": 1
+    },
+    {
+      "text": "Motor-mooching: slowly troll the same rig. For Chinook go under 2 mph, near bottom and near kelp or structure.",
+      "source": 2
+    },
+    {
+      "text": "The bait should spin tight to its own axis, like a herring on a rotisserie, and start rolling at slow speed.",
+      "source": 3
+    },
+    {
+      "text": "Bring 1–3 trays of herring per person per day, and pinch the barbs where barbless hooks are required.",
+      "source": 1
+    }
+  ],
+  "knots": [
+    "snell",
+    "snell-tandem",
+    "improved-clinch"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Riptidefish: Mooching is Puget Sound's original salmon fishing method",
+      "url": "https://riptidefish.com/how-to-mooch-for-salmon-puget-sound/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW: Salmon fishing in marine areas (rigging, leader-length table)",
+      "url": "https://wdfw.wa.gov/node/22027",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Angling Unlimited: Spin control (mooching)",
+      "url": "https://anglingunlimited.com/2013/12/18/spin-control-mooching/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

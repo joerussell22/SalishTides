@@ -1,0 +1,130 @@
+{
+  "id": "back-trolling-plugs",
+  "kind": "rig",
+  "name": "Back-trolling plugs from a drift boat",
+  "for": [
+    "steelhead",
+    "chinook",
+    "coho"
+  ],
+  "water": [
+    "river"
+  ],
+  "level": "intermediate",
+  "one_line": "Hold the boat against the current while diving plugs wobble downstream in front of the fish.",
+  "parts": [
+    {
+      "name": "Rod in holder",
+      "note": "7½–8½ ft rod in a holder at the downstream end of the boat."
+    },
+    {
+      "name": "Distance marker",
+      "note": "A bobber stop on the main line so every rod lets out the same length."
+    },
+    {
+      "name": "Mainline",
+      "note": "30 lb braid lets plugs dive deeper than mono."
+    },
+    {
+      "name": "Bead-chain swivel",
+      "note": "Stops line twist."
+    },
+    {
+      "name": "Leader ~5 ft",
+      "note": "25 lb fluorocarbon."
+    },
+    {
+      "name": "Duo-lock snap",
+      "note": "Lets the plug swing freely and changes fast."
+    },
+    {
+      "name": "Plug",
+      "note": "A generic wobbling diving plug (banana or deep-lip style)."
+    },
+    {
+      "name": "Diving lip",
+      "note": "The bill at the nose that drives the plug down."
+    }
+  ],
+  "diagram": "rigs/back-trolling-plugs.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Tie a bead-chain swivel to the braid main line.",
+      "svg": "rigs/back-trolling-plugs-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Add about 5 ft of fluorocarbon leader with a duo-lock snap on the end.",
+      "svg": "rigs/back-trolling-plugs-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Clip on the plug.",
+      "svg": "rigs/back-trolling-plugs-3.svg"
+    },
+    {
+      "n": 4,
+      "text": "Let out 40–50 ft of line until the bobber-stop marker reaches the rod tip, so every plug runs the same distance back.",
+      "svg": "rigs/back-trolling-plugs-4.svg"
+    },
+    {
+      "n": 5,
+      "text": "Row against the current so the boat slips down the run slower than the water, walking a 'wall' of plugs toward the fish.",
+      "svg": "rigs/back-trolling-plugs-5.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "Run plugs about 40–50 ft back, equal on every rod, to form a 'wall'. A bobber stop on the main line marks the distance.",
+      "source": 1
+    },
+    {
+      "text": "Deep-lip plugs dive deep even when small; banana-style plugs run shallower. Use smaller plugs in low, clear water and bigger ones in high, colored water.",
+      "source": 1
+    },
+    {
+      "text": "Braid (about 30 lb) lets plugs dive deeper than mono. A 5 ft 25 lb fluorocarbon leader to a duo-lock snap with a bead-chain swivel works well.",
+      "source": 1
+    },
+    {
+      "text": "The bite: the rod dips, pops back up, then buries. That's a fish. Reel slowly and lower the rod tip as the plug breaks the surface.",
+      "source": 1
+    },
+    {
+      "text": "For Chinook, WDFW describes fishing Kwikfish-style plugs wrapped with sardine: K13–K16 sizes on 40–60 lb main line and a 4–6 ft leader.",
+      "source": 2
+    },
+    {
+      "text": "Check WDFW rules on hooks for the river you fish.",
+      "source": 3
+    }
+  ],
+  "knots": [
+    "improved-clinch",
+    "palomar"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Northwest Fishing Reports: Basic plug fishing for steelhead",
+      "url": "https://northwestfishingreports.com/Articles/Details/568",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW: Freshwater salmon fishing (drift, float, plunking, trolling basics)",
+      "url": "https://wdfw.wa.gov/fishing/basics/salmon/freshwater",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "WDFW: Sport fishing rules (seasons, limits, hook and bait rules)",
+      "url": "https://wdfw.wa.gov/fishing/regulations",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

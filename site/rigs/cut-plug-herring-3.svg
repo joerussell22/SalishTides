@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 210" width="360" height="210" role="img" aria-labelledby="cp3-t"><title id="cp3-t">Cut-plug step 3: clean out the cavity</title><style>
+.ln{stroke:#E8EDF2;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.lnf{stroke:#E8EDF2;stroke-width:2;fill:rgba(232,237,242,.10);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.ths{stroke:#E8EDF2;stroke-width:1.25;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.ac{stroke:#F2B35B;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.acf{stroke:#F2B35B;stroke-width:2;fill:rgba(242,179,91,.18);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.wl{stroke:#5FB3A3;stroke-width:2;fill:none;stroke-dasharray:7 6;stroke-linecap:round}
+.wt{fill:#5FB3A3;opacity:.06}
+.bed{fill:rgba(174,185,197,.09);stroke:#AEB9C5;stroke-width:1.25;stroke-linejoin:round}
+.lb{font:12px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#AEB9C5}
+.lbb{font:600 12px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#E8EDF2}
+.lb2{font:11px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#8794A2}
+.lba{font:600 12px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#F2B35B}
+.wtx{font:11px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#5FB3A3}
+.ttl{font:700 13px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#E8EDF2;letter-spacing:.02em}
+.ld{stroke:#AEB9C5;stroke-width:.75;fill:none;opacity:.85}
+.dot{fill:#AEB9C5}
+.zoom{stroke:#AEB9C5;stroke-width:1;fill:none;stroke-dasharray:3 3;opacity:.8}
+.dimln{stroke:#8794A2;stroke-width:1;fill:none}
+</style><defs>
+<marker id="cp3-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#F2B35B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="cp3-dm" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#8794A2" stroke-width="1.6"/></marker>
+</defs><circle cx="25" cy="25" r="11" fill="#F2B35B"/><text x="25" y="29.5" text-anchor="middle" style="font:700 12px Inter,system-ui,sans-serif;fill:#0F141A">3</text><g transform="translate(43.6 96.0) rotate(0.0) scale(1 1)"><path class="lnf" d="M26.4 -25.3 C66.0 -30.800000000000004 110.0 -30.800000000000004 180.39999999999998 -8.8 L220 -26.4 L209.0 0 L220 26.4 L180.39999999999998 8.8 C110.0 30.800000000000004 66.0 28.6 48.4 25.3 Z"/><path class="ac" d="M26.4 -25.3 L48.4 25.3"/><path class="lnf" style="stroke-width:1.25" d="M99.0 -27.5 L116.60000000000001 -39.6 L132.0 -23.099999999999998"/><path class="ths" style="opacity:.4" d="M44.0 -2.2 C99.0 -6.6 143.0 -4.4 187.0 0"/></g><path class="ths" style="stroke-dasharray:3 3" d="M80 108 Q140 126 170 106"/><path class="ac" d="M150 108 Q110 146 54 136" marker-end="url(#cp3-ar)"/><circle class="dot" cx="130.0" cy="112.0" r="2"/><path class="ld" d="M130.0 112.0 L214.0 150.0"/><text x="218.0" y="154.0" text-anchor="start"><tspan class="lb" x="218.0" dy="0">Pull out the guts;</tspan><tspan class="lb2" x="218.0" dy="14">keep the belly skin</tspan></text><text x="20.0" y="196.0" text-anchor="start"><tspan class="lbb" x="20.0" dy="0">Clean out the cavity</tspan></text></svg>

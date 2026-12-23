@@ -1,0 +1,124 @@
+{
+  "id": "casting-jig-beach",
+  "kind": "lure",
+  "name": "Casting jig from beach or pier (slab-style)",
+  "for": [
+    "coho",
+    "pink",
+    "chinook"
+  ],
+  "water": [
+    "salt"
+  ],
+  "level": "beginner",
+  "one_line": "Cast a heavy jig, let it sink, lift and let it flutter; salmon grab it as it falls.",
+  "parts": [
+    {
+      "name": "Rod 8½–10 ft",
+      "note": "Medium-heavy spinning rod rated 1/2–3 oz, 200–300 size reel, 20 lb mono."
+    },
+    {
+      "name": "Casting jig",
+      "note": "A heavy metal or plastic jig with fins that flutter on the fall. 1/2–2 oz from shore."
+    },
+    {
+      "name": "Swivel",
+      "note": "Stops line twist."
+    },
+    {
+      "name": "Body with fins",
+      "note": "The fins make it spin and flutter as it sinks."
+    },
+    {
+      "name": "Single barbless hook",
+      "note": "Replace store trebles; 1/0–2/0."
+    }
+  ],
+  "diagram": "rigs/casting-jig-beach.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Take off the store treble and add a single barbless hook (1/0–2/0).",
+      "svg": "rigs/casting-jig-beach-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Cast out and let the jig sink. Lift the rod about 6 in, then let the jig flutter back down on a slack line. Most strikes come on the fall.",
+      "svg": "rigs/casting-jig-beach-2.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "From shore use a lure of 1/2 to 2 oz; 1 oz is a good size. Pick one light enough to retrieve before it hangs bottom.",
+      "source": 1
+    },
+    {
+      "text": "Let it sink, lift about 6 in, then let it flutter down. Most strikes come on the fall.",
+      "source": 2
+    },
+    {
+      "text": "Buzz-Bomb-style jigs need a rise-and-fall motion; Rotator-style jigs work on a steady retrieve.",
+      "source": 3
+    },
+    {
+      "text": "Store-bought trebles are illegal for salmon in Marine Areas 1–13. Bend the jig's eyelets in and use a 1/0 or 2/0 single barbless hook.",
+      "source": 4
+    },
+    {
+      "text": "Beach rod: 8½–10 ft medium-heavy spinning rod rated 1/2–3 oz, a 200–300 size reel and 20 lb mono.",
+      "source": 5
+    },
+    {
+      "text": "Rules change. Check WDFW before you fish.",
+      "source": 6
+    }
+  ],
+  "knots": [
+    "improved-clinch",
+    "palomar"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Steelheader.net: Beach fishing for salmon",
+      "url": "https://steelheader.net/Salmon/beach_fishing.htm",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Northwest Fishing Reports: Summer Saltwater Shore Fishing for Salmon",
+      "url": "https://northwestfishingreports.com/Articles/Details/1074",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Peninsula Daily News: Coho moving east along Strait of Juan de Fuca (Michael Carman)",
+      "url": "https://www.peninsuladailynews.com/sports/outdoors-coho-moving-east-along-strait-of-juan-de-fuca-2",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "WDFW: It's time to think pink salmon (2025)",
+      "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Northwest Fishing Reports: South Whidbey Island Beach Salmon (Mike Carey)",
+      "url": "https://www.northwestfishingreports.com/Articles/Details/889",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "WDFW: Sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

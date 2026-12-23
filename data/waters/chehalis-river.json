@@ -1,0 +1,323 @@
+{
+ "id": "chehalis-river",
+ "name": "Chehalis River (with Satsop and Wynoochee)",
+ "type": "river",
+ "region": "Grays Harbor",
+ "enters": "Grays Harbor at Aberdeen (Marine Area 2-2)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "coho",
+  "chinook",
+  "chum",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "chehalis-river-coho",
+   "species": "coho",
+   "name": "Chehalis coho",
+   "months": [
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). The Chehalis is a big coho river, September–October and sometimes into early November. Bright late coho can last until Christmas.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Grays Harbor County rivers",
+     "url": "https://bestfishinginamerica.com/?p=7747",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "The Columbian: Last call for coho as late fall run peaks (Nov 2017)",
+     "url": "https://columbian.com/news/2017/nov/15/last-call-for-coho-as-late-fall-run-peaks",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "chehalis-river-fall-chinook",
+   "species": "chinook",
+   "name": "Chehalis fall kings",
+   "months": [
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). September and October are the prime salmon months. Kings are not the main target in the mainstem.",
+   "sources": [
+    {
+     "title": "Perfect Fly: Chehalis River",
+     "url": "https://perfectflystore.com/?p=5475",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Grays Harbor County rivers",
+     "url": "https://bestfishinginamerica.com/?p=7747",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "chehalis-river-satsop-coho",
+   "species": "coho",
+   "name": "Satsop coho",
+   "months": [
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). Satsop coho run October through December.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Grays Harbor County rivers",
+     "url": "https://bestfishinginamerica.com/?p=7747",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "chehalis-river-satsop-chum",
+   "species": "chum",
+   "name": "Satsop chum",
+   "months": [
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Satsop chum peak in November. WDFW's Dec 2026 escapement report had chum at Bingham Creek and Satsop Springs with late-November and early-December record dates.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Grays Harbor County rivers",
+     "url": "https://bestfishinginamerica.com/?p=7747",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Weekly hatchery escapement report, Dec 17, 2026",
+     "url": "https://wdfw.wa.gov/sites/default/files/2026-12/weekly-escapement-12-17-2026.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "chehalis-river-wynoochee-coho",
+   "species": "coho",
+   "name": "Wynoochee coho",
+   "months": [
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). Wynoochee coho usually start the first or second week of October, after the first big rains, and many stay through November.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Wynoochee River",
+     "url": "https://www.bestfishinginamerica.com/?p=12286",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "chehalis-river-winter-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead",
+   "months": [
+    {
+     "m": 1,
+     "s": 3
+    },
+    {
+     "m": 2,
+     "s": 3
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Steelhead are in from December through March. Wynoochee fish start in late November with the best catches in January–February; Satsop is best January–March.",
+   "sources": [
+    {
+     "title": "Perfect Fly: Chehalis River",
+     "url": "https://perfectflystore.com/?p=5475",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Wynoochee River",
+     "url": "https://www.bestfishinginamerica.com/?p=12286",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Grays Harbor County rivers",
+     "url": "https://bestfishinginamerica.com/?p=7747",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Coastal steelhead in-season indicators",
+     "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal/in-season-indicators",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "chehalis-river-wynoochee-summer-steelhead",
+   "species": "steelhead",
+   "name": "Wynoochee summer steelhead",
+   "months": [
+    {
+     "m": 5,
+     "s": 1
+    },
+    {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). The Wynoochee is the summer steelhead river of the system: first fish around Memorial Day, peak July–August, some into fall.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Wynoochee River",
+     "url": "https://www.bestfishinginamerica.com/?p=12286",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Grays Harbor County rivers",
+     "url": "https://bestfishinginamerica.com/?p=7747",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "chehalis-river-spring-chinook",
+   "species": "chinook",
+   "name": "Spring kings (small run)",
+   "months": [
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "The Office of Chehalis Basin says spring kings start entering in March–April, still immature (fall kings start in late August). USGS radio-tagged springers from April to early July 2015 and found them holding with little movement through the July–August heat. No peak month is given. A small run: check WDFW before fishing.",
+   "sources": [
+    {
+     "title": "Office of Chehalis Basin: Understanding rates of spring and fall Chinook genetic hybridization",
+     "url": "https://officeofchehalisbasin.com/wp-content/uploads/2022/04/Understanding-Rates-of-Spring-and-Fall-Chinook-Genetic-Hybridization.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "USGS: Behavior and movements of adult spring Chinook salmon in the Chehalis River basin",
+     "url": "https://www.usgs.gov/publications/behavior-and-movements-adult-spring-chinook-salmon-oncorhynchus-tshawytscha-chehalis",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

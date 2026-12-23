@@ -1,0 +1,35 @@
+water_id,site_id,name,lat,lon,primary,source_url,as_of
+skagit-river,12200500,"SKAGIT RIVER NEAR MOUNT VERNON, WA",48.44483,-122.33544,yes,https://waterdata.usgs.gov/monitoring-location/12200500/,2026-12-23
+skagit-river,12194000,"SKAGIT RIVER NEAR CONCRETE, WA",48.52428,-121.77097,no,https://waterdata.usgs.gov/monitoring-location/12194000/,2026-12-23
+samish-river,12201500,"SAMISH RIVER NEAR BURLINGTON, WA",48.54594,-122.33822,yes,https://waterdata.usgs.gov/monitoring-location/12201500/,2026-12-23
+nooksack-river,12213100,"NOOKSACK RIVER AT FERNDALE, WA",48.84479,-122.58931,yes,https://waterdata.usgs.gov/monitoring-location/12213100/,2026-12-23
+nooksack-river,12211200,"NOOKSACK RIVER AT EVERSON, WA",48.91789,-122.34794,no,https://waterdata.usgs.gov/monitoring-location/12211200/,2026-12-23
+stillaguamish-river,12167000,"NF STILLAGUAMISH RIVER NEAR ARLINGTON, WA",48.26146,-122.04762,yes,https://waterdata.usgs.gov/monitoring-location/12167000/,2026-12-23
+stillaguamish-river,12170300,"STILLAGUAMISH RIVER NEAR STANWOOD, WA",48.21121,-122.33737,no,https://waterdata.usgs.gov/monitoring-location/12170300/,2026-12-23
+snohomish-river,12150800,"SNOHOMISH RIVER NEAR MONROE, WA",47.83093,-122.04846,yes,https://waterdata.usgs.gov/monitoring-location/12150800/,2026-12-23
+snohomish-river,12155500,"SNOHOMISH RIVER AT SNOHOMISH, WA",47.911,-122.09875,no,https://waterdata.usgs.gov/monitoring-location/12155500/,2026-12-23
+skykomish-river,12134500,"SKYKOMISH RIVER NEAR GOLD BAR, WA",47.83733,-121.66678,yes,https://waterdata.usgs.gov/monitoring-location/12134500/,2026-12-23
+snoqualmie-river,12149000,"SNOQUALMIE RIVER NEAR CARNATION, WA",47.66593,-121.9254,yes,https://waterdata.usgs.gov/monitoring-location/12149000/,2026-12-23
+cedar-river,12119000,"CEDAR RIVER AT RENTON, WA",47.4826,-122.20345,yes,https://waterdata.usgs.gov/monitoring-location/12119000/,2026-12-23
+green-river,12113000,"GREEN RIVER NEAR AUBURN, WA",47.31232,-122.20401,yes,https://waterdata.usgs.gov/monitoring-location/12113000/,2026-12-23
+puyallup-river,12101500,"PUYALLUP RIVER AT PUYALLUP, WA",47.20843,-122.32707,yes,https://waterdata.usgs.gov/monitoring-location/12101500/,2026-12-23
+nisqually-river,12089500,"NISQUALLY RIVER AT MCKENNA, WA",46.9334,-122.56093,yes,https://waterdata.usgs.gov/monitoring-location/12089500/,2026-12-23
+deschutes-river,12080010,"DESCHUTES RIVER AT E ST BRIDGE AT TUMWATER, WA",47.01173,-122.90317,yes,https://waterdata.usgs.gov/monitoring-location/12080010/,2026-12-23
+skokomish-river,12061500,"SKOKOMISH RIVER NEAR POTLATCH, WA",47.30982,-123.1771,yes,https://waterdata.usgs.gov/monitoring-location/12061500/,2026-12-23
+duckabush-river,12054000,"DUCKABUSH RIVER NEAR BRINNON, WA",47.68398,-123.01155,yes,https://waterdata.usgs.gov/monitoring-location/12054000/,2026-12-23
+dungeness-river,12048000,"DUNGENESS RIVER NEAR SEQUIM, WA",48.01426,-123.13268,yes,https://waterdata.usgs.gov/monitoring-location/12048000/,2026-12-23
+elwha-river,12045500,"ELWHA RIVER AT MCDONALD BR NEAR PORT ANGELES, WA",48.05478,-123.58321,yes,https://waterdata.usgs.gov/monitoring-location/12045500/,2026-12-23
+hoh-river,12041200,"HOH RIVER AT US HIGHWAY 101 NEAR FORKS, WA",47.80675,-124.25103,yes,https://waterdata.usgs.gov/monitoring-location/12041200/,2026-12-23
+bogachiel-river,12042800,"BOGACHIEL RIVER NEAR FORKS, WA",47.89442,-124.35709,yes,https://waterdata.usgs.gov/monitoring-location/12042800/,2026-12-23
+calawah-river,12043000,"CALAWAH RIVER NEAR FORKS, WA",47.96008,-124.39299,yes,https://waterdata.usgs.gov/monitoring-location/12043000/,2026-12-23
+queets-river,12040500,"QUEETS RIVER NEAR CLEARWATER, WA",47.53783,-124.31572,yes,https://waterdata.usgs.gov/monitoring-location/12040500/,2026-12-23
+quinault-river,12039500,"QUINAULT RIVER AT QUINAULT LAKE, WA",47.45759,-123.88934,yes,https://waterdata.usgs.gov/monitoring-location/12039500/,2026-12-23
+humptulips-river,12039005,"HUMPTULIPS RIVER BELOW HWY 101 NR HUMPTULIPS, WA",47.23148,-123.97406,yes,https://waterdata.usgs.gov/monitoring-location/12039005/,2026-12-23
+chehalis-river,12031000,"CHEHALIS RIVER AT PORTER, WA",46.93926,-123.31432,yes,https://waterdata.usgs.gov/monitoring-location/12031000/,2026-12-23
+willapa-naselle-rivers,12013500,"WILLAPA RIVER NEAR WILLAPA, WA",46.65093,-123.65266,yes,https://waterdata.usgs.gov/monitoring-location/12013500/,2026-12-23
+willapa-naselle-rivers,12010000,"NASELLE RIVER NEAR NASELLE, WA",46.37399,-123.74348,no,https://waterdata.usgs.gov/monitoring-location/12010000/,2026-12-23
+cowlitz-river,14243000,"COWLITZ RIVER AT CASTLE ROCK, WA",46.27483,-122.91456,yes,https://waterdata.usgs.gov/monitoring-location/14243000/,2026-12-23
+lewis-river,14220500,"LEWIS RIVER AT ARIEL, WA",45.95174,-122.56397,yes,https://waterdata.usgs.gov/monitoring-location/14220500/,2026-12-23
+wind-river,14128500,"WIND RIVER NEAR CARSON, WA",45.72675,-121.79477,yes,https://waterdata.usgs.gov/monitoring-location/14128500/,2026-12-23
+klickitat-river,14113000,"KLICKITAT RIVER NEAR PITT, WA",45.75651,-121.21007,yes,https://waterdata.usgs.gov/monitoring-location/14113000/,2026-12-23
+lower-columbia-river,14144700,"COLUMBIA RIVER AT VANCOUVER, WA",45.62067,-122.67343,yes,https://waterdata.usgs.gov/monitoring-location/14144700/,2026-12-23

@@ -1,0 +1,515 @@
+{
+  "spot_id": "mcarthur-bank",
+  "name": "McArthur Bank (south of Lopez)",
+  "local_aliases": [
+    "McArthur Bank",
+    "Mc Arthur Bank",
+    "MacArthur Bank"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "7",
+  "marine_area_source": "WDFW Marine_Areas/MapServer/3 point-in-polygon (full-resolution geometry), 2026-12-23",
+  "border_alert": null,
+  "country": "US",
+  "us_canada_line_nm": 9.3,
+  "jurisdiction": "US",
+  "lat": 48.387048,
+  "lon": -122.888071,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "ENC sounding 144 ft on the charted 'McArthur Bank' / 'Mc Arthur Bank' sea areas (US4WA1JI, US3WA1EF; two chart labels for the same bank).",
+    "uncertainty_nm": 0.5
+  },
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -122.857815,
+          48.373711
+        ],
+        [
+          -122.856891,
+          48.374391
+        ],
+        [
+          -122.855886,
+          48.374481
+        ],
+        [
+          -122.85513,
+          48.373895
+        ],
+        [
+          -122.855075,
+          48.372843
+        ],
+        [
+          -122.855851,
+          48.37186
+        ],
+        [
+          -122.857083,
+          48.371062
+        ],
+        [
+          -122.86133,
+          48.370138
+        ],
+        [
+          -122.868411,
+          48.367359
+        ],
+        [
+          -122.872235,
+          48.366405
+        ],
+        [
+          -122.877157,
+          48.366293
+        ],
+        [
+          -122.884279,
+          48.367878
+        ],
+        [
+          -122.888275,
+          48.368404
+        ],
+        [
+          -122.891367,
+          48.368358
+        ],
+        [
+          -122.894663,
+          48.371206
+        ],
+        [
+          -122.894481,
+          48.372239
+        ],
+        [
+          -122.893403,
+          48.373557
+        ],
+        [
+          -122.893976,
+          48.375226
+        ],
+        [
+          -122.895418,
+          48.375962
+        ],
+        [
+          -122.898919,
+          48.376907
+        ],
+        [
+          -122.900261,
+          48.377657
+        ],
+        [
+          -122.901109,
+          48.378791
+        ],
+        [
+          -122.902952,
+          48.378558
+        ],
+        [
+          -122.902953,
+          48.390833
+        ],
+        [
+          -122.901507,
+          48.392555
+        ],
+        [
+          -122.89942,
+          48.393177
+        ],
+        [
+          -122.898105,
+          48.392891
+        ],
+        [
+          -122.893211,
+          48.390525
+        ],
+        [
+          -122.890746,
+          48.390582
+        ],
+        [
+          -122.889524,
+          48.391108
+        ],
+        [
+          -122.88798,
+          48.39256
+        ],
+        [
+          -122.886754,
+          48.393218
+        ],
+        [
+          -122.880885,
+          48.395426
+        ],
+        [
+          -122.874524,
+          48.397241
+        ],
+        [
+          -122.871452,
+          48.399207
+        ],
+        [
+          -122.86988,
+          48.399257
+        ],
+        [
+          -122.86907,
+          48.398537
+        ],
+        [
+          -122.868527,
+          48.39666
+        ],
+        [
+          -122.867281,
+          48.394427
+        ],
+        [
+          -122.867477,
+          48.393017
+        ],
+        [
+          -122.868449,
+          48.391801
+        ],
+        [
+          -122.869804,
+          48.390998
+        ],
+        [
+          -122.87496,
+          48.390168
+        ],
+        [
+          -122.877514,
+          48.388851
+        ],
+        [
+          -122.878423,
+          48.388845
+        ],
+        [
+          -122.879656,
+          48.389402
+        ],
+        [
+          -122.881393,
+          48.389089
+        ],
+        [
+          -122.883483,
+          48.387708
+        ],
+        [
+          -122.883873,
+          48.386554
+        ],
+        [
+          -122.883696,
+          48.386039
+        ],
+        [
+          -122.880682,
+          48.383703
+        ],
+        [
+          -122.880624,
+          48.38327
+        ],
+        [
+          -122.881351,
+          48.382514
+        ],
+        [
+          -122.88129,
+          48.382152
+        ],
+        [
+          -122.879028,
+          48.382713
+        ],
+        [
+          -122.877775,
+          48.382306
+        ],
+        [
+          -122.877442,
+          48.381588
+        ],
+        [
+          -122.877881,
+          48.380552
+        ],
+        [
+          -122.877061,
+          48.379509
+        ],
+        [
+          -122.86469,
+          48.375441
+        ],
+        [
+          -122.862495,
+          48.374066
+        ],
+        [
+          -122.857815,
+          48.373711
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "NOAA ENC SEAARE 'McArthur Bank' and 'Mc Arthur Bank' polygons merged (cells US3WA1EF, US4WA1JI), simplified ~15 m.",
+  "approx_radius_nm": null,
+  "structure_type": "bank",
+  "summary": "A deep bank just south of Lopez Island and north of Smith Island. Closer to shelter than the open Strait banks, so it suits smaller boats early in the season.",
+  "summary_src": [
+    1,
+    2
+  ],
+  "prime_depth_band_ft_mllw": [
+    140,
+    300
+  ],
+  "depth_source": "From NOAA ENC: the bank top is about 138-300 ft (160 NOAA ENC soundings in the ground area: 90-354 ft (median 270 ft, middle half 216-298 ft, MLLW)). Strait anglers usually try 200-300 ft, per a Sequim tackle shop.",
+  "bottom_composition": "rock, sand, mud, some shells and gravel",
+  "bottom_source": "NOAA ENC SBDARE (rock x4, sand x3, sand/shells, sand/mud/gravel/shells, sand/mud, mud)",
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": {
+    "text": "Bottomfishing in the San Juans is best around slack tide; drift the softer tides.",
+    "src": [
+      3,
+      2
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [
+    "smith-island-bank",
+    "davidson-rock",
+    "hein-bank"
+  ],
+  "species_calendar": [
+    {
+      "species": "halibut",
+      "months": [
+        4,
+        5
+      ],
+      "run": null,
+      "note": "Short spring season; WDFW sets the open days every year (recent openers fell in April-May). Check WDFW.",
+      "src": [
+        2
+      ]
+    }
+  ],
+  "rigs": [
+    "halibut-spreader-bar"
+  ],
+  "rig_notes": {
+    "text": "Spreader bar or heavy jig; keep the bait bouncing on the bottom and add weight until the line stands close to vertical. Herring, squid or octopus are the usual baits.",
+    "src": [
+      4,
+      5,
+      2
+    ]
+  },
+  "rules_note": {
+    "text": "Halibut days and limits change every year, so check WDFW before you go. On halibut trips, lingcod caught deeper than 120 ft may not be kept in Marine Areas 6-10: WAC 220-314-030 allows lingcod and Pacific cod seaward of 120 ft only in Marine Area 5, and WDFW's 2024 update allowed only Pacific cod deeper than 120 ft in Area 6. Rockfish are closed in Areas 6-13, and barbless hooks are required in Areas 5-13. Check current rules.",
+    "src": [
+      6,
+      7,
+      8
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut"
+    },
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    }
+  ],
+  "vessel_class": "offshore",
+  "tips": [
+    {
+      "text": "Deep water: carry enough lead to hold bottom in 200-300 ft.",
+      "src": [
+        4
+      ]
+    }
+  ],
+  "chop_trigger": {
+    "text": "WDFW warns San Juan waters can go from calm to surging currents, standing waves or wind chop quickly.",
+    "src": [
+      3
+    ]
+  },
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Chart shows two labels ('McArthur Bank' from chart 18429, 'Mc Arthur Bank' from chart 18465) on one bank; merged. Position and depth from NOAA ENC; Area 7 by WDFW polygon. The Herald piece gives no depth for this bank. Current station: far from any station: nearest NOAA current station in data/current_stations.csv is 13.4 nm (24.9 km) away, so its slack times are only a rough guide here.",
+  "nearest_current_station": {
+    "id": "PUG1635",
+    "name": "New Dungeness Light, 2.8 mi. NNW of",
+    "distance_nm": 13.4,
+    "note": "far from any station: nearest NOAA current station in data/current_stations.csv is 13.4 nm (24.9 km) away, so its slack times are only a rough guide here."
+  },
+  "nearest_launches": [
+    {
+      "name": "Mackaye Harbor Boat Launch",
+      "nm": 3.4,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Deception Pass State Park - West Entrance",
+      "nm": 9.0,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Jackson Beach County Park",
+      "nm": 9.4,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    }
+  ],
+  "extra_launches": [
+    {
+      "name": "Mackaye Harbor Boat Launch",
+      "lat": 48.441816,
+      "lon": -122.863524,
+      "note": "Official launch-site point; 3.4 nm straight line from this spot.",
+      "src": [
+        9
+      ]
+    },
+    {
+      "name": "Deception Pass State Park - West Entrance",
+      "lat": 48.399904,
+      "lon": -122.663504,
+      "note": "Official launch-site point; 9.0 nm straight line from this spot.",
+      "src": [
+        9
+      ]
+    },
+    {
+      "name": "Jackson Beach County Park",
+      "lat": 48.520366,
+      "lon": -123.010074,
+      "note": "Official launch-site point; 9.4 nm straight line from this spot.",
+      "src": [
+        9
+      ]
+    }
+  ],
+  "hazards": [
+    {
+      "text": "San Juan Islands currents are among the strongest on the West Coast; check current tables and the forecast.",
+      "src": [
+        3
+      ]
+    },
+    {
+      "text": "The nearest charted traffic separation scheme lane is about 0.45 nm away (NOAA ENC US3WA1EF.000). Expect large ships; drifts can carry you toward the lanes.",
+      "src": [
+        10
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "NOAA ENC chart display service (Maritime Chart Service): named features, soundings, depth areas, seabed",
+      "url": "https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Halibut anglers benefit from early opener (Everett Herald, Wayne Kruse, Apr 2006; Gary Krein, All Star Charters)",
+      "url": "https://www.heraldnet.com/sports/halibut-anglers-benefit-from-early-opener",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "WDFW Marine Area 7 - San Juan Islands",
+      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10007/",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Halibut season opens today on Strait of Juan de Fuca (Peninsula Daily News, Michael Carman, May 8 2015; Brian Menkal, Brian's Sporting Goods, Sequim)",
+      "url": "https://www.peninsuladailynews.com/sports/outdoors-halibut-season-opens-today-on-strait-of-juan-de-fuca",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Keep it bouncing on the bottom during Port Angeles Halibut Derby (Peninsula Daily News, Michael Carman, May 22 2026)",
+      "url": "https://www.peninsuladailynews.com/?p=268513",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "WAC 220-314-030 Halibut seasons, daily and possession limits (WSR 21-16-069)",
+      "url": "https://lawfilesext.leg.wa.gov/Law/WACArchive/2024/htm/WAC%20220%20-314%20%20CHAPTER/WAC%20220%20-314%20-030.htm",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "WDFW emergency rule: 2024 sport fishing halibut season update",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/2024-sport-fishing-halibut-season-update-2024-07",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "WA Ecology Coastal Atlas: Public Beach Access Points 2026 (boat launch sites)",
+      "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "NOAA ENC Direct, coastal cells: traffic separation scheme lanes, zones and precautionary areas",
+      "url": "https://encdirect.noaa.gov/arcgis/rest/services/encdirect/enc_coastal/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23",
+  "footprint_method": "chart",
+  "footprint_area_km2": 6.29
+}

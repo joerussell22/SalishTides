@@ -1,0 +1,335 @@
+{
+ "id": "lake-washington",
+ "name": "Lake Washington",
+ "type": "lake",
+ "region": "Seattle / King County",
+ "enters": null,
+ "lat": null,
+ "lon": null,
+ "species": [
+  "sockeye",
+  "chinook",
+  "coho",
+  "trout",
+  "bass",
+  "perch"
+ ],
+ "runs": [
+  {
+   "id": "lake-washington-sockeye",
+   "species": "sockeye",
+   "name": "Summer sockeye",
+   "months": [
+    {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Sockeye come in through the Ballard Locks in early summer. In 2000 WDFW counted them at the Locks from early June and opened the lake July 4–Aug 15. WDFW says any sockeye fishery depends on how many adults return, so it may not open in a given year. Watch the Locks count. WDFW's Locks page says sockeye counts run June through July; the biggest 2026 days were July 6–7.",
+   "sources": [
+    {
+     "title": "WDFW news release (2000): Lake Washington sockeye fishing to open July Fourth",
+     "url": "https://wdfw.wa.gov/newsroom/news-release/lake-washington-sockeye-salmon-fishing-open-july-fourth",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Lake Washington (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-washington",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Ballard Locks salmon counts",
+     "url": "https://wdfw.wa.gov/node/82925",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lake-washington-chinook",
+   "species": "chinook",
+   "name": "Late-summer kings",
+   "months": [
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW's 2000 release said most chinook don't reach the lake until mid-August. They pass through on the way to the Issaquah hatchery and Cedar River. Openings depend on in-season abundance.",
+   "sources": [
+    {
+     "title": "WDFW news release (2000): Lake Washington sockeye fishing to open July Fourth",
+     "url": "https://wdfw.wa.gov/newsroom/news-release/lake-washington-sockeye-salmon-fishing-open-july-fourth",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Lake Washington (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-washington",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lake-washington-coho",
+   "species": "coho",
+   "name": "Fall coho",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Coho pass through the lake in fall. In 2021 WDFW opened the north lake for coho Sept 15–Nov 30. Openings depend on returns each year.",
+   "sources": [
+    {
+     "title": "WDFW emergency rule (2021): Lake Washington and Lake Sammamish open for coho",
+     "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/lake-washington-and-lake-sammamish-open-coho-2021-09",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Lake Washington (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-washington",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lake-washington-trout",
+   "species": "trout",
+   "name": "Cutthroat",
+   "months": [
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW says resident cutthroat fishing is best in spring and fall, with a summer lull in July–August as fish move deep, and lowest in late winter while adults spawn in streams.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Washington (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-washington",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lake-washington-bass",
+   "species": "bass",
+   "name": "Smallmouth & largemouth bass",
+   "months": [
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
+   "sources": [
+    {
+     "title": "WDFW: Lake Washington (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-washington",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Smallmouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Largemouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "USFWS: Largemouth bass (species profile)",
+     "url": "https://www.fws.gov/species/largemouth-bass-micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lake-washington-perch",
+   "species": "perch",
+   "name": "Yellow perch",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW says yellow perch bite year-round and are best in summer after they spawn in April–May; catch drops in fall, and winter fish are deep. The Everett Herald called the lake's perch a late summer/early fall fishery.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Washington (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-washington",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Everett Herald (2008): The 10 top recreational fishing prospects for the fall",
+     "url": "https://www.heraldnet.com/sports/the-10-top-recreational-fishing-prospects-for-the-fall",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

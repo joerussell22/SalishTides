@@ -1,0 +1,212 @@
+{
+ "id": "cedar-river",
+ "name": "Cedar River (Lake Washington system)",
+ "type": "river",
+ "region": "Seattle / King County",
+ "enters": "Lake Washington, then Puget Sound (Marine Area 10) through the Ballard Locks",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "sockeye",
+  "chinook",
+  "coho",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "cedar-river-sockeye-locks",
+   "species": "sockeye",
+   "name": "Sockeye at the Ballard Locks",
+   "months": [
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Every Cedar sockeye first climbs the Ballard Locks fish ladder. WDFW counts them June through July; in 2026 the biggest days were around July 6–7 and July 26, with smaller counts into August.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Washington salmon counts at the Ballard Locks (2026)",
+     "url": "https://wdfw.wa.gov/node/82925",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "cedar-river-sockeye-spawn",
+   "species": "sockeye",
+   "name": "Sockeye in the river (spawning)",
+   "months": [
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "After summer in Lake Washington, sockeye run up the Cedar to spawn. Seattle Public Utilities says their peak is September–October; in 2008 they reached the Landsburg trap from Sept 9 to Nov 4. They are the easy red-and-green fish to spot on October viewing weekends.",
+   "sources": [
+    {
+     "title": "Seattle Public Utilities: Fish and Landsburg",
+     "url": "https://www.seattle.gov/utilities/environment-and-conservation/our-watersheds/habitat-conservation-plan/fish-and-landsburg",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Seattle Public Utilities: Landsburg fish passage report (2008–09 season)",
+     "url": "https://www.seattle.gov/documents/departments/spu/environmentconservation/archive/2009fishpassrpt.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Seattle Aquarium: Cedar River Salmon Journey flyer (2024)",
+     "url": "https://www.seattleaquarium.org/wp-content/uploads/2024/09/CRSJ_Directions-Flyer-2024_ENG.pdf",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "cedar-river-chinook",
+   "species": "chinook",
+   "name": "Fall kings",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Kings pass the Ballard Locks from late July through September (2026 peak about Aug 19), then reach the Cedar. In 2008 they were passed above Landsburg Dam from Sept 3 to Nov 11, mostly late September and early October. Cedar chinook are a threatened run: know the rules before you fish.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Washington salmon counts at the Ballard Locks (2026)",
+     "url": "https://wdfw.wa.gov/node/82925",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Seattle Public Utilities: Landsburg fish passage report (2008–09 season)",
+     "url": "https://www.seattle.gov/documents/departments/spu/environmentconservation/archive/2009fishpassrpt.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Seattle Aquarium: Cedar River Salmon Journey flyer (2024)",
+     "url": "https://www.seattleaquarium.org/wp-content/uploads/2024/09/CRSJ_Directions-Flyer-2024_ENG.pdf",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "cedar-river-coho",
+   "species": "coho",
+   "name": "Fall coho",
+   "months": [
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 2
+    },
+    {
+     "m": 1,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Coho cross the Locks in September (2026 peak around Sept 13–14). They keep moving up the Cedar for months: in 2008–09 they were passed above Landsburg from Sept 18 to Jan 28, with a lot of fish around Dec 1.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Washington salmon counts at the Ballard Locks (2026)",
+     "url": "https://wdfw.wa.gov/node/82925",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Seattle Public Utilities: Landsburg fish passage report (2008–09 season)",
+     "url": "https://www.seattle.gov/documents/departments/spu/environmentconservation/archive/2009fishpassrpt.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Seattle Aquarium: Cedar River Salmon Journey flyer (2024)",
+     "url": "https://www.seattleaquarium.org/wp-content/uploads/2024/09/CRSJ_Directions-Flyer-2024_ENG.pdf",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "cedar-river-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead (very few)",
+   "months": [
+    {
+     "m": 4,
+     "s": 1
+    },
+    {
+     "m": 5,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Only a handful are left. The Landsburg counter logged three presumed steelhead in spring 2009 (Apr 24, May 5 and May 21).",
+   "sources": [
+    {
+     "title": "Seattle Public Utilities: Landsburg fish passage report (2008–09 season)",
+     "url": "https://www.seattle.gov/documents/departments/spu/environmentconservation/archive/2009fishpassrpt.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. Lake Washington and the Cedar have their own rules, and openings depend on in-season counts at the Locks.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

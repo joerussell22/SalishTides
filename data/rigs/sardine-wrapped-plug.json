@@ -1,0 +1,136 @@
+{
+  "id": "sardine-wrapped-plug",
+  "kind": "lure",
+  "name": "Sardine-wrapped plug (wobbling)",
+  "for": [
+    "chinook",
+    "coho"
+  ],
+  "water": [
+    "salt",
+    "river"
+  ],
+  "level": "intermediate",
+  "one_line": "A wobbling plug with a strip of sardine tied on its belly: action plus scent.",
+  "parts": [
+    {
+      "name": "Mainline",
+      "note": "At least 20–25 lb on an 8½–9 ft rod rated 15–30 lb."
+    },
+    {
+      "name": "Three-way swivel",
+      "note": "Joins mainline, weight dropper and leader."
+    },
+    {
+      "name": "Dropper 12–36 in",
+      "note": "Lighter line than the mainline so it breaks first if the weight snags."
+    },
+    {
+      "name": "Weight 2–8 oz",
+      "note": "Depends on current and boat speed."
+    },
+    {
+      "name": "Leader 4–8 ft",
+      "note": "Plugs run with no flasher or dodger."
+    },
+    {
+      "name": "Plug + sardine wrap",
+      "note": "A banana-shaped wobbling plug with a sardine fillet tied to the belly for scent."
+    },
+    {
+      "name": "Sardine fillet on the belly",
+      "note": "About ¼–⅓ the plug's length, a little narrower than the plug."
+    },
+    {
+      "name": "Tie-on eye",
+      "note": "Bend it slightly to make the plug run straight."
+    },
+    {
+      "name": "Hooks",
+      "note": "Some waters require single-point hooks; check the rules."
+    }
+  ],
+  "diagram": "rigs/sardine-wrapped-plug.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Cut a sardine fillet about ¼ to ⅓ as long as the plug and a little narrower. Cut a slit down the middle.",
+      "svg": "rigs/sardine-wrapped-plug-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Lay the fillet on the plug's belly, centered around the belly hook eye.",
+      "svg": "rigs/sardine-wrapped-plug-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Anchor stretchy bait thread by wrapping over itself, then wrap the fillet tight, many times. Finish with a few overhand knots.",
+      "svg": "rigs/sardine-wrapped-plug-3.svg"
+    },
+    {
+      "n": 4,
+      "text": "Pull it beside the boat. It should wiggle and dive straight down. If it runs left, twist the eye slightly right (and the other way). Re-test.",
+      "svg": "rigs/sardine-wrapped-plug-4.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "Fillet about one-quarter to one-third the plug's length and a little narrower than the plug; thinner fillets for small plugs. The more wraps the better.",
+      "source": 1
+    },
+    {
+      "text": "If it dives left, twist the eye slightly right; if right, slightly left. If it won't dive, the wrap is likely off-center.",
+      "source": 1
+    },
+    {
+      "text": "Replace wraps often: one guide says 45 minutes is the maximum, others as little as 20.",
+      "source": 1
+    },
+    {
+      "text": "In tidewater, troll a three-way swivel with a 12–36 in weight dropper (lighter than the mainline) and a 4–8 ft leader; plugs and kwikfish are options. A kwikfish wrapped with a small fillet of sardine is popular on the Columbia.",
+      "source": 2
+    },
+    {
+      "text": "In the salt, run a 4–6 in plug on a 4–8 ft leader with no flasher or dodger.",
+      "source": 3
+    },
+    {
+      "text": "Some waters require single-point hooks. Check the WDFW rules for where you fish.",
+      "source": 4
+    }
+  ],
+  "knots": [
+    "improved-clinch",
+    "palomar"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Riptidefish: Quick guide to rigging and wrapping Kwikfish and MagLip plugs",
+      "url": "https://riptidefish.com/quick-guide-to-rigging-and-wrapping-kwikfish-and-maglip-plugs/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW: Salmon fishing in estuaries and tidewater",
+      "url": "https://wdfw.wa.gov/fishing/basics/salmon/tidewater",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Northwest Fishing Reports: Chinook Trolling Techniques A-Z (Gregg Fakkema)",
+      "url": "https://northwestfishingreports.com/Articles/Details/545",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "WDFW: Sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

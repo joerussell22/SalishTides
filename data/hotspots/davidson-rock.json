@@ -1,0 +1,450 @@
+{
+  "spot_id": "davidson-rock",
+  "name": "Davidson Rock (south Lopez)",
+  "local_aliases": [
+    "Davidson Rock",
+    "Davidson Reef",
+    "Colville Island"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "7",
+  "marine_area_source": "WDFW Marine_Areas/MapServer/3 point-in-polygon (full-resolution geometry), 2026-12-23",
+  "border_alert": null,
+  "country": "US",
+  "us_canada_line_nm": 12.07,
+  "jurisdiction": "US",
+  "lat": 48.41365,
+  "lon": -122.81226,
+  "coord_source": {
+    "method": "noaa_enc_feature",
+    "detail": "'Davidson Rock' underwater/awash rock, NOAA ENC US5WA1FN (chart 18429); Davidson Rock Light 1 nearby.",
+    "uncertainty_nm": 0.05
+  },
+  "footprint": {
+    "type": "MultiPolygon",
+    "coordinates": [
+      [
+        [
+          [
+            -122.813608,
+            48.414121
+          ],
+          [
+            -122.813208,
+            48.413397
+          ],
+          [
+            -122.812563,
+            48.412749
+          ],
+          [
+            -122.811484,
+            48.412675
+          ],
+          [
+            -122.810618,
+            48.412818
+          ],
+          [
+            -122.809862,
+            48.413104
+          ],
+          [
+            -122.809753,
+            48.413462
+          ],
+          [
+            -122.810076,
+            48.413749
+          ],
+          [
+            -122.811068,
+            48.414
+          ],
+          [
+            -122.81191,
+            48.414472
+          ],
+          [
+            -122.812773,
+            48.414473
+          ],
+          [
+            -122.813608,
+            48.414121
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            -122.82227,
+            48.413572
+          ],
+          [
+            -122.82091,
+            48.413348
+          ],
+          [
+            -122.820454,
+            48.412617
+          ],
+          [
+            -122.819808,
+            48.412401
+          ],
+          [
+            -122.819486,
+            48.412543
+          ],
+          [
+            -122.819377,
+            48.412901
+          ],
+          [
+            -122.819846,
+            48.413421
+          ],
+          [
+            -122.819804,
+            48.413695
+          ],
+          [
+            -122.819048,
+            48.413983
+          ],
+          [
+            -122.818822,
+            48.414492
+          ],
+          [
+            -122.817855,
+            48.414917
+          ],
+          [
+            -122.816986,
+            48.415579
+          ],
+          [
+            -122.816988,
+            48.415704
+          ],
+          [
+            -122.817228,
+            48.415778
+          ],
+          [
+            -122.818682,
+            48.415612
+          ],
+          [
+            -122.819523,
+            48.416196
+          ],
+          [
+            -122.819564,
+            48.416513
+          ],
+          [
+            -122.819337,
+            48.416966
+          ],
+          [
+            -122.818711,
+            48.417652
+          ],
+          [
+            -122.818771,
+            48.418241
+          ],
+          [
+            -122.818134,
+            48.418465
+          ],
+          [
+            -122.817519,
+            48.418299
+          ],
+          [
+            -122.81774,
+            48.418626
+          ],
+          [
+            -122.81754,
+            48.418964
+          ],
+          [
+            -122.816125,
+            48.419556
+          ],
+          [
+            -122.813188,
+            48.420284
+          ],
+          [
+            -122.81491,
+            48.420077
+          ],
+          [
+            -122.816737,
+            48.419611
+          ],
+          [
+            -122.818207,
+            48.419011
+          ],
+          [
+            -122.819664,
+            48.418136
+          ],
+          [
+            -122.820836,
+            48.417088
+          ],
+          [
+            -122.821709,
+            48.415845
+          ],
+          [
+            -122.821517,
+            48.415742
+          ],
+          [
+            -122.821005,
+            48.415751
+          ],
+          [
+            -122.820625,
+            48.415569
+          ],
+          [
+            -122.820462,
+            48.415171
+          ],
+          [
+            -122.821162,
+            48.414768
+          ],
+          [
+            -122.822146,
+            48.414685
+          ],
+          [
+            -122.82227,
+            48.413572
+          ]
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW, SalishTides build): water 30-80 ft, in the area the sources describe: the water within 0.4 nm of the charted rock; cut to water with the NOAA ENC shoreline. BlueTopo depths inside: about 27-81 ft (5th-95th percentile).",
+  "approx_radius_nm": 0.4,
+  "structure_type": "reef",
+  "summary": "A rock that bares 0.3 mile east of Colville Island off south Lopez, with heavy kelp nearby; a named San Juan lingcod spot.",
+  "summary_src": [
+    1,
+    2
+  ],
+  "prime_depth_band_ft_mllw": [
+    30,
+    80
+  ],
+  "depth_source": "Band from the guide's usual lingcod zone (30-80 ft). Checked on NOAA ENC: 46 NOAA ENC soundings in the ground area: 24-270 ft (median 126 ft, middle half 66-204 ft, MLLW).",
+  "bottom_composition": "rock",
+  "bottom_source": "NOAA ENC SBDARE (rock x16, gravel/shells, mud)",
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": {
+    "text": "Best bottomfishing in the San Juans is around slack tide.",
+    "src": [
+      3
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [
+    "mcarthur-bank",
+    "lawson-reef"
+  ],
+  "species_calendar": [
+    {
+      "species": "lingcod",
+      "months": [
+        5,
+        6
+      ],
+      "run": null,
+      "note": "Spring and early-summer fishery; the 2021 season opened May 1. WDFW sets dates every year.",
+      "src": [
+        4,
+        3
+      ]
+    }
+  ],
+  "rigs": [
+    "lingcod-jig-swimbait"
+  ],
+  "rig_notes": {
+    "text": "Lead-head jig with a swimbait or grub: 3-4 oz in shallow water or at slack, up to 8 oz in strong tide or deep water. Assist hooks snag less.",
+    "src": [
+      4
+    ]
+  },
+  "rules_note": {
+    "text": "Lingcod in Puget Sound and the eastern Strait must be fished shallower than 120 ft (Marine Area 5 has a halibut-day exception), with a slot limit and a descending device on board for rockfish. Rockfish are closed in Areas 6-13. Seasons and limits change, so check current rules.",
+    "src": [
+      4,
+      1,
+      5
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    },
+    {
+      "label": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut"
+    }
+  ],
+  "vessel_class": "small_boat",
+  "tips": [],
+  "chop_trigger": {
+    "text": "WDFW warns San Juan waters can switch fast from calm to surging current, standing waves or wind chop.",
+    "src": [
+      3
+    ]
+  },
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Riptide calls it 'Davidson Reef'; the chart name is Davidson Rock. Area 7 by WDFW polygon. Current station: far from any station: nearest NOAA current station in data/current_stations.csv is 16.1 nm (29.9 km) away, so its slack times are only a rough guide here.",
+  "nearest_current_station": {
+    "id": "PCT1496",
+    "name": "Point Wilson, 0.8 mile east of",
+    "distance_nm": 16.1,
+    "note": "far from any station: nearest NOAA current station in data/current_stations.csv is 16.1 nm (29.9 km) away, so its slack times are only a rough guide here."
+  },
+  "nearest_launches": [
+    {
+      "name": "Mackaye Harbor Boat Launch",
+      "nm": 2.6,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Deception Pass State Park - West Entrance",
+      "nm": 6.0,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Washington Park",
+      "nm": 7.0,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    }
+  ],
+  "extra_launches": [
+    {
+      "name": "Mackaye Harbor Boat Launch",
+      "lat": 48.441816,
+      "lon": -122.863524,
+      "note": "Official launch-site point; 2.6 nm straight line from this spot.",
+      "src": [
+        6
+      ]
+    },
+    {
+      "name": "Deception Pass State Park - West Entrance",
+      "lat": 48.399904,
+      "lon": -122.663504,
+      "note": "Official launch-site point; 6.0 nm straight line from this spot.",
+      "src": [
+        6
+      ]
+    },
+    {
+      "name": "Washington Park",
+      "lat": 48.499868,
+      "lon": -122.692314,
+      "note": "Official launch-site point; 7.0 nm straight line from this spot.",
+      "src": [
+        6
+      ]
+    }
+  ],
+  "hazards": [
+    {
+      "text": "Coast Pilot: give Colville Island and Davidson Rock a good berth; the southbound lane of the traffic separation scheme is close south and east of the rock.",
+      "src": [
+        2
+      ]
+    },
+    {
+      "text": "The nearest charted precautionary area is about 0.16 nm away (NOAA ENC US3WA1EF.000). Expect large ships; drifts can carry you toward the lanes.",
+      "src": [
+        7
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "Lingcod Fishing in Puget Sound (Riptidefish, Andrew Moravec, 2018; regs section 2025)",
+      "url": "https://riptidefish.com/puget-sound-lingcod-fishing/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "U.S. Coast Pilot 10, Chapter 7: Strait of Juan de Fuca, San Juans (20 Dec 2026 edition)",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C07_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "WDFW Marine Area 7 - San Juan Islands",
+      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10007/",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Puget Sound Lingcod, by Jason Brooks (Northwest Fishing Reports, Apr 2021)",
+      "url": "https://northwestfishingreports.com/Articles/Details/1044",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "WA Ecology Coastal Atlas: Public Beach Access Points 2026 (boat launch sites)",
+      "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "NOAA ENC Direct, coastal cells: traffic separation scheme lanes, zones and precautionary areas",
+      "url": "https://encdirect.noaa.gov/arcgis/rest/services/encdirect/enc_coastal/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23",
+  "footprint_method": "bathymetry",
+  "footprint_area_km2": 0.15,
+  "footprint_depth_ft": [
+    27,
+    81
+  ]
+}

@@ -1,0 +1,183 @@
+{
+ "id": "riffe-lake",
+ "name": "Riffe Lake",
+ "type": "lake",
+ "region": "Southwest / Cowlitz River",
+ "enters": null,
+ "lat": null,
+ "lon": null,
+ "species": [
+  "coho",
+  "trout",
+  "bass"
+ ],
+ "runs": [
+  {
+   "id": "riffe-lake-coho",
+   "species": "coho",
+   "name": "Landlocked coho",
+   "months": [
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 3
+    },
+    {
+     "m": 3,
+     "s": 3
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Landlocked hatchery coho (and some chinook). Landlocked salmon have their own rules: check WDFW. A guide service offers trips December–July and says coho are most active late winter into early summer, in roughly 45–55°F water.",
+   "sources": [
+    {
+     "title": "Miller's Sportfishing (Guidesly): Riffe Lake landlocked coho trip",
+     "url": "https://guidesly.com/book-a-guide/guide-details/Millers-Sportfishing/full-day-land-locked-coho-fishing-trip",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Fishing Reports (2020): Riffe Lake – landlocked salmon and triploids in one",
+     "url": "https://northwestfishingreports.com/Articles/Details/948",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Riffe Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/riffe-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "riffe-lake-trout",
+   "species": "trout",
+   "name": "Triploid rainbows",
+   "months": [
+    {
+     "m": 5,
+     "s": 1
+    },
+    {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). Northwest Fishing Reports (2020) says over 400,000 triploids were stocked and many anglers find them most active May–August.",
+   "sources": [
+    {
+     "title": "Northwest Fishing Reports (2020): Riffe Lake – landlocked salmon and triploids in one",
+     "url": "https://northwestfishingreports.com/Articles/Details/948",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "riffe-lake-bass",
+   "species": "bass",
+   "name": "Smallmouth & largemouth bass",
+   "months": [
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
+   "sources": [
+    {
+     "title": "WDFW: Riffe Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/riffe-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Smallmouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Largemouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "USFWS: Largemouth bass (species profile)",
+     "url": "https://www.fws.gov/species/largemouth-bass-micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. WDFW says there are no kokanee in Riffe.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

@@ -1,0 +1,113 @@
+{
+  "id": "side-drifting",
+  "kind": "rig",
+  "name": "Side-drifting (concept)",
+  "for": [
+    "steelhead",
+    "coho"
+  ],
+  "water": [
+    "river"
+  ],
+  "level": "intermediate",
+  "one_line": "From a boat drifting downstream, cast toward the bank and let your baits drift right along with the boat.",
+  "parts": [
+    {
+      "name": "Boat",
+      "note": "Drifts sideways down the run with the current."
+    },
+    {
+      "name": "Kicker motor",
+      "note": "In gear at low throttle, just enough to slow the boat."
+    },
+    {
+      "name": "Cast ~45° upstream",
+      "note": "Toward the bank, seams and structure."
+    },
+    {
+      "name": "10 lb hi-vis mainline",
+      "note": "On a long, light spinning rod, so you can see the drift."
+    },
+    {
+      "name": "Pencil lead",
+      "note": "Just enough to tap bottom every 3–5 seconds."
+    },
+    {
+      "name": "Leader",
+      "note": "Pre-tie plenty; you will lose some."
+    },
+    {
+      "name": "Yarnie or roe",
+      "note": "Yarn ball, or a dime-size bit of roe."
+    }
+  ],
+  "diagram": "rigs/side-drifting.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Pre-tie lots of leaders with yarnies or roe rigs before the trip.",
+      "svg": "rigs/side-drifting-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Cast about 45° upstream, close to the bank, and take up slack right away.",
+      "svg": "rigs/side-drifting-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Use just enough pencil lead to feel it tap bottom every 3–5 seconds.",
+      "svg": "rigs/side-drifting-3.svg"
+    },
+    {
+      "n": 4,
+      "text": "Hold the rod at 10 o'clock and watch the tip. If it loads up, set the hook.",
+      "svg": "rigs/side-drifting-4.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "The boat holds upstream on the kicker at minimal throttle, just enough to slow it so the gear drifts with it.",
+      "source": 1
+    },
+    {
+      "text": "Cast at roughly a 45° angle upstream, very close to the shoreline or along seams and structure.",
+      "source": 1
+    },
+    {
+      "text": "Use 3/16 in pencil lead cut to length: just enough to feel it tap bottom every 3 to 5 seconds.",
+      "source": 1
+    },
+    {
+      "text": "Take up slack as soon as the gear lands; slack lets the weight settle and snag. Recast if the line drifts too far up or down.",
+      "source": 1
+    },
+    {
+      "text": "The bite is often seen more than felt: the rod tip loads up as the lure stops while the boat keeps drifting. Treat everything as a fish.",
+      "source": 1
+    },
+    {
+      "text": "Boat and motor rules vary by river. Check WDFW rules.",
+      "source": 2
+    }
+  ],
+  "knots": [
+    "improved-clinch",
+    "egg-loop"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Northwest Fishing Reports: Steelhead side drifting 101",
+      "url": "https://northwestfishingreports.com/Articles/Details/725",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW: Sport fishing rules (seasons, limits, hook and bait rules)",
+      "url": "https://wdfw.wa.gov/fishing/regulations",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

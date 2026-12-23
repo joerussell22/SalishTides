@@ -1,0 +1,1203 @@
+[
+ {
+  "name": "1st Avenue South Bridge Boat Launch",
+  "lat": 47.54292,
+  "lon": -122.333578,
+  "marine_area": "10",
+  "operator": null,
+  "address": null,
+  "official_url": null,
+  "lanes": null,
+  "surface": null,
+  "boarding_float": null,
+  "fee": "None listed (WA Coastal Atlas, 2010 survey) — verify on site",
+  "payment": null,
+  "parking": "Roadside (Coastal Atlas, 2010 survey)",
+  "hours": null,
+  "restrooms": "No (Coastal Atlas, 2010 survey)",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "Primitive site with no other amenities; ramp is almost directly under the First Avenue South viaduct; tie-up limited to 15 minutes (WA Coastal Atlas field notes, 2010). Duwamish Waterway.",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D489&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Alki Beach East Boat Launch",
+  "lat": 47.582939,
+  "lon": -122.401993,
+  "marine_area": "10",
+  "operator": "Seattle Parks and Recreation",
+  "address": "Alki Beach Park, 2665 Alki Ave SW, Seattle, WA 98116 (east beach shoreline between 53rd Ave SW and 55th Ave SW)",
+  "official_url": "https://www.seattle.gov/parks/allparks/alki-beach-park",
+  "lanes": null,
+  "surface": "Beach (hand-carry only)",
+  "boarding_float": null,
+  "fee": null,
+  "payment": null,
+  "parking": "Street parking along Alki Ave SW (Seattle Parks)",
+  "hours": "Summer (May 1–Sept 30): 4am–10:30pm daily (park hours)",
+  "restrooms": "Restroom at the south (Alki Point) end of the beach (Seattle Parks)",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "HAND-CARRY, NON-MOTORIZED BOATS ONLY — not a trailer ramp. Max 2 hours use at shoreline sites per Seattle's shoreline access list.",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "Seattle Parks & Recreation: Alki Beach Park",
+    "url": "https://www.seattle.gov/parks/allparks/alki-beach-park",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Seattle Parks & Recreation: Shoreline Boating Access list (SMC 18.12)",
+    "url": "https://www.seattle.gov/documents/departments/parksandrecreation/boating/shorelineaccesslist.pdf",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D1826&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Alki Beach West Boat Launch",
+  "lat": 47.578035,
+  "lon": -122.414761,
+  "marine_area": "10",
+  "operator": "Seattle Parks and Recreation",
+  "address": "Alki Beach Park, 2665 Alki Ave SW, Seattle, WA 98116 (west beach shoreline at the western property line, extending NW 200 ft)",
+  "official_url": "https://www.seattle.gov/parks/allparks/alki-beach-park",
+  "lanes": null,
+  "surface": "Beach (hand-carry only)",
+  "boarding_float": null,
+  "fee": null,
+  "payment": null,
+  "parking": "Street parking along Alki Ave SW (Seattle Parks)",
+  "hours": "Summer (May 1–Sept 30): 4am–10:30pm daily (park hours)",
+  "restrooms": "Restroom at the south (Alki Point) end of the beach (Seattle Parks)",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "HAND-CARRY, NON-MOTORIZED BOATS ONLY — not a trailer ramp. Max 2 hours use at shoreline sites per Seattle's shoreline access list.",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "Seattle Parks & Recreation: Alki Beach Park",
+    "url": "https://www.seattle.gov/parks/allparks/alki-beach-park",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Seattle Parks & Recreation: Shoreline Boating Access list (SMC 18.12)",
+    "url": "https://www.seattle.gov/documents/departments/parksandrecreation/boating/shorelineaccesslist.pdf",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D1825&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Allyn Waterfront Park",
+  "lat": 47.384186,
+  "lon": -122.828556,
+  "marine_area": "13",
+  "operator": "Port of Allyn",
+  "address": "18560 E. State Route 3, Allyn, WA 98524 (Port office)",
+  "official_url": "https://www.portofallyn.com/",
+  "lanes": null,
+  "surface": null,
+  "boarding_float": null,
+  "fee": "$15 combination launch (launch+parking); $10 launch without parking; $5 parking without launch; $10 overnight parking; $95 recreational annual launch pass (both Port sites, includes parking); $250 commercial annual",
+  "payment": null,
+  "parking": "Paved (Coastal Atlas, 2010 survey)",
+  "hours": "Port office Mon–Fri 10am–4pm; park always open to the public",
+  "restrooms": "Yes (WPPA 2026 guide; Explore Hood Canal)",
+  "fuel_nearby": "Nearby (WPPA 2026 guide)",
+  "low_tide_notes": null,
+  "hazards_notes": "Dock, launch ramps, pump-out station on Case Inlet (Explore Hood Canal). Port publishes a waterfront water-depths chart on its rates page.",
+  "nearby_fishing": null,
+  "photo": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Allyn_Waterfront_Park_1.jpg",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Allyn_Waterfront_Park_1.jpg",
+   "author": "Barek",
+   "license": "CC BY-SA 4.0",
+   "caption_note": "Park entrance sign (2015)"
+  },
+  "sources": [
+   {
+    "title": "Port of Allyn: Moorage and Dock Information (launch & moorage rates)",
+    "url": "https://portofallyn.com/facilities/moorage-and-dock-information/",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WPPA 2026 Recreational Boating Facilities Guide",
+    "url": "https://www.washingtonports.org/wp-content/uploads/2026/04/2026-WPPA-Recreational-Boating-Facilities-Guide-Final.pdf",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Explore Hood Canal: parks tagged Boat Launch (Allyn Waterfront Park entry)",
+    "url": "https://www.explorehoodcanal.com/parks/tag/Boat+Launch",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D359&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Wikimedia Commons file page (photo & license)",
+    "url": "https://commons.wikimedia.org/wiki/File:Allyn_Waterfront_Park_1.jpg",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Allyn Waterfront Park Tidelands",
+  "lat": 47.384621,
+  "lon": -122.827012,
+  "marine_area": "13",
+  "operator": "Port of Allyn (adjacent park)",
+  "address": null,
+  "official_url": "https://www.portofallyn.com/",
+  "lanes": null,
+  "surface": null,
+  "boarding_float": null,
+  "fee": null,
+  "payment": null,
+  "parking": null,
+  "hours": null,
+  "restrooms": null,
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "Public tidelands accessed from adjacent Allyn Waterfront Park; no upland access — respect private property (Coastal Atlas, 2010). Not a separate launch; use Allyn Waterfront Park ramp.",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D360&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Port of Allyn: Moorage and Dock Information (launch & moorage rates)",
+    "url": "https://portofallyn.com/facilities/moorage-and-dock-information/",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Arcadia Boat Launch",
+  "lat": 47.197444,
+  "lon": -122.938863,
+  "marine_area": "13",
+  "operator": "Squaxin Island Tribe",
+  "address": "Arcadia Point, Shelton, WA 98584",
+  "official_url": "https://olympicpeninsula.org/things-to-do/marinas-boat-launches/arcadia-point-boat-launch/",
+  "lanes": 1,
+  "surface": "Paved (Coastal Atlas, 2010)",
+  "boarding_float": null,
+  "fee": "No permit needed (Olympic Peninsula Tourism); note Coastal Atlas 2010 survey listed an access fee — verify on site",
+  "payment": null,
+  "parking": "Parking for vehicles and boat trailers; Coastal Atlas (2010) notes parking area is two blocks up the street from the ramp",
+  "hours": null,
+  "restrooms": "No (Coastal Atlas, 2010 survey)",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "At the confluence of Pickering Passage, Hammersley Inlet and Totten Inlet; gravel shore. Launch point for Hope Island State Park.",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "Olympic Peninsula Tourism Commission: Arcadia Point Boat Launch",
+    "url": "https://olympicpeninsula.org/things-to-do/marinas-boat-launches/arcadia-point-boat-launch/",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D446&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Berg Drive Road End Boat Launch",
+  "lat": 47.266296,
+  "lon": -122.597442,
+  "marine_area": "13",
+  "operator": "Pierce County Public Works (10th St NW boat ramp, Point Fosdick area — identification via Commons photo at these coordinates that links Pierce County's page)",
+  "address": null,
+  "official_url": "https://www.piercecountywa.gov/6071/10th-St-NW-boat-ramp",
+  "lanes": 1,
+  "surface": "Sand generally covers the ramp surface (Pierce County)",
+  "boarding_float": null,
+  "fee": "Free (Pierce County boat launches)",
+  "payment": null,
+  "parking": "Limited roadside parking (Coastal Atlas, 2010)",
+  "hours": "Dawn until dusk year-round (Pierce County boat launches)",
+  "restrooms": "No (Pierce County: restrooms not available)",
+  "fuel_nearby": null,
+  "low_tide_notes": "Pierce County cannot maintain the ramp past the high-water mark; sand creates traction issues — limited use, at own risk.",
+  "hazards_notes": "Small, primitive, single-lane launch (Coastal Atlas). Faces Wollochet Bay / toward Fox Island (Commons photo description). No garbage cans — pack out.",
+  "nearby_fishing": null,
+  "photo": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Sandy_ramp_at_Point_Fosdick_Public_Boat_Launch.jpg",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Sandy_ramp_at_Point_Fosdick_Public_Boat_Launch.jpg",
+   "author": "PinchyCC",
+   "license": "CC BY 4.0",
+   "caption_note": "Sandy ramp, April 2025"
+  },
+  "sources": [
+   {
+    "title": "Pierce County: 10th St NW boat ramp (Point Fosdick)",
+    "url": "https://www.piercecountywa.gov/6071/10th-St-NW-boat-ramp",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Pierce County Public Works: Boat Launches",
+    "url": "https://www.piercecountywa.gov/4522/Boat-Launches",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D420&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Wikimedia Commons file page (photo & license)",
+    "url": "https://commons.wikimedia.org/wiki/File:Sandy_ramp_at_Point_Fosdick_Public_Boat_Launch.jpg",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Boston Harbor Boat Ramp",
+  "lat": 47.139942,
+  "lon": -122.90552,
+  "marine_area": "13",
+  "operator": "WDFW and Thurston County (jointly owned/managed; WDFW GIS lists Thurston County as managing entity)",
+  "address": "73rd Ave NE at Boston Harbor (next to Boston Harbor Marina, 312 73rd Ave NE), Olympia, WA",
+  "official_url": "https://wdfw.wa.gov/newsroom/news-release/boston-harbor-access-area-close-temporarily-safety-and-site-improvements",
+  "lanes": 1,
+  "surface": "Concrete (WDFW GIS)",
+  "boarding_float": "no",
+  "fee": "Discover Pass or WDFW Vehicle Access Pass (ThurstonTalk 2012) — verify current signage",
+  "payment": null,
+  "parking": "Paved & striped after 2023 rebuild (WDFW); vehicle/trailer parking across the street from ramp (Coastal Atlas)",
+  "hours": "Accessible 24 hours a day, tide permitting (Boston Harbor Marina); open year-round (WDFW GIS)",
+  "restrooms": "Yes — new toilets in 2023 rebuild (WDFW); restrooms across the street (Coastal Atlas)",
+  "fuel_nearby": "Yes — Boston Harbor Marina fuel dock, gas & diesel 7 days/week",
+  "low_tide_notes": "Pre-rebuild (2012): 'rather steep' cement ramp, functional for most boats at +1.0 ft tide or higher (ThurstonTalk). Ramp was rebuilt in 2023 with ADA loading platform — re-verify.",
+  "hazards_notes": "Rebuilt May–Nov 2023 (new ramp, ADA loading platform, paved parking, new toilets); reopened Dec 2023. Marina guest dock allows side-tie for quick stops.",
+  "nearby_fishing": null,
+  "photo": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Boston_Harbor_and_Marina%2C_Boston_Harbor%2C_Washington.jpg",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Boston_Harbor_and_Marina,_Boston_Harbor,_Washington.jpg",
+   "author": "Matthew Kowal",
+   "license": "CC BY-SA 4.0",
+   "caption_note": "Boston Harbor and marina, 2015"
+  },
+  "sources": [
+   {
+    "title": "WDFW news release: Boston Harbor Access Area to close temporarily for safety and site improvements (May 2023; Dec 2023 reopening update)",
+    "url": "https://wdfw.wa.gov/newsroom/news-release/boston-harbor-access-area-close-temporarily-safety-and-site-improvements",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WDFW Water Access Sites GIS service (Boston Harbor record)",
+    "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Experience Olympia: Boston Harbor Marina",
+    "url": "https://experienceolympia.com/directory/boston-harbor-marina",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "ThurstonTalk: Thurston County Marinas and Boat Launches (2012, before 2023 rebuild)",
+    "url": "https://thurstontalk.com/2012/06/14/thurston-county-marinas-and-boat-launches",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D469&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Wikimedia Commons file page (photo & license)",
+    "url": "https://commons.wikimedia.org/wiki/File:Boston_Harbor_and_Marina,_Boston_Harbor,_Washington.jpg",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Boston Harbor Marina",
+  "lat": 47.139723,
+  "lon": -122.905303,
+  "marine_area": "13",
+  "operator": "Boston Harbor Marina (private; public guest moorage)",
+  "address": "312 73rd Ave NE, Olympia, WA",
+  "official_url": "https://experienceolympia.com/directory/boston-harbor-marina",
+  "lanes": null,
+  "surface": null,
+  "boarding_float": null,
+  "fee": null,
+  "payment": null,
+  "parking": null,
+  "hours": null,
+  "restrooms": "Yes (Coastal Atlas, 2010)",
+  "fuel_nearby": "Yes — fuel dock, Valvtect marine gasoline and diesel, 7 days a week",
+  "low_tide_notes": null,
+  "hazards_notes": "Marina, not a ramp: adjacent public Boston Harbor launch is operated by Thurston County Parks (see Boston Harbor Boat Ramp). Store, kayak/SUP rentals, guest moorage by phone reservation.",
+  "nearby_fishing": null,
+  "photo": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/31/Boston_Harbor_marina.jpg",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Boston_Harbor_marina.jpg",
+   "author": "Libbyflyguy (N. Jacob Libby)",
+   "license": "CC BY 4.0",
+   "caption_note": "Marina at sunset, 2023"
+  },
+  "sources": [
+   {
+    "title": "Experience Olympia: Boston Harbor Marina",
+    "url": "https://experienceolympia.com/directory/boston-harbor-marina",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D468&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Wikimedia Commons file page (photo & license)",
+    "url": "https://commons.wikimedia.org/wiki/File:Boston_Harbor_marina.jpg",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Brownsville",
+  "lat": 47.652579,
+  "lon": -122.615411,
+  "marine_area": "10",
+  "operator": "Port of Brownsville",
+  "address": "9790 Ogle Rd NE, Brownsville, WA 98311",
+  "official_url": "https://portofbrownsville.org/",
+  "lanes": null,
+  "surface": null,
+  "boarding_float": null,
+  "fee": "Ramp: $10 or $100/yr (WPPA 2026 guide)",
+  "payment": null,
+  "parking": null,
+  "hours": "Port office winter 9am–5pm daily, closed holidays (WPPA 2026)",
+  "restrooms": "Yes (WPPA 2026 guide)",
+  "fuel_nearby": "Yes — fuel dock (all types per WPPA 2026)",
+  "low_tide_notes": null,
+  "hazards_notes": "Marina on Burke Bay; deli, laundry, showers, pump-out (Visit Kitsap). Coastal Atlas record covers public tidelands north of the marina.",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "WPPA 2026 Recreational Boating Facilities Guide",
+    "url": "https://www.washingtonports.org/wp-content/uploads/2026/04/2026-WPPA-Recreational-Boating-Facilities-Guide-Final.pdf",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Visit Kitsap: Port of Brownsville",
+    "url": "https://visitkitsap.com/outdoor-recreation/port-of-brownsville",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D272&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Port of Brownsville official site (2026 tariff hosted there)",
+    "url": "https://portofbrownsville.org/wp-content/uploads/2026/02/2026-Tariff-2.11.26.pdf",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Burton Acres County Park",
+  "lat": 47.389956,
+  "lon": -122.447447,
+  "marine_area": "11",
+  "operator": "Vashon Park District (Jensen Point / Burton Acres)",
+  "address": "8900 SW Harbor Drive, Burton, WA (Jensen Point)",
+  "official_url": "https://www.vashonparks.org/jensen-point",
+  "lanes": null,
+  "surface": null,
+  "boarding_float": null,
+  "fee": null,
+  "payment": null,
+  "parking": "Launch and parking area for motorized craft (Vashon Park District); large paved parking area (Coastal Atlas, 2010)",
+  "hours": "7am–9pm Mon–Fri; 8am–9pm weekends & holidays (Jensen Point)",
+  "restrooms": "Yes (Coastal Atlas, 2010)",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "One of two island boat launches for motorized craft; hand-carry kayak/canoe put-in. Shallow water at the beach. Quartermaster Harbor.",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "Vashon Park District: Jensen Point",
+    "url": "https://www.vashonparks.org/jensen-point",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D346&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Bush Point Boat Launch",
+  "lat": 48.03337,
+  "lon": -122.603063,
+  "marine_area": "9",
+  "operator": "Port of South Whidbey",
+  "address": null,
+  "official_url": "https://portofsouthwhidbey.com/facilities/bush-point-boat-ramp/",
+  "lanes": null,
+  "surface": null,
+  "boarding_float": "seasonal",
+  "fee": null,
+  "payment": null,
+  "parking": "Accessible parking; overnight parking and camping prohibited",
+  "hours": "Dawn to dusk",
+  "restrooms": "Accessible restrooms",
+  "fuel_nearby": null,
+  "low_tide_notes": "Minimum tide recommended for launching: 0.0 ft (with 4-wheel drive, boaters can launch to end of ramp).",
+  "hazards_notes": "Port warns weather and currents can be very severe (Admiralty Inlet). Ramp is unmonitored. Floats removed for winter season.",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "Port of South Whidbey: Bush Point Boat Ramp",
+    "url": "https://portofsouthwhidbey.com/facilities/bush-point-boat-ramp/",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D566&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Chico Boat Launch",
+  "lat": 47.61129,
+  "lon": -122.709313,
+  "marine_area": "10",
+  "operator": null,
+  "address": null,
+  "official_url": null,
+  "lanes": null,
+  "surface": null,
+  "boarding_float": null,
+  "fee": null,
+  "payment": null,
+  "parking": "Unpaved (Coastal Atlas, 2010)",
+  "hours": null,
+  "restrooms": "No (Coastal Atlas, 2010)",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "Small boat launch in Chico just north of Bremerton on Dyes Inlet (Coastal Atlas, 2010). Operator not confirmed.",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D295&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Dave Mackie Memorial County Park",
+  "lat": 47.939469,
+  "lon": -122.442572,
+  "marine_area": "9",
+  "operator": "Port of South Whidbey (listed as 'Dave Mackie Waterfront Park & Boat Launch')",
+  "address": null,
+  "official_url": "https://portofsouthwhidbey.com/facilities/",
+  "lanes": null,
+  "surface": null,
+  "boarding_float": null,
+  "fee": null,
+  "payment": null,
+  "parking": "Paved (Coastal Atlas, 2010)",
+  "hours": null,
+  "restrooms": "Yes, flush (Coastal Atlas, 2010)",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "Watch for private beaches you pass on the way to the public park (Coastal Atlas). Maxwelton area, south Whidbey.",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "Port of South Whidbey: Port Facilities",
+    "url": "https://portofsouthwhidbey.com/facilities/",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D562&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Dock Street Marina",
+  "lat": 47.245328,
+  "lon": -122.434286,
+  "marine_area": "11",
+  "operator": "Dock Street Marina",
+  "address": "1817 Dock Street, Tacoma, WA 98402",
+  "official_url": "https://www.dockstreetmarina.com/",
+  "lanes": null,
+  "surface": null,
+  "boarding_float": null,
+  "fee": null,
+  "payment": null,
+  "parking": null,
+  "hours": null,
+  "restrooms": null,
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "Marina (guest & permanent moorage, yachts to 120 ft) on Thea Foss Waterway; no public launch ramp found on operator site. Coastal Atlas notes use of marina and facilities posted as tenants only.",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "Dock Street Marina (official site)",
+    "url": "https://www.dockstreetmarina.com/",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D1019&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Dockton Park and Marina",
+  "lat": 47.369498,
+  "lon": -122.452951,
+  "marine_area": "11",
+  "operator": "King County Parks",
+  "address": "9500 SW Dock Street, Vashon, WA 98070",
+  "official_url": "https://kingcounty.gov/en/dept/dnrp/nature-recreation/parks-recreation/king-county-parks/parks/dockton-park-marina",
+  "lanes": null,
+  "surface": null,
+  "boarding_float": null,
+  "fee": null,
+  "payment": null,
+  "parking": "Day-use parking including boat trailer spots; no overnight parking",
+  "hours": "Daily dawn to dusk",
+  "restrooms": "Yes (Coastal Atlas: pit/outhouse; showers listed)",
+  "fuel_nearby": null,
+  "low_tide_notes": "Coastal Atlas (2025) note reads verbatim: \"Launch is only available during low tide.\" — wording unclear; verify locally.",
+  "hazards_notes": "2025 Phase 2 renovation (breakwater, finger piers, upgraded boat ramp dock, rebuilt float) complete — marina and boat ramp open. Moorage $20–$30/night by length, max 3 nights (pay at kiosk).",
+  "nearby_fishing": null,
+  "photo": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Dockton%2C_WA_10.jpg",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Dockton,_WA_10.jpg",
+   "author": "Joe Mabel",
+   "license": "CC BY-SA 3.0",
+   "caption_note": "View from the docks at Dockton Park, 2010"
+  },
+  "sources": [
+   {
+    "title": "King County Parks: Dockton Park and Marina",
+    "url": "https://kingcounty.gov/en/dept/dnrp/nature-recreation/parks-recreation/king-county-parks/parks/dockton-park-marina",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D1095&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Wikimedia Commons file page (photo & license)",
+    "url": "https://commons.wikimedia.org/wiki/File:Dockton,_WA_10.jpg",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Don Armeni Park",
+  "lat": 47.59348,
+  "lon": -122.383187,
+  "marine_area": "10",
+  "operator": "Seattle Parks and Recreation",
+  "address": "1222 Harbor Ave SW, Seattle, WA 98116",
+  "official_url": "https://www.seattle.gov/parks/parks/don-armeni-boat-ramp",
+  "lanes": null,
+  "surface": "Concrete, multi-lane (Coastal Atlas, 2010)",
+  "boarding_float": null,
+  "fee": "$12/day launch permit (PayByPhone app; max stay 5 days/4 nights); annual permit $150 ($75 scholarship). Discover Pass NOT valid.",
+  "payment": "PayByPhone app (day); ActiveNet, phone (206) 684-7249, mail-in, or in person at Evans/Meadowbrook/Rainier Beach/Southwest pools (annual)",
+  "parking": "Lots of parking (Coastal Atlas, 2010)",
+  "hours": "May 1–Sept 30: 4am–10:30pm daily; Oct 1–Apr 30: 24 hours",
+  "restrooms": "Yes",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "Tie-ups limited to 15 minutes at the ramp. Seattle's most popular saltwater ramp.",
+  "nearby_fishing": "Close to favorite fishing spots on the south end of Marine Area 10 and other south Marine Areas; popular with salmon fishers (Seattle Parks).",
+  "photo": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Seattle_-_Don_Armeni_boat_ramp%2C_circa_1960s_%2853866373647%29.jpg",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Seattle_-_Don_Armeni_boat_ramp,_circa_1960s_(53866373647).jpg",
+   "author": "Seattle Municipal Archives",
+   "license": "CC BY 2.0",
+   "caption_note": "Historical photo, circa 1955–1961 — not current conditions"
+  },
+  "sources": [
+   {
+    "title": "Seattle Parks & Recreation: Don Armeni Boat Ramp",
+    "url": "https://www.seattle.gov/parks/parks/don-armeni-boat-ramp",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Seattle Parks & Recreation: Shoreline Boating Access list (SMC 18.12)",
+    "url": "https://www.seattle.gov/documents/departments/parksandrecreation/boating/shorelineaccesslist.pdf",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D500&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Wikimedia Commons file page (photo & license)",
+    "url": "https://commons.wikimedia.org/wiki/File:Seattle_-_Don_Armeni_boat_ramp,_circa_1960s_(53866373647).jpg",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Evergreen Rotary Park",
+  "lat": 47.573604,
+  "lon": -122.629521,
+  "marine_area": "10",
+  "operator": "City of Bremerton (park); launch & float built by Port of Bremerton, opened March 2016",
+  "address": "1500 Park Avenue, Bremerton, WA",
+  "official_url": "https://www.bremertonwa.gov/Facilities/Facility/Details/Evergreen-Rotary-Park-6",
+  "lanes": 2,
+  "surface": null,
+  "boarding_float": "yes",
+  "fee": null,
+  "payment": null,
+  "parking": "75 parking spaces (Visit Kitsap)",
+  "hours": null,
+  "restrooms": "Yes",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "Two-lane launch (Coastal Atlas 2025); Port Washington Narrows shoreline.",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "City of Bremerton: Evergreen Rotary Park facility page",
+    "url": "https://www.bremertonwa.gov/Facilities/Facility/Details/Evergreen-Rotary-Park-6",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Visit Kitsap: Bremerton Evergreen Rotary Park",
+    "url": "https://visitkitsap.com/outdoor-recreation/bremerton-evergreen-rotary-park/",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Kitsap Daily News: Evergreen Rotary Park's new boat launch is open for business (Mar 17, 2016)",
+    "url": "https://kitsapdailynews.com/?p=6316",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D1042&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Fiddlehead Marina",
+  "lat": 47.049328,
+  "lon": -122.903632,
+  "marine_area": "13",
+  "operator": "Fiddlehead Marina (family-owned)",
+  "address": "611 Columbia St NW, Olympia, WA 98501",
+  "official_url": "https://www.experienceolympia.com/directory/fiddlehead-marina/",
+  "lanes": null,
+  "surface": null,
+  "boarding_float": null,
+  "fee": null,
+  "payment": null,
+  "parking": null,
+  "hours": null,
+  "restrooms": null,
+  "fuel_nearby": "No onsite fuel dock",
+  "low_tide_notes": null,
+  "hazards_notes": "Monthly-moorage marina on Budd Inlet; no guest slips; no launch ramp mentioned by operator listing.",
+  "nearby_fishing": null,
+  "photo": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/US-WA-Olympia-2012-11-16_0315.JPG",
+   "page_url": "https://commons.wikimedia.org/wiki/File:US-WA-Olympia-2012-11-16_0315.JPG",
+   "author": "Brylie Oxley",
+   "license": "CC BY-SA 3.0",
+   "caption_note": "Fiddlehead Marina sign, 2012"
+  },
+  "sources": [
+   {
+    "title": "Experience Olympia: Fiddlehead Marina",
+    "url": "https://www.experienceolympia.com/directory/fiddlehead-marina/",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D477&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Wikimedia Commons file page (photo & license)",
+    "url": "https://commons.wikimedia.org/wiki/File:US-WA-Olympia-2012-11-16_0315.JPG",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Fort Casey State Park - Keystone Jetty Unit",
+  "lat": 48.159221,
+  "lon": -122.670857,
+  "marine_area": "9",
+  "operator": "Washington State Parks",
+  "address": "1280 Engle Road, Coupeville, WA 98239",
+  "official_url": "https://parks.wa.gov/find-parks/state-parks/fort-casey-historical-state-park",
+  "lanes": null,
+  "surface": null,
+  "boarding_float": null,
+  "fee": "$7/day watercraft launch fee (or Natural Investment Permit); Discover Pass $10/day or $45/yr for vehicle",
+  "payment": null,
+  "parking": "Gravel (Coastal Atlas, 2010)",
+  "hours": "8am to dusk, year-round",
+  "restrooms": "Yes (park lists restrooms/showers)",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "Next to Keystone ferry terminal; Keystone Underwater Dive Park offshore — watch for divers.",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "WA State Parks: Fort Casey Historical State Park",
+    "url": "https://parks.wa.gov/find-parks/state-parks/fort-casey-historical-state-park",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA State Parks: Boat launch sites",
+    "url": "https://parks.wa.gov/boat-launch-sites",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D597&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Fort Flagler State Park - West Entrance",
+  "lat": 48.093158,
+  "lon": -122.720874,
+  "marine_area": "9",
+  "operator": "Washington State Parks",
+  "address": "10541 Flagler Road, Nordland, WA 98358",
+  "official_url": "https://parks.wa.gov/find-parks/state-parks/fort-flagler-historical-state-park",
+  "lanes": 1,
+  "surface": null,
+  "boarding_float": "seasonal",
+  "fee": "$7/day watercraft launch fee; moorage $23 buoy / $1 per ft dock; trailer dump $5",
+  "payment": null,
+  "parking": null,
+  "hours": "Summer 6:30am–dusk; winter 8am–dusk",
+  "restrooms": "Yes (restrooms, accessible restrooms, showers)",
+  "fuel_nearby": "No fuel listed; Beachcomber Cafe concession seasonally",
+  "low_tide_notes": null,
+  "hazards_notes": "One single-lane ramp drops gently down the beach north of the floats; 256 ft seasonal moorage.",
+  "nearby_fishing": "Saltwater fishing and crabbing listed as park activities (State Parks).",
+  "photo": null,
+  "sources": [
+   {
+    "title": "WA State Parks: Fort Flagler Historical State Park",
+    "url": "https://parks.wa.gov/find-parks/state-parks/fort-flagler-historical-state-park",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA State Parks: Boat launch sites",
+    "url": "https://parks.wa.gov/boat-launch-sites",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D168&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Fort Ward Park",
+  "lat": 47.588413,
+  "lon": -122.531329,
+  "marine_area": "10",
+  "operator": null,
+  "address": null,
+  "official_url": null,
+  "lanes": null,
+  "surface": null,
+  "boarding_float": null,
+  "fee": null,
+  "payment": null,
+  "parking": null,
+  "hours": null,
+  "restrooms": "Yes (Coastal Atlas, 2026)",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "A boat ramp makes this beach popular for water activities (Coastal Atlas, 2026). South tip of Bainbridge Island. Operator page not retrieved.",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D1365&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Fort Worden State Park - Main Entrance",
+  "lat": 48.140252,
+  "lon": -122.760694,
+  "marine_area": "9",
+  "operator": "Washington State Parks",
+  "address": "202 Eisenhower Ave, Port Townsend, WA 98368",
+  "official_url": "https://parks.wa.gov/find-parks/state-parks/fort-worden-historical-state-park",
+  "lanes": null,
+  "surface": null,
+  "boarding_float": null,
+  "fee": null,
+  "payment": null,
+  "parking": null,
+  "hours": "Summer 6:30am–dusk; winter 8am–dusk",
+  "restrooms": null,
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "BOAT LAUNCH CLOSED INDEFINITELY for safety reasons (State Parks). Use Fort Flagler, Mystery Bay, or Port of Port Townsend launches instead.",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "WA State Parks: Fort Worden Historical State Park",
+    "url": "https://parks.wa.gov/find-parks/state-parks/fort-worden-historical-state-park",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D907&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Grapeview Boat Launch",
+  "lat": 47.338047,
+  "lon": -122.83277,
+  "marine_area": "13",
+  "operator": null,
+  "address": null,
+  "official_url": null,
+  "lanes": 1,
+  "surface": null,
+  "boarding_float": null,
+  "fee": "Coastal Atlas (2010) lists an access fee; amount not published — verify",
+  "payment": null,
+  "parking": "Paved (Coastal Atlas, 2010)",
+  "hours": null,
+  "restrooms": "Yes (Coastal Atlas, 2010)",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "Public single-lane launch adjacent to small private marina (Fair Harbor) across from Treasure Island (Coastal Atlas, 2010). Operator not confirmed.",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D370&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Hadlock Boat Launch",
+  "lat": 48.033394,
+  "lon": -122.752316,
+  "marine_area": "9",
+  "operator": "Port of Port Townsend",
+  "address": "Lower Hadlock Rd at Water St, Port Hadlock, WA (bottom of hill, across the T intersection)",
+  "official_url": "https://portofpt.com/boat-launches",
+  "lanes": null,
+  "surface": "Normally sand-covered; best suited to small boats",
+  "boarding_float": null,
+  "fee": "$15 daily launch pass (includes 1 day trailer parking); $105/yr annual (rolling) — Port of Port Townsend 2026",
+  "payment": null,
+  "parking": "Park to the sides of the road after launching",
+  "hours": null,
+  "restrooms": "Pit/outhouse (Coastal Atlas, 2010)",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "Ramp often buried in silt/sand from Chimacum Creek mouth (Peninsula Daily News). Dinghy/skiff tie-up and 4-hr temporary tie-up ($10) available at Port Hadlock dock.",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "Port of Port Townsend: Boat Launches",
+    "url": "https://portofpt.com/boat-launches",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Port of Port Townsend: 2026 Miscellaneous Rates & Fees (effective Jan 1, 2026)",
+    "url": "https://portofpt.com/wp-content/uploads/Misc-2026-Rate-card.111325.pdf",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Peninsula Daily News: Port Hadlock popular boat ramp to be replaced with better one (undated archive article)",
+    "url": "https://www.peninsuladailynews.com/news/port-hadlock-popular-boat-ramp-to-be-replaced-with-better-one",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D916&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Hadlock Lions Park",
+  "lat": 48.032072,
+  "lon": -122.729568,
+  "marine_area": "9",
+  "operator": null,
+  "address": null,
+  "official_url": null,
+  "lanes": null,
+  "surface": null,
+  "boarding_float": null,
+  "fee": null,
+  "payment": null,
+  "parking": "Unpaved (Coastal Atlas, 2010)",
+  "hours": null,
+  "restrooms": "Pit/outhouse (Coastal Atlas, 2010)",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "Coastal Atlas lists a launch suitable for motorized or hand-carried boats; operator/details not confirmed.",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D912&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Hall Road End Boat Launch",
+  "lat": 47.342082,
+  "lon": -122.77608,
+  "marine_area": "13",
+  "operator": "Pierce County Public Works",
+  "address": "17999 Hall Rd KPN, Vaughn, WA 98394",
+  "official_url": "https://www.piercecountywa.gov/4522/Boat-Launches",
+  "lanes": null,
+  "surface": null,
+  "boarding_float": null,
+  "fee": "Free",
+  "payment": null,
+  "parking": "Limited shoulder parking",
+  "hours": "Dawn until dusk year-round",
+  "restrooms": "No",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "No garbage cans — haul garbage away; no camping (Pierce County).",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "Pierce County Public Works: Boat Launches",
+    "url": "https://www.piercecountywa.gov/4522/Boat-Launches",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D369&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Hartstene Bridge Boat Launch",
+  "lat": 47.247046,
+  "lon": -122.930105,
+  "marine_area": "13",
+  "operator": "Mason County Parks (Latimer's Landing County Park)",
+  "address": "51 E Harstine Bridge Rd, Shelton, WA 98584",
+  "official_url": "https://www.explorehoodcanal.com/parks/latimers-landing-boat-launch",
+  "lanes": 1,
+  "surface": "Concrete (Coastal Atlas, 2010)",
+  "boarding_float": "yes",
+  "fee": "Coastal Atlas (2010) lists an access fee; amount not published — verify",
+  "payment": null,
+  "parking": "Parking area renovated/expanded 2012 (Mason County); limited trailer parking (Coastal Atlas, 2010)",
+  "hours": "Open year-round",
+  "restrooms": "Sanicans (Explore Hood Canal)",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "Just north of the west end of the Harstine Island bridge on Pickering Passage; access to Case Inlet and South Puget Sound.",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "Explore Hood Canal: Latimer's Landing Boat Launch",
+    "url": "https://www.explorehoodcanal.com/parks/latimers-landing-boat-launch",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Mason County news release: Latimers Landing County Park dedication (Aug 28, 2012)",
+    "url": "https://www.masoncountywa.gov/news-releases/2012/latimers_dedication_08282012.pdf",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D425&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Hicks County Park",
+  "lat": 47.867579,
+  "lon": -122.66424,
+  "marine_area": "12",
+  "operator": "Jefferson County Parks & Recreation",
+  "address": "1090 Shine Rd, Port Ludlow, WA",
+  "official_url": "https://www.countyrec.com",
+  "lanes": null,
+  "surface": null,
+  "boarding_float": null,
+  "fee": null,
+  "payment": null,
+  "parking": "Parking (unpaved per Coastal Atlas, 2010)",
+  "hours": null,
+  "restrooms": "Toilet (pit/outhouse per Coastal Atlas)",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "Boat ramp right on Hood Canal (Squamish Harbor, near Hood Canal Bridge), calm water; primitive launch (Coastal Atlas).",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "Jefferson County Parks & Recreation brochure (2025 fees update)",
+    "url": "https://jeffersoncountywa.myrec.com/forms/7455_no_year_parks_brochure_2025__fees_chart_update.pdf",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D178&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Home Boat Launch",
+  "lat": 47.274825,
+  "lon": -122.760451,
+  "marine_area": "13",
+  "operator": "Pierce County Public Works (A Street KPS launch)",
+  "address": "1922 A St, Lakebay, WA 98349",
+  "official_url": "https://www.piercecountywa.gov/4522/Boat-Launches",
+  "lanes": null,
+  "surface": "Concrete panels (ramp rehabilitated 2013)",
+  "boarding_float": null,
+  "fee": "Free",
+  "payment": null,
+  "parking": "Limited shoulder parking; small lot for 4–5 cars (Coastal Atlas, 2010)",
+  "hours": "Dawn until dusk year-round",
+  "restrooms": "No",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "Von Geldern Cove/Carr Inlet. No garbage cans — haul garbage away.",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "Pierce County Public Works: Boat Launches",
+    "url": "https://www.piercecountywa.gov/4522/Boat-Launches",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Key Peninsula News: A Street KPS boat launch in Home open following ramp rehabilitation (July 25, 2013)",
+    "url": "https://keypennews.org/stories/a-street-kps-boat-launch-in-home-open-following-ramp-rehabilitation,868",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D432&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Hood Canal Saltwater Park",
+  "lat": 47.368444,
+  "lon": -123.158594,
+  "marine_area": "12",
+  "operator": "Tacoma Power (now 'Skokomish Park at Potlatch')",
+  "address": "US 101 across from Cushman No. 2 Powerhouse, Potlatch, WA",
+  "official_url": "https://mytpu.org/community-environment/recreation/other-recreational-facilities",
+  "lanes": 3,
+  "surface": null,
+  "boarding_float": null,
+  "fee": null,
+  "payment": null,
+  "parking": null,
+  "hours": null,
+  "restrooms": "Yes",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "Day-use park with three-lane launch, picnic areas, fire pits on Hood Canal.",
+  "nearby_fishing": null,
+  "photo": null,
+  "sources": [
+   {
+    "title": "Tacoma Power: Other Recreational Facilities (Skokomish Park at Potlatch)",
+    "url": "https://mytpu.org/community-environment/recreation/other-recreational-facilities",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D236&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ }
+]

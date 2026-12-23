@@ -1,0 +1,155 @@
+{
+ "id": "nisqually-river",
+ "name": "Nisqually River",
+ "type": "river",
+ "region": "South Puget Sound",
+ "enters": "Nisqually Reach (Marine Area 13)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chinook",
+  "coho",
+  "pink",
+  "chum"
+ ],
+ "runs": [
+  {
+   "id": "nisqually-river-chinook",
+   "species": "chinook",
+   "name": "Fall kings",
+   "months": [
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). Kings build in August (fair fishing by mid-August), peak in September and taper off in October.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Nisqually River fishing",
+     "url": "https://www.bestfishinginamerica.com/?p=6560",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "nisqually-river-pink",
+   "species": "pink",
+   "name": "Pinks (odd years)",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": true,
+   "text": "Odd years only. Pinks often show in late July and fishing stays hot through August into early September. WDFW names the Nisqually as a pink river.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Nisqually River fishing",
+     "url": "https://www.bestfishinginamerica.com/?p=6560",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW (Medium): It's time to think pink salmon (2025)",
+     "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "nisqually-river-coho",
+   "species": "coho",
+   "name": "Fall coho",
+   "months": [
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). Coho show in September, but the hatchery fish come a bit later, so October is usually best.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Nisqually River fishing",
+     "url": "https://www.bestfishinginamerica.com/?p=6560",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "nisqually-river-chum",
+   "species": "chum",
+   "name": "Winter chum",
+   "months": [
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 3
+    },
+    {
+     "m": 1,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "The Nisqually has a late \"winter\" chum run that peaks around Christmas. The Nisqually Tribe says they enter through November and into December and spawn in early January.",
+   "sources": [
+    {
+     "title": "Northwest Fishing Reports: Chums! (Jason Brooks, Nov 2017)",
+     "url": "https://www.northwestfishingreports.com/Articles/Details/770",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Nisqually River fishing",
+     "url": "https://www.bestfishinginamerica.com/?p=6560",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Treaty Tribes: Keeping a close eye on Nisqually winter chum (2011)",
+     "url": "https://nwtreatytribes.org/keeping-close-eye-nisqually-winter-chum/",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Nisqually Indian Tribe: Yil-me-hu newsletter, Spring 2026 (Real-Time Nisqually Winter Chum Management)",
+     "url": "https://www.nisqually-nsn.gov/application/files/2317/7990/5192/YilMeHuSpring2026.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. Puget Sound steelhead are ESA-threatened and most Nisqually winter steelhead arrive while the river is closed.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

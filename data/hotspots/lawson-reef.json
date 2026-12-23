@@ -1,0 +1,435 @@
+{
+  "spot_id": "lawson-reef",
+  "name": "Lawson Reef (west of Deception Pass)",
+  "local_aliases": [
+    "Lawson Reef",
+    "Lawson"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "7",
+  "marine_area_source": "WDFW Marine_Areas/MapServer/3 point-in-polygon (full-resolution geometry), 2026-12-23",
+  "border_alert": {
+    "text": "The WDFW Marine Area 7 / 6 line is about 0.02 nm from this spot. Know which side you are on: rules can differ.",
+    "line": [
+      [
+        -122.693268,
+        48.410125
+      ],
+      [
+        -122.715674,
+        48.400846
+      ],
+      [
+        -122.737286,
+        48.386967
+      ]
+    ],
+    "areas": [
+      "7",
+      "6"
+    ],
+    "distance_nm": 0.02,
+    "src": [
+      1
+    ]
+  },
+  "country": "US",
+  "us_canada_line_nm": 15.93,
+  "jurisdiction": "US",
+  "lat": 48.40074,
+  "lon": -122.71643,
+  "coord_source": {
+    "method": "noaa_enc_feature",
+    "detail": "'Lawson Reef' sea-area feature and Lawson Reef Junction Lighted Bell Buoy, NOAA ENC US3WA1EF.",
+    "uncertainty_nm": 0.1
+  },
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -122.723134,
+          48.396445
+        ],
+        [
+          -122.723011,
+          48.395719
+        ],
+        [
+          -122.721609,
+          48.395037
+        ],
+        [
+          -122.720554,
+          48.394713
+        ],
+        [
+          -122.718954,
+          48.395318
+        ],
+        [
+          -122.717956,
+          48.395427
+        ],
+        [
+          -122.717577,
+          48.395679
+        ],
+        [
+          -122.716874,
+          48.395784
+        ],
+        [
+          -122.713298,
+          48.397358
+        ],
+        [
+          -122.711347,
+          48.398576
+        ],
+        [
+          -122.710695,
+          48.39915
+        ],
+        [
+          -122.709823,
+          48.400515
+        ],
+        [
+          -122.709163,
+          48.402601
+        ],
+        [
+          -122.709263,
+          48.403466
+        ],
+        [
+          -122.709042,
+          48.404759
+        ],
+        [
+          -122.710116,
+          48.405908
+        ],
+        [
+          -122.711676,
+          48.406605
+        ],
+        [
+          -122.713258,
+          48.407061
+        ],
+        [
+          -122.714928,
+          48.407329
+        ],
+        [
+          -122.716806,
+          48.407398
+        ],
+        [
+          -122.71855,
+          48.404638
+        ],
+        [
+          -122.718549,
+          48.403623
+        ],
+        [
+          -122.718842,
+          48.402957
+        ],
+        [
+          -122.719427,
+          48.402409
+        ],
+        [
+          -122.719667,
+          48.401031
+        ],
+        [
+          -122.720224,
+          48.399715
+        ],
+        [
+          -122.721664,
+          48.397866
+        ],
+        [
+          -122.722916,
+          48.396804
+        ],
+        [
+          -122.723134,
+          48.396445
+        ]
+      ],
+      [
+        [
+          -122.714786,
+          48.402183
+        ],
+        [
+          -122.714131,
+          48.403261
+        ],
+        [
+          -122.71419,
+          48.403537
+        ],
+        [
+          -122.713967,
+          48.404136
+        ],
+        [
+          -122.713461,
+          48.404376
+        ],
+        [
+          -122.713049,
+          48.404348
+        ],
+        [
+          -122.71261,
+          48.403762
+        ],
+        [
+          -122.712204,
+          48.403699
+        ],
+        [
+          -122.712006,
+          48.403537
+        ],
+        [
+          -122.711925,
+          48.402574
+        ],
+        [
+          -122.713124,
+          48.401755
+        ],
+        [
+          -122.714405,
+          48.401805
+        ],
+        [
+          -122.714666,
+          48.401921
+        ],
+        [
+          -122.714786,
+          48.402183
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW, SalishTides build): water 30-80 ft, in the area the sources describe: the water within 0.4 nm of the charted reef; cut to water with the NOAA ENC shoreline. BlueTopo depths inside: about 31-77 ft (5th-95th percentile).",
+  "approx_radius_nm": 0.4,
+  "structure_type": "reef",
+  "summary": "A small reef with a least depth of 2.2 fathoms on the bank across the south entrance to Rosario Strait, 1.7 miles west of Deception Island.",
+  "summary_src": [
+    2,
+    3
+  ],
+  "prime_depth_band_ft_mllw": [
+    30,
+    80
+  ],
+  "depth_source": "Band from the guide's usual lingcod zone (30-80 ft). Checked on NOAA ENC: 59 NOAA ENC soundings in the ground area: 20-264 ft (median 78 ft, middle half 39-144 ft, MLLW).",
+  "bottom_composition": "rock, stone, shells",
+  "bottom_source": "NOAA ENC SBDARE (rock x4, shells x3, stone, shells/stone, hard)",
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": {
+    "text": "Best bottomfishing around slack tide.",
+    "src": [
+      4
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [
+    "deception-pass-burrows-allan",
+    "davidson-rock"
+  ],
+  "species_calendar": [
+    {
+      "species": "lingcod",
+      "months": [
+        5,
+        6
+      ],
+      "run": null,
+      "note": "Spring and early-summer fishery; the 2021 season opened May 1. WDFW sets dates every year.",
+      "src": [
+        5
+      ]
+    }
+  ],
+  "rigs": [
+    "lingcod-jig-swimbait"
+  ],
+  "rig_notes": {
+    "text": "Lead-head jig with a swimbait or grub: 3-4 oz in shallow water or at slack, up to 8 oz in strong tide or deep water. Assist hooks snag less.",
+    "src": [
+      5
+    ]
+  },
+  "rules_note": {
+    "text": "Lingcod in Puget Sound and the eastern Strait must be fished shallower than 120 ft (Marine Area 5 has a halibut-day exception), with a slot limit and a descending device on board for rockfish. Rockfish are closed in Areas 6-13. Seasons and limits change, so check current rules.",
+    "src": [
+      5,
+      3,
+      6
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    },
+    {
+      "label": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut"
+    }
+  ],
+  "vessel_class": "small_boat",
+  "tips": [],
+  "chop_trigger": null,
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Riptide says the reef is 'actually in area 6'; WDFW's polygon puts the charted reef point in Area 7, about 0.02 nm from the Area 6 line. Treat it as a border spot and check which side you fish. Current station: far from any station: nearest NOAA current station in data/current_stations.csv is 15.1 nm (27.9 km) away, so its slack times are only a rough guide here.",
+  "corrections": [
+    "Riptide (2018) places Lawson Reef in Marine Area 6; the WDFW polygon puts the charted reef point just inside Area 7, right on the 6/7 line."
+  ],
+  "nearest_current_station": {
+    "id": "PCT1496",
+    "name": "Point Wilson, 0.8 mile east of",
+    "distance_nm": 15.1,
+    "note": "far from any station: nearest NOAA current station in data/current_stations.csv is 15.1 nm (27.9 km) away, so its slack times are only a rough guide here."
+  },
+  "nearest_launches": [
+    {
+      "name": "Deception Pass State Park - West Entrance",
+      "nm": 2.1,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Cornet Bay Boat Ramp",
+      "nm": 3.7,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Washington Park",
+      "nm": 6.0,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    }
+  ],
+  "extra_launches": [
+    {
+      "name": "Deception Pass State Park - West Entrance",
+      "lat": 48.399904,
+      "lon": -122.663504,
+      "note": "Official launch-site point; 2.1 nm straight line from this spot.",
+      "src": [
+        7
+      ]
+    },
+    {
+      "name": "Cornet Bay Boat Ramp",
+      "lat": 48.399731,
+      "lon": -122.623941,
+      "note": "Official launch-site point; 3.7 nm straight line from this spot.",
+      "src": [
+        7
+      ]
+    },
+    {
+      "name": "Washington Park",
+      "lat": 48.499868,
+      "lon": -122.692314,
+      "note": "Official launch-site point; 6.0 nm straight line from this spot.",
+      "src": [
+        7
+      ]
+    }
+  ],
+  "hazards": [
+    {
+      "text": "The nearest charted precautionary area is about 0.26 nm away (NOAA ENC US3WA1EF.000). Expect large ships; drifts can carry you toward the lanes.",
+      "src": [
+        8
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW Recreational Marine Fishing Areas (Marine_Areas MapServer, layer 3), point-in-polygon",
+      "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/Marine_Areas/MapServer/3",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "U.S. Coast Pilot 10, Chapter 7: Strait of Juan de Fuca, San Juans (20 Dec 2026 edition)",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C07_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Lingcod Fishing in Puget Sound (Riptidefish, Andrew Moravec, 2018; regs section 2025)",
+      "url": "https://riptidefish.com/puget-sound-lingcod-fishing/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "WDFW Marine Area 7 - San Juan Islands",
+      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10007/",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Puget Sound Lingcod, by Jason Brooks (Northwest Fishing Reports, Apr 2021)",
+      "url": "https://northwestfishingreports.com/Articles/Details/1044",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "WA Ecology Coastal Atlas: Public Beach Access Points 2026 (boat launch sites)",
+      "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "NOAA ENC Direct, coastal cells: traffic separation scheme lanes, zones and precautionary areas",
+      "url": "https://encdirect.noaa.gov/arcgis/rest/services/encdirect/enc_coastal/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23",
+  "footprint_method": "bathymetry",
+  "footprint_area_km2": 0.82,
+  "footprint_depth_ft": [
+    31,
+    77
+  ]
+}

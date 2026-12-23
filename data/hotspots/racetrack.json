@@ -1,0 +1,585 @@
+{
+  "spot_id": "racetrack",
+  "name": "The Racetrack (Hat Island to Camano Head)",
+  "local_aliases": [
+    "Racetrack",
+    "The Racetrack",
+    "Race Track",
+    "Hat Island ridge",
+    "Gedney ridge",
+    "Hat Island to Camano Head"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "8-2",
+  "marine_area_source": "WDFW Marine_Areas layer 3 point query 2026-12-23",
+  "border_alert": null,
+  "lat": 48.038,
+  "lon": -122.341,
+  "coord_source": {
+    "method": "bluetopo_depth",
+    "detail": "Middle of the ridge crown between Hat Island and Camano Head (BlueTopo 92 ft; NOAA ENC US5SEALL depth area 60-120 ft).",
+    "uncertainty_nm": 0.1
+  },
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -122.366533,
+          48.051998
+        ],
+        [
+          -122.365894,
+          48.051711
+        ],
+        [
+          -122.365024,
+          48.051624
+        ],
+        [
+          -122.363712,
+          48.051295
+        ],
+        [
+          -122.362899,
+          48.050831
+        ],
+        [
+          -122.362205,
+          48.050694
+        ],
+        [
+          -122.361726,
+          48.050176
+        ],
+        [
+          -122.360639,
+          48.049844
+        ],
+        [
+          -122.360343,
+          48.049016
+        ],
+        [
+          -122.35928,
+          48.048291
+        ],
+        [
+          -122.357144,
+          48.047343
+        ],
+        [
+          -122.356294,
+          48.046691
+        ],
+        [
+          -122.355334,
+          48.046254
+        ],
+        [
+          -122.353197,
+          48.04545
+        ],
+        [
+          -122.352397,
+          48.045313
+        ],
+        [
+          -122.351277,
+          48.044503
+        ],
+        [
+          -122.350651,
+          48.044224
+        ],
+        [
+          -122.350425,
+          48.04385
+        ],
+        [
+          -122.349894,
+          48.043488
+        ],
+        [
+          -122.348722,
+          48.042834
+        ],
+        [
+          -122.346347,
+          48.042283
+        ],
+        [
+          -122.345176,
+          48.041651
+        ],
+        [
+          -122.344769,
+          48.041299
+        ],
+        [
+          -122.343104,
+          48.038421
+        ],
+        [
+          -122.342884,
+          48.037762
+        ],
+        [
+          -122.342895,
+          48.036681
+        ],
+        [
+          -122.342279,
+          48.035825
+        ],
+        [
+          -122.342163,
+          48.035165
+        ],
+        [
+          -122.341953,
+          48.034877
+        ],
+        [
+          -122.341261,
+          48.034452
+        ],
+        [
+          -122.341216,
+          48.03372
+        ],
+        [
+          -122.341005,
+          48.033432
+        ],
+        [
+          -122.339729,
+          48.032561
+        ],
+        [
+          -122.339429,
+          48.032066
+        ],
+        [
+          -122.339308,
+          48.031443
+        ],
+        [
+          -122.339438,
+          48.030273
+        ],
+        [
+          -122.339162,
+          48.029461
+        ],
+        [
+          -122.339243,
+          48.028527
+        ],
+        [
+          -122.337769,
+          48.027523
+        ],
+        [
+          -122.337454,
+          48.027088
+        ],
+        [
+          -122.337606,
+          48.026732
+        ],
+        [
+          -122.338198,
+          48.02636
+        ],
+        [
+          -122.338221,
+          48.025845
+        ],
+        [
+          -122.33875,
+          48.02514
+        ],
+        [
+          -122.338542,
+          48.024636
+        ],
+        [
+          -122.338012,
+          48.02413
+        ],
+        [
+          -122.337668,
+          48.024
+        ],
+        [
+          -122.325358,
+          48.024002
+        ],
+        [
+          -122.326014,
+          48.024283
+        ],
+        [
+          -122.326213,
+          48.024595
+        ],
+        [
+          -122.32609,
+          48.024858
+        ],
+        [
+          -122.325448,
+          48.02528
+        ],
+        [
+          -122.325551,
+          48.025566
+        ],
+        [
+          -122.326618,
+          48.026004
+        ],
+        [
+          -122.327812,
+          48.025973
+        ],
+        [
+          -122.328079,
+          48.026168
+        ],
+        [
+          -122.328219,
+          48.026661
+        ],
+        [
+          -122.329705,
+          48.026821
+        ],
+        [
+          -122.330511,
+          48.027079
+        ],
+        [
+          -122.330626,
+          48.027343
+        ],
+        [
+          -122.330443,
+          48.027698
+        ],
+        [
+          -122.329488,
+          48.028111
+        ],
+        [
+          -122.329055,
+          48.028468
+        ],
+        [
+          -122.329153,
+          48.029187
+        ],
+        [
+          -122.329684,
+          48.029549
+        ],
+        [
+          -122.3304,
+          48.029802
+        ],
+        [
+          -122.330317,
+          48.030489
+        ],
+        [
+          -122.330737,
+          48.031067
+        ],
+        [
+          -122.331344,
+          48.031092
+        ],
+        [
+          -122.331911,
+          48.031577
+        ],
+        [
+          -122.332765,
+          48.031942
+        ],
+        [
+          -122.333535,
+          48.032052
+        ],
+        [
+          -122.334566,
+          48.032589
+        ],
+        [
+          -122.334789,
+          48.032961
+        ],
+        [
+          -122.334674,
+          48.033753
+        ],
+        [
+          -122.336161,
+          48.034913
+        ],
+        [
+          -122.33775,
+          48.035924
+        ],
+        [
+          -122.338022,
+          48.036281
+        ],
+        [
+          -122.338267,
+          48.036858
+        ],
+        [
+          -122.338222,
+          48.037385
+        ],
+        [
+          -122.337297,
+          48.038377
+        ],
+        [
+          -122.335673,
+          48.039519
+        ],
+        [
+          -122.335767,
+          48.040598
+        ],
+        [
+          -122.33671,
+          48.04233
+        ],
+        [
+          -122.337912,
+          48.042701
+        ],
+        [
+          -122.338203,
+          48.04313
+        ],
+        [
+          -122.338522,
+          48.043132
+        ],
+        [
+          -122.339388,
+          48.042851
+        ],
+        [
+          -122.34008,
+          48.042973
+        ],
+        [
+          -122.340654,
+          48.043276
+        ],
+        [
+          -122.341504,
+          48.044051
+        ],
+        [
+          -122.341718,
+          48.044684
+        ],
+        [
+          -122.341606,
+          48.045598
+        ],
+        [
+          -122.341924,
+          48.045814
+        ],
+        [
+          -122.343152,
+          48.046098
+        ],
+        [
+          -122.343404,
+          48.046389
+        ],
+        [
+          -122.343417,
+          48.046688
+        ],
+        [
+          -122.34416,
+          48.047267
+        ],
+        [
+          -122.344926,
+          48.047379
+        ],
+        [
+          -122.345442,
+          48.047778
+        ],
+        [
+          -122.346513,
+          48.048001
+        ],
+        [
+          -122.346722,
+          48.048505
+        ],
+        [
+          -122.347061,
+          48.04859
+        ],
+        [
+          -122.347466,
+          48.048941
+        ],
+        [
+          -122.348053,
+          48.049105
+        ],
+        [
+          -122.348532,
+          48.049667
+        ],
+        [
+          -122.349858,
+          48.050595
+        ],
+        [
+          -122.350015,
+          48.05126
+        ],
+        [
+          -122.350435,
+          48.051998
+        ],
+        [
+          -122.366533,
+          48.051998
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW, SalishTides build): water 18-150 ft, in the area the sources describe: the ridge crown between Hat Island and Camano Head, clipped to 48.024-48.052 N, 122.370-122.325 W; cut to water with the NOAA ENC shoreline. BlueTopo depths inside: about 39-142 ft (5th-95th percentile).",
+  "structure_type": "ridge",
+  "summary": "An underwater ridge from the north end of Hat Island to Camano Head. The crown is mostly 50-125 ft, with 300-550 ft on both sides. Bait often lines the ridge.",
+  "summary_src": [
+    2,
+    3,
+    5
+  ],
+  "prime_depth_band_ft_mllw": [
+    80,
+    120
+  ],
+  "depth_source": "BlueTopo: crown 40-125 ft along 48.029-48.050 N, sides 300-550 ft; NOAA ENC depth area 60-120 ft on the crown.",
+  "bottom_composition": null,
+  "bottom_source": null,
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": null,
+  "prime_tide_phase": null,
+  "combo_hop_spot_ids": [
+    "possession-point"
+  ],
+  "species_calendar": [
+    {
+      "species": "chinook",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        10,
+        11,
+        12
+      ],
+      "run": "chinook-winter-blackmouth",
+      "note": "Winter blackmouth; the reports cited are from March. Months follow the SalishTides blackmouth calendar.",
+      "src": [
+        4,
+        5
+      ]
+    }
+  ],
+  "rigs": [
+    "downrigger-trolling",
+    "flasher-hoochie-leader"
+  ],
+  "rig_notes": {
+    "text": "A local charter skipper's pick: 3-3.5 in spoon (black/white or green/white) behind an 11 in flasher.",
+    "src": [
+      4
+    ]
+  },
+  "tips": [
+    {
+      "text": "Anglers say to fish the 90 ft top or a little off either side, and to watch for suspended fish around 50 ft rather than only bouncing bottom.",
+      "src": [
+        5
+      ],
+      "verification_status": "forum_tip_unverified"
+    }
+  ],
+  "vessel_class": "small_boat",
+  "chop_trigger": null,
+  "hazards": [],
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Ridge position and depths: BlueTopo and NOAA ENC. Name and location: The Outdoor Line (radio show/guide) and The Everett Herald. Fishing depths from a forum are tagged unverified.",
+  "corrections": [
+    "Draft said a ~90 ft crown dropping to 300-400 ft. BlueTopo shows a crown of 40-125 ft and sides to 550 ft on the west."
+  ],
+  "sub_holes": [],
+  "sources": [
+    {
+      "n": 1,
+      "title": "NOAA ENC chart display service (cells US5SEALL)",
+      "url": "https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "NOAA OCS BlueTopo bathymetry (8 m grid, feet below MLLW, SalishTides build)",
+      "url": "https://www.nauticalcharts.noaa.gov/data/bluetopo.html",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "The Outdoor Line: Marine Area 8-2, home water",
+      "url": "https://theoutdoorline.com/marine-area-8-2-home-water/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Everett Herald: Blackmouth fishing jumps from lousy to not too shabby (Mar 23, 2016)",
+      "url": "https://www.heraldnet.com/2016/03/23/blackmouth-fishing-jumps-from-lousy-to-not-too-shabby/",
+      "kind": "news",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Northwest Fishing Reports: Area 8-2 report and replies (Mar 2015)",
+      "url": "https://www.northwestfishingreports.com/reports/details/42397",
+      "kind": "forum",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23",
+  "footprint_method": "bathymetry",
+  "footprint_area_km2": 2.14,
+  "footprint_depth_ft": [
+    39,
+    142
+  ]
+}

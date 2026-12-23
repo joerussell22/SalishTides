@@ -1,0 +1,348 @@
+{
+  "spot_id": "foulweather-bluff",
+  "name": "Foulweather Bluff (lingcod drift)",
+  "local_aliases": [
+    "Foulweather Bluff",
+    "Foulweather",
+    "Foulweather buoy"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "9",
+  "marine_area_source": "WDFW Marine_Areas/MapServer/3 point-in-polygon (full-resolution geometry), 2026-12-23",
+  "border_alert": null,
+  "country": "US",
+  "us_canada_line_nm": 35.66,
+  "jurisdiction": "US",
+  "lat": 47.940391,
+  "lon": -122.594406,
+  "coord_source": {
+    "method": "noaa_enc_depth",
+    "detail": "ENC sounding 77 ft just east and south of Foulweather Bluff Lighted Bell Buoy 2 (US5SEAKI), on the guide's drift line.",
+    "uncertainty_nm": 0.3
+  },
+  "footprint": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -122.597385,
+          47.936366
+        ],
+        [
+          -122.596876,
+          47.93508
+        ],
+        [
+          -122.596656,
+          47.933628
+        ],
+        [
+          -122.595922,
+          47.93161
+        ],
+        [
+          -122.594973,
+          47.929736
+        ],
+        [
+          -122.594125,
+          47.928581
+        ],
+        [
+          -122.593275,
+          47.928004
+        ],
+        [
+          -122.592899,
+          47.928081
+        ],
+        [
+          -122.591813,
+          47.928427
+        ],
+        [
+          -122.591666,
+          47.92857
+        ],
+        [
+          -122.593037,
+          47.929355
+        ],
+        [
+          -122.593535,
+          47.929859
+        ],
+        [
+          -122.594518,
+          47.931665
+        ],
+        [
+          -122.594739,
+          47.932539
+        ],
+        [
+          -122.59473,
+          47.933695
+        ],
+        [
+          -122.594064,
+          47.93666
+        ],
+        [
+          -122.594154,
+          47.937158
+        ],
+        [
+          -122.593182,
+          47.940166
+        ],
+        [
+          -122.592725,
+          47.943565
+        ],
+        [
+          -122.592721,
+          47.944338
+        ],
+        [
+          -122.592849,
+          47.944433
+        ],
+        [
+          -122.594644,
+          47.94456
+        ],
+        [
+          -122.595074,
+          47.944131
+        ],
+        [
+          -122.59598,
+          47.94002
+        ],
+        [
+          -122.596418,
+          47.938798
+        ],
+        [
+          -122.596835,
+          47.938163
+        ],
+        [
+          -122.597385,
+          47.936366
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW, SalishTides build): water 60-90 ft, in the area the sources describe: the drift from just east of the Foulweather Bluff buoy about half a mile south; cut to water with the NOAA ENC shoreline. BlueTopo depths inside: about 61-89 ft (5th-95th percentile).",
+  "approx_radius_nm": 0.5,
+  "structure_type": "drop_off",
+  "summary": "A drift that starts just east of the Foulweather Bluff buoy and runs about half a mile south in 60-90 ft, off the bluff at the mouth of Hood Canal.",
+  "summary_src": [
+    1,
+    2
+  ],
+  "prime_depth_band_ft_mllw": [
+    60,
+    90
+  ],
+  "depth_source": "Band from the cited guide (60-90 ft). Checked on NOAA ENC: 85 NOAA ENC soundings in the ground area: 6-372 ft (median 69 ft, middle half 44-145 ft, MLLW).",
+  "bottom_composition": "rock and boulders near the bluff; sand, mud, shells, silt",
+  "bottom_source": "NOAA ENC SBDARE (rock/boulder x2, boulder, rock, shells x2, sand, sand/mud, silt); Coast Pilot notes boulders off the bluff",
+  "flood_plan": null,
+  "ebb_plan": {
+    "text": "Coast Pilot: rips off the bluff are most dangerous when the Puget Sound ebb meets the Hood Canal ebb off the point.",
+    "src": [
+      3
+    ]
+  },
+  "slack_plan": {
+    "text": "Slack makes it easier to reach bottom; a running tide makes lings bite harder. Fish the hour before and after slack.",
+    "src": [
+      1,
+      4
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [
+    "point-no-point",
+    "double-bluff"
+  ],
+  "species_calendar": [
+    {
+      "species": "lingcod",
+      "months": [
+        5,
+        6
+      ],
+      "run": null,
+      "note": "Spring and early-summer fishery; the 2021 season opened May 1. WDFW sets dates every year.",
+      "src": [
+        5,
+        6
+      ]
+    }
+  ],
+  "rigs": [
+    "lingcod-jig-swimbait"
+  ],
+  "rig_notes": {
+    "text": "Lead-head jig with a swimbait or grub: 3-4 oz in shallow water or at slack, up to 8 oz in strong tide or deep water. Assist hooks snag less.",
+    "src": [
+      5
+    ]
+  },
+  "rules_note": {
+    "text": "Lingcod in Puget Sound and the eastern Strait must be fished shallower than 120 ft (Marine Area 5 has a halibut-day exception), with a slot limit and a descending device on board for rockfish. Rockfish are closed in Areas 6-13. Seasons and limits change, so check current rules.",
+    "src": [
+      5,
+      7,
+      8
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    },
+    {
+      "label": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut"
+    }
+  ],
+  "vessel_class": "sound_18ft",
+  "tips": [
+    {
+      "text": "Don't set the hook early; wait for a solid take.",
+      "src": [
+        1
+      ]
+    }
+  ],
+  "chop_trigger": {
+    "text": "Coast Pilot: tide rips north of and around the bluff can be heavy enough to endanger small craft.",
+    "src": [
+      3
+    ]
+  },
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Buoy from NOAA ENC; drift and depth from John Martinis (Herald 2004).",
+  "nearest_current_station": {
+    "id": "PUG1606",
+    "name": "Point No Point, 1.2 mi. E of",
+    "distance_nm": 4.1
+  },
+  "nearest_launches": [
+    {
+      "name": "Mats Mats Bay Boat Launch",
+      "nm": 3.7,
+      "marine_area": "9",
+      "note": "straight-line distance, not a boat route"
+    },
+    {
+      "name": "Shine Tidelands - North Entrance",
+      "nm": 4.5,
+      "marine_area": "9",
+      "note": "straight-line distance, not a boat route"
+    },
+    {
+      "name": "Shine Tidelands - South Entrance",
+      "nm": 4.7,
+      "marine_area": "9",
+      "note": "straight-line distance, not a boat route"
+    }
+  ],
+  "hazards": [
+    {
+      "text": "Boulders that bare lie within 100 yards north of the bluff, and a shoal of 2-18 ft runs 200 yards east of its tip.",
+      "src": [
+        3
+      ]
+    },
+    {
+      "text": "The nearest charted traffic separation scheme lane is about 0.98 nm away (NOAA ENC US3WA1DF.000). Expect large ships; drifts can carry you toward the lanes.",
+      "src": [
+        9
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "Hooking a ling cod isn't easy (Everett Herald, Wayne Kruse, Jun 2004; Gary Krein, John Martinis, Bob Ferber)",
+      "url": "https://www.heraldnet.com/sports/hooking-a-ling-cod-isnt-easy",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "NOAA ENC chart display service (Maritime Chart Service): named features, soundings, depth areas, seabed",
+      "url": "https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "U.S. Coast Pilot 10, Chapter 8: Puget Sound (20 Dec 2026 edition)",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C08_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Lingcod fishing feature (Northwest Yachting)",
+      "url": "https://www.nwyachting.com/?p=27184",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Puget Sound Lingcod, by Jason Brooks (Northwest Fishing Reports, Apr 2021)",
+      "url": "https://northwestfishingreports.com/Articles/Details/1044",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "WDFW Marine Area 9 - Admiralty Inlet",
+      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10009",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "Lingcod Fishing in Puget Sound (Riptidefish, Andrew Moravec, 2018; regs section 2025)",
+      "url": "https://riptidefish.com/puget-sound-lingcod-fishing/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "NOAA ENC Direct, coastal cells: traffic separation scheme lanes, zones and precautionary areas",
+      "url": "https://encdirect.noaa.gov/arcgis/rest/services/encdirect/enc_coastal/MapServer",
+      "kind": "chart",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23",
+  "footprint_method": "bathymetry",
+  "footprint_area_km2": 0.32,
+  "footprint_depth_ft": [
+    61,
+    89
+  ]
+}

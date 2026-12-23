@@ -1,0 +1,128 @@
+[
+ {
+  "id": "line",
+  "group": "The line",
+  "topic": "Where the line is",
+  "agency": "NOAA Office of Coast Survey",
+  "plain_english": "The dashed line is NOAA's U.S.–Canada maritime boundary (International Boundary Commission line) from the mouth of the Strait of Juan de Fuca up Haro Strait and Boundary Pass to Point Roberts. It is drawn for planning only; use your chart plotter and official charts on the water.",
+  "official_url": "https://nauticalcharts.noaa.gov/data/us-maritime-limits-and-boundaries.html",
+  "as_of": "2026-12-23"
+ },
+ {
+  "id": "cbsa_when",
+  "group": "Entering Canadian waters",
+  "topic": "When you must report to Canada (CBSA)",
+  "agency": "Canada Border Services Agency (CBSA)",
+  "plain_english": "CBSA says boaters fishing or cruising in Canadian waters do not need to report if they do not land in Canada, do not anchor, moor or come into contact with another boat, and do not pick up or drop off people or goods. If you do any of those, you must report. Check current rules before you cross.",
+  "official_url": "https://www.cbsa-asfc.gc.ca/travel-voyage/pb-pp-eng.html",
+  "page_modified": "2026-11-20",
+  "as_of": "2026-12-23"
+ },
+ {
+  "id": "cbsa_how",
+  "group": "Entering Canadian waters",
+  "topic": "How to report to CBSA",
+  "agency": "Canada Border Services Agency (CBSA)",
+  "plain_english": "CBSA lists two ways: in person at an open direct marine reporting site, or by calling the Telephone Reporting Centre (1-888-226-7277, as listed on the page) from a telephone reporting site. If you end up anchoring, mooring or contacting another boat while in Canadian waters, CBSA says to call that number immediately from where you are. NEXUS members have their own process.",
+  "official_url": "https://www.cbsa-asfc.gc.ca/travel-voyage/pb-pp-eng.html",
+  "page_modified": "2026-11-20",
+  "as_of": "2026-12-23"
+ },
+ {
+  "id": "cbsa_goods",
+  "group": "Entering Canadian waters",
+  "topic": "Firearms and restricted goods: always declare",
+  "agency": "Canada Border Services Agency (CBSA)",
+  "plain_english": "CBSA says you must declare firearms, weapons, ammunition and other restricted or prohibited goods when you enter Canadian waters and have the required permits, even if you are only passing through without landing. CBSA also says foreign boaters should carry proper identification when crossing, even when no report is needed.",
+  "official_url": "https://www.cbsa-asfc.gc.ca/travel-voyage/pb-pp-eng.html",
+  "page_modified": "2026-11-20",
+  "as_of": "2026-12-23"
+ },
+ {
+  "id": "dfo_licence",
+  "group": "Fishing in B.C.",
+  "topic": "B.C. tidal waters sport fishing licence",
+  "agency": "Fisheries and Oceans Canada (DFO)",
+  "plain_english": "DFO says anyone of any age fishing in B.C. tidal (salt) waters needs a B.C. Tidal Waters Sport Fishing licence, and a salmon conservation stamp if you keep salmon. Non-residents can buy one online through DFO's National Recreational Licensing System or from an Independent Access Provider; fees are on DFO's page. Your Washington licence does not count in Canada.",
+  "official_url": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/licence-permis/index-eng.html",
+  "buy_url": "https://recfish-pechesportive.dfo-mpo.gc.ca/nrls-sndpp/index-eng.cfm",
+  "page_modified": "2026-04-10",
+  "as_of": "2026-12-23"
+ },
+ {
+  "id": "dfo_record",
+  "group": "Fishing in B.C.",
+  "topic": "Record your catch on the licence",
+  "agency": "Fisheries and Oceans Canada (DFO)",
+  "plain_english": "DFO says you must immediately and permanently record retained chinook and halibut (and lingcod in listed areas) in the catch record on your licence, or in the NRLS catch log or FishingBC app. Check the page for the current list of areas.",
+  "official_url": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/licence-permis/index-eng.html",
+  "page_modified": "2026-04-10",
+  "as_of": "2026-12-23"
+ },
+ {
+  "id": "dfo_areas",
+  "group": "Fishing in B.C.",
+  "topic": "Openings, closures and limits by area",
+  "agency": "Fisheries and Oceans Canada (DFO)",
+  "plain_english": "Canadian limits, openings and closures differ from Washington's and change in-season. The B.C. waters next to the line are mostly DFO Areas 18, 19, 20 and 29; read the current page for your area before you fish.",
+  "official_url": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/tidal-maree/index-eng.html",
+  "page_modified": "2026-12-18",
+  "as_of": "2026-12-23"
+ },
+ {
+  "id": "wdfw_trip",
+  "group": "Bringing fish home",
+  "topic": "Canadian salmon trip notification (WDFW)",
+  "agency": "Washington Department of Fish and Wildlife (WDFW)",
+  "plain_english": "WDFW says anglers who fish for salmon in Canadian marine waters and bring the catch back to Washington by boat must notify WDFW before leaving state waters, completing the form each day of the trip. WDFW also says a Washington licence is not required to fish in Canada, and you cannot take a daily limit of salmon in both Canadian and Washington waters on the same day.",
+  "official_url": "https://wdfw.wa.gov/licenses/fishing/canadian-trip-reporting",
+  "as_of": "2026-12-23"
+ },
+ {
+  "id": "wdfw_wac",
+  "group": "Bringing fish home",
+  "topic": "Possessing Canadian-caught fish in Washington",
+  "agency": "Washington State (WAC 220-310-210, WDFW)",
+  "plain_english": "Washington rule WAC 220-310-210 says to possess fish or shellfish from Canadian waters in Washington you need a valid Canadian sport licence and catch record if one is required. It bans possessing yelloweye or canary rockfish from Canadian waters, sets halibut possession rules, and lets Canadian salmon in only under listed conditions (such as the online trip report). Read the rule itself for the details.",
+  "official_url": "https://app.leg.wa.gov/WAC/default.aspx?cite=220-310-210",
+  "as_of": "2026-12-23"
+ },
+ {
+  "id": "cbp_report",
+  "group": "Coming back to the U.S.",
+  "topic": "Reporting your U.S. arrival (CBP)",
+  "agency": "U.S. Customs and Border Protection (CBP)",
+  "plain_english": "CBP says operators of small pleasure vessels arriving in the U.S. from a foreign port or place must report their arrival (19 CFR 4.2), including boats that visited a hovering vessel or received merchandise outside the territorial sea. You can report with the free CBP ROAM app or the designated phone numbers, and CBP may require an in-person inspection.",
+  "official_url": "https://www.cbp.gov/travel/pleasure-boats-private-flyers/pleasure-boat-overview",
+  "extra_urls": [
+   "https://www.cbp.gov/travel/pleasure-boats/pleasure-boat-overview/roam",
+   "https://www.cbp.gov/newsroom/local-media-release/cbp-small-vessel-reporting-requirements",
+   "https://www.ecfr.gov/current/title-19/chapter-I/part-4/subject-group-ECFR4cd1c1e4b2d4a3a/section-4.2"
+  ],
+  "as_of": "2026-12-23"
+ },
+ {
+  "id": "cbp_noland",
+  "group": "Coming back to the U.S.",
+  "topic": "If you never touched Canada",
+  "agency": "U.S. Customs and Border Protection (CBP)",
+  "plain_english": "CBP's page says a vessel that leaves a U.S. port and comes back without calling at a foreign port or place has not departed the United States. CBP's pages we read do not speak directly to fishing across the line without landing, so if you anchored, moored, met another boat or are unsure, report or ask CBP.",
+  "official_url": "https://www.cbp.gov/travel/pleasure-boats-private-flyers/pleasure-boat-overview",
+  "as_of": "2026-12-23"
+ },
+ {
+  "id": "docks",
+  "group": "Heard on the docks",
+  "topic": "Heard on the docks: call customs, then fish across the line",
+  "agency": "Checked against CBSA, DFO, CBP and WDFW pages",
+  "plain_english": "Checking a common belief. Partly true: CBSA says you don't have to report at all if you only fish in Canadian waters without landing, anchoring, mooring, contacting another boat or picking up or dropping off people or goods; if you do any of those, you call the Telephone Reporting Centre or report in person. Not true: buying the DFO tidal licence is a fishing licence only, not a customs report, and calling customs doesn't license you to fish — you need both where they apply. There is no strip of 'international waters' between the two countries in these straits: NOAA's line runs directly between U.S. and Canadian waters. Back home, report to CBP if you arrived from a foreign port or place, and file WDFW's daily salmon trip notification if you bring Canadian salmon back. Firearms must always be declared to CBSA. Check current rules on each page.",
+  "official_url": "https://www.cbsa-asfc.gc.ca/travel-voyage/pb-pp-eng.html",
+  "extra_urls": [
+   "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/licence-permis/index-eng.html",
+   "https://www.cbp.gov/travel/pleasure-boats-private-flyers/pleasure-boat-overview",
+   "https://wdfw.wa.gov/licenses/fishing/canadian-trip-reporting"
+  ],
+  "as_of": "2026-12-23",
+  "checks_belief": true
+ }
+]

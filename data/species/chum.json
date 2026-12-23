@@ -1,0 +1,370 @@
+{
+ "id": "chum",
+ "name": "Chum (dog salmon)",
+ "also_called": [
+  "dog salmon",
+  "keta",
+  "calico"
+ ],
+ "one_line": "Big, hard-fighting fall salmon you catch from beaches near creek mouths in November.",
+ "when": [
+  {
+   "text": "Most Puget Sound runs arrive late October through mid-November.",
+   "source": 1
+  },
+  {
+   "text": "Hood Canal also has a summer chum run in late August and September.",
+   "source": 1
+  },
+  {
+   "text": "The Nisqually River has a winter chum run that peaks around Christmas.",
+   "source": 1
+  },
+  {
+   "text": "Chum cruise South Puget Sound beaches in early November.",
+   "source": 2
+  },
+  {
+   "text": "Angler consensus: mid-November is the most-named peak, with late October through Thanksgiving also mentioned.",
+   "source": 10
+  },
+  {
+   "text": "Chum retention opens and closes by emergency rule. Check WDFW before every trip.",
+   "source": 5
+  }
+ ],
+ "depth": [
+  {
+   "label": "Beach and estuary",
+   "min_ft": null,
+   "max_ft": null,
+   "near_bottom": false,
+   "text": "Fish shallow water near shore, especially at creek and river mouths. Watch for schools breaking the surface.",
+   "source": 1
+  },
+  {
+   "label": "Open saltwater",
+   "min_ft": null,
+   "max_ft": null,
+   "near_bottom": false,
+   "text": "Angler consensus: chum rarely bite in open saltwater. Look for them in estuaries and river mouths.",
+   "source": 10
+  },
+  {
+   "label": "Rivers",
+   "min_ft": null,
+   "max_ft": null,
+   "near_bottom": false,
+   "text": "In rivers, look for deep pockets and slots.",
+   "source": 3
+  }
+ ],
+ "where": [
+  {
+   "place": "Hoodsport Hatchery (Hood Canal)",
+   "marine_area": null,
+   "lat": null,
+   "lon": null,
+   "text": "Fish in front of the hatchery, where the tide pushes chum into the creek. Expect a crowd.",
+   "source": 4
+  },
+  {
+   "place": "Potlatch (Hood Canal)",
+   "marine_area": null,
+   "lat": null,
+   "lon": null,
+   "text": "Three miles south of Hoodsport. Smaller, with fewer anglers. Roadside parking only.",
+   "source": 4
+  },
+  {
+   "place": "Kennedy Creek (Totten Inlet)",
+   "marine_area": "13",
+   "lat": null,
+   "lon": null,
+   "text": "Fish from the salt on the incoming tide. WDFW opens it by emergency rule in some years.",
+   "source": 1
+  },
+  {
+   "place": "Minter Creek (Carr Inlet)",
+   "marine_area": "13",
+   "lat": null,
+   "lon": null,
+   "text": "Hatchery run at high tide. The article calls it pure combat fishing.",
+   "source": 1
+  },
+  {
+   "place": "Chico Creek (Dyes Inlet)",
+   "marine_area": null,
+   "lat": null,
+   "lon": null,
+   "text": "WDFW has closed the tideland channels at the creek mouth to curb snagging. Marine waters next to the mouth stayed open.",
+   "source": 7
+  },
+  {
+   "place": "Whatcom Creek mouth (Bellingham)",
+   "marine_area": null,
+   "lat": null,
+   "lon": null,
+   "text": "Urban fishery in downtown Bellingham. Fish averaged 8 to 10 pounds.",
+   "source": 8
+  },
+  {
+   "place": "Nisqually Delta",
+   "marine_area": "13",
+   "lat": null,
+   "lon": null,
+   "text": "Boaters troll near the green can in the delta.",
+   "source": 1
+  }
+ ],
+ "methods": [
+  {
+   "name": "Float and jig",
+   "beginner": true,
+   "text": "Hang a bright 3/8 oz jig tipped with raw prawn under a float. Twitch it now and then.",
+   "troll_speed_kt": null,
+   "source": 2
+  },
+  {
+   "name": "Bobber and herring",
+   "beginner": true,
+   "text": "Rig a 3/8 oz bobber, 1/4 oz weight, swivel, about 3 ft of leader and a 2/0 hook with herring.",
+   "troll_speed_kt": null,
+   "source": 3
+  },
+  {
+   "name": "Casting spoons and spinners",
+   "beginner": true,
+   "text": "Cast a green spoon or size 4 to 6 Vibrax spinner. Swap trebles for a single siwash hook.",
+   "troll_speed_kt": null,
+   "source": 2
+  },
+  {
+   "name": "Fly fishing",
+   "beginner": false,
+   "text": "Use an 8-weight with floating line. Cast slightly upstream and let flies swing. Set hard, then set again.",
+   "troll_speed_kt": null,
+   "source": 9
+  },
+  {
+   "name": "Corky and yarn",
+   "beginner": true,
+   "text": "Cast and retrieve a green, chartreuse or purple Corky.",
+   "troll_speed_kt": null,
+   "source": 8
+  }
+ ],
+ "gear": [
+  {
+   "item": "Rod",
+   "text": "About an 8.5 ft medium-action steelhead rod.",
+   "source": 4
+  },
+  {
+   "item": "Line",
+   "text": "18 to 20 lb line.",
+   "source": 4
+  },
+  {
+   "item": "Leader",
+   "text": "20 lb abrasion-resistant mono. Check it for nicks after every fish, because chum teeth cut line.",
+   "source": 2
+  },
+  {
+   "item": "Reel",
+   "text": "A sturdy 3000 to 4000 size spinning reel.",
+   "source": 3
+  },
+  {
+   "item": "Colors",
+   "text": "Chartreuse and green work best. Pink and cerise also work.",
+   "source": 4
+  },
+  {
+   "item": "Fly rod",
+   "text": "7 to 9 weight, weight-forward floating line, hooks No. 4 to 2/0, bright colors.",
+   "source": 9
+  },
+  {
+   "item": "Scent",
+   "text": "Put sand shrimp scent on the jig collar, not the head, so it keeps its action.",
+   "source": 2
+  },
+  {
+   "item": "Net",
+   "text": "Bring a net for steep or diked banks.",
+   "source": 2
+  }
+ ],
+ "tide_current": [
+  {
+   "text": "Fish high tide and the start of the drop. Chum get aggressive as the tide goes out.",
+   "source": 2
+  },
+  {
+   "text": "At Hoodsport, treat the tide like river current. Cast up into it and let your gear drift down.",
+   "source": 4
+  },
+  {
+   "text": "On the incoming tide, watch near creek mouths for schools breaking the surface. Cast to them.",
+   "source": 1
+  },
+  {
+   "text": "Angler consensus: fish the incoming tide.",
+   "source": 10
+  }
+ ],
+ "id_tips": [
+  {
+   "text": "No spots on the back or tail. The tail has silver streaks over about half of it.",
+   "source": 6
+  },
+  {
+   "text": "White mouth with a white gum line. Chinook have black gums, pinks have black gums too.",
+   "source": 6
+  },
+  {
+   "text": "Look for a white tip on the anal fin and a narrow wrist in front of the tail.",
+   "source": 6
+  },
+  {
+   "text": "Calico vertical bars show faintly on bright fish.",
+   "source": 6
+  },
+  {
+   "text": "Near streams, chum turn green and purple striped (the tiger stripes) and grow big teeth.",
+   "source": 2
+  },
+  {
+   "text": "Spawning males grow big canine-like teeth, which gave chum the name dog salmon.",
+   "source": 11
+  },
+  {
+   "text": "Sockeye also lack spots but have a big gold eye and almost no teeth.",
+   "source": 6
+  }
+ ],
+ "pro_tips": [
+  {
+   "text": "Don't anchor a boat inside shore anglers' casting range at Hoodsport.",
+   "source": 4
+  },
+  {
+   "text": "If you foul-hook a lot of fish, change methods. Snagging is not sporting.",
+   "source": 4
+  },
+  {
+   "text": "Keep bright saltwater chum to eat. Dark spawning fish do not smoke or bake well.",
+   "source": 1
+  },
+  {
+   "text": "Stay off spawning beds and don't disturb females guarding them.",
+   "source": 1
+  },
+  {
+   "text": "Don't wade past waist-deep. It pushes fish away.",
+   "source": 9
+  },
+  {
+   "text": "Keep your knuckles clear of the reel handle when a big chum runs.",
+   "source": 9
+  },
+  {
+   "text": "Call the Hoodsport Hatchery (360-877-5222) before you go to check tribal net days.",
+   "source": 4
+  },
+  {
+   "text": "Angler consensus: read the regulations and stay off private property.",
+   "source": 10
+  }
+ ],
+ "rules_links": [
+  {
+   "label": "WDFW sport fishing rules",
+   "url": "https://wdfw.wa.gov/fishing/regulations"
+  },
+  {
+   "label": "WDFW emergency rules",
+   "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Chums! (Oncorhynchus keta) - Jason Brooks, 2017",
+   "url": "https://www.northwestfishingreports.com/Articles/Details/770",
+   "kind": "magazine",
+   "as_of": "2026-12-23"
+  },
+  {
+   "n": 2,
+   "title": "November Chums - Jason Brooks, 2015",
+   "url": "https://northwestfishingreports.com/Articles/Details/621",
+   "kind": "magazine",
+   "as_of": "2026-12-23"
+  },
+  {
+   "n": 3,
+   "title": "Chum Secrets - Hannah Pennebaker, 2019",
+   "url": "https://northwestfishingreports.com/Articles/Details/901",
+   "kind": "magazine",
+   "as_of": "2026-12-23"
+  },
+  {
+   "n": 4,
+   "title": "Hoodsport Chum Season Has Arrived - Mike Carey, 2019",
+   "url": "https://northwestfishingreports.com/Articles/Details/899",
+   "kind": "magazine",
+   "as_of": "2026-12-23"
+  },
+  {
+   "n": 5,
+   "title": "WDFW: Chum retention opens in deep South Sound, Kennedy Creek, and Carr Inlet (2024)",
+   "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/chum-retention-opens-deep-south-sound-kennedy-creek-and-carr-inlet-2024-10",
+   "kind": "agency",
+   "as_of": "2026-12-23"
+  },
+  {
+   "n": 6,
+   "title": "WDFW Pacific salmon ID card (2024)",
+   "url": "https://wdfw.wa.gov/sites/default/files/2024-08/pacific-salmon-id-card-2024-4.pdf",
+   "kind": "agency",
+   "as_of": "2026-12-23"
+  },
+  {
+   "n": 7,
+   "title": "WDFW: Salmon fishing to close in Chico Creek and Gorst Creek tidelands (2020)",
+   "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/salmon-fishing-close-chico-creek-and-gorst-creek-tidelands-2020",
+   "kind": "agency",
+   "as_of": "2026-12-23"
+  },
+  {
+   "n": 8,
+   "title": "Hatchery chum season at its peak - Everett Herald, 2006",
+   "url": "https://www.heraldnet.com/sports/hatchery-chum-season-at-its-peak/",
+   "kind": "magazine",
+   "as_of": "2026-12-23"
+  },
+  {
+   "n": 9,
+   "title": "Fly angling for chum salmon - Union Sportsmen's Alliance",
+   "url": "https://unionsportsmen.org/fly-angling-for-chum-salmon/",
+   "kind": "magazine",
+   "as_of": "2026-12-23"
+  },
+  {
+   "n": 10,
+   "title": "Chum fishing in Puget Sound - NWFR forum thread",
+   "url": "https://cdn.northwestfishingreports.com/Forum/viewtopic.php?p=146480",
+   "kind": "forum",
+   "as_of": "2026-12-23"
+  },
+  {
+   "n": 11,
+   "title": "WDFW: Chum salmon (dog salmon) species page",
+   "url": "https://wdfw.wa.gov/fishing/salmon/chum.html",
+   "kind": "agency",
+   "as_of": "2026-12-23"
+  }
+ ]
+}

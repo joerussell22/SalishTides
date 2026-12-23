@@ -1,0 +1,429 @@
+{
+  "id": "sockeye",
+  "name": "Sockeye (red)",
+  "also_called": [
+    "red",
+    "red salmon"
+  ],
+  "one_line": "Lake salmon you catch by trolling very slowly with a dodger and bare red hooks.",
+  "when": [
+    {
+      "text": "Sockeye fishing is mostly a summer lake fishery. Openers depend on how many fish return, and WDFW announces them in emergency rules, so check before you go.",
+      "source": 7
+    },
+    {
+      "text": "At Baker Lake, the best sockeye action comes in July and August.",
+      "source": 5
+    },
+    {
+      "text": "August is the sockeye month at Lake Wenatchee. The first two weeks after the opener usually fish best.",
+      "source": 2
+    },
+    {
+      "text": "The Skagit River opens for sockeye only when WDFW forecasts enough Baker River fish. In 2025 it ran mid-June to mid-July.",
+      "source": 9
+    },
+    {
+      "text": "Lake Washington openers are rare. They need a big return, because WDFW wants 350,000 sockeye left to spawn. The 2000 opener was only the second in a decade.",
+      "source": 8
+    },
+    {
+      "text": "Fish early. Be on the water before sunrise, because the bite usually slows as the sun climbs.",
+      "source": 5
+    },
+    {
+      "text": "Guide Don Talbot says mornings are still prime, but he has had 20-fish days after 9 a.m. by fishing slower and shorter.",
+      "source": 3
+    }
+  ],
+  "depth": [
+    {
+      "label": "Typical lake depth",
+      "min_ft": 20,
+      "max_ft": 50,
+      "near_bottom": false,
+      "text": "Sockeye suspend in open water. Most lake fish come at 20-50 ft. Start shallow and drop deeper as the sun gets higher.",
+      "source": 1
+    },
+    {
+      "label": "Baker Lake, early season",
+      "min_ft": 15,
+      "max_ft": 35,
+      "near_bottom": false,
+      "text": "Early in the season, Baker Lake fish run 15-35 ft. Follow your fish finder, because schools move during the day.",
+      "source": 4
+    },
+    {
+      "label": "Baker Lake, mid-season",
+      "min_ft": 40,
+      "max_ft": 60,
+      "near_bottom": false,
+      "text": "By mid-season, Baker Lake fish drop to 40-60 ft or deeper.",
+      "source": 4
+    },
+    {
+      "label": "Baker Lake, typical marks",
+      "min_ft": 35,
+      "max_ft": 45,
+      "near_bottom": false,
+      "text": "Set your downriggers where you mark fish, usually 35-45 ft. Go a little shallower at first light.",
+      "source": 5
+    },
+    {
+      "label": "Lake Wenatchee",
+      "min_ft": 40,
+      "max_ft": null,
+      "near_bottom": false,
+      "text": "Start around 40 ft at Lake Wenatchee and go deeper as the morning goes on.",
+      "source": 2
+    },
+    {
+      "label": "Deep fish",
+      "min_ft": 90,
+      "max_ft": 110,
+      "near_bottom": false,
+      "text": "Some biters come at 90-110 ft in Lake Washington and Lake Wenatchee.",
+      "source": 1
+    }
+  ],
+  "where": [
+    {
+      "place": "Baker Lake",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Fish are trapped below the Baker River dams and trucked up to the lake. Expect a mandatory invasive-species check before you launch.",
+      "source": 6
+    },
+    {
+      "place": "Baker Lake (boat needed)",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Reaching sockeye at Baker Lake generally takes a boat, even though the shoreline access is good.",
+      "source": 7
+    },
+    {
+      "place": "Baker Lake: Kulshan (West Pass Dike) launch",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "The lake has five launches on its western shore. Kulshan is the most popular and is open year-round.",
+      "source": 4
+    },
+    {
+      "place": "Lower Skagit River (Mount Vernon to Concrete)",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Baker-bound sockeye pass through here. In 2025 the open stretch ran from the Highway 536 bridge in Mount Vernon to the Dalles Bridge at Concrete.",
+      "source": 9
+    },
+    {
+      "place": "Skagit bank spots",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Popular bank spots include Young's Bar above the Memorial Highway bridge, the Burlington soccer-field area, and South Skagit Road between Highway 9 and Gilligan Creek.",
+      "source": 10
+    },
+    {
+      "place": "Lake Washington (south of the SR 520 bridge)",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "These fish are bound for the Cedar River. In 2000, the open area was south of the Evergreen Point bridge, with closed zones near both floating bridges and the Cedar River mouth.",
+      "source": 8
+    },
+    {
+      "place": "Lake Wenatchee",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Sockeye are the main focus here. Launch at Lake Wenatchee State Park (Discover Pass) or Glacier View Campground (car-toppers). There is no shore fishing for sockeye.",
+      "source": 2
+    },
+    {
+      "place": "Lake Wenatchee (WDFW goal)",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Sockeye are the lake's main draw. WDFW manages the run so it can support regular sport seasons.",
+      "source": 13
+    }
+  ],
+  "methods": [
+    {
+      "name": "Slow trolling with downriggers",
+      "beginner": true,
+      "text": "This is the standard method. Troll 0.8-1.2 mph, which is very slow. Run lines 20-25 ft behind the downrigger clip.",
+      "troll_speed_kt": [
+        0.7,
+        1.0
+      ],
+      "source": 1
+    },
+    {
+      "name": "Super-slow, short troll (Talbot style)",
+      "beginner": false,
+      "text": "Talbot trolls a solid 0.8 mph by GPS. He clips just above the ball, runs only 4 ft back, and hangs wobbler teasers on the ball.",
+      "troll_speed_kt": [
+        0.7,
+        0.7
+      ],
+      "source": 3
+    },
+    {
+      "name": "Baker Lake slow troll",
+      "beginner": true,
+      "text": "Troll 0.6-1.0 mph. The sweet spot is 0.7-0.8 mph.",
+      "troll_speed_kt": [
+        0.5,
+        0.9
+      ],
+      "source": 4
+    },
+    {
+      "name": "Trolling without downriggers",
+      "beginner": true,
+      "text": "You don't need downriggers. A 3-6 oz banana weight works, and the speed is slow enough to row or paddle.",
+      "troll_speed_kt": [
+        0.7,
+        1.0
+      ],
+      "source": 1
+    },
+    {
+      "name": "Plunking from the bank (Skagit)",
+      "beginner": true,
+      "text": "Bank anglers plunk a Spin-N-Glo in red, pink or green, tipped with shrimp or prawn.",
+      "troll_speed_kt": null,
+      "source": 10
+    }
+  ],
+  "gear": [
+    {
+      "item": "8-inch dodger",
+      "text": "Run an 8-inch dodger in silver or pink.",
+      "source": 2
+    },
+    {
+      "item": "Size 0 dodger options",
+      "text": "At Baker Lake, try a size 0 dodger in chrome, pearl or UV glow.",
+      "source": 4
+    },
+    {
+      "item": "Bent dodger",
+      "text": "Give the dodger a slight bend for more action. Talbot bends his into a banana shape with about a 3/4-inch arc.",
+      "source": 3
+    },
+    {
+      "item": "Bare red hook",
+      "text": "The classic rig is a bare red hook behind the dodger. Lake Wenatchee rules have required a single barbless hook and no bait.",
+      "source": 2
+    },
+    {
+      "item": "Tandem red hooks",
+      "text": "At Baker Lake, many anglers tie tandem 2/0 red hooks, or use a single 1/0 red octopus hook.",
+      "source": 4
+    },
+    {
+      "item": "Short leader",
+      "text": "Tie the hook 7-18 inches behind the dodger. Guides keep it short, and some go no longer than the dodger.",
+      "source": 2
+    },
+    {
+      "item": "Smile Blade or Double Whammy",
+      "text": "A red mylar Smile Blade spinner with beads and a red hook adds flash. Red and hot pink are top colors.",
+      "source": 2
+    },
+    {
+      "item": "Shrimp and scent (where legal)",
+      "text": "Where bait is legal, as at Baker Lake, use small pieces of cured shrimp plus krill or shrimp scent. Hold the bait on with dental rubber bands.",
+      "source": 4
+    },
+    {
+      "item": "Rod, line and drag",
+      "text": "Use a medium-action rod with backbone and 15-20 lb mainline. Set the drag loose so the fish can run.",
+      "source": 1
+    },
+    {
+      "item": "Fish finder",
+      "text": "Use the fish finder to find suspended schools, and set your gear to that depth.",
+      "source": 5
+    }
+  ],
+  "tide_current": [
+    {
+      "text": "Lakes have no tide to worry about. On the Skagit, high water pushes sockeye closer to the bank, which helps bank anglers.",
+      "source": 10
+    },
+    {
+      "text": "On windy days at Baker Lake, fish and baitfish move toward shore, so troll parallel to the shoreline.",
+      "source": 5
+    }
+  ],
+  "id_tips": [
+    {
+      "text": "Look for a white mouth with a white gum line and almost no teeth.",
+      "source": 11
+    },
+    {
+      "text": "There are no spots on the back or tail. Sockeye have a large, bright gold, glassy eye.",
+      "source": 11
+    },
+    {
+      "text": "Don't confuse it with chum, which also has a white mouth and gums. Chum have well-developed teeth, faint vertical bars and a white tip on the anal fin.",
+      "source": 11
+    },
+    {
+      "text": "Chinook have black gums and spots on both tail lobes. Coho have spots only on the upper tail lobe. Pink have large oval spots on the tail.",
+      "source": 11
+    },
+    {
+      "text": "Spawning males turn red with an olive-green head and grow a large hump. Females are duller but red above the lateral line.",
+      "source": 12
+    },
+    {
+      "text": "Sockeye are usually 20-28 inches long. Baker Lake and Lake Washington fish often weigh 4-10 lb, and Lake Wenatchee fish 3-6 lb.",
+      "source": 1
+    }
+  ],
+  "pro_tips": [
+    {
+      "text": "Slow down. Two and a half mph is way too fast. Cut it in half.",
+      "source": 2
+    },
+    {
+      "text": "Shorten up. Talbot's catch jumped when he cut his hook leader as short as he could tie it.",
+      "source": 3
+    },
+    {
+      "text": "Check gear every 45-60 minutes. Clear weeds and shaker kokanee, and re-scent.",
+      "source": 1
+    },
+    {
+      "text": "Fish away from the pack sometimes. A quiet spot on Baker Lake's eastern shore has produced.",
+      "source": 5
+    },
+    {
+      "text": "Clean, drain and dry your boat before you arrive to speed up the mandatory invasive-species check at Baker Lake.",
+      "source": 6
+    },
+    {
+      "text": "Watch your etiquette. Pass bow to bow, don't cut across the trolling fleet at 90 degrees, and don't cut in front of downrigger boats.",
+      "source": 1
+    },
+    {
+      "text": "Run two rods where WDFW allows it, as at Baker Lake.",
+      "source": 1
+    }
+  ],
+  "rules_links": [
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rules (sockeye openers are announced here)",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    },
+    {
+      "label": "WDFW Baker River sockeye counts and season",
+      "url": "https://wdfw.wa.gov/fishing/reports/counts/baker-river"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Sockeye Washington 101 (Northwest Fishing Reports)",
+      "url": "https://northwestfishingreports.com/Articles/Details/540",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Lake Wenatchee Sockeye (Northwest Fishing Reports)",
+      "url": "https://northwestfishingreports.com/Articles/Details/974",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "From The Vault: The Lowdown On The Lake Wenatchee Sockeye Slowdown (Don Talbot, Northwest Sportsman)",
+      "url": "https://nwsportsmanmag.com/from-the-vault-the-lowdown-on-the-lake-wenatchee-sockeye-slowdown/",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Fishing for Sockeye on Baker Lake with Bobby Loomis (Mack's Lure)",
+      "url": "https://mackslure.com/blogs/fishing-tips-by-species/fishing-for-sockeye-on-baker-lake-with-bobby-loomis",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Baker Lake Sockeye (Mack's Lure, Mack Attack blog)",
+      "url": "https://mackslure.com/blogs/mack-attack/baker-lake-sockeye",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "Baker River sockeye salmon season and counts (WDFW)",
+      "url": "https://wdfw.wa.gov/fishing/reports/counts/baker-river",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "Baker Lake fishing location (WDFW)",
+      "url": "https://wdfw.wa.gov/fishing/locations/high-lakes/baker-lake",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "Lake Washington sockeye salmon fishing to open July Fourth (WDFW archived release, June 30, 2000)",
+      "url": "https://wdfw.wa.gov/newsroom/news-release/lake-washington-sockeye-salmon-fishing-open-july-fourth",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "Portion of the Skagit River to open for sockeye salmon retention (WDFW emergency rule, 2025)",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/portion-skagit-river-open-sockeye-salmon-retention-2025-06",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 10,
+      "title": "High water might help Skagit River sockeye anglers (Everett Herald, 2017)",
+      "url": "https://www.heraldnet.com/sports/high-water-might-help-skagit-river-sockeye-anglers",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 11,
+      "title": "Pacific salmon ID card (WDFW, 2024)",
+      "url": "https://wdfw.wa.gov/sites/default/files/2024-08/pacific-salmon-id-card-2024-4.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 12,
+      "title": "Sockeye salmon identification (King County)",
+      "url": "https://www.kingcounty.gov/en/legacy/services/environment/animals-and-plants/salmon-and-trout/identification/sockeye",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 13,
+      "title": "Lake Wenatchee fishing location (WDFW)",
+      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/wenatchee-lake",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

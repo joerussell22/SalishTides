@@ -1,0 +1,264 @@
+{
+ "id": "green-river",
+ "name": "Green / Duwamish River",
+ "type": "river",
+ "region": "Seattle / King County",
+ "enters": "Elliott Bay (Marine Area 10) via the Duwamish Waterway",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chinook",
+  "coho",
+  "pink",
+  "chum",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "green-river-chinook",
+   "species": "chinook",
+   "name": "Fall kings",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Kings stage in Elliott Bay in July (tribal test fisheries there in July 2023 were the best in 15+ years), then push up the Green from August. Forum posts from early October 2017 had tens of thousands back at Soos Creek Hatchery. Angler consensus: September is the river month.",
+   "sources": [
+    {
+     "title": "The Columbian / Seattle Times: Treaty tribes haul in chinook bounty on Elliott Bay, Duwamish (Aug 2023)",
+     "url": "https://www.columbian.com/news/2023/aug/11/treaty-tribes-haul-in-chinook-bounty-on-seattles-elliott-bay-duwamish/",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Fishing Reports: Green River report and comments (Oct 2017)",
+     "url": "https://www.northwestfishingreports.com/Reports/Details/55633",
+     "kind": "forum",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Green River (Duwamish) fishing",
+     "url": "https://www.bestfishinginamerica.com/?p=11559",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW weekly hatchery escapement report (Oct 24, 2024)",
+     "url": "https://wdfw.wa.gov/sites/default/files/2024-10/weekly-escapement-10-24-2024_0.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "green-river-coho",
+   "species": "coho",
+   "name": "Fall coho",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Silvers show in September, are best in October, and some keep coming through the holidays.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Green River (Duwamish) fishing",
+     "url": "https://www.bestfishinginamerica.com/?p=11559",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW weekly hatchery escapement report (Oct 24, 2024)",
+     "url": "https://wdfw.wa.gov/sites/default/files/2024-10/weekly-escapement-10-24-2024_0.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "green-river-pink",
+   "species": "pink",
+   "name": "Pinks (odd years)",
+   "months": [
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": true,
+   "text": "Odd years only. Pinks enter in August; early September is often best, with fish into October. WDFW names the Green as a pink river.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Green River (Duwamish) fishing",
+     "url": "https://www.bestfishinginamerica.com/?p=11559",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW (Medium): It's time to think pink salmon (2025)",
+     "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "green-river-chum",
+   "species": "chum",
+   "name": "Fall chum",
+   "months": [
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 1
+    },
+    {
+     "m": 1,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). Chum run October through December, best in November; a few hang on past New Year's. Tidal Duwamish anglers jig incoming chum around high tide.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Green River (Duwamish) fishing",
+     "url": "https://www.bestfishinginamerica.com/?p=11559",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Fishing Reports: November Chums (Jason Brooks, Oct 2015)",
+     "url": "https://northwestfishingreports.com/Articles/Details/621",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Fishing Reports: Chums! (Jason Brooks, Nov 2017)",
+     "url": "https://www.northwestfishingreports.com/Articles/Details/770",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "green-river-winter-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead",
+   "months": [
+    {
+     "m": 12,
+     "s": 1
+    },
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Angler reports only (no official source found for these months). The winter run peaks late December into January and tapers through February and March. Catches have been weak in recent years.",
+   "sources": [
+    {
+     "title": "Best Fishing in America: Green River (Duwamish) fishing",
+     "url": "https://www.bestfishinginamerica.com/?p=11559",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Best steelhead rivers in Washington",
+     "url": "https://www.bestfishinginamerica.com/washington-steelhead-fishing-best-rivers.html",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "green-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead (small)",
+   "months": [
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "A small hatchery summer run from Soos and Icy creeks. WDFW's 2018 rule for summer steelhead started in early June; forum anglers report fish around June and July. Returns swing a lot year to year.",
+   "sources": [
+    {
+     "title": "WDFW emergency rule: release all steelhead, Green/Duwamish (May 2018)",
+     "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/release-all-steelhead-green-duwamish-river-2018-05",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Fishing Reports forum: Green River summer steelhead thread (July 2011)",
+     "url": "https://northwestfishingreports.com/Reports/Details/45718",
+     "kind": "forum",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. Green River chinook seasons are often set in-season.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

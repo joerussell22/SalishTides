@@ -1,0 +1,329 @@
+{
+  "id": "lingcod",
+  "name": "Lingcod",
+  "also_called": [
+    "ling",
+    "ling cod"
+  ],
+  "one_line": "Big-mouthed, toothy predator that hides in rocks; you jig or drop bait right on rocky structure.",
+  "when": [
+    {
+      "text": "Puget Sound lingcod is a popular spring and early-summer fishery. Dates change, so check WDFW.",
+      "source": 9
+    },
+    {
+      "text": "In spring, lings move shallow onto rocky bottom to spawn.",
+      "source": 4
+    },
+    {
+      "text": "Best bottomfishing is around slack tide in the San Juans.",
+      "source": 2
+    }
+  ],
+  "depth": [
+    {
+      "label": "Where lingcod live",
+      "min_ft": 32,
+      "max_ft": 328,
+      "near_bottom": true,
+      "text": "Most lingcod live on rocky bottom from about 32 to 328 feet. Puget Sound has bottomfish depth rules, so check WDFW.",
+      "source": 1
+    },
+    {
+      "label": "Possession Bar rockpiles",
+      "min_ft": 60,
+      "max_ft": 90,
+      "near_bottom": true,
+      "text": "Look for small rockpiles, dropoffs and holes on the bar in 60 to 90 feet.",
+      "source": 5
+    },
+    {
+      "label": "Typical Puget Sound zone",
+      "min_ft": 30,
+      "max_ft": 80,
+      "near_bottom": true,
+      "text": "One Seattle angler's preferred zone. Hold bait a couple feet above the bottom.",
+      "source": 6
+    },
+    {
+      "label": "Common range",
+      "min_ft": 50,
+      "max_ft": 90,
+      "near_bottom": true,
+      "text": "Lingcod are often found from 50 to 90 feet.",
+      "source": 7
+    },
+    {
+      "label": "Shallow spring rockpiles",
+      "min_ft": null,
+      "max_ft": 30,
+      "near_bottom": true,
+      "text": "Fly anglers work rockpiles no deeper than about 30 feet with baitfish streamers.",
+      "source": 5
+    }
+  ],
+  "where": [
+    {
+      "place": "Possession Bar",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "A charter captain's favorite. Rockpiles and holes 5 to 15 feet below the surrounding bar hold a fish or two.",
+      "source": 5
+    },
+    {
+      "place": "Point No Point and Whidbey Island ledges",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Rock ledges and boulders along the shoreline.",
+      "source": 3
+    },
+    {
+      "place": "Foulweather Bluff and Double Bluff",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Drift 60 to 90 feet east of the Foulweather Bluff buoy, or along the dropoff inside Double Bluff.",
+      "source": 5
+    },
+    {
+      "place": "Tacoma Narrows / Titlow Park",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "The sunken old Narrows bridge near Titlow Park is the most popular South Sound spot. Use sonar to find it.",
+      "source": 3
+    },
+    {
+      "place": "Toliva Shoal (Fox Island)",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Rocky bottom off deep water near Fox Island.",
+      "source": 3
+    },
+    {
+      "place": "Edmonds, Everett and Seattle jetties and piers",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Shore and small-boat option: fish the far ends and outsides of jetties.",
+      "source": 4
+    },
+    {
+      "place": "San Juan Islands reefs",
+      "marine_area": "7",
+      "lat": null,
+      "lon": null,
+      "text": "Hundreds of rocky islands, reefs and pinnacles. Named spots include Cypress, Spieden and Cactus islands, Center Reef and Davidson Reef.",
+      "source": 6
+    },
+    {
+      "place": "Deception Pass area",
+      "marine_area": null,
+      "lat": null,
+      "lon": null,
+      "text": "Burrows and Allan islands and both sides of Biz Point. Watch the tides closely.",
+      "source": 5
+    }
+  ],
+  "methods": [
+    {
+      "name": "Jigging plastics or metal",
+      "beginner": true,
+      "text": "Drop to the bottom, reel up a couple of feet, jig, and touch bottom often to stay in contact.",
+      "troll_speed_kt": null,
+      "source": 5
+    },
+    {
+      "name": "Live bait on a mooching rig",
+      "beginner": false,
+      "text": "Catch small flounder, greenling or sculpin first, then drop them on a double-hook rig just off the bottom. Live bait is preferred.",
+      "troll_speed_kt": null,
+      "source": 4
+    },
+    {
+      "name": "Drifting structure with sonar",
+      "beginner": true,
+      "text": "Find pinnacles and rock outcrops on sonar, mark waypoints, and drift back over them.",
+      "troll_speed_kt": null,
+      "source": 3
+    }
+  ],
+  "gear": [
+    {
+      "item": "Lead-head jig with swimbait or grub",
+      "text": "Big white or olive twin-tail rubber jigs on a 3 to 5 oz head.",
+      "source": 5
+    },
+    {
+      "item": "Jig weight by conditions",
+      "text": "3 to 4 oz in shallow water or slack tide; up to 8 oz in strong tide or deep water.",
+      "source": 3
+    },
+    {
+      "item": "Swimbaits and metal jigs",
+      "text": "Twin-tail squid, curly-tail grubs, UV swimbaits, Buzz Bombs and Point Wilson-style metal jigs on 2 to 8 oz.",
+      "source": 6
+    },
+    {
+      "item": "Glow / UV jigs",
+      "text": "UV or glow paint does well, especially on overcast May and June days.",
+      "source": 3
+    },
+    {
+      "item": "Assist hooks",
+      "text": "Assist hooks looped through the jig eye ride higher and snag less on rocks.",
+      "source": 3
+    },
+    {
+      "item": "Rod and line",
+      "text": "Medium-heavy 7 to 9 foot rod with a strong backbone, and 30 to 50 lb braid.",
+      "source": 5
+    },
+    {
+      "item": "Scent",
+      "text": "Add herring, sardine or flounder scent gel to pull lings out of crevices.",
+      "source": 4
+    },
+    {
+      "item": "Descending device",
+      "text": "Keep one rigged and ready to release rockfish. Check WDFW for gear requirements.",
+      "source": 3
+    }
+  ],
+  "tide_current": [
+    {
+      "text": "A running tide makes lings bite more aggressively; slack makes it easier to reach bottom.",
+      "source": 5
+    },
+    {
+      "text": "Fish the hour before and after slack tide.",
+      "source": 7
+    },
+    {
+      "text": "At Tacoma Narrows, fish on a tide change or a very soft tide.",
+      "source": 6
+    },
+    {
+      "text": "Angler consensus: if the current is strong or you are not hitting bottom, add weight and stay vertical.",
+      "source": 8
+    }
+  ],
+  "id_tips": [
+    {
+      "text": "Huge mouth with large, canine-like teeth; the upper jaw reaches back past the eye.",
+      "source": 1
+    },
+    {
+      "text": "Gray, brown, greenish or bluish body with dark and light spots, and a whitish lateral line.",
+      "source": 1
+    },
+    {
+      "text": "Long dorsal fin, unscaled head, and a small flap (cirrus) above the eye.",
+      "source": 1
+    }
+  ],
+  "pro_tips": [
+    {
+      "text": "Don't set the hook early. Lings chew and turn the bait first; wait for a solid take.",
+      "source": 5
+    },
+    {
+      "text": "Reel slowly and keep tension. Lings often let go at the surface, so have the net ready before lifting.",
+      "source": 3
+    },
+    {
+      "text": "Net every fish so you can measure it before handling. Leave the gaff at home.",
+      "source": 3
+    },
+    {
+      "text": "If a fish lets go, drop the bait right back down.",
+      "source": 6
+    },
+    {
+      "text": "Angler consensus: drop to bottom and reel up about 10 feet if you keep snagging.",
+      "source": 8
+    },
+    {
+      "text": "Angler consensus: small jigs underperform, so go bigger.",
+      "source": 8
+    }
+  ],
+  "rules_links": [
+    {
+      "label": "WDFW sport fishing rules (bottomfish and lingcod)",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW species: Lingcod",
+      "url": "https://wdfw.wa.gov/species-habitats/species/ophiodon-elongatus",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW Marine Area 7 - San Juan Islands",
+      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10007/",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Puget Sound Lingcod, by Jason Brooks (Northwest Fishing Reports, 2021)",
+      "url": "https://northwestfishingreports.com/Articles/Details/1044",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Washington's Lingcod, by Jason Brooks (Northwest Fishing Reports, 2018)",
+      "url": "https://northwestfishingreports.com/Articles/Details/801",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Hooking a ling cod isn't easy (Everett Herald; Gary Krein, All Star Charters)",
+      "url": "https://www.heraldnet.com/sports/hooking-a-ling-cod-isnt-easy",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "Lingcod Fishing in Puget Sound (Riptidefish / Seattle Fishing Co.)",
+      "url": "https://riptidefish.com/puget-sound-lingcod-fishing/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 7,
+      "title": "Lingcod fishing feature (Northwest Yachting)",
+      "url": "https://www.nwyachting.com/?p=27184",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 8,
+      "title": "Ling fishing Puget Sound (Northwest Fishing Reports forum)",
+      "url": "https://cdn.northwestfishingreports.com/Forum/viewtopic.php?p=185018",
+      "kind": "forum",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 9,
+      "title": "WDFW Marine Area 9 - Admiralty Inlet",
+      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10009",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

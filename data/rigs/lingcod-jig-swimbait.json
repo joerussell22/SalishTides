@@ -1,0 +1,121 @@
+{
+  "id": "lingcod-jig-swimbait",
+  "kind": "rig",
+  "name": "Lingcod jig and swimbait rig",
+  "for": [
+    "lingcod"
+  ],
+  "water": [
+    "salt"
+  ],
+  "level": "beginner",
+  "one_line": "A heavy lead head with a soft swimbait, bounced over rocky reefs where lingcod hide.",
+  "parts": [
+    {
+      "name": "Rod 7–9 ft",
+      "note": "Medium-heavy with a strong backbone."
+    },
+    {
+      "name": "Braid 30–50 lb",
+      "note": "No stretch, so you feel the bottom and the bite."
+    },
+    {
+      "name": "Jighead 2–8 oz",
+      "note": "3–4 oz in shallow water or slack tide; up to 8 oz in deep water or strong tide."
+    },
+    {
+      "name": "Swimbait or twin-tail grub",
+      "note": "White, olive or UV/glow plastics."
+    },
+    {
+      "name": "Assist hook (optional)",
+      "note": "Looped through the jig eye; rides higher and snags less."
+    },
+    {
+      "name": "Rock pile / reef",
+      "note": "Lingcod live on rocky bottom, reefs and breakwaters."
+    }
+  ],
+  "diagram": "rigs/lingcod-jig-swimbait.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Push the jighead hook into the nose of the swimbait and out its back so the bait rides straight.",
+      "svg": "rigs/lingcod-jig-swimbait-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Optional: loop an assist hook through the jig's eye so it rides above the bait.",
+      "svg": "rigs/lingcod-jig-swimbait-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Drop to the bottom, reel up a couple of cranks, then lift and let it fall. Touch bottom often to stay in contact, but don't drag it.",
+      "svg": "rigs/lingcod-jig-swimbait-3.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "Fish 2–8 oz jigheads depending on depth and current. Too heavy snags more; too light never reaches the fish.",
+      "source": 1
+    },
+    {
+      "text": "Use 3–4 oz in shallow water or slack tide and up to 8 oz in strong tide or deep water. Assist hooks looped through the jig eye ride higher and snag less.",
+      "source": 2
+    },
+    {
+      "text": "UV or glow paint does well, especially on overcast May and June days.",
+      "source": 2
+    },
+    {
+      "text": "Big white or olive twin-tail rubber jigs on a 3–5 oz head work. Use a medium-heavy 7–9 ft rod with a strong backbone and 30–50 lb braid.",
+      "source": 3
+    },
+    {
+      "text": "Let the jig sink to bottom, reel up a couple of cranks, then lift and fall. Don't drop and drag; it costs gear. Look for rock piles, reefs and breakwaters, often 30–80 ft.",
+      "source": 1
+    },
+    {
+      "text": "Keep a descending device rigged and ready to release rockfish.",
+      "source": 2
+    },
+    {
+      "text": "Check WDFW for lingcod seasons, size limits and gear rules.",
+      "source": 4
+    }
+  ],
+  "knots": [
+    "palomar",
+    "uni"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Riptidefish: Lingcod fishing in Puget Sound",
+      "url": "https://riptidefish.com/puget-sound-lingcod-fishing/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Northwest Fishing Reports: Puget Sound Lingcod (Jason Brooks, 2021)",
+      "url": "https://northwestfishingreports.com/Articles/Details/1044",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Everett Herald: Hooking a ling cod isn't easy (Gary Krein, All Star Charters)",
+      "url": "https://www.heraldnet.com/sports/hooking-a-ling-cod-isnt-easy",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "WDFW: Sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

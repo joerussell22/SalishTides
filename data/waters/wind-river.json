@@ -1,0 +1,187 @@
+{
+ "id": "wind-river",
+ "name": "Wind River",
+ "type": "river",
+ "region": "Columbia Gorge",
+ "enters": "Columbia River (Bonneville Pool) near Carson",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chinook",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "wind-river-spring-chinook",
+   "species": "chinook",
+   "name": "Spring kings (Carson hatchery)",
+   "months": [
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Spring kings return March through June. The boat fishery at the mouth peaks late April and May; recent runs have shown later, into the end of May.",
+   "sources": [
+    {
+     "title": "Lower Columbia salmon recovery plan: Wind subbasin (Vol. II J)",
+     "url": "https://www.nwcouncil.org/sites/default/files/Vol_II_J__Wind.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW news (Apr 2012, archived): Prime fishing area on Wind River expands as spring chinook draw near",
+     "url": "https://wdfw.wa.gov/newsroom/news-release/prime-fishing-area-wind-river-expands-spring-chinook-draw-near",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "The Columbian: Spring Chinook head down to Drano (May 2024)",
+     "url": "https://columbian.com/news/2024/may/04/spring-chinook-head-down-to-drano",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "ODFW/WDFW: 2026 Joint Staff Report - spring Chinook, summer Chinook, sockeye, steelhead",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR_WA%20Spring%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "wind-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead (wild)",
+   "months": [
+    {
+     "m": 5,
+     "s": 1
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Wild summer steelhead migrate May through November.",
+   "sources": [
+    {
+     "title": "Lower Columbia salmon recovery plan: Wind subbasin (Vol. II J)",
+     "url": "https://www.nwcouncil.org/sites/default/files/Vol_II_J__Wind.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "ODFW/WDFW: 2026 Joint Staff Report - spring Chinook, summer Chinook, sockeye, steelhead",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR_WA%20Spring%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "wind-river-fall-chinook",
+   "species": "chinook",
+   "name": "Fall kings",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Tule kings enter in September; bright kings late September to October.",
+   "sources": [
+    {
+     "title": "Lower Columbia salmon recovery plan: Wind subbasin (Vol. II J)",
+     "url": "https://www.nwcouncil.org/sites/default/files/Vol_II_J__Wind.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "ODFW/WDFW: 2026 Joint Staff Report - fall Chinook, coho, chum, summer steelhead",
+     "url": "https://dfw.state.or.us/fish/OSCRP/CRM/reports/26_reports/2026%20OR%20WA%20Fall%20Joint%20Staff%20Report.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "wind-river-winter-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "A small winter run migrates December through April.",
+   "sources": [
+    {
+     "title": "Lower Columbia salmon recovery plan: Wind subbasin (Vol. II J)",
+     "url": "https://www.nwcouncil.org/sites/default/files/Vol_II_J__Wind.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

@@ -1,0 +1,618 @@
+// SalishTides hotspots & named holes (data/hotspots/*.json -> ./data/hotspots.json,
+// built by scripts/build_hotspots.py; schema in data/hotspots/SCHEMA.md).
+//
+// Map surface (DESIGN.md "Map surface rules"): one Layers toggle under Places,
+// OFF by default and remembered on this device. When on: small monochrome pins,
+// clustered when zoomed out, no labels or badges on the water. Sub-holes show as
+// small rings only from zoom 11.5, and every hole's area as a faint outline from
+// zoom 11 (no fill, no labels). A hole is an AREA, not a dot: its footprint (traced
+// from BlueTopo depths or NOAA ENC depth areas inside the extent its sources give,
+// or a dashed "approximate area") is drawn when its card opens, the map fits to it,
+// and it goes away with the card.
+//
+// Card (via window.SalishOpenCard): name, a one-line tide status ("In phase now",
+// "Slack in 25 min", "Off-tide") worked out from the nearest NOAA current
+// station (window.SalishPredictions + window.SalishCurrentState, at
+// SalishTime.now()) and the hole's prime tide phase, a short summary, and two
+// quiet buttons: "Hole dossier" (the full playbook, built only when tapped) and
+// "Send to my boat" (GPX 1.1 waypoint, planning only).
+//
+// Search: registers a provider with window.SalishSearch (discover.js) so local
+// nicknames ("Shipwreck", "Tin Shed", "Possession East Bar") find the hole.
+// API: window.SalishHotspots.open(spotId) · .list() · .setVisible(on)
+(function () {
+  "use strict";
+  var URL_DATA = "./data/hotspots.json", KEY = "st-hotspots";
+  var SRC = "hs-pts", SUB = "hs-sub", SEL = "hs-sel", AREA = "hs-areas";
+  var HIT = ["hs-cl", "hs-hit", "hs-sub-hit"];
+  var NM = 1852, HOUR = 3600000, SLACK_SOON = 45 * 60000;
+  var data = null, loading = null, byId = {}, openId = null, map = null, layersAdded = false;
+  var MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+  var MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var SPECIES = { chinook: "Chinook", coho: "Coho", pink: "Pink", chum: "Chum", sockeye: "Sockeye", halibut: "Halibut", lingcod: "Lingcod", rockfish: "Rockfish", flatfish: "Flatfish", squid: "Squid" };
+  var STRUCT = { bank: "Bank", shelf: "Shelf", headland_eddy: "Point and back eddy", gravel_bar: "Gravel bar", drop_off: "Drop-off", reef: "Reef", corridor: "Corridor", ridge: "Ridge", rock_pile: "Rock pile" };
+  var STATUS = { official: "Official data", cited_local_guide: "Cited local guide", forum_tip_unverified: "Forum tip, unverified" };
+  var VESSEL = { shore: "Shore or pier", small_boat: "Small boat", sound_18ft: "18 ft+ boat", offshore: "Offshore boat" };
+  var COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
+  function NOW() { return window.SalishTime ? window.SalishTime.now() : Date.now(); }
+  function viewing() { return !!(window.SalishTime && !window.SalishTime.live()); }
+  function norm(s) { return String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); }
+  function pt(t) { return new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" }); }
+  function inWords(ms) { var m = Math.max(0, Math.round(ms / 60000)), h = Math.floor(m / 60); return h ? h + " h " + (m % 60) + " min" : m + " min"; }
+  function phone() { return window.innerWidth < 900; }
+
+  // ---------- styles (kept here so app.css stays untouched) ----------
+  var css = document.createElement("style");
+  css.textContent = [
+    ".chip.hs{background:#E8EDF2}",
+    ".hs-status{display:flex;align-items:center;gap:8px;margin:10px 0 4px;font-size:15px;font-weight:600}",
+    ".hs-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--muted)}",
+    ".hs-status.in .hs-dot{background:var(--teal);box-shadow:0 0 0 4px rgba(95,179,163,.25)}",
+    ".hs-status.soon .hs-dot{background:#F2B35B;box-shadow:0 0 0 4px rgba(242,179,91,.22)}",
+    ".hs-status.off{color:var(--muted)}",
+    ".hs-why{font-size:13px;color:var(--muted);margin:0 0 8px}",
+    ".hs-sum{margin:8px 0 10px;line-height:1.45}",
+    ".hs-alert{margin:8px 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(242,179,91,.35);background:rgba(242,179,91,.08);font-size:13px;line-height:1.4}",
+    ".hs-alert b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#F2B35B;margin-bottom:2px}",
+    ".hs-btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}",
+    ".hs-btns button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--text);font:600 14px/1 inherit;cursor:pointer}",
+    ".hs-btns button.go{background:var(--teal);border-color:var(--teal);color:#0F141A}",
+    ".hs-ok{font-size:13px;color:var(--teal);transition:opacity .4s}.hs-ok.gone{opacity:0}",
+    ".hs-dos h4{margin:18px 0 6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}",
+    ".hs-dos p,.hs-dos li{font-size:14px;line-height:1.45;margin:4px 0}",
+    ".hs-dos ul{margin:0;padding-left:18px}",
+    ".hs-play{display:grid;gap:8px}",
+    ".hs-play div{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}",
+    ".hs-play div.now{border-color:var(--teal);background:rgba(95,179,163,.10)}",
+    ".hs-play b{display:block;font-size:13px;margin-bottom:2px}",
+    ".hs-play .f b{color:var(--flood)}.hs-play .e b{color:var(--ebb)}.hs-play .s b{color:var(--text)}",
+    ".hs-cal{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}",
+    ".hs-cal th{font-weight:600;color:var(--muted);padding:2px 0;text-align:center}",
+    ".hs-cal th.hs-spn{text-align:left;width:74px;color:var(--text)}",
+    ".hs-cal td{height:16px;padding:1px}.hs-cal td i{display:block;height:12px;border-radius:3px;background:rgba(255,255,255,.06)}",
+    ".hs-cal td.on i{background:var(--teal)}.hs-cal td.now i{outline:1px solid var(--text)}",
+    ".hs-chips{display:flex;flex-wrap:wrap;gap:6px}",
+    ".hs-chips button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:transparent;color:var(--text);font:500 13px/1 inherit;cursor:pointer}",
+    ".hs-src{font-size:12px;color:var(--muted)}.hs-src a{color:var(--muted)}",
+    ".hs-n{font-size:11px;color:var(--muted);vertical-align:super;margin-left:2px}",
+    ".hs-tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.16);color:var(--muted);margin-left:6px;vertical-align:1px}",
+    ".hs-fine{font-size:12px;color:var(--muted);margin-top:14px}",
+    ".hero .pin.hs-pin{background:#E8EDF2;box-shadow:0 0 0 6px rgba(232,237,242,.35),0 0 0 14px rgba(232,237,242,.12)}"
+  ].join("\n");
+  document.head.appendChild(css);
+
+  // ---------- data ----------
+  function load() {
+    if (data) return Promise.resolve(data);
+    if (loading) return loading;
+    loading = fetch(URL_DATA, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (d) {
+        data = d; byId = {};
+        (d.spots || []).forEach(function (s) {
+          byId[s.spot_id] = s;
+          (s.sub_holes || []).forEach(function (h) { h.__parent = s; byId[h.spot_id] = h; });
+        });
+        return d;
+      });
+    loading.catch(function () { loading = null; });
+    return loading;
+  }
+  // A sub-hole inherits what it leaves out from its complex.
+  function val(h, k) { return h[k] != null && !(Array.isArray(h[k]) && !h[k].length) ? h[k] : h.__parent ? h.__parent[k] : null; }
+  function top(h) { return h.__parent || h; }
+
+  // ---------- tide status ----------
+  function stationEvents(id) {
+    var p = window.SalishPredictions, st = p && p.currents && p.currents[id];
+    return st && st.status === "ok" ? st.events || [] : null;
+  }
+  // When does the hole's prime phase next begin? (the slack before it)
+  function nextStart(id, phase, now) {
+    var ev = stationEvents(id) || [];
+    for (var i = 0; i < ev.length; i++) {
+      var t = Date.parse(ev[i].time_utc);
+      if (t > now && ev[i].type === "slack" && ev[i].label === "before " + phase) return t;
+    }
+    return null;
+  }
+  function status(h) {
+    var st = val(h, "nearest_current_station"), prime = val(h, "prime_tide_phase"), now = NOW();
+    var out = { cls: "off", text: "", why: "" };
+    if (!st) { out.text = "No current station nearby"; return out; }
+    var s = window.SalishCurrentState ? window.SalishCurrentState(st.id, now) : null;
+    var where = esc(st.spot || st.name) + " current station, " + st.distance_nm.toFixed(1) + " nm away";
+    if (!s) { out.text = window.SalishPredictions ? "No current prediction for this station" : "Loading the tide…"; out.why = where; return out; }
+    if (s.phase === "none") { out.text = "No prediction loaded for this time"; out.why = where; return out; }
+    var slackIn = s.nextSlack ? Date.parse(s.nextSlack.time_utc) - now : null;
+    var running = s.phase === "flood" ? "flooding" : s.phase === "ebb" ? "ebbing" : "at slack";
+    out.why = "Now " + running + " at " + where + (st.distance_nm > 5 ? ". Far from the hole: treat times as a rough guide" : "") + ".";
+    if (prime === "slack") {
+      var last = null, ev = stationEvents(st.id) || [];
+      ev.forEach(function (e) { var t = Date.parse(e.time_utc); if (e.type === "slack" && t <= now) last = t; });
+      if ((last && now - last <= HOUR) || (slackIn != null && slackIn <= HOUR)) { out.cls = "in"; out.text = "In phase now · slack window"; }
+      else if (slackIn != null) { out.cls = slackIn <= 2 * HOUR ? "soon" : "off"; out.text = "Off-tide · slack in " + inWords(slackIn) + " (" + pt(Date.parse(s.nextSlack.time_utc)) + ")"; }
+      return out;
+    }
+    if (slackIn != null && slackIn <= SLACK_SOON) {
+      out.cls = "soon"; out.text = "Slack in " + inWords(slackIn) + " · " + pt(Date.parse(s.nextSlack.time_utc)) + ", " + s.nextSlack.label;
+      return out;
+    }
+    if (!prime) { out.text = "No tide side given for this hole"; return out; }
+    if (prime === "either") {
+      if (s.phase === "flood" || s.phase === "ebb") { out.cls = "in"; out.text = "In phase now · fishes on both tides"; }
+      else out.text = "Slack now · the tide is turning";
+      return out;
+    }
+    if (s.phase === prime) { out.cls = "in"; out.text = "In phase now · " + (prime === "flood" ? "flood" : "ebb") + " is this hole's tide"; return out; }
+    var t = nextStart(st.id, prime, now);
+    out.text = "Off-tide · best on the " + prime + (t ? ", which starts in " + inWords(t - now) + " (" + pt(t) + ")" : "");
+    return out;
+  }
+  // Is anything on this hole's species calendar in season at the viewed time?
+  function inSeason(h) {
+    var cal = h.species_calendar && h.species_calendar.length ? h.species_calendar : h.__parent ? h.__parent.species_calendar : [];
+    if (!cal || !cal.length) return null;
+    var w = window.SalishTime ? window.SalishTime.pt(NOW()) : { m: new Date().getMonth() + 1, y: new Date().getFullYear() };
+    return cal.some(function (c) {
+      var odd = /^pink-/.test(c.run || "") || /odd years/i.test(c.note || "");
+      return c.months.indexOf(w.m) >= 0 && !(odd && w.y % 2 === 0);
+    });
+  }
+  function statusHTML(h) {
+    var s = status(h), season = inSeason(h);
+    if (season === false) {
+      var mn = MONTH_NAMES[(window.SalishTime ? window.SalishTime.pt(NOW()).m : new Date().getMonth() + 1) - 1];
+      if (s.cls === "in") s.text = s.text.replace("In phase now", "Tide fits");
+      s.cls = "off";
+      s.text += " · nothing on this hole's calendar for " + mn;
+    }
+    return '<div class="hs-status ' + s.cls + '" role="status"><span class="hs-dot" aria-hidden="true"></span><span>' + esc(s.text) + (viewing() ? " (viewed time)" : "") + "</span></div>" +
+      (s.why ? '<p class="hs-why">' + s.why + "</p>" : "");
+  }
+
+  // ---------- card ----------
+  function heroURL(lat, lon) {
+    var X = lon * 20037508.34 / 180, Y = Math.log(Math.tan((90 + lat) * Math.PI / 360)) * 6378137;
+    var k = 1 / Math.cos(lat * Math.PI / 180), hw = 2400 * k, hh = 1200 * k;
+    return "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=" +
+      [X - hw, Y - hh, X + hw, Y + hh].map(Math.round).join(",") + "&bboxSR=3857&imageSR=3857&size=800,400&format=jpg&f=image";
+  }
+  // Hero for a hole with an area: USGS imagery framed on the whole area, with the outline
+  // drawn in an SVG inside the (animated) image layer so they move together.
+  function merc(lon, lat) { return [lon * 20037508.34 / 180, Math.log(Math.tan((90 + lat) * Math.PI / 360)) * 6378137]; }
+  function areaHero(h) {
+    var p = top(h), list = [p].concat(p.sub_holes || []).filter(function (x) { return x.footprint && x.footprint.coordinates; });
+    if (!h.footprint || !list.length) return null;
+    var bx = holeBox(h), a = merc(bx[0], bx[1]), c = merc(bx[2], bx[3]);
+    var cx = (a[0] + c[0]) / 2, cy = (a[1] + c[1]) / 2, hw = Math.max((c[0] - a[0]) / 2, (c[1] - a[1]), 600) * 1.3, hh = hw / 2;
+    var box = [cx - hw, cy - hh, cx + hw, cy + hh];
+    var url = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=" + box.map(Math.round).join(",") + "&bboxSR=3857&imageSR=3857&size=800,400&format=jpg&f=image";
+    var px = function (ll) { var m = merc(ll[0], ll[1]); return ((m[0] - box[0]) / (2 * hw) * 800).toFixed(1) + " " + ((box[3] - m[1]) / (2 * hh) * 400).toFixed(1); };
+    var paths = list.map(function (x) {
+      var polys = x.footprint.type === "MultiPolygon" ? x.footprint.coordinates : [x.footprint.coordinates];
+      var d = polys.map(function (poly) { return poly.map(function (ring) { return "M" + ring.map(px).join("L") + "Z"; }).join(""); }).join("");
+      var on = x === h;
+      return '<path d="' + d + '" fill="rgba(95,179,163,' + (on ? ".22" : ".08") + ')" stroke="#7FD1C1" stroke-opacity="' + (on ? ".95" : ".5") + '" stroke-width="' + (on ? 2.4 : 1.4) + '" fill-rule="evenodd" vector-effect="non-scaling-stroke"' + (x.footprint_method === "approximate" ? ' stroke-dasharray="6 5"' : "") + "/>";
+    }).join("");
+    var pin = px([h.lon, h.lat]).split(" ");
+    return { url: url, svg: '<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">' + paths +
+      '<circle cx="' + pin[0] + '" cy="' + pin[1] + '" r="5" fill="#E8EDF2" stroke="#0F141A" stroke-width="1.5"/></svg>' };
+  }
+  function band(h) { var b = val(h, "prime_depth_band_ft_mllw"); return b && b.length === 2 ? b : null; }
+  function bandText(b) { return b ? b[0] + "–" + b[1] + " ft" : ""; }
+  function maName(h) { var m = val(h, "marine_area"); return m ? "Marine Area " + m : ""; }
+  function refs(list, srcs) {
+    if (!list || !list.length) return "";
+    return '<span class="hs-n">[' + list.map(function (n) { return esc(n); }).join(", ") + "]</span>";
+  }
+  function card(h) {
+    var p = top(h), b = band(h), alert = h.border_alert || (h.__parent ? null : p.border_alert);
+    var sub = [maName(h), STRUCT[val(h, "structure_type")] || "", b ? bandText(b) + " MLLW" : ""].filter(Boolean).join(" · ");
+    var sum = h.summary || (h.__parent ? "" : p.summary);
+    var ah = areaHero(h);
+    return '<div class="hero"><div class="img" style="background-image:url(\'' + (ah ? ah.url : heroURL(h.lat, h.lon)) + '\')">' + (ah ? ah.svg : "") + '</div><div class="shade"></div>' +
+      '<button class="x" aria-label="Close">×</button>' + (ah ? "" : '<span class="pin hs-pin" aria-hidden="true"></span>') +
+      '<div class="title"><span class="chip hs">' + (h.__parent ? "SUB-HOLE" : "HOLE") + "</span><h3>" + esc(h.name) + "</h3></div></div>" +
+      '<div class="body">' +
+      '<div class="sub">' + esc(sub) + (h.__parent ? " · part of " + esc(p.name) : "") + "</div>" +
+      '<div class="hs-live">' + statusHTML(h) + "</div>" +
+      (sum ? '<p class="hs-sum">' + esc(sum) + "</p>" : "") +
+      (alert ? '<div class="hs-alert"><b>Area line</b>' + esc(alert.text) + "</div>" : "") +
+      '<div class="hs-btns"><button type="button" class="hs-more" aria-expanded="false">Hole dossier</button><button type="button" class="hs-gpx">Send to my boat</button><span class="hs-ok" hidden></span></div>' +
+      '<div class="hs-dos" hidden></div>' +
+      // Empty .sp: species.js skips its generic tabs (the dossier has this hole's species); weather.js slots in above it.
+      '<div class="sp" hidden></div>' +
+      '<p class="src">Planning only, not navigation. ' + esc(STATUS[h.verification_status] || "") + ". Picture: USGS imagery.</p></div>";
+  }
+
+  function plan(k, label, cls, h, nowPhase) {
+    var x = val(h, k);
+    if (!x || !x.text) return "";
+    var isNow = (k === "flood_plan" && nowPhase === "flood") || (k === "ebb_plan" && nowPhase === "ebb") || (k === "slack_plan" && nowPhase === "slack");
+    return '<div class="' + cls + (isNow ? " now" : "") + '"><b>' + label + (isNow ? " · now" : "") + "</b>" + esc(x.text) + refs(x.src) + "</div>";
+  }
+  function calendar(list) {
+    if (!list || !list.length) return "";
+    var m = window.SalishTime ? window.SalishTime.pt(NOW()).m : new Date().getMonth() + 1;
+    var head = '<tr><th class="hs-spn"></th>' + MONTHS.map(function (x, i) { return '<th title="' + MONTH_NAMES[i] + '">' + x + "</th>"; }).join("") + "</tr>";
+    var rows = list.map(function (c) {
+      return '<tr><th class="hs-spn">' + esc(SPECIES[c.species] || c.species) + "</th>" + MONTHS.map(function (x, i) {
+        var on = c.months.indexOf(i + 1) >= 0;
+        return '<td class="' + (on ? "on" : "") + (i + 1 === m ? " now" : "") + '"><i title="' + MONTH_NAMES[i] + (on ? ": yes" : "") + '"></i></td>';
+      }).join("") + "</tr>";
+    }).join("");
+    var notes = list.map(function (c) {
+      return "<li><b>" + esc(SPECIES[c.species] || c.species) + ":</b> " + esc(c.note || "") + refs(c.src) +
+        (c.run && window.SalishRuns ? ' <button type="button" class="hs-run" data-run="' + esc(c.run) + '" style="background:none;border:0;color:var(--teal);font:inherit;cursor:pointer;padding:0">Run calendar</button>' : "") + "</li>";
+    }).join("");
+    return '<table class="hs-cal" aria-label="Months by species">' + head + rows + "</table><ul>" + notes + "</ul>";
+  }
+  function compass8(lat1, lon1, lat2, lon2) {
+    var y = (lat2 - lat1), x = (lon2 - lon1) * Math.cos(lat1 * Math.PI / 180);
+    var deg = (Math.atan2(x, y) * 180 / Math.PI + 360) % 360;
+    return COMPASS[Math.round(deg / 45) % 8];
+  }
+  function dossier(h) {
+    var p = top(h), srcs = p.sources || [], b = band(h);
+    var s = window.SalishCurrentState && val(h, "nearest_current_station") ? window.SalishCurrentState(val(h, "nearest_current_station").id, NOW()) : null;
+    var nowPhase = s ? s.phase : null, out = "";
+    var plays = plan("flood_plan", "Flood (incoming)", "f", h, nowPhase) + plan("ebb_plan", "Ebb (outgoing)", "e", h, nowPhase) + plan("slack_plan", "Slack and the turn", "s", h, nowPhase) +
+      (val(h, "other_plans") || []).map(function (x) { return '<div class="s"><b>Also</b>' + esc(x.text) + refs(x.src) + "</div>"; }).join("");
+    out += "<h4>Tide-by-tide playbook</h4>" + (plays ? '<div class="hs-play">' + plays + "</div>" : "<p>No cited source gives a tide plan for this hole yet.</p>");
+    var tips = val(h, "tips") || [];
+    if (tips.length) out += "<ul>" + tips.map(function (t) { return "<li>" + esc(t.text) + refs(t.src) + (t.verification_status === "forum_tip_unverified" ? '<span class="hs-tag">forum tip, unverified</span>' : "") + "</li>"; }).join("") + "</ul>";
+
+    out += "<h4>Depth</h4>";
+    if (b) out += "<p><b>" + esc(bandText(b)) + "</b> below MLLW. " + esc(val(h, "depth_source") || "") + "</p>";
+    var fd = val(h, "fish_depth_note");
+    if (fd) out += "<p>" + esc(fd) + refs(val(h, "fish_depth_src")) + "</p>";
+    var bot = val(h, "bottom_composition");
+    if (bot) out += "<p>Bottom: " + esc(bot) + (val(h, "bottom_source") ? " (" + esc(val(h, "bottom_source")) + ")" : "") + "</p>";
+    if (b && window.SalishDepth) out += '<div class="hs-btns"><button type="button" class="hs-band">Show ' + esc(bandText(b)) + " on the map</button></div>";
+
+    var cal = h.species_calendar && h.species_calendar.length ? h.species_calendar : h.__parent ? [] : p.species_calendar;
+    if (cal && cal.length) out += "<h4>Species by month</h4>" + calendar(cal);
+
+    var rigs = val(h, "rigs") || [], rn = val(h, "rig_notes");
+    if (rigs.length || rn) {
+      out += "<h4>Rigs</h4>" + (rn ? "<p>" + esc(rn.text) + refs(rn.src) + "</p>" : "");
+      if (rigs.length && window.SalishRigs) out += '<div class="hs-chips">' + rigs.map(function (r) { return '<button type="button" class="hs-rig" data-rig="' + esc(r) + '">' + esc(r.replace(/-/g, " ")) + "</button>"; }).join("") + "</div>";
+    }
+
+    var subs = h.__parent ? [] : p.sub_holes || [];
+    if (subs.length) out += "<h4>Sub-holes</h4><div class=\"hs-chips\">" + subs.map(function (x) { return '<button type="button" class="hs-go" data-id="' + esc(x.spot_id) + '">' + esc(x.name) + "</button>"; }).join("") + "</div>";
+    var hops = (h.combo_hop_spot_ids || []).filter(function (id) { return byId[id]; });
+    if (hops.length || p.combo_note) {
+      out += "<h4>Tide-flip hop</h4>" + (p.combo_note && !h.__parent ? "<p>" + esc(p.combo_note) + "</p>" : "") +
+        '<div class="hs-chips">' + hops.map(function (id) { return '<button type="button" class="hs-go" data-id="' + esc(id) + '">' + esc(byId[id].name) + "</button>"; }).join("") + "</div>";
+    }
+    if (h.__parent) out += '<div class="hs-chips" style="margin-top:12px"><button type="button" class="hs-go" data-id="' + esc(p.spot_id) + '">Whole complex: ' + esc(p.name) + "</button></div>";
+
+    var L = p.nearest_launches || [], X = p.extra_launches || [];
+    if (L.length || X.length) {
+      out += "<h4>Launches</h4><ul>" + X.map(function (l) {
+        return "<li><b>" + esc(l.name) + "</b>" + (l.nm != null ? " · " + l.nm.toFixed(1) + " nm " + compass8(p.lat, p.lon, l.lat, l.lon) : "") + (l.note ? ". " + esc(l.note) : "") + refs(l.src) + "</li>";
+      }).join("") + L.map(function (l) {
+        return "<li><b>" + esc(l.name) + "</b> · " + l.nm.toFixed(1) + " nm " + compass8(p.lat, p.lon, l.lat, l.lon) + (l.marine_area ? " (Area " + esc(l.marine_area) + ")" : "") + (l.notes ? ". " + esc(l.notes) : "") + "</li>";
+      }).join("") + "</ul><p class=\"hs-src\">Straight-line distance, not a boating route. Our launch list covers Marine Areas 9–13 so far.</p>";
+    }
+    var vc = val(h, "vessel_class");
+    if (vc) out += "<p class=\"hs-src\">Boat: " + esc(VESSEL[vc] || vc) + "</p>";
+
+    var hz = val(h, "hazards") || [], al = h.border_alert || p.border_alert;
+    if (hz.length || al) {
+      out += "<h4>Hazards and lines</h4><ul>" + (al ? "<li>" + esc(al.text) + refs(al.src) + (al.distance_nm != null ? " (" + al.distance_nm.toFixed(1) + " nm from this spot)" : "") + "</li>" : "") +
+        hz.map(function (x) { return "<li>" + esc(x.text) + refs(x.src) + "</li>"; }).join("") + "</ul>";
+    }
+    var sa = val(h, "shore_access");
+    if (sa) out += "<h4>From shore</h4><p>" + esc(sa.text) + refs(sa.src) + "</p>";
+
+    var cs = h.coord_source || {};
+    out += "<h4>How we know</h4><p>" + esc(STATUS[h.verification_status] || h.verification_status) + ". " + esc(val(h, "verification_notes") || "") + "</p>" +
+      "<p>Pin: " + esc(cs.detail || cs.method || "") + "</p>";
+    var fs = h.footprint ? h.footprint_source : null;
+    if (fs) out += "<p>Area on the map" + (h.footprint_area_km2 ? " (" + esc(h.footprint_area_km2) + " km²)" : "") + ": " + esc(fs) + "</p>";
+    else if (h.approx_radius_nm) out += "<p>The dashed ring on the map marks an approximate area.</p>";
+    var corr = h.__parent ? null : p.corrections;
+    if (corr && corr.length) out += "<h4>What we corrected</h4><ul>" + corr.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>";
+    out += "<h4>Sources</h4><ol class=\"hs-src\" style=\"padding-left:18px\">" + srcs.map(function (x) {
+      var u = safeURL(x.url);
+      return '<li value="' + esc(x.n) + '">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(x.title) + "</a>" : esc(x.title)) + " · " + esc(x.kind) + (x.as_of ? ", read " + esc(x.as_of) : "") + "</li>";
+    }).join("") + "</ol>";
+    out += '<p class="hs-fine">Planning only, not navigation. Check WDFW rules for this Marine Area before you fish; seasons and limits change.</p>';
+    return out;
+  }
+
+  function gpx(h) {
+    var x = function (s) { return String(s).replace(/[<>&"']/g, function (c) { return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" }[c]; }); };
+    var b = band(h), t = new Date().toISOString();
+    var short = (h.local_aliases && h.local_aliases[0] && h.local_aliases[0].length <= 16 ? h.local_aliases[0] : h.name).slice(0, 16);
+    var desc = h.name + (b ? " · " + bandText(b) + " MLLW" : "") + (val(h, "marine_area") ? " · " + maName(h) : "") + " · SalishTides. Planning only, not navigation.";
+    var doc = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="SalishTides" xmlns="http://www.topografix.com/GPX/1/1">\n' +
+      "  <metadata><name>" + x(h.name) + "</name><desc>Planning only, not navigation. Use your chart plotter.</desc><time>" + t + "</time></metadata>\n" +
+      '  <wpt lat="' + h.lat.toFixed(6) + '" lon="' + h.lon.toFixed(6) + '">\n    <name>' + x(short) + "</name>\n    <desc>" + x(desc) + "</desc>\n    <sym>Fishing Area</sym>\n  </wpt>\n</gpx>\n";
+    var blob = new Blob([doc], { type: "application/gpx+xml" }), url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url;
+    a.download = (h.spot_id || "hole") + ".gpx";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+
+  function wire(el, h) {
+    el.querySelector(".hs-more").addEventListener("click", function (e) {
+      var d = el.querySelector(".hs-dos"), btn = e.currentTarget;
+      if (d.hidden && !d.innerHTML) d.innerHTML = dossier(h);
+      d.hidden = !d.hidden;
+      btn.setAttribute("aria-expanded", String(!d.hidden));
+      btn.textContent = d.hidden ? "Hole dossier" : "Hide dossier";
+      if (!d.hidden) setTimeout(function () { try { d.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (x) { /* old browser */ } }, 30);
+    });
+    el.querySelector(".hs-gpx").addEventListener("click", function () {
+      gpx(h);
+      var ok = el.querySelector(".hs-ok");
+      ok.textContent = "✓ GPX saved · planning only";
+      ok.hidden = false; ok.classList.remove("gone");
+      clearTimeout(ok._t);
+      ok._t = setTimeout(function () { ok.classList.add("gone"); setTimeout(function () { ok.hidden = true; }, 400); }, 2400);
+    });
+    el.querySelector(".hs-dos").addEventListener("click", function (e) {
+      var t = e.target.closest("button");
+      if (!t) return;
+      if (t.classList.contains("hs-go")) open(t.getAttribute("data-id"));
+      else if (t.classList.contains("hs-rig") && window.SalishRigs) window.SalishRigs.open({ id: t.getAttribute("data-rig") });
+      else if (t.classList.contains("hs-run") && window.SalishRuns && window.SalishRuns.openRun) window.SalishRuns.openRun(t.getAttribute("data-run"));
+      else if (t.classList.contains("hs-band") && window.SalishDepth) {
+        var b = band(h), box = document.querySelector('input[data-layer="bands"]');
+        if (box && !box.checked) { box.checked = true; box.dispatchEvent(new Event("change", { bubbles: true })); }
+        window.SalishDepth.setVisible(true);
+        window.SalishDepth.highlight(b[0], b[1]);
+        t.textContent = "✓ " + bandText(b) + " glowing on the map";
+      }
+    });
+  }
+
+  function open(id) {
+    return load().then(function () {
+      var h = byId[id];
+      if (!h || !window.SalishOpenCard) return;
+      window.SalishOpenCard(card(h), [h.lon, h.lat]);
+      openId = id;
+      var el = document.getElementById("card");
+      if (el) wire(el, h);
+      select(h);
+      fit(h);
+    }).catch(function () {});
+  }
+
+  // ---------- map ----------
+  function circle(lon, lat, rnm, n) {
+    var out = [], k = Math.cos(lat * Math.PI / 180);
+    for (var i = 0; i <= n; i++) {
+      var a = i / n * 2 * Math.PI;
+      out.push([lon + Math.sin(a) * rnm / 60 / k, lat + Math.cos(a) * rnm / 60]);
+    }
+    return out;
+  }
+  // Bounds of a hole's area: the footprint, else its approximate ring, else the pin.
+  function holeBox(x) {
+    if (x.bbox && x.bbox.length === 4) return x.bbox;
+    var r = x.approx_radius_nm || 0.3, k = Math.cos(x.lat * Math.PI / 180);
+    return [x.lon - r / 60 / k, x.lat - r / 60, x.lon + r / 60 / k, x.lat + r / 60];
+  }
+  // Fly to the whole area, clear of the side panel and the card.
+  function fit(h) {
+    var m = map;
+    if (!m || !m.fitBounds) return;
+    var b = holeBox(h);
+    if (!h.__parent && !h.bbox) (h.sub_holes || []).forEach(function (x) { var c = holeBox(x); b = [Math.min(b[0], c[0]), Math.min(b[1], c[1]), Math.max(b[2], c[2]), Math.max(b[3], c[3])]; });
+    var W = window.innerWidth, H = window.innerHeight, cardEl = document.getElementById("card"), sh = document.getElementById("sheet") || document.querySelector(".sheet");
+    var pad = { top: 72, bottom: 40, left: 40, right: 40 };
+    if (phone()) {
+      var top = cardEl && !cardEl.hidden ? cardEl.offsetTop : H * 0.5;
+      pad.bottom = Math.max(40, Math.min(H - top + 16, H - pad.top - 140));
+    } else {
+      if (cardEl && !cardEl.hidden && cardEl.offsetWidth) pad.right = Math.max(40, W - cardEl.offsetLeft + 24);
+      if (sh && sh.offsetWidth && sh.offsetLeft < W / 2) pad.left = Math.max(40, sh.offsetLeft + sh.offsetWidth + 24);
+      if (W - pad.left - pad.right < 200) { pad.left = 40; pad.right = Math.max(40, W - 240 - 40); }
+    }
+    try { m.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: pad, maxZoom: 14, duration: 800 }); } catch (e) { /* bad bounds */ }
+  }
+  function fpKind(x) { return x.footprint_method === "approximate" ? "afp" : "fp"; }
+  function selFeatures(h) {
+    var p = top(h), feats = [];
+    var list = [p].concat(p.sub_holes || []);
+    list.forEach(function (x) {
+      var on = x === h;
+      if (x.footprint && x.footprint.coordinates) feats.push({ type: "Feature", properties: { kind: fpKind(x), on: on ? 1 : 0 }, geometry: x.footprint });
+      else if (x.approx_radius_nm) feats.push({ type: "Feature", properties: { kind: "approx", on: on ? 1 : 0 }, geometry: { type: "LineString", coordinates: circle(x.lon, x.lat, x.approx_radius_nm, 48) } });
+    });
+    return { type: "FeatureCollection", features: feats };
+  }
+  function select(h) {
+    var m = map;
+    if (!m) return;
+    ensureSel(m);
+    var s = m.getSource(SEL);
+    if (s) s.setData(h ? selFeatures(h) : { type: "FeatureCollection", features: [] });
+  }
+  function ensureSel(m) {
+    if (m.getSource(SEL)) return;
+    m.addSource(SEL, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+    // App teal reads on both the light NOAA chart and the dark basemap; the selected area is stronger, the other parts of the complex stay faint.
+    m.addLayer({ id: "hs-sel-fill", type: "fill", source: SEL, filter: ["in", ["get", "kind"], ["literal", ["fp", "afp"]]],
+      paint: { "fill-color": "#5FB3A3", "fill-opacity": ["case", ["==", ["get", "on"], 1], 0.16, 0.06] } });
+    m.addLayer({ id: "hs-sel-line", type: "line", source: SEL, filter: ["==", ["get", "kind"], "fp"],
+      paint: { "line-color": "#2E9C8A", "line-width": ["case", ["==", ["get", "on"], 1], 1.8, 1], "line-opacity": ["case", ["==", ["get", "on"], 1], 0.9, 0.5] } });
+    m.addLayer({ id: "hs-sel-afp", type: "line", source: SEL, filter: ["==", ["get", "kind"], "afp"],
+      paint: { "line-color": "#2E9C8A", "line-width": ["case", ["==", ["get", "on"], 1], 1.8, 1], "line-opacity": ["case", ["==", ["get", "on"], 1], 0.9, 0.5], "line-dasharray": [2, 2] } });
+    m.addLayer({ id: "hs-sel-approx", type: "line", source: SEL, filter: ["==", ["get", "kind"], "approx"],
+      paint: { "line-color": "#2E9C8A", "line-width": ["case", ["==", ["get", "on"], 1], 1.8, 1.1], "line-opacity": ["case", ["==", ["get", "on"], 1], 0.9, 0.45], "line-dasharray": [2, 2] } });
+  }
+  // Every hole's area, for the faint outline layer (Hotspots on, zoom >= 11).
+  function areasFC() {
+    var out = [];
+    (data.spots || []).forEach(function (s) {
+      [s].concat(s.sub_holes || []).forEach(function (x) {
+        if (x.footprint && x.footprint.coordinates) out.push({ type: "Feature", properties: { id: x.spot_id, sub: x.__parent ? 1 : 0 }, geometry: x.footprint });
+      });
+    });
+    return { type: "FeatureCollection", features: out };
+  }
+  function pointsFC() {
+    var a = [], b = [];
+    (data.spots || []).forEach(function (s) {
+      a.push({ type: "Feature", properties: { id: s.spot_id }, geometry: { type: "Point", coordinates: [s.lon, s.lat] } });
+      (s.sub_holes || []).forEach(function (h) { b.push({ type: "Feature", properties: { id: h.spot_id }, geometry: { type: "Point", coordinates: [h.lon, h.lat] } }); });
+    });
+    return [{ type: "FeatureCollection", features: a }, { type: "FeatureCollection", features: b }];
+  }
+  function addLayers(m) {
+    if (layersAdded || !data) return;
+    layersAdded = true;
+    var fc = pointsFC();
+    m.addSource(SRC, { type: "geojson", data: fc[0], cluster: true, clusterRadius: 36, clusterMaxZoom: 8, attribution: "Holes: NOAA ENC, NOAA OCS BlueTopo, WDFW; tactics cited in each card" });
+    m.addSource(SUB, { type: "geojson", data: fc[1] });
+    m.addSource(AREA, { type: "geojson", data: areasFC() });
+    var vis = wanted() ? "visible" : "none";
+    // Faint area outlines only: no fill, no labels on the water (DESIGN.md).
+    m.addLayer({ id: "hs-area", type: "line", source: AREA, minzoom: 11, filter: ["==", ["get", "sub"], 0], layout: { visibility: vis },
+      paint: { "line-color": "#2E9C8A", "line-width": 1, "line-opacity": ["interpolate", ["linear"], ["zoom"], 11, 0.18, 13, 0.3] } });
+    m.addLayer({ id: "hs-cl", type: "circle", source: SRC, filter: ["has", "point_count"], layout: { visibility: vis },
+      paint: { "circle-color": "rgba(17,23,30,.88)", "circle-stroke-color": "rgba(255,255,255,.85)", "circle-stroke-width": 1.5, "circle-radius": 12 } });
+    m.addLayer({ id: "hs-cn", type: "symbol", source: SRC, filter: ["has", "point_count"],
+      layout: { visibility: vis, "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-allow-overlap": true }, paint: { "text-color": "#fff" } });
+    m.addLayer({ id: "hs-sub-pt", type: "circle", source: SUB, minzoom: 11.5, layout: { visibility: vis },
+      paint: { "circle-color": "rgba(17,23,30,.6)", "circle-stroke-color": "rgba(255,255,255,.8)", "circle-stroke-width": 1.2, "circle-radius": 4 } });
+    m.addLayer({ id: "hs-pt", type: "circle", source: SRC, filter: ["!", ["has", "point_count"]], layout: { visibility: vis },
+      paint: { "circle-color": "rgba(17,23,30,.88)", "circle-stroke-color": "rgba(255,255,255,.9)", "circle-stroke-width": 1.5, "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 4.5, 12, 6.5] } });
+    m.addLayer({ id: "hs-dot", type: "circle", source: SRC, filter: ["!", ["has", "point_count"]], layout: { visibility: vis },
+      paint: { "circle-color": "#fff", "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 1.4, 12, 2] } });
+    // Invisible touch targets (about 40 px).
+    m.addLayer({ id: "hs-hit", type: "circle", source: SRC, filter: ["!", ["has", "point_count"]], layout: { visibility: vis }, paint: { "circle-radius": 20, "circle-color": "#000", "circle-opacity": 0.01 } });
+    m.addLayer({ id: "hs-sub-hit", type: "circle", source: SUB, minzoom: 11.5, layout: { visibility: vis }, paint: { "circle-radius": 16, "circle-color": "#000", "circle-opacity": 0.01 } });
+    var tl = window.SalishTapLayers = window.SalishTapLayers || [];
+    HIT.forEach(function (l) { if (tl.indexOf(l) < 0) tl.push(l); });
+    ["hs-hit", "hs-sub-hit"].forEach(function (l) {
+      m.on("click", l, function (e) {
+        // A sub-hole ring wins over its complex pin when both are under the finger.
+        var f = m.queryRenderedFeatures(e.point, { layers: ["hs-sub-hit"].filter(function (x) { return m.getLayer(x); }) })[0] || (e.features && e.features[0]);
+        if (f && f.properties && f.properties.id) open(f.properties.id);
+      });
+    });
+    m.on("click", "hs-cl", function (e) {
+      var f = e.features && e.features[0];
+      if (!f) return;
+      Promise.resolve(m.getSource(SRC).getClusterExpansionZoom(f.properties.cluster_id)).then(function (z) { m.easeTo({ center: f.geometry.coordinates, zoom: Math.min(z + 0.5, 14), duration: 600 }); }).catch(function () {});
+    });
+    HIT.forEach(function (l) {
+      m.on("mouseenter", l, function () { m.getCanvas().style.cursor = "pointer"; });
+      m.on("mouseleave", l, function () { m.getCanvas().style.cursor = ""; });
+    });
+  }
+  function wanted() { var b = document.getElementById("hsLayer"); return b ? b.checked : lsGet(KEY) === "1"; }
+  function setVisible(on) {
+    var b = document.getElementById("hsLayer");
+    if (b) b.checked = !!on;
+    lsSet(KEY, on ? "1" : "0");
+    if (!on) { apply(); return; }
+    load().then(function () { if (map) { addLayers(map); apply(); } }).catch(function () {});
+  }
+  function apply() {
+    if (!map || !layersAdded) return;
+    var v = wanted() ? "visible" : "none";
+    ["hs-area", "hs-cl", "hs-cn", "hs-sub-pt", "hs-pt", "hs-dot", "hs-hit", "hs-sub-hit"].forEach(function (l) { if (map.getLayer(l)) map.setLayoutProperty(l, "visibility", v); });
+  }
+
+  // ---------- Layers panel ----------
+  function addPanel() {
+    var panel = document.getElementById("layers");
+    if (!panel || document.getElementById("hsLayer")) return;
+    var lab = document.createElement("label");
+    lab.innerHTML = '<input type="checkbox" id="hsLayer"> Hotspots &amp; named holes';
+    var beach = panel.querySelector('input[data-place="beach"]'), after = beach && beach.closest("label");
+    if (after && after.parentNode) after.parentNode.insertBefore(lab, after.nextSibling);
+    else panel.appendChild(lab);
+    var box = lab.querySelector("input");
+    box.checked = lsGet(KEY) === "1";
+    box.addEventListener("change", function () { setVisible(box.checked); });
+  }
+
+  // ---------- search (discover.js) ----------
+  var ICON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="2.2" fill="#fff"/><path d="M3 20c3-2 6 2 9 0s6 2 9 0" fill="none" stroke="#5FB3A3" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  function score(h, q) {
+    var best = 0;
+    [h.name].concat(h.local_aliases || []).forEach(function (n) {
+      var t = norm(n);
+      if (!t) return;
+      if (t === q) best = Math.max(best, 100);
+      else if (t.indexOf(q) === 0) best = Math.max(best, 80);
+      else if ((" " + t).indexOf(" " + q) >= 0) best = Math.max(best, 60);
+      else if (t.indexOf(q) >= 0) best = Math.max(best, 40);
+    });
+    if (!best) {
+      var words = q.split(" "), hay = norm([h.name].concat(h.local_aliases || []).join(" ") + " " + (h.__parent ? h.__parent.name : ""));
+      if (words.length > 1 && words.every(function (w) { return hay.indexOf(w) >= 0; })) best = 50;
+    }
+    return best;
+  }
+  var refreshQ = null;
+  var provider = {
+    name: "Hotspots & named holes", rank: 12,
+    examples: ["Shipwreck", "Possession East Bar", "Tin Shed", "Racetrack", "Jeff Head"],
+    search: function (q) {
+      var nq = norm(q);
+      if (!nq) return [];
+      if (!data) {
+        // First search: load the list, then re-run the same query once it arrives.
+        refreshQ = q;
+        load().then(function () {
+          var inp = document.querySelector(".ds input");
+          if (inp && window.SalishSearch && refreshQ != null && inp.value === refreshQ) window.SalishSearch.open(inp.value);
+          refreshQ = null;
+        }).catch(function () {});
+        return [];
+      }
+      var all = [];
+      Object.keys(byId).forEach(function (id) { var h = byId[id], s = score(h, nq); if (s) all.push([s, h]); });
+      all.sort(function (a, b) { return b[0] - a[0] || a[1].name.localeCompare(b[1].name); });
+      return all.slice(0, 8).map(function (x) {
+        var h = x[1], b = band(h);
+        return { title: h.name, sub: "Named hole" + (h.__parent ? " in " + h.__parent.name : "") + (val(h, "marine_area") ? " · Area " + val(h, "marine_area") : "") + (b ? " · " + bandText(b) : ""),
+          icon: ICON_SVG, action: function () { open(h.spot_id); } };
+      });
+    }
+  };
+  if (window.SalishSearch && window.SalishSearch.register) window.SalishSearch.register(provider);
+  else (window.SalishSearchPending = window.SalishSearchPending || []).push(provider);
+
+  // ---------- start ----------
+  function start() {
+    map = window.SalishMap;
+    if (!map) return;
+    addPanel();
+    if (wanted()) setVisible(true);
+    var cardEl = document.getElementById("card");
+    // Clear the outline when the card closes or shows something else.
+    if (cardEl && window.MutationObserver) new MutationObserver(function () {
+      if (openId && (cardEl.hidden || !cardEl.querySelector(".hs-live"))) { openId = null; select(null); }
+    }).observe(cardEl, { attributes: true, attributeFilter: ["hidden"], childList: true });
+    // Keep the status line true to the viewed time.
+    var refresh = function () {
+      if (!openId || !cardEl || cardEl.hidden) return;
+      var live = cardEl.querySelector(".hs-live"), h = byId[openId];
+      if (live && h) live.innerHTML = statusHTML(h);
+    };
+    if (window.SalishTime) window.SalishTime.onChange(refresh);
+    window.addEventListener("salish:predictions", refresh);
+    setInterval(refresh, 60000);
+  }
+  if (window.SalishReady) start();
+  else window.addEventListener("salish:ready", start);
+
+  window.SalishHotspots = { open: open, list: function () { return data ? data.spots : []; }, setVisible: setVisible, load: load };
+})();

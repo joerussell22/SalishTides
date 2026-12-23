@@ -1,0 +1,127 @@
+{
+  "id": "lake-troll-wedding-ring",
+  "kind": "rig",
+  "name": "Trolling a wedding ring behind a lake troll",
+  "for": [
+    "trout",
+    "kokanee"
+  ],
+  "water": [
+    "lake"
+  ],
+  "level": "beginner",
+  "one_line": "Pull a small spinner with a bit of worm behind a string of flashing blades, slowly, from a boat.",
+  "parts": [
+    {
+      "name": "Mainline",
+      "note": "From the rod to the front of the troll."
+    },
+    {
+      "name": "Trolling sinker",
+      "note": "Optional, to run deeper."
+    },
+    {
+      "name": "Lake troll",
+      "note": "A string of flashing blades (a generic 'gang troll') that draws fish in."
+    },
+    {
+      "name": "Rudder",
+      "note": "Keeps the troll from twisting the line."
+    },
+    {
+      "name": "Swivel ring",
+      "note": "Where the leader ties on."
+    },
+    {
+      "name": "Leader 12–18 in",
+      "note": "Mono or fluorocarbon."
+    },
+    {
+      "name": "Wedding ring",
+      "note": "A small spinner with beads (generic)."
+    },
+    {
+      "name": "Piece of worm",
+      "note": "Or a kernel of corn on the hook."
+    }
+  ],
+  "diagram": "rigs/lake-troll-wedding-ring.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Tie the front of the lake troll to your main line (add a trolling sinker ahead of it if you need depth).",
+      "svg": "rigs/lake-troll-wedding-ring-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Tie a 12–18 in leader to the troll's back ring.",
+      "svg": "rigs/lake-troll-wedding-ring-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Snap on a small wedding-ring spinner and add a piece of worm.",
+      "svg": "rigs/lake-troll-wedding-ring-3.svg"
+    },
+    {
+      "n": 4,
+      "text": "Troll at 1.2–2.0 mph and make gentle S-turns to vary speed.",
+      "svg": "rigs/lake-troll-wedding-ring-4.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "Wedding-ring style spinners troll well at 1.2–2.0 mph on a 12–18 in leader (10–12 lb mono or 8 lb fluoro); shorter for wary fish.",
+      "source": 1
+    },
+    {
+      "text": "For trout, 1.5–2.5 mph is usually preferred, with 8–20 in of leader behind the attractor. Nightcrawlers or maggots are good baits.",
+      "source": 2
+    },
+    {
+      "text": "Keep the leader at least 12 in back to the lure. Troll slowly and vary your speed every few minutes.",
+      "source": 3
+    },
+    {
+      "text": "In summer, troll near the thermocline, usually 15–50 ft down in most lakes. In clear or shallow water use fewer, smaller blades.",
+      "source": 3
+    },
+    {
+      "text": "Check WDFW rules for the lake, including bait rules.",
+      "source": 4
+    }
+  ],
+  "knots": [
+    "improved-clinch",
+    "palomar"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Mack's Lure: Wedding Ring spinner series product guide",
+      "url": "https://mackslure.com/blogs/fishing-tips-by-product/wedding-ring-spinner-series-product-guide",
+      "kind": "maker",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Northwest Fishing Reports: Trolling tactics for trout and kokanee",
+      "url": "https://northwestfishingreports.com/Articles/Details/813",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Northwest Fishing Reports: Lake trolling trout techniques",
+      "url": "https://northwestfishingreports.com/Articles/Details/92",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "WDFW: Sport fishing rules (seasons, limits, hook and bait rules)",
+      "url": "https://wdfw.wa.gov/fishing/regulations",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

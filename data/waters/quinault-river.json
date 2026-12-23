@@ -1,0 +1,240 @@
+{
+ "id": "quinault-river",
+ "name": "Quinault River",
+ "type": "river",
+ "region": "North Coast",
+ "enters": "Pacific Ocean at Taholah (Marine Area 2)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "coho",
+  "chinook",
+  "steelhead",
+  "sockeye"
+ ],
+ "runs": [
+  {
+   "id": "quinault-river-coho",
+   "species": "coho",
+   "name": "Fall coho",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Fall coho and kings are the guide trips here (Sept–Oct); fishing picks up around the second week of October when rains raise the river. The hatchery's peak season is September–February.",
+   "sources": [
+    {
+     "title": "FishingBooker: Quinault/Queets guide listing (fall Chinook and coho trips)",
+     "url": "https://fishingbooker.com/charters/view/39083",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Active Lifestyles NW: Fly fishing the Quinault River",
+     "url": "https://activelifestylesnw.com/fly-fishing-the-quinault-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "USFWS: Quinault National Fish Hatchery, fishing",
+     "url": "https://fws.gov/fish-hatchery/quinault/visit-us/activities/fishing",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "quinault-river-fall-chinook",
+   "species": "chinook",
+   "name": "Fall kings",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Kings come in fall with the coho. A small spring run also exists.",
+   "sources": [
+    {
+     "title": "FishingBooker: Quinault/Queets guide listing (fall Chinook and coho trips)",
+     "url": "https://fishingbooker.com/charters/view/39083",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Active Lifestyles NW: Fly fishing the Quinault River",
+     "url": "https://activelifestylesnw.com/fly-fishing-the-quinault-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NPS Olympic: Chinook salmon",
+     "url": "https://home.nps.gov/olym/learn/nature/chinook-salmon.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "quinault-river-hatchery-steelhead",
+   "species": "steelhead",
+   "name": "Hatchery winter steelhead (lower river)",
+   "months": [
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Starts about mid-November. Cook Creek hatchery fish come back big in November–December; the lake-outlet hatchery fish return February–March.",
+   "sources": [
+    {
+     "title": "Active Lifestyles NW: Fly fishing the Quinault River",
+     "url": "https://activelifestylesnw.com/fly-fishing-the-quinault-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Fishing Reports: Olympic Peninsula December steelhead",
+     "url": "https://northwestfishingreports.com/Articles/Details/558",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "USFWS: Quinault National Fish Hatchery, fishing",
+     "url": "https://fws.gov/fish-hatchery/quinault/visit-us/activities/fishing",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "quinault-river-wild-steelhead",
+   "species": "steelhead",
+   "name": "Wild winter steelhead (upper river)",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 3
+    },
+    {
+     "m": 4,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Upper-river fish are wild and hold in Lake Quinault until ready to spawn, so early December is too early. February through April is the best window overall. NOAA says Olympic Peninsula wild steelhead now return 1–2 months later than in the 1950s, and January is now seen as the start of the wild season.",
+   "sources": [
+    {
+     "title": "Northwest Fishing Reports: Olympic Peninsula December steelhead",
+     "url": "https://northwestfishingreports.com/Articles/Details/558",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Active Lifestyles NW: Fly fishing the Quinault River",
+     "url": "https://activelifestylesnw.com/fly-fishing-the-quinault-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NOAA Fisheries: New research shows dramatic changes in abundance and run timing of Olympic Peninsula steelhead",
+     "url": "https://www.fisheries.noaa.gov/feature-story/new-research-shows-dramatic-changes-abundance-and-run-timing-olympic-peninsula",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "quinault-river-sockeye",
+   "species": "sockeye",
+   "name": "Quinault 'blueback' sockeye",
+   "months": [
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "The Quinault Indian Nation says blueback sockeye return from the ocean in spring, spend 3–10 months in Lake Quinault, then move up to spawn in the upper river and its tributaries; they are seldom caught anywhere but the lower Quinault. NPS says you can see them spawning in November and December (Big Creek is a good spot). The run is much reduced. No peak month is given.",
+   "sources": [
+    {
+     "title": "Quinault Indian Nation: Salmon – River Fisheries",
+     "url": "https://www.quinaultindiannation.com/192/Salmon---River-Fisheries",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NPS Olympic: Sockeye salmon",
+     "url": "https://www.nps.gov/olym/learn/nature/sockeye-salmon.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NPS Olympic: Fish brochure (where and when to see fish)",
+     "url": "https://www.nps.gov/olym/planyourvisit/upload/OLYM_Fish_Brochure_2022-0502-508-3.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "The lower Quinault runs through the Quinault Indian Nation; USFWS's hatchery page (Dec 2026) says a tribal guide must be present there, so check the Nation's current rules. A run being present doesn't mean fishing is open: check WDFW and the Nation.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

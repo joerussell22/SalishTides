@@ -1,0 +1,108 @@
+{
+  "id": "flasher-hoochie-leader",
+  "kind": "rig",
+  "name": "Flasher + hoochie leader setups",
+  "for": [
+    "chinook",
+    "coho",
+    "pink"
+  ],
+  "water": [
+    "salt"
+  ],
+  "level": "beginner",
+  "one_line": "A spinning flasher pulls a plastic squid behind it in quick darts; leader length sets the action.",
+  "parts": [
+    {
+      "name": "Swivel",
+      "note": "Front of the flasher, to the downrigger release or diver."
+    },
+    {
+      "name": "Flasher",
+      "note": "8 in or 11 in. It rolls and flashes; the leader whips the hoochie behind it."
+    },
+    {
+      "name": "Leader",
+      "note": "40–60 lb mono or fluorocarbon. Length from the chart."
+    },
+    {
+      "name": "Hoochie",
+      "note": "Plastic squid skirt with tandem hooks inside."
+    }
+  ],
+  "diagram": "rigs/flasher-hoochie-leader.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Thread the leader through the hoochie head and snell two hooks so the points sit at the ends of the skirt.",
+      "svg": "rigs/flasher-hoochie-leader-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Cut the leader to the chart length for your species and flasher, and tie it to the flasher's rear ring. Put a swivel on the front ring.",
+      "svg": "rigs/flasher-hoochie-leader-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Check it beside the boat: the flasher should roll about once per second at trolling speed.",
+      "svg": "rigs/flasher-hoochie-leader-3.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "WDFW leader guide for hoochies: Chinook 26–36 in behind an 8 in flasher and 36–50 in behind an 11 in; blackmouth 20–24 / 20–34; coho 22–30 / 26–40; pink 18–24 / 27. Use 40–60 lb leader. Use a flasher or a dodger, not both.",
+      "source": 1
+    },
+    {
+      "text": "For hoochies or needlefish, one guide ties 30–38 in of 40 lb fluorocarbon behind an 11 in flasher. Use 11 in deeper than 60 ft, 8 in shallower.",
+      "source": 2
+    },
+    {
+      "text": "A flasher at the right speed turns about once per second (60 rpm).",
+      "source": 2
+    },
+    {
+      "text": "For coho, one guide runs a hoochie with a herring strip on a 26–30 in leader behind an 11 in dodger.",
+      "source": 3
+    },
+    {
+      "text": "Pinks: a small pink hoochie 16–24 in behind a white flasher, trolled so slowly there is barely an angle in the downrigger wire.",
+      "source": 4
+    }
+  ],
+  "knots": [
+    "snell",
+    "snell-tandem",
+    "improved-clinch"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "WDFW: Salmon fishing in marine areas (rigging, leader-length table)",
+      "url": "https://wdfw.wa.gov/node/22027",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Northwest Fishing Reports: Chinook Trolling Techniques A-Z (Gregg Fakkema)",
+      "url": "https://northwestfishingreports.com/Articles/Details/545",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "Northwest Fishing Reports: Ten Rules of Coho Trolling (Mike Carey)",
+      "url": "https://www.northwestfishingreports.com/Articles/Details/820",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Northwest Fishing Reports: Proven Methods to get your limits of Pinks",
+      "url": "https://northwestfishingreports.com/Articles/Details/226",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

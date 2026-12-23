@@ -1,0 +1,155 @@
+{
+ "id": "baker-lake",
+ "name": "Baker Lake",
+ "type": "lake",
+ "region": "North Cascades / Skagit County",
+ "enters": null,
+ "lat": null,
+ "lon": null,
+ "species": [
+  "sockeye",
+  "kokanee",
+  "trout"
+ ],
+ "runs": [
+  {
+   "id": "baker-lake-sockeye",
+   "species": "sockeye",
+   "name": "Summer sockeye",
+   "months": [
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Baker River sockeye are trapped and trucked into the lake. Mack's Lure says July and August are when the action heats up. In 2023 WDFW opened July 8–Aug 31 after record early returns. WDFW says timing and length vary with in-season abundance, so check the Baker River count.",
+   "sources": [
+    {
+     "title": "WDFW news release (2023): Baker Lake sockeye fishery opens July 8",
+     "url": "https://wdfw.wa.gov/newsroom/news-release/baker-lake-sockeye-fishery-opens-july-8-one-week-ahead-schedule",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Mack's Lure: Baker Lake sockeye",
+     "url": "https://mackslure.com/blogs/mack-attack/baker-lake-sockeye",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Baker River sockeye counts",
+     "url": "https://wdfw.wa.gov/fishing/reports/counts/baker-river",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Baker Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/high-lakes/baker-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "baker-lake-kokanee",
+   "species": "kokanee",
+   "name": "Kokanee",
+   "months": [
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW says Baker is excellent for kokanee in April, May and June and again in the fall; in summer they're deep offshore.",
+   "sources": [
+    {
+     "title": "WDFW: Baker Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/high-lakes/baker-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "baker-lake-trout",
+   "species": "trout",
+   "name": "Rainbow trout",
+   "months": [
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools. (WDFW's general wording, not Baker-specific.) Bull trout are ESA-listed: check WDFW rules.",
+   "sources": [
+    {
+     "title": "WDFW: Baker Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/high-lakes/baker-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

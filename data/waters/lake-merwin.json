@@ -1,0 +1,129 @@
+{
+ "id": "lake-merwin",
+ "name": "Lake Merwin",
+ "type": "lake",
+ "region": "Southwest / Lewis River",
+ "enters": null,
+ "lat": null,
+ "lon": null,
+ "species": [
+  "kokanee",
+  "trout"
+ ],
+ "runs": [
+  {
+   "id": "lake-merwin-kokanee",
+   "species": "kokanee",
+   "name": "Kokanee",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW says the fishery typically lasts April–October, best in spring. A kokanee guide site says April–July is best and May is usually the top month, best at first light (fishing often dies by 10–11 am), with some luck through winter.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Merwin (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-merwin",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "kokanee.fish: Lake Merwin kokanee fishing guide (2025)",
+     "url": "https://kokanee.fish/lake-merwin-kokanee-fishing-guide-best-tactics-gear-seasonal-tips/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lake-merwin-trout",
+   "species": "trout",
+   "name": "Rainbow trout",
+   "months": [
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools. (WDFW's general wording.)",
+   "sources": [
+    {
+     "title": "WDFW: Lake Merwin (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-merwin",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. Tiger muskie were planted in 1995 (WDFW) and are a popular target, but we found no sourced best months for them here.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

@@ -1,0 +1,107 @@
+{
+  "id": "worm-and-bobber",
+  "kind": "rig",
+  "name": "Worm and bobber for kids",
+  "for": [
+    "trout"
+  ],
+  "water": [
+    "lake"
+  ],
+  "level": "beginner",
+  "one_line": "The classic first rig: a worm hangs under a bobber, and when the bobber goes under, you have a fish.",
+  "parts": [
+    {
+      "name": "Round bobber",
+      "note": "Clips onto the line 1½–3 ft above the hook."
+    },
+    {
+      "name": "Fishing line",
+      "note": "Light line on a simple spinning or spincast rod."
+    },
+    {
+      "name": "Split shot",
+      "note": "A small weight just above the hook."
+    },
+    {
+      "name": "Hook, size 8",
+      "note": "Small bait hook."
+    },
+    {
+      "name": "Worm",
+      "note": "A piece of worm is plenty."
+    }
+  ],
+  "diagram": "rigs/worm-and-bobber.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Tie a size 8 hook to the end of the line.",
+      "svg": "rigs/worm-and-bobber-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Pinch a small split shot onto the line just above the hook.",
+      "svg": "rigs/worm-and-bobber-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Clip the bobber onto the line 1½–3 ft above the hook.",
+      "svg": "rigs/worm-and-bobber-3.svg"
+    },
+    {
+      "n": 4,
+      "text": "Thread a piece of worm onto the hook.",
+      "svg": "rigs/worm-and-bobber-4.svg"
+    },
+    {
+      "n": 5,
+      "text": "Cast out and watch the bobber. When it goes under, reel up slack and lift.",
+      "svg": "rigs/worm-and-bobber-5.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "Add a bobber 1½ to 3 ft above the hook, with a small weight just above the hook.",
+      "source": 1
+    },
+    {
+      "text": "A basic kit: size 8 bait hooks, split shot, bobbers and worms.",
+      "source": 1
+    },
+    {
+      "text": "Bring worms to a stocked lake; they also catch the bigger 'holdover' trout.",
+      "source": 2
+    },
+    {
+      "text": "Check WDFW rules for license needs and limits before you go.",
+      "source": 3
+    }
+  ],
+  "knots": [
+    "improved-clinch"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "MyODFW (Oregon Dept. of Fish & Wildlife): How to fish for trout",
+      "url": "https://myodfw.com/articles/how-fish-trout",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Northwest Fishing Reports: Stocker trout fishing 101",
+      "url": "https://www.northwestfishingreports.com/Articles/Details/1002",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "WDFW: Sport fishing rules (seasons, limits, hook and bait rules)",
+      "url": "https://wdfw.wa.gov/fishing/regulations",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

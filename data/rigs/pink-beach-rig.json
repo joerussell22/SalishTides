@@ -1,0 +1,104 @@
+{
+  "id": "pink-beach-rig",
+  "kind": "rig",
+  "name": "Pink salmon beach rig (jig or float and jig)",
+  "for": [
+    "pink"
+  ],
+  "water": [
+    "salt"
+  ],
+  "level": "beginner",
+  "one_line": "Light rod, small pink jig: cast past the school, or hang a pink jig under a float.",
+  "parts": [
+    {
+      "name": "Rod 8–9 ft",
+      "note": "Salmon or trout rod with 8–12 lb line (or a 6–7 weight fly rod)."
+    },
+    {
+      "name": "Small pink jig",
+      "note": "Pink casting jig or dart; carry several weights."
+    },
+    {
+      "name": "Float option",
+      "note": "A bobber lets wave action work the jig."
+    },
+    {
+      "name": "Pink marabou jig",
+      "note": "Hung under the float."
+    },
+    {
+      "name": "Cast past the school",
+      "note": "Land past jumping fish and retrieve through; casting into them scatters them."
+    },
+    {
+      "name": "Retrieve back",
+      "note": "Bring the lure back through the fish."
+    }
+  ],
+  "diagram": "rigs/pink-beach-rig.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Bend the jig's eyelets in and add single barbless hooks, 1/0 or 2/0, tied tandem with about 1 in or less between them.",
+      "svg": "rigs/pink-beach-rig-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Or hang a pink marabou jig under a float and let the waves work it.",
+      "svg": "rigs/pink-beach-rig-2.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "Cast past jumping fish and bring the lure back through them. Casting into the school scatters them.",
+      "source": 1
+    },
+    {
+      "text": "Pinks like pink. Red, chartreuse, silver and orange also catch fish. Shrimp, krill, anise or herring scent helps.",
+      "source": 2
+    },
+    {
+      "text": "Store-bought trebles are illegal for salmon in Marine Areas 1–13. Use 1/0 or 2/0 single barbless hooks, tied tandem with a gap of about 1 in or less.",
+      "source": 2
+    },
+    {
+      "text": "Let a jig sink about a foot per second and keep it moving; reel up when the line goes slack.",
+      "source": 2
+    },
+    {
+      "text": "A float lets wave action work a pink marabou jig from shore.",
+      "source": 1
+    },
+    {
+      "text": "Pink seasons and limits change from year to year. Check WDFW before you go.",
+      "source": 3
+    }
+  ],
+  "knots": [
+    "improved-clinch"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Mack's Lure: How to target Puget Sound pink salmon (Jason Brooks)",
+      "url": "https://mackslure.com/blogs/mack-attack/brooks-how-to-target-puget-sound-pink-salmon",
+      "kind": "maker",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "WDFW: It's time to think pink salmon (2025)",
+      "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "WDFW: Sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

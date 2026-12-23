@@ -1,0 +1,128 @@
+/* SalishTides discovery hooks (discover.js) + map declutter.
+   DESIGN.md core rule: the map stays calm; features are found through
+   search, the "Why anglers switch" drawer, empty-state hints and sheets. */
+
+/* ---- declutter: small, monochrome, quiet markers ---- */
+.mk{width:30px;height:30px;border:1.5px solid rgba(255,255,255,.85);background:rgba(17,23,30,.82);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.mk::before{content:"";position:absolute;inset:-7px;border-radius:50%} /* 44 px touch target */
+.mk svg{width:16px;height:16px}
+.mk.flood,.mk.ebb,.mk.slack,.mk.none{background:rgba(17,23,30,.82)}
+.mk.wind{width:26px;height:26px;background:rgba(17,23,30,.7);border-color:rgba(255,255,255,.55)}
+.mk.wind svg{width:14px;height:14px}
+body.st-nowind .mk.wind{display:none!important}
+/* compass only when the map is turned or tilted; pinch zoom replaces +/- on touch screens */
+.st-north .maplibregl-ctrl-compass{display:none}
+@media (pointer:coarse){.maplibregl-ctrl-zoom-in,.maplibregl-ctrl-zoom-out{display:none!important}}
+
+/* ---- brand doubles as the search button ---- */
+.brand.ds-open{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.brand.ds-open:hover{border-color:rgba(255,255,255,.2)}
+.brand.ds-open:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.brand .ds-mag{display:grid;place-items:center;width:28px;height:28px;margin-right:-6px;border-radius:50%;background:rgba(255,255,255,.08);color:var(--text)}
+.brand .ds-mag svg{width:16px;height:16px}
+
+/* ---- full-screen search sheet ---- */
+.ds{position:fixed;inset:0;z-index:40;background:radial-gradient(120% 60% at 50% 0%,#18263A 0%,#0F141A 60%);color:var(--text);
+  display:flex;justify-content:center;opacity:0;transform:translateY(12px);transition:opacity .2s,transform .24s cubic-bezier(.2,.8,.2,1)}
+.ds.show{opacity:1;transform:none}
+.ds-in{width:100%;max-width:640px;display:flex;flex-direction:column;height:100%}
+.ds-top{display:flex;align-items:center;gap:var(--s2);padding:calc(env(safe-area-inset-top) + var(--s2)) var(--s2) var(--s2)}
+.ds-back{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--glass-line);background:rgba(255,255,255,.06);color:var(--text);cursor:pointer;display:grid;place-items:center}
+.ds-back svg{width:22px;height:22px}
+.ds-field{flex:1;display:flex;align-items:center;gap:var(--s2);height:48px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.ds-field:focus-within{border-color:var(--teal)}
+.ds-field svg{flex:none;width:18px;height:18px;color:var(--muted)}
+.ds-field input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--text);font:500 16px/1 Inter,system-ui,sans-serif;outline:none}
+.ds-field input::placeholder{color:#8794A2}
+.ds-field input::-webkit-search-cancel-button{-webkit-appearance:none}
+.ds-clear{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:var(--text);font-size:18px;cursor:pointer}
+.ds-body{flex:1;overflow:auto;overscroll-behavior:contain;padding:var(--s1) var(--s4) calc(env(safe-area-inset-bottom) + var(--s4))}
+.ds-lede{margin:var(--s2) 0 var(--s3);color:var(--muted);font-size:13px}
+.ds-h{margin:var(--s4) 0 var(--s2);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ds-chips{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.ds-chip{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:var(--text);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.ds-chip:hover{border-color:var(--teal)}
+.ds-list{list-style:none;margin:0;padding:0;border-radius:var(--r2);background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);overflow:hidden}
+.ds-list li+li{border-top:1px solid rgba(255,255,255,.06)}
+.ds-item{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:56px;padding:var(--s2) var(--s3);border:0;background:transparent;color:var(--text);text-align:left;font:inherit;cursor:pointer}
+.ds-item:hover,.ds-item:focus-visible,.ds-item.kb{background:rgba(95,179,163,.12);outline:none}
+.ds-ic{flex:none;width:36px;height:36px;border-radius:var(--r1);display:grid;place-items:center;background:rgba(255,255,255,.06)}
+.ds-ic svg{width:20px;height:20px}
+.ds-tx{display:flex;flex-direction:column;min-width:0}
+.ds-tx b{font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-tx small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-tx mark{background:none;color:#9FD3C7}
+.ds-more{display:block;width:100%;min-height:44px;border:0;border-top:1px solid rgba(255,255,255,.06);background:transparent;color:var(--teal);font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.ds-none{margin:var(--s4) 0 var(--s2);font-size:15px}
+.ds-fine{margin:var(--s4) 0 0;font-size:12px;color:var(--muted)}
+
+/* ---- "Why anglers switch" drawer ---- */
+.dw{position:fixed;inset:0;z-index:35;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,8,12,.35);opacity:0;transition:opacity .22s}
+.dw.show{opacity:1}
+.dw-in{width:100%;max-width:980px;max-height:calc(100dvh - 72px);display:flex;flex-direction:column;background:rgba(20,27,35,.96);border:1px solid var(--glass-line);border-bottom:0;
+  border-radius:var(--r2) var(--r2) 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.4);transform:translateY(24px);transition:transform .3s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
+.dw.show .dw-in{transform:none}
+.dw-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);padding:var(--s4) var(--s4) var(--s2)}
+.dw-head h2{margin:0;font-size:18px;letter-spacing:-.01em}
+.dw-head p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.dw-x{flex:none;width:44px;height:44px;margin:-6px -6px 0 0;border-radius:50%;border:1px solid var(--glass-line);background:rgba(255,255,255,.06);color:var(--text);font-size:24px;line-height:1;cursor:pointer}
+.dw-rail{display:flex;gap:var(--s3);overflow-x:auto;scroll-snap-type:x mandatory;padding:var(--s2) var(--s4) var(--s3);scrollbar-width:none;overscroll-behavior-x:contain}
+.dw-rail::-webkit-scrollbar{display:none}
+.dw-card{flex:none;width:min(78vw,300px);scroll-snap-align:center;display:flex;flex-direction:column;border-radius:var(--r2);background:var(--card);border:1px solid rgba(255,255,255,.08);overflow:hidden}
+.dw-pv{height:120px;background:#0F141A;display:grid;place-items:center;border-bottom:1px solid rgba(255,255,255,.06);overflow:hidden}
+.dw-pv svg,.dw-pv img{display:block;width:100%;height:100%}
+.dw-pv img{object-fit:contain;padding:6px}
+.dw-cb{flex:1;display:flex;flex-direction:column;padding:var(--s3)}
+.dw-n{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--teal)}
+.dw-cb h3{margin:2px 0 var(--s1);font-size:16px;line-height:1.25}
+.dw-cb p{margin:0;font-size:13px;line-height:1.4;color:var(--muted)}
+.dw-live{margin-top:var(--s2)!important;color:var(--text)!important;font-size:12px!important}
+.dw-live b{color:#F2B35B}
+.dw-go{align-self:flex-start;margin-top:auto;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--teal);color:#0F141A;font:700 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.dw-cb p+.dw-go,.dw-live+.dw-go{margin-top:var(--s3)}
+.dw-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:0 var(--s4) var(--s4)}
+.dw-dots{display:flex;gap:6px}
+.dw-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25)}
+.dw-dots i.on{background:var(--teal);width:16px;border-radius:3px}
+.dw-ok{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--text);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
+@media (min-width:900px){
+  .dw{align-items:center}
+  .dw-in{border-radius:var(--r2);border-bottom:1px solid var(--glass-line)}
+  .dw-rail{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}
+  .dw-card{width:auto}
+  .dw-dots{visibility:hidden}
+}
+
+/* Layers panel: About button in the title row, waypoint toggle */
+.panel .dl-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
+.dl-about{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:var(--text);font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.dl-about svg{width:16px;height:16px}
+
+/* ---- empty-state hint (one line, inside the sheet, never on the map) ---- */
+.de{display:flex;align-items:center;gap:var(--s2);margin:2px 0 var(--s2);padding:6px 6px 6px 12px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:13px;color:var(--muted);min-height:44px}
+.de[hidden]{display:none}
+.de span{flex:1;min-width:0;line-height:1.3}
+.de button{flex:none;min-height:32px;padding:0 12px;border-radius:999px;border:0;background:rgba(95,179,163,.2);color:#9FD3C7;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer;position:relative}
+.de button::before{content:"";position:absolute;inset:-6px -2px}
+
+/* ---- private waypoints ---- */
+.wp-pin{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #0F141A;box-shadow:0 0 0 1px rgba(255,255,255,.6);cursor:pointer;position:relative;padding:0}
+.wp-pin::before{content:"";position:absolute;inset:-16px;border-radius:50%}
+.wp-pin.temp{background:transparent;border-color:#fff;box-shadow:0 0 0 2px rgba(15,20,26,.6)}
+.wp-top{position:relative;padding:var(--s4) 60px var(--s2) var(--s4)}
+.wp-top .x{top:10px;right:10px}
+.wp-top h3{margin:6px 0 0;font-size:20px;line-height:1.2}
+.chip.wp{background:#E8EDF2;color:#0F141A;font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.1em}
+.wp-coord{font-variant-numeric:tabular-nums}
+.wp-name{display:flex;flex-direction:column;gap:4px;margin:var(--s3) 0 0;font-size:12px;color:var(--muted)}
+.wp-name input{height:44px;padding:0 12px;border-radius:var(--r1);border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:var(--text);font:500 15px/1 Inter,system-ui,sans-serif}
+.wp-name input:focus{outline:none;border-color:var(--teal)}
+.wp-acts{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s3) 0 var(--s1)}
+.wp-acts button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--text);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.wp-acts .go{background:var(--teal);border-color:var(--teal);color:#0F141A}
+.wp-acts .del{color:#F08A80}
+.wp-ok{margin:var(--s2) 0 0;font-size:13px;color:#9FD3C7;transition:opacity .4s}
+.wp-ok.gone{opacity:0}
+.wp-depth{margin:var(--s3) 0 0;padding:10px 12px;border-radius:var(--r1);background:rgba(95,179,163,.08);border-left:3px solid var(--teal);font-size:14px;line-height:1.35}
+.wp-depth small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.wp-depth button{margin-top:var(--s2);min-height:36px;padding:0 12px;border-radius:999px;border:0;background:rgba(95,179,163,.2);color:#9FD3C7;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer}

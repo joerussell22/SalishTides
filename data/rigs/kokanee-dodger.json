@@ -1,0 +1,132 @@
+{
+  "id": "kokanee-dodger",
+  "kind": "rig",
+  "name": "Kokanee dodger rig with corn, maggots and shrimp scent",
+  "for": [
+    "kokanee"
+  ],
+  "water": [
+    "lake"
+  ],
+  "level": "beginner",
+  "one_line": "A small dodger swings a two-hook lure tipped with corn or maggots, trolled very slowly at the fish's depth.",
+  "parts": [
+    {
+      "name": "Mainline",
+      "note": "From the rod to the weight or downrigger."
+    },
+    {
+      "name": "Inline weight",
+      "note": "Or a downrigger, to reach the fish's depth."
+    },
+    {
+      "name": "Bead-chain swivel",
+      "note": "Stops line twist."
+    },
+    {
+      "name": "Dodger 4–6 in",
+      "note": "Swings side to side to attract and give the lure action."
+    },
+    {
+      "name": "Leader",
+      "note": "Short: about 2–2½ times the dodger length for lures with no action of their own."
+    },
+    {
+      "name": "Hoochie",
+      "note": "A small generic squid skirt or spinner on two hooks."
+    },
+    {
+      "name": "White corn or maggots",
+      "note": "One kernel or two small maggots per hook."
+    },
+    {
+      "name": "Shrimp scent",
+      "note": "A dab of shrimp scent gel or a bit of cured shrimp."
+    }
+  ],
+  "diagram": "rigs/kokanee-dodger.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Tie a bead-chain swivel to the main line (behind an inline weight or downrigger release).",
+      "svg": "rigs/kokanee-dodger-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Clip on a 4–6 in dodger.",
+      "svg": "rigs/kokanee-dodger-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Add a short leader and a small two-hook lure.",
+      "svg": "rigs/kokanee-dodger-3.svg"
+    },
+    {
+      "n": 4,
+      "text": "Bait each hook lightly with one kernel of corn or two small maggots, and add a little shrimp scent.",
+      "svg": "rigs/kokanee-dodger-4.svg"
+    },
+    {
+      "n": 5,
+      "text": "Troll slowly, about 0.8–1.4 mph, at the depth where fish show. S-turns and speed changes can trigger strikes.",
+      "svg": "rigs/kokanee-dodger-5.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "Carry 4–6 in dodgers: bigger in cloudy water, a small 4 in dodger in clear water.",
+      "source": 1
+    },
+    {
+      "text": "Leader length: 2–2½ times the dodger length for lures with no side-to-side action; 3–4 times for lures that have their own action.",
+      "source": 1
+    },
+    {
+      "text": "Troll 0.8–1.8 mph for kokanee, slower than for trout. Use one kernel of corn or two small maggots per hook.",
+      "source": 1
+    },
+    {
+      "text": "Pink maggots, dyed cured shrimp and dyed white shoepeg corn are favorite baits; shrimp or krill scents help.",
+      "source": 1
+    },
+    {
+      "text": "0.8–1.4 mph is best for kokanee; cured shoepeg corn is the go-to. Change lures every 30–45 minutes if nothing hits.",
+      "source": 2
+    },
+    {
+      "text": "Kokanee usually hold mid-depth and go deeper on bright days.",
+      "source": 1
+    },
+    {
+      "text": "Bait and scent rules differ by lake. Check WDFW rules.",
+      "source": 3
+    }
+  ],
+  "knots": [
+    "improved-clinch",
+    "snell-tandem"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Mack's Lure: Kokanee fishing 101, learn the basics",
+      "url": "https://mackslure.com/blogs/mack-attack/kokanee-fishing-101-learn-the-basics",
+      "kind": "maker",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "Northwest Fishing Reports: Trolling tactics for trout and kokanee",
+      "url": "https://northwestfishingreports.com/Articles/Details/813",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "WDFW: Sport fishing rules (seasons, limits, hook and bait rules)",
+      "url": "https://wdfw.wa.gov/fishing/regulations",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

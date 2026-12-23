@@ -1,0 +1,69 @@
+{
+ "id": "deschutes-river",
+ "name": "Deschutes River (Olympia / Tumwater)",
+ "type": "river",
+ "region": "South Puget Sound",
+ "enters": "Budd Inlet (Marine Area 13) through Capitol Lake",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chinook"
+ ],
+ "runs": [
+  {
+   "id": "deschutes-river-chinook",
+   "species": "chinook",
+   "name": "Fall kings (Tumwater Falls Hatchery)",
+   "months": [
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "First kings were seen at the 5th Ave bridge around Aug 20 in 2026. They stack below the 5th Ave dam in late August–early September (best about 3 hours before high tide), reach Tumwater Falls by mid-September, and can be seen through mid-October. A 2017 guide put the falls peak around early October.",
+   "sources": [
+    {
+     "title": "KATU: Fall-run chinook return to Olympia's Deschutes River (Aug 2026)",
+     "url": "https://katu.com/news/local/salmon-return-to-olympia-deschutes-river-habitat-conservation-clean-water-stream-team-fall-run-chinook-salmon-heritage-park",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Experience Olympia: Where to view the chinook salmon run",
+     "url": "https://www.experienceolympia.com/blog/where-to-view-the-chinook-salmon-run-in-olympia/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Military: It's salmon time (Oct 2017)",
+     "url": "https://www.northwestmilitary.com/northwest-travel/outdoors/2017/10/its-salmon-time/",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW emergency rule: lower Deschutes River closed to fishing (Sept 2024)",
+     "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/lower-deschutes-river-thurston-co-closed-fishing-2024-09",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW weekly hatchery escapement report (Oct 24, 2024)",
+     "url": "https://wdfw.wa.gov/sites/default/files/2024-10/weekly-escapement-10-24-2024_0.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. In 2024 WDFW closed the lower river below Tumwater Falls during the run to protect staging kings,; Capitol Lake has also been closed to fishing. Check WDFW for current rules. This is mostly a viewing run.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

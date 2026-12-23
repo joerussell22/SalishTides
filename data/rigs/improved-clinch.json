@@ -1,0 +1,104 @@
+{
+  "id": "improved-clinch",
+  "kind": "knot",
+  "name": "Improved clinch knot",
+  "for": [
+    "trout",
+    "kokanee",
+    "coho",
+    "chinook",
+    "pink",
+    "bass"
+  ],
+  "water": [
+    "lake",
+    "river",
+    "salt"
+  ],
+  "level": "beginner",
+  "one_line": "The classic knot for tying a hook, lure or swivel to monofilament line.",
+  "parts": [
+    {
+      "name": "Eye",
+      "note": "the ring on the hook, lure or swivel"
+    },
+    {
+      "name": "Tag end",
+      "note": "the short end you tie with"
+    },
+    {
+      "name": "Standing line",
+      "note": "the line that goes back to your reel"
+    },
+    {
+      "name": "5 turns",
+      "note": "wraps of the tag around the line"
+    }
+  ],
+  "diagram": "rigs/improved-clinch.svg",
+  "steps": [
+    {
+      "n": 1,
+      "text": "Pass about 6 inches (15 cm) of line through the eye.",
+      "svg": "rigs/improved-clinch-1.svg"
+    },
+    {
+      "n": 2,
+      "text": "Wrap the tag end around the standing line 5 times, moving away from the eye.",
+      "svg": "rigs/improved-clinch-2.svg"
+    },
+    {
+      "n": 3,
+      "text": "Bring the tag back and push it through the small loop next to the eye.",
+      "svg": "rigs/improved-clinch-3.svg"
+    },
+    {
+      "n": 4,
+      "text": "Then tuck the tag back through the big loop you just made. That's the 'improved' part.",
+      "svg": "rigs/improved-clinch-4.svg"
+    },
+    {
+      "n": 5,
+      "text": "Wet the knot, hold the tag, pull the standing line so the coils snug down against the eye. Trim, leaving about 1/8 inch.",
+      "svg": "rigs/improved-clinch-5.svg"
+    }
+  ],
+  "tips": [
+    {
+      "text": "Use 5 or more wraps. It gets hard to tie in line heavier than about 25 lb.",
+      "source": 1
+    },
+    {
+      "text": "Not a good choice for braided line, which can slip. Use a palomar on braid.",
+      "source": 1
+    },
+    {
+      "text": "Wet every knot with spit before you pull it tight. It seats better and the line doesn't heat up and weaken.",
+      "source": 2
+    },
+    {
+      "text": "Pull on the tag and the standing line both. Most knot failures are knots that slip.",
+      "source": 2
+    }
+  ],
+  "knots": [
+    "palomar",
+    "uni"
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "NetKnots: Improved clinch knot",
+      "url": "https://www.netknots.com/fishing_knots/improved-clinch-knot",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "ODFW: Tying better knots",
+      "url": "https://myodfw.com/articles/tying-better-knots",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ]
+}

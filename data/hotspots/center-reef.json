@@ -1,0 +1,488 @@
+{
+  "spot_id": "center-reef",
+  "name": "Center Reef (Spieden Channel)",
+  "local_aliases": [
+    "Center Reef",
+    "Spieden"
+  ],
+  "parent_complex_id": null,
+  "kind": "complex",
+  "marine_area": "7",
+  "marine_area_source": "WDFW Marine_Areas/MapServer/3 point-in-polygon (full-resolution geometry), 2026-12-23",
+  "border_alert": null,
+  "country": "US",
+  "us_canada_line_nm": 3.47,
+  "jurisdiction": "US",
+  "lat": 48.63611,
+  "lon": -123.16168,
+  "coord_source": {
+    "method": "noaa_enc_feature",
+    "detail": "'Center Reef' sea-area feature, NOAA ENC US4WA1KH / US5WA1II (chart 18433).",
+    "uncertainty_nm": 0.1
+  },
+  "footprint": {
+    "type": "MultiPolygon",
+    "coordinates": [
+      [
+        [
+          [
+            -123.161581,
+            48.637865
+          ],
+          [
+            -123.162367,
+            48.63755
+          ],
+          [
+            -123.162864,
+            48.636493
+          ],
+          [
+            -123.163161,
+            48.636399
+          ],
+          [
+            -123.163666,
+            48.636468
+          ],
+          [
+            -123.162955,
+            48.636219
+          ],
+          [
+            -123.162683,
+            48.634816
+          ],
+          [
+            -123.162032,
+            48.634242
+          ],
+          [
+            -123.161708,
+            48.634243
+          ],
+          [
+            -123.160624,
+            48.634676
+          ],
+          [
+            -123.160192,
+            48.635036
+          ],
+          [
+            -123.159976,
+            48.635539
+          ],
+          [
+            -123.160305,
+            48.636473
+          ],
+          [
+            -123.160833,
+            48.637109
+          ],
+          [
+            -123.160851,
+            48.63748
+          ],
+          [
+            -123.161581,
+            48.637865
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            -123.155089,
+            48.636176
+          ],
+          [
+            -123.15487,
+            48.635979
+          ],
+          [
+            -123.154379,
+            48.635873
+          ],
+          [
+            -123.154192,
+            48.635547
+          ],
+          [
+            -123.152808,
+            48.635766
+          ],
+          [
+            -123.152374,
+            48.636071
+          ],
+          [
+            -123.152487,
+            48.6367
+          ],
+          [
+            -123.152838,
+            48.636916
+          ],
+          [
+            -123.154112,
+            48.636769
+          ],
+          [
+            -123.154517,
+            48.636352
+          ],
+          [
+            -123.155089,
+            48.636176
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            -123.162269,
+            48.639531
+          ],
+          [
+            -123.162044,
+            48.638703
+          ],
+          [
+            -123.161531,
+            48.638173
+          ],
+          [
+            -123.161091,
+            48.638344
+          ],
+          [
+            -123.160202,
+            48.638203
+          ],
+          [
+            -123.159987,
+            48.639064
+          ],
+          [
+            -123.16039,
+            48.639232
+          ],
+          [
+            -123.160512,
+            48.639496
+          ],
+          [
+            -123.160098,
+            48.639858
+          ],
+          [
+            -123.160207,
+            48.640359
+          ],
+          [
+            -123.161724,
+            48.640213
+          ],
+          [
+            -123.161907,
+            48.639743
+          ],
+          [
+            -123.162269,
+            48.639531
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            -123.158902,
+            48.641008
+          ],
+          [
+            -123.15879,
+            48.639932
+          ],
+          [
+            -123.158355,
+            48.6395
+          ],
+          [
+            -123.15705,
+            48.638711
+          ],
+          [
+            -123.155939,
+            48.638567
+          ],
+          [
+            -123.155221,
+            48.638682
+          ],
+          [
+            -123.154555,
+            48.638571
+          ],
+          [
+            -123.154224,
+            48.639023
+          ],
+          [
+            -123.153751,
+            48.639154
+          ],
+          [
+            -123.153384,
+            48.639024
+          ],
+          [
+            -123.152597,
+            48.638357
+          ],
+          [
+            -123.152179,
+            48.638286
+          ],
+          [
+            -123.153015,
+            48.63949
+          ],
+          [
+            -123.154233,
+            48.640586
+          ],
+          [
+            -123.154645,
+            48.640328
+          ],
+          [
+            -123.155318,
+            48.640175
+          ],
+          [
+            -123.155887,
+            48.640348
+          ],
+          [
+            -123.156299,
+            48.640796
+          ],
+          [
+            -123.157076,
+            48.640806
+          ],
+          [
+            -123.157928,
+            48.641082
+          ],
+          [
+            -123.158902,
+            48.641008
+          ]
+        ]
+      ]
+    ]
+  },
+  "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW, SalishTides build): water 30-80 ft, in the area the sources describe: the slopes within 0.4 nm of the charted Center Reef; cut to water with the NOAA ENC shoreline. BlueTopo depths inside: about 10-83 ft (5th-95th percentile).",
+  "approx_radius_nm": 0.4,
+  "structure_type": "reef",
+  "summary": "A reef that bares, 0.7 mile south of Spieden Bluff near Roche Harbor; a named San Juan lingcod spot.",
+  "summary_src": [
+    1,
+    2
+  ],
+  "prime_depth_band_ft_mllw": [
+    30,
+    80
+  ],
+  "depth_source": "Band from the guide's usual lingcod zone (30-80 ft). Checked on NOAA ENC: 82 NOAA ENC soundings in the ground area: 7-402 ft (median 252 ft, middle half 96-306 ft, MLLW); the reef itself bares.",
+  "bottom_composition": "rock",
+  "bottom_source": "NOAA ENC SBDARE (rock x8, sand/mud)",
+  "flood_plan": null,
+  "ebb_plan": null,
+  "slack_plan": {
+    "text": "Best bottomfishing in the San Juans is around slack tide.",
+    "src": [
+      3
+    ]
+  },
+  "prime_tide_phase": "slack",
+  "combo_hop_spot_ids": [],
+  "species_calendar": [
+    {
+      "species": "lingcod",
+      "months": [
+        5,
+        6
+      ],
+      "run": null,
+      "note": "Spring and early-summer fishery; the 2021 season opened May 1. WDFW sets dates every year.",
+      "src": [
+        4,
+        3
+      ]
+    }
+  ],
+  "rigs": [
+    "lingcod-jig-swimbait"
+  ],
+  "rig_notes": {
+    "text": "Lead-head jig with a swimbait or grub: 3-4 oz in shallow water or at slack, up to 8 oz in strong tide or deep water. Assist hooks snag less.",
+    "src": [
+      4
+    ]
+  },
+  "rules_note": {
+    "text": "Lingcod in Puget Sound and the eastern Strait must be fished shallower than 120 ft (Marine Area 5 has a halibut-day exception), with a slot limit and a descending device on board for rockfish. Rockfish are closed in Areas 6-13. Seasons and limits change, so check current rules.",
+    "src": [
+      4,
+      1,
+      5
+    ]
+  },
+  "rules_links": [
+    {
+      "label": "WDFW sport fishing rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations"
+    },
+    {
+      "label": "WDFW emergency rule changes",
+      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"
+    },
+    {
+      "label": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut"
+    }
+  ],
+  "vessel_class": "small_boat",
+  "tips": [
+    {
+      "text": "Live greenling is the guide's bait; a small curly-tail or squid chunk fills the gap.",
+      "src": [
+        1
+      ]
+    }
+  ],
+  "chop_trigger": {
+    "text": "Coast Pilot: heavy tide rips and eddies form off Limestone Point and Green Point on Spieden Island.",
+    "src": [
+      2
+    ]
+  },
+  "verification_status": "cited_local_guide",
+  "verification_notes": "Reef from NOAA ENC; Area 7 by WDFW polygon. About 3.47 nm from the US/Canada line in Haro Strait. Current station: far from any station: nearest NOAA current station in data/current_stations.csv is 24.2 nm (44.8 km) away, so its slack times are only a rough guide here.",
+  "nearest_current_station": {
+    "id": "PUG1635",
+    "name": "New Dungeness Light, 2.8 mi. NNW of",
+    "distance_nm": 24.2,
+    "note": "far from any station: nearest NOAA current station in data/current_stations.csv is 24.2 nm (44.8 km) away, so its slack times are only a rough guide here."
+  },
+  "nearest_launches": [
+    {
+      "name": "Roche Harbor Resort",
+      "nm": 1.8,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "San Juan County Park",
+      "nm": 5.7,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    },
+    {
+      "name": "Jackson Beach County Park",
+      "nm": 9.2,
+      "note": "straight-line distance, not a boat route; not in data/places.csv (that file only covers Marine Areas 9-13), coordinate from WA Ecology Coastal Atlas"
+    }
+  ],
+  "extra_launches": [
+    {
+      "name": "Roche Harbor Resort",
+      "lat": 48.607123,
+      "lon": -123.154478,
+      "note": "Official launch-site point; 1.8 nm straight line from this spot.",
+      "src": [
+        6
+      ]
+    },
+    {
+      "name": "San Juan County Park",
+      "lat": 48.541719,
+      "lon": -123.159622,
+      "note": "Official launch-site point; 5.7 nm straight line from this spot.",
+      "src": [
+        6
+      ]
+    },
+    {
+      "name": "Jackson Beach County Park",
+      "lat": 48.520366,
+      "lon": -123.010074,
+      "note": "Official launch-site point; 9.2 nm straight line from this spot.",
+      "src": [
+        6
+      ]
+    }
+  ],
+  "hazards": [
+    {
+      "text": "The reef bares and is marked off its south side by a buoy; Sentinel Rock and Island lie closer inshore.",
+      "src": [
+        2
+      ]
+    }
+  ],
+  "planning_only": "Planning only, not navigation.",
+  "sources": [
+    {
+      "n": 1,
+      "title": "Lingcod Fishing in Puget Sound (Riptidefish, Andrew Moravec, 2018; regs section 2025)",
+      "url": "https://riptidefish.com/puget-sound-lingcod-fishing/",
+      "kind": "guide",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 2,
+      "title": "U.S. Coast Pilot 10, Chapter 7: Strait of Juan de Fuca, San Juans (20 Dec 2026 edition)",
+      "url": "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp10/CPB10_C07_WEB.pdf",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "WDFW Marine Area 7 - San Juan Islands",
+      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10007/",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Puget Sound Lingcod, by Jason Brooks (Northwest Fishing Reports, Apr 2021)",
+      "url": "https://northwestfishingreports.com/Articles/Details/1044",
+      "kind": "magazine",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "WDFW halibut seasons and rules",
+      "url": "https://wdfw.wa.gov/fishing/regulations/halibut",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    },
+    {
+      "n": 6,
+      "title": "WA Ecology Coastal Atlas: Public Beach Access Points 2026 (boat launch sites)",
+      "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004",
+      "kind": "agency",
+      "as_of": "2026-12-23"
+    }
+  ],
+  "as_of": "2026-12-23",
+  "footprint_method": "bathymetry",
+  "footprint_area_km2": 0.19,
+  "footprint_depth_ft": [
+    10,
+    83
+  ]
+}

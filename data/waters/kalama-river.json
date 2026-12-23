@@ -1,0 +1,227 @@
+{
+ "id": "kalama-river",
+ "name": "Kalama River",
+ "type": "river",
+ "region": "Lower Columbia",
+ "enters": "Columbia River at Kalama",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chinook",
+  "steelhead",
+  "coho"
+ ],
+ "runs": [
+  {
+   "id": "kalama-river-spring-chinook",
+   "species": "chinook",
+   "name": "Spring kings",
+   "months": [
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Spring kings enter March through July; the run peaks late April through May and fades in June.",
+   "sources": [
+    {
+     "title": "Lower Columbia Fish Recovery Board subbasin plan: Kalama (Vol. II Ch. 10)",
+     "url": "https://www.nwcouncil.org/sites/default/files/Vol._II_Ch._10_Kalama.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Kalama River",
+     "url": "https://www.bestfishinginamerica.com/washington-kalama-river-fishing.html",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "kalama-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead",
+   "months": [
+    {
+     "m": 5,
+     "s": 1
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Summer steelhead migrate early June through October, with solid fishing in July and August.",
+   "sources": [
+    {
+     "title": "Lower Columbia Fish Recovery Board subbasin plan: Kalama (Vol. II Ch. 10)",
+     "url": "https://www.nwcouncil.org/sites/default/files/Vol._II_Ch._10_Kalama.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Kalama River",
+     "url": "https://www.bestfishinginamerica.com/washington-kalama-river-fishing.html",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "kalama-river-fall-chinook",
+   "species": "chinook",
+   "name": "Fall kings",
+   "months": [
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Fall kings move up the Columbia mid-August to mid-September; peak entry into the Kalama is late August to early September.",
+   "sources": [
+    {
+     "title": "Lower Columbia Fish Recovery Board subbasin plan: Kalama (Vol. II Ch. 10)",
+     "url": "https://www.nwcouncil.org/sites/default/files/Vol._II_Ch._10_Kalama.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "kalama-river-coho",
+   "species": "coho",
+   "name": "Coho",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Coho enter from early September through February. Early fish mostly mid-August–September, late fish late September–November. Best fishing usually around mid-October.",
+   "sources": [
+    {
+     "title": "Lower Columbia Fish Recovery Board subbasin plan: Kalama (Vol. II Ch. 10)",
+     "url": "https://www.nwcouncil.org/sites/default/files/Vol._II_Ch._10_Kalama.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Kalama River",
+     "url": "https://www.bestfishinginamerica.com/washington-kalama-river-fishing.html",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "kalama-river-winter-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead",
+   "months": [
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Winter steelhead migrate November through April; the big fish come in January and February.",
+   "sources": [
+    {
+     "title": "Lower Columbia Fish Recovery Board subbasin plan: Kalama (Vol. II Ch. 10)",
+     "url": "https://www.nwcouncil.org/sites/default/files/Vol._II_Ch._10_Kalama.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Best Fishing in America: Kalama River",
+     "url": "https://www.bestfishinginamerica.com/washington-kalama-river-fishing.html",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}
