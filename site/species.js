@@ -265,9 +265,18 @@
   function fold(title, inner, count, open) {
     return inner ? '<details class="sp-sec sp-fold"' + (open ? " open" : "") + '><summary><h5>' + esc(title) + "</h5>" + (count ? "<span>" + count + "</span>" : "") + "</summary>" + inner + "</details>" : "";
   }
-  function whereTile(w, here) {
-    return '<li class="sp-tile' + (here ? " here" : "") + '"><b>' + esc(w.place) +
-      (here ? '<span class="sp-badge here">THIS SPOT</span>' : "") + (w.marine_area ? '<span class="sp-badge">MA ' + esc(w.marine_area) + "</span>" : "") + "</b>" +
+  function whereTile(w, here, spId) {
+    var T = window.SalishTap;
+    var placeEl = T && T.placeTagHTML
+      ? T.placeTagHTML(w.place, { marine_area: w.marine_area, context: "species", spId: spId })
+      : "<b>" + esc(w.place) + "</b>";
+    var maEl = w.marine_area
+      ? (T && T.resolvePlace && T.resolvePlace("Marine Area " + w.marine_area)
+        ? ' <button type="button" class="tap-tag" data-tap-place="Marine Area ' + esc(w.marine_area) + '" data-tap-ctx="species" data-tap-spid="' + esc(spId || "") + '" aria-label="Show Marine Area ' + esc(w.marine_area) + ' on the map"><span>MA ' + esc(w.marine_area) + "</span></button>"
+        : '<span class="sp-badge">MA ' + esc(w.marine_area) + "</span>")
+      : "";
+    return '<li class="sp-tile' + (here ? " here" : "") + '"><div class="rs-where" style="margin-bottom:6px">' + placeEl +
+      (here ? '<span class="sp-badge here">THIS SPOT</span>' : "") + maEl + "</div>" +
       esc(w.text) + cite(w) + "</li>";
   }
   function simpleList(items) {
@@ -332,7 +341,7 @@
     if (g.also_called && g.also_called.length) h += '<p class="sp-aka">Also called ' + esc(g.also_called.join(", ")) + "</p>";
     var here = [], away = [];
     (g.where || []).forEach(function (w) { (matches(w.place, spot) ? here : away).push(w); });
-    if (here.length) h += section("At this spot", '<ul class="sp-list">' + here.map(function (w) { return whereTile(w, true); }).join("") + "</ul>");
+    if (here.length) h += section("At this spot", '<ul class="sp-list">' + here.map(function (w) { return whereTile(w, true, tab.id); }).join("") + "</ul>");
     if (g.depth && g.depth.length) {
       h += section("Depth", depthChart(g.depth, tab.color, width) +
         '<ul class="sp-list" style="margin-top:8px">' + g.depth.filter(function (d) { return d.text; }).map(function (d) {
@@ -350,9 +359,14 @@
       }).join("") + "</ul>");
     }
     if (g.gear && g.gear.length) {
-      h += fold("Gear", '<ul class="sp-list">' + g.gear.map(function (it) { return "<li><b>" + esc(it.item) + ":</b> " + esc(it.text) + cite(it) + "</li>"; }).join("") + "</ul>", g.gear.length);
+      var T = window.SalishTap;
+      h += fold("Gear", '<ul class="sp-list">' + g.gear.map(function (it) {
+        var matchedRig = T && T.matchRigByText ? T.matchRigByText(it.item + " " + it.text) : null;
+        return "<li><b>" + esc(it.item) + ":</b> " + esc(it.text) + cite(it) +
+          (matchedRig ? ' <button type="button" class="tap-link" data-tap-rig="' + esc(matchedRig.id) + '" aria-label="Open ' + esc(matchedRig.name) + ' drawing">' + esc(matchedRig.name) + " ↗</button>" : "") + "</li>";
+      }).join("") + "</ul>", g.gear.length);
     }
-    if (away.length) h += fold(here.length ? "Other spots" : "Where", '<ul class="sp-list">' + away.map(function (w) { return whereTile(w, false); }).join("") + "</ul>", away.length, !spot);
+    if (away.length) h += fold(here.length ? "Other spots" : "Where", '<ul class="sp-list">' + away.map(function (w) { return whereTile(w, false, tab.id); }).join("") + "</ul>", away.length, !spot);
     h += section("Tide and current", simpleList(g.tide_current));
     h += fold("How to tell it apart", simpleList(g.id_tips), (g.id_tips || []).length);
     h += fold("Pro tips", simpleList(g.pro_tips), (g.pro_tips || []).length);

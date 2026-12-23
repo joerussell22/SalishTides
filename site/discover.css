@@ -40,8 +40,8 @@ body.st-nowind .mk.wind{display:none!important}
 .ds-lede{margin:var(--s2) 0 var(--s3);color:var(--muted);font-size:13px}
 .ds-h{margin:var(--s4) 0 var(--s2);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .ds-chips{display:flex;flex-wrap:wrap;gap:var(--s2)}
-.ds-chip{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:var(--text);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
-.ds-chip:hover{border-color:var(--teal)}
+.ds-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(34,211,238,.32);background:rgba(255,255,255,.05);color:var(--text);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.ds-chip:hover,.ds-chip:focus-visible{border-color:#22D3EE;background:rgba(34,211,238,.12);outline:none}
 .ds-list{list-style:none;margin:0;padding:0;border-radius:var(--r2);background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);overflow:hidden}
 .ds-list li+li{border-top:1px solid rgba(255,255,255,.06)}
 .ds-item{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:56px;padding:var(--s2) var(--s3);border:0;background:transparent;color:var(--text);text-align:left;font:inherit;cursor:pointer}
