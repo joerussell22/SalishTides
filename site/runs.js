@@ -143,25 +143,52 @@
   function monthStrip(run) {
     return '<div class="rs-strip" style="--c:' + COLOR[run.species] + '">' + MON.map(function (m, i) {
       var s = strengthIn(run, i + 1);
-      return '<span class="s' + s + '"><i></i>' + m.charAt(0) + "</span>";
+      if (s > 0) {
+        return '<button type="button" class="tap-mon s' + s + '" data-tap-month="' + (i + 1) + '" aria-label="Set day to ' + MONTH_NAMES[i] + ' 15"><i></i>' + m.charAt(0) + "</button>";
+      }
+      return '<span class="s0"><i></i>' + m.charAt(0) + "</span>";
     }).join("") + "</div>";
+  }
+  var activeRunId = null;
+  function renderWhereTags(r) {
+    var T = window.SalishTap;
+    if (!T || !T.placeTagHTML) {
+      return r.where.map(function (w) { return "<span>" + esc(w) + "</span>"; }).join("");
+    }
+    return r.where.map(function (w) {
+      return T.placeTagHTML(w, { context: "run", runId: r.id });
+    }).join("");
+  }
+  function rulesUrlForRun(r) {
+    var T = window.SalishTap;
+    if (T && T.wdfwRuleUrl && Array.isArray(r.units) && r.units.length === 1) {
+      return T.wdfwRuleUrl(r.units[0]);
+    }
+    return data.rules_url;
   }
   function openRun(id) {
     var r = data && data.runs.filter(function (x) { return x.id === id; })[0];
     if (!r) return;
+    if (!panel || panel.hidden) open();
+    activeRunId = id;
     var sp = SPECIES.filter(function (s) { return s.id === r.species; })[0];
     var steps = r.path.split(/\s*→\s*/);
     var sheet = panel.querySelector(".rc-sheet");
+    var T = window.SalishTap;
+    var spHTML = T && T.speciesChipHTML
+      ? T.speciesChipHTML(r.species, sp.name, r.odd_years_only ? " · odd years only" : "")
+      : '<span class="rs-sp"><i></i>' + esc(sp.name) + (r.odd_years_only ? " · odd years only" : "") + "</span>";
+    var rUrl = rulesUrlForRun(r);
     sheet.style.setProperty("--c", sp.color);
     sheet.innerHTML = '<div class="grip" aria-hidden="true"></div>' +
       '<button class="rc-x rs-close" aria-label="Close run details">×</button>' +
-      '<span class="rs-sp"><i></i>' + esc(sp.name) + (r.odd_years_only ? " · odd years only" : "") + "</span>" +
+      spHTML +
       '<h3 id="rsTitle">' + esc(r.name) + "</h3>" +
       '<p class="rs-text">' + esc(r.text) + "</p>" + monthStrip(r) +
       '<p class="rs-k">' + (steps.length > 1 ? "The route" : "How it moves") + "</p>" +
       (steps.length > 1 ? '<ol class="rs-path">' + steps.map(function (s, i) { return '<li style="--i:' + i + '">' + esc(s) + "</li>"; }).join("") + "</ol>" : '<p class="rs-move">' + esc(r.path) + "</p>") +
-      '<p class="rs-k">Where</p><div class="rs-where">' + r.where.map(function (w) { return "<span>" + esc(w) + "</span>"; }).join("") + "</div>" +
-      '<p class="rs-warn">' + esc(data.note) + ' <a href="' + esc(data.rules_url) + '" target="_blank" rel="noopener">WDFW rules</a></p>' +
+      '<p class="rs-k">Where</p><div class="rs-where">' + renderWhereTags(r) + "</div>" +
+      '<p class="rs-warn">' + esc(data.note) + ' <a href="' + esc(rUrl) + '" target="_blank" rel="noopener">WDFW rules ↗</a></p>' +
       '<p class="rs-k">Sources</p><ul class="rs-src">' + r.sources.map(function (s) {
         return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + "</a><span>" + esc(s.kind === "forum" ? "angler consensus" : s.kind) + "</span></li>";
       }).join("") + "</ul>";
@@ -170,9 +197,18 @@
     requestAnimationFrame(function () { sheet.classList.add("open"); panel.classList.add("sheeted"); });
     sheet.querySelector(".rs-close").focus({ preventScroll: true });
   }
+  window.addEventListener("salish:tap-ready", function () {
+    if (panel && !panel.hidden && activeRunId) {
+      var sheet = panel.querySelector(".rc-sheet");
+      var wEl = sheet && !sheet.hidden && sheet.querySelector(".rs-where");
+      var r = data && data.runs.filter(function (x) { return x.id === activeRunId; })[0];
+      if (wEl && r) wEl.innerHTML = renderWhereTags(r);
+    }
+  });
   function closeRun() {
     var sheet = panel.querySelector(".rc-sheet");
     if (sheet.hidden) return false;
+    activeRunId = null;
     sheet.classList.remove("open"); panel.classList.remove("sheeted");
     setTimeout(function () { if (!sheet.classList.contains("open")) sheet.hidden = true; }, 320);
     return true;

@@ -24,6 +24,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UNITS_PATH = os.path.join(ROOT, "data", "units", "units.json")
+SITE_UNITS_PATH = os.path.join(ROOT, "site", "data", "units.json")
 GEOJSON_PATH = os.path.join(ROOT, "site", "data", "marine_areas.geojson")
 MA_CSV_PATH = os.path.join(ROOT, "data", "marine_areas.csv")
 PLACES_CSV_PATH = os.path.join(ROOT, "data", "places.csv")
@@ -334,6 +335,15 @@ def check_units():
     return problems, len(units)
 
 
+def publish_site_units():
+    with open(UNITS_PATH, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    os.makedirs(os.path.dirname(SITE_UNITS_PATH), exist_ok=True)
+    with open(SITE_UNITS_PATH + ".tmp", "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(doc, fh, ensure_ascii=False, separators=(",", ":"))
+    os.replace(SITE_UNITS_PATH + ".tmp", SITE_UNITS_PATH)
+
+
 def main():
     problems, count = check_units()
     if problems:
@@ -341,6 +351,17 @@ def main():
         for p in problems:
             print("  -", p)
         return 1
+    if "--publish" in sys.argv:
+        publish_site_units()
+    elif os.path.exists(SITE_UNITS_PATH):
+        with open(UNITS_PATH, encoding="utf-8") as fh:
+            src_doc = json.load(fh)
+        with open(SITE_UNITS_PATH, encoding="utf-8") as fh:
+            site_doc = json.load(fh)
+        if src_doc != site_doc:
+            print("check_units: FAIL")
+            print("  - site/data/units.json is out of sync with data/units/units.json (run: python3 scripts/check_units.py --publish)")
+            return 1
     print(f"check_units: PASS ({count} units)")
     return 0
 

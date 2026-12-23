@@ -94,27 +94,34 @@
         '<div class="ld-status caution" role="status"><b>CHECK BEFORE YOU GO</b>Launch status is unavailable from this copy, so it is not shown as open.' +
         (age0 ? "<small>Data age: " + esc(age0) + "</small>" : "") + "</div>" +
         '<p class="ld-age">Check WDFW and WA DOH before you leave.</p>' +
-        '<div class="pl-links"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=' + lat.toFixed(6) + "," + lng.toFixed(6) + '" target="_blank" rel="noopener">Directions</a></div>' +
+        '<div class="pl-links"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=' + lat.toFixed(6) + "," + lng.toFixed(6) + '" target="_blank" rel="noopener">Directions ↗</a></div>' +
         '<p class="src">' + esc(k0.noun) + (p.as_of ? ", inventory read " + esc(p.as_of) : "") + ".</p></div>";
     }
     var k = KINDS[p.kind];
     var big = k.noun + (p.ramp_lanes ? " · " + p.ramp_lanes + (p.ramp_lanes === "1" ? " ramp" : " ramps") : "");
-    var sub = [p.marine_area ? "Marine Area " + p.marine_area + (AREA[p.marine_area] ? ", " + AREA[p.marine_area] : "") : "", p.owner || ""].filter(Boolean).join(" · ");
+    var maTag = p.marine_area
+      ? (window.SalishTap && window.SalishTap.placeTagHTML
+        ? window.SalishTap.placeTagHTML("Marine Area " + p.marine_area + (AREA[p.marine_area] ? " (" + AREA[p.marine_area] + ")" : ""), { marine_area: p.marine_area })
+        : esc("Marine Area " + p.marine_area + (AREA[p.marine_area] ? ", " + AREA[p.marine_area] : "")))
+      : "";
+    var subHtml = [maTag, p.owner ? esc(p.owner) : ""].filter(Boolean).join(" · ");
     var facts = (p.kind === "launch" ? fact("lanes", "Ramps", p.ramp_lanes) : fact("owner", "Run by", p.owner)) +
       fact("fee", "Fee", p.fee) + fact("parking", "Parking", p.parking) + fact("restrooms", "Restrooms", p.restrooms) +
       (p.kind === "launch" ? fact("owner", "Run by", p.owner) : "") + fact("ada", "Accessible", p.ada);
     var src = safeURL(p.source_url), info = safeURL(p.info_url);
     var wdfw = /wdfw\.wa\.gov/.test(src);
-    var links = '<a class="go" href="https://www.google.com/maps/dir/?api=1&destination=' + lat.toFixed(6) + "," + lng.toFixed(6) + '" target="_blank" rel="noopener">Directions</a>' +
-      (info ? '<a href="' + esc(info) + '" target="_blank" rel="noopener">More info</a>' : "") +
-      '<a href="' + (wdfw ? WDFW_PAGE : ECY_PAGE) + '" target="_blank" rel="noopener">' + (wdfw ? "WDFW access sites" : "Ecology beach finder") + "</a>";
+    var maRules = p.marine_area && window.SalishTap && window.SalishTap.wdfwRuleUrl ? window.SalishTap.wdfwRuleUrl(p.marine_area) : "";
+    var links = '<a class="go" href="https://www.google.com/maps/dir/?api=1&destination=' + lat.toFixed(6) + "," + lng.toFixed(6) + '" target="_blank" rel="noopener">Directions ↗</a>' +
+      (maRules ? '<a href="' + esc(maRules) + '" target="_blank" rel="noopener">WDFW MA ' + esc(p.marine_area) + " rules ↗</a>" : "") +
+      (info ? '<a href="' + esc(info) + '" target="_blank" rel="noopener">More info ↗</a>' : "") +
+      '<a href="' + (wdfw ? WDFW_PAGE : ECY_PAGE) + '" target="_blank" rel="noopener">' + (wdfw ? "WDFW access sites ↗" : "Ecology beach finder ↗") + "</a>";
     // Safety floor: never say a beach is open or safe for harvest from this inventory copy.
     var beachSafe = p.kind === "beach"
       ? '<p class="ld-age" role="status">Harvest status is not shown from this copy' + (p.as_of ? " (read " + esc(p.as_of) + ")" : "") +
         ". Check WDFW and WA DOH before you leave.</p>"
       : "";
     return hero(lat, lng, p.kind, p.name) +
-      '<div class="body"><div class="big">' + esc(big) + "</div>" + (sub ? '<div class="sub">' + esc(sub) + "</div>" : "") +
+      '<div class="body"><div class="big">' + esc(big) + "</div>" + (subHtml ? '<div class="sub">' + subHtml + "</div>" : "") +
       beachSafe +
       '<div class="pl-facts">' + facts + "</div>" + '<div class="pl-links">' + links + "</div>" +
       '<p class="src">' + (wdfw ? "WDFW Water Access Sites" : "Washington State Department of Ecology, Coastal Atlas public access inventory") +
@@ -204,7 +211,11 @@
     var lanes = d.lanes != null ? String(d.lanes) : p.ramp_lanes || "";
     var big = d.hand_carry_only ? "Hand-carry launch" : "Boat launch" + (lanes ? " · " + lanes + (lanes === "1" ? " lane" : " lanes") : "");
     var area = d.marine_area || p.marine_area;
-    var sub = area ? "Marine Area " + area + (AREA[area] ? ", " + AREA[area] : "") : ""; // operator is in the facts list
+    var subHtml = area
+      ? (window.SalishTap && window.SalishTap.placeTagHTML
+        ? window.SalishTap.placeTagHTML("Marine Area " + area + (AREA[area] ? " (" + AREA[area] + ")" : ""), { marine_area: area })
+        : esc("Marine Area " + area + (AREA[area] ? ", " + AREA[area] : "")))
+      : ""; // operator is in the facts list
     var h = "";
     var stale = DETAILS_META.stale || DETAILS_META.missing;
     var age = dataAgeText(d.as_of || DETAILS_META.generated_utc);
@@ -242,14 +253,16 @@
         "<figcaption>" + (ph.caption_note ? esc(ph.caption_note) + ". " : "") + "Photo: " + esc(ph.author) + ", " + link(ph.page_url, ph.license) + "</figcaption></figure>";
     }
     var off = safeURL(d.official_url);
-    h += '<div class="pl-links"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=' + lat.toFixed(6) + "," + lng.toFixed(6) + '" target="_blank" rel="noopener">Directions</a>' +
-      (off ? '<a href="' + esc(off) + '" target="_blank" rel="noopener">Official page</a>' : "") + "</div>";
+    var maRulesL = area && window.SalishTap && window.SalishTap.wdfwRuleUrl ? window.SalishTap.wdfwRuleUrl(area) : "";
+    h += '<div class="pl-links"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=' + lat.toFixed(6) + "," + lng.toFixed(6) + '" target="_blank" rel="noopener">Directions ↗</a>' +
+      (maRulesL ? '<a href="' + esc(maRulesL) + '" target="_blank" rel="noopener">WDFW MA ' + esc(area) + " rules ↗</a>" : "") +
+      (off ? '<a href="' + esc(off) + '" target="_blank" rel="noopener">Official page ↗</a>' : "") + "</div>";
     if (d.sources && d.sources.length) {
       h += '<details class="ld-src"><summary>Sources (' + d.sources.length + ")</summary><ul>" + d.sources.map(function (s) {
         return "<li>" + link(s.url, s.title) + (s.as_of ? ", read " + esc(s.as_of) : "") + "</li>";
       }).join("") + "</ul></details>";
     }
-    return hero(lat, lng, "launch", p.name) + '<div class="body"><div class="big">' + esc(big) + "</div>" + (sub ? '<div class="sub">' + esc(sub) + "</div>" : "") + h +
+    return hero(lat, lng, "launch", p.name) + '<div class="body"><div class="big">' + esc(big) + "</div>" + (subHtml ? '<div class="sub">' + subHtml + "</div>" : "") + h +
       '<p class="src">Researched from the sources listed; check posted rules and conditions on site. Picture above: USGS imagery.</p></div>';
   }
 

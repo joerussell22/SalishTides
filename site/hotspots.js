@@ -164,15 +164,18 @@
     });
   }
   function statusHTML(h) {
-    var s = status(h), season = inSeason(h);
+    var s = status(h), season = inSeason(h), st = val(h, "nearest_current_station");
     if (season === false) {
       var mn = MONTH_NAMES[(window.SalishTime ? window.SalishTime.pt(NOW()).m : new Date().getMonth() + 1) - 1];
       if (s.cls === "in") s.text = s.text.replace("In phase now", "Tide fits");
       s.cls = "off";
       s.text += " · nothing on this hole's calendar for " + mn;
     }
+    var stBtn = st && st.id && st.name
+      ? ' · <button type="button" class="tap-link" data-tap-station="' + esc(st.id) + '" aria-label="Open ' + esc(st.name) + ' station card">' + esc(st.name) + " station ↗</button>"
+      : "";
     return '<div class="hs-status ' + s.cls + '" role="status"><span class="hs-dot" aria-hidden="true"></span><span>' + esc(s.text) + (viewing() ? " (viewed time)" : "") + "</span></div>" +
-      (s.why ? '<p class="hs-why">' + s.why + "</p>" : "");
+      (s.why || stBtn ? '<p class="hs-why">' + (s.why || "") + stBtn + "</p>" : "");
   }
 
   // ---------- card ----------
@@ -205,21 +208,31 @@
   }
   function band(h) { var b = val(h, "prime_depth_band_ft_mllw"); return b && b.length === 2 ? b : null; }
   function bandText(b) { return b ? b[0] + "–" + b[1] + " ft" : ""; }
-  function maName(h) { var m = val(h, "marine_area"); return m ? "Marine Area " + m : ""; }
+  function maName(h) {
+    var m = val(h, "marine_area");
+    if (!m) return "";
+    var T = window.SalishTap;
+    if (T && T.placeTagHTML) return T.placeTagHTML("Marine Area " + m, { marine_area: m });
+    return esc("Marine Area " + m);
+  }
   function refs(list, srcs) {
     if (!list || !list.length) return "";
-    return '<span class="hs-n">[' + list.map(function (n) { return esc(n); }).join(", ") + "]</span>";
+    return ' <span class="hs-n">' + list.map(function (n) {
+      return '<button type="button" class="tap-link" data-tap-src="' + esc(n) + '" aria-label="Jump to source ' + esc(n) + '">[' + esc(n) + "]</button>";
+    }).join(" ") + "</span>";
   }
   function card(h) {
     var p = top(h), b = band(h), alert = h.border_alert || (h.__parent ? null : p.border_alert);
-    var sub = [maName(h), STRUCT[val(h, "structure_type")] || "", b ? bandText(b) + " MLLW" : ""].filter(Boolean).join(" · ");
+    var maHtml = maName(h);
+    var subRest = [STRUCT[val(h, "structure_type")] || "", b ? bandText(b) + " MLLW" : ""].filter(Boolean).join(" · ");
+    var subHtml = [maHtml, subRest ? esc(subRest) : ""].filter(Boolean).join(" · ");
     var sum = h.summary || (h.__parent ? "" : p.summary);
     var ah = areaHero(h);
     return '<div class="hero"><div class="img" style="background-image:url(\'' + (ah ? ah.url : heroURL(h.lat, h.lon)) + '\')">' + (ah ? ah.svg : "") + '</div><div class="shade"></div>' +
       '<button class="x" aria-label="Close">×</button>' + (ah ? "" : '<span class="pin hs-pin" aria-hidden="true"></span>') +
       '<div class="title"><span class="chip hs">' + (h.__parent ? "SUB-HOLE" : "HOLE") + "</span><h3>" + esc(h.name) + "</h3></div></div>" +
       '<div class="body">' +
-      '<div class="sub">' + esc(sub) + (h.__parent ? " · part of " + esc(p.name) : "") + "</div>" +
+      '<div class="sub">' + subHtml + (h.__parent ? " · part of " + esc(p.name) : "") + "</div>" +
       '<div class="hs-live">' + statusHTML(h) + "</div>" +
       (sum ? '<p class="hs-sum">' + esc(sum) + "</p>" : "") +
       (alert ? '<div class="hs-alert"><b>Area line</b>' + esc(alert.text) + "</div>" : "") +
@@ -241,13 +254,15 @@
     var m = window.SalishTime ? window.SalishTime.pt(NOW()).m : new Date().getMonth() + 1;
     var head = '<tr><th class="hs-spn"></th>' + MONTHS.map(function (x, i) { return '<th title="' + MONTH_NAMES[i] + '">' + x + "</th>"; }).join("") + "</tr>";
     var rows = list.map(function (c) {
-      return '<tr><th class="hs-spn">' + esc(SPECIES[c.species] || c.species) + "</th>" + MONTHS.map(function (x, i) {
+      var spLabel = SPECIES[c.species] || c.species;
+      return '<tr><th class="hs-spn"><button type="button" class="tap-link" data-tap-species="' + esc(c.species) + '" aria-label="Open ' + esc(spLabel) + ' Fish guide">' + esc(spLabel) + "</button></th>" + MONTHS.map(function (x, i) {
         var on = c.months.indexOf(i + 1) >= 0;
         return '<td class="' + (on ? "on" : "") + (i + 1 === m ? " now" : "") + '"><i title="' + MONTH_NAMES[i] + (on ? ": yes" : "") + '"></i></td>';
       }).join("") + "</tr>";
     }).join("");
     var notes = list.map(function (c) {
-      return "<li><b>" + esc(SPECIES[c.species] || c.species) + ":</b> " + esc(c.note || "") + refs(c.src) +
+      var spLabel = SPECIES[c.species] || c.species;
+      return '<li><button type="button" class="tap-link" data-tap-species="' + esc(c.species) + '" aria-label="Open ' + esc(spLabel) + ' Fish guide">' + esc(spLabel) + ":</button> " + esc(c.note || "") + refs(c.src) +
         (c.run && window.SalishRuns ? ' <button type="button" class="hs-run" data-run="' + esc(c.run) + '" style="background:none;border:0;color:var(--teal);font:inherit;cursor:pointer;padding:0">Run calendar</button>' : "") + "</li>";
     }).join("");
     return '<table class="hs-cal" aria-label="Months by species">' + head + rows + "</table><ul>" + notes + "</ul>";
@@ -294,11 +309,16 @@
     if (h.__parent) out += '<div class="hs-chips" style="margin-top:12px"><button type="button" class="hs-go" data-id="' + esc(p.spot_id) + '">Whole complex: ' + esc(p.name) + "</button></div>";
 
     var L = p.nearest_launches || [], X = p.extra_launches || [];
+    var dirLink = function (l) {
+      if (typeof l.lat !== "number" || typeof l.lon !== "number") return "";
+      var u = "https://www.google.com/maps/dir/?api=1&destination=" + l.lat.toFixed(6) + "," + l.lon.toFixed(6);
+      return '<a class="tap-dir" href="' + esc(u) + '" target="_blank" rel="noopener" aria-label="Directions to ' + esc(l.name) + '">Directions ↗</a>';
+    };
     if (L.length || X.length) {
       out += "<h4>Launches</h4><ul>" + X.map(function (l) {
-        return "<li><b>" + esc(l.name) + "</b>" + (l.nm != null ? " · " + l.nm.toFixed(1) + " nm " + compass8(p.lat, p.lon, l.lat, l.lon) : "") + (l.note ? ". " + esc(l.note) : "") + refs(l.src) + "</li>";
+        return "<li><b>" + esc(l.name) + "</b>" + (l.nm != null ? " · " + l.nm.toFixed(1) + " nm " + compass8(p.lat, p.lon, l.lat, l.lon) : "") + (l.note ? ". " + esc(l.note) : "") + dirLink(l) + refs(l.src) + "</li>";
       }).join("") + L.map(function (l) {
-        return "<li><b>" + esc(l.name) + "</b> · " + l.nm.toFixed(1) + " nm " + compass8(p.lat, p.lon, l.lat, l.lon) + (l.marine_area ? " (Area " + esc(l.marine_area) + ")" : "") + (l.notes ? ". " + esc(l.notes) : "") + "</li>";
+        return "<li><b>" + esc(l.name) + "</b> · " + l.nm.toFixed(1) + " nm " + compass8(p.lat, p.lon, l.lat, l.lon) + (l.marine_area ? " (Area " + esc(l.marine_area) + ")" : "") + (l.notes ? ". " + esc(l.notes) : "") + dirLink(l) + "</li>";
       }).join("") + "</ul><p class=\"hs-src\">Straight-line distance, not a boating route. Our launch list covers Marine Areas 9–13 so far.</p>";
     }
     var vc = val(h, "vessel_class");

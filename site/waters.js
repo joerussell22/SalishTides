@@ -181,7 +181,7 @@
       var d = daysAgo(p.date);
       return '<div class="ws-ev' + (d <= 14 ? " fresh" : "") + '"><span class="st-ago' + (d <= 14 ? " fresh" : "") + '">' + esc(agoText(d)) + "</span><b>" + Number(p.count).toLocaleString("en-US") + "</b><small>" + esc(p.species || p.species_type) + " · " + esc(shortDate(p.date)) + "</small></div>";
     }).join("") + "</div>" +
-      '<p class="ws-fine">WDFW fish plants since ' + esc(shortDate(s.since)) + " (preliminary)." + (s.report ? ' <a href="' + esc(s.report) + '" target="_blank" rel="noopener">Stocking report</a>' : "") + "</p></div>";
+      '<p class="ws-fine">WDFW fish plants since ' + esc(shortDate(s.since)) + " (preliminary)." + (s.report ? ' <a href="' + esc(s.report) + '" target="_blank" rel="noopener">Stocking report ↗</a>' : "") + "</p></div>";
   }
 
   // One water's calendar block (used in the sheet, the map card and stocked-lake cards).
@@ -200,7 +200,7 @@
       (oddRuns && n.y % 2 === 0 ? '<p class="rc-oddnote"><b>Pinks skip even years.</b> Next big pink run: ' + (n.y + 1) + ".</p>" : "") +
       (opts.noStock ? "" : stockHTML(w)) +
       '<p class="rs-k">The runs</p><div class="wr-list">' + runsDetail(w, ids) + "</div>" +
-      '<p class="rs-warn">' + esc(w.note) + ' <a href="' + esc(safeURL(w.rules_url) || "https://wdfw.wa.gov/fishing/regulations") + '" target="_blank" rel="noopener">WDFW rules</a></p>' +
+      '<p class="rs-warn">' + esc(w.note) + ' <a href="' + esc(safeURL(w.rules_url) || "https://wdfw.wa.gov/fishing/regulations") + '" target="_blank" rel="noopener">WDFW rules ↗</a></p>' +
       "</div>";
   }
   function openRunIn(root, runId) {
@@ -315,11 +315,16 @@
   }
   function sheetHTML(w) {
     var area = [w.type === "lake" ? "Lake" : "River", w.region].filter(Boolean).join(" · ");
+    var entersHtml = w.enters
+      ? (window.SalishTap && window.SalishTap.placeTagHTML
+        ? '<div class="ws-enters">Enters ' + window.SalishTap.placeTagHTML(w.enters, { context: "water" }) + "</div>"
+        : '<p class="ws-enters">Enters ' + esc(w.enters) + "</p>")
+      : "";
     return '<div class="grip" aria-hidden="true"></div>' +
       '<button type="button" class="rc-x rs-close ws-close" aria-label="Close ' + esc(w.name) + '">×</button>' +
       '<span class="rs-sp ws-type ' + w.type + '"><i></i>' + esc(area) + "</span>" +
       '<h3 id="wsTitle">' + esc(w.name) + "</h3>" +
-      (w.enters ? '<p class="ws-enters">Enters ' + esc(w.enters) + "</p>" : "") +
+      entersHtml +
       (w.lat != null ? '<button type="button" class="ws-map" data-water="' + esc(w.id) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#0F141A"/></svg>Show on map</button>' : "") +
       liveHTML(w) + calendarHTML(w) + coordsNote(w);
   }

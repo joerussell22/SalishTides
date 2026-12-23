@@ -245,6 +245,18 @@
         action: function () { R.open({ id: it.id }); } };
     });
   } });
+  register({ name: "Marine areas", rank: 15, search: function (q) {
+    var T = window.SalishTap, st = T && T._store;
+    if (!st || !st.maFeatures) return [];
+    var list = Object.keys(st.maFeatures).map(function (area) {
+      var p = st.maFeatures[area].properties || {};
+      return { area: area, name: p.name || "", label: "Marine Area " + area + (p.name ? " · " + p.name : "") };
+    });
+    return top(list, q, function (x) { return x.label; }, function (x) { return "ma " + x.area + " marine area " + x.name; }, 8).map(function (x) {
+      return { title: x.label, sub: "WDFW Marine Area · show boundary on map", icon: "dot",
+        action: function () { T.goPlace("Marine Area " + x.area); } };
+    });
+  } });
   register({ name: "My waypoints", rank: 5, search: function (q) {
     return top(wps, q, function (w) { return w.name; }, function () { return "waypoint saved mine"; }, 10).map(function (w) {
       return { title: w.name, sub: "Saved on this device · " + ddm(w.lat, w.lon), icon: "waypoint", action: function () { showWaypoint(w.lat, w.lon, w); } };
@@ -281,7 +293,7 @@
     expanded = {};
     if (q) ui.input.value = q;
     el.querySelector(".ds-back").addEventListener("click", function () { closeSearch(); });
-    ui.input.addEventListener("input", function () { ui.kb = -1; expanded = {}; render(); });
+    ui.input.addEventListener("input", function () { if (!ui) return; ui.kb = -1; expanded = {}; render(); });
     ui.input.addEventListener("keydown", function (e) {
       var items = ui.body.querySelectorAll(".ds-item");
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
