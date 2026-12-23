@@ -532,15 +532,6 @@
    "point": "stream mouth",
    "as_of": "2026-12-23"
   },
-  "washougal-river": {
-   "lat": 45.57873,
-   "lon": -122.40009,
-   "source": "USGS GNIS (The National Map Gazetteer)",
-   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1527838",
-   "matched": "Washougal River, GNIS feature 1527838 (Clark County)",
-   "point": "stream mouth",
-   "as_of": "2026-12-23"
-  },
   "wind-river": {
    "lat": 45.71317,
    "lon": -121.79369,

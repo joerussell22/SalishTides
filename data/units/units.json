@@ -2196,22 +2196,6 @@
       "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
       "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/sprague-lake",
       "as_of": "2026-12-23"
-    },
-    {
-      "id": "water:washougal-river",
-      "jurisdiction": "WA",
-      "kind": "water",
-      "parent": null,
-      "name": "Washougal River",
-      "water_type": "river",
-      "region": "Southwest Washington / Clark County",
-      "enters": "Lower Columbia River",
-      "lat": null,
-      "lon": null,
-      "rules_url": "https://wdfw.wa.gov/fishing/regulations",
-      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
-      "source_url": "https://data.wa.gov/d/9q4e-xhag",
-      "as_of": "2026-12-23"
     }
   ]
 }
