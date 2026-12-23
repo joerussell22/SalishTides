@@ -1,6 +1,6 @@
 // Offline shell: cache the app files; always try the network first for data.
-const SHELL = "st-shell-v7";
-const FILES = ["./", "./index.html", "./app.css", "./app.js", "./depth.js", "./species.js", "./places.js", "./runs.js", "./weather.js", "./manifest.webmanifest", "./icon.svg"];
+const SHELL = "st-shell-v8";
+const FILES = ["./", "./index.html", "./app.css", "./app.js", "./depth.js", "./species.js", "./places.js", "./runs.js", "./weather.js", "./stocking.js", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

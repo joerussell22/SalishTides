@@ -1,0 +1,173 @@
+{
+ "id": "spanaway-lake",
+ "name": "Spanaway Lake",
+ "type": "lake",
+ "region": "South Sound / Pierce County",
+ "enters": null,
+ "lat": null,
+ "lon": null,
+ "species": [
+  "trout",
+  "bass",
+  "perch"
+ ],
+ "runs": [
+  {
+   "id": "spanaway-lake-trout",
+   "species": "trout",
+   "name": "Rainbow trout",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW says Spanaway is open year-round with good harvest of stocked rainbows. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools.",
+   "sources": [
+    {
+     "title": "WDFW: Spanaway Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/spanaway-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "spanaway-lake-bass",
+   "species": "bass",
+   "name": "Largemouth & smallmouth bass",
+   "months": [
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW says bass fishing is good in the spring and summer months. WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW gives no spawn month; we read the peak as May–June.",
+   "sources": [
+    {
+     "title": "WDFW: Spanaway Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/spanaway-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "spanaway-lake-perch",
+   "species": "perch",
+   "name": "Yellow perch",
+   "months": [
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW says perch are good in the spring and summer months.",
+   "sources": [
+    {
+     "title": "WDFW: Spanaway Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/spanaway-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. WDFW says black crappie pick up September–November, and rock bass fishing is some of the best in the area.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

@@ -1,0 +1,265 @@
+{
+ "id": "stillaguamish-river",
+ "name": "Stillaguamish River",
+ "type": "river",
+ "region": "North Puget Sound",
+ "enters": "Port Susan (Marine Area 8-2)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chinook",
+  "pink",
+  "coho",
+  "chum",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "stillaguamish-river-chinook-summer",
+   "species": "chinook",
+   "name": "North Fork summer kings",
+   "months": [
+    {
+     "m": 5,
+     "s": 1
+    },
+    {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "NOAA says North Fork summer kings arrive as early as late May and start spawning in late August; brood fish are seined late July through September. ESA-listed and protected: check WDFW.",
+   "sources": [
+    {
+     "title": "NOAA Fisheries: Draft EA, Stillaguamish hatchery programs",
+     "url": "https://www.fisheries.noaa.gov/s3//dam-migration/draft-ea_stillaguamish-hatcheries.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Perfect Fly: Fly fishing the Stillaguamish River",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-stillaguamish-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "stillaguamish-river-chinook-fall",
+   "species": "chinook",
+   "name": "Fall kings",
+   "months": [
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "NOAA says fall kings spawn mid-September to early November; when they enter the river is uncertain.",
+   "sources": [
+    {
+     "title": "NOAA Fisheries: Draft EA, Stillaguamish hatchery programs",
+     "url": "https://www.fisheries.noaa.gov/s3//dam-migration/draft-ea_stillaguamish-hatcheries.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "stillaguamish-river-pink",
+   "species": "pink",
+   "name": "Pinks (odd years)",
+   "months": [
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": true,
+   "text": "Odd years only. In early September 2001 the Herald reported good pink numbers, mostly in lower tidewater. Across Puget Sound pinks enter in August and are spent by late October.",
+   "sources": [
+    {
+     "title": "HeraldNet: Humpies refusing to lose steam (Sept 2001)",
+     "url": "https://www.heraldnet.com/life/humpies-refusing-to-lose-steam/",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Sportsman's Warehouse / PacWest Outdoors: Odds of catching pink salmon",
+     "url": "https://news.sportsmans.com/how-to/pacwest-outdoors-odds-catching-pink-salmon",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Perfect Fly: Fly fishing the Stillaguamish River",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-stillaguamish-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "stillaguamish-river-coho",
+   "species": "coho",
+   "name": "Coho",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Perfect Fly calls October the best month, with reports into November. The Herald had coho productive above I-5 and near Arlington in mid-October 2004. WDFW cut the limit in September 2024 after big catches next to the river mouth.",
+   "sources": [
+    {
+     "title": "Perfect Fly: Fly fishing the Stillaguamish River",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-stillaguamish-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "HeraldNet: Beware coho anglers: the dogs are out (Oct 2004)",
+     "url": "https://www.heraldnet.com/life/beware-coho-anglers-the-dogs-are-out/",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW rule: Stillaguamish River coho daily limit reduced (Sept 2024)",
+     "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/stillaguamish-river-coho-salmon-daily-limit-reduced-2024-09",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "HeraldNet: Banner year for coho beginning to ebb (Oct 2012)",
+     "url": "https://www.heraldnet.com/sports/banner-year-for-coho-beginning-to-ebb",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "stillaguamish-river-chum",
+   "species": "chum",
+   "name": "Chum",
+   "months": [
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Perfect Fly says chum can be caught in November.",
+   "sources": [
+    {
+     "title": "Perfect Fly: Fly fishing the Stillaguamish River",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-stillaguamish-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "stillaguamish-river-steelhead-summer",
+   "species": "steelhead",
+   "name": "Summer steelhead (North Fork, Deer Creek)",
+   "months": [
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Perfect Fly says summer runs show in June and July is the top month; the wild summer fish spawn in Deer Creek. Late summer often means low water.",
+   "sources": [
+    {
+     "title": "Perfect Fly: Fly fishing the Stillaguamish River",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-stillaguamish-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "stillaguamish-river-steelhead-winter",
+   "species": "steelhead",
+   "name": "Winter steelhead",
+   "months": [
+    {
+     "m": 1,
+     "s": 3
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Hatchery winter fish. In 2006–07 the North Fork's best months were December and January; Perfect Fly names January and February. Spring is closed to protect spawning wild fish.",
+   "sources": [
+    {
+     "title": "HeraldNet: Steelhead seem to be on schedule (Nov 2007)",
+     "url": "https://www.heraldnet.com/sports/steelhead-seem-to-be-on-schedule",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Perfect Fly: Fly fishing the Stillaguamish River",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-stillaguamish-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

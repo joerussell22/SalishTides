@@ -1,0 +1,375 @@
+{
+ "id": "skagit-river",
+ "name": "Skagit River",
+ "type": "river",
+ "region": "North Puget Sound",
+ "enters": "Skagit Bay (Marine Area 8-1)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chinook",
+  "sockeye",
+  "pink",
+  "coho",
+  "chum",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "skagit-river-chinook-spring",
+   "species": "chinook",
+   "name": "Spring kings (Cascade, Sauk, Suiattle)",
+   "months": [
+    {
+     "m": 5,
+     "s": 1
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Early kings for the upper river and the Cascade, Sauk and Suiattle. WDFW forecast hatchery springers back to Marblemount in 2025 and set a late May to mid-July fishery. Upper Sauk and Suiattle springers spawn late July to early September.",
+   "sources": [
+    {
+     "title": "WDFW rule: Upper Skagit River to open for hatchery spring Chinook (2025)",
+     "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/upper-skagit-river-open-hatchery-spring-chinook-2025-05",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Skagit Chinook Recovery Plan (Skagit co-managers, hosted by WDFW)",
+     "url": "https://wdfw.wa.gov/sites/default/files/about/advisory/iuag/skagit-chinook-recovery-plan.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "skagit-river-chinook-summer-fall",
+   "species": "chinook",
+   "name": "Summer and fall kings",
+   "months": [
+    {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Most Skagit kings. The recovery plan says they enter the river anywhere from May to September; upper-river summers spawn September to early October and lower-river falls peak in mid-October. These wild kings are protected: check WDFW.",
+   "sources": [
+    {
+     "title": "Skagit Chinook Recovery Plan (Skagit co-managers, hosted by WDFW)",
+     "url": "https://wdfw.wa.gov/sites/default/files/about/advisory/iuag/skagit-chinook-recovery-plan.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Perfect Fly: Fly fishing the Skagit River",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-skagit-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "skagit-river-sockeye",
+   "species": "sockeye",
+   "name": "Baker River sockeye",
+   "months": [
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Bound for Baker Lake. WDFW says sockeye reach the Baker River trap June to October, peaking in mid-July. WDFW set a June 16 to July 15 river fishery in 2025.",
+   "sources": [
+    {
+     "title": "WDFW: Baker River sockeye counts",
+     "url": "https://wdfw.wa.gov/fishing/reports/counts/baker-river",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW rule: Portion of the Skagit River to open for sockeye retention (2025)",
+     "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/portion-skagit-river-open-sockeye-salmon-retention-2025-06",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "skagit-river-pink",
+   "species": "pink",
+   "name": "Pinks (odd years)",
+   "months": [
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": true,
+   "text": "Odd years only. Perfect Fly says pinks are best in late summer; the Herald had Skagit pinks excellent in early September 2001 and the run at its best on Sept. 9, 2011. A few hang on into early October.",
+   "sources": [
+    {
+     "title": "Perfect Fly: Fly fishing the Skagit River",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-skagit-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "HeraldNet: Humpies refusing to lose steam (Sept 2001)",
+     "url": "https://www.heraldnet.com/life/humpies-refusing-to-lose-steam/",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "HeraldNet: Skagit, Snohomish rivers yielding larger pinks (Sept 2011)",
+     "url": "https://www.heraldnet.com/sports/skagit-snohomish-rivers-yielding-larger-pinks-2",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Fishing Reports: Upper Skagit coho report, Oct 12 2015",
+     "url": "https://northwestfishingreports.com/Reports/Details/50363",
+     "kind": "forum",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "skagit-river-coho",
+   "species": "coho",
+   "name": "Coho",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Silvers come in behind the pinks. Orvis names October, and an Oct. 12, 2015 report from Marblemount said the fish were in thick. Reports run into early December, and WDFW kept coho open through Dec. 31 in 2024 when the run beat forecast.",
+   "sources": [
+    {
+     "title": "Orvis fishing report: Skagit River",
+     "url": "https://fishingreports.orvis.com/west/washington/skagit-river",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Fishing Reports: Upper Skagit coho report, Oct 12 2015",
+     "url": "https://northwestfishingreports.com/Reports/Details/50363",
+     "kind": "forum",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Perfect Fly: Fly fishing the Skagit River",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-skagit-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW rule: Skagit River coho season extended through Dec. 31 (2024)",
+     "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/skagit-river-coho-season-extended-through-dec-31-temporary-closure-scheduled-between-gilligan-creek-2024-10",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "skagit-river-chum",
+   "species": "chum",
+   "name": "Chum",
+   "months": [
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Late fall dogs, the fish the bald eagles come for. Orvis names November; Perfect Fly reports chum in December. Hatcheries collect chum mid-October to December.",
+   "sources": [
+    {
+     "title": "Orvis fishing report: Skagit River",
+     "url": "https://fishingreports.orvis.com/west/washington/skagit-river",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Perfect Fly: Fly fishing the Skagit River",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-skagit-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NOAA Fisheries: Skagit chum hatchery programs PEPD (2026)",
+     "url": "https://www.fisheries.noaa.gov/s3/2026-05/skagit-chum-pepd-04-21-2026.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW rule: Skagit River coho season extended through Dec. 31 (2024)",
+     "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/skagit-river-coho-season-extended-through-dec-31-temporary-closure-scheduled-between-gilligan-creek-2024-10",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "skagit-river-steelhead-winter",
+   "species": "steelhead",
+   "name": "Winter steelhead (incl. Sauk and Cascade)",
+   "months": [
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 3
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Hatchery fish start in November and December (the Cascade was best in December and January in 2006–07). Big wild fish come late; Perfect Fly calls March and April the peak. Wild fisheries open only some years: check WDFW.",
+   "sources": [
+    {
+     "title": "Orvis fishing report: Skagit River",
+     "url": "https://fishingreports.orvis.com/west/washington/skagit-river",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Perfect Fly: Fly fishing the Skagit River",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-skagit-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "HeraldNet: Steelhead seem to be on schedule (Nov 2007)",
+     "url": "https://www.heraldnet.com/sports/steelhead-seem-to-be-on-schedule",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NOAA Fisheries: Skagit steelhead fisheries RMP supplemental EA (2023)",
+     "url": "https://www.fisheries.noaa.gov/s3/2023-03/FinalRMP-SkagitStlhedFisheries-SEA-FONSI.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "skagit-river-steelhead-summer",
+   "species": "steelhead",
+   "name": "Summer steelhead",
+   "months": [
+    {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Perfect Fly says a small run of summer steelhead starts in June.",
+   "sources": [
+    {
+     "title": "Perfect Fly: Fly fishing the Skagit River",
+     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-skagit-river-washington/",
+     "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

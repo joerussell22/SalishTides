@@ -1,0 +1,139 @@
+{
+ "id": "samish-river",
+ "name": "Samish River",
+ "type": "river",
+ "region": "North Puget Sound",
+ "enters": "Samish Bay (Marine Area 7)",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "chinook",
+  "coho",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "samish-river-chinook",
+   "species": "chinook",
+   "name": "Hatchery fall kings",
+   "months": [
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Samish Hatchery kings. Forum anglers say they show around the third week of August, or September when the river is low. The Herald calls early September the time to target them, and the hatchery takes kings September to October.",
+   "sources": [
+    {
+     "title": "Northwest Fishing Reports forum: Samish River thread (2015)",
+     "url": "https://cdn.northwestfishingreports.com/Forum/viewtopic.php?p=221755",
+     "kind": "forum",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "HeraldNet: The 10 top recreational fishing prospects for the fall (Aug 2008)",
+     "url": "https://www.heraldnet.com/sports/the-10-top-recreational-fishing-prospects-for-the-fall",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NOAA Fisheries: Nooksack basin hatchery programs PEPD (2025)",
+     "url": "https://www.fisheries.noaa.gov/s3/2025-05/nooksack-pepd-05122025.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "HeraldNet: Humpies refusing to lose steam (Sept 2001)",
+     "url": "https://www.heraldnet.com/life/humpies-refusing-to-lose-steam/",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "samish-river-coho",
+   "species": "coho",
+   "name": "Coho",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Silvers follow the kings. The Herald names late September and October, and forum anglers say coho start in September (angler consensus). Retention rules vary: check WDFW.",
+   "sources": [
+    {
+     "title": "HeraldNet: The 10 top recreational fishing prospects for the fall (Aug 2008)",
+     "url": "https://www.heraldnet.com/sports/the-10-top-recreational-fishing-prospects-for-the-fall",
+     "kind": "magazine",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "Northwest Fishing Reports forum: Samish River thread (2015)",
+     "url": "https://cdn.northwestfishingreports.com/Forum/viewtopic.php?p=221755",
+     "kind": "forum",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "samish-river-steelhead-winter",
+   "species": "steelhead",
+   "name": "Winter steelhead",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Forum anglers say steelhead are mostly caught November to December (angler consensus). NOAA says most wild Samish winter fish spawn mid-February to mid-June.",
+   "sources": [
+    {
+     "title": "Northwest Fishing Reports forum: Samish River thread (2015)",
+     "url": "https://cdn.northwestfishingreports.com/Forum/viewtopic.php?p=221755",
+     "kind": "forum",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NOAA Fisheries: Nooksack basin hatchery programs PEPD (2025)",
+     "url": "https://www.fisheries.noaa.gov/s3/2025-05/nooksack-pepd-05122025.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

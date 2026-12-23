@@ -416,6 +416,7 @@
     var wettest = hrs.filter(function (h) { return h.t >= now - HOUR; }).reduce(function (a, h) { return !a || h.pop > a.pop ? h : a; }, null);
     var nowH = hrs.filter(function (h) { return h.t <= now; }).slice(-1)[0] || hrs[0];
     var waves = hrs.filter(function (h) { return h.t >= now - HOUR && h.waveFt != null; });
+    if (!waves.some(function (h) { return h.waveFt > 0; })) waves = []; // land cells carry 0 waves: show nothing
     var maxWave = waves.length ? waves.reduce(function (a, h) { return h.waveFt > a.waveFt ? h : a; }) : null;
     return { svg: svg, peak: peak, wettest: wettest, nowH: nowH, maxWave: maxWave };
   }

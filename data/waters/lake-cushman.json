@@ -1,0 +1,127 @@
+{
+ "id": "lake-cushman",
+ "name": "Lake Cushman",
+ "type": "lake",
+ "region": "Hood Canal / Mason County",
+ "enters": null,
+ "lat": null,
+ "lon": null,
+ "species": [
+  "kokanee",
+  "trout"
+ ],
+ "runs": [
+  {
+   "id": "lake-cushman-kokanee",
+   "species": "kokanee",
+   "name": "Kokanee",
+   "months": [
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW says the kokanee fishery typically lasts April–October and is best in spring; in summer they go deep near the thermocline, with a slight fall uptick before adults leave to spawn in late October–early November.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Cushman (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-cushman",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lake-cushman-trout",
+   "species": "trout",
+   "name": "Cutthroat",
+   "months": [
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW says resident cutthroat fishing is best in spring and fall, with a summer lull in July–August as fish move deep, and lowest in late winter while adults spawn in streams. WDFW mentions good late-season cutthroat fishing. No rainbows are stocked here.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Cushman (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-cushman",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}
