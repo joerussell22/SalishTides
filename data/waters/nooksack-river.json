@@ -1,11 +1,45 @@
 {
  "id": "nooksack-river",
+ "unit": "water:nooksack-river",
+ "units": [
+  "water:nooksack-river",
+  "water:nooksack-river#lower",
+  "water:nooksack-river#forks"
+ ],
  "name": "Nooksack River",
  "type": "river",
  "region": "North Puget Sound",
  "enters": "Bellingham Bay (Marine Area 7)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:nooksack-river#lower",
+   "name": "Lower Nooksack (mouth to Ferndale / Everson)",
+   "usgs_gauge": "12213100",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+  },
+  {
+   "id": "water:nooksack-river#forks",
+   "name": "North, Middle, and South Forks Nooksack",
+   "usgs_gauge": "12211200",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12213100",
+   "name": "NOOKSACK RIVER AT FERNDALE, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12213100/",
+   "primary": true
+  },
+  {
+   "site_id": "12211200",
+   "name": "NOOKSACK RIVER AT EVERSON, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12211200/",
+   "primary": false
+  }
+ ],
  "species": [
   "chinook",
   "pink",
@@ -55,7 +89,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Nooksack (mouth to Ferndale / Everson)",
+    "North, Middle, and South Forks Nooksack"
+   ],
+   "units": [
+    "water:nooksack-river#lower",
+    "water:nooksack-river#forks"
+   ],
+   "usgs_gauge": {
+    "site_id": "12213100",
+    "name": "NOOKSACK RIVER AT FERNDALE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12213100/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Kendall Creek Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=KENDALL+CR+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "nooksack-river-chinook-fall",
@@ -86,7 +140,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Nooksack (mouth to Ferndale / Everson)",
+    "North, Middle, and South Forks Nooksack"
+   ],
+   "units": [
+    "water:nooksack-river#lower",
+    "water:nooksack-river#forks"
+   ],
+   "usgs_gauge": {
+    "site_id": "12213100",
+    "name": "NOOKSACK RIVER AT FERNDALE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12213100/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Kendall Creek Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=KENDALL+CR+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "nooksack-river-pink",
@@ -133,7 +207,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Nooksack (mouth to Ferndale / Everson)",
+    "North, Middle, and South Forks Nooksack"
+   ],
+   "units": [
+    "water:nooksack-river#lower",
+    "water:nooksack-river#forks"
+   ],
+   "usgs_gauge": {
+    "site_id": "12213100",
+    "name": "NOOKSACK RIVER AT FERNDALE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12213100/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Kendall Creek Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=KENDALL+CR+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "nooksack-river-coho",
@@ -192,7 +286,27 @@
      "kind": "forum",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Nooksack (mouth to Ferndale / Everson)",
+    "North, Middle, and South Forks Nooksack"
+   ],
+   "units": [
+    "water:nooksack-river#lower",
+    "water:nooksack-river#forks"
+   ],
+   "usgs_gauge": {
+    "site_id": "12213100",
+    "name": "NOOKSACK RIVER AT FERNDALE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12213100/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Kendall Creek Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=KENDALL+CR+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "nooksack-river-chum",
@@ -237,7 +351,27 @@
      "kind": "magazine",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Nooksack (mouth to Ferndale / Everson)",
+    "North, Middle, and South Forks Nooksack"
+   ],
+   "units": [
+    "water:nooksack-river#lower",
+    "water:nooksack-river#forks"
+   ],
+   "usgs_gauge": {
+    "site_id": "12213100",
+    "name": "NOOKSACK RIVER AT FERNDALE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12213100/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Kendall Creek Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=KENDALL+CR+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "nooksack-river-steelhead-winter",
@@ -286,7 +420,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Nooksack (mouth to Ferndale / Everson)",
+    "North, Middle, and South Forks Nooksack"
+   ],
+   "units": [
+    "water:nooksack-river#lower",
+    "water:nooksack-river#forks"
+   ],
+   "usgs_gauge": {
+    "site_id": "12213100",
+    "name": "NOOKSACK RIVER AT FERNDALE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12213100/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Kendall Creek Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=KENDALL+CR+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "nooksack-river-steelhead-summer",
@@ -331,9 +485,29 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Nooksack (mouth to Ferndale / Everson)",
+    "North, Middle, and South Forks Nooksack"
+   ],
+   "units": [
+    "water:nooksack-river#lower",
+    "water:nooksack-river#forks"
+   ],
+   "usgs_gauge": {
+    "site_id": "12213100",
+    "name": "NOOKSACK RIVER AT FERNDALE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12213100/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Kendall Creek Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=KENDALL+CR+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
 }

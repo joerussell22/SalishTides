@@ -1,0 +1,328 @@
+{
+ "id": "upper-columbia-river",
+ "unit": "water:upper-columbia-river",
+ "units": [
+  "water:upper-columbia-river",
+  "water:upper-columbia-river#priest-rapids-to-rock-island",
+  "water:upper-columbia-river#rock-island-to-wells",
+  "water:upper-columbia-river#wells-to-chief-joseph"
+ ],
+ "name": "Upper Columbia River (Priest Rapids to Chief Joseph Dam)",
+ "type": "river",
+ "region": "North Central / Upper Columbia",
+ "enters": "Mid-Columbia River at Priest Rapids Dam",
+ "lat": 47.52429,
+ "lon": -120.3023,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/12453700/",
+ "reaches": [
+  {
+   "id": "water:upper-columbia-river#priest-rapids-to-rock-island",
+   "name": "Wanapum & Rock Island Reach (Priest Rapids to Rock Island Dam)",
+   "usgs_gauge": "12462600",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-columbia-river"
+  },
+  {
+   "id": "water:upper-columbia-river#rock-island-to-wells",
+   "name": "Wenatchee to Wells Reach (Rock Island Dam to Wells Dam)",
+   "usgs_gauge": "12453700",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-columbia-river"
+  },
+  {
+   "id": "water:upper-columbia-river#wells-to-chief-joseph",
+   "name": "Brewster Pool (Wells Dam to Chief Joseph Dam)",
+   "usgs_gauge": "12450700",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-columbia-river"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12462600",
+   "name": "COLUMBIA RIVER BELOW ROCK ISLAND DAM, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12462600/",
+   "primary": true
+  },
+  {
+   "site_id": "12453700",
+   "name": "COLUMBIA RIVER AT ROCKY REACH DAM, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12453700/",
+   "primary": false
+  },
+  {
+   "site_id": "12450700",
+   "name": "COLUMBIA RIVER BELOW WELLS DAM, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12450700/",
+   "primary": false
+  }
+ ],
+ "species": [
+  "chinook",
+  "sockeye",
+  "coho",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "upper-columbia-spring-chinook",
+   "species": "chinook",
+   "name": "Spring Chinook (Rock Island, Rocky Reach & Wells Dams)",
+   "where": [
+    "Wanapum & Rock Island Reach (Priest Rapids to Rock Island Dam)",
+    "Wenatchee to Wells Reach (Rock Island Dam to Wells Dam)",
+    "Brewster Pool (Wells Dam to Chief Joseph Dam)"
+   ],
+   "units": [
+    "water:upper-columbia-river#priest-rapids-to-rock-island",
+    "water:upper-columbia-river#rock-island-to-wells",
+    "water:upper-columbia-river#wells-to-chief-joseph"
+   ],
+   "usgs_gauge": {
+    "site_id": "12462600",
+    "name": "COLUMBIA RIVER BELOW ROCK ISLAND DAM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12462600/"
+   },
+   "count_source": {
+    "name": "Columbia River DART Adult Daily Passage (Rock Island, Rocky Reach & Wells Dams)",
+    "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=RIS&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+    "kind": "dam_counts",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-columbia-river",
+   "months": [
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Columbia River DART adult passage at Rock Island, Rocky Reach & Wells Dams (2021–2025, 254,857 fish): May 37%, Jun 63% (peak May/Jun). Verify current WDFW/ODFW rules before fishing.",
+   "sources": [
+    {
+     "title": "Columbia River DART Adult Daily Passage — Rock Island, Rocky Reach & Wells Dams (2021–2025 CSV)",
+     "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=RIS&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "upper-columbia-summer-chinook",
+   "species": "chinook",
+   "name": "Summer Chinook (Rock Island, Rocky Reach & Wells Dams)",
+   "where": [
+    "Wanapum & Rock Island Reach (Priest Rapids to Rock Island Dam)",
+    "Wenatchee to Wells Reach (Rock Island Dam to Wells Dam)",
+    "Brewster Pool (Wells Dam to Chief Joseph Dam)"
+   ],
+   "units": [
+    "water:upper-columbia-river#priest-rapids-to-rock-island",
+    "water:upper-columbia-river#rock-island-to-wells",
+    "water:upper-columbia-river#wells-to-chief-joseph"
+   ],
+   "usgs_gauge": {
+    "site_id": "12453700",
+    "name": "COLUMBIA RIVER AT ROCKY REACH DAM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12453700/"
+   },
+   "count_source": {
+    "name": "Columbia River DART Adult Daily Passage (Rock Island, Rocky Reach & Wells Dams)",
+    "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=RIS&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+    "kind": "dam_counts",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-columbia-river",
+   "months": [
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Columbia River DART adult passage at Rock Island, Rocky Reach & Wells Dams (2021–2025, 710,412 fish): Jun 22%, Jul 61%, Aug 8%, Sep 8% (peak Jul). Verify current WDFW/ODFW rules before fishing.",
+   "sources": [
+    {
+     "title": "Columbia River DART Adult Daily Passage — Rock Island, Rocky Reach & Wells Dams (2021–2025 CSV)",
+     "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=RIS&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "upper-columbia-sockeye",
+   "species": "sockeye",
+   "name": "Sockeye (Rock Island, Rocky Reach & Wells Dams)",
+   "where": [
+    "Wanapum & Rock Island Reach (Priest Rapids to Rock Island Dam)",
+    "Wenatchee to Wells Reach (Rock Island Dam to Wells Dam)",
+    "Brewster Pool (Wells Dam to Chief Joseph Dam)"
+   ],
+   "units": [
+    "water:upper-columbia-river#priest-rapids-to-rock-island",
+    "water:upper-columbia-river#rock-island-to-wells",
+    "water:upper-columbia-river#wells-to-chief-joseph"
+   ],
+   "usgs_gauge": {
+    "site_id": "12450700",
+    "name": "COLUMBIA RIVER BELOW WELLS DAM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12450700/"
+   },
+   "count_source": {
+    "name": "Columbia River DART Adult Daily Passage (Rock Island, Rocky Reach & Wells Dams)",
+    "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=RIS&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+    "kind": "dam_counts",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-columbia-river",
+   "months": [
+    {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Columbia River DART adult passage at Rock Island, Rocky Reach & Wells Dams (2021–2025, 4,574,750 fish): Jun 7%, Jul 91%, Aug 2% (peak Jul). Verify current WDFW/ODFW rules before fishing.",
+   "sources": [
+    {
+     "title": "Columbia River DART Adult Daily Passage — Rock Island, Rocky Reach & Wells Dams (2021–2025 CSV)",
+     "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=RIS&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "upper-columbia-coho",
+   "species": "coho",
+   "name": "Coho (Rock Island & Rocky Reach Dams)",
+   "where": [
+    "Wanapum & Rock Island Reach (Priest Rapids to Rock Island Dam)",
+    "Wenatchee to Wells Reach (Rock Island Dam to Wells Dam)"
+   ],
+   "units": [
+    "water:upper-columbia-river#priest-rapids-to-rock-island",
+    "water:upper-columbia-river#rock-island-to-wells"
+   ],
+   "usgs_gauge": {
+    "site_id": "12462600",
+    "name": "COLUMBIA RIVER BELOW ROCK ISLAND DAM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12462600/"
+   },
+   "count_source": {
+    "name": "Columbia River DART Adult Daily Passage (Rock Island & Rocky Reach Dams)",
+    "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=RIS&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+    "kind": "dam_counts",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-columbia-river",
+   "months": [
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Columbia River DART adult passage at Rock Island & Rocky Reach Dams (2021–2025, 223,550 fish): Sep 48%, Oct 45%, Nov 7% (peak Sep/Oct). Verify current WDFW/ODFW rules before fishing.",
+   "sources": [
+    {
+     "title": "Columbia River DART Adult Daily Passage — Rock Island & Rocky Reach Dams (2021–2025 CSV)",
+     "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=RIS&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "upper-columbia-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead (Rock Island, Rocky Reach & Wells Dams)",
+   "where": [
+    "Wanapum & Rock Island Reach (Priest Rapids to Rock Island Dam)",
+    "Wenatchee to Wells Reach (Rock Island Dam to Wells Dam)",
+    "Brewster Pool (Wells Dam to Chief Joseph Dam)"
+   ],
+   "units": [
+    "water:upper-columbia-river#priest-rapids-to-rock-island",
+    "water:upper-columbia-river#rock-island-to-wells",
+    "water:upper-columbia-river#wells-to-chief-joseph"
+   ],
+   "usgs_gauge": {
+    "site_id": "12453700",
+    "name": "COLUMBIA RIVER AT ROCKY REACH DAM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12453700/"
+   },
+   "count_source": {
+    "name": "Columbia River DART Adult Daily Passage (Rock Island, Rocky Reach & Wells Dams)",
+    "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=RIS&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+    "kind": "dam_counts",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-columbia-river",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Columbia River DART adult passage at Rock Island, Rocky Reach & Wells Dams (2021–2025, 90,938 fish): Jul 10%, Aug 21%, Sep 46%, Oct 18%, Nov 3% (peak Sep). Verify current WDFW/ODFW rules before fishing.",
+   "sources": [
+    {
+     "title": "Columbia River DART Adult Daily Passage — Rock Island, Rocky Reach & Wells Dams (2021–2025 CSV)",
+     "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=RIS&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-columbia-river"
+}

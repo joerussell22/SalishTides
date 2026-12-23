@@ -1,11 +1,39 @@
 {
  "id": "humptulips-river",
+ "unit": "water:humptulips-river",
+ "units": [
+  "water:humptulips-river",
+  "water:humptulips-river#lower",
+  "water:humptulips-river#upper"
+ ],
  "name": "Humptulips River",
  "type": "river",
  "region": "Grays Harbor",
  "enters": "North Bay of Grays Harbor (Marine Area 2-2)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:humptulips-river#lower",
+   "name": "Lower Humptulips (Grays Harbor to Hwy 101)",
+   "usgs_gauge": "12039005",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  },
+  {
+   "id": "water:humptulips-river#upper",
+   "name": "Upper Humptulips (Hwy 101 to East/West Forks & Hatchery)",
+   "usgs_gauge": "12039005",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12039005",
+   "name": "HUMPTULIPS RIVER BELOW HWY 101 NR HUMPTULIPS, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12039005/",
+   "primary": true
+  }
+ ],
  "species": [
   "chinook",
   "coho",
@@ -19,16 +47,12 @@
    "name": "Fall kings",
    "months": [
     {
-     "m": 8,
-     "s": 1
-    },
-    {
      "m": 9,
      "s": 1
     },
     {
      "m": 10,
-     "s": 1
+     "s": 3
     },
     {
      "m": 11,
@@ -36,27 +60,35 @@
     }
    ],
    "odd_years_only": false,
-   "text": "Angler reports only (no official source found for these months). A few kings come in August, but the run really starts in September; heaviest in September–October and fish stay through November. Kings stage in tidewater until big rains.",
+   "text": "WDFW Trap Estimate returns at Humptulips Hatchery (2015–2026, 13,854 adults): Sep 4%, Oct 89%, Nov 7% (peak Oct). Verify current WDFW rules before fishing.",
    "sources": [
     {
-     "title": "Best Fishing in America: Humptulips River",
-     "url": "https://www.bestfishinginamerica.com/?p=12254",
-     "kind": "guide",
-     "as_of": "2026-12-23"
-    },
-    {
-     "title": "Best Fishing in America: Grays Harbor County rivers",
-     "url": "https://bestfishinginamerica.com/?p=7747",
-     "kind": "guide",
-     "as_of": "2026-12-23"
-    },
-    {
-     "title": "Riptide: Humptulips River salmon fishing primer",
-     "url": "https://riptidefish.com/humptulips-river-salmon-fishing-primer/",
-     "kind": "magazine",
+     "title": "WDFW Hatchery Adult Salmon Returns — Humptulips Hatchery Chinook (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=HUMPTULIPS+HATCHERY&species=Chinook&run=Fall",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Humptulips Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=HUMPTULIPS+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "where": [
+    "Lower Humptulips (Grays Harbor to Hwy 101)",
+    "Upper Humptulips (Hwy 101 to East/West Forks & Hatchery)"
+   ],
+   "units": [
+    "water:humptulips-river#lower",
+    "water:humptulips-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12039005",
+    "name": "HUMPTULIPS RIVER BELOW HWY 101 NR HUMPTULIPS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12039005/"
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "humptulips-river-coho",
@@ -64,12 +96,16 @@
    "name": "Fall coho",
    "months": [
     {
-     "m": 10,
+     "m": 1,
      "s": 1
     },
     {
+     "m": 10,
+     "s": 3
+    },
+    {
      "m": 11,
-     "s": 1
+     "s": 3
     },
     {
      "m": 12,
@@ -77,33 +113,35 @@
     }
    ],
    "odd_years_only": false,
-   "text": "Angler reports only (no official source found for these months). Coho come after the first big fall rain; best in October, winding down around Thanksgiving with a few into December. Wild coho showed well by the third week of October.",
+   "text": "WDFW Trap Estimate returns at Humptulips Hatchery (2015–2026, 92,347 adults): Jan 5%, Oct 37%, Nov 53%, Dec 5% (peak Oct/Nov). Verify current WDFW rules before fishing.",
    "sources": [
     {
-     "title": "Best Fishing in America: Humptulips River",
-     "url": "https://www.bestfishinginamerica.com/?p=12254",
-     "kind": "guide",
-     "as_of": "2026-12-23"
-    },
-    {
-     "title": "Best Fishing in America: Grays Harbor County rivers",
-     "url": "https://bestfishinginamerica.com/?p=7747",
-     "kind": "guide",
-     "as_of": "2026-12-23"
-    },
-    {
-     "title": "Riptide: Humptulips River salmon fishing primer",
-     "url": "https://riptidefish.com/humptulips-river-salmon-fishing-primer/",
-     "kind": "magazine",
-     "as_of": "2026-12-23"
-    },
-    {
-     "title": "The Columbian: Last call for coho as late fall run peaks (Nov 2017)",
-     "url": "https://columbian.com/news/2017/nov/15/last-call-for-coho-as-late-fall-run-peaks",
-     "kind": "magazine",
+     "title": "WDFW Hatchery Adult Salmon Returns — Humptulips Hatchery Coho (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=HUMPTULIPS+HATCHERY&species=Coho",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Humptulips Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=HUMPTULIPS+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "where": [
+    "Lower Humptulips (Grays Harbor to Hwy 101)",
+    "Upper Humptulips (Hwy 101 to East/West Forks & Hatchery)"
+   ],
+   "units": [
+    "water:humptulips-river#lower",
+    "water:humptulips-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12039005",
+    "name": "HUMPTULIPS RIVER BELOW HWY 101 NR HUMPTULIPS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12039005/"
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "humptulips-river-chum",
@@ -136,7 +174,27 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Humptulips (Grays Harbor to Hwy 101)",
+    "Upper Humptulips (Hwy 101 to East/West Forks & Hatchery)"
+   ],
+   "units": [
+    "water:humptulips-river#lower",
+    "water:humptulips-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12039005",
+    "name": "HUMPTULIPS RIVER BELOW HWY 101 NR HUMPTULIPS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12039005/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Humptulips Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=HUMPTULIPS+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "humptulips-river-winter-steelhead",
@@ -185,7 +243,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Humptulips (Grays Harbor to Hwy 101)",
+    "Upper Humptulips (Hwy 101 to East/West Forks & Hatchery)"
+   ],
+   "units": [
+    "water:humptulips-river#lower",
+    "water:humptulips-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12039005",
+    "name": "HUMPTULIPS RIVER BELOW HWY 101 NR HUMPTULIPS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12039005/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Humptulips Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=HUMPTULIPS+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "humptulips-river-summer-steelhead",
@@ -193,40 +271,54 @@
    "name": "Summer steelhead",
    "months": [
     {
-     "m": 6,
-     "s": 1
-    },
-    {
-     "m": 7,
-     "s": 1
-    },
-    {
-     "m": 8,
-     "s": 1
-    },
-    {
      "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
      "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Angler reports only (no official source found for these months). A modest run that starts in June, with better odds in July and August and some fish into fall.",
+   "text": "WDFW Trap Estimate returns at Humptulips Hatchery (2015–2026, 2,763 adults): Sep 11%, Oct 50%, Nov 36%, Dec 2% (peak Oct/Nov). Verify current WDFW rules before fishing.",
    "sources": [
     {
-     "title": "Best Fishing in America: Grays Harbor County rivers",
-     "url": "https://bestfishinginamerica.com/?p=7747",
-     "kind": "guide",
-     "as_of": "2026-12-23"
-    },
-    {
-     "title": "Best Fishing in America: Humptulips River",
-     "url": "https://www.bestfishinginamerica.com/?p=12254",
-     "kind": "guide",
+     "title": "WDFW Hatchery Adult Salmon Returns — Humptulips Hatchery Steelhead (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=HUMPTULIPS+HATCHERY&species=Steelhead&run=Summer",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Humptulips Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=HUMPTULIPS+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "where": [
+    "Lower Humptulips (Grays Harbor to Hwy 101)",
+    "Upper Humptulips (Hwy 101 to East/West Forks & Hatchery)"
+   ],
+   "units": [
+    "water:humptulips-river#lower",
+    "water:humptulips-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12039005",
+    "name": "HUMPTULIPS RIVER BELOW HWY 101 NR HUMPTULIPS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12039005/"
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
 }

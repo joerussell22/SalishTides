@@ -1,11 +1,39 @@
 {
  "id": "wind-river",
+ "unit": "water:wind-river",
+ "units": [
+  "water:wind-river",
+  "water:wind-river#lower",
+  "water:wind-river#upper"
+ ],
  "name": "Wind River",
  "type": "river",
  "region": "Columbia Gorge",
  "enters": "Columbia River (Bonneville Pool) near Carson",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:wind-river#lower",
+   "name": "Lower Wind River (mouth / Drano approach to Shipherd Falls)",
+   "usgs_gauge": "14128500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+  },
+  {
+   "id": "water:wind-river#upper",
+   "name": "Upper Wind River (Shipherd Falls to Carson NFH)",
+   "usgs_gauge": "14128500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "14128500",
+   "name": "WIND RIVER NEAR CARSON, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/14128500/",
+   "primary": true
+  }
+ ],
  "species": [
   "chinook",
   "steelhead"
@@ -60,7 +88,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Wind River (mouth / Drano approach to Shipherd Falls)",
+    "Upper Wind River (Shipherd Falls to Carson NFH)"
+   ],
+   "units": [
+    "water:wind-river#lower",
+    "water:wind-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "14128500",
+    "name": "WIND RIVER NEAR CARSON, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14128500/"
+   },
+   "count_source": {
+    "name": "USFWS Carson National Fish Hatchery & Bonneville Dam Counts",
+    "url": "https://www.fws.gov/locations/carson-national-fish-hatchery",
+    "kind": "agency",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
   },
   {
    "id": "wind-river-summer-steelhead",
@@ -111,7 +159,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Wind River (mouth / Drano approach to Shipherd Falls)",
+    "Upper Wind River (Shipherd Falls to Carson NFH)"
+   ],
+   "units": [
+    "water:wind-river#lower",
+    "water:wind-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "14128500",
+    "name": "WIND RIVER NEAR CARSON, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14128500/"
+   },
+   "count_source": {
+    "name": "USFWS Carson National Fish Hatchery & Bonneville Dam Counts",
+    "url": "https://www.fws.gov/locations/carson-national-fish-hatchery",
+    "kind": "agency",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
   },
   {
    "id": "wind-river-fall-chinook",
@@ -142,7 +210,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Wind River (mouth / Drano approach to Shipherd Falls)",
+    "Upper Wind River (Shipherd Falls to Carson NFH)"
+   ],
+   "units": [
+    "water:wind-river#lower",
+    "water:wind-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "14128500",
+    "name": "WIND RIVER NEAR CARSON, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14128500/"
+   },
+   "count_source": {
+    "name": "USFWS Carson National Fish Hatchery & Bonneville Dam Counts",
+    "url": "https://www.fws.gov/locations/carson-national-fish-hatchery",
+    "kind": "agency",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
   },
   {
    "id": "wind-river-winter-steelhead",
@@ -179,9 +267,29 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Wind River (mouth / Drano approach to Shipherd Falls)",
+    "Upper Wind River (Shipherd Falls to Carson NFH)"
+   ],
+   "units": [
+    "water:wind-river#lower",
+    "water:wind-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "14128500",
+    "name": "WIND RIVER NEAR CARSON, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14128500/"
+   },
+   "count_source": {
+    "name": "USFWS Carson National Fish Hatchery & Bonneville Dam Counts",
+    "url": "https://www.fws.gov/locations/carson-national-fish-hatchery",
+    "kind": "agency",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
 }

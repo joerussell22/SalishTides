@@ -1,11 +1,52 @@
 {
  "id": "stillaguamish-river",
+ "unit": "water:stillaguamish-river",
+ "units": [
+  "water:stillaguamish-river",
+  "water:stillaguamish-river#mainstem",
+  "water:stillaguamish-river#north-fork",
+  "water:stillaguamish-river#south-fork"
+ ],
  "name": "Stillaguamish River",
  "type": "river",
  "region": "North Puget Sound",
  "enters": "Port Susan (Marine Area 8-2)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:stillaguamish-river#mainstem",
+   "name": "Mainstem Stillaguamish (mouth to Arlington)",
+   "usgs_gauge": "12170300",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
+  },
+  {
+   "id": "water:stillaguamish-river#north-fork",
+   "name": "North Fork Stillaguamish (Arlington to Oso / Darrington)",
+   "usgs_gauge": "12167000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
+  },
+  {
+   "id": "water:stillaguamish-river#south-fork",
+   "name": "South Fork Stillaguamish (Arlington to Granite Falls)",
+   "usgs_gauge": "12170300",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12170300",
+   "name": "STILLAGUAMISH RIVER NEAR STANWOOD, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12170300/",
+   "primary": true
+  },
+  {
+   "site_id": "12167000",
+   "name": "NF STILLAGUAMISH RIVER NEAR ARLINGTON, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12167000/",
+   "primary": false
+  }
+ ],
  "species": [
   "chinook",
   "pink",
@@ -55,7 +96,29 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Mainstem Stillaguamish (mouth to Arlington)",
+    "North Fork Stillaguamish (Arlington to Oso / Darrington)",
+    "South Fork Stillaguamish (Arlington to Granite Falls)"
+   ],
+   "units": [
+    "water:stillaguamish-river#mainstem",
+    "water:stillaguamish-river#north-fork",
+    "water:stillaguamish-river#south-fork"
+   ],
+   "usgs_gauge": {
+    "site_id": "12170300",
+    "name": "STILLAGUAMISH RIVER NEAR STANWOOD, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12170300/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Whitehorse Pond (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=WHITEHORSE+POND",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
   },
   {
    "id": "stillaguamish-river-chinook-fall",
@@ -84,7 +147,29 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Mainstem Stillaguamish (mouth to Arlington)",
+    "North Fork Stillaguamish (Arlington to Oso / Darrington)",
+    "South Fork Stillaguamish (Arlington to Granite Falls)"
+   ],
+   "units": [
+    "water:stillaguamish-river#mainstem",
+    "water:stillaguamish-river#north-fork",
+    "water:stillaguamish-river#south-fork"
+   ],
+   "usgs_gauge": {
+    "site_id": "12170300",
+    "name": "STILLAGUAMISH RIVER NEAR STANWOOD, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12170300/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Whitehorse Pond (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=WHITEHORSE+POND",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
   },
   {
    "id": "stillaguamish-river-pink",
@@ -131,7 +216,29 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Mainstem Stillaguamish (mouth to Arlington)",
+    "North Fork Stillaguamish (Arlington to Oso / Darrington)",
+    "South Fork Stillaguamish (Arlington to Granite Falls)"
+   ],
+   "units": [
+    "water:stillaguamish-river#mainstem",
+    "water:stillaguamish-river#north-fork",
+    "water:stillaguamish-river#south-fork"
+   ],
+   "usgs_gauge": {
+    "site_id": "12170300",
+    "name": "STILLAGUAMISH RIVER NEAR STANWOOD, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12170300/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Whitehorse Pond (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=WHITEHORSE+POND",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
   },
   {
    "id": "stillaguamish-river-coho",
@@ -178,7 +285,29 @@
      "kind": "magazine",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Mainstem Stillaguamish (mouth to Arlington)",
+    "North Fork Stillaguamish (Arlington to Oso / Darrington)",
+    "South Fork Stillaguamish (Arlington to Granite Falls)"
+   ],
+   "units": [
+    "water:stillaguamish-river#mainstem",
+    "water:stillaguamish-river#north-fork",
+    "water:stillaguamish-river#south-fork"
+   ],
+   "usgs_gauge": {
+    "site_id": "12170300",
+    "name": "STILLAGUAMISH RIVER NEAR STANWOOD, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12170300/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Whitehorse Pond (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=WHITEHORSE+POND",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
   },
   {
    "id": "stillaguamish-river-chum",
@@ -205,7 +334,29 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Mainstem Stillaguamish (mouth to Arlington)",
+    "North Fork Stillaguamish (Arlington to Oso / Darrington)",
+    "South Fork Stillaguamish (Arlington to Granite Falls)"
+   ],
+   "units": [
+    "water:stillaguamish-river#mainstem",
+    "water:stillaguamish-river#north-fork",
+    "water:stillaguamish-river#south-fork"
+   ],
+   "usgs_gauge": {
+    "site_id": "12170300",
+    "name": "STILLAGUAMISH RIVER NEAR STANWOOD, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12170300/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Whitehorse Pond (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=WHITEHORSE+POND",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
   },
   {
    "id": "stillaguamish-river-steelhead-summer",
@@ -213,28 +364,62 @@
    "name": "Summer steelhead (North Fork, Deer Creek)",
    "months": [
     {
-     "m": 6,
-     "s": 1
-    },
-    {
-     "m": 7,
+     "m": 1,
      "s": 1
     },
     {
      "m": 8,
      "s": 1
+    },
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Angler reports only (no official source found for these months). Perfect Fly says summer runs show in June and July is the top month; the wild summer fish spawn in Deer Creek. Late summer often means low water.",
+   "text": "WDFW Trap Estimate returns at Whitehorse Pond (2015–2026, 318 adults): Jan 5%, Aug 3%, Sep 5%, Oct 44%, Nov 39%, Dec 4% (peak Oct/Nov). Verify current WDFW rules before fishing.",
    "sources": [
     {
-     "title": "Perfect Fly: Fly fishing the Stillaguamish River",
-     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-stillaguamish-river-washington/",
-     "kind": "guide",
+     "title": "WDFW Hatchery Adult Salmon Returns — Whitehorse Pond Steelhead (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=WHITEHORSE+POND&species=Steelhead&run=Summer",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Whitehorse Pond (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=WHITEHORSE+POND",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "where": [
+    "Mainstem Stillaguamish (mouth to Arlington)",
+    "North Fork Stillaguamish (Arlington to Oso / Darrington)",
+    "South Fork Stillaguamish (Arlington to Granite Falls)"
+   ],
+   "units": [
+    "water:stillaguamish-river#mainstem",
+    "water:stillaguamish-river#north-fork",
+    "water:stillaguamish-river#south-fork"
+   ],
+   "usgs_gauge": {
+    "site_id": "12170300",
+    "name": "STILLAGUAMISH RIVER NEAR STANWOOD, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12170300/"
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
   },
   {
    "id": "stillaguamish-river-steelhead-winter",
@@ -243,35 +428,59 @@
    "months": [
     {
      "m": 1,
-     "s": 1
+     "s": 3
     },
     {
      "m": 2,
      "s": 1
     },
     {
-     "m": 12,
+     "m": 3,
      "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 3
     }
    ],
    "odd_years_only": false,
-   "text": "Angler reports only (no official source found for these months). Hatchery winter fish. In 2006–07 the North Fork's best months were December and January; Perfect Fly names January and February. Wild spring fish are ESA-threatened: check WDFW rules.",
+   "text": "WDFW Trap Estimate returns at Whitehorse Pond (2015–2026, 1,287 adults): Jan 52%, Feb 10%, Mar 5%, Nov 2%, Dec 31% (peak Jan/Dec). Verify current WDFW rules before fishing.",
    "sources": [
     {
-     "title": "HeraldNet: Steelhead seem to be on schedule (Nov 2007)",
-     "url": "https://www.heraldnet.com/sports/steelhead-seem-to-be-on-schedule",
-     "kind": "magazine",
-     "as_of": "2026-12-23"
-    },
-    {
-     "title": "Perfect Fly: Fly fishing the Stillaguamish River",
-     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-stillaguamish-river-washington/",
-     "kind": "guide",
+     "title": "WDFW Hatchery Adult Salmon Returns — Whitehorse Pond Steelhead (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=WHITEHORSE+POND&species=Steelhead&run=Winter",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Whitehorse Pond (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=WHITEHORSE+POND",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "where": [
+    "Mainstem Stillaguamish (mouth to Arlington)",
+    "North Fork Stillaguamish (Arlington to Oso / Darrington)",
+    "South Fork Stillaguamish (Arlington to Granite Falls)"
+   ],
+   "units": [
+    "water:stillaguamish-river#mainstem",
+    "water:stillaguamish-river#north-fork",
+    "water:stillaguamish-river#south-fork"
+   ],
+   "usgs_gauge": {
+    "site_id": "12170300",
+    "name": "STILLAGUAMISH RIVER NEAR STANWOOD, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12170300/"
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
 }

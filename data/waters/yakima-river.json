@@ -1,0 +1,350 @@
+{
+ "id": "yakima-river",
+ "unit": "water:yakima-river",
+ "units": [
+  "water:yakima-river",
+  "water:yakima-river#lower",
+  "water:yakima-river#middle",
+  "water:yakima-river#upper"
+ ],
+ "name": "Yakima River",
+ "type": "river",
+ "region": "Central WA / Mid-Columbia",
+ "enters": "Columbia River near Richland (McNary Pool)",
+ "lat": 46.25347,
+ "lon": -119.47808,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/12510500/",
+ "reaches": [
+  {
+   "id": "water:yakima-river#lower",
+   "name": "Lower Yakima (Richland mouth to Prosser Dam)",
+   "usgs_gauge": "12510500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+  },
+  {
+   "id": "water:yakima-river#middle",
+   "name": "Middle Yakima (Prosser Dam to Union Gap)",
+   "usgs_gauge": "12500450",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+  },
+  {
+   "id": "water:yakima-river#upper",
+   "name": "Upper Yakima (Union Gap to Roza Dam & Cle Elum)",
+   "usgs_gauge": "12500450",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12510500",
+   "name": "YAKIMA RIVER AT KIONA, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12510500/",
+   "primary": true
+  },
+  {
+   "site_id": "12500450",
+   "name": "YAKIMA RIVER ABOVE AHTANUM CREEK AT UNION GAP, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12500450/",
+   "primary": false
+  }
+ ],
+ "species": [
+  "chinook",
+  "coho",
+  "sockeye",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "yakima-river-spring-chinook",
+   "species": "chinook",
+   "name": "Spring Chinook (Prosser & Roza Dams)",
+   "where": [
+    "Lower Yakima (Richland mouth to Prosser Dam)",
+    "Middle Yakima (Prosser Dam to Union Gap)",
+    "Upper Yakima (Union Gap to Roza Dam & Cle Elum)"
+   ],
+   "units": [
+    "water:yakima-river#lower",
+    "water:yakima-river#middle",
+    "water:yakima-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12510500",
+    "name": "YAKIMA RIVER AT KIONA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12510500/"
+   },
+   "count_source": {
+    "name": "Columbia River DART Adult Daily Passage (Prosser & Roza Dams)",
+    "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=PRO&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+    "kind": "dam_counts",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Columbia River DART adult passage at Prosser & Roza Dams (2021–2025, 26,926 fish): May 57%, Jun 38%, Jul 4% (peak May/Jun). Verify current WDFW/ODFW rules before fishing.",
+   "sources": [
+    {
+     "title": "Columbia River DART Adult Daily Passage — Prosser & Roza Dams (2021–2025 CSV)",
+     "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=PRO&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "yakima-river-fall-chinook",
+   "species": "chinook",
+   "name": "Fall Chinook (Prosser Dam)",
+   "where": [
+    "Lower Yakima (Richland mouth to Prosser Dam)",
+    "Middle Yakima (Prosser Dam to Union Gap)"
+   ],
+   "units": [
+    "water:yakima-river#lower",
+    "water:yakima-river#middle"
+   ],
+   "usgs_gauge": {
+    "site_id": "12510500",
+    "name": "YAKIMA RIVER AT KIONA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12510500/"
+   },
+   "count_source": {
+    "name": "Columbia River DART Adult Daily Passage (Prosser Dam)",
+    "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=PRO&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+    "kind": "dam_counts",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Columbia River DART adult passage at Prosser Dam (2021–2025, 11,010 fish): Aug 26%, Sep 40%, Oct 29%, Nov 4% (peak Sep). Verify current WDFW/ODFW rules before fishing.",
+   "sources": [
+    {
+     "title": "Columbia River DART Adult Daily Passage — Prosser Dam (2021–2025 CSV)",
+     "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=PRO&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "yakima-river-coho",
+   "species": "coho",
+   "name": "Coho (Prosser & Roza Dams)",
+   "where": [
+    "Lower Yakima (Richland mouth to Prosser Dam)",
+    "Middle Yakima (Prosser Dam to Union Gap)",
+    "Upper Yakima (Union Gap to Roza Dam & Cle Elum)"
+   ],
+   "units": [
+    "water:yakima-river#lower",
+    "water:yakima-river#middle",
+    "water:yakima-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12510500",
+    "name": "YAKIMA RIVER AT KIONA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12510500/"
+   },
+   "count_source": {
+    "name": "Columbia River DART Adult Daily Passage (Prosser & Roza Dams)",
+    "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=PRO&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+    "kind": "dam_counts",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Columbia River DART adult passage at Prosser & Roza Dams (2021–2025, 17,850 fish): Sep 9%, Oct 68%, Nov 19%, Dec 5% (peak Oct). Verify current WDFW/ODFW rules before fishing.",
+   "sources": [
+    {
+     "title": "Columbia River DART Adult Daily Passage — Prosser & Roza Dams (2021–2025 CSV)",
+     "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=PRO&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "yakima-river-sockeye",
+   "species": "sockeye",
+   "name": "Sockeye (Prosser & Roza Dams)",
+   "where": [
+    "Lower Yakima (Richland mouth to Prosser Dam)",
+    "Middle Yakima (Prosser Dam to Union Gap)",
+    "Upper Yakima (Union Gap to Roza Dam & Cle Elum)"
+   ],
+   "units": [
+    "water:yakima-river#lower",
+    "water:yakima-river#middle",
+    "water:yakima-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12500450",
+    "name": "YAKIMA RIVER ABOVE AHTANUM CREEK AT UNION GAP, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12500450/"
+   },
+   "count_source": {
+    "name": "Columbia River DART Adult Daily Passage (Prosser & Roza Dams)",
+    "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=PRO&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+    "kind": "dam_counts",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Columbia River DART adult passage at Prosser & Roza Dams (2021–2025, 6,148 fish): Jun 4%, Jul 11%, Aug 52%, Sep 30%, Oct 4% (peak Aug). Verify current WDFW/ODFW rules before fishing.",
+   "sources": [
+    {
+     "title": "Columbia River DART Adult Daily Passage — Prosser & Roza Dams (2021–2025 CSV)",
+     "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=PRO&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "yakima-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead (Prosser Dam)",
+   "where": [
+    "Lower Yakima (Richland mouth to Prosser Dam)",
+    "Middle Yakima (Prosser Dam to Union Gap)",
+    "Upper Yakima (Union Gap to Roza Dam & Cle Elum)"
+   ],
+   "units": [
+    "water:yakima-river#lower",
+    "water:yakima-river#middle",
+    "water:yakima-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12510500",
+    "name": "YAKIMA RIVER AT KIONA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12510500/"
+   },
+   "count_source": {
+    "name": "Columbia River DART Adult Daily Passage (Prosser Dam)",
+    "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=PRO&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+    "kind": "dam_counts",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Columbia River DART adult passage at Prosser Dam (2021–2025, 4,930 fish): Jan 3%, Feb 4%, Mar 8%, Apr 5%, Sep 20%, Oct 40%, Nov 15%, Dec 4% (peak Oct). Verify current WDFW/ODFW rules before fishing.",
+   "sources": [
+    {
+     "title": "Columbia River DART Adult Daily Passage — Prosser Dam (2021–2025 CSV)",
+     "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=PRO&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+}

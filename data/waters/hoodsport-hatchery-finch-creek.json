@@ -1,15 +1,29 @@
 {
  "id": "hoodsport-hatchery-finch-creek",
+ "unit": "water:hoodsport-hatchery-finch-creek",
+ "units": [
+  "water:hoodsport-hatchery-finch-creek",
+  "water:hoodsport-hatchery-finch-creek#hatchery-zone"
+ ],
  "name": "Hoodsport Hatchery (Finch Creek)",
  "type": "river",
  "region": "Hood Canal",
  "enters": "Hood Canal at Hoodsport (Marine Area 12)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:hoodsport-hatchery-finch-creek#hatchery-zone",
+   "name": "Finch Creek / Hoodsport Hatchery Zone",
+   "usgs_gauge": null,
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  }
+ ],
  "species": [
   "chinook",
   "pink",
-  "chum"
+  "chum",
+  "coho"
  ],
  "runs": [
   {
@@ -47,7 +61,21 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Finch Creek / Hoodsport Hatchery Zone"
+   ],
+   "units": [
+    "water:hoodsport-hatchery-finch-creek#hatchery-zone"
+   ],
+   "usgs_gauge": null,
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Hoodsport Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=HOODSPORT+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "hoodsport-hatchery-finch-creek-pink",
@@ -56,29 +84,41 @@
    "months": [
     {
      "m": 7,
-     "s": 2
+     "s": 3
     },
     {
      "m": 8,
-     "s": 2
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 1
     }
    ],
    "odd_years_only": true,
-   "text": "Odd years only. In July 1997 WDFW said healthy numbers of pinks were returning to the hatchery and the Skokomish Tribe seined in front of it July 21–23.",
+   "text": "Odd years only. WDFW Trap Estimate returns at Hoodsport Hatchery (2015–2026, 40,952 adults): Jul 42%, Aug 53%, Sep 4% (peak Jul/Aug). Verify current WDFW rules.",
    "sources": [
     {
-     "title": "WDFW news release: Tribal pink salmon fishing open at Hoodsport Hatchery (July 1997, archived)",
-     "url": "https://wdfw.wa.gov/newsroom/news-release/tribal-pink-salmon-fishing-open-hoodsport-hatchery",
-     "kind": "agency",
-     "as_of": "2026-12-23"
-    },
-    {
-     "title": "WDFW (Medium): It's time to think pink salmon (2025)",
-     "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+     "title": "WDFW Hatchery Adult Salmon Returns — Hoodsport Hatchery Pink (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=HOODSPORT+HATCHERY&species=Pink",
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Hoodsport Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=HOODSPORT+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "where": [
+    "Finch Creek / Hoodsport Hatchery Zone"
+   ],
+   "units": [
+    "water:hoodsport-hatchery-finch-creek#hatchery-zone"
+   ],
+   "usgs_gauge": null,
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "hoodsport-hatchery-finch-creek-chum",
@@ -137,9 +177,66 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Finch Creek / Hoodsport Hatchery Zone"
+   ],
+   "units": [
+    "water:hoodsport-hatchery-finch-creek#hatchery-zone"
+   ],
+   "usgs_gauge": null,
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Hoodsport Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=HOODSPORT+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  },
+  {
+   "id": "hoodsport-hatchery-finch-creek-coho",
+   "species": "coho",
+   "name": "Fall coho (Hoodsport Hatchery)",
+   "where": [
+    "Finch Creek / Hoodsport Hatchery Zone"
+   ],
+   "units": [
+    "water:hoodsport-hatchery-finch-creek#hatchery-zone"
+   ],
+   "usgs_gauge": null,
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Hoodsport Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=HOODSPORT+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Hoodsport Hatchery (2015–2026, 1,578 adults): Sep 82%, Oct 6%, Nov 12% (peak Sep). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Hoodsport Hatchery Coho (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=HOODSPORT+HATCHERY&species=Coho",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
    ]
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. WDFW often opens or closes the Hoodsport Hatchery Zone in-season to meet broodstock goals.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
 }

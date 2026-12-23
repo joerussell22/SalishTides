@@ -1,11 +1,39 @@
 {
  "id": "hoh-river",
+ "unit": "water:hoh-river",
+ "units": [
+  "water:hoh-river",
+  "water:hoh-river#lower",
+  "water:hoh-river#upper"
+ ],
  "name": "Hoh River",
  "type": "river",
  "region": "North Coast",
  "enters": "Pacific Ocean south of La Push (Marine Area 3)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:hoh-river#lower",
+   "name": "Lower Hoh (mouth to Hwy 101)",
+   "usgs_gauge": "12041200",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  },
+  {
+   "id": "water:hoh-river#upper",
+   "name": "Upper Hoh (Hwy 101 to Olympic National Park)",
+   "usgs_gauge": "12041200",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12041200",
+   "name": "HOH RIVER AT US HIGHWAY 101 NEAR FORKS, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12041200/",
+   "primary": true
+  }
+ ],
  "species": [
   "chinook",
   "coho",
@@ -49,7 +77,27 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Hoh (mouth to Hwy 101)",
+    "Upper Hoh (Hwy 101 to Olympic National Park)"
+   ],
+   "units": [
+    "water:hoh-river#lower",
+    "water:hoh-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12041200",
+    "name": "HOH RIVER AT US HIGHWAY 101 NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12041200/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management (Hoh River)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "hoh-river-fall-chinook",
@@ -84,7 +132,27 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Hoh (mouth to Hwy 101)",
+    "Upper Hoh (Hwy 101 to Olympic National Park)"
+   ],
+   "units": [
+    "water:hoh-river#lower",
+    "water:hoh-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12041200",
+    "name": "HOH RIVER AT US HIGHWAY 101 NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12041200/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management (Hoh River)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "hoh-river-coho",
@@ -136,14 +204,28 @@
      "url": "https://www.nps.gov/olym/learn/nature/coho-salmon.htm",
      "kind": "agency",
      "as_of": "2026-12-23"
-    },
-    {
-     "title": "NPS Olympic: Fish brochure (where and when to see fish)",
-     "url": "https://www.nps.gov/olym/planyourvisit/upload/OLYM_Fish_Brochure_2022-0502-508-3.pdf",
-     "kind": "agency",
-     "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Hoh (mouth to Hwy 101)",
+    "Upper Hoh (Hwy 101 to Olympic National Park)"
+   ],
+   "units": [
+    "water:hoh-river#lower",
+    "water:hoh-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12041200",
+    "name": "HOH RIVER AT US HIGHWAY 101 NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12041200/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management (Hoh River)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "hoh-river-hatchery-steelhead",
@@ -184,7 +266,27 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Hoh (mouth to Hwy 101)",
+    "Upper Hoh (Hwy 101 to Olympic National Park)"
+   ],
+   "units": [
+    "water:hoh-river#lower",
+    "water:hoh-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12041200",
+    "name": "HOH RIVER AT US HIGHWAY 101 NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12041200/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management (Hoh River)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "hoh-river-wild-steelhead",
@@ -229,7 +331,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Hoh (mouth to Hwy 101)",
+    "Upper Hoh (Hwy 101 to Olympic National Park)"
+   ],
+   "units": [
+    "water:hoh-river#lower",
+    "water:hoh-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12041200",
+    "name": "HOH RIVER AT US HIGHWAY 101 NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12041200/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management (Hoh River)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "hoh-river-summer-steelhead",
@@ -264,9 +386,29 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Hoh (mouth to Hwy 101)",
+    "Upper Hoh (Hwy 101 to Olympic National Park)"
+   ],
+   "units": [
+    "water:hoh-river#lower",
+    "water:hoh-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12041200",
+    "name": "HOH RIVER AT US HIGHWAY 101 NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12041200/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management (Hoh River)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
 }

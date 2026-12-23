@@ -1,13 +1,42 @@
 {
  "id": "deschutes-river",
+ "unit": "water:deschutes-river",
+ "units": [
+  "water:deschutes-river",
+  "water:deschutes-river#lower",
+  "water:deschutes-river#upper"
+ ],
  "name": "Deschutes River (Olympia / Tumwater)",
  "type": "river",
  "region": "South Puget Sound",
  "enters": "Budd Inlet (Marine Area 13) through Capitol Lake",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:deschutes-river#lower",
+   "name": "Lower Deschutes (Capitol Lake / Tumwater Falls)",
+   "usgs_gauge": "12080010",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  },
+  {
+   "id": "water:deschutes-river#upper",
+   "name": "Upper Deschutes (above Tumwater Falls)",
+   "usgs_gauge": "12080010",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12080010",
+   "name": "DESCHUTES RIVER AT E ST BRIDGE AT TUMWATER, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12080010/",
+   "primary": true
+  }
+ ],
  "species": [
-  "chinook"
+  "chinook",
+  "coho"
  ],
  "runs": [
   {
@@ -61,9 +90,78 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Lower Deschutes (Capitol Lake / Tumwater Falls)",
+    "Upper Deschutes (above Tumwater Falls)"
+   ],
+   "units": [
+    "water:deschutes-river#lower",
+    "water:deschutes-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12080010",
+    "name": "DESCHUTES RIVER AT E ST BRIDGE AT TUMWATER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12080010/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Tumwater Falls Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=TUMWATER+FALLS+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  },
+  {
+   "id": "deschutes-river-coho",
+   "species": "coho",
+   "name": "Fall coho (Tumwater Falls)",
+   "where": [
+    "Lower Deschutes (Capitol Lake / Tumwater Falls)",
+    "Upper Deschutes (above Tumwater Falls)"
+   ],
+   "units": [
+    "water:deschutes-river#lower",
+    "water:deschutes-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12080010",
+    "name": "DESCHUTES RIVER AT E ST BRIDGE AT TUMWATER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12080010/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Tumwater Falls Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=TUMWATER+FALLS+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Tumwater Falls Hatchery (2015–2026, 5,823 adults): Sep 39%, Oct 52%, Nov 8% (peak Sep/Oct). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Tumwater Falls Hatchery Coho (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=TUMWATER+FALLS+HATCHERY&species=Coho",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
    ]
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. In 2024 WDFW closed the lower river below Tumwater Falls during the run to protect staging kings,; Capitol Lake has also been closed to fishing. Check WDFW for current rules. This is mostly a viewing run.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
 }

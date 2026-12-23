@@ -1,16 +1,51 @@
 {
  "id": "willapa-naselle-rivers",
+ "unit": "water:willapa-naselle-rivers",
+ "units": [
+  "water:willapa-naselle-rivers",
+  "water:willapa-naselle-rivers#willapa",
+  "water:willapa-naselle-rivers#naselle"
+ ],
  "name": "Willapa and Naselle rivers",
  "type": "river",
  "region": "Willapa Bay",
  "enters": "Willapa Bay (Marine Area 2-1)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:willapa-naselle-rivers#willapa",
+   "name": "Willapa River (Willapa Bay to Forks Creek Hatchery)",
+   "usgs_gauge": "12013500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
+  },
+  {
+   "id": "water:willapa-naselle-rivers#naselle",
+   "name": "Naselle River (Willapa Bay to Naselle Hatchery)",
+   "usgs_gauge": "12010000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12013500",
+   "name": "WILLAPA RIVER NEAR WILLAPA, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12013500/",
+   "primary": true
+  },
+  {
+   "site_id": "12010000",
+   "name": "NASELLE RIVER NEAR NASELLE, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12010000/",
+   "primary": false
+  }
+ ],
  "species": [
   "chinook",
   "coho",
   "steelhead",
-  "chum"
+  "chum",
+  "cutthroat"
  ],
  "runs": [
   {
@@ -19,28 +54,46 @@
    "name": "Willapa fall kings",
    "months": [
     {
-     "m": 8,
-     "s": 1
-    },
-    {
      "m": 9,
-     "s": 1
+     "s": 2
     },
     {
      "m": 10,
-     "s": 1
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
     }
    ],
    "odd_years_only": false,
-   "text": "Angler reports only (no official source found for these months). Willapa kings are caught mostly in September and October. In the bay, kings arrive in July and often peak in August.",
+   "text": "WDFW Trap Estimate returns at Forks Creek Hatchery (Willapa River) (2015–2026, 58,279 adults): Sep 13%, Oct 73%, Nov 13% (peak Oct). Verify current WDFW rules before fishing.",
    "sources": [
     {
-     "title": "Best Fishing in America: Pacific County (Willapa Bay rivers)",
-     "url": "https://www.bestfishinginamerica.com/?p=7750",
-     "kind": "guide",
+     "title": "WDFW Hatchery Adult Salmon Returns — Forks Creek Hatchery (Willapa River) Chinook (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=FORKS+CREEK+HATCHERY&species=Chinook&run=Fall",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Forks Creek Hatchery (Willapa) (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=FORKS+CREEK+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "where": [
+    "Willapa River (Willapa Bay to Forks Creek Hatchery)"
+   ],
+   "units": [
+    "water:willapa-naselle-rivers#willapa"
+   ],
+   "usgs_gauge": {
+    "site_id": "12013500",
+    "name": "WILLAPA RIVER NEAR WILLAPA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12013500/"
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
   },
   {
    "id": "willapa-naselle-rivers-naselle-chinook",
@@ -53,23 +106,41 @@
     },
     {
      "m": 9,
-     "s": 1
+     "s": 3
     },
     {
      "m": 10,
-     "s": 1
+     "s": 3
     }
    ],
    "odd_years_only": false,
-   "text": "Angler reports only (no official source found for these months). Modest numbers in August; September and early October usually produce more.",
+   "text": "WDFW Trap Estimate returns at Naselle Hatchery (Naselle River) (2015–2026, 89,598 adults): Aug 4%, Sep 54%, Oct 41% (peak Sep/Oct). Verify current WDFW rules before fishing.",
    "sources": [
     {
-     "title": "Best Fishing in America: Pacific County (Willapa Bay rivers)",
-     "url": "https://www.bestfishinginamerica.com/?p=7750",
-     "kind": "guide",
+     "title": "WDFW Hatchery Adult Salmon Returns — Naselle Hatchery (Naselle River) Chinook (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=NASELLE+HATCHERY&species=Chinook&run=Fall",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Naselle Hatchery (Naselle) (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=NASELLE+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "where": [
+    "Naselle River (Willapa Bay to Naselle Hatchery)"
+   ],
+   "units": [
+    "water:willapa-naselle-rivers#naselle"
+   ],
+   "usgs_gauge": {
+    "site_id": "12010000",
+    "name": "NASELLE RIVER NEAR NASELLE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12010000/"
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
   },
   {
    "id": "willapa-naselle-rivers-coho",
@@ -110,7 +181,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Willapa River (Willapa Bay to Forks Creek Hatchery)",
+    "Naselle River (Willapa Bay to Naselle Hatchery)"
+   ],
+   "units": [
+    "water:willapa-naselle-rivers#willapa",
+    "water:willapa-naselle-rivers#naselle"
+   ],
+   "usgs_gauge": {
+    "site_id": "12013500",
+    "name": "WILLAPA RIVER NEAR WILLAPA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12013500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Forks Creek & Naselle Hatcheries (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=FORKS+CREEK+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
   },
   {
    "id": "willapa-naselle-rivers-winter-steelhead",
@@ -149,7 +240,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Willapa River (Willapa Bay to Forks Creek Hatchery)",
+    "Naselle River (Willapa Bay to Naselle Hatchery)"
+   ],
+   "units": [
+    "water:willapa-naselle-rivers#willapa",
+    "water:willapa-naselle-rivers#naselle"
+   ],
+   "usgs_gauge": {
+    "site_id": "12013500",
+    "name": "WILLAPA RIVER NEAR WILLAPA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12013500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Forks Creek & Naselle Hatcheries (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=FORKS+CREEK+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
   },
   {
    "id": "willapa-naselle-rivers-chum",
@@ -170,9 +281,84 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Willapa River (Willapa Bay to Forks Creek Hatchery)",
+    "Naselle River (Willapa Bay to Naselle Hatchery)"
+   ],
+   "units": [
+    "water:willapa-naselle-rivers#willapa",
+    "water:willapa-naselle-rivers#naselle"
+   ],
+   "usgs_gauge": {
+    "site_id": "12013500",
+    "name": "WILLAPA RIVER NEAR WILLAPA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12013500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Forks Creek & Naselle Hatcheries (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=FORKS+CREEK+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
+  },
+  {
+   "id": "willapa-naselle-rivers-willapa-cutthroat",
+   "species": "cutthroat",
+   "name": "Sea-run cutthroat (Willapa / Forks Creek)",
+   "where": [
+    "Willapa River (Willapa Bay to Forks Creek Hatchery)"
+   ],
+   "units": [
+    "water:willapa-naselle-rivers#willapa"
+   ],
+   "usgs_gauge": {
+    "site_id": "12013500",
+    "name": "WILLAPA RIVER NEAR WILLAPA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12013500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Forks Creek Hatchery (Willapa River) (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=FORKS+CREEK+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z",
+   "months": [
+    {
+     "m": 1,
+     "s": 3
+    },
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Forks Creek Hatchery (Willapa River) (2015–2026, 149 adults): Jan 32%, Mar 3%, Oct 21%, Nov 38%, Dec 4% (peak Jan/Nov). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Forks Creek Hatchery (Willapa River) Cutthroat (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=FORKS+CREEK+HATCHERY&species=Cutthroat&run=Anadromous+Coastal",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
    ]
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
 }

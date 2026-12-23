@@ -1,0 +1,323 @@
+{
+ "id": "wenatchee-river",
+ "unit": "water:wenatchee-river",
+ "units": [
+  "water:wenatchee-river",
+  "water:wenatchee-river#lower",
+  "water:wenatchee-river#upper"
+ ],
+ "name": "Wenatchee River",
+ "type": "river",
+ "region": "North Central / Upper Columbia",
+ "enters": "Upper Columbia River at Wenatchee",
+ "lat": 47.49926,
+ "lon": -120.42449,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/12462500/",
+ "reaches": [
+  {
+   "id": "water:wenatchee-river#lower",
+   "name": "Lower Wenatchee (Columbia mouth / Monitor to Tumwater Canyon)",
+   "usgs_gauge": "12462500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+  },
+  {
+   "id": "water:wenatchee-river#upper",
+   "name": "Upper Wenatchee (Tumwater Dam to Lake Wenatchee)",
+   "usgs_gauge": "12459000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12462500",
+   "name": "WENATCHEE RIVER AT MONITOR, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12462500/",
+   "primary": true
+  },
+  {
+   "site_id": "12459000",
+   "name": "WENATCHEE RIVER AT PESHASTIN, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12459000/",
+   "primary": false
+  }
+ ],
+ "species": [
+  "chinook",
+  "sockeye",
+  "coho",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "wenatchee-river-spring-chinook",
+   "species": "chinook",
+   "name": "Spring Chinook (Chiwawa & Eastbank Hatcheries)",
+   "where": [
+    "Lower Wenatchee (Columbia mouth / Monitor to Tumwater Canyon)",
+    "Upper Wenatchee (Tumwater Dam to Lake Wenatchee)"
+   ],
+   "units": [
+    "water:wenatchee-river#lower",
+    "water:wenatchee-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12459000",
+    "name": "WENATCHEE RIVER AT PESHASTIN, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12459000/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Chiwawa & Eastbank Hatcheries (Wenatchee basin) (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=CHIWAWA+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Chiwawa & Eastbank Hatcheries (Wenatchee basin) (2015–2026, 5,949 adults): Jun 47%, Jul 48%, Aug 3% (peak Jun/Jul). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Chiwawa & Eastbank Hatcheries (Wenatchee basin) Chinook (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=CHIWAWA+HATCHERY&species=Chinook&run=Spring",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "wenatchee-river-summer-chinook",
+   "species": "chinook",
+   "name": "Summer Chinook (Eastbank Hatchery / Dryden Trap)",
+   "where": [
+    "Lower Wenatchee (Columbia mouth / Monitor to Tumwater Canyon)",
+    "Upper Wenatchee (Tumwater Dam to Lake Wenatchee)"
+   ],
+   "units": [
+    "water:wenatchee-river#lower",
+    "water:wenatchee-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12462500",
+    "name": "WENATCHEE RIVER AT MONITOR, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12462500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Eastbank Hatchery (Wenatchee basin) (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=EASTBANK+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Eastbank Hatchery (Wenatchee basin) (2015–2026, 12,325 adults): Jun 5%, Jul 52%, Aug 33%, Sep 4%, Oct 6% (peak Jul/Aug). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Eastbank Hatchery (Wenatchee basin) Chinook (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=EASTBANK+HATCHERY&species=Chinook&run=Summer",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "wenatchee-river-sockeye",
+   "species": "sockeye",
+   "name": "Sockeye (Tumwater Dam passage)",
+   "where": [
+    "Lower Wenatchee (Columbia mouth / Monitor to Tumwater Canyon)",
+    "Upper Wenatchee (Tumwater Dam to Lake Wenatchee)"
+   ],
+   "units": [
+    "water:wenatchee-river#lower",
+    "water:wenatchee-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12459000",
+    "name": "WENATCHEE RIVER AT PESHASTIN, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12459000/"
+   },
+   "count_source": {
+    "name": "Columbia River DART Adult Daily Passage (Tumwater Dam)",
+    "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=TUM&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+    "kind": "dam_counts",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Columbia River DART adult passage at Tumwater Dam (2021–2025, 454,327 fish): Jul 93%, Aug 6% (peak Jul). Verify current WDFW/ODFW rules before fishing.",
+   "sources": [
+    {
+     "title": "Columbia River DART Adult Daily Passage — Tumwater Dam (2021–2025 CSV)",
+     "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=TUM&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "wenatchee-river-coho",
+   "species": "coho",
+   "name": "Coho (Tumwater Dam passage)",
+   "where": [
+    "Lower Wenatchee (Columbia mouth / Monitor to Tumwater Canyon)",
+    "Upper Wenatchee (Tumwater Dam to Lake Wenatchee)"
+   ],
+   "units": [
+    "water:wenatchee-river#lower",
+    "water:wenatchee-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12462500",
+    "name": "WENATCHEE RIVER AT MONITOR, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12462500/"
+   },
+   "count_source": {
+    "name": "Columbia River DART Adult Daily Passage (Tumwater Dam)",
+    "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=TUM&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+    "kind": "dam_counts",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Columbia River DART adult passage at Tumwater Dam (2021–2025, 4,127 fish): Sep 25%, Oct 70%, Nov 6% (peak Oct). Verify current WDFW/ODFW rules before fishing.",
+   "sources": [
+    {
+     "title": "Columbia River DART Adult Daily Passage — Tumwater Dam (2021–2025 CSV)",
+     "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=TUM&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "wenatchee-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead (Tumwater Dam passage)",
+   "where": [
+    "Lower Wenatchee (Columbia mouth / Monitor to Tumwater Canyon)",
+    "Upper Wenatchee (Tumwater Dam to Lake Wenatchee)"
+   ],
+   "units": [
+    "water:wenatchee-river#lower",
+    "water:wenatchee-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12462500",
+    "name": "WENATCHEE RIVER AT MONITOR, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12462500/"
+   },
+   "count_source": {
+    "name": "Columbia River DART Adult Daily Passage (Tumwater Dam)",
+    "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=TUM&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+    "kind": "dam_counts",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 1
+    },
+    {
+     "m": 5,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Columbia River DART adult passage at Tumwater Dam (2021–2025, 2,831 fish): Mar 2%, Apr 10%, May 2%, Jul 20%, Aug 12%, Sep 22%, Oct 21%, Nov 9% (peak broad). Verify current WDFW/ODFW rules before fishing.",
+   "sources": [
+    {
+     "title": "Columbia River DART Adult Daily Passage — Tumwater Dam (2021–2025 CSV)",
+     "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=TUM&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+}

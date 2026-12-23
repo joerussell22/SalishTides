@@ -1,11 +1,39 @@
 {
  "id": "queets-river",
+ "unit": "water:queets-river",
+ "units": [
+  "water:queets-river",
+  "water:queets-river#lower",
+  "water:queets-river#upper"
+ ],
  "name": "Queets River",
  "type": "river",
  "region": "North Coast",
  "enters": "Pacific Ocean at Queets (Marine Area 2/3 line)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:queets-river#lower",
+   "name": "Lower Queets (Quinault Reservation boundary to Clearwater confluence)",
+   "usgs_gauge": "12040500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+  },
+  {
+   "id": "water:queets-river#upper",
+   "name": "Upper Queets (Olympic National Park)",
+   "usgs_gauge": "12040500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12040500",
+   "name": "QUEETS RIVER NEAR CLEARWATER, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12040500/",
+   "primary": true
+  }
+ ],
  "species": [
   "chinook",
   "coho",
@@ -52,7 +80,27 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Queets (Quinault Reservation boundary to Clearwater confluence)",
+    "Upper Queets (Olympic National Park)"
+   ],
+   "units": [
+    "water:queets-river#lower",
+    "water:queets-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12040500",
+    "name": "QUEETS RIVER NEAR CLEARWATER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12040500/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management (Queets River)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "queets-river-coho",
@@ -93,7 +141,27 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Queets (Quinault Reservation boundary to Clearwater confluence)",
+    "Upper Queets (Olympic National Park)"
+   ],
+   "units": [
+    "water:queets-river#lower",
+    "water:queets-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12040500",
+    "name": "QUEETS RIVER NEAR CLEARWATER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12040500/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management (Queets River)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "queets-river-chum",
@@ -122,7 +190,27 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Queets (Quinault Reservation boundary to Clearwater confluence)",
+    "Upper Queets (Olympic National Park)"
+   ],
+   "units": [
+    "water:queets-river#lower",
+    "water:queets-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12040500",
+    "name": "QUEETS RIVER NEAR CLEARWATER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12040500/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management (Queets River)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "queets-river-winter-steelhead",
@@ -171,9 +259,29 @@
      "kind": "magazine",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Queets (Quinault Reservation boundary to Clearwater confluence)",
+    "Upper Queets (Olympic National Park)"
+   ],
+   "units": [
+    "water:queets-river#lower",
+    "water:queets-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12040500",
+    "name": "QUEETS RIVER NEAR CLEARWATER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12040500/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management (Queets River)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
 }

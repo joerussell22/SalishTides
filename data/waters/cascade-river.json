@@ -1,0 +1,296 @@
+{
+ "id": "cascade-river",
+ "unit": "water:cascade-river",
+ "units": [
+  "water:cascade-river",
+  "water:cascade-river#lower",
+  "water:cascade-river#upper"
+ ],
+ "name": "Cascade River",
+ "type": "river",
+ "region": "North Puget Sound",
+ "enters": "Skagit River at Marblemount (Skagit Bay, MA 8-1)",
+ "lat": 48.52623,
+ "lon": -121.4154,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/12182500/",
+ "reaches": [
+  {
+   "id": "water:cascade-river#lower",
+   "name": "Lower Cascade (Marblemount mouth to Rockport-Cascade Rd)",
+   "usgs_gauge": "12182500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  },
+  {
+   "id": "water:cascade-river#upper",
+   "name": "Upper Cascade (above Rockport-Cascade Rd)",
+   "usgs_gauge": "12182500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12182500",
+   "name": "CASCADE RIVER AT MARBLEMOUNT, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12182500/",
+   "primary": true
+  }
+ ],
+ "species": [
+  "chinook",
+  "pink",
+  "coho",
+  "chum",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "cascade-river-spring-chinook",
+   "species": "chinook",
+   "name": "Spring Chinook (Marblemount Hatchery)",
+   "where": [
+    "Lower Cascade (Marblemount mouth to Rockport-Cascade Rd)"
+   ],
+   "units": [
+    "water:cascade-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12182500",
+    "name": "CASCADE RIVER AT MARBLEMOUNT, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12182500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Marblemount Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=MARBLEMOUNT+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c",
+   "months": [
+    {
+     "m": 4,
+     "s": 1
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Marblemount Hatchery (2015–2026, 31,408 adults): Apr 2%, May 10%, Jun 37%, Jul 16%, Aug 31%, Sep 3%, Oct 2% (peak Jun/Aug). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Marblemount Hatchery Chinook (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=MARBLEMOUNT+HATCHERY&species=Chinook&run=Spring",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "cascade-river-pink",
+   "species": "pink",
+   "name": "Pinks (odd years)",
+   "where": [
+    "Lower Cascade (Marblemount mouth to Rockport-Cascade Rd)"
+   ],
+   "units": [
+    "water:cascade-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12182500",
+    "name": "CASCADE RIVER AT MARBLEMOUNT, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12182500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Marblemount Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=MARBLEMOUNT+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c",
+   "months": [
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 3
+    }
+   ],
+   "odd_years_only": true,
+   "text": "WDFW Trap Estimate returns at Marblemount Hatchery (2015–2026, 97 adults): Aug 21%, Sep 79% (peak Sep). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Marblemount Hatchery Pink (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=MARBLEMOUNT+HATCHERY&species=Pink",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "cascade-river-coho",
+   "species": "coho",
+   "name": "Fall coho (Marblemount Hatchery)",
+   "where": [
+    "Lower Cascade (Marblemount mouth to Rockport-Cascade Rd)",
+    "Upper Cascade (above Rockport-Cascade Rd)"
+   ],
+   "units": [
+    "water:cascade-river#lower",
+    "water:cascade-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12182500",
+    "name": "CASCADE RIVER AT MARBLEMOUNT, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12182500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Marblemount Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=MARBLEMOUNT+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c",
+   "months": [
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Marblemount Hatchery (2015–2026, 209,383 adults): Sep 9%, Oct 55%, Nov 34%, Dec 2% (peak Oct/Nov). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Marblemount Hatchery Coho (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=MARBLEMOUNT+HATCHERY&species=Coho",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "cascade-river-chum",
+   "species": "chum",
+   "name": "Fall chum (Marblemount Hatchery)",
+   "where": [
+    "Lower Cascade (Marblemount mouth to Rockport-Cascade Rd)"
+   ],
+   "units": [
+    "water:cascade-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12182500",
+    "name": "CASCADE RIVER AT MARBLEMOUNT, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12182500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Marblemount Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=MARBLEMOUNT+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c",
+   "months": [
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Marblemount Hatchery (2015–2026, 3,517 adults): Nov 95%, Dec 5% (peak Nov). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Marblemount Hatchery Chum (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=MARBLEMOUNT+HATCHERY&species=Chum",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "cascade-river-winter-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead (Marblemount Hatchery)",
+   "where": [
+    "Lower Cascade (Marblemount mouth to Rockport-Cascade Rd)",
+    "Upper Cascade (above Rockport-Cascade Rd)"
+   ],
+   "units": [
+    "water:cascade-river#lower",
+    "water:cascade-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12182500",
+    "name": "CASCADE RIVER AT MARBLEMOUNT, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12182500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Marblemount Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=MARBLEMOUNT+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c",
+   "months": [
+    {
+     "m": 1,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Marblemount Hatchery (2015–2026, 38 adults): Jan 97%, Dec 3% (peak Jan). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Marblemount Hatchery Steelhead (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=MARBLEMOUNT+HATCHERY&species=Steelhead&run=Winter",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+}

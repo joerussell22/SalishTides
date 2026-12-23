@@ -1,0 +1,196 @@
+{
+ "id": "carbon-river",
+ "unit": "water:carbon-river",
+ "units": [
+  "water:carbon-river",
+  "water:carbon-river#lower",
+  "water:carbon-river#upper"
+ ],
+ "name": "Carbon River",
+ "type": "river",
+ "region": "Tacoma / Pierce County",
+ "enters": "Puyallup River near Orting (Commencement Bay, MA 11)",
+ "lat": 47.02788,
+ "lon": -122.03261,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/12094000/",
+ "reaches": [
+  {
+   "id": "water:carbon-river#lower",
+   "name": "Lower Carbon (Puyallup confluence to Voights Creek / Orting)",
+   "usgs_gauge": "12095000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  },
+  {
+   "id": "water:carbon-river#upper",
+   "name": "Upper Carbon (Voights Creek to Fairfax)",
+   "usgs_gauge": "12094000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12094000",
+   "name": "CARBON RIVER NEAR FAIRFAX, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12094000/",
+   "primary": true
+  },
+  {
+   "site_id": "12095000",
+   "name": "SOUTH PRAIRIE CREEK AT SOUTH PRAIRIE, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12095000/",
+   "primary": false
+  }
+ ],
+ "species": [
+  "chinook",
+  "pink",
+  "coho"
+ ],
+ "runs": [
+  {
+   "id": "carbon-river-fall-chinook",
+   "species": "chinook",
+   "name": "Fall Chinook (Voights Creek Hatchery)",
+   "where": [
+    "Lower Carbon (Puyallup confluence to Voights Creek / Orting)"
+   ],
+   "units": [
+    "water:carbon-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12095000",
+    "name": "SOUTH PRAIRIE CREEK AT SOUTH PRAIRIE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12095000/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Voights Creek Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=VOIGHTS+CR+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c",
+   "months": [
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Voights Creek Hatchery (2015–2026, 49,738 adults): Aug 6%, Sep 74%, Oct 20% (peak Sep). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Voights Creek Hatchery Chinook (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=VOIGHTS+CR+HATCHERY&species=Chinook&run=Fall",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "carbon-river-pink",
+   "species": "pink",
+   "name": "Pinks (odd years)",
+   "where": [
+    "Lower Carbon (Puyallup confluence to Voights Creek / Orting)"
+   ],
+   "units": [
+    "water:carbon-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12095000",
+    "name": "SOUTH PRAIRIE CREEK AT SOUTH PRAIRIE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12095000/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Voights Creek Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=VOIGHTS+CR+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c",
+   "months": [
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": true,
+   "text": "WDFW Trap Estimate returns at Voights Creek Hatchery (2015–2026, 1,126 adults): Aug 7%, Sep 89%, Oct 4% (peak Sep). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Voights Creek Hatchery Pink (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=VOIGHTS+CR+HATCHERY&species=Pink",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "carbon-river-coho",
+   "species": "coho",
+   "name": "Fall coho (Voights Creek Hatchery)",
+   "where": [
+    "Lower Carbon (Puyallup confluence to Voights Creek / Orting)",
+    "Upper Carbon (Voights Creek to Fairfax)"
+   ],
+   "units": [
+    "water:carbon-river#lower",
+    "water:carbon-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12095000",
+    "name": "SOUTH PRAIRIE CREEK AT SOUTH PRAIRIE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12095000/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Voights Creek Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=VOIGHTS+CR+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Voights Creek Hatchery (2015–2026, 114,229 adults): Sep 11%, Oct 73%, Nov 16% (peak Oct). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Voights Creek Hatchery Coho (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=VOIGHTS+CR+HATCHERY&species=Coho",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+}

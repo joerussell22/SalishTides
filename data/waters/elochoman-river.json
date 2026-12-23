@@ -1,0 +1,323 @@
+{
+ "id": "elochoman-river",
+ "unit": "water:elochoman-river",
+ "units": [
+  "water:elochoman-river",
+  "water:elochoman-river#lower",
+  "water:elochoman-river#upper"
+ ],
+ "name": "Elochoman River",
+ "type": "river",
+ "region": "Lower Columbia",
+ "enters": "Lower Columbia River at Cathlamet",
+ "lat": 46.22122,
+ "lon": -123.34235,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/14247500/",
+ "reaches": [
+  {
+   "id": "water:elochoman-river#lower",
+   "name": "Lower Elochoman (mouth to Foster Rd Trap)",
+   "usgs_gauge": "14247500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k"
+  },
+  {
+   "id": "water:elochoman-river#upper",
+   "name": "Upper Elochoman (above Foster Rd)",
+   "usgs_gauge": "14247500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "14247500",
+   "name": "ELOCHOMAN RIVER NEAR CATHLAMET, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/14247500/",
+   "primary": true
+  }
+ ],
+ "species": [
+  "chinook",
+  "coho",
+  "chum",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "elochoman-river-fall-chinook",
+   "species": "chinook",
+   "name": "Fall Chinook (Foster Rd Trap)",
+   "where": [
+    "Lower Elochoman (mouth to Foster Rd Trap)",
+    "Upper Elochoman (above Foster Rd)"
+   ],
+   "units": [
+    "water:elochoman-river#lower",
+    "water:elochoman-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "14247500",
+    "name": "ELOCHOMAN RIVER NEAR CATHLAMET, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14247500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Foster Rd Trap (Elochoman) (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=FOSTER+RD+TRAP",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Foster Rd Trap (Elochoman) (2015–2026, 3,375 adults): Jul 2%, Aug 9%, Sep 83%, Oct 6% (peak Sep). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Foster Rd Trap (Elochoman) Chinook (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=FOSTER+RD+TRAP&species=Chinook&run=Fall",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "elochoman-river-coho",
+   "species": "coho",
+   "name": "Fall coho (Foster Rd Trap & Beaver Creek Hatchery)",
+   "where": [
+    "Lower Elochoman (mouth to Foster Rd Trap)",
+    "Upper Elochoman (above Foster Rd)"
+   ],
+   "units": [
+    "water:elochoman-river#lower",
+    "water:elochoman-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "14247500",
+    "name": "ELOCHOMAN RIVER NEAR CATHLAMET, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14247500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Foster Rd Trap & Beaver Creek Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=FOSTER+RD+TRAP",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Foster Rd Trap & Beaver Creek Hatchery (2015–2026, 38,289 adults): Sep 14%, Oct 35%, Nov 38%, Dec 13% (peak Oct/Nov). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Foster Rd Trap & Beaver Creek Hatchery Coho (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=FOSTER+RD+TRAP&species=Coho",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "elochoman-river-chum",
+   "species": "chum",
+   "name": "Fall chum (Foster Rd Trap & Beaver Creek)",
+   "where": [
+    "Lower Elochoman (mouth to Foster Rd Trap)"
+   ],
+   "units": [
+    "water:elochoman-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "14247500",
+    "name": "ELOCHOMAN RIVER NEAR CATHLAMET, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14247500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Foster Rd Trap & Beaver Creek Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=FOSTER+RD+TRAP",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Foster Rd Trap & Beaver Creek Hatchery (2015–2026, 3,521 adults): Feb 3%, Oct 7%, Nov 79%, Dec 11% (peak Nov). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Foster Rd Trap & Beaver Creek Hatchery Chum (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=FOSTER+RD+TRAP&species=Chum",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "elochoman-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead (Foster Rd Trap & Beaver Creek)",
+   "where": [
+    "Lower Elochoman (mouth to Foster Rd Trap)",
+    "Upper Elochoman (above Foster Rd)"
+   ],
+   "units": [
+    "water:elochoman-river#lower",
+    "water:elochoman-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "14247500",
+    "name": "ELOCHOMAN RIVER NEAR CATHLAMET, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14247500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Foster Rd Trap & Beaver Creek Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=FOSTER+RD+TRAP",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 6,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Foster Rd Trap & Beaver Creek Hatchery (2015–2026, 612 adults): Jun 6%, Jul 12%, Aug 9%, Sep 11%, Oct 19%, Nov 29%, Dec 13% (peak Nov). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Foster Rd Trap & Beaver Creek Hatchery Steelhead (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=FOSTER+RD+TRAP&species=Steelhead&run=Summer",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "elochoman-river-winter-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead (Beaver Creek Hatchery & Foster Rd)",
+   "where": [
+    "Lower Elochoman (mouth to Foster Rd Trap)",
+    "Upper Elochoman (above Foster Rd)"
+   ],
+   "units": [
+    "water:elochoman-river#lower",
+    "water:elochoman-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "14247500",
+    "name": "ELOCHOMAN RIVER NEAR CATHLAMET, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14247500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Beaver Creek Hatchery & Foster Rd Trap (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=BEAVER+CR+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 1,
+     "s": 3
+    },
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Beaver Creek Hatchery & Foster Rd Trap (2015–2026, 11,027 adults): Jan 36%, Feb 5%, Nov 4%, Dec 55% (peak Jan/Dec). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Beaver Creek Hatchery & Foster Rd Trap Steelhead (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=BEAVER+CR+HATCHERY&species=Steelhead",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k"
+}

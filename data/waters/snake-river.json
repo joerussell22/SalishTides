@@ -1,0 +1,263 @@
+{
+ "id": "snake-river",
+ "unit": "water:snake-river",
+ "units": [
+  "water:snake-river",
+  "water:snake-river#ice-harbor-to-lower-granite",
+  "water:snake-river#lower-granite-to-wa-id"
+ ],
+ "name": "Snake River (Washington — Ice Harbor to Clarkston / WA-ID)",
+ "type": "river",
+ "region": "Southeast WA / Snake Basin",
+ "enters": "Columbia River near Pasco / Burbank",
+ "lat": 46.66766,
+ "lon": -117.44491,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/13343600/",
+ "reaches": [
+  {
+   "id": "water:snake-river#ice-harbor-to-lower-granite",
+   "name": "Lower Snake Pools (Ice Harbor, Lower Monumental, Little Goose to Lower Granite Dam)",
+   "usgs_gauge": "13353000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-o-s"
+  },
+  {
+   "id": "water:snake-river#lower-granite-to-wa-id",
+   "name": "Upper WA Snake (Lower Granite Dam to Clarkston / WA-ID border)",
+   "usgs_gauge": "13343500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-o-s"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "13353000",
+   "name": "SNAKE RIVER BELOW ICE HARBOR DAM, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/13353000/",
+   "primary": true
+  },
+  {
+   "site_id": "13343600",
+   "name": "SNAKE RIVER BELOW LOWER GRANITE DAM, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/13343600/",
+   "primary": false
+  },
+  {
+   "site_id": "13343500",
+   "name": "SNAKE RIVER NEAR CLARKSTON, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/13343500/",
+   "primary": false
+  }
+ ],
+ "species": [
+  "chinook",
+  "coho",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "snake-river-spring-summer-chinook",
+   "species": "chinook",
+   "name": "Spring/summer Chinook (Ice Harbor & Lower Granite Dams)",
+   "where": [
+    "Lower Snake Pools (Ice Harbor, Lower Monumental, Little Goose to Lower Granite Dam)",
+    "Upper WA Snake (Lower Granite Dam to Clarkston / WA-ID border)"
+   ],
+   "units": [
+    "water:snake-river#ice-harbor-to-lower-granite",
+    "water:snake-river#lower-granite-to-wa-id"
+   ],
+   "usgs_gauge": {
+    "site_id": "13343600",
+    "name": "SNAKE RIVER BELOW LOWER GRANITE DAM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/13343600/"
+   },
+   "count_source": {
+    "name": "Columbia River DART Adult Daily Passage (Ice Harbor & Lower Granite Dams)",
+    "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=IHR&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+    "kind": "dam_counts",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-o-s",
+   "months": [
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Columbia River DART adult passage at Ice Harbor & Lower Granite Dams (2021–2025, 549,713 fish): May 65%, Jun 28%, Jul 6% (peak May). Verify current WDFW/ODFW rules before fishing.",
+   "sources": [
+    {
+     "title": "Columbia River DART Adult Daily Passage — Ice Harbor & Lower Granite Dams (2021–2025 CSV)",
+     "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=IHR&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "snake-river-fall-chinook",
+   "species": "chinook",
+   "name": "Fall Chinook (Ice Harbor & Lower Granite Dams)",
+   "where": [
+    "Lower Snake Pools (Ice Harbor, Lower Monumental, Little Goose to Lower Granite Dam)",
+    "Upper WA Snake (Lower Granite Dam to Clarkston / WA-ID border)"
+   ],
+   "units": [
+    "water:snake-river#ice-harbor-to-lower-granite",
+    "water:snake-river#lower-granite-to-wa-id"
+   ],
+   "usgs_gauge": {
+    "site_id": "13353000",
+    "name": "SNAKE RIVER BELOW ICE HARBOR DAM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/13353000/"
+   },
+   "count_source": {
+    "name": "Columbia River DART Adult Daily Passage (Ice Harbor & Lower Granite Dams)",
+    "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=IHR&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+    "kind": "dam_counts",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-o-s",
+   "months": [
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Columbia River DART adult passage at Ice Harbor & Lower Granite Dams (2021–2025, 397,410 fish): Aug 20%, Sep 70%, Oct 9% (peak Sep). Verify current WDFW/ODFW rules before fishing.",
+   "sources": [
+    {
+     "title": "Columbia River DART Adult Daily Passage — Ice Harbor & Lower Granite Dams (2021–2025 CSV)",
+     "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=IHR&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "snake-river-coho",
+   "species": "coho",
+   "name": "Coho (Ice Harbor & Lower Granite Dams)",
+   "where": [
+    "Lower Snake Pools (Ice Harbor, Lower Monumental, Little Goose to Lower Granite Dam)",
+    "Upper WA Snake (Lower Granite Dam to Clarkston / WA-ID border)"
+   ],
+   "units": [
+    "water:snake-river#ice-harbor-to-lower-granite",
+    "water:snake-river#lower-granite-to-wa-id"
+   ],
+   "usgs_gauge": {
+    "site_id": "13343600",
+    "name": "SNAKE RIVER BELOW LOWER GRANITE DAM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/13343600/"
+   },
+   "count_source": {
+    "name": "Columbia River DART Adult Daily Passage (Ice Harbor & Lower Granite Dams)",
+    "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=IHR&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+    "kind": "dam_counts",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-o-s",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Columbia River DART adult passage at Ice Harbor & Lower Granite Dams (2021–2025, 149,248 fish): Sep 28%, Oct 62%, Nov 10% (peak Oct). Verify current WDFW/ODFW rules before fishing.",
+   "sources": [
+    {
+     "title": "Columbia River DART Adult Daily Passage — Ice Harbor & Lower Granite Dams (2021–2025 CSV)",
+     "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=IHR&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "snake-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead (Ice Harbor & Lower Granite Dams)",
+   "where": [
+    "Lower Snake Pools (Ice Harbor, Lower Monumental, Little Goose to Lower Granite Dam)",
+    "Upper WA Snake (Lower Granite Dam to Clarkston / WA-ID border)"
+   ],
+   "units": [
+    "water:snake-river#ice-harbor-to-lower-granite",
+    "water:snake-river#lower-granite-to-wa-id"
+   ],
+   "usgs_gauge": {
+    "site_id": "13343600",
+    "name": "SNAKE RIVER BELOW LOWER GRANITE DAM, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/13343600/"
+   },
+   "count_source": {
+    "name": "Columbia River DART Adult Daily Passage (Ice Harbor & Lower Granite Dams)",
+    "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=IHR&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+    "kind": "dam_counts",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-o-s",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Columbia River DART adult passage at Ice Harbor & Lower Granite Dams (2021–2025, 746,613 fish): Jul 3%, Aug 4%, Sep 47%, Oct 38%, Nov 4% (peak Sep/Oct). Verify current WDFW/ODFW rules before fishing.",
+   "sources": [
+    {
+     "title": "Columbia River DART Adult Daily Passage — Ice Harbor & Lower Granite Dams (2021–2025 CSV)",
+     "url": "https://www.cbr.washington.edu/dart/cs/php/rpt/adult_daily.php?sc=1&bar_size=1&proj=IHR&startdate=1%2F1&enddate=12%2F31&year=2025&outputFormat=csv",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-o-s"
+}

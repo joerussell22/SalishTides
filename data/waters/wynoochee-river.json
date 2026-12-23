@@ -1,0 +1,209 @@
+{
+ "id": "wynoochee-river",
+ "unit": "water:wynoochee-river",
+ "units": [
+  "water:wynoochee-river",
+  "water:wynoochee-river#lower",
+  "water:wynoochee-river#upper"
+ ],
+ "name": "Wynoochee River",
+ "type": "river",
+ "region": "Grays Harbor",
+ "enters": "Chehalis River near Montesano (Grays Harbor, MA 2-2)",
+ "lat": 47.01148,
+ "lon": -123.65544,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/12037400/",
+ "reaches": [
+  {
+   "id": "water:wynoochee-river#lower",
+   "name": "Lower Wynoochee (mouth to Black Creek)",
+   "usgs_gauge": "12037400",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
+  },
+  {
+   "id": "water:wynoochee-river#upper",
+   "name": "Upper Wynoochee (Black Creek to Wynoochee Dam)",
+   "usgs_gauge": "12037400",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12037400",
+   "name": "WYNOOCHEE RIVER ABOVE BLACK CREEK NR MONTESANO, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12037400/",
+   "primary": true
+  }
+ ],
+ "species": [
+  "coho",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "wynoochee-river-coho",
+   "species": "coho",
+   "name": "Fall coho (Wynoochee Dam trap)",
+   "where": [
+    "Lower Wynoochee (mouth to Black Creek)",
+    "Upper Wynoochee (Black Creek to Wynoochee Dam)"
+   ],
+   "units": [
+    "water:wynoochee-river#lower",
+    "water:wynoochee-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12037400",
+    "name": "WYNOOCHEE RIVER ABOVE BLACK CREEK NR MONTESANO, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12037400/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Tacoma Power Wynoochee River Dam (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=TACOMA+POWER+WYNOOCHEE+R+DAM",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Tacoma Power Wynoochee River Dam (2015–2026, 7,867 adults): Jan 2%, Oct 30%, Nov 57%, Dec 10% (peak Nov). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Tacoma Power Wynoochee River Dam Coho (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=TACOMA+POWER+WYNOOCHEE+R+DAM&species=Coho",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "wynoochee-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead (Wynoochee Dam trap)",
+   "where": [
+    "Lower Wynoochee (mouth to Black Creek)",
+    "Upper Wynoochee (Black Creek to Wynoochee Dam)"
+   ],
+   "units": [
+    "water:wynoochee-river#lower",
+    "water:wynoochee-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12037400",
+    "name": "WYNOOCHEE RIVER ABOVE BLACK CREEK NR MONTESANO, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12037400/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Tacoma Power Wynoochee River Dam (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=TACOMA+POWER+WYNOOCHEE+R+DAM",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Tacoma Power Wynoochee River Dam (2015–2026, 476 adults): Sep 27%, Oct 63%, Nov 8% (peak Oct). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Tacoma Power Wynoochee River Dam Steelhead (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=TACOMA+POWER+WYNOOCHEE+R+DAM&species=Steelhead&run=Summer",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "wynoochee-river-winter-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead (Wynoochee Dam trap)",
+   "where": [
+    "Lower Wynoochee (mouth to Black Creek)",
+    "Upper Wynoochee (Black Creek to Wynoochee Dam)"
+   ],
+   "units": [
+    "water:wynoochee-river#lower",
+    "water:wynoochee-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12037400",
+    "name": "WYNOOCHEE RIVER ABOVE BLACK CREEK NR MONTESANO, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12037400/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Tacoma Power Wynoochee River Dam (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=TACOMA+POWER+WYNOOCHEE+R+DAM",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z",
+   "months": [
+    {
+     "m": 1,
+     "s": 3
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 1
+    },
+    {
+     "m": 5,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Tacoma Power Wynoochee River Dam (2015–2026, 6,487 adults): Jan 40%, Feb 27%, Mar 17%, Apr 5%, May 3%, Dec 8% (peak Jan). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Tacoma Power Wynoochee River Dam Steelhead (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=TACOMA+POWER+WYNOOCHEE+R+DAM&species=Steelhead&run=Winter-Late",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
+}

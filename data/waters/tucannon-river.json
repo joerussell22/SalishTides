@@ -1,0 +1,156 @@
+{
+ "id": "tucannon-river",
+ "unit": "water:tucannon-river",
+ "units": [
+  "water:tucannon-river",
+  "water:tucannon-river#lower",
+  "water:tucannon-river#upper"
+ ],
+ "name": "Tucannon River",
+ "type": "river",
+ "region": "Southeast WA / Snake Basin",
+ "enters": "Lower Snake River (Lower Monumental Pool)",
+ "lat": 46.50542,
+ "lon": -118.06634,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/13344500/",
+ "reaches": [
+  {
+   "id": "water:tucannon-river#lower",
+   "name": "Lower Tucannon (Snake mouth to Starbuck / Hwy 261)",
+   "usgs_gauge": "13344500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+  },
+  {
+   "id": "water:tucannon-river#upper",
+   "name": "Upper Tucannon (Starbuck to Tucannon Hatchery)",
+   "usgs_gauge": "13344500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "13344500",
+   "name": "TUCANNON RIVER NEAR STARBUCK, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/13344500/",
+   "primary": true
+  }
+ ],
+ "species": [
+  "chinook",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "tucannon-river-spring-chinook",
+   "species": "chinook",
+   "name": "Spring Chinook (Tucannon Hatchery)",
+   "where": [
+    "Lower Tucannon (Snake mouth to Starbuck / Hwy 261)",
+    "Upper Tucannon (Starbuck to Tucannon Hatchery)"
+   ],
+   "units": [
+    "water:tucannon-river#lower",
+    "water:tucannon-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "13344500",
+    "name": "TUCANNON RIVER NEAR STARBUCK, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/13344500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Tucannon Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=TUCANNON+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Tucannon Hatchery (2015–2026, 2,246 adults): May 32%, Jun 56%, Jul 4%, Aug 2%, Sep 5% (peak May/Jun). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Tucannon Hatchery Chinook (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=TUCANNON+HATCHERY&species=Chinook&run=Spring",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "tucannon-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead (Tucannon Hatchery spring trap)",
+   "where": [
+    "Lower Tucannon (Snake mouth to Starbuck / Hwy 261)",
+    "Upper Tucannon (Starbuck to Tucannon Hatchery)"
+   ],
+   "units": [
+    "water:tucannon-river#lower",
+    "water:tucannon-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "13344500",
+    "name": "TUCANNON RIVER NEAR STARBUCK, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/13344500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Tucannon Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=TUCANNON+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 3
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Tucannon Hatchery (2015–2026, 3,168 adults): Feb 3%, Mar 41%, Apr 50%, May 5% (peak Mar/Apr). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Tucannon Hatchery Steelhead (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=TUCANNON+HATCHERY&species=Steelhead&run=Summer",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+}

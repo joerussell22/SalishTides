@@ -1,0 +1,309 @@
+{
+ "id": "quillayute-river",
+ "unit": "water:quillayute-river",
+ "units": [
+  "water:quillayute-river",
+  "water:quillayute-river#mainstem"
+ ],
+ "name": "Quillayute River",
+ "type": "river",
+ "region": "North Coast (Quillayute system)",
+ "enters": "Pacific Ocean at La Push (Marine Area 3)",
+ "lat": 47.89442,
+ "lon": -124.35709,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/12042800/",
+ "reaches": [
+  {
+   "id": "water:quillayute-river#mainstem",
+   "name": "Quillayute Mainstem (Bogachiel/Sol Duc confluence to La Push)",
+   "usgs_gauge": "12042800",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12042800",
+   "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12042800/",
+   "primary": true
+  },
+  {
+   "site_id": "12042500",
+   "name": "SOLEDUCK RIVER NEAR QUILLAYUTE, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12042500/",
+   "primary": false
+  }
+ ],
+ "species": [
+  "chinook",
+  "coho",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "quillayute-river-summer-chinook",
+   "species": "chinook",
+   "name": "Summer Chinook (mainstem transit to Sol Duc)",
+   "where": [
+    "Quillayute Mainstem (Bogachiel/Sol Duc confluence to La Push)"
+   ],
+   "units": [
+    "water:quillayute-river#mainstem"
+   ],
+   "usgs_gauge": {
+    "site_id": "12042500",
+    "name": "SOLEDUCK RIVER NEAR QUILLAYUTE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12042500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Sol Duc Hatchery (Quillayute system) (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=SOLDUC+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+   "months": [
+    {
+     "m": 5,
+     "s": 1
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Sol Duc Hatchery (Quillayute system) (2015–2026, 11,449 adults): May 5%, Jun 16%, Jul 27%, Aug 19%, Sep 32% (peak Sep). Mainstem transit bound for the Sol Duc River. Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Sol Duc Hatchery (Quillayute system) Chinook (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=SOLDUC+HATCHERY&species=Chinook&run=Summer",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "quillayute-river-summer-coho",
+   "species": "coho",
+   "name": "Summer coho (mainstem transit to Sol Duc)",
+   "where": [
+    "Quillayute Mainstem (Bogachiel/Sol Duc confluence to La Push)"
+   ],
+   "units": [
+    "water:quillayute-river#mainstem"
+   ],
+   "usgs_gauge": {
+    "site_id": "12042500",
+    "name": "SOLEDUCK RIVER NEAR QUILLAYUTE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12042500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Sol Duc Hatchery (Quillayute system) (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=SOLDUC+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Sol Duc Hatchery (Quillayute system) (2015–2026, 32,054 adults): Jul 3%, Aug 49%, Sep 33%, Oct 15% (peak Aug/Sep). Mainstem transit bound for the Sol Duc River. Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Sol Duc Hatchery (Quillayute system) Coho (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=SOLDUC+HATCHERY&species=Coho&run=Summer",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "quillayute-river-fall-coho",
+   "species": "coho",
+   "name": "Fall coho (mainstem transit to Sol Duc)",
+   "where": [
+    "Quillayute Mainstem (Bogachiel/Sol Duc confluence to La Push)"
+   ],
+   "units": [
+    "water:quillayute-river#mainstem"
+   ],
+   "usgs_gauge": {
+    "site_id": "12042500",
+    "name": "SOLEDUCK RIVER NEAR QUILLAYUTE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12042500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Sol Duc Hatchery (Quillayute system) (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=SOLDUC+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+   "months": [
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Sol Duc Hatchery (Quillayute system) (2015–2026, 113,396 adults): Oct 5%, Nov 63%, Dec 32% (peak Nov/Dec). Mainstem transit bound for the Sol Duc River. Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Sol Duc Hatchery (Quillayute system) Coho (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=SOLDUC+HATCHERY&species=Coho&run=NA",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "quillayute-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead (mainstem transit to Bogachiel)",
+   "where": [
+    "Quillayute Mainstem (Bogachiel/Sol Duc confluence to La Push)"
+   ],
+   "units": [
+    "water:quillayute-river#mainstem"
+   ],
+   "usgs_gauge": {
+    "site_id": "12042800",
+    "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12042800/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Bogachiel Hatchery (Quillayute system) (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=BOGACHIEL+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+   "months": [
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Bogachiel Hatchery (Quillayute system) (2015–2026, 4,778 adults): Jul 9%, Aug 22%, Sep 26%, Oct 25%, Nov 12%, Dec 6% (peak broad). Mainstem transit bound for the Bogachiel River. Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Bogachiel Hatchery (Quillayute system) Steelhead (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=BOGACHIEL+HATCHERY&species=Steelhead&run=Summer",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "quillayute-river-winter-steelhead",
+   "species": "steelhead",
+   "name": "Winter steelhead (mainstem transit to Bogachiel)",
+   "where": [
+    "Quillayute Mainstem (Bogachiel/Sol Duc confluence to La Push)"
+   ],
+   "units": [
+    "water:quillayute-river#mainstem"
+   ],
+   "usgs_gauge": {
+    "site_id": "12042800",
+    "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12042800/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Bogachiel Hatchery (Quillayute system) (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=BOGACHIEL+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r",
+   "months": [
+    {
+     "m": 1,
+     "s": 3
+    },
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Bogachiel Hatchery (Quillayute system) (2015–2026, 24,854 adults): Jan 49%, Feb 3%, Nov 4%, Dec 44% (peak Jan/Dec). Mainstem transit bound for the Bogachiel River. Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Bogachiel Hatchery (Quillayute system) Steelhead (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=BOGACHIEL+HATCHERY&species=Steelhead",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+}

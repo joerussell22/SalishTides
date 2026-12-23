@@ -1,0 +1,198 @@
+{
+ "id": "toutle-river",
+ "unit": "water:toutle-river",
+ "units": [
+  "water:toutle-river",
+  "water:toutle-river#mainstem",
+  "water:toutle-river#forks"
+ ],
+ "name": "Toutle River",
+ "type": "river",
+ "region": "Lower Columbia",
+ "enters": "Cowlitz River near Castle Rock",
+ "lat": 46.335,
+ "lon": -122.84083,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/14242580/",
+ "reaches": [
+  {
+   "id": "water:toutle-river#mainstem",
+   "name": "Mainstem Toutle (Cowlitz confluence to Forks)",
+   "usgs_gauge": "14242580",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+  },
+  {
+   "id": "water:toutle-river#forks",
+   "name": "North Fork (to North Toutle Hatchery) & South Fork Toutle",
+   "usgs_gauge": "14242580",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "14242580",
+   "name": "TOUTLE RIVER AT TOWER ROAD NEAR SILVER LAKE, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/14242580/",
+   "primary": true
+  }
+ ],
+ "species": [
+  "chinook",
+  "coho",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "toutle-river-fall-chinook",
+   "species": "chinook",
+   "name": "Fall Chinook (North Toutle Hatchery)",
+   "where": [
+    "Mainstem Toutle (Cowlitz confluence to Forks)",
+    "North Fork (to North Toutle Hatchery) & South Fork Toutle"
+   ],
+   "units": [
+    "water:toutle-river#mainstem",
+    "water:toutle-river#forks"
+   ],
+   "usgs_gauge": {
+    "site_id": "14242580",
+    "name": "TOUTLE RIVER AT TOWER ROAD NEAR SILVER LAKE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14242580/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — North Toutle Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=NORTH+TOUTLE+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at North Toutle Hatchery (2015–2026, 21,399 adults): Aug 3%, Sep 69%, Oct 28% (peak Sep). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — North Toutle Hatchery Chinook (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=NORTH+TOUTLE+HATCHERY&species=Chinook&run=Fall",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "toutle-river-coho",
+   "species": "coho",
+   "name": "Fall coho (North Toutle Hatchery)",
+   "where": [
+    "Mainstem Toutle (Cowlitz confluence to Forks)",
+    "North Fork (to North Toutle Hatchery) & South Fork Toutle"
+   ],
+   "units": [
+    "water:toutle-river#mainstem",
+    "water:toutle-river#forks"
+   ],
+   "usgs_gauge": {
+    "site_id": "14242580",
+    "name": "TOUTLE RIVER AT TOWER ROAD NEAR SILVER LAKE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14242580/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — North Toutle Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=NORTH+TOUTLE+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at North Toutle Hatchery (2015–2026, 48,325 adults): Sep 14%, Oct 75%, Nov 12% (peak Oct). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — North Toutle Hatchery Coho (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=NORTH+TOUTLE+HATCHERY&species=Coho",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "toutle-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead (North Toutle Hatchery)",
+   "where": [
+    "Mainstem Toutle (Cowlitz confluence to Forks)",
+    "North Fork (to North Toutle Hatchery) & South Fork Toutle"
+   ],
+   "units": [
+    "water:toutle-river#mainstem",
+    "water:toutle-river#forks"
+   ],
+   "usgs_gauge": {
+    "site_id": "14242580",
+    "name": "TOUTLE RIVER AT TOWER ROAD NEAR SILVER LAKE, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14242580/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — North Toutle Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=NORTH+TOUTLE+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z",
+   "months": [
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at North Toutle Hatchery (2015–2026, 262 adults): Aug 6%, Sep 27%, Oct 41%, Nov 26% (peak Oct). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — North Toutle Hatchery Steelhead (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=NORTH+TOUTLE+HATCHERY&species=Steelhead&run=Summer",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-t-z"
+}

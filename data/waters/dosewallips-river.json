@@ -1,11 +1,32 @@
 {
  "id": "dosewallips-river",
+ "unit": "water:dosewallips-river",
+ "units": [
+  "water:dosewallips-river",
+  "water:dosewallips-river#lower"
+ ],
  "name": "Dosewallips River",
  "type": "river",
  "region": "Hood Canal",
  "enters": "Brinnon, western Hood Canal (Marine Area 12)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:dosewallips-river#lower",
+   "name": "Lower Dosewallips (Brinnon / mouth to Olympic National Park)",
+   "usgs_gauge": "12053000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12053000",
+   "name": "DOSEWALLIPS RIVER NEAR BRINNON, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12053000/",
+   "primary": true
+  }
+ ],
  "species": [
   "chum",
   "pink"
@@ -58,7 +79,25 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Dosewallips (Brinnon / mouth to Olympic National Park)"
+   ],
+   "units": [
+    "water:dosewallips-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12053000",
+    "name": "DOSEWALLIPS RIVER NEAR BRINNON, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12053000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Hood Canal)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "agency",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "dosewallips-river-fall-chum",
@@ -99,7 +138,25 @@
      "kind": "magazine",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Dosewallips (Brinnon / mouth to Olympic National Park)"
+   ],
+   "units": [
+    "water:dosewallips-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12053000",
+    "name": "DOSEWALLIPS RIVER NEAR BRINNON, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12053000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Hood Canal)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "agency",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "dosewallips-river-pink",
@@ -136,9 +193,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Dosewallips (Brinnon / mouth to Olympic National Park)"
+   ],
+   "units": [
+    "water:dosewallips-river#lower"
+   ],
+   "usgs_gauge": {
+    "site_id": "12053000",
+    "name": "DOSEWALLIPS RIVER NEAR BRINNON, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12053000/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Hood Canal)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "agency",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. This river also has chinook, coho and steelhead, but we found no sourced timing for them here. Puget Sound chinook and steelhead are ESA-threatened. Check WDFW before fishing.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
 }

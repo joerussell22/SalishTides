@@ -1,11 +1,39 @@
 {
  "id": "elwha-river",
+ "unit": "water:elwha-river",
+ "units": [
+  "water:elwha-river",
+  "water:elwha-river#lower",
+  "water:elwha-river#upper"
+ ],
  "name": "Elwha River",
  "type": "river",
  "region": "Strait of Juan de Fuca",
  "enters": "Strait of Juan de Fuca west of Port Angeles (Marine Area 6)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:elwha-river#lower",
+   "name": "Lower Elwha (mouth to former Elwha Dam site)",
+   "usgs_gauge": "12045500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  },
+  {
+   "id": "water:elwha-river#upper",
+   "name": "Upper Elwha (Olympic National Park)",
+   "usgs_gauge": "12045500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12045500",
+   "name": "ELWHA RIVER AT MCDONALD BR NEAR PORT ANGELES, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12045500/",
+   "primary": true
+  }
+ ],
  "species": [
   "chinook",
   "coho",
@@ -53,7 +81,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Elwha (mouth to former Elwha Dam site)",
+    "Upper Elwha (Olympic National Park)"
+   ],
+   "units": [
+    "water:elwha-river#lower",
+    "water:elwha-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12045500",
+    "name": "ELWHA RIVER AT MCDONALD BR NEAR PORT ANGELES, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12045500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Elwha Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=ELWHA+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "elwha-river-coho",
@@ -94,7 +142,27 @@
      "kind": "magazine",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Elwha (mouth to former Elwha Dam site)",
+    "Upper Elwha (Olympic National Park)"
+   ],
+   "units": [
+    "water:elwha-river#lower",
+    "water:elwha-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12045500",
+    "name": "ELWHA RIVER AT MCDONALD BR NEAR PORT ANGELES, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12045500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Elwha Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=ELWHA+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "elwha-river-pink",
@@ -129,7 +197,27 @@
      "kind": "magazine",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Elwha (mouth to former Elwha Dam site)",
+    "Upper Elwha (Olympic National Park)"
+   ],
+   "units": [
+    "water:elwha-river#lower",
+    "water:elwha-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12045500",
+    "name": "ELWHA RIVER AT MCDONALD BR NEAR PORT ANGELES, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12045500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Elwha Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=ELWHA+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "elwha-river-chum",
@@ -138,27 +226,43 @@
    "months": [
     {
      "m": 10,
-     "s": 1
+     "s": 3
     },
     {
      "m": 11,
-     "s": 1
-    },
-    {
-     "m": 12,
-     "s": 1
+     "s": 3
     }
    ],
    "odd_years_only": false,
-   "text": "Angler reports only (no official source found for these months). Two chum runs: one in October–November and one in December, per local biologists.",
+   "text": "WDFW Trap Estimate returns at Elwha Hatchery (2015–2026, 178 adults): Oct 60%, Nov 40% (peak Oct/Nov). Verify current WDFW rules before fishing.",
    "sources": [
     {
-     "title": "Encyclopedia of Puget Sound: Elwha series - coho, chum and pink",
-     "url": "https://www.eopugetsound.org/magazine/elwha-series-coho-chum-and-pink",
-     "kind": "magazine",
+     "title": "WDFW Hatchery Adult Salmon Returns — Elwha Hatchery Chum (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=ELWHA+HATCHERY&species=Chum",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Elwha Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=ELWHA+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "where": [
+    "Lower Elwha (mouth to former Elwha Dam site)",
+    "Upper Elwha (Olympic National Park)"
+   ],
+   "units": [
+    "water:elwha-river#lower",
+    "water:elwha-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12045500",
+    "name": "ELWHA RIVER AT MCDONALD BR NEAR PORT ANGELES, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12045500/"
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "elwha-river-winter-steelhead",
@@ -197,7 +301,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Elwha (mouth to former Elwha Dam site)",
+    "Upper Elwha (Olympic National Park)"
+   ],
+   "units": [
+    "water:elwha-river#lower",
+    "water:elwha-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12045500",
+    "name": "ELWHA RIVER AT MCDONALD BR NEAR PORT ANGELES, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12045500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Elwha Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=ELWHA+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   },
   {
    "id": "elwha-river-summer-steelhead",
@@ -240,9 +364,29 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Elwha (mouth to former Elwha Dam site)",
+    "Upper Elwha (Olympic National Park)"
+   ],
+   "units": [
+    "water:elwha-river#lower",
+    "water:elwha-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12045500",
+    "name": "ELWHA RIVER AT MCDONALD BR NEAR PORT ANGELES, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12045500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Elwha Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=ELWHA+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
   }
  ],
  "note": "The Elwha was closed to fishing for years while fish came back after the dams were removed. A run being present doesn't mean fishing is open: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-d-k"
 }

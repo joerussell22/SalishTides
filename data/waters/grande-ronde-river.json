@@ -1,0 +1,85 @@
+{
+ "id": "grande-ronde-river",
+ "unit": "water:grande-ronde-river",
+ "units": [
+  "water:grande-ronde-river",
+  "water:grande-ronde-river#wa-reach"
+ ],
+ "name": "Grande Ronde River (Washington Reach)",
+ "type": "river",
+ "region": "Southeast WA / Snake Basin",
+ "enters": "Snake River near Rogersburg (above Lower Granite Dam)",
+ "lat": 45.9457,
+ "lon": -117.45101,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/13333000/",
+ "reaches": [
+  {
+   "id": "water:grande-ronde-river#wa-reach",
+   "name": "Washington Reach (OR state line / Boggan's Oasis to Snake River confluence)",
+   "usgs_gauge": "13333000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "13333000",
+   "name": "GRANDE RONDE RIVER AT TROY, OR",
+   "url": "https://waterdata.usgs.gov/monitoring-location/13333000/",
+   "primary": true
+  }
+ ],
+ "species": [
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "grande-ronde-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead (Cottonwood Creek Pond trap)",
+   "where": [
+    "Washington Reach (OR state line / Boggan's Oasis to Snake River confluence)"
+   ],
+   "units": [
+    "water:grande-ronde-river#wa-reach"
+   ],
+   "usgs_gauge": {
+    "site_id": "13333000",
+    "name": "GRANDE RONDE RIVER AT TROY, OR",
+    "url": "https://waterdata.usgs.gov/monitoring-location/13333000/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Cottonwood Creek Pond (WA Grande Ronde) (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=COTTONWOOD+CR+POND",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k",
+   "months": [
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 3
+    },
+    {
+     "m": 4,
+     "s": 3
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Cottonwood Creek Pond (WA Grande Ronde) (2015–2026, 9,639 adults): Feb 2%, Mar 64%, Apr 34% (peak Mar/Apr). Reflects spring adult trap collection at Cottonwood Creek Pond; adults also pass Lower Granite Dam Sep–Nov. Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Cottonwood Creek Pond (WA Grande Ronde) Steelhead (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=COTTONWOOD+CR+POND&species=Steelhead&run=Summer",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-d-k"
+}

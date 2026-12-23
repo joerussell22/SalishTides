@@ -1,15 +1,49 @@
 {
  "id": "chehalis-river",
+ "unit": "water:chehalis-river",
+ "units": [
+  "water:chehalis-river",
+  "water:chehalis-river#lower",
+  "water:chehalis-river#middle",
+  "water:chehalis-river#upper"
+ ],
  "name": "Chehalis River (with Satsop and Wynoochee)",
  "type": "river",
  "region": "Grays Harbor",
  "enters": "Grays Harbor at Aberdeen (Marine Area 2-2)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:chehalis-river#lower",
+   "name": "Lower Chehalis (Grays Harbor to Montesano / Satsop confluence)",
+   "usgs_gauge": "12031000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  },
+  {
+   "id": "water:chehalis-river#middle",
+   "name": "Middle Chehalis (Satsop confluence to Porter / Centralia)",
+   "usgs_gauge": "12031000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  },
+  {
+   "id": "water:chehalis-river#upper",
+   "name": "Upper Chehalis (Centralia to Pe Ell)",
+   "usgs_gauge": "12031000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12031000",
+   "name": "CHEHALIS RIVER AT PORTER, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12031000/",
+   "primary": true
+  }
+ ],
  "species": [
   "coho",
   "chinook",
-  "chum",
   "steelhead"
  ],
  "runs": [
@@ -19,8 +53,8 @@
    "name": "Chehalis coho",
    "months": [
     {
-     "m": 9,
-     "s": 1
+     "m": 1,
+     "s": 3
     },
     {
      "m": 10,
@@ -28,29 +62,41 @@
     },
     {
      "m": 11,
-     "s": 1
-    },
-    {
-     "m": 12,
-     "s": 1
+     "s": 3
     }
    ],
    "odd_years_only": false,
-   "text": "Angler reports only (no official source found for these months). The Chehalis is a big coho river, September–October and sometimes into early November. Bright late coho can last until Christmas.",
+   "text": "WDFW Trap Estimate returns at Skookumchuck Hatchery (Chehalis basin) (2015–2026, 16,449 adults): Jan 33%, Oct 6%, Nov 60% (peak Jan/Nov). Verify current WDFW rules before fishing.",
    "sources": [
     {
-     "title": "Best Fishing in America: Grays Harbor County rivers",
-     "url": "https://bestfishinginamerica.com/?p=7747",
-     "kind": "guide",
-     "as_of": "2026-12-23"
-    },
-    {
-     "title": "The Columbian: Last call for coho as late fall run peaks (Nov 2017)",
-     "url": "https://columbian.com/news/2017/nov/15/last-call-for-coho-as-late-fall-run-peaks",
-     "kind": "magazine",
+     "title": "WDFW Hatchery Adult Salmon Returns — Skookumchuck Hatchery (Chehalis basin) Coho (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=SKOOKUMCHUCK+HATCHERY&species=Coho",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Skookumchuck Hatchery (Chehalis basin) (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=SKOOKUMCHUCK+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "where": [
+    "Lower Chehalis (Grays Harbor to Montesano / Satsop confluence)",
+    "Middle Chehalis (Satsop confluence to Porter / Centralia)",
+    "Upper Chehalis (Centralia to Pe Ell)"
+   ],
+   "units": [
+    "water:chehalis-river#lower",
+    "water:chehalis-river#middle",
+    "water:chehalis-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12031000",
+    "name": "CHEHALIS RIVER AT PORTER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12031000/"
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "chehalis-river-fall-chinook",
@@ -81,96 +127,29 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ]
-  },
-  {
-   "id": "chehalis-river-satsop-coho",
-   "species": "coho",
-   "name": "Satsop coho",
-   "months": [
-    {
-     "m": 10,
-     "s": 1
-    },
-    {
-     "m": 11,
-     "s": 1
-    },
-    {
-     "m": 12,
-     "s": 1
-    }
    ],
-   "odd_years_only": false,
-   "text": "Angler reports only (no official source found for these months). Satsop coho run October through December.",
-   "sources": [
-    {
-     "title": "Best Fishing in America: Grays Harbor County rivers",
-     "url": "https://bestfishinginamerica.com/?p=7747",
-     "kind": "guide",
-     "as_of": "2026-12-23"
-    }
-   ]
-  },
-  {
-   "id": "chehalis-river-satsop-chum",
-   "species": "chum",
-   "name": "Satsop chum",
-   "months": [
-    {
-     "m": 10,
-     "s": 1
-    },
-    {
-     "m": 11,
-     "s": 3
-    },
-    {
-     "m": 12,
-     "s": 1
-    }
+   "where": [
+    "Lower Chehalis (Grays Harbor to Montesano / Satsop confluence)",
+    "Middle Chehalis (Satsop confluence to Porter / Centralia)",
+    "Upper Chehalis (Centralia to Pe Ell)"
    ],
-   "odd_years_only": false,
-   "text": "Satsop chum peak in November. WDFW's Dec 2026 escapement report had chum at Bingham Creek and Satsop Springs with late-November and early-December record dates.",
-   "sources": [
-    {
-     "title": "Best Fishing in America: Grays Harbor County rivers",
-     "url": "https://bestfishinginamerica.com/?p=7747",
-     "kind": "guide",
-     "as_of": "2026-12-23"
-    },
-    {
-     "title": "WDFW: Weekly hatchery escapement report, Dec 17, 2026",
-     "url": "https://wdfw.wa.gov/sites/default/files/2026-12/weekly-escapement-12-17-2026.pdf",
-     "kind": "agency",
-     "as_of": "2026-12-23"
-    }
-   ]
-  },
-  {
-   "id": "chehalis-river-wynoochee-coho",
-   "species": "coho",
-   "name": "Wynoochee coho",
-   "months": [
-    {
-     "m": 10,
-     "s": 1
-    },
-    {
-     "m": 11,
-     "s": 1
-    }
+   "units": [
+    "water:chehalis-river#lower",
+    "water:chehalis-river#middle",
+    "water:chehalis-river#upper"
    ],
-   "odd_years_only": false,
-   "text": "Angler reports only (no official source found for these months). Wynoochee coho usually start the first or second week of October, after the first big rains, and many stay through November.",
-   "sources": [
-    {
-     "title": "Best Fishing in America: Wynoochee River",
-     "url": "https://www.bestfishinginamerica.com/?p=12286",
-     "kind": "guide",
-     "as_of": "2026-12-23"
-    }
-   ]
+   "usgs_gauge": {
+    "site_id": "12031000",
+    "name": "CHEHALIS RIVER AT PORTER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12031000/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Skookumchuck Hatchery (Chehalis basin) (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=SKOOKUMCHUCK+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "chehalis-river-winter-steelhead",
@@ -225,50 +204,29 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
-  },
-  {
-   "id": "chehalis-river-wynoochee-summer-steelhead",
-   "species": "steelhead",
-   "name": "Wynoochee summer steelhead",
-   "months": [
-    {
-     "m": 5,
-     "s": 1
-    },
-    {
-     "m": 6,
-     "s": 1
-    },
-    {
-     "m": 7,
-     "s": 1
-    },
-    {
-     "m": 8,
-     "s": 1
-    },
-    {
-     "m": 9,
-     "s": 1
-    }
    ],
-   "odd_years_only": false,
-   "text": "Angler reports only (no official source found for these months). The Wynoochee is the summer steelhead river of the system: first fish around Memorial Day, peak July–August, some into fall.",
-   "sources": [
-    {
-     "title": "Best Fishing in America: Wynoochee River",
-     "url": "https://www.bestfishinginamerica.com/?p=12286",
-     "kind": "guide",
-     "as_of": "2026-12-23"
-    },
-    {
-     "title": "Best Fishing in America: Grays Harbor County rivers",
-     "url": "https://bestfishinginamerica.com/?p=7747",
-     "kind": "guide",
-     "as_of": "2026-12-23"
-    }
-   ]
+   "where": [
+    "Lower Chehalis (Grays Harbor to Montesano / Satsop confluence)",
+    "Middle Chehalis (Satsop confluence to Porter / Centralia)",
+    "Upper Chehalis (Centralia to Pe Ell)"
+   ],
+   "units": [
+    "water:chehalis-river#lower",
+    "water:chehalis-river#middle",
+    "water:chehalis-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12031000",
+    "name": "CHEHALIS RIVER AT PORTER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12031000/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Skookumchuck Hatchery (Chehalis basin) (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=SKOOKUMCHUCK+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "chehalis-river-spring-chinook",
@@ -315,9 +273,31 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Chehalis (Grays Harbor to Montesano / Satsop confluence)",
+    "Middle Chehalis (Satsop confluence to Porter / Centralia)",
+    "Upper Chehalis (Centralia to Pe Ell)"
+   ],
+   "units": [
+    "water:chehalis-river#lower",
+    "water:chehalis-river#middle",
+    "water:chehalis-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12031000",
+    "name": "CHEHALIS RIVER AT PORTER, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12031000/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Skookumchuck Hatchery (Chehalis basin) (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=SKOOKUMCHUCK+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
 }

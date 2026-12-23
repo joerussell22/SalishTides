@@ -1,15 +1,50 @@
 {
  "id": "lewis-river",
+ "unit": "water:lewis-river",
+ "units": [
+  "water:lewis-river",
+  "water:lewis-river#north-fork",
+  "water:lewis-river#east-fork"
+ ],
  "name": "Lewis River (North and East forks)",
  "type": "river",
  "region": "Lower Columbia",
  "enters": "Columbia River near Woodland",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:lewis-river#north-fork",
+   "name": "North Fork Lewis (mouth to Merwin Dam / Ariel)",
+   "usgs_gauge": "14220500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-l-n"
+  },
+  {
+   "id": "water:lewis-river#east-fork",
+   "name": "East Fork Lewis (mouth to Heisson / Lucia Falls)",
+   "usgs_gauge": "14222500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-l-n"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "14220500",
+   "name": "LEWIS RIVER AT ARIEL, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/14220500/",
+   "primary": true
+  },
+  {
+   "site_id": "14222500",
+   "name": "EAST FORK LEWIS RIVER NEAR HEISSON, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/14222500/",
+   "primary": false
+  }
+ ],
  "species": [
   "chinook",
   "coho",
-  "steelhead"
+  "steelhead",
+  "cutthroat"
  ],
  "runs": [
   {
@@ -49,7 +84,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "North Fork Lewis (mouth to Merwin Dam / Ariel)",
+    "East Fork Lewis (mouth to Heisson / Lucia Falls)"
+   ],
+   "units": [
+    "water:lewis-river#north-fork",
+    "water:lewis-river#east-fork"
+   ],
+   "usgs_gauge": {
+    "site_id": "14220500",
+    "name": "LEWIS RIVER AT ARIEL, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14220500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Lewis River Hatchery & Merwin Dam FCF (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=MERWIN+DAM+FCF",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-l-n"
   },
   {
    "id": "lewis-river-fall-chinook",
@@ -80,7 +135,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "North Fork Lewis (mouth to Merwin Dam / Ariel)",
+    "East Fork Lewis (mouth to Heisson / Lucia Falls)"
+   ],
+   "units": [
+    "water:lewis-river#north-fork",
+    "water:lewis-river#east-fork"
+   ],
+   "usgs_gauge": {
+    "site_id": "14220500",
+    "name": "LEWIS RIVER AT ARIEL, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14220500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Lewis River Hatchery & Merwin Dam FCF (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=MERWIN+DAM+FCF",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-l-n"
   },
   {
    "id": "lewis-river-coho",
@@ -127,7 +202,27 @@
      "kind": "magazine",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "North Fork Lewis (mouth to Merwin Dam / Ariel)",
+    "East Fork Lewis (mouth to Heisson / Lucia Falls)"
+   ],
+   "units": [
+    "water:lewis-river#north-fork",
+    "water:lewis-river#east-fork"
+   ],
+   "usgs_gauge": {
+    "site_id": "14220500",
+    "name": "LEWIS RIVER AT ARIEL, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14220500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Lewis River Hatchery & Merwin Dam FCF (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=MERWIN+DAM+FCF",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-l-n"
   },
   {
    "id": "lewis-river-summer-steelhead",
@@ -178,7 +273,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "North Fork Lewis (mouth to Merwin Dam / Ariel)",
+    "East Fork Lewis (mouth to Heisson / Lucia Falls)"
+   ],
+   "units": [
+    "water:lewis-river#north-fork",
+    "water:lewis-river#east-fork"
+   ],
+   "usgs_gauge": {
+    "site_id": "14220500",
+    "name": "LEWIS RIVER AT ARIEL, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14220500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Lewis River Hatchery & Merwin Dam FCF (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=MERWIN+DAM+FCF",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-l-n"
   },
   {
    "id": "lewis-river-winter-steelhead",
@@ -215,9 +330,104 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "North Fork Lewis (mouth to Merwin Dam / Ariel)",
+    "East Fork Lewis (mouth to Heisson / Lucia Falls)"
+   ],
+   "units": [
+    "water:lewis-river#north-fork",
+    "water:lewis-river#east-fork"
+   ],
+   "usgs_gauge": {
+    "site_id": "14220500",
+    "name": "LEWIS RIVER AT ARIEL, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14220500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Lewis River Hatchery & Merwin Dam FCF (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=MERWIN+DAM+FCF",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-l-n"
+  },
+  {
+   "id": "lewis-river-sea-run-cutthroat",
+   "species": "cutthroat",
+   "name": "Sea-run cutthroat (Merwin Dam FCF)",
+   "where": [
+    "North Fork Lewis (mouth to Merwin Dam / Ariel)"
+   ],
+   "units": [
+    "water:lewis-river#north-fork"
+   ],
+   "usgs_gauge": {
+    "site_id": "14220500",
+    "name": "LEWIS RIVER AT ARIEL, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/14220500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Merwin Dam FCF (North Fork Lewis) (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=MERWIN+DAM+FCF",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-l-n",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 1
+    },
+    {
+     "m": 5,
+     "s": 1
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 3
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Merwin Dam FCF (North Fork Lewis) (2015–2026, 755 adults): Jan 7%, Mar 3%, Apr 6%, May 4%, Jul 2%, Aug 5%, Sep 6%, Oct 25%, Nov 28%, Dec 11% (peak Nov). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Merwin Dam FCF (North Fork Lewis) Cutthroat (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=MERWIN+DAM+FCF&species=Cutthroat&run=Anadromous+Coastal",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
    ]
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-l-n"
 }

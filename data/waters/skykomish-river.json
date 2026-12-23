@@ -1,11 +1,39 @@
 {
  "id": "skykomish-river",
+ "unit": "water:skykomish-river",
+ "units": [
+  "water:skykomish-river",
+  "water:skykomish-river#lower",
+  "water:skykomish-river#upper"
+ ],
  "name": "Skykomish River",
  "type": "river",
  "region": "Central Puget Sound",
  "enters": "Joins the Snoqualmie to form the Snohomish River → Possession Sound (Marine Area 8-2)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:skykomish-river#lower",
+   "name": "Lower Skykomish (Monroe confluence to Sultan)",
+   "usgs_gauge": "12134500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
+  },
+  {
+   "id": "water:skykomish-river#upper",
+   "name": "Upper Skykomish (Sultan to Reiter / Index)",
+   "usgs_gauge": "12134500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12134500",
+   "name": "SKYKOMISH RIVER NEAR GOLD BAR, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12134500/",
+   "primary": true
+  }
+ ],
  "species": [
   "chinook",
   "steelhead",
@@ -61,7 +89,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Skykomish (Monroe confluence to Sultan)",
+    "Upper Skykomish (Sultan to Reiter / Index)"
+   ],
+   "units": [
+    "water:skykomish-river#lower",
+    "water:skykomish-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12134500",
+    "name": "SKYKOMISH RIVER NEAR GOLD BAR, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12134500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Wallace River Hatchery, Sunset Falls FCF & Reiter Ponds (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=WALLACE+R+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
   },
   {
    "id": "skykomish-river-steelhead-summer",
@@ -69,48 +117,64 @@
    "name": "Summer steelhead (Reiter Ponds)",
    "months": [
     {
-     "m": 6,
+     "m": 5,
      "s": 1
+    },
+    {
+     "m": 6,
+     "s": 2
     },
     {
      "m": 7,
-     "s": 1
+     "s": 3
     },
     {
      "m": 8,
-     "s": 1
+     "s": 2
     },
     {
      "m": 9,
-     "s": 1
+     "s": 2
     },
     {
      "m": 10,
      "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Angler reports only (no official source found for these months). Hatchery summer fish start in June; July is the main steelhead month and fish stay into August (Northwest Fishing Reports). Perfect Fly says summer fishing runs into late fall.",
+   "text": "WDFW Trap Estimate returns at Wallace River Hatchery, Sunset Falls FCF & Reiter Ponds (2015–2026, 10,363 adults): May 3%, Jun 17%, Jul 33%, Aug 19%, Sep 12%, Oct 9%, Nov 7% (peak Jul). Verify current WDFW rules before fishing.",
    "sources": [
     {
-     "title": "Northwest Fishing Reports: Skykomish summer kings & steelhead (June 2014)",
-     "url": "https://northwestfishingreports.com/Articles/Details/538",
-     "kind": "magazine",
-     "as_of": "2026-12-23"
-    },
-    {
-     "title": "Perfect Fly: Fly fishing the Skykomish River",
-     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-skykomish-river-washington/",
-     "kind": "guide",
-     "as_of": "2026-12-23"
-    },
-    {
-     "title": "Orvis fishing report: Skykomish River",
-     "url": "https://fishingreports.orvis.com/west/washington/skykomish-river",
-     "kind": "guide",
+     "title": "WDFW Hatchery Adult Salmon Returns — Wallace River Hatchery, Sunset Falls FCF & Reiter Ponds Steelhead (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=WALLACE+R+HATCHERY&species=Steelhead&run=Summer",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Wallace River Hatchery, Sunset Falls FCF & Reiter Ponds (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=WALLACE+R+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "where": [
+    "Lower Skykomish (Monroe confluence to Sultan)",
+    "Upper Skykomish (Sultan to Reiter / Index)"
+   ],
+   "units": [
+    "water:skykomish-river#lower",
+    "water:skykomish-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12134500",
+    "name": "SKYKOMISH RIVER NEAR GOLD BAR, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12134500/"
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
   },
   {
    "id": "skykomish-river-pink",
@@ -151,7 +215,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Skykomish (Monroe confluence to Sultan)",
+    "Upper Skykomish (Sultan to Reiter / Index)"
+   ],
+   "units": [
+    "water:skykomish-river#lower",
+    "water:skykomish-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12134500",
+    "name": "SKYKOMISH RIVER NEAR GOLD BAR, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12134500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Wallace River Hatchery, Sunset Falls FCF & Reiter Ponds (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=WALLACE+R+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
   },
   {
    "id": "skykomish-river-coho",
@@ -160,33 +244,51 @@
    "months": [
     {
      "m": 9,
-     "s": 1
+     "s": 2
     },
     {
      "m": 10,
-     "s": 1
+     "s": 3
     },
     {
      "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
      "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Angler reports only (no official source found for these months). Perfect Fly says silvers show in early fall, with good catches in October and November. The Herald had Sky coho good in early October 2004.",
+   "text": "WDFW Trap Estimate returns at Wallace River Hatchery & Sunset Falls FCF (2015–2026, 284,761 adults): Sep 27%, Oct 52%, Nov 19%, Dec 2% (peak Oct). Verify current WDFW rules before fishing.",
    "sources": [
     {
-     "title": "Perfect Fly: Fly fishing the Skykomish River",
-     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-skykomish-river-washington/",
-     "kind": "guide",
-     "as_of": "2026-12-23"
-    },
-    {
-     "title": "HeraldNet: Beware coho anglers: the dogs are out (Oct 2004)",
-     "url": "https://www.heraldnet.com/life/beware-coho-anglers-the-dogs-are-out/",
-     "kind": "magazine",
+     "title": "WDFW Hatchery Adult Salmon Returns — Wallace River Hatchery & Sunset Falls FCF Coho (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=WALLACE+R+HATCHERY&species=Coho",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Wallace River Hatchery & Sunset Falls FCF (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=WALLACE+R+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "where": [
+    "Lower Skykomish (Monroe confluence to Sultan)",
+    "Upper Skykomish (Sultan to Reiter / Index)"
+   ],
+   "units": [
+    "water:skykomish-river#lower",
+    "water:skykomish-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12134500",
+    "name": "SKYKOMISH RIVER NEAR GOLD BAR, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12134500/"
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
   },
   {
    "id": "skykomish-river-chum",
@@ -223,7 +325,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Skykomish (Monroe confluence to Sultan)",
+    "Upper Skykomish (Sultan to Reiter / Index)"
+   ],
+   "units": [
+    "water:skykomish-river#lower",
+    "water:skykomish-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12134500",
+    "name": "SKYKOMISH RIVER NEAR GOLD BAR, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12134500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Wallace River Hatchery, Sunset Falls FCF & Reiter Ponds (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=WALLACE+R+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
   },
   {
    "id": "skykomish-river-steelhead-winter",
@@ -232,41 +354,53 @@
    "months": [
     {
      "m": 1,
-     "s": 1
+     "s": 3
     },
     {
      "m": 2,
      "s": 1
     },
     {
-     "m": 12,
+     "m": 11,
      "s": 1
+    },
+    {
+     "m": 12,
+     "s": 3
     }
    ],
    "odd_years_only": false,
-   "text": "Angler reports only (no official source found for these months). Hatchery winter fish peak in December; wild fish build from early January through February (Perfect Fly). December and January were the best months in 2006–07. The late wild run is protected: check WDFW.",
+   "text": "WDFW Trap Estimate returns at Wallace River Hatchery & Reiter Ponds (2015–2026, 5,116 adults): Jan 58%, Feb 9%, Nov 2%, Dec 31% (peak Jan/Dec). Verify current WDFW rules before fishing.",
    "sources": [
     {
-     "title": "Perfect Fly: Fly fishing the Skykomish River",
-     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-skykomish-river-washington/",
-     "kind": "guide",
-     "as_of": "2026-12-23"
-    },
-    {
-     "title": "HeraldNet: Steelhead seem to be on schedule (Nov 2007)",
-     "url": "https://www.heraldnet.com/sports/steelhead-seem-to-be-on-schedule",
-     "kind": "magazine",
-     "as_of": "2026-12-23"
-    },
-    {
-     "title": "Orvis fishing report: Skykomish River",
-     "url": "https://fishingreports.orvis.com/west/washington/skykomish-river",
-     "kind": "guide",
+     "title": "WDFW Hatchery Adult Salmon Returns — Wallace River Hatchery & Reiter Ponds Steelhead (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=WALLACE+R+HATCHERY&species=Steelhead&run=Winter",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Wallace River Hatchery & Reiter Ponds (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=WALLACE+R+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "where": [
+    "Lower Skykomish (Monroe confluence to Sultan)",
+    "Upper Skykomish (Sultan to Reiter / Index)"
+   ],
+   "units": [
+    "water:skykomish-river#lower",
+    "water:skykomish-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12134500",
+    "name": "SKYKOMISH RIVER NEAR GOLD BAR, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12134500/"
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-s-z"
 }

@@ -1,11 +1,39 @@
 {
  "id": "calawah-river",
+ "unit": "water:calawah-river",
+ "units": [
+  "water:calawah-river",
+  "water:calawah-river#lower",
+  "water:calawah-river#upper"
+ ],
  "name": "Calawah River",
  "type": "river",
  "region": "North Coast (Quillayute system)",
  "enters": "Bogachiel River near Forks, then the Quillayute (Marine Area 3)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:calawah-river#lower",
+   "name": "Lower Calawah (Bogachiel confluence to Forks)",
+   "usgs_gauge": "12043000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  },
+  {
+   "id": "water:calawah-river#upper",
+   "name": "North & South Forks Calawah",
+   "usgs_gauge": "12043000",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12043000",
+   "name": "CALAWAH RIVER NEAR FORKS, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12043000/",
+   "primary": true
+  }
+ ],
  "species": [
   "steelhead",
   "coho"
@@ -48,7 +76,27 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Calawah (Bogachiel confluence to Forks)",
+    "North & South Forks Calawah"
+   ],
+   "units": [
+    "water:calawah-river#lower",
+    "water:calawah-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12043000",
+    "name": "CALAWAH RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12043000/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management (Quillayute / Calawah)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "calawah-river-wild-steelhead",
@@ -93,7 +141,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Calawah (Bogachiel confluence to Forks)",
+    "North & South Forks Calawah"
+   ],
+   "units": [
+    "water:calawah-river#lower",
+    "water:calawah-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12043000",
+    "name": "CALAWAH RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12043000/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management (Quillayute / Calawah)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "calawah-river-coho",
@@ -122,7 +190,27 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Calawah (Bogachiel confluence to Forks)",
+    "North & South Forks Calawah"
+   ],
+   "units": [
+    "water:calawah-river#lower",
+    "water:calawah-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12043000",
+    "name": "CALAWAH RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12043000/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management (Quillayute / Calawah)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "calawah-river-summer-steelhead",
@@ -161,9 +249,29 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Calawah (Bogachiel confluence to Forks)",
+    "North & South Forks Calawah"
+   ],
+   "units": [
+    "water:calawah-river#lower",
+    "water:calawah-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12043000",
+    "name": "CALAWAH RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12043000/"
+   },
+   "count_source": {
+    "name": "WDFW Coastal Steelhead Management (Quillayute / Calawah)",
+    "url": "https://wdfw.wa.gov/fishing/management/steelhead/coastal",
+    "kind": "coastal_indicators",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
 }

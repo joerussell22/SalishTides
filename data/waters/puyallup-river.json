@@ -1,11 +1,58 @@
 {
  "id": "puyallup-river",
+ "unit": "water:puyallup-river",
+ "units": [
+  "water:puyallup-river",
+  "water:puyallup-river#lower",
+  "water:puyallup-river#upper",
+  "water:puyallup-river#white-river"
+ ],
  "name": "Puyallup River (incl. Carbon River)",
  "type": "river",
  "region": "Tacoma / Pierce County",
  "enters": "Commencement Bay (Marine Area 11)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:puyallup-river#lower",
+   "name": "Lower Puyallup (Commencement Bay to Puyallup / White River confluence)",
+   "usgs_gauge": "12101500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+  },
+  {
+   "id": "water:puyallup-river#upper",
+   "name": "Upper Puyallup (Sumner to Electron / Carbon confluence)",
+   "usgs_gauge": "12101500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+  },
+  {
+   "id": "water:puyallup-river#white-river",
+   "name": "White River (Sumner / Auburn to USACE Buckley Trap)",
+   "usgs_gauge": "12098500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12101500",
+   "name": "PUYALLUP RIVER AT PUYALLUP, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12101500/",
+   "primary": true
+  },
+  {
+   "site_id": "12100490",
+   "name": "WHITE RIVER AT R STREET NEAR AUBURN, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12100490/",
+   "primary": false
+  },
+  {
+   "site_id": "12098500",
+   "name": "WHITE RIVER NEAR BUCKLEY, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12098500/",
+   "primary": false
+  }
+ ],
  "species": [
   "chinook",
   "coho",
@@ -77,7 +124,29 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Puyallup (Commencement Bay to Puyallup / White River confluence)",
+    "Upper Puyallup (Sumner to Electron / Carbon confluence)",
+    "White River (Sumner / Auburn to USACE Buckley Trap)"
+   ],
+   "units": [
+    "water:puyallup-river#lower",
+    "water:puyallup-river#upper",
+    "water:puyallup-river#white-river"
+   ],
+   "usgs_gauge": {
+    "site_id": "12101500",
+    "name": "PUYALLUP RIVER AT PUYALLUP, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12101500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Voights Creek Hatchery (Puyallup basin) (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=VOIGHTS+CR+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "puyallup-river-coho",
@@ -136,7 +205,29 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Puyallup (Commencement Bay to Puyallup / White River confluence)",
+    "Upper Puyallup (Sumner to Electron / Carbon confluence)",
+    "White River (Sumner / Auburn to USACE Buckley Trap)"
+   ],
+   "units": [
+    "water:puyallup-river#lower",
+    "water:puyallup-river#upper",
+    "water:puyallup-river#white-river"
+   ],
+   "usgs_gauge": {
+    "site_id": "12101500",
+    "name": "PUYALLUP RIVER AT PUYALLUP, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12101500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Voights Creek Hatchery (Puyallup basin) (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=VOIGHTS+CR+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "puyallup-river-pink",
@@ -173,7 +264,29 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Puyallup (Commencement Bay to Puyallup / White River confluence)",
+    "Upper Puyallup (Sumner to Electron / Carbon confluence)",
+    "White River (Sumner / Auburn to USACE Buckley Trap)"
+   ],
+   "units": [
+    "water:puyallup-river#lower",
+    "water:puyallup-river#upper",
+    "water:puyallup-river#white-river"
+   ],
+   "usgs_gauge": {
+    "site_id": "12101500",
+    "name": "PUYALLUP RIVER AT PUYALLUP, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12101500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Voights Creek Hatchery (Puyallup basin) (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=VOIGHTS+CR+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "puyallup-river-chum",
@@ -224,7 +337,29 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Puyallup (Commencement Bay to Puyallup / White River confluence)",
+    "Upper Puyallup (Sumner to Electron / Carbon confluence)",
+    "White River (Sumner / Auburn to USACE Buckley Trap)"
+   ],
+   "units": [
+    "water:puyallup-river#lower",
+    "water:puyallup-river#upper",
+    "water:puyallup-river#white-river"
+   ],
+   "usgs_gauge": {
+    "site_id": "12101500",
+    "name": "PUYALLUP RIVER AT PUYALLUP, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12101500/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Voights Creek Hatchery (Puyallup basin) (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=VOIGHTS+CR+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "puyallup-river-steelhead",
@@ -285,7 +420,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Puyallup (Commencement Bay to Puyallup / White River confluence)",
+    "White River (Sumner / Auburn to USACE Buckley Trap)"
+   ],
+   "units": [
+    "water:puyallup-river#lower",
+    "water:puyallup-river#white-river"
+   ],
+   "usgs_gauge": {
+    "site_id": "12098500",
+    "name": "WHITE RIVER NEAR BUCKLEY, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12098500/"
+   },
+   "count_source": {
+    "name": "Puyallup Tribe Hatchery & USACE Buckley Trap",
+    "url": "https://www.puyalluptribe-nsn.gov/member-services/tribal-natural-resources/fisheries/hatchery/",
+    "kind": "co_manager_counts",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "puyallup-river-spring-chinook-white",
@@ -336,9 +491,29 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Puyallup (Commencement Bay to Puyallup / White River confluence)",
+    "White River (Sumner / Auburn to USACE Buckley Trap)"
+   ],
+   "units": [
+    "water:puyallup-river#lower",
+    "water:puyallup-river#white-river"
+   ],
+   "usgs_gauge": {
+    "site_id": "12098500",
+    "name": "WHITE RIVER NEAR BUCKLEY, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12098500/"
+   },
+   "count_source": {
+    "name": "Puyallup Tribe Hatchery & USACE Buckley Trap",
+    "url": "https://www.puyalluptribe-nsn.gov/member-services/tribal-natural-resources/fisheries/hatchery/",
+    "kind": "co_manager_counts",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. The Carbon and White rivers have their own rules and short seasons.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
 }

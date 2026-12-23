@@ -39,7 +39,8 @@ OUT = os.path.join(ROOT, "site", "data", "waters.json")
 UA = "SalishTides/0.1 (github.com/joerussell22/SalishTides)"
 
 SPECIES = {"chinook", "coho", "pink", "chum", "sockeye", "steelhead", "kokanee", "trout",
-           "lake-trout", "sturgeon", "walleye", "bass", "tiger-muskie", "perch"}
+           "rainbow-trout", "cutthroat", "lake-trout", "sturgeon", "walleye", "bass",
+           "catfish", "tiger-muskie", "perch"}
 KINDS = {"agency", "guide", "magazine", "forum"}
 NOTE = "A run being present doesn't mean fishing is open. River rules change often: check WDFW."
 RULES = "https://wdfw.wa.gov/fishing/regulations"
@@ -109,14 +110,36 @@ def clean_run(wid, r, i):
     if not srcs:
         return None, f"{label}: needs at least one source with an https URL"
     months.sort(key=lambda m: m["m"])
-    return {
+    out = {
         "id": rid.strip(), "species": r["species"], "name": str(r.get("name") or r["species"]).strip(),
         "months": months, "odd_years_only": r.get("odd_years_only") is True,
         "text": str(r.get("text") or "").strip(),
         "sources": [{"title": str(s.get("title") or s["url"]).strip(), "url": s["url"],
                      "kind": s.get("kind") if s.get("kind") in KINDS else "guide",
                      "as_of": s.get("as_of")} for s in srcs],
-    }, None
+    }
+    if isinstance(r.get("where"), list) and r["where"]:
+        out["where"] = [str(x).strip() for x in r["where"] if str(x).strip()]
+    if isinstance(r.get("units"), list):
+        u_clean = [str(x).strip() for x in r["units"] if isinstance(x, str) and x.startswith("water:")]
+        if u_clean:
+            out["units"] = u_clean
+    if isinstance(r.get("usgs_gauge"), dict) and r["usgs_gauge"].get("site_id") and https(r["usgs_gauge"].get("url")):
+        out["usgs_gauge"] = {
+            "site_id": str(r["usgs_gauge"]["site_id"]).strip(),
+            "name": str(r["usgs_gauge"].get("name") or "").strip(),
+            "url": r["usgs_gauge"]["url"],
+        }
+    if isinstance(r.get("count_source"), dict) and https(r["count_source"].get("url")):
+        out["count_source"] = {
+            "name": str(r["count_source"].get("name") or "").strip(),
+            "url": r["count_source"]["url"],
+            "kind": str(r["count_source"].get("kind") or "agency").strip(),
+            "live_feed_verified": r["count_source"].get("live_feed_verified") is True,
+        }
+    if https(r.get("rules_url")):
+        out["rules_url"] = r["rules_url"]
+    return out, None
 
 
 def load_waters():
@@ -163,15 +186,24 @@ def load_waters():
                 species.append(r["species"])
         note = w.get("note") if isinstance(w.get("note"), str) and "WDFW" in w.get("note", "") else NOTE
         lat, lon = w.get("lat"), w.get("lon")
-        out.append({
-            "id": wid, "name": w["name"].strip(), "type": w["type"], "region": (w.get("region") or "Other").strip(),
+        unit = w.get("unit") if isinstance(w.get("unit"), str) and w.get("unit").startswith("water:") else f"water:{wid}"
+        units = [u for u in (w.get("units") or []) if isinstance(u, str) and u.startswith("water:")] or None
+        rec = {
+            "id": wid, "unit": unit, "name": w["name"].strip(), "type": w["type"], "region": (w.get("region") or "Other").strip(),
             "enters": w.get("enters"), "county_hint": county_hint(w),
             "lat": lat if in_wa(lat, lon) else None, "lon": lon if in_wa(lat, lon) else None,
             "coords": ({"source": "data/waters/" + base, "url": w.get("coords_url") if https(w.get("coords_url")) else None}
                        if in_wa(lat, lon) else None),
             "species": species, "runs": runs, "note": note,
             "rules_url": w.get("rules_url") if https(w.get("rules_url")) else RULES,
-        })
+        }
+        if units:
+            rec["units"] = units
+        if isinstance(w.get("reaches"), list) and w["reaches"]:
+            rec["reaches"] = w["reaches"]
+        if isinstance(w.get("usgs_gauges"), list) and w["usgs_gauges"]:
+            rec["usgs_gauges"] = w["usgs_gauges"]
+        out.append(rec)
     return out
 
 

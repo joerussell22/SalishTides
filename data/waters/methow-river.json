@@ -1,0 +1,152 @@
+{
+ "id": "methow-river",
+ "unit": "water:methow-river",
+ "units": [
+  "water:methow-river",
+  "water:methow-river#lower",
+  "water:methow-river#upper"
+ ],
+ "name": "Methow River",
+ "type": "river",
+ "region": "North Central / Upper Columbia",
+ "enters": "Upper Columbia River at Pateros (above Wells Dam)",
+ "lat": 48.07736,
+ "lon": -119.98507,
+ "coords_url": "https://waterdata.usgs.gov/monitoring-location/12449950/",
+ "reaches": [
+  {
+   "id": "water:methow-river#lower",
+   "name": "Lower Methow (Pateros mouth to Twisp)",
+   "usgs_gauge": "12449950",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-l-n"
+  },
+  {
+   "id": "water:methow-river#upper",
+   "name": "Upper Methow (Twisp to Methow Hatchery / Winthrop)",
+   "usgs_gauge": "12449950",
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-l-n"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12449950",
+   "name": "METHOW RIVER NEAR PATEROS, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12449950/",
+   "primary": true
+  }
+ ],
+ "species": [
+  "chinook",
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "methow-river-spring-chinook",
+   "species": "chinook",
+   "name": "Spring Chinook (Methow Hatchery)",
+   "where": [
+    "Lower Methow (Pateros mouth to Twisp)",
+    "Upper Methow (Twisp to Methow Hatchery / Winthrop)"
+   ],
+   "units": [
+    "water:methow-river#lower",
+    "water:methow-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12449950",
+    "name": "METHOW RIVER NEAR PATEROS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12449950/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Methow Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=METHOW+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-l-n",
+   "months": [
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Methow Hatchery (2015–2026, 4,106 adults): May 37%, Jun 36%, Jul 7%, Aug 17%, Sep 2% (peak May/Jun). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Methow Hatchery Chinook (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=METHOW+HATCHERY&species=Chinook&run=Spring",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "methow-river-summer-steelhead",
+   "species": "steelhead",
+   "name": "Summer steelhead (Methow Hatchery spring trap)",
+   "where": [
+    "Lower Methow (Pateros mouth to Twisp)",
+    "Upper Methow (Twisp to Methow Hatchery / Winthrop)"
+   ],
+   "units": [
+    "water:methow-river#lower",
+    "water:methow-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12449950",
+    "name": "METHOW RIVER NEAR PATEROS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12449950/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Methow Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=METHOW+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-l-n",
+   "months": [
+    {
+     "m": 3,
+     "s": 3
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW Trap Estimate returns at Methow Hatchery (2015–2026, 477 adults): Mar 37%, Apr 56%, May 6% (peak Mar/Apr). Reflects spring broodstock trapping at Methow Hatchery (adult entry past Wells Dam occurs primarily Aug–Nov). Verify current WDFW rules before fishing.",
+   "sources": [
+    {
+     "title": "WDFW Hatchery Adult Salmon Returns — Methow Hatchery Steelhead (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=METHOW+HATCHERY&species=Steelhead&run=Summer",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/columbia-basin-rivers-special-rules-l-n"
+}

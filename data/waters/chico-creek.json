@@ -1,11 +1,24 @@
 {
  "id": "chico-creek",
+ "unit": "water:chico-creek",
+ "units": [
+  "water:chico-creek",
+  "water:chico-creek#lower"
+ ],
  "name": "Chico Creek",
  "type": "river",
  "region": "Kitsap / Central Puget Sound",
  "enters": null,
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:chico-creek#lower",
+   "name": "Lower Chico Creek (Dyes Inlet to Kitsap Lake outlet)",
+   "usgs_gauge": null,
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  }
+ ],
  "species": [
   "chum",
   "coho"
@@ -56,7 +69,21 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Chico Creek (Dyes Inlet to Kitsap Lake outlet)"
+   ],
+   "units": [
+    "water:chico-creek#lower"
+   ],
+   "usgs_gauge": null,
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Kitsap / Gorst basin)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "agency",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "chico-creek-coho",
@@ -93,9 +120,23 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Chico Creek (Dyes Inlet to Kitsap Lake outlet)"
+   ],
+   "units": [
+    "water:chico-creek#lower"
+   ],
+   "usgs_gauge": null,
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Kitsap / Gorst basin)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "agency",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. The creek is a viewing stream; check WDFW before fishing the mouth.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
 }

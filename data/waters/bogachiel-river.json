@@ -1,11 +1,39 @@
 {
  "id": "bogachiel-river",
+ "unit": "water:bogachiel-river",
+ "units": [
+  "water:bogachiel-river",
+  "water:bogachiel-river#lower",
+  "water:bogachiel-river#upper"
+ ],
  "name": "Bogachiel River",
  "type": "river",
  "region": "North Coast (Quillayute system)",
  "enters": "Joins the Sol Duc to form the Quillayute, Pacific at La Push (Marine Area 3)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:bogachiel-river#lower",
+   "name": "Lower Bogachiel (Quillayute confluence to Bogachiel Hatchery / Hwy 101)",
+   "usgs_gauge": "12042800",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  },
+  {
+   "id": "water:bogachiel-river#upper",
+   "name": "Upper Bogachiel (Hwy 101 to Olympic National Park)",
+   "usgs_gauge": "12042800",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12042800",
+   "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12042800/",
+   "primary": true
+  }
+ ],
  "species": [
   "steelhead",
   "chinook",
@@ -57,7 +85,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Bogachiel (Quillayute confluence to Bogachiel Hatchery / Hwy 101)",
+    "Upper Bogachiel (Hwy 101 to Olympic National Park)"
+   ],
+   "units": [
+    "water:bogachiel-river#lower",
+    "water:bogachiel-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12042800",
+    "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12042800/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Bogachiel Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=BOGACHIEL+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "bogachiel-river-wild-steelhead",
@@ -102,7 +150,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Bogachiel (Quillayute confluence to Bogachiel Hatchery / Hwy 101)",
+    "Upper Bogachiel (Hwy 101 to Olympic National Park)"
+   ],
+   "units": [
+    "water:bogachiel-river#lower",
+    "water:bogachiel-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12042800",
+    "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12042800/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Bogachiel Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=BOGACHIEL+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "bogachiel-river-fall-chinook",
@@ -137,7 +205,27 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Bogachiel (Quillayute confluence to Bogachiel Hatchery / Hwy 101)",
+    "Upper Bogachiel (Hwy 101 to Olympic National Park)"
+   ],
+   "units": [
+    "water:bogachiel-river#lower",
+    "water:bogachiel-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12042800",
+    "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12042800/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Bogachiel Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=BOGACHIEL+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "bogachiel-river-coho",
@@ -168,7 +256,27 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Bogachiel (Quillayute confluence to Bogachiel Hatchery / Hwy 101)",
+    "Upper Bogachiel (Hwy 101 to Olympic National Park)"
+   ],
+   "units": [
+    "water:bogachiel-river#lower",
+    "water:bogachiel-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12042800",
+    "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12042800/"
+   },
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Bogachiel Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=BOGACHIEL+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   },
   {
    "id": "bogachiel-river-summer-steelhead",
@@ -176,40 +284,62 @@
    "name": "Summer steelhead",
    "months": [
     {
-     "m": 6,
-     "s": 1
-    },
-    {
      "m": 7,
      "s": 1
     },
     {
      "m": 8,
-     "s": 1
+     "s": 2
     },
     {
      "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
      "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "Angler reports only (no official source found for these months). Summer steelhead run June through September, but they're a rare catch here.",
+   "text": "WDFW Trap Estimate returns at Bogachiel Hatchery (2015–2026, 4,778 adults): Jul 9%, Aug 22%, Sep 26%, Oct 25%, Nov 12%, Dec 6% (peak broad). Verify current WDFW rules before fishing.",
    "sources": [
     {
-     "title": "Perfect Fly: Bogachiel River fishing report",
-     "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-bogachiel-river-washington/",
-     "kind": "guide",
-     "as_of": "2026-12-23"
-    },
-    {
-     "title": "Best Fishing in America: Clallam County rivers",
-     "url": "https://www.bestfishinginamerica.com/?p=7742",
-     "kind": "guide",
+     "title": "WDFW Hatchery Adult Salmon Returns — Bogachiel Hatchery Steelhead (data.wa.gov 9q4e-xhag)",
+     "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=BOGACHIEL+HATCHERY&species=Steelhead&run=Summer",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "count_source": {
+    "name": "WDFW Hatchery Adult Salmon Returns — Bogachiel Hatchery (data.wa.gov 9q4e-xhag)",
+    "url": "https://data.wa.gov/resource/9q4e-xhag.json?event=Trap+Estimate&facility=BOGACHIEL+HATCHERY",
+    "kind": "hatchery_escapement",
+    "live_feed_verified": true
+   },
+   "where": [
+    "Lower Bogachiel (Quillayute confluence to Bogachiel Hatchery / Hwy 101)",
+    "Upper Bogachiel (Hwy 101 to Olympic National Park)"
+   ],
+   "units": [
+    "water:bogachiel-river#lower",
+    "water:bogachiel-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12042800",
+    "name": "BOGACHIEL RIVER NEAR FORKS, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12042800/"
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
   }
  ],
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-a-c"
 }

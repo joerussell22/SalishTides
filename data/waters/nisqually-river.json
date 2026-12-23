@@ -1,15 +1,43 @@
 {
  "id": "nisqually-river",
+ "unit": "water:nisqually-river",
+ "units": [
+  "water:nisqually-river",
+  "water:nisqually-river#lower",
+  "water:nisqually-river#upper"
+ ],
  "name": "Nisqually River",
  "type": "river",
  "region": "South Puget Sound",
  "enters": "Nisqually Reach (Marine Area 13)",
  "lat": null,
  "lon": null,
+ "reaches": [
+  {
+   "id": "water:nisqually-river#lower",
+   "name": "Lower Nisqually (Nisqually Reach to I-5 / Yelm)",
+   "usgs_gauge": "12089500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+  },
+  {
+   "id": "water:nisqually-river#upper",
+   "name": "Upper Nisqually (McKenna to LaGrande Dam)",
+   "usgs_gauge": "12089500",
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
+  }
+ ],
+ "usgs_gauges": [
+  {
+   "site_id": "12089500",
+   "name": "NISQUALLY RIVER AT MCKENNA, WA",
+   "url": "https://waterdata.usgs.gov/monitoring-location/12089500/",
+   "primary": true
+  }
+ ],
  "species": [
   "chinook",
-  "coho",
   "pink",
+  "coho",
   "chum"
  ],
  "runs": [
@@ -40,7 +68,27 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Nisqually (Nisqually Reach to I-5 / Yelm)",
+    "Upper Nisqually (McKenna to LaGrande Dam)"
+   ],
+   "units": [
+    "water:nisqually-river#lower",
+    "water:nisqually-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12089500",
+    "name": "NISQUALLY RIVER AT MCKENNA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12089500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Nisqually tribal hatcheries not in 9q4e-xhag)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "agency",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "nisqually-river-pink",
@@ -75,7 +123,27 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Nisqually (Nisqually Reach to I-5 / Yelm)",
+    "Upper Nisqually (McKenna to LaGrande Dam)"
+   ],
+   "units": [
+    "water:nisqually-river#lower",
+    "water:nisqually-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12089500",
+    "name": "NISQUALLY RIVER AT MCKENNA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12089500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Nisqually tribal hatcheries not in 9q4e-xhag)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "agency",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "nisqually-river-coho",
@@ -100,7 +168,27 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Nisqually (Nisqually Reach to I-5 / Yelm)",
+    "Upper Nisqually (McKenna to LaGrande Dam)"
+   ],
+   "units": [
+    "water:nisqually-river#lower",
+    "water:nisqually-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12089500",
+    "name": "NISQUALLY RIVER AT MCKENNA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12089500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Nisqually tribal hatcheries not in 9q4e-xhag)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "agency",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   },
   {
    "id": "nisqually-river-chum",
@@ -147,9 +235,29 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "where": [
+    "Lower Nisqually (Nisqually Reach to I-5 / Yelm)",
+    "Upper Nisqually (McKenna to LaGrande Dam)"
+   ],
+   "units": [
+    "water:nisqually-river#lower",
+    "water:nisqually-river#upper"
+   ],
+   "usgs_gauge": {
+    "site_id": "12089500",
+    "name": "NISQUALLY RIVER AT MCKENNA, WA",
+    "url": "https://waterdata.usgs.gov/monitoring-location/12089500/"
+   },
+   "count_source": {
+    "name": "WDFW Weekly Hatchery Escapement Reports (Nisqually tribal hatcheries not in 9q4e-xhag)",
+    "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+    "kind": "agency",
+    "live_feed_verified": false
+   },
+   "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
   }
  ],
- "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. Puget Sound steelhead are ESA-threatened and most Nisqually winter steelhead arrive while the river is closed.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW. Puget Sound steelhead are ESA-threatened and most Nisqually winter steelhead arrive during periods that have historically been closed — check current WDFW rules.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/puget-sound-coastal-rivers-special-rules-l-r"
 }
