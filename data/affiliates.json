@@ -2,9 +2,56 @@
   "note": "Affiliate tags. Empty tag = program not approved yet = no link drawn. Filled in by Joe only. See DESIGN.md section 24.",
   "disclosure": "We may earn a commission when you buy through these links.",
   "programs": {
-    "amazon":        { "network": "Amazon Associates", "tag": "", "signup": "https://affiliate-program.amazon.com/" },
-    "basspro_cabelas": { "network": "Impact", "tag": "", "signup": "https://www.basspro.com/shop/en/affiliate-program" },
-    "sportsmans":    { "network": "Sportsman's Warehouse", "tag": "", "signup": "https://www.sportsmans.com/sportsmans-warehouse-affiliate-program" },
-    "tackledirect":  { "network": "TackleDirect", "tag": "", "signup": "https://tackledirect.com/company/affiliate-program" }
+    "amazon": {
+      "network": "Amazon Associates",
+      "tag": "",
+      "signup": "https://affiliate-program.amazon.com/"
+    },
+    "basspro_cabelas": {
+      "network": "Impact",
+      "tag": "",
+      "signup": "https://www.basspro.com/shop/en/affiliate-program"
+    },
+    "sportsmans": {
+      "network": "Sportsman's Warehouse",
+      "tag": "",
+      "signup": "https://www.sportsmans.com/sportsmans-warehouse-affiliate-program"
+    },
+    "tackledirect": {
+      "network": "TackleDirect",
+      "tag": "",
+      "signup": "https://tackledirect.com/company/affiliate-program",
+      "fits": "downriggers, flashers, terminal tackle"
+    },
+    "fishingbooker": {
+      "network": "FishingBooker (charters)",
+      "tag": "",
+      "signup": "https://fishingbooker.helpjuice.com/360018754973-How-do-I-become-an-affiliate-partner-",
+      "fits": "charter links on Strait banks / halibut / spot cards"
+    },
+    "westmarine": {
+      "network": "West Marine",
+      "tag": "",
+      "signup": "https://www.westmarine.com/",
+      "fits": "boat gear, crab/shrimp pots, launch cards"
+    },
+    "purefishing": {
+      "network": "Pure Fishing (Penn, Berkley, Abu Garcia, Shakespeare)",
+      "tag": "",
+      "signup": "https://www.purefishing.com/pages/affiliate-program",
+      "fits": "rods, reels, line in rig diagrams"
+    },
+    "boatsetter": {
+      "network": "Boatsetter (boat rentals)",
+      "tag": "",
+      "signup": "https://www.boatsetter.com/",
+      "fits": "no-boat anglers, launch cards"
+    },
+    "seaeagle": {
+      "network": "Sea Eagle (inflatable boats/kayaks)",
+      "tag": "",
+      "signup": "https://www.seaeagle.com/Affiliate",
+      "fits": "lakes, rivers, kayak fishing"
+    }
   }
 }
