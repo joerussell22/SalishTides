@@ -789,3 +789,20 @@ html body .card .src a{padding:14px 4px;margin:-14px -4px}
 .tkey p{margin:6px 0 0;line-height:1.45}.tkey b{color:var(--text)}
 .tkey .src a{color:var(--teal)}
 .swings abbr{text-decoration:none;font-weight:650;color:#9FD3C7}
+/* tide chart (spot card + sheet): ft axis, slack bands at each high/low, dots only at the turns */
+.chart .grid{stroke:rgba(255,255,255,.07)}
+.chart .mllw{stroke:rgba(255,255,255,.35);stroke-width:1}
+.chart .yax{fill:#AEB9C5;text-anchor:end;font-variant-numeric:tabular-nums}
+.chart .curve.tide{stroke:#5FB3A3;stroke-width:2.5;stroke-linecap:round}
+.tchart .slackwin{fill:rgba(95,179,163,.10);stroke:none}
+.tchart .slackwin.next{fill:rgba(95,179,163,.24);stroke:rgba(159,211,199,.55);stroke-width:1;stroke-dasharray:none}
+.chart .turndot{fill:#0F141A;stroke:#9FD3C7;stroke-width:2}
+.chart .turnlab{fill:#E8EDF2;font-weight:700;paint-order:stroke;stroke:#11171E;stroke-width:3px;stroke-linejoin:round}
+.chart .turntime{fill:#AEB9C5;paint-order:stroke;stroke:#11171E;stroke-width:3px;stroke-linejoin:round}
+.chart .swlab{fill:#C9D3DD;font-variant-numeric:tabular-nums;paint-order:stroke;stroke:#11171E;stroke-width:3px;stroke-linejoin:round}
+.chart .swlab.small{fill:#9FD3C7}.chart .swlab.big{fill:#F2C27F}
+.tlegend{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:12px;line-height:1.4;color:var(--muted)}
+.tlegend i{flex:none;width:16px;height:12px;border-radius:3px;background:rgba(95,179,163,.24);border:1px solid rgba(159,211,199,.55)}
+.slackcmp.curline{margin-top:4px}
+html body .slackbox small a{color:var(--teal);padding:14px 0;margin:-14px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.tlegend .lg-s{color:#9FD3C7;font-weight:650}.tlegend .lg-b{color:#F2C27F;font-weight:650}

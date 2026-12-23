@@ -99,16 +99,21 @@
   // every label sits in its own row or is dropped if it would overlap another
   // (design audit R4: no label under the "now" dot, none on the curve).
   function textW(s, fs) { return String(s).length * (fs || 12) * 0.6 + 2; }
-  function placer(W) {
+  function placer(W, X0) {
     var boxes = [];
-    return function (x, y, s, anc, fs) {
+    X0 = X0 || 0;
+    function free(b) { for (var i = 0; i < boxes.length; i++) { var o = boxes[i]; if (b.l < o.r && b.r > o.l && b.t < o.b && b.b > o.t) return false; } return true; }
+    var put = function (x, y, s, anc, fs) {
       var w = textW(s, fs), h = (fs || 12) + 2, a = anc === "end" ? x - w : anc === "start" ? x : x - w / 2;
-      if (a < 0) { a = 0; anc = "start"; x = 0; } else if (a + w > W) { a = W - w; anc = "end"; x = W; }
+      if (a < X0) { a = X0; anc = "start"; x = X0; } else if (a + w > W) { a = W - w; anc = "end"; x = W; }
       var b = { l: a, r: a + w, t: y - h + 2, b: y + 2 };
-      for (var i = 0; i < boxes.length; i++) { var o = boxes[i]; if (b.l < o.r && b.r > o.l && b.t < o.b && b.b > o.t) return null; }
+      if (!free(b)) return null;
       boxes.push(b);
       return { x: x, anc: anc };
     };
+    // Reserve a whole box (multi-line labels); false if it would overlap.
+    put.box = function (l, r, t, b) { var bx = { l: l, r: r, t: t, b: b }; if (!free(bx)) return false; boxes.push(bx); return true; };
+    return put;
   }
   // Slack windows (±1 h around each NOAA slack). Two slacks whose in-between peak
   // stays under 0.5 kt (NOAA event speed and the 30-min series) merge into one
@@ -171,134 +176,134 @@
     return best && best.t;
   }
 
-  // Current: flood above the line (blue), ebb below (amber), slack dots at the zero
-  // crossings, a "now" marker, and the nearest tide station's height as a faint line
-  // (HH/LH/HL/LL at its peaks and valleys) so slack current is not read as high/low tide.
-  function currentChart(series, events, now, tide) {
-    var W = 340, H = 156, L = 8, R = 8, T = 22, B = 40;
-    var t0 = now - 2 * HOUR, t1 = now + 22 * HOUR, approx = !covers(series, t0, t1);
-    if (approx) series = currentFromEvents(events, t0, t1);
-    var pts = window24(series, t0, t1);
+  // ---- the spot card / sheet chart: a fisherman's TIDE chart ----
+  // Tide height in ft above MLLW at the nearest NOAA tide station, a labelled ft axis and
+  // a thin 0 ft (MLLW) line. Dots only at the peaks and valleys: the tide turns and stands
+  // there (slack water), each tagged HH/LH/HL/LL + height + time. Soft bands ±1 h around
+  // each turn are the slack windows (SLACK_SRC); the next / current one is brighter and
+  // matches the "Next slack window" box. The swing in ft sits mid-segment between turns.
+  // Current is not plotted here; the card gives it as one text line under the chart.
+  var SLACK_SRC = 'About an hour either side of the turn is the classic window, especially for bottomfish and halibut (' +
+    '<a href="https://northwestfishingreports.com/Articles/Details/545" target="_blank" rel="noopener">Northwest Fishing Reports, Fakkema 2014</a>; ' +
+    '<a href="https://www.nwyachting.com/?p=27184" target="_blank" rel="noopener">Northwest Yachting</a>).';
+  function turns(tide, from, to) {
+    return (tide.events || []).filter(function (e) { var t = Date.parse(e.time_utc); return (e.type === "high" || e.type === "low") && t >= from && t <= to; });
+  }
+  // The first high/low whose ±1 h slack window has not closed yet.
+  function nextTurn(tide, now) { return turns(tide, now - HOUR, Infinity)[0] || null; }
+  function tideHeroChart(tide, now, name) {
+    var W = 340, H = 280, L = 38, R = 8, T = 22, B = 56;
+    var t0 = now - 2 * HOUR, t1 = now + 22 * HOUR, series = tide.series_ft || [], approx = !covers(series, t0, t1);
+    if (approx) series = tideFromEvents(tide.events, t0, t1);
+    var pts = window24(series, t0, t1).filter(function (p) { return p[0] > t0 && p[0] < t1; });
+    var v0 = valueAt(series, t0), v1 = valueAt(series, t1);
+    if (v0 != null) pts.unshift([t0, v0]);
+    if (v1 != null) pts.push([t1, v1]);
     if (pts.length < 3) return "";
-    var max = Math.max(0.5, Math.max.apply(null, pts.map(function (p) { return Math.abs(p[1]); })));
+    var pb = H - B, vs = pts.map(function (p) { return p[1]; });
+    var lo = Math.min(0, Math.min.apply(null, vs)), hi = Math.max.apply(null, vs);
+    if (hi - lo < 4) hi = lo + 4;
+    var tT = T + 34, tB = pb - 36;
     var x = function (t) { return L + (t - t0) / (t1 - t0) * (W - L - R); };
-    var mid = T + (H - T - B) / 2, amp = (H - T - B) / 2 - 2;
-    var y = function (v) { return mid - v / max * amp; };
-    var line = pts.map(function (p, i) { return (i ? "L" : "M") + x(p[0]).toFixed(1) + " " + y(p[1]).toFixed(1); }).join("");
-    var area = line + "L" + x(pts[pts.length - 1][0]).toFixed(1) + " " + mid + "L" + x(pts[0][0]).toFixed(1) + " " + mid + "Z";
-    var put = placer(W), txt = "", rowTop = 14, rowSlack = H - B + 16, rowTick = H - 4;
+    var y = function (v) { return tB - (v - lo) / (hi - lo) * (tB - tT); };
+    var xy = pts.map(function (p) { return [x(p[0]), y(p[1])]; });
+    var line = xy.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("");
+    // Does the curve pass through a text box? (labels never sit on the curve)
+    function onCurve(l, r, tp, bt) {
+      for (var i = 1; i < xy.length; i++) {
+        var a = xy[i - 1], b = xy[i];
+        if (b[0] < l || a[0] > r) continue;
+        for (var k = 0; k <= 4; k++) { var px = a[0] + (b[0] - a[0]) * k / 4, py = a[1] + (b[1] - a[1]) * k / 4; if (px >= l && px <= r && py >= tp - 2 && py <= bt + 2) return true; }
+      }
+      return false;
+    }
+    var put = placer(W, L), txt = "", grid = "", dots = "", bands = "", rowTop = 14, rowTick = H - 6;
     var nx = x(now), nv = valueAt(series, now), nowWord = window.SalishTime && !window.SalishTime.live() ? "viewing" : "now";
     var p0 = put(nx, rowTop, nowWord, "middle");
     if (p0) txt += '<text x="' + p0.x.toFixed(1) + '" y="' + rowTop + '" class="nowlab" style="text-anchor:' + p0.anc + '">' + nowWord + "</text>";
-    var pa = put(W - R, rowTop, "▲ FLOOD  ▼ EBB", "end");
-    if (pa) txt += '<text x="' + (W - R) + '" y="' + rowTop + '" class="axis"><tspan class="af">▲ FLOOD</tspan>  <tspan class="ae">▼ EBB</tspan></text>';
-    var dots = "";
-    events.filter(function (e) { var t = Date.parse(e.time_utc); return e.type === "slack" && t >= t0 && t <= t1; }).forEach(function (e) {
-      var cx = x(Date.parse(e.time_utc)), s = short(e.time_utc);
-      dots += '<circle cx="' + cx.toFixed(1) + '" cy="' + mid + '" r="5" class="slackdot"/>';
-      var p = put(cx, rowSlack, s, "middle");
-      if (p) txt += '<text x="' + p.x.toFixed(1) + '" y="' + rowSlack + '" class="slacklab" style="text-anchor:' + p.anc + '">' + esc(s) + "</text>";
+    // ft axis: 0, 4, 8, 12 ft (2 ft steps on small ranges); 0 ft = MLLW
+    var step = hi - lo >= 9 ? 4 : 2;
+    for (var v = Math.ceil(lo / step) * step; v <= hi + 0.01; v += step) {
+      var gy = y(v).toFixed(1);
+      grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + gy + '" y2="' + gy + '" class="' + (v === 0 ? "mllw" : "grid") + '"/>';
+      txt += '<text x="' + (L - 6) + '" y="' + (+gy + 4).toFixed(1) + '" class="yax">' + v + " ft</text>";
+    }
+    // slack windows: ±1 h around every high and low
+    var tv = turns(tide, t0 - 10 * HOUR, t1 + 10 * HOUR), nt = nextTurn(tide, now);
+    tv.forEach(function (e) {
+      var te = Date.parse(e.time_utc), a = Math.max(x(te - HOUR), L), b = Math.min(x(te + HOUR), W - R);
+      if (b > a) bands += '<rect x="' + a.toFixed(1) + '" y="' + T + '" width="' + (b - a).toFixed(1) + '" height="' + (pb - T) + '" rx="6" class="slackwin' + (nt && nt.time_utc === e.time_utc ? " next" : "") + '"/>';
     });
-    // Tide overlay: own height scale, kept 16 px inside the plot so its tags fit above
-    // highs / below lows. Tags try centred, then either side, so the "now" line never cuts one.
-    var tl = "";
-    if (tide && tide.events) {
-      var tp = covers(tide.series_ft, t0, t1) ? window24(tide.series_ft, t0, t1) : window24(tideFromEvents(tide.events, t0, t1), t0, t1);
-      if (tp.length > 2) {
-        var tv = tp.map(function (p) { return p[1]; }), lo = Math.min.apply(null, tv), hi = Math.max.apply(null, tv), tT = T + 16, tB = H - B - 16;
-        var ty = function (v) { return tB - (v - lo) / Math.max(hi - lo, 0.5) * (tB - tT); };
-        tl = '<path d="' + tp.map(function (p, i) { return (i ? "L" : "M") + x(p[0]).toFixed(1) + " " + ty(p[1]).toFixed(1); }).join("") + '" class="tideover"/>';
-        tide.events.filter(function (e) { var t = Date.parse(e.time_utc); return (e.type === "high" || e.type === "low") && t >= t0 + 20 * 60000 && t <= t1 - 20 * 60000; }).forEach(function (e) {
-          var cx = x(Date.parse(e.time_utc)), cy = ty(e.height_ft_mllw), up = e.type === "high", s = tideTag(tide.events, e) + " " + short(e.time_utc);
-          tl += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="2.5" class="tideoverdot"/>';
-          var w = textW(s), ya = up ? cy - 6 : cy + 15, yb = up ? cy + 15 : cy - 6, ly, done = false;
-          var tries = [[cx, "middle", ya], [cx + 4, "start", ya], [cx - 4, "end", ya], [cx + 6, "start", cy + 4], [cx - 6, "end", cy + 4], [cx + 5, "start", yb], [cx - 5, "end", yb]];
-          for (var k = 0; k < tries.length && !done; k++) {
-            ly = tries[k][2];
-            var a = tries[k][1] === "middle" ? tries[k][0] - w / 2 : tries[k][1] === "start" ? tries[k][0] : tries[k][0] - w;
-            if (nx > a - 3 && nx < a + w + 3) continue;
-            var p = put(tries[k][0], ly, s, tries[k][1]);
-            if (p) { txt += '<text x="' + p.x.toFixed(1) + '" y="' + ly.toFixed(1) + '" class="tideoverlab" style="text-anchor:' + p.anc + '">' + esc(s) + "</text>"; done = true; }
-          }
-        });
+    // dots + two-line tags at the turns: "HH 12.3 ft" over "5:13a" (above highs, below lows)
+    tv.filter(function (e) { var t = Date.parse(e.time_utc); return t >= t0 + 10 * 60000 && t <= t1 - 10 * 60000; }).forEach(function (e) {
+      var cx = x(Date.parse(e.time_utc)), cy = y(e.height_ft_mllw), up = e.type === "high";
+      var l1 = tideTag(tide.events, e) + " " + e.height_ft_mllw.toFixed(1) + " ft", l2 = short(e.time_utc), w = Math.max(textW(l1), textW(l2));
+      dots += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="4" class="turndot"/>';
+      var y1 = up ? cy - 23 : cy + 20, y2 = up ? cy - 8 : cy + 35;
+      var tries = [cx - w / 2, cx + 6, cx - 6 - w, nx + 5, nx - 5 - w];
+      for (var k = 0; k < tries.length; k++) {
+        var l = Math.min(Math.max(tries[k], L), W - w), r = l + w, tp = y1 - 12, bt = y2 + 2;
+        if (nx > l - 3 && nx < r + 3) continue;
+        if (onCurve(l, r, tp, bt) || !put.box(l, r, tp, bt)) continue;
+        txt += '<text x="' + (l + w / 2).toFixed(1) + '" y="' + y1.toFixed(1) + '" class="turnlab">' + esc(l1) + "</text>" +
+          '<text x="' + (l + w / 2).toFixed(1) + '" y="' + y2.toFixed(1) + '" class="turntime">' + esc(l2) + "</text>";
+        break;
+      }
+    });
+    // swing in ft between consecutive turns: a row under the plot, centred under the middle of
+    // each falling/rising segment (a second, staggered row if two would touch). Colour = the
+    // Small/Big swing rule (swingKind, SWING_SRC), the same as the Tide swings rows.
+    var all = exchanges(tide.events), rowSw = [pb + 15, pb + 31];
+    for (var i = 1; i < tv.length; i++) {
+      var a = tv[i - 1], b = tv[i], ta = Date.parse(a.time_utc), tb = Date.parse(b.time_utc), tm = (ta + tb) / 2;
+      if (tm < t0 + 30 * 60000 || tm > t1 - 30 * 60000) continue;
+      var ft = Math.abs(b.height_ft_mllw - a.height_ft_mllw), rise = b.height_ft_mllw > a.height_ft_mllw;
+      var kind = swingKind({ ft: ft }, all, now), sw = (rise ? "↑ " : "↓ ") + ft.toFixed(1) + " ft", mx = Math.min(Math.max(x(tm), L + textW(sw) / 2), W - 8 - textW(sw) / 2);
+      for (var q = 0; q < rowSw.length; q++) {
+        var ps = put(mx, rowSw[q], sw + " ", "middle"); // one space of air between neighbours
+        if (!ps) continue;
+        txt += '<text x="' + ps.x.toFixed(1) + '" y="' + rowSw[q] + '" class="swlab' + (kind ? " " + kind : "") + '" style="text-anchor:' + ps.anc + '">' + esc(sw) + "</text>";
+        break;
       }
     }
-    // Zero line label at the left edge, right of the "now" line, on the side of the line
-    // away from the "now" dot; placed after the tide tags, it steps right until it is clear.
-    var zl = "slack · 0 kt", zw = textW(zl), zx = L + 2, zside = nv != null && nv < 0 ? [mid - 7, mid + 16] : [mid + 16, mid - 7], zdone = false;
-    if (nx > zx - 8 && nx < zx + zw + 8) zx = nx + 10;
-    zside.forEach(function (zy) {
-      for (var zxx = zx; !zdone && zxx < W / 2; zxx += 8) {
-        var pz = put(zxx, zy, zl, "start");
-        if (pz) { txt += '<text x="' + pz.x.toFixed(1) + '" y="' + zy + '" class="zerolab" style="text-anchor:' + pz.anc + '">' + zl + "</text>"; zdone = true; }
-      }
-    });
-    // Slack windows: about an hour either side of each slack (see guide sources); long ones merged.
-    var wins = slackWindows(events, approx ? null : series, t0, t1).map(function (w) {
-      var a = Math.max(x(w.a), L), b = Math.min(x(w.b), W - R);
-      var lab = "";
-      if (w.long) { var pl = put((a + b) / 2, rowTop, "long slack", "middle"); if (pl) lab = '<text x="' + pl.x.toFixed(1) + '" y="' + rowTop + '" class="longlab" style="text-anchor:' + pl.anc + '">long slack</text>'; }
-      return b > a ? '<rect x="' + a.toFixed(1) + '" y="' + T + '" width="' + (b - a).toFixed(1) + '" height="' + (H - T - B) + '" rx="6" class="slackwin' + (w.long ? " long" : "") + '"/>' + lab : "";
-    }).join("");
     for (var h = Math.ceil(t0 / (6 * HOUR)) * 6 * HOUR; h <= t1; h += 6 * HOUR) {
       var hl = hourLabel(h), ph = put(x(h), rowTick, hl, "middle");
       if (ph) txt += '<text x="' + ph.x.toFixed(1) + '" y="' + rowTick + '" class="tick" style="text-anchor:' + ph.anc + '">' + hl + "</text>";
     }
-    var head = '<p class="chart-h"><b>Current (knots)</b>' + (tl ? '<span class="tk"><i></i>' + esc(tide.name) + " tide</span>" : "") + "</p>";
-    return head + '<svg class="chart cchart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Current speed in knots for the next 24 hours' + (tl ? ", with " + esc(tide.name) + " tide height" : "") + '">' +
-      '<defs><clipPath id="cf"><rect x="0" y="0" width="' + W + '" height="' + mid + '"/></clipPath><clipPath id="ce"><rect x="0" y="' + mid + '" width="' + W + '" height="' + H + '"/></clipPath>' +
-      '<linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FA3E0" stop-opacity=".6"/><stop offset="1" stop-color="#4FA3E0" stop-opacity=".05"/></linearGradient>' +
-      '<linearGradient id="ge" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E0A84F" stop-opacity=".6"/><stop offset="1" stop-color="#E0A84F" stop-opacity=".05"/></linearGradient></defs>' +
-      wins +
-      '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + mid + '" y2="' + mid + '" class="zero"/>' +
-      '<path d="' + area + '" fill="url(#gf)" clip-path="url(#cf)"/><path d="' + area + '" fill="url(#ge)" clip-path="url(#ce)"/>' +
-      tl + '<path d="' + line + '" class="curve"/>' + dots +
-      '<line x1="' + nx.toFixed(1) + '" x2="' + nx.toFixed(1) + '" y1="' + T + '" y2="' + (H - B) + '" class="nowline"/>' +
-      (nv != null ? '<circle cx="' + nx.toFixed(1) + '" cy="' + y(nv).toFixed(1) + '" r="5" class="nowdot"/>' : "") + txt + "</svg>" + (approx ? APPROX : "");
+    var head = '<p class="chart-h"><b>Tide (ft)</b><span class="tk">' + esc(name) + " · MLLW</span></p>";
+    var legend = '<p class="tlegend"><i aria-hidden="true"></i><span>Slack window: ±1 h around each high and low, where the tide turns and stands. The brighter band is the next one. ↑↓ = swing in ft between turns (<b class="lg-s">small</b> · <b class="lg-b">big</b>).</span></p>';
+    return head + '<svg class="chart tchart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(name) + ' tide height in feet above MLLW for the next 24 hours, with slack windows an hour either side of each high and low">' +
+      bands + grid + '<path d="' + line + '" class="curve tide"/>' + dots +
+      '<line x1="' + nx.toFixed(1) + '" x2="' + nx.toFixed(1) + '" y1="' + T + '" y2="' + pb + '" class="nowline"/>' +
+      (nv != null ? '<circle cx="' + nx.toFixed(1) + '" cy="' + y(nv).toFixed(1) + '" r="5" class="nowdot"/>' : "") + txt + "</svg>" + legend + (approx ? APPROX : "");
+  }
+  // Current, secondary: one line from the NOAA current station (no plot).
+  function currentLine(st, now) {
+    var ev = st.events.filter(function (e) { var t = Date.parse(e.time_utc); return t > now && t <= now + 24 * HOUR; }).slice(0, 4);
+    if (!ev.length) return "";
+    var first = true, parts = ev.map(function (e) {
+      if (e.type === "slack") { var s = "slack <b>" + esc(pt(e.time_utc)) + "</b>" + (first ? " (current stops)" : ""); first = false; return s; }
+      return "max " + e.type + " " + e.speed_kt.toFixed(1) + " kt at <b>" + esc(pt(e.time_utc)) + "</b>";
+    });
+    var lw = slackWindows(st.events, st.series_kt, now, now + 24 * HOUR).filter(function (w) { return w.long && w.b >= now; })[0];
+    var longNote = lw ? "; long slack " + esc(pt(lw.a)) + " – " + esc(pt(lw.b)) + " (current under " + WEAK_KT + " kt)" : "";
+    return '<p class="slackcmp curline">Current here: ' + parts.join(", ") + longNote + ". NOAA current station " + esc(st.station_name) + ".</p>";
   }
   // One line under the current chart: next slack vs the nearest high/low at the tide station.
   function slackVsTide(st, tide, now) {
     var sl = st.events.filter(function (e) { return e.type === "slack" && Date.parse(e.time_utc) > now; })[0];
-    var base = "Slack current comes when the current stops (where the line crosses 0). In the Sound it often lags high/low tide";
+    var base = "Slack current (the current stops) often lags the high/low tide in the Sound";
     if (!sl || !tide) return '<p class="slackcmp">' + base + ". NOAA CO-OPS predictions.</p>";
     var ts = Date.parse(sl.time_utc), ex = null;
     tide.events.forEach(function (e) { if (e.type !== "high" && e.type !== "low") return; var d = Math.abs(Date.parse(e.time_utc) - ts); if (d <= 4 * HOUR && (!ex || d < ex.d)) ex = { d: d, e: e }; });
     if (!ex) return '<p class="slackcmp">' + base + ". NOAA CO-OPS predictions.</p>";
     var m = Math.round(ex.d / 60000), tag = tideTag(tide.events, ex.e), te = Date.parse(ex.e.time_utc);
     var gap = m < 1 ? "same minute" : m + " min " + (ts > te ? "after" : "before") + " the " + (TIDE_WORD[tag] || ex.e.type);
-    return '<p class="slackcmp">' + base + "; here: slack <b>" + esc(pt(sl.time_utc)) + "</b> vs " + esc(tide.name) + " " + esc(TIDE_WORD[tag]) + " (" + tag + ") <b>" + esc(pt(te)) + "</b> · " + esc(gap) +
+    return '<p class="slackcmp">' + base + "; here: slack current <b>" + esc(pt(sl.time_utc)) + "</b> vs " + esc(tide.name) + " " + esc(TIDE_WORD[tag]) + " (" + tag + ") <b>" + esc(pt(te)) + "</b> · " + esc(gap) +
       ". NOAA CO-OPS predictions.</p>";
   }
 
-  function tideChart(series, events, now) {
-    var W = 340, H = 132, L = 8, R = 8, T = 22, B = 40;
-    var t0 = now - 2 * HOUR, t1 = now + 22 * HOUR, approx = !covers(series, t0, t1);
-    if (approx) series = tideFromEvents(events, t0, t1);
-    var pts = window24(series, t0, t1);
-    if (pts.length < 3) return "";
-    var vs = pts.map(function (p) { return p[1]; }), lo = Math.min.apply(null, vs) - 1, hi = Math.max.apply(null, vs) + 1;
-    var x = function (t) { return L + (t - t0) / (t1 - t0) * (W - L - R); };
-    var y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
-    var line = pts.map(function (p, i) { return (i ? "L" : "M") + x(p[0]).toFixed(1) + " " + y(p[1]).toFixed(1); }).join("");
-    var area = line + "L" + x(pts[pts.length - 1][0]).toFixed(1) + " " + (H - B) + "L" + x(pts[0][0]).toFixed(1) + " " + (H - B) + "Z";
-    var put = placer(W), dots = "", txt = "", rowTick = H - 4;
-    events.filter(function (e) { var t = Date.parse(e.time_utc); return t >= t0 + HOUR && t <= t1 - HOUR; }).forEach(function (e) {
-      var cx = x(Date.parse(e.time_utc)), cy = y(e.height_ft_mllw), up = e.type === "high", s = tideTag(events, e) + " " + e.height_ft_mllw.toFixed(1) + " ft " + short(e.time_utc);
-      dots += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3.5" class="tidedot"/>';
-      var ly = up ? cy - 7 : cy + 16, p = put(cx, ly, s, "middle");
-      if (p) txt += '<text x="' + p.x.toFixed(1) + '" y="' + ly.toFixed(1) + '" class="tidelab" style="text-anchor:' + p.anc + '">' + esc(s) + "</text>";
-    });
-    for (var h = Math.ceil(t0 / (6 * HOUR)) * 6 * HOUR; h <= t1; h += 6 * HOUR) {
-      var hl = hourLabel(h), ph = put(x(h), rowTick, hl, "middle");
-      if (ph) txt += '<text x="' + ph.x.toFixed(1) + '" y="' + rowTick + '" class="tick" style="text-anchor:' + ph.anc + '">' + hl + "</text>";
-    }
-    var nx = x(now).toFixed(1), nv = valueAt(series, now);
-    return '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Seattle tide height for the next 24 hours">' +
-      '<defs><linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5FB3A3" stop-opacity=".5"/><stop offset="1" stop-color="#5FB3A3" stop-opacity="0"/></linearGradient></defs>' +
-      '<path d="' + area + '" fill="url(#gt)"/><path d="' + line + '" class="curve tide"/>' + dots +
-      '<line x1="' + nx + '" x2="' + nx + '" y1="' + T + '" y2="' + (H - B) + '" class="nowline"/>' +
-      (nv != null ? '<circle cx="' + nx + '" cy="' + y(nv).toFixed(1) + '" r="5" class="nowdot"/>' : "") + txt + "</svg>" + (approx ? APPROX : "");
-  }
+  function tideChart(t, now) { return tideHeroChart(t, now, t.name || "Seattle"); }
 
   // ---- tide swing size (Seattle prediction): range of each high↔low exchange ----
   // Small = bottom third of the next 7 days' exchanges, or under 4 ft; big = over 10 ft.
@@ -324,8 +329,8 @@
     if (!list.length) return "";
     var kinds = {};
     var rows = list.map(function (e) {
-      var k = swingKind(e, all, now); if (k) kinds[k] = 1;
-      var tag = k === "small" ? '<b class="sw-tag small">Small swing · ' + e.ft.toFixed(1) + " ft</b>" : k === "big" ? '<b class="sw-tag big">Big swing · ' + e.ft.toFixed(1) + " ft</b>" : '<b class="sw-tag">' + e.ft.toFixed(1) + " ft</b>";
+      var k = swingKind(e, all, now), ft = (e.b.height_ft_mllw > e.a.height_ft_mllw ? "↑ " : "↓ ") + e.ft.toFixed(1) + " ft"; if (k) kinds[k] = 1;
+      var tag = k === "small" ? '<b class="sw-tag small">Small swing · ' + ft + "</b>" : k === "big" ? '<b class="sw-tag big">Big swing · ' + ft + "</b>" : '<b class="sw-tag">' + ft + "</b>";
       var ta = tideTag(tide.events, e.a), tb = tideTag(tide.events, e.b);
       return "<li><span>" + esc(pt(e.t)) + ' <abbr title="' + TIDE_WORD[ta] + '">' + ta + "</abbr> → " + esc(pt(e.tb)) + ' <abbr title="' + TIDE_WORD[tb] + '">' + tb + "</abbr></span>" + tag + "</li>";
     }).join("");
@@ -536,28 +541,20 @@
     var speed = covers(st.series_kt, now, now) ? valueAt(st.series_kt, now) : valueAt(currentFromEvents(st.events, now - HOUR, now + HOUR), now);
     var head = s.phase === "slack" ? "Slack water" + (window.SalishTime && !window.SalishTime.live() ? "" : " now") :
       (s.phase === "flood" ? "Flooding" : "Ebbing") + " toward " + compass(dir) + (speed != null ? " · " + Math.abs(speed).toFixed(1) + " kt" : "");
-    var sub = s.nextSlack ? "Slack in " + inWords(Date.parse(s.nextSlack.time_utc) - now) + " · " + pt(s.nextSlack.time_utc) + ", " + s.nextSlack.label : "";
-    var win = "";
-    if (s.nextSlack) {
-      var ts = Date.parse(s.nextSlack.time_utc), away = window.SalishTime && !window.SalishTime.live();
-      // A long slack (two slacks with a weak peak between) shows as one window.
-      var lw = slackWindows(st.events, st.series_kt, now - 2 * HOUR, now + 30 * HOUR).filter(function (w) { return w.b >= now && w.long; })[0];
-      var wa = ts - HOUR, wb = ts + HOUR, small = "About an hour either side of slack is the classic window, especially for bottomfish and halibut.";
-      if (lw && lw.a <= ts + HOUR && lw.b >= ts - HOUR) {
-        wa = lw.a; wb = lw.b;
-        small = "Current stays under " + WEAK_KT + " kt" + (lw.peak ? " (peak " + lw.peak.kt.toFixed(1) + " kt " + lw.peak.type + " at " + pt(lw.peak.t) + ")" : "") +
-          " between slacks at " + pt(lw.first.time_utc) + " and " + pt(lw.last.time_utc) + ". NOAA predictions.";
-      }
-      var inWin = now >= wa && now <= wb, isLong = wa !== ts - HOUR;
-      win = '<div class="slackbox' + (inWin ? " live" : "") + (isLong ? " long" : "") + '"><b>' + (isLong ? "Long slack window" + (inWin && !away ? " · now" : "") :
-        inWin ? "In the slack window" + (away ? "" : " now") : "Next slack window") + "</b>" +
-        "<span>" + esc(pt(wa) + " – " + pt(wb)) + (isLong ? " · current stays under " + WEAK_KT + " kt" : "") + "</span><small>" + esc(small) + "</small></div>";
+    var sub = s.nextSlack ? "Slack current in " + inWords(Date.parse(s.nextSlack.time_utc) - now) + " · " + pt(s.nextSlack.time_utc) + ", " + s.nextSlack.label : "";
+    // Slack window = ±1 h around the next high/low at the nearest tide station: the same band
+    // the chart draws brighter (tideHeroChart / nextTurn).
+    var tideNear = nearestTide(st.lat, st.lon), win = "", nt = tideNear && nextTurn(tideNear, now);
+    if (nt) {
+      var te = Date.parse(nt.time_utc), away = window.SalishTime && !window.SalishTime.live(), inWin = now >= te - HOUR && now <= te + HOUR, tg = tideTag(tideNear.events, nt);
+      win = '<div class="slackbox' + (inWin ? " live" : "") + '"><b>' + (inWin ? "In the slack window" + (away ? "" : " now") : "Next slack window") + "</b>" +
+        "<span>" + esc(pt(te - HOUR) + " – " + pt(te + HOUR)) + "</span><small>" + esc(tg + " " + nt.height_ft_mllw.toFixed(1) + " ft at " + pt(te) + " (" + tideNear.name + " tide, " + TIDE_WORD[tg] + "): the tide turns and stands. ") +
+        SLACK_SRC + "</small></div>";
     }
-    var tideNear = nearestTide(st.lat, st.lon);
     var peak = s.nextPeak ? "Strongest next: " + s.nextPeak.speed_kt.toFixed(1) + " kt " + s.nextPeak.type + " at " + pt(s.nextPeak.time_utc) : "";
     return hero(st.lat, st.lon, s.phase, s.phase.toUpperCase(), st.spot) +
       '<div class="body"><div class="big">' + esc(head) + "</div>" + (sub ? '<div class="sub">' + esc(sub) + "</div>" : "") +
-      currentChart(st.series_kt || [], st.events, now, tideNear) + slackVsTide(st, tideNear, now) + TIDE_KEY +
+      (tideNear ? tideHeroChart(tideNear, now, tideNear.name + " tide") : "") + currentLine(st, now) + slackVsTide(st, tideNear, now) + TIDE_KEY +
       win +
       '<section class="chop" data-chop><p class="chop-h">Chop · wind vs current</p><p class="chop-v">Checking the NWS hourly wind for this spot…</p></section>' +
       swingsHTML(predData && predData.tides && predData.tides["9447130"], now) +
@@ -713,7 +710,7 @@
     if (!inRange(t.events, now, t.series_ft)) { out.textContent = "No prediction loaded for this day"; document.getElementById("tideChart").innerHTML = ""; return; }
     var h = covers(t.series_ft, now, now) ? valueAt(t.series_ft, now) : valueAt(tideFromEvents(t.events, now - HOUR, now + HOUR), now);
     out.textContent = (h != null ? h.toFixed(1) + " ft" + (window.SalishTime && !window.SalishTime.live() ? "" : " now") : "") + (next ? (h != null ? " · " : "") + TIDE_WORD[tideTag(t.events, next)] + " " + next.height_ft_mllw.toFixed(1) + " ft at " + pt(next.time_utc) : "");
-    document.getElementById("tideChart").innerHTML = tideChart(t.series_ft || [], t.events, now) + swingsHTML(t, now) + TIDE_KEY;
+    document.getElementById("tideChart").innerHTML = tideChart(t, now) + swingsHTML(t, now) + TIDE_KEY;
   }
 
   // ---- wind (markers mount only while Layers > Live wind is on) ----
