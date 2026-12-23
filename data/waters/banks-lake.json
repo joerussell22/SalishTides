@@ -77,6 +77,12 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Banks Lake (Grant County)"
+   ],
+   "units": [
+    "water:banks-lake"
    ]
   },
   {
@@ -148,6 +154,12 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Banks Lake (Grant County)"
+   ],
+   "units": [
+    "water:banks-lake"
    ]
   },
   {
@@ -213,6 +225,12 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Banks Lake (Grant County)"
+   ],
+   "units": [
+    "water:banks-lake"
    ]
   },
   {
@@ -258,6 +276,12 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Banks Lake (Grant County)"
+   ],
+   "units": [
+    "water:banks-lake"
    ]
   },
   {
@@ -306,7 +330,19 @@
      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/banks-lake",
      "kind": "agency",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Banks Lake (Grant County)"
+   ],
+   "units": [
+    "water:banks-lake"
    ]
   }
  ],

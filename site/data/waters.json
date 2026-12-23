@@ -1,13 +1,14 @@
 {
- "generated_utc": "2026-12-23T12:49:58Z",
+ "generated_utc": "2026-12-23T16:53:39Z",
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
  "rules_url": "https://wdfw.wa.gov/fishing/regulations",
  "coords_note": "Map positions only from official sources: WDFW FishWA lake points (lakes) and USGS GNIS river mouths (rivers). Waters without one are listed only.",
- "count": 53,
- "run_count": 231,
+ "count": 67,
+ "run_count": 287,
  "waters": [
   {
    "id": "lake-wenatchee",
+   "unit": "water:lake-wenatchee",
    "name": "Lake Wenatchee",
    "type": "lake",
    "region": "Central Cascades / Chelan County",
@@ -29,6 +30,9 @@
      "id": "lake-wenatchee-sockeye",
      "species": "sockeye",
      "name": "Summer sockeye",
+     "units": [
+      "water:lake-wenatchee"
+     ],
      "months": [
       {
        "m": 7,
@@ -67,7 +71,141 @@
    "rules_url": "https://wdfw.wa.gov/fishing/regulations"
   },
   {
+   "id": "kachess-lake",
+   "unit": "water:kachess-lake",
+   "name": "Kachess Lake",
+   "type": "lake",
+   "region": "Central Cascades / Kittitas County",
+   "enters": null,
+   "lat": 47.31715,
+   "lon": -121.23806,
+   "coords": {
+    "source": "WDFW FishWA Lowland Lakes",
+    "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D41893&outFields=%2A&f=html",
+    "matched": "Kachess Lake (Kittitas County)",
+    "point": "lake point",
+    "as_of": "2026-12-23"
+   },
+   "species": [
+    "kokanee",
+    "trout"
+   ],
+   "runs": [
+    {
+     "id": "kachess-lake-kokanee",
+     "species": "kokanee",
+     "name": "Kokanee",
+     "units": [
+      "water:kachess-lake"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW says Kachess Lake is good for kokanee by early June and is periodically stocked with kokanee (verified in data.wa.gov 6fex-3r7d). Check WDFW for current rules and bull trout protections.",
+     "sources": [
+      {
+       "title": "WDFW: Kachess Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/kachess-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Kachess Lake (Kittitas County)"
+     ]
+    },
+    {
+     "id": "kachess-lake-trout",
+     "species": "trout",
+     "name": "Rainbow & cutthroat trout",
+     "units": [
+      "water:kachess-lake"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW notes rainbow and cutthroat trout are taken alongside kokanee and the lake is periodically stocked with cutthroat fry. Check WDFW for current rules.",
+     "sources": [
+      {
+       "title": "WDFW: Kachess Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/kachess-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Rainbow trout (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-mykiss",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Coastal cutthroat trout (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Kachess Lake (Kittitas County)"
+     ]
+    }
+   ],
+   "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+  },
+  {
    "id": "skykomish-river",
+   "unit": "water:skykomish-river",
    "name": "Skykomish River",
    "type": "river",
    "region": "Central Puget Sound",
@@ -93,6 +231,9 @@
      "id": "skykomish-river-chinook-summer",
      "species": "chinook",
      "name": "Summer kings (Wallace River hatchery)",
+     "units": [
+      "water:skykomish-river"
+     ],
      "months": [
       {
        "m": 5,
@@ -142,6 +283,9 @@
      "id": "skykomish-river-steelhead-summer",
      "species": "steelhead",
      "name": "Summer steelhead (Reiter Ponds)",
+     "units": [
+      "water:skykomish-river"
+     ],
      "months": [
       {
        "m": 6,
@@ -191,6 +335,9 @@
      "id": "skykomish-river-pink",
      "species": "pink",
      "name": "Pinks (odd years)",
+     "units": [
+      "water:skykomish-river"
+     ],
      "months": [
       {
        "m": 8,
@@ -232,6 +379,9 @@
      "id": "skykomish-river-coho",
      "species": "coho",
      "name": "Coho",
+     "units": [
+      "water:skykomish-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -267,6 +417,9 @@
      "id": "skykomish-river-chum",
      "species": "chum",
      "name": "Chum",
+     "units": [
+      "water:skykomish-river"
+     ],
      "months": [
       {
        "m": 10,
@@ -304,6 +457,9 @@
      "id": "skykomish-river-steelhead-winter",
      "species": "steelhead",
      "name": "Winter steelhead",
+     "units": [
+      "water:skykomish-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -347,6 +503,7 @@
   },
   {
    "id": "snohomish-river",
+   "unit": "water:snohomish-river",
    "name": "Snohomish River",
    "type": "river",
    "region": "Central Puget Sound",
@@ -364,13 +521,18 @@
     "chinook",
     "pink",
     "coho",
-    "chum"
+    "chum",
+    "cutthroat",
+    "steelhead"
    ],
    "runs": [
     {
      "id": "snohomish-river-chinook-summer",
      "species": "chinook",
      "name": "Summer kings",
+     "units": [
+      "water:snohomish-river"
+     ],
      "months": [
       {
        "m": 5,
@@ -414,12 +576,18 @@
        "kind": "magazine",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Snohomish River"
      ]
     },
     {
      "id": "snohomish-river-pink",
      "species": "pink",
      "name": "Pinks (odd years)",
+     "units": [
+      "water:snohomish-river"
+     ],
      "months": [
       {
        "m": 8,
@@ -461,12 +629,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Snohomish River"
      ]
     },
     {
      "id": "snohomish-river-coho",
      "species": "coho",
      "name": "Coho",
+     "units": [
+      "water:snohomish-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -508,12 +682,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Snohomish River"
      ]
     },
     {
      "id": "snohomish-river-chum",
      "species": "chum",
      "name": "Chum",
+     "units": [
+      "water:snohomish-river"
+     ],
      "months": [
       {
        "m": 10,
@@ -551,6 +731,166 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Snohomish River"
+     ]
+    },
+    {
+     "id": "snohomish-river-sea-run-cutthroat",
+     "species": "cutthroat",
+     "name": "Sea-run cutthroat",
+     "units": [
+      "water:snohomish-river"
+     ],
+     "months": [
+      {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 3
+      },
+      {
+       "m": 10,
+       "s": 3
+      },
+      {
+       "m": 11,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "Sea-run coastal cutthroat use the Snohomish estuary in spring and move upriver behind pink, coho, and chum runs in late summer and fall. Check WDFW for selective-gear and release rules.",
+     "sources": [
+      {
+       "title": "WDFW: Coastal cutthroat trout (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Snohomish River & estuary"
+     ]
+    },
+    {
+     "id": "snohomish-river-steelhead-winter",
+     "species": "steelhead",
+     "name": "Winter steelhead",
+     "units": [
+      "water:snohomish-river"
+     ],
+     "months": [
+      {
+       "m": 1,
+       "s": 3
+      },
+      {
+       "m": 2,
+       "s": 3
+      },
+      {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 1
+      },
+      {
+       "m": 11,
+       "s": 1
+      },
+      {
+       "m": 12,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "Winter steelhead migrate through the Snohomish mainstem bound for the Skykomish (Reiter Ponds) and Snoqualmie (Tokul Creek) hatcheries and wild tributaries, tracked in WDFW steelhead management and hatchery escapement reports. Check WDFW for current rules.",
+     "sources": [
+      {
+       "title": "WDFW: Steelhead fishery management",
+       "url": "https://wdfw.wa.gov/fishing/management/steelhead",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Hatchery escapement reports",
+       "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Snohomish River (transit to Skykomish & Snoqualmie)"
+     ]
+    },
+    {
+     "id": "snohomish-river-steelhead-summer",
+     "species": "steelhead",
+     "name": "Summer steelhead",
+     "units": [
+      "water:snohomish-river"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 1
+      },
+      {
+       "m": 6,
+       "s": 2
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "text": "Summer steelhead pass through the Snohomish mainstem heading to the Skykomish system from late spring through early fall, tracked in WDFW hatchery escapement reports. Check WDFW for current rules.",
+     "sources": [
+      {
+       "title": "WDFW: Steelhead fishery management",
+       "url": "https://wdfw.wa.gov/fishing/management/steelhead",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Hatchery escapement reports",
+       "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Snohomish River (transit to Skykomish)"
      ]
     }
    ],
@@ -559,6 +899,7 @@
   },
   {
    "id": "snoqualmie-river",
+   "unit": "water:snoqualmie-river",
    "name": "Snoqualmie River",
    "type": "river",
    "region": "Central Puget Sound",
@@ -584,6 +925,9 @@
      "id": "snoqualmie-river-chinook",
      "species": "chinook",
      "name": "Kings",
+     "units": [
+      "water:snoqualmie-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -615,6 +959,9 @@
      "id": "snoqualmie-river-pink",
      "species": "pink",
      "name": "Pinks (odd years)",
+     "units": [
+      "water:snoqualmie-river"
+     ],
      "months": [
       {
        "m": 8,
@@ -656,6 +1003,9 @@
      "id": "snoqualmie-river-coho",
      "species": "coho",
      "name": "Coho",
+     "units": [
+      "water:snoqualmie-river"
+     ],
      "months": [
       {
        "m": 10,
@@ -687,6 +1037,9 @@
      "id": "snoqualmie-river-chum",
      "species": "chum",
      "name": "Chum",
+     "units": [
+      "water:snoqualmie-river"
+     ],
      "months": [
       {
        "m": 11,
@@ -714,6 +1067,9 @@
      "id": "snoqualmie-river-steelhead-winter",
      "species": "steelhead",
      "name": "Winter steelhead (Tokul Creek)",
+     "units": [
+      "water:snoqualmie-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -756,7 +1112,1088 @@
    "rules_url": "https://wdfw.wa.gov/fishing/regulations"
   },
   {
+   "id": "scooteney-reservoir",
+   "unit": "water:scooteney-reservoir",
+   "name": "Scooteney Reservoir",
+   "type": "lake",
+   "region": "Columbia Basin / Franklin County",
+   "enters": null,
+   "lat": 46.71336,
+   "lon": -119.03949,
+   "coords": {
+    "source": "WDFW FishWA Lowland Lakes",
+    "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D41896&outFields=%2A&f=html",
+    "matched": "Scooteney Reservoir (Franklin County)",
+    "point": "lake point",
+    "as_of": "2026-12-23"
+   },
+   "species": [
+    "walleye",
+    "bass",
+    "catfish",
+    "perch"
+   ],
+   "runs": [
+    {
+     "id": "scooteney-reservoir-walleye",
+     "species": "walleye",
+     "name": "Walleye",
+     "units": [
+      "water:scooteney-reservoir"
+     ],
+     "months": [
+      {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 3
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW conducts Fall Walleye Index Netting (FWIN) surveys on Scooteney Reservoir and lists walleye as a year-round warmwater target peaking spring through early summer and fall.",
+     "sources": [
+      {
+       "title": "WDFW: Scooteney Reservoir (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/scooteney-reservoir",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Walleye (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/sander-vitreus",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Scooteney Reservoir (Franklin County)"
+     ]
+    },
+    {
+     "id": "scooteney-reservoir-bass",
+     "species": "bass",
+     "name": "Smallmouth & largemouth bass",
+     "units": [
+      "water:scooteney-reservoir"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW reports smallmouth and largemouth bass produce good action on Scooteney Reservoir, strongest in late spring and early summer.",
+     "sources": [
+      {
+       "title": "WDFW: Scooteney Reservoir (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/scooteney-reservoir",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Smallmouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Scooteney Reservoir (Franklin County)"
+     ]
+    },
+    {
+     "id": "scooteney-reservoir-catfish",
+     "species": "catfish",
+     "name": "Channel catfish",
+     "units": [
+      "water:scooteney-reservoir"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW stocking data (data.wa.gov 6fex-3r7d) documents recurring May-June channel catfish plants in Scooteney Reservoir, with warmest-water feeding peaking June-August.",
+     "sources": [
+      {
+       "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Channel catfish (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/ictalurus-punctatus",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Scooteney Reservoir (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/scooteney-reservoir",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Scooteney Reservoir (Franklin County)"
+     ]
+    },
+    {
+     "id": "scooteney-reservoir-perch",
+     "species": "perch",
+     "name": "Yellow perch",
+     "units": [
+      "water:scooteney-reservoir"
+     ],
+     "months": [
+      {
+       "m": 1,
+       "s": 2
+      },
+      {
+       "m": 2,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 2
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 12,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW notes yellow perch produce good action through the year and Scooteney Reservoir is popular for ice fishing when conditions allow.",
+     "sources": [
+      {
+       "title": "WDFW: Scooteney Reservoir (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/scooteney-reservoir",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Scooteney Reservoir (Franklin County)"
+     ]
+    }
+   ],
+   "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+  },
+  {
+   "id": "evergreen-lake",
+   "unit": "water:evergreen-lake",
+   "name": "Evergreen Reservoir",
+   "type": "lake",
+   "region": "Columbia Basin / Grant County",
+   "enters": null,
+   "lat": 47.12656,
+   "lon": -119.91859,
+   "coords": {
+    "source": "WDFW FishWA Lowland Lakes",
+    "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D25163&outFields=%2A&f=html",
+    "matched": "Evergreen Lake (Grant County)",
+    "point": "lake point",
+    "as_of": "2026-12-23"
+   },
+   "species": [
+    "tiger-muskie",
+    "walleye",
+    "bass"
+   ],
+   "runs": [
+    {
+     "id": "evergreen-lake-tiger-muskie",
+     "species": "tiger-muskie",
+     "name": "Tiger muskie",
+     "units": [
+      "water:evergreen-lake"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 3
+      },
+      {
+       "m": 10,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "One of WDFW's seven stocked tiger muskie waters (data.wa.gov 6fex-3r7d); WDFW notes summer weeds and lower water can slow mid-summer fishing, making late spring and early fall strong windows. Check WDFW for current rules.",
+     "sources": [
+      {
+       "title": "WDFW: Evergreen Lake / Reservoir (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/evergreen-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Tiger muskie (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/esox-masquinongy-x-esox-lucius",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Evergreen Reservoir (Grant County)"
+     ]
+    },
+    {
+     "id": "evergreen-lake-walleye",
+     "species": "walleye",
+     "name": "Walleye",
+     "units": [
+      "water:evergreen-lake"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW lists walleye among Evergreen Reservoir's warmwater opportunities, best in spring and early summer before peak aquatic vegetation growth.",
+     "sources": [
+      {
+       "title": "WDFW: Evergreen Lake / Reservoir (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/evergreen-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Walleye (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/sander-vitreus",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Evergreen Reservoir (Grant County)"
+     ]
+    },
+    {
+     "id": "evergreen-lake-bass",
+     "species": "bass",
+     "name": "Smallmouth & largemouth bass",
+     "units": [
+      "water:evergreen-lake"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW highlights bass fishing on Evergreen Reservoir in Quincy Wildlife Area, strongest in spring and early summer.",
+     "sources": [
+      {
+       "title": "WDFW: Evergreen Lake / Reservoir (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/evergreen-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Smallmouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Evergreen Reservoir (Grant County)"
+     ]
+    }
+   ],
+   "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+  },
+  {
+   "id": "moses-lake",
+   "unit": "water:moses-lake",
+   "name": "Moses Lake",
+   "type": "lake",
+   "region": "Columbia Basin / Grant County",
+   "enters": null,
+   "lat": 47.18456,
+   "lon": -119.35898,
+   "coords": {
+    "source": "WDFW FishWA Lowland Lakes",
+    "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D23863&outFields=%2A&f=html",
+    "matched": "Moses Lake (Grant County)",
+    "point": "lake point",
+    "as_of": "2026-12-23"
+   },
+   "species": [
+    "walleye",
+    "bass",
+    "trout",
+    "perch"
+   ],
+   "runs": [
+    {
+     "id": "moses-lake-walleye",
+     "species": "walleye",
+     "name": "Walleye",
+     "units": [
+      "water:moses-lake"
+     ],
+     "months": [
+      {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 3
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      },
+      {
+       "m": 11,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW fish surveys indicate a high abundance of walleye in Moses Lake, with fish exceeding 10 pounds; activity peaks spring through early summer and continues into fall.",
+     "sources": [
+      {
+       "title": "WDFW: Moses Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Walleye (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/sander-vitreus",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Moses Lake (Grant County)"
+     ]
+    },
+    {
+     "id": "moses-lake-bass",
+     "species": "bass",
+     "name": "Smallmouth & largemouth bass",
+     "units": [
+      "water:moses-lake"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW surveys show high smallmouth bass abundance (fish over 5 pounds) and excellent largemouth bass in select areas, peaking in late spring through early summer.",
+     "sources": [
+      {
+       "title": "WDFW: Moses Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Smallmouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Moses Lake (Grant County)"
+     ]
+    },
+    {
+     "id": "moses-lake-trout",
+     "species": "trout",
+     "name": "Stocked rainbow trout",
+     "units": [
+      "water:moses-lake"
+     ],
+     "months": [
+      {
+       "m": 1,
+       "s": 2
+      },
+      {
+       "m": 2,
+       "s": 2
+      },
+      {
+       "m": 3,
+       "s": 3
+      },
+      {
+       "m": 4,
+       "s": 3
+      },
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      },
+      {
+       "m": 11,
+       "s": 2
+      },
+      {
+       "m": 12,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW lists rainbow trout alongside warmwater species on Moses Lake, with best cooler-water activity in spring, fall, and winter when ice forms.",
+     "sources": [
+      {
+       "title": "WDFW: Moses Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Rainbow trout (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-mykiss",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Moses Lake (Grant County)"
+     ]
+    },
+    {
+     "id": "moses-lake-perch",
+     "species": "perch",
+     "name": "Yellow perch",
+     "units": [
+      "water:moses-lake"
+     ],
+     "months": [
+      {
+       "m": 1,
+       "s": 3
+      },
+      {
+       "m": 2,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 3
+      },
+      {
+       "m": 11,
+       "s": 3
+      },
+      {
+       "m": 12,
+       "s": 3
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW says yellow perch fishing is usually very good during fall through winter when fish congregate in large schools, with ice fishing when Moses Lake freezes over.",
+     "sources": [
+      {
+       "title": "WDFW: Moses Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/moses-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Moses Lake (Grant County)"
+     ]
+    }
+   ],
+   "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+  },
+  {
+   "id": "potholes-reservoir",
+   "unit": "water:potholes-reservoir",
+   "name": "Potholes Reservoir",
+   "type": "lake",
+   "region": "Columbia Basin / Grant County",
+   "enters": null,
+   "lat": 46.99641,
+   "lon": -119.29831,
+   "coords": {
+    "source": "WDFW FishWA Lowland Lakes",
+    "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D25729&outFields=%2A&f=html",
+    "matched": "Potholes Reservoir (Grant County)",
+    "point": "lake point",
+    "as_of": "2026-12-23"
+   },
+   "species": [
+    "walleye",
+    "bass",
+    "catfish",
+    "trout",
+    "perch"
+   ],
+   "runs": [
+    {
+     "id": "potholes-reservoir-walleye",
+     "species": "walleye",
+     "name": "Walleye",
+     "units": [
+      "water:potholes-reservoir"
+     ],
+     "months": [
+      {
+       "m": 1,
+       "s": 1
+      },
+      {
+       "m": 2,
+       "s": 1
+      },
+      {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 3
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      },
+      {
+       "m": 11,
+       "s": 1
+      },
+      {
+       "m": 12,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW lists walleye as one of the primary targets on Potholes Reservoir, active from spring through fall with winter ice fishing in the Lind Coulee Arm in cold years. Check WDFW for current rules.",
+     "sources": [
+      {
+       "title": "WDFW: Potholes Reservoir (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/potholes-reservoir",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Walleye (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/sander-vitreus",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Potholes Reservoir (Grant County)"
+     ]
+    },
+    {
+     "id": "potholes-reservoir-bass",
+     "species": "bass",
+     "name": "Smallmouth & largemouth bass",
+     "units": [
+      "water:potholes-reservoir"
+     ],
+     "months": [
+      {
+       "m": 3,
+       "s": 1
+      },
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      },
+      {
+       "m": 11,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW notes most anglers target smallmouth and largemouth bass alongside walleye; bass activity builds through spring and peaks around the late-May to June spawn, continuing into fall.",
+     "sources": [
+      {
+       "title": "WDFW: Potholes Reservoir (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/potholes-reservoir",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Smallmouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Potholes Reservoir (Grant County)"
+     ]
+    },
+    {
+     "id": "potholes-reservoir-catfish",
+     "species": "catfish",
+     "name": "Channel catfish",
+     "units": [
+      "water:potholes-reservoir"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW stocking records (data.wa.gov 6fex-3r7d) show thousands of channel catfish planted into Potholes Reservoir in May-June; warmwater catfish activity peaks in summer as water warms.",
+     "sources": [
+      {
+       "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Channel catfish (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/ictalurus-punctatus",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Potholes Reservoir (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/potholes-reservoir",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Potholes Reservoir (Grant County)"
+     ]
+    },
+    {
+     "id": "potholes-reservoir-trout",
+     "species": "trout",
+     "name": "Stocked rainbow trout",
+     "units": [
+      "water:potholes-reservoir"
+     ],
+     "months": [
+      {
+       "m": 1,
+       "s": 2
+      },
+      {
+       "m": 2,
+       "s": 2
+      },
+      {
+       "m": 3,
+       "s": 3
+      },
+      {
+       "m": 4,
+       "s": 3
+      },
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 3
+      },
+      {
+       "m": 11,
+       "s": 2
+      },
+      {
+       "m": 12,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW reports rainbow trout fishing can be very good during winter, early spring, and fall months (supported by cooperative net pens and WDFW trout plants), including winter ice fishing when frozen.",
+     "sources": [
+      {
+       "title": "WDFW: Potholes Reservoir (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/potholes-reservoir",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Catchable trout plant reports",
+       "url": "https://wdfw.wa.gov/fishing/reports/stocking/trout-plants",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Potholes Reservoir (Grant County)"
+     ]
+    },
+    {
+     "id": "potholes-reservoir-perch",
+     "species": "perch",
+     "name": "Yellow perch",
+     "units": [
+      "water:potholes-reservoir"
+     ],
+     "months": [
+      {
+       "m": 1,
+       "s": 2
+      },
+      {
+       "m": 2,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 2
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      },
+      {
+       "m": 12,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW notes yellow perch fishing can be very good in productive years, including a popular winter ice fishery in the Lind Coulee Arm when safe ice forms.",
+     "sources": [
+      {
+       "title": "WDFW: Potholes Reservoir (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/potholes-reservoir",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Potholes Reservoir (Grant County)"
+     ]
+    }
+   ],
+   "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+  },
+  {
    "id": "klickitat-river",
+   "unit": "water:klickitat-river",
    "name": "Klickitat River",
    "type": "river",
    "region": "Columbia Gorge",
@@ -780,6 +2217,9 @@
      "id": "klickitat-river-spring-chinook",
      "species": "chinook",
      "name": "Spring kings",
+     "units": [
+      "water:klickitat-river"
+     ],
      "months": [
       {
        "m": 3,
@@ -829,6 +2269,9 @@
      "id": "klickitat-river-summer-steelhead",
      "species": "steelhead",
      "name": "Summer steelhead",
+     "units": [
+      "water:klickitat-river"
+     ],
      "months": [
       {
        "m": 6,
@@ -882,6 +2325,9 @@
      "id": "klickitat-river-fall-chinook",
      "species": "chinook",
      "name": "Fall kings",
+     "units": [
+      "water:klickitat-river"
+     ],
      "months": [
       {
        "m": 8,
@@ -923,6 +2369,9 @@
      "id": "klickitat-river-coho",
      "species": "coho",
      "name": "Coho (late run)",
+     "units": [
+      "water:klickitat-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -960,6 +2409,7 @@
   },
   {
    "id": "wind-river",
+   "unit": "water:wind-river",
    "name": "Wind River",
    "type": "river",
    "region": "Columbia Gorge",
@@ -982,6 +2432,9 @@
      "id": "wind-river-spring-chinook",
      "species": "chinook",
      "name": "Spring kings (Carson hatchery)",
+     "units": [
+      "water:wind-river"
+     ],
      "months": [
       {
        "m": 3,
@@ -1033,6 +2486,9 @@
      "id": "wind-river-summer-steelhead",
      "species": "steelhead",
      "name": "Summer steelhead (wild)",
+     "units": [
+      "water:wind-river"
+     ],
      "months": [
       {
        "m": 5,
@@ -1084,6 +2540,9 @@
      "id": "wind-river-fall-chinook",
      "species": "chinook",
      "name": "Fall kings",
+     "units": [
+      "water:wind-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -1115,6 +2574,9 @@
      "id": "wind-river-winter-steelhead",
      "species": "steelhead",
      "name": "Winter steelhead",
+     "units": [
+      "water:wind-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -1154,6 +2616,7 @@
   },
   {
    "id": "drano-lake",
+   "unit": "water:drano-lake",
    "name": "Drano Lake (Little White Salmon mouth)",
    "type": "lake",
    "region": "Columbia Gorge",
@@ -1171,6 +2634,9 @@
      "id": "drano-lake-spring-chinook",
      "species": "chinook",
      "name": "Spring kings",
+     "units": [
+      "water:drano-lake"
+     ],
      "months": [
       {
        "m": 3,
@@ -1216,6 +2682,9 @@
      "id": "drano-lake-summer-steelhead",
      "species": "steelhead",
      "name": "Summer steelhead (dip-in fish)",
+     "units": [
+      "water:drano-lake"
+     ],
      "months": [
       {
        "m": 7,
@@ -1257,6 +2726,9 @@
      "id": "drano-lake-fall-chinook",
      "species": "chinook",
      "name": "Fall kings (upriver brights)",
+     "units": [
+      "water:drano-lake"
+     ],
      "months": [
       {
        "m": 8,
@@ -1298,6 +2770,9 @@
      "id": "drano-lake-coho",
      "species": "coho",
      "name": "Coho",
+     "units": [
+      "water:drano-lake"
+     ],
      "months": [
       {
        "m": 9,
@@ -1330,7 +2805,583 @@
    "rules_url": "https://wdfw.wa.gov/fishing/regulations"
   },
   {
+   "id": "sprague-lake",
+   "unit": "water:sprague-lake",
+   "name": "Sprague Lake",
+   "type": "lake",
+   "region": "Eastern Washington / Adams County",
+   "enters": null,
+   "lat": 47.25971,
+   "lon": -118.06592,
+   "coords": {
+    "source": "WDFW FishWA Lowland Lakes",
+    "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D22680&outFields=%2A&f=html",
+    "matched": "Sprague Lake (Adams County)",
+    "point": "lake point",
+    "as_of": "2026-12-23"
+   },
+   "species": [
+    "trout",
+    "catfish",
+    "bass"
+   ],
+   "runs": [
+    {
+     "id": "sprague-lake-trout",
+     "species": "trout",
+     "name": "Stocked rainbow trout",
+     "units": [
+      "water:sprague-lake"
+     ],
+     "months": [
+      {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 3
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 3
+      },
+      {
+       "m": 11,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW notes Sprague Lake provides good opportunities for large rainbow trout, backed by heavy WDFW rainbow stocking recorded in data.wa.gov 6fex-3r7d (spring and fall peaks).",
+     "sources": [
+      {
+       "title": "WDFW: Sprague Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/sprague-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Catchable trout plant reports",
+       "url": "https://wdfw.wa.gov/fishing/reports/stocking/trout-plants",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Sprague Lake (Adams / Lincoln County)"
+     ]
+    },
+    {
+     "id": "sprague-lake-catfish",
+     "species": "catfish",
+     "name": "Channel catfish & brown bullhead",
+     "units": [
+      "water:sprague-lake"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW lists both channel catfish and brown bullhead on Sprague Lake, supported by WDFW channel catfish plants in data.wa.gov 6fex-3r7d (May-June plants, peak summer warmwater bite).",
+     "sources": [
+      {
+       "title": "WDFW: Sprague Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/sprague-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Channel catfish (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/ictalurus-punctatus",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Sprague Lake (Adams / Lincoln County)"
+     ]
+    },
+    {
+     "id": "sprague-lake-bass",
+     "species": "bass",
+     "name": "Largemouth bass",
+     "units": [
+      "water:sprague-lake"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW highlights largemouth bass alongside bluegill and trout on Sprague Lake, with spring-to-early-summer peak activity. Check WDFW for seasonal area closures.",
+     "sources": [
+      {
+       "title": "WDFW: Sprague Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/sprague-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Sprague Lake (Adams / Lincoln County)"
+     ]
+    }
+   ],
+   "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+  },
+  {
+   "id": "newman-lake",
+   "unit": "water:newman-lake",
+   "name": "Newman Lake",
+   "type": "lake",
+   "region": "Eastern Washington / Spokane County",
+   "enters": null,
+   "lat": 47.77367,
+   "lon": -117.10773,
+   "coords": {
+    "source": "WDFW FishWA Lowland Lakes",
+    "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D12436&outFields=%2A&f=html",
+    "matched": "Newman Lake (Spokane County)",
+    "point": "lake point",
+    "as_of": "2026-12-23"
+   },
+   "species": [
+    "tiger-muskie",
+    "bass",
+    "trout"
+   ],
+   "runs": [
+    {
+     "id": "newman-lake-tiger-muskie",
+     "species": "tiger-muskie",
+     "name": "Tiger muskie",
+     "units": [
+      "water:newman-lake"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 3
+      },
+      {
+       "m": 10,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "One of WDFW's seven stocked tiger muskie lakes (verified in data.wa.gov 6fex-3r7d); peak warm-season activity runs June through September. Check WDFW for current rules.",
+     "sources": [
+      {
+       "title": "WDFW: Newman Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/newman-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Tiger muskie (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/esox-masquinongy-x-esox-lucius",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Newman Lake (Spokane County)"
+     ]
+    },
+    {
+     "id": "newman-lake-bass",
+     "species": "bass",
+     "name": "Largemouth bass",
+     "units": [
+      "water:newman-lake"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW lists largemouth bass on Newman Lake with spring-to-summer warmwater activity.",
+     "sources": [
+      {
+       "title": "WDFW: Newman Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/newman-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Newman Lake (Spokane County)"
+     ]
+    },
+    {
+     "id": "newman-lake-trout",
+     "species": "trout",
+     "name": "Stocked rainbow trout",
+     "units": [
+      "water:newman-lake"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 3
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW plants rainbow trout in Newman Lake (data.wa.gov 6fex-3r7d), with best cool-water fishing in spring and fall.",
+     "sources": [
+      {
+       "title": "WDFW: Newman Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/newman-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Catchable trout plant reports",
+       "url": "https://wdfw.wa.gov/fishing/reports/stocking/trout-plants",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Newman Lake (Spokane County)"
+     ]
+    }
+   ],
+   "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+  },
+  {
+   "id": "silver-lake-spokane",
+   "unit": "water:silver-lake-spokane",
+   "name": "Silver Lake",
+   "type": "lake",
+   "region": "Eastern Washington / Spokane County",
+   "enters": null,
+   "lat": 47.55704,
+   "lon": -117.6538,
+   "coords": {
+    "source": "WDFW FishWA Lowland Lakes",
+    "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D16927&outFields=%2A&f=html",
+    "matched": "Silver Lake (Spokane County)",
+    "point": "lake point",
+    "as_of": "2026-12-23"
+   },
+   "species": [
+    "tiger-muskie",
+    "bass",
+    "perch"
+   ],
+   "runs": [
+    {
+     "id": "silver-lake-spokane-tiger-muskie",
+     "species": "tiger-muskie",
+     "name": "Tiger muskie",
+     "units": [
+      "water:silver-lake-spokane"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 3
+      },
+      {
+       "m": 10,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW notes Silver Lake (Spokane County) is stocked with tiger muskies (data.wa.gov 6fex-3r7d) and provides a trophy fishery through the warmer months. Check WDFW for current rules.",
+     "sources": [
+      {
+       "title": "WDFW: Silver Lake (Spokane County) (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/silver-lake-spokane",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Tiger muskie (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/esox-masquinongy-x-esox-lucius",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Silver Lake (Spokane County)"
+     ]
+    },
+    {
+     "id": "silver-lake-spokane-bass",
+     "species": "bass",
+     "name": "Largemouth bass",
+     "units": [
+      "water:silver-lake-spokane"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW reports warmwater fishing on Silver Lake (Spokane County) is decent in spring and picks up as water temperatures rise.",
+     "sources": [
+      {
+       "title": "WDFW: Silver Lake (Spokane County) (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/silver-lake-spokane",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Silver Lake (Spokane County)"
+     ]
+    },
+    {
+     "id": "silver-lake-spokane-perch",
+     "species": "perch",
+     "name": "Yellow perch",
+     "units": [
+      "water:silver-lake-spokane"
+     ],
+     "months": [
+      {
+       "m": 1,
+       "s": 3
+      },
+      {
+       "m": 2,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 2
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 12,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW notes Silver Lake (Spokane County) is a popular winter ice fishery for yellow perch in years with safe ice conditions, plus summer action.",
+     "sources": [
+      {
+       "title": "WDFW: Silver Lake (Spokane County) (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/silver-lake-spokane",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Silver Lake (Spokane County)"
+     ]
+    }
+   ],
+   "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+  },
+  {
    "id": "lake-sammamish",
+   "unit": "water:lake-sammamish",
    "name": "Lake Sammamish",
    "type": "lake",
    "region": "Eastside / King County",
@@ -1356,6 +3407,9 @@
      "id": "lake-sammamish-chinook",
      "species": "chinook",
      "name": "Late-summer kings",
+     "units": [
+      "water:lake-sammamish"
+     ],
      "months": [
       {
        "m": 8,
@@ -1397,6 +3451,9 @@
      "id": "lake-sammamish-coho",
      "species": "coho",
      "name": "Fall coho",
+     "units": [
+      "water:lake-sammamish"
+     ],
      "months": [
       {
        "m": 10,
@@ -1428,6 +3485,9 @@
      "id": "lake-sammamish-trout",
      "species": "trout",
      "name": "Cutthroat",
+     "units": [
+      "water:lake-sammamish"
+     ],
      "months": [
       {
        "m": 1,
@@ -1493,6 +3553,9 @@
      "id": "lake-sammamish-bass",
      "species": "bass",
      "name": "Smallmouth & largemouth bass",
+     "units": [
+      "water:lake-sammamish"
+     ],
      "months": [
       {
        "m": 3,
@@ -1564,6 +3627,9 @@
      "id": "lake-sammamish-perch",
      "species": "perch",
      "name": "Yellow perch",
+     "units": [
+      "water:lake-sammamish"
+     ],
      "months": [
       {
        "m": 1,
@@ -1631,6 +3697,7 @@
   },
   {
    "id": "banks-lake",
+   "unit": "water:banks-lake",
    "name": "Banks Lake",
    "type": "lake",
    "region": "Grand Coulee / Grant County",
@@ -1656,6 +3723,9 @@
      "id": "banks-lake-walleye",
      "species": "walleye",
      "name": "Walleye",
+     "units": [
+      "water:banks-lake"
+     ],
      "months": [
       {
        "m": 1,
@@ -1715,12 +3785,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Banks Lake (Grant County)"
      ]
     },
     {
      "id": "banks-lake-bass",
      "species": "bass",
      "name": "Smallmouth & largemouth bass",
+     "units": [
+      "water:banks-lake"
+     ],
      "months": [
       {
        "m": 3,
@@ -1786,12 +3862,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Banks Lake (Grant County)"
      ]
     },
     {
      "id": "banks-lake-perch",
      "species": "perch",
      "name": "Yellow perch",
+     "units": [
+      "water:banks-lake"
+     ],
      "months": [
       {
        "m": 1,
@@ -1851,12 +3933,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Banks Lake (Grant County)"
      ]
     },
     {
      "id": "banks-lake-kokanee",
      "species": "kokanee",
      "name": "Kokanee",
+     "units": [
+      "water:banks-lake"
+     ],
      "months": [
       {
        "m": 4,
@@ -1896,12 +3984,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Banks Lake (Grant County)"
      ]
     },
     {
      "id": "banks-lake-trout",
      "species": "trout",
      "name": "Rainbow trout",
+     "units": [
+      "water:banks-lake"
+     ],
      "months": [
       {
        "m": 3,
@@ -1944,7 +4038,16 @@
        "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/banks-lake",
        "kind": "agency",
        "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Banks Lake (Grant County)"
      ]
     }
    ],
@@ -1953,6 +4056,7 @@
   },
   {
    "id": "chehalis-river",
+   "unit": "water:chehalis-river",
    "name": "Chehalis River (with Satsop and Wynoochee)",
    "type": "river",
    "region": "Grays Harbor",
@@ -1970,13 +4074,17 @@
     "coho",
     "chinook",
     "chum",
-    "steelhead"
+    "steelhead",
+    "cutthroat"
    ],
    "runs": [
     {
      "id": "chehalis-river-coho",
      "species": "coho",
      "name": "Chehalis coho",
+     "units": [
+      "water:chehalis-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -2010,12 +4118,18 @@
        "kind": "magazine",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Chehalis River (with Satsop and Wynoochee)"
      ]
     },
     {
      "id": "chehalis-river-fall-chinook",
      "species": "chinook",
      "name": "Chehalis fall kings",
+     "units": [
+      "water:chehalis-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -2041,12 +4155,18 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Chehalis River (with Satsop and Wynoochee)"
      ]
     },
     {
      "id": "chehalis-river-satsop-coho",
      "species": "coho",
      "name": "Satsop coho",
+     "units": [
+      "water:chehalis-river"
+     ],
      "months": [
       {
        "m": 10,
@@ -2070,12 +4190,18 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Chehalis River (with Satsop and Wynoochee)"
      ]
     },
     {
      "id": "chehalis-river-satsop-chum",
      "species": "chum",
      "name": "Satsop chum",
+     "units": [
+      "water:chehalis-river"
+     ],
      "months": [
       {
        "m": 10,
@@ -2105,12 +4231,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Chehalis River (with Satsop and Wynoochee)"
      ]
     },
     {
      "id": "chehalis-river-wynoochee-coho",
      "species": "coho",
      "name": "Wynoochee coho",
+     "units": [
+      "water:chehalis-river"
+     ],
      "months": [
       {
        "m": 10,
@@ -2130,12 +4262,18 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Chehalis River (with Satsop and Wynoochee)"
      ]
     },
     {
      "id": "chehalis-river-winter-steelhead",
      "species": "steelhead",
      "name": "Winter steelhead",
+     "units": [
+      "water:chehalis-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -2185,12 +4323,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Chehalis River (with Satsop and Wynoochee)"
      ]
     },
     {
      "id": "chehalis-river-wynoochee-summer-steelhead",
      "species": "steelhead",
      "name": "Wynoochee summer steelhead",
+     "units": [
+      "water:chehalis-river"
+     ],
      "months": [
       {
        "m": 5,
@@ -2228,12 +4372,18 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Chehalis River (with Satsop and Wynoochee)"
      ]
     },
     {
      "id": "chehalis-river-spring-chinook",
      "species": "chinook",
      "name": "Spring kings (small run)",
+     "units": [
+      "water:chehalis-river"
+     ],
      "months": [
       {
        "m": 3,
@@ -2275,6 +4425,52 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Chehalis River (with Satsop and Wynoochee)"
+     ]
+    },
+    {
+     "id": "chehalis-river-sea-run-cutthroat",
+     "species": "cutthroat",
+     "name": "Sea-run cutthroat",
+     "units": [
+      "water:chehalis-river"
+     ],
+     "months": [
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 3
+      },
+      {
+       "m": 10,
+       "s": 3
+      },
+      {
+       "m": 11,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "Sea-run coastal cutthroat migrate from Grays Harbor into the Chehalis system from late summer through fall. Check WDFW for current rules.",
+     "sources": [
+      {
+       "title": "WDFW: Coastal cutthroat trout (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Chehalis River & Grays Harbor tributaries"
      ]
     }
    ],
@@ -2283,6 +4479,7 @@
   },
   {
    "id": "humptulips-river",
+   "unit": "water:humptulips-river",
    "name": "Humptulips River",
    "type": "river",
    "region": "Grays Harbor",
@@ -2307,6 +4504,9 @@
      "id": "humptulips-river-fall-chinook",
      "species": "chinook",
      "name": "Fall kings",
+     "units": [
+      "water:humptulips-river"
+     ],
      "months": [
       {
        "m": 8,
@@ -2352,6 +4552,9 @@
      "id": "humptulips-river-coho",
      "species": "coho",
      "name": "Fall coho",
+     "units": [
+      "water:humptulips-river"
+     ],
      "months": [
       {
        "m": 10,
@@ -2399,6 +4602,9 @@
      "id": "humptulips-river-chum",
      "species": "chum",
      "name": "Chum",
+     "units": [
+      "water:humptulips-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -2432,6 +4638,9 @@
      "id": "humptulips-river-winter-steelhead",
      "species": "steelhead",
      "name": "Winter steelhead",
+     "units": [
+      "water:humptulips-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -2481,6 +4690,9 @@
      "id": "humptulips-river-summer-steelhead",
      "species": "steelhead",
      "name": "Summer steelhead",
+     "units": [
+      "water:humptulips-river"
+     ],
      "months": [
       {
        "m": 6,
@@ -2522,6 +4734,7 @@
   },
   {
    "id": "dosewallips-river",
+   "unit": "water:dosewallips-river",
    "name": "Dosewallips River",
    "type": "river",
    "region": "Hood Canal",
@@ -2544,6 +4757,9 @@
      "id": "dosewallips-river-summer-chum",
      "species": "chum",
      "name": "Summer chum (ESA-threatened)",
+     "units": [
+      "water:dosewallips-river"
+     ],
      "months": [
       {
        "m": 8,
@@ -2593,6 +4809,9 @@
      "id": "dosewallips-river-fall-chum",
      "species": "chum",
      "name": "Fall chum",
+     "units": [
+      "water:dosewallips-river"
+     ],
      "months": [
       {
        "m": 10,
@@ -2634,6 +4853,9 @@
      "id": "dosewallips-river-pink",
      "species": "pink",
      "name": "Pinks (odd years)",
+     "units": [
+      "water:dosewallips-river"
+     ],
      "months": [
       {
        "m": 8,
@@ -2673,6 +4895,7 @@
   },
   {
    "id": "duckabush-river",
+   "unit": "water:duckabush-river",
    "name": "Duckabush River",
    "type": "river",
    "region": "Hood Canal",
@@ -2696,6 +4919,9 @@
      "id": "duckabush-river-summer-chum",
      "species": "chum",
      "name": "Summer chum (ESA-threatened)",
+     "units": [
+      "water:duckabush-river"
+     ],
      "months": [
       {
        "m": 8,
@@ -2745,6 +4971,9 @@
      "id": "duckabush-river-fall-chum",
      "species": "chum",
      "name": "Fall chum",
+     "units": [
+      "water:duckabush-river"
+     ],
      "months": [
       {
        "m": 10,
@@ -2786,6 +5015,9 @@
      "id": "duckabush-river-pink",
      "species": "pink",
      "name": "Pinks (odd years)",
+     "units": [
+      "water:duckabush-river"
+     ],
      "months": [
       {
        "m": 8,
@@ -2823,6 +5055,9 @@
      "id": "duckabush-river-winter-steelhead",
      "species": "steelhead",
      "name": "Winter steelhead (wild, ESA-threatened)",
+     "units": [
+      "water:duckabush-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -2870,6 +5105,7 @@
   },
   {
    "id": "hamma-hamma-river",
+   "unit": "water:hamma-hamma-river",
    "name": "Hamma Hamma River",
    "type": "river",
    "region": "Hood Canal",
@@ -2892,6 +5128,9 @@
      "id": "hamma-hamma-river-summer-chum",
      "species": "chum",
      "name": "Summer chum (ESA-threatened)",
+     "units": [
+      "water:hamma-hamma-river"
+     ],
      "months": [
       {
        "m": 8,
@@ -2941,6 +5180,9 @@
      "id": "hamma-hamma-river-fall-chum",
      "species": "chum",
      "name": "Fall chum",
+     "units": [
+      "water:hamma-hamma-river"
+     ],
      "months": [
       {
        "m": 10,
@@ -2982,6 +5224,9 @@
      "id": "hamma-hamma-river-pink",
      "species": "pink",
      "name": "Pinks (odd years)",
+     "units": [
+      "water:hamma-hamma-river"
+     ],
      "months": [
       {
        "m": 8,
@@ -3021,6 +5266,7 @@
   },
   {
    "id": "hoodsport-hatchery-finch-creek",
+   "unit": "water:hoodsport-hatchery-finch-creek",
    "name": "Hoodsport Hatchery (Finch Creek)",
    "type": "river",
    "region": "Hood Canal",
@@ -3044,6 +5290,9 @@
      "id": "hoodsport-hatchery-finch-creek-chinook",
      "species": "chinook",
      "name": "Fall kings",
+     "units": [
+      "water:hoodsport-hatchery-finch-creek"
+     ],
      "months": [
       {
        "m": 8,
@@ -3081,6 +5330,9 @@
      "id": "hoodsport-hatchery-finch-creek-pink",
      "species": "pink",
      "name": "Pinks (odd years)",
+     "units": [
+      "water:hoodsport-hatchery-finch-creek"
+     ],
      "months": [
       {
        "m": 7,
@@ -3112,6 +5364,9 @@
      "id": "hoodsport-hatchery-finch-creek-chum",
      "species": "chum",
      "name": "Fall chum",
+     "units": [
+      "water:hoodsport-hatchery-finch-creek"
+     ],
      "months": [
       {
        "m": 10,
@@ -3173,6 +5428,7 @@
   },
   {
    "id": "skokomish-river",
+   "unit": "water:skokomish-river",
    "name": "Skokomish River",
    "type": "river",
    "region": "Hood Canal",
@@ -3191,13 +5447,17 @@
     "coho",
     "chum",
     "pink",
-    "steelhead"
+    "steelhead",
+    "cutthroat"
    ],
    "runs": [
     {
      "id": "skokomish-river-chinook",
      "species": "chinook",
      "name": "Summer/fall kings (George Adams stock)",
+     "units": [
+      "water:skokomish-river"
+     ],
      "months": [
       {
        "m": 7,
@@ -3227,12 +5487,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Skokomish River"
      ]
     },
     {
      "id": "skokomish-river-coho",
      "species": "coho",
      "name": "Fall coho",
+     "units": [
+      "water:skokomish-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -3268,12 +5534,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Skokomish River"
      ]
     },
     {
      "id": "skokomish-river-chum",
      "species": "chum",
      "name": "Fall chum",
+     "units": [
+      "water:skokomish-river"
+     ],
      "months": [
       {
        "m": 10,
@@ -3315,12 +5587,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Skokomish River"
      ]
     },
     {
      "id": "skokomish-river-pink",
      "species": "pink",
      "name": "Pinks (odd years)",
+     "units": [
+      "water:skokomish-river"
+     ],
      "months": [
       {
        "m": 7,
@@ -3356,12 +5634,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Skokomish River"
      ]
     },
     {
      "id": "skokomish-river-winter-steelhead",
      "species": "steelhead",
      "name": "Winter steelhead (wild, ESA-threatened)",
+     "units": [
+      "water:skokomish-river"
+     ],
      "months": [
       {
        "m": 2,
@@ -3397,6 +5681,64 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Skokomish River"
+     ]
+    },
+    {
+     "id": "skokomish-river-sea-run-cutthroat",
+     "species": "cutthroat",
+     "name": "Sea-run cutthroat",
+     "units": [
+      "water:skokomish-river"
+     ],
+     "months": [
+      {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 3
+      },
+      {
+       "m": 10,
+       "s": 3
+      },
+      {
+       "m": 11,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "Sea-run coastal cutthroat are active around Hood Canal estuaries in spring and enter the Skokomish system in late summer and fall. Check WDFW for current rules.",
+     "sources": [
+      {
+       "title": "WDFW: Coastal cutthroat trout (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Skokomish River & Hood Canal estuary"
      ]
     }
    ],
@@ -3405,6 +5747,7 @@
   },
   {
    "id": "lake-cushman",
+   "unit": "water:lake-cushman",
    "name": "Lake Cushman",
    "type": "lake",
    "region": "Hood Canal / Mason County",
@@ -3427,6 +5770,9 @@
      "id": "lake-cushman-kokanee",
      "species": "kokanee",
      "name": "Kokanee",
+     "units": [
+      "water:lake-cushman"
+     ],
      "months": [
       {
        "m": 4,
@@ -3472,6 +5818,9 @@
      "id": "lake-cushman-trout",
      "species": "trout",
      "name": "Cutthroat",
+     "units": [
+      "water:lake-cushman"
+     ],
      "months": [
       {
        "m": 1,
@@ -3539,6 +5888,7 @@
   },
   {
    "id": "chico-creek",
+   "unit": "water:chico-creek",
    "name": "Chico Creek",
    "type": "river",
    "region": "Kitsap / Central Puget Sound",
@@ -3561,6 +5911,9 @@
      "id": "chico-creek-chum",
      "species": "chum",
      "name": "Fall chum",
+     "units": [
+      "water:chico-creek"
+     ],
      "months": [
       {
        "m": 10,
@@ -3608,6 +5961,9 @@
      "id": "chico-creek-coho",
      "species": "coho",
      "name": "Fall coho",
+     "units": [
+      "water:chico-creek"
+     ],
      "months": [
       {
        "m": 10,
@@ -3647,6 +6003,7 @@
   },
   {
    "id": "cowlitz-river",
+   "unit": "water:cowlitz-river",
    "name": "Cowlitz River",
    "type": "river",
    "region": "Lower Columbia",
@@ -3663,13 +6020,17 @@
    "species": [
     "chinook",
     "steelhead",
-    "coho"
+    "coho",
+    "cutthroat"
    ],
    "runs": [
     {
      "id": "cowlitz-river-spring-chinook",
      "species": "chinook",
      "name": "Spring kings",
+     "units": [
+      "water:cowlitz-river"
+     ],
      "months": [
       {
        "m": 3,
@@ -3709,12 +6070,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Cowlitz River"
      ]
     },
     {
      "id": "cowlitz-river-summer-steelhead",
      "species": "steelhead",
      "name": "Summer steelhead",
+     "units": [
+      "water:cowlitz-river"
+     ],
      "months": [
       {
        "m": 5,
@@ -3762,12 +6129,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Cowlitz River"
      ]
     },
     {
      "id": "cowlitz-river-fall-chinook",
      "species": "chinook",
      "name": "Fall kings",
+     "units": [
+      "water:cowlitz-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -3797,12 +6170,18 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Cowlitz River"
      ]
     },
     {
      "id": "cowlitz-river-coho",
      "species": "coho",
      "name": "Coho",
+     "units": [
+      "water:cowlitz-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -3850,12 +6229,18 @@
        "kind": "magazine",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Cowlitz River"
      ]
     },
     {
      "id": "cowlitz-river-winter-steelhead",
      "species": "steelhead",
      "name": "Winter steelhead",
+     "units": [
+      "water:cowlitz-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -3903,6 +6288,58 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Cowlitz River"
+     ]
+    },
+    {
+     "id": "cowlitz-river-sea-run-cutthroat",
+     "species": "cutthroat",
+     "name": "Sea-run cutthroat",
+     "units": [
+      "water:cowlitz-river"
+     ],
+     "months": [
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 3
+      },
+      {
+       "m": 10,
+       "s": 3
+      },
+      {
+       "m": 11,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW hatchery escapement reports and coastal cutthroat profiles document sea-run cutthroat returning to the Cowlitz River from mid-summer through late fall. Check WDFW for current rules.",
+     "sources": [
+      {
+       "title": "WDFW: Coastal cutthroat trout (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Hatchery escapement reports",
+       "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Cowlitz River (Southwest WA)"
      ]
     }
    ],
@@ -3911,6 +6348,7 @@
   },
   {
    "id": "kalama-river",
+   "unit": "water:kalama-river",
    "name": "Kalama River",
    "type": "river",
    "region": "Lower Columbia",
@@ -3934,6 +6372,9 @@
      "id": "kalama-river-spring-chinook",
      "species": "chinook",
      "name": "Spring kings",
+     "units": [
+      "water:kalama-river"
+     ],
      "months": [
       {
        "m": 3,
@@ -3977,6 +6418,9 @@
      "id": "kalama-river-summer-steelhead",
      "species": "steelhead",
      "name": "Summer steelhead",
+     "units": [
+      "water:kalama-river"
+     ],
      "months": [
       {
        "m": 5,
@@ -4024,6 +6468,9 @@
      "id": "kalama-river-fall-chinook",
      "species": "chinook",
      "name": "Fall kings",
+     "units": [
+      "water:kalama-river"
+     ],
      "months": [
       {
        "m": 8,
@@ -4053,6 +6500,9 @@
      "id": "kalama-river-coho",
      "species": "coho",
      "name": "Coho",
+     "units": [
+      "water:kalama-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -4096,6 +6546,9 @@
      "id": "kalama-river-winter-steelhead",
      "species": "steelhead",
      "name": "Winter steelhead",
+     "units": [
+      "water:kalama-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -4145,6 +6598,7 @@
   },
   {
    "id": "lewis-river",
+   "unit": "water:lewis-river",
    "name": "Lewis River (North and East forks)",
    "type": "river",
    "region": "Lower Columbia",
@@ -4168,6 +6622,9 @@
      "id": "lewis-river-spring-chinook",
      "species": "chinook",
      "name": "Spring kings",
+     "units": [
+      "water:lewis-river"
+     ],
      "months": [
       {
        "m": 3,
@@ -4207,6 +6664,9 @@
      "id": "lewis-river-fall-chinook",
      "species": "chinook",
      "name": "Fall kings (wild brights)",
+     "units": [
+      "water:lewis-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -4238,6 +6698,9 @@
      "id": "lewis-river-coho",
      "species": "coho",
      "name": "Coho",
+     "units": [
+      "water:lewis-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -4285,6 +6748,9 @@
      "id": "lewis-river-summer-steelhead",
      "species": "steelhead",
      "name": "Summer steelhead",
+     "units": [
+      "water:lewis-river"
+     ],
      "months": [
       {
        "m": 5,
@@ -4336,6 +6802,9 @@
      "id": "lewis-river-winter-steelhead",
      "species": "steelhead",
      "name": "Winter steelhead",
+     "units": [
+      "water:lewis-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -4375,6 +6844,7 @@
   },
   {
    "id": "lower-columbia-river",
+   "unit": "water:lower-columbia-river",
    "name": "Lower Columbia River (Buoy 10 to Bonneville)",
    "type": "river",
    "region": "Lower Columbia",
@@ -4389,13 +6859,17 @@
     "steelhead",
     "sturgeon",
     "walleye",
-    "chum"
+    "chum",
+    "catfish"
    ],
    "runs": [
     {
      "id": "lower-columbia-river-spring-chinook",
      "species": "chinook",
      "name": "Spring kings",
+     "units": [
+      "water:lower-columbia-river"
+     ],
      "months": [
       {
        "m": 2,
@@ -4433,12 +6907,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Lower Columbia River (Buoy 10 to Bonneville)"
      ]
     },
     {
      "id": "lower-columbia-river-summer-chinook",
      "species": "chinook",
      "name": "Summer kings",
+     "units": [
+      "water:lower-columbia-river"
+     ],
      "months": [
       {
        "m": 6,
@@ -4458,12 +6938,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Lower Columbia River (Buoy 10 to Bonneville)"
      ]
     },
     {
      "id": "lower-columbia-river-sockeye",
      "species": "sockeye",
      "name": "Sockeye",
+     "units": [
+      "water:lower-columbia-river"
+     ],
      "months": [
       {
        "m": 6,
@@ -4483,12 +6969,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Lower Columbia River (Buoy 10 to Bonneville)"
      ]
     },
     {
      "id": "lower-columbia-river-fall-chinook",
      "species": "chinook",
      "name": "Fall kings (Buoy 10 and upriver)",
+     "units": [
+      "water:lower-columbia-river"
+     ],
      "months": [
       {
        "m": 7,
@@ -4516,12 +7008,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Lower Columbia River (Buoy 10 to Bonneville)"
      ]
     },
     {
      "id": "lower-columbia-river-coho",
      "species": "coho",
      "name": "Coho (early and late runs)",
+     "units": [
+      "water:lower-columbia-river"
+     ],
      "months": [
       {
        "m": 8,
@@ -4553,12 +7051,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Lower Columbia River (Buoy 10 to Bonneville)"
      ]
     },
     {
      "id": "lower-columbia-river-summer-steelhead",
      "species": "steelhead",
      "name": "Summer steelhead",
+     "units": [
+      "water:lower-columbia-river"
+     ],
      "months": [
       {
        "m": 4,
@@ -4610,12 +7114,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Lower Columbia River (Buoy 10 to Bonneville)"
      ]
     },
     {
      "id": "lower-columbia-river-winter-steelhead",
      "species": "steelhead",
      "name": "Winter steelhead",
+     "units": [
+      "water:lower-columbia-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -4651,12 +7161,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Lower Columbia River (Buoy 10 to Bonneville)"
      ]
     },
     {
      "id": "lower-columbia-river-sturgeon",
      "species": "sturgeon",
      "name": "White sturgeon",
+     "units": [
+      "water:lower-columbia-river"
+     ],
      "months": [
       {
        "m": 2,
@@ -4710,12 +7226,18 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Lower Columbia River (Buoy 10 to Bonneville)"
      ]
     },
     {
      "id": "lower-columbia-river-walleye",
      "species": "walleye",
      "name": "Walleye",
+     "units": [
+      "water:lower-columbia-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -4779,12 +7301,18 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Lower Columbia River (Buoy 10 to Bonneville)"
      ]
     },
     {
      "id": "lower-columbia-river-chum",
      "species": "chum",
      "name": "Fall chum (ESA-threatened)",
+     "units": [
+      "water:lower-columbia-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -4812,6 +7340,56 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Lower Columbia River (Buoy 10 to Bonneville)"
+     ]
+    },
+    {
+     "id": "lower-columbia-river-catfish",
+     "species": "catfish",
+     "name": "Channel catfish",
+     "units": [
+      "water:lower-columbia-river"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW documents channel catfish in Columbia River mainstem pools and sloughs, most active during warmer late-spring through early-fall water temperatures. Check WDFW for current rules.",
+     "sources": [
+      {
+       "title": "WDFW: Channel catfish (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/ictalurus-punctatus",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Lower Columbia River (sloughs & backwaters)"
      ]
     }
    ],
@@ -4820,6 +7398,7 @@
   },
   {
    "id": "baker-lake",
+   "unit": "water:baker-lake",
    "name": "Baker Lake",
    "type": "lake",
    "region": "North Cascades / Skagit County",
@@ -4837,6 +7416,9 @@
      "id": "baker-lake-sockeye",
      "species": "sockeye",
      "name": "Summer sockeye",
+     "units": [
+      "water:baker-lake"
+     ],
      "months": [
       {
        "m": 7,
@@ -4880,6 +7462,9 @@
      "id": "baker-lake-kokanee",
      "species": "kokanee",
      "name": "Kokanee",
+     "units": [
+      "water:baker-lake"
+     ],
      "months": [
       {
        "m": 4,
@@ -4925,6 +7510,9 @@
      "id": "baker-lake-trout",
      "species": "trout",
      "name": "Rainbow trout",
+     "units": [
+      "water:baker-lake"
+     ],
      "months": [
       {
        "m": 3,
@@ -4976,6 +7564,7 @@
   },
   {
    "id": "lake-shannon",
+   "unit": "water:lake-shannon",
    "name": "Lake Shannon",
    "type": "lake",
    "region": "North Cascades / Skagit County",
@@ -4998,6 +7587,9 @@
      "id": "lake-shannon-kokanee",
      "species": "kokanee",
      "name": "Kokanee",
+     "units": [
+      "water:lake-shannon"
+     ],
      "months": [
       {
        "m": 4,
@@ -5049,6 +7641,9 @@
      "id": "lake-shannon-trout",
      "species": "trout",
      "name": "Cutthroat",
+     "units": [
+      "water:lake-shannon"
+     ],
      "months": [
       {
        "m": 1,
@@ -5116,6 +7711,7 @@
   },
   {
    "id": "lake-chelan",
+   "unit": "water:lake-chelan",
    "name": "Lake Chelan",
    "type": "lake",
    "region": "North Central / Chelan County",
@@ -5140,6 +7736,9 @@
      "id": "lake-chelan-lake-trout",
      "species": "lake-trout",
      "name": "Mackinaw (lake trout)",
+     "units": [
+      "water:lake-chelan"
+     ],
      "months": [
       {
        "m": 1,
@@ -5217,6 +7816,9 @@
      "id": "lake-chelan-kokanee",
      "species": "kokanee",
      "name": "Kokanee",
+     "units": [
+      "water:lake-chelan"
+     ],
      "months": [
       {
        "m": 4,
@@ -5268,6 +7870,9 @@
      "id": "lake-chelan-trout",
      "species": "trout",
      "name": "Rainbow & cutthroat",
+     "units": [
+      "water:lake-chelan"
+     ],
      "months": [
       {
        "m": 3,
@@ -5317,6 +7922,9 @@
      "id": "lake-chelan-bass",
      "species": "bass",
      "name": "Smallmouth bass",
+     "units": [
+      "water:lake-chelan"
+     ],
      "months": [
       {
        "m": 3,
@@ -5390,6 +7998,7 @@
   },
   {
    "id": "hoh-river",
+   "unit": "water:hoh-river",
    "name": "Hoh River",
    "type": "river",
    "region": "North Coast",
@@ -5406,13 +8015,17 @@
    "species": [
     "chinook",
     "coho",
-    "steelhead"
+    "steelhead",
+    "cutthroat"
    ],
    "runs": [
     {
      "id": "hoh-river-spring-chinook",
      "species": "chinook",
      "name": "Spring/summer kings",
+     "units": [
+      "water:hoh-river"
+     ],
      "months": [
       {
        "m": 5,
@@ -5446,12 +8059,18 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Hoh River"
      ]
     },
     {
      "id": "hoh-river-fall-chinook",
      "species": "chinook",
      "name": "Fall kings",
+     "units": [
+      "water:hoh-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -5481,12 +8100,18 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Hoh River"
      ]
     },
     {
      "id": "hoh-river-coho",
      "species": "coho",
      "name": "Fall coho",
+     "units": [
+      "water:hoh-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -5540,12 +8165,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Hoh River"
      ]
     },
     {
      "id": "hoh-river-hatchery-steelhead",
      "species": "steelhead",
      "name": "Hatchery winter steelhead",
+     "units": [
+      "water:hoh-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -5581,12 +8212,18 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Hoh River"
      ]
     },
     {
      "id": "hoh-river-wild-steelhead",
      "species": "steelhead",
      "name": "Wild winter steelhead",
+     "units": [
+      "water:hoh-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -5626,12 +8263,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Hoh River"
      ]
     },
     {
      "id": "hoh-river-summer-steelhead",
      "species": "steelhead",
      "name": "Summer steelhead",
+     "units": [
+      "water:hoh-river"
+     ],
      "months": [
       {
        "m": 6,
@@ -5661,6 +8304,52 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Hoh River"
+     ]
+    },
+    {
+     "id": "hoh-river-sea-run-cutthroat",
+     "species": "cutthroat",
+     "name": "Sea-run cutthroat",
+     "units": [
+      "water:hoh-river"
+     ],
+     "months": [
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 3
+      },
+      {
+       "m": 10,
+       "s": 3
+      },
+      {
+       "m": 11,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "Coastal sea-run cutthroat enter Olympic Peninsula coastal rivers including the Hoh from mid-summer through fall. Check WDFW for coastal river rules.",
+     "sources": [
+      {
+       "title": "WDFW: Coastal cutthroat trout (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Hoh River (Olympic Peninsula)"
      ]
     }
    ],
@@ -5669,6 +8358,7 @@
   },
   {
    "id": "queets-river",
+   "unit": "water:queets-river",
    "name": "Queets River",
    "type": "river",
    "region": "North Coast",
@@ -5693,6 +8383,9 @@
      "id": "queets-river-fall-chinook",
      "species": "chinook",
      "name": "Fall kings",
+     "units": [
+      "water:queets-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -5734,6 +8427,9 @@
      "id": "queets-river-coho",
      "species": "coho",
      "name": "Fall coho",
+     "units": [
+      "water:queets-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -5775,6 +8471,9 @@
      "id": "queets-river-chum",
      "species": "chum",
      "name": "Chum",
+     "units": [
+      "water:queets-river"
+     ],
      "months": [
       {
        "m": 10,
@@ -5804,6 +8503,9 @@
      "id": "queets-river-winter-steelhead",
      "species": "steelhead",
      "name": "Winter steelhead",
+     "units": [
+      "water:queets-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -5855,6 +8557,7 @@
   },
   {
    "id": "quinault-river",
+   "unit": "water:quinault-river",
    "name": "Quinault River",
    "type": "river",
    "region": "North Coast",
@@ -5879,6 +8582,9 @@
      "id": "quinault-river-coho",
      "species": "coho",
      "name": "Fall coho",
+     "units": [
+      "water:quinault-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -5920,6 +8626,9 @@
      "id": "quinault-river-fall-chinook",
      "species": "chinook",
      "name": "Fall kings",
+     "units": [
+      "water:quinault-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -5957,6 +8666,9 @@
      "id": "quinault-river-hatchery-steelhead",
      "species": "steelhead",
      "name": "Hatchery winter steelhead (lower river)",
+     "units": [
+      "water:quinault-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -6006,6 +8718,9 @@
      "id": "quinault-river-wild-steelhead",
      "species": "steelhead",
      "name": "Wild winter steelhead (upper river)",
+     "units": [
+      "water:quinault-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -6051,6 +8766,9 @@
      "id": "quinault-river-sockeye",
      "species": "sockeye",
      "name": "Quinault 'blueback' sockeye",
+     "units": [
+      "water:quinault-river"
+     ],
      "months": [
       {
        "m": 3,
@@ -6102,6 +8820,7 @@
   },
   {
    "id": "bogachiel-river",
+   "unit": "water:bogachiel-river",
    "name": "Bogachiel River",
    "type": "river",
    "region": "North Coast (Quillayute system)",
@@ -6125,6 +8844,9 @@
      "id": "bogachiel-river-hatchery-steelhead",
      "species": "steelhead",
      "name": "Hatchery winter steelhead",
+     "units": [
+      "water:bogachiel-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -6172,6 +8894,9 @@
      "id": "bogachiel-river-wild-steelhead",
      "species": "steelhead",
      "name": "Wild winter steelhead",
+     "units": [
+      "water:bogachiel-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -6217,6 +8942,9 @@
      "id": "bogachiel-river-fall-chinook",
      "species": "chinook",
      "name": "Fall kings",
+     "units": [
+      "water:bogachiel-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -6252,6 +8980,9 @@
      "id": "bogachiel-river-coho",
      "species": "coho",
      "name": "Fall coho",
+     "units": [
+      "water:bogachiel-river"
+     ],
      "months": [
       {
        "m": 10,
@@ -6283,6 +9014,9 @@
      "id": "bogachiel-river-summer-steelhead",
      "species": "steelhead",
      "name": "Summer steelhead",
+     "units": [
+      "water:bogachiel-river"
+     ],
      "months": [
       {
        "m": 6,
@@ -6324,6 +9058,7 @@
   },
   {
    "id": "calawah-river",
+   "unit": "water:calawah-river",
    "name": "Calawah River",
    "type": "river",
    "region": "North Coast (Quillayute system)",
@@ -6346,6 +9081,9 @@
      "id": "calawah-river-hatchery-steelhead",
      "species": "steelhead",
      "name": "Hatchery winter steelhead",
+     "units": [
+      "water:calawah-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -6385,6 +9123,9 @@
      "id": "calawah-river-wild-steelhead",
      "species": "steelhead",
      "name": "Wild winter steelhead",
+     "units": [
+      "water:calawah-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -6430,6 +9171,9 @@
      "id": "calawah-river-coho",
      "species": "coho",
      "name": "Fall coho",
+     "units": [
+      "water:calawah-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -6459,6 +9203,9 @@
      "id": "calawah-river-summer-steelhead",
      "species": "steelhead",
      "name": "Summer steelhead",
+     "units": [
+      "water:calawah-river"
+     ],
      "months": [
       {
        "m": 6,
@@ -6500,6 +9247,7 @@
   },
   {
    "id": "sol-duc-river",
+   "unit": "water:sol-duc-river",
    "name": "Sol Duc River",
    "type": "river",
    "region": "North Coast (Quillayute system)",
@@ -6523,6 +9271,9 @@
      "id": "sol-duc-river-spring-chinook",
      "species": "chinook",
      "name": "Spring/summer kings",
+     "units": [
+      "water:sol-duc-river"
+     ],
      "months": [
       {
        "m": 3,
@@ -6572,6 +9323,9 @@
      "id": "sol-duc-river-summer-coho",
      "species": "coho",
      "name": "Summer coho",
+     "units": [
+      "water:sol-duc-river"
+     ],
      "months": [
       {
        "m": 7,
@@ -6611,6 +9365,9 @@
      "id": "sol-duc-river-fall-chinook",
      "species": "chinook",
      "name": "Fall kings",
+     "units": [
+      "water:sol-duc-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -6646,6 +9403,9 @@
      "id": "sol-duc-river-fall-coho",
      "species": "coho",
      "name": "Fall coho",
+     "units": [
+      "water:sol-duc-river"
+     ],
      "months": [
       {
        "m": 10,
@@ -6681,6 +9441,9 @@
      "id": "sol-duc-river-winter-steelhead",
      "species": "steelhead",
      "name": "Winter steelhead (wild)",
+     "units": [
+      "water:sol-duc-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -6736,6 +9499,9 @@
      "id": "sol-duc-river-summer-steelhead",
      "species": "steelhead",
      "name": "Summer steelhead",
+     "units": [
+      "water:sol-duc-river"
+     ],
      "months": [
       {
        "m": 6,
@@ -6771,6 +9537,7 @@
   },
   {
    "id": "nooksack-river",
+   "unit": "water:nooksack-river",
    "name": "Nooksack River",
    "type": "river",
    "region": "North Puget Sound",
@@ -6796,6 +9563,9 @@
      "id": "nooksack-river-chinook-spring",
      "species": "chinook",
      "name": "North/Middle Fork spring kings",
+     "units": [
+      "water:nooksack-river"
+     ],
      "months": [
       {
        "m": 5,
@@ -6839,6 +9609,9 @@
      "id": "nooksack-river-chinook-fall",
      "species": "chinook",
      "name": "Fall kings",
+     "units": [
+      "water:nooksack-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -6870,6 +9643,9 @@
      "id": "nooksack-river-pink",
      "species": "pink",
      "name": "Pinks (odd years)",
+     "units": [
+      "water:nooksack-river"
+     ],
      "months": [
       {
        "m": 8,
@@ -6917,6 +9693,9 @@
      "id": "nooksack-river-coho",
      "species": "coho",
      "name": "Coho",
+     "units": [
+      "water:nooksack-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -6976,6 +9755,9 @@
      "id": "nooksack-river-chum",
      "species": "chum",
      "name": "Chum",
+     "units": [
+      "water:nooksack-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -7021,6 +9803,9 @@
      "id": "nooksack-river-steelhead-winter",
      "species": "steelhead",
      "name": "Winter steelhead",
+     "units": [
+      "water:nooksack-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -7070,6 +9855,9 @@
      "id": "nooksack-river-steelhead-summer",
      "species": "steelhead",
      "name": "South Fork summer steelhead",
+     "units": [
+      "water:nooksack-river"
+     ],
      "months": [
       {
        "m": 4,
@@ -7117,6 +9905,7 @@
   },
   {
    "id": "samish-river",
+   "unit": "water:samish-river",
    "name": "Samish River",
    "type": "river",
    "region": "North Puget Sound",
@@ -7140,6 +9929,9 @@
      "id": "samish-river-chinook",
      "species": "chinook",
      "name": "Hatchery fall kings",
+     "units": [
+      "water:samish-river"
+     ],
      "months": [
       {
        "m": 8,
@@ -7187,6 +9979,9 @@
      "id": "samish-river-coho",
      "species": "coho",
      "name": "Coho",
+     "units": [
+      "water:samish-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -7218,6 +10013,9 @@
      "id": "samish-river-steelhead-winter",
      "species": "steelhead",
      "name": "Winter steelhead",
+     "units": [
+      "water:samish-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -7263,6 +10061,7 @@
   },
   {
    "id": "skagit-river",
+   "unit": "water:skagit-river",
    "name": "Skagit River",
    "type": "river",
    "region": "North Puget Sound",
@@ -7282,13 +10081,17 @@
     "pink",
     "coho",
     "chum",
-    "steelhead"
+    "steelhead",
+    "cutthroat"
    ],
    "runs": [
     {
      "id": "skagit-river-chinook-spring",
      "species": "chinook",
      "name": "Spring kings (Cascade, Sauk, Suiattle)",
+     "units": [
+      "water:skagit-river"
+     ],
      "months": [
       {
        "m": 5,
@@ -7322,12 +10125,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Skagit River"
      ]
     },
     {
      "id": "skagit-river-chinook-summer-fall",
      "species": "chinook",
      "name": "Summer and fall kings",
+     "units": [
+      "water:skagit-river"
+     ],
      "months": [
       {
        "m": 6,
@@ -7365,12 +10174,18 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Skagit River"
      ]
     },
     {
      "id": "skagit-river-sockeye",
      "species": "sockeye",
      "name": "Baker River sockeye",
+     "units": [
+      "water:skagit-river"
+     ],
      "months": [
       {
        "m": 6,
@@ -7408,12 +10223,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Skagit River"
      ]
     },
     {
      "id": "skagit-river-pink",
      "species": "pink",
      "name": "Pinks (odd years)",
+     "units": [
+      "water:skagit-river"
+     ],
      "months": [
       {
        "m": 8,
@@ -7461,12 +10282,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Skagit River"
      ]
     },
     {
      "id": "skagit-river-coho",
      "species": "coho",
      "name": "Coho",
+     "units": [
+      "water:skagit-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -7512,12 +10339,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Skagit River"
      ]
     },
     {
      "id": "skagit-river-chum",
      "species": "chum",
      "name": "Chum",
+     "units": [
+      "water:skagit-river"
+     ],
      "months": [
       {
        "m": 10,
@@ -7559,12 +10392,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Skagit River"
      ]
     },
     {
      "id": "skagit-river-steelhead-winter",
      "species": "steelhead",
      "name": "Winter steelhead (incl. Sauk and Cascade)",
+     "units": [
+      "water:skagit-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -7618,12 +10457,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Skagit River"
      ]
     },
     {
      "id": "skagit-river-steelhead-summer",
      "species": "steelhead",
      "name": "Summer steelhead",
+     "units": [
+      "water:skagit-river"
+     ],
      "months": [
       {
        "m": 6,
@@ -7643,6 +10488,64 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Skagit River"
+     ]
+    },
+    {
+     "id": "skagit-river-sea-run-cutthroat",
+     "species": "cutthroat",
+     "name": "Sea-run cutthroat",
+     "units": [
+      "water:skagit-river"
+     ],
+     "months": [
+      {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 3
+      },
+      {
+       "m": 10,
+       "s": 3
+      },
+      {
+       "m": 11,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "Coastal sea-run cutthroat trout migrate between Skagit Bay and the Skagit River, feeding on out-migrating salmon fry in spring and returning into the river behind summer/fall salmon runs. Check WDFW for selective-gear and release rules.",
+     "sources": [
+      {
+       "title": "WDFW: Coastal cutthroat trout (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Skagit River & estuary"
      ]
     }
    ],
@@ -7651,6 +10554,7 @@
   },
   {
    "id": "stillaguamish-river",
+   "unit": "water:stillaguamish-river",
    "name": "Stillaguamish River",
    "type": "river",
    "region": "North Puget Sound",
@@ -7669,13 +10573,17 @@
     "pink",
     "coho",
     "chum",
-    "steelhead"
+    "steelhead",
+    "cutthroat"
    ],
    "runs": [
     {
      "id": "stillaguamish-river-chinook-summer",
      "species": "chinook",
      "name": "North Fork summer kings",
+     "units": [
+      "water:stillaguamish-river"
+     ],
      "months": [
       {
        "m": 5,
@@ -7713,12 +10621,18 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Stillaguamish River"
      ]
     },
     {
      "id": "stillaguamish-river-chinook-fall",
      "species": "chinook",
      "name": "Fall kings",
+     "units": [
+      "water:stillaguamish-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -7742,12 +10656,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Stillaguamish River"
      ]
     },
     {
      "id": "stillaguamish-river-pink",
      "species": "pink",
      "name": "Pinks (odd years)",
+     "units": [
+      "water:stillaguamish-river"
+     ],
      "months": [
       {
        "m": 8,
@@ -7789,12 +10709,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Stillaguamish River"
      ]
     },
     {
      "id": "stillaguamish-river-coho",
      "species": "coho",
      "name": "Coho",
+     "units": [
+      "water:stillaguamish-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -7836,12 +10762,18 @@
        "kind": "magazine",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Stillaguamish River"
      ]
     },
     {
      "id": "stillaguamish-river-chum",
      "species": "chum",
      "name": "Chum",
+     "units": [
+      "water:stillaguamish-river"
+     ],
      "months": [
       {
        "m": 11,
@@ -7863,12 +10795,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Stillaguamish River"
      ]
     },
     {
      "id": "stillaguamish-river-steelhead-summer",
      "species": "steelhead",
      "name": "Summer steelhead (North Fork, Deer Creek)",
+     "units": [
+      "water:stillaguamish-river"
+     ],
      "months": [
       {
        "m": 6,
@@ -7892,12 +10830,18 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Stillaguamish River"
      ]
     },
     {
      "id": "stillaguamish-river-steelhead-winter",
      "species": "steelhead",
      "name": "Winter steelhead",
+     "units": [
+      "water:stillaguamish-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -7927,6 +10871,60 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Stillaguamish River"
+     ]
+    },
+    {
+     "id": "stillaguamish-river-sea-run-cutthroat",
+     "species": "cutthroat",
+     "name": "Sea-run cutthroat",
+     "units": [
+      "water:stillaguamish-river"
+     ],
+     "months": [
+      {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 3
+      },
+      {
+       "m": 10,
+       "s": 3
+      },
+      {
+       "m": 11,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW documents coastal sea-run cutthroat trout in Puget Sound rivers including the Stillaguamish, moving between estuary feeding in spring and river entry in late summer and fall. Check WDFW for current river rules.",
+     "sources": [
+      {
+       "title": "WDFW: Coastal cutthroat trout (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Stillaguamish River & estuary"
      ]
     }
    ],
@@ -7934,7 +10932,185 @@
    "rules_url": "https://wdfw.wa.gov/fishing/regulations"
   },
   {
+   "id": "lake-whatcom",
+   "unit": "water:lake-whatcom",
+   "name": "Lake Whatcom",
+   "type": "lake",
+   "region": "North Puget Sound / Whatcom County",
+   "enters": null,
+   "lat": 48.74019,
+   "lon": -122.34579,
+   "coords": {
+    "source": "WDFW FishWA Lowland Lakes",
+    "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D2190&outFields=%2A&f=html",
+    "matched": "Lake Whatcom (Whatcom County)",
+    "point": "lake point",
+    "as_of": "2026-12-23"
+   },
+   "species": [
+    "kokanee",
+    "bass",
+    "perch"
+   ],
+   "runs": [
+    {
+     "id": "lake-whatcom-kokanee",
+     "species": "kokanee",
+     "name": "Kokanee",
+     "units": [
+      "water:lake-whatcom"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW lists resident kokanee as a primary fishery on Lake Whatcom, backed by millions of WDFW kokanee fry plants recorded in data.wa.gov 6fex-3r7d; peak trolling runs late spring through summer. Check WDFW for current season and tributary rules.",
+     "sources": [
+      {
+       "title": "WDFW: Lake Whatcom (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-whatcom",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Lake Whatcom (Whatcom County)"
+     ]
+    },
+    {
+     "id": "lake-whatcom-bass",
+     "species": "bass",
+     "name": "Smallmouth & largemouth bass",
+     "units": [
+      "water:lake-whatcom"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW lists both smallmouth and largemouth bass on Lake Whatcom, active from late spring through early fall.",
+     "sources": [
+      {
+       "title": "WDFW: Lake Whatcom (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-whatcom",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Smallmouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Lake Whatcom (Whatcom County)"
+     ]
+    },
+    {
+     "id": "lake-whatcom-perch",
+     "species": "perch",
+     "name": "Yellow perch",
+     "units": [
+      "water:lake-whatcom"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW lists yellow perch on Lake Whatcom through late spring and summer.",
+     "sources": [
+      {
+       "title": "WDFW: Lake Whatcom (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-whatcom",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Lake Whatcom (Whatcom County)"
+     ]
+    }
+   ],
+   "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+  },
+  {
    "id": "lake-roosevelt",
+   "unit": "water:lake-roosevelt",
    "name": "Lake Roosevelt",
    "type": "lake",
    "region": "Northeast / Columbia River",
@@ -7953,6 +11129,9 @@
      "id": "lake-roosevelt-walleye",
      "species": "walleye",
      "name": "Walleye",
+     "units": [
+      "water:lake-roosevelt"
+     ],
      "months": [
       {
        "m": 1,
@@ -8024,6 +11203,9 @@
      "id": "lake-roosevelt-trout",
      "species": "trout",
      "name": "Rainbow trout (net-pen triploids)",
+     "units": [
+      "water:lake-roosevelt"
+     ],
      "months": [
       {
        "m": 1,
@@ -8089,6 +11271,9 @@
      "id": "lake-roosevelt-kokanee",
      "species": "kokanee",
      "name": "Kokanee",
+     "units": [
+      "water:lake-roosevelt"
+     ],
      "months": [
       {
        "m": 4,
@@ -8134,6 +11319,9 @@
      "id": "lake-roosevelt-bass",
      "species": "bass",
      "name": "Smallmouth bass",
+     "units": [
+      "water:lake-roosevelt"
+     ],
      "months": [
       {
        "m": 3,
@@ -8206,7 +11394,201 @@
    "rules_url": "https://wdfw.wa.gov/fishing/regulations"
   },
   {
+   "id": "curlew-lake",
+   "unit": "water:curlew-lake",
+   "name": "Curlew Lake",
+   "type": "lake",
+   "region": "Northeast Washington / Ferry County",
+   "enters": null,
+   "lat": 48.73354,
+   "lon": -118.66597,
+   "coords": {
+    "source": "WDFW FishWA Lowland Lakes",
+    "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D2204&outFields=%2A&f=html",
+    "matched": "Curlew Lake (Ferry County)",
+    "point": "lake point",
+    "as_of": "2026-12-23"
+   },
+   "species": [
+    "tiger-muskie",
+    "trout",
+    "bass"
+   ],
+   "runs": [
+    {
+     "id": "curlew-lake-tiger-muskie",
+     "species": "tiger-muskie",
+     "name": "Tiger muskie",
+     "units": [
+      "water:curlew-lake"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 3
+      },
+      {
+       "m": 10,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "One of WDFW's seven stocked tiger muskie lakes (verified in data.wa.gov 6fex-3r7d); warm-season trophy activity runs May through October. Check WDFW for current rules.",
+     "sources": [
+      {
+       "title": "WDFW: Curlew Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/curlew-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Tiger muskie (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/esox-masquinongy-x-esox-lucius",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Curlew Lake (Ferry County)"
+     ]
+    },
+    {
+     "id": "curlew-lake-trout",
+     "species": "trout",
+     "name": "Stocked rainbow trout",
+     "units": [
+      "water:curlew-lake"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 3
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW stocks Curlew Lake with rainbow trout (data.wa.gov 6fex-3r7d), with strongest cool-water bites in spring, early summer, and fall.",
+     "sources": [
+      {
+       "title": "WDFW: Curlew Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/curlew-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Catchable trout plant reports",
+       "url": "https://wdfw.wa.gov/fishing/reports/stocking/trout-plants",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Curlew Lake (Ferry County)"
+     ]
+    },
+    {
+     "id": "curlew-lake-bass",
+     "species": "bass",
+     "name": "Largemouth bass",
+     "units": [
+      "water:curlew-lake"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW lists largemouth bass on Curlew Lake, active through late spring and summer.",
+     "sources": [
+      {
+       "title": "WDFW: Curlew Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/curlew-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Curlew Lake (Ferry County)"
+     ]
+    }
+   ],
+   "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+  },
+  {
    "id": "cedar-river",
+   "unit": "water:cedar-river",
    "name": "Cedar River (Lake Washington system)",
    "type": "river",
    "region": "Seattle / King County",
@@ -8231,6 +11613,9 @@
      "id": "cedar-river-sockeye-locks",
      "species": "sockeye",
      "name": "Sockeye at the Ballard Locks",
+     "units": [
+      "water:cedar-river"
+     ],
      "months": [
       {
        "m": 6,
@@ -8260,6 +11645,9 @@
      "id": "cedar-river-sockeye-spawn",
      "species": "sockeye",
      "name": "Sockeye in the river (spawning)",
+     "units": [
+      "water:cedar-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -8301,6 +11689,9 @@
      "id": "cedar-river-chinook",
      "species": "chinook",
      "name": "Fall kings",
+     "units": [
+      "water:cedar-river"
+     ],
      "months": [
       {
        "m": 7,
@@ -8350,6 +11741,9 @@
      "id": "cedar-river-coho",
      "species": "coho",
      "name": "Fall coho",
+     "units": [
+      "water:cedar-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -8399,6 +11793,9 @@
      "id": "cedar-river-steelhead",
      "species": "steelhead",
      "name": "Winter steelhead (very few)",
+     "units": [
+      "water:cedar-river"
+     ],
      "months": [
       {
        "m": 4,
@@ -8426,6 +11823,7 @@
   },
   {
    "id": "green-river",
+   "unit": "water:green-river",
    "name": "Green / Duwamish River",
    "type": "river",
    "region": "Seattle / King County",
@@ -8451,6 +11849,9 @@
      "id": "green-river-chinook",
      "species": "chinook",
      "name": "Fall kings",
+     "units": [
+      "water:green-river"
+     ],
      "months": [
       {
        "m": 7,
@@ -8502,6 +11903,9 @@
      "id": "green-river-coho",
      "species": "coho",
      "name": "Fall coho",
+     "units": [
+      "water:green-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -8541,6 +11945,9 @@
      "id": "green-river-pink",
      "species": "pink",
      "name": "Pinks (odd years)",
+     "units": [
+      "water:green-river"
+     ],
      "months": [
       {
        "m": 8,
@@ -8576,6 +11983,9 @@
      "id": "green-river-chum",
      "species": "chum",
      "name": "Fall chum",
+     "units": [
+      "water:green-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -8621,6 +12031,9 @@
      "id": "green-river-winter-steelhead",
      "species": "steelhead",
      "name": "Winter steelhead",
+     "units": [
+      "water:green-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -8660,6 +12073,9 @@
      "id": "green-river-summer-steelhead",
      "species": "steelhead",
      "name": "Summer steelhead (small)",
+     "units": [
+      "water:green-river"
+     ],
      "months": [
       {
        "m": 6,
@@ -8697,6 +12113,7 @@
   },
   {
    "id": "lake-washington",
+   "unit": "water:lake-washington",
    "name": "Lake Washington",
    "type": "lake",
    "region": "Seattle / King County",
@@ -8723,6 +12140,9 @@
      "id": "lake-washington-sockeye",
      "species": "sockeye",
      "name": "Summer sockeye",
+     "units": [
+      "water:lake-washington"
+     ],
      "months": [
       {
        "m": 6,
@@ -8764,6 +12184,9 @@
      "id": "lake-washington-chinook",
      "species": "chinook",
      "name": "Late-summer kings",
+     "units": [
+      "water:lake-washington"
+     ],
      "months": [
       {
        "m": 8,
@@ -8795,6 +12218,9 @@
      "id": "lake-washington-coho",
      "species": "coho",
      "name": "Fall coho",
+     "units": [
+      "water:lake-washington"
+     ],
      "months": [
       {
        "m": 9,
@@ -8830,6 +12256,9 @@
      "id": "lake-washington-trout",
      "species": "trout",
      "name": "Cutthroat",
+     "units": [
+      "water:lake-washington"
+     ],
      "months": [
       {
        "m": 1,
@@ -8895,6 +12324,9 @@
      "id": "lake-washington-bass",
      "species": "bass",
      "name": "Smallmouth & largemouth bass",
+     "units": [
+      "water:lake-washington"
+     ],
      "months": [
       {
        "m": 3,
@@ -8966,6 +12398,9 @@
      "id": "lake-washington-perch",
      "species": "perch",
      "name": "Yellow perch",
+     "units": [
+      "water:lake-washington"
+     ],
      "months": [
       {
        "m": 1,
@@ -9039,6 +12474,7 @@
   },
   {
    "id": "lake-stevens",
+   "unit": "water:lake-stevens",
    "name": "Lake Stevens",
    "type": "lake",
    "region": "Snohomish County",
@@ -9063,6 +12499,9 @@
      "id": "lake-stevens-kokanee",
      "species": "kokanee",
      "name": "Kokanee",
+     "units": [
+      "water:lake-stevens"
+     ],
      "months": [
       {
        "m": 2,
@@ -9122,6 +12561,9 @@
      "id": "lake-stevens-trout",
      "species": "trout",
      "name": "Rainbow trout",
+     "units": [
+      "water:lake-stevens"
+     ],
      "months": [
       {
        "m": 3,
@@ -9171,6 +12613,9 @@
      "id": "lake-stevens-bass",
      "species": "bass",
      "name": "Largemouth & smallmouth bass",
+     "units": [
+      "water:lake-stevens"
+     ],
      "months": [
       {
        "m": 3,
@@ -9242,6 +12687,9 @@
      "id": "lake-stevens-perch",
      "species": "perch",
      "name": "Yellow perch",
+     "units": [
+      "water:lake-stevens"
+     ],
      "months": [
       {
        "m": 1,
@@ -9309,6 +12757,7 @@
   },
   {
    "id": "deschutes-river",
+   "unit": "water:deschutes-river",
    "name": "Deschutes River (Olympia / Tumwater)",
    "type": "river",
    "region": "South Puget Sound",
@@ -9330,6 +12779,9 @@
      "id": "deschutes-river-chinook",
      "species": "chinook",
      "name": "Fall kings (Tumwater Falls Hatchery)",
+     "units": [
+      "water:deschutes-river"
+     ],
      "months": [
       {
        "m": 8,
@@ -9385,6 +12837,7 @@
   },
   {
    "id": "kennedy-creek",
+   "unit": "water:kennedy-creek",
    "name": "Kennedy Creek",
    "type": "river",
    "region": "South Puget Sound",
@@ -9400,6 +12853,9 @@
      "id": "kennedy-creek-chum",
      "species": "chum",
      "name": "Fall chum",
+     "units": [
+      "water:kennedy-creek"
+     ],
      "months": [
       {
        "m": 10,
@@ -9437,6 +12893,7 @@
   },
   {
    "id": "nisqually-river",
+   "unit": "water:nisqually-river",
    "name": "Nisqually River",
    "type": "river",
    "region": "South Puget Sound",
@@ -9454,13 +12911,18 @@
     "chinook",
     "pink",
     "coho",
-    "chum"
+    "chum",
+    "cutthroat",
+    "steelhead"
    ],
    "runs": [
     {
      "id": "nisqually-river-chinook",
      "species": "chinook",
      "name": "Fall kings",
+     "units": [
+      "water:nisqually-river"
+     ],
      "months": [
       {
        "m": 8,
@@ -9484,12 +12946,18 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Nisqually River"
      ]
     },
     {
      "id": "nisqually-river-pink",
      "species": "pink",
      "name": "Pinks (odd years)",
+     "units": [
+      "water:nisqually-river"
+     ],
      "months": [
       {
        "m": 7,
@@ -9519,12 +12987,18 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Nisqually River"
      ]
     },
     {
      "id": "nisqually-river-coho",
      "species": "coho",
      "name": "Fall coho",
+     "units": [
+      "water:nisqually-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -9544,12 +13018,18 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Nisqually River"
      ]
     },
     {
      "id": "nisqually-river-chum",
      "species": "chum",
      "name": "Winter chum",
+     "units": [
+      "water:nisqually-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -9591,6 +13071,103 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Nisqually River"
+     ]
+    },
+    {
+     "id": "nisqually-river-sea-run-cutthroat",
+     "species": "cutthroat",
+     "name": "Sea-run cutthroat",
+     "units": [
+      "water:nisqually-river"
+     ],
+     "months": [
+      {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 3
+      },
+      {
+       "m": 10,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "Sea-run coastal cutthroat patrol Nisqually Reach and enter the lower river from summer through fall following salmon runs. Check WDFW for river and tribal boundary rules.",
+     "sources": [
+      {
+       "title": "WDFW: Coastal cutthroat trout (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Nisqually River & Nisqually Reach"
+     ]
+    },
+    {
+     "id": "nisqually-river-steelhead-winter",
+     "species": "steelhead",
+     "name": "Winter steelhead",
+     "units": [
+      "water:nisqually-river"
+     ],
+     "months": [
+      {
+       "m": 1,
+       "s": 2
+      },
+      {
+       "m": 2,
+       "s": 3
+      },
+      {
+       "m": 3,
+       "s": 3
+      },
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 12,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "text": "Wild winter steelhead enter the Nisqually River from winter into spring (peak February-March), managed under WDFW Puget Sound steelhead plans; closures are common, so always check WDFW.",
+     "sources": [
+      {
+       "title": "WDFW: Steelhead fishery management",
+       "url": "https://wdfw.wa.gov/fishing/management/steelhead",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Nisqually River"
      ]
     }
    ],
@@ -9598,7 +13175,430 @@
    "rules_url": "https://wdfw.wa.gov/fishing/regulations"
   },
   {
+   "id": "alder-lake",
+   "unit": "water:alder-lake",
+   "name": "Alder Lake",
+   "type": "lake",
+   "region": "South Puget Sound / Pierce County",
+   "enters": null,
+   "lat": 46.77192,
+   "lon": -122.22708,
+   "coords": {
+    "source": "WDFW FishWA Lowland Lakes",
+    "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D31242&outFields=%2A&f=html",
+    "matched": "Alder Lake (Pierce County)",
+    "point": "lake point",
+    "as_of": "2026-12-23"
+   },
+   "species": [
+    "kokanee",
+    "bass",
+    "cutthroat",
+    "catfish"
+   ],
+   "runs": [
+    {
+     "id": "alder-lake-kokanee",
+     "species": "kokanee",
+     "name": "Kokanee",
+     "units": [
+      "water:alder-lake"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW notes Alder Reservoir offers good opportunity for stocked kokanee (over 500,000 planted in data.wa.gov 6fex-3r7d), best spring through summer as water levels rise.",
+     "sources": [
+      {
+       "title": "WDFW: Alder Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/alder-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Alder Lake (Pierce / Thurston County)"
+     ]
+    },
+    {
+     "id": "alder-lake-bass",
+     "species": "bass",
+     "name": "Smallmouth & largemouth bass",
+     "units": [
+      "water:alder-lake"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW lists naturally reproducing smallmouth and largemouth bass on Alder Lake from late spring through early fall.",
+     "sources": [
+      {
+       "title": "WDFW: Alder Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/alder-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Smallmouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Alder Lake (Pierce / Thurston County)"
+     ]
+    },
+    {
+     "id": "alder-lake-cutthroat",
+     "species": "cutthroat",
+     "name": "Coastal cutthroat trout",
+     "units": [
+      "water:alder-lake"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW reports Alder Lake supports a naturally reproducing coastal cutthroat trout population active spring through fall.",
+     "sources": [
+      {
+       "title": "WDFW: Alder Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/alder-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Coastal cutthroat trout (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Alder Lake (Pierce / Thurston County)"
+     ]
+    },
+    {
+     "id": "alder-lake-catfish",
+     "species": "catfish",
+     "name": "Brown bullhead catfish",
+     "units": [
+      "water:alder-lake"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW lists naturally reproducing brown bullhead catfish on Alder Lake, most active in warmer late-spring and summer water.",
+     "sources": [
+      {
+       "title": "WDFW: Alder Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/alder-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Alder Lake (Pierce / Thurston County)"
+     ]
+    }
+   ],
+   "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+  },
+  {
+   "id": "lake-tapps",
+   "unit": "water:lake-tapps",
+   "name": "Lake Tapps",
+   "type": "lake",
+   "region": "South Puget Sound / Pierce County",
+   "enters": null,
+   "lat": 47.21446,
+   "lon": -122.16943,
+   "coords": {
+    "source": "WDFW FishWA Lowland Lakes",
+    "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D23714&outFields=%2A&f=html",
+    "matched": "Lake Tapps (Pierce County)",
+    "point": "lake point",
+    "as_of": "2026-12-23"
+   },
+   "species": [
+    "tiger-muskie",
+    "bass",
+    "perch"
+   ],
+   "runs": [
+    {
+     "id": "lake-tapps-tiger-muskie",
+     "species": "tiger-muskie",
+     "name": "Tiger muskie",
+     "units": [
+      "water:lake-tapps"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 3
+      },
+      {
+       "m": 10,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW stocks tiger muskie into Lake Tapps (verified in data.wa.gov 6fex-3r7d) and notes very good tiger muskie opportunity as reservoir levels come up in late spring through early fall. Check WDFW for current size/retention rules.",
+     "sources": [
+      {
+       "title": "WDFW: Lake Tapps (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-tapps",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Tiger muskie (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/esox-masquinongy-x-esox-lucius",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Lake Tapps (Pierce County)"
+     ]
+    },
+    {
+     "id": "lake-tapps-bass",
+     "species": "bass",
+     "name": "Smallmouth & largemouth bass",
+     "units": [
+      "water:lake-tapps"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 2
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW reports Lake Tapps offers very good opportunities for both largemouth and smallmouth bass from spring through fall when the reservoir is at full pool.",
+     "sources": [
+      {
+       "title": "WDFW: Lake Tapps (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-tapps",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Smallmouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Largemouth bass (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Lake Tapps (Pierce County)"
+     ]
+    },
+    {
+     "id": "lake-tapps-perch",
+     "species": "perch",
+     "name": "Yellow perch",
+     "units": [
+      "water:lake-tapps"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW lists good yellow perch fishing on Lake Tapps through late spring and summer.",
+     "sources": [
+      {
+       "title": "WDFW: Lake Tapps (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-tapps",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Lake Tapps (Pierce County)"
+     ]
+    }
+   ],
+   "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+  },
+  {
    "id": "american-lake",
+   "unit": "water:american-lake",
    "name": "American Lake",
    "type": "lake",
    "region": "South Sound / Pierce County",
@@ -9623,6 +13623,9 @@
      "id": "american-lake-kokanee",
      "species": "kokanee",
      "name": "Kokanee",
+     "units": [
+      "water:american-lake"
+     ],
      "months": [
       {
        "m": 4,
@@ -9668,6 +13671,9 @@
      "id": "american-lake-trout",
      "species": "trout",
      "name": "Rainbow trout",
+     "units": [
+      "water:american-lake"
+     ],
      "months": [
       {
        "m": 1,
@@ -9733,6 +13739,9 @@
      "id": "american-lake-bass",
      "species": "bass",
      "name": "Smallmouth & largemouth bass",
+     "units": [
+      "water:american-lake"
+     ],
      "months": [
       {
        "m": 3,
@@ -9804,6 +13813,9 @@
      "id": "american-lake-perch",
      "species": "perch",
      "name": "Yellow perch",
+     "units": [
+      "water:american-lake"
+     ],
      "months": [
       {
        "m": 1,
@@ -9871,6 +13883,7 @@
   },
   {
    "id": "spanaway-lake",
+   "unit": "water:spanaway-lake",
    "name": "Spanaway Lake",
    "type": "lake",
    "region": "South Sound / Pierce County",
@@ -9894,6 +13907,9 @@
      "id": "spanaway-lake-trout",
      "species": "trout",
      "name": "Rainbow trout",
+     "units": [
+      "water:spanaway-lake"
+     ],
      "months": [
       {
        "m": 1,
@@ -9959,6 +13975,9 @@
      "id": "spanaway-lake-bass",
      "species": "bass",
      "name": "Largemouth & smallmouth bass",
+     "units": [
+      "water:spanaway-lake"
+     ],
      "months": [
       {
        "m": 4,
@@ -10026,6 +14045,9 @@
      "id": "spanaway-lake-perch",
      "species": "perch",
      "name": "Yellow perch",
+     "units": [
+      "water:spanaway-lake"
+     ],
      "months": [
       {
        "m": 4,
@@ -10069,6 +14091,7 @@
   },
   {
    "id": "mayfield-lake",
+   "unit": "water:mayfield-lake",
    "name": "Mayfield Lake",
    "type": "lake",
    "region": "Southwest / Cowlitz River",
@@ -10092,6 +14115,9 @@
      "id": "mayfield-lake-tiger-muskie",
      "species": "tiger-muskie",
      "name": "Tiger muskie",
+     "units": [
+      "water:mayfield-lake"
+     ],
      "months": [
       {
        "m": 6,
@@ -10131,6 +14157,9 @@
      "id": "mayfield-lake-trout",
      "species": "trout",
      "name": "Rainbow trout",
+     "units": [
+      "water:mayfield-lake"
+     ],
      "months": [
       {
        "m": 3,
@@ -10180,6 +14209,9 @@
      "id": "mayfield-lake-bass",
      "species": "bass",
      "name": "Largemouth bass",
+     "units": [
+      "water:mayfield-lake"
+     ],
      "months": [
       {
        "m": 3,
@@ -10247,6 +14279,7 @@
   },
   {
    "id": "riffe-lake",
+   "unit": "water:riffe-lake",
    "name": "Riffe Lake",
    "type": "lake",
    "region": "Southwest / Cowlitz River",
@@ -10270,6 +14303,9 @@
      "id": "riffe-lake-coho",
      "species": "coho",
      "name": "Landlocked coho",
+     "units": [
+      "water:riffe-lake"
+     ],
      "months": [
       {
        "m": 1,
@@ -10331,6 +14367,9 @@
      "id": "riffe-lake-trout",
      "species": "trout",
      "name": "Triploid rainbows",
+     "units": [
+      "water:riffe-lake"
+     ],
      "months": [
       {
        "m": 5,
@@ -10364,6 +14403,9 @@
      "id": "riffe-lake-bass",
      "species": "bass",
      "name": "Smallmouth & largemouth bass",
+     "units": [
+      "water:riffe-lake"
+     ],
      "months": [
       {
        "m": 3,
@@ -10437,6 +14479,7 @@
   },
   {
    "id": "lake-merwin",
+   "unit": "water:lake-merwin",
    "name": "Lake Merwin",
    "type": "lake",
    "region": "Southwest / Lewis River",
@@ -10452,13 +14495,17 @@
    },
    "species": [
     "kokanee",
-    "trout"
+    "trout",
+    "tiger-muskie"
    ],
    "runs": [
     {
      "id": "lake-merwin-kokanee",
      "species": "kokanee",
      "name": "Kokanee",
+     "units": [
+      "water:lake-merwin"
+     ],
      "months": [
       {
        "m": 1,
@@ -10516,12 +14563,18 @@
        "kind": "guide",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Lake Merwin"
      ]
     },
     {
      "id": "lake-merwin-trout",
      "species": "trout",
      "name": "Rainbow trout",
+     "units": [
+      "water:lake-merwin"
+     ],
      "months": [
       {
        "m": 3,
@@ -10565,6 +14618,68 @@
        "kind": "agency",
        "as_of": "2026-12-23"
       }
+     ],
+     "where": [
+      "Lake Merwin"
+     ]
+    },
+    {
+     "id": "lake-merwin-tiger-muskie",
+     "species": "tiger-muskie",
+     "name": "Tiger muskie",
+     "units": [
+      "water:lake-merwin"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 3
+      },
+      {
+       "m": 9,
+       "s": 3
+      },
+      {
+       "m": 10,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW notes tiger muskie have been planted in Merwin Reservoir since 1995 and remain a popular trophy fishery (3,889 fish stocked in data.wa.gov 6fex-3r7d). Check WDFW for current rules and size minimums.",
+     "sources": [
+      {
+       "title": "WDFW: Lake Merwin (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-merwin",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Tiger muskie (species page)",
+       "url": "https://wdfw.wa.gov/species-habitats/species/esox-masquinongy-x-esox-lucius",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Lake Merwin (Cowlitz / Clark County)"
      ]
     }
    ],
@@ -10572,7 +14687,225 @@
    "rules_url": "https://wdfw.wa.gov/fishing/regulations"
   },
   {
+   "id": "washougal-river",
+   "unit": "water:washougal-river",
+   "name": "Washougal River",
+   "type": "river",
+   "region": "Southwest Washington / Clark County",
+   "enters": "Lower Columbia River",
+   "lat": 45.57873,
+   "lon": -122.40009,
+   "coords": {
+    "source": "USGS GNIS (The National Map Gazetteer)",
+    "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1527838",
+    "matched": "Washougal River, GNIS feature 1527838 (Clark County)",
+    "point": "stream mouth",
+    "as_of": "2026-12-23"
+   },
+   "species": [
+    "steelhead"
+   ],
+   "runs": [
+    {
+     "id": "washougal-river-steelhead-summer",
+     "species": "steelhead",
+     "name": "Summer steelhead",
+     "units": [
+      "water:washougal-river"
+     ],
+     "months": [
+      {
+       "m": 5,
+       "s": 2
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 3
+      },
+      {
+       "m": 8,
+       "s": 2
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 1
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW manages a prominent Skamania-stock hatchery summer steelhead return to the Washougal River (tracked in WDFW hatchery escapement reports), entering from late spring and peaking June-July with fish holding into fall. Check WDFW for current river rules.",
+     "sources": [
+      {
+       "title": "WDFW: Steelhead fishery management",
+       "url": "https://wdfw.wa.gov/fishing/management/steelhead",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Hatchery escapement reports",
+       "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Washougal River (Clark / Skamania County)"
+     ]
+    },
+    {
+     "id": "washougal-river-steelhead-winter",
+     "species": "steelhead",
+     "name": "Winter steelhead",
+     "units": [
+      "water:washougal-river"
+     ],
+     "months": [
+      {
+       "m": 1,
+       "s": 3
+      },
+      {
+       "m": 2,
+       "s": 3
+      },
+      {
+       "m": 3,
+       "s": 2
+      },
+      {
+       "m": 4,
+       "s": 1
+      },
+      {
+       "m": 11,
+       "s": 1
+      },
+      {
+       "m": 12,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW tracks winter steelhead returns to the Washougal River via hatchery escapement reports; fish enter late fall and peak in January-February. Check WDFW for wild-release and closure rules.",
+     "sources": [
+      {
+       "title": "WDFW: Steelhead fishery management",
+       "url": "https://wdfw.wa.gov/fishing/management/steelhead",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Hatchery escapement reports",
+       "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Washougal River (Clark / Skamania County)"
+     ]
+    }
+   ],
+   "note": "A run being present doesn't mean fishing is open. River rules and gear restrictions change often: check WDFW.",
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+  },
+  {
+   "id": "mineral-lake",
+   "unit": "water:mineral-lake",
+   "name": "Mineral Lake",
+   "type": "lake",
+   "region": "Southwest Washington / Lewis County",
+   "enters": null,
+   "lat": 46.72644,
+   "lon": -122.17365,
+   "coords": {
+    "source": "WDFW FishWA Lowland Lakes",
+    "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D31966&outFields=%2A&f=html",
+    "matched": "Mineral Lake (Lewis County)",
+    "point": "lake point",
+    "as_of": "2026-12-23"
+   },
+   "species": [
+    "trout"
+   ],
+   "runs": [
+    {
+     "id": "mineral-lake-trout",
+     "species": "trout",
+     "name": "Stocked rainbow trout",
+     "units": [
+      "water:mineral-lake"
+     ],
+     "months": [
+      {
+       "m": 4,
+       "s": 3
+      },
+      {
+       "m": 5,
+       "s": 3
+      },
+      {
+       "m": 6,
+       "s": 3
+      },
+      {
+       "m": 7,
+       "s": 2
+      },
+      {
+       "m": 8,
+       "s": 1
+      },
+      {
+       "m": 9,
+       "s": 2
+      },
+      {
+       "m": 10,
+       "s": 2
+      }
+     ],
+     "odd_years_only": false,
+     "text": "WDFW highlights Mineral Lake for stocked rainbow trout fishing, backed by heavy spring rainbow stocking in data.wa.gov 6fex-3r7d (over 240,000 fish planted across 2025-2026). Check WDFW for lowland lake season dates.",
+     "sources": [
+      {
+       "title": "WDFW: Mineral Lake (lake page)",
+       "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/mineral-lake",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+       "url": "https://data.wa.gov/d/6fex-3r7d",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      },
+      {
+       "title": "WDFW: Catchable trout plant reports",
+       "url": "https://wdfw.wa.gov/fishing/reports/stocking/trout-plants",
+       "kind": "agency",
+       "as_of": "2026-12-23"
+      }
+     ],
+     "where": [
+      "Mineral Lake (Lewis County)"
+     ]
+    }
+   ],
+   "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+  },
+  {
    "id": "dungeness-river",
+   "unit": "water:dungeness-river",
    "name": "Dungeness River",
    "type": "river",
    "region": "Strait of Juan de Fuca",
@@ -10597,6 +14930,9 @@
      "id": "dungeness-river-pink",
      "species": "pink",
      "name": "Pink salmon (early and late runs)",
+     "units": [
+      "water:dungeness-river"
+     ],
      "months": [
       {
        "m": 7,
@@ -10644,6 +14980,9 @@
      "id": "dungeness-river-coho",
      "species": "coho",
      "name": "Fall coho",
+     "units": [
+      "water:dungeness-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -10683,6 +15022,9 @@
      "id": "dungeness-river-chinook",
      "species": "chinook",
      "name": "Summer kings",
+     "units": [
+      "water:dungeness-river"
+     ],
      "months": [
       {
        "m": 7,
@@ -10718,6 +15060,9 @@
      "id": "dungeness-river-steelhead",
      "species": "steelhead",
      "name": "Winter steelhead",
+     "units": [
+      "water:dungeness-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -10749,6 +15094,7 @@
   },
   {
    "id": "elwha-river",
+   "unit": "water:elwha-river",
    "name": "Elwha River",
    "type": "river",
    "region": "Strait of Juan de Fuca",
@@ -10774,6 +15120,9 @@
      "id": "elwha-river-chinook",
      "species": "chinook",
      "name": "Summer/fall kings",
+     "units": [
+      "water:elwha-river"
+     ],
      "months": [
       {
        "m": 8,
@@ -10815,6 +15164,9 @@
      "id": "elwha-river-coho",
      "species": "coho",
      "name": "Fall coho",
+     "units": [
+      "water:elwha-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -10856,6 +15208,9 @@
      "id": "elwha-river-pink",
      "species": "pink",
      "name": "Pink salmon",
+     "units": [
+      "water:elwha-river"
+     ],
      "months": [
       {
        "m": 7,
@@ -10891,6 +15246,9 @@
      "id": "elwha-river-chum",
      "species": "chum",
      "name": "Fall chum",
+     "units": [
+      "water:elwha-river"
+     ],
      "months": [
       {
        "m": 10,
@@ -10920,6 +15278,9 @@
      "id": "elwha-river-winter-steelhead",
      "species": "steelhead",
      "name": "Winter steelhead",
+     "units": [
+      "water:elwha-river"
+     ],
      "months": [
       {
        "m": 2,
@@ -10959,6 +15320,9 @@
      "id": "elwha-river-summer-steelhead",
      "species": "steelhead",
      "name": "Summer steelhead",
+     "units": [
+      "water:elwha-river"
+     ],
      "months": [
       {
        "m": 6,
@@ -11004,6 +15368,7 @@
   },
   {
    "id": "puyallup-river",
+   "unit": "water:puyallup-river",
    "name": "Puyallup River (incl. Carbon River)",
    "type": "river",
    "region": "Tacoma / Pierce County",
@@ -11029,6 +15394,9 @@
      "id": "puyallup-river-chinook",
      "species": "chinook",
      "name": "Fall kings",
+     "units": [
+      "water:puyallup-river"
+     ],
      "months": [
       {
        "m": 6,
@@ -11094,6 +15462,9 @@
      "id": "puyallup-river-coho",
      "species": "coho",
      "name": "Fall coho",
+     "units": [
+      "water:puyallup-river"
+     ],
      "months": [
       {
        "m": 9,
@@ -11153,6 +15524,9 @@
      "id": "puyallup-river-pink",
      "species": "pink",
      "name": "Pinks (odd years)",
+     "units": [
+      "water:puyallup-river"
+     ],
      "months": [
       {
        "m": 8,
@@ -11190,6 +15564,9 @@
      "id": "puyallup-river-chum",
      "species": "chum",
      "name": "Fall chum",
+     "units": [
+      "water:puyallup-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -11241,6 +15618,9 @@
      "id": "puyallup-river-steelhead",
      "species": "steelhead",
      "name": "Winter steelhead (small)",
+     "units": [
+      "water:puyallup-river"
+     ],
      "months": [
       {
        "m": 1,
@@ -11302,6 +15682,9 @@
      "id": "puyallup-river-spring-chinook-white",
      "species": "chinook",
      "name": "White River spring kings (ESA-listed)",
+     "units": [
+      "water:puyallup-river"
+     ],
      "months": [
       {
        "m": 3,
@@ -11355,6 +15738,7 @@
   },
   {
    "id": "willapa-naselle-rivers",
+   "unit": "water:willapa-naselle-rivers",
    "name": "Willapa and Naselle rivers",
    "type": "river",
    "region": "Willapa Bay",
@@ -11373,6 +15757,9 @@
      "id": "willapa-naselle-rivers-willapa-chinook",
      "species": "chinook",
      "name": "Willapa fall kings",
+     "units": [
+      "water:willapa-naselle-rivers"
+     ],
      "months": [
       {
        "m": 8,
@@ -11402,6 +15789,9 @@
      "id": "willapa-naselle-rivers-naselle-chinook",
      "species": "chinook",
      "name": "Naselle fall kings",
+     "units": [
+      "water:willapa-naselle-rivers"
+     ],
      "months": [
       {
        "m": 8,
@@ -11431,6 +15821,9 @@
      "id": "willapa-naselle-rivers-coho",
      "species": "coho",
      "name": "Fall coho",
+     "units": [
+      "water:willapa-naselle-rivers"
+     ],
      "months": [
       {
        "m": 10,
@@ -11472,6 +15865,9 @@
      "id": "willapa-naselle-rivers-winter-steelhead",
      "species": "steelhead",
      "name": "Winter steelhead",
+     "units": [
+      "water:willapa-naselle-rivers"
+     ],
      "months": [
       {
        "m": 1,
@@ -11511,6 +15907,9 @@
      "id": "willapa-naselle-rivers-chum",
      "species": "chum",
      "name": "Fall chum",
+     "units": [
+      "water:willapa-naselle-rivers"
+     ],
      "months": [
       {
        "m": 11,
@@ -11534,6 +15933,7 @@
   },
   {
    "id": "rimrock-lake",
+   "unit": "water:rimrock-lake",
    "name": "Rimrock Lake",
    "type": "lake",
    "region": "Yakima County / White Pass",
@@ -11556,6 +15956,9 @@
      "id": "rimrock-lake-kokanee",
      "species": "kokanee",
      "name": "Kokanee",
+     "units": [
+      "water:rimrock-lake"
+     ],
      "months": [
       {
        "m": 4,
@@ -11601,6 +16004,9 @@
      "id": "rimrock-lake-trout",
      "species": "trout",
      "name": "Rainbow trout",
+     "units": [
+      "water:rimrock-lake"
+     ],
      "months": [
       {
        "m": 3,

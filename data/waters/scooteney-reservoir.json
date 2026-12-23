@@ -1,0 +1,249 @@
+{
+ "id": "scooteney-reservoir",
+ "name": "Scooteney Reservoir",
+ "type": "lake",
+ "region": "Columbia Basin / Franklin County",
+ "enters": null,
+ "lat": null,
+ "lon": null,
+ "species": [
+  "walleye",
+  "bass",
+  "catfish",
+  "perch"
+ ],
+ "runs": [
+  {
+   "id": "scooteney-reservoir-walleye",
+   "species": "walleye",
+   "name": "Walleye",
+   "where": [
+    "Scooteney Reservoir (Franklin County)"
+   ],
+   "units": [
+    "water:scooteney-reservoir"
+   ],
+   "months": [
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW conducts Fall Walleye Index Netting (FWIN) surveys on Scooteney Reservoir and lists walleye as a year-round warmwater target peaking spring through early summer and fall.",
+   "sources": [
+    {
+     "title": "WDFW: Scooteney Reservoir (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/scooteney-reservoir",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Walleye (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/sander-vitreus",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "scooteney-reservoir-bass",
+   "species": "bass",
+   "name": "Smallmouth & largemouth bass",
+   "where": [
+    "Scooteney Reservoir (Franklin County)"
+   ],
+   "units": [
+    "water:scooteney-reservoir"
+   ],
+   "months": [
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW reports smallmouth and largemouth bass produce good action on Scooteney Reservoir, strongest in late spring and early summer.",
+   "sources": [
+    {
+     "title": "WDFW: Scooteney Reservoir (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/scooteney-reservoir",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Smallmouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Largemouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "scooteney-reservoir-catfish",
+   "species": "catfish",
+   "name": "Channel catfish",
+   "where": [
+    "Scooteney Reservoir (Franklin County)"
+   ],
+   "units": [
+    "water:scooteney-reservoir"
+   ],
+   "months": [
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW stocking data (data.wa.gov 6fex-3r7d) documents recurring May-June channel catfish plants in Scooteney Reservoir, with warmest-water feeding peaking June-August.",
+   "sources": [
+    {
+     "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Channel catfish (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/ictalurus-punctatus",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Scooteney Reservoir (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/scooteney-reservoir",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "scooteney-reservoir-perch",
+   "species": "perch",
+   "name": "Yellow perch",
+   "where": [
+    "Scooteney Reservoir (Franklin County)"
+   ],
+   "units": [
+    "water:scooteney-reservoir"
+   ],
+   "months": [
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW notes yellow perch produce good action through the year and Scooteney Reservoir is popular for ice fishing when conditions allow.",
+   "sources": [
+    {
+     "title": "WDFW: Scooteney Reservoir (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/scooteney-reservoir",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

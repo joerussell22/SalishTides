@@ -1,0 +1,349 @@
+{
+ "id": "potholes-reservoir",
+ "name": "Potholes Reservoir",
+ "type": "lake",
+ "region": "Columbia Basin / Grant County",
+ "enters": null,
+ "lat": null,
+ "lon": null,
+ "species": [
+  "walleye",
+  "bass",
+  "catfish",
+  "trout",
+  "perch"
+ ],
+ "runs": [
+  {
+   "id": "potholes-reservoir-walleye",
+   "species": "walleye",
+   "name": "Walleye",
+   "where": [
+    "Potholes Reservoir (Grant County)"
+   ],
+   "units": [
+    "water:potholes-reservoir"
+   ],
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW lists walleye as one of the primary targets on Potholes Reservoir, active from spring through fall with winter ice fishing in the Lind Coulee Arm in cold years. Check WDFW for current rules.",
+   "sources": [
+    {
+     "title": "WDFW: Potholes Reservoir (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/potholes-reservoir",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Walleye (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/sander-vitreus",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "potholes-reservoir-bass",
+   "species": "bass",
+   "name": "Smallmouth & largemouth bass",
+   "where": [
+    "Potholes Reservoir (Grant County)"
+   ],
+   "units": [
+    "water:potholes-reservoir"
+   ],
+   "months": [
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW notes most anglers target smallmouth and largemouth bass alongside walleye; bass activity builds through spring and peaks around the late-May to June spawn, continuing into fall.",
+   "sources": [
+    {
+     "title": "WDFW: Potholes Reservoir (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/potholes-reservoir",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Smallmouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Largemouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "potholes-reservoir-catfish",
+   "species": "catfish",
+   "name": "Channel catfish",
+   "where": [
+    "Potholes Reservoir (Grant County)"
+   ],
+   "units": [
+    "water:potholes-reservoir"
+   ],
+   "months": [
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW stocking records (data.wa.gov 6fex-3r7d) show thousands of channel catfish planted into Potholes Reservoir in May-June; warmwater catfish activity peaks in summer as water warms.",
+   "sources": [
+    {
+     "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Channel catfish (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/ictalurus-punctatus",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Potholes Reservoir (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/potholes-reservoir",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "potholes-reservoir-trout",
+   "species": "trout",
+   "name": "Stocked rainbow trout",
+   "where": [
+    "Potholes Reservoir (Grant County)"
+   ],
+   "units": [
+    "water:potholes-reservoir"
+   ],
+   "months": [
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 3,
+     "s": 3
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW reports rainbow trout fishing can be very good during winter, early spring, and fall months (supported by cooperative net pens and WDFW trout plants), including winter ice fishing when frozen.",
+   "sources": [
+    {
+     "title": "WDFW: Potholes Reservoir (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/potholes-reservoir",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Catchable trout plant reports",
+     "url": "https://wdfw.wa.gov/fishing/reports/stocking/trout-plants",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "potholes-reservoir-perch",
+   "species": "perch",
+   "name": "Yellow perch",
+   "where": [
+    "Potholes Reservoir (Grant County)"
+   ],
+   "units": [
+    "water:potholes-reservoir"
+   ],
+   "months": [
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW notes yellow perch fishing can be very good in productive years, including a popular winter ice fishery in the Lind Coulee Arm when safe ice forms.",
+   "sources": [
+    {
+     "title": "WDFW: Potholes Reservoir (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/potholes-reservoir",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

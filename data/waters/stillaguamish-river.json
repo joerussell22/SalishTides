@@ -11,7 +11,8 @@
   "pink",
   "coho",
   "chum",
-  "steelhead"
+  "steelhead",
+  "cutthroat"
  ],
  "runs": [
   {
@@ -55,6 +56,12 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Stillaguamish River"
+   ],
+   "units": [
+    "water:stillaguamish-river"
    ]
   },
   {
@@ -84,6 +91,12 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Stillaguamish River"
+   ],
+   "units": [
+    "water:stillaguamish-river"
    ]
   },
   {
@@ -131,6 +144,12 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Stillaguamish River"
+   ],
+   "units": [
+    "water:stillaguamish-river"
    ]
   },
   {
@@ -178,6 +197,12 @@
      "kind": "magazine",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Stillaguamish River"
+   ],
+   "units": [
+    "water:stillaguamish-river"
    ]
   },
   {
@@ -205,6 +230,12 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Stillaguamish River"
+   ],
+   "units": [
+    "water:stillaguamish-river"
    ]
   },
   {
@@ -234,6 +265,12 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Stillaguamish River"
+   ],
+   "units": [
+    "water:stillaguamish-river"
    ]
   },
   {
@@ -267,6 +304,63 @@
      "title": "Perfect Fly: Fly fishing the Stillaguamish River",
      "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-stillaguamish-river-washington/",
      "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "where": [
+    "Stillaguamish River"
+   ],
+   "units": [
+    "water:stillaguamish-river"
+   ]
+  },
+  {
+   "id": "stillaguamish-river-sea-run-cutthroat",
+   "species": "cutthroat",
+   "name": "Sea-run cutthroat",
+   "where": [
+    "Stillaguamish River & estuary"
+   ],
+   "units": [
+    "water:stillaguamish-river"
+   ],
+   "months": [
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW documents coastal sea-run cutthroat trout in Puget Sound rivers including the Stillaguamish, moving between estuary feeding in spring and river entry in late summer and fall. Check WDFW for current river rules.",
+   "sources": [
+    {
+     "title": "WDFW: Coastal cutthroat trout (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
    ]

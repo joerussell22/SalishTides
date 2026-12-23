@@ -1,0 +1,183 @@
+{
+ "id": "lake-tapps",
+ "name": "Lake Tapps",
+ "type": "lake",
+ "region": "South Puget Sound / Pierce County",
+ "enters": null,
+ "lat": null,
+ "lon": null,
+ "species": [
+  "tiger-muskie",
+  "bass",
+  "perch"
+ ],
+ "runs": [
+  {
+   "id": "lake-tapps-tiger-muskie",
+   "species": "tiger-muskie",
+   "name": "Tiger muskie",
+   "where": [
+    "Lake Tapps (Pierce County)"
+   ],
+   "units": [
+    "water:lake-tapps"
+   ],
+   "months": [
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW stocks tiger muskie into Lake Tapps (verified in data.wa.gov 6fex-3r7d) and notes very good tiger muskie opportunity as reservoir levels come up in late spring through early fall. Check WDFW for current size/retention rules.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Tapps (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-tapps",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Tiger muskie (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/esox-masquinongy-x-esox-lucius",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lake-tapps-bass",
+   "species": "bass",
+   "name": "Smallmouth & largemouth bass",
+   "where": [
+    "Lake Tapps (Pierce County)"
+   ],
+   "units": [
+    "water:lake-tapps"
+   ],
+   "months": [
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW reports Lake Tapps offers very good opportunities for both largemouth and smallmouth bass from spring through fall when the reservoir is at full pool.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Tapps (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-tapps",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Smallmouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Largemouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "lake-tapps-perch",
+   "species": "perch",
+   "name": "Yellow perch",
+   "where": [
+    "Lake Tapps (Pierce County)"
+   ],
+   "units": [
+    "water:lake-tapps"
+   ],
+   "months": [
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW lists good yellow perch fishing on Lake Tapps through late spring and summer.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Tapps (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-tapps",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

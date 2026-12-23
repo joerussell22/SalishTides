@@ -10,7 +10,8 @@
   "coho",
   "chinook",
   "chum",
-  "steelhead"
+  "steelhead",
+  "cutthroat"
  ],
  "runs": [
   {
@@ -50,6 +51,12 @@
      "kind": "magazine",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Chehalis River (with Satsop and Wynoochee)"
+   ],
+   "units": [
+    "water:chehalis-river"
    ]
   },
   {
@@ -81,6 +88,12 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Chehalis River (with Satsop and Wynoochee)"
+   ],
+   "units": [
+    "water:chehalis-river"
    ]
   },
   {
@@ -110,6 +123,12 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Chehalis River (with Satsop and Wynoochee)"
+   ],
+   "units": [
+    "water:chehalis-river"
    ]
   },
   {
@@ -145,6 +164,12 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Chehalis River (with Satsop and Wynoochee)"
+   ],
+   "units": [
+    "water:chehalis-river"
    ]
   },
   {
@@ -170,6 +195,12 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Chehalis River (with Satsop and Wynoochee)"
+   ],
+   "units": [
+    "water:chehalis-river"
    ]
   },
   {
@@ -225,6 +256,12 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Chehalis River (with Satsop and Wynoochee)"
+   ],
+   "units": [
+    "water:chehalis-river"
    ]
   },
   {
@@ -268,6 +305,12 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Chehalis River (with Satsop and Wynoochee)"
+   ],
+   "units": [
+    "water:chehalis-river"
    ]
   },
   {
@@ -312,6 +355,55 @@
     {
      "title": "USGS: Behavior and movements of adult spring Chinook salmon in the Chehalis River basin",
      "url": "https://www.usgs.gov/publications/behavior-and-movements-adult-spring-chinook-salmon-oncorhynchus-tshawytscha-chehalis",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "where": [
+    "Chehalis River (with Satsop and Wynoochee)"
+   ],
+   "units": [
+    "water:chehalis-river"
+   ]
+  },
+  {
+   "id": "chehalis-river-sea-run-cutthroat",
+   "species": "cutthroat",
+   "name": "Sea-run cutthroat",
+   "where": [
+    "Chehalis River & Grays Harbor tributaries"
+   ],
+   "units": [
+    "water:chehalis-river"
+   ],
+   "months": [
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Sea-run coastal cutthroat migrate from Grays Harbor into the Chehalis system from late summer through fall. Check WDFW for current rules.",
+   "sources": [
+    {
+     "title": "WDFW: Coastal cutthroat trout (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
      "kind": "agency",
      "as_of": "2026-12-23"
     }

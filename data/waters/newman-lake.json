@@ -1,0 +1,185 @@
+{
+ "id": "newman-lake",
+ "name": "Newman Lake",
+ "type": "lake",
+ "region": "Eastern Washington / Spokane County",
+ "enters": null,
+ "lat": null,
+ "lon": null,
+ "species": [
+  "tiger-muskie",
+  "bass",
+  "trout"
+ ],
+ "runs": [
+  {
+   "id": "newman-lake-tiger-muskie",
+   "species": "tiger-muskie",
+   "name": "Tiger muskie",
+   "where": [
+    "Newman Lake (Spokane County)"
+   ],
+   "units": [
+    "water:newman-lake"
+   ],
+   "months": [
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "One of WDFW's seven stocked tiger muskie lakes (verified in data.wa.gov 6fex-3r7d); peak warm-season activity runs June through September. Check WDFW for current rules.",
+   "sources": [
+    {
+     "title": "WDFW: Newman Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/newman-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Tiger muskie (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/esox-masquinongy-x-esox-lucius",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "newman-lake-bass",
+   "species": "bass",
+   "name": "Largemouth bass",
+   "where": [
+    "Newman Lake (Spokane County)"
+   ],
+   "units": [
+    "water:newman-lake"
+   ],
+   "months": [
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW lists largemouth bass on Newman Lake with spring-to-summer warmwater activity.",
+   "sources": [
+    {
+     "title": "WDFW: Newman Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/newman-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Largemouth bass (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "newman-lake-trout",
+   "species": "trout",
+   "name": "Stocked rainbow trout",
+   "where": [
+    "Newman Lake (Spokane County)"
+   ],
+   "units": [
+    "water:newman-lake"
+   ],
+   "months": [
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW plants rainbow trout in Newman Lake (data.wa.gov 6fex-3r7d), with best cool-water fishing in spring and fall.",
+   "sources": [
+    {
+     "title": "WDFW: Newman Lake (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/newman-lake",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Catchable trout plant reports",
+     "url": "https://wdfw.wa.gov/fishing/reports/stocking/trout-plants",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

@@ -1,6 +1,15 @@
 {
  "note": "Map positions found by scripts/build_waters.py from WDFW FishWA lake points and USGS GNIS. Regenerated on each online build; used when those services are down.",
  "coords": {
+  "alder-lake": {
+   "lat": 46.77192,
+   "lon": -122.22708,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D31242&outFields=%2A&f=html",
+   "matched": "Alder Lake (Pierce County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
   "american-lake": {
    "lat": 47.13289,
    "lon": -122.56196,
@@ -73,6 +82,15 @@
    "point": "stream mouth",
    "as_of": "2026-12-23"
   },
+  "curlew-lake": {
+   "lat": 48.73354,
+   "lon": -118.66597,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D2204&outFields=%2A&f=html",
+   "matched": "Curlew Lake (Ferry County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
   "deschutes-river": {
    "lat": 47.01843,
    "lon": -122.90347,
@@ -118,6 +136,15 @@
    "point": "stream mouth",
    "as_of": "2026-12-23"
   },
+  "evergreen-lake": {
+   "lat": 47.12656,
+   "lon": -119.91859,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D25163&outFields=%2A&f=html",
+   "matched": "Evergreen Lake (Grant County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
   "green-river": {
    "lat": 47.51177,
    "lon": -122.30401,
@@ -161,6 +188,15 @@
    "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1531465",
    "matched": "Humptulips River, GNIS feature 1531465 (Grays Harbor County)",
    "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "kachess-lake": {
+   "lat": 47.31715,
+   "lon": -121.23806,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D41893&outFields=%2A&f=html",
+   "matched": "Kachess Lake (Kittitas County)",
+   "point": "lake point",
    "as_of": "2026-12-23"
   },
   "kalama-river": {
@@ -235,6 +271,15 @@
    "point": "lake point",
    "as_of": "2026-12-23"
   },
+  "lake-tapps": {
+   "lat": 47.21446,
+   "lon": -122.16943,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D23714&outFields=%2A&f=html",
+   "matched": "Lake Tapps (Pierce County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
   "lake-washington": {
    "lat": 47.61146,
    "lon": -122.27167,
@@ -250,6 +295,15 @@
    "source": "WDFW FishWA Lowland Lakes",
    "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D12443&outFields=%2A&f=html",
    "matched": "Wenatchee Lake (Chelan County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
+  "lake-whatcom": {
+   "lat": 48.74019,
+   "lon": -122.34579,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D2190&outFields=%2A&f=html",
+   "matched": "Lake Whatcom (Whatcom County)",
    "point": "lake point",
    "as_of": "2026-12-23"
   },
@@ -271,6 +325,33 @@
    "point": "lake point",
    "as_of": "2026-12-23"
   },
+  "mineral-lake": {
+   "lat": 46.72644,
+   "lon": -122.17365,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D31966&outFields=%2A&f=html",
+   "matched": "Mineral Lake (Lewis County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
+  "moses-lake": {
+   "lat": 47.18456,
+   "lon": -119.35898,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D23863&outFields=%2A&f=html",
+   "matched": "Moses Lake (Grant County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
+  "newman-lake": {
+   "lat": 47.77367,
+   "lon": -117.10773,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D12436&outFields=%2A&f=html",
+   "matched": "Newman Lake (Spokane County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
   "nisqually-river": {
    "lat": 47.10871,
    "lon": -122.70319,
@@ -287,6 +368,15 @@
    "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1523714",
    "matched": "Nooksack River, GNIS feature 1523714 (Whatcom County)",
    "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "potholes-reservoir": {
+   "lat": 46.99641,
+   "lon": -119.29831,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D25729&outFields=%2A&f=html",
+   "matched": "Potholes Reservoir (Grant County)",
+   "point": "lake point",
    "as_of": "2026-12-23"
   },
   "puyallup-river": {
@@ -341,6 +431,24 @@
    "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1525401",
    "matched": "Samish River, GNIS feature 1525401 (Skagit County)",
    "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "scooteney-reservoir": {
+   "lat": 46.71336,
+   "lon": -119.03949,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D41896&outFields=%2A&f=html",
+   "matched": "Scooteney Reservoir (Franklin County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
+  "silver-lake-spokane": {
+   "lat": 47.55704,
+   "lon": -117.6538,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D16927&outFields=%2A&f=html",
+   "matched": "Silver Lake (Spokane County)",
+   "point": "lake point",
    "as_of": "2026-12-23"
   },
   "skagit-river": {
@@ -406,12 +514,30 @@
    "point": "lake point",
    "as_of": "2026-12-23"
   },
+  "sprague-lake": {
+   "lat": 47.25971,
+   "lon": -118.06592,
+   "source": "WDFW FishWA Lowland Lakes",
+   "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D22680&outFields=%2A&f=html",
+   "matched": "Sprague Lake (Adams County)",
+   "point": "lake point",
+   "as_of": "2026-12-23"
+  },
   "stillaguamish-river": {
    "lat": 48.23843,
    "lon": -122.3771,
    "source": "USGS GNIS (The National Map Gazetteer)",
    "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1508743",
    "matched": "Stillaguamish River, GNIS feature 1508743 (Snohomish County)",
+   "point": "stream mouth",
+   "as_of": "2026-12-23"
+  },
+  "washougal-river": {
+   "lat": 45.57873,
+   "lon": -122.40009,
+   "source": "USGS GNIS (The National Map Gazetteer)",
+   "url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1527838",
+   "matched": "Washougal River, GNIS feature 1527838 (Clark County)",
    "point": "stream mouth",
    "as_of": "2026-12-23"
   },

@@ -12,7 +12,8 @@
   "pink",
   "coho",
   "chum",
-  "steelhead"
+  "steelhead",
+  "cutthroat"
  ],
  "runs": [
   {
@@ -52,6 +53,12 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Skagit River"
+   ],
+   "units": [
+    "water:skagit-river"
    ]
   },
   {
@@ -95,6 +102,12 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Skagit River"
+   ],
+   "units": [
+    "water:skagit-river"
    ]
   },
   {
@@ -138,6 +151,12 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Skagit River"
+   ],
+   "units": [
+    "water:skagit-river"
    ]
   },
   {
@@ -191,6 +210,12 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Skagit River"
+   ],
+   "units": [
+    "water:skagit-river"
    ]
   },
   {
@@ -242,6 +267,12 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Skagit River"
+   ],
+   "units": [
+    "water:skagit-river"
    ]
   },
   {
@@ -289,6 +320,12 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Skagit River"
+   ],
+   "units": [
+    "water:skagit-river"
    ]
   },
   {
@@ -348,6 +385,12 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Skagit River"
+   ],
+   "units": [
+    "water:skagit-river"
    ]
   },
   {
@@ -371,6 +414,67 @@
      "title": "Perfect Fly: Fly fishing the Skagit River",
      "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-skagit-river-washington/",
      "kind": "guide",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "where": [
+    "Skagit River"
+   ],
+   "units": [
+    "water:skagit-river"
+   ]
+  },
+  {
+   "id": "skagit-river-sea-run-cutthroat",
+   "species": "cutthroat",
+   "name": "Sea-run cutthroat",
+   "where": [
+    "Skagit River & estuary"
+   ],
+   "units": [
+    "water:skagit-river"
+   ],
+   "months": [
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Coastal sea-run cutthroat trout migrate between Skagit Bay and the Skagit River, feeding on out-migrating salmon fry in spring and returning into the river behind summer/fall salmon runs. Check WDFW for selective-gear and release rules.",
+   "sources": [
+    {
+     "title": "WDFW: Coastal cutthroat trout (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
+     "kind": "agency",
      "as_of": "2026-12-23"
     }
    ]

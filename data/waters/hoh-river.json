@@ -9,7 +9,8 @@
  "species": [
   "chinook",
   "coho",
-  "steelhead"
+  "steelhead",
+  "cutthroat"
  ],
  "runs": [
   {
@@ -49,6 +50,12 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Hoh River"
+   ],
+   "units": [
+    "water:hoh-river"
    ]
   },
   {
@@ -84,6 +91,12 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Hoh River"
+   ],
+   "units": [
+    "water:hoh-river"
    ]
   },
   {
@@ -143,6 +156,12 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Hoh River"
+   ],
+   "units": [
+    "water:hoh-river"
    ]
   },
   {
@@ -184,6 +203,12 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Hoh River"
+   ],
+   "units": [
+    "water:hoh-river"
    ]
   },
   {
@@ -229,6 +254,12 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Hoh River"
+   ],
+   "units": [
+    "water:hoh-river"
    ]
   },
   {
@@ -261,6 +292,55 @@
     {
      "title": "NPS Olympic: Steelhead",
      "url": "https://www.nps.gov/olym/learn/nature/steelhead.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "where": [
+    "Hoh River"
+   ],
+   "units": [
+    "water:hoh-river"
+   ]
+  },
+  {
+   "id": "hoh-river-sea-run-cutthroat",
+   "species": "cutthroat",
+   "name": "Sea-run cutthroat",
+   "where": [
+    "Hoh River (Olympic Peninsula)"
+   ],
+   "units": [
+    "water:hoh-river"
+   ],
+   "months": [
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 3
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Coastal sea-run cutthroat enter Olympic Peninsula coastal rivers including the Hoh from mid-summer through fall. Check WDFW for coastal river rules.",
+   "sources": [
+    {
+     "title": "WDFW: Coastal cutthroat trout (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-clarkii-clarkii",
      "kind": "agency",
      "as_of": "2026-12-23"
     }

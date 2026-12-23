@@ -30,9 +30,11 @@
     { id: "steelhead", name: "Steelhead", also: "sea-run rainbow", color: "#8FB4FF" },
     { id: "kokanee", name: "Kokanee", also: "landlocked sockeye", color: "#FF8A4C" },
     { id: "trout", name: "Trout", also: "rainbow · cutthroat", color: "#5ED6C0" },
+    { id: "cutthroat", name: "Cutthroat", also: "sea-run · coastal cutthroat", color: "#4CC9B0" },
     { id: "lake-trout", name: "Lake trout", also: "mackinaw", color: "#C7B27A" },
     { id: "walleye", name: "Walleye", also: "", color: "#D9E35A" },
     { id: "bass", name: "Bass", also: "smallmouth · largemouth", color: "#4FA36B" },
+    { id: "catfish", name: "Catfish", also: "channel catfish · bullhead", color: "#B89B72" },
     { id: "tiger-muskie", name: "Tiger muskie", also: "", color: "#C58CFF" },
     { id: "perch", name: "Perch", also: "yellow perch", color: "#FFD23F" },
     { id: "sturgeon", name: "Sturgeon", also: "white sturgeon", color: "#9AA7B4" }

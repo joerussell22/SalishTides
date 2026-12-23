@@ -1,0 +1,122 @@
+{
+ "id": "washougal-river",
+ "name": "Washougal River",
+ "type": "river",
+ "region": "Southwest Washington / Clark County",
+ "enters": "Lower Columbia River",
+ "lat": null,
+ "lon": null,
+ "species": [
+  "steelhead"
+ ],
+ "runs": [
+  {
+   "id": "washougal-river-steelhead-summer",
+   "species": "steelhead",
+   "name": "Summer steelhead",
+   "where": [
+    "Washougal River (Clark / Skamania County)"
+   ],
+   "units": [
+    "water:washougal-river"
+   ],
+   "months": [
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW manages a prominent Skamania-stock hatchery summer steelhead return to the Washougal River (tracked in WDFW hatchery escapement reports), entering from late spring and peaking June-July with fish holding into fall. Check WDFW for current river rules.",
+   "sources": [
+    {
+     "title": "WDFW: Steelhead fishery management",
+     "url": "https://wdfw.wa.gov/fishing/management/steelhead",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Hatchery escapement reports",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  },
+  {
+   "id": "washougal-river-steelhead-winter",
+   "species": "steelhead",
+   "name": "Winter steelhead",
+   "where": [
+    "Washougal River (Clark / Skamania County)"
+   ],
+   "units": [
+    "water:washougal-river"
+   ],
+   "months": [
+    {
+     "m": 1,
+     "s": 3
+    },
+    {
+     "m": 2,
+     "s": 3
+    },
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW tracks winter steelhead returns to the Washougal River via hatchery escapement reports; fish enter late fall and peak in January-February. Check WDFW for wild-release and closure rules.",
+   "sources": [
+    {
+     "title": "WDFW: Steelhead fishery management",
+     "url": "https://wdfw.wa.gov/fishing/management/steelhead",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Hatchery escapement reports",
+     "url": "https://wdfw.wa.gov/fishing/management/hatcheries/escapement",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "A run being present doesn't mean fishing is open. River rules and gear restrictions change often: check WDFW.",
+ "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+}

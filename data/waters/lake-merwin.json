@@ -8,7 +8,8 @@
  "lon": null,
  "species": [
   "kokanee",
-  "trout"
+  "trout",
+  "tiger-muskie"
  ],
  "runs": [
   {
@@ -72,6 +73,12 @@
      "kind": "guide",
      "as_of": "2026-12-23"
     }
+   ],
+   "where": [
+    "Lake Merwin"
+   ],
+   "units": [
+    "water:lake-merwin"
    ]
   },
   {
@@ -118,6 +125,71 @@
     {
      "title": "WDFW: Lake Merwin (lake page)",
      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-merwin",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "where": [
+    "Lake Merwin"
+   ],
+   "units": [
+    "water:lake-merwin"
+   ]
+  },
+  {
+   "id": "lake-merwin-tiger-muskie",
+   "species": "tiger-muskie",
+   "name": "Tiger muskie",
+   "where": [
+    "Lake Merwin (Cowlitz / Clark County)"
+   ],
+   "units": [
+    "water:lake-merwin"
+   ],
+   "months": [
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 3
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW notes tiger muskie have been planted in Merwin Reservoir since 1995 and remain a popular trophy fishery (3,889 fish stocked in data.wa.gov 6fex-3r7d). Check WDFW for current rules and size minimums.",
+   "sources": [
+    {
+     "title": "WDFW: Lake Merwin (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-merwin",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Tiger muskie (species page)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/esox-masquinongy-x-esox-lucius",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
      "kind": "agency",
      "as_of": "2026-12-23"
     }

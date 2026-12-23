@@ -38,8 +38,8 @@ CACHE = os.path.join(ROOT, "data", "waters_coords.json")
 OUT = os.path.join(ROOT, "site", "data", "waters.json")
 UA = "SalishTides/0.1 (github.com/joerussell22/SalishTides)"
 
-SPECIES = {"chinook", "coho", "pink", "chum", "sockeye", "steelhead", "kokanee", "trout",
-           "lake-trout", "sturgeon", "walleye", "bass", "tiger-muskie", "perch"}
+SPECIES = {"chinook", "coho", "pink", "chum", "sockeye", "steelhead", "kokanee", "trout", "cutthroat",
+           "lake-trout", "sturgeon", "walleye", "bass", "catfish", "tiger-muskie", "perch"}
 KINDS = {"agency", "guide", "magazine", "forum"}
 NOTE = "A run being present doesn't mean fishing is open. River rules change often: check WDFW."
 RULES = "https://wdfw.wa.gov/fishing/regulations"
@@ -109,14 +109,24 @@ def clean_run(wid, r, i):
     if not srcs:
         return None, f"{label}: needs at least one source with an https URL"
     months.sort(key=lambda m: m["m"])
-    return {
+    raw_where = r.get("where")
+    where = [str(x).strip() for x in raw_where if isinstance(x, str) and x.strip()] if isinstance(raw_where, list) else []
+    raw_units = r.get("units")
+    units = [str(x).strip() for x in raw_units if isinstance(x, str) and x.strip().startswith("water:")] if isinstance(raw_units, list) else []
+    if not units:
+        units = [f"water:{wid}"]
+    out_run = {
         "id": rid.strip(), "species": r["species"], "name": str(r.get("name") or r["species"]).strip(),
+        "units": units,
         "months": months, "odd_years_only": r.get("odd_years_only") is True,
         "text": str(r.get("text") or "").strip(),
         "sources": [{"title": str(s.get("title") or s["url"]).strip(), "url": s["url"],
                      "kind": s.get("kind") if s.get("kind") in KINDS else "guide",
                      "as_of": s.get("as_of")} for s in srcs],
-    }, None
+    }
+    if where:
+        out_run["where"] = where
+    return out_run, None
 
 
 def load_waters():
@@ -164,7 +174,7 @@ def load_waters():
         note = w.get("note") if isinstance(w.get("note"), str) and "WDFW" in w.get("note", "") else NOTE
         lat, lon = w.get("lat"), w.get("lon")
         out.append({
-            "id": wid, "name": w["name"].strip(), "type": w["type"], "region": (w.get("region") or "Other").strip(),
+            "id": wid, "unit": f"water:{wid}", "name": w["name"].strip(), "type": w["type"], "region": (w.get("region") or "Other").strip(),
             "enters": w.get("enters"), "county_hint": county_hint(w),
             "lat": lat if in_wa(lat, lon) else None, "lon": lon if in_wa(lat, lon) else None,
             "coords": ({"source": "data/waters/" + base, "url": w.get("coords_url") if https(w.get("coords_url")) else None}
