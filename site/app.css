@@ -73,12 +73,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:16px/
 .pop ul{margin:4px 0 6px;padding-left:18px}
 .pop .src{color:var(--muted);font-size:12px}
 .pop a{color:var(--teal)}
-.maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right{bottom:150px}
-@media (min-width:900px){.sheet{left:16px;right:auto;bottom:16px;border-radius:18px;border:1px solid var(--line);width:380px}.maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right{bottom:0}}
 
 /* spot card: glass sheet with a zoomed chart hero */
 .card{position:fixed;left:0;right:0;bottom:0;z-index:6;max-width:560px;margin:0 auto;max-height:82vh;overflow:auto;border-radius:var(--r2) var(--r2) 0 0;
-  background:rgba(20,27,35,.82);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+  background:rgba(20,27,35,.94);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
   border:1px solid rgba(255,255,255,.08);box-shadow:0 -12px 40px rgba(0,0,0,.45);transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
 .card.open{transform:none}
 .hero{position:relative;height:184px;border-radius:var(--r2) var(--r2) 0 0;overflow:hidden;background:#0B1520}
@@ -663,3 +661,108 @@ body.rc-on{overflow:hidden}
 @media (max-width:380px){.rg-segb{font-size:13px}.rg-n{display:none}}
 @media (prefers-reduced-motion:reduce){.rg,.rg-in,.rg-detail,.rg-loading,.rg-zin,.rg-track{animation:none;transition:none;scroll-behavior:auto}}
 .rc-picknote{margin:-4px 2px 12px;font-size:13px;color:var(--muted)}
+
+/* ==== design audit R4 (GEMINI-IDE-9): 44 px targets, 12 px text, one glass, radius 12/16 ====
+   "html body" lifts these over discover.css and the styles today.js / species.js inject. */
+/* bottom sheet peek: a slim grip + ONE row (activity pills); everything else is one swipe up */
+html body .grip{height:44px}
+html body .grip::before{top:10px}
+html body .spm .sp-tabs{padding:0 16px 4px}
+html body .spm .sp-tab{height:44px;font-size:14px}
+html body .spm .sp-tab::after{content:none}
+/* day strip: a 7-wide grid that never clips (14 days = 2 rows), hour slider with a 44 px hit area */
+html body .tm-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;overflow:visible;margin:8px 0 0;padding:0}
+html body .tm-day{width:auto;min-width:44px;height:48px;font-size:12px}
+html body .tm-hour input{height:44px}
+html body .tm-hour input::-webkit-slider-thumb{width:26px;height:26px;margin-top:-9px}
+html body .tm-pill button,html body .tm-cardbar button{min-height:44px;font-size:13px}
+html body .hot-cond{min-height:44px;align-items:center;font-size:13px}
+html body .hot-card .k{font-size:12px}
+html body .hot-src,html body .approx,html body .pill,html body .panel .group,html body .ds-h,html body .dw-n{font-size:12px}
+@media (min-width:900px){
+  html body .hot-cards{flex-direction:column;overflow:visible;margin:0;padding:2px 0 4px;scroll-snap-type:none}
+  html body .hot-card{flex:none;min-height:0}
+}
+/* Layers rows, close buttons, chips, links */
+html body .panel label,html body .w-group label{min-height:44px}
+html body .dl-about,html body .ds-chip,html body .rc-chip,html body .rc-seg button,html body .wp-depth button,html body .sp-riglink,
+html body .st-seg button,html body .cr-seg button,html body .cr-sp button,html body .cr-more,html body .rg-fish,html body .rg-segb,
+html body .rg-clear,html body .ws-map,html body .rc-wbtn,html body .de button,html body .st-sel select,html body .cr-sel select{min-height:44px}
+html body .wl-chips .rc-chip,html body .wc-in .rc-chip,html body .rg-fish.sm{min-height:44px}
+html body .x,html body .wxp-x,html body .ds-clear{width:44px;height:44px;line-height:44px}
+html body .ds-clear{line-height:1}
+html body .rg-zc button,html body .rg-dots button{width:44px;height:44px}
+html body .rc-bar::before{content:"";position:absolute;left:0;right:0;top:-14px;height:44px}
+html body .rg sup{font-size:12px}
+html body .rg sup a{display:inline-block;padding:16px 15px;margin:-16px -11px}
+html body .rs-src a,html body .card .src a,html body .wxsrc a,html body .rc-warn a,html body .ws-fine a,html body .st-fine a,html body .cr-fine a{display:inline-block;padding:14px 0;margin:-14px 0}
+/* text >= 12 px */
+html body .chart text{font-size:12px}
+html body .chart .axis{font-size:12px;letter-spacing:.04em}
+html body .rc-today span,html body .rc-odd,html body .rc-months,html body .rc-sp span,html body .rc-eyebrow,html body .rc-chip b,html body .rc-dot,
+html body .rs-strip span,html body .rs-k,html body .rs-src span,html body .wr .rs-sp,html body .wxp-head small,html body .wxfacts small,html body .wxmarine small,
+html body .wxlegend,html body .st-ago,html body .cr-rate small,html body .rg-n,html body .rg-k,html body .rg-lv,html body .rg-for i,html body .rg-zv,
+html body .rg-sec>h4,html body .rg-forrow>span,html body .rg-parts::before,html body .rg-src .n,html body .sp-riglink small,html body .rc-wbtn span,
+html body .wl-chips .rc-chip,html body .wl-chips .rc-none,html body .wc-in .rc-name,html body .rc-name,html body .st-count,html body .w-count{font-size:12px}
+html body .rc-dot{min-width:18px;height:18px;line-height:18px}
+html body .wxchart .wk{font-size:11.5px}
+html body .maplibregl-ctrl-scale{font-size:12px;color:var(--text);background:rgba(17,23,30,.72);border-color:rgba(255,255,255,.55)}
+/* MapLibre controls: the one dark glass, 44 x 44 */
+html body .maplibregl-ctrl-group{background:var(--glass);border:1px solid var(--glass-line);border-radius:var(--r1);box-shadow:var(--lift);backdrop-filter:var(--glass-fx);-webkit-backdrop-filter:var(--glass-fx);overflow:hidden}
+html body .maplibregl-ctrl-group button{width:44px;height:44px;background-color:transparent}
+html body .maplibregl-ctrl-group button+button{border-top:1px solid rgba(255,255,255,.1)}
+html body .maplibregl-ctrl-group button:not(:disabled):hover{background-color:rgba(255,255,255,.08)}
+html body .maplibregl-ctrl button .maplibregl-ctrl-icon{filter:invert(1) brightness(.92)}
+html body .maplibregl-ctrl-attrib.maplibregl-compact{min-height:44px;padding:0 44px 0 0;border-radius:22px;background:var(--glass);border:1px solid var(--glass-line);color:var(--muted);display:flex;align-items:center}
+html body .maplibregl-ctrl-attrib.maplibregl-compact-show{padding:6px 48px 6px 12px}
+html body .maplibregl-ctrl-attrib-button{width:44px;height:44px;border-radius:22px;background-color:transparent;background-position:center;background-repeat:no-repeat;background-size:22px;filter:invert(1) brightness(.9)}
+html body .maplibregl-ctrl-attrib a{color:var(--teal)}
+/* weather strip: the advisory lives here only; on phones it gets a short label instead of a bare dot */
+@media (max-width:599px){html body .wxstrip.alert .wx-advt{display:inline;max-width:96px}html body .wxstrip.alert .wx-r,html body .wxstrip.alert .wx-r+.wx-sep{display:none}}
+/* spot card: weather box never empty */
+html body .wxskel{display:grid;place-items:center;height:96px;padding:0 16px;color:var(--muted);font-size:13px;text-align:center}
+/* current chart: axis legend + long slack */
+.chart .axis .af{fill:#7FBDE9}.chart .axis .ae{fill:#E8BE78}
+.chart .tick{fill:#AEB9C5}
+.chart .slackwin.long{fill:rgba(95,179,163,.26);stroke:rgba(159,211,199,.8)}
+.chart .longlab{fill:#9FD3C7}
+.slackbox.long{background:rgba(95,179,163,.18)}
+/* chop state + tide swings (inside the spot card / sheet only) */
+.chop{margin:4px 0 10px;padding:10px 12px;border-radius:var(--r1);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.chop.opp{background:rgba(224,168,79,.12);border-color:rgba(224,168,79,.45)}
+.chop-h,.sw-h{margin:0 0 4px;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chop-v{margin:0;font-size:14px}
+.chop-v b{display:block;font-size:15px}
+.chop-v small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+.chop-v a{color:var(--teal)}
+.swings{margin:4px 0 10px}
+.swings ul{list-style:none;margin:0;padding:0}
+.swings li{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px;border-top:1px solid rgba(255,255,255,.06);font-size:13px;font-variant-numeric:tabular-nums}
+.swings li span{color:var(--muted)}
+.sw-tag{flex:none;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.06);font-size:12px}
+.sw-tag.small{background:rgba(95,179,163,.2);color:#9FD3C7}.sw-tag.big{background:rgba(224,168,79,.18);color:#F2C27F}
+.swings p{margin:6px 0 0;font-size:13px}
+.swings .sw-src{font-size:12px;color:var(--muted)}.swings .sw-src a{color:var(--teal);display:inline-block;padding:14px 0;margin:-14px 0}
+.boatrow{display:flex;align-items:center;gap:var(--s2);margin:10px 0 4px}
+.boat-gpx{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--teal);background:rgba(95,179,163,.16);color:#CFEDE6;font:650 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.boat-ok{font-size:13px;color:#9FD3C7}
+/* clusters: small monochrome count, 44 px hit area from .mk::before */
+html body .mk::before{inset:auto;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px}
+html body .wxstrip::before{inset:-7px 0}
+html body .bd-rulesbtn{min-height:44px}
+html body .spm .sp-tab{min-width:44px;justify-content:center}
+html body .sp sup{font-size:12px}
+html body .sp sup a{display:inline-block;padding:16px 15px;margin:-16px -11px}
+html body .sp-src a{display:inline-block;padding:14px 0;margin:-14px 0}
+html body .sp-rules a{min-height:44px}
+html body .sp-sec>h5,html body .sp-fold>summary h5,html body .sp-fold>summary span,html body .sp-src .n,html body .sp-badge{font-size:12px}
+html body .sp-depth text{font-size:12px}
+html body .dw-pv svg text{font-size:13px}
+html body .rc-months button{padding:0;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+html body .rc-name{min-height:44px}
+html body .rc-seg button{min-width:44px;justify-content:center}
+html body .rc-bar::before{left:50%;width:max(100%,44px);transform:translateX(-50%)}
+html body .mk.cl{color:#fff;font:700 13px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+html body button[data-f="all"]{min-width:44px;justify-content:center}
+html body .cr-sp button{min-width:44px}
+html body .card .src a{padding:14px 4px;margin:-14px -4px}

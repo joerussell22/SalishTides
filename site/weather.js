@@ -46,7 +46,23 @@
   }
   function ll(lat, lon) { return (+lat).toFixed(4) + "," + (+lon).toFixed(4); }
 
-  function points(lat, lon) { return getJSON(API + "/points/" + ll(lat, lon)).then(function (d) { return d.properties; }); }
+  // NWS covers U.S. points only. Canadian waters = the Canadian side of the
+  // NOAA maritime boundary B0098 (same line as data/border.geojson), closed far
+  // to the north/west. Points there skip api.weather.gov (it 404s) and say so.
+  var CA = [[-123.090698,49.002058],[-123.32224,49.002072],[-123.008486,48.831219],[-123.008486,48.767099],[-123.267878,48.693994],[-123.21893,48.548709],[-123.159874,48.453509],[-123.115138,48.422831],[-123.248437,48.284016],[-123.541217,48.224554],[-123.679065,48.239997],[-124.012057,48.296671],[-124.727245,48.493445],[-126.5,48.3],[-126.5,51],[-122,51],[-122,49.002086],[-122.755305,49.002086]];
+  function inCanada(lat, lon) {
+    var inside = false;
+    for (var i = 0, j = CA.length - 1; i < CA.length; j = i++) {
+      var xi = CA[i][0], yi = CA[i][1], xj = CA[j][0], yj = CA[j][1];
+      if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+  var EC = '<a href="https://weather.gc.ca/marine/" target="_blank" rel="noopener">Environment Canada marine forecasts</a>';
+  function points(lat, lon) {
+    if (inCanada(+lat, +lon)) { var e = new Error("canada"); e.canada = true; return Promise.reject(e); }
+    return getJSON(API + "/points/" + ll(lat, lon)).then(function (d) { return d.properties; });
+  }
 
   // Marine zone (PZZxxx) for a spot. Points on the water name it directly; for
   // a point on land (a launch, a pier) look a few km out in four directions.
@@ -346,7 +362,15 @@
     return esc(s).replace(/(\b[NSEW]{1,3} wind \d+(?: to \d+)? kt|[Gg]usts (?:up )?to \d+ kt|[Ww]aves (?:around )?[\d to]+ ft(?: or less)?|\b\w+ (?:wind )?\d+ to \d+ kt)/g, "<b>$1</b>");
   }
 
-  function unavailable() {
+  function unavailable(canada) {
+    if (canada) {
+      strip.innerHTML = '<span class="wx-off">Canadian waters · no NWS forecast</span>' + CHEV;
+      strip.classList.remove("alert");
+      panel.innerHTML = '<div class="wxp-head"><div><small>Weather</small><h2>Canadian waters</h2></div><button class="wxp-x" type="button" aria-label="Close forecast">×</button></div>' +
+        '<p class="wxnote">The map is centred on Canadian waters. NWS forecasts cover U.S. waters only; check ' + EC + ' or VHF weather radio before you go.</p>';
+      panel.querySelector(".wxp-x").addEventListener("click", function () { toggle(false); });
+      return;
+    }
     strip.innerHTML = '<span class="wx-off">Forecast unavailable</span>' + CHEV;
     strip.classList.remove("alert");
     panel.innerHTML = '<div class="wxp-head"><div><small>Weather</small><h2>Forecast unavailable</h2></div><button class="wxp-x" type="button" aria-label="Close forecast">×</button></div>' +
@@ -367,7 +391,7 @@
       if (my !== seq) return;
       current = { t: Date.now(), d: d };
       renderStrip(d);
-    }).catch(function () { if (my === seq) { current = null; lastKey = ""; unavailable(); } })
+    }).catch(function (err) { if (my === seq) { current = null; lastKey = ""; unavailable(err && err.canada); } })
       .then(function () { if (my === seq) strip.classList.remove("busy"); });
   }
 
@@ -434,9 +458,12 @@
   function cardSection(lat, lon) {
     var sec = document.createElement("section");
     sec.className = "wxcard";
-    sec.innerHTML = '<h4 class="wxh">' + (isLive() ? "Next 24 hours" : "Next 24 hours from " + esc(pt(VIEW(), { weekday: "short" }))) + ' <span>weather</span></h4><div class="wxbody"><div class="wxskel"></div></div>';
-    var body = sec.querySelector(".wxbody");
+    sec.innerHTML = '<h4 class="wxh">' + (isLive() ? "Next 24 hours" : "Next 24 hours from " + esc(pt(VIEW(), { weekday: "short" }))) + ' <span>weather</span></h4><div class="wxbody"><div class="wxskel" role="status"><span>Loading the NWS hourly forecast…</span></div></div>';
+    var body = sec.querySelector(".wxbody"), done = false;
+    // Low signal: never leave an empty box. After 3 s say so (the fetch keeps going).
+    setTimeout(function () { var k = !done && body.querySelector(".wxskel span"); if (k) k.textContent = "Still loading the NWS forecast (weak signal?). Check VHF weather before you go."; }, 3000);
     loadHourly(lat, lon).then(function (d) {
+      done = true;
       var c = hourlyChart(d, VIEW());
       if (!c && !isLive()) { sec.remove(); return; } // past the NWS forecast: show nothing invented
       if (!c) throw new Error("no hourly");
@@ -452,7 +479,9 @@
       body.innerHTML = alertsHTML(al) + facts + c.svg + legend + marineHTML(d) +
         '<p class="src">NWS ' + esc(d.props.gridId) + " gridded forecast" + (d.grid.updateTime ? ", updated " + esc(pt(d.grid.updateTime, { weekday: "short" })) : "") +
         ". Wind and gusts converted from km/h to knots; labels read wind/gusts. Forecasts, not observations.</p>";
-    }).catch(function () {
+    }).catch(function (err) {
+      done = true;
+      if (err && err.canada) { body.innerHTML = '<p class="wxnote">This spot is in Canadian waters. NWS forecasts cover U.S. waters only; check ' + EC + ' before you go.</p>'; return; }
       body.innerHTML = '<p class="wxnote">Forecast unavailable. Check <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener">weather.gov/sew</a> or VHF weather radio before you go.</p>';
     });
     return sec;
@@ -492,5 +521,7 @@
     var card = document.getElementById("card"), body = card && card.querySelector(".wxcard h4.wxh");
     if (body) body.innerHTML = (isLive() ? "Next 24 hours" : "Next 24 hours from " + esc(pt(VIEW(), { weekday: "short" }))) + " <span>weather</span>";
   });
-  window.SalishWeather = { day: function () { return lastDay; }, refresh: function () { current = null; lastKey = ""; if (window.SalishMap) update(window.SalishMap); } };
+  // hours(lat, lon): the NWS gridded hourly wind for a spot (app.js chop state).
+  function hoursAt(lat, lon) { return loadHourly(lat, lon).then(function (d) { return { hours: gridHours(d.grid), office: d.props && d.props.gridId, updated: d.grid && d.grid.updateTime }; }); }
+  window.SalishWeather = { hours: hoursAt, day: function () { return lastDay; }, refresh: function () { current = null; lastKey = ""; if (window.SalishMap) update(window.SalishMap); } };
 })();

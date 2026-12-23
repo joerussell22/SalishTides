@@ -388,7 +388,7 @@
     h += "<span>" + MOON_I + esc(m.name) + (m.big ? " · bigger swings" : "") + "</span>";
     if (w) {
       if (w.wlo != null) h += "<span>" + WIND_I + esc(w.wdir || "") + " " + esc(w.wlo === w.whi ? w.wlo : w.wlo + "–" + w.whi) + " kt</span>";
-      if (w.alerts && w.alerts.length) h += '<span class="adv ' + (w.alerts[0].level === "red" ? "red" : "") + '">' + esc(w.alerts[0].event) + "</span>";
+      // Advisories live in one place only: the weather strip at the top (design audit R4).
     }
     condEl.innerHTML = h;
     condEl.setAttribute("aria-label", "Daylight " + clock(s.rise) + " to " + clock(s.set) + ", " + m.name + (w && w.alerts && w.alerts.length ? ", " + w.alerts[0].event : "") + ". Show forecast.");

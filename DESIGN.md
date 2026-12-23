@@ -33,6 +33,7 @@ Joe, Dec 23 2026: keep the live map sleek, calm and "Ferrari-clean". Never turn 
 ## Map surface rules (non-negotiable) — from "DW-TIDES-01 — Core Design Rule (Map Clean + Discovery Hooks)", Dec 23 2026 3:37 AM
 Source doc: https://docs.google.com/document/d/1R-u600fMjht2LunW53fB10lw429reB5mclIlAxc01C4/edit
 - Dark, quiet basemap. Markers are small, monochrome and clustered. No permanent labels, badges or floating cards on the water.
+  - Joe, Dec 23 2026: depth yes, nav chart no (by default). Default = OpenFreeMap "dark" (keyless) with road/suburb labels hidden + a calm BlueTopo depth layer (subtle blue shading by 30 ft band, faint 30 ft contours; nothing drawn outside BlueTopo coverage). The NOAA nautical chart (soundings, lanes, buoys, magenta) is an opt-in Layers toggle, off at first load; when on it is drawn dark (lightness inverted, hues kept, ECDIS "standard" category with traffic lanes left out) and faint when zoomed out so ENC cell edges don't show as a seam. The species glow stays its own opt-in toggle.
 - Default state shows almost nothing: near-me cluster + activity filter pills. That's it.
 - No widgets, no dual-curve, no slack countdown, no chop indicator live on the map itself. (Supersedes "small quiet badge" above: no badges on the water.)
 
