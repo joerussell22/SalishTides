@@ -48,7 +48,7 @@
   <div class="sheet-head"><button type="button" class="grip" id="sheetGrip" aria-controls="sheet" aria-expanded="false" aria-label="Show more"></button></div>
   <h2>Right now</h2>
   <div class="rows">
-    <div class="row"><span class="k">Tide · Seattle</span><span id="tideNow" class="v">Loading…</span></div>
+    <div class="row"><span class="k" id="tideLabel">Tide · Seattle</span><span id="tideNow" class="v">Loading…</span></div>
     <div id="tideChart" class="tidechart"></div>
     <div class="row"><span class="k">Next slack</span><span id="slackNow" class="v">Tap an arrow on the water</span></div>
     <div class="row"><span class="k">Moon</span><span id="moonNow" class="v">…</span></div>
@@ -74,6 +74,7 @@
 <script src="./border.js"></script>
 <script src="./hotspots.js"></script>
 <script src="./conditions.js"></script>
+<script src="./coast.js"></script>
 <script src="./overlays.js"></script>
 <script src="./affiliate.js"></script>
 </body>

@@ -17,5 +17,6 @@ shots/
 site/data/rivers.json
 site/data/counts.json
 site/data/water_temp.json
+site/data/coast.json
 site/data/shellfish.json
 site/data/shellfish_zones.geojson

@@ -4,3 +4,6 @@ station_id,name,lat,lon,source_url,as_of
 9446484,Tacoma,47.2667,-122.4133,https://tidesandcurrents.noaa.gov/stationhome.html?id=9446484,2026-12-23
 9447659,Everett,47.98,-122.223,https://tidesandcurrents.noaa.gov/stationhome.html?id=9447659,2026-12-23
 9443090,Neah Bay,48.370724,-124.601585,https://tidesandcurrents.noaa.gov/stationhome.html?id=9443090,2026-12-23
+9441102,Westport,46.90431,-124.10508,https://tidesandcurrents.noaa.gov/stationhome.html?id=9441102,2026-12-23
+9442396,La Push (Quillayute River),47.912838,-124.63574,https://tidesandcurrents.noaa.gov/stationhome.html?id=9442396,2026-12-23
+9439040,Astoria (Columbia River Mouth),46.207306,-123.7683,https://tidesandcurrents.noaa.gov/stationhome.html?id=9439040,2026-12-23

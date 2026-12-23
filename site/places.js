@@ -11,7 +11,12 @@
     pier: { label: "Piers", chip: "PIER", color: "#B98CF0", noun: "Fishing pier", on: false },
     beach: { label: "Beaches", chip: "BEACH", color: "#F2D16B", noun: "Public beach", on: false }
   };
-  var AREA = { "9": "Admiralty Inlet", "10": "Seattle–Bremerton", "11": "Tacoma–Vashon", "12": "Hood Canal", "13": "South Puget Sound" };
+  var AREA = {
+    "1": "Ilwaco", "2": "Westport–Ocean Shores", "2-1": "Willapa Bay", "2-2": "Grays Harbor",
+    "3": "La Push", "4": "Neah Bay", "5": "Sekiu–Pillar Point", "6": "East Juan de Fuca",
+    "7": "San Juan Islands", "8-1": "Deception Pass–Skagit", "8-2": "Ports Susan & Gardner",
+    "9": "Admiralty Inlet", "10": "Seattle–Bremerton", "11": "Tacoma–Vashon", "12": "Hood Canal", "13": "South Puget Sound"
+  };
   var ECY_PAGE = "https://apps.ecology.wa.gov/coastalatlas/tools/PublicAccess.aspx";
   var WDFW_PAGE = "https://wdfw.wa.gov/places-to-go/water-access-sites";
 
@@ -154,37 +159,38 @@
     return (DETAILS[name] || []).filter(function (d) { return metres(lat, lon, d.lat, d.lon) <= 100; })[0] || null;
   }
 
-  // Seattle (9447130) predicted tide at a moment: NOAA's 30-min series when it covers t,
-  // else a half-cosine between NOAA's high/low events (same approach as app.js).
-  function seattleTide(t) {
-    var st = window.SalishPredictions && window.SalishPredictions.tides && window.SalishPredictions.tides["9447130"];
+  // Predicted tide at a moment: uses the launch's designated/nearest NOAA tide station
+  // (e.g. Westport 9441102 on the coast, Seattle 9447130 in central Sound).
+  function tideAt(t, stationId) {
+    var ts = window.SalishPredictions && window.SalishPredictions.tides;
+    var st = ts && (ts[stationId || "9447130"] || ts["9447130"]);
     if (!st || st.status !== "ok") return null;
     var s = st.series_ft || [], i, a, b;
     for (i = 1; i < s.length; i++) {
       a = Date.parse(s[i - 1][0]); b = Date.parse(s[i][0]);
-      if (t >= a && t <= b) return s[i - 1][1] + (s[i][1] - s[i - 1][1]) * (t - a) / (b - a);
+      if (t >= a && t <= b) return { h: s[i - 1][1] + (s[i][1] - s[i - 1][1]) * (t - a) / (b - a), name: st.name || "Seattle" };
     }
     var ev = st.events || [];
     for (i = 1; i < ev.length; i++) {
       a = Date.parse(ev[i - 1].time_utc); b = Date.parse(ev[i].time_utc);
       if (t >= a && t <= b) {
         var f = (1 - Math.cos(Math.PI * (t - a) / (b - a))) / 2;
-        return ev[i - 1].height_ft_mllw + (ev[i].height_ft_mllw - ev[i - 1].height_ft_mllw) * f;
+        return { h: ev[i - 1].height_ft_mllw + (ev[i].height_ft_mllw - ev[i - 1].height_ft_mllw) * f, name: st.name || "Seattle" };
       }
     }
     return null;
   }
   function ft(v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1) + " ft"; }
-  function tideNowHTML(limit) {
-    var T = window.SalishTime, t = T ? T.now() : Date.now(), h = seattleTide(t);
-    if (h == null) return "";
+  function tideNowHTML(limit, stationId) {
+    var T = window.SalishTime, t = T ? T.now() : Date.now(), r = tideAt(t, stationId);
+    if (!r) return "";
     var live = !T || T.live();
-    return (live ? "Tide now " : "Tide at viewed time ") + "<b>" + ft(h) + "</b> — " + (h >= limit ? "above" : "below") +
-      " the launch limit (Seattle prediction; local tides differ)";
+    return (live ? "Tide now " : "Tide at viewed time ") + "<b>" + ft(r.h) + "</b> — " + (r.h >= limit ? "above" : "below") +
+      " the launch limit (" + esc(r.name) + " prediction; local tides differ)";
   }
   function refreshTide() {
     document.querySelectorAll(".ld-tide[data-limit] .now").forEach(function (el) {
-      var html = tideNowHTML(+el.parentNode.getAttribute("data-limit"));
+      var html = tideNowHTML(+el.parentNode.getAttribute("data-limit"), el.parentNode.getAttribute("data-tide-station"));
       el.innerHTML = html; el.hidden = !html;
     });
   }
@@ -222,8 +228,8 @@
     else h += '<p class="ld-age">Check WDFW and WA DOH before you leave.</p>';
     if (d.hand_carry_only) h += '<div class="ld-chips"><span class="ld-chip">Hand-carry only</span></div>';
     if (d.low_tide) {
-      var lim = typeof d.low_tide_limit_ft === "number" ? d.low_tide_limit_ft : null, now = lim != null ? tideNowHTML(lim) : "";
-      h += '<div class="ld-tide"' + (lim != null ? ' data-limit="' + lim + '"' : "") + "><b>Low tide:</b> " + esc(d.low_tide) +
+      var lim = typeof d.low_tide_limit_ft === "number" ? d.low_tide_limit_ft : null, now = lim != null ? tideNowHTML(lim, d.tide_station) : "";
+      h += '<div class="ld-tide"' + (lim != null ? ' data-limit="' + lim + '"' : "") + (d.tide_station ? ' data-tide-station="' + esc(d.tide_station) + '"' : "") + "><b>Low tide:</b> " + esc(d.low_tide) +
         (lim != null ? '<span class="now"' + (now ? "" : " hidden") + ">" + now + "</span>" : "") + "</div>";
     }
     function eco(v) { return v ? v + " (Ecology inventory)" : ""; } // fallback to the older Coastal Atlas yes/no
@@ -246,7 +252,15 @@
         return "<li>" + link(s.url, s.title) + (s.as_of ? ", read " + esc(s.as_of) : "") + "</li>";
       }).join("") + "</ul></details>";
     }
-    return hero(lat, lng, "launch", p.name) + '<div class="body"><div class="big">' + esc(big) + "</div>" + (sub ? '<div class="sub">' + esc(sub) + "</div>" : "") + h +
+    var metaAttrs = [
+      d.coast_bar ? ' data-coast-bar="' + esc(d.coast_bar) + '"' : "",
+      d.wave_buoy ? ' data-wave-buoy="' + esc(d.wave_buoy) + '"' : "",
+      d.tide_station ? ' data-tide-station="' + esc(d.tide_station) + '"' : "",
+      d.current_station ? ' data-current-station="' + esc(d.current_station) + '"' : "",
+      d.ocean_marine_area ? ' data-ocean-area="' + esc(d.ocean_marine_area) + '"' : "",
+      d.unit_id ? ' data-unit-id="' + esc(d.unit_id) + '"' : ""
+    ].join("");
+    return hero(lat, lng, "launch", p.name) + '<div class="body"' + metaAttrs + '><div class="big">' + esc(big) + "</div>" + (sub ? '<div class="sub">' + esc(sub) + "</div>" : "") + h +
       '<p class="src">Researched from the sources listed; check posted rules and conditions on site. Picture above: USGS imagery.</p></div>';
   }
 

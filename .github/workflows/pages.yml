@@ -58,6 +58,8 @@ jobs:
         run: python3 scripts/fetch_counts.py
       - name: Refresh sea water temperature (NOAA NDBC + CO-OPS; fail-closed)
         run: python3 scripts/fetch_water_temp.py
+      - name: Refresh ocean coast bar safety & wave buoys (NWS + USCG + NDBC; fail-closed)
+        run: python3 scripts/fetch_coast.py
       - name: Refresh DOH shellfish biotoxin closures (fail-closed)
         run: python3 scripts/fetch_shellfish.py
       - uses: actions/configure-pages@v5

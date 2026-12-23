@@ -1,0 +1,212 @@
+[
+ {
+  "name": "Westport Marina Boat Launch",
+  "lat": 46.904000,
+  "lon": -124.105968,
+  "marine_area": "2-2",
+  "ocean_marine_area": "2",
+  "unit_id": "ma:2-2",
+  "coast_bar": "grays-harbor",
+  "wave_buoy": "46211",
+  "tide_station": "9441102",
+  "current_station": "PCT1291",
+  "operator": "Port of Grays Harbor",
+  "address": "Foot of E. Wilson Ave., Westhaven Cove, Westport, WA 98595 (Marina Office: 326 Lamb St., Westport, WA 98595)",
+  "official_url": "https://www.portofgraysharbor.com/westport-marina",
+  "lanes": null,
+  "surface": "Motorized and hand-carried boat ramp (WA Coastal Atlas)",
+  "boarding_float": null,
+  "fee": "Daily launch/parking: $12 single/double axle, $15 triple/quad axle; annual launch pass $120 single/double axle, $150 triple/quad axle; unhitched trailer $3/day or $40/month (Port of Grays Harbor)",
+  "payment": "Self-pay kiosk or Westport Marina Office (Port of Grays Harbor)",
+  "parking": "Paved trailer/vehicle parking (WA Coastal Atlas; Port of Grays Harbor)",
+  "hours": "Call Westport Marina Office (360) 533-9562 for current seasonal operational hours (Port of Grays Harbor)",
+  "restrooms": "Bathrooms and showers at Westport Marina (Port of Grays Harbor; WA Coastal Atlas)",
+  "fuel_nearby": "Fuel docks at Westport Marina (Port of Grays Harbor)",
+  "low_tide_notes": null,
+  "hazards_notes": "Primary ocean gateway for Marine Area 2 (Westport-Ocean Shores) via the Grays Harbor Bar. Check the NWS PZZ110 Grays Harbor Bar forecast and USCG Station Grays Harbor bar restrictions before crossing (206-815-6661 / 360-268-0622, VHF Ch 16 / 22A, 1610 AM, and flashing amber warning lights at Westhaven Cove and the boat ramp).",
+  "nearby_fishing": "Marine Area 2-2 (Grays Harbor, unit ma:2-2) and ocean Marine Area 2 (Westport-Ocean Shores) beyond the bar. Check WDFW regulations and emergency rules before fishing.",
+  "photo": null,
+  "sources": [
+   {
+    "title": "Port of Grays Harbor — Westport Marina Info and Rates",
+    "url": "https://www.portofgraysharbor.com/westport-marina-info-and-rates",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Port of Grays Harbor — Westport Marina Facilities & Services",
+    "url": "https://www.portofgraysharbor.com/westport-facilities-services",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "Port of Grays Harbor — Contact Us (Westport Marina Office)",
+    "url": "https://www.portofgraysharbor.com/contact-us",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas — Westport Marina, Westhaven Cove Boat Launch (OBJECTID 48)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D48&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Ocean Shores Marina Boat Launch",
+  "lat": 46.948889,
+  "lon": -124.131030,
+  "marine_area": "2-2",
+  "ocean_marine_area": "2",
+  "unit_id": "ma:2-2",
+  "coast_bar": "grays-harbor",
+  "wave_buoy": "46211",
+  "tide_station": "9441102",
+  "current_station": "PCT1291",
+  "operator": "City of Ocean Shores",
+  "address": "Ocean Shores Marina / Boat Basin, north shore of Grays Harbor near Damon Point, Ocean Shores, WA 98569",
+  "official_url": "https://www.osgov.com/news_detail_T6_R1376.php",
+  "lanes": null,
+  "surface": "Motorized and hand-carried boat ramp (WA Coastal Atlas)",
+  "boarding_float": null,
+  "fee": "Verify current access and fee status with City of Ocean Shores (360) 289-2022",
+  "payment": null,
+  "parking": "Yes (WA Coastal Atlas — check active closure before driving)",
+  "hours": "Check City of Ocean Shores (360) 289-2022 for current access status",
+  "restrooms": "Yes (WA Coastal Atlas)",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "City of Ocean Shores alert 2026-11-23: USACE is actively conducting emergency shoreline protection repairs at Ocean Shores Marina near Damon Point; the marina construction area is closed to public access — respect area closure signs posted at the marina entrance. Check City of Ocean Shores (360) 289-2022 before traveling. Crossing the Grays Harbor Bar to ocean Marine Area 2 requires checking NWS PZZ110 and USCG Station Grays Harbor (206-815-6661 / 360-268-0622, VHF Ch 16 / 22A, 1610 AM).",
+  "nearby_fishing": "Marine Area 2-2 (Grays Harbor, unit ma:2-2) and ocean Marine Area 2 (Westport-Ocean Shores) beyond the bar. Check WDFW regulations and emergency rules before fishing.",
+  "photo": null,
+  "sources": [
+   {
+    "title": "City of Ocean Shores — Emergency Marina Repair Update (2026-11-23)",
+    "url": "https://www.osgov.com/news_detail_T6_R1376.php",
+    "as_of": "2026-11-23"
+   },
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas — Ocean Shores Marina (OBJECTID 71)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D71&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Ilwaco Boat Launch",
+  "lat": 46.302708,
+  "lon": -124.037336,
+  "marine_area": "1",
+  "ocean_marine_area": "1",
+  "unit_id": "ma:1",
+  "coast_bar": "columbia-river",
+  "wave_buoy": "46029",
+  "tide_station": "9439040",
+  "current_station": null,
+  "operator": "Port of Ilwaco",
+  "address": "Baker Bay, Ilwaco, WA 98624",
+  "official_url": "https://wdfw.wa.gov/fishing/locations/marine-areas/ilwaco",
+  "lanes": null,
+  "surface": "Motorized and non-motorized boat ramp servicing Baker Bay (WA Coastal Atlas)",
+  "boarding_float": null,
+  "fee": "Verify current launch fee on site (Port of Ilwaco)",
+  "payment": null,
+  "parking": "Yes (WA Coastal Atlas)",
+  "hours": null,
+  "restrooms": "Yes (WA Coastal Atlas)",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "Boats launched from Ilwaco access the Pacific Ocean through the Columbia River Bar (WA Coastal Atlas). Check the NWS PZZ210 Columbia River Bar forecast and USCG Station Cape Disappointment bar restrictions (206-815-6678, VHF Ch 16 / 22A) before crossing.",
+  "nearby_fishing": "Marine Area 1 (Ilwaco, unit ma:1). Check WDFW regulations and emergency rules before fishing.",
+  "photo": null,
+  "sources": [
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas — Ilwaco Boat Launch (OBJECTID 1109)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D1109&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WDFW — Marine Area 1 (Ilwaco)",
+    "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/ilwaco",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "La Push Marina #1",
+  "lat": 47.911599,
+  "lon": -124.635524,
+  "marine_area": "3",
+  "ocean_marine_area": "3",
+  "unit_id": "ma:3",
+  "coast_bar": "quillayute-river",
+  "wave_buoy": "46041",
+  "tide_station": "9442396",
+  "current_station": null,
+  "operator": "Quileute Tribe (private tribal marina on the Quileute Reservation)",
+  "address": "Quillayute River mouth, La Push, WA 98350",
+  "official_url": "https://wdfw.wa.gov/fishing/locations/marine-areas/lapush",
+  "lanes": null,
+  "surface": "Boat launch for commercial and recreational vessels on the Quillayute River (WA Coastal Atlas)",
+  "boarding_float": null,
+  "fee": "Private tribal marina — verify current launch and guest moorage fees on site",
+  "payment": null,
+  "parking": "Yes (WA Coastal Atlas)",
+  "hours": null,
+  "restrooms": "Yes (WA Coastal Atlas)",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "Located on the Quileute Reservation; verify tribal access and launch status before traveling. Ocean access crosses the Quillayute River Bar — check USCG Station Quillayute River bar restrictions (206-815-6960, VHF Ch 16 / 22A) and NWS coastal marine advisories before crossing.",
+  "nearby_fishing": "Marine Area 3 (La Push, unit ma:3). Check WDFW regulations and emergency rules before fishing.",
+  "photo": null,
+  "sources": [
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas — La Push Marina #1 (OBJECTID 91)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D91&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WDFW — Marine Area 3 (Lapush)",
+    "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/lapush",
+    "as_of": "2026-12-23"
+   }
+  ]
+ },
+ {
+  "name": "Makah Marina",
+  "lat": 48.366317,
+  "lon": -124.610921,
+  "marine_area": "4",
+  "ocean_marine_area": "4",
+  "unit_id": "ma:4",
+  "coast_bar": null,
+  "wave_buoy": "46087",
+  "tide_station": "9443090",
+  "current_station": null,
+  "operator": "Makah Tribe (tribal marina in Neah Bay)",
+  "address": "Neah Bay, WA 98357",
+  "official_url": "https://wdfw.wa.gov/fishing/locations/marine-areas/neah-bay",
+  "lanes": null,
+  "surface": "Tribal marina boat launch for commercial and recreational vessels (WA Coastal Atlas)",
+  "boarding_float": null,
+  "fee": "Makah Tribe Recreational Use Permit required for nonresident motor vehicles entering the Makah Nation; verify marina launch fees on site (WA Coastal Atlas)",
+  "payment": null,
+  "parking": "Yes (WA Coastal Atlas)",
+  "hours": null,
+  "restrooms": "Yes (WA Coastal Atlas)",
+  "fuel_nearby": null,
+  "low_tide_notes": null,
+  "hazards_notes": "Located on the Makah Reservation — Makah Recreational Use Permit required for nonresident vehicles (WA Coastal Atlas). Exposed Strait / Cape Flattery ocean approach: check NDBC 46087 buoy swell and NWS marine advisories before departing.",
+  "nearby_fishing": "Marine Area 4 (Neah Bay, unit ma:4). Check WDFW regulations and emergency rules before fishing.",
+  "photo": null,
+  "sources": [
+   {
+    "title": "WA Dept. of Ecology Coastal Atlas — Makah Marina (OBJECTID 108)",
+    "url": "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004/query?where=OBJECTID%3D108&outFields=%2A&f=html",
+    "as_of": "2026-12-23"
+   },
+   {
+    "title": "WDFW — Marine Area 4 (Neah Bay)",
+    "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/neah-bay",
+    "as_of": "2026-12-23"
+   }
+  ]
+ }
+]
