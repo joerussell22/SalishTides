@@ -119,10 +119,12 @@
     panel.querySelector(".rc-oddnote").innerHTML = n.y % 2
       ? "<b>" + n.y + " is an odd year</b> — the big pink run is on."
       : "<b>Pinks skip even years.</b> Next big pink run: summer " + nextOdd + ".";
-    panel.querySelector(".rc-months").innerHTML = MON.map(function (m, i) {
+    panel.querySelector(".rc-months").innerHTML = '<span class="rc-mgut" aria-hidden="true"></span>' + MON.map(function (m, i) {
       // Each month is a button: it jumps the app's time machine to the 15th (today.js).
-      return '<button type="button" data-mon="' + (i + 1) + '" aria-label="View ' + MONTH_NAMES[i] + '"' + (i === n.m - 1 ? ' class="cur"' : "") + ">" + m.charAt(0) + "<small>" + m.slice(1) + "</small></button>";
+      return '<button type="button" data-mon="' + (i + 1) + '" aria-label="View ' + MONTH_NAMES[i] + '"' + (i === n.m - 1 ? ' class="cur"' : "") + ">" + m + "</button>";
     }).join("");
+    var cal = panel.querySelector(".rc-cal"), curBtn = panel.querySelector(".rc-months .cur");
+    if (cal && curBtn && cal.clientWidth) cal.scrollLeft = Math.max(0, curBtn.offsetLeft - Math.round(cal.clientWidth * 0.45));
     var grid = panel.querySelector(".rc-lanes");
     grid.innerHTML = lanesHTML();
     grid.classList.remove("grow"); void grid.offsetWidth; grid.classList.add("grow");
@@ -204,7 +206,7 @@
         '<button data-f="all">All</button>' + SPECIES.map(function (s) { return '<button data-f="' + s.id + '" style="--c:' + s.color + '"><i></i>' + s.name + "</button>"; }).join("") +
       "</div>" +
       '<p class="rc-picknote" hidden></p>' +
-      '<div class="rc-cal"><div class="rc-grid"><div class="rc-gutter"></div><div class="rc-months"></div></div>' +
+      '<div class="rc-cal"><div class="rc-months" role="group" aria-label="Jump to a month"></div><div class="rc-grid"><div class="rc-gutter"></div><div class="rc-ticks" aria-hidden="true"></div></div>' +
         '<div class="rc-body"><div class="rc-lanes"></div><div class="rc-todaywrap"><div class="rc-today"><span>Today</span></div></div></div></div>' +
       '<div class="rc-legend"><span><i class="l1"></i>A few</span><span><i class="l2"></i>Running</span><span><i class="l3"></i>Peak</span><span><i class="lo"></i>Odd years only</span></div>' +
       '<p class="rc-oddnote"></p>' +
@@ -238,7 +240,11 @@
     lastFocus = document.activeElement;
     render();
     panel.hidden = false;
-    requestAnimationFrame(function () { requestAnimationFrame(function () { panel.classList.add("open"); }); });
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      panel.classList.add("open");
+      var cal = panel.querySelector(".rc-cal"), curBtn = panel.querySelector(".rc-months .cur");
+      if (cal && curBtn) cal.scrollLeft = Math.max(0, curBtn.offsetLeft - Math.round(cal.clientWidth * 0.45));
+    }); });
     btn.setAttribute("aria-expanded", "true");
     document.body.classList.add("rc-on");
     panel.querySelector(".rc-close").focus({ preventScroll: true });

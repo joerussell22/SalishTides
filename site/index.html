@@ -44,8 +44,14 @@
 
 <article id="card" class="card" hidden aria-live="polite"></article>
 
-<section id="sheet" class="sheet" aria-label="What's hot">
-  <div class="sheet-head"><button type="button" class="grip" id="sheetGrip" aria-controls="sheet" aria-expanded="false" aria-label="Show more"></button></div>
+<section id="sheet" class="sheet desk-collapsed" aria-label="What's hot">
+  <div class="sheet-head">
+    <button type="button" class="grip" id="sheetGrip" aria-controls="sheet" aria-expanded="false" aria-label="Show more"></button>
+    <button type="button" class="hot-toggle" id="hotToggle" aria-expanded="false" aria-controls="sheet" aria-label="Show What's hot today">
+      <span>What's hot today</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
   <h2>Right now</h2>
   <div class="rows">
     <div class="row"><span class="k">Tide · Seattle</span><span id="tideNow" class="v">Loading…</span></div>
