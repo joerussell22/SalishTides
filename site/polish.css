@@ -93,13 +93,18 @@ html body .x:focus-visible{
   outline:2px solid #fff;outline-offset:2px
 }
 html body .wxstrip{
-  min-height:36px;height:36px;
+  min-height:44px;height:44px;
   padding:0 var(--s3) 0 var(--s2);
   gap:var(--s2);
   font-variant-numeric:tabular-nums;
 }
-html body .wxstrip.liefi{height:auto;min-height:36px}
-html body .wxstrip::before{inset:-4px 0}
+html body .wxstrip.liefi{height:auto;min-height:44px}
+html body .wxstrip::before{inset:0}
+html body .wxpanel{top:calc(var(--wx-top) + 52px)}
+html body .panel{
+  top:calc(var(--wx-top) + 52px);
+  max-height:calc(100vh - var(--wx-top) - 68px);
+}
 html body .wx-t b,
 html body .wx-w b,
 html body .wx7 .d,
@@ -415,6 +420,8 @@ html body .de button{min-height:44px}
     box-shadow:var(--glass-hi),var(--lift);
   }
   html body .card{
+    top:calc(var(--wx-top) + 52px);
+    max-height:calc(100vh - var(--wx-top) - 60px);
     border-radius:var(--r2);
     overflow:auto;
   }
