@@ -57,7 +57,7 @@
   "hazards_notes": "State Parks: 'boat ramp is not recommended for trailer use.' 356-ft moorage dock plus moorage buoys (boats >45 ft must use dock; 3-night limit). Alert 2026-12-22: road to boat launch closed by debris and no power to facilities – check before going.",
   "nearby_fishing": "Fishing and crabbing from the pier; boating, clamming and crabbing popular (State Parks; Ecology).",
   "photo": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/2025-08-31%2C_Illahee_State_Park%2C_IMG_5126.jpg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/2025-08-31%2C_Illahee_State_Park%2C_IMG_5126.jpg?width=960",
    "page_url": "https://commons.wikimedia.org/wiki/File:2025-08-31,_Illahee_State_Park,_IMG_5126.jpg",
    "author": "Steven Pavlov",
    "license": "CC BY-SA 4.0"
@@ -105,7 +105,7 @@
   "hazards_notes": "One of two Vashon Island launch/parking areas for motorized craft; separate hand-carry put-in for kayaks/canoes. Kayak/SUP rentals (Vashon Adventures, boathouse).",
   "nearby_fishing": null,
   "photo": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/2009-03-13%2C_Jensen_Point_Park_%28Vashon_Park_District%29%2C_01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/2009-03-13%2C_Jensen_Point_Park_(Vashon_Park_District)%2C_01.jpg?width=960",
    "page_url": "https://commons.wikimedia.org/wiki/File:2009-03-13,_Jensen_Point_Park_(Vashon_Park_District),_01.jpg",
    "author": "Steven Pavlov",
    "license": "CC BY-SA 4.0"
@@ -148,7 +148,7 @@
   "hazards_notes": "~500 ft of floating dock available mid-April to mid-October; alert 2026-11-13: docks removed for the winter season. 4–5 mooring buoys offshore (Ecology).",
   "nearby_fishing": "Public fishing pier at the park (Ecology); crabbing listed (Ecology).",
   "photo": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Bay_Road_KP_S%2C_Joemma_Beach_State_Park%2C_WA.jpg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bay_Road_KP_S%2C_Joemma_Beach_State_Park%2C_WA.jpg?width=960",
    "page_url": "https://commons.wikimedia.org/wiki/File:Bay_Road_KP_S,_Joemma_Beach_State_Park,_WA.jpg",
    "author": "BrennodAloisi",
    "license": "CC BY-SA 4.0"
@@ -190,7 +190,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Ecology: private facility; moorage and facilities are for tenants only. Not a public launch.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Mt_Rainier_%26_Foss_Waterway_Tacoma.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Mt_Rainier_%26_Foss_Waterway_Tacoma.jpg",
+   "author": "Jonconant",
+   "license": "CC0",
+   "caption_note": "Thea Foss Waterway marinas and Tacoma waterfront (~876 m from launch point); area view, not the dock itself"
+  },
   "sources": [
    {
     "title": "WA Dept. of Ecology Coastal Atlas – public access record OBJECTID 1016 (Johnny’s Dock and Marina)",
@@ -290,7 +296,7 @@
   "hazards_notes": "Full-service marina; 200+ slips, guest moorage, Mike Wallace Park (Ecology).",
   "nearby_fishing": "Fishing pier at the marina (Ecology).",
   "photo": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/5/54/Boats_docked_at_Kingston%2C_Washington_01.jpg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Boats_docked_at_Kingston%2C_Washington_01.jpg?width=960",
    "page_url": "https://commons.wikimedia.org/wiki/File:Boats_docked_at_Kingston,_Washington_01.jpg",
    "author": "Joe Mabel",
    "license": "CC BY-SA 3.0 / GFDL"
@@ -338,7 +344,7 @@
   "hazards_notes": "Pump-out station by the boat ramp. Large waterfront park adjacent to Port of Poulsbo docks (Ecology).",
   "nearby_fishing": null,
   "photo": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Poulsbo_-_Liberty_Bay_-_Poulsbo_Marina_-_from_Fjord_Drive_-_panoramio.jpg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Poulsbo_-_Liberty_Bay_-_Poulsbo_Marina_-_from_Fjord_Drive_-_panoramio.jpg?width=960",
    "page_url": "https://commons.wikimedia.org/wiki/File:Poulsbo_-_Liberty_Bay_-_Poulsbo_Marina_-_from_Fjord_Drive_-_panoramio.jpg",
    "author": "nick hoke",
    "license": "CC BY 3.0"
@@ -494,7 +500,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Private 84-slip monthly-moorage marina on Budd Inlet by Percival Landing. Operator website does not mention a public boat ramp – verify launch availability before going.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Olympia%2C_WA_-_Percival_Landing_and_Budd_Inlet_02.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Olympia,_WA_-_Percival_Landing_and_Budd_Inlet_02.jpg",
+   "author": "Joe Mabel",
+   "license": "CC BY-SA 3.0",
+   "caption_note": "Budd Inlet and Percival Landing moorage in downtown Olympia; area marina view, not Martin Marina slips directly"
+  },
   "sources": [
    {
     "title": "Martin Marina – homepage",
@@ -593,7 +605,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Directions: from Seabeck SW 0.6 mi on Seabeck Holly Rd, right 0.6 mi on Miami Beach Rd, left 1.4 mi on Miami Beach Loop Rd to public fishing sign. No camping.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Scenic_Beach_-_panoramio.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Scenic_Beach_-_panoramio.jpg",
+   "author": "michaelwm25",
+   "license": "CC BY 3.0",
+   "caption_note": "Hood Canal shoreline near Seabeck (~950 m from Misery Point); area shoreline view, not the ramp itself"
+  },
   "sources": [
    {
     "title": "WDFW – Misery Point water access site",
@@ -779,7 +797,7 @@
   "hazards_notes": "Non-profit maritime heritage center with store, café, dock and breakwater boardwalk (Ecology). No published trailer-ramp details found – Ecology lists it as suitable for motorized or hand-carried boats.",
   "nearby_fishing": null,
   "photo": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Northwest_Maritime_Center%2C_Port_Townsend.jpg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Northwest_Maritime_Center%2C_Port_Townsend.jpg?width=960",
    "page_url": "https://commons.wikimedia.org/wiki/File:Northwest_Maritime_Center,_Port_Townsend.jpg",
    "author": "Lethargilistic",
    "license": "CC BY-SA 4.0"
@@ -883,7 +901,7 @@
   "hazards_notes": "Small boats only; launch into the estuary, then pass under the bridge into Colvos Passage (Ecology). Currents and winds affect site (WWTA).",
   "nearby_fishing": null,
   "photo": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/7/71/Abandoned_piers_in_Olalla_Washington.jpg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Abandoned_piers_in_Olalla_Washington.jpg?width=960",
    "page_url": "https://commons.wikimedia.org/wiki/File:Abandoned_piers_in_Olalla_Washington.jpg",
    "author": "Lumpytrout",
    "license": "CC BY-SA 4.0"
@@ -1030,7 +1048,7 @@
   "hazards_notes": "Largest launch facility in the South Sound; attendants in peak months; marina office at tackle shop (253-404-3960).",
   "nearby_fishing": null,
   "photo": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Boat_launch_at_Point_Defiance_Park_-_panoramio.jpg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Boat_launch_at_Point_Defiance_Park_-_panoramio.jpg?width=960",
    "page_url": "https://commons.wikimedia.org/wiki/File:Boat_launch_at_Point_Defiance_Park_-_panoramio.jpg",
    "author": "Kira Picabo",
    "license": "CC BY 3.0"
@@ -1073,7 +1091,7 @@
   "hazards_notes": "Two floating docks for short-term moorage; elevated launch.",
   "nearby_fishing": "180-ft Kitsap County fishing pier at the launch; Marine Area 10 (boats may moor at pier 4 a.m.–10 p.m.).",
   "photo": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Manchester_Washington_Marina.JPG",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Manchester_Washington_Marina.JPG?width=960",
    "page_url": "https://commons.wikimedia.org/wiki/File:Manchester_Washington_Marina.JPG",
    "author": "Lumpytrout",
    "license": "CC BY-SA 3.0"
@@ -1153,7 +1171,13 @@
   "low_tide_notes": "Port: two-ramp launch accessible for launch and recovery down to a -2 tide.",
   "hazards_notes": "All-aluminum center mooring float. Sailboats: rig in upper lot – no power lines between lot and ramps.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/US_Navy_080828-N-1531D-007_The_Lady_Washington_prepares_to_set_sail.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:US_Navy_080828-N-1531D-007_The_Lady_Washington_prepares_to_set_sail.jpg",
+   "author": "U.S. Navy photo by Mass Communication Specialist 3rd Class Jonathen E. Davis",
+   "license": "Public domain",
+   "caption_note": "Port of Brownsville marina waterfront (2008); marina dock view, not the boat ramp itself"
+  },
   "sources": [
    {
     "title": "Port of Brownsville – Boat Ramps & Parking",

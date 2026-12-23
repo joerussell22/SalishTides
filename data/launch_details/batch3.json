@@ -19,7 +19,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Appears to be the same ramp as the 'Water Street Boat Launch' record (~30 m apart). Ecology notes a floating dock and small boat launch; boardwalk continues east along the waterfront.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Port_Orchard_Marina_on_the_Kitsap_Peninsula.JPG?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Port_Orchard_Marina_on_the_Kitsap_Peninsula.JPG",
+   "author": "Lumpytrout",
+   "license": "CC BY-SA 3.0",
+   "caption_note": "Port Orchard Marina slips on Sinclair Inlet; marina view, not the ramp itself"
+  },
   "sources": [
    {
     "title": "Port of Bremerton – Recreation (Water Street boat launch)",
@@ -63,7 +69,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Ecology describes this as a floating dock with public guest moorage beside a landscaped plaza and view tower next to the Port of Olympia; no trailer ramp details published. Nearest documented trailer launch: Swantown Marina public launch (East Bay).",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Adventuress_from_viewing_tower.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Adventuress_from_viewing_tower.jpg",
+   "author": "SkySailorSage",
+   "license": "CC BY-SA 4.0",
+   "caption_note": "Port Plaza visitor moorage dock viewed from the Port of Olympia viewing tower"
+  },
   "sources": [
    {
     "title": "WA Dept. of Ecology Coastal Atlas public access record: Port Plaza / Visitor Morage (record last updated 2010-09-15)",
@@ -93,7 +105,7 @@
   "hazards_notes": "Commercial buyer trucks allowed in the lot only with a Commercial Buyer Pass. Port assumes no liability; parking at own risk.",
   "nearby_fishing": null,
   "photo": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Tally_Ho_in_the_Port_Townsend_Boatyard.jpg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tally_Ho_in_the_Port_Townsend_Boatyard.jpg?width=960",
    "page_url": "https://commons.wikimedia.org/wiki/File:Tally_Ho_in_the_Port_Townsend_Boatyard.jpg",
    "author": "Evvekk",
    "license": "CC0",
@@ -138,7 +150,7 @@
   "hazards_notes": "Pump-out station by the boat ramp is tight access, best for boats under 30 ft.",
   "nearby_fishing": null,
   "photo": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Very_Low_Tide_at_the_Boat_Ramp_-_panoramio.jpg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Very_Low_Tide_at_the_Boat_Ramp_-_panoramio.jpg?width=960",
    "page_url": "https://commons.wikimedia.org/wiki/File:Very_Low_Tide_at_the_Boat_Ramp_-_panoramio.jpg",
    "author": "nick hoke",
    "license": "CC BY 3.0",
@@ -182,7 +194,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Unimproved 7.5-acre waterfront area dividing Burley Lagoon from Henderson Bay; gets busy in warm weather with beachgoers, swimmers and boat launchers.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Purdy_Sand_Spit.JPG?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Purdy_Sand_Spit.JPG",
+   "author": "Lumpytrout",
+   "license": "CC BY-SA 3.0",
+   "caption_note": "Purdy Sandspit shoreline along Henderson Bay"
+  },
   "sources": [
    {
     "title": "Pierce County – Purdy Sand Spit",
@@ -261,7 +279,7 @@
   "hazards_notes": "Ecology lists a boat launch, fishing pier and boardwalk at the Redondo waterfront park (Des Moines) and a parking fee (2010 record); no current operator page found.",
   "nearby_fishing": null,
   "photo": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4c/Redondo_Beach_%2810132931025%29.jpg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Redondo_Beach_(10132931025).jpg?width=960",
    "page_url": "https://commons.wikimedia.org/wiki/File:Redondo_Beach_(10132931025).jpg",
    "author": "Atomic Taco",
    "license": "CC BY-SA 2.0",
@@ -295,7 +313,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Dock installed in April and removed in October (dates depend on weather/tides). No fishing or crabbing from the floating pier. View of Hood Canal Bridge.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hood_Canal_floating_bridge_in_2009.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Hood_Canal_floating_bridge_in_2009.jpg",
+   "author": "Steven Pavlov",
+   "license": "CC BY-SA 3.0",
+   "caption_note": "Beach at Salsbury Point looking toward the Hood Canal Bridge (~272 m from launch point, 2009); shoreline view, not the ramp itself"
+  },
   "sources": [
    {
     "title": "Kitsap County Parks – Salsbury Point Park",
@@ -334,7 +358,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Hand-carry boats only at Seacrest floats; no public power-boat launching except approved concessions. Tie-up up to 2 hours where it doesn't conflict with the Water Taxi. Trailer boats use Don Armeni Boat Ramp next door (15-minute tie-up limit). Protected SCUBA area offshore.",
   "nearby_fishing": "Seattle Parks: Don Armeni is close to favorite fishing spots in south Marine Area 10 and other south marine areas; popular during salmon season.",
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Seacrest_Park_fishing_pier_04.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Seacrest_Park_fishing_pier_04.jpg",
+   "author": "Joe Mabel",
+   "license": "CC BY-SA 3.0",
+   "caption_note": "Seacrest Park waterfront and fishing pier on Elliott Bay; area waterfront view, not the hand-carry launch itself"
+  },
   "sources": [
    {
     "title": "Seattle Parks and Recreation – Seacrest Park",
@@ -402,7 +432,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Ramp is protected by the continuation of the Shilshole breakwater. Tie-ups limited to 15 minutes at Seattle motorized ramps. Lane count from Ecology 2010 record.",
   "nearby_fishing": "Seattle Parks: north end of Marine Area 10, closest Seattle ramp to the northern marine areas and Marine Area 12; close to popular fishing spots.",
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Shilshole_Bay_Marina-6.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Shilshole_Bay_Marina-6.jpg",
+   "author": "Visitor7",
+   "license": "CC BY-SA 3.0",
+   "caption_note": "Shilshole Bay Marina slips (~135 m from launch point); marina view, not the Eddie Vine ramp itself"
+  },
   "sources": [
    {
     "title": "Seattle Parks and Recreation – Eddie Vine Boat Ramp",
@@ -446,7 +482,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Hand-launched watercraft only (kayaks, paddle boards, wind-powered); no docks. Day use; no trash service.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hood_Head_from_Shine_Tidelands.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Hood_Head_from_Shine_Tidelands.jpg",
+   "author": "ECTran71",
+   "license": "CC BY-SA 4.0",
+   "caption_note": "Shine Tidelands shoreline looking toward Hood Head (~14 m from launch point)"
+  },
   "sources": [
    {
     "title": "Washington State Parks – Shine Tidelands State Park",
@@ -481,7 +523,7 @@
   "hazards_notes": "Hand-launched watercraft only (kayaks, paddle boards, wind-powered); no docks. Day use; no trash service.",
   "nearby_fishing": null,
   "photo": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Hood_Canal_Overlook_5876.jpg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hood_Canal_Overlook_5876.jpg?width=960",
    "page_url": "https://commons.wikimedia.org/wiki/File:Hood_Canal_Overlook_5876.jpg",
    "author": "Chris Light",
    "license": "CC BY-SA 4.0",
@@ -520,7 +562,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Small county park with boat launch on Hammersley Inlet near Shelton; limited parking (Ecology, 2010).",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Oakland_Bay_of_the_Puget_Sound.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Oakland_Bay_of_the_Puget_Sound.jpg",
+   "author": "Sean A. Lotz",
+   "license": "CC BY-SA 3.0",
+   "caption_note": "Oakland Bay looking north from Hammersley Inlet near Shorecrest; area shoreline view, not the ramp itself"
+  },
   "sources": [
    {
     "title": "WA Dept. of Ecology Coastal Atlas public access record: Shorecrest (Jacoby) County Park (record last updated 2010-09-14)",
@@ -550,7 +598,7 @@
   "hazards_notes": "Park map shows a boat ramp; Ecology notes boat launches and a public pier.",
   "nearby_fishing": null,
   "photo": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Silverdale_Pier_and_Sunset_%2816097044647%29.jpg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Silverdale_Pier_and_Sunset_(16097044647).jpg?width=960",
    "page_url": "https://commons.wikimedia.org/wiki/File:Silverdale_Pier_and_Sunset_(16097044647).jpg",
    "author": "Jonathan Miske",
    "license": "CC BY-SA 2.0",
@@ -599,7 +647,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Unusual launch reached through a small tunnel under the railroad tracks in downtown Steilacoom, tucked next to the Steilacoom ferry terminal (Ecology, 2010).",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Steilacoom_ferry_terminal_(2024).jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Steilacoom_ferry_terminal_(2024).jpg",
+   "author": "SounderBruce",
+   "license": "CC BY-SA 4.0",
+   "caption_note": "Steilacoom waterfront and ferry dock adjacent to the Steilacoom boat launch (2024); area view, not the ramp itself"
+  },
   "sources": [
    {
     "title": "WA Dept. of Ecology Coastal Atlas public access record: Steilacoom Boat Launch (record last updated 2010-09-17)",
@@ -696,7 +750,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Dedicated human-powered watercraft launch on the public 'A' Guest Dock.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/East_Bay%2C_the_SE_lobe_of_Budd_Inlet.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:East_Bay,_the_SE_lobe_of_Budd_Inlet.jpg",
+   "author": "Noll-S",
+   "license": "CC BY-SA 4.0",
+   "caption_note": "Aerial view of East Bay and Swantown Marina on Budd Inlet (~419 m from launch point); area view, not the ramp itself"
+  },
   "sources": [
    {
     "title": "Port of Olympia – Swantown Marina Amenities",
@@ -735,7 +795,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Community site reports the ramp has been rapidly deteriorating and traffic at the launch is hazardous on busy summer weekends. Ecology: small, primitive launch at the Fox Island bridge.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Waves_at_the_Fox_Island_boat_launch_02.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Waves_at_the_Fox_Island_boat_launch_02.jpg",
+   "author": "Thorsten Lindner",
+   "license": "CC BY-SA 4.0",
+   "caption_note": "Shoreline waves at the Fox Island (Towhead Island) boat launch (~276 m from launch point)"
+  },
   "sources": [
    {
     "title": "Fox Island community website – Fox Island Bridge / Towhead Island boat launch",
@@ -798,7 +864,13 @@
   "low_tide_notes": null,
   "hazards_notes": "ADA-accessible boat ramp with 100 ft handling dock; float removed in November and reinstalled in May.",
   "nearby_fishing": "State Parks: Hood Canal waters here are excellent for crabbing, fishing and oyster harvesting.",
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Triton_Cove_State_Park.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Triton_Cove_State_Park.jpg",
+   "author": "Ryan Quick from Greenbelt, MD, USA",
+   "license": "CC BY 2.0",
+   "caption_note": "Triton Cove State Park shoreline on Hood Canal; area shoreline view, not the ramp itself"
+  },
   "sources": [
    {
     "title": "Washington State Parks – Triton Cove State Park",
@@ -832,7 +904,13 @@
   "low_tide_notes": null,
   "hazards_notes": "One watercraft launch with 100 ft of dock; launch docks are removed in winter. Seven moorage buoys and a 24-hour pumpout. No trash service in day-use areas.",
   "nearby_fishing": "State Parks: fishing and shellfish harvesting on Hood Canal; oysters must be shucked on the beach.",
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Twanoh_State_Park%2C_001.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Twanoh_State_Park,_001.jpg",
+   "author": "Steven Pavlov",
+   "license": "CC BY-SA 4.0",
+   "caption_note": "Twanoh State Park boat-launch parking and Hood Canal shoreline (~39 m from launch point)"
+  },
   "sources": [
    {
     "title": "Washington State Parks – Twanoh State Park",
@@ -867,7 +945,7 @@
   "hazards_notes": "Very busy during marine fishing openings. Small ramp at the end of a narrow road between private homes – respect private property (Ecology).",
   "nearby_fishing": null,
   "photo": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Olympic_Mountains_from_Union_on_Hood_Canal.jpg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Olympic_Mountains_from_Union_on_Hood_Canal.jpg?width=960",
    "page_url": "https://commons.wikimedia.org/wiki/File:Olympic_Mountains_from_Union_on_Hood_Canal.jpg",
    "author": "Nomadic Lana",
    "license": "CC BY 2.0",
@@ -906,7 +984,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Two-lane ramp with concrete boarding floats and a small uplands park with benches and a Navy memorial. Same complex as the 'Port Orchard Waterfront' record.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Port_Orchard_Marina.JPG?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Port_Orchard_Marina.JPG",
+   "author": "Lumpytrout",
+   "license": "CC BY-SA 3.0",
+   "caption_note": "Downtown Port Orchard marina dock adjacent to the Water Street launch; marina view, not the ramp itself"
+  },
   "sources": [
    {
     "title": "Port of Bremerton – Recreation (Water Street boat launch)",
@@ -945,7 +1029,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Small single-lane launch at the west end of Purdy Spit; beach walking on adjacent tidelands (Ecology, 2010).",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Henderson_Bay_01.JPG?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Henderson_Bay_01.JPG",
+   "author": "Hedwig in Washington",
+   "license": "CC BY-SA 4.0",
+   "caption_note": "Henderson Bay off Purdy Spit (~650 m southeast of launch point); bay view, not the ramp itself"
+  },
   "sources": [
    {
     "title": "WA Dept. of Ecology Coastal Atlas public access record: Wauna Boat Launch (record last updated 2010-09-17)",
@@ -974,7 +1064,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Ecology: large private marina with monthly and guest moorage on West Bay, Olympia; restaurant and kayak rentals. Marina website not reachable; launch details unpublished.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/US_-_WA_-_Olympia_-_WestBay_-_panorama_-_2013.01.16_-_pcss.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:US_-_WA_-_Olympia_-_WestBay_-_panorama_-_2013.01.16_-_pcss.jpg",
+   "author": "Brylie Oxley",
+   "license": "CC BY-SA 3.0",
+   "caption_note": "West Bay shoreline on Budd Inlet (~502 m from launch point); area waterfront view, not the marina slips directly"
+  },
   "sources": [
    {
     "title": "WA Dept. of Ecology Coastal Atlas public access record: Westbay Marina (record last updated 2010-09-15)",

@@ -19,7 +19,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Primitive site with no other amenities; ramp is almost directly under the First Avenue South viaduct; tie-up limited to 15 minutes (WA Coastal Atlas field notes, 2010). Duwamish Waterway.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Aerial_view_of_Seattle%2C_Washington%2C_with_a_focus_on_the_Duwamish_Waterway.png?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Seattle,_Washington,_with_a_focus_on_the_Duwamish_Waterway.png",
+   "author": "Carol M. Highsmith",
+   "license": "Public domain",
+   "caption_note": "Aerial view of the Duwamish Waterway near the 1st Avenue South Bridge (~188 m from launch point); area view, not the ramp itself"
+  },
   "sources": [
    {
     "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
@@ -48,7 +54,13 @@
   "low_tide_notes": null,
   "hazards_notes": "HAND-CARRY, NON-MOTORIZED BOATS ONLY — not a trailer ramp. Max 2 hours use at shoreline sites per Seattle's shoreline access list.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Alki_Beach%2C_Seattle_in_April_2012.JPG?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Alki_Beach,_Seattle_in_April_2012.JPG",
+   "author": "Another Believer",
+   "license": "CC BY-SA 3.0",
+   "caption_note": "Alki Beach shoreline on Elliott Bay; area shoreline view, not the launch spot itself"
+  },
   "sources": [
    {
     "title": "Seattle Parks & Recreation: Alki Beach Park",
@@ -87,7 +99,13 @@
   "low_tide_notes": null,
   "hazards_notes": "HAND-CARRY, NON-MOTORIZED BOATS ONLY — not a trailer ramp. Max 2 hours use at shoreline sites per Seattle's shoreline access list.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Alki_Beach%2C_West_Seattle_aerial.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Alki_Beach,_West_Seattle_aerial.jpg",
+   "author": "Dicklyon",
+   "license": "CC BY-SA 4.0",
+   "caption_note": "Aerial view of Alki Point and the West Seattle beach shoreline; area view, not the launch spot itself"
+  },
   "sources": [
    {
     "title": "Seattle Parks & Recreation: Alki Beach Park",
@@ -127,7 +145,7 @@
   "hazards_notes": "Dock, launch ramps, pump-out station on Case Inlet (Explore Hood Canal). Port publishes a waterfront water-depths chart on its rates page.",
   "nearby_fishing": null,
   "photo": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Allyn_Waterfront_Park_1.jpg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Allyn_Waterfront_Park_1.jpg?width=960",
    "page_url": "https://commons.wikimedia.org/wiki/File:Allyn_Waterfront_Park_1.jpg",
    "author": "Barek",
    "license": "CC BY-SA 4.0",
@@ -250,7 +268,7 @@
   "hazards_notes": "Small, primitive, single-lane launch (Coastal Atlas). Faces Wollochet Bay / toward Fox Island (Commons photo description). No garbage cans — pack out.",
   "nearby_fishing": null,
   "photo": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Sandy_ramp_at_Point_Fosdick_Public_Boat_Launch.jpg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sandy_ramp_at_Point_Fosdick_Public_Boat_Launch.jpg?width=960",
    "page_url": "https://commons.wikimedia.org/wiki/File:Sandy_ramp_at_Point_Fosdick_Public_Boat_Launch.jpg",
    "author": "PinchyCC",
    "license": "CC BY 4.0",
@@ -300,7 +318,7 @@
   "hazards_notes": "Rebuilt May–Nov 2023 (new ramp, ADA loading platform, paved parking, new toilets); reopened Dec 2023. Marina guest dock allows side-tie for quick stops.",
   "nearby_fishing": null,
   "photo": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Boston_Harbor_and_Marina%2C_Boston_Harbor%2C_Washington.jpg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Boston_Harbor_and_Marina%2C_Boston_Harbor%2C_Washington.jpg?width=960",
    "page_url": "https://commons.wikimedia.org/wiki/File:Boston_Harbor_and_Marina,_Boston_Harbor,_Washington.jpg",
    "author": "Matthew Kowal",
    "license": "CC BY-SA 4.0",
@@ -360,7 +378,7 @@
   "hazards_notes": "Marina, not a ramp: adjacent public Boston Harbor launch is operated by Thurston County Parks (see Boston Harbor Boat Ramp). Store, kayak/SUP rentals, guest moorage by phone reservation.",
   "nearby_fishing": null,
   "photo": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/3/31/Boston_Harbor_marina.jpg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Boston_Harbor_marina.jpg?width=960",
    "page_url": "https://commons.wikimedia.org/wiki/File:Boston_Harbor_marina.jpg",
    "author": "Libbyflyguy (N. Jacob Libby)",
    "license": "CC BY 4.0",
@@ -448,7 +466,13 @@
   "low_tide_notes": null,
   "hazards_notes": "One of two island boat launches for motorized craft; hand-carry kayak/canoe put-in. Shallow water at the beach. Quartermaster Harbor.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Burton%2C_WA_-_Quartermaster_Harbor_01.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Burton,_WA_-_Quartermaster_Harbor_01.jpg",
+   "author": "Joe Mabel",
+   "license": "CC BY-SA 3.0",
+   "caption_note": "Quartermaster Harbor shoreline and dock at Burton on Vashon Island"
+  },
   "sources": [
    {
     "title": "Vashon Park District: Jensen Point",
@@ -516,7 +540,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Small boat launch in Chico just north of Bremerton on Dyes Inlet (Coastal Atlas, 2010). Operator not confirmed.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dyes_Inlet.JPG?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Dyes_Inlet.JPG",
+   "author": "Colarpr",
+   "license": "CC BY-SA 3.0",
+   "caption_note": "Dyes Inlet shoreline viewed from the Chico side; area shoreline view, not the ramp itself"
+  },
   "sources": [
    {
     "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
@@ -545,7 +575,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Watch for private beaches you pass on the way to the public park (Coastal Atlas). Maxwelton area, south Whidbey.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/MaxBchMtns.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:MaxBchMtns.jpg",
+   "author": "WhidbeyIslander",
+   "license": "Public domain",
+   "caption_note": "Maxwelton Beach shoreline looking west across Useless Bay; beach view, not the ramp itself"
+  },
   "sources": [
    {
     "title": "Port of South Whidbey: Port Facilities",
@@ -579,7 +615,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Marina (guest & permanent moorage, yachts to 120 ft) on Thea Foss Waterway; no public launch ramp found on operator site. Coastal Atlas notes use of marina and facilities posted as tenants only.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tacoma%2C_WA_-_Foss_Waterway_-_705_Dock_Street_01.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Tacoma,_WA_-_Foss_Waterway_-_705_Dock_Street_01.jpg",
+   "author": "Joe Mabel",
+   "license": "CC BY 3.0",
+   "caption_note": "Thea Foss Waterway along Dock Street in Tacoma; waterfront view, not the ramp itself"
+  },
   "sources": [
    {
     "title": "Dock Street Marina (official site)",
@@ -614,7 +656,7 @@
   "hazards_notes": "2025 Phase 2 renovation (breakwater, finger piers, upgraded boat ramp dock, rebuilt float) complete — marina and boat ramp open. Moorage $20–$30/night by length, max 3 nights (pay at kiosk).",
   "nearby_fishing": null,
   "photo": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Dockton%2C_WA_10.jpg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dockton%2C_WA_10.jpg?width=960",
    "page_url": "https://commons.wikimedia.org/wiki/File:Dockton,_WA_10.jpg",
    "author": "Joe Mabel",
    "license": "CC BY-SA 3.0",
@@ -659,7 +701,7 @@
   "hazards_notes": "Tie-ups limited to 15 minutes at the ramp. Seattle's most popular saltwater ramp.",
   "nearby_fishing": "Close to favorite fishing spots on the south end of Marine Area 10 and other south Marine Areas; popular with salmon fishers (Seattle Parks).",
   "photo": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Seattle_-_Don_Armeni_boat_ramp%2C_circa_1960s_%2853866373647%29.jpg",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Seattle_-_Don_Armeni_boat_ramp%2C_circa_1960s_(53866373647).jpg?width=960",
    "page_url": "https://commons.wikimedia.org/wiki/File:Seattle_-_Don_Armeni_boat_ramp,_circa_1960s_(53866373647).jpg",
    "author": "Seattle Municipal Archives",
    "license": "CC BY 2.0",
@@ -708,7 +750,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Two-lane launch (Coastal Atlas 2025); Port Washington Narrows shoreline.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Warren_Ave._Bridge_Sunrise_-_panoramio.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Warren_Ave._Bridge_Sunrise_-_panoramio.jpg",
+   "author": "michaelwm25",
+   "license": "CC BY 3.0",
+   "caption_note": "Port Washington Narrows from Warren Avenue Bridge (~606 m north of Evergreen Rotary Park); area shoreline view, not the ramp itself"
+  },
   "sources": [
    {
     "title": "City of Bremerton: Evergreen Rotary Park facility page",
@@ -753,7 +801,7 @@
   "hazards_notes": "Monthly-moorage marina on Budd Inlet; no guest slips; no launch ramp mentioned by operator listing.",
   "nearby_fishing": null,
   "photo": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/US-WA-Olympia-2012-11-16_0315.JPG",
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/US-WA-Olympia-2012-11-16_0315.JPG?width=960",
    "page_url": "https://commons.wikimedia.org/wiki/File:US-WA-Olympia-2012-11-16_0315.JPG",
    "author": "Brylie Oxley",
    "license": "CC BY-SA 3.0",
@@ -797,7 +845,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Next to Keystone ferry terminal; Keystone Underwater Dive Park offshore — watch for divers.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kennewick_ferry_arriving_at_the_Coupeville_Ferry_Terminal_at_sunrise.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Kennewick_ferry_arriving_at_the_Coupeville_Ferry_Terminal_at_sunrise.jpg",
+   "author": "Frank Schulenburg",
+   "license": "CC BY-SA 4.0",
+   "caption_note": "Keystone Harbor adjacent to the Keystone Jetty launch (~189 m from launch point); harbor view, not the ramp itself"
+  },
   "sources": [
    {
     "title": "WA State Parks: Fort Casey Historical State Park",
@@ -836,7 +890,13 @@
   "low_tide_notes": null,
   "hazards_notes": "One single-lane ramp drops gently down the beach north of the floats; 256 ft seasonal moorage.",
   "nearby_fishing": "Saltwater fishing and crabbing listed as park activities (State Parks).",
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Fort_Flagler_Historical_State_Park_2291.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Fort_Flagler_Historical_State_Park_2291.jpg",
+   "author": "Chris Light",
+   "license": "CC BY-SA 4.0",
+   "caption_note": "Fort Flagler Historical State Park shoreline seen from Admiralty Inlet; area shoreline view, not the ramp itself"
+  },
   "sources": [
    {
     "title": "WA State Parks: Fort Flagler Historical State Park",
@@ -875,7 +935,13 @@
   "low_tide_notes": null,
   "hazards_notes": "A boat ramp makes this beach popular for water activities (Coastal Atlas, 2026). South tip of Bainbridge Island. Operator page not retrieved.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bainbridge_Island_-_Fort_Ward_Park_03.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Bainbridge_Island_-_Fort_Ward_Park_03.jpg",
+   "author": "Joe Mabel",
+   "license": "CC BY-SA 3.0",
+   "caption_note": "Fort Ward Park shoreline along Rich Passage; beach view, not the ramp itself"
+  },
   "sources": [
    {
     "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
@@ -967,7 +1033,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Ramp often buried in silt/sand from Chimacum Creek mouth (Peninsula Daily News). Dinghy/skiff tie-up and 4-hr temporary tie-up ($10) available at Port Hadlock dock.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Wood_Boat_(214212041).jpeg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Wood_Boat_(214212041).jpeg",
+   "author": "Dana Hutchinson",
+   "license": "CC BY 3.0",
+   "caption_note": "Port Hadlock waterfront (~553 m from launch point); harbor view, not the ramp itself"
+  },
   "sources": [
    {
     "title": "Port of Port Townsend: Boat Launches",
@@ -1011,7 +1083,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Coastal Atlas lists a launch suitable for motorized or hand-carried boats; operator/details not confirmed.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Indian_Island_-_panoramio.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Indian_Island_-_panoramio.jpg",
+   "author": "SCOTT CAMERON",
+   "license": "CC BY 3.0",
+   "caption_note": "Shoreline near Hadlock Lions Park (~77 m from launch point); beach view, not the launch itself"
+  },
   "sources": [
    {
     "title": "WA Dept. of Ecology Coastal Atlas – Public Access Sites layer (record for this site; most field notes from 2010 surveys)",
@@ -1147,7 +1225,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Von Geldern Cove/Carr Inlet. No garbage cans — haul garbage away.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Home_Washington_and_Bay.JPG?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Home_Washington_and_Bay.JPG",
+   "author": "Lumpytrout",
+   "license": "CC BY-SA 3.0",
+   "caption_note": "Von Geldern Cove shoreline at Home, WA; bay view, not the ramp itself"
+  },
   "sources": [
    {
     "title": "Pierce County Public Works: Boat Launches",
@@ -1186,7 +1270,13 @@
   "low_tide_notes": null,
   "hazards_notes": "Day-use park with three-lane launch, picnic areas, fire pits on Hood Canal.",
   "nearby_fishing": null,
-  "photo": null,
+  "photo": {
+   "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Potlatch_State_Park.jpg?width=960",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Potlatch_State_Park.jpg",
+   "author": "ECTran71",
+   "license": "CC BY-SA 4.0",
+   "caption_note": "Hood Canal shoreline at Potlatch (~800 m from launch point); area shoreline view, not the ramp itself"
+  },
   "sources": [
    {
     "title": "Tacoma Power: Other Recreational Facilities (Skokomish Park at Potlatch)",
