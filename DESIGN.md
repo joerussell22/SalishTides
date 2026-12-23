@@ -46,3 +46,16 @@ Source doc: https://docs.google.com/document/d/1R-u600fMjht2LunW53fB10lw429reB5m
 
 ## What this kills
 Permanent curve overlays, always-visible slack or chop badges, floating feature cards or callouts, any widget that stays on screen after the user looks away.
+
+## Reconciled UI surface contract — Gemini-Architect section 23 (Dec 23, 4:08 AM), binding
+1. **Map Mode (default):** the strict map-clean rule above. Zero HUD over the water; charts and verdicts only in the tap-to-open sheet.
+   **Live GPS Mode (explicit switch):** one slim anchored bottom/edge cockpit bar — Under You depth, GPS speed vs target troll speed, slack countdown, marine-area line awareness — plus a ≥48 px "Drop private pin" button. Switching back clears it at once. Screen wake lock only while Live GPS is on.
+2. **Opt-in power layers:** every overlay starts OFF. When the user turns on Hotspots, Depth bands, relief or rules lines, their footprints/labels may render on the water and vanish when turned off.
+3. **Activity pills:** never add a pin explosion; they quietly filter the existing clean clusters and change what the sheet emphasizes.
+4. **Precision fishing instrument, never navigation:** copy always says "Accurate for planning, not for navigation. Use your chartplotter."
+
+## Low signal ("Lie-Fi") — section 22
+- Cache-first: app shell, tides/slack predictions, dossiers, guides, sprites/glyphs, depth tiles.
+- Live data (wind, buoys, advisories, rivers): show last cached value with its PT time at once; refresh in the background with a hard 3-second timeout; no spinners, no retry storms.
+- One calm status line when signal is weak ("Low signal · Wind from 5:40 AM PT"); never modal errors.
+- Safety floor: stale data never says a beach is open/safe or guesses emergency rules; always show data age and "Check WDFW and WA DOH before you leave."
