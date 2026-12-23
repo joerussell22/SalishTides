@@ -50,7 +50,7 @@ GENERIC_SRC = re.compile(r"gis\.ecology\.wa\.gov|commons\.wikimedia\.org", re.I)
 RULES = [
     {"status": "closed", "re": r"closed indefinitely", "say": "Boat launch closed indefinitely"},
     {"status": "closed", "re": r"permanently closed", "say": "Ramp listed as permanently closed", "src": r"whidbeycamano|southwhidbeyrecord"},
-    {"status": "closed", "re": r"marina construction area is closed to public access", "say": "Marina construction area closed to public access (USACE emergency repairs)", "src": r"osgov\.com", "date": True},
+    {"status": "caution", "re": r"marina construction area is closed to public access", "say": "Marina construction area closed to public access (USACE emergency repairs); call City of Ocean Shores (360) 289-2022 to confirm launch access", "src": r"osgov\.com", "date": True},
     {"status": "caution", "re": r"road to (the )?boat launch closed", "say": "Road to the launch closed", "date": True},
     {"status": "caution", "re": r"docks? removed for the winter", "say": "Docks removed for the winter", "months": [10, 11, 12, 1, 2, 3, 4], "date": True},
     {"status": "caution", "re": r"floats? removed for (the )?winter", "say": "Boarding floats removed for the winter", "months": [10, 11, 12, 1, 2, 3, 4]},

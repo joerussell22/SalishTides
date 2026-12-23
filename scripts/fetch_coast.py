@@ -46,14 +46,14 @@ BARS_CFG = {
         "name": "Grays Harbor Bar",
         "xml_name": "Grays Harbor",
         "marine_areas": ["2", "2-2"],
-        "unit_ids": ["ma:2-2/westport-boat-basin", "ma:2-2/ocean-shores-boat-basin", "ma:2", "ma:2-2"],
+        "unit_ids": ["ma:2", "ma:2-2"],
         "lat": 46.915,
         "lon": -124.133,
         "cwf_office": "SEW",
         "nws_zone": "PZZ110",
         "nws_page": "https://forecast.weather.gov/MapClick.php?lat=46.91&lon=-124.11",
         "uscg_station": "USCG Station Grays Harbor",
-        "uscg_phone": "206-815-6661",
+        "uscg_phone": "206-815-6661 / 360-268-0622",
         "uscg_radio": "VHF Ch 16 / 22A · 1610 AM",
         "uscg_lights": "Flashing amber bar-restriction lights at Westhaven Cove and Westport boat ramp",
         "wave_buoy": "46211",
@@ -100,8 +100,8 @@ BARS_CFG = {
 
 BUOYS_CFG = [
     {"id": "46211", "name": "Grays Harbor (CDIP 036)", "lat": 46.857, "lon": -124.243, "marine_area": "2"},
-    {"id": "46029", "name": "Columbia River Bar", "lat": 46.163, "lon": -124.487, "marine_area": "1"},
-    {"id": "46041", "name": "Cape Elizabeth (La Push)", "lat": 47.353, "lon": -124.731, "marine_area": "3"},
+    {"id": "46029", "name": "Columbia River Bar", "lat": 46.148, "lon": -124.508, "marine_area": "1"},
+    {"id": "46041", "name": "Cape Elizabeth (La Push)", "lat": 47.351, "lon": -124.741, "marine_area": "3"},
     {"id": "46087", "name": "Neah Bay (Cape Flattery)", "lat": 48.493, "lon": -124.727, "marine_area": "4"},
 ]
 
@@ -262,13 +262,15 @@ def fetch_cwf_zone(office, zone_code):
         elif ln:
             body_lines.append(ln)
     body = re.sub(r"\s+", " ", " ".join(body_lines)).strip()
+    if len(body) > 600:
+        body = body[:599].rsplit(" ", 1)[0].rstrip(".,;:") + "…"
     return {
         "status": "ok",
         "office": office,
         "zone": zone_code,
         "issued_utc": prod.get("issuanceTime"),
         "headlines": headlines,
-        "summary": body[:600],
+        "summary": body,
         "source_url": f"{NWS_API}/products/{pid}",
     }
 
@@ -445,9 +447,10 @@ def main():
     os.replace(tmp, OUT)
 
     ok_bars = sum(1 for b in out["bars"].values() if b["uscg"]["status"] == "ok")
+    nws_expected = sum(1 for c in BARS_CFG.values() if c["cwf_office"])
     ok_nws = sum(1 for b in out["bars"].values() if b["nws_forecast"]["status"] == "ok")
     ok_buoys = sum(1 for b in out["buoys"].values() if b["status"] == "ok")
-    print(f"coast: {ok_bars}/{len(out['bars'])} USCG bars ok; {ok_nws}/{len(out['bars'])} NWS bar forecasts ok; "
+    print(f"coast: {ok_bars}/{len(out['bars'])} USCG bars ok; {ok_nws}/{nws_expected} NWS bar forecasts ok; "
           f"{ok_buoys}/{len(out['buoys'])} NDBC wave buoys ok -> {os.path.relpath(OUT, ROOT)}")
     return 0
 

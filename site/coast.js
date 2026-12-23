@@ -19,16 +19,16 @@
 (function () {
   "use strict";
   var HOUR = 3600000;
-  var STALE_USCG_H = 6, STALE_NWS_H = 12, STALE_BUOY_H = 4;
+  var STALE_USCG_H = 6, STALE_NWS_H = 12, STALE_BUOY_H = 4, STALE_ALERTS_H = 1;
   var COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
   var FALLBACK_BARS = {
-    "grays-harbor": { name: "Grays Harbor Bar", uscg_station: "USCG Station Grays Harbor", uscg_phone: "206-815-6661", uscg_radio: "VHF Ch 16 / 22A · 1610 AM", uscg_lights: "Flashing amber bar-restriction lights at Westhaven Cove and Westport boat ramp" },
+    "grays-harbor": { name: "Grays Harbor Bar", uscg_station: "USCG Station Grays Harbor", uscg_phone: "206-815-6661 / 360-268-0622", uscg_radio: "VHF Ch 16 / 22A · 1610 AM", uscg_lights: "Flashing amber bar-restriction lights at Westhaven Cove and Westport boat ramp" },
     "columbia-river": { name: "Columbia River Bar", uscg_station: "USCG Station Cape Disappointment", uscg_phone: "206-815-6678", uscg_radio: "VHF Ch 16 / 22A" },
     "quillayute-river": { name: "Quillayute River Bar", uscg_station: "USCG Station Quillayute River", uscg_phone: "206-815-6960", uscg_radio: "VHF Ch 16 / 22A" }
   };
   var FALLBACK_CUR = {
-    PCT1291: { barId: "grays-harbor", buoyId: "46211", areaId: "2", unitId: "ma:2-2/westport-boat-basin" },
-    PCT1316: { barId: "grays-harbor", buoyId: "46211", areaId: "2", unitId: "ma:2-2/westport-boat-basin" }
+    PCT1291: { barId: "grays-harbor", buoyId: "46211", areaId: "2", unitId: "ma:2-2" },
+    PCT1316: { barId: "grays-harbor", buoyId: "46211", areaId: "2", unitId: "ma:2-2" }
   };
   var data = null, fromCache = false, loadFailed = false;
 
@@ -88,14 +88,26 @@
         link("https://www.weather.gov/pqr/allbars", "NWS/USCG Bar Obs") + ".</p></section>";
     }
 
-    var uscg = bar.uscg || {}, nws = bar.nws_forecast || {}, alerts = bar.alerts || [];
+    var uscg = bar.uscg || {}, nws = bar.nws_forecast || {};
+    var alertsFresh = bar.alerts_status === "ok" && ageH(data.generated_utc) <= STALE_ALERTS_H;
+    var activeAlerts = alertsFresh ? (bar.alerts || []).filter(function (a) {
+      if (!a || !a.event) return false;
+      var exp = Date.parse(a.expires_utc || "");
+      return isFinite(exp) && exp > Date.now();
+    }) : [];
     var uscgFresh = uscg.status === "ok" && ageH(uscg.observed_utc) <= STALE_USCG_H;
     var nwsFresh = nws.status === "ok" && ageH(nws.issued_utc) <= STALE_NWS_H;
-    var warn = !uscgFresh || uscg.has_restriction_or_notice || alerts.length > 0 || (nwsFresh && (nws.headlines || []).length > 0);
+    var warn = !uscgFresh || uscg.has_restriction_or_notice || activeAlerts.length > 0 || (nwsFresh && (nws.headlines || []).length > 0);
     var parts = [];
 
-    if (alerts.length) {
-      parts.push("<p>" + alerts.map(function (a) { return '<span class="cst-al">' + esc(a.event) + "</span>"; }).join("") + "</p>");
+    if (activeAlerts.length) {
+      var alMeta = activeAlerts.map(function (a) {
+        var bits = [];
+        if (a.sent_utc) bits.push("as of " + ptTime(a.sent_utc));
+        if (a.expires_utc) bits.push("until " + ptTime(a.expires_utc));
+        return '<span class="cst-al">' + esc(a.event) + "</span>" + (bits.length ? '<span class="cst-meta">' + esc(bits.join(" · ")) + "</span>" : "");
+      }).join(" ");
+      parts.push("<p>" + alMeta + "</p>");
     }
     if (uscgFresh) {
       var resText = uscg.restrictions && uscg.restrictions !== uscg.bar_status ? " (" + uscg.restrictions + ")" : "";
@@ -111,6 +123,9 @@
       var hl = (nws.headlines || []).length ? "<b>" + esc(nws.headlines.join(" · ")) + ".</b> " : "";
       parts.push("<p><b>NWS " + esc(nws.zone) + " bar forecast:</b> " + hl + esc(nws.summary) +
         '<br><span class="cst-meta">Issued ' + esc(ptTime(nws.issued_utc)) + " · " + link(nws.page_url, "NWS forecast") + "</span></p>");
+    } else if (!nws.note) {
+      parts.push("<p>NWS " + esc(nws.zone || "bar") + " forecast unavailable or stale (hidden) — check " +
+        link(nws.page_url || "https://www.weather.gov/sew/", "NWS forecast") + ".</p>");
     }
     parts.push('<p class="cst-meta">Verify live before crossing: ' + contact + ".</p>");
     return '<section class="cst-bar' + (warn ? " warn" : "") + '" role="status"><p class="cst-h">' + esc(bar.name) + ' · Safety<span>official NWS &amp; USCG</span></p>' + parts.join("") + "</section>";
@@ -133,7 +148,7 @@
     if (b.apd_s != null) sub.push("avg period " + b.apd_s.toFixed(1) + " s");
     if (b.water_temp_f != null) sub.push("water " + Math.round(b.water_temp_f) + "°F");
     return '<section class="cst-buoy"><p class="cst-k">Ocean wave buoy<span>' + esc(label) + "</span></p>" +
-      '<div class="cst-v">Swell ' + esc(bits.join(" ")) + "</div>" +
+      '<div class="cst-v">Waves (sig. height) ' + esc(bits.join(" ")) + "</div>" +
       '<p class="cst-meta">' + (sub.length ? esc(sub.join(" · ")) + " · " : "") + "As of " + esc(ptTime(b.observed_utc)) + " · " + link(page, "NOAA NDBC " + buoyId) + "</p></section>";
   }
 
