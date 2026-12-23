@@ -133,3 +133,9 @@ Rubric /100: Restraint & organization 25 · Copy 20 · Blackboard cohesion 20 ·
 - `Term ?` circle badge = one-line glossary popover (MLLW ?, Small exchange ?, Release-only ?).
 - `Label ↗` bordered pill = leaves the app to an official page (WDFW rules ↗, Emergency rules ↗, WA DOH biotoxin map ↗, USCG bar status ↗, NOAA / USGS ↗). Future affiliate links use ↗ plus a "Paid link" tag, only inside Recon/Rig drawers, never on the map.
 - Anything the app knows is a tap target (issue #53): place → map flies there; species → Fish guide; rig → drawing; station → station card.
+
+### 25.10 One art style everywhere — "colored pencil on blackboard" (Joe, Dec 23 2:57 PM: "make them the same so they all match")
+Reference set (Joe's Drive art folder): `07_Colored_Pencil_Flasher_Hoochie_Rig_Reference.jpg` (gear), `08_Real_Chart_Troll_Tracks_and_Recon_Callout_V3.jpg` (chart + Recon Brief), `01_…Flasher_Hoochie_Rig.jpg` (linework).
+- Every drawing — rigs, knots, tide/current curves, depth cross-sections, lake contour plates, charts, onboarding, emblem — uses the same look: matte blackboard slate, chalk-white 1.5 px linework and dimension leaders, small caps labels, and soft colored-pencil fills for the objects themselves.
+- Object colors are fixed so drawings match: flasher = holographic silver; hoochie/squid = coral pink #FB7185; hooks, swivels, beads = gold #FBBF24; water/current/slack = cyan #22D3EE; fish = pencil grey-green; caution/closed = amber #F59E0B / red #EF4444.
+- This replaces "one accent per drawing" (§25.1/§25.7) for drawings only; UI chrome keeps one accent. Labels, 12 px floor, print invert and real-data rules unchanged: concept art numbers never ship unless sourced.
