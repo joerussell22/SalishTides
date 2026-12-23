@@ -36,13 +36,13 @@ CATALOG_DEFAULTS = {
     "rockfish": {"label": "Rockfish", "color": "#D99679"},
     "steelhead": {"label": "Steelhead", "color": "#8FB4FF"},
     "cutthroat": {"label": "Cutthroat", "color": "#E5B97A"},
-    "rainbow-trout": {"label": "Rainbow trout", "color": "#7CFFB2"},
-    "kokanee": {"label": "Kokanee", "color": "#E58B8B"},
-    "bass": {"label": "Bass", "color": "#8FD18E"},
-    "walleye": {"label": "Walleye", "color": "#E0C978"},
+    "rainbow-trout": {"label": "Rainbow trout", "color": "#5ED6C0"},
+    "kokanee": {"label": "Kokanee", "color": "#FF8A4C"},
+    "bass": {"label": "Bass", "color": "#4FA36B"},
+    "walleye": {"label": "Walleye", "color": "#D9E35A"},
     "catfish": {"label": "Catfish", "color": "#A9B5C2"},
-    "tiger-muskie": {"label": "Tiger muskie", "color": "#C7B27A"},
-    "perch": {"label": "Perch", "color": "#E6B86E"},
+    "tiger-muskie": {"label": "Tiger muskie", "color": "#C58CFF"},
+    "perch": {"label": "Perch", "color": "#FFD23F"},
 }
 # Lists whose items must each carry a valid "source" number.
 SOURCED = ["when", "depth", "where", "methods", "gear", "tide_current", "id_tips", "pro_tips"]

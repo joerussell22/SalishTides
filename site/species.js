@@ -30,13 +30,13 @@
     rockfish: { label: "Rockfish", color: "#D99679" },
     steelhead: { label: "Steelhead", color: "#8FB4FF" },
     cutthroat: { label: "Cutthroat", color: "#E5B97A" },
-    "rainbow-trout": { label: "Rainbow trout", color: "#7CFFB2" },
-    kokanee: { label: "Kokanee", color: "#E58B8B" },
-    bass: { label: "Bass", color: "#8FD18E" },
-    walleye: { label: "Walleye", color: "#E0C978" },
+    "rainbow-trout": { label: "Rainbow trout", color: "#5ED6C0" },
+    kokanee: { label: "Kokanee", color: "#FF8A4C" },
+    bass: { label: "Bass", color: "#4FA36B" },
+    walleye: { label: "Walleye", color: "#D9E35A" },
     catfish: { label: "Catfish", color: "#A9B5C2" },
-    "tiger-muskie": { label: "Tiger muskie", color: "#C7B27A" },
-    perch: { label: "Perch", color: "#E6B86E" }
+    "tiger-muskie": { label: "Tiger muskie", color: "#C58CFF" },
+    perch: { label: "Perch", color: "#FFD23F" }
   };
   var GROUP_ALIAS = { salt: "saltwater", marine: "saltwater", river: "rivers", stream: "rivers", lake: "lakes", freshwater: "lakes" };
   var groups = DEFAULT_GROUPS.map(function (g) { return { id: g.id, label: g.label, species: g.species.slice() }; });
@@ -158,8 +158,77 @@
     return dataP;
   }
 
-  // ---- runs in now (from runs.js, if loaded) ----
-  function runsNow() {
+  // ---- lens-aware runs/waters helpers (Saltwater -> runs.js; Rivers/Lakes -> waters.js) ----
+  var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var WATER_SP_MAP = { "rainbow-trout": ["rainbow-trout", "trout"], cutthroat: ["cutthroat", "trout"] };
+  function waterKeysFor(id) { return WATER_SP_MAP[id] || [id]; }
+  function waterTypeFor(gid) { return gid === "rivers" ? "river" : gid === "lakes" ? "lake" : null; }
+  function viewedClock() {
+    var ms = window.SalishTime ? window.SalishTime.now() : Date.now();
+    if (window.SalishTime && window.SalishTime.pt) return window.SalishTime.pt(ms);
+    var p = new Date(ms).toLocaleString("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "numeric", day: "numeric" }).split("/");
+    return { m: +p[0], d: +p[1], y: +p[2] };
+  }
+  function guideSupportsGroup(g, gid) {
+    if (!g) return false;
+    var raw = g.groups || g.water_types;
+    if (raw == null) { var one = g.group || g.water_type; raw = one ? [one] : null; }
+    if (!raw || (Array.isArray(raw) && !raw.length)) return gid === "saltwater";
+    var arr = Array.isArray(raw) ? raw : [raw];
+    return arr.some(function (x) { return normGroupId(x) === gid; });
+  }
+  function runMonthsText(months) {
+    var on = {};
+    (months || []).forEach(function (x) { if (x && x.m) on[x.m] = true; });
+    var ms = Object.keys(on).map(Number).sort(function (a, b) { return a - b; });
+    if (!ms.length) return "";
+    if (ms.length === 12) return "Year-round";
+    var start = ms[0];
+    for (var i = 0; i < ms.length; i++) { if (!on[((ms[i] + 10) % 12) + 1]) { start = ms[i]; break; } }
+    var end = start;
+    while (on[(end % 12) + 1] && ((end % 12) + 1) !== start) end = (end % 12) + 1;
+    return MON[start - 1] + (end !== start ? "–" + MON[end - 1] : "");
+  }
+  function watersForLens(gid, spId) {
+    var wt = waterTypeFor(gid), W = window.SalishWaters;
+    if (!wt || !W || typeof W.waters !== "function") return [];
+    var keys = waterKeysFor(spId), clk = viewedClock(), even = clk.y % 2 === 0;
+    var list = (W.waters() || []).filter(function (w) { return w && w.type === wt; });
+    var out = [];
+    list.forEach(function (w) {
+      var runs = (w.runs || []).filter(function (r) { return r && keys.indexOf(String(r.species || "").toLowerCase()) >= 0; });
+      if (!runs.length) return;
+      var bestNow = 0;
+      runs.forEach(function (r) {
+        if (r.odd_years_only && even) return;
+        (r.months || []).forEach(function (mo) { if (mo && mo.m === clk.m && mo.s > bestNow) bestNow = mo.s; });
+      });
+      out.push({ w: w, runs: runs, nowStrength: bestNow });
+    });
+    out.sort(function (a, b) { return (b.nowStrength - a.nowStrength) || String(a.w.name).localeCompare(String(b.w.name)); });
+    return out;
+  }
+  function runsNow(gid) {
+    var lens = normGroupId(gid || activeGroup);
+    if (lens === "rivers" || lens === "lakes") {
+      var wt = waterTypeFor(lens), W = window.SalishWaters, wout = {};
+      if (!wt || !W || typeof W.waters !== "function") return null;
+      var clk = viewedClock(), even = clk.y % 2 === 0, tabs = groupTabs(lens);
+      var allW = (W.waters() || []).filter(function (w) { return w && w.type === wt; });
+      tabs.forEach(function (t) {
+        var keys = waterKeysFor(t.id), hits = [];
+        allW.forEach(function (w) {
+          (w.runs || []).forEach(function (r) {
+            if (!r || keys.indexOf(String(r.species || "").toLowerCase()) < 0) return;
+            if (r.odd_years_only && even) return;
+            var active = (r.months || []).some(function (mo) { return mo && mo.m === clk.m && mo.s > 0; });
+            if (active) hits.push(w.name);
+          });
+        });
+        if (hits.length) wout[t.id] = hits;
+      });
+      return wout;
+    }
     var R = window.SalishRuns, out = {};
     if (!R || typeof R.activeNow !== "function") return null;
     try {
@@ -310,7 +379,7 @@
     if (now) for (var i = 0; i < list.length; i++) if (now[list[i].id]) return list[i].id;
     return list.length ? list[0].id : "chinook";
   }
-  function nowMarks() { return showNow ? runsNow() : null; }
+  function nowMarks(gid) { return showNow ? runsNow(gid) : null; }
   var nowFns = [];
   function setShowNow(on) {
     on = on !== false;
@@ -389,35 +458,49 @@
     ".sp-rules{display:flex;flex-wrap:wrap;gap:8px}",
     ".sp-rules a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(95,179,163,.45);color:var(--teal);font-size:13px;font-weight:600;text-decoration:none}",
     ".sp-note{font-size:12px;color:var(--muted);margin:8px 0 0}",
-    // full-screen Fish drawer + 2-tier rail (Tier 1: Saltwater/Rivers/Lakes, Tier 2: multi-select species)
-    ".spf{position:fixed;inset:0;z-index:30;display:flex;justify-content:center;background:rgba(6,10,14,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .25s}",
+    // Fish drawer + 2-tier rail (Tier 1: Saltwater/Rivers/Lakes, Tier 2: wrapped multi-select species)
+    ".spf{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,10,14,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .25s}",
     ".spf.open{opacity:1}",
-    ".spf-in{position:relative;width:100%;max-width:720px;height:100%;overflow:auto;background:rgba(20,27,35,.94);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);",
-    "  border-left:1px solid rgba(255,255,255,.06);border-right:1px solid rgba(255,255,255,.06);transform:translateY(24px);transition:transform .32s cubic-bezier(.2,.8,.2,1)}",
+    ".spf-in{position:relative;width:100%;max-width:720px;height:auto;max-height:92dvh;overflow:auto;border-radius:20px 20px 0 0;background:rgba(20,27,35,.96);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);",
+    "  border-top:1px solid rgba(255,255,255,.1);border-left:1px solid rgba(255,255,255,.06);border-right:1px solid rgba(255,255,255,.06);box-shadow:0 -16px 48px rgba(0,0,0,.45);transform:translateY(24px);transition:transform .32s cubic-bezier(.2,.8,.2,1)}",
     ".spf.open .spf-in{transform:none}",
-    ".spf-sticky{position:sticky;top:0;z-index:2;background:rgba(20,27,35,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08)}",
-    ".spf-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 10px}",
+    ".spf-sticky{position:sticky;top:0;z-index:2;background:rgba(20,27,35,.97);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08);border-radius:20px 20px 0 0}",
+    ".spf-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px 10px}",
     ".spf-top h2{margin:0;font-size:21px;font-weight:750;letter-spacing:-.02em}",
     ".spf-top p{margin:2px 0 0;font-size:13px;color:var(--muted)}",
     ".spf-acts{display:flex;align-items:center;gap:8px;flex:0 0 auto}",
     ".spf-rigs{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--text);font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}",
     ".spf-rigs:hover{background:rgba(255,255,255,.12)}",
-    ".spf-rigs:focus-visible,.spf-x:focus-visible,.spg-btn:focus-visible,.sp-clear:focus-visible{outline:2px solid var(--teal);outline-offset:2px}",
+    ".spf-rigs:focus-visible,.spf-x:focus-visible,.spg-btn:focus-visible,.sp-clear:focus-visible,.sp-wbtn:focus-visible,.sp-swbtn:focus-visible,.sp-more:focus-visible{outline:2px solid var(--teal);outline-offset:2px}",
     ".spf-rigs svg{width:17px;height:17px}",
     ".spf-x{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font-size:24px;line-height:1;cursor:pointer}",
-    ".spf-rail{padding:0 16px 10px;display:flex;flex-direction:column;gap:8px}",
+    ".spf-rail{padding:10px 16px 12px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid rgba(255,255,255,.08)}",
     ".spg-rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}",
     ".spg-btn{min-height:44px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:650 14px/1 Inter,system-ui,sans-serif;cursor:pointer;transition:background .18s,color .18s}",
     ".spg-btn:hover{color:var(--text);background:rgba(255,255,255,.06)}",
     ".spg-btn[aria-selected=true]{background:rgba(95,179,163,.22);color:#fff;box-shadow:inset 0 0 0 1px rgba(95,179,163,.65)}",
-    ".spf-rail .sp-tabs{margin:0;padding:5px 6px;gap:6px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);box-shadow:none}",
+    ".spf-rail .sp-tabs{display:flex;flex-wrap:wrap;align-items:center;overflow-x:visible;margin:0;padding:6px;gap:6px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);box-shadow:none}",
+    ".spf-rail .sp-tab{padding:0 13px}",
     ".spf-status{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;font-size:13px;color:var(--muted)}",
     ".spf-status strong{color:var(--text);font-weight:650}",
     ".sp-clear{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(95,179,163,.45);background:rgba(95,179,163,.12);color:#9FD3C7;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer}",
     ".sp-clear:hover{background:rgba(95,179,163,.22)}",
-    ".spf .sp{margin:0;border:0;padding:12px 16px calc(env(safe-area-inset-bottom) + 28px)}",
+    ".sp-wlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}",
+    ".sp-wbtn{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:var(--text);text-align:left;font-family:inherit;cursor:pointer;transition:background .15s,border-color .15s}",
+    ".sp-wbtn:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18)}",
+    ".sp-wbtn.innow{border-color:rgba(127,224,176,.45);background:rgba(95,179,163,.09)}",
+    ".sp-wmeta{min-width:0;flex:1 1 auto}",
+    ".sp-wmeta b{display:block;font-size:15px;line-height:1.25}",
+    ".sp-wmeta small{display:block;margin-top:2px;font-size:12px;color:var(--muted);line-height:1.35}",
+    ".sp-wtag{flex:0 0 auto;padding:4px 9px;border-radius:999px;font:700 12px/1 Inter,system-ui,sans-serif;background:rgba(127,224,176,.18);color:#9FE0B6}",
+    ".sp-wchev{flex:0 0 auto;font-size:18px;color:var(--muted);line-height:1}",
+    ".sp-wfoot{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}",
+    ".sp-more,.sp-swbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:var(--text);font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer}",
+    ".sp-swbtn{border-color:rgba(95,179,163,.45);background:rgba(95,179,163,.1);color:#9FD3C7}",
+    ".sp-more:hover,.sp-swbtn:hover{background:rgba(255,255,255,.12)}",
+    ".spf .sp{margin:0;border:0;padding:12px 16px calc(env(safe-area-inset-bottom) + 20px)}",
     ".spf .sp-h,.spf .sp>.sp-tabs{display:none}",
-    "@media (min-width:900px){.spf{padding:28px 0}.spf-in{height:auto;max-height:100%;border-radius:20px;border:1px solid rgba(255,255,255,.08);box-shadow:0 24px 80px rgba(0,0,0,.5)}.spf-sticky{border-radius:20px 20px 0 0}}",
+    "@media (min-width:900px){.spf{align-items:center;padding:28px 0}.spf-in{max-height:88vh;border-radius:20px;border:1px solid rgba(255,255,255,.08);box-shadow:0 24px 80px rgba(0,0,0,.5)}}",
     "@media (prefers-reduced-motion:reduce){.sp-pane,.spf,.spf-in,.sp-tab .now{animation:none;transition:none}}"
   ].join("\n");
   var st = document.createElement("style");
@@ -471,16 +554,18 @@
     if (!bands.length) return "";
     var id = "spd" + (++uid), W = Math.round(Math.max(300, Math.min(width || 340, 720))), L = 8, R = 8, top = 24, lane = 38, H = top + bands.length * lane + 6;
     var x = function (ft) { return L + Math.min(ft, MAX_FT) / MAX_FT * (W - L - R); };
-    var grid = "";
+    var grid = "", tickStep = W < 380 ? 100 : 50;
     for (var f = 0; f <= MAX_FT; f += 50) {
       var gx = x(f).toFixed(1);
-      grid += '<line x1="' + gx + '" x2="' + gx + '" y1="' + (top - 4) + '" y2="' + (H - 4) + '" stroke="rgba(255,255,255,' + (f % 100 ? ".05" : ".1") + ')"/>' +
-        '<text x="' + gx + '" y="14" text-anchor="' + (f === 0 ? "start" : f === MAX_FT ? "end" : "middle") + '">' + (f === 0 ? "Surface" : f + (f === MAX_FT ? " ft" : "")) + "</text>";
+      grid += '<line x1="' + gx + '" x2="' + gx + '" y1="' + (top - 4) + '" y2="' + (H - 4) + '" stroke="rgba(255,255,255,' + (f % 100 ? ".05" : ".1") + ')"/>';
+      if (f % tickStep === 0) {
+        grid += '<text x="' + gx + '" y="14" text-anchor="' + (f === 0 ? "start" : f === MAX_FT ? "end" : "middle") + '">' + (f === 0 ? "Surface" : f + (f === MAX_FT ? " ft" : "")) + "</text>";
+      }
     }
     var rows = bands.map(function (b, i) {
       var y = top + i * lane, x0 = x(b.min_ft), x1 = Math.max(x(b.max_ft), x0 + 6), deep = b.max_ft > MAX_FT;
       var rng = b.txt + (b.near_bottom ? " · near bottom" : "");
-      var room = Math.floor((W - L - R - rng.length * 6.4 - 14) / 6.8), name = String(b.label || "");
+      var room = Math.floor((W - L - R - rng.length * 6.8 - 14) / 7.2), name = String(b.label || "");
       var shown = name.length > room ? name.slice(0, Math.max(4, room - 1)) + "…" : name;
       return '<rect x="' + L + '" y="' + (y + 17) + '" width="' + (W - L - R) + '" height="10" rx="5" fill="rgba(255,255,255,.04)"/>' +
         '<rect x="' + x0.toFixed(1) + '" y="' + (y + 17) + '" width="' + (x1 - x0).toFixed(1) + '" height="10" rx="5" fill="url(#' + id + (b.open_top ? "o" : "") + ')"/>' +
@@ -552,14 +637,53 @@
         (inNow ? '<span class="now" aria-hidden="true"></span>' : "") + "</button>";
     }).join("");
   }
-  function markSoon(row) {
+  function markSoon(row, gid) {
+    var lens = normGroupId(gid || activeGroup);
     load().then(function (d) {
       if (!row || !row.isConnected) return;
       Array.prototype.forEach.call(row.querySelectorAll(".sp-tab[data-id]"), function (b) {
         var id = b.getAttribute("data-id");
-        if (id !== "all" && !(d.species || {})[id]) b.classList.add("soon");
+        if (id === "all") return;
+        var g = (d.species || {})[id];
+        var hasContent = guideSupportsGroup(g, lens) || (lens !== "saltwater" && watersForLens(lens, id).length > 0);
+        b.classList.toggle("soon", !hasContent);
       });
     });
+  }
+
+  // Render the Rivers or Lakes lens pane from data/waters (never saltwater guide text).
+  function lensWatersPane(gid, tab, showAll) {
+    var g = data && data.species && data.species[tab.id];
+    var noun = gid === "rivers" ? "river" : "lake", nounP = noun + "s";
+    var matches = watersForLens(gid, tab.id);
+    var inSeasonCount = matches.filter(function (m) { return m.nowStrength > 0; }).length;
+    var hasSaltGuide = guideSupportsGroup(g, "saltwater");
+    if (!matches.length) {
+      return '<div class="sp-soon">' + SOON_ICON + '<div><b style="color:var(--text)">' + esc(tab.label) + " (" + esc(gid === "rivers" ? "Rivers" : "Lakes") + ")</b><br>" +
+        "WA " + noun + " runs &amp; guide coming soon — the team is verifying sources.</div></div>" +
+        (hasSaltGuide ? '<div class="sp-wfoot"><button type="button" class="sp-swbtn" data-sw-guide="' + esc(tab.id) + '">View Saltwater guide</button></div>' : "");
+    }
+    var cap = showAll ? matches.length : 8;
+    var rows = matches.slice(0, cap).map(function (m) {
+      var runSummary = m.runs.map(function (r) {
+        var mt = runMonthsText(r.months);
+        return r.name + (mt ? " (" + mt + ")" : "") + (r.odd_years_only ? " · odd yrs" : "");
+      }).join(" · ");
+      return '<li><button type="button" class="sp-wbtn' + (m.nowStrength > 0 ? " innow" : "") + '" data-open-water="' + esc(m.w.id) + '">' +
+        '<span class="sp-wmeta"><b>' + esc(m.w.name) + "</b><small>" + esc([m.w.region, runSummary].filter(Boolean).join(" · ")) + "</small></span>" +
+        (m.nowStrength > 0 ? '<span class="sp-wtag">In now</span>' : "") +
+        '<span class="sp-wchev" aria-hidden="true">›</span></button></li>';
+    }).join("");
+    var h = '<p class="sp-one">' + esc(tab.label) + " in WA " + nounP + "</p>" +
+      '<p class="sp-aka">' + matches.length + " " + (matches.length === 1 ? noun : nounP) + " in app" +
+      (inSeasonCount ? " · " + inSeasonCount + " in season now" : "") + " · tap any " + noun + " for its 12-month run calendar and WDFW sources.</p>" +
+      '<ul class="sp-wlist">' + rows + "</ul>" +
+      '<div class="sp-wfoot">' +
+      (!showAll && matches.length > cap ? '<button type="button" class="sp-more" data-show-all="1">Show all ' + matches.length + " " + nounP + "</button>" : "") +
+      (hasSaltGuide ? '<button type="button" class="sp-swbtn" data-sw-guide="' + esc(tab.id) + '">View Saltwater guide</button>' : "") +
+      "</div>" +
+      '<p class="sp-note">Runs and waters from verified WDFW / USGS sources in this app. Check WDFW emergency rules before every trip.</p>';
+    return h;
   }
 
   // Build a tabbed guide inside a spot card (host). In cards, tabs show picked species
@@ -677,12 +801,12 @@
               '<button type="button" class="spf-x" aria-label="Close fish drawer">×</button>' +
             "</div>" +
           "</div>" +
-          '<nav class="spf-rail" aria-label="Filter fish by water and species">' +
-            '<div class="spg-rail" role="tablist" aria-label="Water group"></div>' +
-            '<div class="sp-tabs" aria-label="Species multi-select"></div>' +
-            '<div class="spf-status" aria-live="polite"></div>' +
-          "</nav>" +
         "</div>" +
+        '<nav class="spf-rail" aria-label="Filter fish by water and species">' +
+          '<div class="spg-rail" role="tablist" aria-label="Water group"></div>' +
+          '<div class="sp-tabs" aria-label="Species multi-select"></div>' +
+          '<div class="spf-status" aria-live="polite"></div>' +
+        "</nav>" +
         '<section class="sp" aria-label="Species guide"><div class="sp-pane" role="tabpanel"><p class="sp-note">Loading guide…</p></div></section>' +
       "</div>";
 
@@ -693,9 +817,10 @@
     var paneEl = full.querySelector(".spf .sp-pane");
     var curGuide = defaultTab(activeGroup);
     var renderedKey = "";
+    var expandedWaters = false;
 
     function sortedGroupTabs() {
-      var now = nowMarks(), list = groupTabs(activeGroup).slice();
+      var now = nowMarks(activeGroup), list = groupTabs(activeGroup).slice();
       var rank = function (t) { return (picks.indexOf(t.id) >= 0 ? 2 : 0) + (now && now[t.id] ? 1 : 0); };
       list.sort(function (a, b) { return rank(b) - rank(a); });
       return list;
@@ -703,17 +828,22 @@
     function paintGuide(id) {
       var list = groupTabs(activeGroup);
       if (!id || !list.some(function (t) { return t.id === id; })) id = defaultTab(activeGroup);
+      if (id !== curGuide) expandedWaters = false;
       curGuide = id;
       Array.prototype.forEach.call(chipRowEl.querySelectorAll(".sp-tab"), function (b) {
         b.classList.toggle("viewing", b.getAttribute("data-id") === curGuide);
       });
       if (!data) return;
-      paneEl.innerHTML = pane((data.species || {})[curGuide], tabById(curGuide), "", paneEl.clientWidth);
+      var g = (data.species || {})[curGuide], tab = tabById(curGuide) || ensureCatalog(curGuide, g);
+      if (activeGroup === "saltwater" || guideSupportsGroup(g, activeGroup)) {
+        paneEl.innerHTML = pane(guideSupportsGroup(g, activeGroup) ? g : null, tab, "", paneEl.clientWidth);
+      } else {
+        paneEl.innerHTML = lensWatersPane(activeGroup, tab, expandedWaters);
+      }
       if (window.SalishRigs) window.SalishRigs.linkify(paneEl);
       paneEl.style.animation = "none"; void paneEl.offsetWidth; paneEl.style.animation = "";
     }
     function paintRail(preserveScroll, keepOrder) {
-      var left = preserveScroll ? chipRowEl.scrollLeft : 0;
       var grpObj = groupById(activeGroup) || groups[0];
       if (groupRow.childElementCount !== groups.length) {
         groupRow.innerHTML = groups.map(function (g) {
@@ -729,14 +859,15 @@
       }
       var tabs = groupTabs(activeGroup);
       if (!tabs.some(function (t) { return t.id === curGuide; })) curGuide = defaultTab(activeGroup);
-      var key = activeGroup + ":" + tabs.map(function (t) { return t.id; }).join(",") + ":" + (showNow ? "1" : "0");
+      var now = nowMarks(activeGroup);
+      var nowSig = now ? Object.keys(now).sort().join(",") : "";
+      var key = activeGroup + ":" + tabs.map(function (t) { return t.id; }).join(",") + ":" + (showNow ? "1" : "0") + ":" + nowSig;
       if (!keepOrder || key !== renderedKey) {
         renderedKey = key;
         var ordered = sortedGroupTabs();
         chipRowEl.innerHTML =
           '<button type="button" class="sp-tab" aria-pressed="' + (!picks.length) + '" data-id="all" style="--c:#5FB3A3"><i aria-hidden="true"></i>All</button>' +
-          tabButtons(ordered, picks, "aria-pressed", nowMarks(), curGuide);
-        chipRowEl.scrollLeft = left;
+          tabButtons(ordered, picks, "aria-pressed", now, curGuide);
       } else {
         Array.prototype.forEach.call(chipRowEl.querySelectorAll(".sp-tab"), function (b) {
           var id = b.getAttribute("data-id");
@@ -745,7 +876,7 @@
           b.classList.toggle("viewing", id !== "all" && id === curGuide);
         });
       }
-      markSoon(chipRowEl);
+      markSoon(chipRowEl, activeGroup);
       if (picks.length) {
         var names = picks.map(function (id) { var t = tabById(id); return t ? t.label : id; }).join(", ");
         statusEl.innerHTML = '<span>Filtering: <strong>' + esc(names) + "</strong> · " + esc(grpObj.label) + '</span><button type="button" class="sp-clear">Clear</button>';
@@ -799,6 +930,24 @@
       paintGuide(curGuide);
     });
     paneEl.addEventListener("click", function (e) {
+      var wbtn = e.target.closest("[data-open-water]");
+      if (wbtn) {
+        var wid = wbtn.getAttribute("data-open-water");
+        close();
+        if (window.SalishWaters && window.SalishWaters.openWater) window.SalishWaters.openWater(wid);
+        return;
+      }
+      var more = e.target.closest("[data-show-all]");
+      if (more) { expandedWaters = true; paintGuide(curGuide); return; }
+      var sw = e.target.closest("[data-sw-guide]");
+      if (sw) {
+        var sid = sw.getAttribute("data-sw-guide");
+        setGroup("saltwater", onSel);
+        curGuide = sid;
+        paintRail(false, false);
+        paintGuide(sid);
+        return;
+      }
       var a = e.target.closest("a[data-src]");
       if (!a) return;
       e.preventDefault();
@@ -814,12 +963,13 @@
       paintRail(true, true);
       paintGuide(curGuide);
     });
-    var onNow = function () { if (full) paintRail(true); };
-    var onData = function () { if (full) { paintRail(true); paintGuide(curGuide); } };
-    var onRuns = function () { if (full) paintRail(true); };
+    var onNow = function () { if (full) paintRail(true, false); };
+    var onData = function () { if (full) { paintRail(true, false); paintGuide(curGuide); } };
+    var onRuns = function () { if (full) { paintRail(true, false); if (activeGroup !== "saltwater") paintGuide(curGuide); } };
     nowFns.push(onNow);
     dataReadyFns.push(onData);
     document.addEventListener("salishruns:ready", onRuns);
+    if (window.SalishWaters && window.SalishWaters.ready) window.SalishWaters.ready.then(function () { if (full) { paintRail(true, false); if (activeGroup !== "saltwater") paintGuide(curGuide); } });
     if (window.SalishTime && window.SalishTime.onChange) window.SalishTime.onChange(onRuns);
     drawerCleanup = function () {
       offSelect(onSel);

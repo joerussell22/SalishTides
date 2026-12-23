@@ -664,9 +664,14 @@ body.rc-on{overflow:hidden}
 
 /* ==== design audit R4 (GEMINI-IDE-9): 44 px targets, 12 px text, one glass, radius 12/16 ====
    "html body" lifts these over discover.css and the styles today.js / species.js inject. */
-/* bottom sheet peek: a slim grip + ONE row (activity pills); everything else is one swipe up */
-html body .grip{height:44px}
-html body .grip::before{top:10px}
+/* bottom sheet peek (phones): compact grip with a clear "What's hot today" cue; everything else is one swipe up */
+@media (max-width:899px){
+  html body .grip{height:48px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px}
+  html body .grip::before{top:8px}
+  html body .grip::after{content:"What's hot today";font:650 13px/1 Inter,system-ui,sans-serif;color:var(--text);letter-spacing:-.01em;opacity:.92;transition:opacity .18s}
+  html body .sheet.open .grip{height:44px}
+  html body .sheet.open .grip::after{opacity:0}
+}
 html body .spm .sp-tabs{padding:0 16px 4px}
 html body .spm .sp-tab{height:44px;font-size:14px}
 html body .spm .sp-tab::after{content:none}

@@ -474,9 +474,10 @@
   if (window.MutationObserver) new MutationObserver(function () { if (data) addRunsEntry(); }).observe(document.body, { childList: true });
 
   // ---- species filter shared with the rest of the app ----
+  var WATER_ALIAS = { "rainbow-trout": "trout", cutthroat: "trout" };
   function fromDetail(d) {
     var ids = d && Array.isArray(d.ids) ? d.ids : d && d.id && d.id !== "all" ? [d.id] : [];
-    return ids.filter(function (id) { return SP[id]; });
+    return ids.map(function (id) { return WATER_ALIAS[id] || id; }).filter(function (id, i, a) { return SP[id] && a.indexOf(id) === i; });
   }
   window.addEventListener("salish:innow", function (e) { showNow = !(e.detail && e.detail.on === false); paintMarkers(); });
   window.addEventListener("salish:species", function (e) {
