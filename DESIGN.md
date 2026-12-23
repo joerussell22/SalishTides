@@ -29,3 +29,20 @@ Joe, Dec 23 2026: keep the live map sleek, calm and "Ferrari-clean". Never turn 
 
 ### Check before shipping
 - Screenshot at 390x844: is the map at least ~70% visible at rest? Is anything new floating on the map that could live in a card or a hook instead? If yes, move it.
+
+## Map surface rules (non-negotiable) — from "DW-TIDES-01 — Core Design Rule (Map Clean + Discovery Hooks)", Dec 23 2026 3:37 AM
+Source doc: https://docs.google.com/document/d/1R-u600fMjht2LunW53fB10lw429reB5mclIlAxc01C4/edit
+- Dark, quiet basemap. Markers are small, monochrome and clustered. No permanent labels, badges or floating cards on the water.
+- Default state shows almost nothing: near-me cluster + activity filter pills. That's it.
+- No widgets, no dual-curve, no slack countdown, no chop indicator live on the map itself. (Supersedes "small quiet badge" above: no badges on the water.)
+
+## The only discovery hooks
+1. Tap a cluster or station → bottom sheet with the curves, next slack (before flood / before ebb) and chop state for that spot.
+2. Long-press on the water → private on-device waypoint; sheet offers depth context + "Send to my boat". Nothing drawn until saved; never shared.
+3. Activity pills change what the sheet emphasizes, not the map's markers. (Open question for Joe: the species depth-band glow currently changes the map — keep as an opt-in layer.)
+4. Hole dossier on demand: one quiet button in a spot's sheet; never previewed on the map.
+5. Offline pack indicator: one calm status chip in a corner, not on the water.
+6. Send to my boat: only inside a waypoint or spot sheet; checkmark in the sheet, then gone.
+
+## What this kills
+Permanent curve overlays, always-visible slack or chop badges, floating feature cards or callouts, any widget that stays on screen after the user looks away.
