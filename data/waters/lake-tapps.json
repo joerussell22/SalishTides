@@ -42,14 +42,10 @@
     {
      "m": 9,
      "s": 3
-    },
-    {
-     "m": 10,
-     "s": 2
     }
    ],
    "odd_years_only": false,
-   "text": "WDFW stocks tiger muskie into Lake Tapps (verified in data.wa.gov 6fex-3r7d) and notes very good tiger muskie opportunity as reservoir levels come up in late spring through early fall. Check WDFW for current size/retention rules.",
+   "text": "WDFW notes Lake Tapps offers very good opportunities for tiger muskies (stocked per data.wa.gov 6fex-3r7d); WDFW's tiger muskie page notes activity from the end of May through the end of September. Check WDFW for current rules.",
    "sources": [
     {
      "title": "WDFW: Lake Tapps (lake page)",
@@ -69,7 +65,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "lake-tapps-bass",
@@ -108,11 +105,11 @@
     },
     {
      "m": 10,
-     "s": 1
+     "s": 2
     }
    ],
    "odd_years_only": false,
-   "text": "WDFW reports Lake Tapps offers very good opportunities for both largemouth and smallmouth bass from spring through fall when the reservoir is at full pool.",
+   "text": "WDFW reports Lake Tapps offers very good opportunities for largemouth and smallmouth bass; per WDFW bass guidance, fishing peaks around the May-June spawn with a slight summer lull and fall improvement. Check WDFW for current rules.",
    "sources": [
     {
      "title": "WDFW: Lake Tapps (lake page)",
@@ -132,7 +129,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "lake-tapps-perch",
@@ -175,7 +173,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   }
  ],
  "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",

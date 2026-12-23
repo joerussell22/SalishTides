@@ -25,7 +25,7 @@
    "months": [
     {
      "m": 4,
-     "s": 2
+     "s": 3
     },
     {
      "m": 5,
@@ -33,11 +33,11 @@
     },
     {
      "m": 6,
-     "s": 3
+     "s": 2
     },
     {
      "m": 7,
-     "s": 3
+     "s": 2
     },
     {
      "m": 8,
@@ -49,7 +49,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "WDFW lists resident kokanee as a primary fishery on Lake Whatcom, backed by millions of WDFW kokanee fry plants recorded in data.wa.gov 6fex-3r7d; peak trolling runs late spring through summer. Check WDFW for current season and tributary rules.",
+   "text": "WDFW lists resident kokanee among fishing opportunities on Lake Whatcom, backed by WDFW kokanee plants in data.wa.gov 6fex-3r7d; kokanee fishing is best in spring before fish go deep in summer. Check WDFW for current season and tributary rules.",
    "sources": [
     {
      "title": "WDFW: Lake Whatcom (lake page)",
@@ -63,7 +63,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "lake-whatcom-bass",
@@ -77,8 +78,12 @@
    ],
    "months": [
     {
+     "m": 4,
+     "s": 1
+    },
+    {
      "m": 5,
-     "s": 2
+     "s": 3
     },
     {
      "m": 6,
@@ -86,7 +91,7 @@
     },
     {
      "m": 7,
-     "s": 3
+     "s": 2
     },
     {
      "m": 8,
@@ -95,10 +100,14 @@
     {
      "m": 9,
      "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
     }
    ],
    "odd_years_only": false,
-   "text": "WDFW lists both smallmouth and largemouth bass on Lake Whatcom, active from late spring through early fall.",
+   "text": "WDFW lists both smallmouth and largemouth bass on Lake Whatcom; per WDFW species guidance, bass peak around the May-June spawn with a slight summer lull and fall improvement. Check WDFW for current rules.",
    "sources": [
     {
      "title": "WDFW: Lake Whatcom (lake page)",
@@ -118,7 +127,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "lake-whatcom-perch",
@@ -161,7 +171,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   }
  ],
  "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",

@@ -26,7 +26,7 @@
    "months": [
     {
      "m": 4,
-     "s": 2
+     "s": 3
     },
     {
      "m": 5,
@@ -34,11 +34,11 @@
     },
     {
      "m": 6,
-     "s": 3
+     "s": 2
     },
     {
      "m": 7,
-     "s": 3
+     "s": 2
     },
     {
      "m": 8,
@@ -50,7 +50,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "WDFW notes Alder Reservoir offers good opportunity for stocked kokanee (over 500,000 planted in data.wa.gov 6fex-3r7d), best spring through summer as water levels rise.",
+   "text": "WDFW notes Alder Reservoir offers good harvest opportunity for stocked kokanee (recorded in data.wa.gov 6fex-3r7d); kokanee fishing is best in spring before fish move deeper in summer. Check WDFW for current rules.",
    "sources": [
     {
      "title": "WDFW: Alder Lake (lake page)",
@@ -64,7 +64,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "alder-lake-bass",
@@ -78,8 +79,12 @@
    ],
    "months": [
     {
+     "m": 4,
+     "s": 1
+    },
+    {
      "m": 5,
-     "s": 2
+     "s": 3
     },
     {
      "m": 6,
@@ -87,7 +92,7 @@
     },
     {
      "m": 7,
-     "s": 3
+     "s": 2
     },
     {
      "m": 8,
@@ -96,10 +101,14 @@
     {
      "m": 9,
      "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
     }
    ],
    "odd_years_only": false,
-   "text": "WDFW lists naturally reproducing smallmouth and largemouth bass on Alder Lake from late spring through early fall.",
+   "text": "WDFW lists naturally reproducing smallmouth and largemouth bass on Alder Lake; per WDFW species pages, bass peak around the May-June spawn, experience a slight summer lull, and improve in fall. Check WDFW for current rules.",
    "sources": [
     {
      "title": "WDFW: Alder Lake (lake page)",
@@ -119,7 +128,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "alder-lake-cutthroat",
@@ -172,7 +182,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "alder-lake-catfish",
@@ -215,7 +226,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   }
  ],
  "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",

@@ -69,7 +69,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "evergreen-lake-walleye",
@@ -122,7 +123,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "evergreen-lake-bass",
@@ -181,7 +183,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   }
  ],
  "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",

@@ -69,7 +69,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "curlew-lake-trout",
@@ -104,11 +105,11 @@
     },
     {
      "m": 10,
-     "s": 3
+     "s": 2
     }
    ],
    "odd_years_only": false,
-   "text": "WDFW stocks Curlew Lake with rainbow trout (data.wa.gov 6fex-3r7d), with strongest cool-water bites in spring, early summer, and fall.",
+   "text": "WDFW stocks Curlew Lake with rainbow trout (data.wa.gov 6fex-3r7d), with strongest cool-water bites in spring through June and a fall uptick as water cools. Check WDFW for current rules.",
    "sources": [
     {
      "title": "WDFW: Curlew Lake (lake page)",
@@ -128,7 +129,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "curlew-lake-bass",
@@ -142,8 +144,12 @@
    ],
    "months": [
     {
+     "m": 4,
+     "s": 1
+    },
+    {
      "m": 5,
-     "s": 2
+     "s": 3
     },
     {
      "m": 6,
@@ -151,7 +157,7 @@
     },
     {
      "m": 7,
-     "s": 3
+     "s": 2
     },
     {
      "m": 8,
@@ -159,6 +165,10 @@
     },
     {
      "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
      "s": 2
     }
    ],
@@ -177,7 +187,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   }
  ],
  "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",

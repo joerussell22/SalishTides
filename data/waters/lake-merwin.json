@@ -79,7 +79,8 @@
    ],
    "units": [
     "water:lake-merwin"
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "lake-merwin-trout",
@@ -134,7 +135,8 @@
    ],
    "units": [
     "water:lake-merwin"
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "lake-merwin-tiger-muskie",
@@ -193,7 +195,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   }
  ],
  "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. Tiger muskie were planted in 1995 (WDFW) and are a popular target, but we found no sourced best months for them here.",

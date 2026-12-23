@@ -72,7 +72,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "scooteney-reservoir-bass",
@@ -135,7 +136,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "scooteney-reservoir-catfish",
@@ -149,8 +151,12 @@
    ],
    "months": [
     {
-     "m": 5,
+     "m": 4,
      "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
     },
     {
      "m": 6,
@@ -158,11 +164,11 @@
     },
     {
      "m": 7,
-     "s": 3
+     "s": 2
     },
     {
      "m": 8,
-     "s": 3
+     "s": 2
     },
     {
      "m": 9,
@@ -170,7 +176,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "WDFW stocking data (data.wa.gov 6fex-3r7d) documents recurring May-June channel catfish plants in Scooteney Reservoir, with warmest-water feeding peaking June-August.",
+   "text": "WDFW channel catfish guidance notes fishing peaks before the June-July spawning period; WDFW stocking data (data.wa.gov 6fex-3r7d) documents recurring channel catfish plants in Scooteney Reservoir. Check WDFW for current rules.",
    "sources": [
     {
      "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
@@ -190,7 +196,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "scooteney-reservoir-perch",
@@ -241,7 +248,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   }
  ],
  "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",

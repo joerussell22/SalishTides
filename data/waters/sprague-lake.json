@@ -73,7 +73,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "sprague-lake-catfish",
@@ -87,8 +88,12 @@
    ],
    "months": [
     {
-     "m": 5,
+     "m": 4,
      "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
     },
     {
      "m": 6,
@@ -96,11 +101,11 @@
     },
     {
      "m": 7,
-     "s": 3
+     "s": 2
     },
     {
      "m": 8,
-     "s": 3
+     "s": 2
     },
     {
      "m": 9,
@@ -108,7 +113,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "WDFW lists both channel catfish and brown bullhead on Sprague Lake, supported by WDFW channel catfish plants in data.wa.gov 6fex-3r7d (May-June plants, peak summer warmwater bite).",
+   "text": "WDFW lists both channel catfish and brown bullhead on Sprague Lake (with channel catfish plants recorded in data.wa.gov 6fex-3r7d); WDFW says channel catfish fishing peaks before the June-July spawn. Check WDFW for current rules.",
    "sources": [
     {
      "title": "WDFW: Sprague Lake (lake page)",
@@ -128,7 +133,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "sprague-lake-bass",
@@ -181,7 +187,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   }
  ],
  "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",

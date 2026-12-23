@@ -25,20 +25,28 @@
    ],
    "months": [
     {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 2
+    },
+    {
      "m": 3,
      "s": 2
     },
     {
      "m": 4,
-     "s": 3
+     "s": 2
     },
     {
      "m": 5,
-     "s": 3
+     "s": 2
     },
     {
      "m": 6,
-     "s": 3
+     "s": 2
     },
     {
      "m": 7,
@@ -58,11 +66,15 @@
     },
     {
      "m": 11,
-     "s": 1
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 2
     }
    ],
    "odd_years_only": false,
-   "text": "WDFW fish surveys indicate a high abundance of walleye in Moses Lake, with fish exceeding 10 pounds; activity peaks spring through early summer and continues into fall.",
+   "text": "WDFW fish surveys indicate a high abundance of walleye in Moses Lake (reaching and exceeding 10 pounds). WDFW's Moses Lake page lists year-round opportunity without specifying peak months, so months are marked present-only. Check WDFW for current rules.",
    "sources": [
     {
      "title": "WDFW: Moses Lake (lake page)",
@@ -76,7 +88,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "moses-lake-bass",
@@ -139,7 +152,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "moses-lake-trout",
@@ -162,14 +176,30 @@
     },
     {
      "m": 3,
-     "s": 3
+     "s": 2
     },
     {
      "m": 4,
-     "s": 3
+     "s": 2
     },
     {
      "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 2
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
      "s": 2
     },
     {
@@ -186,7 +216,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "WDFW lists rainbow trout alongside warmwater species on Moses Lake, with best cooler-water activity in spring, fall, and winter when ice forms.",
+   "text": "WDFW lists rainbow trout alongside warmwater fish on Moses Lake with year-round opportunity (backed by data.wa.gov 6fex-3r7d). WDFW's Moses Lake page does not specify peak trout months, so months are marked present-only. Check WDFW for current rules.",
    "sources": [
     {
      "title": "WDFW: Moses Lake (lake page)",
@@ -206,7 +236,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "moses-lake-perch",
@@ -253,7 +284,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   }
  ],
  "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",

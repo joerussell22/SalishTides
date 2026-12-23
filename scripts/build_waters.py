@@ -115,10 +115,12 @@ def clean_run(wid, r, i):
     units = [str(x).strip() for x in raw_units if isinstance(x, str) and x.strip().startswith("water:")] if isinstance(raw_units, list) else []
     if not units:
         units = [f"water:{wid}"]
+    odd = r.get("odd_years_only") is True
+    yp = r.get("year_parity") if r.get("year_parity") in ("any", "odd", "even") else ("odd" if odd else "any")
     out_run = {
         "id": rid.strip(), "species": r["species"], "name": str(r.get("name") or r["species"]).strip(),
         "units": units,
-        "months": months, "odd_years_only": r.get("odd_years_only") is True,
+        "months": months, "odd_years_only": odd, "year_parity": yp,
         "text": str(r.get("text") or "").strip(),
         "sources": [{"title": str(s.get("title") or s["url"]).strip(), "url": s["url"],
                      "kind": s.get("kind") if s.get("kind") in KINDS else "guide",

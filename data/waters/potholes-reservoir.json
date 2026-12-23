@@ -89,7 +89,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "potholes-reservoir-bass",
@@ -160,7 +161,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "potholes-reservoir-catfish",
@@ -174,8 +176,12 @@
    ],
    "months": [
     {
-     "m": 5,
+     "m": 4,
      "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
     },
     {
      "m": 6,
@@ -183,23 +189,19 @@
     },
     {
      "m": 7,
-     "s": 3
+     "s": 2
     },
     {
      "m": 8,
-     "s": 3
+     "s": 2
     },
     {
      "m": 9,
      "s": 2
-    },
-    {
-     "m": 10,
-     "s": 1
     }
    ],
    "odd_years_only": false,
-   "text": "WDFW stocking records (data.wa.gov 6fex-3r7d) show thousands of channel catfish planted into Potholes Reservoir in May-June; warmwater catfish activity peaks in summer as water warms.",
+   "text": "WDFW stocking data (data.wa.gov 6fex-3r7d) documents channel catfish plants in Potholes Reservoir; per WDFW guidance, channel catfish fishing peaks before the June-July spawning period. Check WDFW for current rules.",
    "sources": [
     {
      "title": "WDFW-Fish Plants open dataset (data.wa.gov 6fex-3r7d)",
@@ -219,7 +221,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "potholes-reservoir-trout",
@@ -286,7 +289,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "potholes-reservoir-perch",
@@ -333,7 +337,7 @@
     }
    ],
    "odd_years_only": false,
-   "text": "WDFW notes yellow perch fishing can be very good in productive years, including a popular winter ice fishery in the Lind Coulee Arm when safe ice forms.",
+   "text": "WDFW says panfishing in certain years can be very good on Potholes Reservoir, though inconsistent year-to-year, with a winter ice fishery for yellow perch in the Lind Coulee Arm when frozen. Check WDFW for current rules.",
    "sources": [
     {
      "title": "WDFW: Potholes Reservoir (lake page)",
@@ -341,7 +345,8 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
-   ]
+   ],
+   "year_parity": "any"
   }
  ],
  "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and limits change often: check WDFW.",

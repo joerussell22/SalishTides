@@ -83,7 +83,8 @@
    ],
    "units": [
     "water:banks-lake"
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "banks-lake-bass",
@@ -160,7 +161,8 @@
    ],
    "units": [
     "water:banks-lake"
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "banks-lake-perch",
@@ -231,7 +233,8 @@
    ],
    "units": [
     "water:banks-lake"
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "banks-lake-kokanee",
@@ -282,7 +285,8 @@
    ],
    "units": [
     "water:banks-lake"
-   ]
+   ],
+   "year_parity": "any"
   },
   {
    "id": "banks-lake-trout",
@@ -343,7 +347,8 @@
    ],
    "units": [
     "water:banks-lake"
-   ]
+   ],
+   "year_parity": "any"
   }
  ],
  "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. WDFW says lake whitefish peak in summer and again in early–mid December when they spawn along shore.",
