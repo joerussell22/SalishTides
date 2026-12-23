@@ -556,6 +556,431 @@
       "as_of": "2026-12-23"
     },
     {
+      "id": "ma:1/control-zone-1",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:1",
+      "name": "Control Zone 1",
+      "marine_area": "1",
+      "boundary": {
+        "geometry": null,
+        "text": "An area at the Columbia River mouth bounded on the west by a line running northeast/southwest between the red lighted Buoy #4 (46°13.58'N/124°06.83'W) and the green lighted Buoy #7 (46°15.15'N/124°06.27'W); on the east by the Buoy #10 line which bears north/south at 357° true from the south jetty at 46°14'N/124°03.12'W to its intersection with the north jetty; on the north by a line running northeast/southwest between the green lighted Buoy #7 to the tip of the north jetty (46°15.8'N/124°05.33'W), and then along the north jetty to the point of intersection with the Buoy #10 line; and on the south by a line running northeast/southwest between the red lighted Buoy #4 and the tip of the south jetty (46°14.05'N/124°04.08'W), and then along the south jetty to the point of intersection with the Buoy #10 line (2026-27 eRegulations Marine Area 1; WAC 220-306-040 Columbia River Control Zone).",
+        "text_source": "https://www.eregulations.com/washington/fishing/marine-area-1"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-1",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "source_url": "https://apps.leg.wa.gov/wac/default.aspx?cite=220-306-040",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:2/grays-harbor-control-zone",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:2",
+      "name": "Grays Harbor Control Zone",
+      "marine_area": "2",
+      "boundary": {
+        "geometry": null,
+        "text": "An area at the entrance to Grays Harbor bounded by a line from the lighthouse 1 mile south of the south jetty to buoy #2 to buoy #3 to the tip of the north jetty to the tip of the exposed end of the south jetty (2026-27 eRegulations Marine Area 2). WAC 220-306-030 defines the Grays Harbor Control Zone by a line drawn from the Westport Lighthouse (46°53′18″N. lat., 124°07′01″W. long.); thence to Buoy #2 (46°52′42″N. lat., 124°12′42″W. long.); thence to Buoy #3 (46°55′00″N. lat., 124°14′48″W. long.); thence to the Grays Harbor north jetty (46°55′36″N. lat., 124°10′51″W. long.).",
+        "text_source": "https://www.eregulations.com/washington/fishing/marine-area-2"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-2",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "source_url": "https://apps.leg.wa.gov/wac/default.aspx?cite=220-306-030",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:2-1/north-river",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:2-1",
+      "name": "North River Area",
+      "marine_area": "2-1",
+      "boundary": {
+        "geometry": null,
+        "text": "Waters north of a line from Toke Point channel marker 3 easterly through Willapa Harbor channel marker 13 (green) then, northeasterly to the power transmission pole located at 46°43.19'N, 123°50.83'W (WAC 220-313-070(1)(b)(v); 2026-27 eRegulations Marine Area 2 North River Closure).",
+        "text_source": "https://app.leg.wa.gov/wac/default.aspx?cite=220-313-070"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-2",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=220-313-070",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:2-2/west-of-buoy-13",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:2-2",
+      "name": "Grays Harbor West of Buoy 13",
+      "marine_area": "2-2",
+      "boundary": {
+        "geometry": null,
+        "text": "Catch Record Card Area 2-2 west of the Buoy 13 line (WAC 220-313-070(3)). The Buoy 13 line is a line drawn true north-south through Grays Harbor Channel Marker Number 13 near the mouth of Grays Harbor (WAC 220-300-340).",
+        "text_source": "https://app.leg.wa.gov/wac/default.aspx?cite=220-313-070"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-2",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=220-300-340",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:2-2/east-of-buoy-13",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:2-2",
+      "name": "Grays Harbor East of Buoy 13",
+      "marine_area": "2-2",
+      "boundary": {
+        "geometry": null,
+        "text": "Catch Record Card Area 2-2 east of the Buoy 13 line (WAC 220-313-070(2)). The Buoy 13 line is a line drawn true north-south through Grays Harbor Channel Marker Number 13 near the mouth of Grays Harbor (WAC 220-300-340).",
+        "text_source": "https://app.leg.wa.gov/wac/default.aspx?cite=220-313-070"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-2",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=220-300-340",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:2-2/humptulips-north-bay",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:2-2",
+      "name": "Humptulips North Bay",
+      "marine_area": "2-2",
+      "boundary": {
+        "geometry": null,
+        "text": "Humptulips North Bay Fishery is defined as northerly of a line running from the south end of the eastern jetty at Ocean Shores Marina, then to a fishing boundary marker on Sand Island (46°57.52'N, 124°03.36'W) then to the Tripod Station located at 46°59.12'N, 124°00.72'W on Brackenridge Bluff (WAC 220-313-070(2)(b)).",
+        "text_source": "https://app.leg.wa.gov/wac/default.aspx?cite=220-313-070"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-2",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=220-313-070",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:2-2/east-grays-harbor",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:2-2",
+      "name": "East Grays Harbor",
+      "marine_area": "2-2",
+      "boundary": {
+        "geometry": null,
+        "text": "East Grays Harbor Fishery is defined as easterly of a projected line from the mouth of Johns River (Highway 105 bridge) to the Tripod Station on Brackenridge Bluff (46°59.12'N, 124°00.72'W) through channel marker 27 (green). Does not include the Johns River channel from the Hwy. 105 Bridge to the Coast Seafood dock north of Ocean Spray Cranberry plant (WAC 220-313-070(2)(c); 2026-27 eRegulations Marine Area 2).",
+        "text_source": "https://app.leg.wa.gov/wac/default.aspx?cite=220-313-070"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-2",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=220-313-070",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:2-2/westport-boat-basin",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:2-2",
+      "name": "Westport Boat Basin",
+      "marine_area": "2-2",
+      "boundary": {
+        "geometry": null,
+        "text": "Those waters of Grays Harbor inside the breakwater surrounding the boat basin and inside of lines drawn between lighted day markers 10 and 11 and between lighted day markers 1 and 2 which mark the two entrances to the boat basin (WAC 220-300-320).",
+        "text_source": "https://app.leg.wa.gov/wac/default.aspx?cite=220-300-320"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-2",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=220-300-320",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:2-2/ocean-shores-boat-basin",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:2-2",
+      "name": "Ocean Shores Boat Basin",
+      "marine_area": "2-2",
+      "boundary": {
+        "geometry": null,
+        "text": "Ocean Shores Boat Basin, named with Westport Boat Basin as a Grays Harbor boat-basin salmon fishery in WAC 220-313-070(2)(d) and the 2026-27 eRegulations Marine Area 2 pamphlet. The pamphlet publishes a Westport Boat Basin polygon and does not publish a separate Ocean Shores Boat Basin polygon.",
+        "text_source": "https://app.leg.wa.gov/wac/default.aspx?cite=220-313-070"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-2",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=220-313-070",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:4/west-of-bonilla-tatoosh",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:4",
+      "name": "Marine Area 4 West of the Bonilla-Tatoosh Line",
+      "marine_area": "4",
+      "boundary": {
+        "geometry": null,
+        "text": "Marine Area 4 west of the Bonilla-Tatoosh Line. Bonilla-Tatoosh Line: A line running from the western end of Cape Flattery 48°22.86'N, 124°43.91'W, to Tatoosh Island Lighthouse 48°23.49'N, 124°44.21'W, then in a straight line to Bonilla Point on Vancouver Island 48°35.73'N, 124°43'W (2026-27 eRegulations Marine Area 4).",
+        "text_source": "https://www.eregulations.com/washington/fishing/marine-area-4"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-4",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "source_url": "https://www.eregulations.com/washington/fishing/marine-area-4",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:4/east-bonilla-tatoosh-to-sail-rock",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:4",
+      "name": "Marine Area 4 East of the Bonilla-Tatoosh Line to Sail Rock",
+      "marine_area": "4",
+      "boundary": {
+        "geometry": null,
+        "text": "East of the Bonilla-Tatoosh Line to north-south line through Sail Rock (2026-27 eRegulations Marine Area 4 salmon split). Bonilla-Tatoosh Line: A line running from the western end of Cape Flattery 48°22.86'N, 124°43.91'W, to Tatoosh Island Lighthouse 48°23.49'N, 124°44.21'W, then in a straight line to Bonilla Point on Vancouver Island 48°35.73'N, 124°43'W.",
+        "text_source": "https://www.eregulations.com/washington/fishing/marine-area-4"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-4",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "source_url": "https://www.eregulations.com/washington/fishing/marine-area-4",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:4/sail-rock-to-sekiu",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:4",
+      "name": "Marine Area 4 from Sail Rock to the Sekiu River",
+      "marine_area": "4",
+      "boundary": {
+        "geometry": null,
+        "text": "From Sail Rock to mouth of Sekiu River (See exception for Kydaka Point Area below) (2026-27 eRegulations Marine Area 4).",
+        "text_source": "https://www.eregulations.com/washington/fishing/marine-area-4"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-4",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "source_url": "https://www.eregulations.com/washington/fishing/marine-area-4",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:4/kydaka-point",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:4",
+      "name": "Kydaka Point Area",
+      "marine_area": "4",
+      "boundary": {
+        "geometry": null,
+        "text": "Waters south of a line from Kydaka Point to Shipwreck Point (WAC 220-313-020(7)). The 2026-27 eRegulations Marine Area 4/5/6 map describes the Kydaka Point Area as waters south of a line from Kydaka Point westerly approximately 4 miles to Shipwreck Point.",
+        "text_source": "https://app.leg.wa.gov/wac/default.aspx?cite=220-313-020"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-4",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=220-313-020",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:4/east-of-bonilla-tatoosh",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:4",
+      "name": "Marine Area 4 East of the Bonilla-Tatoosh Line",
+      "marine_area": "4",
+      "boundary": {
+        "geometry": null,
+        "text": "Marine Area 4 east of the Bonilla-Tatoosh line (WAC 220-314-020(2)(a); WAC 220-330-040(1)(a); 2026-27 eRegulations Marine Area 4 bottomfish split). Bonilla-Tatoosh Line: A line running from the western end of Cape Flattery 48°22.86'N, 124°43.91'W, to Tatoosh Island Lighthouse 48°23.49'N, 124°44.21'W, then in a straight line to Bonilla Point on Vancouver Island 48°35.73'N, 124°43'W. This bottomfish/crab unit covers Marine Area 4 east of that line through the Sekiu River, including waters east of Sail Rock.",
+        "text_source": "https://www.eregulations.com/washington/fishing/marine-area-4"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-4",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=220-314-020",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:5/west-of-slip-point",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:5",
+      "name": "Marine Area 5 West of Slip Point",
+      "marine_area": "5",
+      "boundary": {
+        "geometry": null,
+        "text": "Marine Area 5 west of Slip Point (WAC 220-314-020(2)(b) and (2)(h); 2026-27 eRegulations Marine Area 5 rockfish split: West of Slip Point).",
+        "text_source": "https://app.leg.wa.gov/wac/default.aspx?cite=220-314-020"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-5",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules?type=All&ma=22096",
+      "source_url": "https://www.eregulations.com/washington/fishing/marine-area-5",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:5/east-of-slip-point",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:5",
+      "name": "Marine Area 5 East of Slip Point",
+      "marine_area": "5",
+      "boundary": {
+        "geometry": null,
+        "text": "Marine Area 5 east of Slip Point (2026-27 eRegulations Marine Area 5 rockfish split: East of Slip Point). WAC 220-314-020(2)(h) sets the Marine Area 5 rockfish daily limit, except west of Slip Point.",
+        "text_source": "https://www.eregulations.com/washington/fishing/marine-area-5"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-5",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules?type=All&ma=22096",
+      "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=220-314-020",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:6/discovery-bay",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:6",
+      "name": "Discovery Bay Shrimp District",
+      "marine_area": "6",
+      "boundary": {
+        "geometry": null,
+        "text": "All waters of Catch Area 25E and those waters of Catch Area 25A south of a line from McCurdy Point (48.1358°, -122.8374°) on the Quimper Peninsula to the northern tip of Protection Island (48.1327°, -122.9285°), then to Rocky Point (48.0964°, -122.9754°) on the Miller Peninsula (WAC 220-320-120(1)(b)). WDFW: Waters south of a line from McCurdy Point on the Quimper Peninsula to the northern tip of Protection Island then from the western end of Protection Island to Rocky Point on the Miller Peninsula and all the waters of Discovery Bay.",
+        "text_source": "https://app.leg.wa.gov/wac/default.aspx?cite=220-320-120"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-6",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules?type=All&ma=22097",
+      "source_url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/shrimp/areas",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:6/outside-discovery-bay",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:6",
+      "name": "Marine Area 6 Outside Discovery Bay Shrimp District",
+      "marine_area": "6",
+      "boundary": {
+        "geometry": null,
+        "text": "Marine Area 6 - Port Angeles Harbor, Eastern Strait of Juan de Fuca outside of the Discovery Bay Shrimp District (WDFW recreational shrimp areas). Discovery Bay Shrimp District: All waters of Catch Area 25E and those waters of Catch Area 25A south of a line from McCurdy Point (48.1358°, -122.8374°) on the Quimper Peninsula to the northern tip of Protection Island (48.1327°, -122.9285°), then to Rocky Point (48.0964°, -122.9754°) on the Miller Peninsula (WAC 220-320-120(1)(b)).",
+        "text_source": "https://wdfw.wa.gov/fishing/shellfishing-regulations/shrimp/areas"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-6",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules?type=All&ma=22097",
+      "source_url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/shrimp/areas",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:7/crab-north",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:7",
+      "name": "Marine Area 7 Crab North — Gulf of Georgia",
+      "marine_area": "7",
+      "boundary": {
+        "geometry": null,
+        "text": "Those waters of Marine Area 7 north and east of a line projected from Village Point, Lummi Island (48° 43.038'N, 122° 43.127'W), through the navigation buoy just east of Matia Island (48° 44.610'N, 122° 48.961'W), thence to the buoy at Clements Reef (48° 46.659'N, 122° 53.481'W), thence to the easternmost point of Patos Island (48° 47.123'N, 122° 56.441'W), thence running along the northern shore of Patos Island to the westernmost point of Patos Island (48° 47.355'N, 122° 58.308'W), thence true west to the international boundary and south of a line that extends south-southwest from Point Francis on Portage Island (48° 41.627'N, 122° 37.013'W), through the marker just north of Inati Bay on Lummi Island (48° 40.467'N, 122° 37.234'W) to Lummi Island (48° 40.331'N, 122° 37.262'W) (WAC 220-330-040(1)(c)). WDFW labels this crab area North - Gulf of Georgia.",
+        "text_source": "https://app.leg.wa.gov/wac/default.aspx?cite=220-330-040"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-7",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules?type=All&ma=22098",
+      "source_url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/crab/seasons-areas/north-gulf-georgia",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:7/crab-south",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:7",
+      "name": "Marine Area 7 Crab South — San Juan Islands/Bellingham",
+      "marine_area": "7",
+      "boundary": {
+        "geometry": null,
+        "text": "Those waters of Marine Area 7 south and west of a line projected from Village Point, Lummi Island (48° 43.038'N, 122° 43.127'W), through the navigation buoy just east of Matia Island (48° 44.610'N, 122° 48.961'W), thence to the buoy at Clements Reef (48° 46.659'N, 122° 53.481'W), thence to the easternmost point of Patos Island (48° 47.123'N, 122° 56.441'W), thence running along the northern shore of Patos Island to the westernmost point of Patos Island (48° 47.355'N, 122° 58.308'W), thence true west to the international boundary and south of a line that extends south-southwest from Point Francis on Portage Island (48° 41.627'N, 122° 37.013'W), through the marker just north of Inati Bay on Lummi Island (48° 40.467'N, 122° 37.234'W) to Lummi Island (48° 40.331'N, 122° 37.262'W) (WAC 220-330-040(1)(b)). WDFW labels this crab area South - San Juan Islands/Bellingham.",
+        "text_source": "https://app.leg.wa.gov/wac/default.aspx?cite=220-330-040"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-7",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules?type=All&ma=22098",
+      "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=220-330-040",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:7/shrimp-south",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:7",
+      "name": "Marine Area 7 Shrimp South",
+      "marine_area": "7",
+      "boundary": {
+        "geometry": null,
+        "text": "Marine Area 7 South: The portion of Marine Area 7 south of a line from Biz Point on Fidalgo Island to Cape Saint Mary on Lopez Island, then south of a line from Davis Point on Lopez Island to Cattle Point on San Juan Island, then south of a line projected due west from Lime Kiln Point light to the international boundary (WAC 220-320-070(1)). WDFW labels this shrimp area Marine Area 7 - South - Iceberg Point, Point Colville, Biz Point, Salmon Bank.",
+        "text_source": "https://app.leg.wa.gov/wac/default.aspx?cite=220-320-070"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-7",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules?type=All&ma=22098",
+      "source_url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/shrimp/areas",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:7/shrimp-east",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:7",
+      "name": "Marine Area 7 Shrimp East",
+      "marine_area": "7",
+      "boundary": {
+        "geometry": null,
+        "text": "Marine Area 7 East: The portion of Marine Area 7 north of a line from Biz Point on Fidalgo Island to Cape Saint Mary on Lopez Island, then east of a line projected from the number 2 buoy at the entrance to Fisherman Bay to the southern tip of Shaw Island, then east of a line projected true north and south from the western tip of Crane Island, then east of a line from Point Doughty on Orcas Island to the bell buoy at the international boundary (WAC 220-320-070(3)). WDFW labels this shrimp area Marine Area 7 - East - northern Rosario Strait, Bellingham Bay, Sucia and Matia Islands, Strait of Georgia.",
+        "text_source": "https://app.leg.wa.gov/wac/default.aspx?cite=220-320-070"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-7",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules?type=All&ma=22098",
+      "source_url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/shrimp/areas",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:7/shrimp-west",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:7",
+      "name": "Marine Area 7 Shrimp West",
+      "marine_area": "7",
+      "boundary": {
+        "geometry": null,
+        "text": "Marine Area 7 West: The portion of Marine Area 7 north of a line from Davis Point on Lopez Island to Cattle Point on San Juan Island, then north of a line due west from Lime Kiln Point light to the international boundary, then west of a line from the bell buoy at the international boundary to Point Doughty on Orcas Island, then west of a line projected true north and south from the western tip of Crane Island, then west of a line projected from the southern tip of Shaw Island to the number 2 buoy at the entrance to Fisherman Bay (WAC 220-320-070(2)). WDFW labels this shrimp area Marine Area 7 - West - San Juan Channel, Spieden Channel, Stuart and Waldron Islands.",
+        "text_source": "https://app.leg.wa.gov/wac/default.aspx?cite=220-320-070"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-7",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules?type=All&ma=22098",
+      "source_url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/shrimp/areas",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:12/north-of-turner-creek",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:12",
+      "name": "Hood Canal North of Turner Creek",
+      "marine_area": "12",
+      "boundary": {
+        "geometry": null,
+        "text": "Marine Area 12 north of a true east line from the mouth of Turner Creek to the Toandos Peninsula (WAC 220-314-010(2)(c); 2026-27 eRegulations Marine Area 12: Open north of a true east line from the mouth of Turner Creek to the Toandos Peninsula in waters shallower than 120' (20 fathoms)).",
+        "text_source": "https://app.leg.wa.gov/wac/default.aspx?cite=220-314-010"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-12",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules?type=All&ma=22104",
+      "source_url": "https://www.eregulations.com/washington/fishing/marine-area-12",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "ma:12/south-of-turner-creek",
+      "jurisdiction": "WA",
+      "kind": "sub_area",
+      "parent": "ma:12",
+      "name": "Hood Canal South of Turner Creek",
+      "marine_area": "12",
+      "boundary": {
+        "geometry": null,
+        "text": "Marine Area 12 south of a true east line from the mouth of Turner Creek to the Toandos Peninsula (WAC 220-314-010(2)(c); WAC 220-314-020(2)(e) allows flatfish only in Dabob Bay north of Turner Creek).",
+        "text_source": "https://app.leg.wa.gov/wac/default.aspx?cite=220-314-010"
+      },
+      "rules_url": "https://www.eregulations.com/washington/fishing/marine-area-12",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules?type=All&ma=22104",
+      "source_url": "https://app.leg.wa.gov/wac/default.aspx?cite=220-314-010",
+      "as_of": "2026-12-23"
+    },
+    {
       "id": "mpa:sund-rock",
       "jurisdiction": "WA",
       "kind": "mpa",

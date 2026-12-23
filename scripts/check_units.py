@@ -11,6 +11,7 @@ Validates data/units/units.json against RFC #11 (docs/RFC-11-DATA-LAYOUT.md):
   - Every kind=pier row in data/places.csv is mapped to a pier: unit
   - Sub-areas/MPAs with geometry=null provide boundary.text and https:// boundary.text_source
   - Coordinates (when non-null) sit inside Washington / Salish Sea bounds
+  - Every rule row unit id in data/rules/*.json and data/rules/**/*.json exists in units.json
 
 Exit 1 on any problem. Run: python3 scripts/check_units.py
 """
@@ -27,6 +28,7 @@ GEOJSON_PATH = os.path.join(ROOT, "site", "data", "marine_areas.geojson")
 MA_CSV_PATH = os.path.join(ROOT, "data", "marine_areas.csv")
 PLACES_CSV_PATH = os.path.join(ROOT, "data", "places.csv")
 WATERS_GLOB = os.path.join(ROOT, "data", "waters", "*.json")
+RULES_GLOB = os.path.join(ROOT, "data", "rules", "**", "*.json")
 
 ID_RE = re.compile(r"^(group|ma|pier|mpa|water|dfo):[a-z0-9-]+(?:/[a-z0-9-]+)?(?:#[a-z0-9-]+)?$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -284,6 +286,50 @@ def check_units():
                     pname = (row.get("name") or "").strip()
                     if pname.lower() not in mapped_pier_names:
                         problems.append(f"unmapped kind=pier row from data/places.csv: {pname!r}")
+
+    # Coverage 5: every rule row unit id in data/rules/*.json and data/rules/**/*.json
+    rule_files = sorted(set(glob.glob(RULES_GLOB, recursive=True)))
+    missing_units = {}
+    for rp in rule_files:
+        rel = os.path.relpath(rp, ROOT)
+        try:
+            with open(rp, encoding="utf-8") as fh:
+                rdoc = json.load(fh)
+        except Exception as exc:
+            problems.append(f"{rel}: invalid JSON ({exc})")
+            continue
+
+        if isinstance(rdoc, list):
+            rows = rdoc
+        elif isinstance(rdoc, dict):
+            rows = None
+            for key in ("rows", "rules"):
+                val = rdoc.get(key)
+                if isinstance(val, list):
+                    rows = val
+                    break
+            if rows is None:
+                problems.append(f"{rel}: rules shard must be a list of rows or an object with a 'rows' list")
+                continue
+        else:
+            problems.append(f"{rel}: rules shard must be a list of rows or an object with a 'rows' list")
+            continue
+
+        for idx, row in enumerate(rows):
+            if not isinstance(row, dict):
+                problems.append(f"{rel}[{idx}]: rule row must be an object")
+                continue
+            uid = row.get("unit")
+            if not isinstance(uid, str) or not uid.strip():
+                problems.append(f"{rel}[{idx}]: missing unit id")
+                continue
+            uid = uid.strip()
+            if uid not in by_id:
+                missing_units.setdefault(uid, set()).add(rel)
+
+    for uid in sorted(missing_units):
+        files = ", ".join(sorted(missing_units[uid]))
+        problems.append(f"missing unit id {uid!r} referenced by {files}")
 
     return problems, len(units)
 
