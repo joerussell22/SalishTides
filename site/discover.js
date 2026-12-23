@@ -412,62 +412,174 @@
     });
   }
 
-  // ---------- "Why anglers switch" drawer ----------
+  // ---------- "Why anglers switch" drawer (Blackboard §25.7 V3 drawings, zero invented numbers) ----------
   var dw = null;
+  function bbFrame(w, h) {
+    return '<rect x="0.5" y="0.5" width="' + (w - 1) + '" height="' + (h - 1) + '" rx="8" class="bb-bg"/>';
+  }
+  function bbEmpty(title, reason) {
+    return '<svg class="st-chalk-plate" viewBox="0 0 300 132" aria-hidden="true">' + bbFrame(300, 132) +
+      '<line x1="24" x2="276" y1="66" y2="66" class="chalk-leader"/>' +
+      '<text x="150" y="56" text-anchor="middle" class="chalk-label">' + esc(title || "NO DATA") + "</text>" +
+      '<text x="150" y="84" text-anchor="middle" class="chalk-unit">' + esc(reason || "No data loaded") + "</text></svg>";
+  }
   function previewCurrent() {
     var P = window.SalishPredictions, st = P && P.currents && P.currents.PUG1509, now = NOW();
-    var W = 300, H = 120, mid = 64, pts = [];
-    if (st && st.series_kt && st.series_kt.length > 3) {
+    var W = 300, H = 132, mid = 68, pts = [];
+    if (st && st.status === "ok" && Array.isArray(st.series_kt) && st.series_kt.length > 3) {
       st.series_kt.forEach(function (p) { var t = Date.parse(p[0]); if (t >= now - 3 * HOUR && t <= now + 12 * HOUR) pts.push([t, p[1]]); });
     }
-    var path = "", nowXY = null;
-    if (pts.length > 3) {
-      var max = Math.max(0.5, Math.max.apply(null, pts.map(function (p) { return Math.abs(p[1]); })));
-      var x = function (t) { return 16 + (t - (now - 3 * HOUR)) / (15 * HOUR) * (W - 32); }, y = function (v) { return mid - v / max * 38; };
-      path = pts.map(function (p, i) { return (i ? "L" : "M") + x(p[0]).toFixed(1) + " " + y(p[1]).toFixed(1); }).join("");
-      var nv = null;
-      for (var i = 1; i < pts.length; i++) if (pts[i - 1][0] <= now && pts[i][0] >= now) nv = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * (now - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]);
-      if (nv != null) nowXY = [x(now), y(nv)];
-    } else {
-      for (var k = 0; k <= 30; k++) path += (k ? "L" : "M") + (16 + k * (W - 32) / 30).toFixed(1) + " " + (mid - Math.sin(k / 30 * Math.PI * 2.2) * 34).toFixed(1);
-      nowXY = [16 + 6 * (W - 32) / 30, mid - Math.sin(6 / 30 * Math.PI * 2.2) * 34];
+    if (pts.length <= 3) return bbEmpty("NO DATA", "NOAA current unavailable");
+    var max = Math.max(0.5, Math.max.apply(null, pts.map(function (p) { return Math.abs(p[1]); })));
+    var x = function (t) { return 18 + (t - (now - 3 * HOUR)) / (15 * HOUR) * (W - 36); }, y = function (v) { return mid - v / max * 36; };
+    var path = pts.map(function (p, i) { return (i ? "L" : "M") + x(p[0]).toFixed(1) + " " + y(p[1]).toFixed(1); }).join("");
+    var nv = null, nowXY = null, slX = null;
+    for (var i = 1; i < pts.length; i++) {
+      if (pts[i - 1][0] <= now && pts[i][0] >= now) nv = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * (now - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]);
+      if (slX == null && pts[i][0] > now && ((pts[i - 1][1] <= 0 && pts[i][1] >= 0) || (pts[i - 1][1] >= 0 && pts[i][1] <= 0))) {
+        var tz = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * Math.abs(pts[i - 1][1]) / (Math.abs(pts[i - 1][1]) + Math.abs(pts[i][1]) || 1);
+        slX = Math.max(58, Math.min(252, x(tz)));
+      }
     }
-    return '<svg viewBox="0 0 ' + W + " " + H + '" aria-hidden="true"><text x="16" y="20" fill="#AEB9C5" font-size="12" font-weight="700" letter-spacing="1">FLOOD</text><text x="16" y="112" fill="#AEB9C5" font-size="12" font-weight="700" letter-spacing="1">EBB</text>' +
-      '<line x1="16" x2="' + (W - 16) + '" y1="' + mid + '" y2="' + mid + '" stroke="#5FB3A3" stroke-width="1.5" stroke-dasharray="3 4"/>' +
-      '<path d="' + path + '" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
-      (nowXY ? '<line x1="' + nowXY[0].toFixed(1) + '" x2="' + nowXY[0].toFixed(1) + '" y1="18" y2="110" stroke="rgba(255,255,255,.25)"/><circle cx="' + nowXY[0].toFixed(1) + '" cy="' + nowXY[1].toFixed(1) + '" r="5.5" fill="#F2B35B" stroke="#0F141A" stroke-width="2"/>' : "") + "</svg>";
+    if (nv != null) nowXY = [x(now), y(nv)];
+    var slLabX = slX != null ? Math.max(114, Math.min(252, slX)) : null;
+    var area = path + "L" + (W - 18) + " " + mid + "L18 " + mid + "Z";
+    return '<svg class="st-chalk-plate" viewBox="0 0 ' + W + " " + H + '" aria-hidden="true">' +
+      '<defs><pattern id="st-dw-c" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="7" class="pencil-hatch-cyan"/></pattern></defs>' +
+      bbFrame(W, H) +
+      '<path d="' + area + '" class="pencil-water"/><path d="' + area + '" fill="url(#st-dw-c)" opacity="0.55"/>' +
+      (slX != null ? '<rect x="' + (slX - 20).toFixed(1) + '" y="22" width="40" height="90" rx="4" class="chalk-cyan" stroke-dasharray="4 3"/>' : "") +
+      '<line x1="18" x2="' + (W - 18) + '" y1="' + mid + '" y2="' + mid + '" class="chalk-leader"/>' +
+      '<path d="' + path + '" class="chalk-cyan-line"/>' +
+      (slX != null ? '<circle cx="' + slX.toFixed(1) + '" cy="' + mid + '" r="3.5" class="bb-bg" stroke="#22D3EE" stroke-width="1.5"/>' +
+        '<line x1="' + slX.toFixed(1) + '" y1="' + (mid - 4) + '" x2="' + slLabX.toFixed(1) + '" y2="25" class="chalk-leader"/>' +
+        '<text x="' + slLabX.toFixed(1) + '" y="21" text-anchor="middle" class="chalk-cyan-tx">SLACK</text>' : "") +
+      (nowXY ? '<line x1="' + nowXY[0].toFixed(1) + '" x2="' + nowXY[0].toFixed(1) + '" y1="24" y2="114" class="chalk-leader"/><circle cx="' + nowXY[0].toFixed(1) + '" cy="' + nowXY[1].toFixed(1) + '" r="4.5" class="pencil-gold-dot"/>' : "") +
+      '<text x="18" y="24" class="chalk-unit">FLOOD</text>' +
+      '<text x="18" y="118" class="chalk-unit">EBB</text></svg>';
   }
   function previewDepth() {
-    var cols = ["#d6ecf7", "#b9dcef", "#9ccbe6", "#7fb9dc", "#6aa6cf", "#5a92bf", "#4b7fae", "#3e6c9b"], y = [14, 25, 36, 47, 58, 72, 86, 102, 118], s = "";
-    for (var i = 0; i < 8; i++) s += '<rect x="0" y="' + y[i] + '" width="300" height="' + (y[i + 1] - y[i]) + '" fill="' + (i === 3 ? "#00d1c1" : cols[i]) + '" opacity="' + (i === 3 ? 0.5 : 0.16) + '"/>';
-    var lab = ["0", "30", "60", "90", "120", "200", "300", "400+"];
-    for (var j = 0; j < 8; j++) s += '<text x="294" y="' + (y[j] + 11) + '" text-anchor="end" fill="' + (j === 3 ? "#9FD3C7" : "#AEB9C5") + '" font-size="12" font-weight="700">' + lab[j] + " ft</text>";
-    return '<svg viewBox="0 0 300 120" aria-hidden="true">' + s +
-      '<path d="M0 16 C40 18 60 40 90 56 S140 104 170 100 S220 60 250 52 L250 120 L0 120 Z" fill="#0F141A" opacity=".0"/>' +
-      '<path d="M0 16 C40 18 60 40 90 56 S140 104 170 100 S220 62 250 56" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' +
-      '<line x1="0" x2="300" y1="14" y2="14" stroke="#5FB3A3" stroke-width="2"/><circle cx="112" cy="74" r="5" fill="#F2B35B" stroke="#0F141A" stroke-width="2"/></svg>';
+    // Qualitative depth-band shelf schematic in §25.10 colored pencil (cyan water band + pencil grey-green salmon; zero invented numbers)
+    return '<svg class="st-chalk-plate" viewBox="0 0 300 132" aria-hidden="true">' +
+      '<defs><pattern id="st-dw-d" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><line x1="0" y1="0" x2="0" y2="7" class="pencil-hatch-cyan"/></pattern></defs>' +
+      bbFrame(300, 132) +
+      '<line x1="16" x2="210" y1="24" y2="24" class="chalk-cyan-line" stroke-dasharray="6 4"/>' +
+      '<line x1="16" x2="210" y1="48" y2="48" class="chalk-leader"/>' +
+      '<line x1="16" x2="210" y1="74" y2="74" class="chalk-leader"/>' +
+      '<line x1="16" x2="210" y1="104" y2="104" class="chalk-leader"/>' +
+      '<rect x="16" y="48" width="194" height="26" class="chalk-cyan" stroke-dasharray="4 3"/>' +
+      '<rect x="17" y="49" width="192" height="24" fill="url(#st-dw-d)" opacity="0.6"/>' +
+      '<path d="M16 28 C48 30 68 50 96 66 S144 110 174 104 S198 76 210 70" class="chalk-ink"/>' +
+      '<g transform="translate(148,61)">' +
+      '<path d="M-13 0 Q-4 -6 6 -2 L13 -5.5 L10 0 L13 5.5 L6 2 Q-4 6 -13 0 Z" class="pencil-fish"/>' +
+      '<circle cx="-7.5" cy="-1" r="1" fill="#F1F5F9"/></g>' +
+      '<circle cx="96" cy="66" r="4" class="pencil-gold-dot"/>' +
+      '<line x1="100" y1="62" x2="112" y2="42" class="chalk-leader"/>' +
+      '<text x="116" y="42" class="chalk-label">BAND</text>' +
+      '<text x="288" y="28" text-anchor="end" class="chalk-unit">SHALLOW</text>' +
+      '<text x="288" y="65" text-anchor="end" class="chalk-cyan-tx">TARGET</text>' +
+      '<text x="288" y="108" text-anchor="end" class="chalk-unit">DEEP</text></svg>';
   }
   function previewLanes() {
-    var lanes = [[1, 5, 0.9], [6, 9, 0.6], [8, 11, 1], [0, 3, 0.4]], s = "";
-    for (var m = 0; m < 12; m++) s += '<text x="' + (22 + m * 22.5) + '" y="16" text-anchor="middle" fill="#AEB9C5" font-size="12" font-weight="700">' + "JFMAMJJASOND".charAt(m) + "</text>";
-    lanes.forEach(function (l, i) {
-      var yy = 28 + i * 22;
-      s += '<rect x="12" y="' + yy + '" width="276" height="14" rx="7" fill="rgba(255,255,255,.05)"/><rect x="' + (12 + l[0] * 22.5) + '" y="' + yy + '" width="' + ((l[1] - l[0] + 1) * 22.5) + '" height="14" rx="7" fill="#5FB3A3" opacity="' + l[2] + '"/>';
+    // Real SalishRuns month spans only (data/runs.json months: [{m: 1..12, s: 1..3}]); fail closed when unavailable
+    var realRuns = window.SalishRuns && window.SalishRuns.runs ? window.SalishRuns.runs() : [];
+    var lanes = [];
+    realRuns.forEach(function (r) {
+      if (lanes.length >= 4) return;
+      var ms = (r.months || []).map(function (x) { return Number(x && typeof x === "object" ? x.m : x) - 1; })
+        .filter(function (x) { return isFinite(x) && x >= 0 && x <= 11; })
+        .filter(function (x, i, a) { return a.indexOf(x) === i; })
+        .sort(function (a, b) { return a - b; });
+      if (!ms.length) return;
+      // Split into contiguous month segments so winter runs (e.g. Nov-Apr) never falsely fill summer months
+      var segs = [], st = ms[0], en = ms[0];
+      for (var j = 1; j < ms.length; j++) {
+        if (ms[j] === en + 1) en = ms[j];
+        else { segs.push([st, en]); st = en = ms[j]; }
+      }
+      segs.push([st, en]);
+      lanes.push(segs);
     });
-    var mo = new Date(NOW()).getMonth(), tx = 22 + mo * 22.5;
-    return '<svg viewBox="0 0 300 120" aria-hidden="true">' + s + '<line x1="' + tx + '" x2="' + tx + '" y1="22" y2="116" stroke="#F2B35B" stroke-width="2"/></svg>';
+    if (!lanes.length) return bbEmpty("NO DATA", "Run calendar unavailable");
+    var mo = new Date(NOW()).getMonth(), tx = 24 + mo * 22.8, s = "";
+    for (var m = 0; m < 12; m++) {
+      s += '<text x="' + (24 + m * 22.8).toFixed(1) + '" y="22" text-anchor="middle" class="' + (m === mo ? "chalk-cyan-tx" : "chalk-unit") + '">' + "JFMAMJJASOND".charAt(m) + "</text>";
+    }
+    lanes.forEach(function (segs, i) {
+      var yy = 34 + i * 22;
+      s += '<line x1="16" x2="284" y1="' + (yy + 7) + '" y2="' + (yy + 7) + '" class="chalk-leader"/>';
+      segs.forEach(function (seg) {
+        var active = mo >= seg[0] && mo <= seg[1];
+        s += '<rect x="' + (16 + seg[0] * 22.8).toFixed(1) + '" y="' + yy + '" width="' + ((seg[1] - seg[0] + 1) * 22.8).toFixed(1) + '" height="14" rx="4" class="' + (active ? "chalk-cyan" : "pencil-fish") + '" stroke-width="1.4"/>';
+      });
+    });
+    return '<svg class="st-chalk-plate" viewBox="0 0 300 132" aria-hidden="true">' + bbFrame(300, 132) + s +
+      '<line x1="' + tx.toFixed(1) + '" x2="' + tx.toFixed(1) + '" y1="28" y2="122" class="chalk-cyan-line" stroke-dasharray="4 3"/></svg>';
+  }
+  function previewRig() {
+    // §25.10 colored-pencil Flasher & Hoochie rig schematic (fixed gear palette: silver flasher, gold swivel/beads/hook, coral #FB7185 hoochie; zero invented numbers)
+    return '<svg class="st-chalk-plate" viewBox="0 0 300 132" aria-hidden="true">' +
+      '<defs><pattern id="st-dw-s" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><line x1="0" y1="0" x2="0" y2="6" class="pencil-hatch-slate"/></pattern></defs>' +
+      bbFrame(300, 132) +
+      // Mainline & leader
+      '<line x1="18" y1="68" x2="46" y2="68" class="chalk-ink"/>' +
+      '<line x1="138" y1="68" x2="188" y2="68" class="chalk-ink"/>' +
+      // Holographic silver flasher blade with diagonal sheen facets
+      '<polygon points="46,60 128,53 138,68 128,83 46,76" class="pencil-silver"/>' +
+      '<polygon points="47,61 127,54 137,68 127,82 47,75" fill="url(#st-dw-s)" opacity="0.7"/>' +
+      '<line x1="68" y1="58" x2="58" y2="77" class="chalk-cyan-line" opacity="0.65"/>' +
+      '<line x1="94" y1="56" x2="84" y2="79" class="pencil-gold-line" opacity="0.65"/>' +
+      // Gold swivels & beads (#FBBF24)
+      '<circle cx="44" cy="68" r="3.5" class="pencil-gold"/>' +
+      '<circle cx="141" cy="68" r="3.5" class="pencil-gold"/>' +
+      '<circle cx="177" cy="68" r="3.5" class="pencil-gold-dot"/>' +
+      '<circle cx="184" cy="68" r="3" class="pencil-gold-dot"/>' +
+      // Coral pink hoochie squid body & skirt tentacles (#FB7185)
+      '<path d="M189 68 Q195 57 214 58 L224 62 L224 74 L214 78 Q195 79 189 68 Z" class="pencil-coral"/>' +
+      '<path d="M224 62 Q235 58 246 61 M224 66 Q236 65 248 67 M224 70 Q236 72 247 72 M224 74 Q234 78 245 77" fill="none" stroke="#FB7185" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<circle cx="201" cy="65" r="2" fill="#F1F5F9"/>' +
+      // Gold trailing hook (#FBBF24)
+      '<path d="M228 68 H258 C266 68 268 78 260 80 C255 81 252 77 254 73" class="pencil-gold-line"/>' +
+      // Chalk 4-3 dashed leaders + small-caps labels
+      '<line x1="88" y1="54" x2="88" y2="28" class="chalk-leader"/><text x="88" y="23" text-anchor="middle" class="chalk-label">FLASHER</text>' +
+      '<line x1="177" y1="73" x2="160" y2="105" class="chalk-leader"/><text x="156" y="117" text-anchor="middle" class="pencil-gold-tx">BEAD</text>' +
+      '<line x1="210" y1="57" x2="210" y2="28" class="chalk-leader"/><text x="210" y="23" text-anchor="middle" class="pencil-coral-tx">HOOCHIE</text>' +
+      '<line x1="260" y1="82" x2="260" y2="105" class="chalk-leader"/><text x="260" y="117" text-anchor="middle" class="pencil-gold-tx">HOOK</text></svg>';
   }
   function previewPhone() {
-    return '<svg viewBox="0 0 300 120" aria-hidden="true"><rect x="118" y="10" width="64" height="104" rx="12" fill="none" stroke="#fff" stroke-width="2"/>' +
-      '<path d="M126 62c8-6 16-6 24 0s16 6 24 0" fill="none" stroke="#5FB3A3" stroke-width="2" stroke-linecap="round"/>' +
-      '<path d="M150 50s-8-8-8-14a8 8 0 0 1 16 0c0 6-8 14-8 14Z" fill="#F2B35B"/><circle cx="150" cy="36" r="3" fill="#0F141A"/>' +
-      '<path d="M204 54h40m-10-10 10 10-10 10" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="224" y="84" text-anchor="middle" fill="#AEB9C5" font-size="12" font-weight="700">GPX</text>' +
-      '<text x="70" y="64" text-anchor="middle" fill="#AEB9C5" font-size="12" font-weight="700">NO LOGIN</text></svg>';
+    return '<svg class="st-chalk-plate" viewBox="0 0 300 132" aria-hidden="true">' + bbFrame(300, 132) +
+      '<rect x="118" y="14" width="64" height="104" rx="10" class="pencil-water-ebb"/>' +
+      '<rect x="118" y="14" width="64" height="104" rx="10" class="chalk-ink"/>' +
+      '<path d="M126 74c8-6 16-6 24 0s16 6 24 0" class="chalk-cyan-line" stroke-dasharray="4 3"/>' +
+      '<path d="M150 40 L159 49 L150 58 L141 49 Z" class="pencil-gold"/>' +
+      '<line x1="90" y1="64" x2="116" y2="64" class="chalk-leader"/>' +
+      '<text x="86" y="68" text-anchor="end" class="chalk-unit">NO LOGIN</text>' +
+      '<path d="M194 64h40m-8-7 8 7-8 7" class="chalk-ink"/>' +
+      '<text x="240" y="68" class="chalk-cyan-tx">GPX</text></svg>';
   }
   function previewReports() {
-    var b = [44, 70, 30, 86, 58], s = "";
-    b.forEach(function (h, i) { s += '<rect x="' + (52 + i * 44) + '" y="' + (108 - h) + '" width="26" height="' + h + '" rx="6" fill="' + (i === 3 ? "#F2B35B" : "rgba(255,255,255,.85)") + '"/>'; });
-    return '<svg viewBox="0 0 300 120" aria-hidden="true"><line x1="40" x2="270" y1="110" y2="110" stroke="#5FB3A3" stroke-width="2"/>' + s + "</svg>";
+    // Real WDFW creel rows only (showing n anglers sampled and latest date); fail closed to "No data" plate when unavailable
+    var rep = window.SalishReports && window.SalishReports.hot ? window.SalishReports.hot(60) : null;
+    var areas = rep && Array.isArray(rep.areas) ? rep.areas.filter(function (a) { return a && a.anglers > 0; }).slice(0, 5) : [];
+    if (!areas.length) return bbEmpty("NO DATA", "WDFW creel unavailable");
+    var totN = 0, bars = areas.map(function (a) {
+      totN += a.anglers;
+      var fish = 0;
+      for (var k in a.fish) fish += a.fish[k] || 0;
+      return { area: a.area, rate: fish / a.anglers };
+    });
+    var maxR = Math.max.apply(null, bars.map(function (b) { return b.rate; })), topI = 0;
+    bars.forEach(function (b, i) { if (b.rate > bars[topI].rate) topI = i; });
+    var span = 236, step = span / bars.length, bw = Math.min(28, step * 0.56), s = "";
+    bars.forEach(function (b, i) {
+      var cx = 32 + step * (i + 0.5), h = maxR > 0 ? Math.max(4, Math.round(b.rate / maxR * 58)) : 4;
+      s += '<rect x="' + (cx - bw / 2).toFixed(1) + '" y="' + (100 - h) + '" width="' + bw.toFixed(1) + '" height="' + h + '" rx="4" class="' + (i === topI && maxR > 0 ? "chalk-cyan" : "pencil-fish") + '" stroke-width="1.4"/>' +
+        '<text x="' + cx.toFixed(1) + '" y="118" text-anchor="middle" class="chalk-unit">A' + esc(b.area) + "</text>";
+    });
+    var meta = "CREEL · n=" + totN + (rep.latest_date ? " · " + rep.latest_date.slice(5) : "");
+    return '<svg class="st-chalk-plate" viewBox="0 0 300 132" aria-hidden="true">' + bbFrame(300, 132) +
+      '<text x="150" y="24" text-anchor="middle" class="chalk-cyan-tx">' + esc(meta) + "</text>" +
+      '<line x1="24" x2="276" y1="100" y2="100" class="chalk-leader"/>' + s + "</svg>";
   }
   function countText(n, one, many) { return n + " " + (n === 1 ? one : many); }
   function cards() {
@@ -491,16 +603,24 @@
     }
     out.push({ t: "Salt, rivers, lakes and stocking", p: (nRuns ? countText(nRuns, "salt-water run", "salt-water runs") : "Salt-water runs") + " on the Run Calendar, " + (nWaters ? nWaters + " river and lake calendars" : "river and lake calendars") + ", and WDFW lake plants from the last 120 days.", pv: previewLanes(),
       go: function () { window.SalishRuns && window.SalishRuns.open(); } });
-    out.push({ t: "Rigs and knots, drawn step by step", p: (nRigs ? nRigs + " knots and rigs" : "Knots and rigs") + ", each a labeled drawing with a step-by-step carousel and sources.", img: "./rigs/palomar.svg",
-      go: function () { window.SalishRigs && window.SalishRigs.open({ tab: "knots" }); } });
+    out.push({ t: "Rigs and knots, drawn step by step", p: (nRigs ? nRigs + " knots and rigs" : "Knots and rigs") + ", each a labeled drawing with a step-by-step carousel and sources.", pv: previewRig(),
+      go: function () { window.SalishRigs && window.SalishRigs.open({ tab: "rigs" }); } });
     out.push({ t: "Free, no login, private", p: "No account, no ads. Long-press the water to save a waypoint: it stays on this device, and Send to my boat gives you a GPX file.", pv: previewPhone(),
       go: function () { var m = map(); if (m) { var c = m.getCenter(); showWaypoint(c.lat, c.lng); } } });
     return out;
   }
   function previewHot() {
-    return '<svg viewBox="0 0 300 120" aria-hidden="true"><path d="M20 90c40-30 80-40 130-30s90 0 130-20" fill="none" stroke="#5FB3A3" stroke-width="2"/>' +
-      '<circle cx="110" cy="62" r="7" fill="none" stroke="#fff" stroke-width="2"/><circle cx="110" cy="62" r="2.5" fill="#fff"/><circle cx="196" cy="54" r="7" fill="none" stroke="#fff" stroke-width="2"/><circle cx="196" cy="54" r="3" fill="#F2B35B"/>' +
-      '<rect x="160" y="14" width="112" height="28" rx="8" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.2)"/><text x="216" y="32" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">DOSSIER</text></svg>';
+    // Contour plate schematic in §25.10 colored pencil (cyan water contour wash + gold hotspot ring; zero invented numbers)
+    return '<svg class="st-chalk-plate" viewBox="0 0 300 132" aria-hidden="true">' + bbFrame(300, 132) +
+      '<path d="M18 106c44-22 88-30 136-22s84-2 128-18L282 120L18 120Z" class="pencil-water-ebb"/>' +
+      '<path d="M18 106c44-22 88-30 136-22s84-2 128-18" class="chalk-leader"/>' +
+      '<path d="M18 86c44-24 88-32 136-24s84-2 128-18" class="chalk-ink"/>' +
+      '<path d="M18 66c44-22 88-30 136-22s84-2 128-18" class="chalk-cyan-line" stroke-dasharray="4 3"/>' +
+      '<circle cx="116" cy="58" r="11" class="pencil-gold"/>' +
+      '<circle cx="116" cy="58" r="3.5" class="pencil-gold-dot"/>' +
+      '<line x1="127" y1="53" x2="178" y2="31" class="chalk-leader"/>' +
+      '<text x="184" y="35" class="chalk-label">DOSSIER</text>' +
+      '<text x="282" y="106" text-anchor="end" class="chalk-unit">CONTOUR</text></svg>';
   }
   function openWelcome() {
     if (dw) return;
