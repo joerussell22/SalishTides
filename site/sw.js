@@ -1,5 +1,5 @@
 // Offline shell: cache the app files; always try the network first for data.
-const SHELL = "st-shell-v2";
+const SHELL = "st-shell-v3";
 const FILES = ["./", "./index.html", "./app.css", "./app.js", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (e) => {

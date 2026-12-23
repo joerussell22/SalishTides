@@ -56,7 +56,20 @@ def currents(station_id, begin):
         events.append(ev)
     first = cps[0] if cps else {}
     return {"status": "ok", "flood_dir_deg": first.get("meanFloodDir"), "ebb_dir_deg": first.get("meanEbbDir"),
-            "depth_ft": float(first["Depth"]) if first.get("Depth") else None, "events": events, "source_url": url}
+            "depth_ft": float(first["Depth"]) if first.get("Depth") else None, "events": events,
+            "series_kt": current_series(station_id, begin), "source_url": url}
+
+
+def current_series(station_id, begin):
+    data, _ = get({"station": station_id, "product": "currents_predictions", "begin_date": begin,
+                   "range": 36, "interval": "30"})
+    return [[iso_utc(c["Time"]), round(float(c["Velocity_Major"]), 2)] for c in data["current_predictions"]["cp"]]
+
+
+def tide_series(station_id, begin):
+    data, _ = get({"station": station_id, "product": "predictions", "begin_date": begin,
+                   "range": 36, "datum": "MLLW", "interval": "30"})
+    return [[iso_utc(p["t"]), round(float(p["v"]), 2)] for p in data["predictions"]]
 
 
 def tides(station_id, begin):
@@ -64,12 +77,12 @@ def tides(station_id, begin):
                      "range": 24 * 7, "datum": "MLLW", "interval": "hilo"})
     evs = [{"time_utc": iso_utc(p["t"]), "type": "high" if p["type"] == "H" else "low", "height_ft_mllw": float(p["v"])}
            for p in data["predictions"]]
-    return {"status": "ok", "datum": "MLLW", "events": evs, "source_url": url}
+    return {"status": "ok", "datum": "MLLW", "events": evs, "series_ft": tide_series(station_id, begin), "source_url": url}
 
 
 def main():
     now = dt.datetime.now(dt.timezone.utc)
-    begin = (now - dt.timedelta(hours=6)).strftime("%Y%m%d %H:%M")
+    begin = (now - dt.timedelta(hours=3)).strftime("%Y%m%d %H:%M")
     out = {"generated_utc": now.isoformat().replace("+00:00", "Z"), "note": "NOAA predictions, not observations",
            "currents": {}, "tides": {}}
     with open(STATIONS, newline="", encoding="utf-8") as fh:

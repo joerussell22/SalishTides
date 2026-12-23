@@ -32,12 +32,15 @@
   <p class="soon">Depth bands (90–120 ft), launches, piers, beaches, shops, fishing areas and rules.</p>
 </aside>
 
+<article id="card" class="card" hidden aria-live="polite"></article>
+
 <section id="sheet" class="sheet">
   <div class="grip" aria-hidden="true"></div>
   <h2>Right now</h2>
   <div class="rows">
-    <div class="row"><span class="k">Tide (Seattle)</span><span id="tideNow" class="v">Loading…</span></div>
-    <div class="row"><span class="k">Next slack</span><span id="slackNow" class="v">Tap a current arrow</span></div>
+    <div class="row"><span class="k">Tide · Seattle</span><span id="tideNow" class="v">Loading…</span></div>
+    <div id="tideChart" class="tidechart"></div>
+    <div class="row"><span class="k">Next slack</span><span id="slackNow" class="v">Tap an arrow on the water</span></div>
     <div class="row"><span class="k">Moon</span><span id="moonNow" class="v">…</span></div>
   </div>
   <p class="fine">Planning only, not navigation. Chart depths from NOAA, in feet below MLLW. Tide and current times are NOAA predictions. Check WDFW rules before every trip. Not affiliated with NOAA, USGS or WDFW.</p>
