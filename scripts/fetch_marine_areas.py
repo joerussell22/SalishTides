@@ -7,7 +7,7 @@ Source: WDFW ArcGIS MapServer "Marine_Areas", layer 3 "Recreational Fishing
 Areas" (keyless). Geometry is simplified server-side with
 maxAllowableOffset (degrees, ~50 m) and 5-decimal precision to keep the file
 well under 2 MB. Simplified edges are for display only — the legal
-boundaries are the WAC 220-56-185 descriptions.
+boundaries are the WAC 220-311-010 descriptions.
 
 Fail-closed: if the download fails or looks wrong, the existing file is left
 untouched and the script exits 1. Standard library only.
@@ -27,7 +27,27 @@ LAYER = ("https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationSe
 OFFSET_DEG = 0.0005
 MAX_BYTES = 2_000_000
 LICENSE = ("WDFW GIS data (copyright text: 'WDFW'); public map service, no license stated. "
-           "Display only: legal boundaries are defined in WAC 220-56-185.")
+           "Display only: legal boundaries are defined in WAC 220-311-010.")
+# WDFW GIS WebsiteURL still points at retired /fishing/washington/MarineArea/ pages (HTTP 404).
+# Map each Catch Record Card area to the live WDFW Marine Area page.
+LIVE_URLS = {
+    "1": "https://wdfw.wa.gov/fishing/locations/marine-areas/ilwaco",
+    "2": "https://wdfw.wa.gov/fishing/locations/marine-areas/westport-ocean-shores",
+    "2-1": "https://wdfw.wa.gov/fishing/locations/marine-areas/willapa-bay",
+    "2-2": "https://wdfw.wa.gov/fishing/locations/marine-areas/grays-harbor",
+    "3": "https://wdfw.wa.gov/fishing/locations/marine-areas/lapush",
+    "4": "https://wdfw.wa.gov/fishing/locations/marine-areas/neah-bay",
+    "5": "https://wdfw.wa.gov/fishing/locations/marine-areas/sekiu-pillar-point",
+    "6": "https://wdfw.wa.gov/fishing/locations/marine-areas/east-juan-de-fuca-strait",
+    "7": "https://wdfw.wa.gov/fishing/locations/marine-areas/san-juan-islands",
+    "8-1": "https://wdfw.wa.gov/fishing/locations/marine-areas/deception-pass-hope-island-skagit-bay",
+    "8-2": "https://wdfw.wa.gov/fishing/locations/marine-areas/ports-susan-gardner",
+    "9": "https://wdfw.wa.gov/fishing/locations/marine-areas/admiralty-inlet",
+    "10": "https://wdfw.wa.gov/fishing/locations/marine-areas/seattle-bremerton-area",
+    "11": "https://wdfw.wa.gov/fishing/locations/marine-areas/tacoma-vashon-island",
+    "12": "https://wdfw.wa.gov/fishing/locations/marine-areas/hood-canal",
+    "13": "https://wdfw.wa.gov/fishing/locations/marine-areas/south-puget-sound",
+}
 
 
 def main():
@@ -53,9 +73,10 @@ def main():
            "features": []}
     for f in feats:
         p = f.get("properties") or {}
-        web = (p.get("WebsiteURL") or "").replace("http://", "https://") or None
+        area = p.get("maNumber") or p.get("MACN")
+        web = LIVE_URLS.get(str(area)) or ((p.get("WebsiteURL") or "").replace("http://", "https://") or None)
         out["features"].append({"type": "Feature",
-                                "properties": {"area": p.get("maNumber") or p.get("MACN"), "name": p.get("maName"),
+                                "properties": {"area": area, "name": p.get("maName"),
                                                "wac": p.get("WAC"), "wdfw_url": web},
                                 "geometry": f.get("geometry")})
     out["features"].sort(key=lambda f: [int(x) for x in str(f["properties"]["area"]).split("-") if x.isdigit()])

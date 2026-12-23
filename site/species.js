@@ -278,7 +278,9 @@
   function isNum(v) { return typeof v === "number" && isFinite(v); }
   function rangeText(b) {
     var lo = isNum(b.min_ft), hi = isNum(b.max_ft);
-    return lo && hi ? (b.min_ft === b.max_ft ? b.min_ft + " ft" : b.min_ft + "–" + b.max_ft + " ft") : lo ? b.min_ft + "+ ft" : hi ? "to " + b.max_ft + " ft" : "";
+    // MLLW is the chart/seafloor datum. near_bottom bands are bottom depths; suspended and lake bands are feet below the live surface.
+    var unit = b.near_bottom ? " ft MLLW" : " ft";
+    return lo && hi ? (b.min_ft === b.max_ft ? b.min_ft + unit : b.min_ft + "–" + b.max_ft + unit) : lo ? b.min_ft + "+" + unit : hi ? "to " + b.max_ft + unit : "";
   }
   function depthChart(all, color, width) {
     // Bands with at least one number get a lane; open ends run to the edge.

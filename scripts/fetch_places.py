@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gather salt-water boat launches, fishing piers and public beaches for
-WDFW Marine Areas 9-13 (Admiralty Inlet, Seattle-Bremerton, Tacoma-Vashon,
-Hood Canal, South Puget Sound) and write data/places.csv.
+WDFW Marine Areas 8-1 through 13 (including Ports Susan and Gardner) and
+write data/places.csv.
 
 Sources (all keyless public ArcGIS REST services):
   - WA Dept. of Ecology, Coastal Atlas "Public Beach Access Points" (2026
@@ -31,7 +31,7 @@ BBOX = "-123.25,46.95,-122.15,48.25"
 ECY = "https://gis.ecology.wa.gov/serverext/rest/services/GIS/CoastalAtlas/MapServer/2004"
 WAS = "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1"
 MA = "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/Marine_Areas/MapServer/3"
-AREAS = ("9", "10", "11", "12", "13")
+AREAS = ("8-1", "8-2", "9", "10", "11", "12", "13")
 NEAR_M = 600
 COLS = ["kind", "name", "lat", "lon", "owner", "ramp_lanes", "fee", "parking", "restrooms", "ada",
         "marine_area", "info_url", "source_url", "as_of"]

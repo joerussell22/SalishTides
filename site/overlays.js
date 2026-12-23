@@ -183,7 +183,7 @@
       '<p class="ov-link"><a href="' + esc(url) + '" target="_blank" rel="noopener">WDFW rules for Marine Area ' + esc(p.area) + "</a></p>" +
       '<p class="ov-link"><a href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener">WDFW emergency rules</a></p>' +
       '<p class="ov-note">Seasons and limits change, sometimes mid-season. Check WDFW before every trip.</p>' +
-      '<p class="src">Lines: WDFW GIS, display only. Legal boundaries are in WAC 220-56-185. Planning only, not for navigation.</p><span class="sp" hidden></span></div>';
+      '<p class="src">Lines: WDFW GIS, display only. Legal boundaries are in <a href="https://app.leg.wa.gov/WAC/default.aspx?cite=220-311-010" target="_blank" rel="noopener">WAC 220-311-010</a>. Planning only, not for navigation.</p><span class="sp" hidden></span></div>';
   }
   function openSheet(html) { if (window.SalishOpenCard) { window.SalishOpenCard(html); var c = document.getElementById("card"); if (c) c.scrollTop = 0; } }
 

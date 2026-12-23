@@ -64,31 +64,31 @@
    "sources": [
     {
      "title": "WDFW: Marine Area 13 (South Puget Sound)",
-     "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10013",
+     "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/south-puget-sound",
      "kind": "agency",
      "as_of": "2026-12-23"
     },
     {
      "title": "WDFW: Marine Area 11 (Tacoma-Vashon)",
-     "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10011",
+     "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/tacoma-vashon-island",
      "kind": "agency",
      "as_of": "2026-12-23"
     },
     {
      "title": "WDFW: Marine Area 10 (Seattle-Bremerton)",
-     "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10010",
+     "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/seattle-bremerton-area",
      "kind": "agency",
      "as_of": "2026-12-23"
     },
     {
      "title": "WDFW: Marine Area 12 (Hood Canal), updated 2021",
-     "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10012",
+     "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/hood-canal",
      "kind": "agency",
      "as_of": "2026-12-23"
     },
     {
      "title": "WDFW: Marine Area 5 (Sekiu and Pillar Point)",
-     "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10005",
+     "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/sekiu-pillar-point",
      "kind": "agency",
      "as_of": "2026-12-23"
     },
@@ -143,19 +143,19 @@
    "sources": [
     {
      "title": "WDFW: Marine Area 5 (Sekiu and Pillar Point)",
-     "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10005",
+     "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/sekiu-pillar-point",
      "kind": "agency",
      "as_of": "2026-12-23"
     },
     {
      "title": "WDFW: Marine Area 7 (San Juan Islands)",
-     "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10007",
+     "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/san-juan-islands",
      "kind": "agency",
      "as_of": "2026-12-23"
     },
     {
      "title": "WDFW: Marine Area 9 (Admiralty Inlet)",
-     "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10009",
+     "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/admiralty-inlet",
      "kind": "agency",
      "as_of": "2026-12-23"
     },
@@ -199,7 +199,7 @@
    "sources": [
     {
      "title": "WDFW: Marine Area 13 (South Puget Sound)",
-     "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10013",
+     "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/south-puget-sound",
      "kind": "agency",
      "as_of": "2026-12-23"
     }
@@ -275,7 +275,7 @@
     },
     {
      "title": "WDFW: Marine Area 11 (Tacoma-Vashon)",
-     "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10011",
+     "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/tacoma-vashon-island",
      "kind": "agency",
      "as_of": "2026-12-23"
     },
@@ -338,13 +338,13 @@
     },
     {
      "title": "WDFW: Marine Area 5 (Sekiu and Pillar Point)",
-     "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10005",
+     "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/sekiu-pillar-point",
      "kind": "agency",
      "as_of": "2026-12-23"
     },
     {
      "title": "WDFW: Marine Area 7 (San Juan Islands)",
-     "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10007",
+     "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/san-juan-islands",
      "kind": "agency",
      "as_of": "2026-12-23"
     }
@@ -374,7 +374,7 @@
    "sources": [
     {
      "title": "WDFW: Marine Area 13 (South Puget Sound)",
-     "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10013",
+     "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/south-puget-sound",
      "kind": "agency",
      "as_of": "2026-12-23"
     }
@@ -432,19 +432,19 @@
     },
     {
      "title": "WDFW: Marine Area 5 (Sekiu and Pillar Point)",
-     "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10005",
+     "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/sekiu-pillar-point",
      "kind": "agency",
      "as_of": "2026-12-23"
     },
     {
      "title": "WDFW: Marine Area 7 (San Juan Islands)",
-     "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10007",
+     "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/san-juan-islands",
      "kind": "agency",
      "as_of": "2026-12-23"
     },
     {
      "title": "WDFW: Marine Area 13 (South Puget Sound)",
-     "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10013",
+     "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/south-puget-sound",
      "kind": "agency",
      "as_of": "2026-12-23"
     },
@@ -557,7 +557,7 @@
     },
     {
      "title": "WDFW: Marine Area 12 (Hood Canal), updated 2021",
-     "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10012",
+     "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/hood-canal",
      "kind": "agency",
      "as_of": "2026-12-23"
     }
@@ -806,7 +806,7 @@
    "sources": [
     {
      "title": "WDFW: Marine Area 7 (San Juan Islands)",
-     "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10007",
+     "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/san-juan-islands",
      "kind": "agency",
      "as_of": "2026-12-23"
     }

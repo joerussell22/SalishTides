@@ -9,7 +9,7 @@
   "one_line": "Huge flatfish that lies on sandy or gravel banks; you fish bait right on the bottom.",
   "when": [
     {
-      "text": "Puget Sound halibut is a short spring fishery, typically open in April and May. Dates change every year, so check WDFW before you go.",
+      "text": "Puget Sound halibut is a short spring fishery, typically open in April through June; dates change every year, check WDFW.",
       "source": 1
     },
     {
@@ -296,21 +296,21 @@
     {
       "n": 1,
       "title": "WDFW Marine Area 9 - Admiralty Inlet",
-      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10009",
+      "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/admiralty-inlet",
       "kind": "agency",
       "as_of": "2026-12-23"
     },
     {
       "n": 2,
       "title": "WDFW Marine Area 7 - San Juan Islands",
-      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10007/",
+      "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/san-juan-islands",
       "kind": "agency",
       "as_of": "2026-12-23"
     },
     {
       "n": 3,
       "title": "WDFW Marine Area 6 - Eastern Strait of Juan de Fuca",
-      "url": "https://wdfw.wa.gov/fishing/washington/MarineArea/10006",
+      "url": "https://wdfw.wa.gov/fishing/locations/marine-areas/east-juan-de-fuca-strait",
       "kind": "agency",
       "as_of": "2026-12-23"
     },

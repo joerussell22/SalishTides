@@ -565,7 +565,7 @@
     "lon": -122.835174,
     "operator": "WDFW",
     "address": "Miami Beach Loop Rd near Seabeck (Kitsap County)",
-    "official_url": "https://wdfw.wa.gov/places-to-go/water-access-sites/30670",
+    "official_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1/query?where=ManagedPlaceOID%3D487&outFields=%2A&f=html",
     "lanes": 1,
     "surface": "Concrete",
     "boarding_float": "no",
@@ -581,12 +581,7 @@
     "photo": null,
     "sources": [
       {
-        "title": "WDFW – Misery Point water access site",
-        "url": "https://wdfw.wa.gov/places-to-go/water-access-sites/30670",
-        "as_of": "2026-12-23"
-      },
-      {
-        "title": "WDFW Water Access Sites GIS layer – ManagedPlaceOID 487",
+        "title": "WDFW Water Access Sites GIS – Misery Point (ManagedPlaceOID 487)",
         "url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1/query?where=ManagedPlaceOID%3D487&outFields=%2A&f=html",
         "as_of": "2026-12-23"
       },
