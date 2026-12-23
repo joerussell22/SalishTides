@@ -12,8 +12,10 @@ const guidesData = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "guides", 
 const siteGuidesData = JSON.parse(fs.readFileSync(path.join(ROOT, "site", "data", "guides.json"), "utf8"));
 const sponsorsData = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "sponsors", "sponsors.json"), "utf8"));
 const siteSponsorsData = JSON.parse(fs.readFileSync(path.join(ROOT, "site", "data", "sponsors.json"), "utf8"));
+const supportData = JSON.parse(fs.readFileSync(path.join(ROOT, "site", "data", "support.json"), "utf8"));
 const guidesJsSrc = fs.readFileSync(path.join(ROOT, "site", "guides.js"), "utf8");
 const sponsorsJsSrc = fs.readFileSync(path.join(ROOT, "site", "sponsors.js"), "utf8");
+const supportJsSrc = fs.readFileSync(path.join(ROOT, "site", "support.js"), "utf8");
 const sponsorsHtml = fs.readFileSync(path.join(ROOT, "site", "sponsors.html"), "utf8");
 const guidesHtml = fs.readFileSync(path.join(ROOT, "site", "guides.html"), "utf8");
 const indexHtml = fs.readFileSync(path.join(ROOT, "site", "index.html"), "utf8");
@@ -33,14 +35,31 @@ function loadSponsorsApi() {
   return ctx.SalishSponsors;
 }
 
-test("ships EMPTY with no invented sponsors or guide listings and zero payment code", () => {
+function loadSupportApi(slots = []) {
+  const ctx = {
+    window: null,
+    console,
+    URL,
+    document: {
+      querySelectorAll(sel) {
+        return sel === "[data-support-slot]" ? slots : [];
+      },
+    },
+  };
+  ctx.window = ctx;
+  vm.runInNewContext(supportJsSrc, ctx, { filename: "site/support.js" });
+  return ctx.SalishSupport;
+}
+
+test("ships EMPTY with no invented sponsors, guide listings, or PayPal link and no embedded checkout SDKs", () => {
   assert.deepEqual(guidesData.listings, []);
   assert.deepEqual(siteGuidesData.listings, []);
   assert.deepEqual(sponsorsData.sponsors, []);
   assert.deepEqual(siteSponsorsData.sponsors, []);
+  assert.deepEqual(supportData, { paypal_url: "" });
 
-  const combined = sponsorsHtml + guidesHtml + sponsorsJsSrc + guidesJsSrc;
-  assert.equal(/stripe|paypal|braintree|squareup|checkout\.js/i.test(combined), false, "no payment code ($0)");
+  const combined = sponsorsHtml + guidesHtml + sponsorsJsSrc + guidesJsSrc + supportJsSrc;
+  assert.equal(/stripe|braintree|squareup|checkout\.js|paypal\.com\/sdk/i.test(combined), false, "no embedded checkout SDKs");
 });
 
 test("index.html links sponsors and guides from menu/footer, never on the map", () => {
@@ -150,4 +169,65 @@ test("sponsors.js labels every rendered sponsor 'Sponsored' with rel=sponsored",
   assert.ok(html.includes('rel="sponsored noopener noreferrer"'), "sponsor link must carry rel=sponsored");
   assert.ok(sponsorsHtml.includes("FTC disclosure"), "sponsors.html includes FTC disclosure");
   assert.ok(sponsorsHtml.includes("mailto:"), "sponsors.html includes mailto placeholder contact");
+});
+
+test("support.js enforces strict PayPal allowlist, hides when empty, labels 'Support SalishTides' (not 'Donate')", () => {
+  const mkSlot = (kind) => ({
+    hidden: true,
+    innerHTML: "",
+    getAttribute(k) { return k === "data-support-slot" ? kind : null; },
+  });
+  const slots = [mkSlot("menu"), mkSlot("footer"), mkSlot("sponsors")];
+  const api = loadSupportApi(slots);
+
+  // Label & non-deductible note checks
+  assert.equal(api.LABEL, "Support SalishTides");
+  assert.equal(/donate/i.test(api.LABEL), false, "must NOT say Donate");
+  assert.equal(/donate/i.test(api.NOTE), false, "note must NOT say Donate");
+  assert.match(api.NOTE, /SalishVibes LLC/i);
+  assert.match(api.NOTE, /for-profit/i);
+  assert.match(api.NOTE, /not tax-deductible|aren't tax-deductible/i);
+
+  // Strict allowlist: ONLY https://www.paypal.com/... or https://paypal.me/...
+  assert.equal(api.safePayPalUrl("https://www.paypal.com/ncp/payment/ABC123"), "https://www.paypal.com/ncp/payment/ABC123");
+  assert.equal(api.safePayPalUrl("https://paypal.me/salishvibes"), "https://paypal.me/salishvibes");
+  for (const bad of [
+    "",
+    "   ",
+    "http://www.paypal.com/ncp/payment/ABC123",
+    "http://paypal.me/salishvibes",
+    "https://paypal.com/ncp/payment/ABC123",
+    "https://www.paypal.com/",
+    "https://paypal.me/",
+    "https://www.paypal.com.evil.example/pay",
+    "https://paypal.me@evil.example/pay",
+    "https://venmo.com/u/salishvibes",
+    "javascript:alert(1)",
+  ]) {
+    assert.equal(api.safePayPalUrl(bad), "", `must reject ${bad}`);
+  }
+
+  // Empty paypal_url keeps all slots hidden
+  assert.equal(api.applySupport({ paypal_url: "" }), "");
+  for (const s of slots) {
+    assert.equal(s.hidden, true);
+    assert.equal(s.innerHTML, "");
+  }
+
+  // Valid PayPal URL reveals all three slots with target=_blank rel=noopener and non-deductible note
+  assert.equal(api.applySupport({ paypal_url: "https://paypal.me/salishvibes" }), "https://paypal.me/salishvibes");
+  for (const s of slots) {
+    assert.equal(s.hidden, false);
+    assert.ok(s.innerHTML.includes("Support SalishTides"), "uses Support SalishTides label");
+    assert.equal(/donate/i.test(s.innerHTML), false, "never says Donate");
+    assert.ok(s.innerHTML.includes('target="_blank"'), "opens in new tab");
+    assert.ok(s.innerHTML.includes('rel="noopener"'), "includes rel=noopener");
+    assert.ok(s.innerHTML.includes("SalishVibes LLC"), "mentions SalishVibes LLC");
+    assert.ok(s.innerHTML.includes("tax-deductible"), "mentions not tax-deductible");
+  }
+
+  // HTML wiring checks: slots exist in menu, footer, and sponsors page; nothing in #map
+  assert.ok(indexHtml.includes('data-support-slot="menu" hidden'));
+  assert.ok(indexHtml.includes('data-support-slot="footer" hidden'));
+  assert.ok(sponsorsHtml.includes('data-support-slot="sponsors" hidden'));
 });

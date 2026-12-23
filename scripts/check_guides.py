@@ -15,12 +15,14 @@ import json
 import os
 import re
 import sys
+import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GUIDES_SRC = os.path.join(ROOT, "data", "guides", "listings.json")
 GUIDES_OUT = os.path.join(ROOT, "site", "data", "guides.json")
 SPONSORS_SRC = os.path.join(ROOT, "data", "sponsors", "sponsors.json")
 SPONSORS_OUT = os.path.join(ROOT, "site", "data", "sponsors.json")
+SUPPORT_PATH = os.path.join(ROOT, "site", "data", "support.json")
 UNITS_PATH = os.path.join(ROOT, "data", "units", "units.json")
 ISSUE_FORM = os.path.join(ROOT, ".github", "ISSUE_TEMPLATE", "guide-listing.yml")
 
@@ -151,6 +153,24 @@ def check_sponsors_doc(doc):
     return p
 
 
+def check_support_doc(doc):
+    p = []
+    if not isinstance(doc, dict):
+        return ["site/data/support.json: top-level must be a JSON object"]
+    raw = doc.get("paypal_url")
+    if not isinstance(raw, str):
+        return ["site/data/support.json: paypal_url must be a string (empty when disabled)"]
+    s = raw.strip()
+    if not s:
+        return p
+    parsed = urllib.parse.urlparse(s)
+    if parsed.scheme != "https" or (parsed.hostname or "").lower() not in {"www.paypal.com", "paypal.me"}:
+        p.append("site/data/support.json: paypal_url must start with https://www.paypal.com/ or https://paypal.me/")
+    elif parsed.username or parsed.password or not parsed.path or parsed.path == "/":
+        p.append("site/data/support.json: paypal_url must include a valid path with no embedded credentials")
+    return p
+
+
 def validate_only():
     problems = []
     if not os.path.exists(ISSUE_FORM):
@@ -170,6 +190,13 @@ def validate_only():
 
     problems += check_guides_doc(guides_doc, valid_units)
     problems += check_sponsors_doc(sponsors_doc)
+
+    if not os.path.exists(SUPPORT_PATH):
+        problems.append("missing site/data/support.json")
+    else:
+        with open(SUPPORT_PATH, encoding="utf-8") as fh:
+            support_doc = json.load(fh)
+        problems += check_support_doc(support_doc)
 
     if problems:
         print("check_guides: FAIL")
