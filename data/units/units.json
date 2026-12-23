@@ -2030,6 +2030,132 @@
       "as_of": "2026-12-23"
     },
     {
+      "id": "water:lake-washington/north-sr-520",
+      "jurisdiction": "WA",
+      "kind": "water",
+      "parent": "water:lake-washington",
+      "name": "Lake Washington north of Hwy. 520",
+      "water_type": "lake",
+      "region": "Seattle / King County",
+      "enters": null,
+      "lat": null,
+      "lon": null,
+      "boundary": {
+        "geometry": null,
+        "text": "north of Hwy. 520 Bridge and east of Montlake Bridge, including that portion of Sammamish River from 68th Ave. NE Bridge downstream CRC (762)",
+        "text_source": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z"
+      },
+      "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "source_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "water:lake-washington/south-sr-520",
+      "jurisdiction": "WA",
+      "kind": "water",
+      "parent": "water:lake-washington",
+      "name": "Lake Washington south of Hwy. 520",
+      "water_type": "lake",
+      "region": "Seattle / King County",
+      "enters": null,
+      "lat": null,
+      "lon": null,
+      "boundary": {
+        "geometry": null,
+        "text": "south of Hwy. 520 Bridge including Mercer Slough",
+        "text_source": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z"
+      },
+      "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "source_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "water:lake-washington-ship-canal",
+      "jurisdiction": "WA",
+      "kind": "water",
+      "parent": null,
+      "name": "Lake Washington Ship Canal",
+      "water_type": "lake",
+      "region": "Seattle / King County",
+      "enters": null,
+      "lat": null,
+      "lon": null,
+      "boundary": {
+        "geometry": null,
+        "text": "WASHINGTON SHIP CANAL, LAKE - KING CO.",
+        "text_source": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z"
+      },
+      "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "source_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "water:lake-washington-ship-canal/locks-east-400ft",
+      "jurisdiction": "WA",
+      "kind": "water",
+      "parent": "water:lake-washington-ship-canal",
+      "name": "Lake Washington Ship Canal 400 ft east of Chittenden Locks",
+      "water_type": "lake",
+      "region": "Seattle / King County",
+      "enters": null,
+      "lat": null,
+      "lon": null,
+      "boundary": {
+        "geometry": null,
+        "text": "waters west of a north-south line 400' east of the eastern end of the northern wing wall of Chittenden Locks to Chittenden Locks",
+        "text_source": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z"
+      },
+      "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "source_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "water:lake-washington-ship-canal/locks-to-fremont",
+      "jurisdiction": "WA",
+      "kind": "water",
+      "parent": "water:lake-washington-ship-canal",
+      "name": "Lake Washington Ship Canal from Chittenden Locks to Fremont Bridge",
+      "water_type": "lake",
+      "region": "Seattle / King County",
+      "enters": null,
+      "lat": null,
+      "lon": null,
+      "boundary": {
+        "geometry": null,
+        "text": "waters east of a north-south line 400' east of the eastern end of the northern wing wall of Chittenden Locks to Fremont Bridge",
+        "text_source": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z"
+      },
+      "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "source_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z",
+      "as_of": "2026-12-23"
+    },
+    {
+      "id": "water:lake-washington-ship-canal/fremont-to-montlake",
+      "jurisdiction": "WA",
+      "kind": "water",
+      "parent": "water:lake-washington-ship-canal",
+      "name": "Lake Washington Ship Canal from Fremont Bridge to Montlake Bridge",
+      "water_type": "lake",
+      "region": "Seattle / King County",
+      "enters": null,
+      "lat": null,
+      "lon": null,
+      "boundary": {
+        "geometry": null,
+        "text": "waters east of the Fremont Ave. Bridge to the Montlake Blvd. Bridge",
+        "text_source": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z"
+      },
+      "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+      "emergency_rules_url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules",
+      "source_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-q-z",
+      "as_of": "2026-12-23"
+    },
+    {
       "id": "water:lake-wenatchee",
       "jurisdiction": "WA",
       "kind": "water",
