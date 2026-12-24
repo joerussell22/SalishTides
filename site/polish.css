@@ -214,8 +214,8 @@ html body .pill2{
   gap:var(--s1);
   padding:var(--s3);
   border-radius:var(--r1);
-  background:rgba(255,255,255,.05);
-  border:1px solid rgba(255,255,255,.1);
+  background:var(--st-board-pill);
+  border:1px solid var(--st-chalk-line);
   font-size:12px;
 }
 html body .pill2 b{font-size:14px;font-variant-numeric:tabular-nums}
@@ -223,8 +223,8 @@ html body .pl-facts{gap:var(--s2);margin:var(--s3) 0}
 html body .pl-fact{
   padding:var(--s3);
   border-radius:var(--r1);
-  border:1px solid rgba(255,255,255,.1);
-  background:rgba(255,255,255,.05);
+  border:1px solid var(--st-chalk-line);
+  background:var(--st-board-pill);
 }
 html body .pl-fact svg{width:20px;height:20px}
 html body .slackbox,
@@ -250,7 +250,7 @@ html body .card .src{
   gap:var(--s2);
   margin:var(--s4) 0 0;
   padding-top:var(--s3);
-  border-top:1px solid rgba(255,255,255,.08);
+  border-top:1px solid var(--st-chalk-line);
   font-size:12px;
   line-height:1.45;
 }
@@ -267,14 +267,14 @@ html body .hs-src a{
   padding:0 var(--s3);
   margin:0;
   border-radius:999px;
-  border:1px solid rgba(95,179,163,.4);
-  background:rgba(95,179,163,.1);
-  color:#B7E3D8;
+  border:1px solid var(--st-chalk-guide);
+  background:var(--st-board-pill);
+  color:var(--st-signal-active);
   font-weight:650;
   text-decoration:none;
 }
 html body .card .src a:hover,
-html body .pl-links a:hover{border-color:rgba(95,179,163,.7);background:rgba(95,179,163,.16)}
+html body .pl-links a:hover{border-color:var(--st-signal-active);background:var(--st-board-elevated)}
 html body .pl-links a,
 html body .st-links a,
 html body .boat-gpx,
@@ -313,7 +313,7 @@ html body .ds-chip{min-height:44px}
 html body .ds-item{min-height:56px;border-radius:0}
 html body .ds-item:hover,
 html body .ds-item:focus-visible,
-html body .ds-item.kb{background:rgba(95,179,163,.14)}
+html body .ds-item.kb{background:var(--st-board-pill)}
 html body .ds-none,
 html body .st-empty,
 html body .cr-empty,
@@ -322,12 +322,12 @@ html body .hot-empty,
 html body .rg-empty{
   padding:var(--s4);
   border-radius:var(--r2);
-  border:1px dashed rgba(255,255,255,.14);
-  background:rgba(255,255,255,.03);
+  border:1px dashed var(--st-chalk-line);
+  background:var(--st-board-elevated);
 }
 html body .dw-head h2{font-size:20px}
 html body .dw-card{
-  border:1px solid rgba(255,255,255,.1);
+  border:1px solid var(--st-chalk-line);
   box-shadow:var(--glass-hi);
 }
 html body .dw-cb{padding:var(--s3) var(--s3) var(--s4);gap:var(--s1)}
@@ -339,9 +339,9 @@ html body .sp-one{line-height:1.4}
 html body .sp-tile{
   padding:var(--s3);
   border-radius:var(--r1);
-  border:1px solid rgba(255,255,255,.1);
+  border:1px solid var(--st-chalk-line);
 }
-html body .sp-sec{margin-top:var(--s4);padding-top:var(--s3);border-top:1px solid rgba(255,255,255,.07)}
+html body .sp-sec{margin-top:var(--s4);padding-top:var(--s3);border-top:1px solid var(--st-chalk-line)}
 html body .sp-sec:first-of-type{border-top:0;padding-top:0}
 html body .spm .sp-tab{min-height:44px;height:44px}
 
@@ -437,6 +437,19 @@ html body .de button{min-height:44px}
   html body .dw,
   html body .dw-in{transition:none}
 }
+
+/* §25 Blackboard Blueprint — strict 5-size type scale (12/14/16/20/28) & button floor */
+html body button,html body .btn,html body .bd-rulesbtn,html body .panel label,html body .panel-link,
+html body .rows .k,html body .rows .v,html body .cr-btn b,html body .cr-head b,html body .wxstrip,
+html body .wxstrip .lo,html body .wx-w,html body .wx-r,html body .wx-place,html body .spf-top p,
+html body .spf-sub,html body .sp-one,html body .sp-fact,html body .sp-tile b,html body .sp-rules a,
+html body .sp-riglink,html body .sp-riglink span,html body .sp-spots button,html body .sp-spots span,
+html body .rg-card p{font-size:14px}
+html body .sheet h2.rows-h,html body .dl-about,html body .hot-cond,html body .hot-cond span,
+html body .hot-card small,html body .wx-advt,html body .sp-aka,html body .sp-tile small,
+html body .sp-meta,html body .sp-tab,html body .sp-sec span,html body .rg-tag{font-size:12px}
+html body .sheet h2,html body .panel h2,html body .sp-head h3,html body .rg-card h3{font-size:16px}
+html body .cr-chev,html body .spf-top h2,html body .spf-x,html body .dw-x,html body .x,html body .wxp-x{font-size:20px}
 
 /* Keep polish hierarchy readable after the light map theme on main. */
 html[data-theme="light"] body .sheet{

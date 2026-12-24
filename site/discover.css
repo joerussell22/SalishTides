@@ -3,11 +3,11 @@
    search, the "Why anglers switch" drawer, empty-state hints and sheets. */
 
 /* ---- declutter: small, monochrome, quiet markers ---- */
-.mk{width:30px;height:30px;border:1.5px solid rgba(255,255,255,.85);background:rgba(17,23,30,.82);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.mk{width:30px;height:30px;border:1.5px solid var(--st-chalk-primary);background:var(--glass);box-shadow:var(--lift)}
 .mk::before{content:"";position:absolute;inset:-7px;border-radius:50%} /* 44 px touch target */
 .mk svg{width:16px;height:16px}
-.mk.flood,.mk.ebb,.mk.slack,.mk.none{background:rgba(17,23,30,.82)}
-.mk.wind{width:26px;height:26px;background:rgba(17,23,30,.7);border-color:rgba(255,255,255,.55)}
+.mk.flood,.mk.ebb,.mk.slack,.mk.none{background:var(--glass)}
+.mk.wind{width:26px;height:26px;background:var(--st-board-elevated);border-color:var(--st-chalk-guide)}
 .mk.wind svg{width:14px;height:14px}
 body.st-nowind .mk.wind{display:none!important}
 /* compass only when the map is turned or tilted; pinch zoom replaces +/- on touch screens */
@@ -94,13 +94,13 @@ body.st-nowind .mk.wind{display:none!important}
 .dw-cb p{margin:0;font-size:14px;line-height:1.4;color:var(--st-chalk-muted,#94A3B8)}
 .dw-live{margin-top:var(--s2)!important;color:var(--st-chalk-primary,#F1F5F9)!important;font-size:12px!important;font-variant-numeric:tabular-nums}
 .dw-live b{color:var(--st-signal-active,#22D3EE)}
-.dw-go{align-self:flex-start;margin-top:auto;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--st-signal-active,#22D3EE);background:rgba(34,211,238,.12);color:var(--st-chalk-primary,#F1F5F9);font:700 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.dw-go{align-self:flex-start;margin-top:auto;min-height:44px;padding:0 var(--s4);border-radius:999px;border:1px solid var(--st-signal-active);background:var(--st-board-pill);color:var(--st-chalk-primary);font:700 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
 .dw-cb p+.dw-go,.dw-live+.dw-go{margin-top:var(--s3)}
 .dw-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:0 var(--s4) var(--s4)}
 .dw-dots{display:flex;gap:6px}
-.dw-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25)}
-.dw-dots i.on{background:var(--teal);width:16px;border-radius:3px}
-.dw-ok{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--text);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.dw-dots i{width:6px;height:6px;border-radius:50%;background:var(--st-chalk-guide)}
+.dw-dots i.on{background:var(--st-signal-active);width:16px;border-radius:3px}
+.dw-ok{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--st-chalk-line);background:var(--st-board-pill);color:var(--st-chalk-primary);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
 @media (min-width:900px){
   .dw{align-items:center}
   .dw-in{border-radius:var(--r2);border-bottom:1px solid var(--glass-line)}
@@ -124,9 +124,9 @@ body.st-nowind .mk.wind{display:none!important}
 .de button::before{content:"";position:absolute;inset:-6px -2px}
 
 /* ---- private waypoints ---- */
-.wp-pin{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #0F141A;box-shadow:0 0 0 1px rgba(255,255,255,.6);cursor:pointer;position:relative;padding:0}
+.wp-pin{width:12px;height:12px;border-radius:50%;background:var(--st-chalk-primary);border:2px solid var(--st-board-bg);box-shadow:0 0 0 1px var(--st-chalk-guide);cursor:pointer;position:relative;padding:0}
 .wp-pin::before{content:"";position:absolute;inset:-16px;border-radius:50%}
-.wp-pin.temp{background:transparent;border-color:#fff;box-shadow:0 0 0 2px rgba(15,20,26,.6)}
+.wp-pin.temp{background:transparent;border-color:var(--st-chalk-primary);box-shadow:0 0 0 2px var(--st-board-bg)}
 .wp-top{position:relative;padding:var(--s4) 60px var(--s2) var(--s4)}
 .wp-top .x{top:10px;right:10px}
 .wp-top h3{margin:6px 0 0;font-size:20px;line-height:1.2}
