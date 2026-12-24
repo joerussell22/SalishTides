@@ -16,6 +16,7 @@
 (function () {
   "use strict";
   var WP_KEY = "st-waypoints";
+  var HYDRATE_SEQ = 0;
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var WDFW_REGS = "https://wdfw.wa.gov/fishing/regulations";
   var WDFW_EMERG = "https://wdfw.wa.gov/fishing/regulations/emergency-rules";
@@ -449,33 +450,45 @@
     var safety = '<p class="rb-safe">Planning only — not for navigation. <a href="' + WDFW_REGS + '" target="_blank" rel="noopener">Check WDFW rules ↗</a></p>' +
       '<div class="sp" hidden></div><div class="wxcard" hidden></div><div class="cr-strip" hidden></div>';
 
-    return '<div class="rb-card" data-recon-brief="' + esc(kind) + '">' + header +
+    var placeId = spec.id || (kind + ":" + spec.name);
+    return '<div class="rb-card" data-recon-brief="' + esc(kind) + '" data-rb-place-id="' + esc(placeId) + '">' + header +
       '<div class="rb-body">' + tier1 + slotFish + slotRecon + slotStocked + slotWhen + slotSources + safety + "</div></div>";
   }
 
   // ---- Hydrate SalishTap Marine Area tag, live NWS wind (Slot 2 NOW), & WDFW creel (Slot 5 + Sources) ----
-  function hydrateLive(cardEl, spec) {
+  function hydrateLive(cardEl, root, spec, placeId, token) {
+    function isStillCurrent() {
+      return !!(
+        cardEl.isConnected &&
+        root.isConnected &&
+        cardEl.contains(root) &&
+        cardEl.getAttribute("data-rb-token") === token &&
+        cardEl.getAttribute("data-rb-place-id") === placeId &&
+        root.getAttribute("data-rb-token") === token &&
+        root.getAttribute("data-rb-place-id") === placeId
+      );
+    }
     if (window.SalishTap && window.SalishTap.ready && window.SalishTap.placeTagHTML) {
-      var maHost = cardEl.querySelector("[data-rb-ma]");
+      var maHost = root.querySelector("[data-rb-ma]");
       if (maHost && maHost.querySelector(".tap-plain")) {
         var areaCode = maHost.getAttribute("data-rb-ma");
         Promise.resolve(window.SalishTap.ready()).then(function () {
-          if (!cardEl.isConnected || !maHost.isConnected) return;
+          if (!isStillCurrent() || !maHost.isConnected) return;
           maHost.innerHTML = markHandledTag(window.SalishTap.placeTagHTML("MA " + areaCode, { marine_area: areaCode }));
         }).catch(function () {});
       }
     }
     var lat = +spec.lat, lon = +spec.lon;
     if (!isFinite(lat) || !isFinite(lon)) return;
-    // Live NWS wind -> Slot 2 NOW (keep <= 2 lines total)
+    // Live NWS wind -> Slot 2 NOW (keep <= 2 lines total); drop stale response if open card changed
     if (window.SalishWeather && window.SalishWeather.hours) {
       window.SalishWeather.hours(lat, lon).then(function (r) {
-        if (!cardEl.isConnected || !cardEl.querySelector("[data-recon-brief]")) return;
+        if (!isStillCurrent()) return;
         var nowMs = window.SalishTime ? window.SalishTime.now() : Date.now();
         var hr = (r && r.hours || []).filter(function (x) { return Math.abs(x.t - nowMs) <= 90 * 60000; })
           .sort(function (a, b) { return Math.abs(a.t - nowMs) - Math.abs(b.t - nowMs); })[0];
         if (!hr || hr.kt == null) return;
-        var ul = cardEl.querySelector("[data-rb-now]"), sec = cardEl.querySelector('[data-slot="now"]');
+        var ul = root.querySelector("[data-rb-now]"), sec = root.querySelector('[data-slot="now"]');
         if (!ul || !sec || ul.querySelector("[data-rb-wind]")) return;
         if (ul.children.length >= 2) return;
         var dirs = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
@@ -487,10 +500,10 @@
         sec.hidden = false;
       }).catch(function () {});
     }
-    // Live WDFW creel (within 12 months) -> Slot 5 STOCKED / CREEL
+    // Live WDFW creel (within 12 months) -> Slot 5 STOCKED / CREEL; drop stale response if open card changed
     if (window.SalishReports && window.SalishReports.ready && !spec.stockedCreel) {
       Promise.resolve(window.SalishReports.ready).then(function () {
-        if (!cardEl.isConnected || !cardEl.querySelector("[data-recon-brief]")) return;
+        if (!isStillCurrent()) return;
         var rows = window.SalishReports.rows ? window.SalishReports.rows() : [];
         if (!rows.length) return;
         var area = spec.marineArea ? String(spec.marineArea) : "";
@@ -513,11 +526,11 @@
         var rate = (fish / anglers).toFixed(2);
         var newest = matched[0].date || "", oldest = matched[matched.length - 1].date || "";
         var span = newest && oldest && oldest !== newest ? oldest + "–" + newest : newest;
-        var sec = cardEl.querySelector('[data-slot="stocked"]'), out = cardEl.querySelector("[data-rb-creel]");
+        var sec = root.querySelector('[data-slot="stocked"]'), out = root.querySelector("[data-rb-creel]");
         if (sec && out) {
           out.textContent = "Creel MA " + (area || "Sound") + ": " + rate + " fish/angler · n=" + anglers + (span ? " · " + span : "");
           sec.hidden = false;
-          appendSource(cardEl, "WDFW Puget Sound creel reports", "https://wdfw.wa.gov/fishing/reports/creel/puget");
+          appendSource(root, "WDFW Puget Sound creel reports", "https://wdfw.wa.gov/fishing/reports/creel/puget");
         }
       }).catch(function () {});
     }
@@ -528,6 +541,12 @@
     var root = cardEl.querySelector("[data-recon-brief]");
     if (!root || root._rbWired) return;
     root._rbWired = true;
+    var placeId = String(spec.id || ((spec.kind || "place") + ":" + (spec.name || "")));
+    var token = String(++HYDRATE_SEQ);
+    root.setAttribute("data-rb-place-id", placeId);
+    root.setAttribute("data-rb-token", token);
+    cardEl.setAttribute("data-rb-place-id", placeId);
+    cardEl.setAttribute("data-rb-token", token);
     var fb = root.querySelector("[data-rb-fb]");
     function flash(msg) {
       if (!fb) return;
@@ -595,7 +614,7 @@
         bandBtn.textContent = "✓ " + parts[0] + "–" + parts[1] + " ft on map";
       }
     });
-    hydrateLive(cardEl, spec);
+    hydrateLive(cardEl, root, spec, placeId, token);
     if (typeof spec.onWire === "function") spec.onWire(cardEl);
   }
 

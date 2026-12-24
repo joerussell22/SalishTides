@@ -334,6 +334,57 @@ def main() -> int:
                         failures.append(f"{tag}: horizontal overflow")
                     print(f"OK {tag}: tier1={r['tier1Words']}w fonts={r['distinctFontSizes']} now={r['nowLines']}")
 
+                # Regression check: stale async wind + creel from Place A must NEVER overwrite Place B
+                # (even when Place A resolves BEFORE Place B's own wind arrives!)
+                race = page.evaluate("""async () => {
+                  const origWxObj = window.SalishWeather;
+                  const origRep = window.SalishReports;
+                  let releaseA, releaseB;
+                  const pA = new Promise(r => { releaseA = r; });
+                  const pB = new Promise(r => { releaseB = r; });
+                  let callIdx = 0;
+                  const nowMs = window.SalishTime ? window.SalishTime.now() : Date.now();
+                  window.SalishWeather = {
+                    hours: () => {
+                      callIdx += 1;
+                      if (callIdx === 1) {
+                        return pA.then(() => ({ hours: [{ t: nowMs, kt: 99, gust: 120, dir: 0 }] }));
+                      }
+                      return pB.then(() => ({ hours: [{ t: nowMs, kt: 17, gust: 23, dir: 180 }] }));
+                    }
+                  };
+                  window.SalishReports = {
+                    ready: pA,
+                    rows: () => [{ date: new Date(nowMs).toISOString().slice(0, 10), area: 'MA 11', anglers: 42, catch: { coho: 21 } }]
+                  };
+                  window.SalishPlaces.openByName('Owen Beach') || window.SalishPlaces.openFirst('beach');
+                  await window.SalishHotspots.open('jefferson-head');
+                  // Release Place A (Owen Beach) BEFORE Place B (Jefferson Head) resolves
+                  releaseA();
+                  await new Promise(r => setTimeout(r, 120));
+                  const rb = document.querySelector('[data-recon-brief]');
+                  const midWind = Array.from(rb.querySelectorAll('[data-rb-now] li')).map(li => li.textContent.trim()).join(' | ');
+                  const midCreel = (rb.querySelector('[data-rb-creel]')?.textContent || '').trim();
+                  // Now release Place B (Jefferson Head)
+                  releaseB();
+                  await new Promise(r => setTimeout(r, 120));
+                  const finalWind = Array.from(rb.querySelectorAll('[data-rb-now] li')).map(li => li.textContent.trim()).join(' | ');
+                  const placeId = rb.getAttribute('data-rb-place-id') || '';
+                  if (origWxObj) window.SalishWeather = origWxObj;
+                  if (origRep) window.SalishReports = origRep;
+                  return { placeId, midWind, midCreel, finalWind };
+                }""")
+                if (
+                    race["placeId"] != "hole:jefferson-head"
+                    or "99 kt" in race["midWind"]
+                    or "99 kt" in race["finalWind"]
+                    or "MA 11" in race["midCreel"]
+                    or "17 kt" not in race["finalWind"]
+                ):
+                    failures.append(f"{label}: stale wind/creel race leaked across cards: {race}")
+                else:
+                    print(f"OK {label}:race_guard: placeId={race['placeId']} midWind={race['midWind']!r} finalWind={race['finalWind']!r}")
+
                 if console_errs:
                     failures.append(f"{label}: console errors: {console_errs}")
                 if page_errs:
