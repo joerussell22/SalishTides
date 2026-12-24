@@ -146,10 +146,10 @@ button,input,select,textarea{font-family:inherit;font-size:var(--st-t14)}
   .grip{display:none}
   .hot-toggle{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;margin:0 0 8px;padding:0 12px 0 14px;border-radius:999px;
     border:1px solid var(--glass-line);background:var(--st-board-elevated);color:var(--text);font:650 14px/1 Inter,system-ui,sans-serif;cursor:pointer;box-shadow:var(--lift)}
-  .hot-toggle svg{width:18px;height:18px;flex:none;transition:transform .2s}
+  .hot-toggle .hot-chev{display:inline-block;font-size:14px;line-height:1;flex:none;transition:transform .2s}
   .hot-toggle:hover{border-color:var(--st-chalk-guide);background:var(--st-board-pill)}
   .hot-toggle:focus-visible{outline:2px solid var(--st-signal-active);outline-offset:2px}
-  .sheet.desk-open .hot-toggle svg{transform:rotate(90deg)}
+  .sheet.desk-open .hot-toggle .hot-chev{transform:rotate(90deg)}
   .sheet.desk-open .spm{margin:0}
   .sheet.desk-open .spm::before,.sheet.desk-open .spm::after{display:none}
   .sheet.desk-open .spm .sp-tabs{flex-wrap:wrap;overflow-x:visible;padding:4px 0}
