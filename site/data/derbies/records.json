@@ -1,0 +1,489 @@
+{
+  "state_records": [
+    {
+      "type": "state_record",
+      "species": "Chinook salmon",
+      "weight_lb": 70.5,
+      "angler": "Chet Gausta",
+      "method": "Hook",
+      "location": "Sekiu, Clallam County",
+      "date_caught": "1964-09-06",
+      "source_url": "https://wdfw.wa.gov/fishing/salmon/chinook.html",
+      "date_checked": "2026-12-24",
+      "note": "WDFW species page lists this entry under \"State record\"; where a page lists two entries it does not say which category each is (WDFW keeps separate records, e.g. by method or by fresh/salt water)"
+    },
+    {
+      "type": "state_record",
+      "species": "Chinook salmon",
+      "weight_lb": 68.26,
+      "angler": "Mark Salmon",
+      "method": "Hook",
+      "location": "Elochoman River, Wahkiakum County",
+      "date_caught": "1992-10-05",
+      "source_url": "https://wdfw.wa.gov/fishing/salmon/chinook.html",
+      "date_checked": "2026-12-24",
+      "note": "WDFW species page lists this entry under \"State record\"; where a page lists two entries it does not say which category each is (WDFW keeps separate records, e.g. by method or by fresh/salt water)"
+    },
+    {
+      "type": "state_record",
+      "species": "Coho salmon",
+      "weight_lb": 25.34,
+      "angler": "Martin Cooper",
+      "method": "Hook",
+      "location": "Sekiu, Clallam County",
+      "date_caught": "2001-09-28",
+      "source_url": "https://wdfw.wa.gov/fishing/salmon/coho.html",
+      "date_checked": "2026-12-24",
+      "note": "WDFW species page lists this entry under \"State record\"; where a page lists two entries it does not say which category each is (WDFW keeps separate records, e.g. by method or by fresh/salt water)"
+    },
+    {
+      "type": "state_record",
+      "species": "Coho salmon",
+      "weight_lb": 25.27,
+      "angler": "Brad Wilson",
+      "method": "Hook",
+      "location": "Quinault River, Grays Harbor County",
+      "date_caught": "2001-11-11",
+      "source_url": "https://wdfw.wa.gov/fishing/salmon/coho.html",
+      "date_checked": "2026-12-24",
+      "note": "WDFW species page lists this entry under \"State record\"; where a page lists two entries it does not say which category each is (WDFW keeps separate records, e.g. by method or by fresh/salt water)"
+    },
+    {
+      "type": "state_record",
+      "species": "Pink salmon",
+      "weight_lb": 15.4,
+      "angler": "Adam Stewart",
+      "method": "Hook",
+      "location": "Stillaguamish River, Snohomish County",
+      "date_caught": "2007-10-11",
+      "source_url": "https://wdfw.wa.gov/fishing/salmon/pink.html",
+      "date_checked": "2026-12-24",
+      "note": "WDFW species page lists this entry under \"State record\"; where a page lists two entries it does not say which category each is (WDFW keeps separate records, e.g. by method or by fresh/salt water)"
+    },
+    {
+      "type": "state_record",
+      "species": "Pink salmon",
+      "weight_lb": 11.56,
+      "angler": "Jeff Bergman",
+      "method": "Hook",
+      "location": "Possession Point, Island County",
+      "date_caught": "2001-08-25",
+      "source_url": "https://wdfw.wa.gov/fishing/salmon/pink.html",
+      "date_checked": "2026-12-24",
+      "note": "WDFW species page lists this entry under \"State record\"; where a page lists two entries it does not say which category each is (WDFW keeps separate records, e.g. by method or by fresh/salt water)"
+    },
+    {
+      "type": "state_record",
+      "species": "Chum salmon",
+      "weight_lb": 25.97,
+      "angler": "Johnny Wilson",
+      "method": "Hook",
+      "location": "Satsop River, Grays Harbor County",
+      "date_caught": "1997-10-19",
+      "source_url": "https://wdfw.wa.gov/fishing/salmon/chum.html",
+      "date_checked": "2026-12-24",
+      "note": "WDFW species page lists this entry under \"State record\"; where a page lists two entries it does not say which category each is (WDFW keeps separate records, e.g. by method or by fresh/salt water)"
+    },
+    {
+      "type": "state_record",
+      "species": "Chum salmon",
+      "weight_lb": 25.26,
+      "angler": "Fred Dockendorf",
+      "method": "Hook",
+      "location": "Pacific Ocean, Grays Harbor County",
+      "date_caught": "2001-08-07",
+      "source_url": "https://wdfw.wa.gov/fishing/salmon/chum.html",
+      "date_checked": "2026-12-24",
+      "note": "WDFW species page lists this entry under \"State record\"; where a page lists two entries it does not say which category each is (WDFW keeps separate records, e.g. by method or by fresh/salt water)"
+    },
+    {
+      "type": "state_record",
+      "species": "Steelhead",
+      "weight_lb": 35.06,
+      "angler": "Gilbert Pierson",
+      "method": "Hook",
+      "location": "Snake River, Whitman County",
+      "date_caught": "1973-11-23",
+      "source_url": "https://wdfw.wa.gov/fishing/salmon/steelhead.html",
+      "date_checked": "2026-12-24",
+      "note": "WDFW species page lists this entry under \"State record\"; where a page lists two entries it does not say which category each is (WDFW keeps separate records, e.g. by method or by fresh/salt water)"
+    },
+    {
+      "type": "state_record",
+      "species": "Steelhead",
+      "weight_lb": 32.75,
+      "angler": "Gene Maygra",
+      "method": "Hook",
+      "location": "EF Lewis River, Clark County",
+      "date_caught": "1980-04-14",
+      "source_url": "https://wdfw.wa.gov/fishing/salmon/steelhead.html",
+      "date_checked": "2026-12-24",
+      "note": "WDFW species page lists this entry under \"State record\"; where a page lists two entries it does not say which category each is (WDFW keeps separate records, e.g. by method or by fresh/salt water)"
+    },
+    {
+      "type": "state_record",
+      "species": "Rainbow trout",
+      "weight_lb": 29.6,
+      "angler": "Norm Butler",
+      "method": "Hook",
+      "location": "Rufus Woods Lake, Okanogan County",
+      "date_caught": "2002-11-11",
+      "source_url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-mykiss",
+      "date_checked": "2026-12-24",
+      "note": "WDFW species page lists this entry under \"State record\"; where a page lists two entries it does not say which category each is (WDFW keeps separate records, e.g. by method or by fresh/salt water)"
+    },
+    {
+      "type": "state_record",
+      "species": "Rainbow trout",
+      "weight_lb": 16.31,
+      "angler": "Richard L. Bates",
+      "method": "Hook",
+      "location": "Lake Crescent, Clallam County",
+      "date_caught": "1989-09-07",
+      "source_url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-mykiss",
+      "date_checked": "2026-12-24",
+      "note": "WDFW species page lists this entry under \"State record\"; where a page lists two entries it does not say which category each is (WDFW keeps separate records, e.g. by method or by fresh/salt water)"
+    },
+    {
+      "type": "state_record",
+      "species": "Lingcod",
+      "weight_lb": 61.0,
+      "angler": "Tom Nelson",
+      "method": "Hook",
+      "location": "San Juan Islands, San Juan County",
+      "date_caught": "1986-07-30",
+      "source_url": "https://wdfw.wa.gov/species-habitats/species/ophiodon-elongatus",
+      "date_checked": "2026-12-24",
+      "note": "WDFW species page lists this entry under \"State record\"; where a page lists two entries it does not say which category each is (WDFW keeps separate records, e.g. by method or by fresh/salt water)"
+    },
+    {
+      "type": "state_record",
+      "species": "Lingcod",
+      "weight_lb": 31.34,
+      "angler": "Gunnar Fjelstul",
+      "method": "Spear",
+      "location": "Neah Bay, Clallam County",
+      "date_caught": "2023-07-31",
+      "source_url": "https://wdfw.wa.gov/species-habitats/species/ophiodon-elongatus",
+      "date_checked": "2026-12-24",
+      "note": "WDFW species page lists this entry under \"State record\"; where a page lists two entries it does not say which category each is (WDFW keeps separate records, e.g. by method or by fresh/salt water)"
+    },
+    {
+      "type": "state_record",
+      "species": "Pacific halibut",
+      "weight_lb": 288.0,
+      "angler": "Vic Stevens",
+      "method": "Hook",
+      "location": "Swiftsure Bank",
+      "date_caught": "1989-09-09",
+      "source_url": "https://wdfw.wa.gov/species-habitats/species/hippoglossus-stenolepis",
+      "date_checked": "2026-12-24",
+      "note": "WDFW species page lists this entry under \"State record\"; where a page lists two entries it does not say which category each is (WDFW keeps separate records, e.g. by method or by fresh/salt water)"
+    },
+    {
+      "type": "state_record",
+      "species": "Walleye",
+      "weight_lb": 20.32,
+      "angler": "John Grubenhoff",
+      "method": null,
+      "location": "Lake Wallula, Benton County",
+      "date_caught": "2014-02-28",
+      "source_url": "https://wdfw.wa.gov/species-habitats/species/sander-vitreus",
+      "date_checked": "2026-12-24",
+      "note": "WDFW species page lists this entry under \"State record\"; where a page lists two entries it does not say which category each is (WDFW keeps separate records, e.g. by method or by fresh/salt water); method not shown"
+    },
+    {
+      "type": "state_record",
+      "species": "Largemouth bass",
+      "weight_lb": 12.53,
+      "angler": "Bill Evans",
+      "method": "Hook",
+      "location": "Lake Bosworth, Snohomish County",
+      "date_caught": "2016-08-08",
+      "source_url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+      "date_checked": "2026-12-24",
+      "note": "WDFW species page lists this entry under \"State record\"; where a page lists two entries it does not say which category each is (WDFW keeps separate records, e.g. by method or by fresh/salt water)"
+    },
+    {
+      "type": "state_record",
+      "species": "Smallmouth bass",
+      "weight_lb": 8.75,
+      "angler": "Ray Wonacott",
+      "method": "Hook",
+      "location": "Columbia River, Hanford Reach",
+      "date_caught": "1966-04-23",
+      "source_url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+      "date_checked": "2026-12-24",
+      "note": "WDFW species page lists this entry under \"State record\"; where a page lists two entries it does not say which category each is (WDFW keeps separate records, e.g. by method or by fresh/salt water)"
+    }
+  ],
+  "derby_records": [],
+  "derby_records_note": "No derby organizer page opened publishes an all-time derby record. For the biggest fish per derby per year, use the 1st-place rows in winners.json.",
+  "creel_estimates": [
+    {
+      "type": "creel_estimate",
+      "marine_area": "5",
+      "season": "2025 summer",
+      "season_dates": "Jul 1 - Aug 12, 2025 (scheduled to Aug 15; closed early)",
+      "angler_trips": 13622,
+      "chinook_kept": 4089,
+      "chinook_released": 15558,
+      "chinook_encounters": 19647,
+      "monthly_chinook_kept": {
+        "July": 3156,
+        "August": 933
+      },
+      "tables": "1.2, 1.5, 1.8, 1.14",
+      "source_url": "https://wdfw.wa.gov/sites/default/files/publications/02697/wdfw02697.pdf",
+      "measures": "WDFW \"DRAFT 2025 Summer Mark-Selective Recreational Chinook Fisheries ... Post-season Report\" (FPA 26-03, published Feb. 1, 2026). Estimates from WDFW creel surveys: angler_trips = estimated angler trips; chinook_kept = estimated Chinook retained; chinook_released = estimated Chinook released; encounters = kept + released, only where the table prints it",
+      "date_checked": "2026-12-24"
+    },
+    {
+      "type": "creel_estimate",
+      "marine_area": "6",
+      "season": "2025 summer",
+      "season_dates": "Jul 1 - Aug 10, 2025",
+      "angler_trips": 10346,
+      "chinook_kept": 4095,
+      "chinook_released": 11670,
+      "chinook_encounters": 15765,
+      "monthly_chinook_kept": {
+        "July": 3622,
+        "August": 473
+      },
+      "tables": "2.2, 2.5, 2.7, 2.15",
+      "source_url": "https://wdfw.wa.gov/sites/default/files/publications/02697/wdfw02697.pdf",
+      "measures": "WDFW \"DRAFT 2025 Summer Mark-Selective Recreational Chinook Fisheries ... Post-season Report\" (FPA 26-03, published Feb. 1, 2026). Estimates from WDFW creel surveys: angler_trips = estimated angler trips; chinook_kept = estimated Chinook retained; chinook_released = estimated Chinook released; encounters = kept + released, only where the table prints it",
+      "date_checked": "2026-12-24"
+    },
+    {
+      "type": "creel_estimate",
+      "marine_area": "7",
+      "season": "2025 summer",
+      "season_dates": "Jul 17 - Aug 1, 2025 (5 open days)",
+      "angler_trips": 6763,
+      "chinook_kept": 1775,
+      "chinook_released": 2778,
+      "chinook_encounters": null,
+      "monthly_chinook_kept": {
+        "July": 1591,
+        "August": 184
+      },
+      "tables": "3.3, 3.6, 3.8, 3.16",
+      "source_url": "https://wdfw.wa.gov/sites/default/files/publications/02697/wdfw02697.pdf",
+      "measures": "WDFW \"DRAFT 2025 Summer Mark-Selective Recreational Chinook Fisheries ... Post-season Report\" (FPA 26-03, published Feb. 1, 2026). Estimates from WDFW creel surveys: angler_trips = estimated angler trips; chinook_kept = estimated Chinook retained; chinook_released = estimated Chinook released; encounters = kept + released, only where the table prints it",
+      "date_checked": "2026-12-24"
+    },
+    {
+      "type": "creel_estimate",
+      "marine_area": "9",
+      "season": "2025 summer",
+      "season_dates": "Jul 17 - Jul 25, 2025 (4 open days)",
+      "angler_trips": 9470,
+      "chinook_kept": 3552,
+      "chinook_released": 3703,
+      "chinook_encounters": null,
+      "monthly_chinook_kept": {
+        "July": 3552
+      },
+      "tables": "4.3, 4.6, 4.9",
+      "source_url": "https://wdfw.wa.gov/sites/default/files/publications/02697/wdfw02697.pdf",
+      "measures": "WDFW \"DRAFT 2025 Summer Mark-Selective Recreational Chinook Fisheries ... Post-season Report\" (FPA 26-03, published Feb. 1, 2026). Estimates from WDFW creel surveys: angler_trips = estimated angler trips; chinook_kept = estimated Chinook retained; chinook_released = estimated Chinook released; encounters = kept + released, only where the table prints it",
+      "date_checked": "2026-12-24"
+    },
+    {
+      "type": "creel_estimate",
+      "marine_area": "10",
+      "season": "2025 summer",
+      "season_dates": "Jul 17 - Aug 23, 2025 (12 open days)",
+      "angler_trips": 15510,
+      "chinook_kept": 3159,
+      "chinook_released": 3030,
+      "chinook_encounters": null,
+      "monthly_chinook_kept": {
+        "July": 1586,
+        "August": 1573
+      },
+      "tables": "5.3, 5.6, 5.9",
+      "source_url": "https://wdfw.wa.gov/sites/default/files/publications/02697/wdfw02697.pdf",
+      "measures": "WDFW \"DRAFT 2025 Summer Mark-Selective Recreational Chinook Fisheries ... Post-season Report\" (FPA 26-03, published Feb. 1, 2026). Estimates from WDFW creel surveys: angler_trips = estimated angler trips; chinook_kept = estimated Chinook retained; chinook_released = estimated Chinook released; encounters = kept + released, only where the table prints it",
+      "date_checked": "2026-12-24"
+    },
+    {
+      "type": "creel_estimate",
+      "marine_area": "11",
+      "season": "2025 summer (June fishery)",
+      "season_dates": "Jun 4 - Jun 30, 2025 (21 open days)",
+      "angler_trips": 6872,
+      "chinook_kept": 914,
+      "chinook_released": 1035,
+      "chinook_encounters": null,
+      "monthly_chinook_kept": {
+        "June": 914
+      },
+      "tables": "6.3, 6.6, 6.9",
+      "source_url": "https://wdfw.wa.gov/sites/default/files/publications/02697/wdfw02697.pdf",
+      "measures": "WDFW \"DRAFT 2025 Summer Mark-Selective Recreational Chinook Fisheries ... Post-season Report\" (FPA 26-03, published Feb. 1, 2026). Estimates from WDFW creel surveys: angler_trips = estimated angler trips; chinook_kept = estimated Chinook retained; chinook_released = estimated Chinook released; encounters = kept + released, only where the table prints it",
+      "date_checked": "2026-12-24"
+    },
+    {
+      "type": "creel_estimate",
+      "marine_area": "11",
+      "season": "2025 summer (July-August fishery)",
+      "season_dates": "Jul 17 - Aug 24, 2025 (35 open days; closed early)",
+      "angler_trips": 21676,
+      "chinook_kept": 2167,
+      "chinook_released": 6111,
+      "chinook_encounters": null,
+      "monthly_chinook_kept": {
+        "July": 723,
+        "August": 1337
+      },
+      "tables": "7.3, 7.6, 7.9",
+      "source_url": "https://wdfw.wa.gov/sites/default/files/publications/02697/wdfw02697.pdf",
+      "measures": "WDFW \"DRAFT 2025 Summer Mark-Selective Recreational Chinook Fisheries ... Post-season Report\" (FPA 26-03, published Feb. 1, 2026). Estimates from WDFW creel surveys: angler_trips = estimated angler trips; chinook_kept = estimated Chinook retained; chinook_released = estimated Chinook released; encounters = kept + released, only where the table prints it",
+      "date_checked": "2026-12-24",
+      "note": "angler trips total includes derbies"
+    },
+    {
+      "type": "creel_estimate",
+      "marine_area": "5",
+      "season": "2024-25 winter",
+      "season_dates": "Apr 14 - 30, 2025",
+      "angler_trips": 1340,
+      "chinook_kept": 531,
+      "chinook_released": 548,
+      "chinook_encounters": 1079,
+      "monthly_chinook_kept": {
+        "April": 531
+      },
+      "tables": "1.2, 1.5, 1.8, 1.14",
+      "source_url": "https://wdfw.wa.gov/sites/default/files/publications/02696/wdfw02696.pdf",
+      "measures": "WDFW \"DRAFT 2024-2025 Winter Mark-Selective Recreational Chinook Fisheries in Marine Areas 5, 10, 11, and 13: Post-season Report\" (published Nov. 25, 2025). Creel survey estimates, same meanings as above",
+      "date_checked": "2026-12-24"
+    },
+    {
+      "type": "creel_estimate",
+      "marine_area": "10",
+      "season": "2024-25 winter",
+      "season_dates": "Apr 2 - 5, 2025 (scheduled Apr 1-30)",
+      "angler_trips": 3286,
+      "chinook_kept": 1245,
+      "chinook_released": 2049,
+      "chinook_encounters": 3295,
+      "monthly_chinook_kept": {
+        "April": 1245
+      },
+      "tables": "2.2, 2.5, 2.8, 2.15",
+      "source_url": "https://wdfw.wa.gov/sites/default/files/publications/02696/wdfw02696.pdf",
+      "measures": "WDFW \"DRAFT 2024-2025 Winter Mark-Selective Recreational Chinook Fisheries in Marine Areas 5, 10, 11, and 13: Post-season Report\" (published Nov. 25, 2025). Creel survey estimates, same meanings as above",
+      "date_checked": "2026-12-24",
+      "note": "table 2.2 prints 3,295 encounters while kept + released is 3,294; copied as printed"
+    },
+    {
+      "type": "creel_estimate",
+      "marine_area": "11",
+      "season": "2024-25 winter",
+      "season_dates": "Apr 2 - 25, 2025 (15 open days; closed early)",
+      "angler_trips": 3264,
+      "chinook_kept": 466,
+      "chinook_released": 761,
+      "chinook_encounters": 1226,
+      "monthly_chinook_kept": {
+        "April": 466
+      },
+      "tables": "3.3, 3.6, 3.9",
+      "source_url": "https://wdfw.wa.gov/sites/default/files/publications/02696/wdfw02696.pdf",
+      "measures": "WDFW \"DRAFT 2024-2025 Winter Mark-Selective Recreational Chinook Fisheries in Marine Areas 5, 10, 11, and 13: Post-season Report\" (published Nov. 25, 2025). Creel survey estimates, same meanings as above",
+      "date_checked": "2026-12-24",
+      "note": "table prints 1,226 encounters while kept + released is 1,227; copied as printed"
+    }
+  ],
+  "season_vs_quota": [
+    {
+      "type": "season_vs_quota",
+      "marine_area": "6",
+      "season": "2026 summer",
+      "metric": "legal-size Chinook encounters",
+      "guideline_or_quota": 10952,
+      "estimate": 11119,
+      "estimate_date": "2026-08-12",
+      "percent_used": "102%",
+      "status": "Closed",
+      "source_url": "https://wdfw.wa.gov/fishing/reports/creel/seasonal",
+      "measures": "WDFW \"Seasonal Puget Sound salmon fishery guidelines and quotas\" page: in-season Chinook estimate vs the guideline or quota (encounters = kept + released legal-size, or harvest = kept), with the estimate date",
+      "date_checked": "2026-12-24"
+    },
+    {
+      "type": "season_vs_quota",
+      "marine_area": "7",
+      "season": "2026 summer",
+      "metric": "Chinook harvest",
+      "guideline_or_quota": 2181,
+      "estimate": 2153,
+      "estimate_date": "2026-08-06",
+      "percent_used": "99%",
+      "status": "Closed",
+      "source_url": "https://wdfw.wa.gov/fishing/reports/creel/seasonal",
+      "measures": "WDFW \"Seasonal Puget Sound salmon fishery guidelines and quotas\" page: in-season Chinook estimate vs the guideline or quota (encounters = kept + released legal-size, or harvest = kept), with the estimate date",
+      "date_checked": "2026-12-24"
+    },
+    {
+      "type": "season_vs_quota",
+      "marine_area": "10",
+      "season": "2026 summer",
+      "metric": "Chinook harvest",
+      "guideline_or_quota": 1300,
+      "estimate": 1579,
+      "estimate_date": "2026-07-25",
+      "percent_used": "121%",
+      "status": "Closed",
+      "source_url": "https://wdfw.wa.gov/fishing/reports/creel/seasonal",
+      "measures": "WDFW \"Seasonal Puget Sound salmon fishery guidelines and quotas\" page: in-season Chinook estimate vs the guideline or quota (encounters = kept + released legal-size, or harvest = kept), with the estimate date",
+      "date_checked": "2026-12-24"
+    },
+    {
+      "type": "season_vs_quota",
+      "marine_area": "11",
+      "season": "2026 summer (opened July 23)",
+      "metric": "Chinook harvest",
+      "guideline_or_quota": 3379,
+      "estimate": 2638,
+      "estimate_date": "2026-08-14",
+      "percent_used": "78%",
+      "status": "Closed",
+      "source_url": "https://wdfw.wa.gov/fishing/reports/creel/seasonal",
+      "measures": "WDFW \"Seasonal Puget Sound salmon fishery guidelines and quotas\" page: in-season Chinook estimate vs the guideline or quota (encounters = kept + released legal-size, or harvest = kept), with the estimate date",
+      "date_checked": "2026-12-24",
+      "note": "page prints the estimate as \"2, 638\""
+    },
+    {
+      "type": "season_vs_quota",
+      "marine_area": "10",
+      "season": "2025-26 winter",
+      "metric": "total Chinook encounters",
+      "guideline_or_quota": 4491,
+      "estimate": 4582,
+      "estimate_date": "2026-04-11",
+      "percent_used": "102%",
+      "status": "Closed",
+      "source_url": "https://wdfw.wa.gov/fishing/reports/creel/seasonal",
+      "measures": "WDFW \"Seasonal Puget Sound salmon fishery guidelines and quotas\" page: in-season Chinook estimate vs the guideline or quota (encounters = kept + released legal-size, or harvest = kept), with the estimate date",
+      "date_checked": "2026-12-24"
+    },
+    {
+      "type": "season_vs_quota",
+      "marine_area": "11",
+      "season": "2025-26 winter",
+      "metric": "total Chinook encounters",
+      "guideline_or_quota": 1274,
+      "estimate": 1261,
+      "estimate_date": "2026-04-11",
+      "percent_used": "99%",
+      "status": "Closed",
+      "source_url": "https://wdfw.wa.gov/fishing/reports/creel/seasonal",
+      "measures": "WDFW \"Seasonal Puget Sound salmon fishery guidelines and quotas\" page: in-season Chinook estimate vs the guideline or quota (encounters = kept + released legal-size, or harvest = kept), with the estimate date",
+      "date_checked": "2026-12-24"
+    }
+  ]
+}

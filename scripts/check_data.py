@@ -55,13 +55,14 @@ def check_csv(path):
 def check_derbies_json(path):
     problems = []
     rel = os.path.relpath(path, ROOT)
-    rows = json.load(open(path, encoding="utf-8"))
-    if not isinstance(rows, list) or not rows:
-        return [f"{rel}: expected non-empty JSON list"]
+    data = json.load(open(path, encoding="utf-8"))
+    rows = data if isinstance(data, list) else [r for v in data.values() if isinstance(v, list) for r in v] if isinstance(data, dict) else []
+    if not rows:
+        return [f"{rel}: expected non-empty JSON records"]
     for i, r in enumerate(rows):
         if not DATE.match(str(r.get("date_checked") or "")):
             problems.append(f"{rel}[{i}]: date_checked must be YYYY-MM-DD")
-        srcs = r.get("sources") or []
+        srcs = r.get("sources") or ([r["source_url"]] if r.get("source_url") else [])
         if not srcs or not all(str(u).startswith(("http://", "https://")) for u in srcs):
             problems.append(f"{rel}[{i}]: sources must be http/https links")
     return problems
