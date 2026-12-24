@@ -14,11 +14,12 @@
 .stnav-menu{display:none}
 .stnav :focus-visible{outline:2px solid var(--teal,var(--st-signal-active,#22D3EE));outline-offset:-2px}
 @media (max-width:1099px){
-  /* The Menu button sits before the link list in the DOM so Tab steps from it into the menu; `order` keeps it at the right edge. */
+  /* The Menu button sits before the link list in the DOM so Tab steps from it into the menu; `order` puts it last, and an auto margin on the link list pushes it to the right edge. On the map the tools carry their own auto margin, so this on the Menu button itself would split the free space with them and pull Search and Layers toward the middle. */
   .stnav-menu{display:inline-flex;order:2;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:transparent;color:inherit;cursor:pointer}
+  .stnav>nav{margin-left:auto}
   .stnav-menu svg{width:22px;height:22px}
   .stnav-list{position:absolute;top:100%;right:var(--s2,8px);display:none;flex-direction:column;align-items:stretch;gap:2px;min-width:220px;max-width:calc(100vw - 16px);margin:0;padding:var(--s1,4px);border:1px solid var(--line,var(--st-chalk-line,rgba(241,245,249,.12)));border-radius:var(--r1,12px);background:var(--card,var(--st-board-elevated,#0F1622));box-shadow:0 12px 32px rgba(0,0,0,.5)}
-  .stnav-list a,.stnav-list button{justify-content:flex-start;border-radius:var(--r1,12px)}
+  .stnav-list a,.stnav-list button{display:flex;justify-content:flex-start;width:100%;border-radius:var(--r1,12px)} /* the whole row is the target; a button sizes to its text otherwise */
   .stnav[data-open] .stnav-list{display:flex}
   .stnav[data-open]{z-index:12} /* the open menu rides above the map's side panels and phone dock (z 9) */
 }
