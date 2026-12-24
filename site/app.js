@@ -2124,7 +2124,9 @@
       if (sk) parts.push(sk + " swing");
     }
     var w = window.SalishWeather && window.SalishWeather.day ? window.SalishWeather.day() : null;
-    if (w && w.wlo != null) parts.push((w.wdir ? w.wdir + " " : "") + (w.wlo === w.whi ? w.wlo : w.wlo + "–" + w.whi) + " kt");
+    if (w && w.wlo != null && (!w.degraded || w.asOf)) {
+      parts.push((w.wdir ? w.wdir + " " : "") + (w.wlo === w.whi ? w.wlo : w.wlo + "–" + w.whi) + " kt" + (w.degraded && w.asOf ? " (as of " + w.asOf + ")" : ""));
+    }
     el.textContent = parts.join(" · ");
     el.hidden = false;
   }

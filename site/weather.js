@@ -386,7 +386,8 @@
       '<span class="wx-place">' + (isLive() ? "" : esc(pt(VIEW(), { weekday: "short", hour: undefined, minute: undefined })) + " · ") + esc(place || "Map center") + "</span>" +
       CHEV + lieFiHTML();
     strip.classList.toggle("liefi", !!lieFiText());
-    lastDay = { place: place, short: first.shortForecast, hi: today.hi, lo: today.lo, wlo: today.wlo, whi: today.whi, wdir: dirName(today.wdir), pop: today.pop, alerts: al.map(function (a) { return { event: a.event, level: alertClass(a) }; }), t: today.t };
+    var isStale = degraded || showingSaved || navigator.onLine === false;
+    lastDay = { place: place, short: first.shortForecast, hi: today.hi, lo: today.lo, wlo: today.wlo, whi: today.whi, wdir: dirName(today.wdir), pop: today.pop, alerts: al.map(function (a) { return { event: a.event, level: alertClass(a) }; }), t: today.t, degraded: isStale, asOf: isStale && lastReadingAt ? savedClock(lastReadingAt) : "" };
     try { window.dispatchEvent(new CustomEvent("salish:weather", { detail: lastDay })); } catch (e) { /* old browser */ }
     strip.setAttribute("aria-label", (isLive() ? "Today" : "Viewed day") + " near " + (place || "map center") + ": " + first.shortForecast + ", wind " + dirName(today.wdir) + " " + kt(today.wlo, today.whi) + ", rain chance " + today.pop + "%" + (top ? ", " + top.event : "") + ". Show 7 days.");
     strip.classList.toggle("alert", !!top);
@@ -411,12 +412,14 @@
     var headPlace = homeId && place
       ? '<button type="button" class="tap-link" data-tap-station="' + esc(homeId) + '" aria-label="Open ' + esc(place) + ' station card">' + esc(place) + "</button>"
       : esc(place || "map center");
-    var today = ds[0];
+    var today = ds[0], staleAlerts = degraded || showingSaved || navigator.onLine === false;
     var alertsBit = d.alerts == null
       ? ' · <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener">Alerts unavailable — check NWS ↗</a>'
       : (function () {
           var al = d.alerts.filter(function (a) { var e = a.ends || a.expires; return !e || Date.parse(e) >= VIEW(); });
-          return al.length ? " · " + esc(al[0].event) + (al.length > 1 ? " +" + (al.length - 1) : "") : " · no NWS alerts";
+          if (al.length) return " · " + esc(al[0].event) + (al.length > 1 ? " +" + (al.length - 1) : "") + (staleAlerts && lastReadingAt ? " (as of " + esc(savedClock(lastReadingAt)) + ")" : "");
+          if (staleAlerts) return ' · <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener">Alerts unavailable — check NWS ↗</a>';
+          return " · no NWS alerts";
         })();
     var ans = (today ? esc(dirName(today.wdir) + " " + kt(today.wlo, today.whi)) + " · " + today.pop + "% rain" : "") + alertsBit;
     var staleBanner = lieFiText() ? '<p class="wx-stale-banner" role="status">' + esc(lieFiText()) + " — showing cached NWS forecast</p>" : "";
@@ -433,7 +436,8 @@
   }
 
   function alertsHTML(list) {
-    if (list == null) return '<p class="wxnote">Alerts unavailable right now. Check weather.gov before you go.</p>';
+    var stale = degraded || showingSaved || navigator.onLine === false;
+    if (list == null || (stale && !list.length)) return '<p class="wxnote">Alerts unavailable right now' + (stale && lastReadingAt ? " (as of " + esc(savedClock(lastReadingAt)) + ")" : "") + '. Check <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener">weather.gov ↗</a> before you go.</p>';
     if (!list.length) return '<p class="wxnote">No active NWS alerts here.</p>';
     return list.map(function (a) {
       var when = (a.onset || a.effective) ? pt(a.onset || a.effective, { weekday: "short" }) : "";
