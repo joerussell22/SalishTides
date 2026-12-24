@@ -1,0 +1,25 @@
+/* Global 48 px top bar (DESIGN.md §25.2), one bar on every page: emblem + SalishTides | Home · Live map · Field book · Gear · Charters · My water.
+   Under 1100 px the page links fold into a Menu button. Type stays on the §25.1 12 / 14 / 16 px steps. */
+.stnav{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:var(--s1,4px);height:calc(var(--safe-t,env(safe-area-inset-top)) + 48px);margin:0;padding:var(--safe-t,env(safe-area-inset-top)) var(--s2,8px) 0;background:var(--card,var(--st-board-elevated,#0F1622));border-bottom:1px solid var(--line,var(--st-chalk-line,rgba(241,245,249,.12)));color:var(--text,var(--st-chalk-primary,#F1F5F9));font:600 var(--st-t14,14px)/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.stnav-brand{display:inline-flex;align-items:center;gap:var(--s2,8px);flex:none;height:44px;padding:0 var(--s3,12px) 0 var(--s1,4px);border-radius:999px;color:inherit;font-size:var(--st-t16,16px);font-weight:700;letter-spacing:-.01em;white-space:nowrap;text-decoration:none}
+.stnav-brand img{display:block}
+.stnav-list{display:flex;align-items:center;gap:var(--s1,4px);margin:0 0 0 var(--s1,4px);padding:0 0 0 var(--s1,4px);border:0;border-left:1px solid var(--line,var(--st-chalk-line,rgba(241,245,249,.12)));list-style:none} /* the | after the wordmark */
+.stnav-list a,.stnav-list button,.stnav-brand,.stnav-menu{transition:background .18s,color .18s}
+.stnav-list a,.stnav-list button{display:inline-flex;align-items:center;height:44px;min-width:44px;padding:0 var(--s3,12px);border:0;border-radius:999px;background:transparent;color:var(--muted,var(--st-chalk-muted,#94A3B8));font:600 var(--st-t14,14px)/1 Inter,system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
+.stnav-list svg{display:none} /* page links read as words */
+.stnav-brand:hover,.stnav-list a:hover,.stnav-list button:hover,.stnav-menu:hover{background:var(--card-2,var(--st-board-pill,#162030));color:var(--text,var(--st-chalk-primary,#F1F5F9));text-decoration:none}
+.stnav-list [aria-current="page"],.stnav-list [aria-expanded="true"]{background:var(--teal-soft,rgba(34,211,238,.14));color:var(--teal,var(--st-signal-active,#22D3EE))}
+.stnav-list [aria-current="page"]{position:relative}
+.stnav-list [aria-current="page"]::after{content:"";position:absolute;left:var(--s3,12px);right:var(--s3,12px);bottom:-2px;height:2px;border-radius:2px;background:currentColor} /* current page is a rule, never colour alone */
+.stnav-menu{display:none}
+.stnav :focus-visible{outline:2px solid var(--teal,var(--st-signal-active,#22D3EE));outline-offset:-2px}
+@media (max-width:1099px){
+  /* The Menu button sits before the link list in the DOM so Tab steps from it into the menu; `order` keeps it at the right edge. */
+  .stnav-menu{display:inline-flex;order:2;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:transparent;color:inherit;cursor:pointer}
+  .stnav-menu svg{width:22px;height:22px}
+  .stnav-list{position:absolute;top:100%;right:var(--s2,8px);display:none;flex-direction:column;align-items:stretch;gap:2px;min-width:220px;max-width:calc(100vw - 16px);margin:0;padding:var(--s1,4px);border:1px solid var(--line,var(--st-chalk-line,rgba(241,245,249,.12)));border-radius:var(--r1,12px);background:var(--card,var(--st-board-elevated,#0F1622));box-shadow:0 12px 32px rgba(0,0,0,.5)}
+  .stnav-list a,.stnav-list button{justify-content:flex-start;border-radius:var(--r1,12px)}
+  .stnav[data-open] .stnav-list{display:flex}
+  .stnav[data-open]{z-index:12} /* the open menu rides above the map's side panels and phone dock (z 9) */
+}
+@media (max-width:520px){.stnav-brand .pill{display:none}}
