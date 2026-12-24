@@ -17,6 +17,25 @@
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
+  var KNOWN_PORTS = [
+    "Westport", "Neah Bay", "Ilwaco", "La Push", "Sekiu", "Port Angeles", "Port Townsend",
+    "Edmonds", "Shilshole", "Seattle", "Everett", "Anacortes", "Bellingham", "Tacoma",
+    "Point Defiance", "Gig Harbor", "Olympia", "Hoodsport", "Des Moines", "Bremerton",
+    "Kingston", "Mukilteo", "Poulsbo", "Port Orchard", "Bainbridge", "Vashon", "Quilcene"
+  ];
+  function guidesLinkHTML(p, d) {
+    var hay = [p && p.name, p && p.owner, d && d.name, d && d.operator].filter(Boolean).join(" ").toLowerCase();
+    var hit = "";
+    for (var i = 0; i < KNOWN_PORTS.length; i++) {
+      if (hay.indexOf(KNOWN_PORTS[i].toLowerCase()) >= 0) { hit = KNOWN_PORTS[i]; break; }
+    }
+    if (!hit) {
+      var area = (d && d.marine_area) || (p && p.marine_area) || "";
+      if (area) hit = "Marine Area " + area;
+    }
+    if (!hit) return "";
+    return '<a href="./guides.html?port=' + encodeURIComponent(hit) + '">Guides &amp; charters from here</a>';
+  }
 
   // Card styling lives here so app.css stays untouched by this feature.
   var css = document.createElement("style");
@@ -94,7 +113,7 @@
         '<div class="ld-status caution" role="status"><b>CHECK BEFORE YOU GO</b>Launch status is unavailable from this copy, so it is not shown as open.' +
         (age0 ? "<small>Data age: " + esc(age0) + "</small>" : "") + "</div>" +
         '<p class="ld-age">Check WDFW and WA DOH before you leave.</p>' +
-        '<div class="pl-links"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=' + lat.toFixed(6) + "," + lng.toFixed(6) + '" target="_blank" rel="noopener">Directions ↗</a></div>' +
+        '<div class="pl-links"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=' + lat.toFixed(6) + "," + lng.toFixed(6) + '" target="_blank" rel="noopener">Directions ↗</a>' + guidesLinkHTML(p, null) + '</div>' +
         '<p class="src">' + esc(k0.noun) + (p.as_of ? ", inventory read " + esc(p.as_of) : "") + ".</p></div>";
     }
     var k = KINDS[p.kind];
@@ -256,7 +275,7 @@
     var maRulesL = area && window.SalishTap && window.SalishTap.wdfwRuleUrl ? window.SalishTap.wdfwRuleUrl(area) : "";
     h += '<div class="pl-links"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=' + lat.toFixed(6) + "," + lng.toFixed(6) + '" target="_blank" rel="noopener">Directions ↗</a>' +
       (maRulesL ? '<a href="' + esc(maRulesL) + '" target="_blank" rel="noopener">WDFW MA ' + esc(area) + " rules ↗</a>" : "") +
-      (off ? '<a href="' + esc(off) + '" target="_blank" rel="noopener">Official page ↗</a>' : "") + "</div>";
+      (off ? '<a href="' + esc(off) + '" target="_blank" rel="noopener">Official page ↗</a>' : "") + guidesLinkHTML(p, d) + "</div>";
     if (d.sources && d.sources.length) {
       h += '<details class="ld-src"><summary>Sources (' + d.sources.length + ")</summary><ul>" + d.sources.map(function (s) {
         return "<li>" + link(s.url, s.title) + (s.as_of ? ", read " + esc(s.as_of) : "") + "</li>";

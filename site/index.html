@@ -39,6 +39,10 @@
   <label><input type="checkbox" data-place="launch"> Launches</label>
   <label><input type="checkbox" data-place="pier"> Piers</label>
   <label><input type="checkbox" data-place="beach"> Beaches</label>
+  <p class="group">Community</p>
+  <a class="panel-link" href="./guides.html">Local guides &amp; charters</a>
+  <a class="panel-link" href="./sponsors.html">Sponsors</a>
+  <div data-support-slot="menu" hidden></div>
 </aside>
 
 <article id="card" class="card" hidden aria-live="polite"></article>
@@ -62,6 +66,8 @@
     <div class="row" id="alertRow" hidden><span class="k">Alerts</span><span id="alertNow" class="v"></span></div>
   </div>
   <p class="fine" id="sheetSafe">Planning only — not for navigation. <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener">Check WDFW rules ↗</a> · <a href="#sheetSources" id="sheetSrcLink">Sources ↗</a></p>
+  <p class="fine sheet-links"><a href="./guides.html">Local guides &amp; charters</a> · <a href="./sponsors.html">Sponsors</a></p>
+  <p class="fine sheet-support" data-support-slot="footer" hidden></p>
   <details class="srcbox" id="sheetSources"><summary>Sources (6)</summary>
     <ul>
       <li><a href="https://tidesandcurrents.noaa.gov/" target="_blank" rel="noopener">NOAA CO-OPS tide and current predictions</a></li>
@@ -98,5 +104,6 @@
 <script src="./conditions.js"></script>
 <script src="./overlays.js"></script>
 <script src="./affiliate.js"></script>
+<script src="./support.js"></script>
 </body>
 </html>

@@ -33,6 +33,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:16px/
 .panel .group{margin:var(--s3) 0 0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .panel label{display:flex;align-items:center;gap:var(--s3);min-height:40px;font-size:15px;cursor:pointer}
 .panel input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--teal)}
+.panel-link{display:flex;align-items:center;justify-content:space-between;min-height:40px;font-size:15px;color:var(--text);text-decoration:none;border-radius:8px;padding:0 4px}
+.panel-link::after{content:"→";color:var(--teal);font-weight:600}
+.panel-link:hover{color:#9FD3C7;background:rgba(255,255,255,.05)}
+.panel .support-note{margin:2px 4px 4px;font-size:12px;line-height:1.35;color:var(--muted)}
 .soon{margin:var(--s1) 0 0;font-size:13px;color:var(--muted)}
 
 /* bottom sheet: a peek ("What's hot" + day picker) that drags/taps open; a side panel on desktop */
@@ -83,6 +87,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:16px/
 .srcbox summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--teal);font-weight:600}
 .srcbox ul{margin:0;padding:0 0 8px 18px}
 .srcbox a{color:var(--teal)}
+.sheet-links a,.sheet-support a{color:var(--teal);text-decoration:none;font-weight:600}
+.sheet-links a:hover,.sheet-support a:hover{text-decoration:underline}
 .mk{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);cursor:pointer}
 .mk svg{width:22px;height:22px}
 .mk.flood{background:var(--flood)}.mk.ebb{background:var(--ebb)}.mk.slack{background:#7D8A96}.mk.wind{background:#2E3A46;width:36px;height:36px}
