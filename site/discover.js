@@ -760,7 +760,7 @@
     }
     var lab = document.createElement("label");
     lab.className = "ly-row";
-    lab.innerHTML = '<span class="ly-tx"><b>My waypoints <span class="wp-n"></span></b><small>On this device</small></span><input type="checkbox" id="wpLayer" class="ly-sw" checked>';
+    lab.innerHTML = '<i class="ly-key ly-wp" aria-hidden="true"></i><span class="ly-tx"><b>My waypoints <span class="wp-n"></span></b><small>On this device</small></span><input type="checkbox" id="wpLayer" class="ly-sw" checked>';
     var target = panel.querySelector('[data-group="places"] .ly-list') || panel.querySelector('[data-group="map"] .ly-list');
     if (target) target.appendChild(lab);
     else panel.appendChild(lab);

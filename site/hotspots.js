@@ -713,7 +713,7 @@
     if (!panel || document.getElementById("hsLayer")) return;
     var lab = document.createElement("label");
     lab.className = "ly-row";
-    lab.innerHTML = '<span class="ly-tx"><b>Named holes</b><small>Local playbooks</small></span><input type="checkbox" id="hsLayer" class="ly-sw">';
+    lab.innerHTML = '<i class="ly-key ly-hole" aria-hidden="true"></i><span class="ly-tx"><b>Named holes</b><small>Local playbooks</small></span><input type="checkbox" id="hsLayer" class="ly-sw">';
     var placesList = panel.querySelector('[data-group="places"] .ly-list') || panel.querySelector('[data-group="fish"] .ly-list');
     if (placesList) placesList.insertBefore(lab, placesList.firstChild);
     else panel.appendChild(lab);

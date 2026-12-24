@@ -115,7 +115,7 @@
     if (!panel || document.getElementById("bdLayer")) return;
     var row = document.createElement("div");
     row.className = "bd-tools";
-    row.innerHTML = '<label class="ly-row"><span class="ly-tx"><b>US–CA border</b><small>NOAA boundary</small></span><input type="checkbox" id="bdLayer" class="ly-sw"></label>' +
+    row.innerHTML = '<label class="ly-row"><i class="ly-key ly-border" aria-hidden="true"></i><span class="ly-tx"><b>US–CA border</b><small>NOAA boundary</small></span><input type="checkbox" id="bdLayer" class="ly-sw"></label>' +
       '<button type="button" class="bd-rulesbtn ly-pillbtn" id="bdRulesBtn" aria-label="US to Canada crossing rules checklist">Crossing rules</button>';
     var target = panel.querySelector('[data-group="rules"] .ly-list') || panel.querySelector('[data-group="map"] .ly-list');
     if (target) target.appendChild(row);
