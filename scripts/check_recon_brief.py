@@ -184,7 +184,10 @@ def audit_recon(page):
         if (fs < 11.9) smallText.push({ tag: el.tagName.toLowerCase(), fs, txt: own.slice(0, 35) });
       }
       const srcDetails = rb.querySelector('[data-slot="sources"] details');
-      const srcLinks = Array.from(rb.querySelectorAll('[data-slot="sources"] a')).map(a => a.href);
+      const srcEls = Array.from(rb.querySelectorAll('[data-slot="sources"] a'));
+      const srcLinks = srcEls.map(a => a.href);
+      const srcTitles = srcEls.map(a => (a.textContent || '').trim());
+      const dupSrcUrls = srcLinks.filter((u, i) => srcLinks.indexOf(u) !== i);
       const stockedSlot = rb.querySelector('[data-slot="stocked"]');
       const fishSlot = rb.querySelector('[data-slot="fish"]');
       const nowLines = Array.from(rb.querySelectorAll('[data-rb-now] li')).map(li => li.textContent.trim());
@@ -200,7 +203,11 @@ def audit_recon(page):
         stockedVisible: !!(stockedSlot && !stockedSlot.hidden),
         tier1Words,
         sourcesCollapsed: srcDetails ? !srcDetails.open : true,
+        srcLinks,
+        srcTitles,
+        dupSrcUrls,
         hasNoaaSource: srcLinks.some(u => /tidesandcurrents\\.noaa\\.gov/i.test(u)),
+        hasDeprecatedNoaaCur: srcLinks.some(u => /noaacurrents\\/Predictions\\?/i.test(u)),
         hasCreelSource: srcLinks.some(u => /wdfw\\.wa\\.gov\\/fishing\\/reports\\/creel/i.test(u)),
         hasMaTap: !!rb.querySelector('[data-tap-place]'),
         hasStationTap: !!rb.querySelector('[data-tap-station]'),
@@ -253,6 +260,7 @@ def main() -> int:
 
                 cases = [
                     ("launch", "window.SalishPlaces.openFirst('launch')"),
+                    ("launch_boston", "window.SalishPlaces.openByName('Boston Harbor Boat Ramp')"),
                     ("launch_hood_canal", "window.SalishPlaces.openByName('Summer Tide')"),
                     ("pier", "window.SalishPlaces.openFirst('pier')"),
                     ("beach", "window.SalishPlaces.openFirst('beach')"),
@@ -290,6 +298,10 @@ def main() -> int:
                     if name == "launch_hood_canal":
                         if "Seattle" in r["answer"] or any("Seattle" in ln for ln in r["nowLines"]) or "Launchable" in r["answer"]:
                             failures.append(f"{tag}: Hood Canal launch must not show Seattle tide claim: {r['answer']} / {r['nowLines']}")
+                    if r["dupSrcUrls"]:
+                        failures.append(f"{tag}: duplicate URLs in Sources (N): {r['dupSrcUrls']}")
+                    if r["hasDeprecatedNoaaCur"]:
+                        failures.append(f"{tag}: deprecated /noaacurrents/Predictions? URL in Sources (N)")
                     if name == "hotspot":
                         if not r["hasBlackboardPlate"]:
                             failures.append(f"{tag}: hotspot missing Blackboard depth plate")
@@ -297,6 +309,19 @@ def main() -> int:
                             failures.append(f"{tag}: hotspot missing #57 station tap link ([data-tap-station])")
                         if not r["hasNoaaSource"]:
                             failures.append(f"{tag}: hotspot missing NOAA current station in Sources (N)")
+                        if not any("Point Jefferson, East of" in t for t in r["srcTitles"]):
+                            failures.append(f"{tag}: hotspot NOAA source missing official name 'Point Jefferson, East of': {r['srcTitles']}")
+                        # Verify MA tap shows #tapBack pill and restores card
+                        page.locator("[data-rb-ma] [data-tap-place]").first.click()
+                        page.wait_for_timeout(350)
+                        back_btn = page.locator("#tapBack")
+                        if back_btn.count() == 0 or not back_btn.first.is_visible():
+                            failures.append(f"{tag}: #tapBack back pill not shown after MA tap")
+                        else:
+                            back_btn.first.click()
+                            page.wait_for_timeout(350)
+                            if page.locator("[data-recon-brief]").count() == 0:
+                                failures.append(f"{tag}: #tapBack click did not restore Recon Brief card")
                     if len(r["distinctFontSizes"]) > 5:
                         failures.append(f"{tag}: >5 distinct font sizes {r['distinctFontSizes']}")
                     if r["unnamedBtnsCount"] > 0:

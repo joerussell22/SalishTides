@@ -273,12 +273,25 @@
       ["Restrooms", d.restrooms || p.restrooms],
       ["Fuel nearby", d.fuel_nearby]
     ].filter(function (r) { return r[1] != null && r[1] !== ""; }).map(function (r) { return { k: r[0], v: r[1] }; });
-    var srcs = (d.sources || []).slice();
+    var srcs = (d.sources || []).map(function (s) { return s ? Object.assign({}, s) : null; }).filter(Boolean);
     var ph = d.photo && safeURL(d.photo.url) ? d.photo : null;
-    if (ph) srcs.push({ title: "Photo: " + (ph.author || "Wikimedia Commons") + (ph.license ? " (" + ph.license + ")" : ""), url: safeURL(ph.page_url) || ph.url });
-    if (d.source && d.source.url) srcs.push(d.source);
+    if (ph) {
+      var phUrl = safeURL(ph.page_url) || ph.url;
+      var phTitle = "Photo: " + (ph.author || "Wikimedia Commons") + (ph.license ? " (" + ph.license + ")" : "");
+      var existingPh = srcs.filter(function (s) { return s && safeURL(s.url) === phUrl; })[0];
+      if (existingPh) {
+        existingPh.title = phTitle;
+      } else {
+        srcs.push({ title: phTitle, url: phUrl });
+      }
+    }
+    if (d.source && d.source.url && !srcs.some(function (s) { return s && safeURL(s.url) === safeURL(d.source.url); })) {
+      srcs.push(d.source);
+    }
     var tSrcL = noaaTideSource(tInfo);
-    if (tSrcL) srcs.push(tSrcL);
+    if (tSrcL && !srcs.some(function (s) { return s && safeURL(s.url) === safeURL(tSrcL.url); })) {
+      srcs.push(tSrcL);
+    }
     return {
       id: "launch:" + (d.id || p.name),
       kind: "launch",

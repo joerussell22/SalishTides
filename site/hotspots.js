@@ -516,9 +516,13 @@
       sources: (function () {
         var list = (p.sources || []).map(function (x) { return { title: x.title, url: x.url, kind: x.kind, as_of: x.as_of }; });
         if (stNear && stNear.id && !list.some(function (x) { return /tidesandcurrents\.noaa\.gov/i.test(x.url || ""); })) {
+          var predCur = window.SalishPredictions && window.SalishPredictions.currents ? window.SalishPredictions.currents[stNear.id] : null;
+          var noaaName = (predCur && (predCur.station_name || predCur.name)) || stNear.name || stNear.spot || stNear.id;
+          var predUrl = predCur && /^https?:\/\//i.test(String(predCur.source_url || "")) ? String(predCur.source_url) : "";
+          var noaaUrl = predUrl || ("https://tidesandcurrents.noaa.gov/noaacurrents/predictions.html?id=" + encodeURIComponent(stNear.id));
           list.push({
-            title: "NOAA CO-OPS current predictions — " + (stNear.spot || stNear.name) + " (" + stNear.id + ")",
-            url: "https://tidesandcurrents.noaa.gov/noaacurrents/Predictions?id=" + encodeURIComponent(stNear.id)
+            title: "NOAA CO-OPS current predictions — " + noaaName + " (" + stNear.id + ")",
+            url: noaaUrl
           });
         }
         return list;

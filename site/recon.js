@@ -239,6 +239,9 @@
     if (!bodyHtml) return "";
     return '<details class="rb-fold"' + (extraAttr ? " " + extraAttr : "") + (open ? " open" : "") + "><summary>" + esc(title) + "</summary>" + bodyHtml + "</details>";
   }
+  function markHandledTag(html) {
+    return String(html || "").replace("<button ", '<button data-tap-handled="1" ');
+  }
   function renderMetaHTML(spec) {
     var meta = spec.meta || "";
     var area = spec.marineArea ? String(spec.marineArea) : "";
@@ -246,7 +249,7 @@
     if (area && window.SalishTap && window.SalishTap.placeTagHTML) {
       var maRe = new RegExp("^MA\\s+" + area.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&") + "(?:\\s*·\\s*)?", "i");
       var rest = meta.replace(maRe, "").trim();
-      var tagHtml = '<span data-rb-ma="' + esc(area) + '">' + window.SalishTap.placeTagHTML("MA " + area, { marine_area: area }) + "</span>";
+      var tagHtml = '<span data-rb-ma="' + esc(area) + '">' + markHandledTag(window.SalishTap.placeTagHTML("MA " + area, { marine_area: area })) + "</span>";
       return tagHtml + (rest ? "<span>· " + esc(rest) + "</span>" : "");
     }
     return esc(meta);
@@ -421,8 +424,17 @@
         bannerHtml + linksHtml + whenFolds + "</section>"
       : "";
 
-    // Slot 7: Sources (N), collapsed
-    var srcs = (spec.sources || []).filter(function (s) { return s && (s.title || s.url); });
+    // Slot 7: Sources (N), collapsed (deduplicated by URL)
+    var seenSrc = {};
+    var srcs = (spec.sources || []).filter(function (s) {
+      if (!s || !(s.title || s.url)) return false;
+      var u = safeURL(s.url);
+      if (u) {
+        if (seenSrc[u]) return false;
+        seenSrc[u] = 1;
+      }
+      return true;
+    });
     var srcListHtml = '<ul class="rb-list" data-rb-src-list>' + srcs.map(function (s) {
       var u = safeURL(s.url);
       var lbl = u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(s.title || u) + "</a>" : esc(s.title || "");
@@ -449,7 +461,7 @@
         var areaCode = maHost.getAttribute("data-rb-ma");
         Promise.resolve(window.SalishTap.ready()).then(function () {
           if (!cardEl.isConnected || !maHost.isConnected) return;
-          maHost.innerHTML = window.SalishTap.placeTagHTML("MA " + areaCode, { marine_area: areaCode });
+          maHost.innerHTML = markHandledTag(window.SalishTap.placeTagHTML("MA " + areaCode, { marine_area: areaCode }));
         }).catch(function () {});
       }
     }
@@ -525,6 +537,23 @@
       fb._t = setTimeout(function () { fb.hidden = true; }, 2600);
     }
     root.addEventListener("click", function (e) {
+      var maTap = e.target.closest("[data-rb-ma] [data-tap-place]");
+      if (maTap && window.SalishTap && window.SalishTap.goPlace) {
+        e.preventDefault();
+        var placeLabel = maTap.getAttribute("data-tap-place");
+        var ma = maTap.getAttribute("data-tap-ma") || undefined;
+        var uid = maTap.getAttribute("data-tap-unit") || undefined;
+        window.SalishTap.goPlace(placeLabel, {
+          marine_area: ma,
+          unitId: uid,
+          backLabel: spec.name || "card",
+          backFn: function () { open(spec, [+spec.lon, +spec.lat]); },
+          onNavigate: function (phone) {
+            if (phone && window.SalishCloseCard) window.SalishCloseCard();
+          }
+        });
+        return;
+      }
       var wp = e.target.closest("[data-rb-wp]");
       if (wp) {
         var added = toggleWaypoint(spec);
