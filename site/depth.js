@@ -61,16 +61,16 @@
       m.setPaintProperty("contours-label", "text-color", light ? "#235373" : "#9CC5DB");
       m.setPaintProperty("contours-label", "text-halo-color", light ? "rgba(198,220,233,.92)" : "rgba(17,34,51,.92)");
     }
-    if (!state.visible) { // default (Joe 6:48 PM): simple index contours (60/120/300 ft) + 30 ft close-in, no shaded fill
+    if (!state.visible) { // default (Joe): simple index contour LINES only (60/120/300 ft) + 30 ft close-in, no shaded fill
       m.setPaintProperty("contours", "line-color", lineColor);
       m.setPaintProperty("contours", "line-opacity", light
-        ? ["interpolate", ["linear"], ["zoom"], 8, 0.32, 9.5, 0.44, 12, 0.56]
-        : ["interpolate", ["linear"], ["zoom"], 8, 0.24, 9.5, 0.36, 12, 0.48]);
+        ? ["interpolate", ["linear"], ["zoom"], 8, 0.36, 9.5, 0.48, 12, 0.60]
+        : ["interpolate", ["linear"], ["zoom"], 8, 0.32, 9.5, 0.44, 12, 0.56]);
       if (m.getLayer("contours-minor")) {
         m.setPaintProperty("contours-minor", "line-color", lineColor);
         m.setPaintProperty("contours-minor", "line-opacity", light
-          ? ["interpolate", ["linear"], ["zoom"], 11, 0.20, 12.5, 0.32, 14, 0.40]
-          : ["interpolate", ["linear"], ["zoom"], 11, 0.14, 12.5, 0.24, 14, 0.32]);
+          ? ["interpolate", ["linear"], ["zoom"], 11, 0.22, 12.5, 0.34, 14, 0.42]
+          : ["interpolate", ["linear"], ["zoom"], 11, 0.18, 12.5, 0.28, 14, 0.36]);
       }
       return;
     }

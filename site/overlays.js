@@ -16,7 +16,7 @@
   var HOUR = 3600000, STALE_H = 48;
   var DOH_MAP = "https://fortress.wa.gov/doh/biotoxin/biotoxin.html";
   var SH_LAYERS = ["sh-fill", "sh-edge", "sh-hit"], MA_LAYERS = ["ma-line", "ma-hit"];
-  var shell = null, shellMeta = null, marine = null, shLoad = null, maLoad = null, want = { sh: false, ma: false };
+  var shell = null, shellMeta = null, marine = null, shLoad = null, maLoad = null, want = { sh: false, ma: true };
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
@@ -111,8 +111,8 @@
       map.setPaintProperty("sh-edge", "line-opacity", ["match", ["get", "_state"], "closed", 0.7, isLight() ? 0.45 : 0.3]);
     }
     if (map.getLayer("ma-line")) {
-      map.setPaintProperty("ma-line", "line-color", ink);
-      map.setPaintProperty("ma-line", "line-opacity", isLight() ? 0.55 : 0.45);
+      map.setPaintProperty("ma-line", "line-color", isLight() ? "#0E7490" : "#22D3EE");
+      map.setPaintProperty("ma-line", "line-opacity", isLight() ? 0.62 : 0.58);
     }
   }
   function addShell(map) {
@@ -130,7 +130,7 @@
     if (!marine || map.getSource("marine-areas")) return;
     map.addSource("marine-areas", { type: "geojson", data: marine, attribution: "Marine areas: WDFW" });
     map.addLayer({ id: "ma-line", type: "line", source: "marine-areas", layout: { visibility: "none", "line-join": "round" },
-      paint: { "line-color": isLight() ? "#1E3548" : "#E8EDF2", "line-opacity": isLight() ? 0.55 : 0.45, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 0.6, 12, 1.2], "line-dasharray": [2, 2] } });
+      paint: { "line-color": isLight() ? "#0E7490" : "#22D3EE", "line-opacity": isLight() ? 0.62 : 0.58, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 0.9, 12, 1.5], "line-dasharray": [4, 3] } });
     map.addLayer({ id: "ma-hit", type: "fill", source: "marine-areas", layout: { visibility: "none" }, paint: { "fill-color": "#000", "fill-opacity": 0.01 } });
     tap("ma-hit");
   }
@@ -212,7 +212,7 @@
     if (!panel || document.getElementById("shLayer")) return;
     var maLab = document.createElement("label");
     maLab.className = "ly-row";
-    maLab.innerHTML = '<i class="ly-key ly-ma" aria-hidden="true"></i><span class="ly-tx"><b>Marine areas</b><small>WDFW boundaries</small></span><input type="checkbox" id="maLayer" class="ly-sw">';
+    maLab.innerHTML = '<i class="ly-key ly-ma" aria-hidden="true"></i><span class="ly-tx"><b>Marine areas</b><small>WDFW boundaries</small></span><input type="checkbox" id="maLayer" class="ly-sw" checked>';
     var shLab = document.createElement("label");
     shLab.className = "ly-row";
     shLab.innerHTML = '<i class="ly-key ly-sh" aria-hidden="true"></i><span class="ly-tx"><b>Shellfish closures</b><small>Closed (red) · WA DOH</small></span><input type="checkbox" id="shLayer" class="ly-sw">';
@@ -233,7 +233,15 @@
     var map = window.SalishMap;
     if (!map) return;
     map.on("click", onClick);
-    apply();
+    var bootMarine = function () {
+      var box = document.getElementById("maLayer");
+      want.ma = box ? box.checked : want.ma;
+      if (want.ma) setMarine(true);
+      else apply();
+    };
+    if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(bootMarine);
+    else if (window.requestIdleCallback) window.requestIdleCallback(bootMarine, { timeout: 900 });
+    else setTimeout(bootMarine, 200);
   }
   if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
   window.addEventListener("salish:theme", applyTheme);
