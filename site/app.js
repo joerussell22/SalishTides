@@ -50,7 +50,7 @@
     return h ? h + " h " + (m % 60) + " min" : m + " min";
   }
   function arrow(deg) {
-    return '<svg viewBox="0 0 24 24" style="transform:rotate(' + deg + 'deg)"><path d="M12 2 19 20 12 16 5 20Z" fill="#fff"/></svg>';
+    return '<svg viewBox="0 0 24 24" style="transform:rotate(' + deg + 'deg)"><path d="M12 2 19 20 12 16 5 20Z" fill="currentColor"/></svg>';
   }
   function getJSON(url) {
     if (window.fetchOnce) return window.fetchOnce(url);
@@ -787,29 +787,29 @@
       filter: ["all", LINE_GEOM, ["==", ["get", "class"], "minor"]],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 12, 1.0, 14, 1.5, 17, 3.0] } }, roadBefore);
-    // 3. Major arterials (secondary, tertiary)
+    // 3. Major arterials (secondary, tertiary — casing no wider than §25.1 rule)
     add({ id: "st-road-arterial-casing", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 10.5,
       filter: ["all", LINE_GEOM, ["match", ["get", "class"], ["secondary", "tertiary"], true, false]],
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 10.5, 2.4, 12, 2.8, 15, 4.2] } }, roadBefore);
+      paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 10.5, 1.5, 12, 1.5, 15, 2.8] } }, roadBefore);
     add({ id: "st-road-arterial", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 10,
       filter: ["all", LINE_GEOM, ["match", ["get", "class"], ["secondary", "tertiary"], true, false]],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.2, 12, 1.5, 15, 2.6] } }, roadBefore);
-    // 4. US & state highways (trunk, primary: 1 px <=z9, 1.5 px z10-12)
+    // 4. US & state highways (trunk, primary: 1 px <=z9, 1.5 px z10-12; casing no wider than rule)
     add({ id: "st-road-highway-casing", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 7.5,
       filter: ["all", LINE_GEOM, ["match", ["get", "class"], ["trunk", "primary"], true, false]],
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 7.5, 2.2, 9, 2.2, 10, 3.0, 12, 3.0, 15, 4.8] } }, roadBefore);
+      paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 7.5, 1.0, 9, 1.0, 10, 1.5, 12, 1.5, 15, 3.0] } }, roadBefore);
     add({ id: "st-road-highway", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 6.5,
       filter: ["all", LINE_GEOM, ["match", ["get", "class"], ["trunk", "primary"], true, false]],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 6.5, 1.0, 9, 1.0, 10, 1.5, 12, 1.5, 15, 3.0] } }, roadBefore);
-    // 5. Interstates (motorway: I-5, I-405, I-90 — 1 px <=z9, 1.5 px z10-12)
+    // 5. Interstates (motorway: I-5, I-405, I-90 — 1 px <=z9, 1.5 px z10-12; casing no wider than rule)
     add({ id: "st-road-motorway-casing", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 6,
       filter: ["all", LINE_GEOM, ["==", ["get", "class"], "motorway"]],
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 6, 2.2, 9, 2.2, 10, 3.0, 12, 3.0, 15, 5.0] } }, roadBefore);
+      paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 6, 1.0, 9, 1.0, 10, 1.5, 12, 1.5, 15, 3.2] } }, roadBefore);
     add({ id: "st-road-motorway", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 6,
       filter: ["all", LINE_GEOM, ["==", ["get", "class"], "motorway"]],
       layout: { "line-cap": "round", "line-join": "round" },
@@ -921,18 +921,18 @@
         set("st-road-service", "line-opacity", L ? 0.5 : 0.34);
         set("st-road-minor", "line-color", L ? "#CBD4DC" : "#3B4D5E");
         set("st-road-minor", "line-opacity", L ? 0.72 : 0.4);
-        set("st-road-arterial-casing", "line-color", L ? "#B6C1CC" : "#020617");
-        set("st-road-arterial-casing", "line-opacity", L ? 0.8 : 0.4);
-        set("st-road-arterial", "line-color", L ? "#FFFFFF" : "#44596D");
-        set("st-road-arterial", "line-opacity", L ? 0.9 : darkOp);
-        set("st-road-highway-casing", "line-color", L ? "#A2A89C" : "#020617");
-        set("st-road-highway-casing", "line-opacity", L ? 0.85 : 0.4);
-        set("st-road-highway", "line-color", L ? "#F8E3AE" : "#52697F");
-        set("st-road-highway", "line-opacity", L ? 0.95 : darkOp);
-        set("st-road-motorway-casing", "line-color", L ? "#B88438" : "#020617");
-        set("st-road-motorway-casing", "line-opacity", L ? 0.85 : 0.4);
-        set("st-road-motorway", "line-color", L ? "#F2BE63" : "#647B91");
-        set("st-road-motorway", "line-opacity", L ? 0.95 : darkOp);
+        set("st-road-arterial-casing", "line-color", L ? "#C6D0D9" : "#020617");
+        set("st-road-arterial-casing", "line-opacity", L ? 0.55 : 0.4);
+        set("st-road-arterial", "line-color", L ? "#9BAAB8" : "#44596D");
+        set("st-road-arterial", "line-opacity", L ? 0.65 : darkOp);
+        set("st-road-highway-casing", "line-color", L ? "#B8C4CF" : "#020617");
+        set("st-road-highway-casing", "line-opacity", L ? 0.6 : 0.4);
+        set("st-road-highway", "line-color", L ? "#8899A8" : "#52697F");
+        set("st-road-highway", "line-opacity", L ? 0.72 : darkOp);
+        set("st-road-motorway-casing", "line-color", L ? "#AAB7C4" : "#020617");
+        set("st-road-motorway-casing", "line-opacity", L ? 0.65 : 0.4);
+        set("st-road-motorway", "line-color", L ? "#758799" : "#647B91");
+        set("st-road-motorway", "line-opacity", L ? 0.78 : darkOp);
         set("st-road-name-access", "text-color", L ? "#4C5C6B" : "#8FA0B0");
         set("st-road-name-access", "text-halo-color", L ? "rgba(248,250,252,.92)" : "rgba(11,14,19,.92)");
         set("st-road-name-access", "text-opacity", L ? 1 : 0.5);
@@ -2187,7 +2187,7 @@
     el.classList.remove("flood", "ebb", "slack", "none");
     el.classList.add("mk", s.phase);
     el.setAttribute("aria-label", st.spot + " current station, " + (s.phase === "none" ? "no prediction loaded" : s.phase));
-    el.innerHTML = dir == null ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#fff"/></svg>' : arrow(dir);
+    el.innerHTML = dir == null ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/></svg>' : arrow(dir);
   }
   function stationBtn(id, label) {
     return '<button type="button" class="tap-link" data-tap-station="' + esc(id) + '" aria-label="Open ' + esc(label) + ' station card">' + esc(label) + "</button>";
