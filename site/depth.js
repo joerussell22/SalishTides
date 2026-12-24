@@ -51,21 +51,21 @@
 
   function apply() {
     var m = state.map;
-    if (!m || !m.getLayer("bands")) return;
+    if (!m || !m.getLayer("contours")) return;
     var light = isLight();
-    if (!state.visible) { // calm default: no glow, no species tie-in
-      m.setPaintProperty("bands", "fill-color", baseColor(light ? CALM_LIGHT : CALM));
-      m.setPaintProperty("bands", "fill-opacity", light ? 0.52 : 0.5);
-      m.setPaintProperty("contours", "line-color", light ? "#2B6082" : "#A9CDE0");
-      m.setPaintProperty("contours", "line-opacity", light ? 0.3 : 0.16);
+    if (!state.visible) { // default (Joe 6:48 PM): simple 30 ft contour lines over plain water, no shaded fill
+      m.setPaintProperty("contours", "line-color", light ? "#2B6082" : "#7FAEC7");
+      m.setPaintProperty("contours", "line-opacity", light ? 0.42 : 0.34);
       return;
     }
     m.setPaintProperty("contours", "line-opacity", light ? 0.72 : 0.7);
     var rs = state.ranges && state.ranges.length ? state.ranges : [[state.min, state.max]];
     var hit = ["any"].concat(rs.map(function (r) { return overlaps(r[0], r[1]); }));
     var line = ["any"].concat(rs.map(function (r) { return ["all", [">=", ["get", "depth_ft"], r[0]], ["<=", ["get", "depth_ft"], r[1]]]; }));
-    m.setPaintProperty("bands", "fill-color", ["case", hit, light ? GLOW_LIGHT : GLOW, baseColor(light ? CALM_LIGHT : BASE)]);
-    m.setPaintProperty("bands", "fill-opacity", ["case", hit, light ? 0.48 : 0.45, light ? 0.18 : 0.12]);
+    if (m.getLayer("bands")) {
+      m.setPaintProperty("bands", "fill-color", ["case", hit, light ? GLOW_LIGHT : GLOW, baseColor(light ? CALM_LIGHT : BASE)]);
+      m.setPaintProperty("bands", "fill-opacity", ["case", hit, light ? 0.48 : 0.45, light ? 0.18 : 0.12]);
+    }
     m.setPaintProperty("contours", "line-color", ["case", line, light ? "#0F7A6F" : "#00a89b", light ? "#356689" : "#3d6f96"]);
   }
 
@@ -75,18 +75,19 @@
     state.added = true;
     var ids = map.getStyle().layers.map(function (l) { return l.id; });
     var at = ids.indexOf("chart"), before = at >= 0 && at + 1 < ids.length ? ids[at + 1] : undefined;
-    map.addSource(SRC, { type: "vector", url: "pmtiles://" + URL, attribution: "Depth bands: NOAA OCS BlueTopo, NOAA ENC shoreline (ft below MLLW)" });
-    map.addLayer({ id: "bands", type: "fill", source: SRC, "source-layer": "bands",
-      paint: { "fill-color": baseColor(isLight() ? CALM_LIGHT : CALM), "fill-opacity": 0.5, "fill-antialias": false } }, before);
-    map.addLayer({ id: "contours", type: "line", source: SRC, "source-layer": "contours", minzoom: 9, filter: ["<=", ["get", "depth_ft"], 300],
-      paint: { "line-color": "#3d6f96", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.4, 14, 1.2], "line-opacity": 0.7 } }, before);
+    map.addSource(SRC, { type: "vector", url: "pmtiles://" + URL, attribution: "Depth contours: NOAA OCS BlueTopo, NOAA ENC shoreline (ft below MLLW)" });
+    // Shaded bands stay hidden unless the opt-in "Depth bands (glow follows your fish)" toggle is ON.
+    map.addLayer({ id: "bands", type: "fill", source: SRC, "source-layer": "bands", layout: { visibility: "none" },
+      paint: { "fill-color": baseColor(isLight() ? CALM_LIGHT : CALM), "fill-opacity": 0.45, "fill-antialias": false } }, before);
+    map.addLayer({ id: "contours", type: "line", source: SRC, "source-layer": "contours", minzoom: 8, filter: ["<=", ["get", "depth_ft"], 300],
+      paint: { "line-color": "#7FAEC7", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.55, 11, 0.85, 14, 1.3], "line-opacity": 0.34 } }, before);
     return true;
   }
 
   function add(map) {
     state.map = map;
     // Glow is opt-in: start from the Layers checkboxes; never call map.addSource() while both are off.
-    // When default-on calm depth shading is checked, defer PMTiles attach until after first interactive render.
+    // When default-on contour lines are checked, defer PMTiles attach until after first interactive render.
     var box = document.querySelector('input[data-layer="bands"]'), dbox = document.querySelector('input[data-layer="depth"]');
     if (box) state.visible = box.checked;
     if (dbox) state.depth = dbox.checked;
@@ -102,9 +103,8 @@
     if (on && !state.added) {
       if (!ensureSource()) return;
     }
-    ["bands", "contours"].forEach(function (id) {
-      if (m.getLayer(id)) m.setLayoutProperty(id, "visibility", on ? "visible" : "none");
-    });
+    if (m.getLayer("bands")) m.setLayoutProperty("bands", "visibility", state.visible ? "visible" : "none");
+    if (m.getLayer("contours")) m.setLayoutProperty("contours", "visibility", on ? "visible" : "none");
     apply();
     if (window.SalishSyncWaterMask) window.SalishSyncWaterMask();
   }

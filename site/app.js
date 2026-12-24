@@ -1037,7 +1037,8 @@
     if (!map || !map.getStyle()) return;
     var satOn = isSatOn();
     var chartOn = map.getLayer("chart") && map.getLayoutProperty("chart", "visibility") !== "none";
-    var depthOn = map.getLayer("bands") && map.getLayoutProperty("bands", "visibility") !== "none";
+    var depthOn = (map.getLayer("bands") && map.getLayoutProperty("bands", "visibility") !== "none") ||
+      (map.getLayer("contours") && map.getLayoutProperty("contours", "visibility") !== "none");
     var needMask = !satOn && (chartOn || depthOn);
     if (needMask) ensureLandMaskLayer(theme);
     ["dark", "light"].forEach(function (m) {
@@ -1089,7 +1090,7 @@
   }
   function ensureChart() {
     if (map.getSource("chart")) return;
-    var before = map.getLayer("bands") ? "bands" : landMaskAnchor();
+    var before = map.getLayer("bands") ? "bands" : (map.getLayer("contours") ? "contours" : landMaskAnchor());
     map.addSource("chart", { type: "raster", tiles: [CHART], tileSize: 512, attribution: "NOAA Office of Coast Survey" });
     map.addLayer({ id: "chart", type: "raster", source: "chart", paint: theme === "light" ? CHART_PAINT_LIGHT : CHART_PAINT, layout: { visibility: "visible" } }, before);
   }
