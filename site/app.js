@@ -2103,9 +2103,23 @@
   }
   function currentCard(id, st) {
     var now = NOW(), s = currentState(st, now);
-    if (s.phase === "none") return hero(st.lat, st.lon, "slack", "NO DATA", st.spot) + '<div class="body"><div class="big">No prediction loaded for this time</div>' +
-      '<div class="sub">The app carries NOAA current predictions for the next 14 days. Pick a nearer day, or tap Back to now.</div>' +
-      safetyHTML([{ href: "https://tidesandcurrents.noaa.gov/noaacurrents/predictions?id=" + id, label: "NOAA current predictions" }, { href: "https://wdfw.wa.gov/fishing/regulations", label: "WDFW fishing regulations" }]) + "</div>";
+    if (s.phase === "none") {
+      var away0 = window.SalishTime && !window.SalishTime.live();
+      var noUrl = "https://tidesandcurrents.noaa.gov/noaacurrents/predictions?id=" + id;
+      var body0 = window.SalishState
+        ? window.SalishState.box({
+            kind: away0 ? "empty" : "error",
+            title: "No prediction loaded for this time",
+            detail: away0
+              ? "NOAA current predictions cover the next 14 days. Pick a nearer day or return to now."
+              : "No NOAA current prediction is loaded for this station right now.",
+            retryLabel: away0 ? "Back to now" : "",
+            link: { href: noUrl, label: "NOAA current predictions ↗" }
+          })
+        : '<div class="big">No prediction loaded for this time</div>';
+      return hero(st.lat, st.lon, "slack", "NO DATA", st.spot) + '<div class="body"><div data-st-nodata="1">' + body0 + "</div>" +
+        safetyHTML([{ href: noUrl, label: "NOAA current predictions" }, { href: "https://wdfw.wa.gov/fishing/regulations", label: "WDFW fishing regulations" }]) + "</div>";
+    }
     var dir = s.phase === "flood" ? st.flood_dir_deg : s.phase === "ebb" ? st.ebb_dir_deg : null;
     var speed = s.speed != null ? s.speed : (covers(st.series_kt, now, now) ? valueAt(st.series_kt, now) : valueAt(currentFromEvents(st.events, now - HOUR, now + HOUR), now));
     var kt = speed != null && isFinite(speed) ? Math.abs(speed) : null;
@@ -2496,12 +2510,17 @@
         if (bootData && !bootStale) return;
         var tEl = document.getElementById("tideNow"), sEl = document.getElementById("slackNow");
         var rEl = document.getElementById("bootAsOfRow"), aEl = document.getElementById("bootAsOf");
-        if (rEl && aEl) { rEl.hidden = false; aEl.textContent = "Offline · live NOAA predictions unavailable"; }
-        if (tEl) tEl.textContent = "Unavailable offline — check NOAA CO-OPS";
-        if (sEl) sEl.textContent = "Unavailable offline — check NOAA CO-OPS";
+        if (rEl && aEl) { rEl.hidden = false; aEl.textContent = "Offline — live NOAA predictions unavailable"; }
+        if (tEl) tEl.textContent = "Unavailable right now — check NOAA CO-OPS";
+        if (sEl) sEl.textContent = "Unavailable right now — check NOAA CO-OPS";
         paintTideAnswer(null, NOW());
       });
   }
+  window.addEventListener("salish:online", function () { if (!predData) loadMapData(); });
+  card.addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest && e.target.closest("[data-st-nodata] [data-st-retry]");
+    if (btn && window.SalishTime && !window.SalishTime.live() && window.SalishTime.set) window.SalishTime.set(null);
+  });
   window.addEventListener("salish:weather", function (e) {
     var d = (e && e.detail) || (window.SalishWeather && window.SalishWeather.day ? window.SalishWeather.day() : null);
     if (d) renderAlertsRow(d.alerts || [], { failed: !!d.alertsFailed, degraded: !!d.degraded, asOf: d.asOf || "" });

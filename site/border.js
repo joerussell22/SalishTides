@@ -77,7 +77,7 @@
         lines = (g.features || []).filter(function (f) { return f.geometry && f.geometry.type === "LineString"; }).map(function (f) { return f.geometry.coordinates; });
       }).catch(function () { geo = null; }),
       getJSON("./data/border.json").then(function (r) { rules = Array.isArray(r) ? r : (r && r.rules) || []; }).catch(function () { rules = null; })
-    ]);
+    ]).then(function () { if (!rules || !rules.length) loading = null; });
     return loading;
   }
 
@@ -144,7 +144,15 @@
   function sheetHTML(hiId) {
     var body;
     if (!rules || !rules.length) {
-      body = '<p class="bd-lede">The crossing checklist could not load. Check CBSA (entering Canada), DFO (B.C. licence) and CBP (coming home) before you cross.</p>';
+      body = window.SalishState
+        ? window.SalishState.box({
+            kind: "error",
+            title: "Crossing checklist unavailable right now",
+            detail: "Check CBSA (entering Canada), DFO (B.C. licence), and CBP (returning to the U.S.) before crossing.",
+            retryLabel: "Retry",
+            link: { href: "https://www.cbsa-asfc.gc.ca/travel-voyage/pb-pp-eng.html", label: "CBSA marine reporting ↗" }
+          })
+        : '<p class="bd-lede">Crossing checklist unavailable right now. Check CBSA, DFO, and CBP before you cross.</p>';
     } else {
       var groups = [], by = {};
       rules.forEach(function (r) { var g = r.group || "More"; if (!by[g]) { by[g] = []; groups.push(g); } by[g].push(r); });
@@ -157,7 +165,7 @@
       "<h3>Crossing into Canadian waters</h3>" +
       '<p class="bd-lede">A short checklist with the official pages. Plain-English pointers, not legal advice — rules change, so open each page before you cross.</p></div>' +
       '<div class="body" style="padding-top:0">' + body +
-      '<p class="src">Line: ' + src + '. Display only, not for navigation. <a href="' + esc(safeURL(geo && geo.source_url) || "https://nauticalcharts.noaa.gov/data/us-maritime-limits-and-boundaries.html") + '" target="_blank" rel="noopener">Source</a></p></div>';
+      '<p class="src">Line: ' + src + '. Planning only — not for navigation. <a href="' + esc(safeURL(geo && geo.source_url) || "https://nauticalcharts.noaa.gov/data/us-maritime-limits-and-boundaries.html") + '" target="_blank" rel="noopener">Source ↗</a></p></div>';
   }
   function open(ruleId) {
     load().then(function () {
@@ -166,6 +174,8 @@
       var card = document.getElementById("card");
       if (card) {
         card.scrollTop = 0;
+        var rb = card.querySelector("[data-st-retry]");
+        if (rb) rb.addEventListener("click", function () { open(ruleId); });
         var hi = ruleId && card.querySelector('.bd-item[data-id="' + ruleId.replace(/[^\w-]/g, "") + '"]');
         if (hi) setTimeout(function () { hi.scrollIntoView({ block: "center", behavior: "smooth" }); }, 320);
       }
