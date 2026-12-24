@@ -27,16 +27,19 @@
     { id: "halibut", label: "Halibut", color: "#D8C08A" },
     { id: "lingcod", label: "Lingcod", color: "#7FC79A" }
   ];
-  var MAX_FT = 300, KEY = "st-species", uid = 0, dataP = null, data = null;
+  var MAX_FT = 300, KEY = "st-species", uid = 0, dataP = null, data = null, loadFailed = false;
   var GENERIC = { point: 1, pt: 1, head: 1, sound: 1, bay: 1, island: 1, the: 1, of: 1, wa: 1, west: 1, east: 1, north: 1, south: 1, buoy: 1, strait: 1, de: 1, juan: 1, fuca: 1, "c-man": 1, cman: 1, area: 1, new: 1 };
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeURL(u) { return /^https?:\/\//i.test(u || "") ? u : "#"; }
   function tabById(id) { return TABS.filter(function (t) { return t.id === id; })[0]; }
   function load() {
-    if (!dataP) dataP = (window.fetchOnce ? window.fetchOnce("./data/species.json") : fetch("./data/species.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }))
-      .catch(function () { return { species: {} }; })
-      .then(function (d) { data = d; return d; });
+    if (!dataP) {
+      loadFailed = false;
+      dataP = (window.fetchOnce ? window.fetchOnce("./data/species.json") : fetch("./data/species.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }))
+        .then(function (d) { data = d; return d; })
+        .catch(function () { loadFailed = true; dataP = null; data = { species: {} }; return data; });
+    }
     return dataP;
   }
   function loadWhenNeeded() {
@@ -532,6 +535,14 @@
         if (on && tabsEl.clientWidth) scrollIntoRow(tabsEl, b);
       });
       if (!data) return;
+      if (loadFailed) {
+        paneEl.innerHTML = window.SalishState
+          ? window.SalishState.box({ kind: "error", title: "Species guide unavailable right now", detail: "Check your connection and try again.", retryLabel: "Retry" })
+          : '<p class="sp-note">Species guide unavailable right now.</p>';
+        var rb = paneEl.querySelector("[data-st-retry]");
+        if (rb) rb.addEventListener("click", function () { paneEl.innerHTML = '<p class="sp-note">Loading guide…</p>'; load().then(function () { paint(cur); }); });
+        return;
+      }
       paneEl.innerHTML = pane((data.species || {})[id], tabById(id), spot, paneEl.clientWidth, every);
       if (window.SalishRigs) window.SalishRigs.linkify(paneEl);
       paneEl.style.animation = "none"; void paneEl.offsetWidth; paneEl.style.animation = "";

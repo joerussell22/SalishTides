@@ -400,22 +400,30 @@
     if (first) first.parentNode.insertBefore(btn, first);
     else if (bar) bar.appendChild(btn);
   }
-  btn.addEventListener("click", function () { if (panel && !panel.hidden) close(); else open(); });
+  btn.addEventListener("click", function () {
+    if (panel && !panel.hidden) { close(); return; }
+    if (!data && runsFailed) { loadRuns().then(function (d) { if (d) open(); }); return; }
+    open();
+  });
 
-  var readyResolve;
+  var readyResolve, runsFailed = false;
   var ready = new Promise(function (resolve) { readyResolve = resolve; });
   function loadRuns() {
-    (window.fetchOnce ? window.fetchOnce("./data/runs.json") : fetch("./data/runs.json", { cache: "no-cache" }).then(function (r) {
+    runsFailed = false;
+    return (window.fetchOnce ? window.fetchOnce("./data/runs.json") : fetch("./data/runs.json", { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     })).then(function (d) {
       data = d;
+      btn.disabled = false;
+      btn.title = "Salmon run calendar";
       badge();
       document.dispatchEvent(new CustomEvent("salishruns:ready", { detail: { count: d.runs.length } }));
       readyResolve(d);
       return d;
-    }).catch(function () { btn.disabled = true; btn.title = "Run calendar unavailable offline"; readyResolve(null); return null; });
+    }).catch(function () { runsFailed = true; btn.title = "Run calendar unavailable right now — tap to retry"; readyResolve(null); return null; });
   }
+  window.addEventListener("salish:online", function () { if (runsFailed && !data) loadRuns(); });
   if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(loadRuns);
   else loadRuns();
 

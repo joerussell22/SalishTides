@@ -30,7 +30,7 @@
   var LEVEL = { beginner: "Beginner", intermediate: "Intermediate", pro: "Pro" };
   var KIND = { knot: "Knot", rig: "Rig", lure: "Lure" };
   var KEY = "st-rigs-tab";
-  var dataP = null, data = null, byId = {};
+  var dataP = null, data = null, loadFailed = false, byId = {};
   var ui = null, uid = 0, svgCache = {};
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -40,15 +40,24 @@
   function tabOf(it) { return it.kind === "knot" ? "knots" : (it.water && it.water[0] === "salt" ? "salt" : "river"); }
 
   function load() {
-    if (!dataP) dataP = (window.fetchOnce ? window.fetchOnce("./data/rigs.json") : fetch("./data/rigs.json", { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }))
-      .catch(function () { return { items: [] }; })
-      .then(function (d) {
-        data = d && Array.isArray(d.items) ? d : { items: [] };
-        byId = {};
-        data.items.forEach(function (it) { byId[it.id] = it; });
-        return data;
-      });
+    if (!dataP) {
+      loadFailed = false;
+      dataP = (window.fetchOnce ? window.fetchOnce("./data/rigs.json") : fetch("./data/rigs.json", { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }))
+        .then(function (d) {
+          data = d && Array.isArray(d.items) ? d : { items: [] };
+          byId = {};
+          data.items.forEach(function (it) { byId[it.id] = it; });
+          return data;
+        })
+        .catch(function () {
+          loadFailed = true;
+          dataP = null;
+          data = { items: [] };
+          byId = {};
+          return data;
+        });
+    }
     return dataP;
   }
 
@@ -135,7 +144,13 @@
       host.classList.remove("rg-loading");
       host.textContent = "";
       if (svg) host.appendChild(svg);
-      else host.innerHTML = '<p class="rg-miss">' + esc(alt || "Drawing") + " could not load.</p>";
+      else {
+        host.innerHTML = window.SalishState
+          ? window.SalishState.box({ kind: "error", title: (alt || "Drawing") + " unavailable right now", detail: "Check your connection and retry.", retryLabel: "Retry" })
+          : '<p class="rg-miss">' + esc(alt || "Drawing") + " could not load.</p>";
+        var rb = host.querySelector("[data-st-retry]");
+        if (rb) rb.addEventListener("click", function () { inlineInto(host, path, alt); });
+      }
       return svg;
     });
   }
@@ -292,7 +307,12 @@
     });
     paintChips();
     var list = all.filter(visible);
-    if (!data.items.length) { ui.list.innerHTML = '<p class="rg-note">Rigs and knots could not load. Check your connection and try again.</p>'; return; }
+    if (loadFailed || !data.items.length) {
+      ui.list.innerHTML = window.SalishState
+        ? window.SalishState.box({ kind: "error", title: "Rigs and knots unavailable right now", detail: "Check your connection and try again.", retryLabel: "Retry" })
+        : '<p class="rg-note">Rigs and knots unavailable right now. Check your connection and try again.</p>';
+      return;
+    }
     if (!list.length) {
       ui.list.innerHTML = '<div class="rg-empty"><p>No ' + esc(tab === "knots" ? "knots" : tab === "salt" ? "saltwater rigs" : "river or lake rigs") + " for " +
         esc(ui.filter.map(fishName).join(", ")) + ' yet.</p><button type="button" class="rg-clear" data-fish="all">Show all fish</button></div>';
@@ -481,6 +501,11 @@
       if (e.target === el) { close(); return; }
       if (e.target.closest(".rg-x")) { close(); return; }
       if (e.target.closest(".rg-back")) { showList(); return; }
+      if (e.target.closest(".rg-list [data-st-retry]")) {
+        ui.list.innerHTML = '<p class="rg-note">Loading…</p>';
+        load().then(paintList);
+        return;
+      }
       var tb = e.target.closest("[data-tab]");
       if (tb) { setTab(tb.getAttribute("data-tab")); return; }
       var op = e.target.closest("[data-open]");

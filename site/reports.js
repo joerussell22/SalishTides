@@ -144,8 +144,8 @@
       '<div class="cr-sp" role="group" aria-label="Species">' + spBtns + "</div>" +
       '<p class="cr-sum"></p><ol class="cr-rows"></ol>' +
       '<p class="cr-fine">' + esc(data.note) + ". Fish per angler = fish counted ÷ anglers interviewed in that sample. WDFW calls this raw data that may change. " +
-      '<a href="' + esc(safeURL(data.source_url)) + '" target="_blank" rel="noopener">WDFW creel reports</a> · ' +
-      '<a href="' + esc(safeURL(data.dataset_url)) + '" target="_blank" rel="noopener">Dataset</a></p>';
+      '<a href="' + esc(safeURL(data.source_url)) + '" target="_blank" rel="noopener">WDFW creel reports ↗</a> · ' +
+      '<a href="' + esc(safeURL(data.dataset_url)) + '" target="_blank" rel="noopener">Dataset ↗</a></p>';
     document.body.appendChild(list);
     list.querySelector(".cr-x").addEventListener("click", closeList);
     list.querySelector("select").addEventListener("change", function (e) { area = e.target.value; paintList(); });
@@ -193,12 +193,14 @@
     if (!sheet || document.getElementById("crBtn")) return;
     var b = document.createElement("button");
     b.type = "button"; b.id = "crBtn"; b.className = "cr-btn";
-    b.innerHTML = '<span class="cr-bi" aria-hidden="true"></span><span class="cr-bt"><b>Latest catch reports</b><small>Loading…</small></span><span class="cr-chev" aria-hidden="true">▸</span>';
+    b.innerHTML = '<span class="cr-bi" aria-hidden="true"></span><span class="cr-bt"><b>Latest catch reports</b><small>WDFW creel samples</small></span><span class="cr-chev" aria-hidden="true">▸</span>';
     var rows = sheet.querySelector(".rows");
     if (rows && rows.nextSibling) sheet.insertBefore(b, rows.nextSibling); else sheet.appendChild(b);
     b.addEventListener("click", function () {
       if (window.SalishFetch) window.SalishFetch.needDetails();
-      loaded.then(function () { openList(); });
+      if (data) { openList(); return; }
+      if (loadFailed) { loadCreel().then(function (ok) { if (ok) openList(); }); return; }
+      loaded.then(function (ok) { if (ok) openList(); });
     });
   }
   function setButton(text, ok) {
@@ -276,11 +278,13 @@
   });
   window.addEventListener("salish:card", onCard);
   addButton();
-  var loadedResolve;
+  var loadedResolve, loadFailed = false;
   var loaded = new Promise(function (resolve) { loadedResolve = resolve; });
   function loadCreel() {
+    loadFailed = false;
+    setButton("Loading…", true);
     var req = window.fetchOnce ? window.fetchOnce(DATA) : fetch(DATA, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
-    req.then(function (d) {
+    var p = req.then(function (d) {
       if (!d || d.status !== "ok" || !Array.isArray(d.rows) || !d.sites) throw new Error("creel unavailable");
       data = d;
       var wk = inRange(7).length, latest = d.latest_date;
@@ -289,11 +293,16 @@
       loadedResolve(true);
       return true;
     }).catch(function () {
-      setButton("Unavailable right now", false);
+      loadFailed = true;
+      setButton("Unavailable right now — tap to retry", true);
       loadedResolve(false);
       return false;
     });
+    loaded = p;
+    if (window.SalishReports) window.SalishReports.ready = p;
+    return p;
   }
+  window.addEventListener("salish:online", function () { if (loadFailed && !data) loadCreel(); });
   if (window.SalishFetch) window.SalishFetch.whenDetails(loadCreel);
   else loadCreel();
   window.SalishReports = { open: openList, close: closeList, hot: hot, ready: loaded, areaLabel: areaLabel,
