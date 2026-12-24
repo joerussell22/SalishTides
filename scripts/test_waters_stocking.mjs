@@ -16,6 +16,9 @@ test("stocking.js layer label matches 120-day dataset and 14-day glow filter", (
   assert.match(src, /Check WDFW rules and seasons before you go\./, "stocking list footer must keep WDFW rules and seasons warning");
   assert.match(src, /WDFW stocking report ↗/, "external stocking report link must use ↗");
   assert.match(src, /st-empty-acts/, "stocking empty state must provide one-tap recovery actions");
+  const disc = read("site/discover.js");
+  assert.doesNotMatch(disc, /14 days on map, 120 days in list/, "Card 4 copy must match 120-day map with 14-day glow");
+  assert.match(disc, /120 days on map, last 14 days glow/, "Card 4 copy must match actual stocking map layer");
 });
 
 test("waters.js uses §25.11 Freshwater copy, keeps safety notes, and exposes river map point", () => {

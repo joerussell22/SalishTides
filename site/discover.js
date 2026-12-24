@@ -674,7 +674,7 @@
       out.push({ t: "Catch reports from WDFW", p: "WDFW creel checks from the last 60 days: fish per angler by ramp, marine area and species.", pv: previewReports(),
         go: function () { window.SalishReports && window.SalishReports.open(); } });
     }
-    out.push({ t: "Saltwater, rivers, lakes and stocking", p: (nRuns ? countText(nRuns, "saltwater run", "saltwater runs") : "Saltwater runs") + " on the Run Calendar, " + (nWaters ? nWaters + " river and lake calendars" : "river and lake calendars") + ", and WDFW stocked lakes (14 days on map, 120 days in list).", pv: previewLanes(),
+    out.push({ t: "Saltwater, rivers, lakes and stocking", p: (nRuns ? countText(nRuns, "saltwater run", "saltwater runs") : "Saltwater runs") + " on the Run Calendar, " + (nWaters ? nWaters + " river and lake calendars" : "river and lake calendars") + ", and WDFW stocked lakes (120 days on map, last 14 days glow).", pv: previewLanes(),
       go: function () { window.SalishRuns && window.SalishRuns.open(); } });
     out.push({ t: "Rigs and knots, drawn step by step", p: (nRigs ? nRigs + " knots and rigs" : "Knots and rigs") + ", each a labeled drawing with a step-by-step carousel and sources.", pv: previewRig(),
       go: function () { window.SalishRigs && window.SalishRigs.open({ tab: "rigs" }); } });
