@@ -125,7 +125,7 @@
     var out = { cls: "off", text: "", why: "" };
     if (!st) { out.text = "No current station nearby"; return out; }
     var s = window.SalishCurrentState ? window.SalishCurrentState(st.id, now) : null;
-    var where = esc(st.spot || st.name) + " current station, " + st.distance_nm.toFixed(1) + " nm away";
+    var where = esc(st.spot || st.name) + " current station" + (st.distance_nm >= 0.05 ? ", " + st.distance_nm.toFixed(1) + " nm away" : "");
     if (!s) { out.text = window.SalishPredictions ? "No current prediction for this station" : "Loading the tide…"; out.why = where; return out; }
     if (s.phase === "none") { out.text = "No prediction loaded for this time"; out.why = where; return out; }
     var slackIn = s.nextSlack ? Date.parse(s.nextSlack.time_utc) - now : null;
@@ -396,14 +396,152 @@
     });
   }
 
+  function reconSpec(h) {
+    var p = top(h), b = band(h), alert = h.border_alert || (h.__parent ? null : p.border_alert);
+    var area = val(h, "marine_area") || "";
+    var struct = STRUCT[val(h, "structure_type")] || "";
+    var meta = [area ? "MA " + area : "", b ? bandText(b) + " MLLW" : "", struct].filter(Boolean).join(" · ");
+    var st = status(h), season = inSeason(h);
+    var shortAns = (st.text || "")
+      .replace(/ · best on the (flood|ebb), which starts in ([^(]+)\(([^)]+)\)/i, " · $1 $3 ($2)")
+      .replace(/ · (flood|ebb) is this hole's tide/i, " · $1 tide")
+      .replace(/ · the tide is turning/i, "")
+      .replace(/\s+\)/g, ")")
+      .trim();
+    var ans = shortAns || (b ? bandText(b) + " · " + (area ? "MA " + area : "Puget Sound") : h.name);
+    var tone = st.cls === "in" ? "active" : st.cls === "soon" ? "warn" : "";
+    if (season === false) {
+      ans = ans.replace("In phase now", "Tide fits");
+      tone = "";
+    }
+    var nowLines = [];
+    var stNear = val(h, "nearest_current_station");
+    var sNow = stNear && window.SalishCurrentState ? window.SalishCurrentState(stNear.id, NOW()) : null;
+    if (stNear && sNow && sNow.phase && sNow.phase !== "none") {
+      var phWord = sNow.phase === "flood" ? "Flooding" : sNow.phase === "ebb" ? "Ebbing" : "Slack";
+      var stLabel = stNear.spot || stNear.name;
+      var distTxt = stNear.distance_nm >= 0.05 ? " (" + stNear.distance_nm.toFixed(1) + " nm)" : "";
+      nowLines.push({
+        text: phWord + " · " + stLabel + distTxt,
+        tone: tone,
+        stationId: stNear.id || "",
+        stationName: stLabel || ""
+      });
+    } else if (st.why) {
+      nowLines.push({
+        text: st.why.replace(/\.$/, ""),
+        tone: tone,
+        stationId: stNear && stNear.id ? stNear.id : "",
+        stationName: stNear ? (stNear.spot || stNear.name || "") : ""
+      });
+    }
+    var cal = h.species_calendar && h.species_calendar.length ? h.species_calendar : h.__parent ? [] : (p.species_calendar || []);
+    var curM = window.SalishTime ? window.SalishTime.pt(NOW()).m : new Date().getMonth() + 1;
+    var curY = window.SalishTime ? window.SalishTime.pt(NOW()).y : new Date().getFullYear();
+    var fishSpec = null;
+    var rigs = val(h, "rigs") || [];
+    if (cal.length || rigs.length) {
+      var spPills = cal.map(function (c) {
+        var odd = /^pink-/.test(c.run || "") || /odd years/i.test(c.note || "");
+        var onNow = c.months.indexOf(curM) >= 0 && !(odd && curY % 2 === 0);
+        return { label: SPECIES[c.species] || c.species, inSeason: onNow, runId: c.run || "" };
+      });
+      var spLines = cal.filter(function (c) { return c.note; }).map(function (c) {
+        return { k: SPECIES[c.species] || c.species, v: c.note };
+      });
+      var rn = val(h, "rig_notes");
+      if (rn && rn.text) spLines.push({ k: "Rigs", v: rn.text });
+      fishSpec = { species: spPills, lines: spLines, rigs: rigs, foldLabel: "Species & rigs (" + (spLines.length + rigs.length) + ")" };
+    }
+    var reconFacts = [];
+    var sum = h.summary || (h.__parent ? "" : p.summary);
+    if (sum) reconFacts.push(sum);
+    var fd = val(h, "fish_depth_note");
+    if (fd) reconFacts.push(fd);
+    var bot = val(h, "bottom_composition");
+    if (bot) reconFacts.push({ k: "Bottom", v: bot });
+    var sCur = window.SalishCurrentState && val(h, "nearest_current_station") ? window.SalishCurrentState(val(h, "nearest_current_station").id, NOW()) : null;
+    var nowPhase = sCur ? sCur.phase : null;
+    var plays = [
+      ["flood_plan", "Flood (incoming)", "flood"],
+      ["ebb_plan", "Ebb (outgoing)", "ebb"],
+      ["slack_plan", "Slack & turn", "slack"]
+    ].map(function (row) {
+      var x = val(h, row[0]);
+      if (!x || !x.text) return "";
+      var isNow = nowPhase === row[2];
+      return '<div class="' + (isNow ? "now" : "") + '"><b>' + row[1] + (isNow ? " · now" : "") + "</b>" + esc(x.text) + "</div>";
+    }).filter(Boolean).join("");
+    var subs = h.__parent ? [] : (p.sub_holes || []).map(function (x) { return { id: x.spot_id, name: x.name }; });
+    var calHtml = cal.length ? '<table class="rb-cal" aria-label="Months by species"><tr><th class="spn"></th>' +
+      MONTHS.map(function (x, i) { return '<th title="' + MONTH_NAMES[i] + '">' + x + "</th>"; }).join("") + "</tr>" +
+      cal.map(function (c) {
+        return '<tr><th class="spn">' + esc(SPECIES[c.species] || c.species) + "</th>" + MONTHS.map(function (x, i) {
+          var on = c.months.indexOf(i + 1) >= 0;
+          return '<td class="' + (on ? "on" : "") + (i + 1 === curM ? " cur" : "") + '"><i></i></td>';
+        }).join("") + "</tr>";
+      }).join("") + "</table>" : "";
+    var hz = (val(h, "hazards") || []).map(function (x) { return x.text; }).filter(Boolean);
+    var vc = val(h, "vessel_class");
+    var ah = areaHero(h);
+    return {
+      id: "hole:" + h.spot_id,
+      kind: "hole",
+      kindLabel: h.__parent ? "SUB-HOLE" : "HOLE",
+      name: h.name,
+      lat: h.lat,
+      lon: h.lon,
+      marineArea: area,
+      heroUrl: ah ? ah.url : heroURL(h.lat, h.lon),
+      heroSvg: ah ? ah.svg : "",
+      meta: meta,
+      answer: ans,
+      answerTone: tone,
+      nowLines: nowLines,
+      fish: fishSpec,
+      recon: {
+        plate: b ? { mode: "band", band: b, structure: val(h, "structure_type"), label: struct || "Depth profile" } : null,
+        facts: reconFacts.slice(0, 3),
+        playbookHtml: plays ? '<div class="rb-play">' + plays + "</div>" : "",
+        band: b,
+        subHoles: subs
+      },
+      when: {
+        passBadge: vc ? (VESSEL[vc] || vc) : "",
+        banner: alert ? { title: "Area line", text: alert.text } : null,
+        calendarHtml: calHtml,
+        hazards: hz,
+        links: val(h, "rules_links") || []
+      },
+      sources: (function () {
+        var list = (p.sources || []).map(function (x) { return { title: x.title, url: x.url, kind: x.kind, as_of: x.as_of }; });
+        if (stNear && stNear.id && !list.some(function (x) { return /tidesandcurrents\.noaa\.gov/i.test(x.url || ""); })) {
+          var predCur = window.SalishPredictions && window.SalishPredictions.currents ? window.SalishPredictions.currents[stNear.id] : null;
+          var noaaName = (predCur && (predCur.station_name || predCur.name)) || stNear.name || stNear.spot || stNear.id;
+          var predUrl = predCur && /^https?:\/\//i.test(String(predCur.source_url || "")) ? String(predCur.source_url) : "";
+          var noaaUrl = predUrl || ("https://tidesandcurrents.noaa.gov/noaacurrents/predictions.html?id=" + encodeURIComponent(stNear.id));
+          list.push({
+            title: "NOAA CO-OPS current predictions — " + noaaName + " (" + stNear.id + ")",
+            url: noaaUrl
+          });
+        }
+        return list;
+      })()
+    };
+  }
+
   function open(id) {
     return load().then(function () {
       var h = byId[id];
       if (!h || !window.SalishOpenCard) return;
-      window.SalishOpenCard(card(h), [h.lon, h.lat]);
+      if (window.SalishRecon) {
+        window.SalishRecon.open(reconSpec(h), [h.lon, h.lat]);
+      } else {
+        window.SalishOpenCard(card(h), [h.lon, h.lat]);
+        var el = document.getElementById("card");
+        if (el) wire(el, h);
+      }
       openId = id;
-      var el = document.getElementById("card");
-      if (el) wire(el, h);
       select(h);
       fit(h);
     }).catch(function () {});
@@ -643,13 +781,20 @@
     var cardEl = document.getElementById("card");
     // Clear the outline when the card closes or shows something else.
     if (cardEl && window.MutationObserver) new MutationObserver(function () {
-      if (openId && (cardEl.hidden || !cardEl.querySelector(".hs-live"))) { openId = null; select(null); }
+      if (openId && (cardEl.hidden || (!cardEl.querySelector(".hs-live") && !cardEl.querySelector('[data-recon-brief="hole"]')))) { openId = null; select(null); }
     }).observe(cardEl, { attributes: true, attributeFilter: ["hidden"], childList: true });
     // Keep the status line true to the viewed time.
     var refresh = function () {
       if (!openId || !cardEl || cardEl.hidden) return;
-      var live = cardEl.querySelector(".hs-live"), h = byId[openId];
-      if (live && h) live.innerHTML = statusHTML(h);
+      var h = byId[openId];
+      if (!h) return;
+      var live = cardEl.querySelector(".hs-live");
+      if (live) { live.innerHTML = statusHTML(h); return; }
+      var ansEl = cardEl.querySelector("[data-rb-answer]");
+      if (ansEl) {
+        var st = status(h);
+        ansEl.textContent = st.text || ansEl.textContent;
+      }
     };
     if (window.SalishTime) window.SalishTime.onChange(refresh);
     window.addEventListener("salish:predictions", refresh);
