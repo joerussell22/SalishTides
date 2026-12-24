@@ -39,7 +39,7 @@
   function siteName(code) { var s = data.sites[code]; return s ? s.name : code; }
   function shortName(n) { return n.replace(/\s*\(.*$/, "").replace(/\s+Rm$/, " Ramp") || n; }
   function areaKey(r) { return r.area || r.catch_area || "?"; }
-  function areaLabel(a) { return AREA[a] ? "Area " + a + " · " + AREA[a] : /^(\d{1,2}|8-\d)$/.test(a) ? "Area " + a : "Catch area " + a; }
+  function areaLabel(a) { return AREA[a] ? "Marine Area " + a + " · " + AREA[a] : /^(\d{1,2}|8-\d)$/.test(a) ? "Marine Area " + a : "Marine Area " + a; }
   function fishIn(r, sp) {
     if (sp && sp !== "all") return r.catch[sp] || 0;
     var t = 0; for (var k in r.catch) t += r.catch[k]; return t;

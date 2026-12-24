@@ -76,7 +76,7 @@
     if (!isFinite(lat) || !isFinite(lon)) return;
     var doc = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="SalishTides" xmlns="http://www.topografix.com/GPX/1/1">\n' +
       "  <metadata><name>" + x(spec.name) + "</name><desc>Planning only — not for navigation.</desc><time>" + new Date().toISOString() + "</time></metadata>\n" +
-      '  <wpt lat="' + lat.toFixed(6) + '" lon="' + lon.toFixed(6) + '"><name>' + x(String(spec.name || "Spot").slice(0, 18)) + "</name><desc>" + x(spec.meta || spec.name) + "</desc></wpt>\n</gpx>\n";
+      '  <wpt lat="' + lat.toFixed(6) + '" lon="' + lon.toFixed(6) + '"><name>' + x(String(spec.name || "Place").slice(0, 18)) + "</name><desc>" + x(spec.meta || spec.name) + "</desc></wpt>\n</gpx>\n";
     var blob = new Blob([doc], { type: "application/gpx+xml" }), url = URL.createObjectURL(blob), a = document.createElement("a");
     a.href = url;
     a.download = String(spec.id || spec.name || "spot").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".gpx";
@@ -519,7 +519,7 @@
     });
     var srcListHtml = '<ul class="rb-list" data-rb-src-list>' + srcs.map(function (s) {
       var u = safeURL(s.url);
-      var lbl = u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(s.title || u) + "</a>" : esc(s.title || "");
+      var lbl = u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(s.title || u) + " ↗</a>" : esc(s.title || "");
       var meta = [sourceTag(s), s.as_of ? "read " + s.as_of : ""].filter(Boolean).join(" · ");
       return "<li>" + lbl + (meta ? " <small>(" + esc(meta) + ")</small>" : "") + "</li>";
     }).join("") + "</ul>";

@@ -51,3 +51,49 @@ test("support.js and affiliate.js follow §25.9 external ↗ and Paid link discl
   assert.equal(supportJs.includes('esc(LABEL) + "</a>"'), false, "every external PayPal link carries ↗");
   assert.ok(affiliateJs.includes("Paid link · "), "affiliate disclosure includes Paid link tag");
 });
+
+test("Run 2 Lane 12: unified ▸ in-app chevrons, canonical Marine Area / Place copy, and ↗ external-only links", () => {
+  const read = (p) => fs.readFileSync(path.join(ROOT, "site", p), "utf8");
+  const indexHtml = read("index.html");
+  const appJs = read("app.js");
+  const borderJs = read("border.js");
+  const discoverJs = read("discover.js");
+  const hotspotsJs = read("hotspots.js");
+  const overlaysJs = read("overlays.js");
+  const placesJs = read("places.js");
+  const reconJs = read("recon.js");
+  const reportsJs = read("reports.js");
+  const rigsJs = read("rigs.js");
+  const runsJs = read("runs.js");
+
+  // 1. Unified ▸ chevron on Layers and Search in-app sheet openers (no › U+203A)
+  assert.ok(indexHtml.includes('id="lyWxBtn"><span>7-day forecast</span><span class="ly-chev" aria-hidden="true">▸</span>'), "7-day forecast uses ▸");
+  assert.ok(borderJs.includes('Crossing rules <span aria-hidden="true">▸</span>'), "Crossing rules uses ▸");
+  assert.equal(discoverJs.includes('class="ds-chev" aria-hidden="true">›<'), false, "Search rows do not use mismatched ›");
+  assert.ok(discoverJs.includes('class="ds-chev" aria-hidden="true">▸<'), "Search rows use unified ▸");
+
+  // 2. Canonical glossary: Place (not catch-all spot), Marine Area <N> (not bare Area <N>), no dossier jargon
+  assert.ok(discoverJs.includes("type any place, station, area, water or rig."), "Search lede uses canonical 'place'");
+  assert.ok(reportsJs.includes('"Marine Area " + a'), "reports.js areaLabel uses canonical 'Marine Area'");
+  assert.equal(reportsJs.includes('"Catch area "'), false, "reports.js avoids non-canonical 'Catch area'");
+  assert.equal(hotspotsJs.includes("Hole dossier"), false, "hotspots.js avoids 'dossier' jargon");
+
+  // 3. Canonical em-dash safety disclaimer across cards, overlays, and GPX exports
+  for (const [name, src] of [["app.js", appJs], ["discover.js", discoverJs], ["hotspots.js", hotspotsJs], ["overlays.js", overlaysJs]]) {
+    assert.equal(src.includes("Planning only, not navigation."), false, `${name} uses em-dash safety disclaimer`);
+    assert.equal(src.includes("Planning only, not for navigation."), false, `${name} uses em-dash safety disclaimer`);
+  }
+  assert.ok(overlaysJs.includes("Planning only — not for navigation."), "overlays.js uses canonical safety disclaimer");
+
+  // 4. §25.9 / §25.11 link arrow discipline: ↗ strictly on external links, ▾ on in-app Sources expand
+  assert.ok(appJs.includes('class="src-open">Sources ▾</a>'), "in-app Sources trigger uses ▾, not external ↗");
+  assert.ok(appJs.includes('esc(s.label) + " ↗</a>"'), "app.js sourcesHTML external links end with ↗");
+  assert.ok(borderJs.includes('Buy licence online (DFO) ↗</a>'), "border.js DFO link ends with ↗");
+  assert.ok(hotspotsJs.includes('esc(x.title) + " ↗</a>"'), "hotspots.js source links end with ↗");
+  assert.ok(overlaysJs.includes("DOH Shellfish Safety Map ↗</a>"), "overlays.js DOH link ends with ↗");
+  assert.ok(overlaysJs.includes("WAC 220-311-010 ↗</a>"), "overlays.js WAC link ends with ↗");
+  assert.ok(placesJs.includes("Source record ↗</a>"), "places.js Source record link ends with ↗");
+  assert.ok(reconJs.includes('esc(s.title || u) + " ↗</a>"'), "recon.js Sources (N) external links end with ↗");
+  assert.ok(rigsJs.includes('esc(s.title || s.url) + " ↗</a>"'), "rigs.js Sources (N) external links end with ↗");
+  assert.ok(runsJs.includes('esc(s.title) + " ↗</a><span>"'), "runs.js Sources (N) external links end with ↗");
+});

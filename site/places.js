@@ -360,7 +360,7 @@
       '<div class="pl-facts">' + facts + "</div>" + '<div class="pl-links">' + links + "</div>" +
       '<p class="src">' + (wdfw ? "WDFW Water Access Sites" : "Washington State Department of Ecology, Coastal Atlas public access inventory") +
       (p.as_of ? ", read " + esc(p.as_of) : "") + ". Check posted rules and hours on site. Picture: USGS imagery." +
-      (src ? ' <a href="' + esc(src) + '" target="_blank" rel="noopener">Source record</a>' : "") + "</p></div>";
+      (src ? ' <a href="' + esc(src) + '" target="_blank" rel="noopener">Source record ↗</a>' : "") + "</p></div>";
   }
 
   // ---- Launch details (site/data/launch_details.json, scripts/build_launch_details.py) ----
@@ -422,7 +422,7 @@
     var t = e.target;
     if (t && t.classList && t.classList.contains("ld-img") && t.parentNode) t.parentNode.hidden = true;
   }, true);
-  function link(u, text) { u = safeURL(u); return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(text) + "</a>" : esc(text); }
+  function link(u, text) { u = safeURL(u); var s = String(text == null ? "" : text); return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(s) + (s.indexOf("↗") >= 0 ? "" : " ↗") + "</a>" : esc(s); }
   function launchCard(p, d, lng, lat) {
     var lanes = d.lanes != null ? String(d.lanes) : p.ramp_lanes || "";
     var big = d.hand_carry_only ? "Hand-carry launch" : "Boat launch" + (lanes ? " · " + lanes + (lanes === "1" ? " lane" : " lanes") : "");
