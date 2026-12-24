@@ -23,8 +23,12 @@ test("DESIGN.md §25.11 documents the canonical glossary and copy tone rules", (
 });
 
 test("site/conditions.js follows §25.1 12px floor, §25.9 external ↗, and nautical nm units", () => {
-  assert.equal(/font-size:\s*11px/.test(conditionsJs), false, "no sub-12px font size in conditions.js");
-  assert.equal(/font-size:\s*(13|15|17)px/.test(conditionsJs), false, "no off-scale font sizes in conditions.js");
+  const allowed = new Set([12, 14, 16, 20, 28]);
+  for (const m of conditionsJs.matchAll(/font-size:\s*([0-9.]+)px/g)) {
+    const px = Number(m[1]);
+    assert.ok(px >= 12, `sub-12px font-size found in conditions.js: ${px}px`);
+    assert.ok(allowed.has(px), `off-scale font-size found in conditions.js: ${px}px`);
+  }
   assert.ok(conditionsJs.includes("USGS gauge ↗"), "USGS gauge external link has ↗");
   assert.ok(conditionsJs.includes("WDFW dataset ↗"), "WDFW dataset external link has ↗");
   assert.ok(conditionsJs.includes("WDFW counts ↗"), "WDFW counts external link has ↗");
@@ -34,8 +38,10 @@ test("site/conditions.js follows §25.1 12px floor, §25.9 external ↗, and nau
   assert.ok(conditionsJs.includes(' + " nm"'), "saltwater sea-temp displays nm");
 });
 
-test("directory pages use canonical safety line and remove placeholder jargon", () => {
+test("directory pages use canonical safety line, honest empty state, and remove placeholder jargon", () => {
   assert.ok(guidesHtml.includes("Planning only — not for navigation."));
+  assert.ok(guidesHtml.includes("Guide &amp; charter directory"), "guides eyebrow does not imply listings exist");
+  assert.ok(guidesHtml.includes("SalishTides ships this directory empty until"), "guides empty state stays explicit");
   assert.ok(sponsorsHtml.includes("Planning only — not for navigation."));
   assert.equal(sponsorsHtml.includes("Sponsor tiers (placeholder)"), false, "no placeholder jargon in heading");
   assert.equal(sponsorsHtml.includes(">Placeholder<"), false, "no Placeholder badge text");
