@@ -910,32 +910,38 @@
         set("st-road-name-major", "text-halo-color", "rgba(2,6,23,.95)");
         ["st-shield-interstate", "st-shield-us", "st-shield-other"].forEach(function (id) {
           set(id, "icon-opacity", 1);
+          set(id, "text-opacity", 1);
           set(id, "text-color", "#16202A");
         });
+        set("st-road-name-access", "text-opacity", 1);
+        set("st-road-name-major", "text-opacity", 1);
       } else {
-        var darkOp = 0.6;
+        var darkOp = 0.45;
         set("st-road-service", "line-color", L ? "#D8DFE5" : "#283644");
-        set("st-road-service", "line-opacity", L ? 0.5 : 0.45);
+        set("st-road-service", "line-opacity", L ? 0.5 : 0.34);
         set("st-road-minor", "line-color", L ? "#CBD4DC" : "#3B4D5E");
-        set("st-road-minor", "line-opacity", L ? 0.72 : 0.55);
+        set("st-road-minor", "line-opacity", L ? 0.72 : 0.4);
         set("st-road-arterial-casing", "line-color", L ? "#B6C1CC" : "#020617");
-        set("st-road-arterial-casing", "line-opacity", L ? 0.8 : 0.55);
-        set("st-road-arterial", "line-color", L ? "#FFFFFF" : "#4A6075");
+        set("st-road-arterial-casing", "line-opacity", L ? 0.8 : 0.4);
+        set("st-road-arterial", "line-color", L ? "#FFFFFF" : "#44596D");
         set("st-road-arterial", "line-opacity", L ? 0.9 : darkOp);
         set("st-road-highway-casing", "line-color", L ? "#A2A89C" : "#020617");
-        set("st-road-highway-casing", "line-opacity", L ? 0.85 : 0.55);
-        set("st-road-highway", "line-color", L ? "#F8E3AE" : "#5B738A");
+        set("st-road-highway-casing", "line-opacity", L ? 0.85 : 0.4);
+        set("st-road-highway", "line-color", L ? "#F8E3AE" : "#52697F");
         set("st-road-highway", "line-opacity", L ? 0.95 : darkOp);
         set("st-road-motorway-casing", "line-color", L ? "#B88438" : "#020617");
-        set("st-road-motorway-casing", "line-opacity", L ? 0.85 : 0.55);
-        set("st-road-motorway", "line-color", L ? "#F2BE63" : "#6F879E");
+        set("st-road-motorway-casing", "line-opacity", L ? 0.85 : 0.4);
+        set("st-road-motorway", "line-color", L ? "#F2BE63" : "#647B91");
         set("st-road-motorway", "line-opacity", L ? 0.95 : darkOp);
         set("st-road-name-access", "text-color", L ? "#4C5C6B" : "#8FA0B0");
         set("st-road-name-access", "text-halo-color", L ? "rgba(248,250,252,.92)" : "rgba(11,14,19,.92)");
-        set("st-road-name-major", "text-color", L ? "#314150" : "#B8C7D6");
+        set("st-road-name-access", "text-opacity", L ? 1 : 0.5);
+        set("st-road-name-major", "text-color", L ? "#314150" : "#9FB0C0");
         set("st-road-name-major", "text-halo-color", L ? "rgba(248,250,252,.95)" : "rgba(11,14,19,.92)");
+        set("st-road-name-major", "text-opacity", L ? 1 : 0.55);
         ["st-shield-interstate", "st-shield-us", "st-shield-other"].forEach(function (id) {
-          set(id, "icon-opacity", L ? 0.98 : 0.72);
+          set(id, "icon-opacity", L ? 0.98 : 0.46);
+          set(id, "text-opacity", L ? 1 : 0.58);
           set(id, "text-color", "#16202A");
         });
       }
@@ -1129,11 +1135,11 @@
       var satBefore = map.getLayer("boundary_3") ? "boundary_3"
         : (map.getLayer("st-road-service") ? "st-road-service"
         : (map.getLayer("label_town") ? "label_town" : undefined));
-      ["chart", "bands", "contours"].forEach(function (id) {
+      ["chart", "bands", "contours-minor", "contours"].forEach(function (id) {
         if (map.getLayer(id)) { try { map.moveLayer(id, satBefore); } catch (e) { /* ignore */ } }
       });
     } else if (anchor) {
-      ["chart", "bands", "contours", "st-land-dark", "st-land-light"].forEach(function (id) {
+      ["chart", "bands", "contours-minor", "contours", "st-land-dark", "st-land-light"].forEach(function (id) {
         if (map.getLayer(id)) { try { map.moveLayer(id, anchor); } catch (e) { /* ignore */ } }
       });
     }
@@ -1202,7 +1208,7 @@
   var layersClose = document.getElementById("layersClose"), layersClear = document.getElementById("layersClear"), lyWxBtn = document.getElementById("lyWxBtn");
   var layersCountEl = document.getElementById("layersCount");
   var LAYERS_OPEN_KEY = "st_layers_v2", LAYERS_STATE_KEY = "st-layers-v1";
-  var DEFAULT_ON = { depth: 1, currents: 1, roads: 1, wpLayer: 1, spNow: 1 };
+  var DEFAULT_ON = { depth: 1, currents: 1, roads: 1, maLayer: 1, hsLayer: 1, wpLayer: 1, spNow: 1 };
   var layersReturnAfterCard = false, restoringLayers = false;
   function lsGetSafe(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSetSafe(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
@@ -2346,10 +2352,11 @@
     recluster();
   }
   function addCurrents(pred) {
+    if (!pred || !pred.currents) return;
     predData = pred;
-    Object.keys(pred.currents || {}).forEach(function (id) {
+    Object.keys(pred.currents).forEach(function (id) {
       var st = pred.currents[id];
-      if (st.lat == null || st.status !== "ok") return;
+      if (!st || st.lat == null || st.lon == null || st.status !== "ok" || !Array.isArray(st.events) || !st.events.length) return;
       var el = currentEls[id] = document.createElement("button");
       el.type = "button";
       el.addEventListener("click", function (ev) { ev.stopPropagation(); showCurrent(id); });

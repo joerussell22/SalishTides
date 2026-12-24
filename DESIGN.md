@@ -81,7 +81,7 @@ Source: "SalishTides — Modular Layers, Left Drawer & Live Cursor Waypoints Spe
 - One time format everywhere: `2:42 PM` (chart axes too).
 - No cards inside cards: sections are split by 1 px chalk hairlines and 16 px rhythm.
 - Map overlays use the cool-neon palette over a `#020617` 85% casing, each with a shape or dash cue besides colour: marine areas `#22D3EE` solid + 8% fill; shellfish closures `#F472B6` hatch; border `#A78BFA` dash-dot; holes `#A3E635` ring; launch `#FBBF24` triangle, pier `#38BDF8` square, beach `#FB7185` circle; waypoints `#10B981` diamond; soundings `#E0F2FE`.
-- Roads stay ON by default (Joe) and draw above satellite, but never outshine the water: 1 px at zoom ≤ 9, 1.5 px at 10–12, 60% opacity on the dark base, full opacity on satellite.
+- Roads stay ON by default (Joe) and draw above satellite, but never outshine the water: 1 px at zoom ≤ 9, 1.5 px at 10–12, 45% opacity on the dark base, full opacity on satellite.
 
 ### 25.2 Layout
 - Top bar, 48 px, one bar on every page (order of 2026-12-24): emblem + `SalishTides` | `Home` · `Live map` · `Field book` · `Gear` · `Charters` · `My water`. On the map, Search and Layers sit at the right; `Field book` opens the Fish guide and `My water` the left drawer. `/home.html` is a simple Home page that links to the live map; `/` stays the map, and `/map` (`map.html`) is a thin redirect to it, so the PWA `start_url` (`./`) opens the map directly. Under 1100 px the page links fold into a Menu button. `Beta` goes at the salishvibes.com cut-over. Weather/advisory line below it, never truncated (wrap or abbreviate, full text in aria-label).

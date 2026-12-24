@@ -693,7 +693,12 @@
       m.on("mouseleave", l, function () { m.getCanvas().style.cursor = ""; });
     });
   }
-  function wanted() { var b = document.getElementById("hsLayer"); return b ? b.checked : lsGet(KEY) === "1"; }
+  function wanted() {
+    var b = document.getElementById("hsLayer");
+    if (b) return b.checked;
+    var s = lsGet(KEY);
+    return s === null ? true : s === "1";
+  }
   function setVisible(on) {
     var b = document.getElementById("hsLayer");
     if (b) b.checked = !!on;
@@ -718,7 +723,8 @@
     if (placesList) placesList.insertBefore(lab, placesList.firstChild);
     else panel.appendChild(lab);
     var box = lab.querySelector("input");
-    box.checked = lsGet(KEY) === "1";
+    var saved = lsGet(KEY);
+    box.checked = saved === null ? true : saved === "1";
     box.addEventListener("change", function () { setVisible(box.checked); });
   }
 
@@ -784,7 +790,10 @@
     map = window.SalishMap;
     if (!map) return;
     addPanel();
-    if (wanted()) setVisible(true);
+    var bootHoles = function () { if (wanted()) setVisible(true); };
+    if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(bootHoles);
+    else if (window.requestIdleCallback) window.requestIdleCallback(bootHoles, { timeout: 900 });
+    else setTimeout(bootHoles, 200);
     var cardEl = document.getElementById("card");
     // Clear the outline when the card closes or shows something else.
     if (cardEl && window.MutationObserver) new MutationObserver(function () {
