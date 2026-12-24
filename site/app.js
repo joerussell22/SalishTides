@@ -121,7 +121,7 @@
     var tide = boot && boot.tide, slack = boot && boot.slack, moon = boot && boot.moon;
     var tideEl = document.getElementById("tideNow"), slackEl = document.getElementById("slackNow"), moonEl = document.getElementById("moonNow");
     if (bootStale) {
-      if (tideEl) tideEl.textContent = "Loading live NOAA predictions…";
+      if (!window.SalishHarmonics && tideEl) tideEl.textContent = "Loading live NOAA predictions…";
       if (slackEl) slackEl.textContent = "Loading live NOAA predictions…";
       markFirstPaint();
       return;
@@ -135,10 +135,10 @@
     });
     var nextHigh = highs[0] || (tide && tide.next_high && Date.parse(tide.next_high.time_utc) > now ? tide.next_high : null);
     var nextLow = lows[0] || (tide && tide.next_low && Date.parse(tide.next_low.time_utc) > now ? tide.next_low : null);
-    if (tideEl && tide && tide.status === "ok" && nextHigh && nextLow) {
+    if (tideEl && tide && tide.status === "ok" && nextHigh && nextLow && !(window.SalishState && window.SalishState.isOffline())) {
       tideEl.textContent = "High " + Number(nextHigh.height_ft_mllw).toFixed(1) + " ft at " + pt(nextHigh.time_utc) +
         " · Low " + Number(nextLow.height_ft_mllw).toFixed(1) + " ft at " + pt(nextLow.time_utc);
-    } else if (tideEl && tide && tide.status === "ok") {
+    } else if (tideEl && !window.SalishHarmonics && tide && tide.status === "ok") {
       tideEl.textContent = "Loading…";
     }
     var slacks = ((slack && slack.upcoming) || []).filter(function (e) { return e && Date.parse(e.time_utc) > now; });
@@ -286,15 +286,27 @@
     "<b>HH</b> higher high · <b>LH</b> lower high · <b>HL</b> higher low · <b>LL</b> lower low (H or L when a day has only one). " +
     "The biggest swing is usually HH→LL or LL→HH. Heights in ft above MLLW (mean lower low water).</p>" +
     "</details>";
-  // Nearest NOAA tide station to a current station (the overlay and the slack-vs-tide line).
-  function nearestTide(lat, lon) {
+  // Nearest NOAA tide station (live predictions when online & in range; on-device harmonics otherwise).
+  function harmonicTide(lat, lon, now, maxNm) {
+    var H = window.SalishHarmonics;
+    if (!H) return null;
+    var n = isFinite(lat) && isFinite(lon) ? H.nearest(lat, lon, maxNm) : null;
+    if (isFinite(lat) && isFinite(lon) && !n) return null;
+    return H.station(n ? n.id : "9447130", now != null ? now : NOW());
+  }
+  function nearestTide(lat, lon, now) {
+    var tNow = now != null ? now : NOW();
+    var off = !!(window.SalishState && window.SalishState.isOffline());
     var best = null, ts = (predData && predData.tides) || {};
-    Object.keys(ts).forEach(function (k) {
-      var t = ts[k]; if (!t || t.status !== "ok" || !t.events) return;
-      var dy = t.lat - lat, dx = (t.lon - lon) * Math.cos(lat * Math.PI / 180), d = dx * dx + dy * dy;
-      if (!best || d < best.d) best = { d: d, id: k, t: t };
-    });
-    return best && best.t;
+    if (!off) {
+      Object.keys(ts).forEach(function (k) {
+        var t = ts[k]; if (!t || t.status !== "ok" || !t.events || !inRange(t.events, tNow, t.series_ft)) return;
+        var dy = t.lat - lat, dx = (t.lon - lon) * Math.cos(lat * Math.PI / 180), d = dx * dx + dy * dy;
+        if (!best || d < best.d) best = { d: d, id: k, t: t };
+      });
+    }
+    if (best) return best.t;
+    return harmonicTide(lat, lon, tNow);
   }
 
   // ---- the spot card / sheet chart: a fisherman's TIDE chart ----
@@ -419,12 +431,13 @@
     var area = line + "L" + xy[xy.length - 1][0].toFixed(1) + " " + pb + "L" + xy[0][0].toFixed(1) + " " + pb + "Z";
     var defs = '<defs><pattern id="st-pt-water" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">' +
       '<line x1="0" y1="0" x2="0" y2="8" class="pencil-hatch-cyan"/></pattern></defs>';
+    var note = tide.source === "harmonics" ? '<p class="approx">Computed from NOAA harmonics.</p>' : (approx ? APPROX : "");
     return head + '<svg class="chart tchart st-chalk-plate" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(name) + ' tide height in feet above MLLW for the next 24 hours, with tide-turn windows an hour either side of each high and low">' +
       defs + '<rect x="0.5" y="0.5" width="' + (W - 1) + '" height="' + (H - 1) + '" rx="8" class="bb-bg"/>' +
       '<path d="' + area + '" class="pencil-water"/><path d="' + area + '" fill="url(#st-pt-water)" opacity="0.55"/>' +
       bands + grid + leaders + '<path d="' + line + '" class="chalk-ink curve tide"/>' + dots +
       '<line x1="' + nx.toFixed(1) + '" x2="' + nx.toFixed(1) + '" y1="' + T + '" y2="' + pb + '" class="chalk-leader nowline"/>' +
-      (nv != null ? '<circle cx="' + nx.toFixed(1) + '" cy="' + y(nv).toFixed(1) + '" r="4.5" class="nowdot"/>' : "") + txt + "</svg>" + legend + (approx ? APPROX : "");
+      (nv != null ? '<circle cx="' + nx.toFixed(1) + '" cy="' + y(nv).toFixed(1) + '" r="4.5" class="nowdot"/>' : "") + txt + "</svg>" + legend + note;
   }
   // ---- station card chart: separate FLOOD / EBB current velocity curve (kt) ----
   // DESIGN.md §25.2 & §25.7: drawer shows tide height (1.75 px chalk curve); station card shows
@@ -1968,8 +1981,7 @@
   function redrawTideCharts() {
     clearTimeout(chartRedrawTimer);
     chartRedrawTimer = setTimeout(function () {
-      if (!predData) return;
-      if (openCurrent && !card.hidden) {
+      if (openCurrent && !card.hidden && predData) {
         var st = predData.currents && predData.currents[openCurrent];
         var cbox = card.querySelector("[data-current-chart]");
         if (cbox && st) cbox.innerHTML = currentHeroChart(st, NOW(), chartWidthFor("card"));
@@ -2225,9 +2237,9 @@
     return best;
   }
   function paintHome() {
-    if (!predData) return;
+    if (!predData) { showTide(null); showMoon(); return; }
     var c = map.getCenter(), near = nearestCurrent(c.lat, c.lng);
-    if (!near) return;
+    if (!near) { showTide(predData); showMoon(); return; }
     var homeEl = document.getElementById("homeWater");
     if (homeEl) homeEl.innerHTML = stationBtn(near.id, near.st.spot);
     slackRow(near.id);
@@ -2364,17 +2376,21 @@
   // Canonical tide source of truth (sheet, Recon Brief cards, launch ramps).
   function tideInfoFor(id, st, nm, t) {
     if (!st || st.status !== "ok" || !inRange(st.events, t, st.series_ft)) return null;
-    var h = covers(st.series_ft, t, t) ? valueAt(st.series_ft, t) : valueAt(tideFromEvents(st.events, t - HOUR, t + HOUR), t);
+    var computed = st.source === "harmonics";
+    var h = computed && window.SalishHarmonics
+      ? window.SalishHarmonics.heightAt(id || st.id, t)
+      : (covers(st.series_ft, t, t) ? valueAt(st.series_ft, t) : valueAt(tideFromEvents(st.events, t - HOUR, t + HOUR), t));
     if (h == null) return null;
     var next = st.events.filter(function (e) { return Date.parse(e.time_utc) > t; })[0] || null;
-    var gen = predData && predData.generated_utc ? Date.parse(predData.generated_utc) : NaN;
-    var stale = isFinite(gen) && (Date.now() - gen > 24 * HOUR);
+    var gen = !computed && predData && predData.generated_utc ? Date.parse(predData.generated_utc) : NaN;
+    var stale = !computed && isFinite(gen) && (Date.now() - gen > 24 * HOUR);
     return {
-      id: id, name: st.name || "NOAA", nm: nm, h: h, st: st, next: next,
+      id: id || st.id || "", name: st.name || "NOAA", nm: nm, h: h, st: st, next: next,
       nextLabel: next ? TIDE_WORD[tideTag(st.events, next)] : "",
       nextTime: next ? pt(next.time_utc) : "",
+      computed: computed,
       stale: stale, asOf: stale ? pt(gen, true) : "",
-      sourceUrl: id ? "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=" + encodeURIComponent(id) : ""
+      sourceUrl: (id || st.id) ? "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=" + encodeURIComponent(id || st.id) : ""
     };
   }
   function tideAt(lat, lon, opts) {
@@ -2382,44 +2398,57 @@
     var ts = (predData && predData.tides) || {};
     if (String(opts.marineArea || "") === "12") return null; // Hood Canal: distinct sill/phase, never borrow Sound stations
     if (!isFinite(lat) || !isFinite(lon)) return null;
+    var tMs = opts.timeMs != null ? opts.timeMs : NOW();
+    var off = !!(window.SalishState && window.SalishState.isOffline());
     var best = null, maxNm = opts.maxNm != null ? opts.maxNm : Infinity;
-    Object.keys(ts).forEach(function (k) {
-      var st = ts[k];
-      if (!st || st.status !== "ok" || !st.events || st.lat == null || st.lon == null) return;
-      var dy = (st.lat - lat) * 60, dx = (st.lon - lon) * 60 * Math.cos(lat * Math.PI / 180), nm = Math.hypot(dx, dy);
-      if (nm <= maxNm && (!best || nm < best.nm)) best = { id: k, st: st, nm: nm };
-    });
-    return best ? tideInfoFor(best.id, best.st, best.nm, opts.timeMs != null ? opts.timeMs : NOW()) : null;
+    if (!off) {
+      Object.keys(ts).forEach(function (k) {
+        var st = ts[k];
+        if (!st || st.status !== "ok" || !st.events || st.lat == null || st.lon == null || !inRange(st.events, tMs, st.series_ft)) return;
+        var dy = (st.lat - lat) * 60, dx = (st.lon - lon) * 60 * Math.cos(lat * Math.PI / 180), nm = Math.hypot(dx, dy);
+        if (nm <= maxNm && (!best || nm < best.nm)) best = { id: k, st: st, nm: nm };
+      });
+    }
+    if (best) return tideInfoFor(best.id, best.st, best.nm, tMs);
+    var hn = window.SalishHarmonics ? window.SalishHarmonics.nearest(lat, lon, maxNm) : null;
+    return hn ? tideInfoFor(hn.id, window.SalishHarmonics.station(hn.id, tMs), hn.nm, tMs) : null;
   }
   function formatTideNow(info, live) {
     if (!info) return "";
     var isL = live != null ? live : (!window.SalishTime || window.SalishTime.live());
     var head = info.h.toFixed(1) + " ft MLLW" + (isL ? " now" : "");
     var nxt = info.next ? " · " + info.nextLabel + " " + info.next.height_ft_mllw.toFixed(1) + " ft at " + info.nextTime : "";
-    return head + nxt + (info.stale && info.asOf ? " (predictions from " + info.asOf + ")" : "");
+    var tag = info.computed ? " · computed from NOAA harmonics" : (info.stale && info.asOf ? " (predictions from " + info.asOf + ")" : "");
+    return head + nxt + tag;
   }
   function formatTideCompact(info) {
     if (!info) return "";
     var nxt = info.next ? " · " + info.nextLabel + " " + info.nextTime : "";
-    return "Tide · " + info.name + " " + info.h.toFixed(1) + " ft MLLW" + nxt + (info.stale && info.asOf ? " (predictions from " + info.asOf + ")" : "");
+    var tag = info.computed ? " · computed from NOAA harmonics" : (info.stale && info.asOf ? " (predictions from " + info.asOf + ")" : "");
+    return "Tide · " + info.name + " " + info.h.toFixed(1) + " ft MLLW" + nxt + tag;
   }
   window.SalishTide = { at: tideAt, formatNow: formatTideNow, formatCompact: formatTideCompact };
 
   function showTide(pred, homeSt) {
-    var c = map.getCenter();
+    var now = NOW(), c = map.getCenter();
     var st = homeSt || (nearestCurrent(c.lat, c.lng) || {}).st;
-    var t = st ? nearestTide(st.lat, st.lon) : (pred.tides || {})["9447130"], out = document.getElementById("tideNow");
+    var t = st ? nearestTide(st.lat, st.lon, now) : nearestTide(c.lat, c.lng, now), out = document.getElementById("tideNow");
     var lab = document.getElementById("tideLab"), asOfRow = document.getElementById("bootAsOfRow"), asOfEl = document.getElementById("bootAsOf");
     if (lab) lab.textContent = t && t.name ? "Tide · " + t.name : "Tide";
     var predGen = pred && pred.generated_utc ? Date.parse(pred.generated_utc) : NaN;
     var predStale = isFinite(predGen) && (Date.now() - predGen > 24 * HOUR);
+    var off = !!(window.SalishState && window.SalishState.isOffline());
     bootStale = predStale;
     if (asOfRow && asOfEl) {
-      asOfRow.hidden = !predStale;
-      if (predStale) asOfEl.textContent = "Stale predictions · " + pt(predGen, true);
+      if (t && t.source === "harmonics" && (off || !pred)) {
+        asOfRow.hidden = !off;
+        if (off) asOfEl.textContent = "Offline · computed from NOAA harmonics";
+      } else {
+        asOfRow.hidden = !predStale;
+        if (predStale) asOfEl.textContent = "Stale predictions · " + pt(predGen, true);
+      }
     }
-    if (!t || t.status !== "ok") { out.textContent = "Unavailable right now"; paintTideAnswer(null, NOW()); return; }
-    var now = NOW();
+    if (!t || t.status !== "ok") { out.textContent = "Unavailable right now"; paintTideAnswer(null, now); return; }
     if (!inRange(t.events, now, t.series_ft)) { out.textContent = "No prediction loaded for this day"; document.getElementById("tideChart").innerHTML = ""; paintTideAnswer(null, now); return; }
     var info = tideInfoFor(t.id || "", t, 0, now);
     out.textContent = info ? formatTideNow(info) : "Unavailable right now";
@@ -2492,6 +2521,7 @@
     el.textContent = name + " · " + illum.toFixed(1) + "% illuminated";
   }
   showMoon();
+  showTide(null);
 
   // First paint: tiny boot.json only. No live NWS, no large catalogs.
   getJSON("./data/boot.json").then(paintBoot).catch(function () {
@@ -2508,7 +2538,13 @@
     })
       .catch(function () {
         if (bootData && !bootStale) return;
-        var tEl = document.getElementById("tideNow"), sEl = document.getElementById("slackNow");
+        var sEl = document.getElementById("slackNow");
+        if (window.SalishHarmonics) {
+          showTide(null);
+          if (sEl) sEl.textContent = "Unavailable right now — check NOAA CO-OPS";
+          return;
+        }
+        var tEl = document.getElementById("tideNow");
         var rEl = document.getElementById("bootAsOfRow"), aEl = document.getElementById("bootAsOf");
         if (rEl && aEl) { rEl.hidden = false; aEl.textContent = "Offline — live NOAA predictions unavailable"; }
         if (tEl) tEl.textContent = "Unavailable right now — check NOAA CO-OPS";
@@ -2516,7 +2552,8 @@
         paintTideAnswer(null, NOW());
       });
   }
-  window.addEventListener("salish:online", function () { if (!predData) loadMapData(); });
+  window.addEventListener("salish:online", function () { if (!predData) loadMapData(); else paintHome(); });
+  window.addEventListener("offline", function () { paintHome(); });
   card.addEventListener("click", function (e) {
     var btn = e.target && e.target.closest && e.target.closest("[data-st-nodata] [data-st-retry]");
     if (btn && window.SalishTime && !window.SalishTime.live() && window.SalishTime.set) window.SalishTime.set(null);
@@ -2544,7 +2581,7 @@
   // Time machine: repaint everything that depends on "now" when the viewed moment changes.
   if (window.SalishTime) window.SalishTime.onChange(function () {
     showMoon();
-    if (!predData) return;
+    if (!predData) { showTide(null); return; }
     Object.keys(currentEls).forEach(paintMarker);
     paintHome();
     if (openCurrent && !card.hidden) {
