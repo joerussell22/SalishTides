@@ -39,7 +39,12 @@
   function siteName(code) { var s = data.sites[code]; return s ? s.name : code; }
   function shortName(n) { return n.replace(/\s*\(.*$/, "").replace(/\s+Rm$/, " Ramp") || n; }
   function areaKey(r) { return r.area || r.catch_area || "?"; }
-  function areaLabel(a) { return AREA[a] ? "Marine Area " + a + " · " + AREA[a] : /^(\d{1,2}|8-\d)$/.test(a) ? "Marine Area " + a : "Marine Area " + a; }
+  function areaLabel(a) {
+    if (!a || a === "?") return "Area not reported";
+    if (AREA[a]) return "Marine Area " + a + " · " + AREA[a];
+    if (/^(\d{1,2}|8-\d)$/.test(a)) return "Marine Area " + a;
+    return "Catch area " + a;
+  }
   function fishIn(r, sp) {
     if (sp && sp !== "all") return r.catch[sp] || 0;
     var t = 0; for (var k in r.catch) t += r.catch[k]; return t;
@@ -291,6 +296,6 @@
   }
   if (window.SalishFetch) window.SalishFetch.whenDetails(loadCreel);
   else loadCreel();
-  window.SalishReports = { open: openList, close: closeList, hot: hot, ready: loaded,
+  window.SalishReports = { open: openList, close: closeList, hot: hot, ready: loaded, areaLabel: areaLabel,
     rows: function () { return data ? data.rows.slice() : []; }, site: function (code) { return data && data.sites[code] || null; } };
 })();

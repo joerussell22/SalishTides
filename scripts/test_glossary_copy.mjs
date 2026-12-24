@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -75,7 +76,8 @@ test("Run 2 Lane 12: unified ▸ in-app chevrons, canonical Marine Area / Place 
   // 2. Canonical glossary: Place (not catch-all spot), Marine Area <N> (not bare Area <N>), no dossier jargon
   assert.ok(discoverJs.includes("type any place, station, area, water or rig."), "Search lede uses canonical 'place'");
   assert.ok(reportsJs.includes('"Marine Area " + a'), "reports.js areaLabel uses canonical 'Marine Area'");
-  assert.equal(reportsJs.includes('"Catch area "'), false, "reports.js avoids non-canonical 'Catch area'");
+  assert.ok(reportsJs.includes('"Catch area " + a'), "reports.js preserves 'Catch area' fallback for non-marine catch codes");
+  assert.ok(reportsJs.includes('"Area not reported"'), "reports.js labels missing area honestly");
   assert.equal(hotspotsJs.includes("Hole dossier"), false, "hotspots.js avoids 'dossier' jargon");
 
   // 3. Canonical em-dash safety disclaimer across cards, overlays, and GPX exports
@@ -83,6 +85,7 @@ test("Run 2 Lane 12: unified ▸ in-app chevrons, canonical Marine Area / Place 
     assert.equal(src.includes("Planning only, not navigation."), false, `${name} uses em-dash safety disclaimer`);
     assert.equal(src.includes("Planning only, not for navigation."), false, `${name} uses em-dash safety disclaimer`);
   }
+  assert.ok(overlaysJs.includes("Lines: WDFW GIS, display only."), "overlays.js keeps WDFW 'display only' wording");
   assert.ok(overlaysJs.includes("Planning only — not for navigation."), "overlays.js uses canonical safety disclaimer");
 
   // 4. §25.9 / §25.11 link arrow discipline: ↗ strictly on external links, ▾ on in-app Sources expand
@@ -96,4 +99,35 @@ test("Run 2 Lane 12: unified ▸ in-app chevrons, canonical Marine Area / Place 
   assert.ok(reconJs.includes('esc(s.title || u) + " ↗</a>"'), "recon.js Sources (N) external links end with ↗");
   assert.ok(rigsJs.includes('esc(s.title || s.url) + " ↗</a>"'), "rigs.js Sources (N) external links end with ↗");
   assert.ok(runsJs.includes('esc(s.title) + " ↗</a><span>"'), "runs.js Sources (N) external links end with ↗");
+});
+
+test("reports.js areaLabel() labels real marine areas, catch-area fallbacks, and missing areas honestly", () => {
+  const reportsJs = fs.readFileSync(path.join(ROOT, "site", "reports.js"), "utf8");
+  const ctx = {
+    console, Date, Math, Object, Array, String, Number, RegExp, Promise, Intl,
+    window: null,
+    addEventListener() {},
+    document: { getElementById() { return null; } },
+    localStorage: { getItem() { return null; } },
+    SalishFetch: { whenDetails() {} },
+  };
+  ctx.window = ctx;
+  vm.runInNewContext(reportsJs, ctx, { filename: "site/reports.js" });
+  const { areaLabel } = ctx.SalishReports;
+
+  // 1. Real marine-area codes (AREA lookup + /^(\d{1,2}|8-\d)$/ regex)
+  assert.equal(areaLabel("10"), "Marine Area 10 · Seattle–Bremerton");
+  assert.equal(areaLabel("8-2"), "Marine Area 8-2 · Port Susan–Everett");
+  assert.equal(areaLabel("4"), "Marine Area 4");
+  assert.equal(areaLabel("8-3"), "Marine Area 8-3");
+
+  // 2. Non-marine catch_area_code fallback
+  assert.equal(areaLabel("10A"), "Catch area 10A");
+  assert.equal(areaLabel("8A"), "Catch area 8A");
+  assert.equal(areaLabel("PS"), "Catch area PS");
+
+  // 3. Unreported / missing area ('?')
+  assert.equal(areaLabel("?"), "Area not reported");
+  assert.equal(areaLabel(""), "Area not reported");
+  assert.equal(areaLabel(null), "Area not reported");
 });
