@@ -102,6 +102,10 @@
     wanted = !!on;
     var map = window.SalishMap;
     if (!map) return;
+    if (wanted && !map.getSource("border")) {
+      load().then(function () { if (wanted && window.SalishMap) addLayer(window.SalishMap); });
+      return;
+    }
     LAYERS.forEach(function (l) { if (map.getLayer(l)) map.setLayoutProperty(l, "visibility", wanted ? "visible" : "none"); });
   }
 
@@ -194,10 +198,7 @@
   window.SalishBorder = { open: open, distanceNm: distanceNm, near: near, ready: function () { return load(); } };
 
   addPanel();
-  function start() {
-    var go = function () { load().then(function () { if (window.SalishMap) addLayer(window.SalishMap); }); };
-    if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(go);
-    else go();
-  }
+  // Lazy: never fetch border.geojson / border.json or call map.addSource("border") until toggled ON or a card opens.
+  function start() { if (wanted) setVisible(true); }
   if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
 })();

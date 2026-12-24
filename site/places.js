@@ -537,25 +537,20 @@
   }
 
   var tapLayers = window.SalishTapLayers = window.SalishTapLayers || [];
+  var placesP = null, placesFC = null, mounted = {};
 
-  function setup(map, openCard) {
-    if (map.getSource("pl-launch")) return;
-    var detailsP = Promise.resolve(null);
-    if (window.SalishFetch && window.SalishFetch.detailsReady()) {
-      detailsP = (window.fetchOnce ? window.fetchOnce("./data/launch_details.json") : fetch("./data/launch_details.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }))
-        .then(function (d) { DETAILS_META.fromCache = !!(d && d.__fromCache); return d; })
-        .catch(function () { return null; });
-    } else if (window.SalishFetch) {
-      window.SalishFetch.whenDetails(function () {
-        (window.fetchOnce ? window.fetchOnce("./data/launch_details.json") : Promise.resolve(null)).then(function (d) {
-          if (!d) return;
-          DETAILS_META.fromCache = !!d.__fromCache;
-          indexDetails(d);
-        }).catch(function () {});
-      });
-    }
-    var placesP = window.fetchOnce ? window.fetchOnce("./data/places.geojson") : fetch("./data/places.geojson", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
-    Promise.all([placesP, detailsP])
+  // Strictly lazy: zero fetch() and zero map.addSource() for Launches/Piers/Beaches until toggled ON.
+  function getJSON(u) {
+    if (window.fetchOnce) return window.fetchOnce(u);
+    return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+  }
+  function loadPlaces() {
+    if (placesFC) return Promise.resolve(placesFC);
+    if (placesP) return placesP;
+    var details = getJSON("./data/launch_details.json")
+      .then(function (d) { DETAILS_META.fromCache = !!(d && d.__fromCache); return d; })
+      .catch(function () { return null; });
+    placesP = Promise.all([getJSON("./data/places.geojson"), details])
       .then(function (res) {
         var fc = res[0];
         allFeatures = (fc && fc.features) || [];
@@ -564,15 +559,43 @@
           var c = f.geometry.coordinates, d = f.properties.kind === "launch" ? detailFor(f.properties.name, c[1], c[0]) : null;
           if (d && d.status === "closed") f.properties.closed = true;
         });
-        Object.keys(KINDS).forEach(function (kind) { addKind(map, openCard, kind, fc); });
+        placesFC = fc;
+        return fc;
       })
-      .catch(function () {});
+      .catch(function () { placesP = null; return null; });
+    return placesP;
+  }
+
+  function setKindVisible(map, openCard, kind, on) {
+    var id = "pl-" + kind;
+    if (!on) {
+      if (mounted[kind]) ["-cl", "-cn", "-hit", "-pt"].forEach(function (s) { if (map.getLayer(id + s)) map.setLayoutProperty(id + s, "visibility", "none"); });
+      return;
+    }
+    loadPlaces().then(function (fc) {
+      if (!fc) return;
+      if (!mounted[kind]) addKind(map, openCard, kind, fc);
+      var box = document.querySelector('input[data-place="' + kind + '"]');
+      var vis = (!box || box.checked) ? "visible" : "none";
+      ["-cl", "-cn", "-hit", "-pt"].forEach(function (s) { if (map.getLayer(id + s)) map.setLayoutProperty(id + s, "visibility", vis); });
+    });
+  }
+
+  function setup(map, openCard) {
+    Object.keys(KINDS).forEach(function (kind) {
+      var box = document.querySelector('input[data-place="' + kind + '"]');
+      if (box) {
+        if (box.checked) setKindVisible(map, openCard, kind, true);
+        box.addEventListener("change", function () { setKindVisible(map, openCard, kind, box.checked); });
+      }
+    });
   }
 
   function addKind(map, openCard, kind, fc) {
+    if (mounted[kind] || map.getSource("pl-" + kind)) return;
+    mounted[kind] = true;
     var k = KINDS[kind], id = "pl-" + kind;
-    var box = document.querySelector('input[data-place="' + kind + '"]');
-    var vis = (box ? box.checked : k.on) ? "visible" : "none";
+    var vis = "visible";
     map.addImage(id + "-icon", drawIcon(kind), { pixelRatio: 2 });
     map.addImage(id + "-icon-muted", drawIcon(kind, true), { pixelRatio: 2 });
     map.addSource(id, {
@@ -611,32 +634,33 @@
       map.on("mouseenter", l, function () { map.getCanvas().style.cursor = "pointer"; });
       map.on("mouseleave", l, function () { map.getCanvas().style.cursor = ""; });
     });
-    if (box) box.addEventListener("change", function () {
-      ["-cl", "-cn", "-hit", "-pt"].forEach(function (s) { map.setLayoutProperty(id + s, "visibility", box.checked ? "visible" : "none"); });
-    });
   }
 
   var allFeatures = [];
   function start() {
-    var go = function () { if (window.SalishMap && window.SalishOpenCard) setup(window.SalishMap, window.SalishOpenCard); };
-    if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(go);
-    else go();
+    if (window.SalishMap && window.SalishOpenCard) setup(window.SalishMap, window.SalishOpenCard);
+  }
+  function findFirst(kind) {
+    return allFeatures.filter(function (x) { return x && x.properties && x.properties.kind === kind; })[0] || null;
+  }
+  function findByName(sub) {
+    var q = String(sub || "").toLowerCase();
+    return allFeatures.filter(function (x) { return x && x.properties && String(x.properties.name || "").toLowerCase().indexOf(q) >= 0; })[0] || null;
+  }
+  function openFound(f) {
+    if (!f || !window.SalishOpenCard) return null;
+    var c = f.geometry.coordinates;
+    openPlace(f.properties, c[0], c[1], window.SalishOpenCard);
+    return f.properties.name;
   }
   window.SalishPlaces = {
     openFirst: function (kind) {
-      var f = allFeatures.filter(function (x) { return x && x.properties && x.properties.kind === kind; })[0];
-      if (!f || !window.SalishOpenCard) return null;
-      var c = f.geometry.coordinates;
-      openPlace(f.properties, c[0], c[1], window.SalishOpenCard);
-      return f.properties.name;
+      if (allFeatures.length) return openFound(findFirst(kind));
+      return loadPlaces().then(function () { return openFound(findFirst(kind)); });
     },
     openByName: function (sub) {
-      var q = String(sub || "").toLowerCase();
-      var f = allFeatures.filter(function (x) { return x && x.properties && String(x.properties.name || "").toLowerCase().indexOf(q) >= 0; })[0];
-      if (!f || !window.SalishOpenCard) return null;
-      var c = f.geometry.coordinates;
-      openPlace(f.properties, c[0], c[1], window.SalishOpenCard);
-      return f.properties.name;
+      if (allFeatures.length) return openFound(findByName(sub));
+      return loadPlaces().then(function () { return openFound(findByName(sub)); });
     }
   };
   if (window.SalishReady) start();

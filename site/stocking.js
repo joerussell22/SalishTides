@@ -144,7 +144,7 @@
       var on = e.target.checked;
       if (window.SalishFetch) window.SalishFetch.needDetails();
       loaded.then(function (d) {
-        if (d && window.SalishMap) addLayer(window.SalishMap);
+        if (on && d && window.SalishMap) addLayer(window.SalishMap);
         setVisible(on);
       });
     });
@@ -245,7 +245,11 @@
   }
   if (window.SalishFetch) window.SalishFetch.whenDetails(loadStocking);
   else loadStocking();
-  function start() { loaded.then(function (d) { if (d && window.SalishMap) addLayer(window.SalishMap); }); }
+  // Lazy: never call map.addSource("st-lakes") until "Recently stocked lakes" is toggled ON.
+  function start() {
+    var box = document.getElementById("stLayer");
+    if (box && box.checked) loaded.then(function (d) { if (d && window.SalishMap) addLayer(window.SalishMap); });
+  }
   if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
   // Time machine: "days ago" and the 14-day glow follow the viewed day.
   if (window.SalishTime) window.SalishTime.onChange(function () {
@@ -269,11 +273,12 @@
   }
   window.SalishStocking = {
     ready: loaded, recent: recent, openWater: function (id) { var w = data && byId(id); if (w) openWater(w); }, open: openList, close: closeList, show: function (on) {
-      var c = document.getElementById("stLayer"); if (c) c.checked = on !== false;
+      var want = on !== false;
+      var c = document.getElementById("stLayer"); if (c) c.checked = want;
       if (window.SalishFetch) window.SalishFetch.needDetails();
       loaded.then(function (d) {
-        if (d && window.SalishMap) addLayer(window.SalishMap);
-        setVisible(on !== false);
+        if (want && d && window.SalishMap) addLayer(window.SalishMap);
+        setVisible(want);
       });
     } };
 })();

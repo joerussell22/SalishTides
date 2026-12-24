@@ -29,12 +29,15 @@
   var GLOW = "#00d1c1";
   var GLOW_LIGHT = "#00a89b";
   var DEF = [90, 120];
-  var state = { map: null, min: DEF[0], max: DEF[1], ranges: null, visible: false, depth: true };
+  var state = { map: null, min: DEF[0], max: DEF[1], ranges: null, visible: false, depth: true, added: false };
   function isLight() { return document.documentElement.dataset.theme === "light"; }
 
-  if (window.pmtiles && window.maplibregl && !window.__pmtilesProtocol) {
-    window.__pmtilesProtocol = new pmtiles.Protocol();
-    maplibregl.addProtocol("pmtiles", window.__pmtilesProtocol.tile);
+  function ensureProtocol() {
+    if (window.pmtiles && window.maplibregl && !window.__pmtilesProtocol) {
+      window.__pmtilesProtocol = new pmtiles.Protocol();
+      maplibregl.addProtocol("pmtiles", window.__pmtilesProtocol.tile);
+    }
+    return !!window.__pmtilesProtocol;
   }
 
   // A band [min_ft, max_ft) overlaps [lo, hi) when min_ft < hi and max_ft > lo.
@@ -66,29 +69,44 @@
     m.setPaintProperty("contours", "line-color", ["case", line, light ? "#0F7A6F" : "#00a89b", light ? "#356689" : "#3d6f96"]);
   }
 
-  function add(map) {
-    if (!window.pmtiles) return; // protocol script missing or blocked: skip quietly
-    state.map = map;
-    // Just above the NOAA chart raster (which is near-opaque, so below it the bands would not show).
+  function ensureSource() {
+    var map = state.map;
+    if (state.added || !map || !ensureProtocol()) return false;
+    state.added = true;
     var ids = map.getStyle().layers.map(function (l) { return l.id; });
     var at = ids.indexOf("chart"), before = at >= 0 && at + 1 < ids.length ? ids[at + 1] : undefined;
     map.addSource(SRC, { type: "vector", url: "pmtiles://" + URL, attribution: "Depth bands: NOAA OCS BlueTopo, NOAA ENC shoreline (ft below MLLW)" });
     map.addLayer({ id: "bands", type: "fill", source: SRC, "source-layer": "bands",
-      paint: { "fill-color": baseColor(CALM), "fill-opacity": 0.5, "fill-antialias": false } }, before);
+      paint: { "fill-color": baseColor(isLight() ? CALM_LIGHT : CALM), "fill-opacity": 0.5, "fill-antialias": false } }, before);
     map.addLayer({ id: "contours", type: "line", source: SRC, "source-layer": "contours", minzoom: 9, filter: ["<=", ["get", "depth_ft"], 300],
       paint: { "line-color": "#3d6f96", "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.4, 14, 1.2], "line-opacity": 0.7 } }, before);
-    // Glow is opt-in: start from the Layers checkbox (off by default), so picking fish changes nothing on the map until it is on.
+    return true;
+  }
+
+  function add(map) {
+    state.map = map;
+    // Glow is opt-in: start from the Layers checkboxes; never call map.addSource() while both are off.
+    // When default-on calm depth shading is checked, defer PMTiles attach until after first interactive render.
     var box = document.querySelector('input[data-layer="bands"]'), dbox = document.querySelector('input[data-layer="depth"]');
     if (box) state.visible = box.checked;
     if (dbox) state.depth = dbox.checked;
-    show();
+    if (state.visible || state.depth) {
+      var mount = function () { if (state.visible || state.depth) show(); };
+      if (window.requestIdleCallback) window.requestIdleCallback(mount, { timeout: 900 });
+      else setTimeout(mount, 250);
+    }
   }
   function show() {
     var m = state.map, on = state.visible || state.depth;
+    if (!m) return;
+    if (on && !state.added) {
+      if (!ensureSource()) return;
+    }
     ["bands", "contours"].forEach(function (id) {
-      if (m && m.getLayer(id)) m.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+      if (m.getLayer(id)) m.setLayoutProperty(id, "visibility", on ? "visible" : "none");
     });
     apply();
+    if (window.SalishSyncWaterMask) window.SalishSyncWaterMask();
   }
 
   function highlight(minFt, maxFt) {
@@ -111,6 +129,7 @@
   function setDepth(on) { state.depth = !!on; show(); }
 
   window.addEventListener("salish:theme", apply);
+  window.addEventListener("salish:pmtiles", function () { if (state.map && (state.visible || state.depth) && !state.added) show(); });
 
   window.SalishDepth = { add: add, highlight: highlight, highlightRanges: highlightRanges, clear: clear, setVisible: setVisible, setDepth: setDepth, state: state };
 })();
