@@ -46,7 +46,7 @@
       "</article>";
   }
 
-  function renderSponsors(doc) {
+  function renderSponsors(doc, isError) {
     var listEl = document.getElementById("sponsorsList");
     var ftcEl = document.getElementById("ftcText");
     var contactNote = document.getElementById("contactNote");
@@ -73,6 +73,14 @@
     }
 
     if (!listEl) return;
+    if (isError) {
+      listEl.innerHTML = '<div class="empty is-error" role="alert"><h3>Sponsor list unavailable right now</h3>' +
+        "<p>Check your connection and try again. No placeholder sponsors are shown.</p>" +
+        '<div class="hero-actions"><button type="button" class="cta-sec" id="retrySponsorsBtn">Retry</button></div></div>';
+      var rb = document.getElementById("retrySponsorsBtn");
+      if (rb) rb.addEventListener("click", loadSponsors);
+      return;
+    }
     var items = ((doc && doc.sponsors) || []).filter(validSponsor);
     if (!items.length) {
       listEl.innerHTML = '<div class="empty"><h3>No active sponsors yet</h3>' +
@@ -82,11 +90,16 @@
     listEl.innerHTML = '<div class="grid">' + items.map(renderSponsorCard).join("") + "</div>";
   }
 
+  function loadSponsors() {
+    if (typeof fetch !== "function" || typeof document === "undefined") return;
+    fetch("./data/sponsors.json", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (doc) { renderSponsors(doc, false); })
+      .catch(function () { renderSponsors(null, true); });
+  }
+
   if (typeof fetch === "function" && typeof document !== "undefined") {
-    fetch("./data/sponsors.json")
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (doc) { renderSponsors(doc); })
-      .catch(function () { renderSponsors(null); });
+    loadSponsors();
   }
 
   window.SalishSponsors = {

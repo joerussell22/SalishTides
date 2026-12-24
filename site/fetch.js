@@ -95,4 +95,77 @@
     afterFirstPaint: afterFirstPaint,
     detailsReady: function () { return details; }
   };
+
+  // Shared calm Blackboard Blueprint state helper (empty / error / offline / loading)
+  // plus a single unobtrusive offline bar that fires salish:online on recovery.
+  function escHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function safeExt(u) { return /^https?:\/\//i.test(u || "") ? u : ""; }
+  function isOffline() { return typeof navigator !== "undefined" && navigator.onLine === false; }
+  function stateBox(opts) {
+    opts = opts || {};
+    var kind = opts.kind === "loading" || opts.kind === "empty" || opts.kind === "offline" ? opts.kind : "error";
+    var role = kind === "error" || kind === "offline" ? "alert" : "status";
+    var h = '<div class="st-state st-state-' + kind + '" role="' + role + '">';
+    if (opts.title) h += '<p class="st-state-title">' + escHtml(opts.title) + "</p>";
+    if (opts.detail) h += '<p class="st-state-detail">' + escHtml(opts.detail) + "</p>";
+    var acts = "";
+    if (opts.retryLabel) {
+      acts += '<button type="button" class="st-state-retry" data-st-retry="1">' + escHtml(opts.retryLabel) + "</button>";
+    }
+    var href = opts.link && safeExt(opts.link.href);
+    if (href) {
+      var lbl = String(opts.link.label || "Source");
+      if (!/↗$/.test(lbl)) lbl += " ↗";
+      acts += '<a class="st-state-link" href="' + escHtml(href) + '" target="_blank" rel="noopener">' + escHtml(lbl) + "</a>";
+    }
+    if (acts) h += '<div class="st-state-acts">' + acts + "</div>";
+    return h + "</div>";
+  }
+
+  var offBar = null;
+  function syncOfflineBar() {
+    if (typeof document === "undefined" || !document.body) return;
+    var off = isOffline();
+    if (!off) {
+      if (offBar) offBar.hidden = true;
+      return;
+    }
+    if (!offBar) {
+      offBar = document.createElement("div");
+      offBar.id = "stOfflineBar";
+      offBar.className = "st-offline-bar";
+      offBar.setAttribute("role", "status");
+      offBar.setAttribute("aria-live", "polite");
+      offBar.innerHTML = '<span>Offline — live weather, alerts, and feeds paused.</span>' +
+        '<button type="button" class="st-state-retry" data-st-retry="1">Retry</button>';
+      offBar.querySelector("button").addEventListener("click", function () {
+        if (!isOffline()) {
+          syncOfflineBar();
+          try { window.dispatchEvent(new Event("salish:online")); } catch (e) {}
+        }
+      });
+      document.body.appendChild(offBar);
+    }
+    offBar.hidden = false;
+  }
+  if (typeof window !== "undefined") {
+    window.addEventListener("offline", syncOfflineBar);
+    window.addEventListener("online", function () {
+      syncOfflineBar();
+      try { window.dispatchEvent(new Event("salish:online")); } catch (e) {}
+    });
+    if (typeof document !== "undefined") {
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", syncOfflineBar);
+      else syncOfflineBar();
+    }
+  }
+  window.SalishState = {
+    isOffline: isOffline,
+    box: stateBox,
+    syncOffline: syncOfflineBar
+  };
 })();
