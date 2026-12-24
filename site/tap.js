@@ -891,8 +891,8 @@
             unitId: uid,
             backLabel: backTitle,
             backFn: restore,
-            onNavigate: function (phone) {
-              if (phone && window.SalishSpecies && window.SalishSpecies.close) {
+            onNavigate: function () {
+              if (window.SalishSpecies && window.SalishSpecies.close) {
                 window.SalishSpecies.close();
               }
             }

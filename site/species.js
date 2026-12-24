@@ -173,7 +173,17 @@
     ".sp-pane{animation:spfade .28s ease both}",
     "@keyframes spfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}",
     ".sp-one{font-size:16px;font-weight:600;margin:2px 0 4px}",
-    ".sp-aka{font-size:14px;color:var(--muted);margin:0 0 8px}",
+    ".sp-aka{font-size:14px;color:var(--st-chalk-muted,#94A3B8);margin:0 0 8px}",
+    ".sp-acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}",
+    ".sp-act{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--st-chalk-guide,rgba(241,245,249,.26));background:var(--st-board-pill,#162030);color:var(--st-chalk-primary,#F1F5F9);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}",
+    ".sp-act:hover{border-color:var(--st-signal-active,#22D3EE);color:var(--st-signal-active,#22D3EE)}",
+    ".sp-act:focus-visible{outline:2px solid var(--st-signal-active,#22D3EE);outline-offset:2px}",
+    ".sp-act.pri{border-color:rgba(34,211,238,.45);color:var(--st-signal-active,#22D3EE)}",
+    ".sp-act.now{border-color:rgba(127,224,176,.45);color:#7FE0B0}",
+    ".sp-act .sp-ndot{width:8px;height:8px;border-radius:50%;background:#7FE0B0;flex:0 0 auto}",
+    "html[data-theme=light] .sp-act{background:rgba(15,23,42,.06);border-color:rgba(15,23,42,.18);color:#0F172A}",
+    "html[data-theme=light] .sp-act.pri{border-color:rgba(14,116,144,.45);color:#0E7490}",
+    "html[data-theme=light] .sp-act.now{border-color:rgba(15,118,110,.45);color:#0F766E}",
     ".sp-sec{margin:16px 0 0}",
     ".sp-sec>h5{margin:0 0 8px;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--st-chalk-muted,#94A3B8)}",
     ".sp-fold{border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.14));padding-top:4px}",
@@ -205,6 +215,8 @@
     "html[data-theme=light] .sp-depth .sp-badge-bg{fill:rgba(180,83,9,.12);stroke:#B45309}",
     ".sp-dtags{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.14))}",
     ".sp-dtags li{display:flex;align-items:center;gap:8px;min-height:36px;padding:6px 0;border-bottom:1px solid var(--st-chalk-line,rgba(241,245,249,.14));font-size:14px;line-height:1.3}",
+    ".sp-dtags li.qual{align-items:flex-start}",
+    ".sp-dnote{display:block;margin-top:3px;font-weight:400;font-size:14px;color:var(--st-chalk-muted,#94A3B8);line-height:1.4}",
     ".sp-dnum{flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(251,191,36,.14);border:1.5px solid #FBBF24;color:#F1F5F9;font:700 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}",
     ".sp-dnum.txt{background:var(--st-board-elevated,#0F1622);border-style:dashed;border-color:var(--st-chalk-muted,#94A3B8);color:var(--st-chalk-muted,#94A3B8)}",
     "html[data-theme=light] .sp-dnum{background:rgba(180,83,9,.12);border-color:#B45309;color:#0F172A}",
@@ -295,7 +307,7 @@
         : '<span class="sp-badge">MA ' + esc(w.marine_area) + "</span>")
       : "";
     return '<li class="sp-tile' + (here ? " here" : "") + '"><div class="rs-where" style="margin-bottom:6px">' + placeEl +
-      (here ? '<span class="sp-badge here">THIS SPOT</span>' : "") + maEl + "</div>" +
+      (here ? '<span class="sp-badge here">THIS PLACE</span>' : "") + maEl + "</div>" +
       esc(w.text) + cite(w) + "</li>";
   }
   function simpleList(items) {
@@ -396,29 +408,49 @@
   var SPEED_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg>';
   var SOON_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-4 7-6 11-6 3.5 0 6 2.5 7 6-1 3.5-3.5 6-7 6-4 0-8-2-11-6z"/><path d="M3 12 1 8M3 12l-2 4"/><circle cx="16" cy="11" r=".9" fill="currentColor"/></svg>';
 
-  function pane(g, tab, spot, width) {
-    if (!g) return '<div class="sp-soon">' + SOON_ICON + '<div><b style="color:var(--text)">' + esc(tab.label) + "</b><br>Guide coming soon — the team is verifying sources.</div></div>";
+  function pane(g, tab, spot, width, isFull) {
+    if (!g) return '<div class="sp-soon">' + SOON_ICON + '<div><b style="color:var(--text)">' + esc(tab.label) + "</b><br>No verified guide for " + esc(tab.label) + " yet.</div></div>";
     var h = "";
     if (g.one_line) h += '<p class="sp-one">' + esc(g.one_line) + "</p>";
     if (g.also_called && g.also_called.length) h += '<p class="sp-aka">Also called ' + esc(g.also_called.join(", ")) + "</p>";
+    var nowMap = nowMarks(), inNowRuns = nowMap && nowMap[tab.id];
+    var hasRuns = !!(window.SalishRuns && window.SalishRuns.colors && window.SalishRuns.colors[tab.id]);
+    var acts = [];
+    if (inNowRuns && inNowRuns.length) {
+      acts.push('<button type="button" class="sp-act now" data-sp-act="runs" data-sp-id="' + esc(tab.id) + '" aria-label="Running now: view ' + esc(tab.label) + ' in the run calendar"><span class="sp-ndot" aria-hidden="true"></span>Running now ▸</button>');
+    }
+    if (isFull) {
+      acts.push('<button type="button" class="sp-act pri" data-sp-act="map" data-sp-id="' + esc(tab.id) + '" aria-label="Show ' + esc(tab.label) + ' depth band and places on the map">Show on map ▸</button>');
+    }
+    if (hasRuns && !(inNowRuns && inNowRuns.length)) {
+      acts.push('<button type="button" class="sp-act" data-sp-act="runs" data-sp-id="' + esc(tab.id) + '" aria-label="Open ' + esc(tab.label) + ' run calendar">Run calendar ▸</button>');
+    }
+    if (window.SalishRigs) {
+      acts.push('<button type="button" class="sp-act" data-sp-act="rigs" data-sp-id="' + esc(tab.id) + '" aria-label="Open ' + esc(tab.label) + ' rigs and knots">' + esc(tab.label) + ' rigs ▸</button>');
+    }
+    if (acts.length) h += '<div class="sp-acts" role="group" aria-label="Quick actions for ' + esc(tab.label) + '">' + acts.join("") + "</div>";
     var here = [], away = [];
     (g.where || []).forEach(function (w) { (matches(w.place, spot) ? here : away).push(w); });
-    if (here.length) h += section("At this spot", '<ul class="sp-list">' + here.map(function (w) { return whereTile(w, true, tab.id); }).join("") + "</ul>");
+    if (here.length) h += section("At this place", '<ul class="sp-list">' + here.map(function (w) { return whereTile(w, true, tab.id); }).join("") + "</ul>");
     if (g.depth && g.depth.length) {
+      var plottedList = [], qualList = [];
+      g.depth.forEach(function (d) { (isNum(d.min_ft) || isNum(d.max_ft) ? plottedList : qualList).push(d); });
       var colN = 0;
-      var tags = '<ol class="sp-dtags">' + g.depth.map(function (d) {
-        var plotted = isNum(d.min_ft) || isNum(d.max_ft);
-        var num = plotted ? ++colN : null;
-        var r = rangeText(d);
-        return '<li><span class="sp-dnum' + (plotted ? "" : " txt") + '" aria-hidden="true">' + (plotted ? num : "·") + '</span>' +
+      var tags = '<ol class="sp-dtags">' + plottedList.map(function (d) {
+        var num = ++colN, r = rangeText(d);
+        return '<li><span class="sp-dnum" aria-hidden="true">' + num + '</span>' +
           '<span class="sp-dlab">' + esc(d.label || r) + cite(d) + "</span>" +
           (d.near_bottom ? '<span class="sp-dbot">near bottom</span>' : "") +
           (r ? '<span class="sp-drng">' + esc(r) + "</span>" : "") + "</li>";
-      }).join("") + "</ol>";
-      var whyItems = g.depth.filter(function (d) { return d.text; });
+      }).concat(qualList.map(function (d) {
+        return '<li class="qual"><span class="sp-dnum txt" aria-hidden="true">·</span>' +
+          '<span class="sp-dlab">' + esc(d.label || "Depth note") + cite(d) +
+          (d.text ? '<span class="sp-dnote">' + esc(d.text) + "</span>" : "") + "</span></li>";
+      })).join("") + "</ol>";
+      var whyItems = plottedList.filter(function (d) { return d.text; });
       var why = whyItems.length ? '<details class="sp-why"><summary>Why <span class="sp-wcar" aria-hidden="true">▾</span></summary><ul class="sp-list">' + whyItems.map(function (d) {
         var r = rangeText(d);
-        return "<li><b>" + esc(d.label || r) + (d.label && r ? ' <span style="color:var(--muted);font-weight:600">' + esc(r) + "</span>" : "") + ":</b> " + esc(d.text) + cite(d) + "</li>";
+        return "<li><b>" + esc(d.label || r) + (d.label && r ? ' <span style="color:var(--st-chalk-muted,#94A3B8);font-weight:600">' + esc(r) + "</span>" : "") + ":</b> " + esc(d.text) + cite(d) + "</li>";
       }).join("") + "</ul></details>" : "";
       h += section("Depth", depthChart(g.depth, width) + tags + why);
     }
@@ -436,21 +468,21 @@
       h += fold("Gear", '<ul class="sp-list">' + g.gear.map(function (it) {
         var matchedRig = T && T.matchRigByText ? T.matchRigByText(it.item + " " + it.text) : null;
         return "<li><b>" + esc(it.item) + ":</b> " + esc(it.text) + cite(it) +
-          (matchedRig ? ' <button type="button" class="tap-link" data-tap-rig="' + esc(matchedRig.id) + '" aria-label="Open ' + esc(matchedRig.name) + ' drawing">' + esc(matchedRig.name) + " ↗</button>" : "") + "</li>";
+          (matchedRig ? ' <button type="button" class="tap-link" data-tap-rig="' + esc(matchedRig.id) + '" aria-label="Open ' + esc(matchedRig.name) + ' drawing">' + esc(matchedRig.name) + " ▸</button>" : "") + "</li>";
       }).join("") + "</ul>", g.gear.length);
     }
-    if (away.length) h += fold(here.length ? "Other spots" : "Where", '<ul class="sp-list">' + away.map(function (w) { return whereTile(w, false, tab.id); }).join("") + "</ul>", away.length, !spot);
+    if (away.length) h += fold(here.length ? "Other places" : "Where", '<ul class="sp-list">' + away.map(function (w) { return whereTile(w, false, tab.id); }).join("") + "</ul>", away.length, !spot);
     h += section("Tide and current", simpleList(g.tide_current));
     h += fold("How to tell it apart", simpleList(g.id_tips), (g.id_tips || []).length);
     h += fold("Pro tips", simpleList(g.pro_tips), (g.pro_tips || []).length);
     h += section("Rules", '<div class="sp-rules">' + (g.rules_links && g.rules_links.length ? g.rules_links : [{ label: "WDFW sport fishing rules", url: "https://wdfw.wa.gov/fishing/regulations" }]).map(function (l) {
       return '<a href="' + esc(safeURL(l.url)) + '" target="_blank" rel="noopener">' + esc(l.label) + " ↗</a>";
-    }).join("") + '</div><p class="sp-note">Seasons and limits change. Check the current WDFW rules before every trip.</p>');
+    }).join("") + '</div><p class="sp-note">Planning only — not for navigation. Seasons and limits change; check WDFW rules before every trip.</p>');
     if (g.sources && g.sources.length) {
       var tagOf = window.SalishRecon && window.SalishRecon.sourceTag;
       h += fold("Sources (" + g.sources.length + ")", '<ol class="sp-src">' + g.sources.map(function (s) {
         var tag = tagOf ? tagOf(s) : (s.kind === "forum" ? "Forum" : s.kind);
-        return '<li data-n="' + esc(s.n) + '"><span class="n">' + esc(s.n) + '</span><span><a href="' + esc(safeURL(s.url)) + '" target="_blank" rel="noopener">' + esc(s.title || s.url) + "</a>" +
+        return '<li data-n="' + esc(s.n) + '"><span class="n">' + esc(s.n) + '</span><span><a href="' + esc(safeURL(s.url)) + '" target="_blank" rel="noopener">' + esc(s.title || s.url) + " ↗</a>" +
           '<br><span class="meta">' + esc([tag, s.as_of ? "checked " + s.as_of : ""].filter(Boolean).join(" · ")) + "</span></span></li>";
       }).join("") + "</ol>", 0);
     }
@@ -500,7 +532,7 @@
         if (on && tabsEl.clientWidth) scrollIntoRow(tabsEl, b);
       });
       if (!data) return;
-      paneEl.innerHTML = pane((data.species || {})[id], tabById(id), spot, paneEl.clientWidth);
+      paneEl.innerHTML = pane((data.species || {})[id], tabById(id), spot, paneEl.clientWidth, every);
       if (window.SalishRigs) window.SalishRigs.linkify(paneEl);
       paneEl.style.animation = "none"; void paneEl.offsetWidth; paneEl.style.animation = "";
     }
@@ -531,6 +563,28 @@
       if (e.key === "ArrowLeft") { e.preventDefault(); paint(ids[(i + ids.length - 1) % ids.length], true); }
     });
     paneEl.addEventListener("click", function (e) {
+      var act = e.target.closest("[data-sp-act]");
+      if (act) {
+        e.preventDefault();
+        var kind = act.getAttribute("data-sp-act"), spId = act.getAttribute("data-sp-id") || cur;
+        if (kind === "map") {
+          setPicks([spId], null, spId);
+          close();
+          if (window.SalishTap && window.SalishTap.showBack) {
+            window.SalishTap.showBack("Fish guide", function () { focus(spId); open(); });
+          }
+          return;
+        }
+        if (kind === "runs" && window.SalishRuns && window.SalishRuns.open) {
+          close();
+          window.SalishRuns.open(spId);
+          return;
+        }
+        if (kind === "rigs" && window.SalishRigs && window.SalishRigs.open) {
+          window.SalishRigs.open({ tab: "salt", species: spId });
+          return;
+        }
+      }
       var a = e.target.closest("a[data-src]");
       if (!a) return;
       e.preventDefault();
@@ -539,6 +593,11 @@
       if (fd) fd.open = true;
       if (t) { t.scrollIntoView({ behavior: "smooth", block: "center" }); if (t.animate) t.animate([{ background: "rgba(95,179,163,.28)" }, { background: "rgba(95,179,163,0)" }], { duration: 1400 }); }
     });
+    var onTapReady = function () {
+      if (!sec.isConnected) { window.removeEventListener("salish:tap-ready", onTapReady); return; }
+      if (data) paint(cur);
+    };
+    window.addEventListener("salish:tap-ready", onTapReady);
     markSoon(tabsEl);
     loadWhenNeeded().then(function () { paint(cur); });
     paint(cur);
@@ -580,7 +639,11 @@
     mount(inner, "", { all: true });
     full.addEventListener("click", function (e) { if (e.target === full) close(); });
     full.querySelector(".spf-x").addEventListener("click", close);
-    full.querySelector(".spf-rigs").addEventListener("click", function () { if (window.SalishRigs) window.SalishRigs.open({}); });
+    full.querySelector(".spf-rigs").addEventListener("click", function () {
+      var selTab = inner.querySelector('.sp-tab[aria-selected="true"]');
+      var spId = selTab && selTab.getAttribute("data-id");
+      if (window.SalishRigs) window.SalishRigs.open(spId ? { tab: "salt", species: spId } : {});
+    });
     document.body.appendChild(full);
     var fb = document.getElementById("fishBtn");
     if (fb) fb.setAttribute("aria-expanded", "true");
