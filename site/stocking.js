@@ -134,12 +134,12 @@
     if (!panel || document.getElementById("stLayer")) return;
     var wrap = document.createElement("div");
     wrap.className = "st-group";
-    wrap.innerHTML = '<p class="group">Fresh water</p>' +
-      '<label><input type="checkbox" id="stLayer"> Recently stocked lakes</label>' +
+    wrap.innerHTML =
+      '<label class="ly-row"><span class="ly-tx"><b>Stocked lakes</b><small>WDFW plants</small></span><input type="checkbox" id="stLayer" class="ly-sw"></label>' +
       '<button type="button" id="stListBtn" class="st-listbtn">Stocked this week <span class="st-count">…</span></button>';
-    var groups = panel.querySelectorAll("p.group"), anchor = null;
-    for (var i = 0; i < groups.length; i++) if (/coming next/i.test(groups[i].textContent)) anchor = groups[i];
-    if (anchor) panel.insertBefore(wrap, anchor); else panel.appendChild(wrap);
+    var target = panel.querySelector('[data-group="places"] .ly-list') || panel.querySelector('[data-group="fish"] .ly-list');
+    if (target) target.appendChild(wrap);
+    else panel.appendChild(wrap);
     document.getElementById("stLayer").addEventListener("change", function (e) {
       var on = e.target.checked;
       if (window.SalishFetch) window.SalishFetch.needDetails();

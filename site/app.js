@@ -168,18 +168,30 @@
   }
 
   // ---- charts (plain SVG) ----
-  // Text in the charts is 12 px at the card's width (viewBox 340 ≈ the card), and
-  // every label sits in its own row or is dropped if it would overlap another
-  // (design audit R4: no label under the "now" dot, none on the curve).
-  function textW(s, fs) { return String(s).length * (fs || 12) * 0.6 + 2; }
+  // SVG user units match the real panel inner width 1:1 so 12 px SVG text renders at
+  // exactly 12 px on screen (no viewBox bloat on wide monitors), and every label checks
+  // curve, dot, now-line and sibling-box clearance before placing.
+  function textW(s, fs) { return Math.ceil(String(s).length * (fs || 12) * 0.68 + 8); }
+  function chartWidthFor(kind) {
+    if (kind === "sheet") {
+      var tc = document.getElementById("tideChart");
+      var liveS = tc && tc.clientWidth > 140 ? tc.clientWidth : (sheet && sheet.clientWidth > 140 ? sheet.clientWidth - 32 : drawerPx() - 36);
+      return Math.floor(Math.max(240, Math.min(720, liveS - 10)));
+    }
+    var cb = card && !card.hidden ? card.querySelector(".body") : null;
+    var liveC = cb && cb.clientWidth > 140 ? cb.clientWidth : (phone()
+      ? Math.min(560, window.innerWidth) - 32
+      : ((card && !card.hidden && card.clientWidth > 140 ? card.clientWidth : activeCardW()) - 32));
+    return Math.floor(Math.max(240, Math.min(720, liveC - 10)));
+  }
   function placer(W, X0) {
     var boxes = [];
     X0 = X0 || 0;
     function free(b) { for (var i = 0; i < boxes.length; i++) { var o = boxes[i]; if (b.l < o.r && b.r > o.l && b.t < o.b && b.b > o.t) return false; } return true; }
     var put = function (x, y, s, anc, fs) {
-      var w = textW(s, fs), h = (fs || 12) + 2, a = anc === "end" ? x - w : anc === "start" ? x : x - w / 2;
+      var w = textW(s, fs), h = (fs || 12) + 4, a = anc === "end" ? x - w : anc === "start" ? x : x - w / 2;
       if (a < X0) { a = X0; anc = "start"; x = X0; } else if (a + w > W) { a = W - w; anc = "end"; x = W; }
-      var b = { l: a, r: a + w, t: y - h + 2, b: y + 2 };
+      var b = { l: a, r: a + w, t: y - h + 3, b: y + 3 };
       if (!free(b)) return null;
       boxes.push(b);
       return { x: x, anc: anc };
@@ -262,8 +274,9 @@
   }
   // The first high/low whose ±1 h slack window has not closed yet.
   function nextTurn(tide, now) { return turns(tide, now - HOUR, Infinity)[0] || null; }
-  function tideHeroChart(tide, now, name) {
-    var W = 340, H = 296, L = 52, R = 12, T = 26, B = 64;
+  function tideHeroChart(tide, now, name, targetW) {
+    var W = Math.round(Math.max(240, Math.min(720, targetW || chartWidthFor("card"))));
+    var H = 296, L = 52, R = 12, T = 26, B = 64;
     var t0 = now - 2 * HOUR, t1 = now + 22 * HOUR, series = tide.series_ft || [], approx = !covers(series, t0, t1);
     if (approx) series = tideFromEvents(tide.events, t0, t1);
     var pts = window24(series, t0, t1).filter(function (p) { return p[0] > t0 && p[0] < t1; });
@@ -274,20 +287,24 @@
     var pb = H - B, vs = pts.map(function (p) { return p[1]; });
     var lo = Math.min(0, Math.min.apply(null, vs)), hi = Math.max.apply(null, vs);
     if (hi - lo < 4) hi = lo + 4;
-    var tT = T + 38, tB = pb - 38;
+    var tT = T + 38, tB = pb - 40;
     var x = function (t) { return L + (t - t0) / (t1 - t0) * (W - L - R); };
     var y = function (v) { return tB - (v - lo) / (hi - lo) * (tB - tT); };
     var xy = pts.map(function (p) { return [x(p[0]), y(p[1])]; });
     var line = xy.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("");
+    // Does the curve pass through a padded text box? (labels never sit on the curve)
     function onCurve(l, r, tp, bt) {
       for (var i = 1; i < xy.length; i++) {
         var a = xy[i - 1], b = xy[i];
-        if (b[0] < l || a[0] > r) continue;
-        for (var k = 0; k <= 4; k++) { var px = a[0] + (b[0] - a[0]) * k / 4, py = a[1] + (b[1] - a[1]) * k / 4; if (px >= l && px <= r && py >= tp - 2 && py <= bt + 2) return true; }
+        if (b[0] < l - 3 || a[0] > r + 3) continue;
+        for (var k = 0; k <= 6; k++) {
+          var px = a[0] + (b[0] - a[0]) * k / 6, py = a[1] + (b[1] - a[1]) * k / 6;
+          if (px >= l - 3 && px <= r + 3 && py >= tp - 3 && py <= bt + 3) return true;
+        }
       }
       return false;
     }
-    var put = placer(W - 6, L), txt = "", grid = "", leaders = "", dots = "", bands = "", rowTop = 18, rowTick = H - 10;
+    var put = placer(W - R, L + 2), txt = "", grid = "", leaders = "", dots = "", bands = "", rowTop = 18, rowTick = H - 10;
     var nx = x(now), nv = valueAt(series, now), nowWord = window.SalishTime && !window.SalishTime.live() ? "VIEWING" : "NOW";
     var p0 = put(nx, rowTop, nowWord, "middle");
     if (p0) txt += '<text x="' + p0.x.toFixed(1) + '" y="' + rowTop + '" class="chalk-cyan-tx nowlab" style="text-anchor:' + p0.anc + '">' + nowWord + "</text>";
@@ -307,34 +324,49 @@
       var te = Date.parse(e.time_utc), a = Math.max(x(te - HOUR), L), b = Math.min(x(te + HOUR), W - R);
       if (b > a) bands += '<rect x="' + a.toFixed(1) + '" y="' + T + '" width="' + (b - a).toFixed(1) + '" height="' + (pb - T) + '" rx="4" class="slackwin' + (nt && nt.time_utc === e.time_utc ? " next chalk-cyan" : "") + '"/>';
     });
-    // Dots + dashed 4-3 chalk leaders + 2-line tabular tags ("HH 12.3 ft" / "5:13 AM")
-    tv.filter(function (e) { var t = Date.parse(e.time_utc); return t >= t0 + 10 * 60000 && t <= t1 - 10 * 60000; }).forEach(function (e) {
+    // Reserve turn dots + now dot + MLLW label before placing turn labels so text never covers dots.
+    if (lo <= 0 && hi >= 0) put.box(W - R - 48, W - R, y(0) - 18, y(0) + 2);
+    var visTurns = tv.filter(function (e) { var t = Date.parse(e.time_utc); return t >= t0 + 10 * 60000 && t <= t1 - 10 * 60000; });
+    if (nv != null) put.box(nx - 8, nx + 8, y(nv) - 8, y(nv) + 8);
+    visTurns.forEach(function (e) {
+      var cx = x(Date.parse(e.time_utc)), cy = y(e.height_ft_mllw);
+      put.box(cx - 7, cx + 7, cy - 7, cy + 7);
+      dots += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3.5" class="turndot"/>';
+    });
+    // Dots + dashed 4-3 chalk leaders + 2-line tabular tags ("HH 12.3 ft" / "5:13 AM"), strictly clear of curve & siblings.
+    visTurns.forEach(function (e) {
       var cx = x(Date.parse(e.time_utc)), cy = y(e.height_ft_mllw), up = e.type === "high";
       var l1 = tideTag(tide.events, e) + " " + e.height_ft_mllw.toFixed(1) + " ft", l2 = short(e.time_utc), w = Math.max(textW(l1), textW(l2));
-      dots += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3.5" class="turndot"/>';
-      var y1 = up ? Math.max(T + 14, cy - 26) : Math.min(pb - 18, cy + 20);
-      var y2 = y1 + 14;
-      var tries = [cx - w / 2, cx + 8, cx - 8 - w, nx + 6, nx - 6 - w];
-      for (var k = 0; k < tries.length; k++) {
-        var l = Math.min(Math.max(tries[k], L), W - R - w), r = l + w, tp = y1 - 12, bt = y2 + 2;
-        if (nx > l - 4 && nx < r + 4) continue;
-        if (onCurve(l, r, tp, bt) || !put.box(l, r, tp, bt)) continue;
-        var lx = l + w / 2, ly = up ? y2 + 3 : y1 - 12;
-        leaders += '<line x1="' + cx.toFixed(1) + '" y1="' + (cy + (up ? -4 : 4)).toFixed(1) + '" x2="' + lx.toFixed(1) + '" y2="' + ly.toFixed(1) + '" class="chalk-leader"/>';
-        txt += '<text x="' + lx.toFixed(1) + '" y="' + y1.toFixed(1) + '" class="chalk-label turnlab">' + esc(l1) + "</text>" +
-          '<text x="' + lx.toFixed(1) + '" y="' + y2.toFixed(1) + '" class="chalk-unit turntime">' + esc(l2) + "</text>";
-        break;
+      var aboveY1 = Math.max(T + 14, cy - 26), belowY1 = Math.min(pb - 21, cy + 20);
+      var ySlots = up ? [aboveY1, belowY1] : [belowY1, aboveY1];
+      var xTries = [cx - w / 2, cx + 10, cx - 10 - w, nx + 8, nx - 8 - w];
+      var placed = false;
+      for (var yi = 0; yi < ySlots.length && !placed; yi++) {
+        var y1 = ySlots[yi], y2 = y1 + 15;
+        if (y1 - 12 < T + 1 || y2 + 3 > pb - 2) continue;
+        for (var k = 0; k < xTries.length; k++) {
+          var l = Math.min(Math.max(xTries[k], L + 4), W - R - w), r = l + w, tp = y1 - 12, bt = y2 + 3;
+          if (nx > l - 4 && nx < r + 4) continue;
+          if (onCurve(l, r, tp, bt) || !put.box(l - 3, r + 3, tp - 2, bt + 2)) continue;
+          var lx = l + w / 2, ly = y1 < cy ? y2 + 3 : y1 - 12;
+          leaders += '<line x1="' + cx.toFixed(1) + '" y1="' + (cy + (y1 < cy ? -4 : 4)).toFixed(1) + '" x2="' + lx.toFixed(1) + '" y2="' + ly.toFixed(1) + '" class="chalk-leader"/>';
+          txt += '<text x="' + lx.toFixed(1) + '" y="' + y1.toFixed(1) + '" class="chalk-label turnlab">' + esc(l1) + "</text>" +
+            '<text x="' + lx.toFixed(1) + '" y="' + y2.toFixed(1) + '" class="chalk-unit turntime">' + esc(l2) + "</text>";
+          placed = true;
+          break;
+        }
       }
     });
-    // Swing in ft between consecutive turns (chalk + single cyan signal only)
-    var all = exchanges(tide.events), rowSw = [pb + 18, pb + 34];
+    // Swing in ft between consecutive turns: dedicated band below pb, exact same 12 px tabular font, never overlapping.
+    var all = exchanges(tide.events), rowSw = [pb + 18, pb + 36];
     for (var i = 1; i < tv.length; i++) {
       var a = tv[i - 1], b = tv[i], ta = Date.parse(a.time_utc), tb = Date.parse(b.time_utc), tm = (ta + tb) / 2;
       if (tm < t0 + 30 * 60000 || tm > t1 - 30 * 60000) continue;
       var ft = Math.abs(b.height_ft_mllw - a.height_ft_mllw), rise = b.height_ft_mllw > a.height_ft_mllw;
-      var kind = swingKind({ ft: ft }, all, now), sw = (rise ? "↑ " : "↓ ") + ft.toFixed(1) + " ft", mx = Math.min(Math.max(x(tm), L + textW(sw) / 2), W - R - textW(sw) / 2);
+      var kind = swingKind({ ft: ft }, all, now), sw = (rise ? "↑ " : "↓ ") + ft.toFixed(1) + " ft";
+      var swW = textW(sw), mx = Math.min(Math.max(x(tm), L + swW / 2 + 2), W - R - swW / 2 - 2);
       for (var q = 0; q < rowSw.length; q++) {
-        var ps = put(mx, rowSw[q], sw + " ", "middle");
+        var ps = put(mx, rowSw[q], sw + "  ", "middle");
         if (!ps) continue;
         txt += '<text x="' + ps.x.toFixed(1) + '" y="' + rowSw[q] + '" class="chalk-unit swlab' + (kind ? " " + kind : "") + '" style="text-anchor:' + ps.anc + '">' + esc(sw) + "</text>";
         break;
@@ -361,8 +393,9 @@
   // ---- station card chart: separate FLOOD / EBB current velocity curve (kt) ----
   // DESIGN.md §25.2 & §25.7: drawer shows tide height (1.75 px chalk curve); station card shows
   // current velocity (1.5 px cyan curve over a dashed 0.0 kt slack baseline). Never the same chart twice.
-  function currentHeroChart(st, now) {
-    var W = 340, H = 296, L = 54, R = 12, T = 26, B = 34;
+  function currentHeroChart(st, now, targetW) {
+    var W = Math.round(Math.max(240, Math.min(720, targetW || chartWidthFor("card"))));
+    var H = 296, L = 54, R = 12, T = 26, B = 34;
     var t0 = now - 2 * HOUR, t1 = now + 22 * HOUR, series = st.series_kt || [], approx = !covers(series, t0, t1);
     if (approx) series = currentFromEvents(st.events, t0, t1);
     var pts = window24(series, t0, t1).filter(function (p) { return p[0] > t0 && p[0] < t1; });
@@ -421,12 +454,12 @@
       var cx = x(Date.parse(e.time_utc)), cy = y(val);
       dots += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3" class="peakdot"/>';
       var l1 = (isF ? "+" : "−") + e.speed_kt.toFixed(1) + " kt", l2 = short(e.time_utc), w = Math.max(textW(l1), textW(l2));
-      var y1 = isF ? Math.max(T + 14, cy - 26) : Math.min(pb - 18, cy + 18), y2 = y1 + 14;
+      var y1 = isF ? Math.max(T + 14, cy - 26) : Math.min(pb - 21, cy + 18), y2 = y1 + 15;
       var tries = [cx - w / 2, cx + 8, cx - 8 - w];
       for (var k = 0; k < tries.length; k++) {
-        var l = Math.min(Math.max(tries[k], L), W - R - w), r = l + w, tp = y1 - 12, bt = y2 + 2;
+        var l = Math.min(Math.max(tries[k], L), W - R - w), r = l + w, tp = y1 - 12, bt = y2 + 3;
         if (nx > l - 4 && nx < r + 4) continue;
-        if (onCurve(l, r, tp, bt) || !put.box(l, r, tp, bt)) continue;
+        if (onCurve(l, r, tp, bt) || !put.box(l - 2, r + 2, tp - 2, bt + 2)) continue;
         var lx = l + w / 2, ly = isF ? y2 + 3 : y1 - 12;
         leaders += '<line x1="' + cx.toFixed(1) + '" y1="' + (cy + (isF ? -4 : 4)).toFixed(1) + '" x2="' + lx.toFixed(1) + '" y2="' + ly.toFixed(1) + '" class="chalk-leader"/>';
         txt += '<text x="' + lx.toFixed(1) + '" y="' + y1.toFixed(1) + '" class="chalk-label turnlab">' + esc(l1) + "</text>" +
@@ -442,7 +475,7 @@
       for (var yi = 0; yi < yTries.length; yi++) {
         var yy = yTries[yi], l = Math.min(Math.max(cx - w / 2, L), W - R - w), r = l + w, tp = yy - 12, bt = yy + 2;
         if (nx > l - 4 && nx < r + 4) continue;
-        if (onCurve(l, r, tp, bt) || !put.box(l, r, tp, bt)) continue;
+        if (onCurve(l, r, tp, bt) || !put.box(l - 2, r + 2, tp - 2, bt + 2)) continue;
         var lx = l + w / 2, ly = yy < mid ? yy + 3 : yy - 12;
         leaders += '<line x1="' + cx.toFixed(1) + '" y1="' + (cy + (yy < mid ? -4 : 4)).toFixed(1) + '" x2="' + lx.toFixed(1) + '" y2="' + ly.toFixed(1) + '" class="chalk-leader"/>';
         txt += '<text x="' + lx.toFixed(1) + '" y="' + yy.toFixed(1) + '" class="chalk-cyan-tx slacklab">' + esc(sLbl) + "</text>";
@@ -493,7 +526,7 @@
       ". NOAA CO-OPS predictions.</p>";
   }
 
-  function tideChart(t, now) { return tideHeroChart(t, now, t.name || "Seattle"); }
+  function tideChart(t, now) { return tideHeroChart(t, now, t.name || "Seattle", chartWidthFor("sheet")); }
 
   // ---- tide swing size (Seattle prediction): range of each high↔low exchange ----
   // Small = bottom third of the next 7 days' exchanges, or under 4 ft; big = over 10 ft.
@@ -696,6 +729,7 @@
     "st-road-name-access", "st-road-name-major", "st-shield-other", "st-shield-us", "st-shield-interstate"
   ];
   var roadsAdded = false, spriteLoaded = false;
+  window.SalishRoadsOn = roadsOn;
   function ensureRoadLayers() {
     if (roadsAdded || !map.getSource("openmaptiles")) return;
     roadsAdded = true;
@@ -707,7 +741,7 @@
     var roadBefore = map.getLayer("water_name") ? "water_name" : (map.getLayer("label_village") ? "label_village" : (map.getLayer("label_town") ? "label_town" : undefined));
     var labelBefore = roadBefore;
     var add = function (spec, before) { if (!map.getLayer(spec.id)) map.addLayer(spec, before); };
-    // 1. Faint local/service spurs (parking lots, boat-ramp spurs at z13+)
+    // DESIGN.md §25.1: roads stay ON by default, draw above satellite, 1 px <= z9, 1.5 px z10-12, 60% dark / 100% satellite.
     add({ id: "st-road-service", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 13,
       filter: ["all", LINE_GEOM, ["match", ["get", "class"], ["service", "track"], true, false]],
       layout: { "line-cap": "round", "line-join": "round" },
@@ -765,7 +799,7 @@
         ["match", ["get", "network"], ["us-interstate", "us-highway", "us-state"], false, true]],
       layout: { "icon-image": ["concat", "road_", clamp6], "icon-rotation-alignment": "viewport", "icon-size": 1.05,
         "symbol-placement": "line", "symbol-spacing": 280, "text-field": ["to-string", ["get", "ref"]],
-        "text-font": ["Noto Sans Bold"], "text-rotation-alignment": "viewport", "text-size": 10 },
+        "text-font": ["Noto Sans Bold"], "text-rotation-alignment": "viewport", "text-size": 12 },
       paint: { "text-color": "#16202A" } }, labelBefore);
     add({ id: "st-shield-us", type: "symbol", source: "openmaptiles", "source-layer": "transportation_name", minzoom: 8,
       filter: ["all", LINE_GEOM, ["has", "ref"], ["<=", ["get", "ref_length"], 6],
@@ -773,8 +807,7 @@
       layout: { "icon-image": ["case", ["==", ["get", "network"], "us-highway"], ["concat", "us-highway_", clamp3], ["concat", "us-state_", clamp6]],
         "icon-rotation-alignment": "viewport", "icon-size": ["interpolate", ["linear"], ["zoom"], 8, 0.95, 12, 1.15],
         "symbol-placement": "line", "symbol-spacing": 240, "text-field": ["to-string", ["get", "ref"]],
-        "text-font": ["Noto Sans Bold"], "text-rotation-alignment": "viewport",
-        "text-size": ["interpolate", ["linear"], ["zoom"], 8, 9.5, 12, 10.5] },
+        "text-font": ["Noto Sans Bold"], "text-rotation-alignment": "viewport", "text-size": 12 },
       paint: { "text-color": "#16202A" } }, labelBefore);
     add({ id: "st-shield-interstate", type: "symbol", source: "openmaptiles", "source-layer": "transportation_name", minzoom: 7,
       filter: ["all", LINE_GEOM, ["has", "ref"], ["<=", ["get", "ref_length"], 6], ["==", ["get", "network"], "us-interstate"]],
@@ -782,12 +815,12 @@
         "icon-size": ["interpolate", ["linear"], ["zoom"], 7, 1.0, 12, 1.2],
         "symbol-placement": "line", "symbol-spacing": 240, "text-field": ["to-string", ["get", "ref"]],
         "text-font": ["Noto Sans Bold"], "text-rotation-alignment": "viewport",
-        "text-size": ["interpolate", ["linear"], ["zoom"], 7, 10, 12, 11], "text-offset": [0, 0.12] },
+        "text-size": 12, "text-offset": [0, 0.12] },
       paint: { "text-color": "#16202A" } }, labelBefore);
   }
-
   function setRoadsVisible(on, persist) {
     roadsOn = !!on;
+    window.SalishRoadsOn = roadsOn;
     if (persist) {
       try { localStorage.setItem(ROADS_KEY, roadsOn ? "1" : "0"); } catch (e) { /* private mode */ }
     }
@@ -1045,9 +1078,9 @@
       var lid = "st-land-" + m;
       if (map.getLayer(lid)) map.setLayoutProperty(lid, "visibility", (needMask && theme === m) ? "visible" : "none");
     });
-    // Preserve exact main Satellite-mode stacking (roads/labels over satellite belong to #33):
-    // in Map mode, chart + depth bands + land mask sit below landuse/buildings/roads/labels;
-    // in Satellite mode, chart + depth bands move right above `sat` as on main.
+    // Preserve Satellite-mode stacking: in Map mode, chart + depth bands + land mask sit
+    // below landuse/buildings/roads/labels; in Satellite mode, chart + depth bands sit
+    // right above `sat` and strictly below roads/labels.
     var anchor = landMaskAnchor();
     if (satOn) {
       var satBefore = map.getLayer("boundary_3") ? "boundary_3"
@@ -1121,11 +1154,136 @@
     syncWaterMask();
   });
 
-  // ---- layers panel ----
+  // ---- layers panel (DESIGN.md §25.2: desktop open by default with all groups expanded; phone closed; remembered state; Clear all) ----
   var btn = document.getElementById("layersBtn"), panel = document.getElementById("layers");
-  btn.addEventListener("click", function () {
-    var open = panel.hidden; panel.hidden = !open; btn.setAttribute("aria-expanded", String(open));
+  var layersClose = document.getElementById("layersClose"), layersClear = document.getElementById("layersClear"), lyWxBtn = document.getElementById("lyWxBtn");
+  var layersCountEl = document.getElementById("layersCount");
+  var LAYERS_OPEN_KEY = "st_layers_v2", LAYERS_STATE_KEY = "st-layers-v1";
+  var DEFAULT_ON = { depth: 1, currents: 1, roads: 1, wpLayer: 1, spNow: 1 };
+  var layersReturnAfterCard = false, restoringLayers = false;
+  function lsGetSafe(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSetSafe(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
+  function layerKeyOf(el) { return el.id || el.getAttribute("data-layer") || el.getAttribute("data-place") || ""; }
+  function saveLayerToggles() {
+    if (restoringLayers || !panel) return;
+    var state = {};
+    panel.querySelectorAll('input[type="checkbox"]').forEach(function (c) {
+      var k = layerKeyOf(c);
+      if (k) state[k] = !!c.checked;
+    });
+    var sat = panel.querySelector('input[name="base"][value="sat"]');
+    state._base = sat && sat.checked ? "sat" : "map";
+    lsSetSafe(LAYERS_STATE_KEY, JSON.stringify(state));
+  }
+  function restoreLayerToggles() {
+    if (!panel) return;
+    var raw = lsGetSafe(LAYERS_STATE_KEY);
+    if (!raw) return;
+    var state;
+    try { state = JSON.parse(raw); } catch (e) { return; }
+    if (!state || typeof state !== "object") return;
+    restoringLayers = true;
+    try {
+      if (state._base === "sat" || state._base === "map") {
+        var r = panel.querySelector('input[name="base"][value="' + state._base + '"]');
+        if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); }
+      }
+      panel.querySelectorAll('input[type="checkbox"]').forEach(function (c) {
+        var k = layerKeyOf(c);
+        if (k && Object.prototype.hasOwnProperty.call(state, k) && c.checked !== !!state[k]) {
+          c.checked = !!state[k];
+          c.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      });
+    } finally {
+      restoringLayers = false;
+    }
+    updateLayersBadge();
+  }
+  function syncBelowWx() {
+    var ws = document.getElementById("wxStrip");
+    if (ws && !ws.hidden) {
+      if (!ws._stWatched) {
+        ws._stWatched = true;
+        if (window.ResizeObserver) new ResizeObserver(syncBelowWx).observe(ws);
+        if (window.MutationObserver) new MutationObserver(syncBelowWx).observe(ws, { attributes: true, childList: true, subtree: true });
+      }
+      var bot = ws.getBoundingClientRect().bottom;
+      if (bot > 48) {
+        document.documentElement.style.setProperty("--below-wx", Math.round(bot + 8) + "px");
+        return;
+      }
+    }
+    document.documentElement.style.removeProperty("--below-wx");
+  }
+  window.addEventListener("load", syncBelowWx);
+  window.addEventListener("resize", syncBelowWx);
+  window.addEventListener("salish:ready", syncBelowWx);
+  setTimeout(syncBelowWx, 400);
+  function setLayersOpen(open, persist) {
+    if (!panel || !btn) return;
+    open = !!open;
+    if (open) {
+      var ws = document.getElementById("wxStrip"), wp = document.getElementById("wxPanel");
+      if (ws && wp && !wp.hidden) ws.click();
+      // One panel per side: opening Layers replaces an open Recon card (and on phone collapses Fish sheet).
+      if (card && !card.hidden) { layersReturnAfterCard = false; closeCard(); }
+      if (phone() && sheet) setSheet(false);
+      // Desktop 60% map rule: if opening right panel with left drawer open leaves < 60% map, collapse left drawer.
+      if (!phone() && deskHotOpen && bothPanelsUnder60(defaultCardW())) setDeskHot(false);
+      syncBelowWx();
+    }
+    panel.hidden = !open;
+    document.body.classList.toggle("layers-open", open);
+    btn.setAttribute("aria-expanded", String(open));
+    if (persist !== false && !phone()) lsSetSafe(LAYERS_OPEN_KEY, open ? "1" : "0");
+    if (open && persist !== false) {
+      var first = panel.querySelector("button, input");
+      if (first && first.focus) first.focus({ preventScroll: true });
+    }
+  }
+  function updateLayersBadge() {
+    if (!panel || !layersCountEl) return;
+    var n = 0;
+    panel.querySelectorAll('input[type="checkbox"]').forEach(function (c) {
+      var key = layerKeyOf(c);
+      if (c.checked && !DEFAULT_ON[key]) n++;
+    });
+    var sat = panel.querySelector('input[name="base"][value="sat"]');
+    if (sat && sat.checked) n++;
+    layersCountEl.hidden = !n;
+    layersCountEl.textContent = n ? String(n) : "";
+    btn.setAttribute("aria-label", n ? "Map layers, " + n + " optional active" : "Map layers");
+  }
+  btn.addEventListener("click", function () { setLayersOpen(panel.hidden, true); });
+  if (layersClose) layersClose.addEventListener("click", function () { setLayersOpen(false, true); btn.focus({ preventScroll: true }); });
+  if (layersClear) layersClear.addEventListener("click", function () {
+    panel.querySelectorAll('input[type="checkbox"]').forEach(function (c) {
+      var k = layerKeyOf(c);
+      var want = !!DEFAULT_ON[k];
+      if (c.checked !== want) { c.checked = want; c.dispatchEvent(new Event("change", { bubbles: true })); }
+    });
+    var mapRadio = panel.querySelector('input[name="base"][value="map"]');
+    if (mapRadio && !mapRadio.checked) { mapRadio.checked = true; mapRadio.dispatchEvent(new Event("change", { bubbles: true })); }
+    saveLayerToggles();
+    updateLayersBadge();
   });
+  if (lyWxBtn) lyWxBtn.addEventListener("click", function () {
+    setLayersOpen(false, false);
+    var ws = document.getElementById("wxStrip");
+    if (ws) ws.click();
+  });
+  panel.addEventListener("change", function () { saveLayerToggles(); updateLayersBadge(); });
+  window.addEventListener("load", function () {
+    restoreLayerToggles();
+    updateLayersBadge();
+    // DESIGN.md §25.2 & Joe 12:59 PM: desktop starts with Layers OPEN (unless user closed it in st_layers_v2); phone starts closed.
+    if (!phone()) {
+      var pref = lsGetSafe(LAYERS_OPEN_KEY);
+      if (pref !== "0" && (!card || card.hidden)) setLayersOpen(true, false);
+    }
+  });
+  setTimeout(updateLayersBadge, 400);
   document.querySelectorAll('input[name="base"]').forEach(function (r) {
     r.addEventListener("change", function () {
       satOn = r.value === "sat" && r.checked;
@@ -1151,6 +1309,15 @@
       setGroup(id, c.checked);
     });
   });
+  window.SalishLayers = {
+    mount: function (groupId, el) {
+      var target = panel && panel.querySelector('[data-group="' + groupId + '"] .ly-list');
+      if (target && el) { target.appendChild(el); restoreLayerToggles(); updateLayersBadge(); return true; }
+      return false;
+    },
+    setOpen: setLayersOpen,
+    isOpen: function () { return !!(panel && !panel.hidden); }
+  };
 
   // ---- spot card ----
   var card = document.getElementById("card"), sheet = document.getElementById("sheet");
@@ -1161,11 +1328,31 @@
   var grip = document.getElementById("sheetGrip"), sheetDrag = null, sheetMoved = false;
   var hotToggle = document.getElementById("hotToggle"), deskHotOpen = false;
   function phone() { return window.innerWidth < 900; }
-  function peekPx() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--peek")) || 240; }
+  function drawerPx() {
+    var saved = readPanelWidths().sheet;
+    if (typeof saved === "number" && isFinite(saved)) return Math.round(Math.max(PANEL_MIN_W, Math.min(panelMaxW(), saved)));
+    return Math.round(Math.max(320, Math.min(440, window.innerWidth * 0.22)));
+  }
+  function rightPanelPx(overrideW) {
+    if (overrideW) return overrideW;
+    if (card && !card.hidden) return card.offsetWidth || activeCardW();
+    if (panel && !panel.hidden) return panel.offsetWidth || activeLayersW();
+    return defaultCardW();
+  }
+  function bothPanelsUnder60(overrideRightW) {
+    return !phone() && (window.innerWidth - drawerPx() - rightPanelPx(overrideRightW)) / window.innerWidth < 0.60;
+  }
+  function peekPx() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--peek")) || 88; }
   function setDeskHot(open) {
     deskHotOpen = !!open;
     if (!sheet) return;
     var desk = !phone();
+    // Desktop 60% map rule: if left drawer + right panel leave < 60% map, collapse the right panel to its rail.
+    if (desk && deskHotOpen && ((card && !card.hidden) || (panel && !panel.hidden)) && bothPanelsUnder60()) {
+      layersReturnAfterCard = false;
+      if (card && !card.hidden) closeCard();
+      if (panel && !panel.hidden) setLayersOpen(false, false);
+    }
     sheet.classList.toggle("desk-collapsed", desk && !deskHotOpen);
     sheet.classList.toggle("desk-open", desk && deskHotOpen);
     document.body.classList.toggle("hot-open", desk && deskHotOpen);
@@ -1176,15 +1363,23 @@
       var lab = hotToggle.querySelector("span");
       if (lab) lab.textContent = deskHotOpen ? "Hide What's hot" : "What's hot today";
     }
-    if (desk && deskHotOpen) sheet.scrollTop = 0;
+    if (desk && deskHotOpen) {
+      sheet.scrollTop = 0;
+      requestAnimationFrame(redrawTideCharts);
+    }
   }
   function setSheet(open) {
     if (!sheet) return;
     if (!phone()) { setDeskHot(open); return; }
-    sheet.classList.toggle("open", !!open);
+    open = !!open;
+    if (open) {
+      if (panel && !panel.hidden) setLayersOpen(false, false);
+      if (card && !card.hidden) closeCard();
+    }
+    sheet.classList.toggle("open", open);
     sheet.style.transform = "";
     if (!open) sheet.scrollTop = 0;
-    if (grip) { grip.setAttribute("aria-expanded", String(!!open)); grip.setAttribute("aria-label", open ? "Show less" : "Show more"); }
+    if (grip) { grip.setAttribute("aria-expanded", String(open)); grip.setAttribute("aria-label", open ? "Show less" : "Show more"); }
   }
   // Peek = the slim grip + ONE row (the activity pills in .sheet-head): the map keeps
   // well over 70% of a phone screen. Day strip, hour slider and cards are one swipe up.
@@ -1242,7 +1437,7 @@
   window.SalishSheet = { open: function () { setSheet(true); }, close: function () { setSheet(false); }, isOpen: function () { return !!(sheet && (phone() ? sheet.classList.contains("open") : deskHotOpen)); }, measure: measurePeek };
 
   // ---- desktop resizable side panels (Issue #64: runs, Fish drawer, Recon card, Layers) ----
-  // Coordinates CSS width variables with PR #33 (--drawer-w, --layers-w, --card-w, --runs-w)
+  // Coordinates CSS width variables (--drawer-w, --layers-w, --card-w, --runs-w)
   // so dragging overrides the clamp() default and double-click resets back to clamp().
   var PANEL_W_KEY = "st_panel_w_v1";
   var PANEL_MIN_W = 320;
@@ -1253,12 +1448,29 @@
     runs: { cssVar: "--runs-w", edge: "left" }
   };
   var panelHandles = {};
+  var cardMaxed = false, cardRestoreW = null, cardSnap = "half", cardLngLat = null, cardDrag = null, cardSnapMoved = false;
+  var ICON_MAX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6"/></svg>';
+  var ICON_RESTORE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 10V5m0 5h5M10 14v5m0-5H5M20 4l-6 6M4 20l6-6"/></svg>';
+
+  function defaultCardW() {
+    return Math.round(Math.max(360, Math.min(480, window.innerWidth * 0.24)));
+  }
   function panelMaxW() { return Math.max(PANEL_MIN_W, Math.floor(window.innerWidth * 0.5) - 16); }
   function readPanelWidths() {
     try {
       var o = JSON.parse(localStorage.getItem(PANEL_W_KEY) || "{}");
       return o && typeof o === "object" ? o : {};
     } catch (e) { return {}; }
+  }
+  function activeCardW() {
+    var saved = readPanelWidths().card;
+    if (typeof saved === "number" && isFinite(saved)) return Math.round(Math.max(PANEL_MIN_W, Math.min(panelMaxW(), saved)));
+    return defaultCardW();
+  }
+  function activeLayersW() {
+    var saved = readPanelWidths().layers;
+    if (typeof saved === "number" && isFinite(saved)) return Math.round(Math.max(PANEL_MIN_W, Math.min(panelMaxW(), saved)));
+    return defaultCardW();
   }
   function savePanelWidth(key, px) {
     try {
@@ -1268,17 +1480,32 @@
       localStorage.setItem(PANEL_W_KEY, JSON.stringify(o));
     } catch (e) { /* private mode */ }
   }
+  function syncCardMaxBtn(explicitW) {
+    if (!card) return;
+    var w = explicitW != null ? explicitW : Math.round(card.getBoundingClientRect().width || activeCardW());
+    cardMaxed = !phone() && w >= panelMaxW() - 4;
+    card.classList.toggle("card-maxed", cardMaxed);
+    var mb = card.querySelector(".card-max");
+    if (mb) {
+      mb.setAttribute("aria-pressed", String(cardMaxed));
+      mb.setAttribute("aria-label", cardMaxed ? "Restore card width" : "Expand card width");
+      mb.setAttribute("title", cardMaxed ? "Restore width" : "Expand width");
+      mb.innerHTML = cardMaxed ? ICON_RESTORE : ICON_MAX;
+    }
+  }
   function applyPanelWidth(key, px) {
     var spec = PANEL_SPEC[key];
     if (!spec) return null;
     if (px == null || !isFinite(px)) {
       document.documentElement.style.removeProperty(spec.cssVar);
       updatePanelAria(key);
+      if (key === "card") syncCardMaxBtn(defaultCardW());
       return null;
     }
     var clamped = Math.round(Math.max(PANEL_MIN_W, Math.min(panelMaxW(), px)));
     document.documentElement.style.setProperty(spec.cssVar, clamped + "px");
     updatePanelAria(key, clamped);
+    if (key === "card") syncCardMaxBtn(clamped);
     return clamped;
   }
   function updatePanelAria(key, explicitW) {
@@ -1290,15 +1517,19 @@
     rec.grip.setAttribute("aria-valuemax", String(max));
     rec.grip.setAttribute("aria-valuenow", String(Math.max(PANEL_MIN_W, Math.min(max, w))));
   }
-  function notifyPanelResize(key, w) {
+  function notifyPanelResize(key, w, reframe) {
     try { window.dispatchEvent(new CustomEvent("salish:panel-resize", { detail: { panel: key, width: w } })); } catch (e) { /* old browser */ }
     if (key === "card") {
-      try { window.dispatchEvent(new CustomEvent("salish:card-resize", { detail: { width: w, phone: phone() } })); } catch (e) { /* old browser */ }
+      try { window.dispatchEvent(new CustomEvent("salish:card-resize", { detail: { width: w || activeCardW(), snap: cardSnap, phone: phone() } })); } catch (e) { /* old browser */ }
+      if (reframe && cardLngLat && !card.hidden && !card.querySelector(".hs-live")) {
+        map.easeTo({ center: cardLngLat, padding: cardMapPadding(), duration: 350 });
+      }
     }
+    if (key === "card" || key === "sheet") redrawTideCharts();
   }
   function syncGripPosition(el, grip) {
     if (!el || !grip || !grip.isConnected) return;
-    if (el.id === "runs") { grip.style.top = "0px"; grip.style.height = "100%"; return; }
+    if (el.id === "runs" || el.id === "card") { grip.style.top = "0px"; grip.style.height = "100%"; return; }
     var h = el.clientHeight || el.offsetHeight;
     grip.style.top = el.scrollTop + "px";
     grip.style.height = h > 0 ? h + "px" : "100%";
@@ -1359,7 +1590,7 @@
       var next = spec.edge === "left" ? drag.startW - dx : drag.startW + dx;
       drag.lastW = applyPanelWidth(key, next);
       syncGripPosition(el, g);
-      notifyPanelResize(key, drag.lastW);
+      notifyPanelResize(key, drag.lastW, false);
     });
     var endResize = function (e) {
       if (!drag || e.pointerId !== drag.id) return;
@@ -1369,7 +1600,7 @@
       document.body.classList.remove("st-resizing");
       try { g.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
       if (finalW != null) savePanelWidth(key, finalW);
-      notifyPanelResize(key, finalW);
+      notifyPanelResize(key, finalW, true);
     };
     g.addEventListener("pointerup", endResize);
     g.addEventListener("pointercancel", endResize);
@@ -1383,7 +1614,7 @@
       requestAnimationFrame(function () {
         syncGripPosition(el, g);
         updatePanelAria(key);
-        notifyPanelResize(key, null);
+        notifyPanelResize(key, null, true);
       });
     });
 
@@ -1400,14 +1631,14 @@
         e.preventDefault();
         savePanelWidth(key, null);
         applyPanelWidth(key, null);
-        requestAnimationFrame(function () { syncGripPosition(el, g); updatePanelAria(key); notifyPanelResize(key, null); });
+        requestAnimationFrame(function () { syncGripPosition(el, g); updatePanelAria(key); notifyPanelResize(key, null, true); });
         return;
       } else return;
       e.preventDefault();
       var applied = applyPanelWidth(key, next);
       if (applied != null) savePanelWidth(key, applied);
       syncGripPosition(el, g);
-      notifyPanelResize(key, applied);
+      notifyPanelResize(key, applied, true);
     });
     return g;
   }
@@ -1469,29 +1700,230 @@
   if (layersPanel) attachPanelResize(layersPanel, "layers");
   if (card) attachPanelResize(card, "card");
 
-  function openCard(html, lngLat) {
-    openCurrent = null;
-    if (phone()) setSheet(false); // the card covers the bottom; come back to the peek
-    card.innerHTML = html;
+  // ---- phone snap sheet (peek/half/full) + desktop expand/restore chrome for #card ----
+  function snapMetrics() {
+    var H = window.innerHeight;
+    var full = Math.max(440, H - 64);
+    var half = Math.max(260, Math.min(full - 120, Math.round(H * 0.50)));
+    // DESIGN.md §25.2: phone bottom sheet snaps to peek 88 px / half / full.
+    var peek = 88;
+    return { peek: peek, half: half, full: full };
+  }
+  function snapHeight(name) {
+    var m = snapMetrics();
+    return m[name] || m.half;
+  }
+  function applyPhoneSnap(snap) {
+    var m = snapMetrics();
+    cardSnap = (snap === "peek" || snap === "half" || snap === "full") ? snap : "half";
+    var y = Math.max(0, m.full - m[cardSnap]);
+    card.dataset.snap = cardSnap;
+    document.body.setAttribute("data-card-snap", cardSnap);
+    document.documentElement.style.setProperty("--card-full", m.full + "px");
+    document.documentElement.style.setProperty("--card-y", y + "px");
+    document.documentElement.style.setProperty("--card-vis", m[cardSnap] + "px");
+    card.style.transform = "";
+    var sb = card.querySelector(".card-snap-btn");
+    if (sb) {
+      var nextLabel = cardSnap === "half" ? "Expand to full height" : cardSnap === "full" ? "Collapse to peek" : "Expand to half height";
+      sb.setAttribute("aria-label", "Card size: " + cardSnap + ". " + nextLabel);
+    }
+    var st = card.querySelector(".card-snap-tag");
+    if (st) st.textContent = cardSnap === "full" ? "Full" : cardSnap === "peek" ? "Peek" : "Half";
+  }
+  function cardMapPadding() {
+    var W = window.innerWidth, H = window.innerHeight;
+    if (phone()) {
+      var vis = !card.hidden ? snapHeight(cardSnap) : peekPx();
+      var bot = Math.max(48, Math.min(vis + 18, H - 220));
+      return { top: 108, bottom: bot, left: 24, right: 24 };
+    }
+    var sheetOpen = !!(sheet && sheet.classList.contains("desk-open"));
+    var leftW = sheetOpen && sheet.offsetWidth ? (sheet.offsetLeft + sheet.offsetWidth + 24) : 40;
+    var rightW = !card.hidden ? ((card.offsetWidth || activeCardW()) + 28) : (panel && !panel.hidden ? ((panel.offsetWidth || activeLayersW()) + 28) : 40);
+    if (W - leftW - rightW < 220) {
+      leftW = 40;
+      rightW = Math.min(rightW, Math.max(40, W - 260));
+    }
+    return { top: 108, bottom: 48, left: leftW, right: rightW };
+  }
+  function notifyCardResize(reframe) {
+    notifyPanelResize("card", activeCardW(), reframe);
+  }
+  function mountCardChrome(html) {
+    card.innerHTML =
+      '<div class="card-dragbar">' +
+        '<button type="button" class="card-snap-btn" aria-label="Resize card height"><span class="card-grip-pill" aria-hidden="true"></span><span class="card-snap-tag" aria-hidden="true">Half</span></button>' +
+      '</div>' +
+      '<div class="card-ctrls">' +
+        '<button type="button" class="card-max" aria-label="Expand card width" aria-pressed="false" title="Expand width">' + ICON_MAX + '</button>' +
+        '<button type="button" class="x" aria-label="Close card" title="Close">×</button>' +
+      '</div>' +
+      '<div class="card-scroll">' + html + '</div>';
+    // Remove duplicate inner .x from injected card HTML (our unified 44px .card-ctrls .x handles close)
+    var innerX = card.querySelectorAll(".card-scroll .x");
+    innerX.forEach(function (el) { el.remove(); });
+    card.querySelector(".card-ctrls .x").addEventListener("click", closeCard);
+    var maxBtn = card.querySelector(".card-max");
+    maxBtn.addEventListener("click", function () {
+      if (phone()) return;
+      if (cardMaxed) {
+        var restore = cardRestoreW;
+        cardRestoreW = null;
+        if (restore != null) { applyPanelWidth("card", restore); savePanelWidth("card", restore); }
+        else { savePanelWidth("card", null); applyPanelWidth("card", null); }
+      } else {
+        var saved = readPanelWidths().card;
+        cardRestoreW = (typeof saved === "number" && isFinite(saved)) ? saved : null;
+        var mx = applyPanelWidth("card", panelMaxW());
+        if (mx != null) savePanelWidth("card", mx);
+      }
+      notifyPanelResize("card", activeCardW(), true);
+    });
+    // Phone bottom-sheet drag handle (peek / half / full)
+    var dragbar = card.querySelector(".card-dragbar"), snapBtn = card.querySelector(".card-snap-btn");
+    snapBtn.addEventListener("click", function () {
+      if (cardSnapMoved) { cardSnapMoved = false; return; }
+      var next = cardSnap === "half" ? "full" : cardSnap === "full" ? "peek" : "half";
+      applyPhoneSnap(next);
+      notifyCardResize(true);
+    });
+    snapBtn.addEventListener("keydown", function (e) {
+      if (!phone()) return;
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        applyPhoneSnap(cardSnap === "peek" ? "half" : "full");
+        notifyCardResize(true);
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        applyPhoneSnap(cardSnap === "full" ? "half" : "peek");
+        notifyCardResize(true);
+      }
+    });
+    dragbar.addEventListener("pointerdown", function (e) {
+      if (!phone() || (e.pointerType === "mouse" && e.button !== 0)) return;
+      var m = snapMetrics();
+      cardDrag = { id: e.pointerId, startY: e.clientY, startVis: m[cardSnap], full: m.full, on: false, dy: 0 };
+    });
+
     attachPanelResize(card, "card");
     watchCalendars(card);
+    if (phone()) applyPhoneSnap(cardSnap);
+    else syncCardMaxBtn(activeCardW());
+  }
+  window.addEventListener("pointermove", function (e) {
+    if (!cardDrag || e.pointerId !== cardDrag.id) return;
+    var dy = e.clientY - cardDrag.startY;
+    if (!cardDrag.on) {
+      if (Math.abs(dy) < 6) return;
+      cardDrag.on = true;
+      card.classList.add("dragging");
+    }
+    cardDrag.dy = dy;
+    var y = Math.max(0, (cardDrag.full - cardDrag.startVis) + dy);
+    card.style.transform = "translateY(" + y + "px)";
+  });
+  var endCardDragGlobal = function (e) {
+    if (!cardDrag || e.pointerId !== cardDrag.id) return;
+    var d = cardDrag;
+    cardDrag = null;
+    if (!d.on) return;
+    card.classList.remove("dragging");
+    cardSnapMoved = true;
+    setTimeout(function () { cardSnapMoved = false; }, 0);
+    var m = snapMetrics();
+    var endVis = d.startVis - d.dy;
+    if (endVis < m.peek - 75) { closeCard(); return; }
+    var target = "half";
+    if (d.dy < -48) target = d.startVis < m.half - 10 ? "half" : "full";
+    else if (d.dy > 48) target = d.startVis > m.half + 10 ? "half" : "peek";
+    else {
+      var opts = [["peek", m.peek], ["half", m.half], ["full", m.full]];
+      opts.sort(function (a, b) { return Math.abs(a[1] - endVis) - Math.abs(b[1] - endVis); });
+      target = opts[0][0];
+    }
+    applyPhoneSnap(target);
+    notifyCardResize(true);
+  };
+  window.addEventListener("pointerup", endCardDragGlobal);
+  window.addEventListener("pointercancel", endCardDragGlobal);
+  var chartRedrawTimer = null;
+  function redrawTideCharts() {
+    clearTimeout(chartRedrawTimer);
+    chartRedrawTimer = setTimeout(function () {
+      if (!predData) return;
+      if (openCurrent && !card.hidden) {
+        var st = predData.currents && predData.currents[openCurrent];
+        var cbox = card.querySelector("[data-current-chart]");
+        if (cbox && st) cbox.innerHTML = currentHeroChart(st, NOW(), chartWidthFor("card"));
+        var box = card.querySelector("[data-tide-chart]");
+        var tn = st && nearestTide(st.lat, st.lon);
+        if (box && tn) box.innerHTML = tideHeroChart(tn, NOW(), tn.name + " tide", chartWidthFor("card"));
+      }
+      if (sheet && (!phone() ? sheet.classList.contains("desk-open") : sheet.classList.contains("open"))) {
+        showTide(predData);
+      }
+    }, 60);
+  }
+  window.addEventListener("salish:card-resize", redrawTideCharts);
+  window.addEventListener("resize", function () {
+    if (!card.hidden) {
+      if (phone()) applyPhoneSnap(cardSnap);
+      else syncCardMaxBtn(activeCardW());
+    }
+    if (!phone() && deskHotOpen && ((!card.hidden) || (panel && !panel.hidden)) && bothPanelsUnder60()) {
+      setDeskHot(false);
+    }
+    redrawTideCharts();
+  });
+
+  function openCard(html, lngLat) {
+    openCurrent = null;
+    // DESIGN.md §25.2: Recon card on the right replaces Layers; closing it brings Layers back on desktop.
+    if (panel && !panel.hidden) {
+      if (!phone()) layersReturnAfterCard = true;
+      setLayersOpen(false, false);
+    }
+    // Desktop 60% map rule: if opening right card with left drawer open leaves < 60% map, collapse left drawer.
+    if (!phone() && deskHotOpen && bothPanelsUnder60(activeCardW())) {
+      setDeskHot(false);
+    }
+    syncBelowWx();
+    if (phone()) setSheet(false); // one bottom sheet at a time on phone
+    cardLngLat = lngLat ? maplibregl.LngLat.convert(lngLat) : null;
+    cardSnap = "half";
+    mountCardChrome(html);
     card.hidden = false;
+    document.body.classList.add("card-open");
     sheet.classList.add("dim");
     requestAnimationFrame(function () { requestAnimationFrame(function () { card.classList.add("open"); }); });
-    card.querySelector(".x").addEventListener("click", closeCard);
+    var sc = card.querySelector(".card-scroll");
+    if (sc) sc.scrollTop = 0;
     if (window.SalishSpecies) window.SalishSpecies.render(card); // species.js: "How to fish here" tabs
-    if (lngLat) { var ll = maplibregl.LngLat.convert(lngLat); try { window.dispatchEvent(new CustomEvent("salish:card", { detail: { lat: ll.lat, lon: ll.lng, el: card } })); } catch (e) { /* old browser */ } } // weather.js
-    if (lngLat) map.easeTo({ center: lngLat, zoom: Math.max(map.getZoom(), 10.5), offset: [0, -150], duration: 700 });
+    if (cardLngLat) { try { window.dispatchEvent(new CustomEvent("salish:card", { detail: { lat: cardLngLat.lat, lon: cardLngLat.lng, el: card } })); } catch (e) { /* old browser */ } } // weather.js
+    if (cardLngLat) map.easeTo({ center: cardLngLat, zoom: Math.max(map.getZoom(), 10.5), padding: cardMapPadding(), duration: 650 });
   }
   function closeCard() {
     openCurrent = null;
+    cardLngLat = null;
     card.classList.remove("open");
+    document.body.classList.remove("card-open", "card-resizing");
+    document.body.removeAttribute("data-card-snap");
     sheet.classList.remove("dim");
-    setTimeout(function () { card.hidden = true; }, 260);
+    setTimeout(function () { if (!card.classList.contains("open")) card.hidden = true; }, 260);
+    if (!phone() && layersReturnAfterCard) {
+      layersReturnAfterCard = false;
+      setLayersOpen(true, false);
+    }
   }
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !card.hidden) closeCard(); });
-  // Hooks for add-on scripts (places.js): the map, the shared card, and a ready event on map load.
-  window.SalishMap = map; window.SalishOpenCard = openCard; window.SalishCloseCard = closeCard;
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (!card.hidden) { closeCard(); return; }
+    if (panel && !panel.hidden) { setLayersOpen(false, true); btn.focus({ preventScroll: true }); return; }
+    if (!phone() && sheet && sheet.classList.contains("desk-open")) { setDeskHot(false); if (hotToggle) hotToggle.focus({ preventScroll: true }); }
+  });
+  // Hooks for add-on scripts (places.js, hotspots.js): the map, the shared card, padding helper, and a ready event on map load.
+  window.SalishMap = map; window.SalishOpenCard = openCard; window.SalishCloseCard = closeCard; window.SalishCardPadding = cardMapPadding;
   // Start with the compact attribution folded on phones (the "i" button opens it).
   map.on("load", function () { if (phone()) document.querySelectorAll(".maplibregl-compact-show").forEach(function (el) { el.classList.remove("maplibregl-compact-show"); el.removeAttribute("open"); }); });
   map.on("load", function () { window.SalishReady = true; window.dispatchEvent(new Event("salish:ready")); });
@@ -1537,6 +1969,11 @@
       '<div class="title"><span class="chip ' + chipClass + '">' + chipText + "</span><h3>" + esc(title) + "</h3></div></div>";
   }
 
+  function phraseHeadline(parts) {
+    return parts.filter(Boolean).map(function (p) {
+      return '<span class="big-p">' + esc(p).replace(/(\d(?:\.\d+)?)\s+(kt|ft|mph)\b/gi, "$1&nbsp;$2") + "</span>";
+    }).join('<span class="big-sep" aria-hidden="true">·</span>');
+  }
   function currentCard(id, st) {
     var now = NOW(), s = currentState(st, now);
     if (s.phase === "none") return hero(st.lat, st.lon, "slack", "NO DATA", st.spot) + '<div class="body"><div class="big">No prediction loaded for this time</div>' +
@@ -1546,12 +1983,20 @@
     var speed = s.speed != null ? s.speed : (covers(st.series_kt, now, now) ? valueAt(st.series_kt, now) : valueAt(currentFromEvents(st.events, now - HOUR, now + HOUR), now));
     var kt = speed != null && isFinite(speed) ? Math.abs(speed) : null;
     var away = window.SalishTime && !window.SalishTime.live();
-    var head, chip = s.phase, chipText = s.phase.toUpperCase();
-    if (s.phase === "slack") head = "Slack current" + (away ? "" : " now") + (kt != null ? " · " + kt.toFixed(1) + " kt" : "");
-    else if (kt != null && kt < WEAK_KT) {
+    var headParts = [], chip = s.phase, chipText = s.phase.toUpperCase();
+    if (s.phase === "slack") {
+      headParts.push("Slack current" + (away ? "" : " now"));
+      if (kt != null) headParts.push(kt.toFixed(1) + " kt");
+    } else if (kt != null && kt < WEAK_KT) {
       chip = "slack"; chipText = "NEAR SLACK";
-      head = "Near slack · " + (s.phase === "flood" ? "flooding" : "ebbing") + (dir != null ? " toward " + compass(dir) : "") + " · " + kt.toFixed(1) + " kt";
-    } else head = (s.phase === "flood" ? "Flooding" : "Ebbing") + " toward " + compass(dir) + (kt != null ? " · " + kt.toFixed(1) + " kt" : "");
+      headParts.push("Near slack");
+      headParts.push((s.phase === "flood" ? "flooding" : "ebbing") + (dir != null ? " toward " + compass(dir) : ""));
+      headParts.push(kt.toFixed(1) + " kt");
+    } else {
+      headParts.push((s.phase === "flood" ? "Flooding" : "Ebbing") + (dir != null ? " toward " + compass(dir) : ""));
+      if (kt != null) headParts.push(kt.toFixed(1) + " kt");
+    }
+    var headHTML = phraseHeadline(headParts);
     var slackSoon = s.nextSlack && Date.parse(s.nextSlack.time_utc) - now < 20 * 60000;
     var sub = !s.nextSlack ? "" : (s.phase === "slack" && slackSoon)
       ? "Slack at " + pt(s.nextSlack.time_utc) + ", " + s.nextSlack.label
@@ -1568,8 +2013,8 @@
     }
     var peak = s.nextPeak ? "Strongest next: " + s.nextPeak.speed_kt.toFixed(1) + " kt " + s.nextPeak.type + " at " + pt(s.nextPeak.time_utc) : "";
     return hero(st.lat, st.lon, chip, chipText, st.spot) +
-      '<div class="body"><div class="nowgrid"><div class="nowcard"><span class="k">Current at ' + esc(st.spot) + "</span><div class=\"big\">" + esc(head) + "</div>" + (sub ? '<div class="sub">' + esc(sub) + "</div>" : "") + "</div></div>" +
-      currentHeroChart(st, now) + slackVsTide(st, tideNear, now) +
+      '<div class="body"><div class="nowgrid"><div class="nowcard"><span class="k">Current at ' + esc(st.spot) + '</span><div class="big">' + headHTML + "</div>" + (sub ? '<div class="sub">' + esc(sub) + "</div>" : "") + "</div></div>" +
+      '<div class="card-tchart" data-current-chart>' + currentHeroChart(st, now, chartWidthFor("card")) + "</div>" + slackVsTide(st, tideNear, now) +
       win +
       '<section class="chop" data-chop><p class="chop-h">Chop · wind vs current</p><p class="chop-v">Checking the NWS hourly wind for this spot…</p></section>' +
       '<div class="pills">' + s.upcoming.map(function (e) { return '<span class="pill2"><b>' + esc(pt(e.time_utc, true)) + "</b>" + esc(e.label) + "</span>"; }).join("") + "</div>" +
@@ -1795,8 +2240,11 @@
       el.className = "mk wind";
       var ok = s.status === "ok" && s.wind_kt != null;
       el.innerHTML = ok && s.wind_dir_deg != null ? arrow((s.wind_dir_deg + 180) % 360) : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="#AEB9C5"/></svg>';
+      var windHead = ok
+        ? phraseHeadline(["From " + compass(s.wind_dir_deg), s.wind_kt + " kt" + (s.gust_kt != null ? ", gusts " + s.gust_kt : "")])
+        : "Reading unavailable right now";
       var html = hero(s.lat, s.lon, "wind", "WIND", s.name) +
-        '<div class="body"><div class="big">' + (ok ? "From " + compass(s.wind_dir_deg) + " · " + s.wind_kt + " kt" + (s.gust_kt != null ? ", gusts " + s.gust_kt : "") : "Reading unavailable right now") + "</div>" +
+        '<div class="body"><div class="big">' + windHead + "</div>" +
         (ok ? '<div class="sub">Observed ' + esc(pt(s.observed_utc, true)) + " PT</div>" : "") +
         safetyHTML([{ href: "https://www.ndbc.noaa.gov/station_page.php?station=" + id.toLowerCase(), label: "NOAA NDBC observation" }, { href: "https://wdfw.wa.gov/fishing/regulations", label: "WDFW fishing regulations" }]) + "</div>";
       el.addEventListener("click", function (ev) { ev.stopPropagation(); openCard(html, [s.lon, s.lat]); });
@@ -1852,14 +2300,13 @@
     Object.keys(currentEls).forEach(paintMarker);
     paintHome();
     if (openCurrent && !card.hidden) {
-      var id = openCurrent, st = predData.currents[id], top = card.scrollTop;
-      card.innerHTML = currentCard(id, st);
-      attachPanelResize(card, "card");
-      card.querySelector(".x").addEventListener("click", closeCard);
+      var id = openCurrent, st = predData.currents[id], sc = card.querySelector(".card-scroll"), top = sc ? sc.scrollTop : card.scrollTop;
+      mountCardChrome(currentCard(id, st));
       wireCurrent(id);
       if (window.SalishSpecies) window.SalishSpecies.render(card);
       try { window.dispatchEvent(new CustomEvent("salish:card", { detail: { lat: st.lat, lon: st.lon, el: card } })); } catch (e) { /* old browser */ }
-      card.scrollTop = top;
+      var sc2 = card.querySelector(".card-scroll");
+      if (sc2) sc2.scrollTop = top;
     }
   });
   // For today.js: open a current station's card, and read a station's state at a moment.

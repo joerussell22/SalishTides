@@ -736,14 +736,14 @@
     var st = document.createElement("style");
     st.id = "tap-css";
     st.textContent = [
-      ".tap-tag{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid rgba(34,211,238,.38);background:rgba(17,22,31,.92);color:#F1F5F9;font:600 13px/1.2 inherit;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}",
+      ".tap-tag{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid rgba(34,211,238,.38);background:var(--st-board-elevated,#0F1622);color:var(--st-chalk-primary,#F1F5F9);font:600 14px/1.2 inherit;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}",
       ".rs-where .tap-tag span,.tap-tag span{padding:0;border:0;border-radius:0;background:none}",
       ".tap-tag:hover,.tap-tag:focus-visible{border-color:#22D3EE;background:rgba(34,211,238,.14);outline:none}",
       ".tap-tag:hover span,.tap-tag:focus-visible span{text-decoration:underline;text-decoration-color:#22D3EE;text-underline-offset:3px}",
       ".tap-tag:focus-visible{outline:2px solid #22D3EE;outline-offset:2px}",
       ".tap-ic{width:14px;height:14px;flex:none;color:#22D3EE}",
-      ".tap-plain{display:inline-flex;align-items:center;min-height:32px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.06);color:#94A3B8;font-size:13px}",
-      ".tap-sp{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px 0 0;border:0;background:none;color:var(--text,#F1F5F9);font:600 13px/1.2 inherit;cursor:pointer}",
+      ".tap-plain{display:inline-flex;align-items:center;min-height:32px;padding:4px 10px;border-radius:999px;background:rgba(241,245,249,.06);color:var(--st-chalk-muted,#94A3B8);font-size:14px}",
+      ".tap-sp{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px 0 0;border:0;background:none;color:var(--text,#F1F5F9);font:600 14px/1.2 inherit;cursor:pointer}",
       ".tap-sp i{width:9px;height:9px;border-radius:50%;background:var(--c,#22D3EE);flex:none}",
       ".tap-sp .tap-u{text-decoration:underline;text-decoration-color:rgba(34,211,238,.55);text-underline-offset:3px}",
       ".tap-sp:hover .tap-u,.tap-sp:focus-visible .tap-u{color:#22D3EE;text-decoration-color:#22D3EE}",

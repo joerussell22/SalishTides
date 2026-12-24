@@ -453,17 +453,11 @@
     if (!lp || document.getElementById("wLayer")) return;
     var wrap = document.createElement("div");
     wrap.className = "w-group";
-    wrap.innerHTML = '<label><input type="checkbox" id="wLayer"> Rivers &amp; lakes</label>' +
-      '<button type="button" id="wListBtn" class="w-listbtn">Rivers &amp; Lakes calendars <span class="w-count">…</span></button>';
-    var st = lp.querySelector(".st-group");
-    if (st) st.appendChild(wrap);
-    else {
-      var groups = lp.querySelectorAll("p.group"), anchor = null;
-      for (var i = 0; i < groups.length; i++) if (/coming next/i.test(groups[i].textContent)) anchor = groups[i];
-      var h = document.createElement("p"); h.className = "group"; h.textContent = "Fresh water";
-      wrap.insertBefore(h, wrap.firstChild);
-      if (anchor) lp.insertBefore(wrap, anchor); else lp.appendChild(wrap);
-    }
+    wrap.innerHTML = '<label class="ly-row"><span class="ly-tx"><b>Rivers &amp; lakes</b><small>53 WA waters</small></span><input type="checkbox" id="wLayer" class="ly-sw"></label>' +
+      '<button type="button" id="wListBtn" class="w-listbtn">River &amp; lake runs <span class="w-count">…</span></button>';
+    var waterList = lp.querySelector('[data-group="water"] .ly-list');
+    if (waterList) waterList.appendChild(wrap);
+    else lp.appendChild(wrap);
     document.getElementById("wLayer").addEventListener("change", function (e) {
       var on = e.target.checked;
       if (window.SalishFetch) window.SalishFetch.needDetails();

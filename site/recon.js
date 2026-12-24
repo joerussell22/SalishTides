@@ -86,11 +86,10 @@
 
   // ---- Blackboard Blueprint styles (DESIGN.md §25.1: 5-size scale 12/14/16/20/28, no cards inside cards) ----
   var css = [
-    ":root{--st-board-bg:#0B0E13;--st-board-elevated:#11161F;--st-chalk-primary:#F1F5F9;--st-chalk-muted:#94A3B8;--st-chalk-line:rgba(241,245,249,.12);--st-chalk-guide:rgba(241,245,249,.26);--st-signal-active:#22D3EE;--st-signal-warn:#F59E0B;--st-signal-closed:#EF4444}",
-    ".rb-card{background:var(--st-board-elevated);color:var(--st-chalk-primary)}",
-    ".rb-head-hero{position:relative;height:140px;overflow:hidden;background:var(--st-board-bg)}",
+    ".rb-card{background:var(--st-board-elevated,#0F1622);color:var(--st-chalk-primary,#F1F5F9)}",
+    ".rb-head-hero{position:relative;height:140px;overflow:hidden;background:var(--st-board-bg,#0B0E13)}",
     ".rb-head-hero .img{position:absolute;inset:0;background-size:cover;background-position:center}",
-    ".rb-head-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,14,19,.18) 0%,rgba(17,22,31,.94) 100%)}",
+    ".rb-head-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,14,19,.18) 0%,rgba(15,22,34,.94) 100%)}",
     ".rb-head-hero .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:1px solid var(--st-chalk-guide);background:rgba(11,14,19,.78);color:var(--st-chalk-primary);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}",
     ".rb-head-hero .x:focus-visible,.rb-btn:focus-visible,.rb-pill:focus-visible,.rb-fold>summary:focus-visible,.rb-link:focus-visible{outline:2px solid var(--st-signal-active);outline-offset:2px}",
     ".rb-head-hero .rb-htitle{position:absolute;left:16px;right:64px;bottom:10px}",

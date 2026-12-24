@@ -52,7 +52,7 @@
   css.textContent = [
     ".ov-head{position:relative;padding:18px 64px 4px 16px}",
     ".ov-head .x{top:12px;right:12px}",
-    ".ov-kick{margin:0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}",
+    ".ov-kick{margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}",
     ".ov-head h3{margin:4px 0 0;font-size:20px;font-weight:650;line-height:1.25}",
     ".ov-stat{display:inline-flex;align-items:center;gap:8px;margin:10px 0 0;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:700}",
     ".ov-stat i{width:10px;height:10px;border-radius:50%;background:currentColor}",
@@ -65,7 +65,7 @@
     ".ov-warn{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(242,196,107,.1);border:1px solid rgba(242,196,107,.35);font-size:14px;line-height:1.4}",
     ".ov-warn a,.ov-link a{color:var(--teal);font-weight:600}",
     ".ov-link{margin:12px 0 0;font-size:14px}",
-    ".ov-note{margin:8px 0 0;font-size:13px;color:var(--muted);line-height:1.45}"
+    ".ov-note{margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.45}"
   ].join("\n");
   document.head.appendChild(css);
 
@@ -206,18 +206,24 @@
     else if (ma && marine) openSheet(marineSheet(marine.features[ma.properties._i].properties));
   }
 
-  // ---- Layers panel: a "Rules & safety" group (both off) ----
+  // ---- Layers panel: mount Marine areas & Shellfish closures under Rules ----
   function addPanel() {
     var panel = document.getElementById("layers");
     if (!panel || document.getElementById("shLayer")) return;
-    var wrap = document.createElement("div");
-    wrap.className = "ov-group";
-    wrap.innerHTML = '<p class="group">Rules &amp; safety</p>' +
-      '<label><input type="checkbox" id="maLayer"> Marine area lines</label>' +
-      '<label><input type="checkbox" id="shLayer"> Shellfish closures (WA DOH)</label>';
-    var groups = panel.querySelectorAll("p.group"), anchor = null;
-    for (var i = 0; i < groups.length; i++) if (/coming next/i.test(groups[i].textContent)) anchor = groups[i];
-    if (anchor) panel.insertBefore(wrap, anchor); else panel.appendChild(wrap);
+    var maLab = document.createElement("label");
+    maLab.className = "ly-row";
+    maLab.innerHTML = '<span class="ly-tx"><b>Marine areas</b><small>WDFW boundaries</small></span><input type="checkbox" id="maLayer" class="ly-sw">';
+    var shLab = document.createElement("label");
+    shLab.className = "ly-row";
+    shLab.innerHTML = '<span class="ly-tx"><b>Shellfish closures</b><small>WA DOH biotoxin</small></span><input type="checkbox" id="shLayer" class="ly-sw">';
+    var rulesList = panel.querySelector('[data-group="rules"] .ly-list');
+    if (rulesList) {
+      rulesList.appendChild(maLab);
+      rulesList.appendChild(shLab);
+    } else {
+      panel.appendChild(maLab);
+      panel.appendChild(shLab);
+    }
     document.getElementById("shLayer").addEventListener("change", function (e) { setShellfish(e.target.checked); });
     document.getElementById("maLayer").addEventListener("change", function (e) { setMarine(e.target.checked); });
   }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0F141A">
+<meta name="theme-color" content="#0B0E13">
 <title>SalishTides · Puget Sound fishing map</title>
 <meta name="description" content="Where, when and how to fish Puget Sound: official NOAA chart depths, slack tides, currents and live wind.">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -17,37 +17,76 @@
 <body>
 <div id="map" aria-label="Fishing map of Puget Sound"></div>
 
-<header class="bar">
+<header class="bar" role="banner">
   <div class="brand"><img src="./icon.svg" alt="" width="24" height="24"><b>SalishTides</b><span class="pill">Beta</span></div>
-  <div class="tools">
-    <button id="fishBtn" class="btn" aria-expanded="false" aria-haspopup="dialog">Fish</button>
-    <button id="layersBtn" class="btn" aria-expanded="false" aria-controls="layers" aria-label="Layers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z" fill="currentColor" opacity=".9"/><path d="m3 12.5 9 5 9-5M3 16.5l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Layers</span></button>
-  </div>
+  <nav class="tools" aria-label="Map tools">
+    <button id="fishBtn" class="btn" type="button" aria-expanded="false" aria-haspopup="dialog" aria-label="Fish guide" title="Fish &amp; species guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5C5.5 4.3 8.6 4.3 12 6c3.4-1.7 6.5-1.7 9-.5v13c-2.5-1.2-5.6-1.2-9 .5-3.4-1.7-6.5-1.7-9-.5z"/><path d="M12 6v13"/></svg><span>Fish</span></button>
+    <button id="layersBtn" class="btn" type="button" aria-expanded="false" aria-controls="layers" aria-label="Map layers" title="Map layers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z" fill="currentColor" opacity=".9"/><path d="m3 12.5 9 5 9-5M3 16.5l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Layers</span><b id="layersCount" class="ly-dot" hidden></b></button>
+  </nav>
 </header>
 
-<aside id="layers" class="panel" hidden>
-  <h2>Layers</h2>
-  <p class="group">Base map</p>
-  <label><input type="radio" name="base" value="map" checked> Map</label>
-  <label><input type="radio" name="base" value="sat"> Satellite (USGS)</label>
-  <label><input type="checkbox" data-layer="roads" checked> Roads &amp; highways</label>
-  <p class="group">Water</p>
-  <label><input type="checkbox" data-layer="depth" checked> Depth (NOAA 30 ft contour lines)</label>
-  <label><input type="checkbox" data-layer="bands"> Depth bands (glow follows your fish)</label>
-  <label><input type="checkbox" data-layer="chart"> Nautical chart (NOAA: soundings, lanes, buoys)</label>
-  <label><input type="checkbox" data-layer="currents" checked> Currents and slack</label>
-  <label><input type="checkbox" data-layer="wind"> Live wind</label>
-  <p class="group">Places</p>
-  <label><input type="checkbox" data-place="launch"> Launches</label>
-  <label><input type="checkbox" data-place="pier"> Piers</label>
-  <label><input type="checkbox" data-place="beach"> Beaches</label>
-  <p class="group">Community</p>
-  <a class="panel-link" href="./guides.html">Local guides &amp; charters</a>
-  <a class="panel-link" href="./sponsors.html">Sponsors</a>
-  <div data-support-slot="menu" hidden></div>
+<aside id="layers" class="panel" hidden role="dialog" aria-labelledby="layersTitle">
+  <div class="ly-head">
+    <h2 id="layersTitle">Layers</h2>
+    <div class="ly-head-acts">
+      <button type="button" class="ly-clear" id="layersClear" aria-label="Clear optional layers">Clear all</button>
+      <button type="button" class="ly-close" id="layersClose" aria-label="Close layers">×</button>
+    </div>
+  </div>
+  <div class="ly-body">
+    <section class="ly-grp" data-group="map" aria-labelledby="lyGrpMap">
+      <h3 id="lyGrpMap" class="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20Z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Map</h3>
+      <div class="ly-seg" role="radiogroup" aria-label="Base map">
+        <label class="ly-seg-opt"><input type="radio" name="base" value="map" checked><span>Map</span></label>
+        <label class="ly-seg-opt"><input type="radio" name="base" value="sat"><span>Satellite</span></label>
+      </div>
+      <div class="ly-list">
+        <label class="ly-row"><span class="ly-tx"><b>Roads overlay</b><small>Highways · above satellite</small></span><input type="checkbox" data-layer="roads" class="ly-sw" checked></label>
+      </div>
+    </section>
+
+    <section class="ly-grp" data-group="depth" aria-labelledby="lyGrpDepth">
+      <h3 id="lyGrpDepth" class="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18M5 12h14M8 17h8"/></svg>Depth</h3>
+      <div class="ly-list">
+        <label class="ly-row"><span class="ly-tx"><b>Depth contours</b><small>30 ft · NOAA</small></span><input type="checkbox" data-layer="depth" class="ly-sw" checked></label>
+        <label class="ly-row"><span class="ly-tx"><b>Depth bands</b><small>Species glow · NOAA</small></span><input type="checkbox" data-layer="bands" class="ly-sw"></label>
+        <label class="ly-row"><span class="ly-tx"><b>Nautical chart</b><small>Soundings · NOAA</small></span><input type="checkbox" data-layer="chart" class="ly-sw"></label>
+      </div>
+    </section>
+
+    <section class="ly-grp" data-group="water" aria-labelledby="lyGrpWater">
+      <h3 id="lyGrpWater" class="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9c2.5-2 4.5-2 7 0s4.5 2 7 0 2.5-1.5 4-1.5M3 15c2.5-2 4.5-2 7 0s4.5 2 7 0 2.5-1.5 4-1.5"/></svg>Water</h3>
+      <div class="ly-list">
+        <label class="ly-row"><span class="ly-tx"><b>Currents &amp; slack</b><small>NOAA CO-OPS</small></span><input type="checkbox" data-layer="currents" class="ly-sw" checked></label>
+        <label class="ly-row"><span class="ly-tx"><b>Live wind</b><small>NOAA NDBC</small></span><input type="checkbox" data-layer="wind" class="ly-sw"></label>
+        <button type="button" class="ly-actbtn" id="lyWxBtn"><span>7-day forecast</span><span class="ly-chev" aria-hidden="true">›</span></button>
+      </div>
+    </section>
+
+    <section class="ly-grp" data-group="places" aria-labelledby="lyGrpPlaces">
+      <h3 id="lyGrpPlaces" class="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.8-6-10.5a6 6 0 0 1 12 0C18 15.2 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2"/></svg>Places</h3>
+      <div class="ly-list">
+        <label class="ly-row"><span class="ly-tx"><b>Boat launches</b><small>WDFW · Ecology</small></span><input type="checkbox" data-place="launch" class="ly-sw"></label>
+        <label class="ly-row"><span class="ly-tx"><b>Fishing piers</b><small>WDFW · Ecology</small></span><input type="checkbox" data-place="pier" class="ly-sw"></label>
+        <label class="ly-row"><span class="ly-tx"><b>Public beaches</b><small>Ecology Atlas</small></span><input type="checkbox" data-place="beach" class="ly-sw"></label>
+      </div>
+    </section>
+
+    <section class="ly-grp" data-group="rules" aria-labelledby="lyGrpRules">
+      <h3 id="lyGrpRules" class="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7v5c0 4.8 3.4 8.7 8 9.8 4.6-1.1 8-5 8-9.8V7l-8-4Z"/></svg>Rules</h3>
+      <div class="ly-list"></div>
+    </section>
+
+    <div class="ly-foot" aria-label="Community">
+      <p class="group">Community</p>
+      <a class="panel-link" href="./guides.html">Local guides &amp; charters</a>
+      <a class="panel-link" href="./sponsors.html">Sponsors</a>
+      <div data-support-slot="menu" hidden></div>
+    </div>
+  </div>
 </aside>
 
-<article id="card" class="card" hidden aria-live="polite"></article>
+<article id="card" class="card" hidden aria-live="polite" role="region" aria-label="Spot details"></article>
 
 <section id="sheet" class="sheet desk-collapsed" aria-label="What's hot">
   <div class="sheet-head">

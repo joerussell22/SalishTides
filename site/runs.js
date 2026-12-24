@@ -313,7 +313,8 @@
   btn.type = "button";
   btn.setAttribute("aria-expanded", "false");
   btn.setAttribute("aria-controls", "runs");
-  btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-5 9-6 13-2l3-3v10l-3-3c-4 4-10 3-13-2Z" fill="currentColor"/><circle cx="7" cy="11" r="1.2" fill="#0F141A"/></svg><span>Runs</span><b class="rc-dot" hidden></b>';
+  btn.setAttribute("title", "Salmon run calendar");
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7 14h6" stroke="#F2B35B" stroke-width="2.4"/></svg><span>Runs</span><b class="rc-dot" hidden></b>';
   btn.addEventListener("click", function () { if (panel && !panel.hidden) close(); else open(); });
   var bar = document.querySelector(".bar"), first = bar && bar.querySelector(".btn");
   if (first) first.parentNode.insertBefore(btn, first);
