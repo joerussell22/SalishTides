@@ -399,8 +399,9 @@
     brand.setAttribute("aria-expanded", "false");
     var mag = document.createElement("span");
     mag.className = "ds-mag";
-    mag.innerHTML = MAG;
+    mag.innerHTML = MAG + '<span class="ds-search-txt">Search</span><kbd class="ds-kbd" aria-hidden="true">/</kbd>';
     brand.appendChild(mag);
+    brand.setAttribute("title", "Search places, waters, rigs & fish (press /)");
     brand.addEventListener("click", function () { openSearch(); });
     brand.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSearch(); } });
     document.addEventListener("keydown", function (e) {
@@ -676,35 +677,41 @@
   function wirePanel() {
     var panel = document.getElementById("layers");
     if (!panel || panel.querySelector(".dl-about")) return;
-    var h2 = panel.querySelector("h2");
-    if (h2) {
-      var head = document.createElement("div");
-      head.className = "dl-head";
-      h2.parentNode.insertBefore(head, h2);
-      head.appendChild(h2);
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "dl-about";
-      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About';
-      b.setAttribute("aria-label", "About SalishTides: why anglers switch");
-      b.addEventListener("click", function () { closePanels(); openWelcome(); hideWelcomePill(); });
-      head.appendChild(b);
+    var acts = panel.querySelector(".ly-head-acts");
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "dl-about";
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>About';
+    b.setAttribute("aria-label", "About SalishTides: why anglers switch");
+    b.addEventListener("click", function () { closePanels(); openWelcome(); hideWelcomePill(); });
+    if (acts) {
+      acts.insertBefore(b, acts.firstChild);
+    } else {
+      var h2 = panel.querySelector("h2");
+      if (h2) {
+        var head = document.createElement("div");
+        head.className = "dl-head";
+        h2.parentNode.insertBefore(head, h2);
+        head.appendChild(h2);
+        head.appendChild(b);
+      }
     }
-    var places = panel.querySelector('input[data-place="beach"]');
-    var after = places && places.closest("label");
-    if (after) {
-      var lab = document.createElement("label");
-      lab.innerHTML = '<input type="checkbox" id="wpLayer" checked> My waypoints <span class="wp-n" style="color:var(--muted);font-size:13px"></span>';
-      after.parentNode.insertBefore(lab, after.nextSibling);
-      lab.querySelector("input").addEventListener("change", function (e) { pinsVisible(e.target.checked); emptySoon(); });
-      countWp();
-    }
+    var lab = document.createElement("label");
+    lab.className = "ly-row";
+    lab.innerHTML = '<span class="ly-tx"><b>My waypoints <span class="wp-n"></span></b><small>On this device</small></span><input type="checkbox" id="wpLayer" class="ly-sw" checked>';
+    var target = panel.querySelector('[data-group="places"] .ly-list') || panel.querySelector('[data-group="map"] .ly-list');
+    if (target) target.appendChild(lab);
+    else panel.appendChild(lab);
+    lab.querySelector("input").addEventListener("change", function (e) { pinsVisible(e.target.checked); emptySoon(); });
+    countWp();
   }
 
   // ---------- floating panels close when the user goes back to the map ----------
   function closePanels() {
-    var lb = document.getElementById("layersBtn"), lp = document.getElementById("layers");
-    if (lb && lp && !lp.hidden) lb.click();
+    if (phone()) {
+      var lb = document.getElementById("layersBtn"), lp = document.getElementById("layers");
+      if (lb && lp && !lp.hidden) lb.click();
+    }
     var ws = document.getElementById("wxStrip"), wp = document.getElementById("wxPanel");
     if (ws && wp && !wp.hidden) ws.click();
   }

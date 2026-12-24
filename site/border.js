@@ -24,22 +24,22 @@
 
   var css = document.createElement("style");
   css.textContent = [
-    ".bd-tools{display:flex;align-items:center;gap:8px}",
-    ".bd-tools label{flex:1}",
-    ".bd-rulesbtn{flex:none;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:600 13px/1 inherit;cursor:pointer}",
+    ".bd-tools{display:flex;flex-direction:column;align-items:stretch;gap:2px}",
+    ".bd-tools label{width:100%}",
+    ".bd-rulesbtn{flex:none;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:600 14px/1 inherit;cursor:pointer}",
     ".bd-head{position:relative;padding:18px 64px 4px 16px}",
     ".bd-head .x{top:12px;right:12px}",
-    ".bd-kick{margin:0;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}",
+    ".bd-kick{margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}",
     ".bd-head h3{margin:4px 0 0;font-size:20px;font-weight:650;line-height:1.25}",
     ".bd-lede{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.4}",
-    ".bd-grp{margin:16px 0 6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}",
+    ".bd-grp{margin:16px 0 6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}",
     ".bd-list{list-style:none;margin:0;padding:0;border-top:1px solid rgba(255,255,255,.07)}",
     ".bd-item{border-bottom:1px solid rgba(255,255,255,.07)}",
-    ".bd-item summary{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 0;cursor:pointer;list-style:none;font-size:15px;font-weight:600}",
+    ".bd-item summary{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 0;cursor:pointer;list-style:none;font-size:14px;font-weight:600}",
     ".bd-item summary::-webkit-details-marker{display:none}",
     ".bd-item summary::before{content:'';flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--muted)}",
     ".bd-item[open] summary::before{border-color:var(--teal);background:radial-gradient(circle,var(--teal) 0 4px,transparent 5px)}",
-    ".bd-item summary::after{content:'+';margin-left:auto;color:var(--muted);font-weight:400;font-size:18px}",
+    ".bd-item summary::after{content:'+';margin-left:auto;color:var(--muted);font-weight:400;font-size:16px}",
     ".bd-item[open] summary::after{content:'–'}",
     ".bd-item .bd-txt{margin:0 0 8px 28px;font-size:14px;line-height:1.45;color:var(--text)}",
     ".bd-item .bd-meta{margin:0 0 12px 28px;font-size:12px;color:var(--muted);line-height:1.5}",
@@ -115,10 +115,10 @@
     if (!panel || document.getElementById("bdLayer")) return;
     var row = document.createElement("div");
     row.className = "bd-tools";
-    row.innerHTML = '<label><input type="checkbox" id="bdLayer"> US–Canada border</label>' +
-      '<button type="button" class="bd-rulesbtn" id="bdRulesBtn">Crossing rules</button>';
-    var wind = panel.querySelector('input[data-layer="wind"]'), after = wind && wind.closest("label");
-    if (after && after.parentNode) after.parentNode.insertBefore(row, after.nextSibling);
+    row.innerHTML = '<label class="ly-row"><span class="ly-tx"><b>US–CA border</b><small>NOAA boundary</small></span><input type="checkbox" id="bdLayer" class="ly-sw"></label>' +
+      '<button type="button" class="bd-rulesbtn ly-pillbtn" id="bdRulesBtn" aria-label="US to Canada crossing rules checklist">Crossing rules</button>';
+    var target = panel.querySelector('[data-group="rules"] .ly-list') || panel.querySelector('[data-group="map"] .ly-list');
+    if (target) target.appendChild(row);
     else panel.appendChild(row);
     document.getElementById("bdLayer").addEventListener("change", function (e) { setVisible(e.target.checked); });
     document.getElementById("bdRulesBtn").addEventListener("click", function () {

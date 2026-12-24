@@ -268,6 +268,10 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) toggle(false); });
   }
   function toggle(open) {
+    if (open) {
+      var lp = document.getElementById("layers"), lb = document.getElementById("layersBtn");
+      if (lp && !lp.hidden) { lp.hidden = true; if (lb) lb.setAttribute("aria-expanded", "false"); }
+    }
     panel.hidden = !open;
     strip.setAttribute("aria-expanded", String(open));
     strip.classList.toggle("open", open);
@@ -515,8 +519,18 @@
 
   function windColor(k) { return k >= 25 ? "w4" : k >= 18 ? "w3" : k >= 10 ? "w2" : "w1"; }
 
-  function hourlyChart(d, now) {
-    var W = 340, H = 150, L = 8, R = 8;
+  function wxChartWidth(host) {
+    if (host && host.clientWidth > 140) return Math.floor(Math.max(240, Math.min(448, host.clientWidth - 10)));
+    var card = document.getElementById("card");
+    if (card && !card.hidden && card.clientWidth > 140) return Math.floor(Math.max(240, Math.min(448, card.clientWidth - 42)));
+    var cw = window.innerWidth < 900
+      ? Math.min(560, window.innerWidth)
+      : Math.round(Math.max(360, Math.min(480, window.innerWidth * 0.24)));
+    return Math.floor(Math.max(240, Math.min(448, cw - 42)));
+  }
+
+  function hourlyChart(d, now, host) {
+    var W = wxChartWidth(host), H = 152, L = 18, R = 18;
     var t0 = now - 2 * HOUR, t1 = now + 22 * HOUR;
     var x = function (t) { return L + (t - t0) / (t1 - t0) * (W - L - R); };
     var hrs = gridHours(d.grid).filter(function (h) { return h.t >= t0 - HOUR && h.t < t1; });
@@ -526,24 +540,45 @@
     // Layout: arrows + labels (top), wind bars (middle), rain bars (bottom), hour ticks.
     var wTop = 36, wBot = 98, rTop = 104, rBot = 130;
     var wy = function (k) { return wBot - k / maxK * (wBot - wTop); };
-    var bars = "", rain = "", arrows = "", gpath = "", lbl = "";
-    hrs.forEach(function (h, i) {
-      var cx = x(h.t + HOUR / 2), bx = x(h.t) + 1.2, w = bw - 2.4;
+    var bars = "", rain = "", arrows = "", gpath = "", lbl = "", lastLblR = -999;
+    hrs.forEach(function (h) {
+      var cx = x(h.t + HOUR / 2), bx = x(h.t) + 1.2, w = Math.max(1.5, bw - 2.4);
       if (h.kt != null) bars += '<rect x="' + bx.toFixed(1) + '" y="' + wy(h.kt).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + (wBot - wy(h.kt)).toFixed(1) + '" rx="2" class="wb ' + windColor(h.kt) + '"/>';
       if (h.gust != null) gpath += (gpath ? "L" : "M") + cx.toFixed(1) + " " + wy(h.gust).toFixed(1);
       var rh = h.pop / 100 * (rBot - rTop);
       rain += '<rect x="' + bx.toFixed(1) + '" y="' + (rBot - rh).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(rh, 0.8).toFixed(1) + '" rx="1.5" class="rb" style="opacity:' + (0.35 + h.pop / 160).toFixed(2) + '"/>';
       var hk = Math.round((h.t - t0) / HOUR);
       if (hk % 3 === 0 && h.dir != null) {
-        arrows += '<g transform="translate(' + cx.toFixed(1) + ' 9) rotate(' + ((h.dir + 180) % 360) + ')"><path d="M0 -6 4.5 5.5 0 3 -4.5 5.5Z" class="wa"/></g>';
-        lbl += '<text x="' + cx.toFixed(1) + '" y="25" class="wk">' + (h.kt != null ? h.kt : "") + (h.gust != null && h.gust > (h.kt || 0) ? '<tspan class="wg">/' + h.gust + "</tspan>" : "") + "</text>";
+        var ax = Math.max(8, Math.min(W - 8, cx));
+        arrows += '<g transform="translate(' + ax.toFixed(1) + ' 9) rotate(' + ((h.dir + 180) % 360) + ')"><path d="M0 -6 4.5 5.5 0 3 -4.5 5.5Z" class="wa"/></g>';
+        var plain = (h.kt != null ? String(h.kt) : "") + (h.gust != null && h.gust > (h.kt || 0) ? "/" + h.gust : "");
+        if (plain) {
+          var lw = Math.ceil(plain.length * 7.6 + 4), half = lw / 2, lx = cx, anc = "middle";
+          if (cx - half < 4) { lx = 4; anc = "start"; }
+          else if (cx + half > W - 4) { lx = W - 4; anc = "end"; }
+          var leftEdge = anc === "start" ? lx : anc === "end" ? lx - lw : lx - half;
+          var rightEdge = leftEdge + lw;
+          if (leftEdge >= lastLblR + 3) {
+            lastLblR = rightEdge;
+            lbl += '<text x="' + lx.toFixed(1) + '" y="26" class="wk" style="text-anchor:' + anc + '">' + (h.kt != null ? h.kt : "") + (h.gust != null && h.gust > (h.kt || 0) ? '<tspan class="wg">/' + h.gust + "</tspan>" : "") + "</text>";
+          }
+        }
       }
     });
-    var ticks = "";
-    for (var tt = Math.ceil(t0 / (6 * HOUR)) * 6 * HOUR; tt <= t1; tt += 6 * HOUR) ticks += '<text x="' + x(tt).toFixed(1) + '" y="' + (H - 6) + '" class="tick">' + hourLabel(tt) + "</text>";
+    var ticks = "", lastTickR = -999;
+    for (var tt = Math.ceil(t0 / (6 * HOUR)) * 6 * HOUR; tt <= t1; tt += 6 * HOUR) {
+      var hl = hourLabel(tt), tw = Math.ceil(hl.length * 7.4 + 4), tx = x(tt), tanc = "middle";
+      if (tx - tw / 2 < 4) { tx = 4; tanc = "start"; }
+      else if (tx + tw / 2 > W - 4) { tx = W - 4; tanc = "end"; }
+      var tLeft = tanc === "start" ? tx : tanc === "end" ? tx - tw : tx - tw / 2;
+      if (tLeft >= lastTickR + 4) {
+        lastTickR = tLeft + tw;
+        ticks += '<text x="' + tx.toFixed(1) + '" y="' + (H - 6) + '" class="tick" style="text-anchor:' + tanc + '">' + hl + "</text>";
+      }
+    }
     var nx = x(now).toFixed(1), past = Math.max(L, x(hrs[0].t));
     var shadePast = past > L + 1 ? '<rect x="' + L + '" y="' + wTop + '" width="' + (past - L).toFixed(1) + '" height="' + (rBot - wTop) + '" class="wpast"/>' : "";
-    var svg = '<svg class="chart wxchart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Hourly wind in knots and rain chance for the next 24 hours">' +
+    var svg = '<svg class="chart wxchart st-chalk-plate" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Hourly wind in knots and rain chance for the next 24 hours">' +
       shadePast + '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + wBot + '" y2="' + wBot + '" class="zero"/>' +
       '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + rBot + '" y2="' + rBot + '" class="zero"/>' +
       bars + (gpath ? '<path d="' + gpath + '" class="wgust"/>' : "") + rain + arrows + lbl +
@@ -563,7 +598,8 @@
     sec.innerHTML = '<h4 class="wxh">' + (isLive() ? "Next 24 hours" : "Next 24 hours from " + esc(pt(VIEW(), { weekday: "short" }))) + ' <span>weather</span></h4><div class="wxbody"></div>';
     var body = sec.querySelector(".wxbody");
     loadHourly(lat, lon).then(function (d) {
-      var c = hourlyChart(d, VIEW());
+      sec._wxData = d;
+      var c = hourlyChart(d, VIEW(), body);
       if (!c && !isLive()) { sec.remove(); return; } // past the NWS forecast: show nothing invented
       if (!c) throw new Error("no hourly");
       var n = c.nowH, pk = c.peak;
@@ -576,7 +612,7 @@
       var legend = '<div class="wxlegend"><span><i class="w1"></i>&lt;10</span><span><i class="w2"></i>10–17</span><span><i class="w3"></i>18–24</span><span><i class="w4"></i>25+ kt</span><span><i class="gl"></i>gusts</span><span><i class="rl"></i>rain %</span></div>';
       var al = d.alerts && d.alerts.filter(function (a) { var e = a.ends || a.expires; return !e || Date.parse(e) >= VIEW(); }); // viewed time, not real time
       body.innerHTML = (lieFiText() ? '<p class="wxnote">' + esc(lieFiText()) + "</p>" : "") +
-        alertsHTML(al) + facts + c.svg + legend + marineHTML(d) +
+        alertsHTML(al) + facts + '<div class="wxchart-slot">' + c.svg + "</div>" + legend + marineHTML(d) +
         '<p class="src">NWS ' + esc(d.props.gridId) + " gridded forecast" + (d.grid.updateTime ? ", updated " + esc(pt(d.grid.updateTime, { weekday: "short" })) : "") +
         ". Wind and gusts converted from km/h to knots; labels read wind/gusts. Forecasts, not observations.</p>";
     }).catch(function (err) {
@@ -587,6 +623,22 @@
     });
     return sec;
   }
+
+  var wxRedrawTimer = null;
+  function redrawWxCharts() {
+    clearTimeout(wxRedrawTimer);
+    wxRedrawTimer = setTimeout(function () {
+      document.querySelectorAll(".wxcard").forEach(function (sec) {
+        if (!sec._wxData) return;
+        var body = sec.querySelector(".wxbody"), slot = sec.querySelector(".wxchart-slot");
+        if (!body || !slot) return;
+        var c = hourlyChart(sec._wxData, VIEW(), body);
+        if (c) slot.innerHTML = c.svg;
+      });
+    }, 60);
+  }
+  window.addEventListener("salish:card-resize", redrawWxCharts);
+  window.addEventListener("resize", redrawWxCharts);
 
   function onCard(e) {
     var dt = e.detail || {}, el = dt.el, lat = +dt.lat, lon = +dt.lon;

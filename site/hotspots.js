@@ -50,26 +50,26 @@
   var css = document.createElement("style");
   css.textContent = [
     ".chip.hs{background:#E8EDF2}",
-    ".hs-status{display:flex;align-items:center;gap:8px;margin:10px 0 4px;font-size:15px;font-weight:600}",
+    ".hs-status{display:flex;align-items:center;gap:8px;margin:10px 0 4px;font-size:14px;font-weight:600}",
     ".hs-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--muted)}",
     ".hs-status.in .hs-dot{background:var(--teal);box-shadow:0 0 0 4px rgba(95,179,163,.25)}",
     ".hs-status.soon .hs-dot{background:#F2B35B;box-shadow:0 0 0 4px rgba(242,179,91,.22)}",
     ".hs-status.off{color:var(--muted)}",
-    ".hs-why{font-size:13px;color:var(--muted);margin:0 0 8px}",
+    ".hs-why{font-size:14px;color:var(--muted);margin:0 0 8px}",
     ".hs-sum{margin:8px 0 10px;line-height:1.45}",
-    ".hs-alert{margin:8px 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(242,179,91,.35);background:rgba(242,179,91,.08);font-size:13px;line-height:1.4}",
+    ".hs-alert{margin:8px 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(242,179,91,.35);background:rgba(242,179,91,.08);font-size:14px;line-height:1.4}",
     ".hs-alert b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#F2B35B;margin-bottom:2px}",
     ".hs-btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}",
-    ".hs-btns button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--text);font:600 14px/1 inherit;cursor:pointer}",
+    ".hs-btns button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--text);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}",
     ".hs-btns button.go{background:var(--teal);border-color:var(--teal);color:#0F141A}",
-    ".hs-ok{font-size:13px;color:var(--teal);transition:opacity .4s}.hs-ok.gone{opacity:0}",
+    ".hs-ok{font-size:14px;color:var(--teal);transition:opacity .4s}.hs-ok.gone{opacity:0}",
     ".hs-dos h4{margin:18px 0 6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}",
     ".hs-dos p,.hs-dos li{font-size:14px;line-height:1.45;margin:4px 0}",
     ".hs-dos ul{margin:0;padding-left:18px}",
     ".hs-play{display:grid;gap:8px}",
     ".hs-play div{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}",
     ".hs-play div.now{border-color:var(--teal);background:rgba(95,179,163,.10)}",
-    ".hs-play b{display:block;font-size:13px;margin-bottom:2px}",
+    ".hs-play b{display:block;font-size:14px;margin-bottom:2px}",
     ".hs-play .f b{color:var(--flood)}.hs-play .e b{color:var(--ebb)}.hs-play .s b{color:var(--text)}",
     ".hs-cal{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}",
     ".hs-cal th{font-weight:600;color:var(--muted);padding:2px 0;text-align:center}",
@@ -77,10 +77,10 @@
     ".hs-cal td{height:16px;padding:1px}.hs-cal td i{display:block;height:12px;border-radius:3px;background:rgba(255,255,255,.06)}",
     ".hs-cal td.on i{background:var(--teal)}.hs-cal td.now i{outline:1px solid var(--text)}",
     ".hs-chips{display:flex;flex-wrap:wrap;gap:6px}",
-    ".hs-chips button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:transparent;color:var(--text);font:500 13px/1 inherit;cursor:pointer}",
+    ".hs-chips button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:transparent;color:var(--text);font:500 14px/1 inherit;cursor:pointer}",
     ".hs-src{font-size:12px;color:var(--muted)}.hs-src a{color:var(--muted)}",
-    ".hs-n{font-size:11px;color:var(--muted);vertical-align:super;margin-left:2px}",
-    ".hs-tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.16);color:var(--muted);margin-left:6px;vertical-align:1px}",
+    ".hs-n{font-size:12px;color:var(--muted);vertical-align:super;margin-left:2px}",
+    ".hs-tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.16);color:var(--muted);margin-left:6px;vertical-align:1px}",
     ".hs-fine{font-size:12px;color:var(--muted);margin-top:14px}",
     ".hero .pin.hs-pin{background:#E8EDF2;box-shadow:0 0 0 6px rgba(232,237,242,.35),0 0 0 14px rgba(232,237,242,.12)}"
   ].join("\n");
@@ -562,23 +562,28 @@
     var r = x.approx_radius_nm || 0.3, k = Math.cos(x.lat * Math.PI / 180);
     return [x.lon - r / 60 / k, x.lat - r / 60, x.lon + r / 60 / k, x.lat + r / 60];
   }
-  // Fly to the whole area, clear of the side panel and the card.
+  // Fly to the whole area, clear of the side panel and the card (respects resizable width & phone snaps).
   function fit(h) {
     var m = map;
     if (!m || !m.fitBounds) return;
     var b = holeBox(h);
     if (!h.__parent && !h.bbox) (h.sub_holes || []).forEach(function (x) { var c = holeBox(x); b = [Math.min(b[0], c[0]), Math.min(b[1], c[1]), Math.max(b[2], c[2]), Math.max(b[3], c[3])]; });
-    var W = window.innerWidth, H = window.innerHeight, cardEl = document.getElementById("card"), sh = document.getElementById("sheet") || document.querySelector(".sheet");
-    var pad = { top: 72, bottom: 40, left: 40, right: 40 };
-    if (phone()) {
-      var top = cardEl && !cardEl.hidden ? cardEl.offsetTop : H * 0.5;
-      pad.bottom = Math.max(40, Math.min(H - top + 16, H - pad.top - 140));
+    var pad;
+    if (window.SalishCardPadding) {
+      pad = window.SalishCardPadding();
     } else {
-      if (cardEl && !cardEl.hidden && cardEl.offsetWidth) pad.right = Math.max(40, W - cardEl.offsetLeft + 24);
-      if (sh && sh.offsetWidth && sh.offsetLeft < W / 2) pad.left = Math.max(40, sh.offsetLeft + sh.offsetWidth + 24);
-      if (W - pad.left - pad.right < 200) { pad.left = 40; pad.right = Math.max(40, W - 240 - 40); }
+      var W = window.innerWidth, H = window.innerHeight, cardEl = document.getElementById("card"), sh = document.getElementById("sheet") || document.querySelector(".sheet");
+      pad = { top: 108, bottom: 48, left: 40, right: 40 };
+      if (phone()) {
+        var topY = cardEl && !cardEl.hidden ? cardEl.offsetTop : H * 0.5;
+        pad.bottom = Math.max(40, Math.min(H - topY + 16, H - pad.top - 140));
+      } else {
+        if (cardEl && !cardEl.hidden && cardEl.offsetWidth) pad.right = Math.max(40, W - cardEl.offsetLeft + 24);
+        if (sh && sh.offsetWidth && sh.offsetLeft < W / 2) pad.left = Math.max(40, sh.offsetLeft + sh.offsetWidth + 24);
+        if (W - pad.left - pad.right < 200) { pad.left = 40; pad.right = Math.max(40, W - 240 - 40); }
+      }
     }
-    try { m.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: pad, maxZoom: 14, duration: 800 }); } catch (e) { /* bad bounds */ }
+    try { m.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: pad, maxZoom: 14, duration: 700 }); } catch (e) { /* bad bounds */ }
   }
   function fpKind(x) { return x.footprint_method === "approximate" ? "afp" : "fp"; }
   function selFeatures(h) {
@@ -706,9 +711,10 @@
     var panel = document.getElementById("layers");
     if (!panel || document.getElementById("hsLayer")) return;
     var lab = document.createElement("label");
-    lab.innerHTML = '<input type="checkbox" id="hsLayer"> Hotspots &amp; named holes';
-    var beach = panel.querySelector('input[data-place="beach"]'), after = beach && beach.closest("label");
-    if (after && after.parentNode) after.parentNode.insertBefore(lab, after.nextSibling);
+    lab.className = "ly-row";
+    lab.innerHTML = '<span class="ly-tx"><b>Named holes</b><small>Local playbooks</small></span><input type="checkbox" id="hsLayer" class="ly-sw">';
+    var placesList = panel.querySelector('[data-group="places"] .ly-list') || panel.querySelector('[data-group="fish"] .ly-list');
+    if (placesList) placesList.insertBefore(lab, placesList.firstChild);
     else panel.appendChild(lab);
     var box = lab.querySelector("input");
     box.checked = lsGet(KEY) === "1";
@@ -798,6 +804,9 @@
     };
     if (window.SalishTime) window.SalishTime.onChange(refresh);
     window.addEventListener("salish:predictions", refresh);
+    window.addEventListener("salish:card-resize", function () {
+      if (openId && byId[openId] && cardEl && !cardEl.hidden) fit(byId[openId]);
+    });
     window.addEventListener("salish:theme", applyTheme);
     setInterval(refresh, 60000);
   }

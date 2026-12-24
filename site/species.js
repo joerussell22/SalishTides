@@ -154,13 +154,13 @@
   var css = [
     ".sp{margin:18px -16px 0;padding:16px 16px 4px;border-top:1px solid rgba(255,255,255,.08)}",
     ".sp-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 10px}",
-    ".sp-h h4{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em}",
+    ".sp-h h4{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em}",
     ".sp-h span{font-size:12px;color:var(--muted)}",
     ".sp-tabs{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px;margin:0 -4px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;",
     "  border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}",
     ".sp-tabs::-webkit-scrollbar{display:none}",
     ".sp-tab{position:relative;flex:0 0 auto;scroll-snap-align:start;display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 16px;border-radius:999px;border:1px solid transparent;",
-    "  background:transparent;color:var(--muted);font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s,border-color .2s,box-shadow .2s}",
+    "  background:transparent;color:var(--muted);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer;transition:background .2s,color .2s,border-color .2s,box-shadow .2s}",
     ".sp-tab:hover{color:var(--text);background:rgba(255,255,255,.05)}",
     ".sp-tab:focus-visible{outline:2px solid var(--teal);outline-offset:1px}",
     ".sp-tab i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);opacity:.75}",
@@ -173,7 +173,7 @@
     ".sp-pane{animation:spfade .28s ease both}",
     "@keyframes spfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}",
     ".sp-one{font-size:16px;font-weight:600;margin:2px 0 4px}",
-    ".sp-aka{font-size:13px;color:var(--muted);margin:0 0 8px}",
+    ".sp-aka{font-size:14px;color:var(--muted);margin:0 0 8px}",
     ".sp-sec{margin:16px 0 0}",
     ".sp-sec>h5{margin:0 0 8px;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--st-chalk-muted,#94A3B8)}",
     ".sp-fold{border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.14));padding-top:4px}",
@@ -187,7 +187,7 @@
     ".sp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}",
     ".sp-list li{font-size:14px;line-height:1.45}",
     ".sp-tile{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}",
-    ".sp-tile b{display:block;font-size:15px;margin-bottom:2px}",
+    ".sp-tile b{display:block;font-size:14px;margin-bottom:2px}",
     ".sp-tile.here{border-color:rgba(95,179,163,.6);background:linear-gradient(135deg,rgba(95,179,163,.2),rgba(95,179,163,.05));box-shadow:0 0 0 1px rgba(95,179,163,.2),0 6px 20px rgba(95,179,163,.12)}",
     ".sp-badge{display:inline-block;margin-left:6px;padding:3px 8px;border-radius:999px;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;vertical-align:1px;background:rgba(255,255,255,.1);color:var(--muted)}",
     ".sp-badge.here{background:var(--teal);color:#0F141A}",
@@ -226,7 +226,7 @@
     ".sp-soon{display:flex;gap:12px;align-items:center;padding:18px 16px;border-radius:16px;border:1px dashed rgba(255,255,255,.15);background:rgba(255,255,255,.03);color:var(--muted);font-size:14px}",
     ".sp-soon svg{flex:0 0 28px;height:28px;opacity:.8}",
     ".sp-rules{display:flex;flex-wrap:wrap;gap:8px}",
-    ".sp-rules a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(95,179,163,.45);color:var(--teal);font-size:13px;font-weight:600;text-decoration:none}",
+    ".sp-rules a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(95,179,163,.45);color:var(--teal);font-size:14px;font-weight:600;text-decoration:none}",
     ".sp-note{font-size:12px;color:var(--muted);margin:8px 0 0}",
     // chip row: multi-select toggles docked at the top of the bottom sheet.
     ".spm{margin:0 -16px;position:relative}",
@@ -249,9 +249,9 @@
     ".spf.open .spf-in{transform:none}",
     ".spf-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(env(safe-area-inset-top) + 14px) 16px 12px;",
     "  background:rgba(20,27,35,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.06)}",
-    ".spf-top h2{margin:0;font-size:22px;font-weight:750;letter-spacing:-.02em}",
-    ".spf-top p{margin:2px 0 0;font-size:13px;color:var(--muted)}",
-    ".spf-x{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font-size:24px;line-height:1;cursor:pointer}",
+    ".spf-top h2{margin:0;font-size:20px;font-weight:750;letter-spacing:-.02em}",
+    ".spf-top p{margin:2px 0 0;font-size:14px;color:var(--muted)}",
+    ".spf-x{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font-size:20px;line-height:1;cursor:pointer}",
     ".spf .sp{margin:0;border:0;padding:12px 16px calc(env(safe-area-inset-bottom) + 24px)}",
     ".spf .sp-h{display:none}",
     ".spf .sp-tabs{position:sticky;top:calc(env(safe-area-inset-top) + 82px);z-index:1;background:rgba(28,36,46,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}",
@@ -645,16 +645,17 @@
     if (window.SalishTime) window.SalishTime.onChange(build);
   }
 
-  // Layers panel: "Show what's running now" (in-now dots, run cards, badges).
+  // Layers panel: "Running now" (in-now dots, run cards, badges).
   function nowToggle() {
     var lp = document.getElementById("layers");
     if (!lp || document.getElementById("spNow")) return;
-    var wrap = document.createElement("div");
-    wrap.className = "sp-lg";
-    wrap.innerHTML = '<p class="group">Fish</p><label><input type="checkbox" id="spNow"' + (showNow ? " checked" : "") + "> Show what's running now</label>";
-    var h = lp.querySelector("h2");
-    lp.insertBefore(wrap, h ? h.nextSibling : lp.firstChild);
-    wrap.querySelector("input").addEventListener("change", function (e) { setShowNow(e.target.checked); });
+    var lab = document.createElement("label");
+    lab.className = "ly-row";
+    lab.innerHTML = '<span class="ly-tx"><b>Running now</b><small>In-season counts</small></span><input type="checkbox" id="spNow" class="ly-sw"' + (showNow ? " checked" : "") + ">";
+    var target = lp.querySelector('[data-group="rules"] .ly-list') || lp.querySelector('[data-group="fish"] .ly-list');
+    if (target) target.appendChild(lab);
+    else lp.appendChild(lab);
+    lab.querySelector("input").addEventListener("change", function (e) { setShowNow(e.target.checked); });
   }
 
   // Apply the remembered picks to the depth layer once both are ready.
@@ -679,7 +680,10 @@
     if (fb && !fb._sp) {
       fb._sp = true;
       fb.setAttribute("aria-label", "Fish guide");
-      fb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5C5.5 4.3 8.6 4.3 12 6c3.4-1.7 6.5-1.7 9-.5v13c-2.5-1.2-5.6-1.2-9 .5-3.4-1.7-6.5-1.7-9-.5z"/><path d="M12 6v13"/></svg><span>Fish</span>'; fb.addEventListener("click", function () { if (full) close(); else open(); }); }
+      fb.setAttribute("title", "Fish & species guide");
+      fb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5C5.5 4.3 8.6 4.3 12 6c3.4-1.7 6.5-1.7 9-.5v13c-2.5-1.2-5.6-1.2-9 .5-3.4-1.7-6.5-1.7-9-.5z"/><path d="M12 6v13"/></svg><span>Fish</span>';
+      fb.addEventListener("click", function () { if (full) close(); else open(); });
+    }
     chipRow();
     nowToggle();
     tuneWhenReady();
