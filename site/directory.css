@@ -1,16 +1,33 @@
-/* SalishTides standalone directory & sponsor pages (matches app.css tokens). */
+/* SalishTides standalone directory & sponsor pages (§25 Blackboard Blueprint tokens). */
 :root {
-  --bg: #0F141A;
-  --card: #171E26;
-  --card-2: #1C2530;
-  --line: #28323D;
-  --text: #E8EDF2;
-  --muted: #AEB9C5;
-  --teal: #5FB3A3;
-  --teal-soft: rgba(95, 179, 163, .14);
-  --gold: #E0A84F;
-  --gold-soft: rgba(224, 168, 79, .15);
-  --flood: #4FA3E0;
+  --st-board-bg: #0B0E13;
+  --st-board-elevated: #0F1622;
+  --st-board-pill: #162030;
+  --st-chalk-primary: #F1F5F9;
+  --st-chalk-muted: #94A3B8;
+  --st-chalk-line: rgba(241, 245, 249, .12);
+  --st-chalk-guide: rgba(241, 245, 249, .26);
+  --st-signal-active: #22D3EE;
+  --st-signal-warn: #F59E0B;
+  --st-signal-closed: #EF4444;
+  --st-signal-active-soft: rgba(34, 211, 238, .14);
+  --st-signal-warn-soft: rgba(245, 158, 11, .15);
+  --bg: var(--st-board-bg);
+  --card: var(--st-board-elevated);
+  --card-2: var(--st-board-pill);
+  --line: var(--st-chalk-line);
+  --text: var(--st-chalk-primary);
+  --muted: var(--st-chalk-muted);
+  --teal: var(--st-signal-active);
+  --teal-soft: var(--st-signal-active-soft);
+  --gold: var(--st-signal-warn);
+  --gold-soft: var(--st-signal-warn-soft);
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
   --r1: 12px;
   --r2: 16px;
 }
@@ -37,7 +54,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgba(15, 20, 26, .9);
+  background: var(--st-board-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
@@ -46,12 +63,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .topbar-in {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 10px 16px;
+  padding: var(--s3) var(--s4);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--s2);
 }
 
 .brand-link {
@@ -95,26 +112,26 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 .nav a:hover {
   color: var(--text);
-  background: rgba(255, 255, 255, .06);
+  background: var(--st-board-pill);
   text-decoration: none;
 }
 .nav a[aria-current="page"] {
-  color: #9FD3C7;
+  color: var(--st-signal-active);
   background: var(--teal-soft);
-  border-color: rgba(95, 179, 163, .35);
+  border-color: var(--st-signal-active);
 }
 
 .wrap {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 24px 16px 48px;
+  padding: var(--s5) var(--s4) 48px;
 }
 
 .hero {
-  background: linear-gradient(180deg, rgba(95, 179, 163, .08), rgba(23, 30, 38, .92));
+  background: var(--st-board-elevated);
   border: 1px solid var(--line);
   border-radius: var(--r2);
-  padding: 24px 20px;
+  padding: var(--s5) 20px;
   margin-bottom: 20px;
 }
 
@@ -143,17 +160,17 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 16px;
+  gap: var(--s2);
+  margin-top: var(--s4);
 }
 
 .cta, .cta-sec {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--s2);
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 var(--s4);
   border-radius: 999px;
   font-size: 14px;
   font-weight: 700;
@@ -163,19 +180,19 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .cta {
   background: var(--teal);
-  color: #0F141A;
+  color: var(--st-board-bg);
 }
 .cta:hover { filter: brightness(1.06); text-decoration: none; }
 
 .cta-sec {
-  background: rgba(255, 255, 255, .06);
+  background: var(--st-board-pill);
   border-color: var(--line);
   color: var(--text);
 }
-.cta-sec:hover { background: rgba(255, 255, 255, .1); text-decoration: none; }
+.cta-sec:hover { border-color: var(--st-chalk-guide); text-decoration: none; }
 
 .sec {
-  margin-top: 26px;
+  margin-top: var(--s5);
 }
 
 .sec-head {
@@ -204,7 +221,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   border: 1px solid var(--line);
   border-left: 3px solid var(--teal);
   border-radius: var(--r1);
-  padding: 14px 16px;
+  padding: var(--s3) var(--s4);
   font-size: 14px;
   color: var(--muted);
 }
@@ -219,21 +236,21 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-  gap: 14px;
+  gap: var(--s4);
 }
 
 .card-box {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--r2);
-  padding: 18px;
+  padding: var(--s4);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--s3);
 }
 
 .card-box.is-sponsored {
-  border-color: rgba(224, 168, 79, .45);
+  border-color: var(--st-signal-warn);
 }
 
 .card-top {
@@ -259,7 +276,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 9px;
+  padding: var(--s1) var(--s2);
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
@@ -267,19 +284,19 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   text-transform: uppercase;
   border: 1px solid var(--line);
   color: var(--muted);
-  background: rgba(255, 255, 255, .04);
+  background: var(--st-board-pill);
 }
 
 .badge.sponsored {
   background: var(--gold-soft);
-  border-color: rgba(224, 168, 79, .55);
-  color: #F4C97A;
+  border-color: var(--st-signal-warn);
+  color: var(--st-signal-warn);
 }
 
 .badge.verified {
   background: var(--teal-soft);
-  border-color: rgba(95, 179, 163, .45);
-  color: #9FD3C7;
+  border-color: var(--st-signal-active);
+  color: var(--st-signal-active);
 }
 
 .badge.placeholder {
@@ -303,7 +320,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .chip {
   font-size: 12px;
-  padding: 3px 9px;
+  padding: var(--s1) var(--s2);
   border-radius: 999px;
   background: var(--card-2);
   border: 1px solid var(--line);
@@ -312,14 +329,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .ver-box {
   margin-top: auto;
-  padding: 10px 12px;
+  padding: var(--s2) var(--s3);
   border-radius: var(--r1);
-  background: rgba(95, 179, 163, .06);
-  border: 1px solid rgba(95, 179, 163, .22);
+  background: var(--teal-soft);
+  border: 1px solid var(--st-chalk-line);
   font-size: 12px;
   color: var(--muted);
 }
-.ver-box div + div { margin-top: 3px; }
+.ver-box div + div { margin-top: var(--s1); }
 .ver-box strong { color: var(--text); }
 
 .card-foot {
@@ -327,9 +344,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding-top: 6px;
-  border-top: 1px solid rgba(255, 255, 255, .06);
+  gap: var(--s2);
+  padding-top: var(--s2);
+  border-top: 1px solid var(--st-chalk-line);
 }
 
 .empty {
@@ -351,12 +368,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  padding: 14px;
+  gap: var(--s3);
+  padding: var(--s4);
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--r2);
-  margin-bottom: 14px;
+  margin-bottom: var(--s4);
 }
 
 .filters label {
@@ -405,22 +422,22 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .seg button[aria-pressed="true"] {
   background: var(--teal-soft);
-  color: #9FD3C7;
+  color: var(--st-signal-active);
 }
 
 .active-port {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin: 0 0 14px;
+  gap: var(--s2);
+  margin: 0 0 var(--s4);
   font-size: 14px;
   color: var(--muted);
 }
 
 .tier-list {
   margin: 0;
-  padding-left: 18px;
+  padding-left: var(--s4);
   font-size: 14px;
   color: var(--muted);
 }
@@ -442,21 +459,21 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .site-foot {
   margin-top: 40px;
-  padding-top: 18px;
+  padding-top: var(--s4);
   border-top: 1px solid var(--line);
   font-size: 12px;
   color: var(--muted);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--s3);
 }
 
 .site-foot p { margin: 0; }
-.foot-links { display: flex; flex-wrap: wrap; gap: 14px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: var(--s4); }
 
 @media (max-width: 520px) {
-  .wrap { padding: 16px 12px 36px; }
-  .hero { padding: 18px 16px; }
+  .wrap { padding: var(--s4) var(--s3) var(--s6); }
+  .hero { padding: var(--s4); }
   .grid { grid-template-columns: 1fr; }
 }
