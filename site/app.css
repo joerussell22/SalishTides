@@ -174,7 +174,8 @@ button,input,select,textarea{font-family:inherit;font-size:var(--st-t14)}
 .srcbox{margin:8px 0 0;font-size:12px;color:var(--muted)}
 .srcbox summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--teal);font-weight:600}
 .srcbox ul{margin:0;padding:0 0 8px 18px}
-.srcbox a{color:var(--teal)}
+.srcbox a{color:var(--teal);text-decoration:underline;text-underline-offset:2px}
+.srcbox li a{display:inline-flex;align-items:center;min-height:24px;padding:2px 0}
 .sheet-links a,.sheet-support a{color:var(--teal);text-decoration:none;font-weight:600}
 .sheet-links a:hover,.sheet-support a:hover{text-decoration:underline}
 .mk{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);cursor:pointer}
@@ -451,9 +452,9 @@ body.rc-on{overflow:hidden}
 /* ---- resizable desktop side-panel inner edge (8 px grab zone + chalk grip on hover/focus) ---- */
 .st-resize-grip{display:none}
 @media (min-width:900px){
-  .st-resize-grip{position:absolute;top:0;height:100%;width:8px;z-index:25;display:flex;align-items:center;justify-content:center;cursor:col-resize;touch-action:none;background:transparent;border:0;padding:0;margin:0;outline:none}
-  .st-resize-grip.left{left:0}
-  .st-resize-grip.right{right:0}
+  .st-resize-grip{position:absolute;top:0;height:100%;width:24px;z-index:25;display:flex;align-items:center;justify-content:center;cursor:col-resize;touch-action:none;background:transparent;border:0;padding:0;margin:0;outline:none}
+  .st-resize-grip.left{left:-8px}
+  .st-resize-grip.right{right:-8px}
   .sheet.desk-collapsed > .st-resize-grip{display:none}
   .st-resize-grip::before{content:"";position:absolute;top:12px;bottom:12px;width:2px;border-radius:2px;background:transparent;transition:background .15s}
   .st-resize-grip::after{content:"";width:3px;height:44px;border-radius:999px;background:rgba(241,245,249,.72);opacity:0;transition:opacity .15s,background .15s,transform .15s;box-shadow:0 0 0 1px rgba(15,22,34,.35)}
@@ -532,8 +533,8 @@ body.rc-on{overflow:hidden}
 .wxalert summary small{font-size:12px;color:var(--muted)}
 .wxa-body{padding:0 12px 10px;font-size:14px;color:#D5DEE7}.wxa-body p{margin:4px 0}
 .wxmarine{margin:10px 0 4px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(79,163,224,.12),rgba(95,179,163,.06));border:1px solid rgba(79,163,224,.25)}
-.wxmarine h4{margin:0 0 6px;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9CC8F0}
-.wxmarine h4 span{color:var(--muted);letter-spacing:.04em;margin-left:4px}
+.wxmarine h3,.wxmarine h4{margin:0 0 6px;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9CC8F0}
+.wxmarine h3 span,.wxmarine h4 span{color:var(--muted);letter-spacing:.04em;margin-left:4px}
 .wxmarine p{margin:4px 0;font-size:14px;color:#D5DEE7}.wxmarine p b{color:#fff}.wxmarine p>b:first-child{color:#9CC8F0;margin-right:2px}
 .wxmarine small{display:block;margin-top:4px;font-size:12px;color:var(--muted)}
 
@@ -992,7 +993,7 @@ html body .sp sup{font-size:12px}
 html body .sp sup a{display:inline-block;padding:16px 15px;margin:-16px -11px}
 html body .sp-src a{display:inline-block;padding:14px 0;margin:-14px 0}
 html body .sp-rules a{min-height:44px}
-html body .sp-sec>h5,html body .sp-fold>summary h5,html body .sp-fold>summary span,html body .sp-src .n,html body .sp-badge{font-size:12px}
+html body .sp-sec>h3,html body .sp-sec>h5,html body .sp-fold>summary h3,html body .sp-fold>summary h5,html body .sp-fold>summary span,html body .sp-src .n,html body .sp-badge{font-size:12px}
 html body .sp-depth text{font-size:12px}
 html body .dw-pv svg text{font-size:14px}
 html body .rc-months button,html body .rc-months span{padding:0;min-width:0;width:100%;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
@@ -1301,6 +1302,7 @@ html[data-theme="light"] body .wx7 .s,
 html[data-theme="light"] body .wxa-body,
 html[data-theme="light"] body .wxmarine p{color:var(--text)}
 html[data-theme="light"] body .wxmarine p b{color:var(--text)}
+html[data-theme="light"] body .wxmarine h3,
 html[data-theme="light"] body .wxmarine h4,
 html[data-theme="light"] body .wxmarine p>b:first-child,
 html[data-theme="light"] body .wxp-head small,

@@ -285,7 +285,9 @@ html body .chart-h,
 html body .wxh,
 html body .chop-h,
 html body .sw-h,
+html body .sp-sec>h3,
 html body .sp-sec>h5,
+html body .sp-fold>summary h3,
 html body .sp-fold>summary h5{
   letter-spacing:.1em;
 }
@@ -416,7 +418,9 @@ html body .rg-zv,
 html body .rg-sec>h4,
 html body .rg-forrow>span,
 html body .sp-badge,
+html body .sp-sec>h3,
 html body .sp-sec>h5,
+html body .sp-fold>summary h3,
 html body .sp-fold>summary h5,
 html body .sp-fold>summary span,
 html body .sp-src .n,
@@ -482,7 +486,16 @@ html body .de button{min-height:44px}
   html body .sheet,
   html body .wxpanel,
   html body .dw,
-  html body .dw-in{transition:none}
+  html body .dw-in,
+  html body .panel,
+  html body .maplibregl-ctrl-bottom-left,
+  html body .maplibregl-ctrl-bottom-right,
+  html body .ly-sw,
+  html body .ly-sw::after,
+  html body .mk,
+  html body .welcome-pill,
+  html body .ds-item{transition:none;animation:none}
+  html body .st-skel{animation:none}
 }
 
 /* §25 Blackboard Blueprint — strict 5-size type scale (12/14/16/20/28) & button floor */
@@ -536,6 +549,55 @@ html[data-theme="light"] body .hs-src a{
   border-color:rgba(24,122,107,.4);
   background:rgba(24,122,107,.1);
   color:#116357;
+}
+html[data-theme="light"] body .ly-seg{
+  background:rgba(18,32,43,.06);
+  border-color:rgba(18,32,43,.14);
+}
+html[data-theme="light"] body .ly-seg-opt input:checked+span{
+  background:rgba(15,118,110,.14);
+  color:var(--text);
+  box-shadow:inset 0 0 0 1px var(--teal);
+}
+html[data-theme="light"] body .ly-seg-opt input:focus-visible+span{
+  outline:2px solid var(--teal);
+  outline-offset:-2px;
+}
+/* WCAG 2.4.7 / 2.4.11: consistent visible focus rings across map controls, panels, cards, search & disclosures */
+html body .maplibregl-ctrl-group button:focus-visible,
+html body .maplibregl-ctrl-attrib-button:focus-visible,
+html body .maplibregl-canvas:focus-visible,
+html body .mk:focus-visible,
+html body .ds-back:focus-visible,
+html body .ds-clear:focus-visible,
+html body .ds-item:focus-visible,
+html body .ly-actbtn:focus-visible,
+html body .ly-clear:focus-visible,
+html body .ly-close:focus-visible,
+html body .panel a:focus-visible,
+html body .card a:focus-visible,
+html body .card button:focus-visible,
+html body summary:focus-visible,
+html body .fine a:focus-visible{
+  outline:2px solid var(--st-signal-active,#22D3EE);
+  outline-offset:2px;
+}
+html[data-theme="light"] body .maplibregl-ctrl-group button:focus-visible,
+html[data-theme="light"] body .maplibregl-ctrl-attrib-button:focus-visible,
+html[data-theme="light"] body .maplibregl-canvas:focus-visible,
+html[data-theme="light"] body .mk:focus-visible,
+html[data-theme="light"] body .ds-back:focus-visible,
+html[data-theme="light"] body .ds-clear:focus-visible,
+html[data-theme="light"] body .ds-item:focus-visible,
+html[data-theme="light"] body .ly-actbtn:focus-visible,
+html[data-theme="light"] body .ly-clear:focus-visible,
+html[data-theme="light"] body .ly-close:focus-visible,
+html[data-theme="light"] body .panel a:focus-visible,
+html[data-theme="light"] body .card a:focus-visible,
+html[data-theme="light"] body .card button:focus-visible,
+html[data-theme="light"] body summary:focus-visible,
+html[data-theme="light"] body .fine a:focus-visible{
+  outline-color:var(--teal);
 }
 html[data-theme="light"] body .sp-sec{border-top-color:rgba(18,32,43,.1)}
 html[data-theme="light"] body .btn:focus-visible,

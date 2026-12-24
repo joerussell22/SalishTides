@@ -279,10 +279,10 @@
     var tb = tokens(spot);
     return tokens(place).some(function (w) { return tb.indexOf(w) >= 0; });
   }
-  function section(title, inner) { return inner ? '<div class="sp-sec"><h5>' + esc(title) + "</h5>" + inner + "</div>" : ""; }
+  function section(title, inner) { return inner ? '<div class="sp-sec"><h3>' + esc(title) + "</h3>" + inner + "</div>" : ""; }
   // Secondary detail folds away so the card stays short; tap to open.
   function fold(title, inner, count, open) {
-    return inner ? '<details class="sp-sec sp-fold"' + (open ? " open" : "") + '><summary><h5>' + esc(title) + "</h5>" + (count ? "<span>" + count + "</span>" : "") + "</summary>" + inner + "</details>" : "";
+    return inner ? '<details class="sp-sec sp-fold"' + (open ? " open" : "") + '><summary><h3>' + esc(title) + "</h3>" + (count ? "<span>" + count + "</span>" : "") + "</summary>" + inner + "</details>" : "";
   }
   function whereTile(w, here, spId) {
     var T = window.SalishTap;
