@@ -92,6 +92,7 @@
       <a class="panel-link" href="./derbies.html">Derbies</a>
       <a class="panel-link" href="./guides.html">Local guides &amp; charters</a>
       <a class="panel-link" href="./sponsors.html">Sponsors</a>
+      <a class="panel-link" href="./privacy.html">Privacy</a>
       <div data-support-slot="menu" hidden></div>
     </nav>
   </div>
@@ -118,7 +119,7 @@
     <div class="row" id="alertRow" hidden><span class="k">Alerts</span><span id="alertNow" class="v"></span></div>
   </div>
   <p class="fine" id="sheetSafe">Planning only — not for navigation. <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener">Check WDFW rules ↗</a> · <a href="#sheetSources" id="sheetSrcLink">Sources ↗</a></p>
-  <p class="fine sheet-links"><a href="./derbies.html">Derbies</a> · <a href="./guides.html">Local guides &amp; charters</a> · <a href="./sponsors.html">Sponsors</a></p>
+  <p class="fine sheet-links"><a href="./derbies.html">Derbies</a> · <a href="./guides.html">Local guides &amp; charters</a> · <a href="./sponsors.html">Sponsors</a> · <a href="./privacy.html">Privacy</a></p>
   <p class="fine sheet-support" data-support-slot="footer" hidden></p>
   <details class="srcbox" id="sheetSources"><summary>Sources (7)</summary>
     <ul>
@@ -130,6 +131,7 @@
       <li><a href="https://www.spokesman.com/stories/2007/apr/19/theres-hope-for-getting-a-halibut/" target="_blank" rel="noopener">Halibut slack-tide notes</a> <small>(Article)</small></li>
       <li><a href="https://www.northwestfishingreports.com/Articles/Details/545" target="_blank" rel="noopener">Slack-window notes (Fakkema 2014)</a> <small>(Article)</small></li>
     </ul>
+    <p class="fine"><a href="./privacy.html">Privacy &amp; visitor counting</a></p>
   </details>
 </section>
 
@@ -147,7 +149,7 @@ requestAnimationFrame(function () {
     "./vendor/pmtiles.js", "./tap.js", "./recon.js", "./species.js", "./rigs.js", "./places.js", "./runs.js",
     "./weather.js", "./stocking.js", "./waters.js", "./reports.js", "./today.js",
     "./search-match.js", "./discover.js", "./border.js", "./hotspots.js", "./conditions.js",
-    "./overlays.js", "./affiliate.js", "./support.js", "./gps.js"
+    "./overlays.js", "./affiliate.js", "./support.js", "./gps.js", "./config.js", "./analytics.js"
   ];
   list.forEach(function (src) {
     var s = document.createElement("script");
