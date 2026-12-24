@@ -46,20 +46,24 @@
   var css = document.createElement("style");
   css.id = "conditions-css";
   css.textContent = [
-    ".cx{margin:12px 0 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.035)}",
-    ".cx-k{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}",
+    ".cx{margin:12px 0 0;padding:10px 12px;border-radius:12px;border:1px solid var(--st-chalk-line,rgba(241,245,249,.12));background:var(--st-board-elevated,#0F1622)}",
+    ".cx-k{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--st-chalk-muted,#94A3B8)}",
     ".cx-k span{font-weight:600;letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
     ".cx-v{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;font-size:14px}",
     ".cx-v b{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}",
-    ".cx-v small{font-size:14px;color:var(--muted)}",
+    ".cx-v small{font-size:14px;color:var(--st-chalk-muted,#94A3B8)}",
     ".cx-m{white-space:nowrap}",
-    ".cx-sub{margin:0 0 4px;font-size:14px;color:var(--muted)}",
+    ".cx-sub{margin:0 0 4px;font-size:14px;color:var(--st-chalk-muted,#94A3B8)}",
     ".cx-tr{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:650}",
-    ".cx-tr.rising{color:#62C6EA}.cx-tr.falling{color:#E0A84F}.cx-tr.steady{color:var(--muted)}",
+    ".cx-tr.rising{color:var(--st-signal-active,#22D3EE)}.cx-tr.falling{color:var(--st-signal-warn,#F59E0B)}.cx-tr.steady{color:var(--st-chalk-muted,#94A3B8)}",
     ".cx-tr svg{width:14px;height:14px}",
-    ".cx-f{margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--muted)}",
-    ".cx-f a{color:var(--teal)}",
-    ".cx-old{color:#F2C46B}",
+    ".cx-f{margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--st-chalk-muted,#94A3B8)}",
+    ".cx-f a{color:var(--st-signal-active,#22D3EE)}",
+    ".cx-old{color:var(--st-signal-warn,#F59E0B)}",
+    ".cx-reaches{margin:10px 0 0;padding:8px 0 0;border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.12))}",
+    ".cx-reach{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;padding:4px 0;font-size:12px;color:var(--st-chalk-muted,#94A3B8)}",
+    ".cx-reach b{color:var(--st-chalk-primary,#F1F5F9);font-weight:650;font-variant-numeric:tabular-nums}",
+    ".cx-reach a{color:var(--st-signal-active,#22D3EE);white-space:nowrap}",
     ".cx-list{list-style:none;margin:0;padding:0}",
     ".cx-list li{display:flex;align-items:baseline;gap:8px;padding:3px 0;font-size:14px}",
     ".cx-list li b{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}",
@@ -77,16 +81,32 @@
     falling: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20l7-8h-4.5V4h-5v8H5z" fill="currentColor"/></svg>',
     steady: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h11V5l7 7-7 7v-4.5H4z" fill="currentColor"/></svg>'
   };
-  function riverHTML(id) {
-    if (!rivers || rivers.status !== "ok" || !rivers.waters || !rivers.waters[id]) return "";
-    var g = rivers.gauges[rivers.waters[id].primary];
+  function reachGaugeHTML(g) {
     if (!g) return "";
     var page = safeURL(g.page_url) || "https://waterdata.usgs.gov/";
-    var head = '<p class="cx-k">River now<span>' + esc(gaugeName(g.name)) + "</span></p>";
     var rd = g.readings || {}, f = rd.flow_cfs, s = rd.stage_ft, t = rd.water_temp_c;
     var latest = [f, s, t].filter(function (x) { return x && x.value != null && x.observed_utc; }).sort(function (a, b) { return Date.parse(b.observed_utc) - Date.parse(a.observed_utc); })[0];
     if (g.status !== "ok" || !latest) {
-      return '<div class="cx cx-river">' + head + '<p class="cx-f">This USGS gauge isn\'t reporting right now. <a href="' + esc(page) + '" target="_blank" rel="noopener">USGS gauge ↗</a></p></div>';
+      return '<div class="cx-reach"><span>' + esc(gaugeName(g.name)) + ' · unavailable</span><a href="' + esc(page) + '" target="_blank" rel="noopener">USGS gauge ↗</a></div>';
+    }
+    var parts = [];
+    if (f && f.value != null) parts.push("<b>" + num(Math.round(f.value)) + " cfs</b>");
+    if (g.trend_24h && ARROW[g.trend_24h.direction]) parts.push(esc(g.trend_24h.direction));
+    if (s && s.value != null) parts.push("<b>" + esc(s.value.toFixed(1)) + " ft</b>");
+    return '<div class="cx-reach"><span>' + esc(gaugeName(g.name)) + ": " + parts.join(" · ") + '</span><a href="' + esc(page) + '" target="_blank" rel="noopener">USGS gauge ↗</a></div>';
+  }
+  function riverHTML(id) {
+    if (!rivers || rivers.status !== "ok" || !rivers.waters || !rivers.waters[id]) return "";
+    var wEntry = rivers.waters[id], primaryId = wEntry.primary, g = rivers.gauges[primaryId];
+    if (!g) return "";
+    var page = safeURL(g.page_url) || "https://waterdata.usgs.gov/";
+    var head = '<p class="cx-k">River now<span>' + esc(gaugeName(g.name)) + "</span></p>";
+    var extras = (wEntry.gauges || []).filter(function (sid) { return sid !== primaryId && rivers.gauges[sid]; }).map(function (sid) { return reachGaugeHTML(rivers.gauges[sid]); }).join("");
+    var extraBlock = extras ? '<div class="cx-reaches"><p class="cx-k">Other reach gauge</p>' + extras + "</div>" : "";
+    var rd = g.readings || {}, f = rd.flow_cfs, s = rd.stage_ft, t = rd.water_temp_c;
+    var latest = [f, s, t].filter(function (x) { return x && x.value != null && x.observed_utc; }).sort(function (a, b) { return Date.parse(b.observed_utc) - Date.parse(a.observed_utc); })[0];
+    if (g.status !== "ok" || !latest) {
+      return '<div class="cx cx-river">' + head + '<p class="cx-f">This USGS gauge isn\'t reporting right now. <a href="' + esc(page) + '" target="_blank" rel="noopener">USGS gauge ↗</a></p>' + extraBlock + "</div>";
     }
     var old = ageH(latest.observed_utc) > STALE_H, v = [];
     if (f && f.value != null) v.push('<span class="cx-m"><b>' + num(Math.round(f.value)) + "</b> <small>cfs</small></span>");
@@ -99,7 +119,7 @@
     if (t && t.value != null) v.push('<span class="cx-m"><b>' + esc(t.value_f != null ? Math.round(t.value_f) : Math.round(t.value * 9 / 5 + 32)) + "°F</b> <small>water</small></span>");
     return '<div class="cx cx-river">' + head + '<div class="cx-v">' + v.join("") + "</div>" +
       '<p class="cx-f"><span class="' + (old ? "cx-old" : "") + '">' + (old ? "Last reading " : "USGS reading ") + esc(when(latest.observed_utc)) + "</span> · provisional · " +
-      '<a href="' + esc(page) + '" target="_blank" rel="noopener">USGS gauge ↗</a></p></div>';
+      '<a href="' + esc(page) + '" target="_blank" rel="noopener">USGS gauge ↗</a></p>' + extraBlock + "</div>";
   }
 
   // ---- Fish at the hatchery (WDFW trap estimates) ----

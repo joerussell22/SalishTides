@@ -26,6 +26,10 @@
     var p = iso.split("-");
     return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
   }
+  function shortDate(iso) {
+    var p = iso.split("-");
+    return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
+  }
   function size(p) {
     var f = p.fish_per_lb;
     if (!f) return p.lifestage || "";
@@ -168,7 +172,7 @@
     var wrap = document.createElement("div");
     wrap.className = "st-group";
     wrap.innerHTML =
-      '<label class="ly-row"><span class="ly-tx"><b>Stocked lakes</b><small>14 days · WDFW</small></span><input type="checkbox" id="stLayer" class="ly-sw"></label>' +
+      '<label class="ly-row"><span class="ly-tx"><b>Stocked lakes</b><small>120 days · 14d glow · WDFW</small></span><input type="checkbox" id="stLayer" class="ly-sw"></label>' +
       '<button type="button" id="stListBtn" class="st-listbtn">Stocked this week <span class="st-count">Open ▸</span></button>';
     var target = panel.querySelector('[data-group="places"] .ly-list') || panel.querySelector('[data-group="fish"] .ly-list');
     if (target) target.appendChild(wrap);
@@ -201,16 +205,23 @@
       if (ps.length) rows.push({ w: w, ps: ps });
     });
     var fish = rows.reduce(function (a, r) { return a + r.ps.reduce(function (b, p) { return b + p.count; }, 0); }, 0);
-    list.querySelector(".st-sum").textContent = rows.length ? num(fish) + " fish · " + rows.length + (rows.length === 1 ? " water" : " waters") : "";
+    list.querySelector(".st-sum").textContent = rows.length ? num(fish) + " fish · " + rows.length + (rows.length === 1 ? " water" : " waters") + " · last " + range + " days" : "";
+    var emptyActs = [];
+    if (range < data.days) emptyActs.push('<button type="button" class="st-act" data-st-range="' + data.days + '">Show last ' + data.days + " days</button>");
+    if (county !== "all") emptyActs.push('<button type="button" class="st-act" data-st-county="all">All counties</button>');
     list.querySelector(".st-rows").innerHTML = rows.length ? rows.map(function (r) {
-      var w = r.w, d = daysAgo(r.ps[0].date), sp = {};
+      var w = r.w, d = daysAgo(r.ps[0].date), dt = shortDate(r.ps[0].date), sp = {};
       r.ps.forEach(function (p) { sp[p.species || p.species_type] = (sp[p.species || p.species_type] || 0) + p.count; });
+      var meta = [dt, w.county ? w.county + " County" : "", Object.keys(sp).map(function (k) { return num(sp[k]) + " " + k; }).join(", ")].filter(Boolean).join(" · ");
+      var mark = w.lat != null
+        ? '<span class="st-pinmark" title="On the map" aria-hidden="true"></span>'
+        : '<span class="st-listonly">List only</span>';
       return '<li><button type="button" class="st-row" data-id="' + esc(w.id) + '">' +
         '<span class="st-ago' + (d <= GLOW_DAYS ? " fresh" : "") + '">' + esc(agoText(d)) + "</span>" +
-        '<span class="st-rn"><b>' + esc(w.name) + "</b><small>" + esc((w.county ? w.county + " County · " : "") +
-          Object.keys(sp).map(function (k) { return num(sp[k]) + " " + k; }).join(", ")) + "</small></span>" +
-        '<span class="st-pinmark' + (w.lat != null ? "" : " off") + '" title="' + (w.lat != null ? "On the map" : "List only") + '" aria-hidden="true"></span></button></li>';
-    }).join("") : '<li class="st-empty">No plants reported ' + (range === 7 ? "this week" : "in the last " + range + " days") + (county !== "all" ? " in " + esc(county) + " County" : "") + ".</li>";
+        '<span class="st-rn"><b>' + esc(w.name) + "</b><small>" + esc(meta) + "</small></span>" +
+        mark + "</button></li>";
+    }).join("") : '<li class="st-empty"><p>No WDFW plants reported ' + (range === 7 ? "in the last 7 days" : "in the last " + range + " days") + (county !== "all" ? " in " + esc(county) + " County" : "") + ".</p>" +
+      (emptyActs.length ? '<div class="st-empty-acts">' + emptyActs.join("") + "</div>" : "") + "</li>";
     list.querySelectorAll(".st-seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.r === range)); });
     list.querySelector("h2").textContent = range === 7 ? "Stocked this week" : "Stocked, last " + range + " days";
   }
@@ -218,18 +229,28 @@
     list = document.createElement("section");
     list.className = "st-list"; list.hidden = true;
     list.setAttribute("role", "dialog"); list.setAttribute("aria-modal", "true"); list.setAttribute("aria-label", "Recently stocked waters");
+    var rep = safeURL(data.report_url), src = safeURL(data.source_url);
     list.innerHTML = '<div class="st-lh"><h2>Stocked this week</h2><button type="button" class="x st-x" aria-label="Close">×</button></div>' +
-      '<div class="st-ctl"><div class="st-seg" role="group" aria-label="Time range"><button type="button" data-r="7">7 days</button><button type="button" data-r="30">30 days</button><button type="button" data-r="' + data.days + '">' + data.days + ' days</button></div>' +
+      '<div class="st-ctl"><div class="st-seg" role="group" aria-label="Time range"><button type="button" data-r="7">7 days</button><button type="button" data-r="14">14 days</button><button type="button" data-r="30">30 days</button><button type="button" data-r="' + data.days + '">' + data.days + ' days</button></div>' +
       '<label class="st-sel"><span>County</span><select aria-label="County"><option value="all">All counties</option>' +
       counties().map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + "</option>"; }).join("") + "</select></label></div>" +
       '<p class="st-sum"></p><ol class="st-rows"></ol>' +
-      '<p class="st-fine">WDFW fish plants via data.wa.gov, newest first. Planting data is preliminary. ' +
-      '<a href="' + esc(safeURL(data.report_url)) + '" target="_blank" rel="noopener">WDFW weekly report</a></p>';
+      '<p class="st-fine">WDFW fish plants since ' + esc(shortDate(data.since)) + ", newest first (preliminary; green glow = stocked within " + GLOW_DAYS + " days). Planning only — not for navigation. Check WDFW rules and seasons before you go. " +
+      (rep ? '<a href="' + esc(rep) + '" target="_blank" rel="noopener">WDFW stocking report ↗</a>' : "") +
+      (rep && src ? " · " : "") +
+      (src ? '<a href="' + esc(src) + '" target="_blank" rel="noopener">WDFW dataset ↗</a>' : "") + "</p>";
     document.body.appendChild(list);
     list.querySelector(".st-x").addEventListener("click", closeList);
     list.querySelector("select").addEventListener("change", function (e) { county = e.target.value; paintList(); });
     list.querySelector(".st-seg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { range = +b.dataset.r; paintList(); } });
     list.querySelector(".st-rows").addEventListener("click", function (e) {
+      var act = e.target.closest(".st-act");
+      if (act) {
+        if (act.hasAttribute("data-st-range")) range = +act.getAttribute("data-st-range");
+        if (act.hasAttribute("data-st-county")) { county = act.getAttribute("data-st-county"); var sel = list.querySelector("select"); if (sel) sel.value = county; }
+        paintList();
+        return;
+      }
       var b = e.target.closest(".st-row"), w = b && byId(b.dataset.id);
       if (w) openWater(w);
     });
