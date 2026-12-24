@@ -61,11 +61,11 @@
       m.setPaintProperty("contours-label", "text-color", light ? "#235373" : "#9CC5DB");
       m.setPaintProperty("contours-label", "text-halo-color", light ? "rgba(198,220,233,.92)" : "rgba(17,34,51,.92)");
     }
-    if (!state.visible) { // default (Joe): simple index contour LINES only (60/120/300 ft) + 30 ft close-in, no shaded fill
+    if (!state.visible) { // default (Joe): simple index contour LINES only (60/120/300 ft) at 1px ~60% from z8, no shaded fill
       m.setPaintProperty("contours", "line-color", lineColor);
       m.setPaintProperty("contours", "line-opacity", light
-        ? ["interpolate", ["linear"], ["zoom"], 8, 0.36, 9.5, 0.48, 12, 0.60]
-        : ["interpolate", ["linear"], ["zoom"], 8, 0.32, 9.5, 0.44, 12, 0.56]);
+        ? ["interpolate", ["linear"], ["zoom"], 8, 0.58, 10, 0.62, 12, 0.68]
+        : ["interpolate", ["linear"], ["zoom"], 8, 0.58, 10, 0.62, 12, 0.68]);
       if (m.getLayer("contours-minor")) {
         m.setPaintProperty("contours-minor", "line-color", lineColor);
         m.setPaintProperty("contours-minor", "line-opacity", light
@@ -102,13 +102,13 @@
     map.addLayer({ id: "contours-minor", type: "line", source: SRC, "source-layer": "contours", minzoom: 11, filter: MINOR_DEPTHS,
       paint: { "line-color": "#7FAEC7", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.5, 14, 0.9], "line-opacity": 0.24 } }, before);
     map.addLayer({ id: "contours", type: "line", source: SRC, "source-layer": "contours", minzoom: 8, filter: MAJOR_DEPTHS,
-      paint: { "line-color": "#7FAEC7", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.7, 11, 1.0, 14, 1.4], "line-opacity": 0.36 } }, before);
-    map.addLayer({ id: "contours-label", type: "symbol", source: SRC, "source-layer": "contours", minzoom: 10.5, filter: MAJOR_DEPTHS,
+      paint: { "line-color": "#7FAEC7", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.0, 11, 1.1, 14, 1.4], "line-opacity": 0.6 } }, before);
+    map.addLayer({ id: "contours-label", type: "symbol", source: SRC, "source-layer": "contours", minzoom: 9, filter: MAJOR_DEPTHS,
       layout: {
-        "symbol-placement": "line", "symbol-spacing": 380,
+        "symbol-placement": "line", "symbol-spacing": 220,
         "text-field": ["concat", ["to-string", ["get", "depth_ft"]], " ft"],
-        "text-font": ["Noto Sans Regular"], "text-size": 12, "text-padding": 12,
-        "text-max-angle": 30, "text-allow-overlap": false
+        "text-font": ["Noto Sans Regular"], "text-size": 12, "text-padding": 6,
+        "text-max-angle": 50, "text-allow-overlap": false
       },
       paint: { "text-color": "#9CC5DB", "text-halo-color": "rgba(17,34,51,.92)", "text-halo-width": 1.6 } }, before);
     return true;

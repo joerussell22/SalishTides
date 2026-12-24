@@ -25,7 +25,7 @@
   /* Exactly 5 font sizes (DESIGN.md §25.1): 12 / 14 / 16 / 20 / 28 px */
   --st-t12:12px;--st-t14:14px;--st-t16:16px;--st-t20:20px;--st-t28:28px;
   /* Legacy aliases mapped to --st-* tokens */
-  --bg:var(--st-board-bg);--card:var(--st-board-elevated);--line:var(--st-chalk-line);--text:var(--st-chalk-primary);--muted:var(--st-chalk-muted);--teal:var(--st-signal-active);--flood:var(--st-pencil-water);--ebb:var(--st-signal-warn);
+  --bg:var(--st-board-bg);--card:var(--st-board-elevated);--line:var(--st-chalk-line);--text:var(--st-chalk-primary);--muted:var(--st-chalk-muted);--teal:var(--st-signal-active);--flood:var(--st-pencil-water);--ebb:var(--st-signal-warn);--st-marker-ink:var(--st-chalk-primary);
   /* layout shell: 4/8/12/16 spacing, two radii (12 controls/tiles, 16 panels/sheets) + 999 pills, matte slate */
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--r1:12px;--r2:16px;
   --glass:rgba(15,22,34,.97);--glass-line:var(--st-chalk-line);--glass-fx:blur(14px) saturate(1.2);--lift:0 4px 16px rgba(0,0,0,.38);
@@ -179,7 +179,7 @@ button,input,select,textarea{font-family:inherit;font-size:var(--st-t14)}
 .srcbox small{font-size:12px}
 .sheet-links a,.sheet-support a{color:var(--teal);text-decoration:none;font-weight:600}
 .sheet-links a:hover,.sheet-support a:hover{text-decoration:underline}
-.mk{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);cursor:pointer}
+.mk{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--st-marker-ink);color:var(--st-marker-ink);box-shadow:0 2px 6px rgba(0,0,0,.45);cursor:pointer}
 .mk svg{width:22px;height:22px}
 .mk.flood{background:var(--flood)}.mk.ebb{background:var(--ebb)}.mk.slack{background:#7D8A96}.mk.wind{background:#2E3A46;width:36px;height:36px}
 .x-unused-popup{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;max-width:280px}
@@ -1012,7 +1012,7 @@ html body .sp-depth text,html body .sp-depth .lab,html body .sp-depth .rng{font-
 html body .rc-name{min-height:44px}
 html body .rc-seg button{min-width:44px;justify-content:center}
 html body .rc-bar::before{left:50%;width:max(100%,44px);transform:translateX(-50%)}
-html body .mk.cl{color:#fff;font:700 14px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+html body .mk.cl{color:var(--st-marker-ink);font:700 14px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 html body button[data-f="all"]{min-width:44px;justify-content:center}
 html body .cr-sp button{min-width:44px}
 html body .card .src a{padding:14px 4px;margin:-14px -4px}

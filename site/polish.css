@@ -771,6 +771,7 @@ html[data-theme="light"] body .ly-depth{border-top-color:#2B6082}
 html[data-theme="light"] body .ly-bands{background:rgba(0,168,155,.45);border-color:#0F7A6F}
 html[data-theme="light"] body .ly-snd{color:#10324A}
 html[data-theme="light"] body .ly-chart{border-color:rgba(18,32,43,.5)}
+html[data-theme="light"] body .ly-curr{border-color:var(--st-marker-ink);background:var(--glass)}
 html[data-theme="light"] body .ly-ma{border-top-color:rgba(14,116,144,.7)}
 
 /* ---- Run 2 Lane 10: unified calm empty / error / offline / loading states (§25) ---- */
