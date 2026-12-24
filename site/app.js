@@ -592,19 +592,35 @@
         { id: "background", type: "background", paint: { "background-color": L ? "#EFF1ED" : "#10151B" } },
         { id: "park", type: "fill", source: "openmaptiles", "source-layer": "park",
           paint: { "fill-color": L ? "#E2EAE0" : "#131C1A" } },
-        { id: "landuse_residential", type: "fill", source: "openmaptiles", "source-layer": "landuse",
-          filter: ["==", ["get", "class"], "residential"],
-          paint: { "fill-color": L ? "#E7EAE6" : "#141B22", "fill-opacity": L ? 0.65 : 0.5 } },
+        // Keep water directly above background/park and strictly BELOW landuse_residential
+        // (landMaskAnchor) so chart, depth bands, contours, and st-land-* render over water
+        // and clip cleanly at the shoreline (#66).
         { id: "water", type: "fill", source: "openmaptiles", "source-layer": "water",
           paint: { "fill-color": L ? "#C6DCE9" : "#0C1822", "fill-antialias": false } },
         { id: "waterway", type: "line", source: "openmaptiles", "source-layer": "waterway",
           paint: { "line-color": L ? "#B6D1E2" : "#112332" } },
+        { id: "landuse_residential", type: "fill", source: "openmaptiles", "source-layer": "landuse",
+          filter: ["==", ["get", "class"], "residential"],
+          paint: { "fill-color": L ? "#E7EAE6" : "#141B22", "fill-opacity": L ? 0.65 : 0.5 } },
+        { id: "railway", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 10,
+          filter: ["all", ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false], ["==", ["get", "class"], "rail"]],
+          paint: { "line-color": L ? "#C8D0D8" : "#232E3A", "line-width": 1, "line-opacity": 0.55 } },
         { id: "boundary_3", type: "line", source: "openmaptiles", "source-layer": "boundary", minzoom: 7,
           filter: ["==", ["get", "admin_level"], 4],
           paint: { "line-color": L ? "#9EAAB5" : "#2D3B48", "line-dasharray": [2, 2], "line-width": 1 } },
         { id: "boundary_2", type: "line", source: "openmaptiles", "source-layer": "boundary",
           filter: ["==", ["get", "admin_level"], 2],
           paint: { "line-color": L ? "#9EAAB5" : "#2D3B48", "line-width": 1.4 } },
+        { id: "ferry", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 9,
+          filter: ["all", ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false], ["==", ["get", "class"], "ferry"]],
+          paint: { "line-color": L ? "#5D88A3" : "#5B7B8C", "line-width": 1.1, "line-dasharray": [4, 4], "line-opacity": 0.55 } },
+        { id: "water_name", type: "symbol", source: "openmaptiles", "source-layer": "water_name", minzoom: 7,
+          layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Italic"], "text-size": ["interpolate", ["linear"], ["zoom"], 7, 12, 12, 14], "text-max-width": 7 },
+          paint: { "text-color": L ? "rgba(43,96,130,.75)" : "rgba(154,194,218,.72)", "text-halo-color": L ? "rgba(248,250,252,.85)" : "rgba(10,18,26,.85)", "text-halo-width": 1.3 } },
+        { id: "label_village", type: "symbol", source: "openmaptiles", "source-layer": "place", minzoom: 10,
+          filter: ["==", ["get", "class"], "village"],
+          layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Regular"], "text-size": ["interpolate", ["linear"], ["zoom"], 10, 12, 13, 13] },
+          paint: { "text-color": L ? "#3B4D5C" : "#8FA0B0", "text-halo-color": L ? "rgba(248,250,252,.92)" : "rgba(10,14,19,.9)", "text-halo-width": 1.5 } },
         { id: "label_town", type: "symbol", source: "openmaptiles", "source-layer": "place", minzoom: 7,
           filter: ["==", ["get", "class"], "town"],
           layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Regular"], "text-size": ["interpolate", ["linear"], ["zoom"], 7, 12, 12, 13] },
@@ -687,8 +703,8 @@
       spriteLoaded = true;
       try { map.setSprite(OFM_SPRITE); } catch (e) { /* skip */ }
     }
-    // Insert road lines & shields just below place labels — strictly ABOVE sat and boundary_*.
-    var roadBefore = map.getLayer("label_town") ? "label_town" : undefined;
+    // Insert road lines & shields just below water/place labels — strictly ABOVE sat and boundary_*.
+    var roadBefore = map.getLayer("water_name") ? "water_name" : (map.getLayer("label_village") ? "label_village" : (map.getLayer("label_town") ? "label_town" : undefined));
     var labelBefore = roadBefore;
     var add = function (spec, before) { if (!map.getLayer(spec.id)) map.addLayer(spec, before); };
     // 1. Faint local/service spurs (parking lots, boat-ramp spurs at z13+)
@@ -795,6 +811,9 @@
     set("landuse_residential", "fill-opacity", L ? 0.65 : 0.5);
     set("water", "fill-color", L ? "#C6DCE9" : "#0C1822");
     set("waterway", "line-color", L ? "#B6D1E2" : "#112332");
+    set("railway", "line-color", L ? "#C8D0D8" : "#232E3A");
+    set("ferry", "line-color", satOn ? "#BAE6FD" : (L ? "#5D88A3" : "#5B7B8C"));
+    set("ferry", "line-opacity", satOn ? 0.8 : 0.55);
     ["boundary_3", "boundary_2"].forEach(function (id) { set(id, "line-color", L ? "#9EAAB5" : "#2D3B48"); });
     // Driving road network: warm white #F8FAFC + dark #020617 casing at 100% opacity on Satellite;
     // 60% opacity on dark base (DESIGN.md §25.1); clear contrast on light base.
@@ -852,8 +871,10 @@
         });
       }
     }
-    // Place labels (land only; water labels never added)
-    ["label_town", "label_city", "label_state"].forEach(function (id) {
+    // Water & place labels
+    set("water_name", "text-color", satOn ? "#E0F2FE" : (L ? "rgba(43,96,130,.75)" : "rgba(154,194,218,.72)"));
+    set("water_name", "text-halo-color", satOn ? "rgba(2,6,23,.92)" : (L ? "rgba(248,250,252,.85)" : "rgba(10,18,26,.85)"));
+    ["label_village", "label_town", "label_city", "label_state"].forEach(function (id) {
       set(id, "text-color", satOn ? "#F8FAFC" : (L ? "#243442" : "#9AA8B6"));
       set(id, "text-halo-color", satOn ? "rgba(2,6,23,.95)" : (L ? "rgba(248,250,252,.92)" : "rgba(10,14,19,.9)"));
       set(id, "text-halo-width", 1.5);
