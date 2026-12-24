@@ -123,9 +123,6 @@
     ".tm-away .mk.wind{opacity:.35}",
     ".tm-cardbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:8px 8px 8px 12px;border-radius:12px;background:rgba(224,168,79,.14);border:1px solid rgba(224,168,79,.4);font-size:14px;font-weight:600}",
     ".tm-cardbar button{min-height:32px;padding:0 12px;border-radius:999px;border:0;background:#E0A84F;color:#0F141A;font:800 12px/1 Inter,system-ui,sans-serif;cursor:pointer}",
-    ".rc-months button{all:unset;cursor:pointer;padding:0;border-radius:12px;text-align:center;min-width:44px;min-height:44px;box-sizing:border-box}",
-    ".rc-months button:hover{color:#fff;background:rgba(255,255,255,.06)}.rc-months button:focus-visible{outline:2px solid var(--teal)}",
-    ".rc-months button.cur{color:#fff}",
     "@media (prefers-reduced-motion:reduce){.hot-cards,.tm-days{scroll-behavior:auto}}"
   ].join("\n");
   var st = document.createElement("style");
