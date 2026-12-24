@@ -102,10 +102,18 @@
         html += '<li class="cr-day"><b>' + esc(niceDate(r.date)) + "</b><span>" + esc(agoText(daysAgo(r.date))) + "</span></li>";
       }
       var n = siteName(r.site), sn = shortName(n), f = fishIn(r, species), all = fishIn(r, "all");
-      html += '<li class="cr-rep"><div class="cr-top"><div class="cr-name"><b>' + esc(sn) + "</b>" +
+      var ak = areaKey(r), al = areaLabel(ak), T = window.SalishTap;
+      var areaHtml = (T && T.placeTagHTML && /^(\d{1,2}|8-\d)$/.test(ak))
+        ? T.placeTagHTML("Marine Area " + ak, { context: "reports" })
+        : '<span class="cr-area">' + esc(al) + "</span>";
+      var pt = data.sites[r.site] && data.sites[r.site].places && data.sites[r.site].places[0];
+      var nameHtml = (pt && isFinite(+pt.lat) && isFinite(+pt.lon))
+        ? '<button type="button" class="tap-link cr-site-go" data-lat="' + (+pt.lat).toFixed(6) + '" data-lon="' + (+pt.lon).toFixed(6) + '" data-label="' + esc(sn) + '" aria-label="Show ' + esc(sn) + ' on the map">' + esc(sn) + "</button>"
+        : "<b>" + esc(sn) + "</b>";
+      html += '<li class="cr-rep"><div class="cr-top"><div class="cr-name">' + nameHtml +
         (sn !== n ? '<small title="' + esc(n) + '">' + esc(n.slice(sn.length).replace(/^\s*\(|\)\s*$/g, "")) + "</small>" : "") + "</div>" +
         '<div class="cr-rate"><b>' + rate(f, r.anglers) + "</b><small>" + esc(species === "all" ? "fish" : spl) + "/angler</small></div></div>" +
-        '<div class="cr-meta"><span class="cr-area">' + esc(areaLabel(areaKey(r))) + "</span>" +
+        '<div class="cr-meta">' + areaHtml +
         "<span>" + r.anglers + (r.anglers === 1 ? " angler" : " anglers") + (r.interviews ? " · " + r.interviews + (r.interviews === 1 ? " interview" : " interviews") + " · " + rate(all, r.interviews) + "/boat" : "") + "</span></div>" +
         '<div class="cr-chips">' + chips(r.catch) + "</div></li>";
     });
@@ -138,6 +146,16 @@
     list.querySelector("select").addEventListener("change", function (e) { area = e.target.value; paintList(); });
     list.querySelector(".cr-seg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { range = +b.dataset.r; paintList(); } });
     list.querySelector(".cr-sp").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { species = b.dataset.s; paintList(); } });
+    list.querySelector(".cr-rows").addEventListener("click", function (e) {
+      var b = e.target.closest(".cr-site-go");
+      if (!b || !window.SalishTap || !window.SalishTap.goPlace) return;
+      var lat = +b.dataset.lat, lon = +b.dataset.lon, label = b.dataset.label || "";
+      window.SalishTap.goPlace({ kind: "point", label: label, lat: lat, lon: lon }, {
+        backLabel: "catch reports",
+        backFn: function () { openList(); },
+        onNavigate: function (phone) { if (phone) closeList(); }
+      });
+    });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && list && !list.hidden) closeList(); });
   }
   function openList(opts) {
