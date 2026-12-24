@@ -93,6 +93,7 @@
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (body) {
         if (!body || (body.properties == null && body.features == null && body.zones == null)) throw new Error("empty");
+        body.__savedAt = 0;
         writeJSONStore(url, body);
         if (!degraded) lastReadingAt = Date.now();
         return body;
@@ -102,6 +103,7 @@
         if (stored && stored.body && freshEnough(stored.t)) {
           degraded = true;
           lastReadingAt = lastReadingAt ? Math.min(lastReadingAt, stored.t) : stored.t;
+          stored.body.__savedAt = stored.t || Date.now();
           return stored.body;
         }
         throw err;
@@ -201,6 +203,12 @@
       });
       return normalizeAlerts(raw, Date.now(), true);
     });
+  }
+  function formatWind(w) {
+    if (!w || w.wlo == null) return "";
+    if (w.degraded && !w.asOf) return "";
+    var spd = w.wlo === w.whi ? w.wlo + " kt" : w.wlo + "–" + w.whi + " kt";
+    return (w.wdir ? w.wdir + " " : "") + spd + (w.degraded && w.asOf ? " (saved " + w.asOf + ")" : "");
   }
   function rank(a) {
     var e = a.event || "";
@@ -574,7 +582,7 @@
       ]).then(function (r) {
         var z = r[1][0];
         return alerts(lat, lon, z).catch(function () { return null; }).then(function (al) {
-          return { props: p, grid: r[0].properties, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al };
+          return { props: p, grid: r[0].properties, gridSavedAt: (r[0] && r[0].__savedAt) || 0, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al };
         });
       });
     });
@@ -756,7 +764,16 @@
       body.innerHTML = (isLive() ? "Next 24 hours" : "Next 24 hours from " + esc(pt(VIEW(), { weekday: "short" }))) + "<span>" + (sn ? "NWS forecast near " + esc(sn) : "NWS forecast") + "</span>";
     }
   });
-  // hours(lat, lon): the NWS gridded hourly wind for a spot (app.js chop state).
-  function hoursAt(lat, lon) { return loadHourly(lat, lon).then(function (d) { return { hours: gridHours(d.grid), office: d.props && d.props.gridId, updated: d.grid && d.grid.updateTime }; }); }
-  window.SalishWeather = { hours: hoursAt, day: function () { return lastDay; }, normalizeAlerts: normalizeAlerts, refresh: function () { current = null; lastKey = ""; if (window.SalishMap) update(window.SalishMap); } };
+  // hours(lat, lon): the NWS gridded hourly wind for a spot (app.js chop state & recon.js NOW).
+  // Freshness comes from this grid fetch's own __savedAt marker, never the global strip state.
+  function hoursAt(lat, lon) {
+    return loadHourly(lat, lon).then(function (d) {
+      var savedAt = d.gridSavedAt || 0;
+      return {
+        hours: gridHours(d.grid), office: d.props && d.props.gridId, updated: d.grid && d.grid.updateTime,
+        degraded: !!savedAt, asOf: savedAt ? savedClock(savedAt) : ""
+      };
+    });
+  }
+  window.SalishWeather = { hours: hoursAt, day: function () { return lastDay; }, normalizeAlerts: normalizeAlerts, formatWind: formatWind, refresh: function () { current = null; lastKey = ""; if (window.SalishMap) update(window.SalishMap); } };
 })();
