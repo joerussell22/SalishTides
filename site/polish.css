@@ -553,13 +553,18 @@ html[data-theme="light"] body .x:focus-visible{
 }
 
 /* Phone-only (<900 px) layout, 3-detent sheet, thumb dock, §25 tokens & type. Desktop (>=900 px) untouched. */
-.phone-dock{display:none}
+.phone-dock,.spm-more{display:none}
 @media (max-width:899px){
+  :root{--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);--safe-b:env(safe-area-inset-bottom,0px)}
   /* Hide duplicated top-right trio on phone; bottom thumb dock owns Search/Fish/Runs/Layers */
   html body .bar .tools,html body .brand .ds-mag{display:none}
+  html body .bar{padding-left:max(8px,var(--safe-l));padding-right:max(8px,var(--safe-r))}
+  html body .wxstrip{left:max(8px,var(--safe-l));max-width:calc(100vw - 16px - var(--safe-l) - var(--safe-r));flex-wrap:nowrap;overflow:hidden}
+  html body .wxstrip .wx-place{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html body .wxstrip .wchev{flex:none}
 
   .phone-dock{position:fixed;left:0;right:0;bottom:0;z-index:9;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;
-    padding:4px 8px calc(env(safe-area-inset-bottom) + 4px);background:var(--st-board-bg,#0B0E13);
+    padding:4px max(8px,var(--safe-r)) calc(var(--safe-b) + 4px) max(8px,var(--safe-l));background:var(--st-board-bg,#0B0E13);
     border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.14));box-shadow:0 -4px 20px rgba(0,0,0,.42)}
   .phone-dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;padding:4px 2px;
     border:0;border-radius:12px;background:transparent;color:var(--st-chalk-muted,#94A3B8);font:600 12px/1 Inter,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -567,38 +572,88 @@ html[data-theme="light"] body .x:focus-visible{
   .phone-dock button[aria-expanded="true"],.phone-dock button.on{background:var(--st-board-pill,#162030);color:var(--st-signal-active,#22D3EE)}
   .phone-dock button:focus-visible{outline:2px solid var(--st-signal-active,#22D3EE);outline-offset:-2px}
 
+  /* Respect left/right safe areas on map controls and full-screen overlays */
+  html body .maplibregl-ctrl-bottom-left{margin-left:var(--safe-l)}
+  html body .maplibregl-ctrl-bottom-right{margin-right:var(--safe-r)}
+  html body .rc-scroll,html body .spf-top,html body .spf .sp{padding-left:max(16px,var(--safe-l));padding-right:max(16px,var(--safe-r))}
+
   /* Clear weather strip so welcome pill never overlaps */
-  html body .welcome-pill{top:var(--below-wx,calc(var(--wx-top) + 52px));background:var(--st-board-elevated,#0F1622);border-color:var(--st-chalk-line,rgba(241,245,249,.14));color:var(--st-chalk-primary,#F1F5F9);font-size:14px}
+  html body .welcome-pill{top:var(--below-wx,calc(var(--wx-top) + 52px));left:max(8px,var(--safe-l));background:var(--st-board-elevated,#0F1622);border-color:var(--st-chalk-line,rgba(241,245,249,.14));color:var(--st-chalk-primary,#F1F5F9);font-size:14px}
 
   /* 3-detent bottom sheet (peek / half / full), always below --below-wx so weather warnings stay visible */
-  html body .sheet{bottom:calc(52px + env(safe-area-inset-bottom));height:calc(100dvh - var(--below-wx,112px) - 52px - env(safe-area-inset-bottom));
+  html body .sheet{bottom:calc(52px + var(--safe-b));height:calc(100dvh - var(--below-wx,112px) - 52px - var(--safe-b));
     transform:translateY(calc(100% - var(--sheet-peek,88px)));
-    padding:0 16px 16px;background:var(--st-board-bg,#0B0E13);border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.14));border-radius:16px 16px 0 0}
+    padding:0 max(16px,var(--safe-r)) 16px max(16px,var(--safe-l));background:var(--st-board-bg,#0B0E13);border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.14));border-radius:16px 16px 0 0}
   html body .sheet.half{transform:translateY(48%);overflow-y:auto;touch-action:auto}
   html body .sheet.open{transform:none;overflow-y:auto;touch-action:auto}
   html body .sheet-head{background:var(--st-board-bg,#0B0E13);padding:0 16px 4px}
-  html body .grip{height:32px;min-height:32px}
-  html body .grip::before{top:13px;width:40px;margin-left:-20px;background:var(--st-chalk-guide,rgba(241,245,249,.32))}
+  html body .grip{height:44px;min-height:44px}
+  html body .grip::before{top:20px;width:40px;margin-left:-20px;background:var(--st-chalk-guide,rgba(241,245,249,.32))}
   /* Use #77's compositor translateY(calc(-1 * var(--peek))) as the single control-lift method */
   html body.card-open[data-card-snap] .maplibregl-ctrl-bottom-left,html body.card-open[data-card-snap] .maplibregl-ctrl-bottom-right{bottom:0}
 
+  /* Species chip row: right-edge fade + tappable scroll cue when overflowed */
+  html body .spm{position:relative}
+  html body .spm .sp-tabs{padding-right:48px}
+  html body .spm.fade-r .sp-tabs{-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 calc(100% - 48px),transparent 100%);mask-image:linear-gradient(90deg,#000 0%,#000 calc(100% - 48px),transparent 100%)}
+  html body .spm.fade-l .sp-tabs{-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 28px,#000 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 28px,#000 100%)}
+  html body .spm.fade-l.fade-r .sp-tabs{-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 28px,#000 calc(100% - 48px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 28px,#000 calc(100% - 48px),transparent 100%)}
+  html body .spm-more{position:absolute;right:0;top:0;bottom:0;z-index:2;display:inline-flex;align-items:center;justify-content:flex-end;width:44px;min-height:44px;padding:0 8px 0 0;border:0;background:linear-gradient(90deg,transparent,var(--st-board-bg,#0B0E13) 40%);color:var(--st-signal-active,#22D3EE);font-size:20px;font-weight:700;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  html body .spm-more:focus-visible{outline:2px solid var(--st-signal-active,#22D3EE);outline-offset:-2px;border-radius:12px}
+  html[data-theme="light"] body .spm-more{background:linear-gradient(90deg,transparent,var(--glass-2) 40%);color:var(--teal)}
+
   /* Layers, Spot/Recon card & Weather panel stay strictly below --below-wx (Gale Warning stays visible!) */
-  html body .panel{top:auto;left:0;right:0;bottom:calc(52px + env(safe-area-inset-bottom));width:100%;max-width:560px;margin:0 auto;
-    max-height:calc(100dvh - var(--below-wx,112px) - 52px - env(safe-area-inset-bottom));border-radius:16px 16px 0 0;border-bottom:0;
-    padding:16px 16px 20px;background:var(--st-board-elevated,#0F1622);border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.14))}
+  html body .panel{top:auto;left:0;right:0;bottom:calc(52px + var(--safe-b));width:100%;max-width:560px;margin:0 auto;
+    max-height:calc(100dvh - var(--below-wx,112px) - 52px - var(--safe-b));border-radius:16px 16px 0 0;border-bottom:0;
+    padding:16px max(16px,var(--safe-r)) 20px max(16px,var(--safe-l));background:var(--st-board-elevated,#0F1622);border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.14))}
   html body .panel .dl-head{gap:8px}
   html body .panel .dl-head h2{margin-right:auto}
   html body .panel input{width:24px;height:24px;accent-color:var(--st-signal-active,#22D3EE)}
   html body .bd-tools{flex-wrap:wrap}
-  html body .card{bottom:calc(52px + env(safe-area-inset-bottom));max-height:calc(100dvh - var(--below-wx,112px) - 52px - env(safe-area-inset-bottom));
+  html body .card{bottom:calc(52px + var(--safe-b));max-height:calc(100dvh - var(--below-wx,112px) - 52px - var(--safe-b));
     background:var(--st-board-elevated,#0F1622);border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.14))}
-  html body .wxpanel{top:var(--below-wx,calc(var(--wx-top) + 52px));max-height:calc(100dvh - var(--below-wx,112px) - 56px - env(safe-area-inset-bottom));background:var(--st-board-elevated,#0F1622)}
+  html body .card .body{padding-left:max(16px,var(--safe-l));padding-right:max(16px,var(--safe-r))}
+  html body .wxpanel{top:var(--below-wx,calc(var(--wx-top) + 52px));left:max(8px,var(--safe-l));max-width:calc(100vw - 16px - var(--safe-l) - var(--safe-r));
+    max-height:calc(100dvh - var(--below-wx,112px) - 56px - var(--safe-b));background:var(--st-board-elevated,#0F1622)}
 
   /* Horizontal chip scroll cue + >=24 px touch targets */
-  html body .spf .sp-tabs,html body .rc-seg{-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 88%,transparent 100%);mask-image:linear-gradient(90deg,#000 0%,#000 88%,transparent 100%);padding-right:28px}
+  html body .spf .sp-tabs,html body .card .sp-tabs,html body .rc-seg{-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 88%,transparent 100%);mask-image:linear-gradient(90deg,#000 0%,#000 88%,transparent 100%);padding-right:28px}
   html body .sheet .fine a,html body .sheet-links a{display:inline-flex;align-items:center;min-height:28px;padding:2px 4px}
   html body .rc-chip,html body .rc-seg button,html body .de button{min-height:44px}
   html body .rc-bar{min-height:24px;height:24px}
+
+  /* 360 px narrow phone polish: prevent wrapping on chart headers, time labels & tight run gutters */
+  @media (max-width:380px){
+    html body .wxstrip{gap:4px;padding:0 8px}
+    html body .wxstrip.alert .wx-advt{overflow:hidden;text-overflow:ellipsis}
+    html body .sheet{padding-left:max(12px,var(--safe-l));padding-right:max(12px,var(--safe-r))}
+    html body .card .body{padding-left:max(12px,var(--safe-l));padding-right:max(12px,var(--safe-r))}
+    html body .chart-h,html body .tm-hour output{white-space:nowrap}
+    html body .rc-cal{--gut:108px}
+  }
+
+  /* Phone landscape (<=500 px tall): single-row top chrome, horizontal map controls, usable sheets & modals */
+  @media (max-height:500px){
+    :root{--wx-top:calc(var(--safe-t,0px) + 4px);--below-wx:calc(var(--safe-t,0px) + 56px)}
+    html body .brand .pill{display:none}
+    html body .wxstrip{top:calc(var(--safe-t,0px) + 4px);left:auto;right:max(8px,var(--safe-r));
+      max-width:calc(100vw - 168px - var(--safe-l) - var(--safe-r))}
+    html body .wxstrip.alert{width:auto;max-width:calc(100vw - 168px - var(--safe-l) - var(--safe-r))}
+    html body .phone-dock{padding:2px max(8px,var(--safe-r)) calc(var(--safe-b) + 2px) max(8px,var(--safe-l))}
+    html body .phone-dock button{flex-direction:row;gap:6px;min-height:44px}
+    html body .sheet{bottom:calc(48px + var(--safe-b));height:calc(100dvh - var(--below-wx,56px) - 48px - var(--safe-b))}
+    html body .panel,html body .card{bottom:calc(48px + var(--safe-b));max-height:calc(100dvh - var(--below-wx,56px) - 48px - var(--safe-b))}
+    html body .wxpanel{top:var(--below-wx,56px);max-height:calc(100dvh - var(--below-wx,56px) - 52px - var(--safe-b))}
+    /* Lay map controls horizontally so Theme/Locate/Zoom never clip off the top of 375-390 px landscape screens */
+    html body .maplibregl-ctrl-bottom-right{display:flex;flex-direction:row-reverse;align-items:flex-end;gap:6px}
+    html body .maplibregl-ctrl-bottom-right .maplibregl-ctrl{margin:0}
+    html body .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group{display:flex;flex-direction:row}
+    html body .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group button + button{border-top:0;border-left:1px solid var(--st-chalk-line,rgba(241,245,249,.14))}
+    /* Solid non-clipping About/Why-anglers-switch & Runs drawers in short landscape viewports */
+    html body .dw{background:rgba(5,8,12,.72);align-items:center;padding:8px max(8px,var(--safe-r)) 8px max(8px,var(--safe-l))}
+    html body .dw-in{max-height:calc(100dvh - 16px);border-radius:16px;border-bottom:1px solid var(--st-chalk-line,rgba(241,245,249,.14));background:var(--st-board-bg,#0B0E13);overflow-y:auto}
+    html body .rc.open{inset:0;transform:none}
+  }
 
   /* Strict §25 type scale on phone: ONLY 12 / 14 / 16 / 20 / 28 px */
   html body .wxstrip .lo,html body .wxstrip .wx-w,html body .wxstrip .wx-w b,html body .wx-advt,html body .de,html body .de button,

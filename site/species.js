@@ -600,7 +600,7 @@
     if (head) head.appendChild(wrap);
     else if (sheet) sheet.insertBefore(wrap, sheet.firstChild);
     else { wrap.classList.add("float"); document.body.appendChild(wrap); }
-    var row;
+    var row, moreBtn;
     function build() {
       var now = nowMarks(), tabs = TABS.slice(), left = row ? row.scrollLeft : 0;
       // stable sort: picked fish first, then fish whose run is in now
@@ -608,19 +608,32 @@
       tabs.sort(function (a, b) { return rank(b) - rank(a); });
       wrap.innerHTML = '<div class="sp-tabs">' +
         '<button type="button" class="sp-tab" aria-pressed="' + !picks.length + '" data-id="all" style="--c:#5FB3A3"><i aria-hidden="true"></i>All</button>' +
-        tabButtons(tabs, picks, "aria-pressed", now) + "</div>";
+        tabButtons(tabs, picks, "aria-pressed", now) + '</div>' +
+        '<button type="button" class="spm-more" aria-label="Scroll more species" title="More species" hidden>›</button>';
       row = wrap.querySelector(".sp-tabs");
+      moreBtn = wrap.querySelector(".spm-more");
       row.scrollLeft = left;
       markSoon(row);
       row.addEventListener("scroll", paintFade);
+      if (moreBtn) {
+        moreBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          if (!row) return;
+          var step = Math.max(140, Math.round(row.clientWidth * 0.65));
+          row.scrollBy({ left: step, behavior: "smooth" });
+        });
+      }
       paintFade();
       requestAnimationFrame(paintFade);
     }
     function paintFade() {
       if (!row) return;
       var max = row.scrollWidth - row.clientWidth;
-      wrap.classList.toggle("fade-l", row.scrollLeft > 4);
-      wrap.classList.toggle("fade-r", max > 4 && row.scrollLeft < max - 4);
+      var hasLeft = row.scrollLeft > 4;
+      var hasRight = max > 4 && row.scrollLeft < max - 4;
+      wrap.classList.toggle("fade-l", hasLeft);
+      wrap.classList.toggle("fade-r", hasRight);
+      if (moreBtn) moreBtn.hidden = !hasRight;
     }
     function paint() {
       Array.prototype.forEach.call(row.children, function (b) {
@@ -633,6 +646,7 @@
     nowFns.push(build);
     wrap.addEventListener("scroll", paintFade, true);
     window.addEventListener("resize", paintFade);
+    window.addEventListener("orientationchange", function () { setTimeout(paintFade, 80); });
     wrap.addEventListener("click", function (e) {
       var b = e.target.closest(".sp-tab");
       if (!b) return;

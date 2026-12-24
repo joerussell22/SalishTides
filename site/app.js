@@ -1403,7 +1403,10 @@
     sheet.classList.toggle("open", mode === "full");
     sheet.style.transform = "";
     if (mode === "peek") sheet.scrollTop = 0;
-    if (grip) { grip.setAttribute("aria-expanded", String(mode !== "peek")); grip.setAttribute("aria-label", mode === "full" ? "Show less" : "Show more"); }
+    if (grip) {
+      grip.setAttribute("aria-expanded", String(mode !== "peek"));
+      grip.setAttribute("aria-label", mode === "full" ? "Collapse sheet" : mode === "half" ? "Expand sheet" : "Show more");
+    }
     syncPhonePeek();
   }
   // Peek = the slim grip + ONE row (the activity pills in .sheet-head), plus discover.js's
@@ -1413,7 +1416,8 @@
     var head = sheet.querySelector(".sheet-head"), r = sheet.getBoundingClientRect();
     var hint = head && head.nextElementSibling && head.nextElementSibling.classList.contains("de") && !head.nextElementSibling.hidden ? head.nextElementSibling : null;
     var want = head ? (hint || head).getBoundingClientRect().bottom - r.top + sheet.scrollTop + 4 : 88;
-    var px = Math.round(Math.max(72, Math.min(window.innerHeight * 0.24, want)));
+    var cap = window.innerHeight <= 500 ? window.innerHeight * 0.30 : window.innerHeight * 0.24;
+    var px = Math.round(Math.max(72, Math.min(cap, want)));
     document.documentElement.style.setProperty("--sheet-peek", px + "px");
     syncPhonePeek();
   }
@@ -1458,7 +1462,8 @@
     window.addEventListener("pointerup", endDrag);
     window.addEventListener("pointercancel", endDrag);
     sheet.addEventListener("click", function (e) { if (sheetMoved && !e.target.closest(".grip")) { e.stopPropagation(); e.preventDefault(); } }, true);
-    window.addEventListener("resize", function () { measurePeek(); setDeskHot(deskHotOpen); });
+    window.addEventListener("resize", function () { measurePeek(); setDeskHot(deskHotOpen); if (phone() && card && !card.hidden) applyPhoneSnap(cardSnap); });
+    window.addEventListener("orientationchange", function () { setTimeout(function () { measurePeek(); if (phone() && card && !card.hidden) applyPhoneSnap(cardSnap); }, 80); });
     window.addEventListener("load", measurePeek);
     if (hotToggle) hotToggle.addEventListener("click", function () { setDeskHot(!deskHotOpen); });
     setDeskHot(false);
@@ -1765,12 +1770,15 @@
   // ---- phone snap sheet (peek/half/full) + desktop expand/restore chrome for #card ----
   function snapMetrics() {
     var H = window.innerHeight;
-    var topLim = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--below-wx")) || 112;
-    var dockH = (phone() && dock && dock.offsetHeight) ? dock.offsetHeight : (phone() ? 52 : 0);
-    var full = Math.max(320, Math.round(H - topLim - dockH));
-    var half = Math.max(240, Math.min(full - 120, Math.round(full * 0.52)));
-    // DESIGN.md §25.2: phone bottom sheet snaps to peek 88 px / half / full above the thumb dock.
-    var peek = 88;
+    var land = phone() && H <= 500;
+    var topLim = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--below-wx")) || (land ? 56 : 112);
+    var dockH = (phone() && dock && dock.offsetHeight) ? dock.offsetHeight : (phone() ? (land ? 48 : 52) : 0);
+    var avail = Math.max(160, Math.round(H - topLim - dockH));
+    var full = avail;
+    // DESIGN.md §25.2: phone bottom sheet snaps to peek 88 px / half / full above the thumb dock,
+    // scaled cleanly on short landscape viewports so a snapped card never hides behind #phoneDock.
+    var peek = Math.min(88, Math.max(64, Math.round(avail * 0.34)));
+    var half = Math.min(full, Math.max(peek + 48, Math.min(full - 44, Math.round(full * 0.56))));
     return { peek: peek, half: half, full: full };
   }
   function snapHeight(name) {
@@ -1800,8 +1808,9 @@
     var W = window.innerWidth, H = window.innerHeight;
     if (phone()) {
       var vis = !card.hidden ? snapHeight(cardSnap) : peekPx();
-      var bot = Math.max(48, Math.min(vis + 18, H - 220));
-      return { top: 108, bottom: bot, left: 24, right: 24 };
+      var topPad = H <= 500 ? 56 : 108;
+      var bot = Math.max(48, Math.min(vis + 18, Math.max(48, H - topPad - 80)));
+      return { top: topPad, bottom: bot, left: 24, right: 24 };
     }
     var sheetOpen = !!(sheet && sheet.classList.contains("desk-open"));
     var leftW = sheetOpen && sheet.offsetWidth ? (sheet.offsetLeft + sheet.offsetWidth + 24) : 40;
