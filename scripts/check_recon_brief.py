@@ -276,10 +276,13 @@ def main() -> int:
                     ("hotspot", "window.SalishHotspots.open('jefferson-head')"),
                     ("lake", "(async () => { window.SalishFetch?.needDetails(); await window.SalishWaters.ready; window.SalishWaters.openCard('lake-washington'); })()"),
                     ("river", "(async () => { window.SalishFetch?.needDetails(); await window.SalishWaters.ready; window.SalishWaters.openCard('green-duwamish'); })()"),
-                    ("stocked_lake", "(async () => { window.SalishFetch?.needDetails(); const d = await window.SalishStocking.ready; const w = (d?.waters || []).find(x => x.kind === 'lake' && x.lat != null); if (w) window.SalishStocking.openWater(w.id); })()"),
+                    ("stocked_lake", "(async () => { window.SalishFetch?.needDetails(); const d = await window.SalishStocking.ready; const w = (d?.waters || []).find(x => x.kind === 'lake' && x.lat != null); if (!w) return 'SKIP'; window.SalishStocking.openWater(w.id); return 'OK'; })()"),
                 ]
                 for name, expr in cases:
-                    page.evaluate(f"() => {expr}")
+                    res = page.evaluate(f"() => {expr}")
+                    if res == "SKIP":
+                        print(f"SKIP {label}:{name}: no stocked lake available (stocking.json absent)")
+                        continue
                     page.wait_for_timeout(900)
                     r = audit_recon(page)
                     tag = f"{label}:{name}"
