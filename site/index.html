@@ -8,6 +8,8 @@
 <meta name="description" content="Where, when and how to fish Puget Sound: official NOAA chart depths, slack tides, currents and live wind.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./nav.css">
+<script src="./nav.js" defer></script>
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="./vendor/maplibre-gl.css">
 <link rel="stylesheet" href="./app.css">
@@ -18,13 +20,18 @@
 <body>
 <div id="map" aria-label="Fishing map of Puget Sound"></div>
 
-<header class="bar" role="banner">
-  <div class="brand"><img src="./icon.svg" alt="" width="24" height="24"><b>SalishTides</b><span class="pill">Beta</span></div>
-  <nav class="tools" aria-label="Map tools">
+<header class="stnav is-fixed">
+  <a class="stnav-brand" href="./index.html"><img src="./icon.svg" alt="" width="24" height="24"><span>SalishTides</span><span class="pill">Beta</span></a>
+  <button class="stnav-menu" id="stnavBtn" type="button" aria-expanded="false" aria-controls="stnavMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <nav aria-label="Site"><ul class="stnav-list" id="stnavMenu">
+    <li><a href="./index.html">Home</a></li><li><a href="./index.html" aria-current="page">Live map</a></li><li><button id="fishBtn" type="button" aria-expanded="false" aria-haspopup="dialog" aria-label="Field book: fish and species guide" title="Fish &amp; species guide">Field book</button></li>
+    <li><a href="./coming-soon.html">Gear</a></li><li><a href="./coming-soon.html">Charters</a></li><li><button id="navWater" type="button" aria-expanded="false" aria-controls="sheet">My water</button></li>
+  </ul></nav>
+  <div class="stnav-tools">
+    <button id="searchBtn" class="btn" type="button" aria-expanded="false" aria-haspopup="dialog" aria-label="Search places, waters, rigs and fish" title="Search places, waters, rigs &amp; fish (press /)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search</span></button>
     <button id="runsBtn" class="btn rc-btn" type="button" aria-expanded="false" aria-controls="runs" aria-label="Run calendar" title="Salmon run calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7 14h6" stroke="#F2B35B" stroke-width="2.4"/></svg><span>Runs</span><b class="rc-dot" hidden></b></button>
-    <button id="fishBtn" class="btn" type="button" aria-expanded="false" aria-haspopup="dialog" aria-label="Fish guide" title="Fish &amp; species guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5C5.5 4.3 8.6 4.3 12 6c3.4-1.7 6.5-1.7 9-.5v13c-2.5-1.2-5.6-1.2-9 .5-3.4-1.7-6.5-1.7-9-.5z"/><path d="M12 6v13"/></svg><span>Fish</span></button>
     <button id="layersBtn" class="btn" type="button" aria-expanded="false" aria-controls="layers" aria-label="Map layers" title="Map layers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z" fill="currentColor" opacity=".9"/><path d="m3 12.5 9 5 9-5M3 16.5l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Layers</span><b id="layersCount" class="ly-dot" hidden></b></button>
-  </nav>
+  </div>
 </header>
 <button id="wxStrip" class="wxstrip" type="button" aria-expanded="false" aria-controls="wxPanel" aria-label="Loading forecast"><span class="st-skel st-skel-wx" aria-hidden="true"></span></button>
 
