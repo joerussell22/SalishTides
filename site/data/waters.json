@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-23T17:11:45Z",
+ "generated_utc": "2026-12-24T05:42:03Z",
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
  "rules_url": "https://wdfw.wa.gov/fishing/regulations",
  "coords_note": "Map positions only from official sources: WDFW FishWA lake points (lakes) and USGS GNIS river mouths (rivers). Waters without one are listed only.",
@@ -5976,7 +5976,7 @@
       },
       {
        "title": "NPS Olympic: Fish brochure (where and when to see fish)",
-       "url": "https://www.nps.gov/olym/planyourvisit/upload/OLYM_Fish_Brochure_2022-0502-508-3.pdf",
+       "url": "https://www.nps.gov/olym/upload/OLYM_Fish_Brochure_2022-0502-508_all_CHARTs_REMOVED.pdf",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -6578,7 +6578,7 @@
       },
       {
        "title": "NPS Olympic: Fish brochure (where and when to see fish)",
-       "url": "https://www.nps.gov/olym/planyourvisit/upload/OLYM_Fish_Brochure_2022-0502-508-3.pdf",
+       "url": "https://www.nps.gov/olym/upload/OLYM_Fish_Brochure_2022-0502-508_all_CHARTs_REMOVED.pdf",
        "kind": "agency",
        "as_of": "2026-12-23"
       }
@@ -7133,7 +7133,7 @@
       },
       {
        "title": "NPS Olympic: Fish brochure 2022 (viewing times)",
-       "url": "https://www.nps.gov/olym/planyourvisit/upload/OLYM_Fish_Brochure_2022-0502-508-3.pdf",
+       "url": "https://www.nps.gov/olym/upload/OLYM_Fish_Brochure_2022-0502-508_all_CHARTs_REMOVED.pdf",
        "kind": "agency",
        "as_of": "2026-12-23"
       }

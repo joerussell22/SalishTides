@@ -36,22 +36,22 @@
   };
 
   var WDFW_MA_URLS = {
-    "1": "https://wdfw.wa.gov/fishing/washington/MarineArea/10001",
-    "2": "https://wdfw.wa.gov/fishing/washington/MarineArea/10002",
-    "2-1": "https://wdfw.wa.gov/fishing/washington/MarineArea/10021",
-    "2-2": "https://wdfw.wa.gov/fishing/washington/MarineArea/10022",
-    "3": "https://wdfw.wa.gov/fishing/washington/MarineArea/10003",
-    "4": "https://wdfw.wa.gov/fishing/washington/MarineArea/10004",
-    "5": "https://wdfw.wa.gov/fishing/washington/MarineArea/10005",
-    "6": "https://wdfw.wa.gov/fishing/washington/MarineArea/10006",
-    "7": "https://wdfw.wa.gov/fishing/washington/MarineArea/10007",
-    "8-1": "https://wdfw.wa.gov/fishing/washington/MarineArea/10081",
-    "8-2": "https://wdfw.wa.gov/fishing/washington/MarineArea/10082",
-    "9": "https://wdfw.wa.gov/fishing/washington/MarineArea/10009",
-    "10": "https://wdfw.wa.gov/fishing/washington/MarineArea/10010",
-    "11": "https://wdfw.wa.gov/fishing/washington/MarineArea/10011",
-    "12": "https://wdfw.wa.gov/fishing/washington/MarineArea/10012",
-    "13": "https://wdfw.wa.gov/fishing/washington/MarineArea/10013"
+    "1": "https://wdfw.wa.gov/fishing/locations/marine-areas/ilwaco",
+    "2": "https://wdfw.wa.gov/fishing/locations/marine-areas/westport-ocean-shores",
+    "2-1": "https://wdfw.wa.gov/fishing/locations/marine-areas/willapa-bay",
+    "2-2": "https://wdfw.wa.gov/fishing/locations/marine-areas/grays-harbor",
+    "3": "https://wdfw.wa.gov/fishing/locations/marine-areas/lapush",
+    "4": "https://wdfw.wa.gov/fishing/locations/marine-areas/neah-bay",
+    "5": "https://wdfw.wa.gov/fishing/locations/marine-areas/sekiu-pillar-point",
+    "6": "https://wdfw.wa.gov/fishing/locations/marine-areas/east-juan-de-fuca-strait",
+    "7": "https://wdfw.wa.gov/fishing/locations/marine-areas/san-juan-islands",
+    "8-1": "https://wdfw.wa.gov/fishing/locations/marine-areas/deception-pass-hope-island-skagit-bay",
+    "8-2": "https://wdfw.wa.gov/fishing/locations/marine-areas/ports-susan-gardner",
+    "9": "https://wdfw.wa.gov/fishing/locations/marine-areas/admiralty-inlet",
+    "10": "https://wdfw.wa.gov/fishing/locations/marine-areas/seattle-bremerton-area",
+    "11": "https://wdfw.wa.gov/fishing/locations/marine-areas/tacoma-vashon-island",
+    "12": "https://wdfw.wa.gov/fishing/locations/marine-areas/hood-canal",
+    "13": "https://wdfw.wa.gov/fishing/locations/marine-areas/south-puget-sound"
   };
 
   var SPECIES_LABELS = {

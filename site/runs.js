@@ -231,7 +231,8 @@
       '<p class="rs-k">Where</p><div class="rs-where">' + renderWhereTags(r) + "</div>" +
       '<p class="rs-warn">' + esc(data.note) + ' <a href="' + esc(rUrl) + '" target="_blank" rel="noopener">WDFW rules ↗</a></p>' +
       '<details class="rs-srcbox" data-sources><summary>Sources (' + r.sources.length + ')</summary><ul class="rs-src">' + r.sources.map(function (s) {
-        return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + "</a><span>" + esc(s.kind === "forum" ? "angler consensus" : s.kind) + "</span></li>";
+        var tag = window.SalishRecon && window.SalishRecon.sourceTag ? window.SalishRecon.sourceTag(s) : (s.kind === "forum" ? "Forum" : s.kind);
+        return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + "</a><span>" + esc(tag) + "</span></li>";
       }).join("") + "</ul></details>";
     sheet.hidden = false;
     sheet.scrollTop = 0;

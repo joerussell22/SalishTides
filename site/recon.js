@@ -269,7 +269,33 @@
     }
     return "<li" + cls + ">" + esc(txt) + "</li>";
   }
-  function appendSource(cardEl, title, url) {
+  function sourceTag(s) {
+    var u = String((s && (s.url || s.href)) || "").toLowerCase();
+    var k = String((s && s.kind) || "").toLowerCase();
+    var m = /^https?:\/\/([^/]+)/.exec(u), host = m ? m[1].replace(/^www\./, "") : "";
+    if (host === "wdfw.wa.gov" || host.endsWith(".wdfw.wa.gov")) return "WDFW";
+    if (host === "wdfw.medium.com") return "WDFW blog";
+    if (host === "data.wa.gov") return "WA Open Data";
+    if (host === "weather.gov" || host.endsWith(".weather.gov")) return "NWS";
+    if (host === "noaa.gov" || host.endsWith(".noaa.gov")) return "NOAA";
+    if (host === "usgs.gov" || host.endsWith(".usgs.gov")) return "USGS";
+    if (host === "doh.wa.gov" || host.endsWith(".doh.wa.gov") || (host === "fortress.wa.gov" && u.indexOf("/doh/") >= 0)) return "WA DOH";
+    if (host === "uscg.mil" || host.endsWith(".uscg.mil")) return "USCG";
+    if (host === "parks.wa.gov" || host.endsWith(".parks.wa.gov")) return "WA Parks";
+    if (host === "dnr.wa.gov" || host === "ecology.wa.gov" || host === "app.leg.wa.gov") return "WA State";
+    if (host === "dfw.state.or.us" || host === "myodfw.com") return "ODFW";
+    if (host === "dfo-mpo.gc.ca" || host.endsWith(".dfo-mpo.gc.ca")) return "DFO";
+    if (host === "fws.gov" || host.endsWith(".fws.gov")) return "USFWS";
+    if (host === "nps.gov" || host.endsWith(".nps.gov")) return "NPS";
+    if (host === "eregulations.com") return "WA Pamphlet";
+    if (host.endsWith(".edu")) return "University";
+    if (host === "nwifc.org" || host === "elwha.org" || host === "quinaultindiannation.com" || /tribe|tribal|indiannation|-nsn\.gov/.test(host)) return "Tribal";
+    if (host.endsWith(".gov") || host.endsWith(".gc.ca")) return "Agency";
+    if (k === "forum") return "Forum";
+    if (k === "guide") return "Guide";
+    return "Article";
+  }
+  function appendSource(cardEl, title, url, kind) {
     var u = safeURL(url);
     if (!cardEl || !title) return;
     var sec = cardEl.querySelector('[data-slot="sources"]');
@@ -288,6 +314,13 @@
       li.appendChild(a);
     } else {
       li.textContent = title;
+    }
+    var tag = sourceTag({ url: u, kind: kind });
+    if (tag) {
+      li.appendChild(document.createTextNode(" "));
+      var sm = document.createElement("small");
+      sm.textContent = "(" + tag + ")";
+      li.appendChild(sm);
     }
     ul.appendChild(li);
     sum.textContent = "Sources (" + ul.children.length + ")";
@@ -438,7 +471,7 @@
     var srcListHtml = '<ul class="rb-list" data-rb-src-list>' + srcs.map(function (s) {
       var u = safeURL(s.url);
       var lbl = u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(s.title || u) + "</a>" : esc(s.title || "");
-      var meta = [s.kind || "", s.as_of ? "read " + s.as_of : ""].filter(Boolean).join(" · ");
+      var meta = [sourceTag(s), s.as_of ? "read " + s.as_of : ""].filter(Boolean).join(" · ");
       return "<li>" + lbl + (meta ? " <small>(" + esc(meta) + ")</small>" : "") + "</li>";
     }).join("") + "</ul>";
     var slotSources = '<section class="rb-slot" data-slot="sources"' + (srcs.length ? "" : " hidden") + ">" +
@@ -446,7 +479,7 @@
 
     // Hidden .sp and .wxcard sentinels prevent legacy species.js / weather.js from appending duplicate generic panels
     // outside the 7-slot Recon Brief structure. Live wind hydrates Slot 2 NOW directly via SalishWeather.hours.
-    var safety = '<p class="rb-safe">Planning only — not for navigation. <a href="' + WDFW_REGS + '" target="_blank" rel="noopener">Check WDFW rules ↗</a></p>' +
+    var safety = '<p class="rb-safe">Planning only — not for navigation. <a href="' + WDFW_REGS + '" target="_blank" rel="noopener">Check WDFW rules ↗</a> · <a href="#" data-rb-open-src="1">Sources ↗</a></p>' +
       '<div class="sp" hidden></div><div class="wxcard" hidden></div><div class="cr-strip" hidden></div>';
 
     var placeId = spec.id || (kind + ":" + spec.name);
@@ -497,6 +530,7 @@
         li.textContent = "Wind " + dir + hr.kt + " kt" + (hr.gust != null ? " (G" + hr.gust + ")" : "") + " · " + ptTime(hr.t);
         ul.appendChild(li);
         sec.hidden = false;
+        appendSource(root, "NWS point wind forecast", "https://forecast.weather.gov/MapClick.php?lat=" + lat.toFixed(4) + "&lon=" + lon.toFixed(4));
       }).catch(function () {});
     }
     // Live WDFW creel (within 12 months) -> Slot 5 STOCKED / CREEL; drop stale response if open card changed
@@ -555,6 +589,17 @@
       fb._t = setTimeout(function () { fb.hidden = true; }, 2600);
     }
     root.addEventListener("click", function (e) {
+      var openSrc = e.target.closest("[data-rb-open-src]");
+      if (openSrc) {
+        e.preventDefault();
+        var sSec = root.querySelector('[data-slot="sources"]');
+        var det = sSec && sSec.querySelector("details");
+        if (sSec && !sSec.hidden && det) {
+          det.open = true;
+          det.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+        return;
+      }
       var maTap = e.target.closest("[data-rb-ma] [data-tap-place]");
       if (maTap && window.SalishTap && window.SalishTap.goPlace) {
         e.preventDefault();
@@ -635,6 +680,7 @@
     render: render,
     open: open,
     wire: wire,
+    sourceTag: sourceTag,
     formatDDM: formatDDM,
     depthPlateSVG: depthPlateSVG,
     tier1WordCount: tier1WordCount,

@@ -94,7 +94,7 @@
     },
     {
      "title": "WDFW: Salmon fishing in marine areas",
-     "url": "https://wdfw.wa.gov/node/22027",
+     "url": "https://wdfw.wa.gov/fishing/basics/salmon/marine-areas",
      "kind": "agency",
      "as_of": "2026-12-23"
     }
@@ -269,7 +269,7 @@
    "sources": [
     {
      "title": "WDFW: Salmon fishing in marine areas",
-     "url": "https://wdfw.wa.gov/node/22027",
+     "url": "https://wdfw.wa.gov/fishing/basics/salmon/marine-areas",
      "kind": "agency",
      "as_of": "2026-12-23"
     },
@@ -722,7 +722,7 @@
     },
     {
      "title": "WDFW: Ballard Locks salmon counts",
-     "url": "https://wdfw.wa.gov/node/82925",
+     "url": "https://wdfw.wa.gov/fishing/reports/counts/lake-washington",
      "kind": "agency",
      "as_of": "2026-12-23"
     }
@@ -777,7 +777,7 @@
     },
     {
      "title": "WDFW: Baker Lake",
-     "url": "https://wdfw.wa.gov/fishing/locations/high-lakes/baker-lake",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/baker-lake",
      "kind": "agency",
      "as_of": "2026-12-23"
     }

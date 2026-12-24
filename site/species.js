@@ -447,10 +447,12 @@
       return '<a href="' + esc(safeURL(l.url)) + '" target="_blank" rel="noopener">' + esc(l.label) + " ↗</a>";
     }).join("") + '</div><p class="sp-note">Seasons and limits change. Check the current WDFW rules before every trip.</p>');
     if (g.sources && g.sources.length) {
-      h += fold("Sources", '<ol class="sp-src">' + g.sources.map(function (s) {
+      var tagOf = window.SalishRecon && window.SalishRecon.sourceTag;
+      h += fold("Sources (" + g.sources.length + ")", '<ol class="sp-src">' + g.sources.map(function (s) {
+        var tag = tagOf ? tagOf(s) : (s.kind === "forum" ? "Forum" : s.kind);
         return '<li data-n="' + esc(s.n) + '"><span class="n">' + esc(s.n) + '</span><span><a href="' + esc(safeURL(s.url)) + '" target="_blank" rel="noopener">' + esc(s.title || s.url) + "</a>" +
-          '<br><span class="meta">' + esc([s.kind === "forum" ? "angler consensus (forum)" : s.kind, s.as_of ? "checked " + s.as_of : ""].filter(Boolean).join(" · ")) + "</span></span></li>";
-      }).join("") + "</ol>", g.sources.length);
+          '<br><span class="meta">' + esc([tag, s.as_of ? "checked " + s.as_of : ""].filter(Boolean).join(" · ")) + "</span></span></li>";
+      }).join("") + "</ol>", 0);
     }
     return h;
   }

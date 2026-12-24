@@ -531,18 +531,21 @@
   // ---- tide swing size (Seattle prediction): range of each high↔low exchange ----
   // Small = bottom third of the next 7 days' exchanges, or under 4 ft; big = over 10 ft.
   // Angler guidance, not a NOAA product; the source line says so.
-  var SWING_SRC = "Small exchanges give a longer fishable window. Concentrate on slack tides for halibut.";
+  var SWING_SRC = "Concentrate on slack tides for halibut.";
   var SHEET_SOURCES = [
     { href: "https://tidesandcurrents.noaa.gov/", label: "NOAA CO-OPS tide and current predictions" },
+    { href: "https://www.weather.gov/sew/", label: "NWS Seattle marine forecast and alerts" },
     { href: "https://wdfw.wa.gov/fishing/regulations", label: "WDFW fishing regulations" },
-    { href: "https://www.sportfishingbc.com/threads/halibut-fishing-help.98814/", label: "Halibut and small-swing notes" },
     { href: "https://www.spokesman.com/stories/2007/apr/19/theres-hope-for-getting-a-halibut/", label: "Halibut slack-tide notes" },
-    { href: "https://northwestfishingreports.com/Articles/Details/545", label: "Slack-window notes (Fakkema 2014)" },
-    { href: "https://www.nwyachting.com/?p=27184", label: "Slack-window notes" }
+    { href: "https://www.northwestfishingreports.com/Articles/Details/545", label: "Slack-window notes (Fakkema 2014)" }
   ];
   function sourcesHTML(list) {
+    var tagOf = window.SalishRecon && window.SalishRecon.sourceTag;
     return '<details class="srcbox"><summary>Sources (' + list.length + ")</summary><ul>" +
-      list.map(function (s) { return '<li><a href="' + esc(s.href) + '" target="_blank" rel="noopener">' + esc(s.label) + "</a></li>"; }).join("") +
+      list.map(function (s) {
+        var tag = tagOf ? tagOf({ url: s.href, kind: s.kind }) : "";
+        return '<li><a href="' + esc(s.href) + '" target="_blank" rel="noopener">' + esc(s.label) + "</a>" + (tag ? " <small>(" + esc(tag) + ")</small>" : "") + "</li>";
+      }).join("") +
       "</ul></details>";
   }
   function safetyHTML(list) {
@@ -572,7 +575,7 @@
       var ta = tideTag(tide.events, e.a), tb = tideTag(tide.events, e.b);
       return "<li><span>" + esc(pt(e.t)) + ' <abbr title="' + TIDE_WORD[ta] + '">' + ta + "</abbr> → " + esc(pt(e.tb)) + ' <abbr title="' + TIDE_WORD[tb] + '">' + tb + "</abbr></span>" + tag + "</li>";
     }).join("");
-    var notes = (kinds.small ? "<p><b>Small swing</b> — softer current, longer fishable window (good for halibut/bottomfish).</p>" : "") +
+    var notes = (kinds.small ? "<p><b>Small swing</b> — softer current.</p>" : "") +
       (kinds.big ? "<p><b>Big swing</b> — strong current, short slack.</p>" : "");
     return '<div class="swings"><p class="sw-h">Tide swings · ' + esc(tide.name || "Home") + '</p><ul>' + rows + "</ul>" + notes + '<p class="sw-src">' + SWING_SRC + "</p></div>";
   }

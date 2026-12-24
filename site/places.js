@@ -501,8 +501,10 @@
       (maRulesL ? '<a href="' + esc(maRulesL) + '" target="_blank" rel="noopener">WDFW MA ' + esc(area) + " rules ↗</a>" : "") +
       (off ? '<a href="' + esc(off) + '" target="_blank" rel="noopener">Official page ↗</a>' : "") + guidesLinkHTML(p, d) + "</div>";
     if (d.sources && d.sources.length) {
+      var tagOf = window.SalishRecon && window.SalishRecon.sourceTag;
       h += '<details class="ld-src"><summary>Sources (' + d.sources.length + ")</summary><ul>" + d.sources.map(function (s) {
-        return "<li>" + link(s.url, s.title) + (s.as_of ? ", read " + esc(s.as_of) : "") + "</li>";
+        var tag = tagOf ? tagOf(s) : "";
+        return "<li>" + link(s.url, s.title) + (tag ? " <small>(" + esc(tag) + (s.as_of ? " · read " + esc(s.as_of) : "") + ")</small>" : (s.as_of ? ", read " + esc(s.as_of) : "")) + "</li>";
       }).join("") + "</ul></details>";
     }
     return hero(lat, lng, "launch", p.name) + '<div class="body"><div class="big">' + esc(big) + "</div>" + (subHtml ? '<div class="sub">' + subHtml + "</div>" : "") + h +

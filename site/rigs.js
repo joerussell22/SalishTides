@@ -359,10 +359,12 @@
     h += '<p class="rg-rule">Hook rules, seasons and limits change. Check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener">WDFW sport fishing rules ↗</a> before every trip.</p>';
     if (window.SalishMoney) h += window.SalishMoney.rigGear(it); // empty until an affiliate program is approved
     if (it.sources && it.sources.length) {
-      h += '<section class="rg-sec"><h4>Sources</h4><ol class="rg-src">' + it.sources.map(function (s) {
+      var tagOf = window.SalishRecon && window.SalishRecon.sourceTag;
+      h += '<section class="rg-sec"><details class="srcbox"><summary>Sources (' + it.sources.length + ')</summary><ol class="rg-src">' + it.sources.map(function (s) {
+        var tag = tagOf ? tagOf(s) : (s.kind === "forum" ? "Forum" : s.kind);
         return '<li data-n="' + esc(s.n) + '"><span class="n">' + esc(s.n) + '</span><span><a href="' + esc(safeURL(s.url)) + '" target="_blank" rel="noopener">' + esc(s.title || s.url) + "</a>" +
-          '<br><span class="meta">' + esc([s.kind === "forum" ? "angler consensus (forum)" : s.kind, s.as_of ? "checked " + s.as_of : ""].filter(Boolean).join(" · ")) + "</span></span></li>";
-      }).join("") + "</ol></section>";
+          '<br><span class="meta">' + esc([tag, s.as_of ? "checked " + s.as_of : ""].filter(Boolean).join(" · ")) + "</span></span></li>";
+      }).join("") + "</ol></details></section>";
     }
     d.innerHTML = h;
     // drawing + zoom
