@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
@@ -56,4 +57,47 @@ test("app.js uses responsive snapMetrics without hardcoded 320px floor that brea
   assert.equal(js.includes("Math.max(320, Math.round(H - topLim - dockH))"), false, "no hardcoded 320px full floor");
   assert.ok(js.includes("var avail = Math.max(160, Math.round(H - topLim - dockH))"), "uses avail height floor");
   assert.ok(js.includes('mode === "full" ? "Collapse sheet" : mode === "half" ? "Expand sheet" : "Show more"'), "sheet grip aria-label reflects half/full state");
+});
+
+test("long NWS alert wraps or ellipsizes cleanly at 390 and 430 without clipping chevron", () => {
+  const css = read("site/polish.css");
+  assert.ok(css.includes("html body .wxstrip.alert{height:auto;min-height:44px;flex-wrap:wrap;overflow:visible;"), "phone alert strip wraps instead of clipping");
+  assert.ok(css.includes("html body .wxstrip.alert .wx-advt{flex:1 1 140px;min-width:0;white-space:normal;"), "alert text wraps cleanly on phone portrait");
+  assert.ok(read("site/weather.js").includes('+ (top ? ", " + top.event : "")'), "aria-label keeps full alert event name");
+  const alertTxt = "Small Craft Advisory for Hazardous Seas +1";
+  const py = `
+import json, pathlib, sys
+from playwright.sync_api import sync_playwright
+root = pathlib.Path(sys.argv[1])
+html = f"""<!doctype html><html><head><link rel="stylesheet" href="{(root/'site/app.css').as_uri()}"><link rel="stylesheet" href="{(root/'site/polish.css').as_uri()}"></head><body>
+<button id="wxStrip" class="wxstrip alert" type="button" aria-label="Today near Kingston: Rain, wind SSE 4-13 kt, rain chance 90%, ${alertTxt}. Show 7 days.">
+  <span class="wx-t"><b>46°</b><span class="lo">43°</span></span><span class="wx-sep"></span>
+  <span class="wx-w"><b>SSE</b> 4–13 kt</span><span class="wx-sep"></span>
+  <span class="wx-adv amber"></span><span class="wx-advt">${alertTxt}</span>
+  <svg class="wchev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+</button></body></html>"""
+out = {}
+with sync_playwright() as p:
+  b = p.chromium.launch()
+  for w, h in [(390, 844), (430, 932)]:
+    pg = b.new_page(viewport={"width": w, "height": h})
+    pg.set_content(html)
+    out[str(w)] = pg.evaluate("""() => {
+      const s = document.getElementById('wxStrip'), t = s.querySelector('.wx-advt'), c = s.querySelector('.wchev');
+      const cs = getComputedStyle(t), sr = s.getBoundingClientRect(), tr = t.getBoundingClientRect(), cr = c.getBoundingClientRect();
+      return { srRight: sr.right, srH: sr.height, trRight: tr.right, trScrollW: t.scrollWidth, trClientW: t.clientWidth,
+        crRight: cr.right, ws: cs.whiteSpace, to: cs.textOverflow, ov: cs.overflow, aria: s.getAttribute('aria-label') };
+    }""")
+  b.close()
+print(json.dumps(out))`;
+  const res = JSON.parse(execFileSync("python", ["-c", py, ROOT], { encoding: "utf8" }));
+  for (const w of [390, 430]) {
+    const r = res[String(w)];
+    assert.ok(r.aria.includes(alertTxt), `${w}px: aria-label includes full alert`);
+    assert.ok(r.srRight <= w + 1, `${w}px: strip fits viewport (${r.srRight} <= ${w})`);
+    assert.ok(r.crRight <= r.srRight + 1, `${w}px: chevron not clipped (${r.crRight} <= ${r.srRight})`);
+    const wrapped = r.ws !== "nowrap" && r.trScrollW <= r.trClientW + 1 && r.trRight <= r.srRight + 1;
+    const ellipsized = r.to === "ellipsis" && r.ov === "hidden" && r.trRight <= r.srRight + 1;
+    assert.ok(wrapped || ellipsized, `${w}px: alert must wrap or ellipsize, never clip (${JSON.stringify(r)})`);
+  }
 });
