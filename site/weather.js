@@ -14,7 +14,7 @@
 (function () {
   "use strict";
   var API = "https://api.weather.gov";
-  var WIND_URL = "./data/wind/latest.json";
+  var WIND_URL = "./data/live_obs.json";
   var TTL = 30 * 60000, HOUR = 3600000, WIND_TTL = 5 * 60000, WIND_STALE_MS = 2 * HOUR;
   var MPH_KT = 0.868976, KMH_KT = 0.539957;
   var cache = {};
@@ -279,10 +279,11 @@
       var dir = obs.wind_dir_deg != null ? dirName(obs.wind_dir_deg) : "";
       var w = Math.round(obs.wind_kt), g = obs.gust_kt != null ? Math.round(obs.gust_kt) : null;
       var spd = (g != null && g > w ? w + "/" + g : w) + " kt";
-      var age = formatWindAge(obs.ageMs, obs.stale);
+      var stamp = pt(obs.obsMs), age = formatWindAge(obs.ageMs, obs.stale);
+      var meta = obs.id + " · " + stamp + (obs.stale ? " · stale" : " · " + age);
       return {
-        text: (dir ? dir + " " : "") + spd + " (" + obs.id + ", " + age + ")",
-        html: '<span class="wx-obs' + (obs.stale ? " is-stale" : "") + '">' + arrow(obs.wind_dir_deg) + (dir ? "<b>" + esc(dir) + "</b> " : "") + esc(spd) + ' <span class="wx-age">' + esc(obs.id + " · " + age) + "</span></span>"
+        text: (dir ? dir + " " : "") + spd + " (" + obs.id + ", " + stamp + ", " + age + ")",
+        html: '<span class="wx-obs' + (obs.stale ? " is-stale" : "") + '">' + arrow(obs.wind_dir_deg) + (dir ? "<b>" + esc(dir) + "</b> " : "") + esc(spd) + ' <span class="wx-age">' + esc(meta) + "</span></span>"
       };
     }
     if (loaded) return { text: "Wind obs unavailable", html: '<span class="wx-obs is-off">Wind obs unavailable</span>' };

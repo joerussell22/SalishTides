@@ -71,12 +71,14 @@ test("formatMarineLead leads with severity-colored warnings, clear PZZ status, o
   assert.equal(fail.text, "NWS warnings unavailable");
 });
 
-test("wind snapshot workflow (30-min cron) and site/data/wind/latest.json ship real WPOW1 obs", () => {
-  const wf = fs.readFileSync(path.join(ROOT, ".github", "workflows", "wind-snapshots.yml"), "utf8");
-  assert.ok(wf.includes('cron: "*/30 * * * *"'));
-  assert.ok(wf.includes("site/data/wind/latest.json"));
-  const data = JSON.parse(fs.readFileSync(path.join(ROOT, "site", "data", "wind", "latest.json"), "utf8"));
-  assert.ok(data.generated_utc && data.stations && data.stations.WPOW1);
-  assert.equal(data.stations.WPOW1.status, "ok");
-  assert.ok(Number.isFinite(Date.parse(data.stations.WPOW1.observed_utc)));
+test("pages.yml reuses fetch_live_obs.py -> site/data/live_obs.json (no extra workflow or committed wind json)", () => {
+  const pagesYml = fs.readFileSync(path.join(ROOT, ".github", "workflows", "pages.yml"), "utf8");
+  assert.ok(pagesYml.includes("scripts/fetch_live_obs.py"));
+  assert.equal(fs.existsSync(path.join(ROOT, ".github", "workflows", "wind-snapshots.yml")), false);
+  assert.equal(fs.existsSync(path.join(ROOT, "site", "data", "wind", "latest.json")), false);
+  assert.ok(weatherJs.includes('./data/live_obs.json'));
+  const csvText = fs.readFileSync(path.join(ROOT, "data", "live_stations.csv"), "utf8");
+  assert.ok(csvText.includes("WPOW1,ndbc,"));
+  assert.ok(csvText.includes("46088,ndbc,"));
+  assert.ok(csvText.includes("PTWW1,ndbc,"));
 });

@@ -16,7 +16,6 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIONS = os.path.join(ROOT, "data", "live_stations.csv")
 OUT = os.path.join(ROOT, "site", "data", "live_obs.json")
-WIND_OUT = os.path.join(ROOT, "site", "data", "wind", "latest.json")
 UA = "SalishTides/0.1 (github.com/joerussell22/SalishTides)"
 MS_TO_KT = 1.943844
 
@@ -56,7 +55,6 @@ def read_ndbc(station_id):
 
 
 def main():
-    wind_only = "--wind-only" in sys.argv
     stations = []
     if os.path.exists(STATIONS):
         with open(STATIONS, newline="", encoding="utf-8") as fh:
@@ -70,14 +68,12 @@ def main():
         except Exception as exc:  # fail closed, say why
             out["stations"][sid] = {"name": st.get("name", sid), "lat": float(st["lat"]) if st.get("lat") else None, "lon": float(st["lon"]) if st.get("lon") else None, "status": "unavailable",
                                     "error": f"{type(exc).__name__}: {exc}"[:200]}
-    targets = [WIND_OUT] if wind_only else [OUT, WIND_OUT]
-    for path in targets:
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as fh:
-            json.dump(out, fh, separators=(",", ":"))
-            fh.write("\n")
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, separators=(",", ":"))
+        fh.write("\n")
     ok = sum(1 for v in out["stations"].values() if v["status"] == "ok")
-    print(f"live_obs: {ok}/{len(out['stations'])} stations ok -> {', '.join(os.path.relpath(p, ROOT) for p in targets)}")
+    print(f"live_obs: {ok}/{len(out['stations'])} stations ok -> {os.path.relpath(OUT, ROOT)}")
     return 0
 
 
