@@ -94,7 +94,7 @@
     ".rb-head-hero .x:focus-visible,.rb-btn:focus-visible,.rb-pill:focus-visible,.rb-fold>summary:focus-visible,.rb-link:focus-visible{outline:2px solid var(--st-signal-active);outline-offset:2px}",
     ".rb-head-hero .rb-htitle{position:absolute;left:16px;right:64px;bottom:10px}",
     ".rb-kind{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:999px;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--st-board-bg);background:var(--st-signal-active)}",
-    ".rb-kind.launch{background:#FBBF24}.rb-kind.pier{background:#38BDF8}.rb-kind.beach{background:#FB7185}.rb-kind.hole{background:#A3E635}.rb-kind.lake{background:var(--st-signal-active)}",
+    ".rb-kind.launch{background:#FBBF24}.rb-kind.pier{background:#38BDF8}.rb-kind.beach{background:#FB7185}.rb-kind.hole{background:#A3E635}.rb-kind.lake{background:var(--st-signal-active)}.rb-kind.river{background:#38BDF8}",
     ".rb-htitle h3{margin:6px 0 0;font:700 20px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.01em;color:var(--st-chalk-primary)}",
     ".rb-body{padding:12px 16px 16px;background:var(--st-board-elevated)}",
     ".rb-meta{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:500 12px/1.35 Inter,system-ui,sans-serif;color:var(--st-chalk-muted);font-variant-numeric:tabular-nums}",
@@ -422,7 +422,9 @@
       var pillsHtml = fish.species && fish.species.length
         ? '<div class="rb-pills">' + fish.species.slice(0, 8).map(function (sp) {
           var sid = speciesIdFromLabel(sp.label);
-          var cls = "rb-pill" + (sp.inSeason ? " now" : "") + (sid || sp.rigId || sp.runId ? "" : " static");
+          var interactive = !!(sid || sp.rigId || sp.runId || sp.waterSp);
+          var cls = "rb-pill" + (sp.inSeason ? " now" : "") + (interactive ? "" : " static");
+          if (!interactive) return '<span class="' + cls + '">' + esc(sp.label) + "</span>";
           return '<button type="button" class="' + cls + '" aria-label="' + esc(sid ? "Open " + sp.label + " Fish guide" : sp.label) + '"' +
             (sid ? ' data-tap-species="' + esc(sid) + '"' : "") +
             (sp.runId ? ' data-rb-run="' + esc(sp.runId) + '"' : "") +
@@ -452,7 +454,7 @@
       var plateSvg = recon.plate ? depthPlateSVG(recon.plate) : "";
       var reconFolds = "";
       if (recon.facts && recon.facts.length) {
-        reconFolds += renderFold("Spot notes (" + Math.min(recon.facts.length, 3) + ")", renderList(recon.facts.slice(0, 3)), false);
+        reconFolds += renderFold("Place notes (" + Math.min(recon.facts.length, 3) + ")", renderList(recon.facts.slice(0, 3)), false);
       }
       if (recon.playbookHtml) reconFolds += renderFold("Tide playbook", recon.playbookHtml, false);
       if (recon.band && window.SalishDepth) {
@@ -479,7 +481,7 @@
     var slotStocked = '<section class="rb-slot" data-slot="stocked"' + (stCr && stCr.summary ? "" : " hidden") + ">" +
       '<p class="rb-tag">STOCKED / CREEL</p>' +
       '<p class="rb-creel" data-rb-creel>' + (stCr && stCr.summary ? esc(stCr.summary) : "") + "</p>" +
-      (stCr && stCr.detailsHtml ? renderFold("Recent samples", stCr.detailsHtml, false) : "") +
+      (stCr && stCr.detailsHtml ? renderFold(stCr.foldLabel || "Recent samples", stCr.detailsHtml, false) : "") +
       "</section>";
 
     // Slot 6: WHEN & GO (sourced run months, pass badge, closure banner, WDFW links only)

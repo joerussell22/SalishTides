@@ -152,13 +152,14 @@
     return "Tide · " + info.name + " " + ft(info.h) + nxtTxt;
   }
 
+  function isYes(v) { return /^yes$/i.test(String(v || "").trim()); }
+
   function placeReconSpec(p, lng, lat) {
     var det = p.kind === "launch" ? detailFor(p.name, lat, lng) : null;
     if (det) return launchReconSpec(p, det, lng, lat);
     var k = KINDS[p.kind] || KINDS.launch;
     var area = p.marine_area ? "MA " + p.marine_area : "";
-    var access = p.owner || (p.fee === "No" ? "Free" : "");
-    var meta = [area, k.noun, access].filter(Boolean).join(" · ");
+    var meta = [area, p.owner || (!area ? k.noun : "")].filter(Boolean).join(" · ");
     var T = window.SalishTime, nowMs = T ? T.now() : Date.now();
     var nowLines = [];
     var tInfo = nearestLocalTide(lat, lng, p.marine_area, nowMs);
@@ -169,10 +170,11 @@
       answer = "Check launch status before going";
       tone = "warn";
     } else if (p.kind === "pier") {
-      answer = ["Shore pier", area || "Puget Sound", p.parking === "Yes" ? "parking" : ""].filter(Boolean).join(" · ");
+      answer = [p.squid ? "WDFW squid pier" : "Shore fishing pier", isYes(p.parking) ? "parking" : "", isYes(p.ada) ? "accessible" : ""].filter(Boolean).join(" · ");
       tone = "active";
     } else {
-      answer = ["Shore access", area || "Puget Sound", "check WDFW"].filter(Boolean).join(" · ");
+      answer = ["Public beach access", isYes(p.parking) ? "parking" : "", isYes(p.restrooms) ? "restrooms" : "", isYes(p.ada) ? "accessible" : ""].filter(Boolean).join(" · ");
+      tone = "active";
     }
     var facilities = [];
     if (p.owner) facilities.push({ k: "Operator", v: p.owner });
@@ -242,13 +244,16 @@
       answer = "Closed — " + (d.say ? String(d.say).split(".")[0].slice(0, 44) : "check operator");
       tone = "closed";
     } else if (lim != null && tInfo) {
-      answer = "Tide · " + tInfo.name + " " + ft(tInfo.h) + (tInfo.h >= lim ? " · above limit" : " · below " + ft(lim) + " limit");
+      answer = (tInfo.h >= lim ? "Above " : "Below ") + ft(lim) + " low-tide limit";
       tone = tInfo.h >= lim ? "active" : "warn";
     } else if (d.status === "caution" || stale) {
       answer = "Check status before launching";
       tone = "warn";
     } else {
-      answer = (d.hand_carry_only ? "Hand-carry launch" : (lanes ? lanes + (lanes === "1" ? " lane" : " lanes") + " launch" : "Boat launch")) + (area ? " · MA " + area : "");
+      var feePart = d.fee && /free|none/i.test(d.fee) ? "free launch" : (d.fee ? "fee required" : "");
+      var extraPart = (d.boarding_float && !/^no\b/i.test(d.boarding_float)) ? "boarding float"
+        : (d.fuel_nearby && /^yes\b/i.test(d.fuel_nearby) ? "fuel nearby" : (isYes(d.parking || p.parking) ? "parking" : ""));
+      answer = [d.hand_carry_only ? "Hand-carry access" : "Public launch", feePart, extraPart].filter(Boolean).join(" · ");
       tone = "active";
     }
     var banner = null;

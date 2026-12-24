@@ -258,6 +258,15 @@ def main() -> int:
                     got_it.first.click()
                     page.wait_for_timeout(300)
 
+                # Check Layers action pills never show broken "…" ellipsis before details load
+                pills_before = page.evaluate("""() => ({
+                  waters: (document.querySelector('#wListBtn .w-count')?.textContent || '').trim(),
+                  stock: (document.querySelector('#stListBtn .st-count')?.textContent || '').trim(),
+                })""")
+                for k, v in pills_before.items():
+                    if not v or v == "…":
+                        failures.append(f"{label}: Layers {k} pill showed ambiguous '{v}' instead of clear action label")
+
                 cases = [
                     ("launch", "window.SalishPlaces.openFirst('launch')"),
                     ("launch_boston", "window.SalishPlaces.openByName('Boston Harbor Boat Ramp')"),
@@ -265,6 +274,9 @@ def main() -> int:
                     ("pier", "window.SalishPlaces.openFirst('pier')"),
                     ("beach", "window.SalishPlaces.openFirst('beach')"),
                     ("hotspot", "window.SalishHotspots.open('jefferson-head')"),
+                    ("lake", "(async () => { window.SalishFetch?.needDetails(); await window.SalishWaters.ready; window.SalishWaters.openCard('lake-washington'); })()"),
+                    ("river", "(async () => { window.SalishFetch?.needDetails(); await window.SalishWaters.ready; window.SalishWaters.openCard('green-duwamish'); })()"),
+                    ("stocked_lake", "(async () => { window.SalishFetch?.needDetails(); const d = await window.SalishStocking.ready; const w = (d?.waters || []).find(x => x.kind === 'lake' && x.lat != null); if (w) window.SalishStocking.openWater(w.id); })()"),
                 ]
                 for name, expr in cases:
                     page.evaluate(f"() => {expr}")
@@ -287,13 +299,15 @@ def main() -> int:
                             failures.append(f"{tag}: NOW tide line missing station name: {ln}")
                     if r["hasZeroNm"]:
                         failures.append(f"{tag}: NOW line must hide (0.0 nm): {r['nowLines']}")
-                    if not r["hasMaTap"]:
+                    if not r["hasMaTap"] and name not in ("lake", "river", "stocked_lake"):
                         failures.append(f"{tag}: missing #57 Marine Area tap link ([data-tap-place])")
-                    if name in ("launch", "launch_hood_canal", "pier", "beach") and not r["hasDirections"]:
+                    if name in ("launch", "launch_hood_canal", "pier", "beach", "lake", "river", "stocked_lake") and not r["hasDirections"]:
                         failures.append(f"{tag}: missing Directions ↗ link")
+                    if not r["answer"]:
+                        failures.append(f"{tag}: missing answer line")
                     if any(ln.startswith("Tide · ") for ln in r["nowLines"]) and not r["hasNoaaSource"]:
                         failures.append(f"{tag}: NOAA tides missing from Sources (N)")
-                    if r["stockedVisible"] and not r["hasCreelSource"]:
+                    if r["stockedVisible"] and name not in ("lake", "river", "stocked_lake") and not r["hasCreelSource"]:
                         failures.append(f"{tag}: WDFW creel missing from Sources (N)")
                     if name == "launch_hood_canal":
                         if "Seattle" in r["answer"] or any("Seattle" in ln for ln in r["nowLines"]) or "Launchable" in r["answer"]:

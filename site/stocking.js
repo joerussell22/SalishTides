@@ -41,12 +41,8 @@
     return "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=" +
       [X - hw, Y - hh, X + hw, Y + hh].map(Math.round).join(",") + "&bboxSR=3857&imageSR=3857&size=800,400&format=jpg&f=image";
   }
-  function cardHTML(w) {
-    var d = daysAgo(w.last_date), fresh = d <= GLOW_DAYS;
-    var img = w.lat != null ? '<div class="img" style="background-image:url(\'' + heroURL(w.lat, w.lon) + '\')"></div>' : '<div class="img st-noimg"></div>';
-    var head = '<div class="hero' + (w.lat == null ? " st-short" : "") + '">' + img + '<div class="shade"></div>' +
-      '<button class="x" aria-label="Close">×</button>' + (w.lat != null ? '<span class="pin st-pin" aria-hidden="true"></span>' : "") +
-      '<div class="title"><span class="chip st">' + (w.kind === "lake" ? "STOCKED LAKE" : "STOCKED RIVER") + "</span><h3>" + esc(w.name) + "</h3></div></div>";
+  function stockReconSpec(w) {
+    var d = daysAgo(w.last_date), fresh = d <= GLOW_DAYS, p0 = w.plants[0];
     var total = w.plants.reduce(function (a, p) { return a + p.count; }, 0);
     var rows = w.plants.map(function (p) {
       var pd = daysAgo(p.date);
@@ -55,26 +51,63 @@
         '<div class="st-evb"><span class="st-n">' + num(p.count) + "</span> " + esc(p.species || p.species_type) +
         '<small>' + esc(size(p)) + (p.hatchery ? " · " + esc(p.hatchery) : "") + "</small></div></li>";
     }).join("");
+    var spSeen = {}, spList = [];
+    w.plants.forEach(function (p) {
+      var lbl = p.species || p.species_type;
+      if (lbl && !spSeen[lbl]) { spSeen[lbl] = 1; spList.push({ label: lbl, inSeason: daysAgo(p.date) <= GLOW_DAYS }); }
+    });
     var report = safeURL(data.report_url), src = safeURL(data.source_url);
-    // A hidden ".sp" keeps species.js's salt-water guide out of lake cards and
-    // tells weather.js to put its forecast after the timeline.
-    return head + '<div class="body">' +
-      '<div class="big">' + (fresh ? "Stocked " + esc(agoText(d).toLowerCase()) : "Last stocked " + esc(agoText(d).toLowerCase())) + "</div>" +
-      '<div class="sub">' + esc([w.county ? w.county + " County" : "", num(total) + " fish in " + w.plants.length + (w.plants.length === 1 ? " plant" : " plants") + " since " + niceDate(data.since)].filter(Boolean).join(" · ")) + "</div>" +
-      (w.lat == null ? '<p class="st-note">No map position: this water isn\'t matched to a WDFW lake point, so it\'s listed only.</p>' : "") +
-      '<ol class="st-tl">' + rows + "</ol>" +
-      '<div class="pl-links st-links">' + (report ? '<a class="go" href="' + esc(report) + '" target="_blank" rel="noopener">WDFW stocking report</a>' : "") +
-      (w.lat != null ? '<a href="https://www.google.com/maps/dir/?api=1&destination=' + w.lat + "," + w.lon + '" target="_blank" rel="noopener">Directions</a>' : "") + "</div>" + '<span class="sp" hidden></span>' +
-      '<p class="src">WDFW fish plants via data.wa.gov (listed as "' + esc(w.wdfw_name) + '"), updated nightly; WDFW calls planting data preliminary. ' +
-      (w.coords_from ? "Position: " + esc(w.coords_from) + ". " : "") + "Check WDFW rules and seasons before you go." +
-      (src ? ' <a href="' + esc(src) + '" target="_blank" rel="noopener">Dataset</a>' : "") + "</p></div>";
+    var srcs = [];
+    if (src) srcs.push({ title: 'WDFW Fish Plants — "' + w.wdfw_name + '" (preliminary)', url: src });
+    if (report) srcs.push({ title: "WDFW weekly stocking report", url: report });
+    if (w.coords_from) srcs.push({ title: "Position: " + w.coords_from, url: "" });
+    if (w.lat != null) srcs.push({ title: "USGS The National Map imagery", url: "https://apps.nationalmap.gov/" });
+    var matchedWater = window.SalishWaters && window.SalishWaters.forLake ? window.SalishWaters.forLake(w.name, w.county) : null;
+    var calHtml = matchedWater && window.SalishWaters.calendarHTML ? window.SalishWaters.calendarHTML(matchedWater.id, { embedded: true, noStock: true }) : "";
+    return {
+      id: "stocking:" + w.id,
+      kind: w.kind === "lake" ? "lake" : "river",
+      kindLabel: w.kind === "lake" ? "LAKE" : "RIVER",
+      name: w.name,
+      lat: w.lat != null ? w.lat : NaN,
+      lon: w.lon != null ? w.lon : NaN,
+      heroUrl: w.lat != null ? heroURL(w.lat, w.lon) : "",
+      meta: [w.county ? w.county + " County" : "", num(total) + " fish in " + w.plants.length + (w.plants.length === 1 ? " plant" : " plants")].filter(Boolean).join(" · "),
+      answer: (fresh ? "Stocked " : "Last stocked ") + agoText(d).toLowerCase() + (p0 ? " · " + num(p0.count) + " " + (p0.species || p0.species_type) : ""),
+      answerTone: fresh ? "active" : "",
+      fish: spList.length ? { species: spList } : null,
+      stockedCreel: {
+        summary: p0 ? "WDFW stocked " + num(p0.count) + " " + (p0.species || p0.species_type) + " · " + agoText(d) + " (" + niceDate(p0.date) + ")" : "",
+        foldLabel: "Recent plants (" + w.plants.length + ")",
+        detailsHtml: '<ol class="st-tl">' + rows + '</ol><p class="ws-fine">Since ' + esc(niceDate(data.since)) + " (preliminary WDFW data).</p>"
+      },
+      when: {
+        calendarHtml: calHtml,
+        links: report ? [{ label: "WDFW stocking report", url: report }] : []
+      },
+      sources: srcs,
+      onWire: function (cardEl) {
+        if (w.lat == null) {
+          var wpBtn = cardEl.querySelector("[data-rb-wp]");
+          if (wpBtn) wpBtn.remove();
+          var acts = cardEl.querySelector(".rb-acts");
+          if (acts && !acts.children.length) acts.remove();
+          var metaEl = cardEl.querySelector(".rb-meta");
+          if (metaEl) {
+            var np = document.createElement("p");
+            np.className = "st-note";
+            np.textContent = "No map position: not matched to a WDFW lake point, listed only.";
+            metaEl.insertAdjacentElement("afterend", np);
+          }
+        }
+      }
+    };
   }
   function openWater(w) {
-    var open = window.SalishOpenCard;
-    if (!open) return;
     closeList();
-    open(cardHTML(w), w.lat != null ? [w.lon, w.lat] : null);
-    if (window.SalishWaters) window.SalishWaters.appendTo(document.getElementById("card"), w); // waters.js: the lake's run calendar
+    if (window.SalishRecon) {
+      window.SalishRecon.open(stockReconSpec(w), w.lat != null ? [w.lon, w.lat] : null);
+    }
   }
 
   // ---- map layer ----
@@ -136,7 +169,7 @@
     wrap.className = "st-group";
     wrap.innerHTML =
       '<label class="ly-row"><span class="ly-tx"><b>Stocked lakes</b><small>14 days · WDFW</small></span><input type="checkbox" id="stLayer" class="ly-sw"></label>' +
-      '<button type="button" id="stListBtn" class="st-listbtn">Stocked this week <span class="st-count">…</span></button>';
+      '<button type="button" id="stListBtn" class="st-listbtn">Stocked this week <span class="st-count">Open ▸</span></button>';
     var target = panel.querySelector('[data-group="places"] .ly-list') || panel.querySelector('[data-group="fish"] .ly-list');
     if (target) target.appendChild(wrap);
     else panel.appendChild(wrap);
@@ -232,12 +265,12 @@
       data = d;
       var n = d.waters.filter(function (w) { return recentPlants(w, 7).length; }).length;
       var cnt = document.querySelector("#stListBtn .st-count");
-      if (cnt) cnt.textContent = String(n);
+      if (cnt) cnt.textContent = n + " ▸";
       loadedResolve(d);
       return d;
     }).catch(function () {
       var b = document.getElementById("stListBtn");
-      if (b) { b.disabled = true; b.querySelector(".st-count").textContent = "unavailable"; }
+      if (b) { b.disabled = true; b.querySelector(".st-count").textContent = "Unavailable"; }
       var c = document.getElementById("stLayer");
       if (c) c.disabled = true;
       loadedResolve(null);
@@ -256,7 +289,7 @@
     var map = window.SalishMap, src = map && data && map.getSource("st-lakes");
     if (src) src.setData({ type: "FeatureCollection", features: features() });
     var cnt = document.querySelector("#stListBtn .st-count");
-    if (cnt && data) cnt.textContent = String(data.waters.filter(function (w) { return recentPlants(w, 7).length; }).length);
+    if (cnt && data) cnt.textContent = data.waters.filter(function (w) { return recentPlants(w, 7).length; }).length + " ▸";
     if (list && !list.hidden) paintList();
   });
   // For today.js: waters planted within the last `days` of the viewed day, freshest first.
