@@ -972,11 +972,48 @@
     });
   }
   window.addEventListener("resize", clampSavedPanelsOnResize);
+  // ---- responsive .rc-cal observer: every run calendar (#runs, #card .wc, #waters) decides narrow/stacked by its own width ----
+  var CAL_NARROW_W = 500;
+  var calSeen = typeof WeakSet === "function" ? new WeakSet() : null;
+  function syncOneCal(cal) {
+    if (!cal || !cal.isConnected) return;
+    var w = cal.clientWidth;
+    if (w > 0) cal.classList.toggle("rc-narrow", w < CAL_NARROW_W);
+  }
+  var calRO = window.ResizeObserver ? new ResizeObserver(function (entries) {
+    entries.forEach(function (entry) { syncOneCal(entry.target); });
+  }) : null;
+  function watchCalendars(root) {
+    var base = root && root.querySelectorAll ? root : document;
+    var list = Array.prototype.slice.call(base.querySelectorAll(".rc-cal"));
+    if (root && root.classList && root.classList.contains("rc-cal")) list.unshift(root);
+    list.forEach(function (cal) {
+      if (calRO && (!calSeen || !calSeen.has(cal))) {
+        if (calSeen) calSeen.add(cal);
+        calRO.observe(cal);
+      }
+      syncOneCal(cal);
+    });
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) {
+        for (var i = 0; i < m.addedNodes.length; i++) {
+          var n = m.addedNodes[i];
+          if (n && n.nodeType === 1) watchCalendars(n);
+        }
+      });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  window.addEventListener("resize", function () { watchCalendars(document); });
+  watchCalendars(document);
+
   window.SalishPanels = {
     attach: attachPanelResize,
     reset: function (key) { savePanelWidth(key, null); applyPanelWidth(key, null); },
     widths: readPanelWidths,
-    maxW: panelMaxW
+    maxW: panelMaxW,
+    syncCalendars: function () { watchCalendars(document); }
   };
   if (sheet) attachPanelResize(sheet, "sheet");
   var layersPanel = document.getElementById("layers");
@@ -988,6 +1025,7 @@
     if (phone()) setSheet(false); // the card covers the bottom; come back to the peek
     card.innerHTML = html;
     attachPanelResize(card, "card");
+    watchCalendars(card);
     card.hidden = false;
     sheet.classList.add("dim");
     requestAnimationFrame(function () { requestAnimationFrame(function () { card.classList.add("open"); }); });

@@ -499,6 +499,7 @@ body.rc-on{overflow:hidden}
 .wc-h{display:flex;align-items:baseline;gap:8px;margin:0 0 4px;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#E8EDF2}
 .wc-h span{color:var(--muted);letter-spacing:.02em;text-transform:none;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wc-in .rc-cal{--gut:92px;padding:10px 8px 6px}
+.wc-in .rc-months{position:static;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0}
 .wc-in .rc-months small{display:none}
 .wc-in .rc-name{font-size:12px}
 .wc-in .rc-now{padding:10px}

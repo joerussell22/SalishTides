@@ -117,7 +117,7 @@
   }
   function monthsRow() {
     var n = pacificNow();
-    return '<span class="rc-mgut" aria-hidden="true"></span>' + MON.map(function (m, i) { return "<span" + (i === n.m - 1 ? ' class="cur"' : "") + ">" + m.charAt(0) + '<span class="rc-mrest">' + m.slice(1) + "</span></span>"; }).join("");
+    return '<span class="rc-mgut" aria-hidden="true"></span>' + MON.map(function (m, i) { return '<span role="listitem" aria-label="' + MONTH_NAMES[i] + '" title="' + MONTH_NAMES[i] + '"' + (i === n.m - 1 ? ' class="cur"' : "") + ">" + m.charAt(0) + '<span class="rc-mrest">' + m.slice(1) + "</span></span>"; }).join("");
   }
   function todayLine() {
     var tp = todayPct();
@@ -194,7 +194,7 @@
       (opts.compact ? '<p class="wc-h">Run calendar<span>' + esc(w.name) + "</span></p>" : "") +
       '<div class="rc-now wc-now"><p class="rc-nowlab">In now · ' + MONTH_NAMES[n.m - 1] + '</p><div class="rc-chips">' + chipsHTML(w) + "</div></div>" +
       (filter.length && !useFilter(w) ? '<p class="wc-nofilter">No ' + esc(pickNames()) + " listed here; showing every run.</p>" : "") +
-      '<div class="rc-cal"><div class="rc-months" aria-hidden="true">' + monthsRow() + '</div><div class="rc-grid"><div class="rc-gutter"></div><div class="rc-ticks" aria-hidden="true"></div></div>' +
+      '<div class="rc-cal"><div class="rc-months" role="list" aria-label="Months of the year">' + monthsRow() + '</div><div class="rc-grid"><div class="rc-gutter"></div><div class="rc-ticks" aria-hidden="true"></div></div>' +
       '<div class="rc-body"><div class="rc-lanes grow">' + lanesHTML(w, ids) + "</div>" + todayLine() + "</div></div>" +
       '<div class="rc-legend"><span><i class="l1"></i>A few</span><span><i class="l2"></i>Running</span><span><i class="l3"></i>Peak</span>' + (oddRuns ? '<span><i class="lo"></i>Odd years only</span>' : "") + "</div>" +
       (oddRuns && n.y % 2 === 0 ? '<p class="rc-oddnote"><b>Pinks skip even years.</b> Next big pink run: ' + (n.y + 1) + ".</p>" : "") +
