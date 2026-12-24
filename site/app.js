@@ -1100,10 +1100,240 @@
   }
   window.SalishSheet = { open: function () { setSheet(true); }, close: function () { setSheet(false); }, isOpen: function () { return !!(sheet && (phone() ? sheet.classList.contains("open") : deskHotOpen)); }, measure: measurePeek };
 
+  // ---- desktop resizable side panels (Issue #64: runs, Fish drawer, Recon card, Layers) ----
+  // Coordinates CSS width variables with PR #33 (--drawer-w, --layers-w, --card-w, --runs-w)
+  // so dragging overrides the clamp() default and double-click resets back to clamp().
+  var PANEL_W_KEY = "st_panel_w_v1";
+  var PANEL_MIN_W = 320;
+  var PANEL_SPEC = {
+    sheet: { cssVar: "--drawer-w", edge: "right" },
+    card: { cssVar: "--card-w", edge: "left" },
+    layers: { cssVar: "--layers-w", edge: "left" },
+    runs: { cssVar: "--runs-w", edge: "left" }
+  };
+  var panelHandles = {};
+  function panelMaxW() { return Math.max(PANEL_MIN_W, Math.floor(window.innerWidth * 0.5) - 16); }
+  function readPanelWidths() {
+    try {
+      var o = JSON.parse(localStorage.getItem(PANEL_W_KEY) || "{}");
+      return o && typeof o === "object" ? o : {};
+    } catch (e) { return {}; }
+  }
+  function savePanelWidth(key, px) {
+    try {
+      var o = readPanelWidths();
+      if (px == null) delete o[key];
+      else o[key] = Math.round(px);
+      localStorage.setItem(PANEL_W_KEY, JSON.stringify(o));
+    } catch (e) { /* private mode */ }
+  }
+  function applyPanelWidth(key, px) {
+    var spec = PANEL_SPEC[key];
+    if (!spec) return null;
+    if (px == null || !isFinite(px)) {
+      document.documentElement.style.removeProperty(spec.cssVar);
+      updatePanelAria(key);
+      return null;
+    }
+    var clamped = Math.round(Math.max(PANEL_MIN_W, Math.min(panelMaxW(), px)));
+    document.documentElement.style.setProperty(spec.cssVar, clamped + "px");
+    updatePanelAria(key, clamped);
+    return clamped;
+  }
+  function updatePanelAria(key, explicitW) {
+    var rec = panelHandles[key];
+    if (!rec || !rec.grip) return;
+    var max = panelMaxW();
+    var w = explicitW != null ? explicitW : Math.round(rec.el.getBoundingClientRect().width || PANEL_MIN_W);
+    rec.grip.setAttribute("aria-valuemin", String(PANEL_MIN_W));
+    rec.grip.setAttribute("aria-valuemax", String(max));
+    rec.grip.setAttribute("aria-valuenow", String(Math.max(PANEL_MIN_W, Math.min(max, w))));
+  }
+  function notifyPanelResize(key, w) {
+    try { window.dispatchEvent(new CustomEvent("salish:panel-resize", { detail: { panel: key, width: w } })); } catch (e) { /* old browser */ }
+    if (key === "card") {
+      try { window.dispatchEvent(new CustomEvent("salish:card-resize", { detail: { width: w, phone: phone() } })); } catch (e) { /* old browser */ }
+    }
+  }
+  function syncGripPosition(el, grip) {
+    if (!el || !grip || !grip.isConnected) return;
+    if (el.id === "runs") { grip.style.top = "0px"; grip.style.height = "100%"; return; }
+    var h = el.clientHeight || el.offsetHeight;
+    grip.style.top = el.scrollTop + "px";
+    grip.style.height = h > 0 ? h + "px" : "100%";
+  }
+  function attachPanelResize(el, key) {
+    var spec = PANEL_SPEC[key];
+    if (!el || !spec) return null;
+    var saved = readPanelWidths()[key];
+    if (typeof saved === "number" && isFinite(saved)) applyPanelWidth(key, saved);
+    var existing = el.querySelector(":scope > .st-resize-grip");
+    if (existing) {
+      panelHandles[key] = { el: el, grip: existing };
+      syncGripPosition(el, existing);
+      updatePanelAria(key);
+      return existing;
+    }
+    var g = document.createElement("div");
+    g.className = "st-resize-grip " + spec.edge;
+    g.setAttribute("role", "separator");
+    g.setAttribute("aria-orientation", "vertical");
+    g.setAttribute("aria-label", "Resize panel");
+    g.setAttribute("tabindex", "0");
+    g.setAttribute("data-resize-panel", key);
+    g.title = "Drag to resize · Double-click to reset";
+    el.insertBefore(g, el.firstChild);
+    panelHandles[key] = { el: el, grip: g };
+    syncGripPosition(el, g);
+    updatePanelAria(key);
+
+    if (!el._stScrollSync) {
+      el._stScrollSync = true;
+      el.addEventListener("scroll", function () {
+        var rec = panelHandles[key];
+        if (rec && rec.grip) syncGripPosition(el, rec.grip);
+      }, { passive: true });
+      if (window.ResizeObserver) {
+        new ResizeObserver(function () {
+          var rec = panelHandles[key];
+          if (rec && rec.grip) { syncGripPosition(el, rec.grip); updatePanelAria(key); }
+        }).observe(el);
+      }
+    }
+
+    var drag = null;
+    g.addEventListener("pointerdown", function (e) {
+      if (phone() || (e.pointerType === "mouse" && e.button !== 0)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      var startW = Math.round(el.getBoundingClientRect().width);
+      drag = { id: e.pointerId, startX: e.clientX, startW: startW, lastW: startW };
+      g.classList.add("dragging");
+      document.body.classList.add("st-resizing");
+      try { g.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    });
+    g.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.startX;
+      var next = spec.edge === "left" ? drag.startW - dx : drag.startW + dx;
+      drag.lastW = applyPanelWidth(key, next);
+      syncGripPosition(el, g);
+      notifyPanelResize(key, drag.lastW);
+    });
+    var endResize = function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var finalW = drag.lastW;
+      drag = null;
+      g.classList.remove("dragging");
+      document.body.classList.remove("st-resizing");
+      try { g.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      if (finalW != null) savePanelWidth(key, finalW);
+      notifyPanelResize(key, finalW);
+    };
+    g.addEventListener("pointerup", endResize);
+    g.addEventListener("pointercancel", endResize);
+
+    g.addEventListener("dblclick", function (e) {
+      if (phone()) return;
+      e.preventDefault();
+      e.stopPropagation();
+      savePanelWidth(key, null);
+      applyPanelWidth(key, null);
+      requestAnimationFrame(function () {
+        syncGripPosition(el, g);
+        updatePanelAria(key);
+        notifyPanelResize(key, null);
+      });
+    });
+
+    g.addEventListener("keydown", function (e) {
+      if (phone()) return;
+      var step = e.shiftKey ? 48 : 24;
+      var cur = Math.round(el.getBoundingClientRect().width || PANEL_MIN_W);
+      var next = null;
+      if (e.key === "ArrowLeft") next = spec.edge === "left" ? cur + step : cur - step;
+      else if (e.key === "ArrowRight") next = spec.edge === "left" ? cur - step : cur + step;
+      else if (e.key === "Home") next = PANEL_MIN_W;
+      else if (e.key === "End") next = panelMaxW();
+      else if (e.key === "Enter" || e.key === "0") {
+        e.preventDefault();
+        savePanelWidth(key, null);
+        applyPanelWidth(key, null);
+        requestAnimationFrame(function () { syncGripPosition(el, g); updatePanelAria(key); notifyPanelResize(key, null); });
+        return;
+      } else return;
+      e.preventDefault();
+      var applied = applyPanelWidth(key, next);
+      if (applied != null) savePanelWidth(key, applied);
+      syncGripPosition(el, g);
+      notifyPanelResize(key, applied);
+    });
+    return g;
+  }
+  function clampSavedPanelsOnResize() {
+    if (phone()) return;
+    var saved = readPanelWidths();
+    Object.keys(PANEL_SPEC).forEach(function (key) {
+      if (typeof saved[key] === "number" && isFinite(saved[key])) applyPanelWidth(key, saved[key]);
+      var rec = panelHandles[key];
+      if (rec && rec.grip) { syncGripPosition(rec.el, rec.grip); updatePanelAria(key); }
+    });
+  }
+  window.addEventListener("resize", clampSavedPanelsOnResize);
+  // ---- responsive .rc-cal observer: every run calendar (#runs, #card .wc, #waters) decides narrow/stacked by its own width ----
+  var CAL_NARROW_W = 500;
+  var calSeen = typeof WeakSet === "function" ? new WeakSet() : null;
+  function syncOneCal(cal) {
+    if (!cal || !cal.isConnected) return;
+    var w = cal.clientWidth;
+    if (w > 0) cal.classList.toggle("rc-narrow", w < CAL_NARROW_W);
+  }
+  var calRO = window.ResizeObserver ? new ResizeObserver(function (entries) {
+    entries.forEach(function (entry) { syncOneCal(entry.target); });
+  }) : null;
+  function watchCalendars(root) {
+    var base = root && root.querySelectorAll ? root : document;
+    var list = Array.prototype.slice.call(base.querySelectorAll(".rc-cal"));
+    if (root && root.classList && root.classList.contains("rc-cal")) list.unshift(root);
+    list.forEach(function (cal) {
+      if (calRO && (!calSeen || !calSeen.has(cal))) {
+        if (calSeen) calSeen.add(cal);
+        calRO.observe(cal);
+      }
+      syncOneCal(cal);
+    });
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(function (muts) {
+      muts.forEach(function (m) {
+        for (var i = 0; i < m.addedNodes.length; i++) {
+          var n = m.addedNodes[i];
+          if (n && n.nodeType === 1) watchCalendars(n);
+        }
+      });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  window.addEventListener("resize", function () { watchCalendars(document); });
+  watchCalendars(document);
+
+  window.SalishPanels = {
+    attach: attachPanelResize,
+    reset: function (key) { savePanelWidth(key, null); applyPanelWidth(key, null); },
+    widths: readPanelWidths,
+    maxW: panelMaxW,
+    syncCalendars: function () { watchCalendars(document); }
+  };
+  if (sheet) attachPanelResize(sheet, "sheet");
+  var layersPanel = document.getElementById("layers");
+  if (layersPanel) attachPanelResize(layersPanel, "layers");
+  if (card) attachPanelResize(card, "card");
+
   function openCard(html, lngLat) {
     openCurrent = null;
     if (phone()) setSheet(false); // the card covers the bottom; come back to the peek
     card.innerHTML = html;
+    attachPanelResize(card, "card");
+    watchCalendars(card);
     card.hidden = false;
     sheet.classList.add("dim");
     requestAnimationFrame(function () { requestAnimationFrame(function () { card.classList.add("open"); }); });
@@ -1483,6 +1713,7 @@
     if (openCurrent && !card.hidden) {
       var id = openCurrent, st = predData.currents[id], top = card.scrollTop;
       card.innerHTML = currentCard(id, st);
+      attachPanelResize(card, "card");
       card.querySelector(".x").addEventListener("click", closeCard);
       wireCurrent(id);
       if (window.SalishSpecies) window.SalishSpecies.render(card);

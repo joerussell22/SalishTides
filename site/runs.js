@@ -121,10 +121,9 @@
       : "<b>Pinks skip even years.</b> Next big pink run: summer " + nextOdd + ".";
     panel.querySelector(".rc-months").innerHTML = '<span class="rc-mgut" aria-hidden="true"></span>' + MON.map(function (m, i) {
       // Each month is a button: it jumps the app's time machine to the 15th (today.js).
-      return '<button type="button" data-mon="' + (i + 1) + '" aria-label="View ' + MONTH_NAMES[i] + '"' + (i === n.m - 1 ? ' class="cur"' : "") + ">" + m + "</button>";
+      return '<button type="button" data-mon="' + (i + 1) + '" aria-label="View ' + MONTH_NAMES[i] + '"' + (i === n.m - 1 ? ' class="cur"' : "") + ">" + m.charAt(0) + '<span class="rc-mrest">' + m.slice(1) + "</span></button>";
     }).join("");
-    var cal = panel.querySelector(".rc-cal"), curBtn = panel.querySelector(".rc-months .cur");
-    if (cal && curBtn && cal.clientWidth) cal.scrollLeft = Math.max(0, curBtn.offsetLeft - Math.round(cal.clientWidth * 0.45));
+    syncCalLayout();
     var grid = panel.querySelector(".rc-lanes");
     grid.innerHTML = lanesHTML();
     grid.classList.remove("grow"); void grid.offsetWidth; grid.classList.add("grow");
@@ -223,6 +222,13 @@
     T.set(mon === r.m ? null : T.fromPT(y, mon, 15, 12, 0));
   }
 
+  function syncCalLayout() {
+    var cal = panel && panel.querySelector(".rc-cal");
+    if (!cal) return;
+    var w = cal.clientWidth;
+    cal.classList.toggle("rc-narrow", w > 0 && w < 500);
+  }
+
   // ---- panel ----
   function build() {
     panel = document.createElement("section");
@@ -250,6 +256,12 @@
       '<p class="rc-fine">Run timing from WDFW marine area pages, NOAA, guides, magazines and angler forums. Tap any run for its sources.</p></div>' +
       '<div class="rc-sheet" role="region" aria-labelledby="rsTitle" hidden></div>';
     document.body.appendChild(panel);
+    if (window.SalishPanels && window.SalishPanels.attach) window.SalishPanels.attach(panel, "runs");
+    if (window.ResizeObserver) {
+      var calEl = panel.querySelector(".rc-cal");
+      if (calEl) new ResizeObserver(syncCalLayout).observe(calEl);
+    }
+    window.addEventListener("resize", syncCalLayout);
 
     panel.addEventListener("click", function (e) {
       var t = e.target.closest("button,a");
@@ -278,8 +290,7 @@
     panel.hidden = false;
     requestAnimationFrame(function () { requestAnimationFrame(function () {
       panel.classList.add("open");
-      var cal = panel.querySelector(".rc-cal"), curBtn = panel.querySelector(".rc-months .cur");
-      if (cal && curBtn) cal.scrollLeft = Math.max(0, curBtn.offsetLeft - Math.round(cal.clientWidth * 0.45));
+      syncCalLayout();
     }); });
     btn.setAttribute("aria-expanded", "true");
     document.body.classList.add("rc-on");
