@@ -598,10 +598,10 @@ html body .ly-pier{width:12px;height:12px;margin:0 2px;border-radius:50%;backgro
 html body .ly-beach{width:12px;height:12px;margin:0 2px;border-radius:50%;background:#F2D16B;border:1.5px solid rgba(255,255,255,.85)}
 html body .ly-hole{width:14px;height:14px;margin:0 1px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);background:rgba(95,179,163,.35)}
 html body .ly-wp{width:10px;height:10px;margin:0 3px;border-radius:50%;background:#fff;border:2px solid #0F141A;box-shadow:0 0 0 1px rgba(255,255,255,.6)}
-html body .ly-ma{height:0;border-top:2px dashed #E8EDF2}
+html body .ly-ma{height:0;border-top:1px dashed rgba(232,237,242,.45)}
 html body .ly-sh{height:12px;border-radius:3px;border:1.5px solid #C95C54;background:rgba(201,92,84,.28)}
 html[data-theme="light"] body .ly-depth{border-top-color:#2B6082}
 html[data-theme="light"] body .ly-bands{background:rgba(0,168,155,.45);border-color:#0F7A6F}
 html[data-theme="light"] body .ly-snd{color:#10324A}
 html[data-theme="light"] body .ly-chart{border-color:rgba(18,32,43,.5)}
-html[data-theme="light"] body .ly-ma{border-top-color:#1E3548}
+html[data-theme="light"] body .ly-ma{border-top-color:rgba(30,53,72,.55)}

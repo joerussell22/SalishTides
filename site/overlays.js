@@ -215,7 +215,7 @@
     maLab.innerHTML = '<i class="ly-key ly-ma" aria-hidden="true"></i><span class="ly-tx"><b>Marine areas</b><small>WDFW boundaries</small></span><input type="checkbox" id="maLayer" class="ly-sw">';
     var shLab = document.createElement("label");
     shLab.className = "ly-row";
-    shLab.innerHTML = '<i class="ly-key ly-sh" aria-hidden="true"></i><span class="ly-tx"><b>Shellfish closures</b><small>WA DOH biotoxin</small></span><input type="checkbox" id="shLayer" class="ly-sw">';
+    shLab.innerHTML = '<i class="ly-key ly-sh" aria-hidden="true"></i><span class="ly-tx"><b>Shellfish closures</b><small>Closed (red) · WA DOH</small></span><input type="checkbox" id="shLayer" class="ly-sw">';
     var rulesList = panel.querySelector('[data-group="rules"] .ly-list');
     if (rulesList) {
       rulesList.appendChild(maLab);
