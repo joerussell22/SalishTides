@@ -1,0 +1,82 @@
+// Unit tests for R2-A NDBC wind snapshots, age/stale (>2h), fail-closed, and NWS marine warning lead.
+// Run: node --test scripts/test_wind_snapshots.mjs
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const weatherJs = fs.readFileSync(path.join(ROOT, "site", "weather.js"), "utf8");
+const timeJs = fs.readFileSync(path.join(ROOT, "site", "time.js"), "utf8");
+
+function loadWeatherAPI() {
+  const noop = () => {};
+  const sb = {
+    window: {},
+    document: { documentElement: { classList: { toggle: noop } }, addEventListener: noop, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], createElement: () => ({ setAttribute: noop, addEventListener: noop, classList: { toggle: noop, add: noop, remove: noop } }), head: { appendChild: noop }, body: { appendChild: noop } },
+    navigator: { onLine: true }, localStorage: { getItem: () => null, setItem: noop }, location: { href: "https://example.test/" },
+    CustomEvent: class { constructor(t, i) { this.type = t; this.detail = i && i.detail; } }, Event: class { constructor(t) { this.type = t; } },
+    setTimeout, clearTimeout, setInterval, clearInterval, console
+  };
+  sb.window = sb; sb.window.addEventListener = noop; sb.window.dispatchEvent = noop;
+  vm.runInNewContext(timeJs, sb);
+  vm.runInNewContext(weatherJs, sb);
+  return sb.SalishWeather;
+}
+
+test("pickWindObs selects nearest ok NDBC station, computes age & >2h stale, and fails closed", () => {
+  const W = loadWeatherAPI();
+  const now = Date.parse("2026-12-24T23:00:00Z");
+  const snap = {
+    stations: {
+      WPOW1: { name: "West Point", lat: 47.662, lon: -122.435, status: "ok", observed_utc: "2026-12-24T22:40:00Z", wind_dir_deg: 230, wind_kt: 5.1, gust_kt: 6.0 },
+      TCMW1: { name: "Tacoma Met", lat: 47.276, lon: -122.418, status: "ok", observed_utc: "2026-12-24T20:30:00Z", wind_dir_deg: 160, wind_kt: 2.9, gust_kt: 4.1 },
+      BAD1: { name: "Broken", lat: 47.662, lon: -122.435, status: "unavailable", error: "HTTP 404" }
+    }
+  };
+  const near = W.pickWindObs(snap, 47.66, -122.44, now);
+  assert.equal(near.id, "WPOW1");
+  assert.equal(near.stale, false);
+  assert.equal(W.formatWindAge(near.ageMs, near.stale), "20m ago");
+
+  const staleObs = W.pickWindObs(snap, 47.27, -122.42, now);
+  assert.equal(staleObs.id, "TCMW1");
+  assert.equal(staleObs.stale, true);
+  assert.match(W.formatWindAge(staleObs.ageMs, staleObs.stale), /stale/);
+
+  // Fail closed on missing/malformed data
+  assert.equal(W.pickWindObs(null, 47.66, -122.44, now), null);
+  assert.equal(W.pickWindObs({ stations: { BAD1: { lat: 47.66, lon: -122.44, status: "unavailable" } } }, 47.66, -122.44, now), null);
+});
+
+test("formatMarineLead leads with severity-colored warnings, clear PZZ status, or fails closed", () => {
+  const W = loadWeatherAPI();
+  const checked = Date.parse("2026-12-24T20:45:00Z"); // 12:45 PM PT
+  const gale = W.formatMarineLead([{ event: "Gale Warning" }], false, "PZZ135", checked);
+  assert.equal(gale.kind, "alert");
+  assert.equal(gale.level, "red");
+  assert.ok(gale.html.includes("wx-advt red"));
+
+  const sca = W.formatMarineLead([{ event: "Small Craft Advisory" }], false, "PZZ135", checked);
+  assert.equal(sca.level, "amber");
+
+  const clear = W.formatMarineLead([], false, "PZZ135", checked);
+  assert.equal(clear.kind, "clear");
+  assert.equal(clear.text, "No NWS marine warnings · PZZ135 · checked 12:45 PM");
+
+  const fail = W.formatMarineLead(null, true, "PZZ135", checked);
+  assert.equal(fail.kind, "unknown");
+  assert.equal(fail.text, "NWS warnings unavailable");
+});
+
+test("wind snapshot workflow (30-min cron) and site/data/wind/latest.json ship real WPOW1 obs", () => {
+  const wf = fs.readFileSync(path.join(ROOT, ".github", "workflows", "wind-snapshots.yml"), "utf8");
+  assert.ok(wf.includes('cron: "*/30 * * * *"'));
+  assert.ok(wf.includes("site/data/wind/latest.json"));
+  const data = JSON.parse(fs.readFileSync(path.join(ROOT, "site", "data", "wind", "latest.json"), "utf8"));
+  assert.ok(data.generated_utc && data.stations && data.stations.WPOW1);
+  assert.equal(data.stations.WPOW1.status, "ok");
+  assert.ok(Number.isFinite(Date.parse(data.stations.WPOW1.observed_utc)));
+});

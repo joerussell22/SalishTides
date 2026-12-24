@@ -1,0 +1,38 @@
+name: Refresh wind snapshots
+
+# Public repo, free: every 30 min fetch NOAA NDBC latest wind obs for Puget
+# Sound buoys / C-MAN stations and commit site/data/wind/latest.json.
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wind-snapshots
+  cancel-in-progress: true
+
+jobs:
+  wind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch NOAA NDBC wind observations (fail-closed)
+        run: python3 scripts/fetch_live_obs.py --wind-only
+      - name: Commit site/data/wind/latest.json if changed
+        run: |
+          if git diff --quiet site/data/wind/latest.json; then
+            echo "No wind snapshot changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/wind/latest.json
+          git commit -m "data: refresh NDBC wind snapshot"
+          git pull --rebase origin main
+          git push origin HEAD:main
