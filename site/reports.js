@@ -193,7 +193,8 @@
     if (rows && rows.nextSibling) sheet.insertBefore(b, rows.nextSibling); else sheet.appendChild(b);
     b.addEventListener("click", function () {
       if (window.SalishFetch) window.SalishFetch.needDetails();
-      if (!data && loadFailed) { loadCreel().then(function (ok) { if (ok) openList(); }); return; }
+      if (data) { openList(); return; }
+      if (loadFailed) { loadCreel().then(function (ok) { if (ok) openList(); }); return; }
       loaded.then(function (ok) { if (ok) openList(); });
     });
   }
@@ -278,7 +279,7 @@
     loadFailed = false;
     setButton("Loading…", true);
     var req = window.fetchOnce ? window.fetchOnce(DATA) : fetch(DATA, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
-    return req.then(function (d) {
+    var p = req.then(function (d) {
       if (!d || d.status !== "ok" || !Array.isArray(d.rows) || !d.sites) throw new Error("creel unavailable");
       data = d;
       var wk = inRange(7).length, latest = d.latest_date;
@@ -292,6 +293,9 @@
       loadedResolve(false);
       return false;
     });
+    loaded = p;
+    if (window.SalishReports) window.SalishReports.ready = p;
+    return p;
   }
   window.addEventListener("salish:online", function () { if (loadFailed && !data) loadCreel(); });
   if (window.SalishFetch) window.SalishFetch.whenDetails(loadCreel);
