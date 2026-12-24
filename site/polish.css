@@ -622,8 +622,10 @@ html[data-theme="light"] body .x:focus-visible{
   html body .bar .tools,html body .brand .ds-mag{display:none}
   html body .bar{padding-left:max(8px,var(--safe-l));padding-right:max(8px,var(--safe-r))}
   html body .wxstrip{left:max(8px,var(--safe-l));max-width:calc(100vw - 16px - var(--safe-l) - var(--safe-r));flex-wrap:nowrap;overflow:hidden}
+  html body .wxstrip.alert{height:auto;min-height:44px;flex-wrap:wrap;overflow:visible;border-radius:16px;padding:6px 10px;row-gap:2px}
+  html body .wxstrip.alert .wx-advt{flex:1 1 140px;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
   html body .wxstrip .wx-place{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  html body .wxstrip .wchev{flex:none}
+  html body .wxstrip .wchev{margin-left:auto;flex:none}
 
   .phone-dock{position:fixed;left:0;right:0;bottom:0;z-index:9;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;
     padding:4px max(8px,var(--safe-r)) calc(var(--safe-b) + 4px) max(8px,var(--safe-l));background:var(--st-board-bg,#0B0E13);
@@ -687,7 +689,7 @@ html[data-theme="light"] body .x:focus-visible{
   /* 360 px narrow phone polish: prevent wrapping on chart headers, time labels & tight run gutters */
   @media (max-width:380px){
     html body .wxstrip{gap:4px;padding:0 8px}
-    html body .wxstrip.alert .wx-advt{overflow:hidden;text-overflow:ellipsis}
+    html body .wxstrip.alert{padding:6px 8px}
     html body .sheet{padding-left:max(12px,var(--safe-l));padding-right:max(12px,var(--safe-r))}
     html body .card .body{padding-left:max(12px,var(--safe-l));padding-right:max(12px,var(--safe-r))}
     html body .chart-h,html body .tm-hour output{white-space:nowrap}
@@ -700,7 +702,8 @@ html[data-theme="light"] body .x:focus-visible{
     html body .brand .pill{display:none}
     html body .wxstrip{top:calc(var(--safe-t,0px) + 4px);left:auto;right:max(8px,var(--safe-r));
       max-width:calc(100vw - 168px - var(--safe-l) - var(--safe-r))}
-    html body .wxstrip.alert{width:auto;max-width:calc(100vw - 168px - var(--safe-l) - var(--safe-r))}
+    html body .wxstrip.alert{width:auto;height:44px;flex-wrap:nowrap;overflow:hidden;border-radius:999px;padding:0 10px;max-width:calc(100vw - 168px - var(--safe-l) - var(--safe-r))}
+    html body .wxstrip.alert .wx-advt{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     html body .phone-dock{padding:2px max(8px,var(--safe-r)) calc(var(--safe-b) + 2px) max(8px,var(--safe-l))}
     html body .phone-dock button{flex-direction:row;gap:6px;min-height:44px}
     html body .sheet{bottom:calc(48px + var(--safe-b));height:calc(100dvh - var(--below-wx,56px) - 48px - var(--safe-b))}
