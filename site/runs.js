@@ -371,18 +371,21 @@
   }
 
   // ---- top-bar entry ----
-  var btn = document.createElement("button");
-  btn.id = "runsBtn";
-  btn.className = "btn rc-btn";
-  btn.type = "button";
-  btn.setAttribute("aria-expanded", "false");
-  btn.setAttribute("aria-controls", "runs");
-  btn.setAttribute("title", "Salmon run calendar");
-  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7 14h6" stroke="#F2B35B" stroke-width="2.4"/></svg><span>Runs</span><b class="rc-dot" hidden></b>';
+  var btn = document.getElementById("runsBtn");
+  if (!btn) {
+    btn = document.createElement("button");
+    btn.id = "runsBtn";
+    btn.className = "btn rc-btn";
+    btn.type = "button";
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-controls", "runs");
+    btn.setAttribute("title", "Salmon run calendar");
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7 14h6" stroke="#F2B35B" stroke-width="2.4"/></svg><span>Runs</span><b class="rc-dot" hidden></b>';
+    var bar = document.querySelector(".bar"), first = bar && bar.querySelector(".btn");
+    if (first) first.parentNode.insertBefore(btn, first);
+    else if (bar) bar.appendChild(btn);
+  }
   btn.addEventListener("click", function () { if (panel && !panel.hidden) close(); else open(); });
-  var bar = document.querySelector(".bar"), first = bar && bar.querySelector(".btn");
-  if (first) first.parentNode.insertBefore(btn, first);
-  else if (bar) bar.appendChild(btn);
 
   var readyResolve;
   var ready = new Promise(function (resolve) { readyResolve = resolve; });

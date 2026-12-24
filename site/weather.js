@@ -243,13 +243,16 @@
   var strip, panel, lastKey = "", seq = 0, current = null, lastDay = null;
 
   function buildStrip() {
-    strip = document.createElement("button");
-    strip.id = "wxStrip";
-    strip.className = "wxstrip";
-    strip.type = "button";
-    strip.setAttribute("aria-expanded", "false");
-    strip.setAttribute("aria-controls", "wxPanel");
-    strip.innerHTML = '<span class="wx-off">Forecast</span>';
+    var existing = document.getElementById("wxStrip");
+    strip = existing || document.createElement("button");
+    if (!existing) {
+      strip.id = "wxStrip";
+      strip.className = "wxstrip";
+      strip.type = "button";
+      strip.setAttribute("aria-expanded", "false");
+      strip.setAttribute("aria-controls", "wxPanel");
+      strip.innerHTML = '<span class="st-skel st-skel-wx" aria-hidden="true"></span>';
+    }
     if (!document.getElementById("wxLieCss")) {
       var css = document.createElement("style");
       css.id = "wxLieCss";
@@ -262,8 +265,12 @@
     panel.hidden = true;
     panel.setAttribute("aria-label", "7-day forecast");
     var bar = document.querySelector(".bar");
-    if (bar && bar.parentNode) { bar.parentNode.insertBefore(strip, bar.nextSibling); strip.parentNode.insertBefore(panel, strip.nextSibling); }
-    else { document.body.appendChild(strip); document.body.appendChild(panel); }
+    if (!existing) {
+      if (bar && bar.parentNode) bar.parentNode.insertBefore(strip, bar.nextSibling);
+      else document.body.appendChild(strip);
+    }
+    if (strip.parentNode) strip.parentNode.insertBefore(panel, strip.nextSibling);
+    else document.body.appendChild(panel);
     strip.addEventListener("click", function () { toggle(panel.hidden); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) toggle(false); });
   }

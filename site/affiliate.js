@@ -9,7 +9,8 @@
   function loadAffiliates() {
     (window.fetchOnce ? window.fetchOnce("./data/affiliates.json").catch(function () { return null; }) : fetch("./data/affiliates.json").then(function (r) { return r.ok ? r.json() : null; })).then(function (d) { cfg = d; }).catch(function () { cfg = null; });
   }
-  if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(loadAffiliates);
+  if (window.SalishFetch && window.SalishFetch.whenDetails) window.SalishFetch.whenDetails(loadAffiliates);
+  else if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(loadAffiliates);
   else loadAffiliates();
   function prog(id) { var p = cfg && cfg.programs && cfg.programs[id]; return p && p.link_template ? p : null; }
   function href(id, url) {
