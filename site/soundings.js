@@ -53,10 +53,11 @@
   var style = document.createElement("style");
   style.id = "soundings-css";
   style.textContent = [
-    ".snd-legend{position:fixed;left:10px;bottom:calc(var(--peek) + 34px);z-index:3;max-width:calc(100vw - 88px);padding:6px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-line);color:var(--text);font:600 12px/1.3 Inter,system-ui,sans-serif;box-shadow:var(--lift);backdrop-filter:var(--glass-fx);-webkit-backdrop-filter:var(--glass-fx);pointer-events:none}",
-    ".snd-legend.err{border-color:rgba(242,179,91,.55);color:#F6C67A}",
+    ".snd-legend{position:fixed;left:10px;bottom:calc(var(--peek) + 34px);z-index:3;max-width:calc(100vw - 88px);padding:6px 12px;border-radius:999px;background:var(--st-board-elevated,#0F1622);border:1px solid var(--st-chalk-line,rgba(241,245,249,.14));color:var(--st-chalk-primary,#F1F5F9);font:600 12px/1.3 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;box-shadow:var(--lift);backdrop-filter:var(--glass-fx);-webkit-backdrop-filter:var(--glass-fx);pointer-events:none}",
+    ".snd-legend.err{border-color:rgba(245,158,11,.55);color:var(--st-signal-warn,#F59E0B)}",
+    "html[data-theme=\"light\"] body .snd-legend{background:var(--glass-2);border-color:var(--glass-line);color:var(--text)}",
     "html[data-theme=\"light\"] body .snd-legend.err{color:#9A5B06;border-color:rgba(174,110,18,.5)}",
-    "@media (min-width:900px){.snd-legend{left:396px;bottom:42px;max-width:calc(100vw - 480px)}}"
+    "@media (min-width:900px){.snd-legend{left:var(--s2);bottom:42px;max-width:calc(100vw - 420px)}body.hot-open .snd-legend{left:calc(min(var(--drawer-w),calc(50vw - 16px)) + 16px)}}"
   ].join("\n");
   document.head.appendChild(style);
 
@@ -412,7 +413,7 @@
     var lab = document.createElement("label");
     if (depthList || waterList) {
       lab.className = "ly-row";
-      lab.innerHTML = '<span class="ly-tx"><b>Depth numbers (soundings)</b><small>NOAA ENC soundings in ft (MLLW)</small></span><input type="checkbox" id="sndLayer" data-layer="soundings" class="ly-sw">';
+      lab.innerHTML = '<i class="ly-key ly-snd" aria-hidden="true">ft</i><span class="ly-tx"><b>Soundings</b><small>ft MLLW · NOAA ENC</small></span><input type="checkbox" id="sndLayer" data-layer="soundings" class="ly-sw">';
       var target = depthList || waterList;
       var chartRow = target.querySelector('input[data-layer="chart"]');
       var chartLab = chartRow && chartRow.closest("label");

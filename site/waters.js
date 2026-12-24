@@ -592,7 +592,7 @@
     if (!lp || document.getElementById("wLayer")) return;
     var wrap = document.createElement("div");
     wrap.className = "w-group";
-    wrap.innerHTML = '<label class="ly-row"><span class="ly-tx"><b>Rivers &amp; lakes</b><small>53 WA waters</small></span><input type="checkbox" id="wLayer" class="ly-sw"></label>' +
+    wrap.innerHTML = '<label class="ly-row"><span class="ly-tx"><b>Rivers &amp; lakes</b><small>53 WA waters · WDFW · USGS</small></span><input type="checkbox" id="wLayer" class="ly-sw"></label>' +
       '<button type="button" id="wListBtn" class="w-listbtn">River &amp; lake runs <span class="w-count">…</span></button>';
     var waterList = lp.querySelector('[data-group="water"] .ly-list');
     if (waterList) waterList.appendChild(wrap);

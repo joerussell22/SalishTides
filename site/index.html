@@ -50,17 +50,17 @@
     <section class="ly-grp" data-group="depth" aria-labelledby="lyGrpDepth">
       <h3 id="lyGrpDepth" class="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18M5 12h14M8 17h8"/></svg>Depth</h3>
       <div class="ly-list">
-        <label class="ly-row"><span class="ly-tx"><b>Depth contours</b><small>30 ft · NOAA</small></span><input type="checkbox" data-layer="depth" class="ly-sw" checked></label>
-        <label class="ly-row"><span class="ly-tx"><b>Depth bands</b><small>Species glow · NOAA</small></span><input type="checkbox" data-layer="bands" class="ly-sw"></label>
-        <label class="ly-row"><span class="ly-tx"><b>Nautical chart</b><small>Soundings · NOAA</small></span><input type="checkbox" data-layer="chart" class="ly-sw"></label>
+        <label class="ly-row"><i class="ly-key ly-depth" aria-hidden="true"></i><span class="ly-tx"><b>Depth contours</b><small>30 ft lines · NOAA</small></span><input type="checkbox" data-layer="depth" class="ly-sw" checked></label>
+        <label class="ly-row"><i class="ly-key ly-bands" aria-hidden="true"></i><span class="ly-tx"><b>Depth bands</b><small>Follows fish · NOAA</small></span><input type="checkbox" data-layer="bands" class="ly-sw"></label>
+        <label class="ly-row"><i class="ly-key ly-chart" aria-hidden="true"></i><span class="ly-tx"><b>Nautical chart</b><small>NOAA ENC</small></span><input type="checkbox" data-layer="chart" class="ly-sw"></label>
       </div>
     </section>
 
     <section class="ly-grp" data-group="water" aria-labelledby="lyGrpWater">
       <h3 id="lyGrpWater" class="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9c2.5-2 4.5-2 7 0s4.5 2 7 0 2.5-1.5 4-1.5M3 15c2.5-2 4.5-2 7 0s4.5 2 7 0 2.5-1.5 4-1.5"/></svg>Water</h3>
       <div class="ly-list">
-        <label class="ly-row"><span class="ly-tx"><b>Currents &amp; slack</b><small>NOAA CO-OPS</small></span><input type="checkbox" data-layer="currents" class="ly-sw" checked></label>
-        <label class="ly-row"><span class="ly-tx"><b>Live wind</b><small>NOAA NDBC</small></span><input type="checkbox" data-layer="wind" class="ly-sw"></label>
+        <label class="ly-row"><i class="ly-key ly-curr" aria-hidden="true"></i><span class="ly-tx"><b>Currents &amp; slack</b><small>NOAA CO-OPS</small></span><input type="checkbox" data-layer="currents" class="ly-sw" checked></label>
+        <label class="ly-row"><i class="ly-key ly-wind" aria-hidden="true"></i><span class="ly-tx"><b>Live wind</b><small>NOAA NDBC</small></span><input type="checkbox" data-layer="wind" class="ly-sw"></label>
         <button type="button" class="ly-actbtn" id="lyWxBtn"><span>7-day forecast</span><span class="ly-chev" aria-hidden="true">›</span></button>
       </div>
     </section>
@@ -68,9 +68,9 @@
     <section class="ly-grp" data-group="places" aria-labelledby="lyGrpPlaces">
       <h3 id="lyGrpPlaces" class="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.8-6-10.5a6 6 0 0 1 12 0C18 15.2 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2"/></svg>Places</h3>
       <div class="ly-list">
-        <label class="ly-row"><span class="ly-tx"><b>Boat launches</b><small>WDFW · Ecology</small></span><input type="checkbox" data-place="launch" class="ly-sw"></label>
-        <label class="ly-row"><span class="ly-tx"><b>Fishing piers</b><small>WDFW · Ecology</small></span><input type="checkbox" data-place="pier" class="ly-sw"></label>
-        <label class="ly-row"><span class="ly-tx"><b>Public beaches</b><small>Ecology Atlas</small></span><input type="checkbox" data-place="beach" class="ly-sw"></label>
+        <label class="ly-row"><i class="ly-key ly-launch" aria-hidden="true"></i><span class="ly-tx"><b>Boat launches</b><small>WDFW · Ecology</small></span><input type="checkbox" data-place="launch" class="ly-sw"></label>
+        <label class="ly-row"><i class="ly-key ly-pier" aria-hidden="true"></i><span class="ly-tx"><b>Fishing piers</b><small>WDFW · Ecology</small></span><input type="checkbox" data-place="pier" class="ly-sw"></label>
+        <label class="ly-row"><i class="ly-key ly-beach" aria-hidden="true"></i><span class="ly-tx"><b>Public beaches</b><small>Ecology Atlas</small></span><input type="checkbox" data-place="beach" class="ly-sw"></label>
       </div>
     </section>
 
