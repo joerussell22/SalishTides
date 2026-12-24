@@ -571,7 +571,7 @@
   function setKindVisible(map, openCard, kind, on) {
     var id = "pl-" + kind;
     if (!on) {
-      if (mounted[kind]) ["-cl", "-cn", "-hit", "-pt"].forEach(function (s) { if (map.getLayer(id + s)) map.setLayoutProperty(id + s, "visibility", "none"); });
+      if (mounted[kind]) ["-cl", "-cn", "-hit", "-pt", "-lab"].forEach(function (s) { if (map.getLayer(id + s)) map.setLayoutProperty(id + s, "visibility", "none"); });
       return;
     }
     loadPlaces().then(function (fc) {
@@ -579,7 +579,19 @@
       if (!mounted[kind]) addKind(map, openCard, kind, fc);
       var box = document.querySelector('input[data-place="' + kind + '"]');
       var vis = (!box || box.checked) ? "visible" : "none";
-      ["-cl", "-cn", "-hit", "-pt"].forEach(function (s) { if (map.getLayer(id + s)) map.setLayoutProperty(id + s, "visibility", vis); });
+      ["-cl", "-cn", "-hit", "-pt", "-lab"].forEach(function (s) { if (map.getLayer(id + s)) map.setLayoutProperty(id + s, "visibility", vis); });
+    });
+  }
+
+  function isLight() { return document.documentElement.dataset.theme === "light"; }
+  function applyPlaceLabelTheme(map) {
+    if (!map) return;
+    var light = isLight();
+    Object.keys(KINDS).forEach(function (kind) {
+      var lid = "pl-" + kind + "-lab";
+      if (!map.getLayer(lid)) return;
+      map.setPaintProperty(lid, "text-color", light ? "#102030" : "#F1F5F9");
+      map.setPaintProperty(lid, "text-halo-color", light ? "rgba(248,250,252,.94)" : "rgba(11,14,19,.92)");
     });
   }
 
@@ -616,6 +628,11 @@
       paint: { "circle-radius": 20, "circle-color": "#000", "circle-opacity": 0.01 } });
     map.addLayer({ id: id + "-pt", type: "symbol", source: id, filter: ["!", ["has", "point_count"]],
       layout: { visibility: vis, "icon-image": ["case", ["==", ["get", "closed"], true], id + "-icon-muted", id + "-icon"], "icon-size": 1, "icon-allow-overlap": true, "icon-ignore-placement": true } });
+    // Readable launch/pier/beach names at close zoom (z11.5+), strictly non-overlapping.
+    map.addLayer({ id: id + "-lab", type: "symbol", source: id, minzoom: 11.5, filter: ["!", ["has", "point_count"]],
+      layout: { visibility: vis, "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": 12,
+        "text-anchor": "top", "text-offset": [0, 1.4], "text-max-width": 9, "text-padding": 6, "text-allow-overlap": false },
+      paint: { "text-color": isLight() ? "#102030" : "#F1F5F9", "text-halo-color": isLight() ? "rgba(248,250,252,.94)" : "rgba(11,14,19,.92)", "text-halo-width": 1.6 } });
     tapLayers.push(id + "-cl", id + "-hit");
 
     map.on("click", id + "-hit", function (e) {
@@ -640,7 +657,10 @@
 
   var allFeatures = [];
   function start() {
-    if (window.SalishMap && window.SalishOpenCard) setup(window.SalishMap, window.SalishOpenCard);
+    if (window.SalishMap && window.SalishOpenCard) {
+      setup(window.SalishMap, window.SalishOpenCard);
+      window.addEventListener("salish:theme", function () { applyPlaceLabelTheme(window.SalishMap); });
+    }
   }
   function findFirst(kind) {
     return allFeatures.filter(function (x) { return x && x.properties && x.properties.kind === kind; })[0] || null;

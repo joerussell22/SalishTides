@@ -590,7 +590,7 @@
   function applyDocTheme(mode) {
     document.documentElement.dataset.theme = mode;
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", mode === "light" ? "#EBF0F4" : "#0F141A");
+    if (meta) meta.setAttribute("content", mode === "light" ? "#EBF0F4" : "#0B0E13");
   }
   applyDocTheme(theme);
 
@@ -617,19 +617,19 @@
       },
       glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
       layers: [
-        { id: "background", type: "background", paint: { "background-color": L ? "#EFF1ED" : "#10151B" } },
+        { id: "background", type: "background", paint: { "background-color": L ? "#EFF1ED" : "#0B0E13" } },
         { id: "park", type: "fill", source: "openmaptiles", "source-layer": "park",
-          paint: { "fill-color": L ? "#E2EAE0" : "#131C1A" } },
+          paint: { "fill-color": L ? "#E2EAE0" : "#0F1617" } },
         // Keep water directly above background/park and strictly BELOW landuse_residential
         // (landMaskAnchor) so chart, depth bands, contours, and st-land-* render over water
         // and clip cleanly at the shoreline (#66).
         { id: "water", type: "fill", source: "openmaptiles", "source-layer": "water",
-          paint: { "fill-color": L ? "#C6DCE9" : "#0C1822", "fill-antialias": false } },
+          paint: { "fill-color": L ? "#C6DCE9" : "#112233", "fill-antialias": false } },
         { id: "waterway", type: "line", source: "openmaptiles", "source-layer": "waterway",
-          paint: { "line-color": L ? "#B6D1E2" : "#112332" } },
+          paint: { "line-color": L ? "#B6D1E2" : "#183047" } },
         { id: "landuse_residential", type: "fill", source: "openmaptiles", "source-layer": "landuse",
           filter: ["==", ["get", "class"], "residential"],
-          paint: { "fill-color": L ? "#E7EAE6" : "#141B22", "fill-opacity": L ? 0.65 : 0.5 } },
+          paint: { "fill-color": L ? "#E7EAE6" : "#10151C", "fill-opacity": L ? 0.65 : 0.45 } },
         { id: "railway", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 10,
           filter: ["all", ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false], ["==", ["get", "class"], "rail"]],
           paint: { "line-color": L ? "#C8D0D8" : "#232E3A", "line-width": 1, "line-opacity": 0.55 } },
@@ -643,24 +643,24 @@
           filter: ["all", ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false], ["==", ["get", "class"], "ferry"]],
           paint: { "line-color": L ? "#5D88A3" : "#5B7B8C", "line-width": 1.1, "line-dasharray": [4, 4], "line-opacity": 0.55 } },
         { id: "water_name", type: "symbol", source: "openmaptiles", "source-layer": "water_name", minzoom: 7,
-          layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Italic"], "text-size": ["interpolate", ["linear"], ["zoom"], 7, 12, 12, 14], "text-max-width": 7 },
-          paint: { "text-color": L ? "rgba(43,96,130,.75)" : "rgba(154,194,218,.72)", "text-halo-color": L ? "rgba(248,250,252,.85)" : "rgba(10,18,26,.85)", "text-halo-width": 1.3 } },
-        { id: "label_village", type: "symbol", source: "openmaptiles", "source-layer": "place", minzoom: 10,
+          layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Italic"], "text-size": ["interpolate", ["linear"], ["zoom"], 7, 12, 10, 13, 13, 15], "text-letter-spacing": 0.08, "text-max-width": 8, "text-padding": 6 },
+          paint: { "text-color": L ? "rgba(30,77,107,.9)" : "rgba(194,226,245,.92)", "text-halo-color": L ? "rgba(248,250,252,.92)" : "rgba(11,24,38,.92)", "text-halo-width": 1.8 } },
+        { id: "label_village", type: "symbol", source: "openmaptiles", "source-layer": "place", minzoom: 11,
           filter: ["==", ["get", "class"], "village"],
-          layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Regular"], "text-size": ["interpolate", ["linear"], ["zoom"], 10, 12, 13, 13] },
-          paint: { "text-color": L ? "#3B4D5C" : "#8FA0B0", "text-halo-color": L ? "rgba(248,250,252,.92)" : "rgba(10,14,19,.9)", "text-halo-width": 1.5 } },
-        { id: "label_town", type: "symbol", source: "openmaptiles", "source-layer": "place", minzoom: 7,
+          layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Regular"], "text-size": ["interpolate", ["linear"], ["zoom"], 11, 12, 13, 13], "text-padding": 6 },
+          paint: { "text-color": L ? "#455766" : "#8B9CAC", "text-halo-color": L ? "rgba(248,250,252,.92)" : "rgba(11,14,19,.92)", "text-halo-width": 1.6 } },
+        { id: "label_town", type: "symbol", source: "openmaptiles", "source-layer": "place", minzoom: 8,
           filter: ["==", ["get", "class"], "town"],
-          layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Regular"], "text-size": ["interpolate", ["linear"], ["zoom"], 7, 12, 12, 13] },
-          paint: { "text-color": L ? "#243442" : "#9AA8B6", "text-halo-color": L ? "rgba(248,250,252,.92)" : "rgba(10,14,19,.9)", "text-halo-width": 1.5 } },
+          layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Regular"], "text-size": ["interpolate", ["linear"], ["zoom"], 8, 12, 12, 13], "text-padding": 6 },
+          paint: { "text-color": L ? "#2E4050" : "#AEBCCB", "text-halo-color": L ? "rgba(248,250,252,.92)" : "rgba(11,14,19,.92)", "text-halo-width": 1.6 } },
         { id: "label_city", type: "symbol", source: "openmaptiles", "source-layer": "place", minzoom: 5,
           filter: ["==", ["get", "class"], "city"],
-          layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 6, 12, 12, 15] },
-          paint: { "text-color": L ? "#243442" : "#9AA8B6", "text-halo-color": L ? "rgba(248,250,252,.92)" : "rgba(10,14,19,.9)", "text-halo-width": 1.5 } },
+          layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 6, 12, 12, 15], "text-padding": 6 },
+          paint: { "text-color": L ? "#1A2835" : "#D5E0EB", "text-halo-color": L ? "rgba(248,250,252,.92)" : "rgba(11,14,19,.94)", "text-halo-width": 1.8 } },
         { id: "label_state", type: "symbol", source: "openmaptiles", "source-layer": "place", minzoom: 5, maxzoom: 9,
           filter: ["==", ["get", "class"], "state"],
-          layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Regular"], "text-size": 12, "text-transform": "uppercase" },
-          paint: { "text-color": L ? "#4C5E6D" : "#7F8B97", "text-halo-color": L ? "rgba(248,250,252,.92)" : "rgba(10,14,19,.9)", "text-halo-width": 1.5 } }
+          layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Regular"], "text-size": 12, "text-letter-spacing": 0.12, "text-transform": "uppercase" },
+          paint: { "text-color": L ? "#586978" : "#738394", "text-halo-color": L ? "rgba(248,250,252,.92)" : "rgba(11,14,19,.92)", "text-halo-width": 1.5 } }
       ]
     };
   }
@@ -759,10 +759,10 @@
       filter: ["all", LINE_GEOM, ["match", ["get", "class"], ["secondary", "tertiary"], true, false]],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 10.5, 2.4, 12, 2.8, 15, 4.2] } }, roadBefore);
-    add({ id: "st-road-arterial", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 9.5,
+    add({ id: "st-road-arterial", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 10,
       filter: ["all", LINE_GEOM, ["match", ["get", "class"], ["secondary", "tertiary"], true, false]],
       layout: { "line-cap": "round", "line-join": "round" },
-      paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 9.5, 1.0, 10, 1.5, 12, 1.5, 15, 2.6] } }, roadBefore);
+      paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.2, 12, 1.5, 15, 2.6] } }, roadBefore);
     // 4. US & state highways (trunk, primary: 1 px <=z9, 1.5 px z10-12)
     add({ id: "st-road-highway-casing", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 7.5,
       filter: ["all", LINE_GEOM, ["match", ["get", "class"], ["trunk", "primary"], true, false]],
@@ -801,7 +801,7 @@
         ["match", ["get", "class"], ["motorway", "trunk", "primary"], true, false],
         ["match", ["get", "network"], ["us-interstate", "us-highway", "us-state"], false, true]],
       layout: { "icon-image": ["concat", "road_", clamp6], "icon-rotation-alignment": "viewport", "icon-size": 1.05,
-        "symbol-placement": "line", "symbol-spacing": 280, "text-field": ["to-string", ["get", "ref"]],
+        "symbol-placement": "line", "symbol-spacing": 360, "text-field": ["to-string", ["get", "ref"]],
         "text-font": ["Noto Sans Bold"], "text-rotation-alignment": "viewport", "text-size": 12 },
       paint: { "text-color": "#16202A" } }, labelBefore);
     add({ id: "st-shield-us", type: "symbol", source: "openmaptiles", "source-layer": "transportation_name", minzoom: 8,
@@ -809,14 +809,14 @@
         ["match", ["get", "network"], ["us-highway", "us-state"], true, false]],
       layout: { "icon-image": ["case", ["==", ["get", "network"], "us-highway"], ["concat", "us-highway_", clamp3], ["concat", "us-state_", clamp6]],
         "icon-rotation-alignment": "viewport", "icon-size": ["interpolate", ["linear"], ["zoom"], 8, 0.95, 12, 1.15],
-        "symbol-placement": "line", "symbol-spacing": 240, "text-field": ["to-string", ["get", "ref"]],
+        "symbol-placement": "line", "symbol-spacing": 340, "text-field": ["to-string", ["get", "ref"]],
         "text-font": ["Noto Sans Bold"], "text-rotation-alignment": "viewport", "text-size": 12 },
       paint: { "text-color": "#16202A" } }, labelBefore);
     add({ id: "st-shield-interstate", type: "symbol", source: "openmaptiles", "source-layer": "transportation_name", minzoom: 7,
       filter: ["all", LINE_GEOM, ["has", "ref"], ["<=", ["get", "ref_length"], 6], ["==", ["get", "network"], "us-interstate"]],
       layout: { "icon-image": ["concat", "us-interstate_", clamp3], "icon-rotation-alignment": "viewport",
         "icon-size": ["interpolate", ["linear"], ["zoom"], 7, 1.0, 12, 1.2],
-        "symbol-placement": "line", "symbol-spacing": 240, "text-field": ["to-string", ["get", "ref"]],
+        "symbol-placement": "line", "symbol-spacing": 340, "text-field": ["to-string", ["get", "ref"]],
         "text-font": ["Noto Sans Bold"], "text-rotation-alignment": "viewport",
         "text-size": 12, "text-offset": [0, 0.12] },
       paint: { "text-color": "#16202A" } }, labelBefore);
@@ -841,12 +841,12 @@
     var L = mode === "light";
     var set = function (id, k, v) { if (map.getLayer(id)) { try { map.setPaintProperty(id, k, v); } catch (e) { /* skip */ } } };
     // Land, parks, water, boundaries
-    set("background", "background-color", L ? "#EFF1ED" : "#10151B");
-    set("park", "fill-color", L ? "#E2EAE0" : "#131C1A");
-    set("landuse_residential", "fill-color", L ? "#E7EAE6" : "#141B22");
-    set("landuse_residential", "fill-opacity", L ? 0.65 : 0.5);
-    set("water", "fill-color", L ? "#C6DCE9" : "#0C1822");
-    set("waterway", "line-color", L ? "#B6D1E2" : "#112332");
+    set("background", "background-color", L ? "#EFF1ED" : "#0B0E13");
+    set("park", "fill-color", L ? "#E2EAE0" : "#0F1617");
+    set("landuse_residential", "fill-color", L ? "#E7EAE6" : "#10151C");
+    set("landuse_residential", "fill-opacity", L ? 0.65 : 0.45);
+    set("water", "fill-color", L ? "#C6DCE9" : "#112233");
+    set("waterway", "line-color", L ? "#B6D1E2" : "#183047");
     set("railway", "line-color", L ? "#C8D0D8" : "#232E3A");
     set("ferry", "line-color", satOn ? "#BAE6FD" : (L ? "#5D88A3" : "#5B7B8C"));
     set("ferry", "line-opacity", satOn ? 0.8 : 0.55);
@@ -887,33 +887,40 @@
         set("st-road-minor", "line-opacity", L ? 0.72 : 0.55);
         set("st-road-arterial-casing", "line-color", L ? "#B6C1CC" : "#020617");
         set("st-road-arterial-casing", "line-opacity", L ? 0.8 : 0.55);
-        set("st-road-arterial", "line-color", L ? "#FFFFFF" : "#647B91");
+        set("st-road-arterial", "line-color", L ? "#FFFFFF" : "#4A6075");
         set("st-road-arterial", "line-opacity", L ? 0.9 : darkOp);
         set("st-road-highway-casing", "line-color", L ? "#A2A89C" : "#020617");
         set("st-road-highway-casing", "line-opacity", L ? 0.85 : 0.55);
-        set("st-road-highway", "line-color", L ? "#F8E3AE" : "#7F99B0");
+        set("st-road-highway", "line-color", L ? "#F8E3AE" : "#5B738A");
         set("st-road-highway", "line-opacity", L ? 0.95 : darkOp);
         set("st-road-motorway-casing", "line-color", L ? "#B88438" : "#020617");
         set("st-road-motorway-casing", "line-opacity", L ? 0.85 : 0.55);
-        set("st-road-motorway", "line-color", L ? "#F2BE63" : "#95ACC2");
+        set("st-road-motorway", "line-color", L ? "#F2BE63" : "#6F879E");
         set("st-road-motorway", "line-opacity", L ? 0.95 : darkOp);
         set("st-road-name-access", "text-color", L ? "#4C5C6B" : "#8FA0B0");
-        set("st-road-name-access", "text-halo-color", L ? "rgba(248,250,252,.92)" : "rgba(12,18,24,.9)");
+        set("st-road-name-access", "text-halo-color", L ? "rgba(248,250,252,.92)" : "rgba(11,14,19,.92)");
         set("st-road-name-major", "text-color", L ? "#314150" : "#B8C7D6");
-        set("st-road-name-major", "text-halo-color", L ? "rgba(248,250,252,.95)" : "rgba(12,18,24,.92)");
+        set("st-road-name-major", "text-halo-color", L ? "rgba(248,250,252,.95)" : "rgba(11,14,19,.92)");
         ["st-shield-interstate", "st-shield-us", "st-shield-other"].forEach(function (id) {
-          set(id, "icon-opacity", L ? 0.98 : 0.85);
+          set(id, "icon-opacity", L ? 0.98 : 0.72);
           set(id, "text-color", "#16202A");
         });
       }
     }
     // Water & place labels
-    set("water_name", "text-color", satOn ? "#E0F2FE" : (L ? "rgba(43,96,130,.75)" : "rgba(154,194,218,.72)"));
-    set("water_name", "text-halo-color", satOn ? "rgba(2,6,23,.92)" : (L ? "rgba(248,250,252,.85)" : "rgba(10,18,26,.85)"));
+    set("water_name", "text-color", satOn ? "#E0F2FE" : (L ? "rgba(30,77,107,.9)" : "rgba(194,226,245,.92)"));
+    set("water_name", "text-halo-color", satOn ? "rgba(2,6,23,.95)" : (L ? "rgba(248,250,252,.92)" : "rgba(11,24,38,.92)"));
+    set("water_name", "text-halo-width", satOn ? 2.0 : 1.8);
+    var placeInk = {
+      label_city: L ? "#1A2835" : "#D5E0EB",
+      label_town: L ? "#2E4050" : "#AEBCCB",
+      label_village: L ? "#455766" : "#8B9CAC",
+      label_state: L ? "#586978" : "#738394"
+    };
     ["label_village", "label_town", "label_city", "label_state"].forEach(function (id) {
-      set(id, "text-color", satOn ? "#F8FAFC" : (L ? "#243442" : "#9AA8B6"));
-      set(id, "text-halo-color", satOn ? "rgba(2,6,23,.95)" : (L ? "rgba(248,250,252,.92)" : "rgba(10,14,19,.9)"));
-      set(id, "text-halo-width", 1.5);
+      set(id, "text-color", satOn ? "#F8FAFC" : placeInk[id]);
+      set(id, "text-halo-color", satOn ? "rgba(2,6,23,.95)" : (L ? "rgba(248,250,252,.92)" : "rgba(11,14,19,.92)"));
+      set(id, "text-halo-width", id === "label_city" ? 1.8 : 1.6);
     });
     // NOAA nautical chart raster (dark inverted vs natural day chart)
     if (map.getLayer("chart")) {
@@ -930,8 +937,8 @@
   // coarse US3 overview cell overlaps Whidbey at z<=9 or ENC/OSM shorelines differ).
   // Fetches the exact same cached OpenFreeMap .pbf tiles; zero extra repo files.
   var landTileTpl = null, landThemeLoaded = {};
-  var LAND_BG = { dark: "#10151B", light: "#EFF1ED" };
-  var PARK_BG = { dark: "#131C1A", light: "#E2EAE0" };
+  var LAND_BG = { dark: "#0B0E13", light: "#EFF1ED" };
+  var PARK_BG = { dark: "#0F1617", light: "#E2EAE0" };
   function mvtVarint(b, s) {
     var r = 0, sh = 0, c;
     do { c = b[s.p++]; r |= (c & 127) << sh; sh += 7; } while (c & 128);
