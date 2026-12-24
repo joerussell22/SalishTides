@@ -1978,7 +1978,7 @@
     if (cardLngLat) { try { window.dispatchEvent(new CustomEvent("salish:card", { detail: { lat: cardLngLat.lat, lon: cardLngLat.lng, el: card } })); } catch (e) { /* old browser */ } } // weather.js
     if (cardLngLat) map.easeTo({ center: cardLngLat, zoom: Math.max(map.getZoom(), 10.5), padding: cardMapPadding(), duration: animMs(650) });
     var closeBtn = card.querySelector(".x");
-    if (closeBtn && closeBtn.focus) closeBtn.focus({ preventScroll: true });
+    if (closeBtn && closeBtn.focus && !card.contains(document.activeElement)) closeBtn.focus({ preventScroll: true });
   }
   function closeCard() {
     var ret = cardTrigger;

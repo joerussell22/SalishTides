@@ -712,7 +712,7 @@
   if (window.SalishTime) window.SalishTime.onChange(function () {
     lastDay = null;
     if (strip && current) renderStrip(current.d);
-    var card = document.getElementById("card"), body = card && card.querySelector(".wxcard h4.wxh");
+    var card = document.getElementById("card"), body = card && card.querySelector(".wxcard .wxh");
     if (body) body.innerHTML = (isLive() ? "Next 24 hours" : "Next 24 hours from " + esc(pt(VIEW(), { weekday: "short" }))) + " <span>weather</span>";
   });
   // hours(lat, lon): the NWS gridded hourly wind for a spot (app.js chop state).
