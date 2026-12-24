@@ -1236,7 +1236,7 @@
       if (ws && wp && !wp.hidden) ws.click();
       // One panel per side: opening Layers replaces an open Recon card (and on phone collapses Fish sheet).
       if (card && !card.hidden) { layersReturnAfterCard = false; closeCard(); }
-      if (phone() && sheet) setSheet(false);
+      if (phone() && sheet) setSheet("peek");
       // Desktop 60% map rule: if opening right panel with left drawer open leaves < 60% map, collapse left drawer.
       if (!phone() && deskHotOpen && bothPanelsUnder60(defaultCardW())) setDeskHot(false);
       syncBelowWx();
@@ -1244,6 +1244,7 @@
     panel.hidden = !open;
     document.body.classList.toggle("layers-open", open);
     btn.setAttribute("aria-expanded", String(open));
+    syncPhoneDock();
     if (persist !== false && !phone()) lsSetSafe(LAYERS_OPEN_KEY, open ? "1" : "0");
     if (open && persist !== false) {
       var first = panel.querySelector("button, input");
@@ -1350,7 +1351,20 @@
   function bothPanelsUnder60(overrideRightW) {
     return !phone() && (window.innerWidth - drawerPx() - rightPanelPx(overrideRightW)) / window.innerWidth < 0.60;
   }
-  function peekPx() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--peek")) || 88; }
+  function peekPx() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sheet-peek")) || parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--peek")) || 88; }
+  function dockPx() { return (phone() && dock && dock.offsetHeight) ? dock.offsetHeight : (phone() ? 52 : 0); }
+  function syncPhonePeek() {
+    if (!phone()) return;
+    var d = dockPx();
+    var lift = peekPx() + d + 4;
+    if (card && !card.hidden) {
+      var m = snapMetrics();
+      lift = (m[cardSnap] || m.half) + d + 6;
+    } else if (sheet && sheetMode() === "half") {
+      lift = Math.round(sheet.offsetHeight * 0.52) + d + 4;
+    }
+    document.documentElement.style.setProperty("--peek", lift + "px");
+  }
   function setDeskHot(open) {
     deskHotOpen = !!open;
     if (!sheet) return;
@@ -1376,37 +1390,51 @@
       requestAnimationFrame(redrawTideCharts);
     }
   }
-  function setSheet(open) {
+  function sheetMode() {
+    if (!sheet) return "peek";
+    return sheet.classList.contains("open") ? "full" : sheet.classList.contains("half") ? "half" : "peek";
+  }
+  function setSheet(state) {
     if (!sheet) return;
-    if (!phone()) { setDeskHot(open); return; }
-    open = !!open;
-    if (open) {
+    var mode = state === true ? "full" : state === false ? "peek" : (state || "peek");
+    if (!phone()) { setDeskHot(mode !== "peek"); return; }
+    if (mode !== "peek") {
       if (panel && !panel.hidden) setLayersOpen(false, false);
       if (card && !card.hidden) closeCard();
+      var ws = document.getElementById("wxStrip"), wp = document.getElementById("wxPanel");
+      if (ws && wp && !wp.hidden) ws.click();
     }
-    sheet.classList.toggle("open", open);
+    sheet.classList.toggle("half", mode === "half");
+    sheet.classList.toggle("open", mode === "full");
     sheet.style.transform = "";
-    if (!open) sheet.scrollTop = 0;
-    if (grip) { grip.setAttribute("aria-expanded", String(open)); grip.setAttribute("aria-label", open ? "Show less" : "Show more"); }
+    if (mode === "peek") sheet.scrollTop = 0;
+    if (grip) { grip.setAttribute("aria-expanded", String(mode !== "peek")); grip.setAttribute("aria-label", mode === "full" ? "Show less" : "Show more"); }
+    syncPhonePeek();
   }
-  // Peek = the slim grip + ONE row (the activity pills in .sheet-head): the map keeps
-  // well over 70% of a phone screen. Day strip, hour slider and cards are one swipe up.
+  // Peek = the slim grip + ONE row (the activity pills in .sheet-head), plus discover.js's
+  // one-line empty-state hint (.de) when visible so it is never clipped.
   function measurePeek() {
     if (!sheet || !phone()) return;
     var head = sheet.querySelector(".sheet-head"), r = sheet.getBoundingClientRect();
-    // discover.js's one-line empty-state hint (only when nothing is in view) shows in the peek too.
     var hint = head && head.nextElementSibling && head.nextElementSibling.classList.contains("de") && !head.nextElementSibling.hidden ? head.nextElementSibling : null;
-    var want = head ? (hint || head).getBoundingClientRect().bottom - r.top + sheet.scrollTop + 4 : 96;
-    var px = Math.round(Math.max(64, Math.min(window.innerHeight * 0.26, want)));
-    document.documentElement.style.setProperty("--peek", px + "px");
+    var want = head ? (hint || head).getBoundingClientRect().bottom - r.top + sheet.scrollTop + 4 : 88;
+    var px = Math.round(Math.max(72, Math.min(window.innerHeight * 0.24, want)));
+    document.documentElement.style.setProperty("--sheet-peek", px + "px");
+    syncPhonePeek();
   }
   if (sheet) {
-    if (grip) grip.addEventListener("click", function () { if (sheetMoved) { sheetMoved = false; return; } setSheet(!sheet.classList.contains("open")); });
+    if (grip) grip.addEventListener("click", function () {
+      if (sheetMoved) { sheetMoved = false; return; }
+      var m = sheetMode();
+      setSheet(m === "peek" ? "half" : m === "half" ? "full" : "peek");
+    });
     sheet.addEventListener("pointerdown", function (e) {
       if (!phone() || (e.pointerType === "mouse" && e.button !== 0)) return;
-      var onGrip = !!e.target.closest(".grip"), open = sheet.classList.contains("open");
-      if (!onGrip && (open || e.target.closest("input,select,textarea"))) return; // open: content scrolls; drag by the grip
-      sheetDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, open: open, h: sheet.offsetHeight, peek: peekPx(), on: false, dy: 0 };
+      var onGrip = !!e.target.closest(".grip"), m = sheetMode();
+      if (!onGrip && (m !== "peek" || e.target.closest("input,select,textarea"))) return;
+      var h = sheet.offsetHeight, peek = peekPx(), max = h - peek;
+      var base = m === "full" ? 0 : m === "half" ? Math.round(h * 0.48) : max;
+      sheetDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, mode: m, h: h, peek: peek, base: base, on: false, dy: 0 };
     });
     window.addEventListener("pointermove", function (e) {
       var d = sheetDrag;
@@ -1416,7 +1444,7 @@
         if (Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(e.clientX - d.x)) return;
         d.on = true; sheet.classList.add("dragging");
       }
-      var max = d.h - d.peek, y = Math.max(0, Math.min(max, (d.open ? 0 : max) + dy));
+      var max = d.h - d.peek, y = Math.max(0, Math.min(max, d.base + dy));
       d.dy = dy;
       sheet.style.transform = "translateY(" + y + "px)";
     });
@@ -1426,9 +1454,11 @@
       sheetDrag = null;
       if (!d.on) return;
       sheet.classList.remove("dragging");
-      sheetMoved = true; setTimeout(function () { sheetMoved = false; }, 0); // swallow the click that ends a drag
-      var max = d.h - d.peek, y = (d.open ? 0 : max) + d.dy;
-      setSheet(d.dy < -40 ? true : d.dy > 40 ? false : y < max / 2);
+      sheetMoved = true; setTimeout(function () { sheetMoved = false; }, 0);
+      var max = d.h - d.peek, halfY = Math.round(d.h * 0.48), y = d.base + d.dy;
+      if (d.dy < -40) setSheet(d.mode === "peek" ? "half" : "full");
+      else if (d.dy > 40) setSheet(d.mode === "full" ? "half" : "peek");
+      else setSheet(y < halfY * 0.5 ? "full" : y < (halfY + max) * 0.5 ? "half" : "peek");
     };
     window.addEventListener("pointerup", endDrag);
     window.addEventListener("pointercancel", endDrag);
@@ -1442,7 +1472,36 @@
     if (window.MutationObserver) new MutationObserver(function () { requestAnimationFrame(measurePeek); }).observe(sheet, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
     requestAnimationFrame(measurePeek);
   }
-  window.SalishSheet = { open: function () { setSheet(true); }, close: function () { setSheet(false); }, isOpen: function () { return !!(sheet && (phone() ? sheet.classList.contains("open") : deskHotOpen)); }, measure: measurePeek };
+  window.SalishSheet = { open: function (m) { setSheet(m || "full"); }, half: function () { setSheet("half"); }, close: function () { setSheet("peek"); }, isOpen: function () { return !!(sheet && (phone() ? sheetMode() !== "peek" : deskHotOpen)); }, measure: measurePeek };
+
+  // Phone thumb dock (hidden on desktop >=900 px via CSS)
+  var dock = null;
+  function syncPhoneDock() {
+    if (!dock) return;
+    var lb = dock.querySelector('[data-dock="layers"]');
+    if (lb && panel) lb.setAttribute("aria-expanded", String(!panel.hidden));
+  }
+  (function initPhoneChrome() {
+    dock = document.createElement("nav");
+    dock.id = "phoneDock"; dock.className = "phone-dock"; dock.setAttribute("aria-label", "Quick actions");
+    dock.innerHTML =
+      '<button type="button" data-dock="search" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search</span></button>' +
+      '<button type="button" data-dock="fish" aria-label="Fish guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5 6 12l-3 3.5M6 12c2.5-4 6.5-5.5 10.5-4.5 2 .5 3.5 2 4.5 4.5-1 2.5-2.5 4-4.5 4.5-4 1-8-.5-10.5-4.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16.5" cy="11" r="1.2" fill="currentColor"/></svg><span>Fish</span></button>' +
+      '<button type="button" data-dock="runs" aria-label="Run calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 3v4M8 3v4M3 10h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Runs</span></button>' +
+      '<button type="button" data-dock="layers" aria-label="Layers" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z" fill="currentColor" opacity=".9"/><path d="m3 12.5 9 5 9-5M3 16.5l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Layers</span></button>';
+    dock.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-dock]"); if (!b) return;
+      var k = b.getAttribute("data-dock");
+      if (k === "layers") { setLayersOpen(panel.hidden, false); return; }
+      if (panel && !panel.hidden) setLayersOpen(false, false);
+      if (card && !card.hidden) closeCard();
+      setSheet("peek");
+      if (k === "search") { if (window.SalishSearch) window.SalishSearch.open(); else { var br = document.querySelector(".brand.ds-open"); if (br) br.click(); } }
+      else if (k === "fish") { var fb = document.getElementById("fishBtn"); if (fb) fb.click(); }
+      else if (k === "runs") { var rb = document.querySelector(".rc-btn"); if (rb) rb.click(); }
+    });
+    document.body.appendChild(dock);
+  })();
 
   // ---- desktop resizable side panels (Issue #64: runs, Fish drawer, Recon card, Layers) ----
   // Coordinates CSS width variables (--drawer-w, --layers-w, --card-w, --runs-w)
@@ -1711,9 +1770,11 @@
   // ---- phone snap sheet (peek/half/full) + desktop expand/restore chrome for #card ----
   function snapMetrics() {
     var H = window.innerHeight;
-    var full = Math.max(440, H - 64);
-    var half = Math.max(260, Math.min(full - 120, Math.round(H * 0.50)));
-    // DESIGN.md §25.2: phone bottom sheet snaps to peek 88 px / half / full.
+    var topLim = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--below-wx")) || 112;
+    var dockH = (phone() && dock && dock.offsetHeight) ? dock.offsetHeight : (phone() ? 52 : 0);
+    var full = Math.max(320, Math.round(H - topLim - dockH));
+    var half = Math.max(240, Math.min(full - 120, Math.round(full * 0.52)));
+    // DESIGN.md §25.2: phone bottom sheet snaps to peek 88 px / half / full above the thumb dock.
     var peek = 88;
     return { peek: peek, half: half, full: full };
   }
@@ -1730,6 +1791,7 @@
     document.documentElement.style.setProperty("--card-full", m.full + "px");
     document.documentElement.style.setProperty("--card-y", y + "px");
     document.documentElement.style.setProperty("--card-vis", m[cardSnap] + "px");
+    if (phone()) document.documentElement.style.setProperty("--peek", (m[cardSnap] + dockPx() + 6) + "px");
     card.style.transform = "";
     var sb = card.querySelector(".card-snap-btn");
     if (sb) {
@@ -1918,7 +1980,7 @@
     document.body.classList.remove("card-open", "card-resizing");
     document.body.removeAttribute("data-card-snap");
     sheet.classList.remove("dim");
-    setTimeout(function () { if (!card.classList.contains("open")) card.hidden = true; }, 260);
+    setTimeout(function () { if (!card.classList.contains("open")) { card.hidden = true; syncPhonePeek(); } }, 260);
     if (!phone() && layersReturnAfterCard) {
       layersReturnAfterCard = false;
       setLayersOpen(true, false);
