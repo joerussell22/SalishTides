@@ -261,7 +261,7 @@
   // The first high/low whose ±1 h slack window has not closed yet.
   function nextTurn(tide, now) { return turns(tide, now - HOUR, Infinity)[0] || null; }
   function tideHeroChart(tide, now, name) {
-    var W = 340, H = 280, L = 38, R = 8, T = 22, B = 56;
+    var W = 340, H = 296, L = 52, R = 12, T = 26, B = 64;
     var t0 = now - 2 * HOUR, t1 = now + 22 * HOUR, series = tide.series_ft || [], approx = !covers(series, t0, t1);
     if (approx) series = tideFromEvents(tide.events, t0, t1);
     var pts = window24(series, t0, t1).filter(function (p) { return p[0] > t0 && p[0] < t1; });
@@ -272,12 +272,11 @@
     var pb = H - B, vs = pts.map(function (p) { return p[1]; });
     var lo = Math.min(0, Math.min.apply(null, vs)), hi = Math.max.apply(null, vs);
     if (hi - lo < 4) hi = lo + 4;
-    var tT = T + 34, tB = pb - 36;
+    var tT = T + 38, tB = pb - 38;
     var x = function (t) { return L + (t - t0) / (t1 - t0) * (W - L - R); };
     var y = function (v) { return tB - (v - lo) / (hi - lo) * (tB - tT); };
     var xy = pts.map(function (p) { return [x(p[0]), y(p[1])]; });
     var line = xy.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("");
-    // Does the curve pass through a text box? (labels never sit on the curve)
     function onCurve(l, r, tp, bt) {
       for (var i = 1; i < xy.length; i++) {
         var a = xy[i - 1], b = xy[i];
@@ -286,65 +285,185 @@
       }
       return false;
     }
-    var put = placer(W, L), txt = "", grid = "", dots = "", bands = "", rowTop = 14, rowTick = H - 6;
-    var nx = x(now), nv = valueAt(series, now), nowWord = window.SalishTime && !window.SalishTime.live() ? "viewing" : "now";
+    var put = placer(W - 6, L), txt = "", grid = "", leaders = "", dots = "", bands = "", rowTop = 18, rowTick = H - 10;
+    var nx = x(now), nv = valueAt(series, now), nowWord = window.SalishTime && !window.SalishTime.live() ? "VIEWING" : "NOW";
     var p0 = put(nx, rowTop, nowWord, "middle");
-    if (p0) txt += '<text x="' + p0.x.toFixed(1) + '" y="' + rowTop + '" class="nowlab" style="text-anchor:' + p0.anc + '">' + nowWord + "</text>";
+    if (p0) txt += '<text x="' + p0.x.toFixed(1) + '" y="' + rowTop + '" class="chalk-cyan-tx nowlab" style="text-anchor:' + p0.anc + '">' + nowWord + "</text>";
     // ft axis: 0, 4, 8, 12 ft (2 ft steps on small ranges); 0 ft = MLLW
     var step = hi - lo >= 9 ? 4 : 2;
     for (var v = Math.ceil(lo / step) * step; v <= hi + 0.01; v += step) {
       var gy = y(v).toFixed(1);
-      grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + gy + '" y2="' + gy + '" class="' + (v === 0 ? "mllw" : "grid") + '"/>';
-      txt += '<text x="' + (L - 6) + '" y="' + (+gy + 4).toFixed(1) + '" class="yax">' + v + " ft</text>";
+      grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + gy + '" y2="' + gy + '" class="' + (v === 0 ? "chalk-leader mllw" : "grid") + '"/>';
+      txt += '<text x="' + (L - 6) + '" y="' + (+gy + 4).toFixed(1) + '" class="chalk-unit yax">' + v + " ft</text>";
     }
-    // slack windows: ±1 h around every high and low
+    if (lo <= 0 && hi >= 0) {
+      txt += '<text x="' + (W - R) + '" y="' + (y(0) - 4).toFixed(1) + '" class="chalk-cyan-tx datumlab">MLLW</text>';
+    }
+    // Tide-turn windows: ±1 h around every high and low (cyan only on next/active turn window)
     var tv = turns(tide, t0 - 10 * HOUR, t1 + 10 * HOUR), nt = nextTurn(tide, now);
     tv.forEach(function (e) {
       var te = Date.parse(e.time_utc), a = Math.max(x(te - HOUR), L), b = Math.min(x(te + HOUR), W - R);
-      if (b > a) bands += '<rect x="' + a.toFixed(1) + '" y="' + T + '" width="' + (b - a).toFixed(1) + '" height="' + (pb - T) + '" rx="6" class="slackwin' + (nt && nt.time_utc === e.time_utc ? " next" : "") + '"/>';
+      if (b > a) bands += '<rect x="' + a.toFixed(1) + '" y="' + T + '" width="' + (b - a).toFixed(1) + '" height="' + (pb - T) + '" rx="4" class="slackwin' + (nt && nt.time_utc === e.time_utc ? " next chalk-cyan" : "") + '"/>';
     });
-    // dots + two-line tags at the turns: "HH 12.3 ft" over "5:13a" (above highs, below lows)
+    // Dots + dashed 4-3 chalk leaders + 2-line tabular tags ("HH 12.3 ft" / "5:13 AM")
     tv.filter(function (e) { var t = Date.parse(e.time_utc); return t >= t0 + 10 * 60000 && t <= t1 - 10 * 60000; }).forEach(function (e) {
       var cx = x(Date.parse(e.time_utc)), cy = y(e.height_ft_mllw), up = e.type === "high";
       var l1 = tideTag(tide.events, e) + " " + e.height_ft_mllw.toFixed(1) + " ft", l2 = short(e.time_utc), w = Math.max(textW(l1), textW(l2));
-      dots += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="4" class="turndot"/>';
-      var y1 = up ? cy - 23 : cy + 20, y2 = up ? cy - 8 : cy + 35;
-      var tries = [cx - w / 2, cx + 6, cx - 6 - w, nx + 5, nx - 5 - w];
+      dots += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3.5" class="turndot"/>';
+      var y1 = up ? Math.max(T + 14, cy - 26) : Math.min(pb - 18, cy + 20);
+      var y2 = y1 + 14;
+      var tries = [cx - w / 2, cx + 8, cx - 8 - w, nx + 6, nx - 6 - w];
       for (var k = 0; k < tries.length; k++) {
-        var l = Math.min(Math.max(tries[k], L), W - w), r = l + w, tp = y1 - 12, bt = y2 + 2;
-        if (nx > l - 3 && nx < r + 3) continue;
+        var l = Math.min(Math.max(tries[k], L), W - R - w), r = l + w, tp = y1 - 12, bt = y2 + 2;
+        if (nx > l - 4 && nx < r + 4) continue;
         if (onCurve(l, r, tp, bt) || !put.box(l, r, tp, bt)) continue;
-        txt += '<text x="' + (l + w / 2).toFixed(1) + '" y="' + y1.toFixed(1) + '" class="turnlab">' + esc(l1) + "</text>" +
-          '<text x="' + (l + w / 2).toFixed(1) + '" y="' + y2.toFixed(1) + '" class="turntime">' + esc(l2) + "</text>";
+        var lx = l + w / 2, ly = up ? y2 + 3 : y1 - 12;
+        leaders += '<line x1="' + cx.toFixed(1) + '" y1="' + (cy + (up ? -4 : 4)).toFixed(1) + '" x2="' + lx.toFixed(1) + '" y2="' + ly.toFixed(1) + '" class="chalk-leader"/>';
+        txt += '<text x="' + lx.toFixed(1) + '" y="' + y1.toFixed(1) + '" class="chalk-label turnlab">' + esc(l1) + "</text>" +
+          '<text x="' + lx.toFixed(1) + '" y="' + y2.toFixed(1) + '" class="chalk-unit turntime">' + esc(l2) + "</text>";
         break;
       }
     });
-    // swing in ft between consecutive turns: a row under the plot, centred under the middle of
-    // each falling/rising segment (a second, staggered row if two would touch). Colour = the
-    // Small/Big swing rule (swingKind, SWING_SRC), the same as the Tide swings rows.
-    var all = exchanges(tide.events), rowSw = [pb + 15, pb + 31];
+    // Swing in ft between consecutive turns (chalk + single cyan signal only)
+    var all = exchanges(tide.events), rowSw = [pb + 18, pb + 34];
     for (var i = 1; i < tv.length; i++) {
       var a = tv[i - 1], b = tv[i], ta = Date.parse(a.time_utc), tb = Date.parse(b.time_utc), tm = (ta + tb) / 2;
       if (tm < t0 + 30 * 60000 || tm > t1 - 30 * 60000) continue;
       var ft = Math.abs(b.height_ft_mllw - a.height_ft_mllw), rise = b.height_ft_mllw > a.height_ft_mllw;
-      var kind = swingKind({ ft: ft }, all, now), sw = (rise ? "↑ " : "↓ ") + ft.toFixed(1) + " ft", mx = Math.min(Math.max(x(tm), L + textW(sw) / 2), W - 8 - textW(sw) / 2);
+      var kind = swingKind({ ft: ft }, all, now), sw = (rise ? "↑ " : "↓ ") + ft.toFixed(1) + " ft", mx = Math.min(Math.max(x(tm), L + textW(sw) / 2), W - R - textW(sw) / 2);
       for (var q = 0; q < rowSw.length; q++) {
-        var ps = put(mx, rowSw[q], sw + " ", "middle"); // one space of air between neighbours
+        var ps = put(mx, rowSw[q], sw + " ", "middle");
         if (!ps) continue;
-        txt += '<text x="' + ps.x.toFixed(1) + '" y="' + rowSw[q] + '" class="swlab' + (kind ? " " + kind : "") + '" style="text-anchor:' + ps.anc + '">' + esc(sw) + "</text>";
+        txt += '<text x="' + ps.x.toFixed(1) + '" y="' + rowSw[q] + '" class="chalk-unit swlab' + (kind ? " " + kind : "") + '" style="text-anchor:' + ps.anc + '">' + esc(sw) + "</text>";
         break;
       }
     }
+    grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + pb + '" y2="' + pb + '" class="axisline"/>';
     for (var h = Math.ceil(t0 / (6 * HOUR)) * 6 * HOUR; h <= t1; h += 6 * HOUR) {
       var hl = hourLabel(h), ph = put(x(h), rowTick, hl, "middle");
-      if (ph) txt += '<text x="' + ph.x.toFixed(1) + '" y="' + rowTick + '" class="tick" style="text-anchor:' + ph.anc + '">' + hl + "</text>";
+      if (ph) txt += '<text x="' + ph.x.toFixed(1) + '" y="' + rowTick + '" class="chalk-unit tick" style="text-anchor:' + ph.anc + '">' + hl + "</text>";
     }
-    var head = '<p class="chart-h"><b>Tide (ft)</b><span class="tk">' + esc(name) + " · MLLW</span></p>";
+    var head = '<p class="chart-h"><b>Tide · ft MLLW</b><span class="tk">' + esc(name) + "</span></p>";
     var legend = '<p class="tlegend"><i aria-hidden="true"></i><span>Tide-turn window: ±1 h around each high and low, where the tide turns and stands. The brighter band is the next one. This is the tide clock, not slack current at a nearby pass. ↑↓ = swing in ft between turns (<b class="lg-s">small</b> · <b class="lg-b">big</b>).</span></p>';
-    return head + '<svg class="chart tchart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(name) + ' tide height in feet above MLLW for the next 24 hours, with slack windows an hour either side of each high and low">' +
-      bands + grid + '<path d="' + line + '" class="curve tide"/>' + dots +
-      '<line x1="' + nx.toFixed(1) + '" x2="' + nx.toFixed(1) + '" y1="' + T + '" y2="' + pb + '" class="nowline"/>' +
-      (nv != null ? '<circle cx="' + nx.toFixed(1) + '" cy="' + y(nv).toFixed(1) + '" r="5" class="nowdot"/>' : "") + txt + "</svg>" + legend + (approx ? APPROX : "");
+    // Soft cyan colored-pencil water wash + diagonal pencil-grain hatch beneath the tide height curve (§25.10)
+    var area = line + "L" + xy[xy.length - 1][0].toFixed(1) + " " + pb + "L" + xy[0][0].toFixed(1) + " " + pb + "Z";
+    var defs = '<defs><pattern id="st-pt-water" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">' +
+      '<line x1="0" y1="0" x2="0" y2="8" class="pencil-hatch-cyan"/></pattern></defs>';
+    return head + '<svg class="chart tchart st-chalk-plate" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(name) + ' tide height in feet above MLLW for the next 24 hours, with tide-turn windows an hour either side of each high and low">' +
+      defs + '<rect x="0.5" y="0.5" width="' + (W - 1) + '" height="' + (H - 1) + '" rx="8" class="bb-bg"/>' +
+      '<path d="' + area + '" class="pencil-water"/><path d="' + area + '" fill="url(#st-pt-water)" opacity="0.55"/>' +
+      bands + grid + leaders + '<path d="' + line + '" class="chalk-ink curve tide"/>' + dots +
+      '<line x1="' + nx.toFixed(1) + '" x2="' + nx.toFixed(1) + '" y1="' + T + '" y2="' + pb + '" class="chalk-leader nowline"/>' +
+      (nv != null ? '<circle cx="' + nx.toFixed(1) + '" cy="' + y(nv).toFixed(1) + '" r="4.5" class="nowdot"/>' : "") + txt + "</svg>" + legend + (approx ? APPROX : "");
+  }
+  // ---- station card chart: separate FLOOD / EBB current velocity curve (kt) ----
+  // DESIGN.md §25.2 & §25.7: drawer shows tide height (1.75 px chalk curve); station card shows
+  // current velocity (1.5 px cyan curve over a dashed 0.0 kt slack baseline). Never the same chart twice.
+  function currentHeroChart(st, now) {
+    var W = 340, H = 296, L = 54, R = 12, T = 26, B = 34;
+    var t0 = now - 2 * HOUR, t1 = now + 22 * HOUR, series = st.series_kt || [], approx = !covers(series, t0, t1);
+    if (approx) series = currentFromEvents(st.events, t0, t1);
+    var pts = window24(series, t0, t1).filter(function (p) { return p[0] > t0 && p[0] < t1; });
+    var v0 = valueAt(series, t0), v1 = valueAt(series, t1);
+    if (v0 != null) pts.unshift([t0, v0]);
+    if (v1 != null) pts.push([t1, v1]);
+    if (pts.length < 3) return "";
+    var pb = H - B, plotT = T + 18, plotB = pb - 16, mid = (plotT + plotB) / 2, hh = (plotB - plotT) / 2 - 14;
+    var maxAbs = Math.max(0.6, Math.max.apply(null, pts.map(function (p) { return Math.abs(p[1]); })));
+    var step = maxAbs >= 3 ? 2 : maxAbs >= 1.5 ? 1 : 0.5;
+    var maxKt = Math.max(step, Math.ceil(maxAbs / step) * step);
+    var x = function (t) { return L + (t - t0) / (t1 - t0) * (W - L - R); };
+    var y = function (v) { return mid - (v / maxKt) * hh; };
+    var xy = pts.map(function (p) { return [x(p[0]), y(p[1])]; });
+    var line = xy.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("");
+    function onCurve(l, r, tp, bt) {
+      for (var i = 1; i < xy.length; i++) {
+        var a = xy[i - 1], b = xy[i];
+        if (b[0] < l || a[0] > r) continue;
+        for (var k = 0; k <= 4; k++) { var px = a[0] + (b[0] - a[0]) * k / 4, py = a[1] + (b[1] - a[1]) * k / 4; if (px >= l && px <= r && py >= tp - 2 && py <= bt + 2) return true; }
+      }
+      return false;
+    }
+    var put = placer(W - 6, L), txt = "", grid = "", leaders = "", dots = "", bands = "", rowTop = 18, rowTick = H - 10;
+    var nx = x(now), nv = valueAt(series, now), nowWord = window.SalishTime && !window.SalishTime.live() ? "VIEWING" : "NOW";
+    var p0 = put(nx, rowTop, nowWord, "middle");
+    if (p0) txt += '<text x="' + p0.x.toFixed(1) + '" y="' + rowTop + '" class="chalk-cyan-tx nowlab" style="text-anchor:' + p0.anc + '">' + nowWord + "</text>";
+    // Knot grid lines (symmetric around dashed 0.0 kt slack baseline)
+    var vals = [maxKt, 0, -maxKt];
+    if (maxKt / step >= 2) vals = [maxKt, maxKt / 2, 0, -maxKt / 2, -maxKt];
+    vals.forEach(function (v) {
+      var gy = y(v).toFixed(1);
+      grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + gy + '" y2="' + gy + '" class="' + (v === 0 ? "chalk-leader zero" : "grid") + '"/>';
+      var lbl = v === 0 ? "0.0 kt" : (v > 0 ? "+" : "") + (Math.round(v) === v ? v : v.toFixed(1)) + " kt";
+      txt += '<text x="' + (L - 6) + '" y="' + (+gy + 4).toFixed(1) + '" class="chalk-unit yax">' + lbl + "</text>";
+    });
+    var fDir = compass(st.flood_dir_deg), eDir = compass(st.ebb_dir_deg);
+    txt += '<text x="' + (W - R) + '" y="' + (plotT + 2).toFixed(1) + '" class="chalk-unit dirlab">FLOOD' + (fDir ? " · " + fDir : "") + "</text>";
+    txt += '<text x="' + (W - R) + '" y="' + (plotB + 10).toFixed(1) + '" class="chalk-unit dirlab">EBB' + (eDir ? " · " + eDir : "") + "</text>";
+    txt += '<text x="' + (W - R) + '" y="' + (mid - 4).toFixed(1) + '" class="chalk-cyan-tx datumlab">SLACK</text>';
+    put.box(W - R - 102, W - R, plotT - 12, plotT + 6);
+    put.box(W - R - 102, W - R, plotB - 4, plotB + 14);
+    put.box(W - R - 62, W - R, mid - 20, mid + 6);
+    // Station slack windows (±1 h around each NOAA slack, or merged long slack < 0.5 kt)
+    var sws = slackWindows(st.events || [], series, t0, t1);
+    var nextSw = sws.filter(function (w) { return w.b >= now; })[0] || null;
+    sws.forEach(function (w) {
+      var a = Math.max(x(w.a), L), b = Math.min(x(w.b), W - R);
+      var isNext = nextSw && nextSw.a === w.a && nextSw.b === w.b;
+      if (b > a) bands += '<rect x="' + a.toFixed(1) + '" y="' + T + '" width="' + (b - a).toFixed(1) + '" height="' + (pb - T) + '" rx="4" class="slackwin' + (isNext ? " next chalk-cyan" : "") + (w.long ? " long" : "") + '"/>';
+    });
+    // Event dots + dashed 4-3 chalk leaders: max flood/ebb peaks + slack crossings
+    var evs = (st.events || []).filter(function (e) { var t = Date.parse(e.time_utc); return t >= t0 + 10 * 60000 && t <= t1 - 10 * 60000; });
+    evs.filter(function (e) { return e.type === "flood" || e.type === "ebb"; }).forEach(function (e) {
+      var isF = e.type === "flood", val = isF ? e.speed_kt : -e.speed_kt;
+      var cx = x(Date.parse(e.time_utc)), cy = y(val);
+      dots += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3" class="peakdot"/>';
+      var l1 = (isF ? "+" : "−") + e.speed_kt.toFixed(1) + " kt", l2 = short(e.time_utc), w = Math.max(textW(l1), textW(l2));
+      var y1 = isF ? Math.max(T + 14, cy - 26) : Math.min(pb - 18, cy + 18), y2 = y1 + 14;
+      var tries = [cx - w / 2, cx + 8, cx - 8 - w];
+      for (var k = 0; k < tries.length; k++) {
+        var l = Math.min(Math.max(tries[k], L), W - R - w), r = l + w, tp = y1 - 12, bt = y2 + 2;
+        if (nx > l - 4 && nx < r + 4) continue;
+        if (onCurve(l, r, tp, bt) || !put.box(l, r, tp, bt)) continue;
+        var lx = l + w / 2, ly = isF ? y2 + 3 : y1 - 12;
+        leaders += '<line x1="' + cx.toFixed(1) + '" y1="' + (cy + (isF ? -4 : 4)).toFixed(1) + '" x2="' + lx.toFixed(1) + '" y2="' + ly.toFixed(1) + '" class="chalk-leader"/>';
+        txt += '<text x="' + lx.toFixed(1) + '" y="' + y1.toFixed(1) + '" class="chalk-label turnlab">' + esc(l1) + "</text>" +
+          '<text x="' + lx.toFixed(1) + '" y="' + y2.toFixed(1) + '" class="chalk-unit turntime">' + esc(l2) + "</text>";
+        break;
+      }
+    });
+    evs.filter(function (e) { return e.type === "slack"; }).forEach(function (e) {
+      var cx = x(Date.parse(e.time_utc)), cy = mid;
+      dots += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="3.5" class="slackdot"/>';
+      var sLbl = short(e.time_utc), w = textW(sLbl);
+      var yTries = [mid - 14, mid + 20, mid - 30, mid + 34];
+      for (var yi = 0; yi < yTries.length; yi++) {
+        var yy = yTries[yi], l = Math.min(Math.max(cx - w / 2, L), W - R - w), r = l + w, tp = yy - 12, bt = yy + 2;
+        if (nx > l - 4 && nx < r + 4) continue;
+        if (onCurve(l, r, tp, bt) || !put.box(l, r, tp, bt)) continue;
+        var lx = l + w / 2, ly = yy < mid ? yy + 3 : yy - 12;
+        leaders += '<line x1="' + cx.toFixed(1) + '" y1="' + (cy + (yy < mid ? -4 : 4)).toFixed(1) + '" x2="' + lx.toFixed(1) + '" y2="' + ly.toFixed(1) + '" class="chalk-leader"/>';
+        txt += '<text x="' + lx.toFixed(1) + '" y="' + yy.toFixed(1) + '" class="chalk-cyan-tx slacklab">' + esc(sLbl) + "</text>";
+        break;
+      }
+    });
+    grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + pb + '" y2="' + pb + '" class="axisline"/>';
+    for (var h = Math.ceil(t0 / (6 * HOUR)) * 6 * HOUR; h <= t1; h += 6 * HOUR) {
+      var hl = hourLabel(h), ph = put(x(h), rowTick, hl, "middle");
+      if (ph) txt += '<text x="' + ph.x.toFixed(1) + '" y="' + rowTick + '" class="chalk-unit tick" style="text-anchor:' + ph.anc + '">' + hl + "</text>";
+    }
+    var head = '<p class="chart-h"><b>Current · kt</b><span class="tk">' + esc(st.spot || st.station_name) + " · Flood / Ebb</span></p>";
+    var legend = '<p class="tlegend"><i aria-hidden="true"></i><span>Station slack window (±1 h around 0.0 kt; merged when peak stays under ' + WEAK_KT + ' kt). Above 0 = flood, below 0 = ebb.</span></p>';
+    // Soft cyan colored-pencil flood/ebb velocity fill between curve and 0.0 kt baseline (§25.10)
+    var area = line + "L" + xy[xy.length - 1][0].toFixed(1) + " " + mid.toFixed(1) + "L" + xy[0][0].toFixed(1) + " " + mid.toFixed(1) + "Z";
+    var defs = '<defs><pattern id="st-pc-water" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">' +
+      '<line x1="0" y1="0" x2="0" y2="8" class="pencil-hatch-cyan"/></pattern></defs>';
+    return head + '<svg class="chart cchart st-chalk-plate" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(st.spot || st.station_name) + ' flood and ebb current velocity in knots for the next 24 hours, over a 0.0 kt slack baseline">' +
+      defs + '<rect x="0.5" y="0.5" width="' + (W - 1) + '" height="' + (H - 1) + '" rx="8" class="bb-bg"/>' +
+      '<path d="' + area + '" class="pencil-water"/><path d="' + area + '" fill="url(#st-pc-water)" opacity="0.55"/>' +
+      bands + grid + leaders + '<path d="' + line + '" class="chalk-cyan-line curve current"/>' + dots +
+      '<line x1="' + nx.toFixed(1) + '" x2="' + nx.toFixed(1) + '" y1="' + T + '" y2="' + pb + '" class="chalk-leader nowline"/>' +
+      (nv != null ? '<circle cx="' + nx.toFixed(1) + '" cy="' + y(nv).toFixed(1) + '" r="4.5" class="nowdot"/>' : "") + txt + "</svg>" + legend + (approx ? APPROX : "");
   }
   // Current, secondary: one line from the NOAA current station (no plot).
   function currentLine(st, now) {
@@ -890,10 +1009,9 @@
     var peak = s.nextPeak ? "Strongest next: " + s.nextPeak.speed_kt.toFixed(1) + " kt " + s.nextPeak.type + " at " + pt(s.nextPeak.time_utc) : "";
     return hero(st.lat, st.lon, chip, chipText, st.spot) +
       '<div class="body"><div class="nowgrid"><div class="nowcard"><span class="k">Current at ' + esc(st.spot) + "</span><div class=\"big\">" + esc(head) + "</div>" + (sub ? '<div class="sub">' + esc(sub) + "</div>" : "") + "</div></div>" +
-      (tideNear ? tideHeroChart(tideNear, now, tideNear.name + " tide") : "") + currentLine(st, now) + slackVsTide(st, tideNear, now) + TIDE_KEY +
+      currentHeroChart(st, now) + slackVsTide(st, tideNear, now) +
       win +
       '<section class="chop" data-chop><p class="chop-h">Chop · wind vs current</p><p class="chop-v">Checking the NWS hourly wind for this spot…</p></section>' +
-      (tideNear ? swingsHTML(tideNear, now) : "") +
       '<div class="pills">' + s.upcoming.map(function (e) { return '<span class="pill2"><b>' + esc(pt(e.time_utc, true)) + "</b>" + esc(e.label) + "</span>"; }).join("") + "</div>" +
       (peak ? '<div class="sub">' + esc(peak) + "</div>" : "") +
       '<div class="boatrow"><button type="button" class="boat-gpx">Send to my boat</button><span class="boat-ok" role="status" hidden></span></div>' +

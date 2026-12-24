@@ -175,12 +175,12 @@
     ".sp-one{font-size:16px;font-weight:600;margin:2px 0 4px}",
     ".sp-aka{font-size:13px;color:var(--muted);margin:0 0 8px}",
     ".sp-sec{margin:16px 0 0}",
-    ".sp-sec>h5{margin:0 0 8px;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}",
-    ".sp-fold{border-top:1px solid rgba(255,255,255,.06);padding-top:4px}",
+    ".sp-sec>h5{margin:0 0 8px;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--st-chalk-muted,#94A3B8)}",
+    ".sp-fold{border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.14));padding-top:4px}",
     ".sp-fold>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}",
     ".sp-fold>summary::-webkit-details-marker{display:none}",
-    ".sp-fold>summary h5{margin:0;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}",
-    ".sp-fold>summary span{font:700 12px/1 Inter,system-ui,sans-serif;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--muted)}",
+    ".sp-fold>summary h5{margin:0;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--st-chalk-muted,#94A3B8)}",
+    ".sp-fold>summary span{font:700 12px/1 Inter,system-ui,sans-serif;padding:4px 8px;border-radius:999px;background:rgba(241,245,249,.08);color:var(--st-chalk-muted,#94A3B8)}",
     ".sp-fold>summary::after{content:'';margin-left:auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}",
     ".sp-fold[open]>summary::after{transform:rotate(-135deg)}",
     ".sp-fold[open]>summary{margin-bottom:6px}",
@@ -189,18 +189,37 @@
     ".sp-tile{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}",
     ".sp-tile b{display:block;font-size:15px;margin-bottom:2px}",
     ".sp-tile.here{border-color:rgba(95,179,163,.6);background:linear-gradient(135deg,rgba(95,179,163,.2),rgba(95,179,163,.05));box-shadow:0 0 0 1px rgba(95,179,163,.2),0 6px 20px rgba(95,179,163,.12)}",
-    ".sp-badge{display:inline-block;margin-left:6px;padding:3px 8px;border-radius:999px;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;vertical-align:2px;background:rgba(255,255,255,.1);color:var(--muted)}",
+    ".sp-badge{display:inline-block;margin-left:6px;padding:3px 8px;border-radius:999px;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;vertical-align:1px;background:rgba(255,255,255,.1);color:var(--muted)}",
     ".sp-badge.here{background:var(--teal);color:#0F141A}",
     ".sp-badge.easy{background:rgba(127,199,154,.2);color:#9FE0B6}",
     ".sp-speed{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:5px 10px;border-radius:999px;background:rgba(79,163,224,.15);color:#A9D3F2;font:600 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}",
     ".sp-speed svg{width:14px;height:14px}",
-    ".sp sup a,.sp-src a{color:var(--teal);text-decoration:none}",
+    ".sp sup a,.sp-src a{color:var(--st-signal-active,#22D3EE);text-decoration:none}",
     ".sp sup{font-size:12px;margin-left:2px;font-weight:700}",
-    ".sp-depth{display:block;width:100%;height:auto;margin:4px 0 0}",
-    ".sp-depth text{font:600 12px/1 Inter,system-ui,sans-serif;fill:#AEB9C5}",
-    ".sp-depth .lab{fill:#E8EDF2;font-size:12px}",
-    ".sp-depth .rng{fill:#AEB9C5;font-size:12px;font-variant-numeric:tabular-nums}",
-    ".sp-src{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}",
+    ".sp-depth{display:block;width:100%;height:auto;margin:4px 0 0;border-radius:8px}",
+    ".sp-depth .sp-dgrid{stroke:rgba(241,245,249,.12);stroke-width:1}",
+    ".sp-depth .sp-dgrid.maj{stroke:rgba(241,245,249,.18)}",
+    ".sp-depth .sp-badge-bg{fill:rgba(251,191,36,.16);stroke:#FBBF24;stroke-width:1.5}",
+    "html[data-theme=light] .sp-depth .sp-dgrid{stroke:rgba(15,23,42,.10)}",
+    "html[data-theme=light] .sp-depth .sp-dgrid.maj{stroke:rgba(15,23,42,.18)}",
+    "html[data-theme=light] .sp-depth .sp-badge-bg{fill:rgba(180,83,9,.12);stroke:#B45309}",
+    ".sp-dtags{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.14))}",
+    ".sp-dtags li{display:flex;align-items:center;gap:8px;min-height:36px;padding:6px 0;border-bottom:1px solid var(--st-chalk-line,rgba(241,245,249,.14));font-size:14px;line-height:1.3}",
+    ".sp-dnum{flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(251,191,36,.14);border:1.5px solid #FBBF24;color:#F1F5F9;font:700 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}",
+    ".sp-dnum.txt{background:var(--st-board-elevated,#0F1622);border-style:dashed;border-color:var(--st-chalk-muted,#94A3B8);color:var(--st-chalk-muted,#94A3B8)}",
+    "html[data-theme=light] .sp-dnum{background:rgba(180,83,9,.12);border-color:#B45309;color:#0F172A}",
+    ".sp-dlab{flex:1 1 auto;min-width:0;color:var(--text);font-weight:600}",
+    ".sp-drng{flex:0 0 auto;color:var(--st-signal-active,#22D3EE);font:600 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}",
+    "html[data-theme=light] .sp-drng,html[data-theme=light] .sp-why>summary{color:#0E7490}",
+    ".sp-dbot{flex:0 0 auto;color:var(--muted);font-size:12px;white-space:nowrap}",
+    ".sp-why{margin:4px 0 0}",
+    ".sp-why>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;background:var(--st-board-pill,#162030);color:var(--st-signal-active,#22D3EE);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}",
+    "html[data-theme=light] .sp-why>summary{background:rgba(15,23,42,.06)}",
+    ".sp-why>summary::-webkit-details-marker{display:none}",
+    ".sp-why[open]>summary .sp-wcar{transform:rotate(180deg)}",
+    ".sp-wcar{display:inline-block;transition:transform .2s}",
+    ".sp-why ul{margin:8px 0 8px}",
+    ".sp-src{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}",
     ".sp-src li{display:flex;gap:8px;border-radius:10px}",
     ".sp-src .n{flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);font:700 12px/1 Inter,system-ui,sans-serif;color:var(--text)}",
     ".sp-src .meta{color:var(--muted);font-size:12px}",
@@ -296,39 +315,82 @@
     var unit = b.near_bottom ? " ft MLLW" : " ft";
     return lo && hi ? (b.min_ft === b.max_ft ? b.min_ft + unit : b.min_ft + "–" + b.max_ft + unit) : lo ? b.min_ft + "+" + unit : hi ? "to " + b.max_ft + unit : "";
   }
-  function depthChart(all, color, width) {
-    // Bands with at least one number get a lane; open ends run to the edge.
-    var bands = all.filter(function (b) { return isNum(b.min_ft) || isNum(b.max_ft); }).map(function (b) {
-      return { label: b.label, near_bottom: b.near_bottom, min_ft: isNum(b.min_ft) ? b.min_ft : 0, open_top: !isNum(b.min_ft), max_ft: isNum(b.max_ft) ? b.max_ft : MAX_FT + 1, txt: rangeText(b) };
+  function depthChart(all, width) {
+    var bands = [];
+    all.forEach(function (b) {
+      if (isNum(b.min_ft) || isNum(b.max_ft)) {
+        bands.push({
+          n: bands.length + 1,
+          label: b.label,
+          near_bottom: !!b.near_bottom,
+          min_ft: isNum(b.min_ft) ? b.min_ft : 0,
+          open_top: !isNum(b.min_ft),
+          max_ft: isNum(b.max_ft) ? b.max_ft : MAX_FT + 1,
+          txt: rangeText(b)
+        });
+      }
     });
     if (!bands.length) return "";
-    var id = "spd" + (++uid), W = Math.round(Math.max(300, Math.min(width || 340, 720))), L = 8, R = 8, top = 26, lane = 40, H = top + bands.length * lane + 8;
-    var x = function (ft) { return L + Math.min(ft, MAX_FT) / MAX_FT * (W - L - R); };
+    var W = Math.round(Math.max(320, Math.min(width || 340, 620)));
+    var L = 52, R = 14, surfY = 62, botY = 236, H = 264;
+    var y = function (ft) { return surfY + Math.min(Math.max(ft, 0), MAX_FT) / MAX_FT * (botY - surfY); };
+    var pw = W - L - R;
     var grid = "";
-    var labelEvery = W < 420 ? 100 : 50;
-    for (var f = 0; f <= MAX_FT; f += 50) {
-      var gx = x(f).toFixed(1);
-      grid += '<line x1="' + gx + '" x2="' + gx + '" y1="' + (top - 4) + '" y2="' + (H - 4) + '" stroke="rgba(255,255,255,' + (f % 100 ? ".05" : ".1") + ')"/>';
-      if (f % labelEvery === 0) grid += '<text x="' + gx + '" y="14" text-anchor="' + (f === 0 ? "start" : f === MAX_FT ? "end" : "middle") + '">' + (f === 0 ? "Surface" : f + (f === MAX_FT ? " ft" : "")) + "</text>";
+    for (var f = 50; f <= MAX_FT; f += 50) {
+      var gy = y(f).toFixed(1);
+      grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + gy + '" y2="' + gy + '" class="sp-dgrid' + (f % 100 === 0 ? " maj" : "") + '"/>' +
+        '<text x="' + (L - 8) + '" y="' + (+gy + 4).toFixed(1) + '" text-anchor="end" class="chalk-unit">' + f + (f === MAX_FT ? " ft" : "") + "</text>";
     }
-    var rows = bands.map(function (b, i) {
-      var y = top + i * lane, x0 = x(b.min_ft), x1 = Math.max(x(b.max_ft), x0 + 6), deep = b.max_ft > MAX_FT;
-      var rng = b.txt + (b.near_bottom ? " · near bottom" : "");
-      // Name on the left and range on the right of one line, bar below.
-      var room = Math.floor((W - L - R - rng.length * 6.6 - 12) / 7.2), name = String(b.label || "");
-      var shown = name.length > room ? name.slice(0, Math.max(4, room - 1)) + "…" : name;
-      return '<rect x="' + L + '" y="' + (y + 18) + '" width="' + (W - L - R) + '" height="10" rx="5" fill="rgba(255,255,255,.04)"/>' +
-        '<rect x="' + x0.toFixed(1) + '" y="' + (y + 18) + '" width="' + (x1 - x0).toFixed(1) + '" height="10" rx="5" fill="url(#' + id + (b.open_top ? "o" : "") + ')"/>' +
-        (b.near_bottom ? '<rect x="' + (x1 - 3).toFixed(1) + '" y="' + (y + 16) + '" width="3" height="14" rx="1.5" fill="#fff"/>' : "") +
-        (deep ? '<path d="M' + (W - R - 2) + " " + (y + 19) + 'l5 4-5 4z" fill="' + color + '"/>' : "") +
-        '<text x="' + L + '" y="' + (y + 12) + '" class="lab">' + (shown !== name ? "<title>" + esc(name) + "</title>" : "") + esc(shown) + "</text>" +
-        '<text x="' + (W - R) + '" y="' + (y + 12) + '" class="rng" text-anchor="end">' + esc(rng) + "</text>";
+    grid += '<text x="' + (L - 8) + '" y="' + (surfY + 4) + '" text-anchor="end" class="chalk-unit">0 ft</text>';
+    grid += '<text x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end" class="chalk-unit">Scale: 0–300 ft</text>';
+    // Surface line (cyan dashed) + colored-pencil skiff (silver hull + gold downrigger rod, §25.10)
+    var defs = '<defs><pattern id="st-pd-water" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">' +
+      '<line x1="0" y1="0" x2="0" y2="7" class="pencil-hatch-cyan"/></pattern></defs>';
+    var waterCol = '<rect x="' + L + '" y="' + surfY + '" width="' + pw + '" height="' + (botY - surfY) + '" class="pencil-water-ebb"/>';
+    var surf = '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + surfY + '" y2="' + surfY + '" class="chalk-cyan-line" stroke-dasharray="6 4"/>' +
+      '<text x="' + (W - R) + '" y="' + (surfY - 7) + '" text-anchor="end" class="chalk-cyan-tx">SURFACE</text>' +
+      '<g transform="translate(' + (L + 8) + ',' + surfY + ')">' +
+      '<path d="M0 -8 Q4 0 11 1 L44 1 L46 -6 L38 -7 L14 -7 Z" class="pencil-silver"/>' +
+      '<path d="M18 -7 L21 -15 L33 -15 L35 -7" class="chalk-ink"/>' +
+      '<path d="M41 -7 L51 -16" class="pencil-gold-line"/>' +
+      '<circle cx="51" cy="-16" r="1.6" class="pencil-gold-dot"/>' +
+      "</g>";
+    // Vertical depth zone columns (1..N): cyan pencil-hatched bands + pencil grey-green fish marks (§25.10) + gold callout badges
+    var n = bands.length, pad = Math.min(18, pw / (n * 3)), span = pw - pad * 2;
+    var step = n > 1 ? span / n : span, barW = Math.max(16, Math.min(30, step * 0.50));
+    var cols = bands.map(function (b, i) {
+      var cx = L + pad + step * (i + 0.5);
+      var y0 = y(b.min_ft), y1 = y(Math.min(b.max_ft, MAX_FT));
+      var bh = Math.max(8, y1 - y0), bx = cx - barW / 2, deep = b.max_ft > MAX_FT;
+      var badgeY = 22;
+      var out = '<line x1="' + cx.toFixed(1) + '" y1="' + (badgeY + 10) + '" x2="' + cx.toFixed(1) + '" y2="' + y0.toFixed(1) + '" class="chalk-leader"/>';
+      out += '<rect x="' + bx.toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="3" class="chalk-cyan" stroke-width="1.4"' + (b.open_top ? ' stroke-dasharray="4 3"' : "") + "/>";
+      out += '<rect x="' + (bx + 1).toFixed(1) + '" y="' + (y0 + 1).toFixed(1) + '" width="' + Math.max(2, barW - 2).toFixed(1) + '" height="' + Math.max(2, bh - 2).toFixed(1) + '" rx="2" fill="url(#st-pd-water)" opacity="0.7"/>';
+      out += '<line x1="' + (bx - 2).toFixed(1) + '" x2="' + (bx + barW + 2).toFixed(1) + '" y1="' + y0.toFixed(1) + '" y2="' + y0.toFixed(1) + '" class="chalk-ink"/>';
+      // Small pencil grey-green fish silhouette inside bands tall enough to frame it cleanly (§25.10)
+      if (bh >= 22 && barW >= 18) {
+        var fy = y0 + bh * 0.52;
+        out += '<g transform="translate(' + cx.toFixed(1) + ',' + fy.toFixed(1) + ')">' +
+          '<path d="M-7 0 Q-2 -4.2 4 -1.5 L8 -3.8 L6.2 0 L8 3.8 L4 1.5 Q-2 4.2 -7 0 Z" class="pencil-fish"/>' +
+          '<circle cx="-4.2" cy="-0.6" r="0.7" fill="#F1F5F9"/></g>';
+      }
+      // Local bottom bracket right at max_ft (never implying bottom is fixed at 300 ft)
+      if (b.near_bottom) {
+        var by = (y0 + bh).toFixed(1);
+        out += '<line x1="' + (bx - 5).toFixed(1) + '" x2="' + (bx + barW + 5).toFixed(1) + '" y1="' + by + '" y2="' + by + '" class="chalk-ink"/>' +
+          '<path d="M' + (bx - 3).toFixed(1) + " " + (+by + 4).toFixed(1) + " l4 -4 M" + (cx - 2).toFixed(1) + " " + (+by + 4).toFixed(1) + " l4 -4 M" + (bx + barW - 1).toFixed(1) + " " + (+by + 4).toFixed(1) + ' l4 -4" class="chalk-leader"/>';
+      }
+      if (deep) {
+        out += '<path d="M' + (cx - 4).toFixed(1) + " " + (botY - 3) + " L" + cx.toFixed(1) + " " + (botY + 3) + " L" + (cx + 4).toFixed(1) + " " + (botY - 3) + '" class="chalk-cyan-line"/>';
+      }
+      out += '<circle cx="' + cx.toFixed(1) + '" cy="' + badgeY + '" r="10" class="sp-badge-bg"/>' +
+        '<text x="' + cx.toFixed(1) + '" y="' + (badgeY + 4) + '" text-anchor="middle" class="chalk-label">' + b.n + "</text>";
+      return out;
     }).join("");
-    return '<svg class="sp-depth" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Depth ranges, surface to 300 feet: ' +
-      esc(bands.map(function (b) { return (b.label ? b.label + " " : "") + b.txt; }).join("; ")) + '">' +
-      '<defs><linearGradient id="' + id + '" x1="0" x2="1"><stop offset="0" stop-color="' + color + '" stop-opacity=".55"/><stop offset="1" stop-color="' + color + '"/></linearGradient>' +
-      '<linearGradient id="' + id + 'o" x1="0" x2="1"><stop offset="0" stop-color="' + color + '" stop-opacity="0"/><stop offset="1" stop-color="' + color + '"/></linearGradient></defs>' +
-      grid + rows + "</svg>";
+    return '<svg class="sp-depth st-chalk-plate" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Depth cross-section, surface to 300 feet: ' +
+      esc(bands.map(function (b) { return b.n + ". " + (b.label ? b.label + " " : "") + b.txt + (b.near_bottom ? " near bottom" : ""); }).join("; ")) + '">' +
+      defs + '<rect x="0.5" y="0.5" width="' + (W - 1) + '" height="' + (H - 1) + '" rx="8" class="bb-bg"/>' +
+      waterCol + grid + surf + cols + "</svg>";
   }
 
   var SPEED_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg>';
@@ -343,11 +405,22 @@
     (g.where || []).forEach(function (w) { (matches(w.place, spot) ? here : away).push(w); });
     if (here.length) h += section("At this spot", '<ul class="sp-list">' + here.map(function (w) { return whereTile(w, true, tab.id); }).join("") + "</ul>");
     if (g.depth && g.depth.length) {
-      h += section("Depth", depthChart(g.depth, tab.color, width) +
-        '<ul class="sp-list" style="margin-top:8px">' + g.depth.filter(function (d) { return d.text; }).map(function (d) {
-          var r = rangeText(d);
-          return "<li><b>" + esc(d.label || r) + (d.label && r ? ' <span style="color:var(--muted);font-weight:600">' + esc(r) + "</span>" : "") + ":</b> " + esc(d.text) + cite(d) + "</li>";
-        }).join("") + "</ul>");
+      var colN = 0;
+      var tags = '<ol class="sp-dtags">' + g.depth.map(function (d) {
+        var plotted = isNum(d.min_ft) || isNum(d.max_ft);
+        var num = plotted ? ++colN : null;
+        var r = rangeText(d);
+        return '<li><span class="sp-dnum' + (plotted ? "" : " txt") + '" aria-hidden="true">' + (plotted ? num : "·") + '</span>' +
+          '<span class="sp-dlab">' + esc(d.label || r) + cite(d) + "</span>" +
+          (d.near_bottom ? '<span class="sp-dbot">near bottom</span>' : "") +
+          (r ? '<span class="sp-drng">' + esc(r) + "</span>" : "") + "</li>";
+      }).join("") + "</ol>";
+      var whyItems = g.depth.filter(function (d) { return d.text; });
+      var why = whyItems.length ? '<details class="sp-why"><summary>Why <span class="sp-wcar" aria-hidden="true">▾</span></summary><ul class="sp-list">' + whyItems.map(function (d) {
+        var r = rangeText(d);
+        return "<li><b>" + esc(d.label || r) + (d.label && r ? ' <span style="color:var(--muted);font-weight:600">' + esc(r) + "</span>" : "") + ":</b> " + esc(d.text) + cite(d) + "</li>";
+      }).join("") + "</ul></details>" : "";
+      h += section("Depth", depthChart(g.depth, width) + tags + why);
     }
     h += section("When", simpleList(g.when));
     if (g.methods && g.methods.length) {
