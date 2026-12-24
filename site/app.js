@@ -711,6 +711,14 @@
   map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true }), "bottom-right");
   map.addControl(new ThemeControl(), "bottom-right");
   map.addControl(new maplibregl.ScaleControl({ unit: "nautical" }), "bottom-left");
+  // Fold compact attribution and hide north-up compass synchronously on
+  // construction so bottom-right controls paint in their resting geometry.
+  (function () {
+    var cont = map.getContainer();
+    cont.classList.add("st-north");
+    var el = cont.querySelector(".maplibregl-ctrl-attrib.maplibregl-compact");
+    if (el) { el.classList.remove("maplibregl-compact-show"); el.removeAttribute("open"); }
+  })();
 
   // Road network & theme styling (DESIGN.md §25.1):
   //  - Water side stays clean (zero water labels in any mode).
@@ -2278,7 +2286,12 @@
       window.SalishPredictions = pred;
       try { window.dispatchEvent(new CustomEvent("salish:predictions", { detail: pred })); } catch (e) { /* old browser */ }
     })
-      .catch(function () { if (!bootData) document.getElementById("tideNow").textContent = "Unavailable right now"; });
+      .catch(function () {
+        if (!bootData) {
+          document.getElementById("tideNow").textContent = "Unavailable right now";
+          document.getElementById("slackNow").textContent = "—";
+        }
+      });
   }
   map.on("load", function () {
     var start = function () { loadMapData(); };

@@ -185,20 +185,59 @@
     return store;
   }
 
+  var coreP = null;
+  function ingestCore(unitsDoc, maDoc) {
+    if (unitsDoc) {
+      store.units = {};
+      (unitsDoc.units || []).forEach(function (u) {
+        if (u && u.id) store.units[u.id] = u;
+      });
+    }
+    if (maDoc) {
+      store.maFeatures = {};
+      store.maBbox = {};
+      (maDoc.features || []).forEach(function (f) {
+        var area = f && f.properties && String(f.properties.area || "").trim();
+        if (!area) return;
+        store.maFeatures[area] = f;
+        var bb = featureBbox(f);
+        if (bb) store.maBbox[area] = bb;
+      });
+    }
+  }
+  function fetchJ(u) {
+    if (typeof window !== "undefined" && window.fetchOnce) {
+      return window.fetchOnce(u).catch(function () { return null; });
+    }
+    return fetch(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  function loadCore() {
+    if (coreP) return coreP;
+    if (typeof fetch !== "function") return Promise.resolve([null, null]);
+    coreP = Promise.all([
+      fetchJ("./data/units.json"),
+      fetchJ("./data/marine_areas.geojson")
+    ]).then(function (res) {
+      ingestCore(res[0], res[1]);
+      if (typeof window !== "undefined" && typeof Event === "function") {
+        window.dispatchEvent(new Event("salish:tap-ready"));
+      }
+      return res;
+    });
+    return coreP;
+  }
+
   function load() {
     if (loadP) return loadP;
     if (typeof fetch !== "function") return Promise.resolve(store);
-    var j = function (u) {
-      return fetch(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
-    };
     loadP = Promise.all([
-      j("./data/units.json"),
-      j("./data/marine_areas.geojson"),
-      j("./data/places.geojson"),
-      j("./data/hotspots.json"),
-      j("./data/rigs.json")
+      loadCore(),
+      fetchJ("./data/places.geojson"),
+      fetchJ("./data/hotspots.json"),
+      fetchJ("./data/rigs.json")
     ]).then(function (res) {
-      return ingestData(res[0], res[1], res[2], res[3], res[4]);
+      var core = res[0] || [null, null];
+      return ingestData(core[0], core[1], res[1], res[2], res[3]);
     });
     return loadP;
   }
@@ -891,7 +930,13 @@
 
   injectStyles();
   wireDelegation();
-  load();
+  if (typeof window !== "undefined" && window.SalishFetch && window.SalishFetch.whenDetails) {
+    if (window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(loadCore);
+    else loadCore();
+    window.SalishFetch.whenDetails(load);
+  } else {
+    load();
+  }
 
   window.SalishTap = {
     CYAN: CYAN,

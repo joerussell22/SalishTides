@@ -79,7 +79,7 @@
   document.addEventListener("click", function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
-    if (t.closest("#fishBtn") || t.closest(".brand") || t.closest("#wxStrip")) needDetails();
+    if (t.closest("#fishBtn") || t.closest("#runsBtn") || t.closest("#layersBtn") || t.closest("#hotToggle") || t.closest("#sheetGrip") || t.closest(".brand") || t.closest("#wxStrip")) needDetails();
   }, true);
   document.addEventListener("keydown", function (e) {
     if (e.key === "/" || ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K"))) needDetails();

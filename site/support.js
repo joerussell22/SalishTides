@@ -70,10 +70,13 @@
   }
 
   if (typeof fetch === "function" && typeof document !== "undefined") {
-    fetch("./data/support.json")
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (doc) { applySupport(doc); })
-      .catch(function () { applySupport(null); });
+    var loadSupport = function () {
+      (window.fetchOnce ? window.fetchOnce("./data/support.json").catch(function () { return null; }) : fetch("./data/support.json").then(function (r) { return r.ok ? r.json() : null; }))
+        .then(function (doc) { applySupport(doc); })
+        .catch(function () { applySupport(null); });
+    };
+    if (window.SalishFetch && window.SalishFetch.whenDetails) window.SalishFetch.whenDetails(loadSupport);
+    else loadSupport();
   }
 
   window.SalishSupport = {
