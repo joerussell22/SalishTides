@@ -753,6 +753,10 @@ html[data-theme="light"] body .x:focus-visible{
 html body .ly-row .ly-tx{flex:1;min-width:0}
 html body .ly-key{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;font-style:normal}
 /* Every swatch matches the real paint drawn on the map */
+html body .ly-roads{height:0;border-top:2px solid #6F879E}
+html body .ly-waters{width:12px;height:12px;margin:0 2px;border-radius:50%;background:#5FB3E4;border:1.5px solid rgba(255,255,255,.85)}
+html body .ly-stocked{width:12px;height:12px;margin:0 2px;border-radius:50%;background:#3FBF8A;border:1.5px solid rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(124,255,178,.45)}
+html body .ly-runs{width:10px;height:10px;margin:0 3px;border-radius:50%;background:#F2B35B;border:1.5px solid rgba(255,255,255,.85)}
 html body .ly-depth{height:0;border-top:2px solid #7FAEC7}
 html body .ly-bands{height:10px;border-radius:999px;background:rgba(0,209,193,.45);border:1px solid #00a89b}
 html body .ly-snd{width:auto;min-width:16px;font:700 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#DCEBF7}
@@ -767,10 +771,14 @@ html body .ly-hole{width:14px;height:14px;margin:0 1px;border-radius:50%;border:
 html body .ly-wp{width:10px;height:10px;margin:0 3px;border-radius:50%;background:#fff;border:2px solid #0F141A;box-shadow:0 0 0 1px rgba(255,255,255,.6)}
 html body .ly-ma{height:0;border-top:1px dashed rgba(232,237,242,.45)}
 html body .ly-sh{height:12px;border-radius:3px;border:1.5px solid #C95C54;background:rgba(201,92,84,.28)}
+html[data-theme="light"] body .ly-roads{border-top-color:#5A6D7E}
 html[data-theme="light"] body .ly-depth{border-top-color:#2B6082}
 html[data-theme="light"] body .ly-bands{background:rgba(0,168,155,.45);border-color:#0F7A6F}
 html[data-theme="light"] body .ly-snd{color:#10324A}
 html[data-theme="light"] body .ly-chart{border-color:rgba(18,32,43,.5)}
+html[data-theme="light"] body .ly-curr,html[data-theme="light"] body .ly-wind,html[data-theme="light"] body .ly-hole{border-color:rgba(18,32,43,.7)}
+html[data-theme="light"] body .ly-waters,html[data-theme="light"] body .ly-stocked,html[data-theme="light"] body .ly-runs,html[data-theme="light"] body .ly-launch,html[data-theme="light"] body .ly-pier,html[data-theme="light"] body .ly-beach{border-color:rgba(18,32,43,.45)}
+html[data-theme="light"] body .ly-wp{box-shadow:0 0 0 1px rgba(18,32,43,.45)}
 html[data-theme="light"] body .ly-ma{border-top-color:rgba(30,53,72,.55)}
 
 /* ---- Run 2 Lane 10: unified calm empty / error / offline / loading states (§25) ---- */

@@ -1197,19 +1197,26 @@
     syncWaterMask();
   });
 
-  // ---- layers panel (DESIGN.md §25.2: desktop open by default with all groups expanded; phone closed; remembered state; Clear all) ----
+  // ---- layers panel (R2-B: 3 one-tap presets + Custom fold + active-count badge; desktop open >=1280px, phone closed) ----
   var btn = document.getElementById("layersBtn"), panel = document.getElementById("layers");
   var layersClose = document.getElementById("layersClose"), layersClear = document.getElementById("layersClear"), lyWxBtn = document.getElementById("lyWxBtn");
   var layersCountEl = document.getElementById("layersCount");
+  var layersActiveBadge = document.getElementById("layersActiveBadge"), layersCustomCount = document.getElementById("layersCustomCount");
   var LAYERS_OPEN_KEY = "st_layers_v2", LAYERS_STATE_KEY = "st-layers-v1";
   var DEFAULT_ON = { depth: 1, currents: 1, roads: 1, wpLayer: 1, spNow: 1 };
+  var LAYER_PRESETS = {
+    boat: { _base: "map", on: { roads: 1, depth: 1, currents: 1, launch: 1, hsLayer: 1, maLayer: 1, wpLayer: 1, spNow: 1 } },
+    shore: { _base: "map", on: { roads: 1, depth: 1, currents: 1, pier: 1, beach: 1, maLayer: 1, wpLayer: 1, spNow: 1 } },
+    simple: { _base: "map", on: { roads: 1, depth: 1, currents: 1, wpLayer: 1, spNow: 1 } }
+  };
   var layersReturnAfterCard = false, restoringLayers = false;
   function lsGetSafe(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSetSafe(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
   function layerKeyOf(el) { return el.id || el.getAttribute("data-layer") || el.getAttribute("data-place") || ""; }
-  function saveLayerToggles() {
+  function saveLayerToggles(extraOn) {
     if (restoringLayers || !panel) return;
     var state = {};
+    if (extraOn) Object.keys(extraOn).forEach(function (k) { state[k] = !!extraOn[k]; });
     panel.querySelectorAll('input[type="checkbox"]').forEach(function (c) {
       var k = layerKeyOf(c);
       if (k) state[k] = !!c.checked;
@@ -1286,31 +1293,64 @@
       if (first && first.focus) first.focus({ preventScroll: true });
     }
   }
+  function detectActivePreset() {
+    if (!panel) return "";
+    var sat = panel.querySelector('input[name="base"][value="sat"]');
+    var base = sat && sat.checked ? "sat" : "map";
+    var boxes = panel.querySelectorAll('input[type="checkbox"]');
+    var keys = Object.keys(LAYER_PRESETS);
+    for (var i = 0; i < keys.length; i++) {
+      var p = LAYER_PRESETS[keys[i]];
+      if (p._base !== base) continue;
+      var ok = true;
+      for (var j = 0; j < boxes.length; j++) {
+        var k = layerKeyOf(boxes[j]);
+        if (k && !!boxes[j].checked !== !!p.on[k]) { ok = false; break; }
+      }
+      if (ok) return keys[i];
+    }
+    return "";
+  }
+  function applyLayerPreset(id) {
+    var p = LAYER_PRESETS[id];
+    if (!p || !panel) return;
+    restoringLayers = true;
+    try {
+      var r = panel.querySelector('input[name="base"][value="' + p._base + '"]');
+      if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); }
+      panel.querySelectorAll('input[type="checkbox"]').forEach(function (c) {
+        var k = layerKeyOf(c);
+        var want = !!p.on[k];
+        if (c.checked !== want) { c.checked = want; c.dispatchEvent(new Event("change", { bubbles: true })); }
+      });
+    } finally {
+      restoringLayers = false;
+    }
+    saveLayerToggles(p.on);
+    updateLayersBadge();
+  }
   function updateLayersBadge() {
     if (!panel || !layersCountEl) return;
-    var n = 0;
-    panel.querySelectorAll('input[type="checkbox"]').forEach(function (c) {
-      var key = layerKeyOf(c);
-      if (c.checked && !DEFAULT_ON[key]) n++;
-    });
+    var boxes = panel.querySelectorAll('input[type="checkbox"]');
+    var total = 0;
+    boxes.forEach(function (c) { if (c.checked) total++; });
     var sat = panel.querySelector('input[name="base"][value="sat"]');
-    if (sat && sat.checked) n++;
-    layersCountEl.hidden = !n;
-    layersCountEl.textContent = n ? String(n) : "";
-    btn.setAttribute("aria-label", n ? "Map layers, " + n + " optional active" : "Map layers");
+    if (sat && sat.checked) total++;
+    layersCountEl.hidden = !total;
+    layersCountEl.textContent = total ? String(total) : "";
+    btn.setAttribute("aria-label", total ? "Map layers, " + total + " active" : "Map layers");
+    if (layersActiveBadge) { layersActiveBadge.textContent = total + " on"; layersActiveBadge.setAttribute("aria-label", total + " active layers"); }
+    if (layersCustomCount) layersCustomCount.textContent = total + " / " + boxes.length;
+    var activePreset = detectActivePreset();
+    panel.querySelectorAll(".ly-preset[data-preset]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-preset") === activePreset));
+    });
   }
   btn.addEventListener("click", function () { setLayersOpen(panel.hidden, true); });
   if (layersClose) layersClose.addEventListener("click", function () { setLayersOpen(false, true); btn.focus({ preventScroll: true }); });
-  if (layersClear) layersClear.addEventListener("click", function () {
-    panel.querySelectorAll('input[type="checkbox"]').forEach(function (c) {
-      var k = layerKeyOf(c);
-      var want = !!DEFAULT_ON[k];
-      if (c.checked !== want) { c.checked = want; c.dispatchEvent(new Event("change", { bubbles: true })); }
-    });
-    var mapRadio = panel.querySelector('input[name="base"][value="map"]');
-    if (mapRadio && !mapRadio.checked) { mapRadio.checked = true; mapRadio.dispatchEvent(new Event("change", { bubbles: true })); }
-    saveLayerToggles();
-    updateLayersBadge();
+  if (layersClear) layersClear.addEventListener("click", function () { applyLayerPreset("simple"); });
+  if (panel) panel.querySelectorAll(".ly-preset[data-preset]").forEach(function (b) {
+    b.addEventListener("click", function () { applyLayerPreset(b.getAttribute("data-preset")); });
   });
   if (lyWxBtn) lyWxBtn.addEventListener("click", function () {
     setLayersOpen(false, false);
@@ -1321,8 +1361,8 @@
   window.addEventListener("load", function () {
     restoreLayerToggles();
     updateLayersBadge();
-    // DESIGN.md §25.2 & Joe 12:59 PM: desktop starts with Layers OPEN (unless user closed it in st_layers_v2); phone starts closed.
-    if (!phone()) {
+    // Desktop >= 1280px starts with Layers OPEN (unless closed in st_layers_v2); <= 1279px & phone start closed so map keeps >= 75%.
+    if (window.innerWidth >= 1280) {
       var pref = lsGetSafe(LAYERS_OPEN_KEY);
       if (pref !== "0" && (!card || card.hidden)) setLayersOpen(true, false);
     }
@@ -1577,7 +1617,7 @@
   function activeLayersW() {
     var saved = readPanelWidths().layers;
     if (typeof saved === "number" && isFinite(saved)) return Math.round(Math.max(PANEL_MIN_W, Math.min(panelMaxW(), saved)));
-    return defaultCardW();
+    return Math.round(Math.max(320, Math.min(420, window.innerWidth * 0.24)));
   }
   function savePanelWidth(key, px) {
     try {

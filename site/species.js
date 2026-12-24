@@ -741,7 +741,7 @@
     if (!lp || document.getElementById("spNow")) return;
     var lab = document.createElement("label");
     lab.className = "ly-row";
-    lab.innerHTML = '<span class="ly-tx"><b>Running now</b><small>In-season counts</small></span><input type="checkbox" id="spNow" class="ly-sw"' + (showNow ? " checked" : "") + ">";
+    lab.innerHTML = '<i class="ly-key ly-runs" aria-hidden="true"></i><span class="ly-tx"><b>Running now</b><small>In-season counts</small></span><input type="checkbox" id="spNow" class="ly-sw"' + (showNow ? " checked" : "") + ">";
     var target = lp.querySelector('[data-group="rules"] .ly-list') || lp.querySelector('[data-group="fish"] .ly-list');
     if (target) target.appendChild(lab);
     else lp.appendChild(lab);

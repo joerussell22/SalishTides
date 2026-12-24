@@ -172,7 +172,7 @@
     var wrap = document.createElement("div");
     wrap.className = "st-group";
     wrap.innerHTML =
-      '<label class="ly-row"><span class="ly-tx"><b>Stocked lakes</b><small>120 days · 14d glow · WDFW</small></span><input type="checkbox" id="stLayer" class="ly-sw"></label>' +
+      '<label class="ly-row"><i class="ly-key ly-stocked" aria-hidden="true"></i><span class="ly-tx"><b>Stocked lakes</b><small>120 days · 14d glow · WDFW</small></span><input type="checkbox" id="stLayer" class="ly-sw"></label>' +
       '<button type="button" id="stListBtn" class="st-listbtn">Stocked this week <span class="st-count">Open ▸</span></button>';
     var target = panel.querySelector('[data-group="places"] .ly-list') || panel.querySelector('[data-group="fish"] .ly-list');
     if (target) target.appendChild(wrap);

@@ -37,13 +37,41 @@
 
 <aside id="layers" class="panel" hidden aria-labelledby="layersTitle">
   <div class="ly-head">
-    <h2 id="layersTitle">Layers</h2>
+    <div class="ly-title-wrap">
+      <h2 id="layersTitle">Layers</h2>
+      <span id="layersActiveBadge" class="ly-badge" aria-live="polite">5 on</span>
+    </div>
     <div class="ly-head-acts">
-      <button type="button" class="ly-clear" id="layersClear" aria-label="Clear optional layers">Clear all</button>
+      <button type="button" class="ly-clear" id="layersClear" aria-label="Reset to Simple chart">Clear all</button>
       <button type="button" class="ly-close" id="layersClose" aria-label="Close layers">×</button>
     </div>
   </div>
   <div class="ly-body">
+    <section class="ly-presets" aria-label="Layer presets">
+      <h3 class="group">Presets</h3>
+      <div class="ly-preset-list" role="group" aria-label="One-tap layer presets">
+        <button type="button" class="ly-preset" data-preset="boat" aria-pressed="false">
+          <span class="ly-preset-tx"><b>Boat/Kayak</b><small>Contours · Currents · Launches · Holes · Areas</small></span>
+          <span class="ly-preset-dot" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="ly-preset" data-preset="shore" aria-pressed="false">
+          <span class="ly-preset-tx"><b>Shore &amp; Pier</b><small>Piers · Beaches · Currents · Areas</small></span>
+          <span class="ly-preset-dot" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="ly-preset" data-preset="simple" aria-pressed="true">
+          <span class="ly-preset-tx"><b>Simple chart</b><small>Contours · Currents · Roads</small></span>
+          <span class="ly-preset-dot" aria-hidden="true"></span>
+        </button>
+      </div>
+    </section>
+
+    <details id="layersCustom" class="ly-custom">
+      <summary class="ly-custom-sum">
+        <span class="ly-custom-lab">Custom</span>
+        <span id="layersCustomCount" class="ly-custom-cnt"></span>
+        <span class="ly-custom-chev" aria-hidden="true">▾</span>
+      </summary>
+      <div class="ly-custom-body">
     <section class="ly-grp" data-group="map" aria-label="Map base layers">
       <h3 id="lyGrpMap" class="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20Z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Map</h3>
       <div class="ly-seg" role="radiogroup" aria-label="Base map">
@@ -51,7 +79,7 @@
         <label class="ly-seg-opt"><input type="radio" name="base" value="sat"><span>Satellite</span></label>
       </div>
       <div class="ly-list">
-        <label class="ly-row"><span class="ly-tx"><b>Roads overlay</b><small>Highways · above satellite</small></span><input type="checkbox" data-layer="roads" class="ly-sw" checked></label>
+        <label class="ly-row"><i class="ly-key ly-roads" aria-hidden="true"></i><span class="ly-tx"><b>Roads overlay</b><small>Highways · above satellite</small></span><input type="checkbox" data-layer="roads" class="ly-sw" checked></label>
       </div>
     </section>
 
@@ -86,6 +114,8 @@
       <h3 id="lyGrpRules" class="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7v5c0 4.8 3.4 8.7 8 9.8 4.6-1.1 8-5 8-9.8V7l-8-4Z"/></svg>Rules</h3>
       <div class="ly-list"></div>
     </section>
+      </div>
+    </details>
 
     <nav class="ly-foot" aria-label="Community">
       <p class="group">Community</p>
