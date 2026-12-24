@@ -89,10 +89,14 @@
     if (g.status !== "ok" || !latest) {
       return '<div class="cx-reach"><span>' + esc(gaugeName(g.name)) + ' · unavailable</span><a href="' + esc(page) + '" target="_blank" rel="noopener">USGS gauge ↗</a></div>';
     }
+    var old = ageH(latest.observed_utc) > STALE_H;
     var parts = [];
     if (f && f.value != null) parts.push("<b>" + num(Math.round(f.value)) + " cfs</b>");
     if (g.trend_24h && ARROW[g.trend_24h.direction]) parts.push(esc(g.trend_24h.direction));
     if (s && s.value != null) parts.push("<b>" + esc(s.value.toFixed(1)) + " ft</b>");
+    parts.push(old
+      ? '<span class="cx-old">stale · last reading ' + esc(when(latest.observed_utc)) + "</span>"
+      : "as of " + esc(when(latest.observed_utc)));
     return '<div class="cx-reach"><span>' + esc(gaugeName(g.name)) + ": " + parts.join(" · ") + '</span><a href="' + esc(page) + '" target="_blank" rel="noopener">USGS gauge ↗</a></div>';
   }
   function riverHTML(id) {

@@ -32,10 +32,13 @@ test("waters.js uses §25.11 Freshwater copy, keeps safety notes, and exposes ri
   assert.match(src, /esc\(s\.title\) \+ ' ↗<\/a>/, "external run source links must end with ↗");
 });
 
-test("conditions.js renders secondary USGS river reach gauges and fails closed", () => {
+test("conditions.js renders secondary USGS river reach gauges with freshness/staleness guard", () => {
   const src = read("site/conditions.js");
   assert.match(src, /function reachGaugeHTML\(/, "must render secondary reach gauges when a river has multiple USGS gauges");
   assert.match(src, /Other reach gauge/, "must label secondary river reach gauges clearly");
   assert.match(src, /· unavailable/, "secondary reach gauges must fail closed when not reporting");
+  assert.match(src, /var old = ageH\(latest\.observed_utc\) > STALE_H;/, "secondary reach gauges must check STALE_H freshness window");
+  assert.match(src, /stale · last reading /, "stale secondary reach gauges must be marked stale with last reading time");
+  assert.match(src, /"as of " \+ esc\(when\(latest\.observed_utc\)\)/, "fresh secondary reach gauges must show 'as of <time>'");
   assert.match(src, /var\(--st-board-elevated/, "conditions card should use §25 board tokens");
 });

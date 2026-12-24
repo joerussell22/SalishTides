@@ -128,7 +128,7 @@
     for (var off = 1; off <= 12; off++) {
       var m = ((n.m - 1 + off) % 12) + 1, y = n.y + (n.m + off > 12 ? 1 : 0);
       var hit = runs.find(function (r) { return strengthIn(r, m) > 0 && !yearOff(r, y); });
-      if (hit) return "next: " + MON[m - 1] + " (" + hit.name + ")";
+      if (hit) return "Next run: " + MON[m - 1] + " (" + hit.name + ")";
     }
     return "";
   }
