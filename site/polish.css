@@ -801,7 +801,10 @@ html body .st-offline-bar{
 }
 html body .st-offline-bar[hidden]{display:none!important}
 @media (max-width:899px){
-  html body .st-offline-bar{left:max(12px,var(--safe-l,0px));right:calc(72px + var(--safe-r,0px));bottom:calc(196px + env(safe-area-inset-bottom,0px));transform:none;max-width:none;justify-content:space-between}
+  html body .st-offline-bar{left:max(12px,var(--safe-l,0px));right:calc(72px + var(--safe-r,0px));bottom:calc(var(--peek,224px) + 44px);transform:none;max-width:none;justify-content:space-between}
+}
+@media (max-width:899px) and (max-height:500px){
+  html body .st-offline-bar{right:max(12px,var(--safe-r,0px));bottom:calc(var(--peek,140px) + 56px)}
 }
 html[data-theme="light"] body .st-state{background:rgba(18,32,43,.04);border-color:rgba(18,32,43,.16);color:#12202B}
 html[data-theme="light"] body .st-state-error,html[data-theme="light"] body .st-state-offline{border-color:rgba(180,83,9,.45);background:rgba(245,158,11,.10)}
