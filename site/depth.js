@@ -49,16 +49,33 @@
     return ["step", ["get", "min_ft"], P[0], 30, P[1], 60, P[2], 90, P[3], 120, P[4], 200, P[5], 300, P[6], 400, P[7]];
   }
 
+  var MAJOR_DEPTHS = ["in", ["get", "depth_ft"], ["literal", [60, 120, 300]]];
+  var MINOR_DEPTHS = ["all", ["<=", ["get", "depth_ft"], 300], ["!", MAJOR_DEPTHS]];
+
   function apply() {
     var m = state.map;
     if (!m || !m.getLayer("contours")) return;
     var light = isLight();
-    if (!state.visible) { // default (Joe 6:48 PM): simple 30 ft contour lines over plain water, no shaded fill
-      m.setPaintProperty("contours", "line-color", light ? "#2B6082" : "#7FAEC7");
-      m.setPaintProperty("contours", "line-opacity", light ? 0.42 : 0.34);
+    var lineColor = light ? "#2B6082" : "#7FAEC7";
+    if (m.getLayer("contours-label")) {
+      m.setPaintProperty("contours-label", "text-color", light ? "#235373" : "#9CC5DB");
+      m.setPaintProperty("contours-label", "text-halo-color", light ? "rgba(198,220,233,.92)" : "rgba(17,34,51,.92)");
+    }
+    if (!state.visible) { // default (Joe 6:48 PM): simple index contours (60/120/300 ft) + 30 ft close-in, no shaded fill
+      m.setPaintProperty("contours", "line-color", lineColor);
+      m.setPaintProperty("contours", "line-opacity", light
+        ? ["interpolate", ["linear"], ["zoom"], 8, 0.32, 9.5, 0.44, 12, 0.56]
+        : ["interpolate", ["linear"], ["zoom"], 8, 0.24, 9.5, 0.36, 12, 0.48]);
+      if (m.getLayer("contours-minor")) {
+        m.setPaintProperty("contours-minor", "line-color", lineColor);
+        m.setPaintProperty("contours-minor", "line-opacity", light
+          ? ["interpolate", ["linear"], ["zoom"], 11, 0.20, 12.5, 0.32, 14, 0.40]
+          : ["interpolate", ["linear"], ["zoom"], 11, 0.14, 12.5, 0.24, 14, 0.32]);
+      }
       return;
     }
     m.setPaintProperty("contours", "line-opacity", light ? 0.72 : 0.7);
+    if (m.getLayer("contours-minor")) m.setPaintProperty("contours-minor", "line-opacity", light ? 0.56 : 0.52);
     var rs = state.ranges && state.ranges.length ? state.ranges : [[state.min, state.max]];
     var hit = ["any"].concat(rs.map(function (r) { return overlaps(r[0], r[1]); }));
     var line = ["any"].concat(rs.map(function (r) { return ["all", [">=", ["get", "depth_ft"], r[0]], ["<=", ["get", "depth_ft"], r[1]]]; }));
@@ -66,7 +83,9 @@
       m.setPaintProperty("bands", "fill-color", ["case", hit, light ? GLOW_LIGHT : GLOW, baseColor(light ? CALM_LIGHT : BASE)]);
       m.setPaintProperty("bands", "fill-opacity", ["case", hit, light ? 0.48 : 0.45, light ? 0.18 : 0.12]);
     }
-    m.setPaintProperty("contours", "line-color", ["case", line, light ? "#0F7A6F" : "#00a89b", light ? "#356689" : "#3d6f96"]);
+    var hlColor = ["case", line, light ? "#0F7A6F" : "#00a89b", light ? "#356689" : "#3d6f96"];
+    m.setPaintProperty("contours", "line-color", hlColor);
+    if (m.getLayer("contours-minor")) m.setPaintProperty("contours-minor", "line-color", hlColor);
   }
 
   function ensureSource() {
@@ -79,8 +98,19 @@
     // Shaded bands stay hidden unless the opt-in "Depth bands (glow follows your fish)" toggle is ON.
     map.addLayer({ id: "bands", type: "fill", source: SRC, "source-layer": "bands", layout: { visibility: "none" },
       paint: { "fill-color": baseColor(isLight() ? CALM_LIGHT : CALM), "fill-opacity": 0.45, "fill-antialias": false } }, before);
-    map.addLayer({ id: "contours", type: "line", source: SRC, "source-layer": "contours", minzoom: 8, filter: ["<=", ["get", "depth_ft"], 300],
-      paint: { "line-color": "#7FAEC7", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.55, 11, 0.85, 14, 1.3], "line-opacity": 0.34 } }, before);
+    // Progressive disclosure: major NOAA index contours (60/120/300 ft) from z8; intermediate 30 ft contours only from z11+.
+    map.addLayer({ id: "contours-minor", type: "line", source: SRC, "source-layer": "contours", minzoom: 11, filter: MINOR_DEPTHS,
+      paint: { "line-color": "#7FAEC7", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.5, 14, 0.9], "line-opacity": 0.24 } }, before);
+    map.addLayer({ id: "contours", type: "line", source: SRC, "source-layer": "contours", minzoom: 8, filter: MAJOR_DEPTHS,
+      paint: { "line-color": "#7FAEC7", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.7, 11, 1.0, 14, 1.4], "line-opacity": 0.36 } }, before);
+    map.addLayer({ id: "contours-label", type: "symbol", source: SRC, "source-layer": "contours", minzoom: 10.5, filter: MAJOR_DEPTHS,
+      layout: {
+        "symbol-placement": "line", "symbol-spacing": 380,
+        "text-field": ["concat", ["to-string", ["get", "depth_ft"]], " ft"],
+        "text-font": ["Noto Sans Regular"], "text-size": 12, "text-padding": 12,
+        "text-max-angle": 30, "text-allow-overlap": false
+      },
+      paint: { "text-color": "#9CC5DB", "text-halo-color": "rgba(17,34,51,.92)", "text-halo-width": 1.6 } }, before);
     return true;
   }
 
@@ -104,7 +134,9 @@
       if (!ensureSource()) return;
     }
     if (m.getLayer("bands")) m.setLayoutProperty("bands", "visibility", state.visible ? "visible" : "none");
-    if (m.getLayer("contours")) m.setLayoutProperty("contours", "visibility", on ? "visible" : "none");
+    ["contours", "contours-minor", "contours-label"].forEach(function (id) {
+      if (m.getLayer(id)) m.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+    });
     apply();
     if (window.SalishSyncWaterMask) window.SalishSyncWaterMask();
   }

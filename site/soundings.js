@@ -113,7 +113,7 @@
         visibility: visible ? "visible" : "none",
         "text-field": ["get", "ft_label"],
         "text-font": ["Noto Sans Bold"],
-        "text-size": ["interpolate", ["linear"], ["zoom"], 9, 10, 12, 11.5, 15, 13],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 9, 12, 12, 12, 15, 14],
         "text-padding": ["interpolate", ["linear"], ["zoom"], 9, 12, 12, 8, 15, 5],
         "text-allow-overlap": false,
         "text-ignore-placement": false,
