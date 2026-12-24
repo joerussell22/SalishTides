@@ -481,3 +481,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .hero { padding: var(--s4); }
   .grid { grid-template-columns: 1fr; }
 }
+
+.empty.is-error {
+  border-style: solid;
+  border-color: var(--st-signal-warn);
+  background: var(--gold-soft);
+}
+.empty.is-error h3 { color: var(--st-signal-warn); }
+.empty .cta-sec { min-height: 44px; }

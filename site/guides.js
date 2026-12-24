@@ -124,7 +124,7 @@
   }
 
   // ---- page wiring ----
-  var state = { doc: null, port: "", species: "", type: "" };
+  var state = { doc: null, port: "", species: "", type: "", error: false };
 
   function readQuery() {
     if (typeof window === "undefined" || !window.location) return;
@@ -148,9 +148,11 @@
     var shown = filterListings(allVerified, state);
 
     if (countEl) {
-      countEl.textContent = shown.length === 1
-        ? "1 verified listing"
-        : shown.length + " verified listings";
+      countEl.textContent = state.error
+        ? "Directory unavailable"
+        : shown.length === 1
+          ? "1 verified listing"
+          : shown.length + " verified listings";
     }
     if (activeBar) {
       if (state.port) {
@@ -172,6 +174,14 @@
       }
     }
     if (!listEl) return;
+    if (state.error) {
+      listEl.innerHTML = '<div class="empty is-error" role="alert"><h3>Verified guide directory unavailable right now</h3>' +
+        "<p>Check your connection and try again. No unverified or placeholder listings are shown.</p>" +
+        '<div class="hero-actions"><button type="button" class="cta-sec" id="retryGuidesBtn">Retry</button></div></div>';
+      var rtb = document.getElementById("retryGuidesBtn");
+      if (rtb) rtb.addEventListener("click", loadGuides);
+      return;
+    }
     if (!shown.length) {
       var hasFilter = !!(state.port || state.species || state.type);
       var heading = state.port
@@ -211,6 +221,26 @@
     });
   }
 
+  function loadGuides() {
+    if (typeof fetch !== "function") { paint(); return; }
+    fetch("./data/guides.json", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (doc) {
+        state.doc = doc;
+        state.error = false;
+        var subBtn = document.getElementById("submitGuideBtn");
+        if (subBtn && doc && safeHttps(doc.submission_url)) subBtn.href = doc.submission_url;
+        var wdfwA = document.getElementById("wdfwLookupLink");
+        if (wdfwA && doc && safeHttps(doc.wdfw_license_lookup_url)) wdfwA.href = doc.wdfw_license_lookup_url;
+        paint();
+      })
+      .catch(function () {
+        state.doc = null;
+        state.error = true;
+        paint();
+      });
+  }
+
   function init() {
     if (typeof document === "undefined") return;
     readQuery();
@@ -238,21 +268,7 @@
       });
     });
 
-    if (typeof fetch === "function") {
-      fetch("./data/guides.json")
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (doc) {
-          state.doc = doc;
-          var subBtn = document.getElementById("submitGuideBtn");
-          if (subBtn && doc && safeHttps(doc.submission_url)) subBtn.href = doc.submission_url;
-          var wdfwA = document.getElementById("wdfwLookupLink");
-          if (wdfwA && doc && safeHttps(doc.wdfw_license_lookup_url)) wdfwA.href = doc.wdfw_license_lookup_url;
-          paint();
-        })
-        .catch(function () { paint(); });
-    } else {
-      paint();
-    }
+    loadGuides();
   }
 
   if (typeof document !== "undefined") {

@@ -769,3 +769,43 @@ html[data-theme="light"] body .ly-bands{background:rgba(0,168,155,.45);border-co
 html[data-theme="light"] body .ly-snd{color:#10324A}
 html[data-theme="light"] body .ly-chart{border-color:rgba(18,32,43,.5)}
 html[data-theme="light"] body .ly-ma{border-top-color:rgba(30,53,72,.55)}
+
+/* ---- Run 2 Lane 10: unified calm empty / error / offline / loading states (§25) ---- */
+html body .st-state{
+  margin:8px 0;padding:12px 14px;border-radius:var(--r1);
+  background:var(--st-board-elevated);border:1px solid var(--st-chalk-line);
+  color:var(--st-chalk-primary);font-size:14px;line-height:1.45;
+}
+html body .st-state-error,html body .st-state-offline{
+  border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.08);
+}
+html body .st-state-title{margin:0;font-size:14px;font-weight:650;color:var(--st-chalk-primary)}
+html body .st-state-error .st-state-title,html body .st-state-offline .st-state-title{color:var(--st-signal-warn)}
+html body .st-state-detail{margin:4px 0 0;font-size:12px;color:var(--st-chalk-muted)}
+html body .st-state-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+html body .st-state-retry,html body .st-state-link{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;
+  border-radius:var(--r1);border:1px solid var(--st-chalk-guide);background:var(--st-board-pill);
+  color:var(--st-chalk-primary);font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;
+}
+html body .st-state-retry:hover,html body .st-state-retry:focus-visible,
+html body .st-state-link:hover,html body .st-state-link:focus-visible{
+  border-color:var(--st-signal-active);color:var(--st-signal-active);
+}
+html body .st-offline-bar{
+  position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  z-index:950;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);
+  padding:6px 12px 6px 14px;border-radius:var(--r2);
+  background:var(--st-board-elevated);border:1px solid rgba(245,158,11,.55);
+  color:var(--st-signal-warn);font-size:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.45);
+}
+html body .st-offline-bar[hidden]{display:none!important}
+@media (max-width:899px){
+  html body .st-offline-bar{left:max(12px,var(--safe-l,0px));right:calc(72px + var(--safe-r,0px));bottom:calc(196px + env(safe-area-inset-bottom,0px));transform:none;max-width:none;justify-content:space-between}
+}
+html[data-theme="light"] body .st-state{background:rgba(18,32,43,.04);border-color:rgba(18,32,43,.16);color:#12202B}
+html[data-theme="light"] body .st-state-error,html[data-theme="light"] body .st-state-offline{border-color:rgba(180,83,9,.45);background:rgba(245,158,11,.10)}
+html[data-theme="light"] body .st-state-error .st-state-title,html[data-theme="light"] body .st-state-offline .st-state-title,
+html[data-theme="light"] body .st-offline-bar{color:#9A4C00;background:#F7F5F0;border-color:rgba(180,83,9,.5)}
+html[data-theme="light"] body .st-state-detail{color:#415566}
+html[data-theme="light"] body .st-state-retry,html[data-theme="light"] body .st-state-link{background:#E8EEF3;border-color:rgba(18,32,43,.28);color:#12202B}
