@@ -340,9 +340,10 @@
     else if (h.approx_radius_nm) out += "<p>The dashed ring on the map marks an approximate area.</p>";
     var corr = h.__parent ? null : p.corrections;
     if (corr && corr.length) out += "<h4>What we corrected</h4><ul>" + corr.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>";
-    out += "<h4>Sources</h4><ol class=\"hs-src\" style=\"padding-left:18px\">" + srcs.map(function (x) {
+    out += "<h4>Sources (" + srcs.length + ")</h4><ol class=\"hs-src\" style=\"padding-left:18px\">" + srcs.map(function (x) {
       var u = safeURL(x.url);
-      return '<li value="' + esc(x.n) + '">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(x.title) + "</a>" : esc(x.title)) + " · " + esc(x.kind) + (x.as_of ? ", read " + esc(x.as_of) : "") + "</li>";
+      var tag = window.SalishRecon && window.SalishRecon.sourceTag ? window.SalishRecon.sourceTag(x) : (x.kind === "forum" ? "Forum" : x.kind);
+      return '<li value="' + esc(x.n) + '">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(x.title) + "</a>" : esc(x.title)) + " · " + esc(tag) + (x.as_of ? ", read " + esc(x.as_of) : "") + "</li>";
     }).join("") + "</ol>";
     out += '<p class="hs-fine">Planning only, not navigation. Check WDFW rules for this Marine Area before you fish; seasons and limits change.</p>';
     return out;

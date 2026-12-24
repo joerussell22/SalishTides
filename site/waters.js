@@ -138,24 +138,9 @@
     }).join("") + "</div>";
   }
   function sourceTag(s) {
+    if (window.SalishRecon && window.SalishRecon.sourceTag) return window.SalishRecon.sourceTag(s);
     var k = String((s && s.kind) || "").toLowerCase();
-    var m = /^https?:\/\/([^/]+)/i.exec(String((s && s.url) || ""));
-    var host = m ? m[1].toLowerCase().replace(/^www\./, "") : "";
-    if (k === "agency") {
-      if (host.indexOf("wdfw.wa.gov") >= 0 || host.indexOf("wdfw.medium.com") >= 0) return "WDFW";
-      if (host.indexOf("noaa.gov") >= 0) return "NOAA";
-      if (host.indexOf("dfw.state.or.us") >= 0 || host.indexOf("myodfw.com") >= 0) return "ODFW";
-      if (host.indexOf("fws.gov") >= 0) return "USFWS";
-      if (host.indexOf("nps.gov") >= 0) return "NPS";
-      if (host.indexOf("usgs.gov") >= 0) return "USGS";
-      if (/tribe|-nsn\.gov|quinaultindiannation\.com|elwha\.org/.test(host)) return "Tribal";
-      if (/washington\.edu|wsu\.edu/.test(host)) return "University";
-      return "Agency";
-    }
-    if (k === "guide") return "Guide";
-    if (k === "magazine") return "Article";
-    if (k === "forum") return "Forum";
-    return k || "Source";
+    return k === "forum" ? "Forum" : k === "guide" ? "Guide" : "Article";
   }
   function runsDetail(w, ids) {
     var order = SPECIES.map(function (x) { return x.id; });

@@ -76,7 +76,7 @@
   "rules_links": [
     {"label": "WDFW sport fishing rules", "url": "https://wdfw.wa.gov/fishing/regulations"},
     {"label": "WDFW emergency rules (in-season changes)", "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules"},
-    {"label": "WDFW salmon fishing", "url": "https://wdfw.wa.gov/fishing/salmon"},
+    {"label": "WDFW salmon fishing", "url": "https://wdfw.wa.gov/fishing/basics/salmon"},
     {"label": "WDFW Pacific salmon ID card (PDF)", "url": "https://wdfw.wa.gov/sites/default/files/2024-08/pacific-salmon-id-card-2024-4.pdf"}
   ],
   "sources": [
