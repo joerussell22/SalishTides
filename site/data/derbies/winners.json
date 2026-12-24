@@ -186,7 +186,8 @@
     "prize": "$2,500",
     "source_url": "https://www.kingstoncohoderby.com/news",
     "date_checked": "2026-12-24",
-    "note": "2026 section of the news page (homepage table is headed \"2026 Winners\"); prize from the homepage prize list"
+    "note": "2026 section of the news page (homepage table is headed \"2026 Winners\"); prize from the homepage prize list",
+    "prize_source_url": "https://www.kingstoncohoderby.com/"
   },
   {
     "derby_id": "kingston-coho-derby",
@@ -199,7 +200,8 @@
     "prize": "$1,500",
     "source_url": "https://www.kingstoncohoderby.com/news",
     "date_checked": "2026-12-24",
-    "note": "2026 section of the news page (homepage table is headed \"2026 Winners\"); prize from the homepage prize list"
+    "note": "2026 section of the news page (homepage table is headed \"2026 Winners\"); prize from the homepage prize list",
+    "prize_source_url": "https://www.kingstoncohoderby.com/"
   },
   {
     "derby_id": "kingston-coho-derby",
@@ -212,7 +214,8 @@
     "prize": "$750",
     "source_url": "https://www.kingstoncohoderby.com/news",
     "date_checked": "2026-12-24",
-    "note": "2026 section of the news page (homepage table is headed \"2026 Winners\"); prize from the homepage prize list"
+    "note": "2026 section of the news page (homepage table is headed \"2026 Winners\"); prize from the homepage prize list",
+    "prize_source_url": "https://www.kingstoncohoderby.com/"
   },
   {
     "derby_id": "kingston-coho-derby",
@@ -225,7 +228,8 @@
     "prize": "$500",
     "source_url": "https://www.kingstoncohoderby.com/news",
     "date_checked": "2026-12-24",
-    "note": "2026 section of the news page (homepage table is headed \"2026 Winners\"); prize from the homepage prize list"
+    "note": "2026 section of the news page (homepage table is headed \"2026 Winners\"); prize from the homepage prize list",
+    "prize_source_url": "https://www.kingstoncohoderby.com/"
   },
   {
     "derby_id": "kingston-coho-derby",
@@ -381,7 +385,9 @@
     "prize": "$500 cash + $500 Country Store gift certificate",
     "source_url": "https://www.gazette-tribune.com/?p=88442",
     "date_checked": "2026-12-24",
-    "note": "Gazette-Tribune news report (undated page; refers to 2025 as last year, so 2026 derby). Ranked by length; species not stated; 22 1/2 in"
+    "note": "Gazette-Tribune news report (undated page; refers to 2025 as last year, so 2026 derby). Ranked by length; species not stated; 22 1/2 in",
+    "length_in": "22½",
+    "ranked_by": "length"
   },
   {
     "derby_id": "molson-ice-fishing-derby",
@@ -394,7 +400,9 @@
     "prize": "$300 cash",
     "source_url": "https://www.gazette-tribune.com/?p=88442",
     "date_checked": "2026-12-24",
-    "note": "Gazette-Tribune news report (undated page; refers to 2025 as last year, so 2026 derby). Ranked by length; species not stated; 22 1/4 in"
+    "note": "Gazette-Tribune news report (undated page; refers to 2025 as last year, so 2026 derby). Ranked by length; species not stated; 22 1/4 in",
+    "length_in": "22¼",
+    "ranked_by": "length"
   },
   {
     "derby_id": "molson-ice-fishing-derby",
@@ -407,7 +415,9 @@
     "prize": "$200 cash",
     "source_url": "https://www.gazette-tribune.com/?p=88442",
     "date_checked": "2026-12-24",
-    "note": "Gazette-Tribune news report (undated page; refers to 2025 as last year, so 2026 derby). Ranked by length; species not stated; 20 3/4 in"
+    "note": "Gazette-Tribune news report (undated page; refers to 2025 as last year, so 2026 derby). Ranked by length; species not stated; 20 3/4 in",
+    "length_in": "20¾",
+    "ranked_by": "length"
   },
   {
     "derby_id": "molson-ice-fishing-derby",
@@ -420,7 +430,9 @@
     "prize": "$300 North 40 gift certificate + tackle box and tackle",
     "source_url": "https://www.gazette-tribune.com/?p=88442",
     "date_checked": "2026-12-24",
-    "note": "youth winner: name not shown"
+    "note": "youth winner: name not shown",
+    "length_in": "16½",
+    "ranked_by": "length"
   },
   {
     "derby_id": "molson-ice-fishing-derby",
@@ -433,7 +445,9 @@
     "prize": "$200 North 40 gift certificate",
     "source_url": "https://www.gazette-tribune.com/?p=88442",
     "date_checked": "2026-12-24",
-    "note": "youth winner: name not shown"
+    "note": "youth winner: name not shown",
+    "length_in": "16¼",
+    "ranked_by": "length"
   },
   {
     "derby_id": "molson-ice-fishing-derby",
@@ -446,7 +460,9 @@
     "prize": "$100 North 40 gift certificate",
     "source_url": "https://www.gazette-tribune.com/?p=88442",
     "date_checked": "2026-12-24",
-    "note": "youth winner: name not shown; published as 15 ounces"
+    "note": "youth winner: name not shown; published as 15 ounces",
+    "length_in": "14¾",
+    "ranked_by": "length"
   },
   {
     "derby_id": "molson-ice-fishing-derby",
@@ -459,7 +475,9 @@
     "prize": "$500 check + $500 gift certificate + Work Sharp sharpener",
     "source_url": "https://gazette-tribune.com/?p=87950",
     "date_checked": "2026-12-24",
-    "note": "Gazette-Tribune news report (undated; \"21st year\" of the derby; the 2027 derby is the 23rd, so 2025). Ranked by length; species not stated; 23 in"
+    "note": "Gazette-Tribune news report (undated; \"21st year\" of the derby; the 2027 derby is the 23rd, so 2025). Ranked by length; species not stated; 23 in",
+    "length_in": "23",
+    "ranked_by": "length"
   },
   {
     "derby_id": "molson-ice-fishing-derby",
@@ -472,7 +490,9 @@
     "prize": "$300 + mystery weight prize + Work Sharp sharpener",
     "source_url": "https://gazette-tribune.com/?p=87950",
     "date_checked": "2026-12-24",
-    "note": "Gazette-Tribune news report (undated; \"21st year\" of the derby; the 2027 derby is the 23rd, so 2025). Ranked by length; species not stated; 22.24 in"
+    "note": "Gazette-Tribune news report (undated; \"21st year\" of the derby; the 2027 derby is the 23rd, so 2025). Ranked by length; species not stated; 22.24 in",
+    "length_in": "22.24",
+    "ranked_by": "length"
   },
   {
     "derby_id": "molson-ice-fishing-derby",
@@ -485,7 +505,9 @@
     "prize": "$200",
     "source_url": "https://gazette-tribune.com/?p=87950",
     "date_checked": "2026-12-24",
-    "note": "Gazette-Tribune news report (undated; \"21st year\" of the derby; the 2027 derby is the 23rd, so 2025). Ranked by length; species not stated; 22 in; published as 4 lb 11 oz"
+    "note": "Gazette-Tribune news report (undated; \"21st year\" of the derby; the 2027 derby is the 23rd, so 2025). Ranked by length; species not stated; 22 in; published as 4 lb 11 oz",
+    "length_in": "22",
+    "ranked_by": "length"
   },
   {
     "derby_id": "molson-ice-fishing-derby",
@@ -498,7 +520,9 @@
     "prize": "$300 + Work Sharp sharpener",
     "source_url": "https://gazette-tribune.com/?p=87950",
     "date_checked": "2026-12-24",
-    "note": "youth winner: name not shown"
+    "note": "youth winner: name not shown",
+    "length_in": "18.35",
+    "ranked_by": "length"
   },
   {
     "derby_id": "molson-ice-fishing-derby",
@@ -511,7 +535,9 @@
     "prize": "$200",
     "source_url": "https://gazette-tribune.com/?p=87950",
     "date_checked": "2026-12-24",
-    "note": "youth winner: name not shown"
+    "note": "youth winner: name not shown",
+    "length_in": "18",
+    "ranked_by": "length"
   },
   {
     "derby_id": "molson-ice-fishing-derby",
@@ -524,7 +550,9 @@
     "prize": "$100",
     "source_url": "https://gazette-tribune.com/?p=87950",
     "date_checked": "2026-12-24",
-    "note": "youth winner: name not shown"
+    "note": "youth winner: name not shown",
+    "length_in": "17.5",
+    "ranked_by": "length"
   },
   {
     "derby_id": "port-angeles-halibut-derby",

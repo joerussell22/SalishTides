@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="./directory.css">
 <style>
 .nav a,.filters input,.filters select,.seg button,.pill-btn,summary.bar-sum,.card-links a,.win-fold summary{min-height:44px}
+.card-foot a,.wdfw-list a,.win-list a,.win-note a,.corr-link,.tbl a{display:inline-flex;align-items:center;min-height:44px}
 .nums{font-variant-numeric:tabular-nums}
 .month-grp{margin-top:var(--s5);padding-top:var(--s4);border-top:1px solid var(--line)}
 .month-grp:first-child{margin-top:0;padding-top:0;border-top:0}
@@ -52,7 +53,7 @@ summary.bar-sum::-webkit-details-marker,.win-fold summary::-webkit-details-marke
   <section class="hero">
     <p class="eyebrow">Washington fishing derbies · 2026–2027</p>
     <h1>Fishing derbies, winners &amp; records</h1>
-    <p>Every derby, winner, and record below is hand-checked from official derby, city, or WDFW pages. Missing details say <strong>not published</strong> — nothing is guessed.</p>
+    <p>Every derby, winner, and record below is hand-checked from official derby, city, or WDFW pages, except the WDFW contest list below. Missing details say <strong>not published</strong> — nothing is guessed.</p>
     <div class="starter-row"><button type="button" class="pill-btn" id="starterBtn" aria-pressed="false">First Day Out starter picks (3)</button><span class="meta">WDFW Trout Derby · Edmonds Coho · Everett Coho</span></div>
   </section>
   <section class="sec" aria-label="Northwest Salmon Derby Series status">
@@ -60,6 +61,7 @@ summary.bar-sum::-webkit-details-marker,.win-fold summary::-webkit-details-marke
   </section>
   <section class="sec" aria-labelledby="calHeading">
     <div class="sec-head"><h2 id="calHeading">Month-by-month derby calendar</h2><p class="sec-sub nums" id="derbyCount">Loading derbies…</p></div>
+    <p class="meta" style="margin:0 0 var(--s2)">Winners as published by each derby. <a class="corr-link" href="https://github.com/joerussell22/SalishTides/issues/new?title=Derby%20winner%20correction" target="_blank" rel="noopener noreferrer">Contact us ↗</a> (public GitHub issue) to correct or remove a listing.</p>
     <div class="filters" role="search" aria-label="Filter derbies">
       <label>Species<select id="speciesFilter"><option value="">All species</option><option value="chinook">Chinook / King</option><option value="coho">Coho</option><option value="salmon">Salmon (all)</option><option value="trout">Trout</option><option value="kokanee">Kokanee</option><option value="halibut">Halibut</option><option value="bass">Bass</option><option value="tuna">Albacore tuna</option><option value="walleye">Walleye</option></select></label>
       <label>Month<select id="monthFilter"><option value="">All months</option></select></label>

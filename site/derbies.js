@@ -4,6 +4,7 @@
   var M_RE = [/\bjan/i, /\bfeb/i, /\bmar/i, /\bapr/i, /\bmay\b/i, /\bjun/i, /\bjul/i, /\baug/i, /\bsep/i, /\boct/i, /\bnov/i, /\bdec/i];
   var STARTERS = { "wdfw-trout-derby": 1, "edmonds-coho-derby": 1, "everett-coho-derby": 1 };
   var WDFW_URL = "https://wdfw.wa.gov/fishing/contests/calendar";
+  var CORR_URL = "https://github.com/joerussell22/SalishTides/issues/new?title=Derby%20winner%20correction";
   var state = { species: "", month: "", water: "", family: false, starter: false }, derbies = [], winnersByDerby = {};
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
@@ -31,16 +32,20 @@
   function winnersHtml(id) {
     var rows = winnersByDerby[id];
     if (!rows || !rows.length) return "";
-    return '<details class="win-fold"><summary>Past winners (' + rows.length + ') ▾</summary><ul class="win-list">' +
+    var byLen = rows.some(function (w) { return w.ranked_by === "length"; });
+    return '<details class="win-fold"><summary>Past winners (' + rows.length + ') ▾</summary>' +
+      (byLen ? '<p class="meta" style="margin:0 0 6px"><strong>Placed by length</strong></p>' : "") + '<ul class="win-list">' +
       rows.map(function (w) {
         var who = w.division === "youth" ? "Youth winner" : pub(w.name);
         var wt = w.weight_lb != null ? w.weight_lb + " lb" : "not published";
-        var src = safeUrl(w.source_url);
+        var meas = w.length_in ? w.length_in + " in · " + wt : wt;
+        var src = safeUrl(w.source_url), pSrc = safeUrl(w.prize_source_url);
         return '<li class="nums"><strong>' + esc(w.year) + " · " + esc(w.place) + ": " + esc(who) + "</strong> — " +
-          esc(pub(w.species)) + " · " + esc(wt) + " · Prize: " + esc(pub(w.prize)) +
-          (src ? ' · <a href="' + esc(src) + '" target="_blank" rel="noopener noreferrer">Source ↗</a>' : "") + "</li>";
+          esc(pub(w.species)) + " · " + esc(meas) + " · Prize: " + esc(pub(w.prize)) +
+          (src ? ' · <a href="' + esc(src) + '" target="_blank" rel="noopener noreferrer">Source ↗</a>' : "") +
+          (pSrc ? ' · <a href="' + esc(pSrc) + '" target="_blank" rel="noopener noreferrer">Prizes ↗</a>' : "") + "</li>";
       }).join("") +
-      '</ul><p class="meta" style="margin-top:6px">Winners as published by each derby. To correct or remove a listing, contact us.</p></details>';
+      '</ul><p class="meta win-note" style="margin-top:6px">Winners as published by each derby. To correct or remove a listing, <a href="' + CORR_URL + '" target="_blank" rel="noopener noreferrer">contact us ↗</a> (public GitHub issue).</p></details>';
   }
   function cardHtml(d) {
     var loc = pub(d.location_town) + " · " + pub(d.water_body) + (d.wdfw_marine_area ? " (MA " + d.wdfw_marine_area + ")" : "");
@@ -133,12 +138,16 @@
         '</td><td class="nums">' + esc(q.percent_used) + " (" + esc(q.status) + ')</td><td class="nums">' + esc(fmtDate(q.estimate_date)) +
         '</td><td><a href="' + esc(safeUrl(q.source_url)) + '" target="_blank" rel="noopener noreferrer">WDFW ↗</a></td></tr>';
     }).join("");
-  }).catch(function () {});
+  }).catch(function () {
+    ["recordsBody", "creelBody", "quotaBody"].forEach(function (id) { $(id).innerHTML = '<tr><td colspan="7" class="meta">Could not load records. Check your connection and reload.</td></tr>'; });
+  });
   load("./data/derbies/wdfw_contests.json").then(function (rows) {
     $("wdfwSummary").textContent = "WDFW permitted contests (" + rows.length + ") ▾";
     $("wdfwList").innerHTML = rows.map(function (c) {
       return '<li><strong class="nums">' + esc(pub(c.dates)) + " · " + esc(c.name) + "</strong><span>" + esc(pub(c.water_body)) + " (" + esc(pub(c.location_town)) + ") · " + esc(pub(c.target_species)) +
         '</span><a href="' + esc(safeUrl((c.sources || [])[0]) || WDFW_URL) + '" target="_blank" rel="noopener noreferrer">Verify on WDFW ↗</a></li>';
     }).join("");
-  }).catch(function () {});
+  }).catch(function () {
+    ["recordsBody", "creelBody", "quotaBody"].forEach(function (id) { $(id).innerHTML = '<tr><td colspan="7" class="meta">Could not load records. Check your connection and reload.</td></tr>'; });
+  });
 })();
