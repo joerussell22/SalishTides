@@ -43,7 +43,7 @@
     var href = esc(url);
     if (kind === "menu") {
       slotEl.innerHTML =
-        '<a class="panel-link support-link" href="' + href + '" target="_blank" rel="noopener">' + esc(LABEL) + "</a>" +
+        '<a class="panel-link support-link" href="' + href + '" target="_blank" rel="noopener">' + esc(LABEL) + " ↗</a>" +
         '<p class="support-note">' + esc(NOTE) + "</p>";
     } else if (kind === "sponsors") {
       slotEl.innerHTML =
@@ -54,7 +54,7 @@
         '<a class="cta" href="' + href + '" target="_blank" rel="noopener">' + esc(LABEL) + " ↗</a></div>";
     } else {
       slotEl.innerHTML =
-        '<a class="support-link" href="' + href + '" target="_blank" rel="noopener">' + esc(LABEL) + "</a>" +
+        '<a class="support-link" href="' + href + '" target="_blank" rel="noopener">' + esc(LABEL) + " ↗</a>" +
         '<span class="support-note"> · ' + esc(NOTE) + "</span>";
     }
     slotEl.hidden = false;

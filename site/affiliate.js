@@ -22,7 +22,7 @@
     if (!items.length) return "";
     return '<section class="money"><h4>Gear &amp; trips</h4>' + items.map(function (x) {
       return '<a class="money-l" href="' + esc(x.h) + '" target="_blank" rel="sponsored noopener">' + esc(x.label) + " ↗</a>";
-    }).join("") + '<p class="money-d">' + esc((cfg && cfg.disclosure) || "We may earn a commission.") + "</p></section>";
+    }).join("") + '<p class="money-d">Paid link · ' + esc((cfg && cfg.disclosure) || "We may earn a commission.") + "</p></section>";
   }
   // Rig/knot detail: shop this rig's parts.
   function rigGear(it) {
@@ -34,7 +34,7 @@
   function onCard(e) {
     var el = e.detail && e.detail.el, p = prog("fishingbooker");
     if (!el || !p || el.querySelector(".money")) return;
-    var html = block([{ h: href("fishingbooker", p.target), label: "No boat? Book a Washington fishing charter" }]);
+    var html = block([{ h: href("fishingbooker", p.target), label: "Book a Washington fishing charter" }]);
     var body = el.querySelector(".body") || el;
     if (html) body.insertAdjacentHTML("beforeend", html);
   }

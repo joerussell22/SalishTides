@@ -140,3 +140,24 @@ Reference set (Joe's Drive art folder): `07_Colored_Pencil_Flasher_Hoochie_Rig_R
 - Every drawing — rigs, knots, tide/current curves, depth cross-sections, lake contour plates, charts, onboarding, emblem — uses the same look: matte blackboard slate, chalk-white 1.5 px linework and dimension leaders, small caps labels, and soft colored-pencil fills for the objects themselves.
 - Object colors are fixed so drawings match: flasher = holographic silver; hoochie/squid = coral pink #FB7185; hooks, swivels, beads = gold #FBBF24; water/current/slack = cyan #22D3EE; fish = pencil grey-green; caution/closed = amber #F59E0B / red #EF4444.
 - This replaces "one accent per drawing" (§25.1/§25.7) for drawings only; UI chrome keeps one accent. Labels, 12 px floor, print invert and real-data rules unchanged: concept art numbers never ship unless sourced.
+
+### 25.11 Canonical glossary & copy consistency (Perfection Run #12)
+One concept = one name across every tab, panel, card, drawer, and directory page. Never swap synonyms between screens.
+
+| Concept | Canonical term | Avoid / replace | Usage notes |
+|---|---|---|---|
+| **Fishing location (general)** | **Place** (or specific type: **Hole**, **Bank**, **Launch**, **Pier**, **Beach**, **River**, **Lake**); **Hotspots & named holes** (Layers group) | *spot* (as a catch-all), *hot spot* (two words) | Name the specific kind when known (`Boat launch`, `Fishing hole`, `Public beach`, `River`, `Lake`). Use **Hole** on individual cards; `Hotspots & named holes` stays the established Layers group label. |
+| **WDFW saltwater management area** | **Marine Area 10** (prose/headers); **MA 10** (compact badges/chips/links with space) | *MA10* (no space), *Area 10* (without Marine), *Catch Area 10* | Always include the space in `MA 10` (`WDFW MA 10 rules ↗`). |
+| **Water type** | **Saltwater** · **River** · **Lake** (or **Freshwater** when grouped) | *fresh-water*, *Salt* (as a standalone tab label) | Prefer one word (`Saltwater`, `Freshwater`) in new copy; hyphenated `Salt-water` is accepted in existing run-calendar copy (e.g. `Salt-water salmon runs by month`). |
+| **Tide & current stations** | **Tide station** · **Current station** | *station* alone when ambiguous, *tide gauge* | Distinguish NOAA CO-OPS tide stations from NOAA current stations and USGS river gauges (**USGS gauge**). |
+| **Slack current** | **Slack** (or **Slack window** for ±1 h around 0.0 kt) | *dead tide*, *flat water*, *turn* | Pair with exact clock times (`1:42–3:42 PM`) and velocity in `kt`. |
+| **Depth & datum** | **ft MLLW** (bottom/chart depth) · **ft** (suspended below surface) | *feet*, *fathoms*, *m*, unlabelled datum | Always state `MLLW` on seafloor/chart depths and ramp limits. |
+| **Distance & speed** | **nm** (saltwater distance) · **kt** (wind/current/troll speed) · **cfs** (river flow) · **°F** (temp, °C optional) | *km* on saltwater cards, *mph* for marine wind, *knots* spelled out in data rows | Keep marine units nautical (`nm`, `kt`) and river gauges USGS standard (`cfs`, `ft stage`, `°F`). |
+| **Time & duration** | **2:42 PM** (12-hour clock, no leading zero, `PT` when cross-day) · **24h** / **7 days** | *14:42*, *2:42pm*, *in 24 h* | One time format everywhere (§25.1). |
+| **Safety disclaimer** | `Planning only — not for navigation.` | *Planning only, not navigation.*, *Display only, not for navigation.* | Em-dash form, once per sheet/page, paired with `Check WDFW rules ↗`. |
+| **External official links** | `Label ↗` | Bare links without `↗`, or `↗` on in-app sheets | Reserve `↗` strictly for links that leave SalishTides (§25.9). In-app actions use `▾` (expand) or `▸` (open sheet). |
+| **Sources drawer** | `Sources (N)` collapsed `<details>` | Uncollapsed source lists, inline URLs/outlet names in body | One collapsed `Sources (N)` per sheet/card; every external link ends with `↗`. |
+| **Empty & unverified states** | Plain statement of fact (`No verified guides listed yet.`, `No verified guide yet.`) | *Coming soon*, *Coming next*, *Placeholder*, *N/A*, *Not listed*, homework (*Tap an arrow…*) | Never tease unfinished features or invent placeholders (§25.3). |
+| **Commercial & support links** | **Sponsored** (paid placements) · **Paid link** (affiliate) · **Support SalishTides** (optional tip) | *Donate*, *Partner* without *Sponsored*, undisclosed links | Always include FTC disclosure; never on the map canvas. |
+
+Copy tone rules: calm, plain, answer-first; active voice; Tier 1 above-the-fold ≤ 45 words; never repeat the same fact in two adjacent slots (keep the clearest one and link or omit the duplicate).

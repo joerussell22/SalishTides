@@ -86,20 +86,20 @@
     var rd = g.readings || {}, f = rd.flow_cfs, s = rd.stage_ft, t = rd.water_temp_c;
     var latest = [f, s, t].filter(function (x) { return x && x.value != null && x.observed_utc; }).sort(function (a, b) { return Date.parse(b.observed_utc) - Date.parse(a.observed_utc); })[0];
     if (g.status !== "ok" || !latest) {
-      return '<div class="cx cx-river">' + head + '<p class="cx-f">This USGS gauge isn\'t reporting right now. <a href="' + esc(page) + '" target="_blank" rel="noopener">USGS gauge page</a></p></div>';
+      return '<div class="cx cx-river">' + head + '<p class="cx-f">This USGS gauge isn\'t reporting right now. <a href="' + esc(page) + '" target="_blank" rel="noopener">USGS gauge ↗</a></p></div>';
     }
     var old = ageH(latest.observed_utc) > STALE_H, v = [];
     if (f && f.value != null) v.push('<span class="cx-m"><b>' + num(Math.round(f.value)) + "</b> <small>cfs</small></span>");
     var tr = g.trend_24h;
     if (f && f.value != null && tr && ARROW[tr.direction]) {
       var pct = tr.change_pct != null ? Math.abs(Math.round(tr.change_pct)) + "% " : "";
-      v.push('<span class="cx-tr ' + tr.direction + '">' + ARROW[tr.direction] + esc(tr.direction) + (tr.direction === "steady" ? "" : " " + esc(pct)) + " <small>in 24 h</small></span>");
+      v.push('<span class="cx-tr ' + tr.direction + '">' + ARROW[tr.direction] + esc(tr.direction) + (tr.direction === "steady" ? "" : " " + esc(pct)) + " <small>in 24h</small></span>");
     }
     if (s && s.value != null) v.push('<span class="cx-m"><b>' + esc(s.value.toFixed(1)) + "</b> <small>ft stage</small></span>");
     if (t && t.value != null) v.push('<span class="cx-m"><b>' + esc(t.value_f != null ? Math.round(t.value_f) : Math.round(t.value * 9 / 5 + 32)) + "°F</b> <small>water</small></span>");
     return '<div class="cx cx-river">' + head + '<div class="cx-v">' + v.join("") + "</div>" +
       '<p class="cx-f"><span class="' + (old ? "cx-old" : "") + '">' + (old ? "Last reading " : "USGS reading ") + esc(when(latest.observed_utc)) + "</span> · provisional · " +
-      '<a href="' + esc(page) + '" target="_blank" rel="noopener">USGS gauge</a></p></div>';
+      '<a href="' + esc(page) + '" target="_blank" rel="noopener">USGS gauge ↗</a></p></div>';
   }
 
   // ---- Fish at the hatchery (WDFW trap estimates) ----
@@ -121,7 +121,7 @@
       '<p class="cx-sub">' + (one ? esc(one) + " · " : "") + "adults counted at the trap</p>" + '<ul class="cx-list">' + gs.slice(0, 5).map(function (g) {
       return "<li><b>" + esc(num(g.adult_7d || 0)) + "</b><span>" + esc(fishWord(g)) + (g.origin && g.origin !== "unknown" ? " · " + esc(g.origin) : "") + (g.jack_7d ? " <small>+" + esc(num(g.jack_7d)) + " jack" + (g.jack_7d === 1 ? "" : "s") + "</small>" : "") + "</span>" + (one ? "" : "<small>" + esc(title(g.facility)) + "</small>") + "</li>";
     }).join("") + "</ul>" +
-      '<p class="cx-f">' + (more ? "+" + more + " more · " : "") + "WDFW trap counts, not river totals. Preliminary; latest " + esc(shortDay(h.latest_date)) + '. <a href="' + esc(src) + '" target="_blank" rel="noopener">WDFW dataset</a></p></div>';
+      '<p class="cx-f">' + (more ? "+" + more + " more · " : "") + "WDFW trap counts, not river totals. Preliminary; latest " + esc(shortDay(h.latest_date)) + '. <a href="' + esc(src) + '" target="_blank" rel="noopener">WDFW dataset ↗</a></p></div>';
   }
 
   function ballardHTML(id) {
@@ -144,7 +144,7 @@
         return "<li><b>" + esc(num(val)) + "</b><span>" + esc(title(r.sp)) +
           (r.s.running_total != null ? " <small>season " + esc(num(r.s.running_total)) + "</small>" : "") +
           "</span><small>" + esc(whenTxt) + "</small></li>";
-      }).join("") + '</ul><p class="cx-f">WDFW &amp; Muckleshoot Indian Tribe Ballard Locks counts, preliminary. <a href="' + esc(src) + '" target="_blank" rel="noopener">WDFW counts</a></p></div>';
+      }).join("") + '</ul><p class="cx-f">WDFW &amp; Muckleshoot Indian Tribe Ballard Locks counts, preliminary. <a href="' + esc(src) + '" target="_blank" rel="noopener">WDFW counts ↗</a></p></div>';
   }
 
   var DART_LABELS = { Chin: "Chinook", JChin: "Jack Chinook", Stlhd: "Steelhead", Sock: "Sockeye", Coho: "Coho", JCoho: "Jack coho", Chum: "Chum", Pink: "Pink" };
@@ -165,7 +165,7 @@
         return "<li><b>" + esc(num(l7[k])) + "</b><span>" + esc(DART_LABELS[k]) +
           (p.year_to_date && p.year_to_date[k] != null ? " <small>YTD " + esc(num(p.year_to_date[k])) + "</small>" : "") +
           "</span><small>" + esc(shortDay(p.latest_date)) + "</small></li>";
-      }).join("") + '</ul><p class="cx-f">Columbia River DART / USACE adult ladder counts, preliminary. <a href="' + esc(src) + '" target="_blank" rel="noopener">DART</a></p></div>';
+      }).join("") + '</ul><p class="cx-f">Columbia River DART / USACE adult ladder counts, preliminary. <a href="' + esc(src) + '" target="_blank" rel="noopener">DART ↗</a></p></div>';
   }
 
   function waterInner(id) { return riverHTML(id) + hatcheryHTML(id) + ballardHTML(id) + dartHTML(id); }
@@ -225,9 +225,11 @@
       var s = n.st, f = s.water_temp_f != null ? Math.round(s.water_temp_f) : Math.round(s.water_temp_c * 9 / 5 + 32), old = ageH(s.observed_utc) > STALE_H;
       var p = document.createElement("p");
       p.className = "cx-sea";
-      p.innerHTML = THERMO + "<span>Water <b>" + esc(f) + "°F</b> (" + esc(s.water_temp_c.toFixed(1)) + "°C) at " + esc(String(s.name).replace(/\s*\(.*\)$/, "")) + ", " + esc(Math.max(1, Math.round(n.km))) + " km away" +
+      var nm = Math.max(0.5, n.km / 1.852);
+      var distTxt = nm >= 10 ? Math.round(nm) + " nm" : nm.toFixed(1) + " nm";
+      p.innerHTML = THERMO + "<span>Water <b>" + esc(f) + "°F</b> (" + esc(s.water_temp_c.toFixed(1)) + "°C) at " + esc(String(s.name).replace(/\s*\(.*\)$/, "")) + ", " + esc(distTxt) + " away" +
         '<small><span class="' + (old ? "cx-old" : "") + '">' + (old ? "Last reading " : "") + esc(when(s.observed_utc)) + "</span> · " + (s.source === "coops" ? "NOAA tide station" : "NOAA NDBC buoy") +
-        (safeURL(s.page_url) ? ' · <a href="' + esc(safeURL(s.page_url)) + '" target="_blank" rel="noopener">source</a>' : "") + "</small></span>";
+        (safeURL(s.page_url) ? ' · <a href="' + esc(safeURL(s.page_url)) + '" target="_blank" rel="noopener">Source ↗</a>' : "") + "</small></span>";
       var anchor = body.querySelector(":scope > .bd-near") || body.querySelector(":scope > .src");
       if (anchor) body.insertBefore(p, anchor); else body.appendChild(p);
     });
