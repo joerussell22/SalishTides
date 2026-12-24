@@ -1,0 +1,333 @@
+{
+ "id": "potholes-reservoir",
+ "name": "Potholes Reservoir",
+ "type": "lake",
+ "region": "Columbia Basin / Grant County",
+ "county": "Grant",
+ "enters": null,
+ "lat": 46.99641,
+ "lon": -119.29831,
+ "coords_url": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/FishWA_2014_AllLakes_PROD/MapServer/2/query?where=OBJECTID%3D25729&outFields=*&f=html",
+ "species": [
+  "walleye",
+  "catfish",
+  "rainbow-trout",
+  "bass",
+  "perch"
+ ],
+ "runs": [
+  {
+   "id": "potholes-reservoir-walleye",
+   "species": "walleye",
+   "name": "Walleye",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 3
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW conducts annual Fall Walleye Index Netting (FWIN) surveys on Potholes Reservoir and notes walleye peak before and after the April spawn, with excellent summer fishing and a fall uptick.",
+   "sources": [
+    {
+     "title": "WDFW: Potholes Reservoir (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/potholes-reservoir",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:potholes-reservoir"
+   ]
+  },
+  {
+   "id": "potholes-reservoir-catfish",
+   "species": "catfish",
+   "name": "Channel catfish",
+   "months": [
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW 6fex-3r7d records 5,950 channel catfish stocked into Potholes Reservoir by Columbia Basin Hatchery (2024–2026, latest June 2026). Check WDFW statewide channel catfish regulations.",
+   "sources": [
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Channel catfish (species profile)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/ictalurus-punctatus",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Potholes Reservoir (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/potholes-reservoir",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:potholes-reservoir"
+   ]
+  },
+  {
+   "id": "potholes-reservoir-rainbow-trout",
+   "species": "rainbow-trout",
+   "name": "Rainbow trout (net-pen & hatchery)",
+   "months": [
+    {
+     "m": 3,
+     "s": 2
+    },
+    {
+     "m": 4,
+     "s": 3
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 1
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW and MarDon Resort operate a cooperative net-pen program releasing sub-catchable rainbows, and WDFW 6fex-3r7d records 270,127 rainbow trout stocked by Columbia Basin Hatchery (2024–2026, latest Oct. 2026).",
+   "sources": [
+    {
+     "title": "WDFW: Potholes Reservoir (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/potholes-reservoir",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:potholes-reservoir"
+   ]
+  },
+  {
+   "id": "potholes-reservoir-bass",
+   "species": "bass",
+   "name": "Smallmouth & largemouth bass",
+   "months": [
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW's Potholes Reservoir page lists smallmouth and largemouth bass as primary target species; smallmouth become active near 55–60°F in May and spawn late May–June.",
+   "sources": [
+    {
+     "title": "WDFW: Potholes Reservoir (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/potholes-reservoir",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Smallmouth bass (species profile)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Largemouth bass (species profile)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:potholes-reservoir"
+   ]
+  },
+  {
+   "id": "potholes-reservoir-perch",
+   "species": "perch",
+   "name": "Yellow perch",
+   "months": [
+    {
+     "m": 1,
+     "s": 1
+    },
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 3,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 2
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 3
+    },
+    {
+     "m": 8,
+     "s": 3
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 1
+    },
+    {
+     "m": 11,
+     "s": 1
+    },
+    {
+     "m": 12,
+     "s": 1
+    }
+   ],
+   "odd_years_only": false,
+   "text": "WDFW's Potholes Reservoir page states yellow perch can be caught year-round, peaking in summer after April–May spawning.",
+   "sources": [
+    {
+     "title": "WDFW: Potholes Reservoir (lake page)",
+     "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/potholes-reservoir",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:potholes-reservoir"
+   ]
+  }
+ ],
+ "note": "A run or bite being listed doesn't mean fishing is open. Check WDFW regulations for North Potholes Reserve Pond seasonal closures.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/eastside-lakes-special-rules-g-p"
+}

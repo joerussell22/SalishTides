@@ -39,7 +39,8 @@ OUT = os.path.join(ROOT, "site", "data", "waters.json")
 UA = "SalishTides/0.1 (github.com/joerussell22/SalishTides)"
 
 SPECIES = {"chinook", "coho", "pink", "chum", "sockeye", "steelhead", "kokanee", "trout",
-           "lake-trout", "sturgeon", "walleye", "bass", "tiger-muskie", "perch"}
+           "rainbow-trout", "cutthroat", "lake-trout", "sturgeon", "walleye", "bass",
+           "catfish", "tiger-muskie", "perch"}
 KINDS = {"agency", "guide", "magazine", "forum"}
 NOTE = "A run being present doesn't mean fishing is open. River rules change often: check WDFW."
 RULES = "https://wdfw.wa.gov/fishing/regulations"
@@ -314,7 +315,7 @@ def place(waters, offline):
         else:
             warn(f"{w['id']}: no map position ({why})")
     if not offline and (lakes is not None or streams is not None):
-        with open(CACHE, "w", encoding="utf-8") as fh:
+        with open(CACHE, "w", encoding="utf-8", newline="\n") as fh:
             json.dump({"note": "Map positions found by scripts/build_waters.py from WDFW FishWA lake points and USGS GNIS. "
                                "Regenerated on each online build; used when those services are down.",
                        "coords": dict(sorted(cache.items()))}, fh, indent=1, ensure_ascii=False)
@@ -333,7 +334,7 @@ def main():
            "coords_note": "Map positions only from official sources: WDFW FishWA lake points (lakes) and USGS GNIS river mouths (rivers). Waters without one are listed only.",
            "count": len(waters), "run_count": sum(len(w["runs"]) for w in waters), "waters": waters}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", encoding="utf-8") as fh:
+    with open(OUT, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(doc, fh, indent=1, ensure_ascii=False)
     placed = sum(1 for w in waters if w["lat"] is not None)
     print(f"build_waters: {len(waters)} waters, {doc['run_count']} runs, {placed} on the map -> {os.path.relpath(OUT, ROOT)}")

@@ -8,7 +8,7 @@
  "lon": null,
  "species": [
   "tiger-muskie",
-  "trout",
+  "rainbow-trout",
   "bass"
  ],
  "runs": [
@@ -16,9 +16,6 @@
    "id": "mayfield-lake-tiger-muskie",
    "species": "tiger-muskie",
    "name": "Tiger muskie",
-   "units": [
-    "water:mayfield-lake"
-   ],
    "months": [
     {
      "m": 6,
@@ -38,8 +35,7 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
-   "text": "Introduced in 1993. WDFW says the best tiger musky fishing is in the warmer months; Northwest Fishing Reports says most are caught then and tigers over 25 lb are possible. WDFW gives no months, so June–September are shown as the warm season without a single peak month. Consider releasing muskies.",
+   "text": "Introduced in 1993. WDFW says the best tiger musky fishing is in the warmer months; Northwest Fishing Reports says most are caught then and tigers over 25 lb are possible. WDFW gives no months, so June–September are shown as the warm season without a single peak month. Consider releasing muskies. WDFW 6fex-3r7d records 2,539 tiger muskie stocked by Meseberg Hatchery (2024–2026, latest May 2026).",
    "sources": [
     {
      "title": "WDFW: Mayfield Lake (lake page)",
@@ -52,16 +48,23 @@
      "url": "https://northwestfishingreports.com/Area/Details/7349",
      "kind": "magazine",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:mayfield-lake"
    ]
   },
   {
-   "id": "mayfield-lake-trout",
-   "species": "trout",
+   "id": "mayfield-lake-rainbow-trout",
+   "species": "rainbow-trout",
    "name": "Rainbow trout",
-   "units": [
-    "water:mayfield-lake"
-   ],
    "months": [
     {
      "m": 3,
@@ -97,24 +100,30 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
-   "text": "WDFW says the lake is managed for (stocked) catchable rainbows. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools.",
+   "text": "WDFW says the lake is managed for (stocked) catchable rainbows. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools. WDFW 6fex-3r7d records 201,873 rainbow trout stocked (2024–2026, latest Aug. 2026).",
    "sources": [
     {
      "title": "WDFW: Mayfield Lake (lake page)",
      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/mayfield-lake",
      "kind": "agency",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:mayfield-lake"
    ]
   },
   {
    "id": "mayfield-lake-bass",
    "species": "bass",
    "name": "Largemouth bass",
-   "units": [
-    "water:mayfield-lake"
-   ],
    "months": [
     {
      "m": 3,
@@ -154,7 +163,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "WDFW says only a few largemouth are present. WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's largemouth page gives no spawn month and USFWS only says largemouth spawn in spring at 59–75 °F, so no month is marked as the peak here.",
    "sources": [
     {
@@ -175,9 +183,13 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:mayfield-lake"
    ]
   }
  ],
  "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. WDFW says surplus hatchery coho and fall chinook may be placed in the lake.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-f-p"
 }

@@ -8,16 +8,14 @@
  "lon": null,
  "species": [
   "kokanee",
-  "trout"
+  "cutthroat",
+  "bass"
  ],
  "runs": [
   {
    "id": "lake-cushman-kokanee",
    "species": "kokanee",
    "name": "Kokanee",
-   "units": [
-    "water:lake-cushman"
-   ],
    "months": [
     {
      "m": 4,
@@ -49,7 +47,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "WDFW says the kokanee fishery typically lasts April–October and is best in spring; in summer they go deep near the thermocline, with a slight fall uptick before adults leave to spawn in late October–early November.",
    "sources": [
     {
@@ -58,15 +55,16 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-cushman"
    ]
   },
   {
-   "id": "lake-cushman-trout",
-   "species": "trout",
-   "name": "Cutthroat",
-   "units": [
-    "water:lake-cushman"
-   ],
+   "id": "lake-cushman-cutthroat",
+   "species": "cutthroat",
+   "name": "Coastal cutthroat",
    "months": [
     {
      "m": 1,
@@ -118,7 +116,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "WDFW says resident cutthroat fishing is best in spring and fall, with a summer lull in July–August as fish move deep, and lowest in late winter while adults spawn in streams. WDFW mentions good late-season cutthroat fishing. No rainbows are stocked here.",
    "sources": [
     {
@@ -127,9 +124,74 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-cushman"
+   ]
+  },
+  {
+   "id": "lake-cushman-bass",
+   "species": "bass",
+   "name": "Smallmouth & largemouth bass",
+   "months": [
+    {
+     "m": 4,
+     "s": 2
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 2
+    },
+    {
+     "m": 9,
+     "s": 2
+    },
+    {
+     "m": 10,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "text": "Lake Cushman holds smallmouth and largemouth bass; check WDFW Westside Lakes Special Rules for current seasons and limits. WDFW notes smallmouth become active near 55–60°F in May and spawn late May–June.",
+   "sources": [
+    {
+     "title": "WDFW 2026–27 Sport Fishing Rules: Westside Lakes A–E (Lake Cushman)",
+     "url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-a-e",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Smallmouth bass (species profile)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW: Largemouth bass (species profile)",
+     "url": "https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-cushman"
    ]
   }
  ],
- "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "note": "A run or bite being listed doesn't mean fishing is open. Tacoma Power and the Skokomish Indian Tribe operate salmon reintroduction facilities (including a floating juvenile fish collector) at Lake Cushman, and WDFW Westside Lakes Special Rules prohibit fishing for or retention of salmon in Lake Cushman; check WDFW rules.",
+ "rules_url": "https://www.eregulations.com/washington/fishing/westside-lakes-special-rules-a-e"
 }

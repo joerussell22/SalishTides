@@ -7,18 +7,15 @@
  "lat": null,
  "lon": null,
  "species": [
-  "trout",
+  "rainbow-trout",
   "bass",
   "perch"
  ],
  "runs": [
   {
-   "id": "spanaway-lake-trout",
-   "species": "trout",
+   "id": "spanaway-lake-rainbow-trout",
+   "species": "rainbow-trout",
    "name": "Rainbow trout",
-   "units": [
-    "water:spanaway-lake"
-   ],
    "months": [
     {
      "m": 1,
@@ -70,24 +67,30 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
-   "text": "WDFW's lake page notes good harvest of stocked rainbows. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools.",
+   "text": "WDFW's lake page notes good harvest of stocked rainbows. WDFW says rainbow fishing is generally best in spring and stays good into June, then slows as the water warms; fish come back near shore in fall as it cools. WDFW 6fex-3r7d records 45,097 rainbow trout stocked in Spanaway Lake (2024–2026, latest Mar. 2026).",
    "sources": [
     {
      "title": "WDFW: Spanaway Lake (lake page)",
      "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/spanaway-lake",
      "kind": "agency",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW Fish Plants dataset (data.wa.gov 6fex-3r7d, 2024–2026 stocking records)",
+     "url": "https://data.wa.gov/d/6fex-3r7d",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:spanaway-lake"
    ]
   },
   {
    "id": "spanaway-lake-bass",
    "species": "bass",
    "name": "Largemouth & smallmouth bass",
-   "units": [
-    "water:spanaway-lake"
-   ],
    "months": [
     {
      "m": 4,
@@ -123,7 +126,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "WDFW says bass fishing is good in the spring and summer months. WDFW says bass fishing improves through spring and peaks at the spawn, has a slight summer lull (dawn and dusk can be very good), improves in fall, and is hardest in winter. WDFW's smallmouth page says bass get active as water nears 55–60 °F in May and spawn at about 60 °F in late May and June, and that fishing peaks at the spawn. (Its largemouth page gives no month; USFWS says largemouth spawn in spring at 59–75 °F.)",
    "sources": [
     {
@@ -150,15 +152,16 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:spanaway-lake"
    ]
   },
   {
    "id": "spanaway-lake-perch",
    "species": "perch",
    "name": "Yellow perch",
-   "units": [
-    "water:spanaway-lake"
-   ],
    "months": [
     {
      "m": 4,
@@ -186,7 +189,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "WDFW says perch are good in the spring and summer months.",
    "sources": [
     {
@@ -195,6 +197,10 @@
      "kind": "agency",
      "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:spanaway-lake"
    ]
   }
  ],

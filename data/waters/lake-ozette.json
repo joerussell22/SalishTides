@@ -1,0 +1,95 @@
+{
+ "id": "lake-ozette",
+ "name": "Lake Ozette",
+ "type": "lake",
+ "region": "Olympic Peninsula / Clallam County",
+ "county": "Clallam",
+ "enters": "Ozette River (Pacific Coast)",
+ "lat": 48.09474,
+ "lon": -124.63722,
+ "coords_url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1531490",
+ "species": [
+  "sockeye"
+ ],
+ "runs": [
+  {
+   "id": "lake-ozette-sockeye",
+   "species": "sockeye",
+   "name": "Lake Ozette sockeye (ESA Threatened; catch-and-release)",
+   "units": [
+    "water:lake-ozette"
+   ],
+   "months": [
+    {
+     "m": 1,
+     "s": 2
+    },
+    {
+     "m": 2,
+     "s": 1
+    },
+    {
+     "m": 4,
+     "s": 1
+    },
+    {
+     "m": 5,
+     "s": 3
+    },
+    {
+     "m": 6,
+     "s": 3
+    },
+    {
+     "m": 7,
+     "s": 2
+    },
+    {
+     "m": 8,
+     "s": 1
+    },
+    {
+     "m": 9,
+     "s": 1
+    },
+    {
+     "m": 10,
+     "s": 2
+    },
+    {
+     "m": 11,
+     "s": 2
+    },
+    {
+     "m": 12,
+     "s": 2
+    }
+   ],
+   "odd_years_only": false,
+   "year_parity": "any",
+   "text": "NOAA Fisheries listed the Lake Ozette sockeye salmon ESU as Threatened under the ESA on March 25, 1999 (including naturally spawned fish and the Umbrella Creek/Big River Hatchery program). NOAA's Lake Ozette climate vulnerability report notes adults migrate up the Ozette River from April to mid-August and spawn from early October to early February on beaches and in tributaries. Olympic National Park fishing regulations list Lake Ozette (Zone A) as open seasonally for catch-and-release (release-all); check NPS and WDFW rules for current dates and gear rules.",
+   "sources": [
+    {
+     "title": "NOAA Fisheries: Lake Ozette Sockeye Salmon (ESA Threatened, March 25, 1999)",
+     "url": "https://www.fisheries.noaa.gov/west-coast/endangered-species-conservation/lake-ozette-sockeye-salmon",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NOAA Fisheries: Lake Ozette Sockeye Salmon Climate Vulnerability Assessment (PDF)",
+     "url": "https://www.st.nmfs.noaa.gov/data-and-tools/Salmon_CVA/pdf/Salmon_CVA_Name_Lake_Ozette_sockeye.pdf",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    },
+    {
+     "title": "NPS Olympic National Park: Fishing Regulations (Zone A — Lake Ozette catch-and-release)",
+     "url": "https://www.nps.gov/olym/planyourvisit/fishing.htm",
+     "kind": "agency",
+     "as_of": "2026-12-23"
+    }
+   ]
+  }
+ ],
+ "note": "Lake Ozette sockeye are ESA-listed Threatened (NOAA Fisheries). Olympic National Park lists Lake Ozette (Zone A) as seasonal catch-and-release only (release all); check NPS Olympic National Park fishing regulations and WDFW rules before fishing.",
+ "rules_url": "https://www.nps.gov/olym/planyourvisit/fishing.htm"
+}

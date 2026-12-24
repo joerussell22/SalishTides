@@ -4,8 +4,9 @@
  "type": "lake",
  "region": "Central Cascades / Chelan County",
  "enters": null,
- "lat": null,
- "lon": null,
+ "lat": 47.82269,
+ "lon": -120.7774,
+ "coords_url": "https://edits.nationalmap.gov/apps/gaz-domestic/public/search/names/1527903",
  "species": [
   "sockeye"
  ],
@@ -14,9 +15,6 @@
    "id": "lake-wenatchee-sockeye",
    "species": "sockeye",
    "name": "Summer sockeye",
-   "units": [
-    "water:lake-wenatchee"
-   ],
    "months": [
     {
      "m": 7,
@@ -28,7 +26,6 @@
     }
    ],
    "odd_years_only": false,
-   "year_parity": "any",
    "text": "Upper Columbia sockeye bound for Lake Wenatchee. WDFW opens a lake fishery only when a surplus is projected from counts at Tumwater and Columbia dams. Past openings: Aug 6 in 2008, through Labor Day (closed Sept 1) in 2014, and July 22–Aug 31 in 2024. It can close on short notice.",
    "sources": [
     {
@@ -48,10 +45,20 @@
      "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules/lake-wenatchee-sockeye-fishery-season-close-end-labor-day-2014",
      "kind": "agency",
      "as_of": "2026-12-23"
+    },
+    {
+     "title": "WDFW 2026–27 Sport Fishing Rules: Eastside Lakes Q–Z (Lake Wenatchee)",
+     "url": "https://www.eregulations.com/washington/fishing/eastside-lakes-special-rules-q-z",
+     "kind": "agency",
+     "as_of": "2026-12-23"
     }
+   ],
+   "year_parity": "any",
+   "units": [
+    "water:lake-wenatchee"
    ]
   }
  ],
  "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. In past sockeye fisheries WDFW required release of bull trout, steelhead and chinook (2008 rules): check current rules.",
- "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+ "rules_url": "https://www.eregulations.com/washington/fishing/eastside-lakes-special-rules-q-z"
 }
