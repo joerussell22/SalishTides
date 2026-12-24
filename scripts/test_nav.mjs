@@ -1,0 +1,37 @@
+// Zero-dependency unit tests for the global 48 px top bar (Run 3 lane Z1a).
+// (Relative paths and the untouched service-worker SHELL line are already enforced by scripts/check_repo.py.)
+// Run: node --test scripts/test_nav.mjs
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (p) => fs.readFileSync(path.join(ROOT, "site", p), "utf8");
+const PAGES = ["guides.html", "sponsors.html", "coming-soon.html"];
+const LINKS = [["Home", "./index.html"], ["Live map", "./index.html"], ["Gear", "./coming-soon.html"], ["Charters", "./coming-soon.html"]];
+
+test("every directory page carries the same bar: wordmark, Home, Live map, Field book, Gear, Charters, My water, Menu (48 px)", () => {
+  for (const p of PAGES) {
+    const html = read(p);
+    assert.match(html, /<header class="stnav">/, `${p} has the global bar`);
+    assert.match(html, /class="stnav-brand" href="\.\/index\.html"/, `${p} wordmark links Home`);
+    for (const [label, href] of LINKS) assert.match(html, new RegExp(`href="${href.replace(/\./g, "\\.")}"( aria-current="page")?>${label}<`), `${p} links ${label}`);
+    for (const [label, hash] of [["Field book", "#fish"], ["My water", "#water"]]) assert.match(html, new RegExp(`href="\\.\\/index\\.html${hash}">${label}<`), `${p} links ${label}`);
+    assert.match(html, /id="stnavBtn"[^>]*aria-controls="stnavMenu"/, `${p} Menu button controls the link list`);
+    assert.ok(html.includes('href="./nav.css"') && html.includes('src="./nav.js"'), `${p} loads nav.css and nav.js`);
+    assert.equal(html.includes('class="topbar"'), false, `${p} drops the old per-page header`);
+  }
+  assert.match(read("nav.css"), /\.stnav\{[^}]*\+ 48px\)/, "the bar is 48 px tall");
+  assert.match(read("nav.js"), /menuBtn\.focus\(\)/, "Esc hands focus back to the Menu button");
+});
+
+test("Gear and Charters lead to a plain Coming soon page: no form, products, prices or sponsors", () => {
+  const soon = read("coming-soon.html");
+  assert.match(soon, /<h1>Coming soon<\/h1>/);
+  for (const bad of ["<form", "<input", "mailto:", "$", "price", "sponsor", "affiliate", "paypal"]) assert.equal(soon.toLowerCase().includes(bad), false, `coming-soon.html has no ${bad}`);
+  assert.match(soon, /Planning only — not for navigation\./, "Coming soon keeps the safety line (DESIGN.md §25.11)");
+  assert.match(read("guides.html"), /Planning only — not for navigation\./);
+  assert.match(read("sponsors.html"), /Planning only — not for navigation\./);
+});
