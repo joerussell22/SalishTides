@@ -8,7 +8,8 @@
 <meta name="description" content="Where, when and how to fish Puget Sound: official NOAA chart depths, slack tides, currents and live wind.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+<link rel="stylesheet" href="./vendor/maplibre-gl.css">
 <link rel="stylesheet" href="./app.css">
 <link rel="stylesheet" href="./discover.css">
 <link rel="stylesheet" href="./polish.css">
@@ -29,8 +30,9 @@
   <p class="group">Base map</p>
   <label><input type="radio" name="base" value="map" checked> Map</label>
   <label><input type="radio" name="base" value="sat"> Satellite (USGS)</label>
+  <label><input type="checkbox" data-layer="roads" checked> Roads &amp; highways</label>
   <p class="group">Water</p>
-  <label><input type="checkbox" data-layer="depth" checked> Depth (NOAA BlueTopo shading, 30 ft contours)</label>
+  <label><input type="checkbox" data-layer="depth" checked> Depth (NOAA 30 ft contour lines)</label>
   <label><input type="checkbox" data-layer="bands"> Depth bands (glow follows your fish)</label>
   <label><input type="checkbox" data-layer="chart"> Nautical chart (NOAA: soundings, lanes, buoys)</label>
   <label><input type="checkbox" data-layer="currents" checked> Currents and slack</label>
@@ -80,31 +82,32 @@
   </details>
 </section>
 
-<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/pmtiles@3/dist/pmtiles.js"></script>
+<script src="./vendor/maplibre-gl.js"></script>
 <script src="./fetch.js"></script>
 <script src="./time.js"></script>
 <script src="./depth.js"></script>
 <script src="./soundings.js"></script>
 <script src="./app.js"></script>
-<script src="./tap.js"></script>
-<script src="./recon.js"></script>
-<script src="./species.js"></script>
-<script src="./rigs.js"></script>
-<script src="./places.js"></script>
-<script src="./runs.js"></script>
-<script src="./weather.js"></script>
-<script src="./stocking.js"></script>
-<script src="./waters.js"></script>
-<script src="./reports.js"></script>
-<script src="./today.js"></script>
-<script src="./search-match.js"></script>
-<script src="./discover.js"></script>
-<script src="./border.js"></script>
-<script src="./hotspots.js"></script>
-<script src="./conditions.js"></script>
-<script src="./overlays.js"></script>
-<script src="./affiliate.js"></script>
-<script src="./support.js"></script>
+<script>
+// Load secondary add-on scripts in order right after the base map paints its first frame
+// so MapLibre boot never competes with 20 add-ons on slow mobile links.
+requestAnimationFrame(function () {
+  var list = [
+    "./vendor/pmtiles.js", "./tap.js", "./recon.js", "./species.js", "./rigs.js", "./places.js", "./runs.js",
+    "./weather.js", "./stocking.js", "./waters.js", "./reports.js", "./today.js",
+    "./search-match.js", "./discover.js", "./border.js", "./hotspots.js", "./conditions.js",
+    "./overlays.js", "./affiliate.js", "./support.js"
+  ];
+  list.forEach(function (src) {
+    var s = document.createElement("script");
+    s.src = src;
+    s.async = false; // preserve exact execution order
+    if (src === "./vendor/pmtiles.js") {
+      s.onload = function () { try { window.dispatchEvent(new Event("salish:pmtiles")); } catch (e) {} };
+    }
+    document.body.appendChild(s);
+  });
+});
+</script>
 </body>
 </html>
