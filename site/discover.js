@@ -26,7 +26,7 @@
 //     start off (Layers), depth bands are an opt-in layer.
 (function () {
   "use strict";
-  var WELCOME_KEY = "st-welcome-v1", WP_KEY = "st-waypoints";
+  var WELCOME_KEY = "st-welcome-v1", WP_KEY = "st-waypoints", RECENT_KEY = "st-recent-search";
   var HOUR = 3600000;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -42,22 +42,23 @@
     return String(s == null ? "" : s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
   }
 
-  // ---------- icons (white lines, orange for the moving part, teal water) ----------
+  // ---------- icons (DESIGN.md §25 Blackboard: chalk #F1F5F9 + cyan #22D3EE) ----------
   var ICON = {
-    current: '<path d="M3 15c3-3 6-3 9 0s6 3 9 0" fill="none" stroke="#5FB3A3" stroke-width="2" stroke-linecap="round"/><path d="M6 9h10m-3-3 3 3-3 3" fill="none" stroke="#F2B35B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
-    launch: '<path d="M3 19 21 9v10Z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 12h7l-1.5 2.5h-4Z" fill="#F2B35B"/>',
-    pier: '<path d="M3 9h18M6 9v6M12 9v6M18 9v6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M3 18c3-2 6 2 9 0s6 2 9 0" fill="none" stroke="#5FB3A3" stroke-width="1.8" stroke-linecap="round"/>',
-    beach: '<path d="M5 11a7 7 0 0 1 14 0Z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11v8" stroke="#fff" stroke-width="1.8"/><path d="M3 20h18" stroke="#F2B35B" stroke-width="1.8" stroke-linecap="round"/>',
-    river: '<path d="M7 3c4 4-4 6 0 10s-4 6 0 8M15 3c4 4-4 6 0 10s-4 6 0 8" fill="none" stroke="#5FB3A3" stroke-width="1.8" stroke-linecap="round"/>',
-    lake: '<ellipse cx="12" cy="13" rx="9" ry="5.5" fill="none" stroke="#5FB3A3" stroke-width="1.8"/><path d="M8 13c2-1.5 6-1.5 8 0" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>',
-    stock: '<path d="M3 12c3-4 8-5 12-2l3-3v10l-3-3c-4 3-9 2-12-2Z" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/><circle cx="19.5" cy="5" r="2" fill="#F2B35B"/>',
-    rig: '<path d="M12 2v10" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M12 12a4 4 0 1 1-4 4" fill="none" stroke="#F2B35B" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="4" r="1.6" fill="#fff"/>',
-    knot: '<path d="M3 12h4c3 0 3-5 6-5s3 10 0 10-3-5-6-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M13 12h8" stroke="#F2B35B" stroke-width="1.8" stroke-linecap="round"/>',
-    fish: '<path d="M2 12c3-5 9-6 13-2l3-3v10l-3-3c-4 4-10 3-13-2Z" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7" cy="11" r="1.2" fill="#F2B35B"/>',
-    run: '<rect x="3" y="5" width="18" height="15" rx="3" fill="none" stroke="#fff" stroke-width="1.7"/><path d="M3 10h18" stroke="#fff" stroke-width="1.7"/><path d="M7 14h6" stroke="#F2B35B" stroke-width="2.4" stroke-linecap="round"/>',
-    hotspot: '<circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="12" cy="12" r="3" fill="#F2B35B"/>',
-    waypoint: '<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11Z" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="10" r="2.2" fill="#F2B35B"/>',
-    dot: '<circle cx="12" cy="12" r="4" fill="#fff"/>'
+    current: '<path d="M3 15c3-3 6-3 9 0s6 3 9 0" fill="none" stroke="#22D3EE" stroke-width="2" stroke-linecap="round"/><path d="M6 9h10m-3-3 3 3-3 3" fill="none" stroke="#F1F5F9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    area: '<polygon points="4,7 13,4 20,9 18,19 7,18" fill="rgba(34,211,238,.12)" stroke="#22D3EE" stroke-width="1.8" stroke-linejoin="round"/>',
+    launch: '<path d="M3 19 21 9v10Z" fill="none" stroke="#F1F5F9" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 12h7l-1.5 2.5h-4Z" fill="#22D3EE"/>',
+    pier: '<path d="M3 9h18M6 9v6M12 9v6M18 9v6" stroke="#F1F5F9" stroke-width="1.8" stroke-linecap="round"/><path d="M3 18c3-2 6 2 9 0s6 2 9 0" fill="none" stroke="#22D3EE" stroke-width="1.8" stroke-linecap="round"/>',
+    beach: '<path d="M5 11a7 7 0 0 1 14 0Z" fill="none" stroke="#F1F5F9" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11v8" stroke="#F1F5F9" stroke-width="1.8"/><path d="M3 20h18" stroke="#22D3EE" stroke-width="1.8" stroke-linecap="round"/>',
+    river: '<path d="M7 3c4 4-4 6 0 10s-4 6 0 8M15 3c4 4-4 6 0 10s-4 6 0 8" fill="none" stroke="#22D3EE" stroke-width="1.8" stroke-linecap="round"/>',
+    lake: '<ellipse cx="12" cy="13" rx="9" ry="5.5" fill="none" stroke="#22D3EE" stroke-width="1.8"/><path d="M8 13c2-1.5 6-1.5 8 0" fill="none" stroke="#F1F5F9" stroke-width="1.6" stroke-linecap="round"/>',
+    stock: '<path d="M3 12c3-4 8-5 12-2l3-3v10l-3-3c-4 3-9 2-12-2Z" fill="none" stroke="#F1F5F9" stroke-width="1.7" stroke-linejoin="round"/><circle cx="19.5" cy="5" r="2" fill="#22D3EE"/>',
+    rig: '<path d="M12 2v10" stroke="#F1F5F9" stroke-width="1.8" stroke-linecap="round"/><path d="M12 12a4 4 0 1 1-4 4" fill="none" stroke="#22D3EE" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="4" r="1.6" fill="#F1F5F9"/>',
+    knot: '<path d="M3 12h4c3 0 3-5 6-5s3 10 0 10-3-5-6-5" fill="none" stroke="#F1F5F9" stroke-width="1.8" stroke-linecap="round"/><path d="M13 12h8" stroke="#22D3EE" stroke-width="1.8" stroke-linecap="round"/>',
+    fish: '<path d="M2 12c3-5 9-6 13-2l3-3v10l-3-3c-4 4-10 3-13-2Z" fill="none" stroke="#F1F5F9" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7" cy="11" r="1.2" fill="#22D3EE"/>',
+    run: '<rect x="3" y="5" width="18" height="15" rx="3" fill="none" stroke="#F1F5F9" stroke-width="1.7"/><path d="M3 10h18" stroke="#F1F5F9" stroke-width="1.7"/><path d="M7 14h6" stroke="#22D3EE" stroke-width="2.4" stroke-linecap="round"/>',
+    hotspot: '<circle cx="12" cy="12" r="8" fill="none" stroke="#F1F5F9" stroke-width="1.7"/><circle cx="12" cy="12" r="3" fill="#22D3EE"/>',
+    waypoint: '<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11Z" fill="none" stroke="#F1F5F9" stroke-width="1.8"/><circle cx="12" cy="10" r="2.2" fill="#22D3EE"/>',
+    dot: '<circle cx="12" cy="12" r="4" fill="#F1F5F9"/>'
   };
   function iconSVG(ic) {
     if (typeof ic === "string" && /^\s*<svg[\s>]/i.test(ic) && !/<script|on\w+=/i.test(ic)) return ic;
@@ -182,6 +183,22 @@
     });
   }
 
+  function placeWhy(p) {
+    if (p.squid) return "WDFW squid pier";
+    if (p.kind === "launch" && /^no$/i.test(p.fee || "")) return "Free launch";
+    var perks = [/^yes$/i.test(p.parking || "") && "Parking", /^yes$/i.test(p.restrooms || "") && "Restrooms"].filter(Boolean);
+    return perks.length ? perks.join(" · ") : (p.owner && norm(p.owner) !== norm(p.name) ? p.owner : "");
+  }
+  function capWord(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ""; }
+  function shortWhere(w) {
+    var clean = (Array.isArray(w) ? w : (w ? [w] : [])).map(function (x) { return String(x).replace(/^Marine Area\s+/i, "MA "); });
+    return clean.length > 3 ? clean.slice(0, 3).join(", ") + " +" + (clean.length - 3) : clean.join(", ");
+  }
+  function firstLine(s, max) {
+    var line = s ? (String(s).split(/(?<=[.!?])\s+/)[0] || String(s)) : "";
+    return line.length > max ? line.slice(0, max - 1).trim() + "…" : line;
+  }
+
   register({ name: "WDFW rules", rank: 8, search: function (q) {
     var words = norm(q).split(" ").filter(Boolean);
     function titleHit(L) {
@@ -191,93 +208,121 @@
     return top(lists.links || [], q, function (L) { return L.title; }, function (L) { return (L.queries || []).join(" "); }, 8, function (L) { return L.queries || []; })
       .sort(function (a, b) { return (titleHit(b) - titleHit(a)) || ((b.__s || 0) - (a.__s || 0)); })
       .map(function (L) {
-        return { title: L.title, sub: L.sub || "WDFW · check current rules", icon: "fish", action: function () { openOfficial(L.url); } };
+        return { title: L.title + " ↗", sub: "Official WDFW · " + (L.sub ? L.sub.replace(/^WDFW\s+/i, "") : "Check current rules"), icon: "fish", action: function () { openOfficial(L.url); } };
       });
   } });
   register({ name: "Current stations", rank: 10, search: function (q) {
     var P = window.SalishPredictions, cur = (P && P.currents) || {};
     var list = Object.keys(cur).filter(function (id) { return cur[id].status === "ok" && cur[id].lat != null; }).map(function (id) { var s = cur[id]; s.__id = id; return s; });
     return top(list, q, function (s) { return s.spot; }, function (s) { return s.station_name + " current slack tide"; }, 8).map(function (s) {
-      var st = window.SalishCurrentState && window.SalishCurrentState(s.__id), sub = "NOAA current station";
-      if (st && st.phase !== "none") sub = (st.phase === "slack" ? "Slack" : st.phase === "flood" ? "Flooding" : "Ebbing") + (st.nextSlack ? " · next slack " + pt(st.nextSlack.time_utc) : "");
+      var st = window.SalishCurrentState && window.SalishCurrentState(s.__id), sub = "Current station · NOAA predictions";
+      if (st && st.phase !== "none") sub = "Current station · " + (st.phase === "slack" ? "Slack now" : st.phase === "flood" ? "Flooding" : "Ebbing") + (st.nextSlack ? " · next slack " + pt(st.nextSlack.time_utc) : "");
       return { title: s.spot, sub: sub, icon: "current", action: function () { window.SalishOpenCurrent && window.SalishOpenCurrent(s.__id); } };
     });
   } });
   register({ name: "Places", rank: 20, search: function (q) {
     return top(lists.places || [], q, function (f) { return f.properties.name; }, placeMore, 30, function (f) { return f.properties.aliases || []; }).map(function (f) {
       var p = f.properties, k = KIND[p.kind] || ["Place", "dot"];
-      var sub = k[0] + (p.marine_area ? " · Marine Area " + p.marine_area : "");
-      if (p.aliases && p.aliases.length && norm(q) !== norm(p.name)) sub += " · " + p.aliases[0];
-      if (p.squid && /\bsquid\b/.test(norm(q))) sub += " · WDFW squid pier list";
-      return { title: p.name, sub: sub, icon: k[1], action: function () { openPlace(f); } };
+      var parts = [k[0]];
+      if (p.marine_area) parts.push("MA " + p.marine_area + (AREA[p.marine_area] ? " (" + AREA[p.marine_area] + ")" : ""));
+      var why = placeWhy(p);
+      if (why) parts.push(why);
+      return { title: p.name, sub: parts.join(" · "), icon: k[1], action: function () { openPlace(f); } };
     });
   } });
   register({ name: "Rivers & lakes", rank: 30, search: function (q) {
     var W = window.SalishWaters, list = W && W.waters ? W.waters() : [];
     return top(list, q, function (w) { return w.name; }, function (w) { return w.type + " " + (w.region || "") + " " + (w.species || []).join(" "); }, 20).map(function (w) {
-      return { title: w.name, sub: (w.type === "lake" ? "Lake" : "River") + " run calendar" + (w.region ? " · " + w.region : ""), icon: w.type === "lake" ? "lake" : "river",
+      var sp = (w.species || []).slice(0, 3).map(capWord).join(", ");
+      var parts = [w.type === "lake" ? "Lake" : "River"];
+      if (w.region) parts.push(w.region);
+      if (sp) parts.push(sp);
+      return { title: w.name, sub: parts.join(" · "), icon: w.type === "lake" ? "lake" : "river",
         action: function () { W.openWater(w.id); } };
     });
   } });
   register({ name: "Stocked lakes", rank: 35, search: function (q) {
     var S = window.SalishStocking;
     return top(lists.stocking || [], q, function (w) { return w.name; }, function (w) { return "stocked " + (w.species || []).join(" "); }, 20).map(function (w) {
-      return { title: w.name, sub: "WDFW plant " + (w.ago === 0 ? "today" : w.ago + (w.ago === 1 ? " day" : " days") + " ago") + (w.county ? " · " + w.county + " County" : ""), icon: "stock",
+      var when = w.ago === 0 ? "Planted today" : "Planted " + w.ago + (w.ago === 1 ? " day ago" : " days ago");
+      var parts = ["Stocked lake"];
+      if (w.county) parts.push(w.county + " County");
+      parts.push(when);
+      return { title: w.name, sub: parts.join(" · "), icon: "stock",
         action: function () { S.openWater(w.id); } };
     });
   } });
   register({ name: "Fish", rank: 40, search: function (q) {
     var S = window.SalishSpecies;
     return top(lists.species || [], q, function (s) { return s.name; }, function (s) { return s.id + " " + s.also; }, 8).map(function (s) {
-      return { title: s.name, sub: s.one ? s.one.slice(0, 90) : "Fish guide", icon: "fish", action: function () { if (S) { call(function () { S.focus(s.id); }); S.open(); } } };
+      return { title: s.name, sub: "Fish guide" + (s.one ? " · " + firstLine(s.one, 72) : ""), icon: "fish", action: function () { if (S) { call(function () { S.focus(s.id); }); S.open(); } } };
     });
   } });
   register({ name: "Run calendar", rank: 45, search: function (q) {
     var R = window.SalishRuns, list = R && R.runs ? R.runs() : [];
-    return top(list, q, function (r) { return r.name; }, function (r) { return r.species + " " + (r.where || "") + " run"; }, 8).map(function (r) {
-      return { title: r.name, sub: "Salt-water run · " + (r.where || r.species), icon: "run", action: function () { R.openRun(r.id); } };
+    return top(list, q, function (r) { return r.name; }, function (r) { return r.species + " " + (Array.isArray(r.where) ? r.where.join(" ") : (r.where || "")) + " run"; }, 8).map(function (r) {
+      var parts = ["Salmon run"];
+      var areaTxt = shortWhere(r.where);
+      if (areaTxt) parts.push(areaTxt);
+      var why = firstLine(r.text, 64);
+      if (why) parts.push(why);
+      return { title: r.name, sub: parts.join(" · "), icon: "run", action: function () { R.openRun(r.id); } };
     });
   } });
   register({ name: "Rigs & knots", rank: 50, search: function (q) {
     var R = window.SalishRigs;
     return top(lists.rigs || [], q, function (it) { return it.name; }, function (it) { return it.kind + " " + (it["for"] || []).join(" ") + " " + (it.water || []).join(" ") + " " + (it.one_line || ""); }, 20).map(function (it) {
-      return { title: it.name, sub: (it.kind === "knot" ? "Knot" : "Rig") + (it.one_line ? " · " + it.one_line : ""), icon: it.kind === "knot" ? "knot" : "rig",
+      return { title: it.name, sub: (it.kind === "knot" ? "Knot" : "Rig") + (it.one_line ? " · " + firstLine(it.one_line, 72) : ""), icon: it.kind === "knot" ? "knot" : "rig",
         action: function () { R.open({ id: it.id }); } };
     });
   } });
-  register({ name: "Marine areas", rank: 15, search: function (q) {
+  register({ name: "Marine areas", rank: 11, search: function (q) {
     var T = window.SalishTap, st = T && T._store;
     if (!st || !st.maFeatures) return [];
     var list = Object.keys(st.maFeatures).map(function (area) {
       var p = st.maFeatures[area].properties || {};
-      return { area: area, name: p.name || "", label: "Marine Area " + area + (p.name ? " · " + p.name : "") };
+      var cleanName = String(p.name || "").replace(/\s+Area$/i, "").trim();
+      return { area: area, name: cleanName, label: "Marine Area " + area + (cleanName ? " · " + cleanName : "") };
     });
     return top(list, q, function (x) { return x.label; }, function (x) { return "ma " + x.area + " marine area " + x.name; }, 8).map(function (x) {
-      return { title: x.label, sub: "WDFW Marine Area · show boundary on map", icon: "dot",
+      return { title: x.label, sub: "WDFW Marine Area · Fly to boundary on map", icon: "area",
         action: function () { T.goPlace("Marine Area " + x.area); } };
     });
   } });
   register({ name: "My waypoints", rank: 5, search: function (q) {
     return top(wps, q, function (w) { return w.name; }, function () { return "waypoint saved mine"; }, 10).map(function (w) {
-      return { title: w.name, sub: "Saved on this device · " + ddm(w.lat, w.lon), icon: "waypoint", action: function () { showWaypoint(w.lat, w.lon, w); } };
+      return { title: w.name, sub: "Saved waypoint · " + ddm(w.lat, w.lon), icon: "waypoint", action: function () { showWaypoint(w.lat, w.lon, w); } };
     });
   } });
   (window.SalishSearchPending || []).forEach(register);
 
   // ---------- search sheet ----------
-  var BASE_EX = ["Point No Point", "Lake Stevens", "Skagit River", "slip bobber", "Jefferson Head", "halibut"];
+  var BASE_EX = ["Marine Area 10", "Point No Point", "Edmonds Pier", "Lake Stevens", "Skagit River", "crab", "squid", "slip bobber"];
   var examples = BASE_EX.slice(), ui = null, rot = null, rotI = 0, expanded = {};
+  function loadRecent() {
+    try { var a = JSON.parse(lsGet(RECENT_KEY) || "[]"); return Array.isArray(a) ? a.filter(Boolean).slice(0, 4) : []; }
+    catch (e) { return []; }
+  }
+  function saveRecent(label) {
+    var s = String(label || "").replace(/\s*↗$/, "").trim();
+    if (!s || s.length > 48) return;
+    var next = [s].concat(loadRecent().filter(function (x) { return x.toLowerCase() !== s.toLowerCase(); })).slice(0, 4);
+    lsSet(RECENT_KEY, JSON.stringify(next));
+  }
   function buildExamples() {
     var ex = [];
     providers.forEach(function (p) {
-      if (Array.isArray(p.examples)) ex = ex.concat(p.examples);
+      if (Array.isArray(p.examples)) ex = ex.concat(p.examples.slice(0, 2));
       else if (/hot ?spot/i.test(p.name)) ex = ex.concat(["Shipwreck", "Possession East Bar"]);
     });
     return ex.concat(BASE_EX).filter(function (x, i, a) { return a.indexOf(x) === i; });
   }
+  function syncClear() {
+    if (ui && ui.clear) ui.clear.hidden = !ui.input.value;
+  }
   function openSearch(q) {
     if (window.SalishFetch) window.SalishFetch.needDetails();
-    if (ui) { if (q != null) { ui.input.value = q; render(); } ui.input.focus(); return; }
+    if (ui) { if (q != null) { ui.input.value = q; syncClear(); render(); } ui.input.focus(); return; }
     loadLists();
     examples = buildExamples();
     var el = document.createElement("div");
@@ -286,14 +331,17 @@
     el.setAttribute("aria-modal", "true");
     el.setAttribute("aria-label", "Search");
     el.innerHTML = '<div class="ds-in"><div class="ds-top"><button type="button" class="ds-back" aria-label="Close search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
-      '<label class="ds-field">' + MAG + '<span class="vh">Search places, waters, rigs and fish</span><input type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div>' +
+      '<label class="ds-field">' + MAG + '<span class="vh">Search places, waters, rigs and fish</span><input type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+      '<button type="button" class="ds-clear" aria-label="Clear search" hidden>×</button></label></div>' +
       '<div class="ds-body" aria-live="polite"></div></div>';
     document.body.appendChild(el);
-    ui = { el: el, input: el.querySelector("input"), body: el.querySelector(".ds-body"), last: document.activeElement, kb: -1 };
+    ui = { el: el, input: el.querySelector("input"), clear: el.querySelector(".ds-clear"), body: el.querySelector(".ds-body"), last: document.activeElement, kb: -1 };
     expanded = {};
     if (q) ui.input.value = q;
+    syncClear();
     el.querySelector(".ds-back").addEventListener("click", function () { closeSearch(); });
-    ui.input.addEventListener("input", function () { if (!ui) return; ui.kb = -1; expanded = {}; render(); });
+    ui.clear.addEventListener("click", function () { if (!ui) return; ui.input.value = ""; ui.kb = -1; expanded = {}; syncClear(); render(); ui.input.focus(); });
+    ui.input.addEventListener("input", function () { if (!ui) return; ui.kb = -1; expanded = {}; syncClear(); render(); });
     ui.input.addEventListener("keydown", function (e) {
       var items = ui.body.querySelectorAll(".ds-item");
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -310,7 +358,7 @@
     el.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); closeSearch(); } });
     el.addEventListener("click", function (e) {
       var c = e.target.closest("[data-q]");
-      if (c) { ui.input.value = c.getAttribute("data-q"); expanded = {}; render(); ui.input.focus(); return; }
+      if (c) { ui.input.value = c.getAttribute("data-q"); expanded = {}; syncClear(); render(); ui.input.focus(); return; }
       var go = e.target.closest("[data-go]");
       if (go) { var fn = GO[go.getAttribute("data-go")]; closeSearch(true); if (fn) call(fn); return; }
       var more = e.target.closest("[data-more]");
@@ -351,19 +399,27 @@
     if (!ui) return;
     var q = ui.input.value.trim(), h = "";
     if (!q) {
-      h += '<p class="ds-lede">Places, current stations, rivers and lakes, stocked lakes, fish, runs, rigs and knots.</p>';
+      h += '<p class="ds-lede">Tap a chip or type any spot, station, area, water or rig.</p>';
+      var rec = loadRecent();
+      if (rec.length) h += '<h3 class="ds-h">Recent</h3>' + chips(rec);
       h += '<h3 class="ds-h">Try</h3>' + chips(examples.slice(0, 8));
-      var go = [["runs", "Run calendar", "run", window.SalishRuns], ["waters", "Rivers & Lakes calendars", "river", window.SalishWaters], ["stocked", "Stocked this week", "stock", window.SalishStocking],
-        ["reports", "Latest catch reports", "fish", window.SalishReports], ["rigs", "Rigs & knots", "rig", window.SalishRigs], ["welcome", "Why anglers switch", "hotspot", true]].filter(function (g) { return g[3]; });
+      var go = [
+        ["runs", "Run calendar", "Salt-water salmon runs by month", "run", window.SalishRuns],
+        ["waters", "Rivers & Lakes", "Freshwater run calendars & river flow", "river", window.SalishWaters],
+        ["stocked", "Stocked this week", "Recent WDFW lake fish plants", "stock", window.SalishStocking],
+        ["reports", "Latest catch reports", "WDFW creel checks at ramps & piers", "fish", window.SalishReports],
+        ["rigs", "Rigs & knots", "Blackboard gear & knot drawings", "rig", window.SalishRigs],
+        ["welcome", "Why anglers switch", "6 things SalishTides does differently", "hotspot", true]
+      ].filter(function (g) { return g[4]; });
       h += '<h3 class="ds-h">Browse</h3><ul class="ds-list">' + go.map(function (g) {
-        return '<li><button type="button" class="ds-item" data-go="' + g[0] + '"><span class="ds-ic">' + iconSVG(g[2]) + '</span><span class="ds-tx"><b>' + esc(g[1]) + "</b></span></button></li>";
+        return '<li><button type="button" class="ds-item" data-go="' + g[0] + '"><span class="ds-ic">' + iconSVG(g[3]) + '</span><span class="ds-tx"><b>' + esc(g[1]) + "</b><small>" + esc(g[2]) + '</small></span><span class="ds-chev" aria-hidden="true">›</span></button></li>';
       }).join("") + "</ul>";
-      h += '<p class="ds-fine">Tip: long-press the water (right-click on a computer) to save a private waypoint.</p>';
+      h += '<p class="ds-fine">Tip: long-press the water (right-click on desktop) to save a private waypoint.</p>';
       ui.body.innerHTML = h;
       ui.acts = [];
       return;
     }
-    var acts = [], any = false;
+    var acts = [], titles = [], any = false;
     providers.forEach(function (p, pi) {
       var res = [];
       try { res = p.search(q) || []; } catch (e) { res = []; }
@@ -373,15 +429,21 @@
       var key = String(pi), show = expanded[key] ? res : res.slice(0, 5);
       h += '<h3 class="ds-h">' + esc(p.name) + '</h3><ul class="ds-list">' + show.map(function (r) {
         acts.push(r.action);
+        titles.push(r.title);
         return '<li><button type="button" class="ds-item" data-a="' + (acts.length - 1) + '"><span class="ds-ic">' + iconSVG(r.icon) + '</span><span class="ds-tx"><b>' + hilite(r.title, q) + "</b>" +
-          (r.sub ? "<small>" + esc(r.sub) + "</small>" : "") + "</span></button></li>";
+          (r.sub ? "<small>" + esc(r.sub) + "</small>" : "") + '</span><span class="ds-chev" aria-hidden="true">›</span></button></li>';
       }).join("") + (res.length > show.length ? '<li><button type="button" class="ds-more" data-more="' + key + '">Show all ' + res.length + "</button></li>" : "") + "</ul>";
     });
     if (!any) h = '<p class="ds-none">No match for “' + esc(q) + '”.</p><h3 class="ds-h">Try</h3>' + chips(examples.slice(0, 8));
     ui.body.innerHTML = h;
     ui.acts = acts;
     ui.body.querySelectorAll("[data-a]").forEach(function (b) {
-      b.addEventListener("click", function () { var fn = acts[+b.getAttribute("data-a")]; closeSearch(true); call(fn); });
+      b.addEventListener("click", function () {
+        var idx = +b.getAttribute("data-a"), fn = acts[idx];
+        saveRecent(titles[idx]);
+        closeSearch(true);
+        call(fn);
+      });
     });
   }
 

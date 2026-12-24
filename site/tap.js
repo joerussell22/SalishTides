@@ -251,13 +251,19 @@
     if (!q || q.length < 4 || typeof window === "undefined") return null;
     var W = window.SalishWaters;
     var list = W && W.waters ? W.waters() : [];
-    var i, w, wn, wShort;
+    var i, w, wn, wShort, parts, j;
     for (i = 0; i < list.length; i++) {
       w = list[i];
       if (w.lat == null || w.lon == null) continue; // fail closed: no coordinate -> skip
       wn = norm(w.name);
       wShort = wn.replace(/\s+(river|creek|lake)$/, "").trim();
       if (wn === q || (wShort.length >= 5 && wShort === q)) return w;
+      if (w.name.indexOf("/") >= 0) {
+        parts = w.name.split("/").map(function (s) { return norm(s).replace(/\s+(river|creek|lake)$/, "").trim(); });
+        for (j = 0; j < parts.length; j++) {
+          if (parts[j].length >= 4 && parts[j] === q) return w;
+        }
+      }
     }
     for (i = 0; i < list.length; i++) {
       w = list[i];
@@ -736,26 +742,26 @@
     var st = document.createElement("style");
     st.id = "tap-css";
     st.textContent = [
-      ".tap-tag{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid rgba(34,211,238,.38);background:var(--st-board-elevated,#0F1622);color:var(--st-chalk-primary,#F1F5F9);font:600 14px/1.2 inherit;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}",
+      ".tap-tag{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid rgba(34,211,238,.38);background:var(--st-board-pill,#162030);color:var(--st-chalk-primary,#F1F5F9);font:600 14px/1.2 inherit;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}",
       ".rs-where .tap-tag span,.tap-tag span{padding:0;border:0;border-radius:0;background:none}",
       ".tap-tag:hover,.tap-tag:focus-visible{border-color:#22D3EE;background:rgba(34,211,238,.14);outline:none}",
       ".tap-tag:hover span,.tap-tag:focus-visible span{text-decoration:underline;text-decoration-color:#22D3EE;text-underline-offset:3px}",
       ".tap-tag:focus-visible{outline:2px solid #22D3EE;outline-offset:2px}",
       ".tap-ic{width:14px;height:14px;flex:none;color:#22D3EE}",
       ".tap-plain{display:inline-flex;align-items:center;min-height:32px;padding:4px 10px;border-radius:999px;background:rgba(241,245,249,.06);color:var(--st-chalk-muted,#94A3B8);font-size:14px}",
-      ".tap-sp{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px 0 0;border:0;background:none;color:var(--text,#F1F5F9);font:600 14px/1.2 inherit;cursor:pointer}",
+      ".tap-sp{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px 0 0;border:0;background:none;color:var(--st-chalk-primary,#F1F5F9);font:600 14px/1.2 inherit;cursor:pointer}",
       ".tap-sp i{width:9px;height:9px;border-radius:50%;background:var(--c,#22D3EE);flex:none}",
       ".tap-sp .tap-u{text-decoration:underline;text-decoration-color:rgba(34,211,238,.55);text-underline-offset:3px}",
       ".tap-sp:hover .tap-u,.tap-sp:focus-visible .tap-u{color:#22D3EE;text-decoration-color:#22D3EE}",
-      ".tap-sp .tap-ext{color:#94A3B8;font-weight:500}",
-      ".tap-link{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:2px 6px;margin:-6px -6px;border:0;border-radius:8px;background:none;color:#F1F5F9;font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(34,211,238,.55);text-underline-offset:3px}",
+      ".tap-sp .tap-ext{color:var(--st-chalk-muted,#94A3B8);font-weight:500}",
+      ".tap-link{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:2px 6px;margin:-6px -6px;border:0;border-radius:8px;background:none;color:var(--st-chalk-primary,#F1F5F9);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(34,211,238,.55);text-underline-offset:3px}",
       ".tap-link:hover,.tap-link:focus-visible{color:#22D3EE;text-decoration-color:#22D3EE}",
       ".tap-dir{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:999px;border:1px solid rgba(34,211,238,.35);color:#22D3EE;font:600 12px/1 inherit;text-decoration:none;margin-left:6px}",
       ".tap-dir:hover{background:rgba(34,211,238,.14);text-decoration:underline}",
       ".tap-mon{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;min-width:22px;padding:4px 0;border:0;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer}",
       ".tap-mon:hover,.tap-mon:focus-visible{background:rgba(34,211,238,.16);outline:none}",
       ".tap-mon:focus-visible{outline:2px solid #22D3EE}",
-      ".tap-back{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);z-index:25;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #22D3EE;background:rgba(17,22,31,.94);color:#F1F5F9;font:600 14px/1 inherit;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer}",
+      ".tap-back{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);z-index:25;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #22D3EE;background:var(--st-board-elevated,#0F1622);color:var(--st-chalk-primary,#F1F5F9);font:600 14px/1 inherit;box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer}",
       ".tap-back:hover,.tap-back:focus-visible{background:rgba(34,211,238,.18);outline:2px solid #22D3EE;outline-offset:2px}",
       "@media (min-width:900px){.tap-back{bottom:24px}}",
       ".tap-pulse{width:28px;height:28px;border-radius:50%;border:3px solid #22D3EE;background:rgba(34,211,238,.22);box-shadow:0 0 0 2px rgba(2,6,23,.85);animation:tapPulse 1.1s ease-out infinite;pointer-events:none}",
@@ -850,6 +856,30 @@
               if (phone && window.SalishSpecies && window.SalishSpecies.close) {
                 window.SalishSpecies.close();
               }
+            }
+          });
+          return;
+        }
+        if (ctx === "water") {
+          goPlace(placeLabel, {
+            marine_area: ma,
+            unitId: uid,
+            backLabel: "Rivers & Lakes",
+            backFn: function () { if (window.SalishWaters && window.SalishWaters.open) window.SalishWaters.open(); },
+            onNavigate: function (phone) {
+              if (phone && window.SalishWaters && window.SalishWaters.close) window.SalishWaters.close();
+            }
+          });
+          return;
+        }
+        if (ctx === "reports") {
+          goPlace(placeLabel, {
+            marine_area: ma,
+            unitId: uid,
+            backLabel: "catch reports",
+            backFn: function () { if (window.SalishReports && window.SalishReports.open) window.SalishReports.open(); },
+            onNavigate: function (phone) {
+              if (phone && window.SalishReports && window.SalishReports.close) window.SalishReports.close();
             }
           });
           return;

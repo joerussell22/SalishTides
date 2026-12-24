@@ -106,3 +106,19 @@ test("WDFW exact rule URL, Directions URL, and rig matching helpers", () => {
   assert.equal(tap.directionsUrl(47.661773, -122.434707), "https://www.google.com/maps/dir/?api=1&destination=47.661773,-122.434707");
   assert.equal(tap.directionsUrl(null, null), "");
 });
+
+test("Slash-named rivers (Green / Duwamish) resolve to sourced water geometry and tap.js uses §25 type sizes", () => {
+  const tap = loadTap();
+  const green = tap.resolvePlace("Green");
+  assert.ok(green, "Green must resolve to Green / Duwamish River");
+  assert.equal(green.kind, "water");
+  assert.equal(green.water_id, "green-river");
+  assert.equal(tapSrc.includes("13px"), false, "tap.js CSS must use only §25 sizes (12/14/16/20/28)");
+
+  const discoverJs = fs.readFileSync(path.join(ROOT, "site", "discover.js"), "utf8");
+  const discoverCss = fs.readFileSync(path.join(ROOT, "site", "discover.css"), "utf8");
+  assert.ok(discoverJs.includes("ds-clear"), "Search input includes one-tap clear button");
+  assert.ok(discoverJs.includes("st-recent-search"), "Search stores recent one-tap selections");
+  assert.ok(discoverJs.includes("shortWhere("), "Run search results format where[] cleanly without raw comma arrays");
+  assert.ok(discoverCss.includes("--st-board-bg"), "Search sheet uses §25 Blackboard tokens");
+});
