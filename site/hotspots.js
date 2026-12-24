@@ -14,7 +14,7 @@
 // "Slack in 25 min", "Off-tide") worked out from the nearest NOAA current
 // station (window.SalishPredictions + window.SalishCurrentState, at
 // SalishTime.now()) and the hole's prime tide phase, a short summary, and two
-// quiet buttons: "Hole dossier" (the full playbook, built only when tapped) and
+// quiet buttons: "Hole details ▾" (the full playbook, built only when tapped) and
 // "Send to my boat" (GPX 1.1 waypoint, planning only).
 //
 // Search: registers a provider with window.SalishSearch (discover.js) so local
@@ -236,11 +236,11 @@
       '<div class="hs-live">' + statusHTML(h) + "</div>" +
       (sum ? '<p class="hs-sum">' + esc(sum) + "</p>" : "") +
       (alert ? '<div class="hs-alert"><b>Area line</b>' + esc(alert.text) + "</div>" : "") +
-      '<div class="hs-btns"><button type="button" class="hs-more" aria-expanded="false">Hole dossier</button><button type="button" class="hs-gpx">Send to my boat</button><span class="hs-ok" hidden></span></div>' +
+      '<div class="hs-btns"><button type="button" class="hs-more" aria-expanded="false">Hole details ▾</button><button type="button" class="hs-gpx">Send to my boat</button><span class="hs-ok" hidden></span></div>' +
       '<div class="hs-dos" hidden></div>' +
       // Empty .sp: species.js skips its generic tabs (the dossier has this hole's species); weather.js slots in above it.
       '<div class="sp" hidden></div>' +
-      '<p class="src">Planning only, not navigation. ' + esc(STATUS[h.verification_status] || "") + ". Picture: USGS imagery.</p></div>";
+      '<p class="src">Planning only — not for navigation. ' + esc(STATUS[h.verification_status] || "") + ". Picture: USGS imagery.</p></div>";
   }
 
   function plan(k, label, cls, h, nowPhase) {
@@ -343,9 +343,9 @@
     out += "<h4>Sources (" + srcs.length + ")</h4><ol class=\"hs-src\" style=\"padding-left:18px\">" + srcs.map(function (x) {
       var u = safeURL(x.url);
       var tag = window.SalishRecon && window.SalishRecon.sourceTag ? window.SalishRecon.sourceTag(x) : (x.kind === "forum" ? "Forum" : x.kind);
-      return '<li value="' + esc(x.n) + '">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(x.title) + "</a>" : esc(x.title)) + " · " + esc(tag) + (x.as_of ? ", read " + esc(x.as_of) : "") + "</li>";
+      return '<li value="' + esc(x.n) + '">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(x.title) + " ↗</a>" : esc(x.title)) + " · " + esc(tag) + (x.as_of ? ", read " + esc(x.as_of) : "") + "</li>";
     }).join("") + "</ol>";
-    out += '<p class="hs-fine">Planning only, not navigation. Check WDFW rules for this Marine Area before you fish; seasons and limits change.</p>';
+    out += '<p class="hs-fine">Planning only — not for navigation. Check WDFW rules for this Marine Area before you fish; seasons and limits change.</p>';
     return out;
   }
 
@@ -353,9 +353,9 @@
     var x = function (s) { return String(s).replace(/[<>&"']/g, function (c) { return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" }[c]; }); };
     var b = band(h), t = new Date().toISOString();
     var short = (h.local_aliases && h.local_aliases[0] && h.local_aliases[0].length <= 16 ? h.local_aliases[0] : h.name).slice(0, 16);
-    var desc = h.name + (b ? " · " + bandText(b) + " MLLW" : "") + (val(h, "marine_area") ? " · " + maName(h) : "") + " · SalishTides. Planning only, not navigation.";
+    var desc = h.name + (b ? " · " + bandText(b) + " MLLW" : "") + (val(h, "marine_area") ? " · " + maName(h) : "") + " · SalishTides. Planning only — not for navigation.";
     var doc = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="SalishTides" xmlns="http://www.topografix.com/GPX/1/1">\n' +
-      "  <metadata><name>" + x(h.name) + "</name><desc>Planning only, not navigation. Use your chart plotter.</desc><time>" + t + "</time></metadata>\n" +
+      "  <metadata><name>" + x(h.name) + "</name><desc>Planning only — not for navigation. Use your chart plotter.</desc><time>" + t + "</time></metadata>\n" +
       '  <wpt lat="' + h.lat.toFixed(6) + '" lon="' + h.lon.toFixed(6) + '">\n    <name>' + x(short) + "</name>\n    <desc>" + x(desc) + "</desc>\n    <sym>Fishing Area</sym>\n  </wpt>\n</gpx>\n";
     var blob = new Blob([doc], { type: "application/gpx+xml" }), url = URL.createObjectURL(blob), a = document.createElement("a");
     a.href = url;
@@ -370,7 +370,7 @@
       if (d.hidden && !d.innerHTML) d.innerHTML = dossier(h);
       d.hidden = !d.hidden;
       btn.setAttribute("aria-expanded", String(!d.hidden));
-      btn.textContent = d.hidden ? "Hole dossier" : "Hide dossier";
+      btn.textContent = d.hidden ? "Hole details ▾" : "Hide details ▴";
       if (!d.hidden) setTimeout(function () { try { d.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (x) { /* old browser */ } }, 30);
     });
     el.querySelector(".hs-gpx").addEventListener("click", function () {

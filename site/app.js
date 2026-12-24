@@ -566,12 +566,12 @@
     return '<details class="srcbox"><summary>Sources (' + list.length + ")</summary><ul>" +
       list.map(function (s) {
         var tag = tagOf ? tagOf({ url: s.href, kind: s.kind }) : "";
-        return '<li><a href="' + esc(s.href) + '" target="_blank" rel="noopener">' + esc(s.label) + "</a>" + (tag ? " <small>(" + esc(tag) + ")</small>" : "") + "</li>";
+        return '<li><a href="' + esc(s.href) + '" target="_blank" rel="noopener">' + esc(s.label) + " ↗</a>" + (tag ? " <small>(" + esc(tag) + ")</small>" : "") + "</li>";
       }).join("") +
       "</ul></details>";
   }
   function safetyHTML(list) {
-    return '<p class="fine">Planning only — not for navigation. <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener">Check WDFW rules ↗</a> · <a href="#" class="src-open">Sources ↗</a></p>' +
+    return '<p class="fine">Planning only — not for navigation. <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener">Check WDFW rules ↗</a> · <a href="#" class="src-open">Sources ▾</a></p>' +
       sourcesHTML(list || SHEET_SOURCES);
   }
   function exchanges(events) {
@@ -2275,7 +2275,7 @@
   function wireCurrent(id) {
     var st = predData && predData.currents[id], b = card.querySelector(".boat-gpx"), ok = card.querySelector(".boat-ok");
     if (st && b) b.addEventListener("click", function () {
-      gpxDownload(st.spot, st.lat, st.lon, "NOAA current station " + st.station_name + " (" + id + "). Planning only, not navigation.", String(st.spot).replace(/[^A-Za-z0-9 _-]+/g, "").trim().replace(/\s+/g, "-") || id);
+      gpxDownload(st.spot, st.lat, st.lon, "NOAA current station " + st.station_name + " (" + id + "). Planning only — not for navigation.", String(st.spot).replace(/[^A-Za-z0-9 _-]+/g, "").trim().replace(/\s+/g, "-") || id);
       if (ok) { ok.textContent = "✓ GPX saved · planning only"; ok.hidden = false; setTimeout(function () { ok.hidden = true; }, 4000); }
     });
     fillChop(id);

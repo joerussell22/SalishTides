@@ -116,7 +116,7 @@
     var row = document.createElement("div");
     row.className = "bd-tools";
     row.innerHTML = '<label class="ly-row"><i class="ly-key ly-border" aria-hidden="true"></i><span class="ly-tx"><b>US–CA border</b><small>NOAA boundary</small></span><input type="checkbox" id="bdLayer" class="ly-sw"></label>' +
-      '<button type="button" class="bd-rulesbtn ly-pillbtn" id="bdRulesBtn" aria-label="US to Canada crossing rules checklist">Crossing rules</button>';
+      '<button type="button" class="bd-rulesbtn ly-pillbtn" id="bdRulesBtn" aria-label="US to Canada crossing rules checklist">Crossing rules <span aria-hidden="true">▸</span></button>';
     var target = panel.querySelector('[data-group="rules"] .ly-list') || panel.querySelector('[data-group="map"] .ly-list');
     if (target) target.appendChild(row);
     else panel.appendChild(row);
@@ -132,9 +132,9 @@
   function ruleHTML(r, hi) {
     var url = safeURL(r.official_url), buy = safeURL(r.buy_url), extra = (r.extra_urls || []).map(safeURL).filter(Boolean);
     var host = function (u) { return u.replace(/^https:\/\/(www\.)?/i, "").split("/")[0]; };
-    var links = (url ? 'Official page: <a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(host(url)) + "</a>" : "") +
-      (buy ? ' · <a href="' + esc(buy) + '" target="_blank" rel="noopener">Buy licence online (DFO)</a>' : "") +
-      extra.map(function (u) { return ' · <a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(host(u)) + "</a>"; }).join("");
+    var links = (url ? 'Official page: <a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(host(url)) + " ↗</a>" : "") +
+      (buy ? ' · <a href="' + esc(buy) + '" target="_blank" rel="noopener">Buy licence online (DFO) ↗</a>' : "") +
+      extra.map(function (u) { return ' · <a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(host(u)) + " ↗</a>"; }).join("");
     return '<li><details class="bd-item' + (r.checks_belief ? " flag" : "") + (hi ? " hi" : "") + '"' + (hi ? " open" : "") + ' data-id="' + esc(r.id || "") + '">' +
       "<summary>" + esc(r.topic) + "</summary>" +
       '<p class="bd-txt">' + esc(r.plain_english) + "</p>" +

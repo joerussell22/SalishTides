@@ -362,7 +362,7 @@
       var tagOf = window.SalishRecon && window.SalishRecon.sourceTag;
       h += '<section class="rg-sec"><details class="srcbox"><summary>Sources (' + it.sources.length + ')</summary><ol class="rg-src">' + it.sources.map(function (s) {
         var tag = tagOf ? tagOf(s) : (s.kind === "forum" ? "Forum" : s.kind);
-        return '<li data-n="' + esc(s.n) + '"><span class="n">' + esc(s.n) + '</span><span><a href="' + esc(safeURL(s.url)) + '" target="_blank" rel="noopener">' + esc(s.title || s.url) + "</a>" +
+        return '<li data-n="' + esc(s.n) + '"><span class="n">' + esc(s.n) + '</span><span><a href="' + esc(safeURL(s.url)) + '" target="_blank" rel="noopener">' + esc(s.title || s.url) + " ↗</a>" +
           '<br><span class="meta">' + esc([tag, s.as_of ? "checked " + s.as_of : ""].filter(Boolean).join(" · ")) + "</span></span></li>";
       }).join("") + "</ol></details></section>";
     }

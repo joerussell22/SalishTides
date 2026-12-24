@@ -399,7 +399,7 @@
     if (!ui) return;
     var q = ui.input.value.trim(), h = "";
     if (!q) {
-      h += '<p class="ds-lede">Tap a chip or type any spot, station, area, water or rig.</p>';
+      h += '<p class="ds-lede">Tap a chip or type any place, station, area, water or rig.</p>';
       var rec = loadRecent();
       if (rec.length) h += '<h3 class="ds-h">Recent</h3>' + chips(rec);
       h += '<h3 class="ds-h">Try</h3>' + chips(examples.slice(0, 8));
@@ -412,7 +412,7 @@
         ["welcome", "Why anglers switch", "6 things SalishTides does differently", "hotspot", true]
       ].filter(function (g) { return g[4]; });
       h += '<h3 class="ds-h">Browse</h3><ul class="ds-list">' + go.map(function (g) {
-        return '<li><button type="button" class="ds-item" data-go="' + g[0] + '"><span class="ds-ic">' + iconSVG(g[3]) + '</span><span class="ds-tx"><b>' + esc(g[1]) + "</b><small>" + esc(g[2]) + '</small></span><span class="ds-chev" aria-hidden="true">›</span></button></li>';
+        return '<li><button type="button" class="ds-item" data-go="' + g[0] + '"><span class="ds-ic">' + iconSVG(g[3]) + '</span><span class="ds-tx"><b>' + esc(g[1]) + "</b><small>" + esc(g[2]) + '</small></span><span class="ds-chev" aria-hidden="true">▸</span></button></li>';
       }).join("") + "</ul>";
       h += '<p class="ds-fine">Tip: long-press the water (right-click on desktop) to save a private waypoint.</p>';
       ui.body.innerHTML = h;
@@ -431,7 +431,7 @@
         acts.push(r.action);
         titles.push(r.title);
         return '<li><button type="button" class="ds-item" data-a="' + (acts.length - 1) + '"><span class="ds-ic">' + iconSVG(r.icon) + '</span><span class="ds-tx"><b>' + hilite(r.title, q) + "</b>" +
-          (r.sub ? "<small>" + esc(r.sub) + "</small>" : "") + '</span><span class="ds-chev" aria-hidden="true">›</span></button></li>';
+          (r.sub ? "<small>" + esc(r.sub) + "</small>" : "") + '</span><span class="ds-chev" aria-hidden="true">▸</span></button></li>';
       }).join("") + (res.length > show.length ? '<li><button type="button" class="ds-more" data-more="' + key + '">Show all ' + res.length + "</button></li>" : "") + "</ul>";
     });
     if (!any) h = '<p class="ds-none">No match for “' + esc(q) + '”.</p><h3 class="ds-h">Try</h3>' + chips(examples.slice(0, 8));
@@ -874,9 +874,9 @@
   function gpx(w) {
     var x = function (s) { return String(s).replace(/[<>&"']/g, function (c) { return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" }[c]; }); };
     var t = new Date().toISOString(), b = bandAt(w.lat, w.lon);
-    var desc = (b ? "Depth band " + b.text + " below MLLW (NOAA BlueTopo). " : "") + "From SalishTides. Planning only, not navigation.";
+    var desc = (b ? "Depth band " + b.text + " below MLLW (NOAA BlueTopo). " : "") + "From SalishTides. Planning only — not for navigation.";
     var doc = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="SalishTides" xmlns="http://www.topografix.com/GPX/1/1">\n' +
-      "  <metadata><name>" + x(w.name) + "</name><desc>Planning only, not navigation.</desc><time>" + t + "</time></metadata>\n" +
+      "  <metadata><name>" + x(w.name) + "</name><desc>Planning only — not for navigation.</desc><time>" + t + "</time></metadata>\n" +
       '  <wpt lat="' + w.lat.toFixed(6) + '" lon="' + w.lon.toFixed(6) + '">\n    <time>' + t + "</time>\n    <name>" + x(w.name) + "</name>\n    <desc>" + x(desc) + "</desc>\n    <sym>Fishing Area</sym>\n  </wpt>\n</gpx>\n";
     var blob = new Blob([doc], { type: "application/gpx+xml" }), url = URL.createObjectURL(blob), a = document.createElement("a");
     a.href = url;
