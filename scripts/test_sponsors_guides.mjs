@@ -18,7 +18,7 @@ const sponsorsJsSrc = fs.readFileSync(path.join(ROOT, "site", "sponsors.js"), "u
 const supportJsSrc = fs.readFileSync(path.join(ROOT, "site", "support.js"), "utf8");
 const sponsorsHtml = fs.readFileSync(path.join(ROOT, "site", "sponsors.html"), "utf8");
 const guidesHtml = fs.readFileSync(path.join(ROOT, "site", "guides.html"), "utf8");
-const indexHtml = fs.readFileSync(path.join(ROOT, "site", "index.html"), "utf8");
+const indexHtml = fs.readFileSync(path.join(ROOT, "site", "map.html"), "utf8"); // the map shell: it moved from index.html to map.html when Home took / (Run 3 Z1a)
 const placesJsSrc = fs.readFileSync(path.join(ROOT, "site", "places.js"), "utf8");
 
 function loadGuidesApi() {

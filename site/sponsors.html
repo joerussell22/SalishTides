@@ -8,17 +8,17 @@
 <meta name="description" content="SalishTides sponsorship information, FTC disclosure, and partner inquiry contact.">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./directory.css">
+<link rel="stylesheet" href="./nav.css">
+<script src="./nav.js" defer></script>
 </head>
 <body>
-<header class="topbar">
-  <div class="topbar-in">
-    <a class="brand-link" href="./index.html"><img src="./icon.svg" alt="" width="24" height="24"><span>SalishTides</span><span class="pill">Beta</span></a>
-    <nav class="nav" aria-label="Site navigation">
-      <a href="./index.html">Live map</a>
-      <a href="./guides.html">Local guides &amp; charters</a>
-      <a href="./sponsors.html" aria-current="page">Sponsors</a>
-    </nav>
-  </div>
+<header class="stnav">
+  <a class="stnav-brand" href="./index.html"><img src="./icon.svg" alt="" width="24" height="24"><span>SalishTides</span><span class="pill">Beta</span></a>
+  <button class="stnav-menu" id="stnavBtn" type="button" aria-expanded="false" aria-controls="stnavMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <nav aria-label="Site"><ul class="stnav-list" id="stnavMenu">
+    <li><a href="./index.html">Home</a></li><li><a href="./map.html">Live map</a></li><li><a href="./map.html#fish">Field book</a></li>
+    <li><a href="./coming-soon.html">Gear</a></li><li><a href="./coming-soon.html">Charters</a></li><li><a href="./map.html#water">My water</a></li>
+  </ul></nav>
 </header>
 
 <main class="wrap">
@@ -122,7 +122,7 @@
   <footer class="site-foot">
     <p>Planning only — not for navigation. Check <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW rules ↗</a> before every trip. Not affiliated with NOAA, USGS, or WDFW.</p>
     <div class="foot-links">
-      <a href="./index.html">Live map</a>
+      <a href="./map.html">Live map</a>
       <a href="./guides.html">Local guides &amp; charters</a>
       <a href="./sponsors.html">Sponsors</a>
     </div>

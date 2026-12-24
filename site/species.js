@@ -758,9 +758,9 @@
     var fb = document.getElementById("fishBtn");
     if (fb && !fb._sp) {
       fb._sp = true;
-      fb.setAttribute("aria-label", "Fish guide");
+      fb.setAttribute("aria-label", "Field book: fish and species guide");
       fb.setAttribute("title", "Fish & species guide");
-      fb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5C5.5 4.3 8.6 4.3 12 6c3.4-1.7 6.5-1.7 9-.5v13c-2.5-1.2-5.6-1.2-9 .5-3.4-1.7-6.5-1.7-9-.5z"/><path d="M12 6v13"/></svg><span>Fish</span>';
+      fb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5C5.5 4.3 8.6 4.3 12 6c3.4-1.7 6.5-1.7 9-.5v13c-2.5-1.2-5.6-1.2-9 .5-3.4-1.7-6.5-1.7-9-.5z"/><path d="M12 6v13"/></svg><span>Field book</span>';
       fb.addEventListener("click", function () { if (full) close(); else open(); });
     }
     chipRow();

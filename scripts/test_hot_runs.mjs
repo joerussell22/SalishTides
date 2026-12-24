@@ -8,7 +8,7 @@ import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const indexHtml = fs.readFileSync(path.join(ROOT, "site", "index.html"), "utf8");
+const indexHtml = fs.readFileSync(path.join(ROOT, "site", "map.html"), "utf8"); // the map shell: it moved from index.html to map.html when Home took / (Run 3 Z1a)
 const discoverJs = fs.readFileSync(path.join(ROOT, "site", "discover.js"), "utf8");
 const reportsJs = fs.readFileSync(path.join(ROOT, "site", "reports.js"), "utf8");
 const todayJs = fs.readFileSync(path.join(ROOT, "site", "today.js"), "utf8");
