@@ -370,7 +370,7 @@
     return {
       id: "water:" + w.id,
       kind: w.type === "lake" ? "lake" : "river",
-      kindLabel: w.type === "lake" ? "Lake" : "River",
+      kindLabel: w.type === "lake" ? "LAKE" : "RIVER",
       name: w.name,
       lat: w.lat != null ? w.lat : NaN,
       lon: w.lon != null ? w.lon : NaN,
@@ -421,6 +421,7 @@
           var sp = species[idx];
           if (!sp || btn.hasAttribute("data-tap-species")) return;
           btn.classList.remove("static");
+          btn.setAttribute("aria-label", "Show " + sp.label + " in Run months");
           btn.addEventListener("click", function () {
             var det = root.querySelector('[data-slot="when"] details.rb-fold');
             if (det) det.open = true;
@@ -593,7 +594,7 @@
     var wrap = document.createElement("div");
     wrap.className = "w-group";
     wrap.innerHTML = '<label class="ly-row"><span class="ly-tx"><b>Rivers &amp; lakes</b><small>53 WA waters · WDFW · USGS</small></span><input type="checkbox" id="wLayer" class="ly-sw"></label>' +
-      '<button type="button" id="wListBtn" class="w-listbtn">River &amp; lake runs <span class="w-count">…</span></button>';
+      '<button type="button" id="wListBtn" class="w-listbtn">River &amp; lake runs <span class="w-count">Open ▸</span></button>';
     var waterList = lp.querySelector('[data-group="water"] .ly-list');
     if (waterList) waterList.appendChild(wrap);
     else lp.appendChild(wrap);
@@ -679,13 +680,13 @@
         else { var sel = S && S.selected(); if (sel && SP[sel]) filter = [sel]; }
       } catch (e) { /* species.js missing */ }
       var lb = document.getElementById("wListBtn");
-      if (lb) { lb.disabled = false; lb.querySelector(".w-count").textContent = String(d.waters.length); }
+      if (lb) { lb.disabled = false; lb.querySelector(".w-count").textContent = d.waters.length + " ▸"; }
       addRunsEntry();
       readyResolve(d);
       return d;
     }).catch(function () {
       var lb = document.getElementById("wListBtn"), c = document.getElementById("wLayer");
-      if (lb) { lb.disabled = true; lb.querySelector(".w-count").textContent = "unavailable"; }
+      if (lb) { lb.disabled = true; lb.querySelector(".w-count").textContent = "Unavailable"; }
       if (c) c.disabled = true;
       readyResolve(null);
     });
@@ -712,7 +713,7 @@
     },
     waters: function () { return data ? data.waters.slice() : []; },
     inNow: function (id) { var w = byId(id); return w ? inNow(w).map(function (x) { return { id: x.run.id, species: x.run.species, name: x.run.name, strength: x.s }; }) : []; },
-    calendarHTML: function (id) { var w = byId(id); return w ? calendarHTML(w, { compact: true }) : ""; },
+    calendarHTML: function (id, opts) { var w = byId(id); return w ? calendarHTML(w, Object.assign({ compact: true }, opts || {})) : ""; },
     forLake: forLake, appendTo: appendTo, colors: COLOR
   };
 })();

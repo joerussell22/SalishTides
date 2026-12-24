@@ -152,13 +152,28 @@
     return "Tide · " + info.name + " " + ft(info.h) + nxtTxt;
   }
 
+  function isYes(v) { return /^yes$/i.test(String(v || "").trim()); }
+  function classifyLaunchFee(dFee, pFee) {
+    var s = String(dFee || "").trim();
+    if (s) {
+      if (/not published|verify|none listed|no (?:access|fee|access\/parking|access or parking)/i.test(s)) return "";
+      if (/^(?:free\b|\$0(?:\.00)?\b|hand-carry\s+launch:\s*no\s+launch\s+permit\s+required)/i.test(s)) return "free";
+      if (/^(?:\$(?!0(?:\.00)?\b)\d|fee\s+charged\b|daily\s+(?:pass|launch|or\s+annual)\b|watercraft\s+launch\s+\$|ramp:\s*\$|seattle\s+parks\s+launch\s+permit\b|truck\s*&\s*trailer\s+parking\s+\$)/i.test(s)) return "paid";
+      if (/^discover\s+pass\b/i.test(s)) return "pass";
+      return "";
+    }
+    var pf = String(pFee || "").trim();
+    if (/^discover\s+pass$/i.test(pf)) return "pass";
+    if (/^(?:yes\b|parking\s+fee\b)/i.test(pf)) return "paid";
+    return "";
+  }
+
   function placeReconSpec(p, lng, lat) {
     var det = p.kind === "launch" ? detailFor(p.name, lat, lng) : null;
     if (det) return launchReconSpec(p, det, lng, lat);
     var k = KINDS[p.kind] || KINDS.launch;
     var area = p.marine_area ? "MA " + p.marine_area : "";
-    var access = p.owner || (p.fee === "No" ? "Free" : "");
-    var meta = [area, k.noun, access].filter(Boolean).join(" · ");
+    var meta = [area, p.owner || (!area ? k.noun : "")].filter(Boolean).join(" · ");
     var T = window.SalishTime, nowMs = T ? T.now() : Date.now();
     var nowLines = [];
     var tInfo = nearestLocalTide(lat, lng, p.marine_area, nowMs);
@@ -169,10 +184,11 @@
       answer = "Check launch status before going";
       tone = "warn";
     } else if (p.kind === "pier") {
-      answer = ["Shore pier", area || "Puget Sound", p.parking === "Yes" ? "parking" : ""].filter(Boolean).join(" · ");
+      answer = [p.squid ? "WDFW squid pier" : "Shore fishing pier", isYes(p.parking) ? "parking" : "", isYes(p.ada) ? "accessible" : ""].filter(Boolean).join(" · ");
       tone = "active";
     } else {
-      answer = ["Shore access", area || "Puget Sound", "check WDFW"].filter(Boolean).join(" · ");
+      answer = ["Public beach access", isYes(p.parking) ? "parking" : "", isYes(p.restrooms) ? "restrooms" : "", isYes(p.ada) ? "accessible" : ""].filter(Boolean).join(" · ");
+      tone = "active";
     }
     var facilities = [];
     if (p.owner) facilities.push({ k: "Operator", v: p.owner });
@@ -238,17 +254,21 @@
       nowLines.push(localTideLine(tInfo));
     }
     var answer, tone = "";
+    var feeClass = classifyLaunchFee(d.fee, p.fee);
     if (d.status === "closed") {
       answer = "Closed — " + (d.say ? String(d.say).split(".")[0].slice(0, 44) : "check operator");
       tone = "closed";
     } else if (lim != null && tInfo) {
-      answer = "Tide · " + tInfo.name + " " + ft(tInfo.h) + (tInfo.h >= lim ? " · above limit" : " · below " + ft(lim) + " limit");
+      answer = (tInfo.h >= lim ? "Above " : "Below ") + ft(lim) + " low-tide limit";
       tone = tInfo.h >= lim ? "active" : "warn";
     } else if (d.status === "caution" || stale) {
       answer = "Check status before launching";
       tone = "warn";
     } else {
-      answer = (d.hand_carry_only ? "Hand-carry launch" : (lanes ? lanes + (lanes === "1" ? " lane" : " lanes") + " launch" : "Boat launch")) + (area ? " · MA " + area : "");
+      var feePart = feeClass === "free" ? "free launch" : feeClass === "paid" ? "fee required" : feeClass === "pass" ? "Discover Pass" : "";
+      var extraPart = (d.boarding_float && !/^no\b/i.test(d.boarding_float)) ? "boarding float"
+        : (d.fuel_nearby && /^yes\b/i.test(d.fuel_nearby) ? "fuel nearby" : (isYes(d.parking || p.parking) ? "parking" : ""));
+      answer = [d.hand_carry_only ? "Hand-carry access" : "Public launch", feePart, extraPart].filter(Boolean).join(" · ");
       tone = "active";
     }
     var banner = null;
@@ -312,7 +332,7 @@
         photo: ph ? { url: ph.url, alt: ph.caption_note || "Photo of " + d.name, caption: ph.caption_note, author: ph.author, license: ph.license } : null
       } : null,
       when: {
-        passBadge: d.fee && /free|none/i.test(d.fee) ? "Free" : "",
+        passBadge: feeClass === "free" ? "Free" : feeClass === "pass" ? "Discover Pass" : "",
         banner: banner,
         facilities: facilities
       },
@@ -683,7 +703,8 @@
     openByName: function (sub) {
       if (allFeatures.length) return openFound(findByName(sub));
       return loadPlaces().then(function () { return openFound(findByName(sub)); });
-    }
+    },
+    classifyLaunchFee: classifyLaunchFee
   };
   if (window.SalishReady) start();
   else window.addEventListener("salish:ready", start);
