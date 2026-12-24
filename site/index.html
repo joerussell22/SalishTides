@@ -27,7 +27,7 @@
 </header>
 <button id="wxStrip" class="wxstrip" type="button" aria-expanded="false" aria-controls="wxPanel" aria-label="Loading forecast"><span class="st-skel st-skel-wx" aria-hidden="true"></span></button>
 
-<aside id="layers" class="panel" hidden role="dialog" aria-labelledby="layersTitle">
+<aside id="layers" class="panel" hidden aria-labelledby="layersTitle">
   <div class="ly-head">
     <h2 id="layersTitle">Layers</h2>
     <div class="ly-head-acts">
@@ -36,7 +36,7 @@
     </div>
   </div>
   <div class="ly-body">
-    <section class="ly-grp" data-group="map" aria-labelledby="lyGrpMap">
+    <section class="ly-grp" data-group="map" aria-label="Map base layers">
       <h3 id="lyGrpMap" class="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20Z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Map</h3>
       <div class="ly-seg" role="radiogroup" aria-label="Base map">
         <label class="ly-seg-opt"><input type="radio" name="base" value="map" checked><span>Map</span></label>
@@ -79,12 +79,12 @@
       <div class="ly-list"></div>
     </section>
 
-    <div class="ly-foot" aria-label="Community">
+    <nav class="ly-foot" aria-label="Community">
       <p class="group">Community</p>
       <a class="panel-link" href="./guides.html">Local guides &amp; charters</a>
       <a class="panel-link" href="./sponsors.html">Sponsors</a>
       <div data-support-slot="menu" hidden></div>
-    </div>
+    </nav>
   </div>
 </aside>
 

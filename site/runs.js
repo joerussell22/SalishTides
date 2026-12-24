@@ -301,10 +301,10 @@
     panel.setAttribute("aria-modal", "true");
     panel.setAttribute("aria-labelledby", "rcTitle");
     panel.innerHTML =
-      '<div class="rc-scroll"><header class="rc-head">' +
+      '<div class="rc-scroll"><div class="rc-head">' +
         '<div><p class="rc-eyebrow">Puget Sound · Strait</p><h2 id="rcTitle">Salmon run calendar</h2>' +
         '<p class="rc-lede">Tap a month to preview the map, or tap any run for route and rules.</p></div>' +
-        '<button class="rc-x rc-close" aria-label="Close run calendar">×</button></header>' +
+        '<button class="rc-x rc-close" aria-label="Close run calendar">×</button></div>' +
       '<div class="rc-now"><div class="rc-nowtop"><p class="rc-nowlab"></p><div class="rc-nowacts" hidden></div></div><div class="rc-chips"></div></div>' +
       '<div class="rc-seg" role="group" aria-label="Show species">' +
         '<button data-f="all">All</button>' + SPECIES.map(function (s) { return '<button data-f="' + s.id + '" style="--c:' + s.color + '"><i></i>' + s.name + "</button>"; }).join("") +

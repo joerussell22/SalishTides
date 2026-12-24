@@ -710,7 +710,10 @@
   // construction so bottom-right controls paint in their resting geometry.
   (function () {
     var cont = map.getContainer();
+    cont.setAttribute("role", "main");
     cont.classList.add("st-north");
+    var cvs = map.getCanvas && map.getCanvas();
+    if (cvs) cvs.setAttribute("aria-label", "Interactive Puget Sound fishing map");
     var el = cont.querySelector(".maplibregl-ctrl-attrib.maplibregl-compact");
     if (el) { el.classList.remove("maplibregl-compact-show"); el.removeAttribute("open"); }
   })();
@@ -1586,12 +1589,15 @@
     rec.grip.setAttribute("aria-valuemax", String(max));
     rec.grip.setAttribute("aria-valuenow", String(Math.max(PANEL_MIN_W, Math.min(max, w))));
   }
+  function animMs(ms) {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms;
+  }
   function notifyPanelResize(key, w, reframe) {
     try { window.dispatchEvent(new CustomEvent("salish:panel-resize", { detail: { panel: key, width: w } })); } catch (e) { /* old browser */ }
     if (key === "card") {
       try { window.dispatchEvent(new CustomEvent("salish:card-resize", { detail: { width: w || activeCardW(), snap: cardSnap, phone: phone() } })); } catch (e) { /* old browser */ }
       if (reframe && cardLngLat && !card.hidden && !card.querySelector(".hs-live")) {
-        map.easeTo({ center: cardLngLat, padding: cardMapPadding(), duration: 350 });
+        map.easeTo({ center: cardLngLat, padding: cardMapPadding(), duration: animMs(350) });
       }
     }
     if (key === "card" || key === "sheet") redrawTideCharts();
@@ -1949,7 +1955,11 @@
     redrawTideCharts();
   });
 
+  var cardTrigger = null;
   function openCard(html, lngLat) {
+    if (card.hidden && document.activeElement && document.activeElement !== document.body && !card.contains(document.activeElement)) {
+      cardTrigger = document.activeElement;
+    }
     openCurrent = null;
     // DESIGN.md §25.2: Recon card on the right replaces Layers; closing it brings Layers back on desktop.
     if (panel && !panel.hidden) {
@@ -1973,9 +1983,13 @@
     if (sc) sc.scrollTop = 0;
     if (window.SalishSpecies) window.SalishSpecies.render(card); // species.js: "How to fish here" tabs
     if (cardLngLat) { try { window.dispatchEvent(new CustomEvent("salish:card", { detail: { lat: cardLngLat.lat, lon: cardLngLat.lng, el: card } })); } catch (e) { /* old browser */ } } // weather.js
-    if (cardLngLat) map.easeTo({ center: cardLngLat, zoom: Math.max(map.getZoom(), 10.5), padding: cardMapPadding(), duration: 650 });
+    if (cardLngLat) map.easeTo({ center: cardLngLat, zoom: Math.max(map.getZoom(), 10.5), padding: cardMapPadding(), duration: animMs(650) });
+    var closeBtn = card.querySelector(".x");
+    if (closeBtn && closeBtn.focus && !card.contains(document.activeElement)) closeBtn.focus({ preventScroll: true });
   }
   function closeCard() {
+    var ret = cardTrigger;
+    cardTrigger = null;
     openCurrent = null;
     cardLngLat = null;
     card.classList.remove("open");
@@ -1986,6 +2000,8 @@
     if (!phone() && layersReturnAfterCard) {
       layersReturnAfterCard = false;
       setLayersOpen(true, false);
+    } else if (ret && ret.isConnected && ret.focus) {
+      ret.focus({ preventScroll: true });
     }
   }
   document.addEventListener("keydown", function (e) {
@@ -2253,7 +2269,7 @@
         el.addEventListener("click", function (ev) {
           ev.stopPropagation();
           if (map.getZoom() >= 14) { c[0].it.el.click(); return; }
-          map.fitBounds(b, { padding: 96, maxZoom: Math.max(map.getZoom() + 2, 11), duration: 600 });
+          map.fitBounds(b, { padding: 96, maxZoom: Math.max(map.getZoom() + 2, 11), duration: animMs(600) });
         });
         var m = new maplibregl.Marker({ element: el }).setLngLat([lon / c.length, lat / c.length]).addTo(map);
         el.setAttribute("aria-label", label); // after addTo: MapLibre labels every marker "Map marker"

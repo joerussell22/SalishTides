@@ -175,11 +175,11 @@
     ".sp-one{font-size:16px;font-weight:600;margin:2px 0 4px}",
     ".sp-aka{font-size:14px;color:var(--muted);margin:0 0 8px}",
     ".sp-sec{margin:16px 0 0}",
-    ".sp-sec>h5{margin:0 0 8px;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--st-chalk-muted,#94A3B8)}",
+    ".sp-sec>h3,.sp-sec>h5{margin:0 0 8px;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--st-chalk-muted,#94A3B8)}",
     ".sp-fold{border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.14));padding-top:4px}",
     ".sp-fold>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}",
     ".sp-fold>summary::-webkit-details-marker{display:none}",
-    ".sp-fold>summary h5{margin:0;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--st-chalk-muted,#94A3B8)}",
+    ".sp-fold>summary h3,.sp-fold>summary h5{margin:0;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--st-chalk-muted,#94A3B8)}",
     ".sp-fold>summary span{font:700 12px/1 Inter,system-ui,sans-serif;padding:4px 8px;border-radius:999px;background:rgba(241,245,249,.08);color:var(--st-chalk-muted,#94A3B8)}",
     ".sp-fold>summary::after{content:'';margin-left:auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}",
     ".sp-fold[open]>summary::after{transform:rotate(-135deg)}",
@@ -279,10 +279,10 @@
     var tb = tokens(spot);
     return tokens(place).some(function (w) { return tb.indexOf(w) >= 0; });
   }
-  function section(title, inner) { return inner ? '<div class="sp-sec"><h5>' + esc(title) + "</h5>" + inner + "</div>" : ""; }
+  function section(title, inner) { return inner ? '<div class="sp-sec"><h3>' + esc(title) + "</h3>" + inner + "</div>" : ""; }
   // Secondary detail folds away so the card stays short; tap to open.
   function fold(title, inner, count, open) {
-    return inner ? '<details class="sp-sec sp-fold"' + (open ? " open" : "") + '><summary><h5>' + esc(title) + "</h5>" + (count ? "<span>" + count + "</span>" : "") + "</summary>" + inner + "</details>" : "";
+    return inner ? '<details class="sp-sec sp-fold"' + (open ? " open" : "") + '><summary><h3>' + esc(title) + "</h3>" + (count ? "<span>" + count + "</span>" : "") + "</summary>" + inner + "</details>" : "";
   }
   function whereTile(w, here, spId) {
     var T = window.SalishTap;

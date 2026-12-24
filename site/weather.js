@@ -456,8 +456,8 @@
   function marineHTML(d) {
     if (!d.zone) return "";
     var ps = d.zoneFc && d.zoneFc.periods;
-    if (!ps || !ps.length) return '<div class="wxmarine"><h4>Marine forecast · ' + esc(d.zone) + '</h4><p class="wxnote">Marine forecast unavailable right now.</p></div>';
-    return '<div class="wxmarine"><h4>Marine forecast · ' + esc(d.zoneName || d.zone) + ' <span>' + esc(d.zone) + "</span></h4>" +
+    if (!ps || !ps.length) return '<div class="wxmarine"><h3>Marine forecast · ' + esc(d.zone) + '</h3><p class="wxnote">Marine forecast unavailable right now.</p></div>';
+    return '<div class="wxmarine"><h3>Marine forecast · ' + esc(d.zoneName || d.zone) + ' <span>' + esc(d.zone) + "</span></h3>" +
       ps.slice(0, 2).map(function (p) { return '<p><b>' + esc(p.name) + "</b> " + hiliteKt(p.detailedForecast) + "</p>"; }).join("") +
       (d.zoneFc.updated ? '<small>NWS marine forecast issued ' + esc(pt(d.zoneFc.updated, { weekday: "short" })) + ". Wind already in knots.</small>" : "") + "</div>";
   }
@@ -622,7 +622,7 @@
     var sec = document.createElement("section");
     sec.className = "wxcard";
     var stBit = stationName ? "NWS forecast near " + esc(stationName) : "NWS forecast";
-    sec.innerHTML = '<h4 class="wxh">' + (isLive() ? "Next 24 hours" : "Next 24 hours from " + esc(pt(VIEW(), { weekday: "short" }))) + "<span>" + stBit + '</span></h4><div class="wxbody"></div>';
+    sec.innerHTML = '<h3 class="wxh">' + (isLive() ? "Next 24 hours" : "Next 24 hours from " + esc(pt(VIEW(), { weekday: "short" }))) + "<span>" + stBit + '</span></h3><div class="wxbody"></div>';
     var body = sec.querySelector(".wxbody");
     loadHourly(lat, lon).then(function (d) {
       sec._wxData = d;
@@ -712,7 +712,7 @@
   if (window.SalishTime) window.SalishTime.onChange(function () {
     lastDay = null;
     if (strip && current) renderStrip(current.d);
-    var card = document.getElementById("card"), body = card && card.querySelector(".wxcard h4.wxh");
+    var card = document.getElementById("card"), body = card && card.querySelector(".wxcard .wxh");
     if (body) body.innerHTML = (isLive() ? "Next 24 hours" : "Next 24 hours from " + esc(pt(VIEW(), { weekday: "short" }))) + " <span>weather</span>";
   });
   // hours(lat, lon): the NWS gridded hourly wind for a spot (app.js chop state).
