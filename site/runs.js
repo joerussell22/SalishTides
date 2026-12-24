@@ -360,10 +360,10 @@
     });
   }
 
-  function open() {
+  function open(speciesId) {
     if (!data) return;
     if (!panel) build();
-    filter = salmonPicks(); // open on the app's picks
+    filter = speciesId && COLOR[speciesId] ? [speciesId] : salmonPicks(); // open on requested species or app's picks
     lastFocus = document.activeElement;
     render();
     panel.hidden = false;

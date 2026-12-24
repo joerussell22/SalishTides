@@ -892,7 +892,7 @@ html body .wc .rc-name{min-height:44px;font-size:12px}
 .spf-rigs{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(242,179,91,.45);background:rgba(242,179,91,.1);color:#F2C27F;font:650 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
 .spf-rigs svg{width:18px;height:18px}
 .spf-rigs:hover{background:rgba(242,179,91,.18)}
-@media (max-width:430px){.spf-rigs span{display:none}.spf-rigs{width:44px;padding:0;justify-content:center}}
+@media (max-width:430px){.spf-rigs{padding:0 12px;gap:5px}}
 .sp-rig{display:block}
 .sp-riglink{display:inline-flex;align-items:center;gap:8px;margin-top:8px;min-height:44px;padding:4px 12px 4px 10px;border-radius:999px;border:1px solid rgba(251,191,36,.42);background:rgba(251,191,36,.10);color:var(--st-pencil-gold);font:650 14px/1.2 Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
 .sp-riglink:hover{background:rgba(242,179,91,.16)}
