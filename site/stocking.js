@@ -300,7 +300,7 @@
       .map(function (r) {
         var fish = r.ps.reduce(function (a, p) { return a + p.count; }, 0), sp = {};
         r.ps.forEach(function (p) { sp[p.species || p.species_type] = 1; });
-        return { id: r.w.id, name: r.w.name, county: r.w.county, lat: r.w.lat, lon: r.w.lon, last: r.ps[0].date, ago: daysAgo(r.ps[0].date), fish: fish, species: Object.keys(sp) };
+        return { id: r.w.id, name: r.w.name, county: r.w.county, lat: r.w.lat, lon: r.w.lon, last: r.ps[0].date, ago: daysAgo(r.ps[0].date), fish: fish, species: Object.keys(sp), url: safeURL(data.report_url) || safeURL(data.source_url) || "https://data.wa.gov/d/6fex-3r7d" };
       })
       .sort(function (a, b) { return a.ago - b.ago || b.fish - a.fish; });
   }

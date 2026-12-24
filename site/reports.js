@@ -188,7 +188,7 @@
     if (!sheet || document.getElementById("crBtn")) return;
     var b = document.createElement("button");
     b.type = "button"; b.id = "crBtn"; b.className = "cr-btn";
-    b.innerHTML = '<span class="cr-bi" aria-hidden="true"></span><span class="cr-bt"><b>Latest catch reports</b><small>Loading…</small></span><span class="cr-chev" aria-hidden="true">›</span>';
+    b.innerHTML = '<span class="cr-bi" aria-hidden="true"></span><span class="cr-bt"><b>Latest catch reports</b><small>Loading…</small></span><span class="cr-chev" aria-hidden="true">▸</span>';
     var rows = sheet.querySelector(".rows");
     if (rows && rows.nextSibling) sheet.insertBefore(b, rows.nextSibling); else sheet.appendChild(b);
     b.addEventListener("click", function () {

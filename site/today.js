@@ -78,6 +78,9 @@
     ".tm-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px}",
     ".tm-top h2{margin:0;font-size:16px;letter-spacing:-.01em}",
     ".tm-top h2 small{font-weight:600;color:var(--muted);font-size:14px;margin-left:6px}",
+    ".hot-runs-btn{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--st-signal-active,var(--teal));font:650 14px/1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}",
+    ".hot-runs-btn:hover{text-decoration:underline}.hot-runs-btn:focus-visible{outline:2px solid var(--st-signal-active,var(--teal));outline-offset:2px;border-radius:6px}",
+    ".tm-away .hot-runs-btn{display:none}",
     ".tm-pill{display:none;align-items:center;gap:0;max-width:100%;border-radius:999px;background:linear-gradient(180deg,#F2C46B,#E0A84F);color:#0F141A;font:700 14px/1 Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(224,168,79,.25)}",
     ".tm-pill span{padding:9px 4px 9px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
     ".tm-pill button{flex:none;min-height:34px;padding:0 12px;border:0;border-left:1px solid rgba(15,20,26,.25);background:transparent;color:#0F141A;font:800 14px/1 Inter,system-ui,sans-serif;cursor:pointer;border-radius:0 999px 999px 0}",
@@ -107,13 +110,20 @@
     ".hot-card{position:relative;flex:0 0 min(78%,250px);scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;min-height:92px;padding:11px 12px 11px 15px;border-radius:16px;border:1px solid rgba(255,255,255,.08);",
     "  background:linear-gradient(135deg,color-mix(in srgb,var(--c) 18%,transparent),rgba(255,255,255,.03) 70%);color:var(--text);text-align:left;cursor:pointer;font-family:inherit;overflow:hidden}",
     ".hot-card::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 3px 3px 0;background:var(--c)}",
-    ".hot-card:hover{border-color:rgba(255,255,255,.18)}.hot-card:focus-visible{outline:2px solid var(--teal);outline-offset:1px}",
+    ".hot-card:hover{border-color:rgba(255,255,255,.18)}",
+    ".hot-main{width:100%;display:flex;flex-direction:column;gap:4px;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer;font-family:inherit}",
+    ".hot-main:focus-visible{outline:2px solid var(--st-signal-active,var(--teal));outline-offset:2px;border-radius:4px}",
     ".hot-card .k{display:flex;align-items:center;gap:6px;font:800 12px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}",
     ".hot-card .k em{font-style:normal;color:var(--muted);letter-spacing:.06em}",
+    ".hot-card .k .hot-go{margin-left:auto;color:var(--st-chalk-muted,var(--muted));font-size:12px;letter-spacing:0}",
     ".hot-card b{font-size:16px;line-height:1.2;letter-spacing:-.01em}",
     ".hot-card small{font-size:14px;line-height:1.35;color:var(--muted)}",
     ".hot-card small strong{color:var(--text);font-weight:650}",
+    ".hot-foot{display:flex;align-items:center;gap:8px;margin-top:4px}",
+    ".hot-src-link{display:inline-flex;align-items:center;min-height:24px;font-size:12px;font-weight:600;color:var(--st-signal-active,var(--teal));text-decoration:none}",
+    ".hot-src-link:hover{text-decoration:underline}.hot-src-link:focus-visible{outline:2px solid var(--st-signal-active,var(--teal));outline-offset:2px;border-radius:4px}",
     ".hot-empty{font-size:14px;color:var(--muted);margin:0}",
+    ".hot-empty-btn{margin-top:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--st-chalk-line,rgba(241,245,249,.12));background:var(--st-board-pill,#162030);color:var(--st-signal-active,var(--teal));font:650 14px/1 Inter,system-ui,sans-serif;cursor:pointer}",
     ".hot-src{margin:6px 0 0;font-size:12px;color:var(--muted)}",
     ".sheet .rows-h{margin:0 0 6px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}",
     ".tm-away .sheet{box-shadow:0 -2px 0 #E0A84F inset,0 -6px 24px rgba(224,168,79,.12)}",
@@ -138,6 +148,7 @@
   box.innerHTML =
     '<div class="tm" role="group" aria-label="Pick a day and hour">' +
       '<div class="tm-top"><h2 id="hotTitle">What\'s hot today</h2>' +
+      '<button type="button" class="hot-runs-btn" id="hotRunsBtn">Run calendar ▸</button>' +
       '<div class="tm-pill" role="status"><span id="tmWhen"></span><button type="button" id="tmLive">Back to now</button></div></div>' +
       '<div class="tm-days" id="tmDays"></div>' +
       '<div class="tm-hour"><input type="range" id="tmHour" min="0" max="23" step="1" aria-label="Hour of day"><output id="tmHourOut" for="tmHour"></output></div>' +
@@ -201,6 +212,8 @@
     go(i, +hourEl.value);
   });
   document.getElementById("tmLive").addEventListener("click", function () { T.set(null); });
+  var hotRunsBtn = document.getElementById("hotRunsBtn");
+  if (hotRunsBtn) hotRunsBtn.addEventListener("click", function () { if (window.SalishRuns && window.SalishRuns.open) window.SalishRuns.open(); });
 
   // ---- hot list ----
   function stations() {
@@ -243,7 +256,7 @@
       if (seen[r.species]) return;
       seen[r.species] = 1;
       var full = all[r.id] || {}, units = full.units || [], slack = bestSlackFor(units, sl);
-      out.push({ kind: "run", strength: r.strength, slack: slack, run: r, units: units, where: full.where || [], months: full.months || [] });
+      out.push({ kind: "run", strength: r.strength, slack: slack, run: r, units: units, where: full.where || [], months: full.months || [], sources: full.sources || [] });
     });
     out.sort(function (a, b) { return b.strength - a.strength || (a.slack ? 0 : 1) - (b.slack ? 0 : 1) || (a.slack && b.slack ? a.slack.t - b.slack.t : 0); });
     return out;
@@ -300,7 +313,7 @@
   }
   function slackText(sl, view) {
     var live = Math.abs(sl.t - view) <= HOUR;
-    return (live ? "in the slack window · slack " : "slack ") + "<strong>" + esc(clock(sl.t)) + "</strong> at " + esc(sl.spot);
+    return (live ? "in the slack window · daylight slack " : "daylight slack ") + "<strong>" + esc(clock(sl.t)) + "</strong> at " + esc(sl.spot);
   }
 
   // reports.js (optional): WDFW creel samples via SalishReports.hot(days) →
@@ -323,7 +336,7 @@
           seen[r.species] = 1; return true;
         }).slice(0, 2);
         if (got.length) return got.map(function (r) {
-          return { kind: "report", species: String(r.species).toLowerCase(), per: +r.per_angler, area: r.area, label: r.label || "", anglers: r.anglers, fish: r.fish, date: r.last_date || (h && h.latest_date) || "", days: wins[i] };
+          return { kind: "report", species: String(r.species).toLowerCase(), per: +r.per_angler, area: r.area, label: r.label || "", anglers: r.anglers, fish: r.fish, date: r.last_date || (h && h.latest_date) || "", days: wins[i], url: (h && h.source_url) || "https://wdfw.wa.gov/fishing/reports/creel/puget-sound" };
         });
       }
       reportNote = "No catch sampled recently (WDFW creel, last 60 days).";
@@ -377,15 +390,46 @@
     });
     paintCond(view);
   }
+  function safeURL(u) { return /^https:\/\//i.test(String(u || "")) ? String(u) : ""; }
+  function hostTag(src) {
+    if (window.SalishRecon && window.SalishRecon.sourceTag) return window.SalishRecon.sourceTag(src);
+    var u = String((src && src.url) || "").toLowerCase(), k = String((src && src.kind) || "").toLowerCase();
+    if (/wdfw\.medium\.com/.test(u)) return "WDFW blog";
+    if (/wdfw\.wa\.gov|data\.wa\.gov/.test(u)) return "WDFW";
+    if (/noaa\.gov/.test(u)) return "NOAA";
+    if (/nisqually-nsn\.gov|tulaliptribes|quinault|suquamish|skokomish|lummi|muckleshoo/.test(u)) return "Tribal";
+    if (k === "forum") return "Forum";
+    if (k === "guide") return "Guide";
+    return "Article";
+  }
+  function cardSource(c) {
+    if (!c) return null;
+    if (c.kind === "report") return { label: "WDFW creel", url: safeURL(c.url) || "https://wdfw.wa.gov/fishing/reports/creel/puget-sound" };
+    if (c.kind === "hatch") return { label: "WDFW hatchery counts", url: safeURL(c.h && c.h.url) || "https://data.wa.gov/d/9q4e-xhag" };
+    if (c.kind === "lake") return { label: "WDFW fish plants", url: safeURL(c.lake && c.lake.url) || "https://data.wa.gov/d/6fex-3r7d" };
+    if (c.kind === "slack") return { label: "NOAA currents", url: "https://tidesandcurrents.noaa.gov/noaacurrents/Predictions?id=" + encodeURIComponent((c.slack && c.slack.id) || "") };
+    if (c.kind === "run") {
+      var list = Array.isArray(c.sources) ? c.sources : [];
+      var src = list.filter(function (s) { return s && s.kind === "agency" && safeURL(s.url); })[0] || list.filter(function (s) { return s && safeURL(s.url); })[0];
+      if (src) return { label: hostTag(src) + " · run timing", url: safeURL(src.url) };
+      return { label: "WDFW regulations", url: "https://wdfw.wa.gov/fishing/regulations" };
+    }
+    return null;
+  }
+
   function paintCards(view) {
-    if (!items.length) { cardsEl.innerHTML = '<p class="hot-empty">Nothing stands out in the app\'s data for this time. Try another day, or open the Runs calendar.</p>'; return; }
+    if (!items.length) {
+      cardsEl.innerHTML = '<div class="hot-empty"><p>Nothing stands out in the app\'s data for this time. Try another day or open the full calendar.</p>' +
+        '<button type="button" class="hot-empty-btn" data-open-runs="1">Open run calendar ▸</button></div>';
+      return;
+    }
     cardsEl.innerHTML = items.map(function (c, i) {
-      var k, b, s, color;
+      var k, b, s, color, src = cardSource(c);
       if (c.kind === "report") {
         color = COLORS[c.species] || COLORS.report;
         k = esc(cap(c.species)) + " <em>· catch report</em>";
         b = esc(c.label || ("Area " + c.area + (AREA_NAMES[c.area] ? " · " + AREA_NAMES[c.area] : "")));
-        s = "<strong>" + esc(c.per < 0.1 ? c.per.toFixed(2) : c.per.toFixed(1)) + " " + esc(c.species) + " per angler</strong> (" + esc(c.fish) + " fish, " + esc(c.anglers) + " anglers) · last " + c.days + " days · WDFW ramp sample" + (c.date ? " · latest " + esc(niceISO(c.date)) : "");
+        s = "<strong>" + esc(c.per < 0.1 ? c.per.toFixed(2) : c.per.toFixed(1)) + " " + esc(c.species) + " per angler</strong> (" + esc(c.fish) + " fish, " + esc(c.anglers) + " anglers) · last " + c.days + " days" + (c.date ? " · latest " + esc(niceISO(c.date)) : "");
       } else if (c.kind === "run") {
         color = c.run.color || COLORS[c.run.species];
         k = esc(cap(c.run.species)) + " <em>· " + esc(STRENGTH[c.strength] || "") + "</em>";
@@ -396,7 +440,7 @@
         color = COLORS[c.h.species] || COLORS.report;
         k = esc(cap(c.h.species === "trout" ? "trout" : c.h.species)) + " <em>· hatchery trap</em>";
         b = esc(c.h.fish) + " arriving";
-        s = "<strong>" + esc(c.h.count) + "</strong> at " + esc(c.h.facility) + " (" + esc(c.h.water) + ") · 7-day trap count, not river totals";
+        s = "<strong>" + esc(c.h.count) + "</strong> at " + esc(c.h.facility) + " (" + esc(c.h.water) + ") · 7-day trap count, not river totals" + (c.h.latest ? " · latest " + esc(c.h.latest) : "");
       } else if (c.kind === "lake") {
         color = COLORS.trout;
         var ago = c.lake.ago === 0 ? "today" : c.lake.ago === 1 ? "yesterday" : c.lake.ago + " days ago";
@@ -407,13 +451,18 @@
         color = COLORS.slack;
         k = "Daylight slack <em>· " + esc(c.slack.label) + "</em>";
         b = esc(c.slack.spot);
-        s = cap(slackText(c.slack, view)).replace(/ at .*$/, "") + " · about an hour either side is the classic window";
+        s = cap(slackText(c.slack, view)).replace(/ at .*$/, "") + " · ±1 h slack window";
       }
-      return '<button type="button" class="hot-card" data-i="' + i + '" style="--c:' + esc(color) + '"><span class="k">' + k + "</span><b>" + b + "</b><small>" + s + "</small></button>";
+      var foot = src && src.url ? '<div class="hot-foot"><a class="hot-src-link" href="' + esc(src.url) + '" target="_blank" rel="noopener">' + esc(src.label) + " ↗</a></div>" : "";
+      return '<article class="hot-card" style="--c:' + esc(color) + '"><button type="button" class="hot-main" data-i="' + i + '"><span class="k">' + k + '<span class="hot-go" aria-hidden="true">▸</span></span><b>' + b + "</b><small>" + s + "</small></button>" + foot + "</article>";
     }).join("");
   }
   cardsEl.addEventListener("click", function (e) {
-    var el = e.target.closest(".hot-card"), c = el && items[+el.dataset.i];
+    if (e.target.closest("[data-open-runs]")) {
+      if (window.SalishRuns && window.SalishRuns.open) window.SalishRuns.open();
+      return;
+    }
+    var el = e.target.closest(".hot-main"), c = el && items[+el.dataset.i];
     if (!c) return;
     var S = window.SalishSpecies;
     var point = function (id) { if (S && S.focus) S.focus(id); else if (S && S.select && !anyPicks()) S.select(id); };
@@ -422,8 +471,8 @@
       if (window.SalishReports && typeof window.SalishReports.open === "function") { try { window.SalishReports.open(); } catch (err) { /* optional */ } }
     } else if (c.kind === "run") {
       point(c.run.species);
-      if (c.slack && window.SalishOpenCurrent) window.SalishOpenCurrent(c.slack.id);
-      else if (window.SalishRuns) window.SalishRuns.openRun(c.run.id);
+      if (window.SalishRuns && window.SalishRuns.openRun) window.SalishRuns.openRun(c.run.id);
+      else if (c.slack && window.SalishOpenCurrent) window.SalishOpenCurrent(c.slack.id);
     } else if (c.kind === "hatch") {
       point(c.h.species);
       var Wt = window.SalishWaters, wl = Wt && Wt.waters ? Wt.waters().filter(function (w) { return w.id === c.h.water_id; })[0] : null;
@@ -486,6 +535,6 @@
     paintCond(T.now());
     if (++polls > 20 || (window.SalishWeather && window.SalishWeather.day && window.SalishWeather.day())) { clearInterval(poll); compute(); }
   }, 3000);
-  window.SalishToday = { areasText: areasText, bestSlackFor: bestSlackFor };
+  window.SalishToday = { areasText: areasText, bestSlackFor: bestSlackFor, cardSource: cardSource };
   setInterval(function () { if (T.live() && !document.hidden) { paintDays(); paintHour(); compute(); } }, 60000);
 })();

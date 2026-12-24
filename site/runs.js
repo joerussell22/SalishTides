@@ -110,7 +110,7 @@
       var spName = filter.length === 1 ? (SPECIES.filter(function (s) { return s.id === filter[0]; })[0] || {}).name : "";
       var next = nextActiveMonth(n.m, n.y);
       var msg = "No " + (spName ? esc(spName) + " " : "") + "runs in " + MONTH_NAMES[n.m - 1] + ".";
-      var acts = (next ? '<button type="button" class="rc-act" data-jump-m="' + next.m + '" data-jump-y="' + next.y + '">Jump to ' + MON[next.m - 1] + (next.y !== n.y ? " " + next.y : "") + " →</button>" : "") +
+      var acts = (next ? '<button type="button" class="rc-act" data-jump-m="' + next.m + '" data-jump-y="' + next.y + '">Jump to ' + MON[next.m - 1] + (next.y !== n.y ? " " + next.y : "") + " ▸</button>" : "") +
         (filter.length ? '<button type="button" class="rc-act ghost" data-f="all">Show all</button>' : "");
       return '<div class="rc-empty"><span class="rc-none">' + msg + "</span>" + (acts ? '<div class="rc-empty-acts">' + acts + "</div>" : "") + "</div>";
     }
@@ -145,9 +145,9 @@
     var nowActs = panel.querySelector(".rc-nowacts");
     if (nowActs) {
       nowActs.innerHTML = viewing
-        ? '<button type="button" class="rc-act" data-map-view="1">See on map →</button><button type="button" class="rc-act ghost" data-today="1">Today</button>'
-        : "";
-      nowActs.hidden = !viewing;
+        ? '<button type="button" class="rc-act" data-map-view="1">See on map ▸</button><button type="button" class="rc-act ghost" data-today="1">Today</button>'
+        : '<button type="button" class="rc-act ghost" data-hot-view="1">What\'s hot ▸</button>';
+      nowActs.hidden = false;
     }
     panel.querySelector(".rc-chips").innerHTML = nowChips();
     var oddNote = panel.querySelector(".rc-oddnote");
@@ -265,6 +265,19 @@
     T.set(mon === r.m && y === r.y ? null : T.fromPT(y, mon, 15, 12, 0));
   }
 
+  function openHotFromRuns() {
+    close();
+    var sheet = document.getElementById("sheet");
+    if (!sheet) return;
+    if (window.innerWidth < 900) {
+      sheet.classList.remove("dim");
+      sheet.classList.add("open");
+    } else if (sheet.classList.contains("desk-collapsed")) {
+      var tog = document.getElementById("hotToggle");
+      if (tog) tog.click();
+    }
+  }
+
   function showMonthOnMap() {
     var phone = window.innerWidth < 900;
     if (phone) {
@@ -315,7 +328,7 @@
         '<div class="rc-body"><div class="rc-lanes"></div><div class="rc-todaywrap"><div class="rc-today"><span>Today</span></div></div></div></div>' +
       '<p class="rc-oddnote"></p>' +
       '<p class="rc-warn"><b>Presence doesn\'t mean fishing is open.</b> <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener">WDFW rules ↗</a></p>' +
-      '<p class="rc-fine">Planning only — not for navigation. Timing from WDFW, NOAA, guides, magazines &amp; forums; tap any run for sources.</p></div>' +
+      '<p class="rc-fine">Planning only — not for navigation. Tap any run for route, timing and Sources (N).</p></div>' +
       '<div class="rc-sheet" role="region" aria-labelledby="rsTitle" hidden></div>';
     document.body.appendChild(panel);
     if (window.SalishPanels && window.SalishPanels.attach) window.SalishPanels.attach(panel, "runs");
@@ -331,6 +344,7 @@
       if (t.classList.contains("rc-close")) return close();
       if (t.classList.contains("rs-close")) return closeRun();
       if (t.dataset.today) { if (window.SalishTime) window.SalishTime.set(null); return; }
+      if (t.dataset.hotView) return openHotFromRuns();
       if (t.dataset.mapView) return showMonthOnMap();
       if (t.dataset.jumpM) return jumpTo(+t.dataset.jumpM, t.dataset.jumpY ? +t.dataset.jumpY : null);
       if (t.dataset.mon) return jumpTo(+t.dataset.mon);
