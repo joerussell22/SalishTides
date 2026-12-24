@@ -98,9 +98,56 @@ html body .wxstrip{
   min-height:44px;height:44px;
   padding:0 var(--s3) 0 var(--s2);
   gap:var(--s2);
+  font-size:14px;
   font-variant-numeric:tabular-nums;
 }
-html body .wxstrip.liefi{height:auto;min-height:44px}
+html body .wxstrip.liefi{height:44px;min-height:44px;flex-wrap:nowrap;border-radius:999px;padding-top:0;padding-bottom:0;border-color:var(--st-signal-warn)}
+html body .wx-lie{flex:none;padding:3px 8px;border-radius:999px;background:rgba(245,158,11,.16);color:var(--st-signal-warn);font-weight:700;font-size:12px;line-height:1.2}
+html body .wx-stale-banner,
+html body .st-stale-row{padding:8px 12px;border-radius:var(--r1);background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.42);color:var(--st-chalk-primary);font-size:12px;line-height:1.35}
+html body .st-stale-row .k,
+html body .st-stale-row .v,
+html body .wx-stale-banner{color:var(--st-signal-warn);font-weight:650}
+html body .answer-first{margin:0 0 10px;padding:8px 12px;border-radius:var(--r1);background:var(--st-board-elevated);border:1px solid var(--st-chalk-line);border-left:3px solid var(--st-signal-active);color:var(--st-chalk-primary);font-size:14px;font-weight:650;line-height:1.35;font-variant-numeric:tabular-nums}
+html body .answer-first a{color:var(--st-signal-warn);text-decoration:underline;text-underline-offset:2px}
+html[data-theme="light"] body .answer-first a{color:#9A5B06}
+html body .home-water .tap-link,
+html body .wxp-head h2 .tap-link,
+html body #slackNow .tap-link{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 4px;margin:-10px -4px;color:var(--st-chalk-primary);text-decoration:underline;text-decoration-color:rgba(34,211,238,.55);text-underline-offset:3px}
+html body .home-water .tap-link:hover,
+html body .wxp-head h2 .tap-link:hover,
+html body #slackNow .tap-link:hover{color:var(--st-signal-active);text-decoration-color:var(--st-signal-active)}
+html body .swings-fold,
+html body .wxchart-fold{margin:8px 0 4px}
+html body .swings-fold summary,
+html body .wxchart-fold summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:999px;background:var(--st-board-pill);border:1px solid var(--st-chalk-line);color:var(--st-chalk-primary);font-size:12px;font-weight:650;cursor:pointer;list-style:none}
+html body .swings-fold summary::-webkit-details-marker,
+html body .wxchart-fold summary::-webkit-details-marker{display:none}
+html body .swings-fold summary:hover,
+html body .wxchart-fold summary:hover{border-color:var(--st-signal-active);color:var(--st-signal-active)}
+html body .row,
+html body .swings li,
+html body .swings p,
+html body .wx7 li,
+html body .wx7 .s,
+html body .wx7 .r,
+html body .wx7 .w,
+html body .wx7 .tt,
+html body .wxnote,
+html body .wxa-body,
+html body .wxalert summary b,
+html body .chop-v,
+html body .chop-v b{font-size:14px}
+html body .wxp-head h2{font-size:20px}
+html body .slackbox b{font-size:12px}
+html body .slackbox span{font-size:16px}
+html[data-theme="light"] body .answer-first{background:#FFFFFF;border-color:rgba(18,32,43,.14);border-left-color:#0E7490;color:#0F172A}
+html[data-theme="light"] body .swings-fold summary,
+html[data-theme="light"] body .wxchart-fold summary{background:rgba(18,32,43,.06);border-color:rgba(18,32,43,.16);color:#0F172A}
+html[data-theme="light"] body .st-stale-row .k,
+html[data-theme="light"] body .st-stale-row .v,
+html[data-theme="light"] body .wx-stale-banner,
+html[data-theme="light"] body .wx-lie{color:#9A5B06}
 html body .wxstrip::before{inset:0}
 html body .wxpanel{top:calc(var(--wx-top) + 52px)}
 @media (min-width:900px){
