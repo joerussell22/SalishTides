@@ -447,11 +447,11 @@
     });
   }
 
-  // Brand pill = search button.
+  // Search button in the top bar.
   var brand = null;
   function brandState(open) { if (brand) brand.setAttribute("aria-expanded", String(!!open)); }
   function wireBrand() {
-    brand = document.querySelector(".bar .brand");
+    brand = document.querySelector("#searchBtn");
     if (!brand || brand.classList.contains("ds-open")) return;
     brand.classList.add("ds-open");
     brand.setAttribute("role", "button");
@@ -459,10 +459,6 @@
     brand.setAttribute("aria-label", "Search places, waters, rigs and fish");
     brand.setAttribute("aria-haspopup", "dialog");
     brand.setAttribute("aria-expanded", "false");
-    var mag = document.createElement("span");
-    mag.className = "ds-mag";
-    mag.innerHTML = MAG + '<span class="ds-search-txt">Search</span><kbd class="ds-kbd" aria-hidden="true">/</kbd>';
-    brand.appendChild(mag);
     brand.setAttribute("title", "Search places, waters, rigs & fish (press /)");
     brand.addEventListener("click", function () { openSearch(); });
     brand.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSearch(); } });

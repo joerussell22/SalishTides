@@ -27,6 +27,17 @@ test("every directory page carries the same bar: wordmark, Home, Live map, Field
   assert.match(read("nav.js"), /menuBtn\.focus\(\)/, "Esc hands focus back to the Menu button");
 });
 
+test("the map page carries the same bar, with Search and Layers at the right", () => {
+  const map = read("index.html");
+  assert.match(map, /<header class="stnav is-fixed">/, "the map's bar is fixed; the map has no page flow");
+  assert.match(map, /<a href="\.\/index\.html" aria-current="page">Live map</, "Live map is the current page");
+  assert.match(map, /<div class="stnav-tools">\s*<button id="searchBtn"[\s\S]*<button id="layersBtn"/, "Search and Layers sit at the right");
+  assert.match(map, /<button id="fishBtn"[^>]*>Field book</, "Field book is the Fish guide button");
+  assert.match(map, /<button id="navWater"[^>]*aria-controls="sheet">My water</, "My water opens the left drawer");
+  assert.match(read("discover.js"), /brand = document\.querySelector\("#searchBtn"\)/, "search is wired to the bar's Search button");
+  assert.match(read("nav.js"), /addEventListener\("hashchange"/, "#fish / #water links are followed");
+});
+
 test("Gear and Charters lead to a plain Coming soon page: no form, products, prices or sponsors", () => {
   const soon = read("coming-soon.html");
   assert.match(soon, /<h1>Coming soon<\/h1>/);
