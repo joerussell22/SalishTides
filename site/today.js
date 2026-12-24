@@ -491,12 +491,11 @@
     var W = window.SalishWeather, w = W && W.day ? W.day() : null, h = "";
     h += "<span>" + SUN_I + esc(clock(s.rise)) + " – " + esc(clock(s.set)) + "</span>";
     h += "<span>" + MOON_I + esc(m.name) + (m.big ? " · bigger swings" : "") + "</span>";
-    if (w) {
-      if (w.wlo != null) h += "<span>" + WIND_I + esc(w.wdir || "") + " " + esc(w.wlo === w.whi ? w.wlo : w.wlo + "–" + w.whi) + " kt</span>";
-      // Advisories live in one place only: the weather strip at the top (design audit R4).
-    }
+    var windTxt = w && W && W.formatWind ? W.formatWind(w) : (w && w.wlo != null && (!w.degraded || w.asOf) ? (w.wdir ? w.wdir + " " : "") + (w.wlo === w.whi ? w.wlo : w.wlo + "–" + w.whi) + " kt" + (w.degraded && w.asOf ? " (saved " + w.asOf + ")" : "") : "");
+    if (windTxt) h += "<span>" + WIND_I + esc(windTxt) + "</span>";
+    // Advisories live in one place only: the weather strip at the top (design audit R4).
     condEl.innerHTML = h;
-    condEl.setAttribute("aria-label", "Daylight " + clock(s.rise) + " to " + clock(s.set) + ", " + m.name + (w && w.alerts && w.alerts.length ? ", " + w.alerts[0].event : "") + ". Show forecast.");
+    condEl.setAttribute("aria-label", "Daylight " + clock(s.rise) + " to " + clock(s.set) + ", " + m.name + (windTxt ? ", wind " + windTxt : "") + (w && w.alerts && w.alerts.length ? ", " + w.alerts[0].event : "") + ". Show forecast.");
   }
   condEl.addEventListener("click", function () { var s = document.getElementById("wxStrip"); if (s && !s.hidden) s.click(); });
 
@@ -530,6 +529,7 @@
   window.addEventListener("salish:reports", compute); // reports.js may announce itself
   window.addEventListener("salish:species", compute);
   window.addEventListener("salish:innow", compute);
+  window.addEventListener("salish:weather", function () { paintCond(T.now()); });
   // Weather and reports arrive on their own; refresh the line and, when live, the clock.
   var polls = 0, poll = setInterval(function () {
     paintCond(T.now());

@@ -102,54 +102,25 @@
       esc(label) + "<b>" + esc(known ? value : "Not listed") + "</b></span></div>";
   }
 
-  // Nearest same-basin NOAA tide station within 15 nm (never apply Seattle to Hood Canal MA 12).
+  // Nearest same-basin NOAA tide station within 15 nm via canonical window.SalishTide.
   var MAX_TIDE_NM = 15;
-  function tideHeightAt(st, t) {
-    if (!st || st.status !== "ok") return null;
-    var s = st.series_ft || [], i, a, b;
-    for (i = 1; i < s.length; i++) {
-      a = Date.parse(s[i - 1][0]); b = Date.parse(s[i][0]);
-      if (t >= a && t <= b) return s[i - 1][1] + (s[i][1] - s[i - 1][1]) * (t - a) / (b - a);
-    }
-    var ev = st.events || [];
-    for (i = 1; i < ev.length; i++) {
-      a = Date.parse(ev[i - 1].time_utc); b = Date.parse(ev[i].time_utc);
-      if (t >= a && t <= b) {
-        var f = (1 - Math.cos(Math.PI * (t - a) / (b - a))) / 2;
-        return ev[i - 1].height_ft_mllw + (ev[i].height_ft_mllw - ev[i - 1].height_ft_mllw) * f;
-      }
+  function nearestLocalTide(lat, lon, marineArea, t) {
+    if (window.SalishTide && window.SalishTide.at) {
+      return window.SalishTide.at(lat, lon, { marineArea: marineArea, maxNm: MAX_TIDE_NM, timeMs: t });
     }
     return null;
-  }
-  function nearestLocalTide(lat, lon, marineArea, t) {
-    var ts = window.SalishPredictions && window.SalishPredictions.tides;
-    if (!ts || !isFinite(lat) || !isFinite(lon)) return null;
-    // Hood Canal (MA 12) has distinct sill/phase dynamics; never borrow Seattle/Tacoma/PT stations.
-    if (String(marineArea || "") === "12") return null;
-    var best = null;
-    Object.keys(ts).forEach(function (k) {
-      var st = ts[k];
-      if (!st || st.status !== "ok" || st.lat == null || st.lon == null) return;
-      var nm = metres(lat, lon, st.lat, st.lon) / 1852;
-      if (nm <= MAX_TIDE_NM && (!best || nm < best.nm)) best = { id: k, st: st, nm: nm };
-    });
-    if (!best) return null;
-    var h = tideHeightAt(best.st, t);
-    if (h == null) return null;
-    var nxt = (best.st.events || []).filter(function (e) { return Date.parse(e.time_utc) > t; })[0] || null;
-    return { id: best.id, name: best.st.name || "NOAA", nm: best.nm, h: h, nxt: nxt };
   }
   function noaaTideSource(info) {
     if (!info || !info.id) return null;
     return {
       title: "NOAA CO-OPS tide predictions — " + info.name + " (" + info.id + ")",
-      url: "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=" + encodeURIComponent(info.id)
+      url: info.sourceUrl || ("https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=" + encodeURIComponent(info.id))
     };
   }
   function localTideLine(info) {
     if (!info) return "";
-    var nxtTxt = info.nxt ? " · next " + info.nxt.type + " " + new Date(Date.parse(info.nxt.time_utc)).toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit", hour12: true }) : "";
-    return "Tide · " + info.name + " " + ft(info.h) + nxtTxt;
+    if (window.SalishTide && window.SalishTide.formatCompact) return window.SalishTide.formatCompact(info);
+    return "Tide · " + info.name + " " + ft(info.h);
   }
 
   function isYes(v) { return /^yes$/i.test(String(v || "").trim()); }
@@ -427,37 +398,19 @@
     return (DETAILS[name] || []).filter(function (d) { return metres(lat, lon, d.lat, d.lon) <= 100; })[0] || null;
   }
 
-  // Seattle (9447130) predicted tide at a moment: NOAA's 30-min series when it covers t,
-  // else a half-cosine between NOAA's high/low events (same approach as app.js).
-  function seattleTide(t) {
-    var st = window.SalishPredictions && window.SalishPredictions.tides && window.SalishPredictions.tides["9447130"];
-    if (!st || st.status !== "ok") return null;
-    var s = st.series_ft || [], i, a, b;
-    for (i = 1; i < s.length; i++) {
-      a = Date.parse(s[i - 1][0]); b = Date.parse(s[i][0]);
-      if (t >= a && t <= b) return s[i - 1][1] + (s[i][1] - s[i - 1][1]) * (t - a) / (b - a);
-    }
-    var ev = st.events || [];
-    for (i = 1; i < ev.length; i++) {
-      a = Date.parse(ev[i - 1].time_utc); b = Date.parse(ev[i].time_utc);
-      if (t >= a && t <= b) {
-        var f = (1 - Math.cos(Math.PI * (t - a) / (b - a))) / 2;
-        return ev[i - 1].height_ft_mllw + (ev[i].height_ft_mllw - ev[i - 1].height_ft_mllw) * f;
-      }
-    }
-    return null;
-  }
-  function ft(v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1) + " ft"; }
-  function tideNowHTML(limit) {
-    var T = window.SalishTime, t = T ? T.now() : Date.now(), h = seattleTide(t);
-    if (h == null) return "";
+  function ft(v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1) + " ft MLLW"; }
+  function tideNowHTML(limit, lat, lon, area) {
+    var T = window.SalishTime, t = T ? T.now() : Date.now();
+    var info = isFinite(lat) && isFinite(lon) ? nearestLocalTide(lat, lon, area, t) : null;
+    if (!info) return "";
     var live = !T || T.live();
-    return (live ? "Tide now " : "Tide at viewed time ") + "<b>" + ft(h) + "</b> — " + (h >= limit ? "above" : "below") +
-      " the launch limit (Seattle prediction; local tides differ)";
+    return (live ? "Tide now " : "Tide at viewed time ") + "<b>" + ft(info.h) + "</b> — " + (info.h >= limit ? "above" : "below") +
+      " the launch limit (" + esc(info.name) + " tide station" + (info.stale && info.asOf ? ", saved " + esc(info.asOf) : "") + ")";
   }
   function refreshTide() {
     document.querySelectorAll(".ld-tide[data-limit] .now").forEach(function (el) {
-      var html = tideNowHTML(+el.parentNode.getAttribute("data-limit"));
+      var p = el.parentNode;
+      var html = tideNowHTML(+p.getAttribute("data-limit"), +p.getAttribute("data-lat"), +p.getAttribute("data-lon"), p.getAttribute("data-area") || "");
       el.innerHTML = html; el.hidden = !html;
     });
   }
@@ -499,8 +452,8 @@
     else h += '<p class="ld-age">Check WDFW and WA DOH before you leave.</p>';
     if (d.hand_carry_only) h += '<div class="ld-chips"><span class="ld-chip">Hand-carry only</span></div>';
     if (d.low_tide) {
-      var lim = typeof d.low_tide_limit_ft === "number" ? d.low_tide_limit_ft : null, now = lim != null ? tideNowHTML(lim) : "";
-      h += '<div class="ld-tide"' + (lim != null ? ' data-limit="' + lim + '"' : "") + "><b>Low tide:</b> " + esc(d.low_tide) +
+      var lim = typeof d.low_tide_limit_ft === "number" ? d.low_tide_limit_ft : null, now = lim != null ? tideNowHTML(lim, lat, lng, area) : "";
+      h += '<div class="ld-tide"' + (lim != null ? ' data-limit="' + lim + '" data-lat="' + lat + '" data-lon="' + lng + '" data-area="' + esc(area || "") + '"' : "") + "><b>Low tide:</b> " + esc(d.low_tide) +
         (lim != null ? '<span class="now"' + (now ? "" : " hidden") + ">" + now + "</span>" : "") + "</div>";
     }
     function eco(v) { return v ? v + " (Ecology inventory)" : ""; } // fallback to the older Coastal Atlas yes/no

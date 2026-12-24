@@ -569,6 +569,7 @@
         var hr = (r && r.hours || []).filter(function (x) { return Math.abs(x.t - nowMs) <= 90 * 60000; })
           .sort(function (a, b) { return Math.abs(a.t - nowMs) - Math.abs(b.t - nowMs); })[0];
         if (!hr || hr.kt == null) return;
+        if (r && r.degraded && !r.asOf) return;
         var ul = root.querySelector("[data-rb-now]"), sec = root.querySelector('[data-slot="now"]');
         if (!ul || !sec || ul.querySelector("[data-rb-wind]")) return;
         if (ul.children.length >= 2) return;
@@ -576,7 +577,7 @@
         var dir = hr.dir != null ? dirs[Math.round(hr.dir / 22.5) % 16] + " " : "";
         var li = document.createElement("li");
         li.setAttribute("data-rb-wind", "1");
-        li.textContent = "Wind " + dir + hr.kt + " kt" + (hr.gust != null ? ", gusts " + hr.gust : "") + " · " + ptTime(hr.t);
+        li.textContent = "Wind " + dir + hr.kt + " kt" + (hr.gust != null ? ", gusts " + hr.gust + " kt" : "") + " · " + ptTime(hr.t) + (r && r.degraded && r.asOf ? " (saved " + r.asOf + ")" : "");
         ul.appendChild(li);
         sec.hidden = false;
         appendSource(root, "NWS point wind forecast", "https://forecast.weather.gov/MapClick.php?lat=" + lat.toFixed(4) + "&lon=" + lon.toFixed(4));

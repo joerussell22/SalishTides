@@ -2186,9 +2186,10 @@
       if (sk) parts.push(sk + " swing");
     }
     var w = window.SalishWeather && window.SalishWeather.day ? window.SalishWeather.day() : null;
-    if (w && w.wlo != null && (!w.degraded || w.asOf)) {
-      parts.push((w.wdir ? w.wdir + " " : "") + (w.wlo === w.whi ? w.wlo : w.wlo + "–" + w.whi) + " kt" + (w.degraded && w.asOf ? " (as of " + w.asOf + ")" : ""));
-    }
+    var windTxt = w && window.SalishWeather && window.SalishWeather.formatWind
+      ? window.SalishWeather.formatWind(w)
+      : (w && w.wlo != null && (!w.degraded || w.asOf) ? (w.wdir ? w.wdir + " " : "") + (w.wlo === w.whi ? w.wlo : w.wlo + "–" + w.whi) + " kt" + (w.degraded && w.asOf ? " (saved " + w.asOf + ")" : "") : "");
+    if (windTxt) parts.push(windTxt);
     el.textContent = parts.join(" · ");
     el.hidden = false;
   }
@@ -2253,14 +2254,14 @@
       else if (angDiff(h.dir, cdir) <= 60) { cls = h.kt >= 6 ? "opp" : ""; verdict = h.kt >= 6 ? "Wind against tide: expect steeper, shorter chop" : "Wind against tide, but light (" + h.kt + " kt): little chop"; }
       else if (angDiff((h.dir + 180) % 360, cdir) <= 60) verdict = "Wind with tide: flatter than the wind alone suggests";
       else verdict = "Cross wind: wind and current not opposed";
-      var wl = "Wind from " + compass(h.dir) + " (" + Math.round(h.dir) + "°) " + h.kt + " kt" + (h.gust != null ? ", gusts " + h.gust : "") + " · NWS " + esc(r.office || "") + " hourly for " + esc(pt(h.t)) + " PT" + (r.updated ? " (updated " + esc(pt(r.updated, true)) + ")" : "");
+      var wl = "Wind from " + compass(h.dir) + " (" + Math.round(h.dir) + "°) " + h.kt + " kt" + (h.gust != null ? ", gusts " + h.gust + " kt" : "") + " · NWS " + esc(r.office || "") + " hourly for " + esc(pt(h.t)) + " PT" + (r.degraded && r.asOf ? " (saved " + esc(r.asOf) + ")" : r.updated ? " (updated " + esc(pt(r.updated, true)) + ")" : "");
       var slackAt = s.nextSlack && Math.abs(Date.parse(s.nextSlack.time_utc) - t) <= 20 * 60000 ? s.nextSlack : (st.events || []).filter(function (e) { return e.type === "slack" && Math.abs(Date.parse(e.time_utc) - t) <= 20 * 60000; })[0];
       var cl = s.phase === "slack" || cdir == null ? "Current: slack" + (slackAt ? " at " + esc(pt(slackAt.time_utc)) + (slackAt.label ? ", " + slackAt.label : "") : " now") + " · NOAA current station" : "Current: " + (s.phase === "flood" ? "flooding" : "ebbing") + " toward " + compass(cdir) + " (" + Math.round(cdir) + "°)" + (kt != null ? " " + kt.toFixed(1) + " kt" : "") + " at " + esc(pt(t)) + " · NOAA prediction";
       box.className = "chop " + cls;
       v.innerHTML = "<b>" + esc(verdict) + "</b><small>" + wl + "</small><small>" + cl + "</small><small>\"Against\" = the wind comes from within ±60° of the way the current runs.</small>";
     }).catch(function () {
       clearTimeout(slow);
-      if (my === chopSeq && box.isConnected) v.innerHTML = 'Wind forecast unavailable. Check <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener">weather.gov/sew</a> or VHF weather.';
+      if (my === chopSeq && box.isConnected) v.innerHTML = 'Wind forecast unavailable. Check <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener">weather.gov/sew ↗</a> or VHF weather.';
     });
   }
   function gpxDownload(name, lat, lon, desc, file) {
@@ -2346,6 +2347,50 @@
     recluster();
   }
 
+  // Canonical tide source of truth (sheet, Recon Brief cards, launch ramps).
+  function tideInfoFor(id, st, nm, t) {
+    if (!st || st.status !== "ok" || !inRange(st.events, t, st.series_ft)) return null;
+    var h = covers(st.series_ft, t, t) ? valueAt(st.series_ft, t) : valueAt(tideFromEvents(st.events, t - HOUR, t + HOUR), t);
+    if (h == null) return null;
+    var next = st.events.filter(function (e) { return Date.parse(e.time_utc) > t; })[0] || null;
+    var gen = predData && predData.generated_utc ? Date.parse(predData.generated_utc) : NaN;
+    var stale = isFinite(gen) && (Date.now() - gen > 24 * HOUR);
+    return {
+      id: id, name: st.name || "NOAA", nm: nm, h: h, st: st, next: next,
+      nextLabel: next ? TIDE_WORD[tideTag(st.events, next)] : "",
+      nextTime: next ? pt(next.time_utc) : "",
+      stale: stale, asOf: stale ? pt(gen, true) : "",
+      sourceUrl: id ? "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=" + encodeURIComponent(id) : ""
+    };
+  }
+  function tideAt(lat, lon, opts) {
+    opts = opts || {};
+    var ts = (predData && predData.tides) || {};
+    if (String(opts.marineArea || "") === "12") return null; // Hood Canal: distinct sill/phase, never borrow Sound stations
+    if (!isFinite(lat) || !isFinite(lon)) return null;
+    var best = null, maxNm = opts.maxNm != null ? opts.maxNm : Infinity;
+    Object.keys(ts).forEach(function (k) {
+      var st = ts[k];
+      if (!st || st.status !== "ok" || !st.events || st.lat == null || st.lon == null) return;
+      var dy = (st.lat - lat) * 60, dx = (st.lon - lon) * 60 * Math.cos(lat * Math.PI / 180), nm = Math.hypot(dx, dy);
+      if (nm <= maxNm && (!best || nm < best.nm)) best = { id: k, st: st, nm: nm };
+    });
+    return best ? tideInfoFor(best.id, best.st, best.nm, opts.timeMs != null ? opts.timeMs : NOW()) : null;
+  }
+  function formatTideNow(info, live) {
+    if (!info) return "";
+    var isL = live != null ? live : (!window.SalishTime || window.SalishTime.live());
+    var head = info.h.toFixed(1) + " ft MLLW" + (isL ? " now" : "");
+    var nxt = info.next ? " · " + info.nextLabel + " " + info.next.height_ft_mllw.toFixed(1) + " ft at " + info.nextTime : "";
+    return head + nxt + (info.stale && info.asOf ? " (predictions from " + info.asOf + ")" : "");
+  }
+  function formatTideCompact(info) {
+    if (!info) return "";
+    var nxt = info.next ? " · " + info.nextLabel + " " + info.nextTime : "";
+    return "Tide · " + info.name + " " + info.h.toFixed(1) + " ft MLLW" + nxt + (info.stale && info.asOf ? " (predictions from " + info.asOf + ")" : "");
+  }
+  window.SalishTide = { at: tideAt, formatNow: formatTideNow, formatCompact: formatTideCompact };
+
   function showTide(pred, homeSt) {
     var c = map.getCenter();
     var st = homeSt || (nearestCurrent(c.lat, c.lng) || {}).st;
@@ -2360,10 +2405,10 @@
       if (predStale) asOfEl.textContent = "Stale predictions · " + pt(predGen, true);
     }
     if (!t || t.status !== "ok") { out.textContent = "Unavailable right now"; paintTideAnswer(null, NOW()); return; }
-    var now = NOW(), next = t.events.filter(function (e) { return Date.parse(e.time_utc) > now; })[0];
+    var now = NOW();
     if (!inRange(t.events, now, t.series_ft)) { out.textContent = "No prediction loaded for this day"; document.getElementById("tideChart").innerHTML = ""; paintTideAnswer(null, now); return; }
-    var h = covers(t.series_ft, now, now) ? valueAt(t.series_ft, now) : valueAt(tideFromEvents(t.events, now - HOUR, now + HOUR), now);
-    out.textContent = (h != null ? h.toFixed(1) + " ft" + (window.SalishTime && !window.SalishTime.live() ? "" : " now") : "") + (next ? (h != null ? " · " : "") + TIDE_WORD[tideTag(t.events, next)] + " " + next.height_ft_mllw.toFixed(1) + " ft at " + pt(next.time_utc) : "");
+    var info = tideInfoFor(t.id || "", t, 0, now);
+    out.textContent = info ? formatTideNow(info) : "Unavailable right now";
     document.getElementById("tideChart").innerHTML = tideChart(t, now) + swingsHTML(t, now) + TIDE_KEY;
     paintTideAnswer(t, now);
   }
