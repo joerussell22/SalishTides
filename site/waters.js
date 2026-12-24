@@ -137,15 +137,35 @@
       return '<span class="s' + strengthIn(run, i + 1) + '"><i></i>' + m.charAt(0) + "</span>";
     }).join("") + "</div>";
   }
+  function sourceTag(s) {
+    var k = String((s && s.kind) || "").toLowerCase();
+    var m = /^https?:\/\/([^/]+)/i.exec(String((s && s.url) || ""));
+    var host = m ? m[1].toLowerCase().replace(/^www\./, "") : "";
+    if (k === "agency") {
+      if (host.indexOf("wdfw.wa.gov") >= 0 || host.indexOf("wdfw.medium.com") >= 0) return "WDFW";
+      if (host.indexOf("noaa.gov") >= 0) return "NOAA";
+      if (host.indexOf("dfw.state.or.us") >= 0 || host.indexOf("myodfw.com") >= 0) return "ODFW";
+      if (host.indexOf("fws.gov") >= 0) return "USFWS";
+      if (host.indexOf("nps.gov") >= 0) return "NPS";
+      if (host.indexOf("usgs.gov") >= 0) return "USGS";
+      if (/tribe|-nsn\.gov|quinaultindiannation\.com|elwha\.org/.test(host)) return "Tribal";
+      if (/washington\.edu|wsu\.edu/.test(host)) return "University";
+      return "Agency";
+    }
+    if (k === "guide") return "Guide";
+    if (k === "magazine") return "Article";
+    if (k === "forum") return "Forum";
+    return k || "Source";
+  }
   function runsDetail(w, ids) {
     var order = SPECIES.map(function (x) { return x.id; });
     return w.runs.filter(function (r) { return ids.indexOf(r.species) >= 0; }).map(function (r, i) { return { r: r, i: i }; })
       .sort(function (a, b) { return order.indexOf(a.r.species) - order.indexOf(b.r.species) || a.i - b.i; }).map(function (x) {
       var r = x.r, sp = SP[r.species];
-      return '<details class="wr" data-run="' + esc(r.id) + '" style="--c:' + sp.color + '"><summary><span class="rs-sp"><i></i>' + esc(sp.name) + (r.odd_years_only ? " · odd years" : "") + "</span><b>" + esc(r.name) + "</b></summary>" +
+      return '<details class="wr" data-run="' + esc(r.id) + '" data-sp="' + esc(r.species) + '" style="--c:' + sp.color + '"><summary><span class="rs-sp"><i></i>' + esc(sp.name) + (r.odd_years_only ? " · odd years" : "") + "</span><b>" + esc(r.name) + "</b></summary>" +
         stripHTML(r) + (r.text ? '<p class="rs-text">' + esc(r.text) + "</p>" : "") +
         '<ul class="rs-src">' + r.sources.map(function (s) {
-          return '<li><a href="' + esc(safeURL(s.url)) + '" target="_blank" rel="noopener">' + esc(s.title) + "</a><span>" + esc(s.kind === "forum" ? "angler consensus" : s.kind) + "</span></li>";
+          return '<li><a href="' + esc(safeURL(s.url)) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a><span class="wr-stag">' + esc(sourceTag(s)) + "</span></li>";
         }).join("") + "</ul></details>";
     }).join("");
   }
@@ -174,33 +194,34 @@
   }
   function agoText(d) { return d === 0 ? "Today" : d === 1 ? "Yesterday" : d + " days ago"; }
   function shortDate(iso) { var p = iso.split("-"); return MON[+p[1] - 1] + " " + (+p[2]); }
-  function stockHTML(w) {
+  function stockHTML(w, opts) {
     var s = stockFor(w);
     if (!s) return "";
-    return '<div class="ws"><p class="rs-k">Recently stocked</p><div class="ws-strip">' + s.plants.slice(0, 6).map(function (p) {
+    opts = opts || {};
+    return '<div class="ws">' + (opts.compact ? "" : '<p class="rs-k">Recently stocked</p>') + '<div class="ws-strip">' + s.plants.slice(0, 6).map(function (p) {
       var d = daysAgo(p.date);
       return '<div class="ws-ev' + (d <= 14 ? " fresh" : "") + '"><span class="st-ago' + (d <= 14 ? " fresh" : "") + '">' + esc(agoText(d)) + "</span><b>" + Number(p.count).toLocaleString("en-US") + "</b><small>" + esc(p.species || p.species_type) + " · " + esc(shortDate(p.date)) + "</small></div>";
     }).join("") + "</div>" +
       '<p class="ws-fine">WDFW fish plants since ' + esc(shortDate(s.since)) + " (preliminary)." + (s.report ? ' <a href="' + esc(s.report) + '" target="_blank" rel="noopener">Stocking report ↗</a>' : "") + "</p></div>";
   }
 
-  // One water's calendar block (used in the sheet, the map card and stocked-lake cards).
+  // One water's calendar block (embedded inside Recon Brief or stocked-lake cards).
   function calendarHTML(w, opts) {
     opts = opts || {};
     var ids = useFilter(w) ? w.species.filter(function (s) { return filter.indexOf(s) >= 0; }) : w.species.slice();
     var n = pacificNow();
     var oddRuns = w.runs.some(function (r) { return r.odd_years_only; });
-    return '<div class="wc' + (opts.compact ? " wc-in" : "") + '" data-water="' + esc(w.id) + '">' +
-      (opts.compact ? '<p class="wc-h">Run calendar<span>' + esc(w.name) + "</span></p>" : "") +
-      '<div class="rc-now wc-now"><p class="rc-nowlab">In now · ' + MONTH_NAMES[n.m - 1] + '</p><div class="rc-chips">' + chipsHTML(w) + "</div></div>" +
+    return '<div class="wc' + (opts.compact || opts.embedded ? " wc-in" : "") + '" data-water="' + esc(w.id) + '">' +
+      (opts.compact && !opts.embedded ? '<p class="wc-h">Run calendar</p>' : "") +
+      (opts.embedded ? "" : '<div class="rc-now wc-now"><p class="rc-nowlab">In now · ' + MONTH_NAMES[n.m - 1] + '</p><div class="rc-chips">' + chipsHTML(w) + "</div></div>") +
       (filter.length && !useFilter(w) ? '<p class="wc-nofilter">No ' + esc(pickNames()) + " listed here; showing every run.</p>" : "") +
       '<div class="rc-cal"><div class="rc-months" role="list" aria-label="Months of the year">' + monthsRow() + '</div><div class="rc-grid"><div class="rc-gutter"></div><div class="rc-ticks" aria-hidden="true"></div></div>' +
       '<div class="rc-body"><div class="rc-lanes grow">' + lanesHTML(w, ids) + "</div>" + todayLine() + "</div></div>" +
       '<div class="rc-legend"><span><i class="l1"></i>A few</span><span><i class="l2"></i>Running</span><span><i class="l3"></i>Peak</span>' + (oddRuns ? '<span><i class="lo"></i>Odd years only</span>' : "") + "</div>" +
       (oddRuns && n.y % 2 === 0 ? '<p class="rc-oddnote"><b>Pinks skip even years.</b> Next big pink run: ' + (n.y + 1) + ".</p>" : "") +
       (opts.noStock ? "" : stockHTML(w)) +
-      '<p class="rs-k">The runs</p><div class="wr-list">' + runsDetail(w, ids) + "</div>" +
-      '<p class="rs-warn">' + esc(w.note) + ' <a href="' + esc(safeURL(w.rules_url) || "https://wdfw.wa.gov/fishing/regulations") + '" target="_blank" rel="noopener">WDFW rules ↗</a></p>' +
+      '<p class="rs-k">Run notes &amp; sources</p><div class="wr-list">' + runsDetail(w, ids) + "</div>" +
+      (opts.embedded ? "" : '<p class="rs-warn">' + esc(w.note) + ' <a href="' + esc(safeURL(w.rules_url) || "https://wdfw.wa.gov/fishing/regulations") + '" target="_blank" rel="noopener">WDFW rules ↗</a></p>') +
       "</div>";
   }
   function openRunIn(root, runId) {
@@ -293,7 +314,7 @@
       '<div class="rc-seg" role="group" aria-label="Show species"></div>' +
       '<p class="wl-sum"></p><div class="wl-list"></div>' +
       '<p class="rc-warn"><b>A run being present doesn\'t mean fishing is open.</b> River and lake rules change often, sometimes mid-season. <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener">Check WDFW rules</a> before every trip.</p>' +
-      '<p class="rc-fine">Run timing from WDFW pages, guides, magazines and angler forums; tap any run for its sources. Map positions: WDFW lake points and USGS GNIS river mouths.</p></div>' +
+      '<p class="rc-fine">Run timing combines agency pages, guides, articles and angler forums; tap any run to check its sources. Positions: WDFW lake points and USGS GNIS.</p></div>' +
       '<div class="rc-sheet wl-sheet" role="region" aria-labelledby="wsTitle" hidden></div>';
     document.body.appendChild(panel);
     var input = panel.querySelector("input");
@@ -313,40 +334,181 @@
       if (panel.classList.contains("sheeted") && !e.target.closest("[data-water]")) closeSheet();
     });
   }
-  function sheetHTML(w) {
-    var area = [w.type === "lake" ? "Lake" : "River", w.region].filter(Boolean).join(" · ");
-    var entersHtml = w.enters
-      ? (window.SalishTap && window.SalishTap.placeTagHTML
-        ? '<div class="ws-enters">Enters ' + window.SalishTap.placeTagHTML(w.enters, { context: "water" }) + "</div>"
-        : '<p class="ws-enters">Enters ' + esc(w.enters) + "</p>")
-      : "";
-    return '<div class="grip" aria-hidden="true"></div>' +
-      '<button type="button" class="rc-x rs-close ws-close" aria-label="Close ' + esc(w.name) + '">×</button>' +
-      '<span class="rs-sp ws-type ' + w.type + '"><i></i>' + esc(area) + "</span>" +
-      '<h3 id="wsTitle">' + esc(w.name) + "</h3>" +
-      entersHtml +
-      (w.lat != null ? '<button type="button" class="ws-map" data-water="' + esc(w.id) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#0F141A"/></svg>Show on map</button>' : "") +
-      liveHTML(w) + calendarHTML(w) + coordsNote(w);
+  function waterSources(w) {
+    var out = [], seen = {};
+    function push(title, url, kind) {
+      var u = safeURL(url);
+      var key = u || title;
+      if (!key || seen[key]) return;
+      seen[key] = 1;
+      out.push({ title: title, url: u, kind: kind });
+    }
+    w.runs.forEach(function (r) {
+      (r.sources || []).forEach(function (s) { push(s.title, s.url, sourceTag(s)); });
+    });
+    var st = stockFor(w);
+    if (st && st.report) push("WDFW Fish Plants (data.wa.gov)", st.report, "WDFW");
+    if (w.coords && w.coords.source) {
+      var ck = /wdfw/i.test(w.coords.source) ? "WDFW" : /usgs|gnis/i.test(w.coords.source) ? "USGS" : "Agency";
+      push("Position: " + w.coords.source + (w.coords.point ? " (" + w.coords.point + ")" : ""), w.coords.url, ck);
+    }
+    if (w.lat != null) push("USGS The National Map imagery", "https://apps.nationalmap.gov/", "USGS");
+    return out;
+  }
+  function waterCaveat(w) {
+    var note = String((w && w.note) || "").trim();
+    if (!note) return "";
+    var stripped = note
+      .replace(/A run or bite being listed doesn't mean fishing is open\.\s*Lake rules and salmon openings change often:\s*check WDFW\.\s*/i, "")
+      .replace(/A run being present doesn't mean fishing is open\.\s*River rules change often:\s*check WDFW\.\s*/i, "")
+      .trim();
+    return stripped;
+  }
+  function waterReconSpec(w, opts) {
+    opts = opts || {};
+    var now = inNow(w), n = pacificNow(), nowSp = {};
+    now.forEach(function (x) { nowSp[x.run.species] = 1; });
+    var answer = now.length
+      ? "In now: " + now.slice(0, 3).map(function (x) { return x.run.name + (x.s === 3 ? " (peak)" : ""); }).join(", ")
+      : "No runs listed for " + MONTH_NAMES[n.m - 1];
+    var st = stockFor(w), p0 = st && st.plants[0];
+    // Pass {} when not stocked so recon.js keeps Slot 5 hidden and never hydrates marine creel onto freshwater.
+    var stockedCreel = p0 ? {
+      summary: "WDFW stocked " + Number(p0.count).toLocaleString("en-US") + " " + (p0.species || p0.species_type) + " · " + agoText(daysAgo(p0.date)) + " (" + shortDate(p0.date) + ")",
+      detailsHtml: stockHTML(w, { compact: true })
+    } : {};
+    var species = w.species.map(function (id) {
+      return { label: SP[id] ? SP[id].name : id, inSeason: !!nowSp[id], waterSp: id };
+    });
+    var rulesUrl = safeURL(w.rules_url) || "https://wdfw.wa.gov/fishing/regulations";
+    var caveat = waterCaveat(w);
+    return {
+      id: "water:" + w.id,
+      kind: w.type === "lake" ? "lake" : "river",
+      kindLabel: w.type === "lake" ? "Lake" : "River",
+      name: w.name,
+      lat: w.lat != null ? w.lat : NaN,
+      lon: w.lon != null ? w.lon : NaN,
+      heroUrl: w.lat != null ? heroURL(w.lat, w.lon, w.type === "lake" ? 4000 : 2500) : "",
+      meta: w.region || "",
+      answer: answer,
+      answerTone: now.length ? "active" : "",
+      fish: species.length ? { species: species } : null,
+      recon: w.enters ? { facts: [{ k: "Connects to", v: w.enters }] } : null,
+      stockedCreel: stockedCreel,
+      when: {
+        banner: caveat ? {
+          title: /closed to fishing|closure/i.test(caveat) ? "Closure & access note" : "Water note",
+          text: caveat,
+          closed: /closed to fishing/i.test(caveat)
+        } : null,
+        calendarHtml: calendarHTML(w, { embedded: true, noStock: true }),
+        links: [{ label: "WDFW " + (w.type === "lake" ? "lake" : "river") + " rules", url: rulesUrl }]
+      },
+      sources: waterSources(w),
+      onWire: function (cardEl) {
+        var root = cardEl.querySelector("[data-recon-brief]");
+        if (!root) return;
+        // Inject live USGS flow / WDFW hatchery counts into Slot 2 NOW.
+        var nowSec = root.querySelector('[data-slot="now"]');
+        if (nowSec && !nowSec.querySelector(".cx-slot")) {
+          var wrap = document.createElement("div");
+          wrap.innerHTML = liveHTML(w);
+          var slot = wrap.firstChild;
+          if (slot) {
+            nowSec.appendChild(slot);
+            if (slot.children.length) nowSec.hidden = false;
+            window.addEventListener("salish:conditions", function () {
+              if (slot.isConnected && slot.children.length) nowSec.hidden = false;
+            });
+          }
+        }
+        // Make "Connects to" tappable when SalishTap resolves a real place.
+        if (w.enters && window.SalishTap && window.SalishTap.placeTagHTML) {
+          var reconLi = root.querySelector('[data-slot="recon"] .rb-list li');
+          if (reconLi) {
+            reconLi.innerHTML = "<b>Connects to:</b> " + window.SalishTap.placeTagHTML(w.enters, { context: "water" });
+          }
+        }
+        // Make freshwater species pills open the Run months fold to that species.
+        var pills = root.querySelectorAll('[data-slot="fish"] .rb-pill');
+        pills.forEach(function (btn, idx) {
+          var sp = species[idx];
+          if (!sp || btn.hasAttribute("data-tap-species")) return;
+          btn.classList.remove("static");
+          btn.addEventListener("click", function () {
+            var det = root.querySelector('[data-slot="when"] details.rb-fold');
+            if (det) det.open = true;
+            var runEl = root.querySelector('.wr[data-sp="' + sp.waterSp + '"]');
+            if (runEl) openRunIn(root.querySelector(".wc"), runEl.getAttribute("data-run"));
+          });
+        });
+        var acts = root.querySelector(".rb-acts");
+        if (w.lat == null) {
+          var wpBtn = root.querySelector("[data-rb-wp]");
+          if (wpBtn) wpBtn.remove();
+          if (acts && !acts.children.length) acts.remove();
+          var metaEl = root.querySelector(".rb-meta");
+          if (metaEl) {
+            var np = document.createElement("p");
+            np.className = "ws-fine";
+            np.textContent = "No map position: no single official point was found for this water, so it's listed only.";
+            metaEl.insertAdjacentElement("afterend", np);
+          }
+        } else if (acts && !acts.querySelector("a.rb-btn.go")) {
+          var dirUrl = window.SalishTap && window.SalishTap.directionsUrl
+            ? window.SalishTap.directionsUrl(w.lat, w.lon)
+            : "https://www.google.com/maps/dir/?api=1&destination=" + w.lat.toFixed(6) + "," + w.lon.toFixed(6);
+          var da = document.createElement("a");
+          da.className = "rb-btn go";
+          da.href = dirUrl;
+          da.target = "_blank";
+          da.rel = "noopener";
+          da.textContent = "Directions ↗";
+          acts.appendChild(da);
+        }
+        if (opts.inSheet) {
+          var x = root.querySelector(".rb-head-hero .x");
+          if (x) {
+            x.classList.add("ws-close");
+            x.setAttribute("aria-label", "Close " + w.name);
+            x.addEventListener("click", function (e) { e.stopPropagation(); closeSheet(); });
+          }
+          if (acts && w.lat != null) {
+            var mb = document.createElement("button");
+            mb.type = "button";
+            mb.className = "rb-btn ws-map";
+            mb.setAttribute("data-water", w.id);
+            mb.textContent = "Show on map";
+            mb.addEventListener("click", function () { showOnMap(w.id); });
+            acts.insertBefore(mb, acts.firstChild);
+          }
+        }
+        if (opts.runId) {
+          var calDet = root.querySelector('[data-slot="when"] details.rb-fold');
+          if (calDet) calDet.open = true;
+          setTimeout(function () { openRunIn(root.querySelector(".wc"), opts.runId); }, 360);
+        }
+      }
+    };
   }
   // conditions.js (optional): "River now" (USGS) + "Fish at the hatchery" (WDFW trap counts).
   function liveHTML(w) { var C = window.SalishConditions; return C && C.waterHTML ? C.waterHTML(w.id) : ""; }
-  function coordsNote(w) {
-    if (w.lat == null) return '<p class="ws-fine">No map position: no single official point was found for this water, so it\'s listed only.</p>';
-    var c = w.coords || {}, u = safeURL(c.url);
-    return '<p class="ws-fine">Map position: ' + esc(c.source || "source data") + (c.point ? " (" + esc(c.point) + ")" : "") + (u ? ' · <a href="' + esc(u) + '" target="_blank" rel="noopener">record</a>' : "") + ".</p>";
-  }
   function openSheet(id, runId) {
     var w = byId(id);
     if (!w) return;
     if (!panel) build();
     var sheet = panel.querySelector(".wl-sheet");
-    sheet.style.setProperty("--c", w.type === "lake" ? "#5ED6C0" : "#62C6EA");
-    sheet.innerHTML = sheetHTML(w);
+    var spec = waterReconSpec(w, { inSheet: true, runId: runId });
+    sheet.innerHTML = window.SalishRecon ? window.SalishRecon.render(spec) : '<button type="button" class="rc-x rs-close ws-close" aria-label="Close ' + esc(w.name) + '">×</button><h3>' + esc(w.name) + "</h3>" + calendarHTML(w);
+    if (window.SalishRecon) window.SalishRecon.wire(sheet, spec);
+    var h3 = sheet.querySelector("h3");
+    if (h3) h3.id = "wsTitle";
     sheet.hidden = false;
     sheet.scrollTop = 0;
     requestAnimationFrame(function () { sheet.classList.add("open"); panel.classList.add("sheeted"); });
-    sheet.querySelector(".ws-close").focus({ preventScroll: true });
-    if (runId) setTimeout(function () { openRunIn(sheet.querySelector(".wc"), runId); }, 380);
+    var closeBtn = sheet.querySelector(".ws-close, .x");
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
   }
   function closeSheet() {
     var sheet = panel && panel.querySelector(".wl-sheet");
@@ -387,22 +549,14 @@
     return "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=" +
       [X - hw, Y - hh, X + hw, Y + hh].map(Math.round).join(",") + "&bboxSR=3857&imageSR=3857&size=800,400&format=jpg&f=image";
   }
-  function cardHTML(w) {
-    var now = inNow(w), n = pacificNow();
-    var head = now.length ? "In now: " + now.slice(0, 3).map(function (x) { return x.run.name + (x.s === 3 ? " (peak)" : ""); }).join(", ") : "Nothing listed for " + MONTH_NAMES[n.m - 1];
-    return '<div class="hero"><div class="img" style="background-image:url(\'' + heroURL(w.lat, w.lon, w.type === "lake" ? 4000 : 2500) + '\')"></div><div class="shade"></div>' +
-      '<button class="x" aria-label="Close">×</button><span class="pin wpin ' + w.type + '" aria-hidden="true"></span>' +
-      '<div class="title"><span class="chip w-' + w.type + '">' + (w.type === "lake" ? "LAKE" : "RIVER") + "</span><h3>" + esc(w.name) + "</h3></div></div>" +
-      '<div class="body"><div class="big wbig">' + esc(head) + "</div>" +
-      '<div class="sub">' + esc([w.region, w.enters ? "enters " + w.enters : ""].filter(Boolean).join(" · ")) + "</div>" +
-      liveHTML(w) + calendarHTML(w, { compact: true }) +
-      '<div class="pl-links st-links"><a href="https://www.google.com/maps/dir/?api=1&destination=' + w.lat + "," + w.lon + '" target="_blank" rel="noopener">Directions</a></div>' +
-      '<span class="sp" hidden></span>' +
-      '<p class="src">Picture: USGS imagery. ' + coordsNote(w).replace(/^<p class="ws-fine">|<\/p>$/g, "") + "</p></div>";
-  }
   function openCard(w) {
-    if (!window.SalishOpenCard || w.lat == null) return;
-    window.SalishOpenCard(cardHTML(w), [w.lon, w.lat]);
+    if (w.lat == null) return;
+    if (window.SalishRecon) {
+      window.SalishRecon.open(waterReconSpec(w), [w.lon, w.lat]);
+      return;
+    }
+    if (!window.SalishOpenCard) return;
+    window.SalishOpenCard('<div class="body"><h3>' + esc(w.name) + "</h3>" + calendarHTML(w, { compact: true }) + "</div>", [w.lon, w.lat]);
   }
   function showOnMap(id) {
     var w = byId(id);
