@@ -89,7 +89,7 @@
   }
 
   // Runs not active in the given month/year, ordered by soonest sourced month.
-  function openingNext(arg, limit) {
+  function upcomingRuns(arg, limit) {
     if (!data) return [];
     var m0, y0;
     if (arg == null) { var n = pacificNow(); m0 = n.m; y0 = n.y; }
@@ -179,7 +179,7 @@
   }
 
   function nextChips() {
-    var n = pacificNow(), list = openingNext(new Date(Date.UTC(n.y, n.m - 1, n.d, 20))).filter(function (r) { return shown(r.species); }).slice(0, 4);
+    var n = pacificNow(), list = upcomingRuns(new Date(Date.UTC(n.y, n.m - 1, n.d, 20))).filter(function (r) { return shown(r.species); }).slice(0, 4);
     if (!list.length) return "";
     return list.map(function (r) {
       var ma = maLabel(r), when = MON[r.month - 1] + (r.year !== n.y ? " " + r.year : "");
@@ -401,7 +401,7 @@
         '<p class="rc-lede">Tap a month to preview the map, or tap any run for route and rules.</p></div>' +
         '<button class="rc-x rc-close" aria-label="Close run calendar">×</button></div>' +
       '<div class="rc-now"><div class="rc-nowtop"><p class="rc-nowlab"></p><div class="rc-nowacts" hidden></div></div><div class="rc-chips"></div>' +
-        '<div class="rc-next" hidden><p class="rc-nextlab">Opening next</p><div class="rc-chips rc-nextchips"></div></div></div>' +
+        '<div class="rc-next" hidden><p class="rc-nextlab">Next</p><div class="rc-chips rc-nextchips"></div></div></div>' +
       '<p class="rc-picknote" hidden></p>' +
       '<p class="rc-oddnote"></p>' +
       '<div class="rc-legend" aria-label="Bar strength key"><span><i class="l1"></i>A few</span><span><i class="l2"></i>Running</span><span><i class="l3"></i>Peak</span><span class="rc-leg-odd"><i class="lo"></i>Odd yrs</span></div>' +
@@ -530,7 +530,7 @@
   window.SalishRuns = {
     ready: ready,
     activeNow: activeNow,
-    openingNext: openingNext,
+    upcomingRuns: upcomingRuns,
     runs: function () { return data ? data.runs.slice() : []; },
     colors: COLOR,
     open: open,
