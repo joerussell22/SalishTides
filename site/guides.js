@@ -181,7 +181,7 @@
           : "No verified guides or charters listed yet";
       var body = allVerified.length === 0
         ? "SalishTides ships this directory empty until real Washington guides and charter captains submit their licenses for human verification. No invented listings are ever shown."
-        : "Try clearing one of the filters above, or submit a verified guide service or charter operating in this area.";
+        : "Try clearing one of the filters above, or list a verified guide service or charter operating in this area.";
       listEl.innerHTML = '<div class="empty"><h3>' + heading + "</h3><p>" + body + "</p>" +
         '<div class="hero-actions"><a class="cta" href="' + esc(submitUrl) + '" target="_blank" rel="noopener noreferrer">List your guide service / charter ↗</a>' +
         (hasFilter ? '<button type="button" class="cta-sec" id="resetFiltersBtn">Clear filters</button>' : "") +
