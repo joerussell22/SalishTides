@@ -21,10 +21,12 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "site", "data", "marine_areas.geojson")
+OUT_LINES = os.path.join(ROOT, "site", "data", "marine_area_lines.geojson")
 UA = "SalishTides/0.1 (github.com/joerussell22/SalishTides)"
 LAYER = ("https://geodataservices.wdfw.wa.gov/arcgis/rest/services/ApplicationServices/"
          "Marine_Areas/MapServer/3")
 OFFSET_DEG = 0.0005
+SHARED_TOL_DEG = 0.0006
 MAX_BYTES = 2_000_000
 LICENSE = ("WDFW GIS data (copyright text: 'WDFW'); public map service, no license stated. "
            "Display only: legal boundaries are defined in WAC 220-311-010.")
@@ -50,7 +52,71 @@ LIVE_URLS = {
 }
 
 
+def _seg_dist_sq(px, py, ax, ay, bx, by):
+    dx, dy = bx - ax, by - ay
+    t = 0.0 if dx == 0.0 and dy == 0.0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+    return (px - (ax + t * dx)) ** 2 + (py - (ay + t * dy)) ** 2
+
+
+def _chain_segments(segs):
+    rem, lines = [[list(a), list(b)] for a, b in segs], []
+    while rem:
+        cur, hit = rem.pop(0), True
+        while hit:
+            hit = False
+            for idx, s in enumerate(rem):
+                if s[0] == cur[-1]: cur.append(s[1])
+                elif s[1] == cur[-1]: cur.append(s[0])
+                elif s[1] == cur[0]: cur.insert(0, s[0])
+                elif s[0] == cur[0]: cur.insert(0, s[1])
+                else: continue
+                rem.pop(idx); hit = True; break
+        lines.append(cur)
+    return lines
+
+
+def derive_shared_lines(areas_fc):
+    """Extract LineStrings only where two WDFW Marine Area polygons meet."""
+    tol, tol2, areas, feats = SHARED_TOL_DEG, SHARED_TOL_DEG ** 2, [], []
+    for f in areas_fc.get("features") or []:
+        g = f.get("geometry") or {}
+        rings = g.get("coordinates") or [] if g.get("type") == "Polygon" else [r for p in (g.get("coordinates") or []) for r in p] if g.get("type") == "MultiPolygon" else []
+        segs = [(r[k][0], r[k][1], r[k + 1][0], r[k + 1][1]) for r in rings for k in range(len(r) - 1) if r[k] != r[k + 1]]
+        if segs:
+            xs, ys = [p for s in segs for p in (s[0], s[2])], [p for s in segs for p in (s[1], s[3])]
+            areas.append((str((f.get("properties") or {}).get("area") or ""), segs, (min(xs), min(ys), max(xs), max(ys))))
+    for i, (aid, asegs, abox) in enumerate(areas):
+        for bid, bsegs, bbox in areas[i + 1:]:
+            if abox[2] + tol < bbox[0] or bbox[2] + tol < abox[0] or abox[3] + tol < bbox[1] or bbox[3] + tol < abox[1]:
+                continue
+            b_near = [s for s in bsegs if not (max(s[0], s[2]) + tol < abox[0] or min(s[0], s[2]) - tol > abox[2] or max(s[1], s[3]) + tol < abox[1] or min(s[1], s[3]) - tol > abox[3])]
+            near = lambda px, py: any(_seg_dist_sq(px, py, x1, y1, x2, y2) <= tol2 for x1, y1, x2, y2 in b_near)
+            shared = [((ax, ay), (bx, by)) for ax, ay, bx, by in asegs if b_near and near((ax + bx) * 0.5, (ay + by) * 0.5) and near(ax, ay) and near(bx, by)]
+            for coords in _chain_segments(shared):
+                feats.append({"type": "Feature", "properties": {"areas": [aid, bid], "label": f"MA {aid} / MA {bid}"},
+                              "geometry": {"type": "LineString", "coordinates": coords}})
+    return {"type": "FeatureCollection", "generated_utc": areas_fc.get("generated_utc"), "status": "ok",
+            "source_url": areas_fc.get("source_url") or LAYER, "license": areas_fc.get("license") or LICENSE,
+            "derived_from": "site/data/marine_areas.geojson (shared inter-area boundaries only; no coastlines)", "features": feats}
+
+
+def write_shared_lines(areas_fc):
+    lines_fc = derive_shared_lines(areas_fc)
+    if len(lines_fc["features"]) < 10:
+        print(f"marine_area_lines: only {len(lines_fc['features'])} shared boundaries derived; existing file kept")
+        return 1
+    text = json.dumps(lines_fc, separators=(",", ":"))
+    os.makedirs(os.path.dirname(OUT_LINES), exist_ok=True)
+    with open(OUT_LINES, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    print(f"marine_area_lines: {len(lines_fc['features'])} shared lines, {len(text)} B -> {os.path.relpath(OUT_LINES, ROOT)}")
+    return 0
+
+
 def main():
+    if "--derive-only" in sys.argv[1:]:
+        with open(OUT, encoding="utf-8") as fh:
+            return write_shared_lines(json.load(fh))
     q = {"where": "1=1", "outFields": "MACN,WAC,maNumber,maName,WebsiteURL", "outSR": 4326,
          "maxAllowableOffset": OFFSET_DEG, "geometryPrecision": 5, "orderByFields": "OBJECTID", "f": "geojson"}
     url = LAYER + "/query?" + urllib.parse.urlencode(q)
@@ -88,7 +154,7 @@ def main():
     with open(OUT, "w", encoding="utf-8") as fh:
         fh.write(text)
     print(f"marine_areas: {len(out['features'])} areas, {len(text)//1024} KB -> {os.path.relpath(OUT, ROOT)}")
-    return 0
+    return write_shared_lines(out)
 
 
 if __name__ == "__main__":

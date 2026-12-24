@@ -81,7 +81,7 @@ Source: "SalishTides — Modular Layers, Left Drawer & Live Cursor Waypoints Spe
 - One time format everywhere: `2:42 PM` (chart axes too).
 - No cards inside cards: sections are split by 1 px chalk hairlines and 16 px rhythm.
 - Map overlays use the cool-neon palette over a `#020617` 85% casing, each with a shape or dash cue besides colour: marine areas `#22D3EE` solid + 8% fill; shellfish closures `#F472B6` hatch; border `#A78BFA` dash-dot; holes `#A3E635` ring; launch `#FBBF24` triangle, pier `#38BDF8` square, beach `#FB7185` circle; waypoints `#10B981` diamond; soundings `#E0F2FE`.
-- Roads stay ON by default (Joe) and draw above satellite, but never outshine the water: 1 px at zoom ≤ 9, 1.5 px at 10–12, 60% opacity on the dark base, full opacity on satellite.
+- Roads stay ON by default (Joe) and draw above satellite, but never outshine the water: 1 px at zoom ≤ 9, 1.5 px at 10–12, 45% opacity on the dark base, full opacity on satellite.
 
 ### 25.2 Layout
 - Top bar ≤ 48 px: emblem + `SalishTides`, Search, Fish, Layers. `Beta` goes at the salishvibes.com cut-over. Weather/advisory line below it, never truncated (wrap or abbreviate, full text in aria-label).
