@@ -18,7 +18,7 @@
   var NS = "http://www.w3.org/2000/svg";
   var TABS = [
     { id: "knots", label: "Knots" },
-    { id: "salt", label: "Salt" },
+    { id: "salt", label: "Saltwater" },
     { id: "river", label: "River & lake" }
   ];
   var FISH = {
