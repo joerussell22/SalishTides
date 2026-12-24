@@ -445,7 +445,7 @@
     {
       "type": "season_vs_quota",
       "marine_area": "11",
-      "season": "2026 summer (opened July 23)",
+      "season": "2026 summer",
       "metric": "Chinook harvest",
       "guideline_or_quota": 3379,
       "estimate": 2638,

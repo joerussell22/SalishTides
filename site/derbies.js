@@ -148,6 +148,6 @@
         '</span><a href="' + esc(safeUrl((c.sources || [])[0]) || WDFW_URL) + '" target="_blank" rel="noopener noreferrer">Verify on WDFW ↗</a></li>';
     }).join("");
   }).catch(function () {
-    ["recordsBody", "creelBody", "quotaBody"].forEach(function (id) { $(id).innerHTML = '<tr><td colspan="7" class="meta">Could not load records. Check your connection and reload.</td></tr>'; });
+    $("wdfwList").innerHTML = '<li>Could not load WDFW contests. Check <a href="' + WDFW_URL + '" target="_blank" rel="noopener noreferrer">WDFW directly ↗</a>.</li>';
   });
 })();
