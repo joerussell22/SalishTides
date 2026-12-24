@@ -63,6 +63,46 @@
     var t = iso ? Date.parse(iso) : NaN;
     return isNaN(t) ? Infinity : Date.now() - t;
   }
+  function alertRank(a) {
+    var e = (a && a.event) || "";
+    if (/Hurricane|Storm Warning/.test(e)) return 5;
+    if (/Gale Warning|Warning/.test(e)) return 4;
+    if (/Advisory/.test(e)) return 3;
+    if (/Watch/.test(e)) return 2;
+    return 1;
+  }
+  function renderAlertsRow(list, opts) {
+    var alertRow = document.getElementById("alertRow"), alertEl = document.getElementById("alertNow");
+    if (!alertRow || !alertEl) return;
+    opts = opts || {};
+    var norm = window.SalishWeather && window.SalishWeather.normalizeAlerts
+      ? window.SalishWeather.normalizeAlerts(list, NOW(), !window.SalishTime || window.SalishTime.live())
+      : (function () {
+          var seen = {}, now = NOW();
+          return (list || []).filter(function (a) {
+            if (!a || !a.event) return false;
+            var end = a.ends || a.expires || "";
+            return !end || Date.parse(end) >= now;
+          }).sort(function (a, b) {
+            return (alertRank(b) - alertRank(a)) || ((Date.parse(a.ends || a.expires || "") || Infinity) - (Date.parse(b.ends || b.expires || "") || Infinity));
+          }).filter(function (a) {
+            var k = String(a.event).trim().toLowerCase() + "|" + (a.ends || a.expires || "");
+            if (seen[k]) return false; seen[k] = 1; return true;
+          });
+        })();
+    if (opts.failed) {
+      alertRow.hidden = false;
+      alertEl.innerHTML = 'Alerts unavailable — <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener">check NWS ↗</a>';
+      return;
+    }
+    if (!norm.length) { alertRow.hidden = true; alertEl.textContent = ""; return; }
+    alertRow.hidden = false;
+    var suffix = opts.degraded && opts.asOf ? " (as of " + opts.asOf + ")" : "";
+    alertEl.textContent = norm.map(function (a) {
+      var end = a.ends || a.expires;
+      return a.event + (end ? " until " + pt(end, true) : " until further notice");
+    }).join(" · ") + suffix;
+  }
   function markFirstPaint() {
     if (window.SalishFirstPaint) return;
     window.SalishFirstPaint = true;
@@ -112,18 +152,8 @@
     if (moonEl && moon && moon.status === "ok") {
       moonEl.textContent = moon.phase + (moon.illumination_pct != null ? " · " + moon.illumination_pct + "% illuminated" : "");
     }
-    var alertRow = document.getElementById("alertRow"), alertEl = document.getElementById("alertNow");
-    var alerts = (!bootStale && boot && boot.alerts && boot.alerts.status === "ok" && boot.alerts.alerts) ? boot.alerts.alerts : [];
-    alerts = alerts.filter(function (a) { return !a.ends || Date.parse(a.ends) > Date.now(); });
-    if (alertRow && alertEl) {
-      if (!alerts.length) { alertRow.hidden = true; alertEl.textContent = ""; }
-      else {
-        alertRow.hidden = false;
-        alertEl.textContent = alerts.map(function (a) {
-          return a.event + (a.ends ? " until " + pt(a.ends, true) : " until further notice");
-        }).join(" · ");
-      }
-    }
+    var bootAlerts = (!bootStale && boot && boot.alerts && boot.alerts.status === "ok" && boot.alerts.alerts) ? boot.alerts.alerts : [];
+    renderAlertsRow(bootAlerts, { failed: false });
     markFirstPaint();
   }
   function valueAt(series, t) {
@@ -2418,7 +2448,9 @@
         paintTideAnswer(null, NOW());
       });
   }
-  window.addEventListener("salish:weather", function () {
+  window.addEventListener("salish:weather", function (e) {
+    var d = (e && e.detail) || (window.SalishWeather && window.SalishWeather.day ? window.SalishWeather.day() : null);
+    if (d) renderAlertsRow(d.alerts || [], { failed: !!d.alertsFailed, degraded: !!d.degraded, asOf: d.asOf || "" });
     if (!predData) return;
     var c = map.getCenter(), near = nearestCurrent(c.lat, c.lng);
     if (near) paintTideAnswer(nearestTide(near.st.lat, near.st.lon), NOW());
