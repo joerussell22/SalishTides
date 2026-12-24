@@ -622,7 +622,9 @@ body.rc-on{overflow:hidden}
 .wl-chips .rc-none{font-size:14px}
 .wl-more{align-self:center;font-size:12px;color:var(--muted)}
 .wl-empty{padding:24px 4px;color:var(--muted);font-size:14px}
-.rc-sheet.wl-sheet{max-height:90%}
+.rc-sheet.wl-sheet{max-height:90%;padding:0;background:var(--st-board-elevated,#0F1622)}
+.wl-sheet .rb-head-hero{border-radius:20px 20px 0 0}
+.rb-kind.river{background:#38BDF8}
 .ws-type{color:var(--c)}
 .ws-enters{margin:-2px 0 8px;font-size:14px;color:var(--muted)}
 .ws-map{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin:2px 0 8px;padding:0 14px 0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--text);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
@@ -652,6 +654,8 @@ body.rc-on{overflow:hidden}
 .wr summary::after{content:"";position:absolute;right:4px;top:50%;width:7px;height:7px;margin-top:-6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
 .wr[open] summary::after{transform:rotate(225deg);margin-top:-2px}
 .wr summary b{font-size:14px}
+.wr-stag{padding:2px 6px;border-radius:999px;background:var(--st-board-pill,#162030);border:1px solid var(--st-chalk-line,rgba(241,245,249,.12));font-size:12px;color:var(--st-chalk-muted,#94A3B8);white-space:nowrap}
+html body .wc .rc-name{min-height:44px;font-size:12px}
 .wr .rs-sp{margin:0;font-size:12px}
 .wr .rs-strip{margin:4px 0 10px}
 .wr .rs-text{font-size:14px}
