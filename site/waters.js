@@ -123,10 +123,22 @@
     var tp = todayPct();
     return '<div class="rc-todaywrap"><div class="rc-today' + (tp > 88 ? " end" : tp < 8 ? " start" : "") + '" style="left:' + tp.toFixed(2) + '%"><span>Today</span></div></div>';
   }
+  function nextRunLabel(w, filtered) {
+    var n = pacificNow(), runs = filtered ? w.runs.filter(function (r) { return filter.indexOf(r.species) >= 0; }) : w.runs;
+    for (var off = 1; off <= 12; off++) {
+      var m = ((n.m - 1 + off) % 12) + 1, y = n.y + (n.m + off > 12 ? 1 : 0);
+      var hit = runs.find(function (r) { return strengthIn(r, m) > 0 && !yearOff(r, y); });
+      if (hit) return "Next run: " + MON[m - 1] + " (" + hit.name + ")";
+    }
+    return "";
+  }
   function chipsHTML(w, max) {
     var now = inNow(w), n = pacificNow();
     if (useFilter(w)) now = now.filter(function (x) { return filter.indexOf(x.run.species) >= 0; });
-    if (!now.length) return '<span class="rc-none">Nothing listed for ' + MONTH_NAMES[n.m - 1] + (useFilter(w) ? " (" + esc(pickNames()) + ")" : "") + ".</span>";
+    if (!now.length) {
+      var nxt = nextRunLabel(w, useFilter(w));
+      return '<span class="rc-none">No active ' + (useFilter(w) ? esc(pickNames()) + " " : "") + "runs in " + MONTH_NAMES[n.m - 1] + (nxt ? " · " + esc(nxt) : "") + ".</span>";
+    }
     var more = max && now.length > max ? now.length - max : 0;
     return now.slice(0, max || now.length).map(function (x) {
       return '<button type="button" class="rc-chip" data-wrun="' + esc(x.run.id) + '" data-water="' + esc(w.id) + '" style="--c:' + COLOR[x.run.species] + '"><i></i><span>' + esc(x.run.name) + "</span>" + (x.s === 3 ? "<b>peak</b>" : "") + "</button>";
@@ -150,7 +162,7 @@
       return '<details class="wr" data-run="' + esc(r.id) + '" data-sp="' + esc(r.species) + '" style="--c:' + sp.color + '"><summary><span class="rs-sp"><i></i>' + esc(sp.name) + (r.odd_years_only ? " · odd years" : "") + "</span><b>" + esc(r.name) + "</b></summary>" +
         stripHTML(r) + (r.text ? '<p class="rs-text">' + esc(r.text) + "</p>" : "") +
         '<ul class="rs-src">' + r.sources.map(function (s) {
-          return '<li><a href="' + esc(safeURL(s.url)) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a><span class="wr-stag">' + esc(sourceTag(s)) + "</span></li>";
+          return '<li><a href="' + esc(safeURL(s.url)) + '" target="_blank" rel="noopener">' + esc(s.title) + ' ↗</a><span class="wr-stag">' + esc(sourceTag(s)) + "</span></li>";
         }).join("") + "</ul></details>";
     }).join("");
   }
@@ -199,7 +211,7 @@
     return '<div class="wc' + (opts.compact || opts.embedded ? " wc-in" : "") + '" data-water="' + esc(w.id) + '">' +
       (opts.compact && !opts.embedded ? '<p class="wc-h">Run calendar</p>' : "") +
       (opts.embedded ? "" : '<div class="rc-now wc-now"><p class="rc-nowlab">In now · ' + MONTH_NAMES[n.m - 1] + '</p><div class="rc-chips">' + chipsHTML(w) + "</div></div>") +
-      (filter.length && !useFilter(w) ? '<p class="wc-nofilter">No ' + esc(pickNames()) + " listed here; showing every run.</p>" : "") +
+      (filter.length && !useFilter(w) ? '<p class="wc-nofilter">No ' + esc(pickNames()) + " runs here; showing all runs.</p>" : "") +
       '<div class="rc-cal"><div class="rc-months" role="list" aria-label="Months of the year">' + monthsRow() + '</div><div class="rc-grid"><div class="rc-gutter"></div><div class="rc-ticks" aria-hidden="true"></div></div>' +
       '<div class="rc-body"><div class="rc-lanes grow">' + lanesHTML(w, ids) + "</div>" + todayLine() + "</div></div>" +
       '<div class="rc-legend"><span><i class="l1"></i>A few</span><span><i class="l2"></i>Running</span><span><i class="l3"></i>Peak</span>' + (oddRuns ? '<span><i class="lo"></i>Odd years only</span>' : "") + "</div>" +
@@ -253,7 +265,7 @@
     });
     var known = AREAS.map(function (a) { return a.name; });
     order.sort(function (a, b) { var ia = known.indexOf(a), ib = known.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b); });
-    if (!order.length) return '<p class="wl-empty">No rivers or lakes match' + (query ? " “" + esc(query) + "”" : "") + (filter.length ? " with " + esc(pickNames()) : "") + ".</p>";
+    if (!order.length) return '<div class="wl-empty"><p>No rivers or lakes match' + (query ? " “" + esc(query) + "”" : "") + (filter.length ? " with " + esc(pickNames()) : "") + '.</p><button type="button" class="wl-reset">Reset filters</button></div>';
     return order.map(function (a) {
       var ws = groups[a].sort(function (x, y) { return (x.type === y.type ? 0 : x.type === "river" ? -1 : 1) || x.name.localeCompare(y.name); });
       return '<section class="wl-group"><h3>' + esc(a) + "<span>" + ws.length + "</span></h3><ul>" + ws.map(function (w) {
@@ -291,14 +303,14 @@
     panel.setAttribute("aria-labelledby", "wlTitle");
     panel.innerHTML =
       '<div class="rc-scroll"><header class="rc-head">' +
-        '<div><p class="rc-eyebrow">Fresh water · Washington</p><h2 id="wlTitle">Rivers &amp; Lakes</h2>' +
-        '<p class="rc-lede">What runs or bites in each river and lake, month by month. Tap a water for its calendar; brighter means more fish.</p></div>' +
+        '<div><p class="rc-eyebrow">Freshwater · Washington</p><h2 id="wlTitle">Rivers &amp; Lakes</h2>' +
+        '<p class="rc-lede">River and lake runs by month. Tap any water for its calendar and WDFW links.</p></div>' +
         '<button type="button" class="rc-x wl-close" aria-label="Close rivers and lakes">×</button></header>' +
       '<label class="wl-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
         '<input type="search" placeholder="Search rivers, lakes, fish…" aria-label="Search rivers and lakes" autocomplete="off"></label>' +
       '<div class="rc-seg" role="group" aria-label="Show species"></div>' +
       '<p class="wl-sum"></p><div class="wl-list"></div>' +
-      '<p class="rc-warn"><b>A run being present doesn\'t mean fishing is open.</b> River and lake rules change often, sometimes mid-season. <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener">Check WDFW rules</a> before every trip.</p>' +
+      '<p class="rc-warn"><b>A run being present doesn\'t mean fishing is open.</b> River and lake rules change often, sometimes mid-season. Check WDFW rules and seasons before you go: <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener">WDFW regulations ↗</a>.</p>' +
       '<p class="rc-fine">Run timing combines agency pages, guides, articles and angler forums; tap any run to check its sources. Positions: WDFW lake points and USGS GNIS.</p></div>' +
       '<div class="rc-sheet wl-sheet" role="region" aria-labelledby="wsTitle" hidden></div>';
     document.body.appendChild(panel);
@@ -308,6 +320,7 @@
       var t = e.target.closest("button,a");
       if (!t || t.tagName === "A") return;
       if (t.classList.contains("wl-close")) return close();
+      if (t.classList.contains("wl-reset")) { query = ""; filter = []; input.value = ""; render(); return; }
       if (t.classList.contains("ws-close")) return closeSheet();
       if (t.classList.contains("ws-map")) return showOnMap(t.getAttribute("data-water"));
       if (t.dataset.f) { filter = t.dataset.f === "all" ? [] : [t.dataset.f]; render(); return; }
@@ -353,9 +366,10 @@
     opts = opts || {};
     var now = inNow(w), n = pacificNow(), nowSp = {};
     now.forEach(function (x) { nowSp[x.run.species] = 1; });
+    var nxt = !now.length ? nextRunLabel(w, false) : "";
     var answer = now.length
       ? "In now: " + now.slice(0, 3).map(function (x) { return x.run.name + (x.s === 3 ? " (peak)" : ""); }).join(", ")
-      : "No runs listed for " + MONTH_NAMES[n.m - 1];
+      : "No active runs in " + MONTH_NAMES[n.m - 1] + (nxt ? " · " + nxt : "");
     var st = stockFor(w), p0 = st && st.plants[0];
     // Pass {} when not stocked so recon.js keeps Slot 5 hidden and never hydrates marine creel onto freshwater.
     var stockedCreel = p0 ? {
@@ -367,6 +381,9 @@
     });
     var rulesUrl = safeURL(w.rules_url) || "https://wdfw.wa.gov/fishing/regulations";
     var caveat = waterCaveat(w);
+    var reconFacts = [];
+    if (w.enters) reconFacts.push({ k: "Connects to", v: w.enters });
+    if (w.type === "river" && w.coords && w.coords.point) reconFacts.push({ k: "Map point", v: w.coords.point + " (USGS GNIS)" });
     return {
       id: "water:" + w.id,
       kind: w.type === "lake" ? "lake" : "river",
@@ -379,7 +396,7 @@
       answer: answer,
       answerTone: now.length ? "active" : "",
       fish: species.length ? { species: species } : null,
-      recon: w.enters ? { facts: [{ k: "Connects to", v: w.enters }] } : null,
+      recon: reconFacts.length ? { facts: reconFacts } : null,
       stockedCreel: stockedCreel,
       when: {
         banner: caveat ? {
@@ -408,11 +425,17 @@
             });
           }
         }
-        // Make "Connects to" tappable when SalishTap resolves a real place.
+        // Make "Connects to" tappable when SalishTap resolves a real place or embedded Marine Area.
         if (w.enters && window.SalishTap && window.SalishTap.placeTagHTML) {
           var reconLi = root.querySelector('[data-slot="recon"] .rb-list li');
           if (reconLi) {
-            reconLi.innerHTML = "<b>Connects to:</b> " + window.SalishTap.placeTagHTML(w.enters, { context: "water" });
+            var linked = window.SalishTap.placeTagHTML(w.enters, { context: "water" });
+            if (linked.indexOf("<button") < 0 && /Marine Area\s+\d+(?:-\d+)?/i.test(w.enters)) {
+              linked = esc(w.enters).replace(/Marine Area\s+\d+(?:-\d+)?/gi, function (m) {
+                return window.SalishTap.placeTagHTML(m, { context: "water" });
+              });
+            }
+            reconLi.innerHTML = "<b>Connects to:</b> " + linked;
           }
         }
         // Make freshwater species pills open the Run months fold to that species.
