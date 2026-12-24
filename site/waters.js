@@ -117,7 +117,7 @@
   }
   function monthsRow() {
     var n = pacificNow();
-    return '<span class="rc-mgut" aria-hidden="true"></span>' + MON.map(function (m, i) { return "<span" + (i === n.m - 1 ? ' class="cur"' : "") + ">" + m + "</span>"; }).join("");
+    return '<span class="rc-mgut" aria-hidden="true"></span>' + MON.map(function (m, i) { return "<span" + (i === n.m - 1 ? ' class="cur"' : "") + ">" + m.charAt(0) + '<span class="rc-mrest">' + m.slice(1) + "</span></span>"; }).join("");
   }
   function todayLine() {
     var tp = todayPct();
