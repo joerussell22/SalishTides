@@ -7,13 +7,15 @@
   "use strict";
   var COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
   var CHART_EXPORT = "https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer/export";
-  // Quiet chart (design audit R4): NOAA's ECDIS display categories 1 (base: coastline,
-  // depth areas, contours) + 4 (other: soundings) and NOT 2 (standard: traffic lanes,
-  // buoys, lights, cable/caution symbols) so the loud pink shipping-lane dashes stay
-  // off the water. Depths stay. The service ignores its own Night ColorScheme, so the
-  // day chart is darkened in MapLibre instead (see CHART_PAINT).
+  // Quiet chart (issue #63 + design audit R4): NOAA's ECDIS display categories 1
+  // (base: coastline, depth areas, contours, piers) + 4 (other: soundings) with
+  // layers=show:1,2,3 so rocks, kelp, obstructions, wrecks (layer 3), depths/soundings
+  // (layer 2), and piers/mooring buoys (layer 1) all stay on water while layer 0
+  // (ENC cell display borders) is omitted. The beach-line land mask (st-land-*) cuts
+  // layer 1's beige land cleanly at the shoreline. The service ignores its own Night
+  // ColorScheme, so the day chart is darkened in MapLibre instead (see CHART_PAINT).
   var CHART_DP = encodeURIComponent(JSON.stringify({ ECDISParameters: { version: "10.9.1", DynamicParameters: { Parameter: [{ name: "DisplayCategory", value: "1,4" }] } } }));
-  var CHART = CHART_EXPORT + "?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=512,512&format=png&transparent=true&f=image&display_params=" + CHART_DP;
+  var CHART = CHART_EXPORT + "?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=512,512&format=png&transparent=true&f=image&layers=show:1,2,3&display_params=" + CHART_DP;
   // Dark chart: brightness-min > brightness-max inverts lightness (white water -> near
   // black, black soundings -> light), hue-rotate 180 puts the hues back (blue shallows
   // stay blue), low saturation turns the beige land a neutral dark grey. Opacity is
@@ -775,6 +777,183 @@
     }
   }
 
+  // ---- exact beach-line land mask (issue #63) ----
+  // Inverts OpenMapTiles' own `water` vector polygons per tile onto a 512x512 canvas
+  // (using Canvas 2D nonzero destination-out, which handles touching/overlapping water
+  // features and islands inside water cleanly without triangulation artifacts) so
+  // chart + depth-band layers can never bleed onto land at any zoom (even where NOAA's
+  // coarse US3 overview cell overlaps Whidbey at z<=9 or ENC/OSM shorelines differ).
+  // Fetches the exact same cached OpenFreeMap .pbf tiles; zero extra repo files.
+  var landTileTpl = null, landThemeLoaded = {};
+  var LAND_BG = { dark: "#10151B", light: "#EFF1ED" };
+  var PARK_BG = { dark: "#131C1A", light: "#E2EAE0" };
+  function mvtVarint(b, s) {
+    var r = 0, sh = 0, c;
+    do { c = b[s.p++]; r |= (c & 127) << sh; sh += 7; } while (c & 128);
+    return r >>> 0;
+  }
+  function mvtSkip(b, s, wt) {
+    if (wt === 0) mvtVarint(b, s);
+    else if (wt === 1) s.p += 8;
+    else if (wt === 2) { var sl = mvtVarint(b, s); s.p += sl; }
+    else if (wt === 5) s.p += 4;
+  }
+  function mvtMaskLayers(buf) {
+    var b = new Uint8Array(buf), s = { p: 0 }, n = b.length;
+    var out = { bytes: b, waterExt: 4096, water: [], parkExt: 4096, park: [] };
+    while (s.p < n) {
+      var tag = mvtVarint(b, s), fn = tag >>> 3, wt = tag & 7;
+      if (fn === 3 && wt === 2) {
+        var len = mvtVarint(b, s), end = s.p + len, ls = { p: s.p };
+        s.p = end;
+        var name = "", ext = 4096, fraws = [];
+        while (ls.p < end) {
+          var lt = mvtVarint(b, ls), lfn = lt >>> 3, lwt = lt & 7;
+          if (lfn === 1 && lwt === 2) {
+            var nl = mvtVarint(b, ls);
+            name = "";
+            for (var i = 0; i < nl; i++) name += String.fromCharCode(b[ls.p + i]);
+            ls.p += nl;
+          } else if (lfn === 5 && lwt === 0) {
+            ext = mvtVarint(b, ls);
+          } else if (lfn === 2 && lwt === 2) {
+            var fl = mvtVarint(b, ls);
+            if (name === "" || name === "water" || name === "park") fraws.push([ls.p, ls.p + fl]);
+            ls.p += fl;
+          } else mvtSkip(b, ls, lwt);
+        }
+        if (name !== "water" && name !== "park") continue;
+        var target = name === "water" ? out.water : out.park;
+        if (name === "water") out.waterExt = ext || 4096; else out.parkExt = ext || 4096;
+        for (var fi = 0; fi < fraws.length; fi++) {
+          var fs = { p: fraws[fi][0] }, fend = fraws[fi][1], ftype = 0, gs = 0, ge = 0;
+          while (fs.p < fend) {
+            var ft = mvtVarint(b, fs), ffn = ft >>> 3, fwt = ft & 7;
+            if (ffn === 3 && fwt === 0) ftype = mvtVarint(b, fs);
+            else if (ffn === 4 && fwt === 2) { var gl = mvtVarint(b, fs); gs = fs.p; ge = fs.p + gl; fs.p = ge; }
+            else mvtSkip(b, fs, fwt);
+          }
+          if (ftype === 3 && ge > gs) target.push([gs, ge]);
+        }
+      } else mvtSkip(b, s, wt);
+    }
+    return out;
+  }
+  function drawMvtPolys(ctx, b, feats, sc) {
+    for (var i = 0; i < feats.length; i++) {
+      var gs = { p: feats[i][0] }, ge = feats[i][1], x = 0, y = 0;
+      ctx.beginPath();
+      while (gs.p < ge) {
+        var ci = mvtVarint(b, gs), cmd = ci & 7, cnt = ci >>> 3;
+        if (cmd === 1) {
+          for (var k = 0; k < cnt; k++) {
+            var dx = mvtVarint(b, gs), dy = mvtVarint(b, gs);
+            x += (dx >>> 1) ^ -(dx & 1); y += (dy >>> 1) ^ -(dy & 1);
+            ctx.moveTo(x * sc, y * sc);
+          }
+        } else if (cmd === 2) {
+          for (var k2 = 0; k2 < cnt; k2++) {
+            var dx2 = mvtVarint(b, gs), dy2 = mvtVarint(b, gs);
+            x += (dx2 >>> 1) ^ -(dx2 & 1); y += (dy2 >>> 1) ^ -(dy2 & 1);
+            ctx.lineTo(x * sc, y * sc);
+          }
+        } else if (cmd === 7) ctx.closePath();
+      }
+      ctx.fill("nonzero");
+    }
+  }
+  function renderLandTile(buf, mode) {
+    var SZ = 512, c = document.createElement("canvas");
+    c.width = SZ; c.height = SZ;
+    var ctx = c.getContext("2d");
+    ctx.fillStyle = LAND_BG[mode] || LAND_BG.dark;
+    ctx.fillRect(0, 0, SZ, SZ);
+    if (buf && buf.byteLength) {
+      var parsed = mvtMaskLayers(buf);
+      // Paint Positron park tint onto land BEFORE punching out water, so land parks
+      // (Olympic NF, Deception Pass SP) keep their tint while water stays 100% clear.
+      if (parsed.park.length) {
+        ctx.fillStyle = PARK_BG[mode] || PARK_BG.dark;
+        drawMvtPolys(ctx, parsed.bytes, parsed.park, SZ / parsed.parkExt);
+      }
+      if (parsed.water.length) {
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.fillStyle = "#000";
+        drawMvtPolys(ctx, parsed.bytes, parsed.water, SZ / parsed.waterExt);
+      }
+    }
+    return new Promise(function (resolve, reject) {
+      c.toBlob(function (blob) {
+        if (!blob) return reject(new Error("land mask blob failed"));
+        blob.arrayBuffer().then(resolve, reject);
+      }, "image/png");
+    });
+  }
+  if (window.maplibregl && typeof maplibregl.addProtocol === "function" && !window.__stLandProtocol) {
+    window.__stLandProtocol = true;
+    maplibregl.addProtocol("st-land", function (params, abortController) {
+      var m = /^st-land:\/\/(dark|light)\/(\d+)\/(\d+)\/(\d+)/.exec(params.url);
+      if (!m || !landTileTpl) return Promise.resolve({ data: new ArrayBuffer(0) });
+      var mode = m[1];
+      var url = landTileTpl.replace("{z}", m[2]).replace("{x}", m[3]).replace("{y}", m[4]);
+      return fetch(url, { signal: abortController && abortController.signal }).then(function (r) {
+        if (r.status === 204 || r.status === 404) return { data: new ArrayBuffer(0) }; // fail open: never hide water
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.arrayBuffer().then(function (buf) {
+          return renderLandTile(buf, mode).then(function (png) { return { data: png }; });
+        });
+      });
+    });
+  }
+  function isSatOn() {
+    var r = document.querySelector('input[name="base"][value="sat"]');
+    return !!(r && r.checked);
+  }
+  function landMaskAnchor() {
+    return ["landcover_ice_shelf", "landuse_residential", "road_area_pier", "st-road-service", "boundary_3", "label_town"].filter(function (id) { return !!map.getLayer(id); })[0];
+  }
+  function ensureLandMaskLayer(mode) {
+    if (!landTileTpl || !map.getStyle()) return;
+    var lid = "st-land-" + mode;
+    if (landThemeLoaded[mode] || map.getLayer(lid)) return;
+    landThemeLoaded[mode] = true;
+    var omt = map.getSource("openmaptiles");
+    var maxz = (omt && typeof omt.maxzoom === "number") ? omt.maxzoom : 14;
+    if (!map.getSource(lid)) {
+      map.addSource(lid, { type: "raster", tiles: ["st-land://" + mode + "/{z}/{x}/{y}"], tileSize: 512, maxzoom: maxz });
+    }
+    map.addLayer({ id: lid, type: "raster", source: lid, paint: { "raster-fade-duration": 0 }, layout: { visibility: "none" } }, landMaskAnchor());
+  }
+  function syncWaterMask() {
+    if (!map || !map.getStyle()) return;
+    var satOn = isSatOn();
+    var chartOn = map.getLayer("chart") && map.getLayoutProperty("chart", "visibility") !== "none";
+    var depthOn = map.getLayer("bands") && map.getLayoutProperty("bands", "visibility") !== "none";
+    var needMask = !satOn && (chartOn || depthOn);
+    if (needMask) ensureLandMaskLayer(theme);
+    ["dark", "light"].forEach(function (m) {
+      var lid = "st-land-" + m;
+      if (map.getLayer(lid)) map.setLayoutProperty(lid, "visibility", (needMask && theme === m) ? "visible" : "none");
+    });
+    // Preserve exact main Satellite-mode stacking (roads/labels over satellite belong to #33):
+    // in Map mode, chart + depth bands + land mask sit below landuse/buildings/roads/labels;
+    // in Satellite mode, chart + depth bands move right above `sat` as on main.
+    var anchor = landMaskAnchor();
+    if (satOn) {
+      var ids = map.getStyle().layers.map(function (l) { return l.id; });
+      var satAt = ids.indexOf("sat");
+      var afterSat = satAt >= 0 && satAt + 1 < ids.length ? ids[satAt + 1] : undefined;
+      if (afterSat === "chart" || afterSat === "bands" || afterSat === "contours") afterSat = undefined;
+      ["chart", "bands", "contours"].forEach(function (id) {
+        if (map.getLayer(id)) { try { map.moveLayer(id, afterSat); } catch (e) { /* ignore */ } }
+      });
+    } else if (anchor) {
+      ["chart", "bands", "contours", "st-land-dark", "st-land-light"].forEach(function (id) {
+        if (map.getLayer(id)) { try { map.moveLayer(id, anchor); } catch (e) { /* ignore */ } }
+      });
+    }
+  }
+
   function setTheme(mode) {
     mode = mode === "light" ? "light" : "dark";
     theme = mode;
@@ -782,6 +961,7 @@
     applyDocTheme(mode);
     syncThemeBtn();
     applyMapTheme(mode);
+    syncWaterMask();
     try { window.dispatchEvent(new CustomEvent("salish:theme", { detail: { theme: mode } })); } catch (e) { /* old browser */ }
   }
   window.SalishTheme = { get: function () { return theme; }, set: setTheme, toggle: function () { setTheme(theme === "light" ? "dark" : "light"); } };
@@ -793,13 +973,21 @@
   map.once("styledata", function () { applyMapTheme(theme); });
   map.on("load", function () {
     applyMapTheme(theme);
+    var omt = map.getSource("openmaptiles");
+    if (omt && omt.tiles && omt.tiles.length) landTileTpl = omt.tiles[0];
+    // Keep `sat` in its exact main position (above base roads/labels; #33 owns satellite roads).
+    // Insert NOAA chart, BlueTopo depth bands, and the beach-line land mask right above `water`
+    // and BELOW landuse, woods, buildings, piers, roads and labels (keeping `park` below `water`,
+    // with land-only park tint painted inside st-land-* before water is punched out).
+    var beforeLand = landMaskAnchor();
     map.addSource("sat", { type: "raster", tiles: [SAT], tileSize: 256, maxzoom: 16, attribution: "USGS The National Map" });
     map.addLayer({ id: "sat", type: "raster", source: "sat", layout: { visibility: "none" } });
     map.addSource("chart", { type: "raster", tiles: [CHART], tileSize: 512, attribution: "NOAA Office of Coast Survey" });
     // Nautical chart is opt-in (Joe, Dec 23 2026): off at first load, Layers > "Nautical chart (NOAA)".
     var chartBox = document.querySelector('input[data-layer="chart"]');
-    map.addLayer({ id: "chart", type: "raster", source: "chart", paint: theme === "light" ? CHART_PAINT_LIGHT : CHART_PAINT, layout: { visibility: chartBox && chartBox.checked ? "visible" : "none" } });
-    if (window.SalishDepth) window.SalishDepth.add(map); // depth.js: depth bands + 30 ft contours
+    map.addLayer({ id: "chart", type: "raster", source: "chart", paint: theme === "light" ? CHART_PAINT_LIGHT : CHART_PAINT, layout: { visibility: chartBox && chartBox.checked ? "visible" : "none" } }, beforeLand);
+    if (window.SalishDepth) window.SalishDepth.add(map); // depth.js: depth bands + 30 ft contours right after "chart"
+    syncWaterMask();
   });
 
   // ---- layers panel ----
@@ -810,14 +998,15 @@
   document.querySelectorAll('input[name="base"]').forEach(function (r) {
     r.addEventListener("change", function () {
       if (map.getLayer("sat")) map.setLayoutProperty("sat", "visibility", r.value === "sat" && r.checked ? "visible" : "none");
+      syncWaterMask();
     });
   });
   document.querySelectorAll("input[data-layer]").forEach(function (c) {
     c.addEventListener("change", function () {
       var id = c.getAttribute("data-layer");
-      if (id === "bands") { if (window.SalishDepth) window.SalishDepth.setVisible(c.checked); return; }
-      if (id === "depth") { if (window.SalishDepth && window.SalishDepth.setDepth) window.SalishDepth.setDepth(c.checked); return; }
-      if (id === "chart") { if (map.getLayer("chart")) map.setLayoutProperty("chart", "visibility", c.checked ? "visible" : "none"); return; }
+      if (id === "bands") { if (window.SalishDepth) window.SalishDepth.setVisible(c.checked); syncWaterMask(); return; }
+      if (id === "depth") { if (window.SalishDepth && window.SalishDepth.setDepth) window.SalishDepth.setDepth(c.checked); syncWaterMask(); return; }
+      if (id === "chart") { if (map.getLayer("chart")) map.setLayoutProperty("chart", "visibility", c.checked ? "visible" : "none"); syncWaterMask(); return; }
       setGroup(id, c.checked);
     });
   });
