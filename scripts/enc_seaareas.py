@@ -8,7 +8,8 @@ BlueTopo ground only where the chart has no such name. The footprint tool and it
 offline.
 
 Rule: the chart draws a feature at several scales and splits it along its cell limits. Inside one scale
-band every polygon carrying the name is unioned, so the pieces come back as one outline. The feature then
+band every polygon carrying the name is unioned (pieces under about 20 m apart are joined), so the pieces
+come back as one outline. The feature then
 takes the largest scale band that is whole: a band loses only when its outline still shows a cell limit
 (an exact meridian or parallel, 100 m or more) with the coastal chart's polygon of the same name lying
 just beyond it. So a reef keeps the precise outline of its largest-scale chart, and a feature the
@@ -41,6 +42,7 @@ OUT = os.path.join(ROOT, "data", "enc")
 ZIP = "https://charts.noaa.gov/ENCs/WA_ENCs.zip"
 AREA = (-124.9, 47.1, -122.1, 49.0)  # W, S, E, N: every hole dossier, Canadian banks included
 SIMPLIFY, LIMIT, BEYOND = 0.0001, 100.0, 50.0  # degrees (about 10 m); metres: shortest cell limit, how far beyond it the coastal polygon must reach
+BRIDGE, NEAR = 0.0001, 0.5  # degrees: joins pieces of one name under about 20 m apart; how far outside the area a name still gets a line in the meta
 SAME = {"mcarthurbank": "mcarthur bank"}  # one feature the chart spells two ways: the name in small letters without spaces
 # S-57 category of sea area (CATSEA), values 1-54 in order (IHO S-57 Appendix A, chapter 2)
 CAT = tuple(s.strip() for s in (
@@ -76,9 +78,9 @@ def rings(part):
     return [[[round(p[0], 6), round(p[1], 6)] for p in part.GetGeometryRef(i).GetPoints()] for i in range(part.GetGeometryCount())]
 
 
-def overlaps(part):
+def overlaps(part, pad=0.0):
     w, e, s, n = part.GetEnvelope()
-    return not (e < AREA[0] or w > AREA[2] or n < AREA[1] or s > AREA[3])
+    return not (e < AREA[0] - pad or w > AREA[2] + pad or n < AREA[1] - pad or s > AREA[3] + pad)
 
 
 def raw_names(path):
@@ -114,7 +116,7 @@ def note(missing, name, why, cell):
 def read(encdir):
     """({(key, band): [polygons]}, {(key, band): {cells}}, {key: spelling}, {key: [category]},
     {name: {why, cells}}, [cell records])."""
-    pieces, cells_of, areas, cats, missing, cells, drawn = {}, {}, {}, {}, {}, [], set()
+    pieces, cells_of, areas, cats, missing, cells = {}, {}, {}, {}, {}, []
     gdal.SetConfigOption("OGR_S57_OPTIONS", "RETURN_PRIMITIVES=OFF,SPLIT_MULTIPOINT=ON,UPDATES=APPLY")
     for path in sorted(glob.glob(os.path.join(encdir, "**", "*.000"), recursive=True)):
         cell = os.path.basename(path)[:-4]
@@ -141,17 +143,17 @@ def read(encdir):
             cat = field(f, "CATSEA")  # an integer list in OGR; the first cell that gives one names the category
             if cat and k not in cats:
                 cats[k] = list(cat) if isinstance(cat, (list, tuple)) else [cat]
-            for part in parts(g):  # a polygon keeps its cell's memory: copy it before the layer moves on
+            polys = parts(g)
+            for part in polys:  # a polygon keeps its cell's memory: copy it before the layer moves on
                 if overlaps(part):
                     pieces.setdefault((k, band), []).append(part.Clone())
                     cells_of.setdefault((k, band), set()).add(cell)
                     areas[(k, name)] = areas.get((k, name), 0.0) + part.GetArea()
-            drawn.add((name, cell))  # a record OGR drew: if none of its polygon reached the area, that is worth a line
+            if polys and not any(overlaps(p) for p in polys) and any(overlaps(p, NEAR) for p in polys):
+                note(missing, name, "its polygon does not reach the area", cell)
+                print(f"  {name} ({cell}): " + "; ".join(f"{g.GetGeometryName()} of area {p.GetArea():.3g}, envelope {tuple(round(v, 4) for v in p.GetEnvelope())}" for p in polys[:3]))
         for name in raw_names(path) - seen:
             note(missing, name, "OGR builds no feature for its record", cell)
-    for name, cell in drawn:
-        if not any(n == key(name) for n, _ in pieces) and name not in missing:
-            note(missing, name, "its polygon is empty or lies outside the area", cell)
     spell = {k: max((n for kk, n in areas if kk == k), key=lambda n: areas[(k, n)]) for k in {kk for kk, _ in areas}}
     return pieces, cells_of, spell, cats, missing, cells
 
@@ -168,6 +170,8 @@ def merge(name, band, polys):
             for p in polys:
                 multi.AddGeometry(p)
             return multi
+    if len(parts(g)) > 1:  # pieces of one name a few metres apart are one feature drawn in two strokes
+        g = g.Buffer(BRIDGE).Buffer(-BRIDGE)
     return g
 
 
@@ -229,14 +233,20 @@ def main():
         zipfile.ZipFile(zp).extractall(encdir)
     pieces, cells_of, spell, cats, missing, cells = read(encdir)
     names = sorted({n for n, _ in pieces}, key=lambda k: spell[k].lower())
-    features = [f for k in names if (f := feature(k, pieces, cells_of, spell, cats))]
+    features = []
+    for k in names:
+        f = feature(k, pieces, cells_of, spell, cats)
+        if f:
+            features.append(f)
+        else:
+            note(missing, spell[k], "its polygon is empty", ", ".join(sorted({c for (n, _), cs in cells_of.items() if n == k for c in cs})))
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "seaareas.geojson"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump({"type": "FeatureCollection", "features": features}, fh, ensure_ascii=False, separators=(",", ":"))
         fh.write("\n")
     meta = {"generated": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"), "source": ZIP,
             "license": "NOAA ENC data, US government, public domain", "feature_count": len(features),
-            "rule": "inside one scale band every polygon of a name is unioned; the feature takes the largest scale band whose outline "
+            "rule": "inside one scale band every polygon of a name is unioned (pieces under about 20 m apart are joined); the feature takes the largest scale band whose outline "
                     f"shows no cell limit (an exact meridian or parallel of {LIMIT:.0f} m or more with the coastal chart's polygon "
                     f"beyond it); simplified to {SIMPLIFY} degree",
             "categories": {str(c): CAT[c - 1] for c in sorted({c for v in cats.values() for c in v})},
