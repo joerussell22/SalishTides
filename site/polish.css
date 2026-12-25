@@ -97,7 +97,7 @@ html body .st-stale-row .v,
 html body .wx-stale-banner{color:var(--st-signal-warn);font-weight:650}
 html body .answer-first{margin:0 0 10px;padding:8px 12px;border-radius:var(--r1);background:var(--st-board-elevated);border:1px solid var(--st-chalk-line);border-left:3px solid var(--st-signal-active);color:var(--st-chalk-primary);font-size:14px;font-weight:650;line-height:1.35;font-variant-numeric:tabular-nums}
 html body .answer-first a{color:var(--st-signal-warn);text-decoration:underline;text-underline-offset:2px}
-html[data-theme="light"] body .answer-first a{color:var(--st-status-biotoxin)}
+html[data-theme="light"] body .answer-first a{color:var(--st-signal-warn)}
 html body .home-water .tap-link,
 html body .wxp-head h2 .tap-link,
 html body #slackNow .tap-link{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 4px;margin:-10px -4px;color:var(--st-chalk-primary);text-decoration:underline;text-decoration-color:rgba(34,211,238,.55);text-underline-offset:3px}
@@ -134,7 +134,7 @@ html[data-theme="light"] body .wxchart-fold summary{background:var(--card-2);bor
 html[data-theme="light"] body .st-stale-row .k,
 html[data-theme="light"] body .st-stale-row .v,
 html[data-theme="light"] body .wx-stale-banner,
-html[data-theme="light"] body .wx-lie{color:var(--st-status-biotoxin)}
+html[data-theme="light"] body .wx-lie{color:var(--st-signal-warn)}
 
 /* ---- Run 3 Z3: Blackboard detail cards (species, Marine Area, run & station cards) ---- */
 .ov-title{margin:8px 52px 6px 0;font:700 20px/1.2 var(--st-font-display,Inter,system-ui,sans-serif);letter-spacing:-.01em;color:var(--st-chalk-primary)}
@@ -193,7 +193,7 @@ html body .wx-obs.is-off{color:var(--st-chalk-muted,#94A3B8);font-size:12px;font
 html[data-theme="light"] body .wx-advt.red{color:var(--st-status-closed)}
 html[data-theme="light"] body .wx-advt.amber,
 html[data-theme="light"] body .wx-warn-off,
-html[data-theme="light"] body .wx-obs.is-stale .wx-age{color:var(--st-status-biotoxin)}
+html[data-theme="light"] body .wx-obs.is-stale .wx-age{color:var(--st-signal-warn)}
 html[data-theme="light"] body .wx-warn-ok,
 html[data-theme="light"] body .wx-obs .wx-age,
 html[data-theme="light"] body .wx-w .wx-age,

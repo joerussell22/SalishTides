@@ -68,12 +68,12 @@ html[data-theme="light"] {
   --glass: rgba(243, 239, 228, 0.96); --glass-2: var(--st-board-elevated); --glass-line: rgba(26, 43, 42, 0.16); --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.65);
   --lift: 0 8px 24px rgba(10, 20, 22, 0.24); --lift-lg: 0 16px 40px rgba(10, 20, 22, 0.28); --st-marker-ink: var(--st-ink-on-parchment);
   --st-sp-ink-mix: 22%; --st-chip-on-ink: var(--st-ink-on-parchment); --st-chip-on-base: var(--st-board-elevated); --st-pill-subtle: var(--st-control-ivory);
-  --st-rig-ink: var(--st-status-biotoxin); --st-rig-bg: var(--st-signal-warn-soft); --st-rig-border: rgba(124, 71, 0, 0.42);
-  --st-riglink-ink: var(--st-status-biotoxin); --st-riglink-bg: var(--st-signal-warn-soft); --st-riglink-border: rgba(124, 71, 0, 0.42);
-  --st-live-ink: var(--st-accent-seaglass-ink); --st-live-bg: var(--st-signal-active-soft); --st-live-border: rgba(20, 89, 92, 0.38);
+  --st-rig-ink: var(--st-signal-warn); --st-rig-bg: var(--st-signal-warn-soft); --st-rig-border: rgba(154, 91, 4, 0.42);
+  --st-riglink-ink: var(--st-signal-warn); --st-riglink-bg: var(--st-signal-warn-soft); --st-riglink-border: rgba(154, 91, 4, 0.42);
+  --st-live-ink: var(--st-signal-active); --st-live-bg: var(--st-signal-active-soft); --st-live-border: rgba(29, 107, 110, 0.38);
   --st-fresh-ink: var(--st-live-ink); --st-fresh-bg: var(--st-live-bg);
   --st-lv-beg-ink: var(--st-live-ink); --st-lv-beg-bg: var(--st-live-bg); --st-lv-int-bg: var(--st-signal-warn-soft);
   --st-lv-pro-ink: var(--st-status-closed); --st-lv-pro-bg: rgba(180, 35, 24, 0.12);
-  --st-accent-link-bg: var(--st-signal-active-soft); --st-accent-link-line: rgba(20, 89, 92, 0.38);
+  --st-accent-link-bg: var(--st-signal-active-soft); --st-accent-link-line: rgba(29, 107, 110, 0.38);
 }
 html[data-theme="light"] body { background-image: var(--st-paper-grain); }
