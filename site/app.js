@@ -1079,26 +1079,98 @@
         drawMvtPolys(ctx, parsed.bytes, parsed.water, SZ / parsed.waterExt);
       }
     }
-    return new Promise(function (resolve, reject) {
-      c.toBlob(function (blob) {
-        if (!blob) return reject(new Error("land mask blob failed"));
-        blob.arrayBuffer().then(resolve, reject);
-      }, "image/png");
+    // Hand MapLibre the canvas as an ImageBitmap (addProtocol accepts one): no PNG encode and
+    // decode per mask tile. Mask tiles now queue ahead of the chart, so their cost is on its path.
+    return canvasTile(c);
+  }
+  // The OpenFreeMap .pbf behind both the land mask and the chart's own cut (same URLs as the
+  // basemap, so these are HTTP-cache hits). null = no tile there (204/404): nothing to cut.
+  function landTpl() {
+    if (landTileTpl) return landTileTpl;
+    var omt = map && map.getSource && map.getSource("openmaptiles");
+    return omt && omt.tiles && omt.tiles.length ? omt.tiles[0] : null;
+  }
+  function landMaxZoom() {
+    var omt = map && map.getSource && map.getSource("openmaptiles");
+    return omt && typeof omt.maxzoom === "number" ? omt.maxzoom : 14;
+  }
+  function fetchLandPbf(z, x, y, signal) {
+    var tpl = landTpl();
+    if (!tpl) return Promise.reject(new Error("land tiles not ready"));
+    return fetch(tpl.replace("{z}", z).replace("{x}", x).replace("{y}", y), { signal: signal }).then(function (r) {
+      if (r.status === 204 || r.status === 404) return null;
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.arrayBuffer();
     });
+  }
+  function tileBbox3857(z, x, y) {
+    var R = 20037508.342789244, s = 2 * R / Math.pow(2, z), minx = -R + x * s, maxy = R - y * s;
+    return [minx, maxy - s, minx + s, maxy].join(",");
+  }
+  function canvasTile(c) {
+    if (typeof createImageBitmap === "function") return createImageBitmap(c).then(function (b) { return { data: b }; });
+    return new Promise(function (resolve, reject) {
+      c.toBlob(function (blob) { if (!blob) return reject(new Error("tile blob failed")); blob.arrayBuffer().then(function (ab) { resolve({ data: ab }); }, reject); }, "image/png");
+    });
+  }
+  function decodeImage(blob) {
+    if (typeof createImageBitmap === "function") return createImageBitmap(blob);
+    return new Promise(function (resolve, reject) {
+      var u = URL.createObjectURL(blob), im = new Image();
+      im.onload = function () { URL.revokeObjectURL(u); resolve(im); };
+      im.onerror = function () { URL.revokeObjectURL(u); reject(new Error("chart image decode failed")); };
+      im.src = u;
+    });
+  }
+  // One NOAA chart tile, cut to OpenMapTiles water with the same polygons as the land mask.
+  // dz > 0 when the map is past the vector tiles' maxzoom: the water comes from the ancestor
+  // tile and is scaled up, exactly as MapLibre overzooms the st-land raster.
+  function clipChartTile(img, buf, dz, ox, oy) {
+    var SZ = 512, c = document.createElement("canvas");
+    c.width = SZ; c.height = SZ;
+    var ctx = c.getContext("2d");
+    ctx.drawImage(img, 0, 0, SZ, SZ);
+    if (img.close) img.close();
+    if (buf !== null) {
+      var parsed = buf.byteLength ? mvtMaskLayers(buf) : { bytes: new Uint8Array(0), water: [], waterExt: 4096 };
+      var mk = document.createElement("canvas");
+      mk.width = SZ; mk.height = SZ;
+      var mctx = mk.getContext("2d"), k = Math.pow(2, dz);
+      mctx.setTransform(k, 0, 0, k, -ox * SZ, -oy * SZ);
+      mctx.fillStyle = "#000";
+      drawMvtPolys(mctx, parsed.bytes, parsed.water, SZ / parsed.waterExt);
+      ctx.globalCompositeOperation = "destination-in"; // keep the chart only where there is water
+      ctx.drawImage(mk, 0, 0);
+    }
+    return canvasTile(c);
   }
   if (window.maplibregl && typeof maplibregl.addProtocol === "function" && !window.__stLandProtocol) {
     window.__stLandProtocol = true;
     maplibregl.addProtocol("st-land", function (params, abortController) {
       var m = /^st-land:\/\/(dark|light)\/(\d+)\/(\d+)\/(\d+)/.exec(params.url);
-      if (!m || !landTileTpl) return Promise.resolve({ data: new ArrayBuffer(0) });
+      if (!m || !landTpl()) return Promise.resolve({ data: new ArrayBuffer(0) });
       var mode = m[1];
-      var url = landTileTpl.replace("{z}", m[2]).replace("{x}", m[3]).replace("{y}", m[4]);
-      return fetch(url, { signal: abortController && abortController.signal }).then(function (r) {
-        if (r.status === 204 || r.status === 404) return { data: new ArrayBuffer(0) }; // fail open: never hide water
+      return fetchLandPbf(m[2], m[3], m[4], abortController && abortController.signal).then(function (buf) {
+        if (buf === null) return { data: new ArrayBuffer(0) }; // fail open: never hide water
+        return renderLandTile(buf, mode);
+      });
+    });
+    // The Nautical chart: the NOAA export and its land cut arrive as ONE tile, so the chart's
+    // beige (Light) / dark (Dark) land can never paint on its own. Two separate raster
+    // sources cannot promise that: their tiles share MapLibre's one FIFO image queue
+    // (16 in flight) and finish in any order. If the water can't be fetched the tile fails
+    // (MapLibre shows the basemap there and asks again next time the tile is needed).
+    maplibregl.addProtocol("st-chart", function (params, abortController) {
+      var m = /^st-chart:\/\/(\d+)\/(\d+)\/(\d+)/.exec(params.url);
+      if (!m) return Promise.reject(new Error("bad chart tile url"));
+      var z = +m[1], x = +m[2], y = +m[3], signal = abortController && abortController.signal;
+      var dz = Math.max(0, z - landMaxZoom()), px = x >> dz, py = y >> dz;
+      var chart = fetch(CHART.replace("{bbox-epsg-3857}", tileBbox3857(z, x, y)), { signal: signal }).then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.arrayBuffer().then(function (buf) {
-          return renderLandTile(buf, mode).then(function (png) { return { data: png }; });
-        });
+        return r.blob();
+      }).then(decodeImage);
+      return Promise.all([chart, fetchLandPbf(z - dz, px, py, signal)]).then(function (r) {
+        return clipChartTile(r[0], r[1], dz, x - (px << dz), y - (py << dz));
       });
     });
   }
@@ -1121,6 +1193,23 @@
     }
     map.addLayer({ id: lid, type: "raster", source: lid, paint: { "raster-fade-duration": 0 }, layout: { visibility: "none" } }, landMaskAnchor());
   }
+  // Register both theme masks before the chart source, never after it.
+  // The chart export and the st-land:// mask are both raster sources, so every tile of both goes
+  // through MapLibre's one image request queue: FIFO (queue.shift()), at most
+  // MAX_PARALLEL_IMAGE_REQUESTS (16) in flight, or 8 while the map moves
+  // (https://github.com/maplibre/maplibre-gl-js/blob/v4.7.1/src/util/image_request.ts).
+  // Each frame, Style#_updateSources asks the sources for tiles in the order they were added
+  // (src/style/style.ts). If the chart is added first, a wide or DPR 2 screen fills every slot
+  // with slow NOAA exports (15-36 tiles of 512 px), and the fast mask tiles wait behind them.
+  // The chart then paints its land before the mask can cover it: beige rectangles in Light,
+  // dark ones in Dark, and depth bands bleed onto land for the same reason. With the masks
+  // first, each mask tile is requested ahead of the chart tile it covers. A hidden layer's
+  // source loads no tiles, so the off-theme mask costs nothing until the theme flips, and a
+  // theme flip can no longer put a new mask source behind the chart.
+  function ensureLandMasks() {
+    ensureLandMaskLayer("dark");
+    ensureLandMaskLayer("light");
+  }
   function syncWaterMask() {
     if (!map || !map.getStyle()) return;
     var satOn = isSatOn();
@@ -1128,7 +1217,7 @@
     var depthOn = (map.getLayer("bands") && map.getLayoutProperty("bands", "visibility") !== "none") ||
       (map.getLayer("contours") && map.getLayoutProperty("contours", "visibility") !== "none");
     var needMask = !satOn && (chartOn || depthOn);
-    if (needMask) ensureLandMaskLayer(theme);
+    if (needMask) ensureLandMasks();
     ["dark", "light"].forEach(function (m) {
       var lid = "st-land-" + m;
       if (map.getLayer(lid)) map.setLayoutProperty(lid, "visibility", (needMask && theme === m) ? "visible" : "none");
@@ -1179,7 +1268,8 @@
   function ensureChart() {
     if (map.getSource("chart")) return;
     var before = map.getLayer("bands") ? "bands" : (map.getLayer("contours") ? "contours" : landMaskAnchor());
-    map.addSource("chart", { type: "raster", tiles: [CHART], tileSize: 512, attribution: "NOAA Office of Coast Survey" });
+    ensureLandMasks(); // the masks' sources must precede "chart": see ensureLandMasks()
+    map.addSource("chart", { type: "raster", tiles: ["st-chart://{z}/{x}/{y}"], tileSize: 512, attribution: "NOAA Office of Coast Survey" });
     map.addLayer({ id: "chart", type: "raster", source: "chart", paint: theme === "light" ? CHART_PAINT_LIGHT : CHART_PAINT, layout: { visibility: "visible" } }, before);
   }
 
