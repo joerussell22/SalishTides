@@ -19,11 +19,20 @@
     },
     {
       "name": "Flasher",
-      "note": "8 in or 11 in. It rolls and flashes; the leader whips the hoochie behind it."
+      "note": "8 in or 11 in. It rolls and flashes; the leader whips the hoochie behind it.",
+      "source": 1,
+      "quote": [
+        "put an 11\" flasher 8' to 20' behind the downrigger ball.",
+        "put an 8\" flasher 10' to 20' behind the ball."
+      ]
     },
     {
       "name": "Leader",
-      "note": "40–60 lb mono or fluorocarbon. Length from the chart."
+      "note": "40–60 lb mono or fluorocarbon. Length from the chart.",
+      "source": 1,
+      "quote": [
+        "Use 40-60 pound leader between flashers"
+      ]
     },
     {
       "name": "Hoochie",
@@ -51,23 +60,45 @@
   "tips": [
     {
       "text": "WDFW leader guide for hoochies: Chinook 26–36 in behind an 8 in flasher and 36–50 in behind an 11 in; blackmouth 20–24 / 20–34; coho 22–30 / 26–40; pink 18–24 / 27. Use 40–60 lb leader. Use a flasher or a dodger, not both.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "Species | 8\" Flasher - Hootchies | 8\" Flasher - Lures or bait | 11\" Flasher - Hootchies",
+        "Chinook | 26\" – 36\" | 26\" – 48\" | 36\" – 50\" | 42\" – 72\"",
+        "Blackmouth | 20\" – 24\" | 20\" – 36\" | 20\" – 34\" | 20\" – 56\"",
+        "Coho | 22\" – 30\" | 22\" – 48\" | 26\" – 40\" | 24\" – 42\"",
+        "Pink | 18\" – 24\" | 18\" – 36\" | 27\" | 42\"",
+        "Use 40-60 pound leader between flashers or dodgers and hootchies or bucktails"
+      ]
     },
     {
       "text": "For hoochies or needlefish, one guide ties 30–38 in of 40 lb fluorocarbon behind an 11 in flasher. Use 11 in deeper than 60 ft, 8 in shallower.",
-      "source": 2
+      "source": 2,
+      "quote": [
+        "a shorter (30-38 inches) leader made from 40 pound test fluorocarbon.",
+        "When fishing water deeper than 60 feet, I like 11 inch flashers",
+        "This is where the 8 inch flashers can come"
+      ]
     },
     {
       "text": "A flasher at the right speed turns about once per second (60 rpm).",
-      "source": 2
+      "source": 2,
+      "quote": [
+        "(about 1 rotation per second, 60 rpms)"
+      ]
     },
     {
       "text": "For coho, one guide runs a hoochie with a herring strip on a 26–30 in leader behind an 11 in dodger.",
-      "source": 3
+      "source": 3,
+      "quote": [
+        "glow hoochie, herring strips, 26-30” leader, and an 11” dodger (pick your color…)."
+      ]
     },
     {
       "text": "Pinks: a small pink hoochie 16–24 in behind a white flasher, trolled so slowly there is barely an angle in the downrigger wire.",
-      "source": 4
+      "source": 4,
+      "quote": [
+        "small pink hoochie about 16 to 24 inches behind a white"
+      ]
     }
   ],
   "knots": [

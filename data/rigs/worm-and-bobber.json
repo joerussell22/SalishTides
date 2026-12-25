@@ -13,7 +13,11 @@
   "parts": [
     {
       "name": "Round bobber",
-      "note": "Clips onto the line 1½–3 ft above the hook."
+      "note": "Clips onto the line 1½–3 ft above the hook.",
+      "source": 1,
+      "quote": [
+        "and add a bobber 1 ½ to 3 feet above the hook."
+      ]
     },
     {
       "name": "Fishing line",
@@ -25,7 +29,11 @@
     },
     {
       "name": "Hook, size 8",
-      "note": "Small bait hook."
+      "note": "Small bait hook.",
+      "source": 1,
+      "quote": [
+        "Package of size 8 bait hooks"
+      ]
     },
     {
       "name": "Worm",
@@ -37,7 +45,11 @@
     {
       "n": 1,
       "text": "Tie a size 8 hook to the end of the line.",
-      "svg": "rigs/worm-and-bobber-1.svg"
+      "svg": "rigs/worm-and-bobber-1.svg",
+      "source": 1,
+      "quote": [
+        "Package of size 8 bait hooks"
+      ]
     },
     {
       "n": 2,
@@ -47,7 +59,11 @@
     {
       "n": 3,
       "text": "Clip the bobber onto the line 1½–3 ft above the hook.",
-      "svg": "rigs/worm-and-bobber-3.svg"
+      "svg": "rigs/worm-and-bobber-3.svg",
+      "source": 1,
+      "quote": [
+        "and add a bobber 1 ½ to 3 feet above the hook."
+      ]
     },
     {
       "n": 4,
@@ -63,11 +79,17 @@
   "tips": [
     {
       "text": "Add a bobber 1½ to 3 ft above the hook, with a small weight just above the hook.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "and add a bobber 1 ½ to 3 feet above the hook."
+      ]
     },
     {
       "text": "A basic kit: size 8 bait hooks, split shot, bobbers and worms.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "Package of size 8 bait hooks"
+      ]
     },
     {
       "text": "Bring worms to a stocked lake; they also catch the bigger 'holdover' trout.",

@@ -20,7 +20,12 @@
     },
     {
       "name": "Wraps",
-      "note": "about 15 turns total"
+      "note": "about 15 turns, then about 7 more with the loop",
+      "source": 1,
+      "quote": [
+        "the loop about another 7 times.",
+        "and short end about 15 times."
+      ]
     },
     {
       "name": "Egg loop",
@@ -40,8 +45,12 @@
     },
     {
       "n": 2,
-      "text": "Wrap the long end around the shank and the short end 10–12 times, keeping the turns tight.",
-      "svg": "rigs/egg-loop-2.svg"
+      "text": "Wrap the long end around the shank and the short end about 15 times, keeping the turns tight.",
+      "svg": "rigs/egg-loop-2.svg",
+      "source": 1,
+      "quote": [
+        "and short end about 15 times."
+      ]
     },
     {
       "n": 3,
@@ -50,8 +59,12 @@
     },
     {
       "n": 4,
-      "text": "Wrap that loop around the shank about 5 more times, then pull the long end to tighten.",
-      "svg": "rigs/egg-loop-4.svg"
+      "text": "Wrap that loop around the shank about 7 more times, then pull the long end to tighten.",
+      "svg": "rigs/egg-loop-4.svg",
+      "source": 1,
+      "quote": [
+        "the loop about another 7 times."
+      ]
     },
     {
       "n": 5,

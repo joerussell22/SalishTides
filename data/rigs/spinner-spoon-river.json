@@ -14,7 +14,11 @@
   "parts": [
     {
       "name": "Mainline",
-      "note": "About 15 lb on a light to medium rod."
+      "note": "About 15 lb on a light to medium rod.",
+      "source": 3,
+      "quote": [
+        "around 15 pound test."
+      ]
     },
     {
       "name": "Swivel",
@@ -30,7 +34,11 @@
     },
     {
       "name": "Single siwash hook",
-      "note": "1/0–2/0 single hook in place of a treble."
+      "note": "1/0–2/0 single hook in place of a treble.",
+      "source": 1,
+      "quote": [
+        "siwash (open eye) hooks, 1/0 or 2/0, to replace the treble"
+      ]
     },
     {
       "name": "Spoon",
@@ -46,7 +54,11 @@
     {
       "n": 1,
       "text": "Swap any treble hook for a single siwash hook (1/0 or 2/0).",
-      "svg": "rigs/spinner-spoon-river-1.svg"
+      "svg": "rigs/spinner-spoon-river-1.svg",
+      "source": 1,
+      "quote": [
+        "siwash (open eye) hooks, 1/0 or 2/0, to replace the treble"
+      ]
     },
     {
       "n": 2,
@@ -56,7 +68,11 @@
     {
       "n": 3,
       "text": "Cast about 45° upstream and count it down as it sinks.",
-      "svg": "rigs/spinner-spoon-river-3.svg"
+      "svg": "rigs/spinner-spoon-river-3.svg",
+      "source": 1,
+      "quote": [
+        "For spoons, cast upstream 45 degrees, let your spoon sink to the desired depth"
+      ]
     },
     {
       "n": 4,
@@ -67,11 +83,18 @@
   "tips": [
     {
       "text": "3/8–5/8 oz spinners and spoons work well in local rivers. Replace trebles with siwash hooks, 1/0 or 2/0.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "3/8 oz to 5/8 oz spinners and spoons",
+        "siwash (open eye) hooks, 1/0 or 2/0, to replace the treble"
+      ]
     },
     {
       "text": "Cast upstream 45°, let the spoon sink to depth, and reel slowly; the right speed is when you feel it thumping.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "For spoons, cast upstream 45 degrees, let your spoon sink to the desired depth"
+      ]
     },
     {
       "text": "For coho, a small spoon in pinks and reds is a good start. If the current is fast, reel slow; if it is slow, reel faster.",
@@ -83,7 +106,12 @@
     },
     {
       "text": "WDFW suggests thin spoons on about 15 lb line: ½–1½ in for pinks and 2–3 in for coho.",
-      "source": 3
+      "source": 3,
+      "quote": [
+        "use medium size spoons (2 - 3\").",
+        "Use smaller spoons (1/2 - 1 1/2\") in pink.",
+        "around 15 pound test."
+      ]
     },
     {
       "text": "Hook and treble rules vary by water. Check WDFW rules before you fish.",

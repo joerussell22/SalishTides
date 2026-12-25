@@ -43,7 +43,12 @@
     {
       "n": 2,
       "text": "Angle the same cut side to side as well: about 45 degrees for coho (faster spin) or about 60 degrees for Chinook (slower roll).",
-      "svg": "rigs/cut-plug-herring-2.svg"
+      "svg": "rigs/cut-plug-herring-2.svg",
+      "source": 2,
+      "quote": [
+        "herring cut with a 60-degree angle.",
+        "The Coho “cut” is a 45-degree angle"
+      ]
     },
     {
       "n": 3,
@@ -73,10 +78,14 @@
     },
     {
       "text": "Chinook cut is about 60 degrees and coho cut about 45 degrees. Chinook prefer a slow roll; coho a faster spin. Moving the front hook closer to the backbone gives a less erratic spin.",
-      "source": 2
+      "source": 2,
+      "quote": [
+        "herring cut with a 60-degree angle.",
+        "The Coho “cut” is a 45-degree angle"
+      ]
     },
     {
-      "text": "Use a sharp knife and wet hands to save scales. Brine the cut baits the night before: about 1/3 cup rock salt per pack, roughly 12 hours.",
+      "text": "Use a sharp knife and wet hands to save scales. Brine the cut baits the night before.",
       "source": 3
     },
     {
@@ -89,7 +98,11 @@
     },
     {
       "text": "Match hook size to the herring: for 5–6 in green-label herring, 4/0 in front and 3/0 behind.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "a 4/0 hook closest to the rod and a 3/0 hook away from the",
+        "well with \"green pack\" (5-6\") herring."
+      ]
     }
   ],
   "knots": [

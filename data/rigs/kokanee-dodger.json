@@ -25,11 +25,19 @@
     },
     {
       "name": "Dodger 4–6 in",
-      "note": "Swings side to side to attract and give the lure action."
+      "note": "Swings side to side to attract and give the lure action.",
+      "source": 2,
+      "quote": [
+        "a good dodger is 4-6 inches."
+      ]
     },
     {
       "name": "Leader",
-      "note": "Short: about 2–2½ times the dodger length for lures with no action of their own."
+      "note": "Short: about 2–2½ times the dodger length for lures with no action of their own.",
+      "source": 1,
+      "quote": [
+        "want to run it 2 to 2 1/2 times the length of"
+      ]
     },
     {
       "name": "Hoochie",
@@ -54,7 +62,11 @@
     {
       "n": 2,
       "text": "Clip on a 4–6 in dodger.",
-      "svg": "rigs/kokanee-dodger-2.svg"
+      "svg": "rigs/kokanee-dodger-2.svg",
+      "source": 2,
+      "quote": [
+        "a good dodger is 4-6 inches."
+      ]
     },
     {
       "n": 3,
@@ -69,21 +81,35 @@
     {
       "n": 5,
       "text": "Troll slowly, about 0.8–1.4 mph, at the depth where fish show. S-turns and speed changes can trigger strikes.",
-      "svg": "rigs/kokanee-dodger-5.svg"
+      "svg": "rigs/kokanee-dodger-5.svg",
+      "source": 2,
+      "quote": [
+        "kokanee a speed of 0.8-1.4 is the best."
+      ]
     }
   ],
   "tips": [
     {
       "text": "Carry 4–6 in dodgers: bigger in cloudy water, a small 4 in dodger in clear water.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "have a selection of 4 to 6 inch dodgers within your"
+      ]
     },
     {
       "text": "Leader length: 2–2½ times the dodger length for lures with no side-to-side action; 3–4 times for lures that have their own action.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "you'll want to run 3 to 4 times the length of",
+        "want to run it 2 to 2 1/2 times the length of"
+      ]
     },
     {
       "text": "Troll 0.8–1.8 mph for kokanee, slower than for trout. Use one kernel of corn or two small maggots per hook.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "for Kokanee range from .8 to 1.8 mph."
+      ]
     },
     {
       "text": "Pink maggots, dyed cured shrimp and dyed white shoepeg corn are favorite baits; shrimp or krill scents help.",
@@ -91,7 +117,11 @@
     },
     {
       "text": "0.8–1.4 mph is best for kokanee; cured shoepeg corn is the go-to. Change lures every 30–45 minutes if nothing hits.",
-      "source": 2
+      "source": 2,
+      "quote": [
+        "kokanee a speed of 0.8-1.4 is the best.",
+        "thumb, changing lures every 30-45 minutes if they aren’t"
+      ]
     },
     {
       "text": "Kokanee usually hold mid-depth and go deeper on bright days.",

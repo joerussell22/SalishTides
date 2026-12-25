@@ -16,7 +16,11 @@
   "parts": [
     {
       "name": "Mainline",
-      "note": "8½–9 ft rod rated for 15–30 lb line."
+      "note": "8½–9 ft rod rated for 15–30 lb line.",
+      "source": 4,
+      "quote": [
+        "An 8 1/2 or 9 foot rod rated for 15-30 pound line."
+      ]
     },
     {
       "name": "Sliding snap",
@@ -40,7 +44,11 @@
     },
     {
       "name": "Leader 12–48 in",
-      "note": "Runs downstream from the swivel to the hook."
+      "note": "Runs downstream from the swivel to the hook.",
+      "source": 1,
+      "quote": [
+        "a leader from 12-48\" to a single hook"
+      ]
     },
     {
       "name": "Corky",
@@ -61,7 +69,11 @@
     {
       "n": 2,
       "text": "Tie a 12–48 in leader to the swivel and snell a single hook to the other end with an egg-loop knot.",
-      "svg": "rigs/drift-corky-yarn-2.svg"
+      "svg": "rigs/drift-corky-yarn-2.svg",
+      "source": 1,
+      "quote": [
+        "a leader from 12-48\" to a single hook"
+      ]
     },
     {
       "n": 3,
@@ -76,29 +88,49 @@
     {
       "n": 5,
       "text": "Cast upstream at 30–45°, let the rig bounce along the bottom, and fish it until it is 30–45° downstream.",
-      "svg": "rigs/drift-corky-yarn-5.svg"
+      "svg": "rigs/drift-corky-yarn-5.svg",
+      "source": 1,
+      "quote": [
+        "Cast upstream at a 30-45 degree angle."
+      ]
     }
   ],
   "tips": [
     {
       "text": "Drift rig: a 12–48 in leader to a single hook with an egg loop, a corky above the hook and yarn on the hook.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "a leader from 12-48\" to a single hook"
+      ]
     },
     {
       "text": "For weight, push the snap swivel through ¾ in rubber tubing with a pencil lead, or use a slinky.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "a 3/4' long piece of rubber"
+      ]
     },
     {
       "text": "Cast upstream at a 30–45° angle and let the bait bounce until it is 30–45° downstream.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "Cast upstream at a 30-45 degree angle."
+      ]
     },
     {
       "text": "Use 20–25 lb line for Chinook and 10–15 lb for pinks. Roe and sand shrimp are the most popular baits.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "like pink salmon, use 10-15 pound line.",
+        "like Chinook salmon, use 20-25 pound line."
+      ]
     },
     {
       "text": "Use just enough weight to feel the gear tap bottom every 3 to 5 seconds.",
-      "source": 2
+      "source": 2,
+      "quote": [
+        "tap bottom about every 3 to 5 seconds."
+      ]
     },
     {
       "text": "Check WDFW rules: some waters limit bait or hook types.",
@@ -130,6 +162,13 @@
       "url": "https://wdfw.wa.gov/fishing/regulations",
       "kind": "agency",
       "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "WDFW: Salmon fishing in tidewater (rod and line)",
+      "url": "https://wdfw.wa.gov/fishing/basics/salmon/tidewater",
+      "kind": "agency",
+      "as_of": "2026-12-25"
     }
   ]
 }

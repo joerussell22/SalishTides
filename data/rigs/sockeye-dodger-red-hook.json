@@ -26,15 +26,28 @@
     },
     {
       "name": "Big dodger",
-      "note": "About 8 in or larger; it gives the hook its action."
+      "note": "About 8 in or larger; it gives the hook its action.",
+      "source": 2,
+      "quote": [
+        "For Dodgers we mostly use the 8? Double D Dodger"
+      ],
+      "calc": "“8?” is the page’s broken 8″ mark"
     },
     {
       "name": "Leader 12–16 in",
-      "note": "Stout 20–25 lb mono; heavy line helps the action."
+      "note": "Stout 20–25 lb mono; heavy line helps the action.",
+      "source": 1,
+      "quote": [
+        "preferred leader length is 12-16\", and a stout 20-25 pound leader is OK."
+      ]
     },
     {
       "name": "Bare red hook(s)",
-      "note": "Size 1 to 4/0, one hook or two in tandem."
+      "note": "Size 1 to 4/0, one hook or two in tandem.",
+      "source": 1,
+      "quote": [
+        "hooks (which range from size1 to 4/0)."
+      ]
     }
   ],
   "diagram": "rigs/sockeye-dodger-red-hook.svg",
@@ -52,30 +65,55 @@
     {
       "n": 3,
       "text": "Add a short, stout 12–16 in leader to one or two bare red hooks.",
-      "svg": "rigs/sockeye-dodger-red-hook-3.svg"
+      "svg": "rigs/sockeye-dodger-red-hook-3.svg",
+      "source": 1,
+      "quote": [
+        "preferred leader length is 12-16\", and a stout 20-25"
+      ]
     },
     {
       "n": 4,
       "text": "Troll very slowly, about 0.8–1.2 mph. Stagger rod depths until one gets bit, then match it.",
-      "svg": "rigs/sockeye-dodger-red-hook-4.svg"
+      "svg": "rigs/sockeye-dodger-red-hook-4.svg",
+      "source": 1,
+      "quote": [
+        "A 0.8-1.2 mph trolling speed is"
+      ]
     }
   ],
   "tips": [
     {
       "text": "A bare red hook behind a dodger changed sockeye fishing. Hooks run size 1 to 4/0 on a 12–16 in leader; 20–25 lb is fine.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "preferred leader length is 12-16\", and a stout 20-25 pound leader is OK.",
+        "hooks (which range from size1 to 4/0)."
+      ]
     },
     {
       "text": "Sockeye want a slow troll, about 0.8–1.2 mph. In lakes most fish are 20–50 ft down.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "most fish in the 20-50 foot range.",
+        "A 0.8-1.2 mph trolling speed is"
+      ]
     },
     {
       "text": "On the Columbia, guides run an 8 in or larger dodger with 8–24 in of 40 lb leader, trolling 0.8–1.4 mph and staggering depths.",
-      "source": 2
+      "source": 2,
+      "quote": [
+        "our dodgers we run 8-24 inches of 40# mono for our leader.",
+        "at a speed between .8 and 1.4 MPH on our GPS."
+      ]
     },
     {
       "text": "At Baker Lake a leader of about 10–12 in, a slow 0.8 mph troll and 35–45 ft depths are common starting points.",
-      "source": 3
+      "source": 3,
+      "quote": [
+        "usually 35 to 45 feet.",
+        "on a short leader-about 10-12 inches.",
+        "around 0.8 mph."
+      ]
     },
     {
       "text": "Rules differ by water: Lake Wenatchee rules have allowed up to three barbless hooks and no bait or scent.",

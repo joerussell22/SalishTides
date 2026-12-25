@@ -22,7 +22,11 @@
     },
     {
       "name": "Twists",
-      "note": "5 or more on each side of the loop"
+      "note": "5 or more on each side of the loop",
+      "source": 1,
+      "quote": [
+        "Make 5+ wraps and keep new"
+      ]
     },
     {
       "name": "Main line",
@@ -39,7 +43,11 @@
     {
       "n": 2,
       "text": "Twist the two sides of the loop around each other 5 or more times, keeping a small gap open in the middle.",
-      "svg": "rigs/dropper-loop-2.svg"
+      "svg": "rigs/dropper-loop-2.svg",
+      "source": 1,
+      "quote": [
+        "Make 5+ wraps and keep new"
+      ]
     },
     {
       "n": 3,
@@ -55,7 +63,10 @@
   "tips": [
     {
       "text": "Use at least 5 twists.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "Make 5+ wraps and keep new"
+      ]
     },
     {
       "text": "Make the loop big, then cut one side where it leaves the knot to get a single strand you can tie a hook to.",

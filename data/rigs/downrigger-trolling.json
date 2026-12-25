@@ -19,7 +19,11 @@
     },
     {
       "name": "Cannonball",
-      "note": "10–15 lb; heavier balls blow back less."
+      "note": "10–15 lb; heavier balls blow back less.",
+      "source": 2,
+      "quote": [
+        "Retrieving a snagged 10-15 pound cannonball"
+      ]
     },
     {
       "name": "Release clip",
@@ -27,11 +31,21 @@
     },
     {
       "name": "Rod + mainline",
-      "note": "8–10 ft rod rated 12–30 lb line, 20–30 lb mainline."
+      "note": "8–10 ft rod rated 12–30 lb line, 20–30 lb mainline.",
+      "source": 5,
+      "quote": [
+        "Rods from 8 to 10 feet in length and rated for 12-30 pound line",
+        "Your mainline should be 20-30 pounds."
+      ]
     },
     {
       "name": "Flasher",
-      "note": "11 in deeper than about 60 ft, 8 in shallower. Rolls about once a second."
+      "note": "11 in deeper than about 60 ft, 8 in shallower. Rolls about once a second.",
+      "source": 1,
+      "quote": [
+        "When fishing water deeper than 60 feet, I like 11 inch flashers",
+        "This is where the 8 inch flashers can come"
+      ]
     },
     {
       "name": "Leader",
@@ -39,7 +53,11 @@
     },
     {
       "name": "Hoochie or spoon",
-      "note": "The lure. A plug goes on its own 4–8 ft leader with no flasher."
+      "note": "The lure. A plug goes on its own 4–8 ft leader with no flasher.",
+      "source": 1,
+      "quote": [
+        "a decent sized leader (4-8 feet) and without a"
+      ]
     }
   ],
   "diagram": "rigs/downrigger-trolling.svg",
@@ -47,7 +65,12 @@
     {
       "n": 1,
       "text": "With the boat moving, free-spool the lure and flasher out 8–20 ft behind where the release clip will be. Make sure the flasher is turning.",
-      "svg": "rigs/downrigger-trolling-1.svg"
+      "svg": "rigs/downrigger-trolling-1.svg",
+      "source": 2,
+      "quote": [
+        "put an 11\" flasher 8' to 20' behind the downrigger ball.",
+        "put an 8\" flasher 10' to 20' behind the ball."
+      ]
     },
     {
       "n": 2,
@@ -68,19 +91,35 @@
   "tips": [
     {
       "text": "Aim for 25–40 degrees of cable blowback (30–35 is best). That is roughly 2–2.5 mph over ground and turns the flasher about once per second.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "try to get around 25-40 degrees of blowback (depending on tide, current etc) and 30-35 degrees is best.",
+        "should translate to roughly 2-2.5 mph."
+      ]
     },
     {
       "text": "Use an 11 in flasher in water deeper than 60 ft and an 8 in flasher in shallower water with more light.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "When fishing water deeper than 60 feet, I like 11 inch flashers",
+        "For shallower depths where there is more light, a smaller flasher",
+        "This is where the 8 inch flashers can come"
+      ]
     },
     {
       "text": "Run an 11 in flasher 8–20 ft behind the ball, or an 8 in flasher 10–20 ft behind.",
-      "source": 2
+      "source": 2,
+      "quote": [
+        "put an 8\" flasher 10' to 20' behind the ball.",
+        "put an 11\" flasher 8' to 20' behind the downrigger ball."
+      ]
     },
     {
       "text": "Plugs run on a 4–8 ft leader with no flasher or dodger.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "a decent sized leader (4-8 feet) and without a"
+      ]
     },
     {
       "text": "Cable drag means your gear runs a few feet above the counter reading. A release made for stacking has two clips so you can fish one bait deep and one shallow.",
@@ -88,11 +127,19 @@
     },
     {
       "text": "Keep two downriggers at least 5 ft apart, and fit a propeller guard on the kicker. A snagged 10–15 lb ball on 150 lb wire can be dangerous.",
-      "source": 2
+      "source": 2,
+      "quote": [
+        "Retrieving a snagged 10-15 pound cannonball attached with 150 pound wire line can",
+        "that are at least 5' apart to minimize the"
+      ]
     },
     {
       "text": "Troll Chinook under about 2 mph near bottom; troll coho faster, 2–4 mph, near the surface.",
-      "source": 2
+      "source": 2,
+      "quote": [
+        "troll slowly, less than 2 mph and close to the bottom.",
+        "troll faster, 2-4 mph."
+      ]
     },
     {
       "text": "Hook rules (barbless, number of hooks) differ by marine area. Check the WDFW rules before you go.",
@@ -131,6 +178,13 @@
       "url": "https://wdfw.wa.gov/fishing/regulations",
       "kind": "agency",
       "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "WDFW: Salmon fishing in marine areas (gear basics)",
+      "url": "https://wdfw.wa.gov/fishing/basics/salmon/marine-areas",
+      "kind": "agency",
+      "as_of": "2026-12-25"
     }
   ]
 }

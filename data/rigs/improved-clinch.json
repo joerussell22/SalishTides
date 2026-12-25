@@ -32,20 +32,28 @@
     },
     {
       "name": "5 turns",
-      "note": "wraps of the tag around the line"
+      "note": "wraps of the tag around the line",
+      "source": 1,
+      "quote": [
+        "Double back making 5 or more turns around"
+      ]
     }
   ],
   "diagram": "rigs/improved-clinch.svg",
   "steps": [
     {
       "n": 1,
-      "text": "Pass about 6 inches (15 cm) of line through the eye.",
+      "text": "Pass the end of the line through the eye.",
       "svg": "rigs/improved-clinch-1.svg"
     },
     {
       "n": 2,
       "text": "Wrap the tag end around the standing line 5 times, moving away from the eye.",
-      "svg": "rigs/improved-clinch-2.svg"
+      "svg": "rigs/improved-clinch-2.svg",
+      "source": 1,
+      "quote": [
+        "Double back making 5 or more turns around"
+      ]
     },
     {
       "n": 3,
@@ -59,14 +67,18 @@
     },
     {
       "n": 5,
-      "text": "Wet the knot, hold the tag, pull the standing line so the coils snug down against the eye. Trim, leaving about 1/8 inch.",
+      "text": "Wet the knot, hold the tag, pull the standing line so the coils snug down against the eye. Clip the tag close.",
       "svg": "rigs/improved-clinch-5.svg"
     }
   ],
   "tips": [
     {
       "text": "Use 5 or more wraps. It gets hard to tie in line heavier than about 25 lb.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "Double back making 5 or more turns around",
+        "lines testing greater than 25 pounds breaking strength."
+      ]
     },
     {
       "text": "Not a good choice for braided line, which can slip. Use a palomar on braid.",
