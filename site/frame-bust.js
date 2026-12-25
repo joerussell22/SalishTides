@@ -1,13 +1,16 @@
 // Frame-buster: GitHub Pages cannot send X-Frame-Options or CSP frame-ancestors.
 (function () {
   "use strict";
+  if (window.top === window.self) return;
   try {
-    if (window.top !== window.self) {
-      window.top.location = window.location.href;
-    }
+    window.top.location.replace(window.location.href);
   } catch (e) {
     try {
-      document.documentElement.style.display = "none";
-    } catch (e2) {}
+      window.top.location = window.location.href;
+    } catch (e2) {
+      try {
+        document.documentElement.style.display = "none";
+      } catch (e3) {}
+    }
   }
 })();

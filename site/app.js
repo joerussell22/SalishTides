@@ -2059,7 +2059,10 @@
   // Hooks for add-on scripts (places.js, hotspots.js): the map, the shared card, padding helper, and a ready event on map load.
   window.SalishMap = map; window.SalishOpenCard = openCard; window.SalishCloseCard = closeCard; window.SalishCardPadding = cardMapPadding;
   // Start with the compact attribution folded on phones (the "i" button opens it).
-  map.on("load", function () { if (phone()) document.querySelectorAll(".maplibregl-compact-show").forEach(function (el) { el.classList.remove("maplibregl-compact-show"); el.removeAttribute("open"); }); });
+  map.on("load", function () {
+    if (phone()) document.querySelectorAll(".maplibregl-compact-show").forEach(function (el) { el.classList.remove("maplibregl-compact-show"); el.removeAttribute("open"); });
+    document.querySelectorAll(".maplibregl-ctrl-attrib a").forEach(function (a) { a.rel = "noopener noreferrer"; });
+  });
   map.on("load", function () { window.SalishReady = true; window.dispatchEvent(new Event("salish:ready")); });
 
   function currentState(st, now) {

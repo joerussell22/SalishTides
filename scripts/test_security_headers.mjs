@@ -13,39 +13,50 @@ const HTML_FILES = fs.readdirSync(SITE).filter((f) => f.endsWith(".html")).sort(
 
 const EXPECTED_CSP =
   "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; " +
-  "img-src 'self' data: blob: https://tiles.openfreemap.org https://basemap.nationalmap.gov https://gis.charttools.noaa.gov https://commons.wikimedia.org https://upload.wikimedia.org; " +
+  "img-src 'self' data: blob: https://tiles.openfreemap.org https://basemap.nationalmap.gov https://gis.charttools.noaa.gov https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org; " +
   "connect-src 'self' https://api.weather.gov https://tiles.openfreemap.org https://basemap.nationalmap.gov https://gis.charttools.noaa.gov https://cloudflareinsights.com; " +
   "font-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests";
 
-test("every site/*.html page has the tested meta CSP, referrer policy, frame-buster, and no inline executable scripts", () => {
+const ALL_HTML_FILES = [
+  ...HTML_FILES.map((f) => ({ rel: f, fbSrc: "./frame-bust.js" })),
+  { rel: path.join("emblems", "preview.html"), fbSrc: "../frame-bust.js" },
+];
+
+test("every site HTML page (including emblems/preview.html) has the tested meta CSP, referrer policy, frame-buster, and no inline executable scripts", () => {
   assert.ok(HTML_FILES.length >= 8, "expected at least 8 site/*.html pages");
-  for (const file of HTML_FILES) {
-    const html = fs.readFileSync(path.join(SITE, file), "utf8");
+  for (const { rel, fbSrc } of ALL_HTML_FILES) {
+    const html = fs.readFileSync(path.join(SITE, rel), "utf8");
     assert.ok(
       html.includes(`<meta http-equiv="Content-Security-Policy" content="${EXPECTED_CSP}">`),
-      `${file} must include exact tested meta CSP`
+      `${rel} must include exact tested meta CSP`
     );
     assert.ok(
       html.includes('<meta name="referrer" content="strict-origin-when-cross-origin">'),
-      `${file} must include strict-origin-when-cross-origin referrer meta`
+      `${rel} must include strict-origin-when-cross-origin referrer meta`
     );
     assert.ok(
-      html.includes('<script src="./frame-bust.js"></script>'),
-      `${file} must load ./frame-bust.js`
+      html.includes(`<script src="${fbSrc}"></script>`),
+      `${rel} must load ${fbSrc}`
     );
     const scriptTags = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
     for (const [, attrs, body] of scriptTags) {
       if (/\bsrc\s*=/i.test(attrs)) continue;
       if (/type\s*=\s*["']application\/ld\+json["']/i.test(attrs)) continue;
-      assert.equal(body.trim(), "", `${file} must not contain inline executable <script>`);
+      assert.equal(body.trim(), "", `${rel} must not contain inline executable <script>`);
     }
   }
 });
 
-test("frame-bust.js checks window.top !== window.self and breaks out", () => {
+test("frame-bust.js checks window.top !== window.self and uses window.top.location.replace", () => {
   const js = fs.readFileSync(path.join(SITE, "frame-bust.js"), "utf8");
-  assert.ok(js.includes("window.top !== window.self"));
-  assert.ok(js.includes("window.top.location"));
+  assert.ok(js.includes("window.top === window.self") || js.includes("window.top !== window.self"));
+  assert.ok(js.includes("window.top.location.replace(window.location.href)"));
+});
+
+test("app.js sets rel=noopener noreferrer on MapLibre attribution links after map load", () => {
+  const js = fs.readFileSync(path.join(SITE, "app.js"), "utf8");
+  assert.ok(js.includes('.maplibregl-ctrl-attrib a'));
+  assert.ok(js.includes('a.rel = "noopener noreferrer"'));
 });
 
 test("every target=_blank link in site/*.html and site/*.js carries noopener and noreferrer", () => {
