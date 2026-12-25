@@ -47,7 +47,8 @@ function load(mapBooted) {
     map, mapBooted, roadsAdded: false, spriteLoaded: false, theme: "light",
     SAT: "https://sat/{z}/{y}/{x}", CHART: "https://chart?bbox={bbox-epsg-3857}", OFM_SPRITE: "https://sprite",
     CHART_PAINT: {}, CHART_PAINT_LIGHT: {}, LINE_GEOM: true,
-    landMaskAnchor: () => undefined
+    landMaskAnchor: () => undefined,
+    ensureLandMasks: () => map.calls.push("ensureLandMasks") // present once the chart/mask PR lands; a no-op here
   };
   map.getSource = ((orig) => (id) => (id === "openmaptiles" ? {} : orig(id)))(map.getSource);
   vm.createContext(ctx);
