@@ -557,16 +557,16 @@ html[data-theme="light"] body .sheet{
 }
 html[data-theme="light"] body .panel .group,
 html[data-theme="light"] body .card .src{
-  border-top-color:rgba(18,32,43,.1);
+  border-top-color:var(--line);
 }
 html[data-theme="light"] body .panel label:hover,
-html[data-theme="light"] body .w-group label:hover{background:rgba(18,32,43,.05)}
+html[data-theme="light"] body .w-group label:hover{background:var(--teal-soft)}
 html[data-theme="light"] body .pill2,
 html[data-theme="light"] body .pl-fact,
 html[data-theme="light"] body .sp-tile,
 html[data-theme="light"] body .dw-card{
-  background:rgba(18,32,43,.04);
-  border-color:rgba(18,32,43,.1);
+  background:var(--card-2);
+  border-color:var(--line);
 }
 html[data-theme="light"] body .soon,
 html[data-theme="light"] body .ds-none,
@@ -575,8 +575,8 @@ html[data-theme="light"] body .cr-empty,
 html[data-theme="light"] body .wl-empty,
 html[data-theme="light"] body .hot-empty,
 html[data-theme="light"] body .rg-empty{
-  border-color:rgba(18,32,43,.16);
-  background:rgba(18,32,43,.03);
+  border-color:var(--line);
+  background:var(--card-2);
 }
 html[data-theme="light"] body .card .src a,
 html[data-theme="light"] body .wxsrc a,
@@ -585,16 +585,16 @@ html[data-theme="light"] body .cr-fine a,
 html[data-theme="light"] body .ws-fine a,
 html[data-theme="light"] body .sp-src a,
 html[data-theme="light"] body .hs-src a{
-  border-color:rgba(24,122,107,.4);
-  background:rgba(24,122,107,.1);
-  color:#116357;
+  border-color:var(--st-accent-link-line);
+  background:var(--st-accent-link-bg);
+  color:var(--teal);
 }
 html[data-theme="light"] body .ly-seg{
-  background:rgba(18,32,43,.06);
-  border-color:rgba(18,32,43,.14);
+  background:var(--card-2);
+  border-color:var(--line);
 }
 html[data-theme="light"] body .ly-seg-opt input:checked+span{
-  background:rgba(15,118,110,.14);
+  background:var(--teal-soft);
   color:var(--text);
   box-shadow:inset 0 0 0 1px var(--teal);
 }
@@ -778,7 +778,7 @@ html[data-theme="light"] body .x:focus-visible{
   html[data-theme="light"] body .phone-dock,html[data-theme="light"] body .sheet,html[data-theme="light"] body .sheet-head,
   html[data-theme="light"] body .panel,html[data-theme="light"] body .card{background:var(--glass-2);border-top-color:var(--glass-line)}
   html[data-theme="light"] body .phone-dock button{color:var(--muted)}
-  html[data-theme="light"] body .phone-dock button[aria-expanded="true"],html[data-theme="light"] body .phone-dock button.on{background:rgba(24,122,107,.14);color:var(--teal)}
+  html[data-theme="light"] body .phone-dock button[aria-expanded="true"],html[data-theme="light"] body .phone-dock button.on{background:var(--teal-soft);color:var(--teal)}
 }
 
 /* ---- Lane 1 (#68): desktop pill placement, scroll cue & real-paint Layers legend ---- */
