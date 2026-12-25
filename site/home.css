@@ -217,3 +217,35 @@ html[data-theme="light"] .peek-rose { stroke: var(--st-ink-on-parchment); }
   /* Plate 16: on a phone the peek keeps the ping and its name only. */
   .hero .peek-tools, .hero .peek-rose, .hero .peek-status, .peek-flow { display: none; }
 }
+
+/* Three chapter cards (master design 4.3.3): the Field Book's first chapters, each a preview of its plate with the edges
+   feathered into the card. Dark: the matte chalkboard. Light: warm parchment with the body's paper grain. Both editions of a
+   plate ride along; the one that matches the theme shows, and the other is never fetched (it is lazy and not laid out). */
+.chapters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 0 0 20px; }
+.chapter { display: flex; flex-direction: column; padding: 16px 18px 0; overflow: hidden; background: var(--st-board-elevated); border: 1px solid var(--st-divider-passive); border-radius: 16px; color: var(--st-on-canvas); }
+.chapter:hover { border-color: var(--st-border-interactive); text-decoration: none; }
+.chapter h2 { display: flex; align-items: baseline; gap: 14px; margin: 0 0 14px; color: var(--st-ink-display); font: 700 18px/1.2 var(--st-font-sans); letter-spacing: .07em; text-transform: uppercase; }
+.chapter-no { color: var(--st-on-canvas-muted); font: 500 16px/1.2 var(--st-font-mono); }
+.chapter-art { display: flex; gap: 10px; height: 132px; }
+/* Each plate is a labelled blueprint; the preview shows its art, from under the plate's own title line, and feathers every
+   edge into the card (the top too: a phone's wider crop reaches a line the desktop crop leaves out). Two plates side by side
+   are zoomed a little so they crop the same way. */
+.plate {
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 9%, black 91%, transparent), linear-gradient(180deg, transparent, black 8%, black 62%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, black 9%, black 91%, transparent), linear-gradient(180deg, transparent, black 8%, black 62%, transparent);
+  mask-composite: intersect;
+}
+.plate img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 56%; }
+.is-pair .plate img { transform: scale(1.3); transform-origin: 50% 88%; }
+html:not([data-theme="light"]) .plate.is-light, html[data-theme="light"] .plate.is-dark { display: none; }
+html[data-theme="light"] .chapter { background-color: var(--st-board-elevated); background-image: var(--st-paper-grain); }
+html[data-theme="light"] .chapter h2 { color: var(--st-ink-on-parchment); }
+html[data-theme="light"] .chapter-no { color: var(--st-ink-secondary-light); }
+@media (max-width: 900px) {
+  .chapters { grid-template-columns: minmax(0, 1fr); }
+}
