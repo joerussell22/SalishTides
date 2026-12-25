@@ -27,7 +27,7 @@ STATUS = {"official", "cited_local_guide", "forum_tip_unverified"}
 SPECIES = {"chinook", "coho", "pink", "chum", "sockeye", "halibut", "lingcod", "rockfish", "flatfish", "squid"}
 PHASES = {"flood", "ebb", "slack", "either", None}
 VESSELS = {"shore", "small_boat", "sound_18ft", "offshore", None}
-PLAN_KEYS = ("flood_plan", "ebb_plan", "slack_plan", "rig_notes", "chop_trigger", "shore_access")
+PLAN_KEYS = ("flood_plan", "ebb_plan", "slack_plan", "rig_notes", "chop_trigger", "shore_access", "rules_note")
 # Launches with a sourced closure in data/launch_details (status closed).
 CLOSED_LAUNCHES = ("Fort Worden", "Mutiny Bay")
 LIST_KEYS = ("hazards", "tips", "other_plans", "species_calendar", "extra_launches")
@@ -207,6 +207,18 @@ def clean_spot(s, nums, rigs, runs, ctx, parent=None):
     for k in ("summary_src", "fish_depth_src"):
         if k in o:
             o[k] = clean_src(o[k], nums, f"{where}.{k}")
+    if o.get("summary") and not o.get("summary_src"):
+        warn(f"{where}: summary has no valid summary_src, dropped")
+        o["summary"] = None
+    if o.get("fish_depth_note") and not o.get("fish_depth_src"):
+        warn(f"{where}: fish_depth_note has no valid fish_depth_src, dropped")
+        o["fish_depth_note"] = None
+    pb = o.get("prime_depth_band_ft_mllw")
+    if pb is not None:
+        ok_pb = isinstance(pb, list) and len(pb) == 2 and all(isinstance(x, (int, float)) and not isinstance(x, bool) and x >= 0 for x in pb) and pb[0] <= pb[1]
+        if not ok_pb or not str(o.get("depth_source") or "").strip():
+            warn(f"{where}: prime_depth_band_ft_mllw {pb!r} invalid or missing depth_source, dropped")
+            o["prime_depth_band_ft_mllw"] = None
     for k in ("hazards", "tips", "other_plans"):
         o[k] = [x for x in (clean_text_item(i, nums, f"{where}.{k}") for i in (o.get(k) or [])) if x]
     if o.get("prime_tide_phase") not in PHASES:
