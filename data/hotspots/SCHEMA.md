@@ -39,13 +39,21 @@ is dropped with a warning, and the build carries on. `site/hotspots.js` reads th
   "coord_source": {"method": "noaa_enc_feature", "detail": "Possession Point Lighted Bell Buoy 1, ENC US5SEAJL", "uncertainty_nm": 0.05},
   //   method: noaa_enc_feature | noaa_enc_depth | bluetopo_depth | wdfw_boundary_vertex |
   //           guide_coordinate_checked (a coordinate printed by a guide, checked on ENC/BlueTopo) | approx_from_guide_map
-  "footprint": {"type": "Polygon", "coordinates": [...]},  // the hole's AREA (Polygon or MultiPolygon, lon/lat);
-                                           //   written by scripts/build_hotspot_footprints.py, never drawn by hand
+  "footprint": {"type": "Polygon", "coordinates": [...]},  // the named feature only: the chart's sea-area polygon, or ONE
+                                           //   connected piece of BlueTopo ground that holds the pin (Polygon; MultiPolygon
+                                           //   only where the chart draws one feature as several polygons). Written by
+                                           //   scripts/build_hotspot_footprints.py, never drawn by hand
   "footprint_source": "...",               // must name BlueTopo or ENC: band, extent the sources give, depths inside
   "footprint_method": "bathymetry",        // bathymetry (BlueTopo 8 m) | chart (NOAA ENC sea area / depth areas) | approximate
+  "footprint_origin": {"method": "bluetopo_feature", "source": "NOAA OCS BlueTopo", "band_ft": [18, 120],
+                        "neck_cut_m": null, "patches_dropped": 0, "pin": null},
+                                           // how the outline was made, for the app and the check: bluetopo_feature (a complex's
+                                           //   own piece) | bluetopo_piece (a sub-hole's piece of its complex's ground) |
+                                           //   enc_seaare {names, cells, scale_bands} | enc_depth_areas (traced by hand) |
+                                           //   none {why} (approximate); pin "ashore" when the pin is a landmark on land
   "footprint_area_km2": 14.25,
   "footprint_depth_ft": [22, 111],         // BlueTopo depths inside the outline, 5th-95th percentile (null for chart-only)
-  "approx_radius_nm": null,                // when there is no footprint: circle radius, labeled "approximate area"
+  "approx_radius_nm": null,                // only when there is no footprint: circle radius, labeled "approximate area"
   "structure_type": "bank",                // bank | shelf | headland_eddy | gravel_bar | drop_off | reef | corridor | ridge | rock_pile
   "summary": "One or two plain sentences: what is under the water and why fish are there.",
   "summary_src": [3],
@@ -120,15 +128,33 @@ Sub-hole `src` numbers point into the parent's `sources[]`.
 
 ## Area footprints (`scripts/build_hotspot_footprints.py`)
 
-Every hole is shown as an area, not a dot. The script takes the extent the sources describe (the guide's
-oval, "within half a mile of the buoy", "Mukilteo to the Shipwreck"), written in its `SPECS` table as a
-circle, ellipse, corridor or shore strip, and keeps the water inside it whose BlueTopo depth (8 m,
-MLLW) is in the hole's band. Canadian water has no BlueTopo, so there it uses NOAA ENC depth areas.
-Land is cut with the NOAA ENC shoreline. If no grid gives an outline, the extent itself is kept and
-marked `approximate` (dashed on the map). Hand-checked ENC sea-area outlines (`KEEP`) are left alone.
-Run it with a Python that has GDAL and shapely (`../depthwork/venv/bin/python`), then the build.
-On the map: the open card's area is filled and the map fits to it; with the Hotspots layer on, every
-complex's area shows as a faint outline from zoom 11 (no labels).
+Every hole is shown as an outline, not a dot, and the outline is the named feature only (Round 3, issue #79).
+A hole is never a depth band in a box, and the fishing band is not the outline (that is the separate fish-water layer).
+
+1. A hole whose own name is a named sea area on the NOAA ENC (`data/enc/seaareas.geojson`, written by
+   `scripts/enc_seaareas.py`) takes that polygon as the chart draws it: `footprint_method: "chart"`,
+   `footprint_origin.method: "enc_seaare"`. The chart may draw one feature as several polygons, and a guide's
+   pin may lie off it (on a slope, or at a buoy): the check counts those, it does not fail them.
+2. Otherwise the ONE connected piece of BlueTopo ground (8 m, feet below MLLW) from the shallow limit (18 ft,
+   or 0 for a rock or reef) down to the feature's base depth, inside the area its sources describe (the `SPECS`
+   table in the script: a circle, ellipse, box, corridor or shore strip, with its `why` quoted in
+   `footprint_source`). Other patches are dropped and counted (`patches_dropped`); a neck narrower than `neck`
+   is cut first. A pin that stands ashore (a landmark, such as a wreck on the beach) seeds the nearest water and
+   says so (`footprint_origin.pin: "ashore"`).
+3. A sub-hole (`footprint_origin.method: "bluetopo_piece"`) gets the one piece of its complex's ground inside its
+   own described area that holds its own pin, with a band of its own where its source gives one. A sub-hole whose
+   pin lies off the ground its source describes has no outline: `footprint_method: "approximate"` with
+   `approx_radius_nm`, drawn as a dashed ring.
+
+Constance Bank keeps the one hand-traced outline (`enc_depth_areas`): the chart only labels it and BlueTopo has
+no data there. Freshwater Bay is named for the bay but is the water off its mouth: `SPECS` says `enc=[]` and the
+file records `footprint_origin.not_charted`.
+Run it with a Python that has numpy and scipy, then the build. `scripts/check_hotspot_outlines.py` (plain
+Python, a CI step) fails any outline that is not one piece holding its pin or the chart's own polygon, any
+BlueTopo outline that carries a charted name, and any hole with both an outline and a ring radius.
+On the map: the open card's outline is drawn once and the map fits to it (a sub-hole's card shows its own
+outline); with the Hotspots layer on, every complex's outline shows faintly from zoom 11 (no labels).
+Planning only, not for navigation.
 - The build adds `nearest_current_station` (nearest in `data/current_stations.csv`, with distance)
   and `nearest_launches` (3 nearest in `data/places.csv`, straight-line nm, low-tide or hazard notes
   from `data/launch_details`).

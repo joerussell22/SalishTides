@@ -739,8 +739,17 @@
       ]
     ]
   },
-  "footprint_source": "NOAA ENC depth areas (DEPARE) overlapping 100-300 ft (BlueTopo has no data here), in the area the sources describe: the slopes of the charted bank (about 2 miles long), within 1.1 nm of its ENC label point; cut to water with the NOAA ENC shoreline.",
-  "approx_radius_nm": 1.0,
+  "footprint_source": "NOAA ENC depth areas (DEPARE) overlapping 100-300 ft (BlueTopo has no data here), traced by hand, traced by hand, traced by hand, in the area the sources describe: the slopes of the charted bank (about 2 miles long), within 1.1 nm of its ENC label point; cut to water with the NOAA ENC shoreline.",
+  "footprint_method": "chart",
+  "footprint_origin": {
+    "method": "enc_depth_areas",
+    "name": "Constance Bank (Canada, off Victoria)",
+    "source": "https://charts.noaa.gov/ENCs/WA_ENCs.zip",
+    "note": "NOAA ENC US3WA1EF carries 'Constance Bank' as a label point only (taken from Canadian chart CA471223); the outline in this file was traced by hand from the cell's depth areas"
+  },
+  "footprint_area_km2": 8.99,
+  "footprint_depth_ft": null,
+  "approx_radius_nm": null,
   "structure_type": "bank",
   "summary": "A rocky bank about 2 miles long, 6.8 miles east of William Head off Victoria, in Canadian water. Victoria anglers fish its edges for halibut.",
   "summary_src": [
@@ -930,8 +939,5 @@
       "as_of": "2026-12-23"
     }
   ],
-  "as_of": "2026-12-23",
-  "footprint_method": "chart",
-  "footprint_area_km2": 8.99,
-  "footprint_depth_ft": null
+  "as_of": "2026-12-23"
 }

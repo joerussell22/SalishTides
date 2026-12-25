@@ -4,11 +4,12 @@
 // Map surface (DESIGN.md "Map surface rules"): one Layers toggle under Places,
 // OFF by default and remembered on this device. When on: small monochrome pins,
 // clustered when zoomed out, no labels or badges on the water. Sub-holes show as
-// small rings only from zoom 11.5, and every hole's area as a faint outline from
-// zoom 11 (no fill, no labels). A hole is an AREA, not a dot: its footprint (traced
-// from BlueTopo depths or NOAA ENC depth areas inside the extent its sources give,
-// or a dashed "approximate area") is drawn when its card opens, the map fits to it,
-// and it goes away with the card.
+// small rings only from zoom 11.5, and every complex's outline as a faint line from
+// zoom 11 (no fill, no labels). A hole is an AREA, not a dot, and its outline is
+// the named feature only (the chart's sea-area polygon, or one connected piece of
+// BlueTopo ground; else a dashed "approximate area" ring): drawn once when its
+// card opens, the map fits to it, and it goes away with the card. A sub-hole's
+// card shows that sub-hole's own outline, never a patch of its complex's.
 //
 // Card (via window.SalishOpenCard): name, a one-line tide status ("In phase now",
 // "Slack in 25 min", "Off-tide") worked out from the nearest NOAA current
@@ -185,12 +186,14 @@
     return "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=" +
       [X - hw, Y - hh, X + hw, Y + hh].map(Math.round).join(",") + "&bboxSR=3857&imageSR=3857&size=800,400&format=jpg&f=image";
   }
-  // Hero for a hole with an area: USGS imagery framed on the whole area, with the outline
-  // drawn in an SVG inside the (animated) image layer so they move together.
+  // Hero for a hole with an outline: USGS imagery framed on it, with the outline drawn in an SVG
+  // inside the (animated) image layer so they move together. A sub-hole's hero adds its complex's
+  // outline faintly, to show where in the complex it lies.
   function merc(lon, lat) { return [lon * 20037508.34 / 180, Math.log(Math.tan((90 + lat) * Math.PI / 360)) * 6378137]; }
   function areaHero(h) {
-    var p = top(h), list = [p].concat(p.sub_holes || []).filter(function (x) { return x.footprint && x.footprint.coordinates; });
-    if (!h.footprint || !list.length) return null;
+    var p = top(h);
+    if (!h.footprint || !h.footprint.coordinates) return null;
+    var list = h.__parent && p.footprint && p.footprint.coordinates ? [p, h] : [h];
     var bx = holeBox(h), a = merc(bx[0], bx[1]), c = merc(bx[2], bx[3]);
     var cx = (a[0] + c[0]) / 2, cy = (a[1] + c[1]) / 2, hw = Math.max((c[0] - a[0]) / 2, (c[1] - a[1]), 600) * 1.3, hh = hw / 2;
     var box = [cx - hw, cy - hh, cx + hw, cy + hh];
@@ -336,8 +339,8 @@
     out += "<h4>How we know</h4><p>" + esc(STATUS[h.verification_status] || h.verification_status) + ". " + esc(val(h, "verification_notes") || "") + "</p>" +
       "<p>Pin: " + esc(cs.detail || cs.method || "") + "</p>";
     var fs = h.footprint ? h.footprint_source : null;
-    if (fs) out += "<p>Area on the map" + (h.footprint_area_km2 ? " (" + esc(h.footprint_area_km2) + " km²)" : "") + ": " + esc(fs) + "</p>";
-    else if (h.approx_radius_nm) out += "<p>The dashed ring on the map marks an approximate area.</p>";
+    if (fs) out += "<p>Outline" + (h.footprint_area_km2 ? " (" + esc(h.footprint_area_km2) + " km²)" : "") + ": " + esc(outlineMethod(h)) + ". " + esc(fs) + "</p>";
+    else if (h.approx_radius_nm) out += "<p>The dashed ring on the map marks an approximate area; there is no surveyed outline.</p>";
     var corr = h.__parent ? null : p.corrections;
     if (corr && corr.length) out += "<h4>What we corrected</h4><ul>" + corr.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>";
     out += "<h4>Sources (" + srcs.length + ")</h4><ol class=\"hs-src\" style=\"padding-left:18px\">" + srcs.map(function (x) {
@@ -501,6 +504,7 @@
       nowLines: nowLines,
       fish: fishSpec,
       recon: {
+        outline: outlineText(h),
         plate: b ? { mode: "band", band: b, structure: val(h, "structure_type"), label: struct || "Depth profile" } : null,
         facts: reconFacts.slice(0, 3),
         playbookHtml: plays ? '<div class="rb-play">' + plays + "</div>" : "",
@@ -587,14 +591,26 @@
     try { m.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: pad, maxZoom: 14, duration: 700 }); } catch (e) { /* bad bounds */ }
   }
   function fpKind(x) { return x.footprint_method === "approximate" ? "afp" : "fp"; }
+  // How the outline was made, in a few words, from footprint_origin (data/hotspots/SCHEMA.md).
+  function outlineMethod(h) {
+    var o = h.footprint_origin || {}, ft = o.band_ft ? o.band_ft[0] + "–" + o.band_ft[1] + " ft" : "";
+    if (o.method === "enc_seaare") return "charted, NOAA ENC sea area " + (o.names || []).map(function (n) { return "'" + n + "'"; }).join(" and ") + " as the chart draws it";
+    if (o.method === "enc_depth_areas") return "charted, traced by hand from NOAA ENC depth areas";
+    if (o.method === "bluetopo_piece") return "from BlueTopo, one connected piece of " + ft + " around this hole's pin";
+    if (o.method === "bluetopo_feature") return "from BlueTopo, the one connected piece of " + ft + " that holds the pin";
+    return h.footprint_method;
+  }
+  // The card's one line about the outline: how big, and how it was made.
+  function outlineText(h) {
+    if (!h.footprint) return h.approx_radius_nm ? "none surveyed; the dashed ring marks an approximate area (" + h.approx_radius_nm + " nm)" : "";
+    return (h.footprint_area_km2 ? h.footprint_area_km2 + " km²: " : "") + outlineMethod(h);
+  }
+  // One outline per open card: the named feature itself. A sub-hole's card shows that sub-hole's
+  // own outline; one without an outline shows its complex's.
   function selFeatures(h) {
-    var p = top(h), feats = [];
-    var list = [p].concat(p.sub_holes || []);
-    list.forEach(function (x) {
-      var on = x === h;
-      if (x.footprint && x.footprint.coordinates) feats.push({ type: "Feature", properties: { kind: fpKind(x), on: on ? 1 : 0 }, geometry: x.footprint });
-      else if (x.approx_radius_nm) feats.push({ type: "Feature", properties: { kind: "approx", on: on ? 1 : 0 }, geometry: { type: "LineString", coordinates: circle(x.lon, x.lat, x.approx_radius_nm, 48) } });
-    });
+    var x = h.footprint || h.approx_radius_nm ? h : top(h), feats = [];
+    if (x.footprint && x.footprint.coordinates) feats.push({ type: "Feature", properties: { kind: fpKind(x), on: 1 }, geometry: x.footprint });
+    else if (x.approx_radius_nm) feats.push({ type: "Feature", properties: { kind: "approx", on: 1 }, geometry: { type: "LineString", coordinates: circle(x.lon, x.lat, x.approx_radius_nm, 48) } });
     return { type: "FeatureCollection", features: feats };
   }
   function select(h) {

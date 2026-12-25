@@ -26,65 +26,105 @@
     "coordinates": [
       [
         [
-          -122.604224,
-          47.203504
+          -122.609207,
+          47.205667
         ],
         [
-          -122.603879,
-          47.202503
+          -122.609806,
+          47.205824
         ],
         [
-          -122.604254,
-          47.201456
-        ],
-        [
-          -122.605142,
-          47.200334
-        ],
-        [
-          -122.607078,
-          47.199886
-        ],
-        [
-          -122.609133,
-          47.20069
-        ],
-        [
-          -122.610174,
-          47.201516
-        ],
-        [
-          -122.611355,
-          47.202965
-        ],
-        [
-          -122.611643,
-          47.204012
+          -122.610359,
+          47.205677
         ],
         [
           -122.61072,
           47.20545
         ],
         [
-          -122.6092,
-          47.206187
+          -122.611503,
+          47.204414
         ],
         [
-          -122.609211,
-          47.205522
+          -122.611643,
+          47.204012
         ],
         [
-          -122.606324,
-          47.205515
+          -122.611584,
+          47.203539
         ],
         [
-          -122.604224,
-          47.203504
+          -122.61092,
+          47.202336
+        ],
+        [
+          -122.610174,
+          47.201516
+        ],
+        [
+          -122.608624,
+          47.200565
+        ],
+        [
+          -122.606631,
+          47.200052
+        ],
+        [
+          -122.605442,
+          47.200274
+        ],
+        [
+          -122.604254,
+          47.201456
+        ],
+        [
+          -122.604062,
+          47.203282
+        ],
+        [
+          -122.604586,
+          47.20379
+        ],
+        [
+          -122.606025,
+          47.204413
+        ],
+        [
+          -122.606332,
+          47.204791
+        ],
+        [
+          -122.606281,
+          47.205244
+        ],
+        [
+          -122.609259,
+          47.205299
+        ],
+        [
+          -122.609207,
+          47.205667
         ]
       ]
     ]
   },
-  "footprint_source": "NOAA ENC SEAARE 'Toliva Shoal' polygons merged (cells US3WA1DF, US4WA1FJ, US5OLMDH), simplified ~15 m.",
+  "footprint_source": "NOAA ENC sea area 'Toliva Shoal' as the chart draws it (cells US5OLMDH), simplified to about 10 m.",
+  "footprint_method": "chart",
+  "footprint_origin": {
+    "method": "enc_seaare",
+    "names": [
+      "Toliva Shoal"
+    ],
+    "cells": [
+      "US5OLMDH"
+    ],
+    "scale_bands": [
+      5
+    ],
+    "source": "https://charts.noaa.gov/ENCs/WA_ENCs.zip"
+  },
+  "footprint_area_km2": 0.25,
+  "footprint_depth_ft": null,
   "approx_radius_nm": null,
   "structure_type": "reef",
   "summary": "A rocky shoal that rises out of deep water near Fox Island in South Sound; a known lingcod spot.",
@@ -233,7 +273,5 @@
       "as_of": "2026-12-23"
     }
   ],
-  "as_of": "2026-12-23",
-  "footprint_method": "chart",
-  "footprint_area_km2": 0.27
+  "as_of": "2026-12-23"
 }
