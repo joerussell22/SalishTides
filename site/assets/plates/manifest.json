@@ -1,0 +1,333 @@
+{
+  "drop": "A",
+  "plates": {
+    "P01": {
+      "id": "P01",
+      "slug": "p01-intertidal-shellfish",
+      "title": "Puget Sound Intertidal Shore, Tideline & Shellfish Cross-Section",
+      "aspect": "16:10",
+      "slots": [
+        "/book/shellfish",
+        "Beach Recon",
+        "/ preview"
+      ],
+      "alt": "Cross-section of a Puget Sound beach slope from +7 ft MLLW driftwood cobble to subtidal Zostera marina eelgrass, showing dig depths for Pacific oyster, Manila clam (2\u20134 in), native littleneck (4\u201310 in), Nuttall's cockle (1\u20132 in), biotoxin-retaining varnish (1\u20132 in) and butter clams (12\u201318 in), horse clam (12\u201324 in), Pacific geoduck (24\u201336 in), and Dungeness vs. red rock crab.",
+      "editions": {
+        "dark": {
+          "640": {
+            "w": 640,
+            "h": 400,
+            "avif": "assets/plates/dark/p01-intertidal-shellfish-640.avif",
+            "avif_kb": 23.7,
+            "webp": "assets/plates/dark/p01-intertidal-shellfish-640.webp",
+            "webp_kb": 32.3
+          },
+          "960": {
+            "w": 960,
+            "h": 600,
+            "avif": "assets/plates/dark/p01-intertidal-shellfish-960.avif",
+            "avif_kb": 46.5,
+            "webp": "assets/plates/dark/p01-intertidal-shellfish-960.webp",
+            "webp_kb": 64.4
+          },
+          "1280": {
+            "w": 1280,
+            "h": 800,
+            "avif": "assets/plates/dark/p01-intertidal-shellfish-1280.avif",
+            "avif_kb": 81.4,
+            "webp": "assets/plates/dark/p01-intertidal-shellfish-1280.webp",
+            "webp_kb": 115.7
+          },
+          "1920": {
+            "w": 1344,
+            "h": 840,
+            "avif": "assets/plates/dark/p01-intertidal-shellfish-1920.avif",
+            "avif_kb": 89.5,
+            "webp": "assets/plates/dark/p01-intertidal-shellfish-1920.webp",
+            "webp_kb": 127.4
+          }
+        },
+        "light": {
+          "640": {
+            "w": 640,
+            "h": 400,
+            "avif": "assets/plates/light/p01-intertidal-shellfish-640.avif",
+            "avif_kb": 23.7,
+            "webp": "assets/plates/light/p01-intertidal-shellfish-640.webp",
+            "webp_kb": 30.4
+          },
+          "960": {
+            "w": 960,
+            "h": 600,
+            "avif": "assets/plates/light/p01-intertidal-shellfish-960.avif",
+            "avif_kb": 44.2,
+            "webp": "assets/plates/light/p01-intertidal-shellfish-960.webp",
+            "webp_kb": 58.6
+          },
+          "1280": {
+            "w": 1280,
+            "h": 800,
+            "avif": "assets/plates/light/p01-intertidal-shellfish-1280.avif",
+            "avif_kb": 73.8,
+            "webp": "assets/plates/light/p01-intertidal-shellfish-1280.webp",
+            "webp_kb": 101.9
+          },
+          "1920": {
+            "w": 1344,
+            "h": 840,
+            "avif": "assets/plates/light/p01-intertidal-shellfish-1920.avif",
+            "avif_kb": 80.0,
+            "webp": "assets/plates/light/p01-intertidal-shellfish-1920.webp",
+            "webp_kb": 110.8
+          }
+        }
+      }
+    },
+    "P02": {
+      "id": "P02",
+      "slug": "p02-flasher-hoochie-rig",
+      "title": "Puget Sound 11 in Flasher & Squid Hoochie Rig + Knot & Barbless Insets",
+      "aspect": "16:9",
+      "slots": [
+        "/book/saltwater-rigs",
+        "Boat Recon",
+        "/ Card 03"
+      ],
+      "alt": "Puget Sound 11 in holographic flasher and 4.25 in coral-pink squid hoochie rig with #3\u2013#4 ball-bearing swivel, 40\u201360 lb leader (36\u201350 in Chinook / 26\u201340 in Coho), tandem 3/0\u20135/0 barbless octopus hooks, and Palomar knot, Snell knot, and barbless point check insets.",
+      "editions": {
+        "dark": {
+          "640": {
+            "w": 640,
+            "h": 360,
+            "avif": "assets/plates/dark/p02-flasher-hoochie-rig-640.avif",
+            "avif_kb": 15.4,
+            "webp": "assets/plates/dark/p02-flasher-hoochie-rig-640.webp",
+            "webp_kb": 20.4
+          },
+          "960": {
+            "w": 960,
+            "h": 540,
+            "avif": "assets/plates/dark/p02-flasher-hoochie-rig-960.avif",
+            "avif_kb": 27.3,
+            "webp": "assets/plates/dark/p02-flasher-hoochie-rig-960.webp",
+            "webp_kb": 36.9
+          },
+          "1280": {
+            "w": 1280,
+            "h": 720,
+            "avif": "assets/plates/dark/p02-flasher-hoochie-rig-1280.avif",
+            "avif_kb": 46.1,
+            "webp": "assets/plates/dark/p02-flasher-hoochie-rig-1280.webp",
+            "webp_kb": 63.3
+          },
+          "1920": {
+            "w": 1344,
+            "h": 756,
+            "avif": "assets/plates/dark/p02-flasher-hoochie-rig-1920.avif",
+            "avif_kb": 50.1,
+            "webp": "assets/plates/dark/p02-flasher-hoochie-rig-1920.webp",
+            "webp_kb": 68.4
+          }
+        },
+        "light": {
+          "640": {
+            "w": 640,
+            "h": 360,
+            "avif": "assets/plates/light/p02-flasher-hoochie-rig-640.avif",
+            "avif_kb": 15.7,
+            "webp": "assets/plates/light/p02-flasher-hoochie-rig-640.webp",
+            "webp_kb": 20.5
+          },
+          "960": {
+            "w": 960,
+            "h": 540,
+            "avif": "assets/plates/light/p02-flasher-hoochie-rig-960.avif",
+            "avif_kb": 28.2,
+            "webp": "assets/plates/light/p02-flasher-hoochie-rig-960.webp",
+            "webp_kb": 36.9
+          },
+          "1280": {
+            "w": 1280,
+            "h": 720,
+            "avif": "assets/plates/light/p02-flasher-hoochie-rig-1280.avif",
+            "avif_kb": 46.0,
+            "webp": "assets/plates/light/p02-flasher-hoochie-rig-1280.webp",
+            "webp_kb": 61.8
+          },
+          "1920": {
+            "w": 1344,
+            "h": 756,
+            "avif": "assets/plates/light/p02-flasher-hoochie-rig-1920.avif",
+            "avif_kb": 50.4,
+            "webp": "assets/plates/light/p02-flasher-hoochie-rig-1920.webp",
+            "webp_kb": 67.4
+          }
+        }
+      }
+    },
+    "P05": {
+      "id": "P05",
+      "slug": "p05-shore-pier-jigging",
+      "title": "Shore & Pier Salmon Jigging (Sliding Jig + Single Barbless Swap)",
+      "aspect": "16:9",
+      "slots": [
+        "/book/shore-pier",
+        "Pier Recon",
+        "/ Card 01"
+      ],
+      "alt": "Puget Sound gravel beach and pier pilings cross-section showing cast-sink-jerk-flutter retrieve trajectory for a sliding casting jig with bumper bead and single barbless siwash hook swap inset.",
+      "editions": {
+        "dark": {
+          "640": {
+            "w": 640,
+            "h": 360,
+            "avif": "assets/plates/dark/p05-shore-pier-jigging-640.avif",
+            "avif_kb": 15.4,
+            "webp": "assets/plates/dark/p05-shore-pier-jigging-640.webp",
+            "webp_kb": 19.2
+          },
+          "960": {
+            "w": 960,
+            "h": 540,
+            "avif": "assets/plates/dark/p05-shore-pier-jigging-960.avif",
+            "avif_kb": 29.3,
+            "webp": "assets/plates/dark/p05-shore-pier-jigging-960.webp",
+            "webp_kb": 35.6
+          },
+          "1280": {
+            "w": 1280,
+            "h": 720,
+            "avif": "assets/plates/dark/p05-shore-pier-jigging-1280.avif",
+            "avif_kb": 51.3,
+            "webp": "assets/plates/dark/p05-shore-pier-jigging-1280.webp",
+            "webp_kb": 64.6
+          },
+          "1920": {
+            "w": 1344,
+            "h": 756,
+            "avif": "assets/plates/dark/p05-shore-pier-jigging-1920.avif",
+            "avif_kb": 55.6,
+            "webp": "assets/plates/dark/p05-shore-pier-jigging-1920.webp",
+            "webp_kb": 71.4
+          }
+        },
+        "light": {
+          "640": {
+            "w": 640,
+            "h": 360,
+            "avif": "assets/plates/light/p05-shore-pier-jigging-640.avif",
+            "avif_kb": 18.4,
+            "webp": "assets/plates/light/p05-shore-pier-jigging-640.webp",
+            "webp_kb": 23.1
+          },
+          "960": {
+            "w": 960,
+            "h": 540,
+            "avif": "assets/plates/light/p05-shore-pier-jigging-960.avif",
+            "avif_kb": 34.1,
+            "webp": "assets/plates/light/p05-shore-pier-jigging-960.webp",
+            "webp_kb": 44.5
+          },
+          "1280": {
+            "w": 1280,
+            "h": 720,
+            "avif": "assets/plates/light/p05-shore-pier-jigging-1280.avif",
+            "avif_kb": 57.3,
+            "webp": "assets/plates/light/p05-shore-pier-jigging-1280.webp",
+            "webp_kb": 76.5
+          },
+          "1920": {
+            "w": 1344,
+            "h": 756,
+            "avif": "assets/plates/light/p05-shore-pier-jigging-1920.avif",
+            "avif_kb": 63.5,
+            "webp": "assets/plates/light/p05-shore-pier-jigging-1920.webp",
+            "webp_kb": 82.4
+          }
+        }
+      }
+    },
+    "P07": {
+      "id": "P07",
+      "slug": "p07-river-seam-float-rig",
+      "title": "River Seam Hydraulics & Steelhead Float Rig",
+      "aspect": "16:9",
+      "slots": [
+        "/book/rivers",
+        "River Recon",
+        "/ Card 02"
+      ],
+      "alt": "Pacific Northwest river seam hydraulics showing fast main current, soft seam cushion pocket behind submerged boulders where steelhead hold, paired with a vertical slip-float rig (bobber stop, bead, slip float, inline weight, swivel, fluorocarbon leader, barbless jig/bead).",
+      "editions": {
+        "dark": {
+          "640": {
+            "w": 640,
+            "h": 360,
+            "avif": "assets/plates/dark/p07-river-seam-float-rig-640.avif",
+            "avif_kb": 18.6,
+            "webp": "assets/plates/dark/p07-river-seam-float-rig-640.webp",
+            "webp_kb": 24.7
+          },
+          "960": {
+            "w": 960,
+            "h": 540,
+            "avif": "assets/plates/dark/p07-river-seam-float-rig-960.avif",
+            "avif_kb": 35.6,
+            "webp": "assets/plates/dark/p07-river-seam-float-rig-960.webp",
+            "webp_kb": 47.2
+          },
+          "1280": {
+            "w": 1280,
+            "h": 720,
+            "avif": "assets/plates/dark/p07-river-seam-float-rig-1280.avif",
+            "avif_kb": 64.7,
+            "webp": "assets/plates/dark/p07-river-seam-float-rig-1280.webp",
+            "webp_kb": 87.2
+          },
+          "1920": {
+            "w": 1344,
+            "h": 756,
+            "avif": "assets/plates/dark/p07-river-seam-float-rig-1920.avif",
+            "avif_kb": 72.3,
+            "webp": "assets/plates/dark/p07-river-seam-float-rig-1920.webp",
+            "webp_kb": 96.3
+          }
+        },
+        "light": {
+          "640": {
+            "w": 640,
+            "h": 360,
+            "avif": "assets/plates/light/p07-river-seam-float-rig-640.avif",
+            "avif_kb": 18.8,
+            "webp": "assets/plates/light/p07-river-seam-float-rig-640.webp",
+            "webp_kb": 25.1
+          },
+          "960": {
+            "w": 960,
+            "h": 540,
+            "avif": "assets/plates/light/p07-river-seam-float-rig-960.avif",
+            "avif_kb": 36.0,
+            "webp": "assets/plates/light/p07-river-seam-float-rig-960.webp",
+            "webp_kb": 48.1
+          },
+          "1280": {
+            "w": 1280,
+            "h": 720,
+            "avif": "assets/plates/light/p07-river-seam-float-rig-1280.avif",
+            "avif_kb": 59.8,
+            "webp": "assets/plates/light/p07-river-seam-float-rig-1280.webp",
+            "webp_kb": 81.7
+          },
+          "1920": {
+            "w": 1344,
+            "h": 756,
+            "avif": "assets/plates/light/p07-river-seam-float-rig-1920.avif",
+            "avif_kb": 65.9,
+            "webp": "assets/plates/light/p07-river-seam-float-rig-1920.webp",
+            "webp_kb": 89.3
+          }
+        }
+      }
+    }
+  }
+}
