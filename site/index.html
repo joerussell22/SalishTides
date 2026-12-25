@@ -39,12 +39,43 @@
   </section>
 
   <section class="hero">
-    <p class="eyebrow">Puget Sound fishing planning</p>
-    <h1>SalishTides</h1>
-    <p>Where, when and how to fish Puget Sound: official NOAA chart depths, slack tides, currents and live wind.</p>
-    <div class="hero-actions">
-      <a class="cta" href="./map">Open the live map</a>
-      <a class="cta-sec" href="./derbies.html">Fishing derbies</a>
+    <div class="plan">
+      <p class="plan-eyebrow"><i aria-hidden="true"></i>Free-first WA fishing &amp; tides</p>
+      <h1>Washington Waters,<br>Mapped Clean.</h1>
+      <p class="plan-line">
+        <span class="plan-slot"><span>I am fishing from</span> <span class="plan-chip"><select id="planMode" aria-label="Fishing from"><option value="shore" selected>Shore</option><option value="pier">Pier</option><option value="boat">Boat</option><option value="clam-beach">Clam Beach</option></select></span></span>
+        <span class="plan-slot"><span>for</span> <span class="plan-chip"><select id="planTarget" aria-label="Fishing for"><option value="salmon">Salmon</option><option value="coho" selected>Coho</option><option value="chinook">Chinook</option><option value="shellfish">Shellfish</option><option value="crab">Crab</option><option value="steelhead">Steelhead</option><option value="lake-trout">Lake Trout</option><option value="walleye">Walleye</option></select></span></span>
+        <span class="plan-slot"><span>in</span> <span class="plan-chip"><select id="planMonth" aria-label="Month"><option value="jan">Jan</option><option value="feb">Feb</option><option value="mar">Mar</option><option value="apr">Apr</option><option value="may">May</option><option value="jun">Jun</option><option value="jul">Jul</option><option value="aug">Aug</option><option value="sep" selected>Sep</option><option value="oct">Oct</option><option value="nov">Nov</option><option value="dec">Dec</option></select></span></span>
+        <span class="plan-slot"><span>near</span> <span class="plan-chip"><select id="planArea" aria-label="Near"><option value="edmonds" data-lon="-122.389" data-lat="47.811" selected>Edmonds</option><option value="kingston" data-lon="-122.496" data-lat="47.796">Kingston</option><option value="poulsbo" data-lon="-122.646" data-lat="47.733">Poulsbo</option><option value="golden-gardens" data-lon="-122.406" data-lat="47.693">Golden Gardens</option><option value="ballard" data-lon="-122.408" data-lat="47.675">Ballard</option><option value="silverdale" data-lon="-122.695" data-lat="47.644">Silverdale</option><option value="alki" data-lon="-122.387" data-lat="47.595">Alki</option><option value="bremerton" data-lon="-122.624" data-lat="47.563">Bremerton</option><option value="des-moines" data-lon="-122.331" data-lat="47.402">Des Moines</option><option value="vashon" data-lon="-122.478" data-lat="47.386">Vashon</option><option value="dash-point" data-lon="-122.427" data-lat="47.319">Dash Point</option><option value="point-defiance" data-lon="-122.517" data-lat="47.307">Point Defiance</option></select></span></span>
+      </p>
+      <div class="plan-skill" role="group" aria-label="Skill level">
+        <button type="button" data-skill="first-day" aria-pressed="false">First Day Out</button>
+        <button type="button" data-skill="weekend" aria-pressed="true">Weekend Warrior</button>
+        <button type="button" data-skill="seasoned" aria-pressed="false">Seasoned</button>
+        <button type="button" data-skill="pro" aria-pressed="false">Pro/Guide</button>
+      </div>
+      <div class="plan-cta">
+        <a class="cta" id="planMap" href="./map">Open Live Map</a>
+        <a class="cta-sec" id="planBook" href="./map#fish">Read Field Book</a>
+      </div>
+    </div>
+    <div class="peek">
+      <a class="peek-map" id="peekMap" href="./map" aria-label="Open the live map near Edmonds">
+        <svg class="peek-svg" id="peekSvg" viewBox="230.5 928.4 760 429" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          <mask id="peekShore" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="2568"><image href="./assets/home-shore.png" x="0" y="0" width="1000" height="2568"/></mask>
+          <rect class="peek-land" width="1000" height="2568"/><rect class="peek-water" width="1000" height="2568" mask="url(#peekShore)"/>
+          <use href="./assets/home-chart.svg#sound"/>
+          <g id="peekPing" transform="translate(747.3 1057.1)"><circle class="peek-ring" r="12"/><circle class="peek-dot" r="3"/></g>
+          <text class="peek-name" id="peekName" x="766.3" y="1062.1">Edmonds</text>
+        </svg>
+      </a>
+      <svg class="peek-rose" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/><path d="M12 6v12M6 12h12"/></svg>
+      <div class="peek-tools">
+        <button class="peek-tool" id="peekIn" type="button" aria-label="Zoom the chart in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="peek-tool" id="peekOut" type="button" aria-label="Zoom the chart out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <a class="peek-tool" id="peekLayers" href="./map" aria-label="Open the layers on the live map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/></svg></a>
+      </div>
+      <p class="peek-status" id="peekStatus"></p>
     </div>
   </section>
 

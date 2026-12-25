@@ -1,4 +1,4 @@
-// Zero-dependency unit tests for Home's live pulse bar (Run 3 lane Z1b). Run: node --test scripts/test_home.mjs
+// Zero-dependency unit tests for Home: the live pulse bar and the split hero (Run 3 lane Z1b). Run: node --test scripts/test_home.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -141,4 +141,51 @@ test("the chart peek's files come from the depth tiles, carry no colour, and sta
   const gen = read("scripts/make_home_chart.py");
   for (const t of ["import pmtiles_reader", "SHALLOW, DEEPEST = 120, 240", "TOL = 1.2", "var(--hc-line)"]) assert.ok(gen.includes(t), t);
   assert.match(read("scripts/pmtiles_reader.py"), /class Archive/);
+});
+
+const PE = sb.SalishPeek;
+test("the chart peek: a place's chart position, and a window that frames it the same way at every panel size (§4.3)", () => {
+  const [x, y] = PE.at(-122.389, 47.811);
+  assert.ok(Math.abs(x - 747.3) < 0.1 && Math.abs(y - 1057.1) < 0.1, `Edmonds Pier sits at ${x}, ${y}`);
+  // East-shore places sit 68 % across and 30 % down; the Kitsap shore 30 % across, so the water east of it shows; the south Sound 72 % down.
+  const near = (a, b) => Math.abs(a - b) < 0.1;
+  const c = (lon, lat) => plain(PE.corner(...PE.at(lon, lat), 758, 511, lon, lat));
+  let k = c(-122.389, 47.811);
+  assert.ok(near(k[0], x - 0.68 * 758) && near(k[1], y - 0.3 * 511), `Edmonds: ${k}`);
+  k = c(-122.646, 47.733);
+  assert.ok(near(k[0], PE.at(-122.646)[0] - 0.3 * 758), `Poulsbo: ${k}`);
+  k = c(-122.331, 47.402);
+  assert.ok(near(k[1], PE.at(-122.331, 47.402)[1] - 0.72 * 511), `Des Moines: ${k}`);
+  // Never outside the chart: a window as large as the chart starts at its corner.
+  assert.deepEqual(plain(PE.corner(900, 2500, 1000, 2568, -122.3, 48.1)), [0, 0]);
+  assert.equal(PE.UNITS, 1.2); // chart units a CSS pixel shows: about 50 m, so a 12-unit ping is 20 px on any panel
+});
+
+test("the page: the split hero is the planner beside the chart peek, with 44 px controls (§4.3)", () => {
+  const html = read("site/index.html"), css = read("site/home.css");
+  assert.match(html, /<section class="hero">\s*<div class="plan">[\s\S]*<h1>Washington Waters,<br>Mapped Clean\.<\/h1>/);
+  const options = (id) => [...html.match(new RegExp(`<select id="${id}"[^>]*>([\\s\\S]*?)</select>`))[1].matchAll(/<option value="([a-z-]+)"/g)].map((m) => m[1]);
+  // The values are the live map's plan vocabulary (lane C1's plan.js), so the planner's link opens the map already set.
+  assert.deepEqual(options("planMode"), ["shore", "pier", "boat", "clam-beach"]);
+  assert.deepEqual(options("planTarget"), ["salmon", "coho", "chinook", "shellfish", "crab", "steelhead", "lake-trout", "walleye"]);
+  assert.deepEqual(options("planMonth"), ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]);
+  const pressed = [...html.matchAll(/data-skill="([a-z-]+)" aria-pressed="true"/g)].map((m) => m[1]);
+  assert.deepEqual(pressed, ["weekend"], "Weekend Warrior is the product default");
+  assert.match(html, /<a class="cta" id="planMap" href="\.\/map">Open Live Map<\/a>\s*<a class="cta-sec" id="planBook" href="\.\/map#fish">Read Field Book<\/a>/);
+  assert.match(html, /<use href="\.\/assets\/home-chart\.svg#sound"\/>/);
+  for (const rule of [".plan-chip select", ".plan-skill button"]) assert.match(css, new RegExp(`${rule.replaceAll(".", "\\.")} \\{[^}]*min-height: 44px`), rule);
+  assert.match(css, /\.peek-tool \{[^}]*width: 44px;[^}]*height: 44px/, "the chart's zoom and layers buttons");
+});
+
+test("each \"near\" option is a real place from places.geojson, at the coordinates the live map centres on", () => {
+  const fc = JSON.parse(read("site/data/places.geojson")), rank = { pier: 0, launch: 1, beach: 2 };
+  const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const opts = [...read("site/index.html").matchAll(/<option value="([a-z-]+)" data-lon="(-?[\d.]+)" data-lat="(-?[\d.]+)"/g)];
+  assert.ok(opts.length >= 10, `${opts.length} places`);
+  for (const [, value, lon, lat] of opts) {
+    const hits = fc.features.filter((f) => slug(f.properties.name).startsWith(value + "-")).sort((a, b) => (rank[a.properties.kind] ?? 9) - (rank[b.properties.kind] ?? 9));
+    assert.ok(hits.length, `${value} is not a place`);
+    const [lo, la] = hits[0].geometry.coordinates;
+    assert.ok(Math.abs(lo - lon) < 0.0006 && Math.abs(la - lat) < 0.0006, `${value}: page ${lon}, ${lat}; file ${lo}, ${la}`);
+  }
 });
