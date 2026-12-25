@@ -61,7 +61,7 @@ test("the window reads 1:38–3:38 PM, 10:52 PM–12:52 AM across midnight, and 
   assert.equal(V.span(T.fromPT(2026, 12, 17, 14, 38) - HOUR, T.fromPT(2026, 12, 17, 14, 38) + HOUR, T.fromPT(2026, 12, 16, 9, 0)), "Thu 1:38–3:38 PM");
 });
 test("the map page wires the line in: markup in reading order, first add-on, hooks, styles and the §25.11 lingo", () => {
-  const html = read("site/index.html");
+  const html = read("site/map.html");
   assert.match(html, /id="hotToggle"[\s\S]*?<div class="verdict" id="verdict" role="group" aria-label="Today's line is loading">\s*<div class="v-when" id="verdictWhen"><span class="st-skel st-skel-v" aria-hidden="true"><\/span><span class="vh">Loading next slack<\/span><\/div>\s*<div class="v-station" id="verdictStation" hidden><\/div>\s*<div class="v-dir" id="verdictDir" hidden><\/div>\s*<div class="v-wind" id="verdictWind">Wind loading<\/div>\s*<div class="v-age" id="verdictAge" hidden><\/div>/);
   assert.ok(html.includes('<script src="./loader.js"></script>'), "index.html loads external loader.js");
   assert.match(read("site/loader.js"), /var list = \[\s*"\.\/verdict\.js",/, "verdict.js is the first add-on");

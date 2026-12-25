@@ -55,7 +55,7 @@ test("support.js and affiliate.js follow §25.9 external ↗ and Paid link discl
 
 test("Run 2 Lane 12: unified ▸ in-app chevrons, canonical Marine Area / Place copy, and ↗ external-only links", () => {
   const read = (p) => fs.readFileSync(path.join(ROOT, "site", p), "utf8");
-  const indexHtml = read("index.html");
+  const mapHtml = read("map.html");
   const appJs = read("app.js");
   const borderJs = read("border.js");
   const discoverJs = read("discover.js");
@@ -68,7 +68,7 @@ test("Run 2 Lane 12: unified ▸ in-app chevrons, canonical Marine Area / Place 
   const runsJs = read("runs.js");
 
   // 1. Unified ▸ chevron on Layers and Search in-app sheet openers (no › U+203A)
-  assert.ok(indexHtml.includes('id="lyWxBtn"><span>7-day forecast</span><span class="ly-chev" aria-hidden="true">▸</span>'), "7-day forecast uses ▸");
+  assert.ok(mapHtml.includes('id="lyWxBtn"><span>7-day forecast</span><span class="ly-chev" aria-hidden="true">▸</span>'), "7-day forecast uses ▸");
   assert.ok(borderJs.includes('Crossing rules <span aria-hidden="true">▸</span>'), "Crossing rules uses ▸");
   assert.equal(discoverJs.includes('class="ds-chev" aria-hidden="true">›<'), false, "Search rows do not use mismatched ›");
   assert.ok(discoverJs.includes('class="ds-chev" aria-hidden="true">▸<'), "Search rows use unified ▸");

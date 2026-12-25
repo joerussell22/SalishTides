@@ -7,7 +7,7 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
 
 test("Default map layers: simple contours, WDFW Marine Areas, live currents, sourced spots ON; clutter OFF", () => {
-  const html = read("site/index.html");
+  const html = read("site/map.html");
   const app = read("site/app.js");
   const depth = read("site/depth.js");
   const overlays = read("site/overlays.js");
@@ -56,8 +56,8 @@ test("Roads muted to 40-50% opacity on dark map base so water is the star", () =
 });
 
 test("Planning-only disclaimer intact and sw.js SHELL placeholder untouched", () => {
-  const html = read("site/index.html");
+  const html = read("site/map.html");
   const sw = read("site/sw.js");
-  assert.match(html, /Planning only — not for navigation\./, "Canonical planning-only disclaimer in index.html");
+  assert.match(html, /Planning only — not for navigation\./, "Canonical planning-only disclaimer in map.html");
   assert.ok(sw.includes('const SHELL = "st-shell-__BUILD__";'), "site/sw.js SHELL placeholder preserved");
 });

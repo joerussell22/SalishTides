@@ -76,15 +76,15 @@ test("every public site page wires config.js + analytics.js and links to privacy
   const loaderJs = fs.readFileSync(path.join(ROOT, "site", "loader.js"), "utf8");
   for (const page of pages) {
     const html = fs.readFileSync(path.join(ROOT, "site", page), "utf8");
-    const wire = page === "index.html" ? html + "\n" + loaderJs : html;
-    if (page === "index.html") assert.ok(html.includes('src="./loader.js"'), "index.html loads ./loader.js");
+    const wire = page === "map.html" ? html + "\n" + loaderJs : html;
+    if (page === "map.html") assert.ok(html.includes('src="./loader.js"'), "map.html loads ./loader.js");
     assert.ok(wire.includes("./config.js"), `${page} includes ./config.js`);
     assert.ok(wire.includes("./analytics.js"), `${page} includes ./analytics.js`);
     assert.ok(html.includes('href="./privacy.html"'), `${page} links to ./privacy.html`);
   }
-  const indexHtml = fs.readFileSync(path.join(ROOT, "site", "index.html"), "utf8");
-  const sourcesBlock = indexHtml.slice(indexHtml.indexOf('id="sheetSources"'));
-  assert.ok(sourcesBlock.includes('href="./privacy.html"'), "index.html sources area links to ./privacy.html");
+  const mapHtml = fs.readFileSync(path.join(ROOT, "site", "map.html"), "utf8");
+  const sourcesBlock = mapHtml.slice(mapHtml.indexOf('id="sheetSources"'));
+  assert.ok(sourcesBlock.includes('href="./privacy.html"'), "map.html sources area links to ./privacy.html");
 });
 
 test("site/privacy.html uses §25 directory.css and covers all plain-language privacy disclosures", () => {
