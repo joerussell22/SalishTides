@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, "site", p), "utf8");
-const PAGES = ["index.html", "home.html", "derbies.html", "guides.html", "sponsors.html", "coming-soon.html", "privacy.html"];
+const PAGES = ["index.html", "map.html", "derbies.html", "guides.html", "sponsors.html", "coming-soon.html", "privacy.html"]; // home.html is a redirect stub
 
 test("S1: tokens.css matches Blueprint §3 Dark & §3B Light palettes, self-hosted fonts, inverted pairs, zero #11161F", () => {
   const css = read("tokens.css");

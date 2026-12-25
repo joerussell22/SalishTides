@@ -18,7 +18,7 @@ const sponsorsJsSrc = fs.readFileSync(path.join(ROOT, "site", "sponsors.js"), "u
 const supportJsSrc = fs.readFileSync(path.join(ROOT, "site", "support.js"), "utf8");
 const sponsorsHtml = fs.readFileSync(path.join(ROOT, "site", "sponsors.html"), "utf8");
 const guidesHtml = fs.readFileSync(path.join(ROOT, "site", "guides.html"), "utf8");
-const indexHtml = fs.readFileSync(path.join(ROOT, "site", "index.html"), "utf8");
+const mapHtml = fs.readFileSync(path.join(ROOT, "site", "map.html"), "utf8");
 const placesJsSrc = fs.readFileSync(path.join(ROOT, "site", "places.js"), "utf8");
 
 function loadGuidesApi() {
@@ -62,10 +62,10 @@ test("ships empty sponsors/guides, live allowlisted PayPal.Me URL, and no embedd
   assert.equal(/stripe|braintree|squareup|checkout\.js|paypal\.com\/sdk/i.test(combined), false, "no embedded checkout SDKs");
 });
 
-test("index.html links sponsors and guides from menu/footer, never on the map", () => {
-  assert.ok(indexHtml.includes('href="./guides.html"'), "index.html links to ./guides.html");
-  assert.ok(indexHtml.includes('href="./sponsors.html"'), "index.html links to ./sponsors.html");
-  assert.ok(indexHtml.includes('<div id="map" aria-label="Fishing map of Puget Sound"></div>'), "map container stays clean");
+test("map.html links sponsors and guides from menu/footer, never on the map", () => {
+  assert.ok(mapHtml.includes('href="./guides.html"'), "map.html links to ./guides.html");
+  assert.ok(mapHtml.includes('href="./sponsors.html"'), "map.html links to ./sponsors.html");
+  assert.ok(mapHtml.includes('<div id="map" aria-label="Fishing map of Puget Sound"></div>'), "map container stays clean");
   assert.ok(placesJsSrc.includes("Guides &amp; charters from here"), "port launch cards link to guides directory");
 });
 
@@ -247,7 +247,7 @@ test("support.js enforces strict PayPal allowlist, hides when empty, labels 'Sup
   }
 
   // HTML wiring checks: slots exist in menu, footer, and sponsors page; nothing in #map
-  assert.ok(indexHtml.includes('data-support-slot="menu" hidden'));
-  assert.ok(indexHtml.includes('data-support-slot="footer" hidden'));
+  assert.ok(mapHtml.includes('data-support-slot="menu" hidden'));
+  assert.ok(mapHtml.includes('data-support-slot="footer" hidden'));
   assert.ok(sponsorsHtml.includes('data-support-slot="sponsors" hidden'));
 });

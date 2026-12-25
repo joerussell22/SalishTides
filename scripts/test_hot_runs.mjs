@@ -8,7 +8,7 @@ import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const indexHtml = fs.readFileSync(path.join(ROOT, "site", "index.html"), "utf8");
+const mapHtml = fs.readFileSync(path.join(ROOT, "site", "map.html"), "utf8");
 const discoverJs = fs.readFileSync(path.join(ROOT, "site", "discover.js"), "utf8");
 const reportsJs = fs.readFileSync(path.join(ROOT, "site", "reports.js"), "utf8");
 const todayJs = fs.readFileSync(path.join(ROOT, "site", "today.js"), "utf8");
@@ -44,8 +44,8 @@ function loadToday() {
 
 test("unified in-app chevron ▸ across New here?, What's hot today, and Latest catch reports", () => {
   assert.ok(discoverJs.includes('"New here? 6 things ▸"'), "welcome pill uses ▸");
-  assert.ok(indexHtml.includes('<span class="hot-chev" aria-hidden="true">▸</span>'), "What's hot toggle uses ▸");
-  assert.equal(indexHtml.includes('id="hotToggle"') && indexHtml.includes("M9 6l6 6-6 6"), false, "hotToggle no longer uses mismatched SVG › chevron");
+  assert.ok(mapHtml.includes('<span class="hot-chev" aria-hidden="true">▸</span>'), "What's hot toggle uses ▸");
+  assert.equal(mapHtml.includes('id="hotToggle"') && mapHtml.includes("M9 6l6 6-6 6"), false, "hotToggle no longer uses mismatched SVG › chevron");
   assert.ok(reportsJs.includes('<span class="cr-chev" aria-hidden="true">▸</span>'), "Latest catch reports button uses ▸");
 });
 

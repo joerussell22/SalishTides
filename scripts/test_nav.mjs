@@ -7,16 +7,16 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, "site", p), "utf8");
-const PAGES = ["home.html", "guides.html", "sponsors.html", "coming-soon.html"];
-const LINKS = [["Home", "./home.html"], ["Live map", "./index.html"], ["Gear", "./coming-soon.html"], ["Charters", "./coming-soon.html"]];
+const PAGES = ["index.html", "guides.html", "sponsors.html", "coming-soon.html"];
+const LINKS = [["Home", "./"], ["Live map", "./map"], ["Gear", "./coming-soon.html"], ["Charters", "./coming-soon.html"]];
 
 test("every directory page carries the same bar: wordmark, Home, Live map, Field book, Gear, Charters, My water, Menu (48 px)", () => {
   for (const p of PAGES) {
     const html = read(p);
     assert.match(html, /<header class="stnav">/, `${p} has the global bar`);
-    assert.match(html, /class="stnav-brand" href="\.\/home\.html"/, `${p} wordmark links Home`);
+    assert.match(html, /class="stnav-brand" href="\.\/"/, `${p} wordmark links Home`);
     for (const [label, href] of LINKS) assert.match(html, new RegExp(`href="${href.replace(/\./g, "\\.")}"( aria-current="page")?>${label}<`), `${p} links ${label}`);
-    for (const [label, hash] of [["Field book", "#fish"], ["My water", "#water"]]) assert.match(html, new RegExp(`href="\\.\\/index\\.html${hash}">${label}<`), `${p} links ${label}`);
+    for (const [label, hash] of [["Field book", "#fish"], ["My water", "#water"]]) assert.match(html, new RegExp(`href="\\.\\/map${hash}">${label}<`), `${p} links ${label}`);
     assert.match(html, /id="stnavBtn"[^>]*aria-controls="stnavMenu"/, `${p} Menu button controls the link list`);
     assert.ok(html.includes('href="./nav.css"') && html.includes('src="./nav.js"'), `${p} loads nav.css and nav.js`);
     assert.equal(html.includes('class="topbar"'), false, `${p} drops the old per-page header`);
@@ -26,10 +26,10 @@ test("every directory page carries the same bar: wordmark, Home, Live map, Field
 });
 
 test("the map page carries the same bar, with Search and Layers at the right", () => {
-  const map = read("index.html");
+  const map = read("map.html");
   assert.match(map, /<header class="stnav is-fixed">/, "the map's bar is fixed; the map has no page flow");
-  assert.match(map, /class="stnav-brand" href="\.\/home\.html"/, "the wordmark leads Home");
-  assert.match(map, /<a href="\.\/index\.html" aria-current="page">Live map</, "Live map is the current page");
+  assert.match(map, /class="stnav-brand" href="\.\/"/, "the wordmark leads Home");
+  assert.match(map, /<a href="\.\/map" aria-current="page">Live map</, "Live map is the current page");
   assert.match(map, /<div class="stnav-tools">\s*<button id="searchBtn"[\s\S]*<button id="layersBtn"/, "Search and Layers sit at the right");
   assert.match(map, /<button id="fishBtn"[^>]*>Field book</, "Field book is the Fish guide button");
   assert.match(map, /<button id="navWater"[^>]*aria-controls="sheet">My water</, "My water opens the left drawer");
@@ -37,15 +37,17 @@ test("the map page carries the same bar, with Search and Layers at the right", (
   assert.match(read("nav.js"), /addEventListener\("hashchange"/, "#fish / #water links are followed");
 });
 
-test("/ stays the map, /home.html is a light Home page, and /map is a thin redirect to the map", () => {
-  const home = read("home.html"), stub = read("map.html");
+test("/ is Home, /map is the live map, /home.html is a thin redirect to Home, and an old /#fish link hops to the map", () => {
+  const home = read("index.html"), stub = read("home.html"), map = read("map.html");
   assert.equal(/id="map"|app\.js/.test(home), false, "Home loads neither the map canvas nor the map app");
-  assert.ok(home.includes('<a class="cta" href="./index.html">Open the live map</a>'), "Home links the live map");
+  assert.ok(home.includes('<a class="cta" href="./map">Open the live map</a>'), "Home links the live map");
+  assert.ok(home.includes('<script src="./redirect.js"></script>'), "Home hops an old map hash through the external redirect.js");
   assert.match(home, /Planning only — not for navigation\./, "Home keeps the safety line (DESIGN.md §25.11)");
-  assert.ok(stub.includes('<script src="./redirect.js"></script>'), "/map delegates redirect to external redirect.js");
-  assert.match(read("redirect.js"), /location\.replace\("\.\/index\.html" \+ location\.hash\)/, "/map hands over to the map with its hash");
+  assert.ok(stub.includes('<script src="./redirect.js" data-to="./"></script>'), "/home.html delegates its redirect to external redirect.js");
+  assert.match(read("redirect.js"), /location\.replace\(\(to \|\| "\.\/map"\) \+ location\.search \+ location\.hash\)/, "the hop keeps the query and the hash, to the map unless a page names its target");
   assert.equal(/app\.js|maplibre/.test(stub), false, "the redirect loads no map app or data");
-  assert.equal(JSON.parse(read("manifest.webmanifest")).start_url, "./", "the PWA still starts on the map at /");
+  assert.ok(map.includes('<div id="map" aria-label="Fishing map of Puget Sound"></div>') && map.includes('src="./app.js"'), "the live map is /map (map.html)");
+  assert.equal(JSON.parse(read("manifest.webmanifest")).start_url, "./map", "the PWA starts on the live map (relative: the site lives under /SalishTides/)");
 });
 
 test("Gear and Charters lead to a plain Coming soon page: no form, products, prices or sponsors", () => {

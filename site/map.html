@@ -6,14 +6,150 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="./frame-bust.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
-<title>Live map · SalishTides</title>
-<meta http-equiv="refresh" content="0; url=./index.html">
-<script src="./redirect.js"></script>
+<meta name="theme-color" content="#0B0E13">
+<title>SalishTides · Puget Sound fishing map</title>
+<meta name="description" content="Where, when and how to fish Puget Sound: official NOAA chart depths, slack tides, currents and live wind.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<script src="./theme.js"></script>
+<link rel="preload" href="./fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./nav.css">
+<script src="./nav.js" defer></script>
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+<link rel="stylesheet" href="./vendor/maplibre-gl.css">
+<link rel="stylesheet" href="./app.css">
+<link rel="stylesheet" href="./discover.css">
+<link rel="stylesheet" href="./polish.css">
+<link rel="stylesheet" href="./gps.css">
 </head>
 <body>
-<p>Opening the <a href="./index.html">SalishTides live map</a>. <a href="./privacy.html">Privacy</a></p>
-<script defer src="./config.js"></script>
-<script defer src="./analytics.js"></script>
+<div id="map" aria-label="Fishing map of Puget Sound"></div>
+
+<header class="stnav is-fixed">
+  <a class="stnav-brand" href="./"><img src="./icon.svg" alt="" width="24" height="24"><span>SalishTides</span><span class="pill">Beta</span></a>
+  <button class="stnav-menu" id="stnavBtn" type="button" aria-expanded="false" aria-controls="stnavMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <nav aria-label="Site"><ul class="stnav-list" id="stnavMenu">
+    <li><a href="./">Home</a></li><li><a href="./map" aria-current="page">Live map</a></li><li><button id="fishBtn" type="button" aria-expanded="false" aria-haspopup="dialog" aria-label="Field book: fish and species guide" title="Fish &amp; species guide">Field book</button></li>
+    <li><a href="./coming-soon.html">Gear</a></li><li><a href="./coming-soon.html">Charters</a></li><li><button id="navWater" type="button" aria-expanded="false" aria-controls="sheet">My water</button></li>
+  </ul></nav>
+  <div class="stnav-tools">
+    <button id="searchBtn" class="btn" type="button" aria-expanded="false" aria-haspopup="dialog" aria-label="Search places, waters, rigs and fish" title="Search places, waters, rigs &amp; fish (press /)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search</span></button>
+    <button id="runsBtn" class="btn rc-btn" type="button" aria-expanded="false" aria-controls="runs" aria-label="Run calendar" title="Salmon run calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7 14h6" stroke="#F2B35B" stroke-width="2.4"/></svg><span>Runs</span><b class="rc-dot" hidden></b></button>
+    <button id="layersBtn" class="btn" type="button" aria-expanded="false" aria-controls="layers" aria-label="Map layers" title="Map layers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z" fill="currentColor" opacity=".9"/><path d="m3 12.5 9 5 9-5M3 16.5l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Layers</span><b id="layersCount" class="ly-dot" hidden></b></button>
+  </div>
+</header>
+<button id="wxStrip" class="wxstrip" type="button" aria-expanded="false" aria-controls="wxPanel" aria-label="Loading forecast"><span class="st-skel st-skel-wx" aria-hidden="true"></span></button>
+
+<aside id="layers" class="panel" hidden aria-labelledby="layersTitle">
+  <div class="ly-head">
+    <h2 id="layersTitle">Layers</h2>
+    <div class="ly-head-acts">
+      <button type="button" class="ly-clear" id="layersClear" aria-label="Clear optional layers">Clear all</button>
+      <button type="button" class="ly-close" id="layersClose" aria-label="Close layers">×</button>
+    </div>
+  </div>
+  <div class="ly-body">
+    <section class="ly-grp" data-group="map" aria-label="Map base layers">
+      <h3 id="lyGrpMap" class="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20Z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Map</h3>
+      <div class="ly-seg" role="radiogroup" aria-label="Base map">
+        <label class="ly-seg-opt"><input type="radio" name="base" value="map" checked><span>Map</span></label>
+        <label class="ly-seg-opt"><input type="radio" name="base" value="sat"><span>Satellite</span></label>
+      </div>
+      <div class="ly-list">
+        <label class="ly-row"><span class="ly-tx"><b>Roads overlay</b><small>Highways · above satellite</small></span><input type="checkbox" data-layer="roads" class="ly-sw" checked></label>
+      </div>
+    </section>
+
+    <section class="ly-grp" data-group="depth" aria-labelledby="lyGrpDepth">
+      <h3 id="lyGrpDepth" class="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18M5 12h14M8 17h8"/></svg>Depth</h3>
+      <div class="ly-list">
+        <label class="ly-row"><i class="ly-key ly-depth" aria-hidden="true"></i><span class="ly-tx"><b>Depth contours</b><small>60/120/300 ft · 30 ft close · NOAA</small></span><input type="checkbox" data-layer="depth" class="ly-sw" checked></label>
+        <label class="ly-row"><i class="ly-key ly-bands" aria-hidden="true"></i><span class="ly-tx"><b>Depth bands</b><small>Follows fish · NOAA</small></span><input type="checkbox" data-layer="bands" class="ly-sw"></label>
+        <label class="ly-row"><i class="ly-key ly-chart" aria-hidden="true"></i><span class="ly-tx"><b>Nautical chart</b><small>NOAA ENC</small></span><input type="checkbox" data-layer="chart" class="ly-sw"></label>
+      </div>
+    </section>
+
+    <section class="ly-grp" data-group="water" aria-labelledby="lyGrpWater">
+      <h3 id="lyGrpWater" class="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9c2.5-2 4.5-2 7 0s4.5 2 7 0 2.5-1.5 4-1.5M3 15c2.5-2 4.5-2 7 0s4.5 2 7 0 2.5-1.5 4-1.5"/></svg>Water</h3>
+      <div class="ly-list">
+        <label class="ly-row"><i class="ly-key ly-curr" aria-hidden="true"></i><span class="ly-tx"><b>Currents &amp; slack</b><small>NOAA CO-OPS</small></span><input type="checkbox" data-layer="currents" class="ly-sw" checked></label>
+        <label class="ly-row"><i class="ly-key ly-wind" aria-hidden="true"></i><span class="ly-tx"><b>Live wind</b><small>NOAA NDBC</small></span><input type="checkbox" data-layer="wind" class="ly-sw"></label>
+        <button type="button" class="ly-actbtn" id="lyWxBtn"><span>7-day forecast</span><span class="ly-chev" aria-hidden="true">▸</span></button>
+      </div>
+    </section>
+
+    <section class="ly-grp" data-group="places" aria-labelledby="lyGrpPlaces">
+      <h3 id="lyGrpPlaces" class="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.8-6-10.5a6 6 0 0 1 12 0C18 15.2 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2"/></svg>Places</h3>
+      <div class="ly-list">
+        <label class="ly-row"><i class="ly-key ly-launch" aria-hidden="true"></i><span class="ly-tx"><b>Boat launches</b><small>WDFW · Ecology</small></span><input type="checkbox" data-place="launch" class="ly-sw"></label>
+        <label class="ly-row"><i class="ly-key ly-pier" aria-hidden="true"></i><span class="ly-tx"><b>Fishing piers</b><small>WDFW · Ecology</small></span><input type="checkbox" data-place="pier" class="ly-sw"></label>
+        <label class="ly-row"><i class="ly-key ly-beach" aria-hidden="true"></i><span class="ly-tx"><b>Public beaches</b><small>Ecology Atlas</small></span><input type="checkbox" data-place="beach" class="ly-sw"></label>
+      </div>
+    </section>
+
+    <section class="ly-grp" data-group="rules" aria-labelledby="lyGrpRules">
+      <h3 id="lyGrpRules" class="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7v5c0 4.8 3.4 8.7 8 9.8 4.6-1.1 8-5 8-9.8V7l-8-4Z"/></svg>Rules</h3>
+      <div class="ly-list"></div>
+    </section>
+
+    <nav class="ly-foot" aria-label="Community">
+      <p class="group">Community</p>
+      <a class="panel-link" href="./derbies.html">Derbies</a>
+      <a class="panel-link" href="./guides.html">Local guides &amp; charters</a>
+      <a class="panel-link" href="./sponsors.html">Sponsors</a>
+      <a class="panel-link" href="./privacy.html">Privacy</a>
+      <div data-support-slot="menu" hidden></div>
+    </nav>
+  </div>
+</aside>
+
+<article id="card" class="card" hidden aria-live="polite" role="region" aria-label="Spot details"></article>
+
+<section id="sheet" class="sheet desk-collapsed" aria-label="What's hot">
+  <div class="sheet-head">
+    <button type="button" class="grip" id="sheetGrip" aria-controls="sheet" aria-expanded="false" aria-label="Show more"></button>
+    <button type="button" class="hot-toggle" id="hotToggle" aria-expanded="false" aria-controls="sheet" aria-label="Show What's hot today">
+      <span>What's hot today</span>
+      <span class="hot-chev" aria-hidden="true">▸</span>
+    </button>
+    <div class="verdict" id="verdict" role="group" aria-label="Today's line is loading">
+      <div class="v-when" id="verdictWhen"><span class="st-skel st-skel-v" aria-hidden="true"></span><span class="vh">Loading next slack</span></div><div class="v-station" id="verdictStation" hidden></div><div class="v-dir" id="verdictDir" hidden></div><div class="v-wind" id="verdictWind">Wind loading</div><div class="v-age" id="verdictAge" hidden></div>
+    </div>
+  </div>
+  <h2>Right now</h2>
+  <p class="home-water" id="homeWater">Home water</p>
+  <p class="answer-first" id="tideAnswer" hidden></p>
+  <div class="rows">
+    <div class="row st-stale-row" id="bootAsOfRow" role="status" hidden><span class="k">Status</span><span id="bootAsOf" class="v"></span></div>
+    <div class="row"><span class="k" id="tideLab">Tide · Seattle</span><span id="tideNow" class="v"><span class="st-skel st-skel-v" aria-hidden="true"></span><span class="vh">Loading</span></span></div>
+    <div id="tideChart" class="tidechart"></div>
+    <div class="row"><span class="k">Next slack</span><span id="slackNow" class="v"><span class="st-skel st-skel-v" aria-hidden="true"></span><span class="vh">Loading</span></span></div>
+    <div class="row" id="alertRow" hidden><span class="k">Alerts</span><span id="alertNow" class="v"></span></div>
+  </div>
+  <p class="fine" id="sheetSafe">Planning only — not for navigation. <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Check WDFW rules ↗</a> · <a href="#sheetSources" id="sheetSrcLink">Sources ↗</a></p>
+  <p class="fine sheet-links"><a href="./derbies.html">Derbies</a> · <a href="./guides.html">Local guides &amp; charters</a> · <a href="./sponsors.html">Sponsors</a> · <a href="./privacy.html">Privacy</a></p>
+  <p class="fine sheet-support" data-support-slot="footer" hidden></p>
+  <details class="srcbox" id="sheetSources"><summary>Sources (7)</summary>
+    <ul>
+      <li><a href="https://tidesandcurrents.noaa.gov/" target="_blank" rel="noopener noreferrer">NOAA CO-OPS tide and current predictions</a> <small>(NOAA)</small></li>
+      <li><a href="https://www.weather.gov/sew/" target="_blank" rel="noopener noreferrer">NWS Seattle marine forecast and alerts</a> <small>(NWS)</small></li>
+      <li><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW fishing regulations</a> <small>(WDFW)</small></li>
+      <li><a href="https://wdfw.wa.gov/fishing/reports/creel/puget-sound" target="_blank" rel="noopener noreferrer">WDFW Puget Sound creel reports</a> <small>(WDFW)</small></li>
+      <li><a href="https://data.wa.gov/d/9q4e-xhag" target="_blank" rel="noopener noreferrer">WDFW hatchery escapement counts</a> <small>(WDFW)</small></li>
+      <li><a href="https://www.spokesman.com/stories/2007/apr/19/theres-hope-for-getting-a-halibut/" target="_blank" rel="noopener noreferrer">Halibut slack-tide notes</a> <small>(Article)</small></li>
+      <li><a href="https://www.northwestfishingreports.com/Articles/Details/545" target="_blank" rel="noopener noreferrer">Slack-window notes (Fakkema 2014)</a> <small>(Article)</small></li>
+    </ul>
+    <p class="fine"><a href="./privacy.html">Privacy &amp; visitor counting</a></p>
+  </details>
+</section>
+
+<script src="./vendor/maplibre-gl.js"></script>
+<script src="./fetch.js"></script>
+<script src="./time.js"></script>
+<script src="./depth.js"></script>
+<script src="./soundings.js"></script>
+<script src="./app.js"></script>
+<script src="./loader.js"></script>
 </body>
 </html>
