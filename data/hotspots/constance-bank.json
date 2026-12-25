@@ -750,6 +750,114 @@
   "footprint_area_km2": 8.99,
   "footprint_depth_ft": null,
   "approx_radius_nm": null,
+  "fish_water": {
+    "type": "MultiPolygon",
+    "coordinates": [
+      [
+        [
+          [
+            -123.285183,
+            48.357343
+          ],
+          [
+            -123.299967,
+            48.355507
+          ],
+          [
+            -123.30001,
+            48.344423
+          ],
+          [
+            -123.297957,
+            48.344212
+          ],
+          [
+            -123.284334,
+            48.340648
+          ],
+          [
+            -123.284007,
+            48.340145
+          ],
+          [
+            -123.284867,
+            48.339567
+          ],
+          [
+            -123.295435,
+            48.337453
+          ],
+          [
+            -123.298558,
+            48.336149
+          ],
+          [
+            -123.29996,
+            48.33593
+          ],
+          [
+            -123.299969,
+            48.319088
+          ],
+          [
+            -123.292114,
+            48.323067
+          ],
+          [
+            -123.291035,
+            48.323141
+          ],
+          [
+            -123.296229,
+            48.325431
+          ],
+          [
+            -123.296124,
+            48.326007
+          ],
+          [
+            -123.284272,
+            48.329492
+          ],
+          [
+            -123.28205,
+            48.337703
+          ],
+          [
+            -123.281763,
+            48.344325
+          ],
+          [
+            -123.282774,
+            48.351448
+          ],
+          [
+            -123.284421,
+            48.35641
+          ],
+          [
+            -123.285183,
+            48.357343
+          ]
+        ]
+      ]
+    ]
+  },
+  "fish_water_label_at": [
+    -123.291238,
+    48.349159
+  ],
+  "fish_water_profile": {
+    "band_ft": [
+      100,
+      300
+    ],
+    "flat": true,
+    "slope_ft_per_nm": 80.0,
+    "reach_nm": 2.0
+  },
+  "fish_water_area_km2": 3.82,
+  "fish_water_source": "NOAA OCS BlueTopo (8 m, feet below MLLW): water 100-300 ft with a flat bottom (slope of 200 m means up to 80 ft per nautical mile), within 2 nm of the outline; patches under 0.05 km2 left out.",
   "structure_type": "bank",
   "summary": "A rocky bank about 2 miles long, 6.8 miles east of William Head off Victoria, in Canadian water. Victoria anglers fish its edges for halibut.",
   "summary_src": [

@@ -54,6 +54,14 @@ is dropped with a warning, and the build carries on. `site/hotspots.js` reads th
   "footprint_area_km2": 14.25,
   "footprint_depth_ft": [22, 111],         // BlueTopo depths inside the outline, 5th-95th percentile (null for chart-only)
   "approx_radius_nm": null,                // only when there is no footprint: circle radius, labeled "approximate area"
+  "fish_water": {"type": "MultiPolygon", "coordinates": [...]},
+                                           // the FISH WATER: a thing apart from the outline (Round 3, issue #79). Water in the
+                                           //   hole's prime depth band within 2 nm of the outline, flat bottom on a bank or a
+                                           //   shelf. null where there is none. Written by scripts/build_fish_water.py.
+  "fish_water_label_at": [-122.71, 48.12],  // where the map puts "Fits the profile: ..."
+  "fish_water_profile": {"band_ft": [85, 120], "flat": true, "slope_ft_per_nm": 80, "reach_nm": 2},
+  "fish_water_area_km2": 1.08,
+  "fish_water_source": "...",              // must name BlueTopo: band, flatness, reach
   "structure_type": "bank",                // bank | shelf | headland_eddy | gravel_bar | drop_off | reef | corridor | ridge | rock_pile
   "summary": "One or two plain sentences: what is under the water and why fish are there.",
   "summary_src": [3],
@@ -125,6 +133,20 @@ Sub-hole `src` numbers point into the parent's `sources[]`.
 - An `approx_from_guide_map` coordinate must have `approx_radius_nm` (or `uncertainty_nm`).
 - A `footprint` needs a `footprint_source` that names BlueTopo or ENC. Without one, the footprint is dropped.
   The build adds `bbox` ([west, south, east, north]) for each footprint; the app fits the map to it when the card opens.
+
+## Fish water (`scripts/build_fish_water.py`)
+
+The outline is the named feature; the fish water is another thing with another look, and the two are never
+merged (Round 3, issue #79). For every hole it is the water within 2 nm of the outline (of the pin, for a hole
+with no outline) whose BlueTopo depth is in the hole's published prime depth band. Where the hole's
+`structure_type` is `bank` or `shelf`, only the flat part of that band is kept: bottom slope, from 200 m means,
+of 80 ft per nautical mile or less. A drop-off, a ridge, a reef or a rock pile takes the whole band, because
+flat is not what it is fished for. A hole with no band (closed water) has none, and the source says so.
+Patches under 0.05 km² are left out; outlines are simplified to about 24 m.
+`scripts/check_hotspot_outlines.py` checks all of it. The build moves each hole's fish-water outline to
+`site/data/fish_water.json`, fetched the first time a card asks for it, and leaves `fish_water: {km2, label}` on
+the hole. On the map it is a hatch with the label "Fits the profile: 85–120 ft, flat bottom", on only from the
+card's button, and it goes away with the card.
 
 ## Area footprints (`scripts/build_hotspot_footprints.py`)
 

@@ -448,6 +448,11 @@
   "footprint_area_km2": 12.12,
   "footprint_depth_ft": null,
   "approx_radius_nm": null,
+  "fish_water": null,
+  "fish_water_label_at": null,
+  "fish_water_profile": null,
+  "fish_water_area_km2": null,
+  "fish_water_source": "No fishing band in this hole's sources, so no fish water.",
   "structure_type": "bank",
   "summary": "A big offshore bank at the mouth of the Strait, in Canadian water. DFO lists the Swiftsure Bank area as closed year-round to finfish fishing, including halibut and lingcod (checked Dec 2026).",
   "summary_src": [

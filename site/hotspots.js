@@ -11,6 +11,13 @@
 // card opens, the map fits to it, and it goes away with the card. A sub-hole's
 // card shows that sub-hole's own outline, never a patch of its complex's.
 //
+// Fish water (issue #79, Round 3 rule 2): the water near a hole that fits its
+// fishing profile (its published depth band; flat bottom on a bank or a shelf),
+// a layer of its own and never part of the outline. Hatched, within about 2 nm,
+// on only from the card's button, labelled "Fits the profile: ...", off with
+// the card. Its outlines sit in ./data/fish_water.json and are fetched the first
+// time a card asks (scripts/build_fish_water.py derives them).
+//
 // Card (via window.SalishOpenCard): name, a one-line tide status ("In phase now",
 // "Slack in 25 min", "Off-tide") worked out from the nearest NOAA current
 // station (window.SalishPredictions + window.SalishCurrentState, at
@@ -20,14 +27,16 @@
 //
 // Search: registers a provider with window.SalishSearch (discover.js) so local
 // nicknames ("Shipwreck", "Tin Shed", "Possession East Bar") find the hole.
-// API: window.SalishHotspots.open(spotId) · .list() · .setVisible(on)
+// API: window.SalishHotspots.open(spotId) · .list() · .setVisible(on) · .toggleFishWater(spotId, button)
 (function () {
   "use strict";
   var URL_DATA = "./data/hotspots.json", KEY = "st-hotspots";
   var SRC = "hs-pts", SUB = "hs-sub", SEL = "hs-sel", AREA = "hs-areas";
+  var FISH = "hs-fw", HATCH = "hs-hatch";  // fish water: a source of its own; the hatch is drawn in code, not an art file
   var HIT = ["hs-cl", "hs-hit", "hs-sub-hit"];
   var NM = 1852, HOUR = 3600000, SLACK_SOON = 45 * 60000;
   var data = null, loading = null, byId = {}, openId = null, map = null, layersAdded = false;
+  var fish = { on: null, button: null, data: null, loading: null };
   var MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
   var MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var SPECIES = { chinook: "Chinook", coho: "Coho", pink: "Pink", chum: "Chum", sockeye: "Sockeye", halibut: "Halibut", lingcod: "Lingcod", rockfish: "Rockfish", flatfish: "Flatfish", squid: "Squid" };
@@ -239,7 +248,8 @@
       '<div class="hs-live">' + statusHTML(h) + "</div>" +
       (sum ? '<p class="hs-sum">' + esc(sum) + "</p>" : "") +
       (alert ? '<div class="hs-alert"><b>Area line</b>' + esc(alert.text) + "</div>" : "") +
-      '<div class="hs-btns"><button type="button" class="hs-more" aria-expanded="false">Hole details ▾</button><button type="button" class="hs-gpx">Send to my boat</button><span class="hs-ok" hidden></span></div>' +
+      '<div class="hs-btns"><button type="button" class="hs-more" aria-expanded="false">Hole details ▾</button><button type="button" class="hs-gpx">Send to my boat</button>' +
+      (hasFish(h) ? '<button type="button" class="hs-fw" aria-pressed="false">Show fish water</button>' : "") + '<span class="hs-ok" hidden></span></div>' +
       '<div class="hs-dos" hidden></div>' +
       // Empty .sp: species.js skips its generic tabs (the dossier has this hole's species); weather.js slots in above it.
       '<div class="sp" hidden></div>' +
@@ -341,6 +351,7 @@
     var fs = h.footprint ? h.footprint_source : null;
     if (fs) out += "<p>Outline" + (h.footprint_area_km2 ? " (" + esc(h.footprint_area_km2) + " km²)" : "") + ": " + esc(outlineMethod(h)) + ". " + esc(fs) + "</p>";
     else if (h.approx_radius_nm) out += "<p>The dashed ring on the map marks an approximate area; there is no surveyed outline.</p>";
+    if (h.fish_water && h.fish_water_source) out += "<p>Fish water" + (h.fish_water.km2 ? " (" + esc(h.fish_water.km2) + " km², hatched, a layer of its own)" : "") + ": " + esc(h.fish_water_source) + "</p>";
     var corr = h.__parent ? null : p.corrections;
     if (corr && corr.length) out += "<h4>What we corrected</h4><ul>" + corr.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>";
     out += "<h4>Sources (" + srcs.length + ")</h4><ol class=\"hs-src\" style=\"padding-left:18px\">" + srcs.map(function (x) {
@@ -384,6 +395,8 @@
       clearTimeout(ok._t);
       ok._t = setTimeout(function () { ok.classList.add("gone"); setTimeout(function () { ok.hidden = true; }, 400); }, 2400);
     });
+    var fw = el.querySelector(".hs-fw");
+    if (fw) fw.addEventListener("click", function () { fishToggle(h, fw); });
     el.querySelector(".hs-dos").addEventListener("click", function (e) {
       var t = e.target.closest("button");
       if (!t) return;
@@ -505,6 +518,7 @@
       fish: fishSpec,
       recon: {
         outline: outlineText(h),
+        fish: hasFish(h) ? { text: h.fish_water.km2 + " km² · " + (h.fish_water_source || "") } : null,
         plate: b ? { mode: "band", band: b, structure: val(h, "structure_type"), label: struct || "Depth profile" } : null,
         facts: reconFacts.slice(0, 3),
         playbookHtml: plays ? '<div class="rb-play">' + plays + "</div>" : "",
@@ -568,11 +582,12 @@
     return [x.lon - r / 60 / k, x.lat - r / 60, x.lon + r / 60 / k, x.lat + r / 60];
   }
   // Fly to the whole area, clear of the side panel and the card (respects resizable width & phone snaps).
-  function fit(h) {
+  function fit(h, extra) {  // extra: a [W, S, E, N] box to keep in view as well
     var m = map;
     if (!m || !m.fitBounds) return;
     var b = holeBox(h);
     if (!h.__parent && !h.bbox) (h.sub_holes || []).forEach(function (x) { var c = holeBox(x); b = [Math.min(b[0], c[0]), Math.min(b[1], c[1]), Math.max(b[2], c[2]), Math.max(b[3], c[3])]; });
+    if (extra) b = [Math.min(b[0], extra[0]), Math.min(b[1], extra[1]), Math.max(b[2], extra[2]), Math.max(b[3], extra[3])];
     var pad;
     if (window.SalishCardPadding) {
       pad = window.SalishCardPadding();
@@ -591,6 +606,7 @@
     try { m.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: pad, maxZoom: 14, duration: 700 }); } catch (e) { /* bad bounds */ }
   }
   function fpKind(x) { return x.footprint_method === "approximate" ? "afp" : "fp"; }
+  function hasFish(h) { return !!(h.fish_water && h.fish_water.km2); }
   // How the outline was made, in a few words, from footprint_origin (data/hotspots/SCHEMA.md).
   function outlineMethod(h) {
     var o = h.footprint_origin || {}, ft = o.band_ft ? o.band_ft[0] + "–" + o.band_ft[1] + " ft" : "";
@@ -616,6 +632,7 @@
   function select(h) {
     var m = map;
     if (!m) return;
+    if (fish.on && (!h || fish.on !== h.spot_id)) fishOff();  // fish water goes with the card that asked for it
     ensureSel(m);
     var s = m.getSource(SEL);
     if (s) s.setData(h ? selFeatures(h) : { type: "FeatureCollection", features: [] });
@@ -632,6 +649,76 @@
       if (map.getLayer(id)) map.setPaintProperty(id, "line-color", line);
     });
     if (map.getLayer("hs-sel-fill")) map.setPaintProperty("hs-sel-fill", "fill-color", light ? "#1D7F70" : "#5FB3A3");
+    if (map.getLayer("hs-fw-line")) {
+      map.updateImage(HATCH, hatchImage(line));
+      map.setPaintProperty("hs-fw-line", "line-color", line);
+      map.setPaintProperty("hs-fw-label", "text-color", light ? "#0F141A" : "#E8EDF2");
+      map.setPaintProperty("hs-fw-label", "text-halo-color", light ? "#fff" : "#0F141A");
+    }
+  }
+  // Fish water: hatched, on only from the card's button, off with that card (or when the next card opens).
+  function hatchImage(line) {
+    var c = document.createElement("canvas"), n = 12;  // one diagonal per 12 px tile: the lines sit about 8 px apart
+    c.width = c.height = n * 2;
+    var x = c.getContext("2d");
+    x.scale(2, 2);
+    x.strokeStyle = line;
+    x.lineWidth = 1.2;
+    x.beginPath();
+    x.moveTo(0, n);
+    x.lineTo(n, 0);
+    x.stroke();
+    return x.getImageData(0, 0, c.width, c.height);
+  }
+  function ensureFish(m) {
+    if (m.getLayer("hs-fw-line")) return;
+    var line = isLight() ? "#147566" : "#2E9C8A", ink = isLight() ? "#0F141A" : "#E8EDF2", paper = isLight() ? "#fff" : "#0F141A";
+    m.addImage(HATCH, hatchImage(line), { pixelRatio: 2 });
+    m.addSource(FISH, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+    var under = ["hs-sel-fill", "hs-cl", "hs-sub-pt", "hs-pt"].filter(function (id) { return m.getLayer(id); })[0];  // under the outline and the pins
+    m.addLayer({ id: "hs-fw-fill", type: "fill", source: FISH, filter: ["==", ["get", "kind"], "water"], paint: { "fill-pattern": HATCH, "fill-opacity": 0.9 } }, under);
+    m.addLayer({ id: "hs-fw-line", type: "line", source: FISH, filter: ["==", ["get", "kind"], "water"], paint: { "line-color": line, "line-width": 1, "line-opacity": 0.8 } }, under);
+    m.addLayer({ id: "hs-fw-label", type: "symbol", source: FISH, filter: ["==", ["get", "kind"], "label"],
+      layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Bold"], "text-size": 12, "text-padding": 8 },
+      paint: { "text-color": ink, "text-halo-color": paper, "text-halo-width": 1.2 } }, under);
+  }
+  function boxOf(gj) {  // [W, S, E, N] of a geometry's outer rings, or null
+    var b = null, polys = gj.type === "Polygon" ? [gj.coordinates] : gj.coordinates;
+    polys.forEach(function (p) { p[0].forEach(function (c) { b = b ? [Math.min(b[0], c[0]), Math.min(b[1], c[1]), Math.max(b[2], c[0]), Math.max(b[3], c[1])] : [c[0], c[1], c[0], c[1]]; }); });
+    return b;
+  }
+  function fishOff() {
+    var b = fish.button;
+    fish.on = null;
+    fish.button = null;
+    if (b) { b.textContent = "Show fish water"; b.setAttribute("aria-pressed", "false"); }
+    if (map && map.getLayer("hs-fw-line")) map.getSource(FISH).setData({ type: "FeatureCollection", features: [] });
+  }
+  function fishToggle(h, btn) {
+    var m = map, url = "./data/fish_water.json";
+    if (!m) return;
+    if (fish.on === h.spot_id) return fishOff();
+    fishOff();
+    ensureFish(m);
+    fish.on = h.spot_id;
+    fish.button = btn;
+    btn.textContent = "Hide fish water";
+    btn.setAttribute("aria-pressed", "true");
+    fish.loading = fish.loading || (window.fetchOnce ? window.fetchOnce(url) : fetch(url, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }))
+      .then(function (d) { fish.data = (d && d.spots) || {}; return fish.data; }, function (e) { fish.loading = null; throw e; });
+    fish.loading.then(function (spots) {
+      if (fish.on !== h.spot_id) return;  // the card changed while it loaded
+      var s = spots[h.spot_id], feats = [];
+      if (s && s.geometry) feats.push({ type: "Feature", properties: { kind: "water" }, geometry: s.geometry });
+      if (s && s.geometry && s.label_at && s.label) feats.push({ type: "Feature", properties: { kind: "label", label: s.label }, geometry: { type: "Point", coordinates: s.label_at } });
+      if (!feats.length) { fish.on = null; btn.textContent = "No fish water here"; btn.setAttribute("aria-pressed", "false"); return; }
+      m.getSource(FISH).setData({ type: "FeatureCollection", features: feats });
+      var fb = boxOf(s.geometry), vb = m.getBounds && m.getBounds();  // water beyond the view: bring it in, with the spot
+      if (fb && vb && m.fitBounds && !(vb.contains([fb[0], fb[1]]) && vb.contains([fb[2], fb[3]]))) fit(h, fb);
+    }).catch(function () {
+      if (fish.on !== h.spot_id) return;
+      fish.on = null; btn.textContent = "Fish water needs a connection"; btn.setAttribute("aria-pressed", "false");
+    });
   }
   function ensureSel(m) {
     if (m.getSource(SEL)) return;
@@ -839,5 +926,6 @@
   if (window.SalishReady) start();
   else window.addEventListener("salish:ready", start);
 
-  window.SalishHotspots = { open: open, list: function () { return data ? data.spots : []; }, setVisible: setVisible, load: load };
+  window.SalishHotspots = { open: open, list: function () { return data ? data.spots : []; }, setVisible: setVisible, load: load,
+    toggleFishWater: function (id, btn) { var h = byId[id]; if (h) fishToggle(h, btn); } };
 })();

@@ -680,6 +680,19 @@
     137
   ],
   "approx_radius_nm": null,
+  "fish_water": null,
+  "fish_water_label_at": null,
+  "fish_water_profile": {
+    "band_ft": [
+      90,
+      120
+    ],
+    "flat": true,
+    "slope_ft_per_nm": 80.0,
+    "reach_nm": 2.0
+  },
+  "fish_water_area_km2": 0,
+  "fish_water_source": "NOAA OCS BlueTopo (8 m, feet below MLLW): water 90-120 ft with a flat bottom (slope of 200 m means up to 80 ft per nautical mile), within 2 nm of the outline. No such water found there.",
   "structure_type": "shelf",
   "summary": "A curving shelf from President Point south around Point Jefferson into Port Madison, 60-150 ft deep, with a 'thumb' reaching east toward the shipping channel before the drop to 300-800 ft.",
   "summary_src": [
