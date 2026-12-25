@@ -64,7 +64,7 @@ is dropped with a warning, and the build carries on. `site/hotspots.js` reads th
   "nearest_current_station": {"id": "PUG1605", "name": "...", "distance_nm": 0.9},  // build fills/overwrites: true nearest in data/current_stations.csv
   "combo_hop_spot_ids": ["shipwreck-humpy-hollow"],  // other spot_ids (or sub-hole ids); build drops unknown ids
   "species_calendar": [                    // months 1-12; "run" = an id from data/runs.json when one fits
-    {"species": "chinook", "months": [1,2,3,4,7,8,10,11,12], "run": "chinook-winter-blackmouth", "note": "...", "src": [3]}
+    {"species": "chinook", "months": [1,2,3,4,10,11,12], "run": "chinook-winter-blackmouth", "note": "...", "src": [3]}
   ],
   "rigs": ["flasher-hoochie-leader", "cut-plug-herring"],  // ids from data/rigs (build drops unknown ids)
   "rig_notes": {"text": "Optional cited gear specifics", "src": [5]},
