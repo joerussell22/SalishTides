@@ -364,8 +364,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   flex: 1 1 180px;
 }
 
+/* The shared filter controls hold the project's 44 px target floor (DESIGN.md §25: "Touch targets at least 44 px"; "Every
+   interactive control … meets the 44×44 px touch-target floor"). They were 40 and 36 px here, and one page that uses them,
+   Derbies, raised them in its own <style>; Guides, which uses the same two classes, kept the short ones. Set here, once. */
 .filters input, .filters select {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
   border-radius: var(--r1);
   border: 1px solid var(--st-border-interactive);
@@ -385,7 +388,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .seg button {
-  min-height: 36px;
+  min-height: 44px;
+  min-width: 44px; /* the floor is 44 x 44: "All" is 41.5 px wide on its own */
   padding: 0 12px;
   border: 0;
   border-radius: 999px;
