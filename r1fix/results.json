@@ -1,0 +1,94 @@
+{
+ "before-dark": {
+  "bands": 4,
+  "curslack": 0,
+  "legend": "\u00b11 h turn window (bright = next) \u00b7 \u2191\u2193 swing (small \u00b7 big).",
+  "aria": "Seattle tide height in feet above MLLW for the next 24 hours, with tide-turn windows an hour either side of each high and low",
+  "answer": "Tide turn now 3:30 PM\u20135:30 PM \u00b7 big swing \u00b7 SSE 4\u20139 kt",
+  "lgb": "rgb(245, 158, 11)",
+  "amberTok": "",
+  "soundings": {
+   "legendVisible": true,
+   "legendText": "NOAA ENC soundings unavailable right now \u00b7 ft below MLLW \u00b7 NOAA ENC \u00b7 planning only, not navigation",
+   "row": "ftSoundingsft MLLW \u00b7 NOAA ENC"
+  },
+  "consoleErrors": 5,
+  "csp": 0,
+  "errs": [
+   "HTTP 404 http://127.0.0.1:8871/data/lake_profiles.json",
+   "Failed to load resource: the server responded with a status of 404 (File not found)",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ "before-light": {
+  "bands": 4,
+  "curslack": 0,
+  "legend": "\u00b11 h turn window (bright = next) \u00b7 \u2191\u2193 swing (small \u00b7 big).",
+  "aria": "Seattle tide height in feet above MLLW for the next 24 hours, with tide-turn windows an hour either side of each high and low",
+  "answer": "Tide turn now 3:30 PM\u20135:30 PM \u00b7 big swing \u00b7 SSE 4\u20139 kt",
+  "lgb": "rgb(180, 83, 9)",
+  "amberTok": "",
+  "soundings": {
+   "legendVisible": true,
+   "legendText": "NOAA ENC soundings unavailable right now \u00b7 ft below MLLW \u00b7 NOAA ENC \u00b7 planning only, not navigation",
+   "row": "ftSoundingsft MLLW \u00b7 NOAA ENC"
+  },
+  "consoleErrors": 5,
+  "csp": 0,
+  "errs": [
+   "HTTP 404 http://127.0.0.1:8871/data/lake_profiles.json",
+   "Failed to load resource: the server responded with a status of 404 (File not found)",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ "after-dark": {
+  "bands": 0,
+  "curslack": 4,
+  "legend": "Current slack (Jefferson Head) \u00b7 Dots = NOAA high / low \u00b7 \u2191\u2193 swing (small \u00b7 big).",
+  "aria": "Seattle tide height in feet above MLLW for the next 24 hours, with each NOAA high and low marked and current slack at Jefferson Head",
+  "answer": "Next tide turn 11:46 PM \u00b7 lower low -3.5 ft MLLW \u00b7 big swing \u00b7 SSE 4\u20139 kt",
+  "lgb": "rgb(245, 158, 11)",
+  "amberTok": "#F59E0B",
+  "soundings": {
+   "legendVisible": false,
+   "legendText": "",
+   "row": "ftSoundingsUnavailable \u00b7 NOAA ENC unreachable"
+  },
+  "consoleErrors": 5,
+  "csp": 0,
+  "errs": [
+   "HTTP 404 http://127.0.0.1:8872/data/lake_profiles.json",
+   "Failed to load resource: the server responded with a status of 404 (File not found)",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ },
+ "after-light": {
+  "bands": 0,
+  "curslack": 4,
+  "legend": "Current slack (Jefferson Head) \u00b7 Dots = NOAA high / low \u00b7 \u2191\u2193 swing (small \u00b7 big).",
+  "aria": "Seattle tide height in feet above MLLW for the next 24 hours, with each NOAA high and low marked and current slack at Jefferson Head",
+  "answer": "Next tide turn 11:46 PM \u00b7 lower low -3.5 ft MLLW \u00b7 big swing \u00b7 SSE 4\u20139 kt",
+  "lgb": "rgb(146, 64, 14)",
+  "amberTok": "#92400E",
+  "soundings": {
+   "legendVisible": false,
+   "legendText": "",
+   "row": "ftSoundingsUnavailable \u00b7 NOAA ENC unreachable"
+  },
+  "consoleErrors": 5,
+  "csp": 0,
+  "errs": [
+   "HTTP 404 http://127.0.0.1:8872/data/lake_profiles.json",
+   "Failed to load resource: the server responded with a status of 404 (File not found)",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: net::ERR_FAILED"
+  ]
+ }
+}
