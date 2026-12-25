@@ -20,6 +20,8 @@
   var COLOR = {}; SPECIES.forEach(function (s) { COLOR[s.id] = s.color; });
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var WDFW_EMERG = "https://wdfw.wa.gov/fishing/regulations/emergency-rules";
+  var WDFW_PINK_URL = "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77";
   var OP = { 1: 0.38, 2: 0.68, 3: 1 };
   var data = null, filter = [], panel = null, lastFocus = null; // filter: species ids shown ([] = all)
   var picks = [], showNow = true; // the app-wide picks and in-now toggle (species.js)
@@ -59,6 +61,56 @@
     }).sort(function (a, b) { return b.strength - a.strength; });
   }
 
+  function maLabel(run) {
+    var seen = {}, list = [];
+    (run.units || []).forEach(function (u) {
+      var m = String(u).match(/^ma:([\d-]+)/i);
+      if (m && !seen[m[1]]) { seen[m[1]] = 1; list.push(m[1]); }
+    });
+    if (!list.length) return "";
+    list.sort(function (a, b) {
+      var ap = a.split("-"), bp = b.split("-");
+      return (+ap[0] - +bp[0]) || ((+ap[1] || 0) - (+bp[1] || 0));
+    });
+    return "MA " + list.join(", ");
+  }
+  function pinkSourceUrl() {
+    if (data && Array.isArray(data.runs)) {
+      for (var i = 0; i < data.runs.length; i++) {
+        var r = data.runs[i];
+        if (r.species !== "pink" || !Array.isArray(r.sources)) continue;
+        for (var j = 0; j < r.sources.length; j++) {
+          var s = r.sources[j];
+          if (s && s.kind === "agency" && /wdfw\./i.test(s.url || "")) return s.url;
+        }
+      }
+    }
+    return WDFW_PINK_URL;
+  }
+
+  // Runs not active in the given month/year, ordered by soonest sourced month.
+  function upcomingRuns(arg, limit) {
+    if (!data) return [];
+    var m0, y0;
+    if (arg == null) { var n = pacificNow(); m0 = n.m; y0 = n.y; }
+    else if (arg instanceof Date) { var pa = arg.toLocaleString("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "numeric" }).split("/"); m0 = +pa[0]; y0 = +pa[1]; }
+    else { m0 = +arg; y0 = pacificNow().y; }
+    var out = [];
+    data.runs.forEach(function (r) {
+      if (strengthIn(r, m0) > 0 && !yearOff(r, y0)) return;
+      for (var step = 1; step <= 24; step++) {
+        var idx = (m0 - 1) + step, m = (idx % 12) + 1, y = y0 + Math.floor(idx / 12);
+        var s = strengthIn(r, m);
+        if (s > 0 && !yearOff(r, y)) {
+          out.push({ id: r.id, species: r.species, name: r.name, month: m, year: y, step: step, strength: s, odd_years_only: runParity(r) === "odd", year_parity: runParity(r), units: r.units || [], color: COLOR[r.species] });
+          break;
+        }
+      }
+    });
+    out.sort(function (a, b) { return a.step - b.step || b.strength - a.strength; });
+    return limit ? out.slice(0, limit) : out;
+  }
+
   // ---- calendar markup ----
   function segments(run) {
     // Group consecutive months into bars; each bar carries per-month strengths.
@@ -93,13 +145,17 @@
       return '<div class="rc-lane" style="--c:' + sp.color + '">' +
         '<div class="rc-sp"><i></i><b>' + esc(sp.name) + "</b><span>" + esc(sp.also) + "</span></div>" +
         runs.map(function (r) {
-          var off = yearOff(r, now.y), isOdd = runParity(r) === "odd";
+          var off = yearOff(r, now.y), isOdd = runParity(r) === "odd", ma = maLabel(r), rUrl = rulesUrlForRun(r);
           return '<div class="rc-row' + (off ? " off" : "") + '">' +
             '<button class="rc-name" data-run="' + esc(r.id) + '"><span>' + esc(r.name) + "</span>" + (isOdd ? '<em class="rc-odd">odd yrs</em>' : "") + "</button>" +
             '<div class="rc-track">' + segments(r).map(function (seg) {
               return '<button class="rc-bar' + (isOdd ? " odd" : "") + (seg.wl ? " wl" : "") + (seg.wr ? " wr" : "") + '" data-run="' + esc(r.id) + '" style="' + barStyle(seg, sp.color) + ";--i:" + (k++) + '" aria-label="' +
-                esc(r.name + ", " + MON[seg.start - 1] + (seg.end > seg.start ? " to " + MON[seg.end - 1] : "")) + '"></button>';
-            }).join("") + "</div></div>";
+                esc(r.name + ", " + MON[seg.start - 1] + (seg.end > seg.start ? " to " + MON[seg.end - 1] : "") + (isOdd ? ", odd years only" : "")) + '"></button>';
+            }).join("") + "</div>" +
+            '<div class="rc-rowmeta">' + (ma ? '<span class="rc-ma">' + esc(ma) + "</span>" : "") +
+              '<a class="rc-rlink" href="' + esc(rUrl) + '" target="_blank" rel="noopener">WDFW rules ↗</a>' +
+              '<a class="rc-rlink" href="' + WDFW_EMERG + '" target="_blank" rel="noopener">Emergency rules ↗</a>' +
+            "</div></div>";
         }).join("") + "</div>";
     }).join("");
   }
@@ -115,7 +171,21 @@
       return '<div class="rc-empty"><span class="rc-none">' + msg + "</span>" + (acts ? '<div class="rc-empty-acts">' + acts + "</div>" : "") + "</div>";
     }
     return list.map(function (r) {
-      return '<button class="rc-chip" data-run="' + esc(r.id) + '" style="--c:' + r.color + '"><i></i>' + esc(r.name) + (r.strength === 3 ? '<b>peak</b>' : "") + "</button>";
+      var ma = maLabel(r);
+      return '<button class="rc-chip" data-run="' + esc(r.id) + '" style="--c:' + r.color + '"><i></i><span>' + esc(r.name) + "</span>" +
+        (r.strength === 3 ? "<b>peak</b>" : "") +
+        (ma ? '<span class="rc-ma">' + esc(ma) + "</span>" : "") + "</button>";
+    }).join("");
+  }
+
+  function nextChips() {
+    var n = pacificNow(), list = upcomingRuns(new Date(Date.UTC(n.y, n.m - 1, n.d, 20))).filter(function (r) { return shown(r.species); }).slice(0, 4);
+    if (!list.length) return "";
+    return list.map(function (r) {
+      var ma = maLabel(r), when = MON[r.month - 1] + (r.year !== n.y ? " " + r.year : "");
+      return '<button class="rc-chip rc-chip-next" data-run="' + esc(r.id) + '" style="--c:' + r.color + '"><i></i><span>' + esc(r.name) + "</span>" +
+        '<span class="rc-when">' + esc(when) + "</span>" +
+        (ma ? '<span class="rc-ma">' + esc(ma) + "</span>" : "") + "</button>";
     }).join("");
   }
 
@@ -141,7 +211,7 @@
     var viewing = !!(window.SalishTime && !window.SalishTime.live());
     var nowBox = panel.querySelector(".rc-now");
     nowBox.classList.toggle("viewing", viewing);
-    panel.querySelector(".rc-nowlab").textContent = (viewing ? "Viewing · " : "In now · ") + MONTH_NAMES[n.m - 1] + (viewing ? " " + n.y : "");
+    panel.querySelector(".rc-nowlab").textContent = (viewing ? "Viewing · " : "Running now · ") + MONTH_NAMES[n.m - 1] + (viewing ? " " + n.y : "");
     var nowActs = panel.querySelector(".rc-nowacts");
     if (nowActs) {
       nowActs.innerHTML = viewing
@@ -150,11 +220,17 @@
       nowActs.hidden = false;
     }
     panel.querySelector(".rc-chips").innerHTML = nowChips();
+    var nextWrap = panel.querySelector(".rc-next"), nextHtml = nextChips();
+    if (nextWrap) {
+      nextWrap.hidden = !nextHtml;
+      nextWrap.querySelector(".rc-nextchips").innerHTML = nextHtml;
+    }
     var oddNote = panel.querySelector(".rc-oddnote");
     oddNote.hidden = !shown("pink");
+    var pinkUrl = pinkSourceUrl();
     oddNote.innerHTML = n.y % 2
-      ? "<b>" + n.y + " is an odd year</b> — the big pink run is on."
-      : "<b>Pinks skip even years.</b> Next big pink run: summer " + nextOdd + ".";
+      ? "<b>Pink salmon: odd-year run.</b> " + n.y + ' is an odd year — pink salmon return this summer. <a href="' + esc(pinkUrl) + '" target="_blank" rel="noopener">WDFW source ↗</a>'
+      : "<b>Pink salmon: odd-year run.</b> None expected in " + n.y + "; return in " + nextOdd + '. <a href="' + esc(pinkUrl) + '" target="_blank" rel="noopener">WDFW source ↗</a>';
     var oddLeg = panel.querySelector(".rc-leg-odd");
     if (oddLeg) oddLeg.hidden = !shown("pink");
     panel.querySelector(".rc-months").innerHTML = '<span class="rc-mgut" aria-hidden="true"></span>' + MON.map(function (m, i) {
@@ -173,10 +249,16 @@
     tl.querySelector("span").textContent = viewing ? "Viewing" : "Today";
     tl.classList.toggle("end", tp > 88);
     tl.classList.toggle("start", tp < 8);
-    panel.querySelectorAll(".rc-seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.f === "all" ? !filter.length : filter.indexOf(b.dataset.f) >= 0)); });
     var note = panel.querySelector(".rc-picknote"), sp = salmonPicks();
-    note.hidden = !(picks.length && !sp.length && !filter.length);
-    if (!note.hidden) note.textContent = "Your picks aren't salmon, so every run is shown.";
+    if (filter.length) {
+      note.hidden = false;
+      note.innerHTML = '<span>Filtered to your drawer picks.</span> <button type="button" class="rc-act ghost" data-f="all">Show all</button>';
+    } else if (picks.length && !sp.length) {
+      note.hidden = false;
+      note.textContent = "Your picks aren't salmon, so every run is shown.";
+    } else {
+      note.hidden = true;
+    }
   }
 
   // ---- run detail sheet ----
@@ -229,7 +311,7 @@
       '<p class="rs-k">' + (steps.length > 1 ? "The route" : "How it moves") + "</p>" +
       (steps.length > 1 ? '<ol class="rs-path">' + steps.map(function (s, i) { return '<li style="--i:' + i + '">' + esc(s) + "</li>"; }).join("") + "</ol>" : '<p class="rs-move">' + esc(r.path) + "</p>") +
       '<p class="rs-k">Where</p><div class="rs-where">' + renderWhereTags(r) + "</div>" +
-      '<p class="rs-warn">' + esc(data.note) + ' <a href="' + esc(rUrl) + '" target="_blank" rel="noopener">WDFW rules ↗</a></p>' +
+      '<p class="rs-warn">' + esc(data.note) + ' <a href="' + esc(rUrl) + '" target="_blank" rel="noopener">WDFW rules ↗</a> · <a href="' + WDFW_EMERG + '" target="_blank" rel="noopener">Emergency rules ↗</a></p>' +
       '<details class="rs-srcbox" data-sources><summary>Sources (' + r.sources.length + ')</summary><ul class="rs-src">' + r.sources.map(function (s) {
         var tag = window.SalishRecon && window.SalishRecon.sourceTag ? window.SalishRecon.sourceTag(s) : (s.kind === "forum" ? "Forum" : s.kind);
         return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + " ↗</a><span>" + esc(tag) + "</span></li>";
@@ -318,16 +400,14 @@
         '<div><p class="rc-eyebrow">Puget Sound · Strait</p><h2 id="rcTitle">Salmon run calendar</h2>' +
         '<p class="rc-lede">Tap a month to preview the map, or tap any run for route and rules.</p></div>' +
         '<button class="rc-x rc-close" aria-label="Close run calendar">×</button></div>' +
-      '<div class="rc-now"><div class="rc-nowtop"><p class="rc-nowlab"></p><div class="rc-nowacts" hidden></div></div><div class="rc-chips"></div></div>' +
-      '<div class="rc-seg" role="group" aria-label="Show species">' +
-        '<button data-f="all">All</button>' + SPECIES.map(function (s) { return '<button data-f="' + s.id + '" style="--c:' + s.color + '"><i></i>' + s.name + "</button>"; }).join("") +
-      "</div>" +
+      '<div class="rc-now"><div class="rc-nowtop"><p class="rc-nowlab"></p><div class="rc-nowacts" hidden></div></div><div class="rc-chips"></div>' +
+        '<div class="rc-next" hidden><p class="rc-nextlab">Next</p><div class="rc-chips rc-nextchips"></div></div></div>' +
       '<p class="rc-picknote" hidden></p>' +
+      '<p class="rc-oddnote"></p>' +
       '<div class="rc-legend" aria-label="Bar strength key"><span><i class="l1"></i>A few</span><span><i class="l2"></i>Running</span><span><i class="l3"></i>Peak</span><span class="rc-leg-odd"><i class="lo"></i>Odd yrs</span></div>' +
       '<div class="rc-cal"><div class="rc-months" role="group" aria-label="Jump to a month"></div><div class="rc-grid"><div class="rc-gutter"></div><div class="rc-ticks" aria-hidden="true"></div></div>' +
         '<div class="rc-body"><div class="rc-lanes"></div><div class="rc-todaywrap"><div class="rc-today"><span>Today</span></div></div></div></div>' +
-      '<p class="rc-oddnote"></p>' +
-      '<p class="rc-warn"><b>Presence doesn\'t mean fishing is open.</b> <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener">WDFW rules ↗</a></p>' +
+      '<p class="rc-warn"><b>Presence doesn\'t mean fishing is open.</b> <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener">WDFW rules ↗</a> · <a href="' + WDFW_EMERG + '" target="_blank" rel="noopener">Emergency rules ↗</a></p>' +
       '<p class="rc-fine">Planning only — not for navigation. Tap any run for route, timing and Sources (N).</p></div>' +
       '<div class="rc-sheet" role="region" aria-labelledby="rsTitle" hidden></div>';
     document.body.appendChild(panel);
@@ -450,6 +530,7 @@
   window.SalishRuns = {
     ready: ready,
     activeNow: activeNow,
+    upcomingRuns: upcomingRuns,
     runs: function () { return data ? data.runs.slice() : []; },
     colors: COLOR,
     open: open,

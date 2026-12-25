@@ -190,3 +190,31 @@ test("year_parity across Dec 2026 -> Nov 2027 range (odd-year pinks hidden in 20
   assert.equal(aug2026.includes("pink-saltwater"), false, "pink-saltwater hidden in even year 2026");
   assert.equal(aug2026.includes("pink-rivers"), false, "pink-rivers hidden in even year 2026");
 });
+
+test("R2-C: upcomingRuns, biological wording only, odd-year pink WDFW citation, WDFW row links, no duplicated drawer chips", async () => {
+  const { api, waitReady } = loadRunsModule();
+  await waitReady();
+
+  // Dec 2026 -> soonest upcoming runs are June 2027 (including odd-year pinks)
+  const decNext = api.upcomingRuns(new Date(Date.UTC(2026, 11, 15, 20, 0, 0)));
+  assert.ok(decNext.length > 0, "upcomingRuns returns upcoming runs");
+  assert.equal(decNext[0].month, 6);
+  assert.equal(decNext[0].year, 2027);
+  assert.equal(decNext.some((r) => r.id === "chinook-winter-blackmouth"), false, "active run excluded from upcomingRuns");
+
+  // May 2026 (even year) -> pinks skip 2026 and next return in 2027
+  const mayNext = api.upcomingRuns(new Date(Date.UTC(2026, 4, 15, 20, 0, 0)));
+  const pinkSalt = mayNext.find((r) => r.id === "pink-saltwater");
+  assert.ok(pinkSalt, "pink-saltwater listed in upcomingRuns");
+  assert.equal(pinkSalt.year, 2027, "pink-saltwater skips even year 2026");
+  assert.equal(pinkSalt.month, 6);
+
+  // Source contract checks (biological run timing only; never imply legal status)
+  assert.ok(runsJsSrc.includes("Running now · "), "leads with Running now");
+  assert.ok(runsJsSrc.includes('<p class="rc-nextlab">Next</p>'), "leads with Next");
+  assert.equal(/\b(open today|opening|open now)\b/i.test(runsJsSrc), false, "no wording implying legal opening status");
+  assert.equal(runsJsSrc.includes('class="rc-seg"'), false, "duplicated drawer species chips removed");
+  assert.ok(runsJsSrc.includes("Pink salmon: odd-year run.") && runsJsSrc.includes("WDFW source ↗"), "pink salmon flagged as odd-year run with WDFW source");
+  assert.ok(runsJsSrc.includes("https://wdfw.wa.gov/fishing/regulations/emergency-rules"), "emergency rules URL linked");
+  assert.ok(runsJsSrc.includes("rc-rowmeta") && runsJsSrc.includes("Emergency rules ↗"), "every season row links WDFW rules and emergency rules");
+});
