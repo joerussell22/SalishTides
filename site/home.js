@@ -80,10 +80,19 @@
   var pulse = null, generated = 0;
   function fresh() { return generated > 0 && Date.now() - generated <= STALE; }
   function node(cls, text) { var n = document.createElement("span"); if (cls) n.className = "pulse-" + cls; if (text != null) n.textContent = text; return n; }
-  function run(fact) { var r = node("run"); fact.appendChild(r); return r; }
+  function run(fact, extra) { var r = node("run" + (extra ? " " + extra : "")); fact.appendChild(r); return r; }
   function put(parent, cls, text) { var n = node(cls, text); parent.appendChild(n); return n; }
   function text(parent, s) { parent.appendChild(document.createTextNode(s)); }
   function head(r, f) { put(r, "arrow", f.arrow); text(r, " "); put(r, "word", f.word); }
+  // The station that measured the current, as the tide's is named (issue #136: never a silent mismatch).
+  // Under 1001 px there is no room for it in the bar, so there it stays in the tooltip.
+  function station() {
+    if (!pulse.current.spot) return;
+    text(flowEl, " ");
+    var r = run(flowEl, "pulse-station");
+    put(r, "sep", "· ");
+    text(r, pulse.current.spot);
+  }
   function paint() {
     var now = Date.now(), ok = fresh(), t = tide(ok ? pulse : null, now), c = current(ok ? pulse : null, now), w = wind(ok ? pulse : null, now);
     var live = ok && (t || c);
@@ -115,9 +124,11 @@
           put(r, "sep", "· then "); put(r, "word", c.then.word); put(r, "toward", " toward");
           text(r, " " + c.then.dir + " (" + c.then.deg + "°)");
         }
+        station();
       } else {
         put(r, "toward", " toward");
         text(r, " " + c.dir + " (" + c.deg + "°) " + c.kt + " kt");
+        station();
         if (c.slack) { text(flowEl, " "); r = run(flowEl); put(r, "sep", "· Slack "); put(r, "at", "at "); text(r, c.slack); }
       }
       if (w) put(flowEl, "gap", " ·");
