@@ -17,6 +17,10 @@ jobs:
           python-version: "3.12"
       - run: python3 scripts/check_repo.py
       - run: python3 scripts/check_data.py
+      - name: Headless Chromium for the browser tests
+        run: |
+          python3 -m pip install --quiet --only-binary :all: --require-hashes -r .github/requirements-tests.txt
+          python3 -m playwright install --only-shell chromium
       - name: Node tests
         run: node --test scripts/*.mjs
       - name: Python tests
