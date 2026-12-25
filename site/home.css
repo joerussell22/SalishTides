@@ -249,3 +249,17 @@ html[data-theme="light"] .chapter-no { color: var(--st-ink-secondary-light); }
 @media (max-width: 900px) {
   .chapters { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Hold #1 and the safety footer (master design 4.3.4): what is not built yet is named, and nothing is sold. No sign-up, no
+   price, no product: the bar says what is coming, and the footer keeps the one line that matters, centred, with the WDFW link. */
+.hold { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; min-height: 56px; margin: 0 0 20px; padding: 12px 20px 12px 22px; background: var(--st-board-elevated); border-radius: 20px; color: var(--st-on-canvas); }
+.hold-label { margin: 0; font: 500 14px/1.3 var(--st-font-sans); letter-spacing: .06em; text-transform: uppercase; }
+.hold-label b { font-weight: 700; }
+.hold-sep { margin: 0 8px; }
+.hold-pill { flex: none; padding: 7px 14px; border-radius: var(--st-radius-pill); background: var(--st-signal-active-soft); color: var(--st-on-canvas-accent); font: 600 13px/1.2 var(--st-font-sans); white-space: nowrap; }
+html[data-theme="light"] .hold { background: var(--st-panel-moss); }
+html[data-theme="light"] .hold-pill { background: var(--st-cta-bg); color: var(--st-cta-ink); } /* sea-glass with dark ink, as the primary button */
+.home .site-foot { flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.home .foot-safety { font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.home .foot-links a { color: var(--st-on-canvas-muted); } /* quiet utility links: Derbies and Privacy (Joe, 11:15 AM PT) */
+@media (max-width: 640px) { .hold { flex-direction: column; align-items: flex-start; } }

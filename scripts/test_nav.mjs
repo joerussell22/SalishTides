@@ -42,7 +42,7 @@ test("/ is Home, /map is the live map, /home.html is a thin redirect to Home, an
   assert.equal(/id="map"|app\.js/.test(home), false, "Home loads neither the map canvas nor the map app");
   assert.ok(home.includes('<a class="cta" id="planMap" href="./map">Open Live Map</a>'), "Home links the live map");
   assert.ok(home.includes('<script src="./redirect.js"></script>'), "Home hops an old map hash through the external redirect.js");
-  assert.match(home, /Planning only — not for navigation\./, "Home keeps the safety line (DESIGN.md §25.11)");
+  assert.match(home, /Planning only · Not for navigation · Verify <a href="https:\/\/wdfw\.wa\.gov\/fishing\/regulations"[^>]*>WDFW rules/, "Home keeps the safety line, in the master design's form with the live WDFW link (§4.3 #4; DESIGN.md §25.11)");
   assert.ok(stub.includes('<script src="./redirect.js" data-to="./"></script>'), "/home.html delegates its redirect to external redirect.js");
   assert.match(read("redirect.js"), /location\.replace\(\(to \|\| "\.\/map"\) \+ location\.search \+ location\.hash\)/, "the hop keeps the query and the hash, to the map unless a page names its target");
   assert.equal(/app\.js|maplibre/.test(stub), false, "the redirect loads no map app or data");

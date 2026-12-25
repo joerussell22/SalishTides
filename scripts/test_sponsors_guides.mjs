@@ -56,7 +56,8 @@ test("ships empty sponsors/guides, live allowlisted PayPal.Me URL, and no embedd
   assert.deepEqual(siteGuidesData.listings, []);
   assert.deepEqual(sponsorsData.sponsors, []);
   assert.deepEqual(siteSponsorsData.sponsors, []);
-  assert.deepEqual(supportData, { paypal_url: "https://paypal.me/SalishTides" });
+  // Joe + Gemini-General, 11:15 AM PT (#144 comment 8074361919): hidden until the PayPal.me link is confirmed as the business's; support.js keeps every slot hidden while it is empty
+  assert.deepEqual(supportData, { paypal_url: "" });
 
   const combined = sponsorsHtml + guidesHtml + sponsorsJsSrc + guidesJsSrc + supportJsSrc;
   assert.equal(/stripe|braintree|squareup|checkout\.js|paypal\.com\/sdk/i.test(combined), false, "no embedded checkout SDKs");

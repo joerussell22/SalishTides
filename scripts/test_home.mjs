@@ -230,7 +230,7 @@ test("the bar names the station that measured the current, from 1001 px up (issu
 });
 test("the page: three chapter cards under the hero, each a preview of its plate in both editions (§4.3)", () => {
   const html = read("site/index.html"), css = read("site/home.css");
-  assert.match(html, /<\/section>\s*<section class="chapters" aria-label="Field book chapters">[\s\S]*<\/section>\s*<footer/);
+  assert.match(html, /<\/section>\s*<section class="chapters" aria-label="Field book chapters">[\s\S]*<\/section>\s*<section class="hold"/);
   const sec = html.match(/<section class="chapters"[^>]*>([\s\S]*?)<\/section>/)[1];
   const cards = [...sec.matchAll(/<a class="chapter" href="([^"]+)" data-book-href="([^"]+)" aria-label="Chapter (\d\d), ([^:]+): ([^"]+)">([\s\S]*?)<\/a>/g)];
   assert.deepEqual(cards.map((m) => m[3] + " " + m[4].replace("&amp;", "&")), ["01 Puget Sound Salt", "02 Rivers & Lakes", "03 Blackboard Rigs"]);
@@ -266,4 +266,24 @@ test("the page: three chapter cards under the hero, each a preview of its plate 
   assert.match(css, /html:not\(\[data-theme="light"\]\) \.plate\.is-light, html\[data-theme="light"\] \.plate\.is-dark \{ display: none; \}/, "only the theme's edition is laid out, so the other is never fetched");
   assert.match(css, /@media \(max-width: 900px\) \{\s*\.chapters \{ grid-template-columns: minmax\(0, 1fr\); \}/, "one column on a phone");
   assert.doesNotMatch(sec, /<svg/, "no code-drawn art: the plates are pictures");
+});
+test("the page: Hold #1 and the safety footer name what is coming and sell nothing (§4.3 #4)", () => {
+  const html = read("site/index.html"), css = read("site/home.css");
+  assert.match(html, /<\/section>\s*<section class="hold" aria-label="Coming soon">[\s\S]*<\/section>\s*<footer class="site-foot">/);
+  const hold = html.match(/<section class="hold"[^>]*>([\s\S]*?)<\/section>/)[1];
+  assert.match(hold, /<p class="hold-label"><b>Gear &amp; charters<\/b><span class="hold-sep" aria-hidden="true"> · <\/span>Educational blueprints<\/p>\s*<span class="hold-pill">Coming Soon<\/span>/);
+  assert.doesNotMatch(hold, /<(input|form|button|a|img)\b|\$|€|£|\bSKU\b/i, "no sign-up, no link, no price, no product picture: nothing fake");
+  const foot = html.match(/<footer class="site-foot">([\s\S]*?)<\/footer>/)[1];
+  assert.match(foot, /<p class="foot-safety">Planning only · Not for navigation · Verify <a href="https:\/\/wdfw\.wa\.gov\/fishing\/regulations" target="_blank" rel="noopener noreferrer">WDFW rules ↗<\/a><\/p>/, "the safety line in the master design's form, with the live WDFW link");
+  const links = [...foot.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)].map((m) => m[2] + " " + m[1]);
+  // Joe + Gemini-General, 11:15 AM PT (#144 comment 8074361919): Derbies and Privacy stay as quiet utility links; Local guides & charters and Sponsors leave Home's
+  // footer (owner-approved). Both pages stay on disk, so no URL starts returning 404.
+  assert.deepEqual(links, ["Derbies ./derbies.html", "Privacy ./privacy.html"]);
+  for (const p of ["derbies.html", "guides.html", "sponsors.html", "privacy.html"]) assert.ok(fs.existsSync(path.join(ROOT, "site", p)), p);
+  assert.equal(JSON.parse(read("site/data/support.json")).paypal_url, "", "the Support link is hidden until Joe confirms the PayPal link (same ruling)");
+  assert.match(css, /\.hold \{[^}]*background: var\(--st-board-elevated\); border-radius: 20px;/, "Dark: the chalkboard, 20 px corners");
+  assert.match(css, /html\[data-theme="light"\] \.hold \{ background: var\(--st-panel-moss\); \}/, "Light: the moss bar");
+  assert.match(css, /\.home \.site-foot \{[^}]*align-items: center;[^}]*text-align: center;/, "the safety line is centred");
+  assert.match(css, /\.home \.foot-safety \{[^}]*text-transform: uppercase;/);
+  assert.doesNotMatch(read("site/index.html"), /<input|\$[0-9]/, "no email field and no price anywhere on Home");
 });
