@@ -1,36 +1,4 @@
-/* SalishTides standalone directory & sponsor pages (§25 Blackboard Blueprint tokens). */
-:root {
-  --st-board-bg: #0B0E13;
-  --st-board-elevated: #0F1622;
-  --st-board-pill: #162030;
-  --st-chalk-primary: #F1F5F9;
-  --st-chalk-muted: #94A3B8;
-  --st-chalk-line: rgba(241, 245, 249, .12);
-  --st-chalk-guide: rgba(241, 245, 249, .26);
-  --st-signal-active: #22D3EE;
-  --st-signal-warn: #F59E0B;
-  --st-signal-closed: #EF4444;
-  --st-signal-active-soft: rgba(34, 211, 238, .14);
-  --st-signal-warn-soft: rgba(245, 158, 11, .15);
-  --bg: var(--st-board-bg);
-  --card: var(--st-board-elevated);
-  --card-2: var(--st-board-pill);
-  --line: var(--st-chalk-line);
-  --text: var(--st-chalk-primary);
-  --muted: var(--st-chalk-muted);
-  --teal: var(--st-signal-active);
-  --teal-soft: var(--st-signal-active-soft);
-  --gold: var(--st-signal-warn);
-  --gold-soft: var(--st-signal-warn-soft);
-  --s1: 4px;
-  --s2: 8px;
-  --s3: 12px;
-  --s4: 16px;
-  --s5: 24px;
-  --s6: 32px;
-  --r1: 12px;
-  --r2: 16px;
-}
+/* SalishTides standalone directory & sponsor pages (tokens live in tokens.css). */
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -150,9 +118,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .hero h1 {
   margin: 0 0 8px;
+  font-family: var(--st-font-display);
   font-size: 28px;
   line-height: 1.18;
   letter-spacing: -.02em;
+  color: var(--st-ink-display);
 }
 
 .hero p {
@@ -183,14 +153,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .cta {
-  background: var(--teal);
-  color: var(--st-board-bg);
+  background: var(--st-cta-bg);
+  color: var(--st-cta-ink);
 }
 .cta:hover { filter: brightness(1.06); text-decoration: none; }
 
 .cta-sec {
   background: var(--st-board-pill);
-  border-color: var(--line);
+  border-color: var(--st-border-interactive);
   color: var(--text);
 }
 .cta-sec:hover { border-color: var(--st-chalk-guide); text-decoration: none; }
@@ -212,13 +182,17 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   margin: 0;
   font-size: 20px;
   letter-spacing: -.01em;
+  color: var(--st-on-canvas);
 }
 
 .sec-sub {
   margin: 0;
   font-size: 14px;
-  color: var(--muted);
+  color: var(--st-on-canvas-muted);
 }
+.sec > .meta { color: var(--st-on-canvas-muted); }
+.sec > .meta strong { color: var(--st-on-canvas); }
+.sec > .meta a { color: var(--st-on-canvas-accent); }
 
 .notice {
   background: var(--card);
@@ -394,8 +368,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   min-height: 40px;
   padding: 0 12px;
   border-radius: var(--r1);
-  border: 1px solid var(--line);
-  background: var(--bg);
+  border: 1px solid var(--st-border-interactive);
+  background: var(--st-input-bg);
   color: var(--text);
   font-family: inherit;
   font-size: 14px;
@@ -404,10 +378,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .seg {
   display: inline-flex;
-  border: 1px solid var(--line);
+  border: 1px solid var(--st-border-interactive);
   border-radius: 999px;
   padding: 2px;
-  background: var(--bg);
+  background: var(--st-input-bg);
 }
 
 .seg button {
@@ -436,7 +410,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   gap: var(--s2);
   margin: 0 0 var(--s4);
   font-size: 14px;
-  color: var(--muted);
+  color: var(--st-on-canvas-muted);
 }
 
 .tier-list {
@@ -464,14 +438,15 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .site-foot {
   margin-top: 40px;
   padding-top: var(--s4);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--st-nav-line);
   font-size: 12px;
-  color: var(--muted);
+  color: var(--st-on-canvas-muted);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--s3);
 }
+.site-foot a { color: var(--st-on-canvas-accent); }
 
 .site-foot p { margin: 0; }
 .foot-links { display: flex; flex-wrap: wrap; gap: var(--s4); }

@@ -1,0 +1,50 @@
+/* SalishTides Two-Theme Design Tokens (Blueprint §3 Dark + §3B Light, WCAG 2.2 AA). */
+:root, html[data-theme="dark"] {
+  color-scheme: dark;
+  --st-canvas-obsidian: #0B0E13; --st-board-elevated: #0F1622; --st-board-bg: var(--st-canvas-obsidian); --st-canvas-water: #070B11; --st-board-pill: #162030;
+  --st-ink-display: #E2E8F0; --st-ink-chalk: #F1F5F9; --st-ink-secondary: #CBD5E1; --st-ink-muted: #B0BFCF; --st-ink-tertiary: #94A3B8;
+  --st-accent-cyan: #22D3EE; --st-divider-passive: rgba(241, 245, 249, 0.12); --st-border-interactive: rgba(241, 245, 249, 0.38);
+  --st-status-biotoxin: #F59E0B; --st-status-closed: #F87171;
+  --st-pigment-seafoam: #7ED4C1; --st-pigment-coral: #E58D7A; --st-pigment-ochre: #D4AF6A; --st-pigment-emerald: #6BB388; --st-pigment-sand: #C9B79C;
+  --st-radius-panel: 16px; --st-radius-card: 16px; --st-radius-control: 12px; --st-radius-pill: 9999px;
+  --st-font-display: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --st-chalk-primary: var(--st-ink-chalk); --st-chalk-muted: var(--st-ink-muted); --st-chalk-line: var(--st-divider-passive); --st-chalk-guide: var(--st-border-interactive);
+  --st-signal-active: var(--st-accent-cyan); --st-signal-active-soft: rgba(34, 211, 238, 0.14);
+  --st-signal-warn: var(--st-status-biotoxin); --st-signal-warn-soft: rgba(245, 158, 11, 0.15); --st-signal-closed: var(--st-status-closed);
+  --st-nav-bg: var(--st-board-elevated); --st-nav-ink: var(--st-ink-chalk); --st-nav-muted: var(--st-ink-muted); --st-nav-accent: var(--st-accent-cyan);
+  --st-nav-hover: var(--st-board-pill); --st-nav-active-bg: var(--st-signal-active-soft); --st-nav-line: var(--st-divider-passive);
+  --st-on-canvas: var(--st-ink-chalk); --st-on-canvas-muted: var(--st-ink-muted); --st-on-canvas-accent: var(--st-accent-cyan);
+  --st-cta-bg: var(--st-accent-cyan); --st-cta-ink: var(--st-canvas-obsidian); --st-input-bg: var(--st-canvas-obsidian);
+  --bg: var(--st-canvas-obsidian); --card: var(--st-board-elevated); --card-2: var(--st-board-pill); --line: var(--st-divider-passive);
+  --text: var(--st-ink-chalk); --muted: var(--st-ink-muted); --teal: var(--st-accent-cyan); --teal-soft: var(--st-signal-active-soft);
+  --gold: var(--st-status-biotoxin); --gold-soft: var(--st-signal-warn-soft); --flood: var(--st-accent-cyan); --ebb: var(--st-status-biotoxin);
+  --glass: rgba(15, 22, 34, 0.97); --glass-2: var(--st-board-elevated); --glass-line: var(--st-divider-passive); --glass-hi: inset 0 1px 0 rgba(241, 245, 249, 0.06);
+  --lift: 0 8px 24px rgba(0, 0, 0, 0.38); --lift-lg: 0 16px 40px rgba(0, 0, 0, 0.48); --st-marker-ink: var(--st-ink-chalk);
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --r1: var(--st-radius-control); --r2: var(--st-radius-card);
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --st-canvas-obsidian: #1C343A; --st-panel-moss: #3A4C46; --st-board-elevated: #F3EFE4; --st-control-ivory: #EFEAD8;
+  --st-ink-on-parchment: #1A2B2A; --st-ink-secondary-light: #475A56; --st-ink-on-pine: #F5F2E8; --st-ink-muted-pine: #C9D3CD;
+  --st-accent-seaglass: #6EC2C4; --st-accent-seaglass-ink: #1D6B6E;
+  --st-border-interactive-light: #76857F; --st-border-interactive-pine: rgba(245, 242, 232, 0.52);
+  --st-status-biotoxin: #9A5B04; --st-status-closed: #B42318;
+  --st-board-bg: var(--st-canvas-obsidian); --st-board-pill: var(--st-control-ivory);
+  --st-ink-display: var(--st-ink-on-parchment); --st-ink-chalk: var(--st-ink-on-parchment); --st-ink-secondary: var(--st-ink-secondary-light);
+  --st-ink-muted: var(--st-ink-secondary-light); --st-ink-tertiary: var(--st-ink-secondary-light); --st-accent-cyan: var(--st-accent-seaglass-ink);
+  --st-divider-passive: rgba(26, 43, 42, 0.14); --st-border-interactive: var(--st-border-interactive-light);
+  --st-radius-panel: 20px; --st-radius-card: 16px; --st-radius-control: 12px; --st-radius-pill: 9999px;
+  --st-font-display: "Fraunces", "Newsreader", Georgia, "Times New Roman", serif;
+  --st-chalk-primary: var(--st-ink-on-parchment); --st-chalk-muted: var(--st-ink-secondary-light); --st-chalk-line: var(--st-divider-passive); --st-chalk-guide: var(--st-border-interactive-light);
+  --st-signal-active: var(--st-accent-seaglass-ink); --st-signal-active-soft: rgba(29, 107, 110, 0.12);
+  --st-signal-warn: var(--st-status-biotoxin); --st-signal-warn-soft: rgba(154, 91, 4, 0.12); --st-signal-closed: var(--st-status-closed);
+  --st-nav-bg: var(--st-canvas-obsidian); --st-nav-ink: var(--st-ink-on-pine); --st-nav-muted: var(--st-ink-muted-pine); --st-nav-accent: var(--st-accent-seaglass);
+  --st-nav-hover: rgba(245, 242, 232, 0.10); --st-nav-active-bg: rgba(110, 194, 196, 0.18); --st-nav-line: rgba(245, 242, 232, 0.18);
+  --st-on-canvas: var(--st-ink-on-pine); --st-on-canvas-muted: var(--st-ink-muted-pine); --st-on-canvas-accent: var(--st-accent-seaglass);
+  --st-cta-bg: var(--st-accent-seaglass); --st-cta-ink: var(--st-ink-on-parchment); --st-input-bg: var(--st-control-ivory);
+  --bg: var(--st-canvas-obsidian); --card: var(--st-board-elevated); --card-2: var(--st-control-ivory); --line: var(--st-divider-passive);
+  --text: var(--st-ink-on-parchment); --muted: var(--st-ink-secondary-light); --teal: var(--st-accent-seaglass-ink); --teal-soft: var(--st-signal-active-soft);
+  --gold: var(--st-status-biotoxin); --gold-soft: var(--st-signal-warn-soft); --flood: var(--st-accent-seaglass-ink); --ebb: var(--st-status-biotoxin);
+  --glass: rgba(243, 239, 228, 0.96); --glass-2: var(--st-board-elevated); --glass-line: rgba(26, 43, 42, 0.16); --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --lift: 0 8px 24px rgba(15, 28, 30, 0.22); --lift-lg: 0 16px 40px rgba(15, 28, 30, 0.28); --st-marker-ink: var(--st-ink-on-parchment);
+}
