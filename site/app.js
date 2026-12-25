@@ -1455,14 +1455,15 @@
     }
     syncPhonePeek();
   }
-  // Peek = the slim grip + ONE row (the activity pills in .sheet-head), plus discover.js's
-  // one-line empty-state hint (.de) when visible so it is never clipped.
+  // Peek = the slim grip, the verdict line (verdict.js) and ONE row (the activity pills in .sheet-head), plus discover.js's
+  // one-line empty-state hint (.de) when visible so it is never clipped. On a phone too short for all of it the 24 % cap still yields
+  // to the header's own content up to 160 px (there the chips sit under the dock instead): never a half-cut row.
   function measurePeek() {
     if (!sheet || !phone()) return;
     var head = sheet.querySelector(".sheet-head"), r = sheet.getBoundingClientRect();
     var hint = head && head.nextElementSibling && head.nextElementSibling.classList.contains("de") && !head.nextElementSibling.hidden ? head.nextElementSibling : null;
     var want = head ? (hint || head).getBoundingClientRect().bottom - r.top + sheet.scrollTop + 4 : 88;
-    var cap = window.innerHeight <= 500 ? window.innerHeight * 0.30 : window.innerHeight * 0.24;
+    var cap = window.innerHeight <= 500 ? window.innerHeight * 0.30 : Math.max(window.innerHeight * 0.24, Math.min(want, 160));
     var px = Math.round(Math.max(72, Math.min(cap, want)));
     document.documentElement.style.setProperty("--sheet-peek", px + "px");
     syncPhonePeek();
@@ -2521,6 +2522,7 @@
         if (tEl) tEl.textContent = "Unavailable right now — check NOAA CO-OPS";
         if (sEl) sEl.textContent = "Unavailable right now — check NOAA CO-OPS";
         paintTideAnswer(null, NOW());
+        window.SalishPredictionsFailed = true; try { window.dispatchEvent(new Event("salish:predictions-failed")); } catch (e) { /* old browser */ } // for the verdict line (verdict.js)
       });
   }
   window.addEventListener("salish:online", function () { if (!predData) loadMapData(); });

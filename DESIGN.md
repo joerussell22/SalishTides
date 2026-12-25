@@ -92,6 +92,7 @@ Source: "SalishTides — Modular Layers, Left Drawer & Live Cursor Waypoints Spe
 
 ### 25.3 Words
 - Answer first: each sheet opens with one line that answers the angler's question (`Good window 1:42–3:42 PM · small swing · S 10–15 kt`), computed only from the rows shown below it.
+- **Today's verdict (Joe, Dec 24 2026):** that line sits at the top of What's Hot, on screen without a tap at every size: `Next slack 2:47–4:47 PM ? · Jefferson Head · before ebb ? · S 10–15 kt · NOAA 8:46 AM · NWS 10:26 AM`. Slack is the home-water current station's (NOAA), the wind is NWS, and slack, the turn, ebb and flood each carry the `?` badge (§25.9). A missing or stale input is named (`Slack unavailable`, `Wind unavailable`, `stale`) and each input shows its age: never a guess, never a score.
 - Tier 1 (above the fold) ≤ 45 words; lines ≤ 10 words, nouns and numbers. Section tags: NOW · FISH & USE · RECON · STOCKED · WHEN & GO.
 - Tier 2: details behind one-tap rows (`Rig ▾`, `Contour map ▾`, `Intel (4) ▾`), top 3 shown, `View all (N)`.
 - Tier 3: rules, passes, border and bar procedures are a 2–4 word tag + an official link (`WDFW MA 10 rules ↗`). Never rewrite pamphlet text.
@@ -151,6 +152,8 @@ One concept = one name across every tab, panel, card, drawer, and directory page
 | **Water type** | **Saltwater** · **River** · **Lake** (or **Freshwater** when grouped) | *fresh-water*, *Salt* (as a standalone tab label) | Prefer one word (`Saltwater`, `Freshwater`) in new copy; hyphenated `Salt-water` is accepted in existing run-calendar copy (e.g. `Salt-water salmon runs by month`). |
 | **Tide & current stations** | **Tide station** · **Current station** | *station* alone when ambiguous, *tide gauge* | Distinguish NOAA CO-OPS tide stations from NOAA current stations and USGS river gauges (**USGS gauge**). |
 | **Slack current** | **Slack** (or **Slack window** for ±1 h around 0.0 kt) | *dead tide*, *flat water*, *turn* | Pair with exact clock times (`1:42–3:42 PM`) and velocity in `kt`. |
+| **The reversal** | **the turn** (`the turn 1:42 PM ?`) | *turn* bare (the note on the Slack row), *slack tide* | Anglers' word for the moment the current reverses: it is NOAA's slack time itself (Joe, Dec 24 2026). Used only while that moment is still ahead inside its slack window. |
+| **Outgoing / incoming water** | **ebb** · **flood** (NOAA's own labels: `before ebb`, `before flood`) | *outgoing tide*, *incoming tide*, *dropping*, *rising* (for current) | Each carries `?`. The label belongs to the slack it follows; lingo describes what the data shows and never adds a fact. |
 | **Depth & datum** | **ft MLLW** (bottom/chart depth) · **ft** (suspended below surface) | *feet*, *fathoms*, *m*, unlabelled datum | Always state `MLLW` on seafloor/chart depths and ramp limits. |
 | **Distance & speed** | **nm** (saltwater distance) · **kt** (wind/current/troll speed) · **cfs** (river flow) · **°F** (temp, °C optional) | *km* on saltwater cards, *mph* for marine wind, *knots* spelled out in data rows | Keep marine units nautical (`nm`, `kt`) and river gauges USGS standard (`cfs`, `ft stage`, `°F`). |
 | **Time & duration** | **2:42 PM** (12-hour clock, no leading zero, `PT` when cross-day) · **24h** / **7 days** | *14:42*, *2:42pm*, *in 24 h* | One time format everywhere (§25.1). |

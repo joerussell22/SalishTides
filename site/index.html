@@ -107,6 +107,9 @@
       <span>What's hot today</span>
       <span class="hot-chev" aria-hidden="true">▸</span>
     </button>
+    <div class="verdict" id="verdict" role="group" aria-label="Today's line is loading">
+      <div class="v-when" id="verdictWhen"><span class="st-skel st-skel-v" aria-hidden="true"></span><span class="vh">Loading next slack</span></div><div class="v-station" id="verdictStation" hidden></div><div class="v-dir" id="verdictDir" hidden></div><div class="v-wind" id="verdictWind">Wind loading</div><div class="v-age" id="verdictAge" hidden></div>
+    </div>
   </div>
   <h2>Right now</h2>
   <p class="home-water" id="homeWater">Home water</p>
@@ -146,7 +149,7 @@
 // so MapLibre boot never competes with 20 add-ons on slow mobile links.
 requestAnimationFrame(function () {
   var list = [
-    "./vendor/pmtiles.js", "./tap.js", "./recon.js", "./species.js", "./rigs.js", "./places.js", "./runs.js",
+    "./verdict.js", "./vendor/pmtiles.js", "./tap.js", "./recon.js", "./species.js", "./rigs.js", "./places.js", "./runs.js",
     "./weather.js", "./stocking.js", "./waters.js", "./reports.js", "./today.js",
     "./search-match.js", "./discover.js", "./border.js", "./hotspots.js", "./conditions.js",
     "./overlays.js", "./affiliate.js", "./support.js", "./gps.js", "./config.js", "./analytics.js"
