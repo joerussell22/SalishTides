@@ -450,9 +450,10 @@
     // Slot 4: RECON (Blackboard cross-section/ramp/contour plate + <= 3 sourced facts + optional photo/playbook in Tier 2)
     var recon = spec.recon || null;
     var slotRecon = "";
-    if (recon && (recon.plate || (recon.facts && recon.facts.length) || recon.playbookHtml || recon.photo || (recon.subHoles && recon.subHoles.length))) {
+    if (recon && (recon.outline || recon.plate || (recon.facts && recon.facts.length) || recon.playbookHtml || recon.photo || (recon.subHoles && recon.subHoles.length))) {
       var plateSvg = recon.plate ? depthPlateSVG(recon.plate) : "";
-      var reconFolds = "";
+      // How the spot's outline was made (Round 3: the named feature only), said on the card.
+      var reconFolds = recon.outline ? renderList([{ k: "Outline", v: recon.outline }]) : "";
       if (recon.facts && recon.facts.length) {
         reconFolds += renderFold("Place notes (" + Math.min(recon.facts.length, 3) + ")", renderList(recon.facts.slice(0, 3)), false);
       }
