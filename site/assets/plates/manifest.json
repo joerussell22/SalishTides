@@ -1,5 +1,5 @@
 {
-  "drop": "A",
+  "drop": "A+B",
   "plates": {
     "P01": {
       "id": "P01",
@@ -165,6 +165,168 @@
         }
       }
     },
+    "P03": {
+      "id": "P03",
+      "slug": "p03-downrigger-blowback",
+      "title": "Downrigger Spread & Blowback Depth Cutaway",
+      "aspect": "16:9",
+      "slots": [
+        "/book/saltwater-rigs",
+        "Trolling Recon"
+      ],
+      "alt": "Puget Sound downrigger trolling depth cutaway showing 150 lb wire blowback geometry (100 ft wire = 86.6 ft at 30 degrees and 70.7 ft at 45 degrees), 10\u201315 lb cannonball, release clip, 8\u201320 ft setback, 11 in holographic flasher, 40\u201360 lb leader, and 4.25 in coral squid hoochie in target salmon depth.",
+      "editions": {
+        "dark": {
+          "640": {
+            "w": 640,
+            "h": 360,
+            "avif": "assets/plates/dark/p03-downrigger-blowback-640.avif",
+            "avif_kb": 14.0,
+            "webp": "assets/plates/dark/p03-downrigger-blowback-640.webp",
+            "webp_kb": 18.1
+          },
+          "960": {
+            "w": 960,
+            "h": 540,
+            "avif": "assets/plates/dark/p03-downrigger-blowback-960.avif",
+            "avif_kb": 25.6,
+            "webp": "assets/plates/dark/p03-downrigger-blowback-960.webp",
+            "webp_kb": 33.0
+          },
+          "1280": {
+            "w": 1280,
+            "h": 720,
+            "avif": "assets/plates/dark/p03-downrigger-blowback-1280.avif",
+            "avif_kb": 42.4,
+            "webp": "assets/plates/dark/p03-downrigger-blowback-1280.webp",
+            "webp_kb": 57.9
+          },
+          "1920": {
+            "w": 1344,
+            "h": 756,
+            "avif": "assets/plates/dark/p03-downrigger-blowback-1920.avif",
+            "avif_kb": 47.2,
+            "webp": "assets/plates/dark/p03-downrigger-blowback-1920.webp",
+            "webp_kb": 62.7
+          }
+        },
+        "light": {
+          "640": {
+            "w": 640,
+            "h": 360,
+            "avif": "assets/plates/light/p03-downrigger-blowback-640.avif",
+            "avif_kb": 14.4,
+            "webp": "assets/plates/light/p03-downrigger-blowback-640.webp",
+            "webp_kb": 18.3
+          },
+          "960": {
+            "w": 960,
+            "h": 540,
+            "avif": "assets/plates/light/p03-downrigger-blowback-960.avif",
+            "avif_kb": 28.7,
+            "webp": "assets/plates/light/p03-downrigger-blowback-960.webp",
+            "webp_kb": 35.6
+          },
+          "1280": {
+            "w": 1280,
+            "h": 720,
+            "avif": "assets/plates/light/p03-downrigger-blowback-1280.avif",
+            "avif_kb": 49.7,
+            "webp": "assets/plates/light/p03-downrigger-blowback-1280.webp",
+            "webp_kb": 63.8
+          },
+          "1920": {
+            "w": 1344,
+            "h": 756,
+            "avif": "assets/plates/light/p03-downrigger-blowback-1920.avif",
+            "avif_kb": 55.8,
+            "webp": "assets/plates/light/p03-downrigger-blowback-1920.webp",
+            "webp_kb": 71.4
+          }
+        }
+      }
+    },
+    "P04": {
+      "id": "P04",
+      "slug": "p04-spoon-diver-spread",
+      "title": "Thin-Blade Trolling Spoon & Diver Spread",
+      "aspect": "16:9",
+      "slots": [
+        "/book/saltwater-rigs",
+        "non-downrigger Recon"
+      ],
+      "alt": "Non-downrigger diver trolling spread showing 30\u201340 lb braid mainline, directional diving plate (Small 0 to 30 ft, Large 1 to 50 ft, Jumbo 3 to 100 ft), 6\u201312 in snubber, 4\u20136 ft leader, 8\u201311 in flasher, 18\u201350 in (40\u201360 lb) lure leader, 3 in thin-blade spoon with single barbless Siwash hook, and top-view dial spread inset.",
+      "editions": {
+        "dark": {
+          "640": {
+            "w": 640,
+            "h": 360,
+            "avif": "assets/plates/dark/p04-spoon-diver-spread-640.avif",
+            "avif_kb": 11.2,
+            "webp": "assets/plates/dark/p04-spoon-diver-spread-640.webp",
+            "webp_kb": 14.5
+          },
+          "960": {
+            "w": 960,
+            "h": 540,
+            "avif": "assets/plates/dark/p04-spoon-diver-spread-960.avif",
+            "avif_kb": 20.6,
+            "webp": "assets/plates/dark/p04-spoon-diver-spread-960.webp",
+            "webp_kb": 26.6
+          },
+          "1280": {
+            "w": 1280,
+            "h": 720,
+            "avif": "assets/plates/dark/p04-spoon-diver-spread-1280.avif",
+            "avif_kb": 35.0,
+            "webp": "assets/plates/dark/p04-spoon-diver-spread-1280.webp",
+            "webp_kb": 46.5
+          },
+          "1920": {
+            "w": 1344,
+            "h": 756,
+            "avif": "assets/plates/dark/p04-spoon-diver-spread-1920.avif",
+            "avif_kb": 38.1,
+            "webp": "assets/plates/dark/p04-spoon-diver-spread-1920.webp",
+            "webp_kb": 50.9
+          }
+        },
+        "light": {
+          "640": {
+            "w": 640,
+            "h": 360,
+            "avif": "assets/plates/light/p04-spoon-diver-spread-640.avif",
+            "avif_kb": 12.6,
+            "webp": "assets/plates/light/p04-spoon-diver-spread-640.webp",
+            "webp_kb": 15.1
+          },
+          "960": {
+            "w": 960,
+            "h": 540,
+            "avif": "assets/plates/light/p04-spoon-diver-spread-960.avif",
+            "avif_kb": 23.3,
+            "webp": "assets/plates/light/p04-spoon-diver-spread-960.webp",
+            "webp_kb": 28.4
+          },
+          "1280": {
+            "w": 1280,
+            "h": 720,
+            "avif": "assets/plates/light/p04-spoon-diver-spread-1280.avif",
+            "avif_kb": 39.4,
+            "webp": "assets/plates/light/p04-spoon-diver-spread-1280.webp",
+            "webp_kb": 48.4
+          },
+          "1920": {
+            "w": 1344,
+            "h": 756,
+            "avif": "assets/plates/light/p04-spoon-diver-spread-1920.avif",
+            "avif_kb": 43.1,
+            "webp": "assets/plates/light/p04-spoon-diver-spread-1920.webp",
+            "webp_kb": 53.2
+          }
+        }
+      }
+    },
     "P05": {
       "id": "P05",
       "slug": "p05-shore-pier-jigging",
@@ -247,6 +409,87 @@
         }
       }
     },
+    "P06": {
+      "id": "P06",
+      "slug": "p06-salmon-5species-id",
+      "title": "Pacific Salmon 5-Species Marine ID & Adipose Check",
+      "aspect": "16:9",
+      "slots": [
+        "/book/species-id",
+        "Salmon Recon Briefs"
+      ],
+      "alt": "Five ocean-bright Pacific salmon species marine ID profiles (Chinook, coho, pink, chum, sockeye) showing mouth, gum, scale, and tail spotting diagnostics alongside an adipose fin check inset comparing intact wild vs. clipped hatchery fins.",
+      "editions": {
+        "dark": {
+          "640": {
+            "w": 640,
+            "h": 360,
+            "avif": "assets/plates/dark/p06-salmon-5species-id-640.avif",
+            "avif_kb": 17.3,
+            "webp": "assets/plates/dark/p06-salmon-5species-id-640.webp",
+            "webp_kb": 23.3
+          },
+          "960": {
+            "w": 960,
+            "h": 540,
+            "avif": "assets/plates/dark/p06-salmon-5species-id-960.avif",
+            "avif_kb": 33.2,
+            "webp": "assets/plates/dark/p06-salmon-5species-id-960.webp",
+            "webp_kb": 42.8
+          },
+          "1280": {
+            "w": 1280,
+            "h": 720,
+            "avif": "assets/plates/dark/p06-salmon-5species-id-1280.avif",
+            "avif_kb": 58.2,
+            "webp": "assets/plates/dark/p06-salmon-5species-id-1280.webp",
+            "webp_kb": 78.2
+          },
+          "1920": {
+            "w": 1344,
+            "h": 756,
+            "avif": "assets/plates/dark/p06-salmon-5species-id-1920.avif",
+            "avif_kb": 65.4,
+            "webp": "assets/plates/dark/p06-salmon-5species-id-1920.webp",
+            "webp_kb": 85.9
+          }
+        },
+        "light": {
+          "640": {
+            "w": 640,
+            "h": 360,
+            "avif": "assets/plates/light/p06-salmon-5species-id-640.avif",
+            "avif_kb": 17.2,
+            "webp": "assets/plates/light/p06-salmon-5species-id-640.webp",
+            "webp_kb": 24.3
+          },
+          "960": {
+            "w": 960,
+            "h": 540,
+            "avif": "assets/plates/light/p06-salmon-5species-id-960.avif",
+            "avif_kb": 34.4,
+            "webp": "assets/plates/light/p06-salmon-5species-id-960.webp",
+            "webp_kb": 46.8
+          },
+          "1280": {
+            "w": 1280,
+            "h": 720,
+            "avif": "assets/plates/light/p06-salmon-5species-id-1280.avif",
+            "avif_kb": 62.0,
+            "webp": "assets/plates/light/p06-salmon-5species-id-1280.webp",
+            "webp_kb": 83.9
+          },
+          "1920": {
+            "w": 1344,
+            "h": 756,
+            "avif": "assets/plates/light/p06-salmon-5species-id-1920.avif",
+            "avif_kb": 66.8,
+            "webp": "assets/plates/light/p06-salmon-5species-id-1920.webp",
+            "webp_kb": 92.6
+          }
+        }
+      }
+    },
     "P07": {
       "id": "P07",
       "slug": "p07-river-seam-float-rig",
@@ -325,6 +568,409 @@
             "avif_kb": 65.9,
             "webp": "assets/plates/light/p07-river-seam-float-rig-1920.webp",
             "webp_kb": 89.3
+          }
+        }
+      }
+    },
+    "P08": {
+      "id": "P08",
+      "slug": "p08-lake-wa-thermal",
+      "title": "Lake Washington Summer Thermal Stratification Cutaway",
+      "aspect": "16:9",
+      "slots": [
+        "/book/lakes",
+        "Lake WA Recon"
+      ],
+      "alt": "Lake Washington summer thermal stratification cutaway showing epilimnion (0\u201333 ft), thermocline (33\u201366 ft) with suspended kokanee and cutthroat trout, and hypolimnion (>66 ft), paired with a King County monitoring buoy temperature profile curve.",
+      "editions": {
+        "dark": {
+          "640": {
+            "w": 640,
+            "h": 360,
+            "avif": "assets/plates/dark/p08-lake-wa-thermal-640.avif",
+            "avif_kb": 14.9,
+            "webp": "assets/plates/dark/p08-lake-wa-thermal-640.webp",
+            "webp_kb": 19.0
+          },
+          "960": {
+            "w": 960,
+            "h": 540,
+            "avif": "assets/plates/dark/p08-lake-wa-thermal-960.avif",
+            "avif_kb": 29.3,
+            "webp": "assets/plates/dark/p08-lake-wa-thermal-960.webp",
+            "webp_kb": 37.3
+          },
+          "1280": {
+            "w": 1280,
+            "h": 720,
+            "avif": "assets/plates/dark/p08-lake-wa-thermal-1280.avif",
+            "avif_kb": 55.0,
+            "webp": "assets/plates/dark/p08-lake-wa-thermal-1280.webp",
+            "webp_kb": 71.4
+          },
+          "1920": {
+            "w": 1344,
+            "h": 756,
+            "avif": "assets/plates/dark/p08-lake-wa-thermal-1920.avif",
+            "avif_kb": 60.8,
+            "webp": "assets/plates/dark/p08-lake-wa-thermal-1920.webp",
+            "webp_kb": 79.8
+          }
+        },
+        "light": {
+          "640": {
+            "w": 640,
+            "h": 360,
+            "avif": "assets/plates/light/p08-lake-wa-thermal-640.avif",
+            "avif_kb": 15.6,
+            "webp": "assets/plates/light/p08-lake-wa-thermal-640.webp",
+            "webp_kb": 19.9
+          },
+          "960": {
+            "w": 960,
+            "h": 540,
+            "avif": "assets/plates/light/p08-lake-wa-thermal-960.avif",
+            "avif_kb": 30.3,
+            "webp": "assets/plates/light/p08-lake-wa-thermal-960.webp",
+            "webp_kb": 38.5
+          },
+          "1280": {
+            "w": 1280,
+            "h": 720,
+            "avif": "assets/plates/light/p08-lake-wa-thermal-1280.avif",
+            "avif_kb": 52.2,
+            "webp": "assets/plates/light/p08-lake-wa-thermal-1280.webp",
+            "webp_kb": 70.2
+          },
+          "1920": {
+            "w": 1344,
+            "h": 756,
+            "avif": "assets/plates/light/p08-lake-wa-thermal-1920.avif",
+            "avif_kb": 60.5,
+            "webp": "assets/plates/light/p08-lake-wa-thermal-1920.webp",
+            "webp_kb": 77.0
+          }
+        }
+      }
+    },
+    "P09": {
+      "id": "P09",
+      "slug": "p09-pnw-knots-wall",
+      "title": "Essential PNW Knots & Line-Match Wall (FG, Palomar, Snell)",
+      "aspect": "16:9",
+      "slots": [
+        "/book/knots-and-gear",
+        "Rig Why"
+      ],
+      "alt": "Three framed technical fishing knot diagrams: FG knot joining braid mainline to fluorocarbon leader, Palomar knot tying line to swivel, and Snell knot tying leader to barbless octopus hook.",
+      "editions": {
+        "dark": {
+          "640": {
+            "w": 640,
+            "h": 360,
+            "avif": "assets/plates/dark/p09-pnw-knots-wall-640.avif",
+            "avif_kb": 17.2,
+            "webp": "assets/plates/dark/p09-pnw-knots-wall-640.webp",
+            "webp_kb": 24.5
+          },
+          "960": {
+            "w": 960,
+            "h": 540,
+            "avif": "assets/plates/dark/p09-pnw-knots-wall-960.avif",
+            "avif_kb": 30.7,
+            "webp": "assets/plates/dark/p09-pnw-knots-wall-960.webp",
+            "webp_kb": 44.1
+          },
+          "1280": {
+            "w": 1280,
+            "h": 720,
+            "avif": "assets/plates/dark/p09-pnw-knots-wall-1280.avif",
+            "avif_kb": 53.7,
+            "webp": "assets/plates/dark/p09-pnw-knots-wall-1280.webp",
+            "webp_kb": 78.2
+          },
+          "1920": {
+            "w": 1344,
+            "h": 756,
+            "avif": "assets/plates/dark/p09-pnw-knots-wall-1920.avif",
+            "avif_kb": 59.9,
+            "webp": "assets/plates/dark/p09-pnw-knots-wall-1920.webp",
+            "webp_kb": 85.2
+          }
+        },
+        "light": {
+          "640": {
+            "w": 640,
+            "h": 360,
+            "avif": "assets/plates/light/p09-pnw-knots-wall-640.avif",
+            "avif_kb": 13.9,
+            "webp": "assets/plates/light/p09-pnw-knots-wall-640.webp",
+            "webp_kb": 19.5
+          },
+          "960": {
+            "w": 960,
+            "h": 540,
+            "avif": "assets/plates/light/p09-pnw-knots-wall-960.avif",
+            "avif_kb": 25.6,
+            "webp": "assets/plates/light/p09-pnw-knots-wall-960.webp",
+            "webp_kb": 35.6
+          },
+          "1280": {
+            "w": 1280,
+            "h": 720,
+            "avif": "assets/plates/light/p09-pnw-knots-wall-1280.avif",
+            "avif_kb": 43.0,
+            "webp": "assets/plates/light/p09-pnw-knots-wall-1280.webp",
+            "webp_kb": 60.5
+          },
+          "1920": {
+            "w": 1344,
+            "h": 756,
+            "avif": "assets/plates/light/p09-pnw-knots-wall-1920.avif",
+            "avif_kb": 49.2,
+            "webp": "assets/plates/light/p09-pnw-knots-wall-1920.webp",
+            "webp_kb": 65.6
+          }
+        }
+      }
+    },
+    "P10": {
+      "id": "P10",
+      "slug": "p10-wet-hands-release",
+      "title": "Wet-Hands Catch & Release Survival Sequence",
+      "aspect": "16:9",
+      "slots": [
+        "/book/stewardship",
+        "Salmon/River Recon"
+      ],
+      "alt": "Four-panel ethical catch and release sequence for wild Pacific salmon and steelhead: keep fish in water in rubber-mesh net, wet hands and slip barbless hook free, cradle belly and support tail without touching gills, and face into current until fish swims away strongly.",
+      "editions": {
+        "dark": {
+          "640": {
+            "w": 640,
+            "h": 360,
+            "avif": "assets/plates/dark/p10-wet-hands-release-640.avif",
+            "avif_kb": 12.5,
+            "webp": "assets/plates/dark/p10-wet-hands-release-640.webp",
+            "webp_kb": 16.3
+          },
+          "960": {
+            "w": 960,
+            "h": 540,
+            "avif": "assets/plates/dark/p10-wet-hands-release-960.avif",
+            "avif_kb": 24.5,
+            "webp": "assets/plates/dark/p10-wet-hands-release-960.webp",
+            "webp_kb": 30.2
+          },
+          "1280": {
+            "w": 1280,
+            "h": 720,
+            "avif": "assets/plates/dark/p10-wet-hands-release-1280.avif",
+            "avif_kb": 43.7,
+            "webp": "assets/plates/dark/p10-wet-hands-release-1280.webp",
+            "webp_kb": 56.6
+          },
+          "1920": {
+            "w": 1344,
+            "h": 756,
+            "avif": "assets/plates/dark/p10-wet-hands-release-1920.avif",
+            "avif_kb": 49.2,
+            "webp": "assets/plates/dark/p10-wet-hands-release-1920.webp",
+            "webp_kb": 62.4
+          }
+        },
+        "light": {
+          "640": {
+            "w": 640,
+            "h": 360,
+            "avif": "assets/plates/light/p10-wet-hands-release-640.avif",
+            "avif_kb": 19.7,
+            "webp": "assets/plates/light/p10-wet-hands-release-640.webp",
+            "webp_kb": 27.0
+          },
+          "960": {
+            "w": 960,
+            "h": 540,
+            "avif": "assets/plates/light/p10-wet-hands-release-960.avif",
+            "avif_kb": 39.0,
+            "webp": "assets/plates/light/p10-wet-hands-release-960.webp",
+            "webp_kb": 52.5
+          },
+          "1280": {
+            "w": 1280,
+            "h": 720,
+            "avif": "assets/plates/light/p10-wet-hands-release-1280.avif",
+            "avif_kb": 69.5,
+            "webp": "assets/plates/light/p10-wet-hands-release-1280.webp",
+            "webp_kb": 92.9
+          },
+          "1920": {
+            "w": 1344,
+            "h": 756,
+            "avif": "assets/plates/light/p10-wet-hands-release-1920.avif",
+            "avif_kb": 77.1,
+            "webp": "assets/plates/light/p10-wet-hands-release-1920.webp",
+            "webp_kb": 102.9
+          }
+        }
+      }
+    },
+    "P11": {
+      "id": "P11",
+      "slug": "p11-tackle-foraging-kit",
+      "title": "PNW Tackle & Foraging Kit Anatomy",
+      "aspect": "16:9",
+      "slots": [
+        "/gear"
+      ],
+      "alt": "Organized flat-lay anatomy of Pacific Northwest fishing and intertidal foraging gear: 11 in flasher, 4.25 in squid hoochie, 3 in trolling spoon, barbless hooks and pliers, clam shovel, shellfish gauge, mesh clam bag, field book, marine VHF radio, PFD, and rubber-mesh net.",
+      "editions": {
+        "dark": {
+          "640": {
+            "w": 640,
+            "h": 360,
+            "avif": "assets/plates/dark/p11-tackle-foraging-kit-640.avif",
+            "avif_kb": 16.8,
+            "webp": "assets/plates/dark/p11-tackle-foraging-kit-640.webp",
+            "webp_kb": 24.2
+          },
+          "960": {
+            "w": 960,
+            "h": 540,
+            "avif": "assets/plates/dark/p11-tackle-foraging-kit-960.avif",
+            "avif_kb": 33.8,
+            "webp": "assets/plates/dark/p11-tackle-foraging-kit-960.webp",
+            "webp_kb": 45.9
+          },
+          "1280": {
+            "w": 1280,
+            "h": 720,
+            "avif": "assets/plates/dark/p11-tackle-foraging-kit-1280.avif",
+            "avif_kb": 61.3,
+            "webp": "assets/plates/dark/p11-tackle-foraging-kit-1280.webp",
+            "webp_kb": 84.6
+          },
+          "1920": {
+            "w": 1344,
+            "h": 756,
+            "avif": "assets/plates/dark/p11-tackle-foraging-kit-1920.avif",
+            "avif_kb": 67.7,
+            "webp": "assets/plates/dark/p11-tackle-foraging-kit-1920.webp",
+            "webp_kb": 93.0
+          }
+        },
+        "light": {
+          "640": {
+            "w": 640,
+            "h": 360,
+            "avif": "assets/plates/light/p11-tackle-foraging-kit-640.avif",
+            "avif_kb": 17.7,
+            "webp": "assets/plates/light/p11-tackle-foraging-kit-640.webp",
+            "webp_kb": 25.5
+          },
+          "960": {
+            "w": 960,
+            "h": 540,
+            "avif": "assets/plates/light/p11-tackle-foraging-kit-960.avif",
+            "avif_kb": 33.9,
+            "webp": "assets/plates/light/p11-tackle-foraging-kit-960.webp",
+            "webp_kb": 46.2
+          },
+          "1280": {
+            "w": 1280,
+            "h": 720,
+            "avif": "assets/plates/light/p11-tackle-foraging-kit-1280.avif",
+            "avif_kb": 56.3,
+            "webp": "assets/plates/light/p11-tackle-foraging-kit-1280.webp",
+            "webp_kb": 80.7
+          },
+          "1920": {
+            "w": 1344,
+            "h": 756,
+            "avif": "assets/plates/light/p11-tackle-foraging-kit-1920.avif",
+            "avif_kb": 62.6,
+            "webp": "assets/plates/light/p11-tackle-foraging-kit-1920.webp",
+            "webp_kb": 88.5
+          }
+        }
+      }
+    },
+    "P12": {
+      "id": "P12",
+      "slug": "p12-offshore-hull-charter",
+      "title": "Puget Sound Offshore Hull & Charter Vetting Plate",
+      "aspect": "16:9",
+      "slots": [
+        "/charters"
+      ],
+      "alt": "Technical side profile of a Pacific Northwest welded-aluminum offshore pilothouse charter vessel calling out USCG licensed captain, radar and VHF DSC, Type I offshore PFDs, twin/kicker auxiliary power, downriggers, and WDFW charter license verification.",
+      "editions": {
+        "dark": {
+          "640": {
+            "w": 640,
+            "h": 360,
+            "avif": "assets/plates/dark/p12-offshore-hull-charter-640.avif",
+            "avif_kb": 12.6,
+            "webp": "assets/plates/dark/p12-offshore-hull-charter-640.webp",
+            "webp_kb": 17.6
+          },
+          "960": {
+            "w": 960,
+            "h": 540,
+            "avif": "assets/plates/dark/p12-offshore-hull-charter-960.avif",
+            "avif_kb": 23.1,
+            "webp": "assets/plates/dark/p12-offshore-hull-charter-960.webp",
+            "webp_kb": 31.8
+          },
+          "1280": {
+            "w": 1280,
+            "h": 720,
+            "avif": "assets/plates/dark/p12-offshore-hull-charter-1280.avif",
+            "avif_kb": 40.2,
+            "webp": "assets/plates/dark/p12-offshore-hull-charter-1280.webp",
+            "webp_kb": 59.3
+          },
+          "1920": {
+            "w": 1344,
+            "h": 756,
+            "avif": "assets/plates/dark/p12-offshore-hull-charter-1920.avif",
+            "avif_kb": 44.4,
+            "webp": "assets/plates/dark/p12-offshore-hull-charter-1920.webp",
+            "webp_kb": 66.4
+          }
+        },
+        "light": {
+          "640": {
+            "w": 640,
+            "h": 360,
+            "avif": "assets/plates/light/p12-offshore-hull-charter-640.avif",
+            "avif_kb": 15.5,
+            "webp": "assets/plates/light/p12-offshore-hull-charter-640.webp",
+            "webp_kb": 21.1
+          },
+          "960": {
+            "w": 960,
+            "h": 540,
+            "avif": "assets/plates/light/p12-offshore-hull-charter-960.avif",
+            "avif_kb": 28.9,
+            "webp": "assets/plates/light/p12-offshore-hull-charter-960.webp",
+            "webp_kb": 41.0
+          },
+          "1280": {
+            "w": 1280,
+            "h": 720,
+            "avif": "assets/plates/light/p12-offshore-hull-charter-1280.avif",
+            "avif_kb": 49.3,
+            "webp": "assets/plates/light/p12-offshore-hull-charter-1280.webp",
+            "webp_kb": 72.3
+          },
+          "1920": {
+            "w": 1344,
+            "h": 756,
+            "avif": "assets/plates/light/p12-offshore-hull-charter-1920.avif",
+            "avif_kb": 54.6,
+            "webp": "assets/plates/light/p12-offshore-hull-charter-1920.webp",
+            "webp_kb": 79.3
           }
         }
       }
