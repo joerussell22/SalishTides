@@ -15,7 +15,7 @@
   "use strict";
   var HOUR = 3600000, STALE_H = 48;
   var DOH_MAP = "https://fortress.wa.gov/doh/biotoxin/biotoxin.html";
-  var SH_LAYERS = ["sh-fill", "sh-edge", "sh-hit"], MA_LAYERS = ["ma-line", "ma-hit"];
+  var SH_LAYERS = ["sh-fill", "sh-edge", "sh-hit"], MA_LAYERS = ["ma-line-casing", "ma-line", "ma-hit"];
   var shell = null, shellMeta = null, marine = null, marineLines = null, shLoad = null, maLoad = null, want = { sh: false, ma: true };
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -116,12 +116,16 @@
     if (!map) return;
     var ink = isLight() ? "#1E3548" : "#E8EDF2";
     if (map.getLayer("sh-edge")) {
-      map.setPaintProperty("sh-edge", "line-color", ["match", ["get", "_state"], "closed", "#C95C54", ink]);
-      map.setPaintProperty("sh-edge", "line-opacity", ["match", ["get", "_state"], "closed", 0.7, isLight() ? 0.45 : 0.3]);
+      map.setPaintProperty("sh-edge", "line-color", ["match", ["get", "_state"], "closed", "#F472B6", ink]);
+      map.setPaintProperty("sh-edge", "line-opacity", ["match", ["get", "_state"], "closed", 0.85, isLight() ? 0.45 : 0.3]);
+    }
+    if (map.getLayer("ma-line-casing")) {
+      map.setPaintProperty("ma-line-casing", "line-color", isLight() ? "#1A2B2A" : "#020617");
+      map.setPaintProperty("ma-line-casing", "line-opacity", isLight() ? 0.92 : 0.85);
     }
     if (map.getLayer("ma-line")) {
-      map.setPaintProperty("ma-line", "line-color", isLight() ? "#0E7490" : "#22D3EE");
-      map.setPaintProperty("ma-line", "line-opacity", isLight() ? 0.8 : 0.78);
+      map.setPaintProperty("ma-line", "line-color", isLight() ? "#67E8F9" : "#22D3EE");
+      map.setPaintProperty("ma-line", "line-opacity", isLight() ? 1 : 0.92);
     }
   }
   function addShell(map) {
@@ -129,9 +133,9 @@
     var ink = isLight() ? "#1E3548" : "#E8EDF2";
     map.addSource("shellfish", { type: "geojson", data: shell, attribution: "Shellfish: WA DOH" });
     map.addLayer({ id: "sh-fill", type: "fill", source: "shellfish", filter: ["==", ["get", "_state"], "closed"], layout: { visibility: "none" },
-      paint: { "fill-color": "#C95C54", "fill-opacity": 0.28 } });
+      paint: { "fill-color": "#F472B6", "fill-opacity": 0.14 } });
     map.addLayer({ id: "sh-edge", type: "line", source: "shellfish", layout: { visibility: "none" },
-      paint: { "line-color": ["match", ["get", "_state"], "closed", "#C95C54", ink], "line-opacity": ["match", ["get", "_state"], "closed", isLight() ? 0.7 : 0.6, isLight() ? 0.45 : 0.3], "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.5, 13, 1.2] } });
+      paint: { "line-color": ["match", ["get", "_state"], "closed", "#F472B6", ink], "line-opacity": ["match", ["get", "_state"], "closed", 0.85, isLight() ? 0.45 : 0.3], "line-width": ["match", ["get", "_state"], "closed", 2, 0.8] } });
     map.addLayer({ id: "sh-hit", type: "fill", source: "shellfish", layout: { visibility: "none" }, paint: { "fill-color": "#000", "fill-opacity": 0.01 } });
     tap("sh-hit");
   }
@@ -143,8 +147,10 @@
     }
     if (marineLines && !map.getSource("marine-area-lines")) {
       map.addSource("marine-area-lines", { type: "geojson", data: marineLines, attribution: "Marine areas: WDFW" });
+      map.addLayer({ id: "ma-line-casing", type: "line", source: "marine-area-lines", layout: { visibility: "none", "line-join": "round", "line-cap": "round" },
+        paint: { "line-color": isLight() ? "#1A2B2A" : "#020617", "line-opacity": isLight() ? 0.92 : 0.85, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 3.5, 12, 5.0], "line-dasharray": [6, 4] } });
       map.addLayer({ id: "ma-line", type: "line", source: "marine-area-lines", layout: { visibility: "none", "line-join": "round" },
-        paint: { "line-color": isLight() ? "#0E7490" : "#22D3EE", "line-opacity": isLight() ? 0.8 : 0.78, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 1.2, 12, 2.0], "line-dasharray": [5, 3] } });
+        paint: { "line-color": isLight() ? "#67E8F9" : "#22D3EE", "line-opacity": isLight() ? 1 : 0.92, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 1.8, 12, 2.2], "line-dasharray": [6, 4] } });
     }
   }
   function vis(map, ids, on) { ids.forEach(function (l) { if (map.getLayer(l)) map.setLayoutProperty(l, "visibility", on ? "visible" : "none"); }); }

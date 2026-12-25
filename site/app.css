@@ -218,7 +218,7 @@ button,input,select,textarea{font-family:inherit;font-size:var(--st-t14)}
 .sheet-links a:hover,.sheet-support a:hover{text-decoration:underline}
 .mk{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--st-marker-ink);color:var(--st-marker-ink);box-shadow:0 2px 6px rgba(0,0,0,.45);cursor:pointer}
 .mk svg{width:22px;height:22px}
-.mk.flood{background:var(--flood)}.mk.ebb{background:var(--ebb)}.mk.slack{background:#7D8A96}.mk.wind{background:#2E3A46;width:36px;height:36px}
+.mk.flood{background:var(--flood);color:var(--st-accent-cyan,#22D3EE)}.mk.ebb{background:var(--ebb);color:var(--st-status-biotoxin,#F59E0B)}.mk.slack{background:#334155;color:var(--st-marker-ink)}.mk.wind{background:#2E3A46;width:36px;height:36px}
 .x-unused-popup{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;max-width:280px}
 .maplibregl-popup-tip{border-top-color:var(--card)!important;border-bottom-color:var(--card)!important}
 .maplibregl-popup-close-button{color:var(--muted);font-size:20px;width:32px;height:32px}
@@ -1168,11 +1168,14 @@ html[data-theme="light"] body .brand.ds-open:hover,
 html[data-theme="light"] body .wxstrip:hover{border-color:rgba(18,32,43,.24)}
 html[data-theme="light"] body .rc-dot{box-shadow:0 0 0 2px #F8FAFC}
 /* MapLibre controls on light map */
-html[data-theme="light"] body .maplibregl-ctrl-group button+button{border-top-color:rgba(18,32,43,.12)}
-html[data-theme="light"] body .maplibregl-ctrl-group button:not(:disabled):hover{background-color:rgba(18,32,43,.07)}
-html[data-theme="light"] body .maplibregl-ctrl button .maplibregl-ctrl-icon{filter:none;opacity:.85}
-html[data-theme="light"] body .maplibregl-ctrl-attrib-button{filter:none;opacity:.8}
-html[data-theme="light"] body .maplibregl-ctrl-scale{color:var(--text);background:rgba(248,250,252,.84);border-color:rgba(18,32,43,.5)}
+html[data-theme="light"] body .maplibregl-ctrl-group{background:rgba(58,76,70,.92);border-color:var(--st-border-interactive-pine,rgba(245,242,232,.36))}
+html[data-theme="light"] body .maplibregl-ctrl-group button+button{border-top-color:rgba(245,242,232,.2)}
+html[data-theme="light"] body .maplibregl-ctrl-group button:not(:disabled):hover{background-color:rgba(245,242,232,.12)}
+html[data-theme="light"] body .maplibregl-ctrl-group button{color:var(--st-ink-on-pine,#F5F2E8)}
+html[data-theme="light"] body .maplibregl-ctrl button .maplibregl-ctrl-icon{filter:invert(1) brightness(.95);opacity:.95}
+html[data-theme="light"] body .maplibregl-ctrl-attrib.maplibregl-compact{background:rgba(58,76,70,.92);border-color:var(--st-border-interactive-pine,rgba(245,242,232,.36));color:var(--st-ink-muted-pine,#C9D3CD)}
+html[data-theme="light"] body .maplibregl-ctrl-attrib-button{filter:invert(1) brightness(.95);opacity:.95}
+html[data-theme="light"] body .maplibregl-ctrl-scale{color:var(--st-ink-on-parchment,#1A2B2A);background:rgba(243,239,228,.88);border-color:rgba(26,43,42,.55)}
 /* Panels, cards, bottom sheet, overlays */
 html[data-theme="light"] body .panel,
 html[data-theme="light"] body .card,
@@ -1415,8 +1418,12 @@ html[data-theme="light"] body .wl-row{border-top-color:rgba(18,32,43,.08)}
 html[data-theme="light"] body .wl-search{background:#fff;border-color:rgba(18,32,43,.14)}
 html[data-theme="light"] body .dw-card{border-color:rgba(18,32,43,.1);background:#fff}
 html[data-theme="light"] body .dw-dots i{background:rgba(18,32,43,.22)}
-/* Map markers: keep high-contrast crisp shadow on light water */
-html[data-theme="light"] body .mk{box-shadow:0 1px 5px rgba(18,32,43,.35)}
+/* Map markers: Master Design §4.4 light sea-glass #98E4E6 (4.08:1 on water) w/ #1A2B2A ink casing (10.24:1) */
+html[data-theme="light"] body .mk{box-shadow:0 0 0 1.25px rgba(26,43,42,.85),0 2px 6px rgba(26,43,42,.38)}
+html[data-theme="light"] body .mk.flood{background:#98E4E6;color:var(--st-ink-on-parchment,#1A2B2A);border-color:var(--st-ink-on-parchment,#1A2B2A)}
+html[data-theme="light"] body .mk.ebb{background:#E9B96E;color:var(--st-ink-on-parchment,#1A2B2A);border-color:var(--st-ink-on-parchment,#1A2B2A)}
+html[data-theme="light"] body .mk.slack{background:var(--st-board-elevated,#F3EFE4);color:var(--st-ink-on-parchment,#1A2B2A);border-color:var(--st-ink-on-parchment,#1A2B2A)}
+html[data-theme="light"] body .mk.cl{background:var(--st-board-elevated,#F3EFE4);color:var(--st-ink-on-parchment,#1A2B2A)}
 /* species pill row: fade the clipped edge so off-screen fish stay discoverable */
 .spm{position:relative}
 .spm::before,.spm::after{content:"";position:absolute;top:0;bottom:4px;width:22px;pointer-events:none;opacity:0;z-index:2;transition:opacity .2s}

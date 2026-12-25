@@ -769,7 +769,7 @@ html[data-theme="light"] body .x:focus-visible{
 html body .ly-row .ly-tx{flex:1;min-width:0}
 html body .ly-key{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;font-style:normal}
 /* Every swatch matches the real paint drawn on the map */
-html body .ly-depth{height:0;border-top:2px solid #7FAEC7}
+html body .ly-depth{height:0;border-top:2px solid #B8DDF0}
 html body .ly-bands{height:10px;border-radius:999px;background:rgba(0,209,193,.45);border:1px solid #00a89b}
 html body .ly-snd{width:auto;min-width:16px;font:700 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#DCEBF7}
 html body .ly-chart{height:12px;border-radius:3px;border:1.5px solid rgba(241,245,249,.55);background:repeating-linear-gradient(90deg,transparent 0 4px,rgba(241,245,249,.18) 4px 5px)}
@@ -782,13 +782,21 @@ html body .ly-beach{width:12px;height:12px;margin:0 2px;border-radius:50%;backgr
 html body .ly-hole{width:14px;height:14px;margin:0 1px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);background:rgba(95,179,163,.35)}
 html body .ly-wp{width:10px;height:10px;margin:0 3px;border-radius:50%;background:#fff;border:2px solid #0F141A;box-shadow:0 0 0 1px rgba(255,255,255,.6)}
 html body .ly-ma{height:0;border-top:2px dashed rgba(34,211,238,.65)}
-html body .ly-sh{height:12px;border-radius:3px;border:1.5px solid #C95C54;background:rgba(201,92,84,.28)}
-html[data-theme="light"] body .ly-depth{border-top-color:#2B6082}
+html body .ly-sh{height:12px;border-radius:3px;border:1.5px solid #F472B6;background:rgba(244,114,182,.14)}
+html[data-theme="light"] body .ly-depth{border-top-color:#3E6B76}
 html[data-theme="light"] body .ly-bands{background:rgba(0,168,155,.45);border-color:#0F7A6F}
 html[data-theme="light"] body .ly-snd{color:#10324A}
 html[data-theme="light"] body .ly-chart{border-color:rgba(18,32,43,.5)}
-html[data-theme="light"] body .ly-curr{border-color:var(--st-marker-ink);background:var(--glass)}
-html[data-theme="light"] body .ly-ma{border-top-color:rgba(14,116,144,.7)}
+html[data-theme="light"] body .ly-curr{border-color:var(--st-marker-ink);background:#98E4E6}
+html[data-theme="light"] body .ly-ma{border-top-color:#14595C}
+/* Master Design §4.4 / §9.1: 2100 px centered ergonomic HUD safe-zone on ultrawide (2560-5120px) */
+@media (min-width:2200px){
+  :root{--safe-l:calc((100vw - 2100px) / 2);--safe-r:calc((100vw - 2100px) / 2)}
+  html body .sheet{left:var(--safe-l)}
+  html body .panel,html body .card{right:var(--safe-r)}
+  html body.layers-open .maplibregl-ctrl-bottom-right{right:calc(min(var(--layers-w),calc(50vw - 16px)) + 16px + var(--safe-r))}
+  html body.hot-open .maplibregl-ctrl-bottom-left{left:calc(min(var(--drawer-w),calc(50vw - 16px)) + 16px + var(--safe-l))}
+}
 
 /* ---- Run 2 Lane 10: unified calm empty / error / offline / loading states (§25) ---- */
 html body .st-state{
