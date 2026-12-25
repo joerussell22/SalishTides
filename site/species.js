@@ -343,6 +343,19 @@
     if (l < row.scrollLeft || r > row.scrollLeft + row.clientWidth) row.scrollTo({ left: Math.max(0, l - 24), behavior: "smooth" });
   }
 
+  // Troll speed chip. troll_speed_kt is [min, max] knots converted from the
+  // source's own words, so the chip must say what the source says: an upper
+  // limit ("under 2 mph" is stored [0, 1.7]) prints "under 1.7 kt", one value
+  // ("0.8 mph" is stored [0.7, 0.7]) prints "0.7 kt", and only a real range
+  // prints "min–max kt". A 0.0 lower bound or a 0.7–0.7 range is not a speed
+  // anyone gave.
+  function speedText(ts) {
+    var lo = Number(ts[0]), hi = Number(ts[1]);
+    if (!(lo <= 0) && lo === hi) return lo.toFixed(1) + " kt";
+    if (lo <= 0) return "under " + hi.toFixed(1) + " kt";
+    return lo.toFixed(1) + "–" + hi.toFixed(1) + " kt";
+  }
+
   // Depth band chart: surface (0 ft) to 300 ft, one lane per depth range.
   function isNum(v) { return typeof v === "number" && isFinite(v); }
   function rangeText(b) {
@@ -485,7 +498,7 @@
       h += section("How", '<ul class="sp-list">' + g.methods.map(function (m) {
         var ts = m.troll_speed_kt;
         return '<li class="sp-tile"><b>' + esc(m.name) + (m.beginner ? '<span class="sp-badge easy">BEGINNER</span>' : "") + "</b>" + esc(m.text) + cite(m) +
-          (ts && ts.length === 2 ? '<div><span class="sp-speed">' + SPEED_ICON + "Troll " + Number(ts[0]).toFixed(1) + "–" + Number(ts[1]).toFixed(1) + " kt</span></div>" : "") +
+          (ts && ts.length === 2 ? '<div><span class="sp-speed">' + SPEED_ICON + "Troll " + speedText(ts) + "</span></div>" : "") +
           '<span class="sp-rig" data-sp="' + esc(tab.id) + '" data-m="' + esc(m.name) + '"></span></li>'; // rigs.js fills in "See the rig" or removes it
       }).join("") + "</ul>");
     }
