@@ -4,13 +4,26 @@
   var M_RE = [/\bjan/i, /\bfeb/i, /\bmar/i, /\bapr/i, /\bmay\b/i, /\bjun/i, /\bjul/i, /\baug/i, /\bsep/i, /\boct/i, /\bnov/i, /\bdec/i];
   var STARTERS = { "wdfw-trout-derby": 1, "edmonds-coho-derby": 1, "everett-coho-derby": 1 };
   var WDFW_URL = "https://wdfw.wa.gov/fishing/contests/calendar";
+  var WDFW_RULES = "https://wdfw.wa.gov/fishing/regulations";
   var CORR_URL = "https://github.com/joerussell22/SalishTides/issues/new?title=Derby%20winner%20correction";
-  var state = { species: "", month: "", water: "", family: false, starter: false }, derbies = [], winnersByDerby = {};
+  var PLAN_KEY = "st-derby-plan";
+  var state = { species: "", month: "", water: "", family: false, starter: false, plan: false };
+  var derbies = [], winnersByDerby = {}, stateRecords = [], planIds = {};
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var safeUrl = function (u) { var s = String(u || "").trim(); return /^https?:\/\//i.test(s) ? s : ""; };
   var pub = function (v) { return (v == null || String(v).trim() === "" || /^unknown$/i.test(String(v).trim())) ? "not published" : String(v); };
   var num = function (n) { return n == null ? "not published" : Number(n).toLocaleString("en-US"); };
+  try {
+    var savedTheme = localStorage.getItem("st-theme");
+    if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme;
+    JSON.parse(localStorage.getItem(PLAN_KEY) || "[]").forEach(function (id) { if (id) planIds[id] = 1; });
+  } catch (e) { /* private mode */ }
+  function savePlan() {
+    var list = Object.keys(planIds);
+    try { localStorage.setItem(PLAN_KEY, JSON.stringify(list)); } catch (e) { /* private mode */ }
+    if ($("planCount")) $("planCount").textContent = String(list.length);
+  }
   function fmtDate(iso) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
     return m ? MONTHS[+m[2] - 1].slice(0, 3) + " " + (+m[3]) + ", " + m[1] : pub(iso);
@@ -24,17 +37,64 @@
     for (var i = 0; i < 12; i++) if (M_RE[i].test(String(d.dates || ""))) return i;
     return 12;
   }
-  function statusBadge(d) {
-    if (d.status === "2027 confirmed") return '<span class="badge verified">2027 confirmed</span>';
-    if (d.status === "2027 not announced") return '<span class="badge warn">' + esc(d.year && d.year !== 2027 ? d.year + " dates, 2027 not announced yet" : "2027 not announced yet") + "</span>";
-    return '<span class="badge muted">Past / status unconfirmed</span>';
+  function fishSvg(species) {
+    var s = String(species || "").toLowerCase(), body;
+    if (/halibut/.test(s)) {
+      body = '<path d="M5 10c4-6 11-8 19-6 4 1 6 3 7 6-1 3-3 5-7 6-8 2-15 0-19-6Z"/><path d="M5 10 1 6v8l4-4"/><circle cx="25" cy="8.5" r="1" fill="currentColor"/>';
+    } else if (/tuna/.test(s)) {
+      body = '<path d="M8 10c5-5 14-5 24 0-10 5-19 5-24 0Z"/><path d="M8 10 2 4c2 4 2 8 0 12l6-6M18 6l2-3M18 14l2 3"/><circle cx="27" cy="9" r="1" fill="currentColor"/>';
+    } else if (/bass|walleye/.test(s)) {
+      body = '<path d="M8 11c4-6 14-7 23-1-9 6-19 6-23 1Z"/><path d="M8 11 2 6v10l6-5M15 5l3-2 4 2"/><circle cx="26" cy="9.5" r="1" fill="currentColor"/>';
+    } else if (/trout/.test(s)) {
+      body = '<path d="M7 10c5-5 15-5 24 0-9 5-19 5-24 0Z"/><path d="M7 10 2 6v8l5-4M17 6l2-2M12 7l1-1.5"/><circle cx="26" cy="9" r="1" fill="currentColor"/>';
+    } else {
+      body = '<path d="M8 10c5-6 15-6 24 0-9 6-19 6-24 0Z"/><path d="M8 10 2 5l2 5-2 5 6-5M18 5.5 21 3M12 7l1.5-1.5"/><circle cx="26.5" cy="9" r="1" fill="currentColor"/>';
+    }
+    return '<svg class="fb-fish" viewBox="0 0 36 20" width="36" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + "</svg>";
+  }
+  function dateStampHtml(d) {
+    var dt = pub(d.dates);
+    if (dt !== "not published" && d.year && !/\b\d{4}\b/.test(dt)) dt += " (" + d.year + ")";
+    var cls = "fb-stamp is-past", lbl = "Past / status unconfirmed";
+    if (d.status === "2027 confirmed") { cls = "fb-stamp is-confirmed"; lbl = "2027 confirmed"; }
+    else if (d.status === "2027 not announced") {
+      cls = "fb-stamp is-warn";
+      lbl = d.year && d.year !== 2027 ? d.year + " dates · 2027 not announced yet" : "2027 not announced yet";
+    }
+    return '<div class="' + cls + '"><span class="fb-stamp-status">' + esc(lbl) + '</span><span class="fb-stamp-dates nums">' + esc(dt) + "</span></div>";
+  }
+  function rulesLinkHtml(d) {
+    var ma = d.wdfw_marine_area ? String(d.wdfw_marine_area).replace(/\s*\([^)]*\)/g, "").trim() : "";
+    var label = ma ? "WDFW MA " + ma + " rules ↗" : "WDFW rules ↗";
+    return '<a class="fb-rules-link" href="' + WDFW_RULES + '" target="_blank" rel="noopener noreferrer">' + esc(label) + "</a>";
+  }
+  function topRecord(re) {
+    var matches = stateRecords.filter(function (r) { return re.test(String(r.species || "")); });
+    if (!matches.length) return null;
+    return matches.reduce(function (a, b) { return (+b.weight_lb || 0) > (+a.weight_lb || 0) ? b : a; });
+  }
+  function recordNoteHtml(d) {
+    var sp = String(d.target_species || "").toLowerCase();
+    if (/kokanee|sockeye/.test(sp)) {
+      return '<div class="fb-pin"><span class="fb-pin-k">Pinned record note</span>WDFW lists no WA state record for sockeye or kokanee.</div>';
+    }
+    var r = /chinook|king|blackmouth/.test(sp) ? topRecord(/chinook/i)
+      : /coho/.test(sp) ? topRecord(/coho/i)
+      : /halibut/.test(sp) ? topRecord(/halibut/i)
+      : /walleye/.test(sp) ? topRecord(/walleye/i)
+      : /\bbass\b/.test(sp) ? topRecord(/largemouth bass/i)
+      : /trout/.test(sp) ? topRecord(/rainbow trout/i) : null;
+    if (!r) return "";
+    var yr = String(r.date_caught || "").slice(0, 4);
+    return '<div class="fb-pin nums"><span class="fb-pin-k">Pinned WA state record</span>' +
+      esc(r.species) + ": <strong>" + esc(r.weight_lb) + " lb</strong> · " + esc(pub(r.angler)) + (yr ? " (" + esc(yr) + ")" : "") + "</div>";
   }
   function winnersHtml(id) {
     var rows = winnersByDerby[id];
     if (!rows || !rows.length) return "";
     var byLen = rows.some(function (w) { return w.ranked_by === "length"; });
-    return '<details class="win-fold"><summary>Past winners (' + rows.length + ') ▾</summary>' +
-      (byLen ? '<p class="meta" style="margin:0 0 6px"><strong>Placed by length</strong></p>' : "") + '<ul class="win-list">' +
+    return '<details class="fb-tally"><summary>Past winners (' + rows.length + ') ▾</summary>' +
+      (byLen ? '<p class="meta" style="margin:0 0 6px"><strong>Placed by length</strong></p>' : "") + '<ul class="fb-tally-list">' +
       rows.map(function (w) {
         var who = w.division === "youth" ? "Youth winner" : pub(w.name);
         var wt = w.weight_lb != null ? w.weight_lb + " lb" : "not published";
@@ -52,26 +112,34 @@
     var rawYf = String(d.youth_or_family_division || "");
     var yf = /^yes\b/i.test(rawYf) ? "Yes — " + rawYf.replace(/^yes\s*/i, "").replace(/^\(|\)$/g, "")
       : /^no\b/i.test(rawYf) ? "No (" + rawYf.replace(/^no\s*/i, "").replace(/^\(|\)$/g, "") + ")" : "not published";
-    var dt = pub(d.dates);
-    if (dt !== "not published" && d.year && !/\b\d{4}\b/.test(dt)) dt += " (" + d.year + ")";
     var site = safeUrl(d.official_website), reg = safeUrl(d.ticket_registration_url), src = safeUrl((d.sources || [])[0]);
-    var links = [];
-    if (site) links.push('<a href="' + esc(site) + '" target="_blank" rel="noopener noreferrer">Official site ↗</a>');
-    if (reg && reg !== site) links.push('<a href="' + esc(reg) + '" target="_blank" rel="noopener noreferrer">Registration ↗</a>');
-    if (!links.length) links.push('<span class="meta">Official link: not published</span>');
-    return '<article class="card-box"><div class="card-top"><h3>' + esc(d.name) + '</h3><div class="badges">' +
-      statusBadge(d) + (STARTERS[d.id] ? '<span class="badge verified">First Day Out</span>' : "") + "</div></div>" +
-      '<dl class="dl"><dt>Where</dt><dd>' + esc(loc) + "</dd><dt>Species</dt><dd>" + esc(pub(d.target_species)) +
-      '</dd><dt>Dates</dt><dd class="nums">' + esc(dt) + '</dd><dt>Entry fee</dt><dd class="nums">' + esc(pub(d.entry_fee)) +
-      '</dd><dt>Prizes</dt><dd class="nums">' + esc(pub(d.prizes)) + "</dd><dt>Youth / family</dt><dd>" + esc(yf) +
-      "</dd><dt>Weigh-in</dt><dd>" + esc(pub(d.weigh_in_location)) + "</dd></dl>" + winnersHtml(d.id) +
-      '<div class="card-links">' + links.join("") + '</div><div class="card-foot"><span class="meta nums">Last checked ' +
-      esc(fmtDate(d.date_checked)) + "</span>" +
-      (src ? '<a class="meta" href="' + esc(src) + '" target="_blank" rel="noopener noreferrer">Source ↗</a>' : '<span class="meta">Source: not published</span>') +
-      "</div></article>";
+    var inPlan = !!planIds[d.id];
+    var officialBtn = site
+      ? '<a class="fb-btn fb-btn-primary" href="' + esc(site) + '" target="_blank" rel="noopener noreferrer">Official page ↗</a>'
+      : '<span class="fb-btn is-disabled" aria-disabled="true">Official page: not published</span>';
+    var planBtn = '<button type="button" class="fb-btn fb-btn-plan" data-plan-id="' + esc(d.id) + '" aria-pressed="' + String(inPlan) + '">' +
+      (inPlan ? "In my plan ✓" : "Add to my plan") + "</button>";
+    return '<article class="fb-card" data-derby-id="' + esc(d.id) + '">' +
+      '<div class="fb-head"><h3 class="fb-title">' + esc(d.name) + '</h3><div class="fb-stamps">' +
+      (d.year ? '<span class="fb-year nums">' + esc(d.year) + "</span>" : "") +
+      (STARTERS[d.id] ? '<span class="fb-tag">First Day Out</span>' : "") + "</div></div>" +
+      dateStampHtml(d) +
+      '<div class="fb-species">' + fishSvg(d.target_species) + '<div class="fb-sp-meta"><span class="fb-sp-name">' +
+      esc(pub(d.target_species)) + '</span><span class="fb-sp-loc">' + esc(loc) + "</span></div></div>" +
+      '<dl class="fb-facts"><dt>Entry fee</dt><dd class="nums">' + esc(pub(d.entry_fee)) +
+      '</dd><dt>Kids</dt><dd>' + esc(yf) + '</dd><dt>Prizes</dt><dd class="nums">' + esc(pub(d.prizes)) +
+      '</dd><dt>Weigh station</dt><dd>' + esc(pub(d.weigh_in_location)) +
+      '</dd><dt>Rules</dt><dd>' + rulesLinkHtml(d) + "</dd></dl>" +
+      winnersHtml(d.id) + recordNoteHtml(d) +
+      '<div class="fb-actions">' + officialBtn + planBtn + "</div>" +
+      '<div class="fb-foot"><span class="nums">Last checked ' + esc(fmtDate(d.date_checked)) + '</span><div class="fb-foot-links">' +
+      (reg && reg !== site ? '<a href="' + esc(reg) + '" target="_blank" rel="noopener noreferrer">Registration ↗</a>' : "") +
+      (src ? '<a href="' + esc(src) + '" target="_blank" rel="noopener noreferrer">Source ↗</a>' : "<span>Source: not published</span>") +
+      "</div></div></article>";
   }
   function matchDerby(d) {
     if (state.starter && !STARTERS[d.id]) return false;
+    if (state.plan && !planIds[d.id]) return false;
     if (state.water && waterType(d) !== state.water) return false;
     if (state.family && !/^yes\b/i.test(String(d.youth_or_family_division || ""))) return false;
     if (state.month !== "" && String(firstMonth(d)) !== state.month) return false;
@@ -92,35 +160,54 @@
         grp[m].length + '</span></h3><div class="grid">' + grp[m].map(cardHtml).join("") + "</div></div>";
     }).join("");
   }
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-plan-id]");
+    if (!btn) return;
+    var id = btn.getAttribute("data-plan-id");
+    if (planIds[id]) delete planIds[id]; else planIds[id] = 1;
+    savePlan();
+    if (state.plan) { render(); return; }
+    document.querySelectorAll('[data-plan-id="' + id + '"]').forEach(function (b) {
+      var on = !!planIds[id];
+      b.setAttribute("aria-pressed", String(on));
+      b.textContent = on ? "In my plan ✓" : "Add to my plan";
+    });
+  });
   MONTHS.forEach(function (m, i) { var o = document.createElement("option"); o.value = String(i); o.textContent = m; $("monthFilter").appendChild(o); });
   $("speciesFilter").onchange = function (e) { state.species = e.target.value; render(); };
   $("monthFilter").onchange = function (e) { state.month = e.target.value; render(); };
   document.querySelectorAll(".seg button").forEach(function (b) {
     b.onclick = function () { state.water = b.dataset.water; document.querySelectorAll(".seg button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); render(); };
   });
-  ["familyBtn", "starterBtn"].forEach(function (id) {
-    var k = id === "familyBtn" ? "family" : "starter";
-    $(id).onclick = function (e) { state[k] = !state[k]; e.currentTarget.setAttribute("aria-pressed", String(state[k])); render(); };
+  [["familyBtn", "family"], ["starterBtn", "starter"], ["planBtn", "plan"]].forEach(function (pair) {
+    $(pair[0]).onclick = function (e) { state[pair[1]] = !state[pair[1]]; e.currentTarget.setAttribute("aria-pressed", String(state[pair[1]])); render(); };
   });
   $("resetBtn").onclick = function () {
-    state = { species: "", month: "", water: "", family: false, starter: false };
+    state = { species: "", month: "", water: "", family: false, starter: false, plan: false };
     $("speciesFilter").value = ""; $("monthFilter").value = "";
     document.querySelectorAll(".seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.water === "")); });
-    ["familyBtn", "starterBtn"].forEach(function (id) { $(id).setAttribute("aria-pressed", "false"); });
+    ["familyBtn", "starterBtn", "planBtn"].forEach(function (id) { $(id).setAttribute("aria-pressed", "false"); });
     render();
   };
+  savePlan();
   var load = function (p) { return fetch(p).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
-  Promise.all([load("./data/derbies/derbies.json"), load("./data/derbies/winners.json").catch(function () { return []; })]).then(function (res) {
+  Promise.all([
+    load("./data/derbies/derbies.json"),
+    load("./data/derbies/winners.json").catch(function () { return []; }),
+    load("./data/derbies/records.json").catch(function () { return null; })
+  ]).then(function (res) {
     res[1].forEach(function (w) { (winnersByDerby[w.derby_id] = winnersByDerby[w.derby_id] || []).push(w); });
+    var rec = res[2];
+    if (rec && rec.state_records) stateRecords = rec.state_records;
     derbies = res[0].filter(function (d) { return d.id !== "nw-salmon-derby-series"; });
     var past = derbies.filter(function (d) { return d.status === "past"; });
     $("pastSummary").textContent = "Past or discontinued derbies (" + past.length + ") ▾";
     $("pastList").innerHTML = past.map(cardHtml).join("");
     render();
-  }).catch(function () {
-    $("calendarList").innerHTML = '<div class="empty is-error"><h3>Could not load derby data</h3><p>Check your connection and reload the page.</p></div>';
-  });
-  load("./data/derbies/records.json").then(function (rec) {
+    if (!rec) {
+      ["recordsBody", "creelBody", "quotaBody"].forEach(function (id) { $(id).innerHTML = '<tr><td colspan="7" class="meta">Could not load records. Check your connection and reload.</td></tr>'; });
+      return;
+    }
     $("recordsBody").innerHTML = (rec.state_records || []).map(function (r) {
       return '<tr><td><strong>' + esc(r.species) + "</strong>" + (r.method ? ' <span class="meta">(' + esc(r.method) + ")</span>" : "") + '</td><td class="nums">' + esc(r.weight_lb) + " lb</td><td>" +
         esc(pub(r.angler)) + "</td><td>" + esc(pub(r.location)) + '</td><td class="nums">' + esc(fmtDate(r.date_caught)) +
@@ -139,7 +226,7 @@
         '</td><td><a href="' + esc(safeUrl(q.source_url)) + '" target="_blank" rel="noopener noreferrer">WDFW ↗</a></td></tr>';
     }).join("");
   }).catch(function () {
-    ["recordsBody", "creelBody", "quotaBody"].forEach(function (id) { $(id).innerHTML = '<tr><td colspan="7" class="meta">Could not load records. Check your connection and reload.</td></tr>'; });
+    $("calendarList").innerHTML = '<div class="empty is-error"><h3>Could not load derby data</h3><p>Check your connection and reload the page.</p></div>';
   });
   load("./data/derbies/wdfw_contests.json").then(function (rows) {
     $("wdfwSummary").textContent = "WDFW permitted contests (" + rows.length + ") ▾";

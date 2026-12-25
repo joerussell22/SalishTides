@@ -11,29 +11,120 @@
 <link rel="stylesheet" href="./nav.css">
 <script src="./nav.js" defer></script>
 <style>
-.filters input,.filters select,.seg button,.pill-btn,summary.bar-sum,.card-links a,.win-fold summary{min-height:44px}
-.card-foot a,.wdfw-list a,.win-list a,.win-note a,.corr-link,.tbl a{display:inline-flex;align-items:center;min-height:44px}
+:root{
+  --st-fb-panel:#0F1622;--st-fb-grid:rgba(241,245,249,.055);--st-fb-border:rgba(241,245,249,.32);
+  --st-fb-rule:rgba(241,245,249,.14);--st-fb-stamp-ok:#22D3EE;--st-fb-stamp-warn:#F59E0B;
+  --st-fb-pin-bg:rgba(245,158,11,.10);--st-fb-btn-bg:#162030;--st-fb-btn-hover:rgba(241,245,249,.08);
+}
+:root[data-theme="light"]{
+  --st-board-bg:#EBF0F4;--st-board-elevated:#F8FAFC;--st-board-pill:#E2E8F0;
+  --st-chalk-primary:#12202B;--st-chalk-muted:#475569;--st-chalk-line:rgba(18,32,43,.14);
+  --st-chalk-guide:rgba(18,32,43,.28);--st-signal-active:#0C627A;--st-signal-warn:#92400E;
+  --st-signal-active-soft:rgba(12,98,122,.12);--st-signal-warn-soft:rgba(146,64,14,.10);
+  --st-fb-panel:#F8FAFC;--st-fb-grid:rgba(18,32,43,.06);--st-fb-border:rgba(18,32,43,.28);
+  --st-fb-rule:rgba(18,32,43,.14);--st-fb-stamp-ok:#0C627A;--st-fb-stamp-warn:#92400E;
+  --st-fb-pin-bg:rgba(146,64,14,.08);--st-fb-btn-bg:#EBF0F4;--st-fb-btn-hover:rgba(18,32,43,.07);
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    --st-board-bg:#EBF0F4;--st-board-elevated:#F8FAFC;--st-board-pill:#E2E8F0;
+    --st-chalk-primary:#12202B;--st-chalk-muted:#475569;--st-chalk-line:rgba(18,32,43,.14);
+    --st-chalk-guide:rgba(18,32,43,.28);--st-signal-active:#0C627A;--st-signal-warn:#92400E;
+    --st-signal-active-soft:rgba(12,98,122,.12);--st-signal-warn-soft:rgba(146,64,14,.10);
+    --st-fb-panel:#F8FAFC;--st-fb-grid:rgba(18,32,43,.06);--st-fb-border:rgba(18,32,43,.28);
+    --st-fb-rule:rgba(18,32,43,.14);--st-fb-stamp-ok:#0C627A;--st-fb-stamp-warn:#92400E;
+    --st-fb-pin-bg:rgba(146,64,14,.08);--st-fb-btn-bg:#EBF0F4;--st-fb-btn-hover:rgba(18,32,43,.07);
+  }
+}
+.filters input,.filters select,.seg button,.pill-btn,summary.bar-sum,.fb-tally summary,.fb-btn{min-height:44px}
+.fb-foot a,.fb-rules-link,.wdfw-list a,.fb-tally-list a,.win-note a,.corr-link,.tbl a,.notice a,.fold-body>p a,.site-foot a{display:inline-flex;align-items:center;min-height:44px}
 .nums{font-variant-numeric:tabular-nums}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
 .month-grp{margin-top:var(--s5);padding-top:var(--s4);border-top:1px solid var(--line)}.month-grp:first-child{margin-top:0;padding-top:0;border-top:0}
 .month-grp h3{margin:0 0 var(--s3);font-size:20px;display:flex;align-items:baseline;justify-content:space-between;gap:var(--s2)}
-.dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14px}.dl dt{color:var(--muted);font-weight:600}.dl dd{margin:0;color:var(--text)}
 .pill-btn{display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--text);font-family:inherit;font-size:14px;font-weight:600;line-height:1;cursor:pointer}
 .pill-btn[aria-pressed="true"]{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
-.starter-row,.card-links{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2)}.starter-row{margin-top:var(--s3)}
-.card-links a{display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);font-size:14px;font-weight:600}
-.badge.warn{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}.badge.muted{border-style:dashed;color:var(--muted)}
+.starter-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);margin-top:var(--s3)}
+/* §26 Field Book derby card: matte slate, faint 24 px ruled grid, single 1.5 px chalk border */
+.fb-card{
+  background-color:var(--st-fb-panel);
+  background-image:linear-gradient(to right,var(--st-fb-grid) 1px,transparent 1px),linear-gradient(to bottom,var(--st-fb-grid) 1px,transparent 1px);
+  background-size:24px 24px;
+  border:1.5px solid var(--st-fb-border);
+  border-radius:var(--r1);
+  padding:var(--s4);
+  display:flex;flex-direction:column;gap:var(--s3);
+}
+.fb-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s2)}
+.fb-title{margin:0;font-family:"Trebuchet MS","Segoe UI",Inter,system-ui,sans-serif;font-size:20px;font-weight:800;line-height:1.2;letter-spacing:-.015em;color:var(--text)}
+.fb-stamps{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex:none}
+.fb-year,.fb-tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;line-height:1.4}
+.fb-year{border:1.5px solid var(--st-fb-border);color:var(--text)}
+.fb-tag{border:1px solid var(--st-fb-stamp-ok);color:var(--st-fb-stamp-ok);background:var(--teal-soft)}
+.fb-stamp{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:8px;border:1.5px solid var(--st-fb-border)}
+.fb-stamp.is-confirmed{border-color:var(--st-fb-stamp-ok);background:var(--teal-soft)}
+.fb-stamp.is-warn{border-style:dashed;border-color:var(--st-fb-stamp-warn);background:var(--gold-soft)}
+.fb-stamp.is-past{border-style:dashed;border-color:var(--st-fb-border)}
+.fb-stamp-status{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fb-stamp.is-confirmed .fb-stamp-status{color:var(--st-fb-stamp-ok)}
+.fb-stamp.is-warn .fb-stamp-status{color:var(--st-fb-stamp-warn)}
+.fb-stamp-dates{font-size:14px;font-weight:700;color:var(--text)}
+.fb-species{display:flex;align-items:center;gap:10px;padding:var(--s2) 0;border-top:1px solid var(--st-fb-rule);border-bottom:1px solid var(--st-fb-rule)}
+.fb-fish{flex:none;color:var(--st-fb-stamp-ok)}
+.fb-sp-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fb-sp-name{font-size:14px;font-weight:700;color:var(--text)}
+.fb-sp-loc{font-size:14px;color:var(--muted)}
+.fb-facts{display:grid;grid-template-columns:minmax(96px,auto) 1fr;margin:0;font-size:14px}
+.fb-facts dt,.fb-facts dd{margin:0;padding:6px 0;border-bottom:1px solid var(--st-fb-rule)}
+.fb-facts dt{padding-right:12px;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center}
+.fb-facts dd{color:var(--text);min-width:0;overflow-wrap:anywhere}
+.fb-facts dt:last-of-type,.fb-facts dd:last-of-type{border-bottom:0}
+.fb-rules-link{font-size:14px;font-weight:600;color:var(--teal)}
+.fb-tally{border-top:1px solid var(--st-fb-rule);padding-top:var(--s1)}
+.fb-tally summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:14px;font-weight:700;color:var(--teal);list-style:none}
+.fb-tally summary::-webkit-details-marker{display:none}
+.fb-tally-list{list-style:none;margin:0;padding:0;font-size:14px}
+.fb-tally-list li{padding:6px 0;border-bottom:1px solid var(--st-fb-rule);color:var(--text)}
+.fb-tally-list li:last-child{border-bottom:0}
+.fb-pin{padding:8px 12px;border-left:3px solid var(--st-fb-stamp-warn);background:var(--st-fb-pin-bg);font-size:14px;color:var(--text)}
+.fb-pin-k{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--st-fb-stamp-warn);margin-bottom:2px}
+.fb-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);margin-top:auto;padding-top:var(--s2);border-top:1px solid var(--st-fb-rule)}
+.fb-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:8px;border:1.5px solid var(--st-fb-border);background:var(--st-fb-btn-bg);color:var(--text);font-family:inherit;font-size:14px;font-weight:700;line-height:1.2;text-align:center;cursor:pointer;text-decoration:none}
+.fb-btn:hover{background:var(--st-fb-btn-hover);border-color:var(--teal);text-decoration:none}
+.fb-btn-primary{border-color:var(--teal);color:var(--teal)}
+.fb-btn-plan[aria-pressed="true"]{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
+.fb-btn.is-disabled{opacity:.75;cursor:default;border-style:dashed;color:var(--muted)}
+.fb-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2);padding-top:var(--s1);border-top:1px solid var(--st-fb-rule);font-size:12px;color:var(--muted)}
+.fb-foot-links{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3)}
+.fb-foot a{font-size:12px;color:var(--muted)}
 details.fold{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:0 var(--s4)}
-summary.bar-sum,.win-fold summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:700;font-size:16px;list-style:none}
-summary.bar-sum::-webkit-details-marker,.win-fold summary::-webkit-details-marker{display:none}
+summary.bar-sum{display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:700;font-size:16px;list-style:none}
+summary.bar-sum::-webkit-details-marker{display:none}
 .fold-body{padding:0 0 var(--s4);border-top:1px solid var(--line)}
-.wdfw-list,.glos{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--s2)}
+.wdfw-list,.glos{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:var(--s2)}
 .wdfw-list li,.glos div{padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:var(--r1);background:var(--bg);font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
 .wdfw-list strong,.glos strong{color:var(--text)}
-.win-fold{border-top:1px solid var(--line);padding-top:var(--s1)}.win-fold summary{font-size:14px;color:var(--teal)}
-.win-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
-.win-list li{padding:6px 8px;border:1px solid var(--line);border-radius:var(--r1);background:var(--bg)}
 .tbl-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r2)}
 .tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}.tbl th,.tbl td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}.tbl th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}.tbl tr:last-child td{border-bottom:0}
+@media (max-width:420px){.fb-actions{grid-template-columns:1fr}}
+@media print{
+  :root,:root[data-theme="dark"],:root[data-theme="light"]{
+    --bg:#FFFFFF;--card:#FFFFFF;--card-2:#FFFFFF;--line:#CBD5E1;--text:#0F172A;--muted:#475569;
+    --teal:#0F172A;--teal-soft:#FFFFFF;--gold:#0F172A;--gold-soft:#FFFFFF;
+    --st-fb-panel:#FFFFFF;--st-fb-grid:transparent;--st-fb-border:#0F172A;--st-fb-rule:#CBD5E1;
+    --st-fb-stamp-ok:#0F172A;--st-fb-stamp-warn:#0F172A;--st-fb-pin-bg:#F8FAFC;--st-fb-btn-bg:#FFFFFF;
+  }
+  body{background:#FFFFFF!important;color:#0F172A!important}
+  .stnav,.filters,.starter-row,.fb-btn-plan,.corr-link{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .hero,.notice,.tbl-wrap,details.fold{background:#FFFFFF!important;border-color:#CBD5E1!important}
+  .grid{display:block!important}
+  .fb-card{background:#FFFFFF!important;background-image:none!important;border:1.5px solid #0F172A!important;margin:0 0 12px;break-inside:avoid;page-break-inside:avoid}
+  .fb-actions{grid-template-columns:1fr}
+  .month-grp h3,.sec-head{break-after:avoid;page-break-after:avoid}
+  .tbl-wrap,.notice{break-inside:avoid;page-break-inside:avoid}
+  a{color:#0F172A!important;text-decoration:underline}
+}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"Event","name":"Molson Ice Fishing Derby (23rd annual)","startDate":"2027-01-16","eventStatus":"https://schema.org/EventScheduled","location":{"@type":"Place","name":"Sidley Lake, Molson, WA"},"url":"https://www.orovillewachamber.com/"},{"@type":"Event","name":"Northwest Bass tournament circuit (2027 WDFW-permitted dates)","startDate":"2027-04-03","endDate":"2027-07-10","eventStatus":"https://schema.org/EventScheduled","location":{"@type":"Place","name":"Banks Lake, Moses Lake & Potholes Reservoir, WA"},"url":"https://northwestbass.com/"},{"@type":"Event","name":"Black Lake Fishing Derby (33rd annual, kids)","startDate":"2027-04-24","eventStatus":"https://schema.org/EventScheduled","location":{"@type":"Place","name":"Black Lake, Ilwaco, WA"},"url":"https://www.ilwaco-wa.gov/black-lake-fishing-derby"},{"@type":"Event","name":"Lake Stevens Kokanee Derby","startDate":"2027-05-15","eventStatus":"https://schema.org/EventScheduled","location":{"@type":"Place","name":"Lake Stevens, WA"},"url":"https://wdfw.wa.gov/fishing/contests/calendar?page=2"},{"@type":"Event","name":"RCAW 14th Annual Salmon Derby Competition","startDate":"2027-07-29","eventStatus":"https://schema.org/EventScheduled","location":{"@type":"Place","name":"Puget Sound, WA"},"url":"https://www.rcaw.com/events/"},{"@type":"Event","name":"Brewster King Salmon Derby (20th annual)","startDate":"2027-07-30","endDate":"2027-08-01","eventStatus":"https://schema.org/EventScheduled","location":{"@type":"Place","name":"Columbia River, Brewster, WA"},"url":"https://www.brewsterkingsalmonderby.com/"}]}
@@ -66,6 +157,7 @@ summary.bar-sum::-webkit-details-marker,.win-fold summary::-webkit-details-marke
       <label>Month<select id="monthFilter"><option value="">All months</option></select></label>
       <div class="seg" role="group" aria-label="Water type"><button type="button" data-water="" aria-pressed="true">All water</button><button type="button" data-water="salt" aria-pressed="false">Saltwater</button><button type="button" data-water="fresh" aria-pressed="false">Freshwater</button></div>
       <button type="button" class="pill-btn" id="familyBtn" aria-pressed="false">Family-friendly</button>
+      <button type="button" class="pill-btn" id="planBtn" aria-pressed="false"><span>My plan (<span id="planCount" class="nums">0</span>)</span></button>
       <button type="button" class="pill-btn" id="resetBtn">Reset</button>
     </div>
     <div id="calendarList" aria-live="polite"></div>
