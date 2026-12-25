@@ -13,7 +13,12 @@ import os
 import re
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+if SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, SCRIPTS_DIR)
+import check_rules_2026
+
+ROOT = os.path.dirname(SCRIPTS_DIR)
 # Washington State, generous box (includes the Strait and the coast).
 LAT_MIN, LAT_MAX = 45.5, 49.1
 LON_MIN, LON_MAX = -125.0, -116.9
@@ -97,6 +102,7 @@ def main():
         problems += check_derbies_json(path)
     for path in shore_files:
         problems += check_shore_json(path)
+    problems += check_rules_2026.check()
     if problems:
         print("check_data: FAIL")
         for p in problems:
