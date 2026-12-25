@@ -261,7 +261,14 @@ test("the page: three chapter cards under the hero, each a preview of its plate 
       assert.ok(entry && entry.editions.dark["640"] && entry.editions.light["1280"], slug + " is in the plate manifest in both editions");
     }
   }
-  assert.deepEqual(shown, ["p01-intertidal-shellfish+p05-shore-pier-jigging", "p07-river-seam-float-rig", "p02-flasher-hoochie-rig"], "master design §4.3: P01/P05, P07, P02");
+  // Master design §4.3 plans P01/P05, P07, P02. Until P01, P02 and P05 are redrawn without unsourced painted numbers (#199,
+  // site/assets/plates/facts.json), Home shows CLEAR stand-ins: P10 (catch & release) on 01, P09 (knots) on 03. Joe, 3:51 PM: "you choose".
+  assert.deepEqual(shown, ["p10-catch-release", "p07-river-seam-float-rig", "p09-knots-line-match"], "§4.3 slots with CLEAR stand-ins (#199)");
+  const facts = JSON.parse(read("site/assets/plates/facts.json")).plates;
+  for (const slug of shown.join("+").split("+")) {
+    const id = Object.keys(manifest).find((k) => manifest[k].slug === slug);
+    assert.equal(facts[id].status, "CLEAR", slug + " shows on Home, so its painted text must be CLEAR");
+  }
   assert.match(css, /\.plate \{[^}]*mask-image: linear-gradient\(90deg, transparent, black 9%, black 91%, transparent\)[^}]*mask-composite: intersect;/, "the edges feather into the card, with keywords for the mask colours");
   assert.match(css, /html:not\(\[data-theme="light"\]\) \.plate\.is-light, html\[data-theme="light"\] \.plate\.is-dark \{ display: none; \}/, "only the theme's edition is laid out, so the other is never fetched");
   assert.match(css, /@media \(max-width: 900px\) \{\s*\.chapters \{ grid-template-columns: minmax\(0, 1fr\); \}/, "one column on a phone");
