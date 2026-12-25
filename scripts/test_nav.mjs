@@ -54,6 +54,17 @@ test("/ is Home, /map is the live map, /home.html is a thin redirect to Home, an
   assert.match(sw, /fetch\(f, \{ cache: "reload" }\)[\s\S]{0,160}await cache\.put\(f, resp\)/, "the install precache skips the HTTP cache, so a returning visitor gets the new files");
 });
 
+test("the desktop bar follows master design §4.1: six centred uppercase tabs, the current one ruled in the accent, Search and the Light | Dark pill at the right", () => {
+  const css = read("nav.css"), js = read("nav.js");
+  for (const rule of [".stnav>nav{position:absolute;left:50%", ".stnav-brand>span:first-of-type{text-transform:uppercase", "text-transform:uppercase;letter-spacing:.03em}", '.stnav-theme button::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}', '.stnav-theme button[aria-pressed="true"]{background:var(--nav-pill)', 'html[data-theme="light"] .stnav{--nav-pill:var(--st-accent-seaglass)', ".stnav-search{"]) assert.ok(css.includes(rule), `nav.css has ${rule}`);
+  assert.match(js, /pill\.className = "stnav-theme"; pill\.setAttribute\("role", "group"\)/, "the toggle is a two-half pill");
+  assert.match(js, /sLink\.href = "\.\/map#search"/, "Search on the other pages links to the map with its search open");
+  assert.match(js, /\(e\.ctrlKey \|\| e\.metaKey\) && !e\.altKey && !e\.shiftKey && e\.key\.toLowerCase\(\) === "k"/, "Ctrl+K opens search");
+  assert.match(js, /h !== "#fish" && h !== "#water" && h !== "#search"/, "#search is followed on the map");
+  assert.match(js, /aria-label="Light theme"/, "each half keeps its name where the words are hidden");
+  assert.equal(/#[0-9A-Fa-f]{6}\b/.test(css), false, "nav.css names no hex: the pill's colours come from tokens");
+});
+
 test("Gear and Charters lead to a plain Coming soon page: no form, products, prices or sponsors", () => {
   const soon = read("coming-soon.html");
   assert.match(soon, /<h1>Coming soon<\/h1>/);

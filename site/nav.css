@@ -4,11 +4,12 @@
 .stnav.is-fixed{position:fixed;left:0;right:0} /* the map has no page flow for a sticky bar to sit in */
 .stnav-brand{display:inline-flex;align-items:center;gap:var(--s2,8px);flex:none;height:44px;padding:0 var(--s3,12px) 0 var(--s1,4px);border-radius:999px;color:inherit;font-size:var(--st-t16,16px);font-weight:700;letter-spacing:-.01em;white-space:nowrap;text-decoration:none}
 .stnav-brand img{display:block}
+.stnav-brand>span:first-of-type{text-transform:uppercase;letter-spacing:.02em}
 .stnav-list{display:flex;align-items:center;gap:var(--s1,4px);margin:0 0 0 var(--s1,4px);padding:0 0 0 var(--s1,4px);border:0;border-left:1px solid var(--st-nav-line,var(--st-divider-passive));list-style:none} /* the | after the wordmark */
-.stnav-list a,.stnav-list button,.stnav-brand,.stnav-menu,.stnav-theme{transition:background .18s,color .18s,border-color .18s}
-.stnav-list a,.stnav-list button{display:inline-flex;align-items:center;height:44px;min-width:44px;padding:0 var(--s3,12px);border:0;border-radius:999px;background:transparent;color:var(--st-nav-muted,var(--st-ink-muted));font:600 var(--st-t14,14px)/1 Inter,system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
+.stnav-list a,.stnav-list button,.stnav-brand,.stnav-menu,.stnav-theme,.stnav-theme button{transition:background .18s,color .18s,border-color .18s}
+.stnav-list a,.stnav-list button{display:inline-flex;align-items:center;height:44px;min-width:44px;padding:0 var(--s3,12px);border:0;border-radius:999px;background:transparent;color:var(--st-nav-muted,var(--st-ink-muted));font:600 var(--st-t14,14px)/1 Inter,system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;text-transform:uppercase;letter-spacing:.03em}
 .stnav-list svg{display:none} /* page links read as words */
-.stnav-brand:hover,.stnav-list a:hover,.stnav-list button:hover,.stnav-menu:hover,.stnav-theme:hover{background:var(--st-nav-hover,var(--st-board-pill));color:var(--st-nav-ink,var(--st-ink-chalk));text-decoration:none}
+.stnav-brand:hover,.stnav-list a:hover,.stnav-list button:hover,.stnav-menu:hover,.stnav-theme button:not([aria-pressed="true"]):hover{background:var(--st-nav-hover,var(--st-board-pill));color:var(--st-nav-ink,var(--st-ink-chalk));text-decoration:none}
 .stnav-list [aria-current="page"],.stnav-list [aria-expanded="true"]{background:var(--st-nav-active-bg,var(--teal-soft));color:var(--st-nav-accent,var(--st-accent-cyan))}
 .stnav-list [aria-current="page"]{position:relative}
 .stnav-list [aria-current="page"]::after{content:"";position:absolute;left:var(--s3,12px);right:var(--s3,12px);bottom:-2px;height:2px;border-radius:2px;background:currentColor} /* current page is a rule, never colour alone */
@@ -17,12 +18,21 @@
 .stnav .btn>span{color:var(--st-nav-muted,var(--st-ink-muted))}
 .stnav .btn:hover{background:var(--st-nav-hover,var(--st-board-pill));color:var(--st-nav-ink,var(--st-ink-chalk))}
 .stnav .btn[aria-expanded="true"]{background:var(--st-nav-active-bg,var(--teal-soft));color:var(--st-nav-accent,var(--st-accent-cyan))}
-.stnav-theme{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;height:36px;min-width:44px;min-height:44px;margin-left:auto;padding:0 10px;border:1px solid var(--st-nav-line,var(--st-divider-passive));border-radius:999px;background:transparent;color:var(--st-nav-ink,var(--st-ink-chalk));font:600 var(--st-t12,12px)/1 Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.stnav{--nav-pill:var(--st-accent-cyan);--nav-pill-ink:var(--st-canvas-obsidian)} /* the lit half of the toggle: the accent with dark ink in Dark, sea-glass with parchment ink in Light, by token */
+html[data-theme="light"] .stnav{--nav-pill:var(--st-accent-seaglass);--nav-pill-ink:var(--st-ink-on-parchment)}
+.stnav-theme{display:inline-flex;align-items:center;flex:none;height:44px;margin-left:2px;padding:0 3px;border:1px solid var(--st-nav-line,var(--st-divider-passive));border-radius:999px;background:transparent;color:var(--st-nav-muted,var(--st-ink-muted));font:600 var(--st-t12,12px)/1 Inter,system-ui,sans-serif;white-space:nowrap}
+.stnav-theme button{position:relative;display:inline-flex;align-items:center;gap:5px;height:32px;min-width:44px;padding:0 9px;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.stnav-theme button::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px} /* a 44 px target on a 32 px half */
+.stnav-theme button svg{width:16px;height:16px;flex:none}
+.stnav-theme button[aria-pressed="true"]{background:var(--nav-pill);color:var(--nav-pill-ink)}
+/* Search on the pages without the map (nav.js adds it): a plain link to the map with its search open, styled like the map's */
+.stnav-search{display:inline-flex;align-items:center;gap:6px;height:44px;min-width:44px;padding:0 10px;border-radius:999px;background:transparent;color:var(--st-nav-muted,var(--st-ink-muted));font:600 var(--st-t14,14px)/1 Inter,system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+.stnav-search svg{width:24px;height:24px;flex:none}
+.stnav-search:hover{background:var(--st-nav-hover,var(--st-board-pill));color:var(--st-nav-ink,var(--st-ink-chalk));text-decoration:none}
 .stnav-tools .stnav-theme{margin-left:2px}
 .stnav-brand .pill{color:var(--st-nav-muted,var(--st-ink-muted));border-color:var(--st-nav-line,var(--st-divider-passive))}
 .stnav-menu{display:none}
 .stnav :focus-visible{outline:2px solid var(--st-nav-accent,var(--st-accent-cyan));outline-offset:-2px}
-@media (max-width:679px){.stnav-theme span{display:none}.stnav-theme{padding:0;width:44px}}
 @media (min-width:680px){.stnav .btn>span{color:var(--st-nav-ink,var(--st-ink-chalk))}}
 @media (max-width:1099px){
   /* The Menu button sits before the link list in the DOM so Tab steps from it into the menu; `order` puts it last, and an auto margin on the link list pushes it to the right edge. On the map the tools carry their own auto margin, so this on the Menu button itself would split the free space with them and pull Search and Layers toward the middle. */
@@ -30,14 +40,26 @@
   .stnav>nav{margin-left:auto}
   .stnav-menu svg{width:22px;height:22px}
   .stnav-tools{order:1}
-  .stnav>.stnav-theme{order:1}
   .stnav-list{position:absolute;top:100%;right:var(--s2,8px);display:none;flex-direction:column;align-items:stretch;gap:2px;min-width:220px;max-width:calc(100vw - 16px);margin:0;padding:var(--s1,4px);border:1px solid var(--st-nav-line,var(--st-divider-passive));border-radius:var(--r1,12px);background:var(--st-nav-bg,var(--st-board-elevated));box-shadow:0 12px 32px rgba(0,0,0,.5)}
   .stnav-list a,.stnav-list button{display:flex;justify-content:flex-start;width:100%;border-radius:var(--r1,12px)} /* the whole row is the target; a button sizes to its text otherwise */
   .stnav[data-open] .stnav-list{display:flex}
   .stnav[data-open]{z-index:12} /* the open menu rides above the map's side panels and phone dock (z 9) */
 }
+@media (min-width:1100px){
+  /* Desktop (master design §4.1): the six tabs sit centred in the bar, clear of the wordmark and of the tools at the right. */
+  .stnav>nav{position:absolute;left:50%;top:var(--safe-t,env(safe-area-inset-top));height:48px;transform:translateX(-50%)}
+  .stnav-list{height:100%;margin:0;padding:0;border-left:0}
+  .stnav .btn>span,.stnav-search span{text-transform:uppercase;letter-spacing:.03em}
+}
+/* The map carries Runs and Layers at the right as well, so its cluster folds in steps until the centred tabs have room. */
+@media (min-width:1100px) and (max-width:1599px){.stnav.is-fixed .btn:not(#searchBtn)>span{display:none}}
+@media (min-width:1100px) and (max-width:1375px){.stnav.is-fixed .stnav-theme button span{display:none}}
+@media (min-width:1100px) and (max-width:1279px){.stnav.is-fixed .btn>span{display:none}.stnav.is-fixed .btn{padding:0 8px}}
 @media (max-width:899px){
   /* Phone map: Search and Layers live in the bar now; the thumb dock keeps Field book and Runs, the two it has no room for. */
+  /* Phones keep one 44 px theme toggle, the half that switches the theme; Search on the other pages is its icon. */
+  html body .stnav-theme button[aria-pressed="true"]{display:none}
+  html body .stnav-search span{display:none}
   html body .phone-dock{grid-template-columns:repeat(2,minmax(0,1fr))}
   html body .phone-dock [data-dock="search"],html body .phone-dock [data-dock="layers"]{display:none}
   html body .stnav-tools #runsBtn{display:none}
