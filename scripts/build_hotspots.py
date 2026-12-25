@@ -8,6 +8,8 @@ deploy (exit 0) unless no dossier at all survives. It adds, from our own data:
     straight-line nm, plus low-tide / hazard notes from data/launch_details
   - distance from each extra launch, and the border-line distance (point to WDFW line)
   - a marine-area cross-check against site/data/marine_areas.geojson (warning only)
+  - fish water: each hole keeps one line about it; its outline goes to site/data/fish_water.json,
+    fetched only when a card asks for it (scripts/build_fish_water.py derives it)
 Standard library only. Run: python3 scripts/build_hotspots.py
 """
 import csv
@@ -21,6 +23,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "data", "hotspots")
 OUT = os.path.join(ROOT, "site", "data", "hotspots.json")
+FISH_OUT = os.path.join(ROOT, "site", "data", "fish_water.json")
 METHODS = {"noaa_enc_feature", "noaa_enc_depth", "bluetopo_depth", "wdfw_boundary_vertex",
            "guide_coordinate_checked", "approx_from_guide_map"}
 STATUS = {"official", "cited_local_guide", "forum_tip_unverified"}
@@ -257,6 +260,19 @@ def clean_spot(s, nums, rigs, runs, ctx, parent=None):
     return o
 
 
+def split_fish_water(o, water):
+    """A hole's fish water (scripts/build_fish_water.py) is an outline of its own: the geometry goes to
+    fish_water.json and the hole keeps one line for its card. The source sentence stays with the hole."""
+    prof = o.get("fish_water_profile") or {}
+    label = "{}\u2013{} ft".format(*prof["band_ft"]) + (", flat bottom" if prof.get("flat") else "") if prof.get("band_ft") else None
+    shape = o.get("fish_water")
+    if isinstance(shape, dict) and shape.get("coordinates"):
+        water[o["spot_id"]] = {"geometry": shape, "label_at": o.get("fish_water_label_at"), "label": "Fits the profile: " + label}
+    o["fish_water"] = {"km2": o.get("fish_water_area_km2") or 0, "label": label}
+    for k in ("fish_water_label_at", "fish_water_profile", "fish_water_area_km2"):
+        o.pop(k, None)
+
+
 def main():
     rigs = {os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(ROOT, "data", "rigs", "*.json"))}
     try:
@@ -328,6 +344,10 @@ def main():
         for h in [s] + s["sub_holes"]:
             hops = h.get("combo_hop_spot_ids") or []
             h["combo_hop_spot_ids"] = [x for x in hops if x in ids and x != h["spot_id"]]
+    water = {}
+    for s in spots:
+        for h in [s] + s["sub_holes"]:
+            split_fish_water(h, water)
     if not spots:
         print("build_hotspots: no dossier survived the checks; leaving the old file", file=sys.stderr)
         return 1
@@ -335,11 +355,15 @@ def main():
            "note": "Planning only, not navigation. Coordinates and depths from NOAA ENC, NOAA OCS BlueTopo and WDFW; tactics cite their source.",
            "count": len(spots), "holes": sum(1 + len(s["sub_holes"]) for s in spots), "warnings": len(warnings), "spots": spots}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    tmp = OUT + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
-    os.replace(tmp, OUT)
-    print(f"build_hotspots: {len(spots)} complexes, {out['holes']} holes, {len(warnings)} warnings -> {os.path.relpath(OUT, ROOT)}")
+    for path, body in ((OUT, out), (FISH_OUT, {"note": "Planning only, not navigation. Fish water per hole (Round 3): NOAA OCS BlueTopo water in the "
+                                                    "hole's prime depth band within 2 nm of its outline, flat bottom on banks and shelves. A layer of its "
+                                                    "own, never part of the spot outline.", "holes": len(water), "spots": water})):
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(body, fh, ensure_ascii=False, separators=(",", ":"))
+        os.replace(tmp, path)
+    print(f"build_hotspots: {len(spots)} complexes, {out['holes']} holes, {len(warnings)} warnings -> {os.path.relpath(OUT, ROOT)}; "
+          f"fish water for {len(water)} holes -> {os.path.relpath(FISH_OUT, ROOT)}")
     return 0
 
 

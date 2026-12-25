@@ -450,17 +450,23 @@
     // Slot 4: RECON (Blackboard cross-section/ramp/contour plate + <= 3 sourced facts + optional photo/playbook in Tier 2)
     var recon = spec.recon || null;
     var slotRecon = "";
-    if (recon && (recon.outline || recon.plate || (recon.facts && recon.facts.length) || recon.playbookHtml || recon.photo || (recon.subHoles && recon.subHoles.length))) {
+    if (recon && (recon.outline || recon.fish || recon.plate || (recon.facts && recon.facts.length) || recon.playbookHtml || recon.photo || (recon.subHoles && recon.subHoles.length))) {
       var plateSvg = recon.plate ? depthPlateSVG(recon.plate) : "";
-      // How the spot's outline was made (Round 3: the named feature only), said on the card.
-      var reconFolds = recon.outline ? renderList([{ k: "Outline", v: recon.outline }]) : "";
+      // How the spot's outline was made, and what its fish water is (Round 3: the named feature only).
+      var reconLines = [];
+      if (recon.outline) reconLines.push({ k: "Outline", v: recon.outline });
+      if (recon.fish) reconLines.push({ k: "Fish water", v: recon.fish.text });
+      var reconFolds = renderList(reconLines);
       if (recon.facts && recon.facts.length) {
         reconFolds += renderFold("Place notes (" + Math.min(recon.facts.length, 3) + ")", renderList(recon.facts.slice(0, 3)), false);
       }
       if (recon.playbookHtml) reconFolds += renderFold("Tide playbook", recon.playbookHtml, false);
+      var reconActs = "";
       if (recon.band && window.SalishDepth) {
-        reconFolds += '<div class="rb-acts"><button type="button" class="rb-btn" data-rb-band="' + esc(recon.band[0] + "," + recon.band[1]) + '">Show ' + esc(recon.band[0] + "–" + recon.band[1] + " ft") + " on map</button></div>";
+        reconActs += '<button type="button" class="rb-btn" data-rb-band="' + esc(recon.band[0] + "," + recon.band[1]) + '">Show ' + esc(recon.band[0] + "–" + recon.band[1] + " ft") + " on map</button>";
       }
+      if (recon.fish) reconActs += '<button type="button" class="rb-btn" data-rb-fish="1" aria-pressed="false">Show fish water</button>';
+      if (reconActs) reconFolds += '<div class="rb-acts">' + reconActs + "</div>";
       if (recon.subHoles && recon.subHoles.length) {
         reconFolds += renderFold("Sub-holes (" + recon.subHoles.length + ")",
           '<div class="rb-pills" style="margin:4px 0 8px">' + recon.subHoles.map(function (sh) {
@@ -689,6 +695,11 @@
       if (run && !run.hasAttribute("data-tap-species") && window.SalishRuns && window.SalishRuns.openRun) { window.SalishRuns.openRun(run.getAttribute("data-rb-run")); return; }
       var hole = e.target.closest("[data-rb-hole]");
       if (hole && window.SalishHotspots && window.SalishHotspots.open) { window.SalishHotspots.open(hole.getAttribute("data-rb-hole")); return; }
+      var fishBtn = e.target.closest("[data-rb-fish]");
+      if (fishBtn && window.SalishHotspots && window.SalishHotspots.toggleFishWater) {
+        window.SalishHotspots.toggleFishWater(String(spec.id || "").replace(/^hole:/, ""), fishBtn);
+        return;
+      }
       var bandBtn = e.target.closest("[data-rb-band]");
       if (bandBtn && window.SalishDepth) {
         var parts = bandBtn.getAttribute("data-rb-band").split(",").map(Number);
