@@ -11,6 +11,28 @@
   document.addEventListener("pointerdown", function (e) { if (isOpen() && !nav.contains(e.target)) setOpen(false); });
   document.addEventListener("focusin", function (e) { if (isOpen() && !nav.contains(e.target)) setOpen(false); });
 
+  // ---- two-theme toggle (theme.js sets pre-paint default=dark; saved st_theme / st-theme wins) ----
+  var SUN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>';
+  var MOON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a7.5 7.5 0 1 0 10.5 10.5Z"/></svg>';
+  var tBtn = document.createElement("button"); tBtn.id = "stThemeBtn"; tBtn.type = "button"; tBtn.className = "stnav-theme";
+  function syncThemeToggle(mode) {
+    var light = mode === "light", lbl = light ? "Switch to dark theme" : "Switch to light theme";
+    tBtn.innerHTML = (light ? MOON : SUN) + "<span>" + (light ? "Dark" : "Light") + "</span>";
+    tBtn.setAttribute("aria-pressed", String(light)); tBtn.setAttribute("aria-label", lbl); tBtn.setAttribute("title", lbl);
+  }
+  tBtn.addEventListener("click", function () {
+    var next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    if (window.SalishTheme && typeof window.SalishTheme.set === "function") return window.SalishTheme.set(next);
+    document.documentElement.dataset.theme = next;
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", next === "light" ? "#1C343A" : "#0B0E13");
+    try { localStorage.setItem("st_theme", next); } catch (e) {}
+    syncThemeToggle(next);
+    try { window.dispatchEvent(new CustomEvent("salish:theme", { detail: { theme: next } })); } catch (e) {}
+  });
+  (nav.querySelector(".stnav-tools") || nav).appendChild(tBtn);
+  syncThemeToggle(document.documentElement.dataset.theme || "dark");
+  window.addEventListener("salish:theme", function (e) { if (e && e.detail && e.detail.theme) syncThemeToggle(e.detail.theme); });
+
   // ---- map page only: My water opens the left "What's hot" drawer, and #fish / #water links from other pages open that panel ----
   var sheet = document.getElementById("sheet"), water = document.getElementById("navWater"), fish = document.getElementById("fishBtn");
   if (sheet && water) {

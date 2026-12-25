@@ -17,7 +17,7 @@ body.st-nowind .mk.wind{display:none!important}
 /* ---- brand doubles as the search button ---- */
 .brand.ds-open{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .18s}
 .brand.ds-open:hover{border-color:rgba(255,255,255,.22)}
-.brand.ds-open:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.brand.ds-open:focus-visible{outline:2px solid var(--st-chalk-primary);outline-offset:2px}
 .brand .ds-mag{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 9px;margin-right:-2px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);color:var(--text);font:600 14px/1 Inter,system-ui,sans-serif;transition:background .18s}
 .brand.ds-open:hover .ds-mag{background:rgba(95,179,163,.18);border-color:rgba(95,179,163,.35)}
 .brand .ds-mag svg{width:15px;height:15px;flex:none;color:var(--teal)}

@@ -10,6 +10,9 @@
 <title>Washington Fishing Derbies, Winners &amp; Records (2026–2027) · SalishTides</title>
 <meta name="description" content="Sourced calendar of Washington fishing derbies, published adult winners, WDFW state records, Chinook catch by Marine Area and month, and WDFW-permitted contests.">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
+<script src="./theme.js"></script>
+<link rel="preload" href="./fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./tokens.css">
 <link rel="stylesheet" href="./directory.css">
 <link rel="stylesheet" href="./nav.css">
 <script src="./nav.js" defer></script>
@@ -20,31 +23,16 @@
   --st-fb-pin-bg:rgba(245,158,11,.10);--st-fb-btn-bg:#162030;--st-fb-btn-hover:rgba(241,245,249,.08);
 }
 :root[data-theme="light"]{
-  --st-board-bg:#EBF0F4;--st-board-elevated:#F8FAFC;--st-board-pill:#E2E8F0;
-  --st-chalk-primary:#12202B;--st-chalk-muted:#475569;--st-chalk-line:rgba(18,32,43,.14);
-  --st-chalk-guide:rgba(18,32,43,.28);--st-signal-active:#0C627A;--st-signal-warn:#92400E;
-  --st-signal-active-soft:rgba(12,98,122,.12);--st-signal-warn-soft:rgba(146,64,14,.10);
-  --st-fb-panel:#F8FAFC;--st-fb-grid:rgba(18,32,43,.06);--st-fb-border:rgba(18,32,43,.28);
-  --st-fb-rule:rgba(18,32,43,.14);--st-fb-stamp-ok:#0C627A;--st-fb-stamp-warn:#92400E;
-  --st-fb-pin-bg:rgba(146,64,14,.08);--st-fb-btn-bg:#EBF0F4;--st-fb-btn-hover:rgba(18,32,43,.07);
-}
-@media (prefers-color-scheme:light){
-  :root:not([data-theme="dark"]){
-    --st-board-bg:#EBF0F4;--st-board-elevated:#F8FAFC;--st-board-pill:#E2E8F0;
-    --st-chalk-primary:#12202B;--st-chalk-muted:#475569;--st-chalk-line:rgba(18,32,43,.14);
-    --st-chalk-guide:rgba(18,32,43,.28);--st-signal-active:#0C627A;--st-signal-warn:#92400E;
-    --st-signal-active-soft:rgba(12,98,122,.12);--st-signal-warn-soft:rgba(146,64,14,.10);
-    --st-fb-panel:#F8FAFC;--st-fb-grid:rgba(18,32,43,.06);--st-fb-border:rgba(18,32,43,.28);
-    --st-fb-rule:rgba(18,32,43,.14);--st-fb-stamp-ok:#0C627A;--st-fb-stamp-warn:#92400E;
-    --st-fb-pin-bg:rgba(146,64,14,.08);--st-fb-btn-bg:#EBF0F4;--st-fb-btn-hover:rgba(18,32,43,.07);
-  }
+  --st-fb-panel:var(--card);--st-fb-grid:rgba(26,43,42,.06);--st-fb-border:var(--st-border-interactive);
+  --st-fb-rule:var(--line);--st-fb-stamp-ok:var(--teal);--st-fb-stamp-warn:var(--gold);
+  --st-fb-pin-bg:var(--gold-soft);--st-fb-btn-bg:var(--card-2);--st-fb-btn-hover:rgba(26,43,42,.07);
 }
 .filters input,.filters select,.seg button,.pill-btn,summary.bar-sum,.fb-tally summary,.fb-btn{min-height:44px}
 .fb-foot a,.fb-rules-link,.fb-rec-link a,.fb-pin a,.wdfw-list a,.fb-tally-list a,.win-note a,.corr-link,.tbl a,.notice a,.fold-body>p a,.site-foot a{display:inline-flex;align-items:center;min-height:44px}
 .nums{font-variant-numeric:tabular-nums}
 .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
 .month-grp{margin-top:var(--s5);padding-top:var(--s4);border-top:1px solid var(--line)}.month-grp:first-child{margin-top:0;padding-top:0;border-top:0}
-.month-grp h3{margin:0 0 var(--s3);font-size:20px;display:flex;align-items:baseline;justify-content:space-between;gap:var(--s2)}
+.month-grp>h3{margin:0 0 var(--s3);font-size:20px;color:var(--st-on-canvas);display:flex;align-items:baseline;justify-content:space-between;gap:var(--s2)}
 .pill-btn{display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--text);font-family:inherit;font-size:14px;font-weight:600;line-height:1;cursor:pointer}
 .pill-btn[aria-pressed="true"]{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
 .starter-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);margin-top:var(--s3)}
@@ -106,7 +94,7 @@ summary.bar-sum{display:flex;align-items:center;justify-content:space-between;cu
 summary.bar-sum::-webkit-details-marker{display:none}
 .fold-body{padding:0 0 var(--s4);border-top:1px solid var(--line)}
 .wdfw-list,.glos{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:var(--s2)}
-.wdfw-list li,.glos div{padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:var(--r1);background:var(--bg);font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.wdfw-list li,.glos div{padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:var(--r1);background:var(--card-2);font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
 .wdfw-list strong,.glos strong{color:var(--text)}
 .tbl-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r2)}
 .tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}.tbl th,.tbl td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}.tbl th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}.tbl tr:last-child td{border-bottom:0}
