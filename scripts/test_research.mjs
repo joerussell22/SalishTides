@@ -48,7 +48,7 @@ test("The Thermal Line includes provenance badges, Blackboard SVG diagram, and r
     assert.ok(html.includes(cls), `thermal-line.html renders ${cls} badge`);
   }
   assert.match(html, /<svg class="st-chalk-plate"/, "includes §25.7 Blackboard Blueprint SVG diagram");
-  for (const kw of ["King County", "SSCOFS", "ORCA", "USGS", "Lake Washington", "Puget Sound"]) {
+  for (const kw of ["King County", "SSCOFS", "ORCA", "USGS", "Lake Washington", "Puget Sound", "1,592", "2026-03-26", "2026-12-09", "10.4319/lo.2004.49.1.0256", "Hasnain"]) {
     assert.ok(html.includes(kw), `thermal-line.html covers ${kw}`);
   }
   assert.match(html, /Print \/ Save PDF/, "includes print button");

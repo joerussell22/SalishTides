@@ -58,7 +58,8 @@ Four physical factors control where the thermocline sits on any given day:
 Anglers fish right above or right below the thermocline because two biological constraints — **temperature** and **dissolved oxygen (DO)** — squeeze each species into a preferred vertical band:
 
 - **Warm-water species** (largemouth bass, smallmouth bass, yellow perch) generally prefer warmer water above or along the upper edge of the thermocline in summer, where their metabolism and digestion run efficiently.
-- **Cold-water salmonids** (coastal cutthroat trout, kokanee, sockeye) experience thermal stress in `70+ °F` [estimate] surface water and seek cooler temperatures near `50–55 °F` [estimate] in or just below the thermocline.
+- **Cold-water salmonids** (coastal cutthroat trout, kokanee, sockeye) experience thermal stress in `70+ °F` [estimate] surface water and seek cooler temperatures in or just below the thermocline. Angler guides and agency tip pages commonly place feeding kokanee in the `50–55 °F` [unverified] band, though per-species thermal metrics for SalishTides await scholarly verification (e.g., Hasnain, Minns, & Shuter 2010).
+- **Food & sonar:** Zooplankton migrate vertically across the density gradient and predators follow (Bandara et al. 2021; Pépino et al. 2024; Levy 2010). Because the thermocline leaves no sign on the surface, anglers look for it with a downrigger temperature probe or sonar; the faint band seen on sonar screens is commonly attributed to plankton and suspended particles gathered at the density step rather than temperature itself [unverified].
 - **The oxygen floor:** Because the hypolimnion is sealed off from the atmosphere all summer, decaying organic matter on the lake bed gradually consumes dissolved oxygen. In productive or shallower basins, deep water can drop below `4–5 mg/L` [estimate] DO by late summer or autumn, squeezing cold-water fish upward right against the underside of the thermocline.
 
 ### Verified proof: the USGS / University of Washington Lake Washington cutthroat study
@@ -152,9 +153,50 @@ Lake Washington covers `21,933.6 acres` [measured] (WDFW) with an average depth 
   <figcaption>Measured King County Lake Washington profiling buoy casts: Profile #219660 (Aug 16, 2025, 12:02 PM, quality-checked) and Profile #214568 (Jan 16, 2025, 8:03 AM, quality-checked). Steepest August drop: 71.5 °F to 59.7 °F between 36.6 and 39.7 ft (3.78 °F/ft).</figcaption>
 </figure>
 
-### Real 2025 seasonal progression (King County profiling buoy)
+### Full-year 2026 monthly thermocline table (King County provisional, 1,592 casts)
 
-Every row below comes directly from quality-checked (`Provisional = No`) casts downloaded from King County's Lake Washington profiling buoy (`Data.aspx`, `Washington` profile series):
+On `2026-12-24`, GLM-ARCH downloaded the full 2026 King County Lake Washington profiling buoy archive (`2026-01-01` through `2026-12-24`: `1,592` casts [measured] across `336` days [measured], about `6` casts/day [measured] in `1 m` steps to `54 m` / `177 ft` [measured]; King County marks recent buoy data provisional).
+
+**Computation method (GLM, 2026-12-24):** Drop rows where `ParametersOutOfRange` flags Temperature; compute the temperature gradient over a `±2 m` window on the `1 m` samples, ignoring the top `3 m`; take the depth of steepest negative gradient as the thermal line (`ft = m × 3.28084`). A layer counts as present when surface minus bottom is at least `1 °C` (`1.8 °F`) and the steepest gradient is at least `0.2 °C/m` (`0.11 °F/ft`). Timestamps are Pacific Standard Time (PST) year-round.
+
+| Month (2026) | Thermal line (median steepest drop) | Middle `80%` of casts | Surface median | Bottom median (`54 m` / `177 ft`) | Casts with a layer |
+|---|---|---|---|---|---|
+| **Jan** | None (mixed) | — | `47.7 °F` [measured] | `47.3 °F` [measured] | `0` of `79` [measured] |
+| **Feb** | None (mixed) | — | `47.1 °F` [measured] | `46.3 °F` [measured] | `0` of `80` [measured] |
+| **Mar** | Barely (`11 ft` [measured]) | — | `47.2 °F` [measured] | `46.4 °F` [measured] | `3` of `93` [measured] |
+| **Apr** | `20 ft` [measured] | `10–43 ft` [measured] | `51.8 °F` [measured] | `46.4 °F` [measured] | `106` of `147` [measured] |
+| **May** | `30 ft` [measured] | `13–49 ft` [measured] | `60.2 °F` [measured] | `46.8 °F` [measured] | `186` of `186` [measured] |
+| **Jun** | `37 ft` [measured] | `27–53 ft` [measured] | `66.7 °F` [measured] | `47.0 °F` [measured] | `180` of `180` [measured] |
+| **Jul** | `36 ft` [measured] | `33–43 ft` [measured] | `70.4 °F` [measured] | `47.1 °F` [measured] | `161` of `161` [measured] |
+| **Aug** | `40 ft` [measured] | `36–43 ft` [measured] | `72.9 °F` [measured] | `47.1 °F` [measured] | `185` of `185` [measured] |
+| **Sep** | `46 ft` [measured] | `43–53 ft` [measured] | `68.1 °F` [measured] | `47.2 °F` [measured] | `180` of `180` [measured] |
+| **Oct** | `56 ft` [measured] | `50–59 ft` [measured] | `62.7 °F` [measured] | `47.2 °F` [measured] | `175` of `175` [measured] |
+| **Nov** | `74 ft` [measured] | `63–89 ft` [measured] | `55.0 °F` [measured] | `47.5 °F` [measured] | `72` of `72` [measured] |
+| **Dec** | Weak remnant (`109 ft` [measured]) | — | `50.3 °F` [measured] | `48.3 °F` [measured] | `7` of `54` [measured] |
+
+- **Season boundaries (2026):** The thermal layer first set up on `2026-03-26` [measured] and was last detected on `2026-12-09` [measured]. By the `2026-12-24 08:03 PST` cast (`49.3 °F` at `1 m`, `48.5 °F` at `54 m` [measured]), the lake was fully mixed top to bottom with no thermal line.
+- **Repeats year to year:** Median July / August line depths were `33 / 36 ft` in 2023 [measured], `36 / 40 ft` in 2025 [measured], and `36 / 40 ft` in 2026 [measured]; September medians were `43 / 43 / 46 ft` [measured].
+- **Moves within a single day:** On 2026 days with `4` or more casts, the thermal line moved a median of `6 ft` per day [measured] — and `19 ft` or more [measured] on the wildest `10%` of days as wind and internal waves (seiches) tilted the boundary.
+- **Oxygen in the central basin (2026):** Bottom dissolved oxygen at the buoy ranged from `10.0 mg/L` in January to `6.6 mg/L` in November [measured] — oxygen never ran out in the deep central trench.
+- **Lake Sammamish is shallower:** King County's Lake Sammamish buoy recorded a 2026 thermal line at `20 ft` (Jun), `26 ft` (Jul), `30 ft` (Aug), and `33 ft` (Sep) [measured], with summer surfaces of `69–75 °F` [measured] and bottom water near `47.5 °F` [measured].
+
+### The `50–55 °F` band: "above it or below it" in midsummer (2026 casts)
+
+Angler guides commonly cite `50–55 °F` [unverified] as a feeding band for kokanee (pending scholarly citation from Hasnain et al. 2010 or peer-reviewed Washington studies). Checking where `50–55 °F` water actually sat on mid-month 2026 King County casts explains why trolling anglers talk about fishing *above* or *below* the thermal line:
+
+| Cast (2026, PST) | `55 °F` depth | `50 °F` depth | Thermal line on that cast | Where `50–55 °F` sat |
+|---|---|---|---|---|
+| `2026-06-15 00:03` | `53 ft` [measured] | `76 ft` [measured] | `53 ft` [measured] | Starts right at the line |
+| `2026-07-15 00:03` | `56 ft` [measured] | `73 ft` [measured] | `36 ft` [measured] | `20 ft` below the line [measured] |
+| `2026-08-15 00:03` | `53 ft` [measured] | `73 ft` [measured] | `40 ft` [measured] | `13–20 ft` below the line [measured] |
+| `2026-09-15 00:03` | `56 ft` [measured] | `79 ft` [measured] | `49 ft` [measured] | `7 ft` below the line [measured] |
+| `2026-10-15 00:03` | `59 ft` [measured] | `79 ft` [measured] | `59 ft` [measured] | Starts right at the line |
+
+On the `2026-08-15 00:03 PST` cast, surface water was `74 °F` [measured], `70 °F` [measured] two meters above the line, steepest drop at `40 ft` (`1.84 °C/m` [measured]), `57 °F` [measured] two meters below the line, and `47 °F` [measured] from `89 ft` down [measured]. In July and August, the `50–55 °F` water sat `15–20 ft` **below** the steepest thermal line [measured], in the upper cold layer — whereas warm-water species like bass and perch hold **above** it.
+
+### Quality-checked 2025 seasonal reference casts (King County profiling buoy)
+
+Cross-checking against quality-checked (`Provisional = No`) 2025 casts from `Data.aspx` confirms the same seasonal curve and dissolved oxygen behavior:
 
 | Season & Cast (2025) | Surface (`~3 ft`) | Bottom (`~177 ft`) | Thermocline band (`≥ 1 °C/m`) | `50–55 °F` band | Dissolved Oxygen (surface → bottom) |
 |---|---|---|---|---|---|
@@ -202,7 +244,7 @@ SalishTides follows a strict **real-data-first, fail-closed** rule ($0 extra spe
 
 1. **Phase 1 — Measured Buoy Lakes (Lake Washington & Lake Sammamish):** Extend the existing GitHub Actions `pages.yml` build (no second cron) to fetch the latest King County profiling buoy cast. On Lake Washington and Lake Sammamish Recon cards, render a Blackboard Blueprint temperature-by-depth curve, mark the thermocline band in feet using the steepest measured temperature drop per foot, and show the exact cast timestamp plus whether King County marks the cast provisional. If the buoy is offline or stale, show no line.
 2. **Phase 2 — Puget Sound Water-Column Layers:** Surface measured **UW / NANOOS ORCA** casts where moorings sit, and evaluate **NOAA SSCOFS** 3D layer guidance for open-water basins — clearly badged `[NOAA model]` and framed around salinity/density + temperature rather than a lake thermocline.
-3. **Lakes Without Buoys:** Show no depth line. Empirical estimates from lake size or air temperature remain out unless explicitly approved and labeled `[estimate]`. Crowdsourced on-boat readings are out of scope for v1 (SalishTides has no user accounts or server backend).
+3. **Lakes Without Buoys & Model Error Ranges:** Show no depth line on unmeasured lakes in v1. Peer-reviewed lake temperature models show why measured buoy casts beat forecasts when a buoy exists: a reservoir data-assimilation forecast achieved `0.81 °C` RMSE at `1` day, `1.15 °C` at `7` days, and `1.94 °C` at `35` days (Wander et al. 2024); across `68` lakes, median RMSE was `2.03 °C` for process-based models and `1.65 °C` for process-guided deep learning (Read et al. 2019); and for unmonitored lakes with no local data, median RMSE was `2.52 °C` for an uncalibrated 1D lake model and `1.88 °C` for transfer learning (Willard et al. 2021). In August when Lake Washington drops `~1.8 °C/m` [measured], a `1–2 °C` model error is only a few feet [estimate], but in April or late fall it equals tens of feet [estimate]. Five 1D physics models (FLake, GLM, GOTM, Simstrat, MyLake) can run as an ensemble in `LakeEnsemblR` (Moore et al. 2021), and empirical air-temperature models exist (Prats & Danis 2019), but any unmonitored-lake estimate waits for explicit owner approval and would carry a prominent `[estimate]` label. Crowdsourced on-boat readings are out of scope for v1 (SalishTides has no user accounts or server backend).
 
 ---
 
@@ -217,11 +259,25 @@ SalishTides follows a strict **real-data-first, fail-closed** rule ($0 extra spe
 
 ## 9. Sources
 
-1. **King County Lake Buoy Data Portal** — Lake Washington & Lake Sammamish continuous profiling buoys (temperature, DO, conductivity, chlorophyll, turbidity; provisional & quality-checked casts `#214568`, `#217404`, `#219660`, `#221132`, `#222480`): [King County Lake Buoy Data](https://green2.kingcounty.gov/lake-buoy/) and [King County Lake Washington Water Quality](https://green2.kingcounty.gov/lakes/LakeWashington.aspx).
-2. **USGS Western Fisheries Research Center & University of Washington** — Thomas, Z. R., Beauchamp, D., Clark, C. P., & Quinn, T. P. (2023), *Seasonal shifts in diel vertical migrations by lake-dwelling coastal cutthroat trout, Oncorhynchus clarkii clarkii, reflect thermal regimes and prey distributions*, *Ecology of Freshwater Fish* (DOI `10.1111/eff.12725`): [USGS Publications Warehouse](https://www.usgs.gov/publications/seasonal-shifts-diel-vertical-migrations-lake-dwelling-coastal-cutthroat-trout).
-3. **University of Washington** — Nowak, G. M., & Quinn, T. P. (2002), *Diel and seasonal patterns of horizontal and vertical movements of telemetered cutthroat trout (Oncorhynchus clarki) in Lake Washington, Washington*, *Transactions of the American Fisheries Society*, 131(3), 452–462: [TAFS / Oxford Academic](https://doi.org/10.1577/1548-8659(2002)131<0452:DASPOH>2.0.CO;2).
-4. **Washington Department of Fish and Wildlife (WDFW)** — Lake Washington species, kokanee thermocline note, cutthroat summer lull, acreage (`21,933.6 ac`), and East Channel sampling summary (`data/lake_recon/lake-washington.json`): [WDFW Lake Washington](https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-washington) and [WDFW FPT 17-10 Warmwater Survey](https://wdfw.wa.gov/sites/default/files/publications/01944/wdfw01944.pdf).
-5. **NOAA CO-OPS — Salish Sea and Columbia River Operational Forecast System (SSCOFS)** — 3D FVCOM model (10 sigma layers, nowcast + 72-hour forecast of currents, water temperature, and salinity): [NOAA CO-OPS SSCOFS](https://tidesandcurrents.noaa.gov/ofs/sscofs/sscofs.html).
-6. **University of Washington Applied Physics Laboratory / NANOOS ORCA Buoys** — Autonomous profiling moorings at Twanoh, Hoodsport, Dabob Bay, Hansville, Point Wells, and Carr Inlet: [UW NWEM ERDDAP](https://nwem.apl.uw.edu/erddap/index.html) and [NANOOS Visualization System](https://nvs.nanoos.org/).
-7. **USGS Water Services (Instantaneous Values)** — Live Washington river flow (`00060`), stage (`00065`), and water temperature (`00010`) across 34 gauges (`data/river_gauges.csv`): [USGS Water Data](https://waterdata.usgs.gov/nwis/rt).
-8. **Washington State Department of Health (WA DOH)** — Lake Washington fish consumption advisories (PCBs and mercury): [WA DOH Fish Advisories](https://doh.wa.gov/community-and-environment/food/fish/advisories).
+### Agency & Measured Data
+1. **King County Lake Buoy Data Portal** — Lake Washington & Lake Sammamish continuous profiling buoys (temperature, DO, conductivity, chlorophyll, turbidity; 2026 provisional archive of `1,592` casts analyzed by GLM-ARCH on `2026-12-24`, plus 2025 quality-checked casts `#214568`, `#217404`, `#219660`, `#221132`, `#222480`): [King County Lake Buoy Data](https://green2.kingcounty.gov/lake-buoy/), [Lake Washington CastView](https://green2.kingcounty.gov/lake-buoy/CastView.aspx?buoy=Washington), [Lake Sammamish CastView](https://green2.kingcounty.gov/lake-buoy/CastView.aspx?buoy=Sammamish), [Download Data](https://green2.kingcounty.gov/lake-buoy/Data.aspx), and [Lake Washington Water Quality](https://green2.kingcounty.gov/lakes/LakeWashington.aspx).
+2. **Washington Department of Fish and Wildlife (WDFW)** — Lake Washington species, kokanee thermocline note, cutthroat summer lull, acreage (`21,933.6 ac`), and East Channel sampling summary (`data/lake_recon/lake-washington.json`): [WDFW Lake Washington](https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-washington) and [WDFW FPT 17-10 Warmwater Survey](https://wdfw.wa.gov/sites/default/files/publications/01944/wdfw01944.pdf).
+3. **NOAA CO-OPS — Salish Sea and Columbia River Operational Forecast System (SSCOFS)** — 3D FVCOM model (10 sigma layers, nowcast + 72-hour forecast of currents, water temperature, and salinity): [NOAA CO-OPS SSCOFS](https://tidesandcurrents.noaa.gov/ofs/sscofs/sscofs.html).
+4. **University of Washington Applied Physics Laboratory / NANOOS ORCA Buoys** — Autonomous profiling moorings at Twanoh, Hoodsport, Dabob Bay, Hansville, Point Wells, and Carr Inlet: [UW NWEM ERDDAP](https://nwem.apl.uw.edu/erddap/index.html) and [NANOOS Visualization System](https://nvs.nanoos.org/).
+5. **USGS Water Services (Instantaneous Values)** — Live Washington river flow (`00060`), stage (`00065`), and water temperature (`00010`) across 34 gauges (`data/river_gauges.csv`): [USGS Water Data](https://waterdata.usgs.gov/nwis/rt).
+6. **Washington State Department of Health (WA DOH)** — Lake Washington fish consumption advisories (PCBs and mercury): [WA DOH Fish Advisories](https://doh.wa.gov/community-and-environment/food/fish/advisories).
+
+### Peer-Reviewed Papers & Scientific Reports
+7. **Thomas, Z. R., Beauchamp, D., Clark, C. P., & Quinn, T. P. (2023)** — *Seasonal shifts in diel vertical migrations by lake-dwelling coastal cutthroat trout, Oncorhynchus clarkii clarkii, reflect thermal regimes and prey distributions*, *Ecology of Freshwater Fish* (`DOI 10.1111/eff.12725`): [USGS Publications Warehouse](https://www.usgs.gov/publications/seasonal-shifts-diel-vertical-migrations-lake-dwelling-coastal-cutthroat-trout).
+8. **Nowak, G. M., & Quinn, T. P. (2002)** — *Diel and seasonal patterns of horizontal and vertical movements of telemetered cutthroat trout (Oncorhynchus clarki) in Lake Washington, Washington*, *Transactions of the American Fisheries Society*, 131(3), 452–462: [DOI 10.1577/1548-8659(2002)131<0452:DASPOH>2.0.CO;2](https://doi.org/10.1577/1548-8659(2002)131<0452:DASPOH>2.0.CO;2).
+9. **Arhonditsis, G. B., Brett, M. T., DeGasperi, C. L., & Schindler, D. E. (2004)** — *Effects of climatic variability on the thermal properties of Lake Washington*, *Limnology and Oceanography*, 49(1): [DOI 10.4319/lo.2004.49.1.0256](https://doi.org/10.4319/lo.2004.49.1.0256).
+10. **Pépino, M., Magnan, P., Leroux, S. J., & Bertolo, A. (2024)** — *Thermal habitat fragmentation in stratified lakes induces resource waves that brook charr track across seasons*, *Oikos*: [DOI 10.1111/oik.10539](https://doi.org/10.1111/oik.10539).
+11. **Bandara, K., Varpe, Ø., Wijewardene, L., Tverberg, V., & Eiane, K. (2021)** — *Two hundred years of zooplankton vertical migration research*, *Biological Reviews*: [DOI 10.1111/brv.12715](https://doi.org/10.1111/brv.12715).
+12. **Levy, D. A. (2010)** — *The selective advantage of diel vertical migration behavior in juvenile sockeye salmon and kokanee (Oncorhynchus nerka)*, University of British Columbia: [DOI 10.14288/1.0098262](https://doi.org/10.14288/1.0098262).
+13. **Wander, H. L., Thomas, R. Q., Moore, T. N., Lofton, M. E., Breef-Pilz, A., & Carey, C. C. (2024)** — *Data assimilation experiments inform monitoring needs for near-term ecological forecasts in a eutrophic reservoir*, *Ecosphere*: [DOI 10.1002/ecs2.4752](https://doi.org/10.1002/ecs2.4752).
+14. **Read, J. S., Jia, X., Willard, J., Appling, A. P., Zwart, J. A., Oliver, S. K., Karpatne, A., & Hansen, G. J. A. (2019)** — *Process-Guided Deep Learning Predictions of Lake Water Temperature*, *Water Resources Research*: [DOI 10.1029/2019wr024922](https://doi.org/10.1029/2019wr024922).
+15. **Willard, J. D., Read, J. S., Appling, A. P., Oliver, S. K., Jia, X., & Kumar, V. (2021)** — *Predicting Water Temperature Dynamics of Unmonitored Lakes With Meta-Transfer Learning*, *Water Resources Research*: [DOI 10.1029/2021wr029579](https://doi.org/10.1029/2021wr029579).
+16. **Moore, T. N., Mesman, J. P., Ladwig, R., et al. (2021)** — *LakeEnsemblR: An R package that facilitates ensemble modelling of lakes*, *Environmental Modelling & Software*: [DOI 10.1016/j.envsoft.2021.105101](https://doi.org/10.1016/j.envsoft.2021.105101).
+17. **Piccolroaz, S., Zhu, S., Ladwig, R., Carrea, L., Oliver, S., & Piotrowski, A. P. (2024)** — *Lake Water Temperature Modeling in an Era of Climate Change: Data Sources, Models, and Future Prospects*, *Reviews of Geophysics*: [DOI 10.1029/2023rg000816](https://doi.org/10.1029/2023rg000816).
+18. **Prats, J., & Danis, P.-A. (2019)** — *An epilimnion and hypolimnion temperature model based on air temperature and lake characteristics*, *Knowledge and Management of Aquatic Ecosystems*: [DOI 10.1051/kmae/2019001](https://doi.org/10.1051/kmae/2019001).
+19. **Hasnain, S. S., Minns, C. K., & Shuter, B. J. (2010)** — *Key ecological temperature metrics for Canadian freshwater fishes* (scientific report compilation; no DOI assigned).
