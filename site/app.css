@@ -853,7 +853,7 @@ html body .wc .rc-name{min-height:44px;font-size:12px}
 .rg-list{display:grid;grid-template-columns:1fr;gap:8px;margin-top:4px}
 .rg-item{display:flex;gap:12px;align-items:stretch;width:100%;padding:8px;border-radius:16px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.035);color:var(--text);text-align:left;font:inherit;cursor:pointer;transition:background .15s,border-color .15s}
 .rg-item:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
-.rg-th{flex:0 0 84px;height:96px;border-radius:11px;background:#0F141A;border:1px solid rgba(255,255,255,.05);display:grid;place-items:center;overflow:hidden}
+.rg-th{flex:0 0 84px;height:96px;border-radius:11px;background:var(--st-slab-bg,#0F1622);border:var(--st-slab-border,1px solid rgba(255,255,255,.05));display:grid;place-items:center;overflow:hidden}
 .rg-th img{width:100%;height:100%;object-fit:contain;padding:4px}
 .rg-tx{display:flex;flex-direction:column;gap:3px;min-width:0;padding:2px 2px 2px 0}
 .rg-tx b{font-size:14px;line-height:1.25}
@@ -878,15 +878,15 @@ html body .wc .rc-name{min-height:44px;font-size:12px}
 .rg-forrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
 .rg-forrow>span{font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:2px}
 .rg-fig{margin:16px 0 0}
-.rg-zoom{position:relative;overflow:hidden;border-radius:8px;background:var(--st-board-elevated);border:1px solid rgba(241,245,249,.14);touch-action:pan-y;cursor:zoom-in;user-select:none;-webkit-user-select:none}
+.rg-zoom{position:relative;overflow:hidden;border-radius:var(--st-slab-radius-standalone,8px);background:var(--st-slab-bg,#0F1622);border:var(--st-slab-border,1px solid rgba(241,245,249,.14));outline:var(--st-slab-outline,none);box-shadow:var(--st-slab-shadow,none);touch-action:pan-y;cursor:zoom-in;user-select:none;-webkit-user-select:none}
 .rg-zoom.zoomed{cursor:grab}
-.rg-zin{transform-origin:0 0;padding:10px 6px 56px}
+.rg-zin{transform-origin:0 0;padding:20px 24px 60px}
 .rg-zin svg{display:block;width:100%;height:auto;max-height:72vh;margin:0 auto}
 .rg-zc{position:absolute;right:8px;bottom:8px;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,27,35,.86);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .rg-zc button{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#E8EDF2;cursor:pointer}
 .rg-zc button:hover{background:rgba(255,255,255,.08)}
 .rg-zc svg{width:18px;height:18px}
-.rg-zv{min-width:40px;text-align:center;font:650 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--muted)}
+.rg-zv{min-width:40px;text-align:center;font:650 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--st-slab-muted,#B0BFCF)}
 .rg-fig figcaption{margin:6px 2px 0;font-size:12px;color:var(--muted)}
 .rg-loading{min-height:160px;background:linear-gradient(90deg,rgba(255,255,255,.02),rgba(255,255,255,.06),rgba(255,255,255,.02));background-size:200% 100%;animation:rgsh 1.2s linear infinite}
 @keyframes rgsh{to{background-position:-200% 0}}
@@ -902,7 +902,8 @@ html body .wc .rc-name{min-height:44px;font-size:12px}
 .rg-stage{position:relative}
 .rg-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:8px;background:var(--st-board-elevated);border:1px solid rgba(241,245,249,.14);overscroll-behavior-x:contain}
 .rg-track::-webkit-scrollbar{display:none}
-.rg-slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:12px 14px 14px;box-sizing:border-box}
+.rg-slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:14px 16px 16px;box-sizing:border-box}
+.rg-sv{padding:var(--st-slab-pad,20px 24px);box-sizing:border-box}
 .rg-sv svg{display:block;width:100%;height:auto;max-height:46vh;margin:0 auto}
 .rg-sv.rg-loading{min-height:200px;border-radius:12px}
 .rg-slide p{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;font-size:14px;line-height:1.45}
@@ -1279,29 +1280,29 @@ html[data-theme="light"] body .ov-stat.open{color:var(--teal);background:var(--t
 html[data-theme="light"] body .ov-stat.unknown{color:var(--st-signal-warn);background:var(--st-signal-warn-soft)}
 html[data-theme="light"] body .st-sel select,
 html[data-theme="light"] body .cr-sel select{background:var(--card-2);border-color:var(--line);color:var(--text)}
-/* Sunlight / Light theme & Print invert for all §25.7/§25.10 colored-pencil blackboard plates: white paper, #0F172A graphite ink */
-html[data-theme="light"] body svg.st-chalk-plate .bb-bg{fill:#FFFFFF;stroke:rgba(15,23,42,.18)}
-html[data-theme="light"] body svg.st-chalk-plate .chalk-ink,
+/* Sunlight / Light theme for data charts (.chart.st-chalk-plate); chalk diagram plates stay on the inset #0F1622 chalkboard slab (AO-029 §2.5) */
+html[data-theme="light"] body .chart.st-chalk-plate .bb-bg{fill:#FFFFFF;stroke:rgba(15,23,42,.18)}
+html[data-theme="light"] body .chart.st-chalk-plate .chalk-ink,
 html[data-theme="light"] body .chart.st-chalk-plate .chalk-ink.curve.tide{stroke:#0F172A}
-html[data-theme="light"] body svg.st-chalk-plate .chalk-leader{stroke:rgba(15,23,42,.34)}
-html[data-theme="light"] body svg.st-chalk-plate .chalk-cyan{fill:rgba(14,116,144,.12);stroke:#0E7490}
-html[data-theme="light"] body svg.st-chalk-plate .chalk-cyan-line,
+html[data-theme="light"] body .chart.st-chalk-plate .chalk-leader{stroke:rgba(15,23,42,.34)}
+html[data-theme="light"] body .chart.st-chalk-plate .chalk-cyan{fill:rgba(14,116,144,.12);stroke:#0E7490}
+html[data-theme="light"] body .chart.st-chalk-plate .chalk-cyan-line,
 html[data-theme="light"] body .chart.st-chalk-plate .chalk-cyan-line.curve{stroke:#0E7490}
-html[data-theme="light"] body svg.st-chalk-plate .chalk-cyan-tx{fill:#0E7490}
-html[data-theme="light"] body svg.st-chalk-plate .chalk-label{fill:#0F172A}
-html[data-theme="light"] body svg.st-chalk-plate .chalk-unit{fill:#475569}
-html[data-theme="light"] body svg.st-chalk-plate .pencil-water{fill:rgba(14,116,144,.10)}
-html[data-theme="light"] body svg.st-chalk-plate .pencil-water-ebb{fill:rgba(14,116,144,.055)}
-html[data-theme="light"] body svg.st-chalk-plate .pencil-fish{fill:#5C7D70;stroke:#0F172A}
-html[data-theme="light"] body svg.st-chalk-plate .pencil-silver{fill:rgba(148,163,184,.30);stroke:#0F172A}
-html[data-theme="light"] body svg.st-chalk-plate .pencil-coral{fill:rgba(225,29,72,.20);stroke:#BE123C}
-html[data-theme="light"] body svg.st-chalk-plate .pencil-coral-tx{fill:#BE123C}
-html[data-theme="light"] body svg.st-chalk-plate .pencil-gold{fill:rgba(180,83,9,.16);stroke:#B45309}
-html[data-theme="light"] body svg.st-chalk-plate .pencil-gold-line{stroke:#B45309}
-html[data-theme="light"] body svg.st-chalk-plate .pencil-gold-dot{fill:#D97706;stroke:#FFFFFF}
-html[data-theme="light"] body svg.st-chalk-plate .pencil-gold-tx{fill:#B45309}
-html[data-theme="light"] body svg.st-chalk-plate .pencil-hatch-cyan{stroke:rgba(14,116,144,.22)}
-html[data-theme="light"] body svg.st-chalk-plate .pencil-hatch-slate{stroke:rgba(15,23,42,.20)}
+html[data-theme="light"] body .chart.st-chalk-plate .chalk-cyan-tx{fill:#0E7490}
+html[data-theme="light"] body .chart.st-chalk-plate .chalk-label{fill:#0F172A}
+html[data-theme="light"] body .chart.st-chalk-plate .chalk-unit{fill:#475569}
+html[data-theme="light"] body .chart.st-chalk-plate .pencil-water{fill:rgba(14,116,144,.10)}
+html[data-theme="light"] body .chart.st-chalk-plate .pencil-water-ebb{fill:rgba(14,116,144,.055)}
+html[data-theme="light"] body .chart.st-chalk-plate .pencil-fish{fill:#5C7D70;stroke:#0F172A}
+html[data-theme="light"] body .chart.st-chalk-plate .pencil-silver{fill:rgba(148,163,184,.30);stroke:#0F172A}
+html[data-theme="light"] body .chart.st-chalk-plate .pencil-coral{fill:rgba(225,29,72,.20);stroke:#BE123C}
+html[data-theme="light"] body .chart.st-chalk-plate .pencil-coral-tx{fill:#BE123C}
+html[data-theme="light"] body .chart.st-chalk-plate .pencil-gold{fill:rgba(180,83,9,.16);stroke:#B45309}
+html[data-theme="light"] body .chart.st-chalk-plate .pencil-gold-line{stroke:#B45309}
+html[data-theme="light"] body .chart.st-chalk-plate .pencil-gold-dot{fill:#D97706;stroke:#FFFFFF}
+html[data-theme="light"] body .chart.st-chalk-plate .pencil-gold-tx{fill:#B45309}
+html[data-theme="light"] body .chart.st-chalk-plate .pencil-hatch-cyan{stroke:rgba(14,116,144,.22)}
+html[data-theme="light"] body .chart.st-chalk-plate .pencil-hatch-slate{stroke:rgba(15,23,42,.20)}
 html[data-theme="light"] body .chart.st-chalk-plate .grid{stroke:rgba(15,23,42,.10)}
 html[data-theme="light"] body .chart.st-chalk-plate .axisline{stroke:rgba(15,23,42,.30)}
 html[data-theme="light"] body .chart.st-chalk-plate .nowline{stroke:#0E7490}
@@ -1366,9 +1367,6 @@ html[data-theme="light"] body .wxi .ic-cloud{fill:#7D8E9E}
 html[data-theme="light"] body .wxi .ic-moon{fill:#4C5E6D}
 html[data-theme="light"] body .wxi .ic-snow{fill:#1D6FB3}
 html[data-theme="light"] body .tbar{background:rgba(18,32,43,.1)}
-html[data-theme="light"] body .sp-depth text,
-html[data-theme="light"] body .sp-depth .rng{fill:#4C5E6D}
-html[data-theme="light"] body .sp-depth .lab{fill:#12202B}
 html[data-theme="light"] body .sp-speed{background:rgba(29,111,179,.12);color:#175A94}
 html[data-theme="light"] body .sp-badge.easy{background:rgba(24,122,107,.14);color:#116357}
 /* Full-screen sheets: Search, Run Calendar, Species Guide, Rigs — unified on parchment tokens */
@@ -1393,6 +1391,18 @@ html[data-theme="light"] body .rg-top{background:var(--glass);border-bottom-colo
 html[data-theme="light"] body .spf .sp-tabs,
 html[data-theme="light"] body .rg-seg{background:var(--card-2);border-color:var(--line)}
 html[data-theme="light"] body .rg-segb[aria-selected=true]{background:var(--st-inv-bg);color:var(--st-inv-ink)}
+html[data-theme="light"] body .rg-x,
+html[data-theme="light"] body .rg-back{background:var(--card-2);border-color:var(--line);color:var(--text)}
+html[data-theme="light"] body .rg-item,
+html[data-theme="light"] body .rg-parts li{background:var(--card-2);border-color:var(--line)}
+html[data-theme="light"] body .rg-item:hover{background:var(--card);border-color:var(--st-border-interactive)}
+html[data-theme="light"] body .rg-sec>h4 span,
+html[data-theme="light"] body .rg-src .n{background:var(--card-2);color:var(--text)}
+html[data-theme="light"] body .rg-track{background:var(--card);border-color:var(--line);border-radius:var(--st-radius-card,16px)}
+html[data-theme="light"] body .rg-sv{background:var(--st-slab-bg);border:var(--st-slab-border);outline:var(--st-slab-outline);box-shadow:var(--st-slab-shadow);border-radius:var(--st-slab-radius-nested,14px)}
+html[data-theme="light"] body .rg-dots button::before{background:rgba(26,43,42,.28)}
+html[data-theme="light"] body .rg-dots button[aria-selected=true]::before{background:var(--st-signal-active)}
+html[data-theme="light"] body .rg-rule{background:var(--st-signal-warn-soft);border-color:var(--st-rig-border);color:var(--text)}
 html[data-theme="light"] body .rc-eyebrow,
 html[data-theme="light"] body .wl-group h3{color:var(--teal)}
 html[data-theme="light"] body .rc-nowlab,
@@ -1450,18 +1460,54 @@ html[data-theme="light"] body .mk.cl{background:var(--st-board-elevated,#F3EFE4)
 html body .hot-card{border-color:var(--st-chalk-line)}
 html body .tm-day:hover{border-color:var(--st-chalk-guide)}
 .sheet-head{padding-bottom:4px}
-/* Light-mode & print invert for §25.7 / §25.10 blackboard plates and Map Mode */
-html[data-theme="light"] body svg.st-chalk-plate,
+/* Inset Matte Naturalist Chalkboard Slab (AO-029 §2.5): every chalk/colored-pencil diagram surface keeps #0F1622 slab + chalk ink in Light mode */
+svg.st-chalk-plate:not(.chart),
+.st-chalk-slab,
+.bk-plate-btn{
+  --st-board-elevated:#0F1622;
+  --st-chalk-primary:#F1F5F9;
+  --st-chalk-muted:#B0BFCF;
+  --st-chalk-line:rgba(241,245,249,.14);
+  --st-chalk-guide:rgba(241,245,249,.32);
+  --st-signal-active:#22D3EE;
+  background:var(--st-slab-bg,#0F1622);
+  border:var(--st-slab-border,1px solid rgba(241,245,249,.14));
+  outline:var(--st-slab-outline,none);
+  box-shadow:var(--st-slab-shadow,none);
+  border-radius:var(--st-slab-radius-nested,8px);
+  padding:var(--st-slab-pad,20px 24px);
+  box-sizing:border-box;
+}
+.st-chalk-slab-standalone,
+.bk-zoom{
+  --st-board-elevated:#0F1622;
+  --st-chalk-primary:#F1F5F9;
+  --st-chalk-muted:#B0BFCF;
+  background:var(--st-slab-bg,#0F1622);
+  border:var(--st-slab-border,1px solid rgba(241,245,249,.14));
+  outline:var(--st-slab-outline,none);
+  box-shadow:var(--st-slab-shadow,none);
+  border-radius:var(--st-slab-radius-standalone,8px);
+  padding:var(--st-slab-pad,20px 24px);
+  box-sizing:border-box;
+}
+svg.st-chalk-plate:not(.chart) .bb-bg{fill:transparent;stroke:none}
+@media (max-width:390px){
+  .rg-zin{padding:16px 16px 56px}
+  .rg-sv,
+  svg.st-chalk-plate:not(.chart),
+  .st-chalk-slab,
+  .st-chalk-slab-standalone,
+  .bk-plate-btn,
+  .bk-zoom{padding:var(--st-slab-pad-mobile,16px)}
+}
+/* Light-mode & print invert for data charts (.chart) and Map Mode */
 html[data-theme="light"] body .chart{background:#FFFFFF;border-color:rgba(15,23,42,.16)}
-html[data-theme="light"] body svg.st-chalk-plate .chalk-ink,
 html[data-theme="light"] body .chart .curve,
 html[data-theme="light"] body .chart .curve.tide{stroke:#0F172A}
-html[data-theme="light"] body svg.st-chalk-plate .chalk-leader,
 html[data-theme="light"] body .chart .zero{stroke:rgba(15,23,42,.28)}
-html[data-theme="light"] body svg.st-chalk-plate .chalk-label,
 html[data-theme="light"] body .chart .slacklab,
 html[data-theme="light"] body .chart .tidelab{fill:#0F172A}
-html[data-theme="light"] body svg.st-chalk-plate .chalk-unit,
 html[data-theme="light"] body .chart text{fill:#475569}
 html[data-theme="light"] body .chart .nowline{stroke:#0E7490}
 html[data-theme="light"] body .chart .nowdot,

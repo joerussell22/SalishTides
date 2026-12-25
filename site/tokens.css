@@ -36,6 +36,9 @@
   --st-lv-beg-ink: #9FE0B6; --st-lv-beg-bg: rgba(127, 199, 154, 0.16); --st-lv-int-bg: rgba(242, 179, 91, 0.16);
   --st-lv-pro-ink: #F0A091; --st-lv-pro-bg: rgba(224, 113, 95, 0.18);
   --st-accent-link-bg: rgba(34, 211, 238, 0.12); --st-accent-link-line: rgba(34, 211, 238, 0.40);
+  --st-slab-bg: #0F1622; --st-slab-border: 1px solid rgba(241, 245, 249, 0.14); --st-slab-outline: none; --st-slab-shadow: none;
+  --st-slab-radius-nested: 8px; --st-slab-radius-standalone: 8px; --st-slab-pad: 20px 24px; --st-slab-pad-mobile: 16px;
+  --st-slab-ink: #F1F5F9; --st-slab-muted: #B0BFCF;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --r1: var(--st-radius-control); --r2: var(--st-radius-card);
 }
 html[data-theme="light"] {
@@ -75,5 +78,9 @@ html[data-theme="light"] {
   --st-lv-beg-ink: var(--st-live-ink); --st-lv-beg-bg: var(--st-live-bg); --st-lv-int-bg: var(--st-signal-warn-soft);
   --st-lv-pro-ink: var(--st-status-closed); --st-lv-pro-bg: rgba(180, 35, 24, 0.12);
   --st-accent-link-bg: var(--st-signal-active-soft); --st-accent-link-line: rgba(29, 107, 110, 0.38);
+  --st-slab-bg: #0F1622; --st-slab-border: 1.5px solid #3A4C46; --st-slab-outline: 1px solid rgba(26, 43, 42, 0.10);
+  --st-slab-shadow: inset 0 1px 0 rgba(241, 245, 249, 0.06), 0 4px 14px rgba(26, 43, 42, 0.10);
+  --st-slab-radius-nested: 14px; --st-slab-radius-standalone: 16px; --st-slab-pad: 20px 24px; --st-slab-pad-mobile: 16px;
+  --st-slab-ink: #F1F5F9; --st-slab-muted: #B0BFCF;
 }
 html[data-theme="light"] body { background-image: var(--st-paper-grain); }
