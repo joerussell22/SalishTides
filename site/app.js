@@ -2140,16 +2140,18 @@
     var kt = speed != null && isFinite(speed) ? Math.abs(speed) : null;
     var away = window.SalishTime && !window.SalishTime.live();
     var headParts = [], chip = s.phase, chipText = s.phase.toUpperCase();
+    var flowWord = s.phase === "flood" ? "↗ Flooding" : "↘ Ebbing";
+    var dirTxt = dir != null ? " toward " + compass(dir) + " (" + Math.round(dir) + "°)" : "";
     if (s.phase === "slack") {
       headParts.push("Slack current" + (away ? "" : " now"));
       if (kt != null) headParts.push(kt.toFixed(1) + " kt");
     } else if (kt != null && kt < WEAK_KT) {
       chip = "slack"; chipText = "NEAR SLACK";
       headParts.push("Near slack");
-      headParts.push((s.phase === "flood" ? "flooding" : "ebbing") + (dir != null ? " toward " + compass(dir) : ""));
+      headParts.push(flowWord + dirTxt);
       headParts.push(kt.toFixed(1) + " kt");
     } else {
-      headParts.push((s.phase === "flood" ? "Flooding" : "Ebbing") + (dir != null ? " toward " + compass(dir) : ""));
+      headParts.push(flowWord + dirTxt);
       if (kt != null) headParts.push(kt.toFixed(1) + " kt");
     }
     var headHTML = phraseHeadline(headParts);
@@ -2161,13 +2163,16 @@
     var tideNear = nearestTide(st.lat, st.lon), win = "", nt = tideNear && nextTurn(tideNear, now);
     if (nt) {
       var te = Date.parse(nt.time_utc), inWin = now >= te - HOUR && now <= te + HOUR, tg = tideTag(tideNear.events, nt);
+      var tideDir = Math.abs(te - now) <= 15 * 60000 ? "→ Steady" : (nt.type === "H" ? "↑ Rising" : "↓ Falling");
+      var curH = tideNear.series_ft && covers(tideNear.series_ft, now, now) ? valueAt(tideNear.series_ft, now) : valueAt(tideFromEvents(tideNear.events, now - HOUR, now + HOUR), now);
+      var statePrefix = tideDir + (curH != null ? " " + (curH >= 0 ? "+" : "") + curH.toFixed(1) + " ft MLLW · " : " · ");
       var lagNote = "NOAA CO-OPS predictions";
       if (s.nextSlack) {
         var ts = Date.parse(s.nextSlack.time_utc), dm = Math.round(Math.abs(ts - te) / 60000);
         if (dm <= 240) lagNote = (dm < 1 ? "Slack matches tide turn" : "Slack " + dm + " min " + (ts > te ? "after" : "before") + " tide turn") + " · NOAA CO-OPS";
       }
       win = '<div class="slackbox tidewin' + (inWin ? " live" : "") + '"><b>' + (inWin ? "Tide turning · " : "Next tide · ") + esc(tideNear.name) + "</b>" +
-        "<span>" + esc((TIDE_WORD[tg] || tg) + " " + nt.height_ft_mllw.toFixed(1) + " ft MLLW at " + pt(te)) + "</span><small>" + esc(lagNote) + "</small></div>";
+        "<span>" + esc(statePrefix + (TIDE_WORD[tg] || tg) + " " + nt.height_ft_mllw.toFixed(1) + " ft MLLW at " + pt(te)) + "</span><small>" + esc(lagNote) + "</small></div>";
     }
     var peak = s.nextPeak ? "Strongest next · " + s.nextPeak.speed_kt.toFixed(1) + " kt " + s.nextPeak.type + " at " + pt(s.nextPeak.time_utc) : "";
     return hero(st.lat, st.lon, chip, chipText, st.spot) +
