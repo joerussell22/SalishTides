@@ -1,0 +1,56 @@
+/* Home front door (master design 4.3). Tokens live in tokens.css; directory.css carries the shared page frame. */
+
+/* The 1280-1360 px editorial stage: calm outer wings at 1440 px and beyond. */
+.home { max-width: 1320px; }
+
+/* Live Puget Sound pulse bar (master design 4.2): arrow + word tide and current, the next slack, the wind.
+   Dark: accent arrows and state words, chalk values, on the raised board. Light: seaglass arrows, pine-ink words and
+   values, on the moss bar. A phone gets the two-line form from plate 16 (no curve, no wind, the short wording). */
+.pulse {
+  --pulse-accent: var(--st-accent-cyan);
+  --pulse-word: var(--pulse-accent);
+  --pulse-ink: var(--st-ink-chalk);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  min-height: 44px;
+  margin: 0 0 16px;
+  padding: 7px 18px 7px 16px;
+  background: var(--st-board-elevated);
+  border: 1px solid var(--st-divider-passive);
+  border-radius: var(--st-radius-pill);
+  color: var(--pulse-ink);
+  font: 500 14px/1.6 var(--st-font-mono);
+}
+html[data-theme="light"] .pulse {
+  --pulse-accent: var(--st-accent-seaglass);
+  --pulse-word: var(--st-ink-on-pine);
+  --pulse-ink: var(--st-ink-on-pine);
+  background: var(--st-panel-moss);
+}
+.pulse-spark { flex: 0 0 160px; width: 160px; height: 24px; margin-right: 8px; overflow: visible; }
+.pulse-spark path { fill: none; stroke: var(--pulse-accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.pulse-spark circle { fill: var(--pulse-accent); }
+.pulse-live { display: inline-flex; align-items: center; gap: 6px; color: var(--pulse-word); font-weight: 700; letter-spacing: .08em; white-space: nowrap; }
+.pulse-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--pulse-accent); }
+.pulse.is-stale .pulse-live { color: var(--pulse-ink); }
+.pulse.is-stale .pulse-live i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--pulse-ink); }
+.pulse-fact { display: block; max-width: 100%; }
+.pulse-run { display: inline-block; white-space: nowrap; }
+.pulse-arrow { color: var(--pulse-accent); font-weight: 600; }
+.pulse-word { color: var(--pulse-word); font-weight: 600; }
+.pulse-sep, .pulse-gap, .pulse-at, .pulse-toward { color: var(--pulse-ink); }
+.pulse-off { opacity: .85; }
+/* The curve needs about 1030 px beside the facts and the dots between facts about 900 px: under those widths each goes,
+   so no line starts or ends on a separator and nothing is clipped. */
+@media (max-width: 1200px) {
+  .pulse-spark { display: none; }
+}
+@media (max-width: 960px) {
+  .pulse-gap { display: none; }
+}
+@media (max-width: 640px) {
+  .pulse { min-height: 58px; gap: 2px 10px; padding: 7px 12px; border-radius: 14px; font-size: 12px; }
+  .pulse-gap, .pulse-wind, .pulse-at, .pulse-toward { display: none; }
+}
