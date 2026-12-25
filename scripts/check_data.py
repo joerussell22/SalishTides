@@ -83,6 +83,56 @@ def check_shore_json(path):
     return problems
 
 
+def check_species_json(path):
+    problems = []
+    rel = os.path.relpath(path, ROOT)
+    with open(path, encoding="utf-8") as fh:
+        g = json.load(fh)
+    if not isinstance(g, dict) or not g.get("id") or not g.get("name"):
+        return [f"{rel}: missing required id or name"]
+    sources = g.get("sources")
+    if not isinstance(sources, list) or not sources:
+        return [f"{rel}: missing or empty sources list"]
+    nums = set()
+    for i, s in enumerate(sources):
+        if not isinstance(s, dict) or not isinstance(s.get("n"), int) or isinstance(s.get("n"), bool):
+            problems.append(f"{rel}: sources[{i}] missing integer n")
+            continue
+        if not str(s.get("url") or "").startswith(("http://", "https://")):
+            problems.append(f"{rel}: source {s['n']} url missing or not a link")
+        if not str(s.get("title") or "").strip():
+            problems.append(f"{rel}: source {s['n']} missing title")
+        nums.add(s["n"])
+    for sec in ("when", "depth", "where", "methods", "gear", "tide_current", "id_tips", "pro_tips"):
+        items = g.get(sec) or []
+        if not isinstance(items, list):
+            problems.append(f"{rel}: {sec} must be a list")
+            continue
+        for i, it in enumerate(items):
+            if not isinstance(it, dict):
+                problems.append(f"{rel}: {sec}[{i}] must be an object")
+                continue
+            src = it.get("source")
+            src_list = src if isinstance(src, list) else [src]
+            if not src_list or any(s not in nums for s in src_list):
+                problems.append(f"{rel}: {sec}[{i}] cites missing or unknown source {src!r}")
+            if sec == "depth":
+                lo, hi = it.get("min_ft"), it.get("max_ft")
+                for label, v in (("min_ft", lo), ("max_ft", hi)):
+                    if v is not None and (isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0):
+                        problems.append(f"{rel}: depth[{i}] bad {label}={v!r}")
+                if isinstance(lo, (int, float)) and not isinstance(lo, bool) and isinstance(hi, (int, float)) and not isinstance(hi, bool) and lo > hi:
+                    problems.append(f"{rel}: depth[{i}] inverted min_ft={lo} > max_ft={hi}")
+            if sec == "methods" and it.get("troll_speed_kt") is not None:
+                ts = it["troll_speed_kt"]
+                if not (isinstance(ts, list) and len(ts) == 2 and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in ts) and 0 <= ts[0] <= ts[1] <= 10):
+                    problems.append(f"{rel}: methods[{i}] bad troll_speed_kt={ts!r}")
+    for i, rl in enumerate(g.get("rules_links") or []):
+        if not isinstance(rl, dict) or not str(rl.get("url") or "").startswith(("http://", "https://")):
+            problems.append(f"{rel}: rules_links[{i}] url missing or not a link")
+    return problems
+
+
 def main():
     files = sorted(glob.glob(os.path.join(ROOT, "data", "*.csv")))
     derby_files = sorted(glob.glob(os.path.join(ROOT, "data", "derbies", "*.json")))
@@ -90,6 +140,7 @@ def main():
         glob.glob(os.path.join(ROOT, "data", "shore", "*.json"))
         + glob.glob(os.path.join(ROOT, "data", "shore", "*", "*.json"))
     )
+    species_files = sorted(glob.glob(os.path.join(ROOT, "data", "species", "*.json")))
     problems = []
     for path in files:
         problems += check_csv(path)
@@ -97,12 +148,24 @@ def main():
         problems += check_derbies_json(path)
     for path in shore_files:
         problems += check_shore_json(path)
+    for path in species_files:
+        problems += check_species_json(path)
+    built_sp = os.path.join(ROOT, "site", "data", "species.json")
+    if species_files and os.path.isfile(built_sp):
+        built_doc = json.load(open(built_sp, encoding="utf-8")).get("species") or {}
+        for path in species_files:
+            src_doc = json.load(open(path, encoding="utf-8"))
+            sid = src_doc.get("id")
+            if sid not in built_doc:
+                problems.append(f"site/data/species.json: missing built guide for {sid!r}")
+            elif (built_doc[sid].get("id_tips") != src_doc.get("id_tips")) or (built_doc[sid].get("depth") != src_doc.get("depth")):
+                problems.append(f"site/data/species.json: {sid!r} out of sync with data/species/{sid}.json (run build_species.py)")
     if problems:
         print("check_data: FAIL")
         for p in problems:
             print("  -", p)
         return 1
-    print(f"check_data: PASS ({len(files)} CSV files, {len(derby_files)} derby JSON files, {len(shore_files)} shore JSON files)")
+    print(f"check_data: PASS ({len(files)} CSV files, {len(derby_files)} derby JSON files, {len(shore_files)} shore JSON files, {len(species_files)} species JSON files)")
     return 0
 
 
