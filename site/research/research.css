@@ -1,0 +1,426 @@
+/* SalishTides Research Library — DESIGN.md §25 Blackboard Blueprint + print layout.
+ * Strictly 5 type sizes: 12 / 14 / 16 / 20 / 28 px. Zero text below 12 px.
+ */
+
+.res-wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.res-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--st-signal-active);
+  margin-bottom: 8px;
+}
+
+.res-head {
+  padding: 20px 0 24px;
+  border-bottom: 1px solid var(--st-chalk-line);
+}
+
+.res-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--st-chalk-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.res-head h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  color: var(--st-chalk-primary);
+}
+
+.res-lede {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--st-chalk-muted);
+  max-width: 68ch;
+}
+
+.res-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.print-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--st-chalk-guide);
+  background: var(--st-board-pill);
+  color: var(--st-chalk-primary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.print-btn:hover { border-color: var(--st-signal-active); color: var(--st-signal-active); }
+
+/* Data provenance key & inline badges (shape + border + color, never color-only) */
+.prov-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 16px;
+  margin: 16px 0 0;
+  background: var(--st-board-elevated);
+  border: 1px solid var(--st-chalk-line);
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--st-chalk-muted);
+}
+
+.prov-key-label {
+  font-weight: 700;
+  color: var(--st-chalk-primary);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.prov {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  margin: 0 2px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: .02em;
+  vertical-align: baseline;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.prov-measured {
+  background: rgba(34, 211, 238, .14);
+  border: 1px solid var(--st-signal-active);
+  color: var(--st-signal-active);
+}
+
+.prov-model {
+  background: rgba(241, 245, 249, .08);
+  border: 1px dashed var(--st-chalk-guide);
+  color: var(--st-chalk-primary);
+}
+
+.prov-estimate {
+  background: rgba(245, 158, 11, .15);
+  border: 1px solid var(--st-signal-warn);
+  color: var(--st-signal-warn);
+}
+
+.prov-unverified {
+  background: rgba(148, 163, 184, .10);
+  border: 1px dotted var(--st-chalk-muted);
+  color: var(--st-chalk-muted);
+}
+
+/* Index list (no cards inside cards — 1 px chalk hairlines, 16 px rhythm) */
+.res-list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--st-chalk-line);
+}
+
+.res-item {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--st-chalk-line);
+}
+
+.res-item-title {
+  margin: 4px 0 6px;
+  font-size: 20px;
+  line-height: 1.28;
+}
+
+.res-item-title a {
+  color: var(--st-chalk-primary);
+  text-decoration: none;
+}
+.res-item-title a:hover {
+  color: var(--st-signal-active);
+  text-decoration: underline;
+}
+
+.res-item-sum {
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--st-chalk-muted);
+  max-width: 72ch;
+}
+
+.res-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.res-tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--st-board-pill);
+  border: 1px solid var(--st-chalk-line);
+  color: var(--st-chalk-muted);
+}
+
+/* Table of contents */
+.res-toc {
+  margin: 20px 0 24px;
+  padding: 16px 20px;
+  background: var(--st-board-elevated);
+  border: 1px solid var(--st-chalk-line);
+  border-radius: 8px;
+}
+
+.res-toc-title {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--st-chalk-muted);
+}
+
+.res-toc ol {
+  margin: 0;
+  padding-left: 20px;
+  columns: 2;
+  column-gap: 24px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.res-toc li {
+  break-inside: avoid;
+  margin-bottom: 4px;
+}
+
+/* Article prose */
+.prose {
+  max-width: 78ch;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--st-chalk-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.prose h2 {
+  margin: 32px 0 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--st-chalk-line);
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: -.01em;
+  color: var(--st-chalk-primary);
+  scroll-margin-top: 64px;
+}
+
+.prose h2:first-child {
+  margin-top: 8px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.prose h3 {
+  margin: 24px 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--st-signal-active);
+  scroll-margin-top: 64px;
+}
+
+.prose h4 {
+  margin: 16px 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--st-chalk-muted);
+}
+
+.prose p { margin: 0 0 14px; }
+.prose ul, .prose ol { margin: 0 0 16px; padding-left: 22px; }
+.prose li { margin-bottom: 6px; }
+.prose strong { color: var(--st-chalk-primary); }
+.prose a { color: var(--st-signal-active); text-decoration: underline; text-underline-offset: 2px; }
+.prose code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--st-board-pill);
+  border: 1px solid var(--st-chalk-line);
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--st-chalk-line);
+  margin: 24px 0;
+}
+
+.prose blockquote {
+  margin: 16px 0;
+  padding: 12px 16px;
+  background: var(--st-board-elevated);
+  border: 1px solid var(--st-chalk-line);
+  border-left: 3px solid var(--st-signal-active);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--st-chalk-muted);
+}
+.prose blockquote p:last-child { margin-bottom: 0; }
+.prose blockquote strong { color: var(--st-chalk-primary); }
+
+/* Tables */
+.tbl-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 16px 0 20px;
+  border: 1px solid var(--st-chalk-line);
+  border-radius: 8px;
+  background: var(--st-board-elevated);
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose th, .prose td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--st-chalk-line);
+  vertical-align: top;
+}
+
+.prose th {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--st-chalk-muted);
+  background: var(--st-board-pill);
+}
+
+.prose tr:last-child td { border-bottom: 0; }
+
+/* Blackboard Blueprint SVG plates (§25.7) */
+.st-figure {
+  margin: 20px 0 24px;
+  padding: 0;
+}
+
+svg.st-chalk-plate {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #0F1622;
+  border: 1px solid rgba(241, 245, 249, .14);
+  border-radius: 8px;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-figure figcaption {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--st-chalk-muted);
+}
+
+svg.st-chalk-plate.plate-phone { display: none; }
+
+.foot-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (max-width: 640px) {
+  .res-wrap { padding: 16px 12px 36px; }
+  .res-toc ol { columns: 1; }
+  svg.st-chalk-plate.plate-desktop { display: none; }
+  svg.st-chalk-plate.plate-phone { display: block; }
+}
+
+/* Print / Save PDF layout — dark ink on white paper (§25.7) */
+@media print {
+  @page { margin: 0.6in; }
+  html, body {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    font-size: 12pt;
+    line-height: 1.45;
+  }
+  .stnav, .print-btn, .res-back, .foot-links { display: none !important; }
+  .res-wrap { max-width: none; padding: 0; }
+  .res-head { padding: 0 0 12px; border-bottom: 1px solid #CBD5E1; }
+  .res-head h1, .prose h2, .prose strong, .prov-key-label { color: #0F172A !important; }
+  .res-lede, .res-meta-row, .prose blockquote, .st-figure figcaption, .site-foot { color: #334155 !important; }
+  .prose h3 { color: #0369A1 !important; }
+  .prose { max-width: none; color: #0F172A !important; }
+  .prose h2 { border-top-color: #CBD5E1; break-after: avoid; }
+  .prose h3 { break-after: avoid; }
+  .prose a { color: #0369A1 !important; text-decoration: underline; }
+  .prose code { background: #F1F5F9 !important; border-color: #CBD5E1 !important; color: #0F172A !important; }
+  .prose blockquote, .prov-key, .res-toc, .tbl-wrap {
+    background: #F8FAFC !important;
+    border-color: #CBD5E1 !important;
+    break-inside: avoid;
+  }
+  .prose th { background: #F1F5F9 !important; color: #0F172A !important; border-bottom-color: #94A3B8 !important; }
+  .prose td { border-bottom-color: #CBD5E1 !important; }
+  .prov-measured { background: #ECFEFF !important; border-color: #0E7490 !important; color: #0E7490 !important; }
+  .prov-model { background: #F1F5F9 !important; border-color: #475569 !important; color: #0F172A !important; }
+  .prov-estimate { background: #FFFBEB !important; border-color: #B45309 !important; color: #B45309 !important; }
+  .prov-unverified { background: #F8FAFC !important; border-color: #64748B !important; color: #475569 !important; }
+  .st-figure { break-inside: avoid; }
+  svg.st-chalk-plate.plate-phone { display: none !important; }
+  svg.st-chalk-plate.plate-desktop { display: block !important; }
+  svg.st-chalk-plate {
+    background: #FFFFFF !important;
+    border: 1px solid #94A3B8 !important;
+  }
+  svg.st-chalk-plate .chalk-bg { fill: #FFFFFF !important; }
+  svg.st-chalk-plate .chalk-ink { stroke: #0F172A !important; }
+  svg.st-chalk-plate .chalk-leader { stroke: #64748B !important; }
+  svg.st-chalk-plate .chalk-label { fill: #0F172A !important; }
+  svg.st-chalk-plate .chalk-unit { fill: #334155 !important; }
+  svg.st-chalk-plate .chalk-cyan { stroke: #0E7490 !important; }
+  svg.st-chalk-plate .chalk-cyan-fill { fill: rgba(14, 116, 144, .12) !important; }
+  svg.st-chalk-plate .chalk-cyan-text { fill: #0E7490 !important; }
+  svg.st-chalk-plate .chalk-amber { stroke: #B45309 !important; }
+  svg.st-chalk-plate .chalk-amber-text { fill: #B45309 !important; }
+  .site-foot { border-top-color: #CBD5E1 !important; margin-top: 24px; }
+}
