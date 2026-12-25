@@ -90,7 +90,7 @@
     ".tm-days::-webkit-scrollbar{display:none}",
     ".tm-day{flex:0 0 auto;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:46px;height:48px;border-radius:14px;border:1px solid transparent;background:rgba(255,255,255,.04);color:var(--muted);cursor:pointer;font:600 12px/1 Inter,system-ui,sans-serif}",
     ".tm-day b{font-size:16px;color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}",
-    ".tm-day[aria-pressed=true]{background:var(--teal);color:#0F141A;border-color:var(--teal)}.tm-day[aria-pressed=true] b{color:#0F141A}",
+    ".tm-day[aria-pressed=true]{background:var(--st-cta-bg,var(--teal));color:var(--st-cta-ink,#0F141A);border-color:var(--st-cta-bg,var(--teal))}.tm-day[aria-pressed=true] b{color:var(--st-cta-ink,#0F141A)}",
     ".tm-day:focus-visible{outline:2px solid var(--teal);outline-offset:1px}",
     ".tm-hour{display:flex;align-items:center;gap:10px;margin-top:8px}",
     ".tm-hour input{flex:1;-webkit-appearance:none;appearance:none;height:28px;background:transparent;margin:0;cursor:pointer}",

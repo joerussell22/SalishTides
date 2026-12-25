@@ -794,7 +794,7 @@ html body .wc .rc-name{min-height:44px;font-size:12px}
 .cr-sp::-webkit-scrollbar{display:none}
 .cr-sp button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:var(--text);font:600 14px/1 inherit;cursor:pointer}
 .cr-sp button[style]{border-left:4px solid var(--c)}
-.cr-sp button[aria-pressed="true"]{background:var(--c,var(--teal));border-color:var(--c,var(--teal));color:#0F141A}
+.cr-sp button[aria-pressed="true"]{background:var(--c,var(--st-cta-bg,var(--teal)));border-color:var(--c,var(--st-cta-bg,var(--teal)));color:var(--st-cta-ink,#0F141A)}
 .cr-sum{margin:4px 0 6px;font-size:14px;color:var(--muted)}.cr-sum b{color:var(--text)}
 .cr-rows{list-style:none;margin:0;padding:0}
 .cr-day{display:flex;justify-content:space-between;align-items:baseline;margin:12px 2px 6px;font-size:14px;letter-spacing:.02em}
