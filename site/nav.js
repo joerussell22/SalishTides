@@ -11,47 +11,26 @@
   document.addEventListener("pointerdown", function (e) { if (isOpen() && !nav.contains(e.target)) setOpen(false); });
   document.addEventListener("focusin", function (e) { if (isOpen() && !nav.contains(e.target)) setOpen(false); });
 
-  // ---- two-theme switcher (data-theme="dark|light", prefers-color-scheme default, localStorage st_theme) ----
-  var TKEY = "st_theme", LEGACY_TKEY = "st-theme";
+  // ---- two-theme toggle (theme.js sets pre-paint default=dark; saved st_theme / st-theme wins) ----
   var SUN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>';
   var MOON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a7.5 7.5 0 1 0 10.5 10.5Z"/></svg>';
-  function readTheme() {
-    try {
-      var v = localStorage.getItem(TKEY) || localStorage.getItem(LEGACY_TKEY);
-      if (v === "light" || v === "dark") return v;
-    } catch (e) {}
-    try { if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) return "light"; } catch (e) {}
-    return "dark";
-  }
-  function applyTheme(mode, persist) {
-    var m = mode === "light" ? "light" : "dark";
-    document.documentElement.dataset.theme = m;
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", m === "light" ? "#1C343A" : "#0B0E13");
-    if (persist) { try { localStorage.setItem(TKEY, m); } catch (e) {} }
-    syncThemeToggle(m);
-    return m;
-  }
-  var tBtn = document.createElement("button");
-  tBtn.id = "stThemeBtn";
-  tBtn.type = "button";
-  tBtn.className = "stnav-theme";
+  var tBtn = document.createElement("button"); tBtn.id = "stThemeBtn"; tBtn.type = "button"; tBtn.className = "stnav-theme";
   function syncThemeToggle(mode) {
-    var light = mode === "light";
+    var light = mode === "light", lbl = light ? "Switch to dark theme" : "Switch to light theme";
     tBtn.innerHTML = (light ? MOON : SUN) + "<span>" + (light ? "Dark" : "Light") + "</span>";
-    tBtn.setAttribute("aria-pressed", String(light));
-    tBtn.setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme");
-    tBtn.setAttribute("title", light ? "Switch to dark theme" : "Switch to light theme");
+    tBtn.setAttribute("aria-pressed", String(light)); tBtn.setAttribute("aria-label", lbl); tBtn.setAttribute("title", lbl);
   }
   tBtn.addEventListener("click", function () {
     var next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-    if (window.SalishTheme && typeof window.SalishTheme.set === "function") window.SalishTheme.set(next);
-    else { applyTheme(next, true); try { window.dispatchEvent(new CustomEvent("salish:theme", { detail: { theme: next } })); } catch (e) {} }
+    if (window.SalishTheme && typeof window.SalishTheme.set === "function") return window.SalishTheme.set(next);
+    document.documentElement.dataset.theme = next;
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", next === "light" ? "#1C343A" : "#0B0E13");
+    try { localStorage.setItem("st_theme", next); } catch (e) {}
+    syncThemeToggle(next);
+    try { window.dispatchEvent(new CustomEvent("salish:theme", { detail: { theme: next } })); } catch (e) {}
   });
-  var tools = nav.querySelector(".stnav-tools");
-  if (tools) tools.appendChild(tBtn);
-  else nav.appendChild(tBtn);
-  applyTheme(document.documentElement.dataset.theme || readTheme(), false);
+  (nav.querySelector(".stnav-tools") || nav).appendChild(tBtn);
+  syncThemeToggle(document.documentElement.dataset.theme || "dark");
   window.addEventListener("salish:theme", function (e) { if (e && e.detail && e.detail.theme) syncThemeToggle(e.detail.theme); });
 
   // ---- map page only: My water opens the left "What's hot" drawer, and #fish / #water links from other pages open that panel ----
