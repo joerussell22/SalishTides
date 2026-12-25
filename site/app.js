@@ -652,50 +652,50 @@
       },
       glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
       layers: [
-        { id: "background", type: "background", paint: { "background-color": L ? "#EFF1ED" : "#0B0E13" } },
+        { id: "background", type: "background", paint: { "background-color": L ? "#C7C8B3" : "#0B0E13" } },
         { id: "park", type: "fill", source: "openmaptiles", "source-layer": "park",
-          paint: { "fill-color": L ? "#E2EAE0" : "#0F1617" } },
+          paint: { "fill-color": L ? "#B6BC9F" : "#0F1617" } },
         // Keep water directly above background/park and strictly BELOW landuse_residential
         // (landMaskAnchor) so chart, depth bands, contours, and st-land-* render over water
         // and clip cleanly at the shoreline (#66).
         { id: "water", type: "fill", source: "openmaptiles", "source-layer": "water",
-          paint: { "fill-color": L ? "#C6DCE9" : "#112233", "fill-antialias": false } },
+          paint: { "fill-color": L ? "#3E6B76" : "#112233", "fill-antialias": false } },
         { id: "waterway", type: "line", source: "openmaptiles", "source-layer": "waterway",
-          paint: { "line-color": L ? "#B6D1E2" : "#183047" } },
+          paint: { "line-color": L ? "#345B65" : "#183047" } },
         { id: "landuse_residential", type: "fill", source: "openmaptiles", "source-layer": "landuse",
           filter: ["==", ["get", "class"], "residential"],
-          paint: { "fill-color": L ? "#E7EAE6" : "#10151C", "fill-opacity": L ? 0.65 : 0.45 } },
+          paint: { "fill-color": L ? "#BEBFA9" : "#10151C", "fill-opacity": L ? 0.55 : 0.45 } },
         { id: "railway", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 10,
           filter: ["all", ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false], ["==", ["get", "class"], "rail"]],
-          paint: { "line-color": L ? "#C8D0D8" : "#232E3A", "line-width": 1, "line-opacity": 0.55 } },
+          paint: { "line-color": L ? "#8A907F" : "#232E3A", "line-width": 1, "line-opacity": 0.55 } },
         { id: "boundary_3", type: "line", source: "openmaptiles", "source-layer": "boundary", minzoom: 7,
           filter: ["==", ["get", "admin_level"], 4],
-          paint: { "line-color": L ? "#9EAAB5" : "#2D3B48", "line-dasharray": [2, 2], "line-width": 1 } },
+          paint: { "line-color": L ? "#6B7568" : "#2D3B48", "line-dasharray": [2, 2], "line-width": 1 } },
         { id: "boundary_2", type: "line", source: "openmaptiles", "source-layer": "boundary",
           filter: ["==", ["get", "admin_level"], 2],
-          paint: { "line-color": L ? "#9EAAB5" : "#2D3B48", "line-width": 1.4 } },
+          paint: { "line-color": L ? "#6B7568" : "#2D3B48", "line-width": 1.4 } },
         { id: "ferry", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 9,
           filter: ["all", ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false], ["==", ["get", "class"], "ferry"]],
-          paint: { "line-color": L ? "#5D88A3" : "#5B7B8C", "line-width": 1.1, "line-dasharray": [4, 4], "line-opacity": 0.55 } },
+          paint: { "line-color": L ? "#DCE6E4" : "#5B7B8C", "line-width": 1.1, "line-dasharray": [4, 4], "line-opacity": L ? 0.65 : 0.55 } },
         { id: "water_name", type: "symbol", source: "openmaptiles", "source-layer": "water_name", minzoom: 7,
           layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Italic"], "text-size": ["interpolate", ["linear"], ["zoom"], 7, 12, 10, 13, 13, 15], "text-letter-spacing": 0.08, "text-max-width": 8, "text-padding": 6 },
-          paint: { "text-color": L ? "rgba(30,77,107,.9)" : "rgba(194,226,245,.92)", "text-halo-color": L ? "rgba(248,250,252,.92)" : "rgba(11,24,38,.92)", "text-halo-width": 1.8 } },
+          paint: { "text-color": L ? "rgba(243,239,228,.94)" : "rgba(194,226,245,.92)", "text-halo-color": L ? "rgba(28,52,58,.92)" : "rgba(11,24,38,.92)", "text-halo-width": 1.8 } },
         { id: "label_village", type: "symbol", source: "openmaptiles", "source-layer": "place", minzoom: 11,
           filter: ["==", ["get", "class"], "village"],
           layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Regular"], "text-size": ["interpolate", ["linear"], ["zoom"], 11, 12, 13, 13], "text-padding": 6 },
-          paint: { "text-color": L ? "#455766" : "#8B9CAC", "text-halo-color": L ? "rgba(248,250,252,.92)" : "rgba(11,14,19,.92)", "text-halo-width": 1.6 } },
+          paint: { "text-color": L ? "#3B4B47" : "#8B9CAC", "text-halo-color": L ? "rgba(243,239,228,.92)" : "rgba(11,14,19,.92)", "text-halo-width": 1.6 } },
         { id: "label_town", type: "symbol", source: "openmaptiles", "source-layer": "place", minzoom: 8,
           filter: ["==", ["get", "class"], "town"],
           layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Regular"], "text-size": ["interpolate", ["linear"], ["zoom"], 8, 12, 12, 13], "text-padding": 6 },
-          paint: { "text-color": L ? "#2E4050" : "#AEBCCB", "text-halo-color": L ? "rgba(248,250,252,.92)" : "rgba(11,14,19,.92)", "text-halo-width": 1.6 } },
+          paint: { "text-color": L ? "#283A38" : "#AEBCCB", "text-halo-color": L ? "rgba(243,239,228,.92)" : "rgba(11,14,19,.92)", "text-halo-width": 1.6 } },
         { id: "label_city", type: "symbol", source: "openmaptiles", "source-layer": "place", minzoom: 5,
           filter: ["==", ["get", "class"], "city"],
           layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 6, 12, 12, 15], "text-padding": 6 },
-          paint: { "text-color": L ? "#1A2835" : "#D5E0EB", "text-halo-color": L ? "rgba(248,250,252,.92)" : "rgba(11,14,19,.94)", "text-halo-width": 1.8 } },
+          paint: { "text-color": L ? "#1A2B2A" : "#D5E0EB", "text-halo-color": L ? "rgba(243,239,228,.92)" : "rgba(11,14,19,.94)", "text-halo-width": 1.8 } },
         { id: "label_state", type: "symbol", source: "openmaptiles", "source-layer": "place", minzoom: 5, maxzoom: 9,
           filter: ["==", ["get", "class"], "state"],
           layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Regular"], "text-size": 12, "text-letter-spacing": 0.12, "text-transform": "uppercase" },
-          paint: { "text-color": L ? "#586978" : "#738394", "text-halo-color": L ? "rgba(248,250,252,.92)" : "rgba(11,14,19,.92)", "text-halo-width": 1.5 } }
+          paint: { "text-color": L ? "#475A56" : "#738394", "text-halo-color": L ? "rgba(243,239,228,.92)" : "rgba(11,14,19,.92)", "text-halo-width": 1.5 } }
       ]
     };
   }
@@ -878,17 +878,17 @@
     if (!map.getStyle()) return;
     var L = mode === "light";
     var set = function (id, k, v) { if (map.getLayer(id)) { try { map.setPaintProperty(id, k, v); } catch (e) { /* skip */ } } };
-    // Land, parks, water, boundaries
-    set("background", "background-color", L ? "#EFF1ED" : "#0B0E13");
-    set("park", "fill-color", L ? "#E2EAE0" : "#0F1617");
-    set("landuse_residential", "fill-color", L ? "#E7EAE6" : "#10151C");
-    set("landuse_residential", "fill-opacity", L ? 0.65 : 0.45);
-    set("water", "fill-color", L ? "#C6DCE9" : "#112233");
-    set("waterway", "line-color", L ? "#B6D1E2" : "#183047");
-    set("railway", "line-color", L ? "#C8D0D8" : "#232E3A");
-    set("ferry", "line-color", satOn ? "#BAE6FD" : (L ? "#5D88A3" : "#5B7B8C"));
-    set("ferry", "line-opacity", satOn ? 0.8 : 0.55);
-    ["boundary_3", "boundary_2"].forEach(function (id) { set(id, "line-color", L ? "#9EAAB5" : "#2D3B48"); });
+    // Land, parks, water, boundaries (Blueprint §3B: hand-tinted parchment/pine light chart)
+    set("background", "background-color", L ? "#C7C8B3" : "#0B0E13");
+    set("park", "fill-color", L ? "#B6BC9F" : "#0F1617");
+    set("landuse_residential", "fill-color", L ? "#BEBFA9" : "#10151C");
+    set("landuse_residential", "fill-opacity", L ? 0.55 : 0.45);
+    set("water", "fill-color", L ? "#3E6B76" : "#112233");
+    set("waterway", "line-color", L ? "#345B65" : "#183047");
+    set("railway", "line-color", L ? "#8A907F" : "#232E3A");
+    set("ferry", "line-color", satOn ? "#BAE6FD" : (L ? "#DCE6E4" : "#5B7B8C"));
+    set("ferry", "line-opacity", satOn ? 0.8 : (L ? 0.65 : 0.55));
+    ["boundary_3", "boundary_2"].forEach(function (id) { set(id, "line-color", L ? "#6B7568" : "#2D3B48"); });
     // Driving road network: warm white #F8FAFC + dark #020617 casing at 100% opacity on Satellite;
     // 60% opacity on dark base (DESIGN.md §25.1); clear contrast on light base.
     if (roadsAdded) {
@@ -922,48 +922,49 @@
         set("st-road-name-major", "text-opacity", 1);
       } else {
         var darkOp = 0.45;
-        set("st-road-service", "line-color", L ? "#D8DFE5" : "#283644");
-        set("st-road-service", "line-opacity", L ? 0.5 : 0.34);
-        set("st-road-minor", "line-color", L ? "#CBD4DC" : "#3B4D5E");
-        set("st-road-minor", "line-opacity", L ? 0.72 : 0.4);
-        set("st-road-arterial-casing", "line-color", L ? "#C6D0D9" : "#020617");
+        var lightOp = 0.6;
+        set("st-road-service", "line-color", L ? "#8E978C" : "#283644");
+        set("st-road-service", "line-opacity", L ? 0.48 : 0.34);
+        set("st-road-minor", "line-color", L ? "#7D887E" : "#3B4D5E");
+        set("st-road-minor", "line-opacity", L ? 0.54 : 0.4);
+        set("st-road-arterial-casing", "line-color", L ? "#D6D6C4" : "#020617");
         set("st-road-arterial-casing", "line-opacity", L ? 0.55 : 0.4);
-        set("st-road-arterial", "line-color", L ? "#9BAAB8" : "#44596D");
-        set("st-road-arterial", "line-opacity", L ? 0.65 : darkOp);
-        set("st-road-highway-casing", "line-color", L ? "#B8C4CF" : "#020617");
+        set("st-road-arterial", "line-color", L ? "#68756C" : "#44596D");
+        set("st-road-arterial", "line-opacity", L ? lightOp : darkOp);
+        set("st-road-highway-casing", "line-color", L ? "#D6D6C4" : "#020617");
         set("st-road-highway-casing", "line-opacity", L ? 0.6 : 0.4);
-        set("st-road-highway", "line-color", L ? "#8899A8" : "#52697F");
-        set("st-road-highway", "line-opacity", L ? 0.72 : darkOp);
-        set("st-road-motorway-casing", "line-color", L ? "#AAB7C4" : "#020617");
-        set("st-road-motorway-casing", "line-opacity", L ? 0.65 : 0.4);
-        set("st-road-motorway", "line-color", L ? "#758799" : "#647B91");
-        set("st-road-motorway", "line-opacity", L ? 0.78 : darkOp);
-        set("st-road-name-access", "text-color", L ? "#4C5C6B" : "#8FA0B0");
-        set("st-road-name-access", "text-halo-color", L ? "rgba(248,250,252,.92)" : "rgba(11,14,19,.92)");
-        set("st-road-name-access", "text-opacity", L ? 1 : 0.5);
-        set("st-road-name-major", "text-color", L ? "#314150" : "#9FB0C0");
-        set("st-road-name-major", "text-halo-color", L ? "rgba(248,250,252,.95)" : "rgba(11,14,19,.92)");
-        set("st-road-name-major", "text-opacity", L ? 1 : 0.55);
+        set("st-road-highway", "line-color", L ? "#59665E" : "#52697F");
+        set("st-road-highway", "line-opacity", L ? lightOp : darkOp);
+        set("st-road-motorway-casing", "line-color", L ? "#D6D6C4" : "#020617");
+        set("st-road-motorway-casing", "line-opacity", L ? 0.62 : 0.4);
+        set("st-road-motorway", "line-color", L ? "#4A5852" : "#647B91");
+        set("st-road-motorway", "line-opacity", L ? lightOp : darkOp);
+        set("st-road-name-access", "text-color", L ? "#3B4B47" : "#8FA0B0");
+        set("st-road-name-access", "text-halo-color", L ? "rgba(243,239,228,.9)" : "rgba(11,14,19,.92)");
+        set("st-road-name-access", "text-opacity", L ? 0.85 : 0.5);
+        set("st-road-name-major", "text-color", L ? "#283A38" : "#9FB0C0");
+        set("st-road-name-major", "text-halo-color", L ? "rgba(243,239,228,.92)" : "rgba(11,14,19,.92)");
+        set("st-road-name-major", "text-opacity", L ? 0.88 : 0.55);
         ["st-shield-interstate", "st-shield-us", "st-shield-other"].forEach(function (id) {
-          set(id, "icon-opacity", L ? 0.98 : 0.46);
-          set(id, "text-opacity", L ? 1 : 0.58);
-          set(id, "text-color", "#16202A");
+          set(id, "icon-opacity", L ? 0.72 : 0.46);
+          set(id, "text-opacity", L ? 0.85 : 0.58);
+          set(id, "text-color", "#1A2B2A");
         });
       }
     }
     // Water & place labels
-    set("water_name", "text-color", satOn ? "#E0F2FE" : (L ? "rgba(30,77,107,.9)" : "rgba(194,226,245,.92)"));
-    set("water_name", "text-halo-color", satOn ? "rgba(2,6,23,.95)" : (L ? "rgba(248,250,252,.92)" : "rgba(11,24,38,.92)"));
+    set("water_name", "text-color", satOn ? "#E0F2FE" : (L ? "rgba(243,239,228,.94)" : "rgba(194,226,245,.92)"));
+    set("water_name", "text-halo-color", satOn ? "rgba(2,6,23,.95)" : (L ? "rgba(28,52,58,.92)" : "rgba(11,24,38,.92)"));
     set("water_name", "text-halo-width", satOn ? 2.0 : 1.8);
     var placeInk = {
-      label_city: L ? "#1A2835" : "#D5E0EB",
-      label_town: L ? "#2E4050" : "#AEBCCB",
-      label_village: L ? "#455766" : "#8B9CAC",
-      label_state: L ? "#586978" : "#738394"
+      label_city: L ? "#1A2B2A" : "#D5E0EB",
+      label_town: L ? "#283A38" : "#AEBCCB",
+      label_village: L ? "#3B4B47" : "#8B9CAC",
+      label_state: L ? "#475A56" : "#738394"
     };
     ["label_village", "label_town", "label_city", "label_state"].forEach(function (id) {
       set(id, "text-color", satOn ? "#F8FAFC" : placeInk[id]);
-      set(id, "text-halo-color", satOn ? "rgba(2,6,23,.95)" : (L ? "rgba(248,250,252,.92)" : "rgba(11,14,19,.92)"));
+      set(id, "text-halo-color", satOn ? "rgba(2,6,23,.95)" : (L ? "rgba(243,239,228,.92)" : "rgba(11,14,19,.92)"));
       set(id, "text-halo-width", id === "label_city" ? 1.8 : 1.6);
     });
     // NOAA nautical chart raster (dark inverted vs natural day chart)
@@ -981,8 +982,8 @@
   // coarse US3 overview cell overlaps Whidbey at z<=9 or ENC/OSM shorelines differ).
   // Fetches the exact same cached OpenFreeMap .pbf tiles; zero extra repo files.
   var landTileTpl = null, landThemeLoaded = {};
-  var LAND_BG = { dark: "#0B0E13", light: "#EFF1ED" };
-  var PARK_BG = { dark: "#0F1617", light: "#E2EAE0" };
+  var LAND_BG = { dark: "#0B0E13", light: "#C7C8B3" };
+  var PARK_BG = { dark: "#0F1617", light: "#B6BC9F" };
   function mvtVarint(b, s) {
     var r = 0, sh = 0, c;
     do { c = b[s.p++]; r |= (c & 127) << sh; sh += 7; } while (c & 128);
