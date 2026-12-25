@@ -37,6 +37,14 @@ test("no page carries a Beta pill, and the map's Runs and Layers stay icons at e
   assert.match(read("map.html"), /<button id="layersBtn"[^>]*aria-label="Map layers"/);
 });
 
+test("on the narrowest phones the pill is its icons until it fits beside the wordmark and Search (under 360 px)", () => {
+  const css = read("nav.css");
+  // Measured 2026-12-25: wordmark 157 px + Search 44 px + the labelled pill 132 px + the bar's padding and gaps fit from 349 px (from 340 the labels used to come back and the header overflowed by up to 9 px);
+  // on the map, wordmark 149 px + Search + Layers + the icon pill need 353 px, and its bar is fixed, so past that edge the pill was cut off.
+  assert.match(css, /@media \(max-width:359px\)\{[^}]*\.stnav-theme button span\{display:none\}/);
+  assert.match(css, /@media \(max-width:352px\)\{[^}]*\.stnav\.is-fixed #layersBtn\{display:none\}/, "on the map Layers leaves the header under 353 px: with it there the fixed bar needs 353 px");
+});
+
 test("the map page carries the same bar, with Search and Layers at the right", () => {
   const map = read("map.html");
   assert.match(map, /<header class="stnav is-fixed">/, "the map's bar is fixed; the map has no page flow");

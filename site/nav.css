@@ -83,8 +83,10 @@ html[data-theme="light"] .stnav{--nav-pill:var(--st-accent-seaglass);--nav-pill-
   .stnav.is-fixed .stnav-theme button span{display:none}
   .stnav.is-fixed .stnav-brand{padding-right:var(--s1,4px)}
 }
-@media (max-width:339px){ /* the narrowest phones: the pill is its icons everywhere, and on the map Layers sits in the More sheet */
+@media (max-width:359px){ /* the narrowest phones: the pill is its icons everywhere until the wordmark, Search and the labelled pill fit, from 349 px up */
   .stnav-theme button span{display:none}
+}
+@media (max-width:352px){ /* on the map, Layers sits in the More sheet here: with it in the header, the bar's fixed content needs 353 px, and past that edge nothing can scroll it back */
   .stnav.is-fixed #layersBtn{display:none}
 }
 .zdock{position:fixed;left:0;right:0;bottom:0;z-index:9;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;
