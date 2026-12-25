@@ -1,0 +1,23 @@
+/* My Water (Master Design 4.8), on hold.css's spread. Tokens only. */
+.mw-points { margin-top: 16px; }
+.mw-points h2 { margin: 0; font: 700 20px/1.2 var(--st-font-display); color: var(--st-ink-display); }
+.mw-home { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; font-size: 16px; }
+.mw-home label { font-weight: 600; }
+.mw-home select, .mw-table input { min-height: 44px; min-width: 0; padding: 0 12px; border: 1px solid var(--st-border-interactive); border-radius: var(--st-radius-control); background: var(--st-input-bg, var(--st-board-pill)); color: var(--st-ink-chalk); font: 14px/1.4 var(--st-font-sans); }
+.mw-home select { flex: 0 1 360px; }
+.mw-note { margin: 12px 0 0; font-size: 14px; color: var(--st-ink-secondary); }
+.mw-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.mw-acts button { font-family: inherit; }
+.mw-acts button:disabled { border-color: var(--st-divider-passive); background: transparent; color: var(--st-ink-tertiary); filter: none; cursor: not-allowed; }
+.mw-table { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 14px; }
+.mw-table th, .mw-table td { padding: 8px 12px 8px 0; border-top: 1px solid var(--st-divider-passive); text-align: left; overflow-wrap: anywhere; }
+.mw-table thead th { font-size: 12px; color: var(--st-ink-muted); }
+.mw-table .mw-pos { font-family: var(--st-font-mono); font-variant-numeric: tabular-nums; }
+.mw-table input { width: 100%; }
+.mw-table a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; white-space: nowrap; color: var(--st-signal-active); }
+@media (max-width: 720px) {
+  .mw-table thead { display: none; }
+  .mw-table tr { display: block; padding: 8px 0; border-top: 1px solid var(--st-divider-passive); }
+  .mw-table th, .mw-table td { display: block; padding: 4px 0; border: 0; }
+}
+.mw-table input::placeholder { color: var(--st-ink-muted); opacity: 1; }

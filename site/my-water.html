@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org https://basemap.nationalmap.gov https://gis.charttools.noaa.gov https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org; connect-src 'self' https://api.weather.gov https://tiles.openfreemap.org https://basemap.nationalmap.gov https://gis.charttools.noaa.gov https://cloudflareinsights.com; font-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="./frame-bust.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0E13">
+<title>My Water · SalishTides</title>
+<meta name="description" content="Your Home Water and private waypoints, kept only on this device, with a GPX 1.1 export for your plotter.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="SalishTides">
+<meta property="og:title" content="My Water · SalishTides"><meta property="og:url" content="https://joerussell22.github.io/SalishTides/my-water">
+<meta property="og:description" content="Your Home Water and private waypoints, kept only on this device, with a GPX 1.1 export for your plotter. Planning only, not navigation.">
+<meta property="og:image" content="https://joerussell22.github.io/SalishTides/assets/plates/dark/p02-flasher-hoochie-rig-1280.webp"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Puget Sound 11 in holographic flasher and 4.25 in coral-pink squid hoochie rig with #3–#4 ball-bearing swivel, 40–60 lb leader (36–50 in Chinook / 26–40 in Coho), tandem 3/0–5/0 barbless octopus hooks, and Palomar knot, Snell knot, and barbless point check insets.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<script src="./theme.js"></script>
+<link rel="preload" href="./fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./directory.css">
+<link rel="stylesheet" href="./nav.css">
+<link rel="stylesheet" href="./hold.css">
+<link rel="stylesheet" href="./my-water.css">
+<script src="./nav.js" defer></script>
+<script src="./plan.js" defer></script>
+<script src="./my-water.js" defer></script>
+</head>
+<body>
+<header class="stnav">
+  <a class="stnav-brand" href="./"><img src="./icon.svg" alt="" width="24" height="24"><span>SalishTides</span><span class="pill">Beta</span></a>
+  <button class="stnav-menu" id="stnavBtn" type="button" aria-expanded="false" aria-controls="stnavMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <nav aria-label="Site"><ul class="stnav-list" id="stnavMenu">
+    <li><a href="./">Home</a></li><li><a href="./map">Live map</a></li><li><a href="./map#fish">Field book</a></li>
+    <li><a href="./gear">Gear</a></li><li><a href="./charters">Charters</a></li><li><a href="./my-water" aria-current="page">My water</a></li>
+  </ul></nav>
+</header>
+
+<main class="hold">
+  <section class="hold-spread" aria-labelledby="mwTitle">
+    <p class="eyebrow">Private · only on this device</p>
+    <h1 id="mwTitle">My Water</h1>
+    <div class="mw-home">
+      <label for="mwHome">Home Water</label>
+      <select id="mwHome" disabled><option value="">Loading NOAA stations</option></select>
+      <a class="cta" href="./map">Open Live Map</a>
+    </div>
+    <p class="mw-note" id="mwHomeNote" role="status">The live map opens on your Home Water.</p>
+  </section>
+  <section class="hold-spread mw-points" aria-labelledby="mwPoints">
+    <div class="hold-head">
+      <h2 id="mwPoints">Private waypoints</h2>
+      <div class="mw-acts">
+        <button type="button" class="cta-sec" id="mwUnits" aria-pressed="false">Decimal degrees</button>
+        <button type="button" class="cta" id="mwGpx" disabled>Export GPX 1.1</button>
+      </div>
+    </div>
+    <table class="mw-table" id="mwTable" hidden>
+      <thead><tr><th scope="col">Name</th><th scope="col">Coordinates</th><th scope="col">Notes</th><th scope="col">Map</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="mw-note" id="mwEmpty">No waypoints yet. On the live map, press and hold the water (right-click on a computer) to save one.</p>
+    <p class="mw-note" id="mwSaid" role="status"></p>
+  </section>
+  <footer class="hold-foot"><p>Planning only, not navigation · <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Verify WDFW rules ↗</a> · <a href="./privacy.html">Privacy</a></p></footer>
+</main>
+<script defer src="./config.js"></script>
+<script defer src="./analytics.js"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-// Global top bar (DESIGN.md §25.2): the Menu button on narrow screens, and on the map the Field book / My water links.
+// Global top bar (DESIGN.md §25.2): the Menu button on narrow screens, and on the map the Field book button and #water links.
 (function () {
   var nav = document.querySelector(".stnav"), menuBtn = document.getElementById("stnavBtn");
   if (!nav || !menuBtn) return;
@@ -33,19 +33,13 @@
   syncThemeToggle(document.documentElement.dataset.theme || "dark");
   window.addEventListener("salish:theme", function (e) { if (e && e.detail && e.detail.theme) syncThemeToggle(e.detail.theme); });
 
-  // ---- map page only: My water opens the left "What's hot" drawer, and #fish / #water links from other pages open that panel ----
-  var sheet = document.getElementById("sheet"), water = document.getElementById("navWater"), fish = document.getElementById("fishBtn");
-  if (sheet && water) {
-    water.addEventListener("click", function () { // phone: the What's hot sheet; desktop: the left drawer
+  // ---- map page only: #fish / #water links open the Fish guide or the left "What's hot" drawer ----
+  var sheet = document.getElementById("sheet"), fish = document.getElementById("fishBtn");
+  if (sheet && fish) {
+    var openWater = function () { // phone: the What's hot sheet; desktop: the left drawer
       if (window.innerWidth < 900) { if (window.SalishSheet) window.SalishSheet.open("half"); }
       else if (document.getElementById("hotToggle")) document.getElementById("hotToggle").click();
-    });
-    var sync = function () { // the button reads as expanded while the drawer (desktop) or the sheet (phone) is showing
-      water.setAttribute("aria-expanded", String(window.innerWidth < 900 ? sheet.classList.contains("half") || sheet.classList.contains("open") : sheet.classList.contains("desk-open")));
     };
-    new MutationObserver(sync).observe(sheet, { attributes: true, attributeFilter: ["class"] });
-    window.addEventListener("resize", sync);
-    sync();
     // On a phone the Field book button sits inside the closed menu, so when the Fish guide shuts (it removes itself 260 ms later),
     // focus that fell to the page goes to the Menu button; on desktop the guide's own focus return reaches the button.
     new MutationObserver(function () {
@@ -56,8 +50,8 @@
     function deepLink() {
       var h = location.hash;
       if (h !== "#fish" && h !== "#water") return;
-      var target = h === "#water" ? water : fish, tries = 0;
-      (function go() { if (window.SalishSheet && window.SalishSpecies) target.click(); else if (++tries < 80) setTimeout(go, 100); })();
+      var tries = 0;
+      (function go() { if (window.SalishSheet && window.SalishSpecies) { if (h === "#water") openWater(); else fish.click(); } else if (++tries < 80) setTimeout(go, 100); })();
     }
     if (document.readyState === "complete") deepLink(); else window.addEventListener("load", function () { setTimeout(deepLink, 400); });
     window.addEventListener("hashchange", deepLink);

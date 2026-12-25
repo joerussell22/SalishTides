@@ -72,7 +72,7 @@ test("analytics.js uses no cookies, localStorage, fingerprinting, or geolocation
 });
 
 test("every public site page wires config.js + analytics.js and links to privacy.html", () => {
-  const pages = ["index.html", "home.html", "coming-soon.html", "gear.html", "charters.html", "map.html", "derbies.html", "guides.html", "sponsors.html", "privacy.html"];
+  const pages = ["index.html", "home.html", "coming-soon.html", "gear.html", "charters.html", "my-water.html", "map.html", "derbies.html", "guides.html", "sponsors.html", "privacy.html"];
   const loaderJs = fs.readFileSync(path.join(ROOT, "site", "loader.js"), "utf8");
   for (const page of pages) {
     const html = fs.readFileSync(path.join(ROOT, "site", page), "utf8");
