@@ -144,16 +144,19 @@
     var key = lat.toFixed(2) + "," + lon.toFixed(2);
     if (zoneMemo[key]) return zoneMemo[key];
     var tries = [[0, 0], [0, -0.07], [0, 0.07], [0.05, 0], [-0.05, 0]];
-    var i = 0;
-    function next() {
-      if (i >= tries.length) return null;
-      var t = tries[i++];
+    // All five probes go out together (one NWS round, not up to five in a row); the answer is
+    // still the first probe, in this order, that names a zone.
+    var asked = tries.map(function (t) {
       return getJSON(API + "/zones?type=marine&point=" + ll(lat + t[0], lon + t[1])).then(function (d) {
         var f = (d.features || [])[0];
-        return f ? f.properties.id : next();
-      }, function () { return next(); });
+        return f ? f.properties.id : null;
+      }, function () { return null; });
+    });
+    function pick(i) {
+      if (i >= asked.length) return null;
+      return asked[i].then(function (id) { return id || pick(i + 1); });
     }
-    zoneMemo[key] = Promise.resolve(next());
+    zoneMemo[key] = Promise.resolve(pick(0));
     return zoneMemo[key];
   }
   function zoneName(id) {
@@ -195,10 +198,14 @@
   }
 
   // Active alerts for the spot itself plus its marine zone, de-duplicated.
+  // `zone` is the zone id or a promise of it: the point bulletin needs only lat/lon, so it goes out
+  // at once, and the zone bulletin goes out the moment the zone is known. Neither waits on the
+  // zone forecast.
   function alerts(lat, lon, zone) {
-    var reqs = [getJSON(API + "/alerts/active?point=" + ll(lat, lon))];
-    if (zone) reqs.push(getJSON(API + "/alerts/active/zone/" + zone));
-    return Promise.all(reqs).then(function (rs) {
+    var pointReq = getJSON(API + "/alerts/active?point=" + ll(lat, lon));
+    var zoneReq = Promise.resolve(zone).then(function (z) { return z ? getJSON(API + "/alerts/active/zone/" + z) : null; });
+    return Promise.all([pointReq, zoneReq]).then(function (rs) {
+      if (rs[1] === null) rs = [rs[0]];
       var raw = [], live = rs.every(function (r) { return r && !r.__savedAt; });
       // Zone (marine) bulletins go in first so normalizeAlerts() keeps the marine copy of a duplicate.
       [1, 0].forEach(function (i) {
@@ -408,24 +415,33 @@
     } else panel.classList.remove("show");
   }
 
-  function loadDaily(lat, lon) {
-    return points(lat, lon).then(function (p) {
+  // Everything the strip and the spot card need from NWS, each request sent as soon as what it
+  // depends on is known: /points first; then the grid, the zone probes and the point alerts
+  // together; then the zone forecast, its name and the zone alerts together. Three rounds on the
+  // critical path (it was up to eight in a row: points, probes one by one, zone forecast, alerts).
+  // Resolves to [grid body, [zone, zone forecast, zone name], alerts or null, points props].
+  function nwsBundle(lat, lon) {
+    return points(lat, lon).then(function (p) { // rejects in Canada, so nothing below is sent there
+      var zone = marineZone(lat, lon, p);
       return Promise.all([
         // The raw grid, not /forecast: open-water cells answer /forecast with 404
         // "Marine Forecast Not Supported", but the grid has every number we need.
         getJSON(p.forecastGridData),
-        zoneBundle(lat, lon, p)
-      ]).then(function (r) {
-        var z = r[1][0];
-        return alerts(lat, lon, z).catch(function () { return null; }).then(function (al) {
-          return { lat: lat, lon: lon, props: p, grid: r[0].properties, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsLive: !!(al && al.__live), alertsCheckedAt: al && al.__live ? (al.__checkedAt || Date.now()) : 0 };
-        });
-      });
+        zoneBundle(zone),
+        alerts(lat, lon, zone).catch(function () { return null; }),
+        p
+      ]);
+    });
+  }
+  function loadDaily(lat, lon) {
+    return nwsBundle(lat, lon).then(function (r) {
+      var p = r[3], z = r[1][0], al = r[2];
+      return { lat: lat, lon: lon, props: p, grid: r[0].properties, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsLive: !!(al && al.__live), alertsCheckedAt: al && al.__live ? (al.__checkedAt || Date.now()) : 0 };
     });
   }
 
-  function zoneBundle(lat, lon, p) {
-    return marineZone(lat, lon, p).then(function (z) {
+  function zoneBundle(zone) {
+    return zone.then(function (z) {
       return Promise.all([z, z ? getJSON(API + "/zones/forecast/" + z + "/forecast").catch(function () { return null; }) : null, z ? zoneName(z) : null]);
     });
   }
@@ -673,17 +689,10 @@
 
   // ---- spot card: next 24 hours ----
   function loadHourly(lat, lon) {
-    return points(lat, lon).then(function (p) {
-      return Promise.all([
-        // The raw grid has every hour (wind, gusts, rain chance, waves) on the water and on land.
-        getJSON(p.forecastGridData),
-        zoneBundle(lat, lon, p)
-      ]).then(function (r) {
-        var z = r[1][0];
-        return alerts(lat, lon, z).catch(function () { return null; }).then(function (al) {
-          return { props: p, grid: r[0].properties, gridSavedAt: (r[0] && r[0].__savedAt) || 0, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al };
-        });
-      });
+    // The raw grid has every hour (wind, gusts, rain chance, waves) on the water and on land.
+    return nwsBundle(lat, lon).then(function (r) {
+      var z = r[1][0];
+      return { props: r[3], grid: r[0].properties, gridSavedAt: (r[0] && r[0].__savedAt) || 0, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: r[2] };
     });
   }
 
