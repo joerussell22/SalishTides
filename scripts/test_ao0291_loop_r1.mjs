@@ -26,7 +26,8 @@ function loadChart() {
   vm.runInNewContext(code, sb);
   return sb.__T;
 }
-const PRED = JSON.parse(read("site/data/predictions.json"));
+// A committed, trimmed NOAA feed (site/data/predictions.json is built by CI, never committed).
+const PRED = JSON.parse(read("scripts/fixtures/ao0291_predictions.json"));
 const SEA = PRED.tides["9447130"], WP = PRED.currents.PUG1515, NEAH = PRED.tides["9443090"];
 const NOW = Date.parse(SEA.events[6].time_utc) - 3 * 3600000; // a fixed moment inside the loaded feed
 
