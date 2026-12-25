@@ -1,5 +1,5 @@
 // SalishTides live conditions, inside cards and sheets only (DESIGN.md: nothing
-// new on the map). Reads three collector outputs (docs/DATA_COLLECTORS.md):
+// new on the map). Reads four collector outputs (docs/DATA_COLLECTORS.md):
 //  - ./data/rivers.json      USGS flow / stage / water temp + 24 h trend per gauge,
 //                            keyed to waters.json ids → "River now" row in river cards
 //  - ./data/counts.json      WDFW hatchery trap estimates (last 7 / 30 days),
@@ -7,13 +7,15 @@
 //                            dam counts (hidden when stale or unavailable).
 //  - ./data/water_temp.json  NOAA NDBC / CO-OPS sea temperature → one line in salt-water
 //                            spot cards when a station is within ~20 km.
+//  - ./data/lake_profiles.json  King County profiling lake buoy → today's temperature-by-depth
+//                            line and the thermal line in lake cards (Lake Washington, Lake Sammamish)
 // Fail-closed: a missing file, a non-ok status or an old reading shows its age or
 // nothing; no value is ever guessed.
 // API: window.SalishConditions.{ready, waterHTML(id), hatcheryHot(days), seaTempNear(lat, lon)}
 (function () {
   "use strict";
   var HOUR = 3600000, TEMP_KM = 20, STALE_H = 6, COUNTS_STALE_H = 72;
-  var rivers = null, counts = null, temps = null;
+  var rivers = null, counts = null, temps = null, lakes = null;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
@@ -71,7 +73,16 @@
     ".cx-list li>small{margin-left:auto;text-align:right}",
     ".cx-sea{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-size:14px;line-height:1.35}",
     ".cx-sea svg{flex:none;width:18px;height:18px}",
-    ".cx-sea small{display:block;font-size:12px;color:var(--muted)}.cx-sea a{color:var(--teal)}"
+    ".cx-sea small{display:block;font-size:12px;color:var(--muted)}.cx-sea a{color:var(--teal)}",
+    ".cx-lake .lk-svg{display:block;width:100%;max-width:340px;height:auto;margin:2px 0}",
+    ".cx-lake .lk-svg text{font:500 11.5px Inter,system-ui,sans-serif;fill:var(--st-chalk-muted,#94A3B8)}",
+    ".cx-lake .lk-axis{stroke:var(--st-chalk-line,rgba(241,245,249,.12))}",
+    ".cx-lake .lk-curve{fill:none;stroke:var(--st-signal-active,#22D3EE);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}",
+    ".cx-lake .lk-band{fill:var(--st-signal-warn,#F59E0B);opacity:.16}",
+    ".cx-lake .lk-line{stroke:var(--st-signal-warn,#F59E0B);stroke-width:2;stroke-dasharray:4 3}",
+    ".cx-lake .lk-cap{margin:0;font-size:12px;color:var(--st-chalk-muted,#94A3B8)}",
+    ".cx-lake .lk-lead{margin:6px 0 2px;font-size:14px;line-height:1.35}.cx-lake .lk-lead b{font-size:16px;font-weight:700}",
+    ".cx-lake .lk-facts p{margin:2px 0 0;font-size:14px;line-height:1.4;color:var(--st-chalk-primary,#F1F5F9)}"
   ].join("\n");
   document.head.appendChild(css);
 
@@ -192,11 +203,69 @@
       }).join("") + '</ul><p class="cx-f">Columbia River DART / USACE adult ladder counts, preliminary. <a href="' + esc(src) + '" target="_blank" rel="noopener">DART ↗</a></p></div>';
   }
 
-  function waterInner(id) { return riverHTML(id) + hatcheryHTML(id) + ballardHTML(id) + dartHTML(id); }
+  // ---- Thermal line: today's measured temperature by depth (King County profiling buoy) ----
+  // lakes.<water id> in ./data/lake_profiles.json: the latest full-depth cast as profile
+  // [[ft, °F, DO mg/L], …] and either layer {steepest_ft, drop_f_per_ft, band_ft: [top, bottom],
+  // above_f, below_f} or null when the lake is mixed. Shown only inside LAKE_STALE_H, the
+  // county's own "latest profile collected in the last 24-hours" window: an old or missing
+  // cast draws no line.
+  var LAKE_STALE_H = 24;
+  function profileSVG(L, lay, label) {
+    var W = 260, H = 150, LEFT = 40, RIGHT = W - 6, TOP = 6, BOTTOM = H - 18, pw = RIGHT - LEFT, ph = BOTTOM - TOP;
+    var temps = L.profile.map(function (p) { return p[1]; });
+    var lo = Math.floor(Math.min.apply(null, temps)), hi = Math.ceil(Math.max.apply(null, temps));
+    if (hi - lo < 6) { lo -= 3; hi += 3; } // a mixed lake still gets a readable span
+    var deep = Math.max(25, Math.ceil(L.bottom_ft / 25) * 25), dstep = deep > 100 ? 50 : 25;
+    var tstep = hi - lo > 30 ? 10 : hi - lo > 12 ? 5 : 2;
+    function x(t) { return LEFT + (t - lo) / (hi - lo) * pw; }
+    function y(f) { return TOP + f / deep * ph; }
+    function txt(xa, ya, s, anchor) { return '<text x="' + xa + '" y="' + ya + '"' + (anchor ? ' text-anchor="' + anchor + '"' : "") + ">" + s + "</text>"; }
+    var s = "", v;
+    for (v = 0; v <= deep; v += dstep) s += '<line class="lk-axis" x1="' + LEFT + '" x2="' + RIGHT + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '"/>' + txt(LEFT - 6, (y(v) + 4).toFixed(1), v, "end");
+    for (v = Math.ceil(lo / tstep) * tstep; v <= hi; v += tstep) s += txt(x(v).toFixed(1), H - 4, v);
+    if (lay) {
+      s += '<rect class="lk-band" x="' + LEFT + '" y="' + y(lay.band_ft[0]).toFixed(1) + '" width="' + pw + '" height="' + Math.max(1, y(lay.band_ft[1]) - y(lay.band_ft[0])).toFixed(1) + '"/>' +
+        '<line class="lk-line" x1="' + LEFT + '" x2="' + RIGHT + '" y1="' + y(lay.steepest_ft).toFixed(1) + '" y2="' + y(lay.steepest_ft).toFixed(1) + '"/>';
+    }
+    s += '<path class="lk-curve" d="' + L.profile.map(function (p, i) { return (i ? "L" : "M") + x(p[1]).toFixed(1) + " " + y(p[0]).toFixed(1); }).join("") + '"/>';
+    // The depth label sits on the cold (left) side of the line, where the curve only goes near the bottom.
+    if (lay) s += txt(LEFT + 4, (y(lay.steepest_ft) < 20 ? y(lay.steepest_ft) + 12 : y(lay.steepest_ft) - 5).toFixed(1), Math.round(lay.steepest_ft) + " ft", "start");
+    return '<svg class="lk-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(label) + '">' + s + "</svg>";
+  }
+  function lakeHTML(id) {
+    var L = lakes && lakes.status === "ok" && lakes.lakes ? lakes.lakes[id] : null;
+    if (!L) return "";
+    var link = '<a href="' + esc(safeURL(L.page_url) || "https://green2.kingcounty.gov/lake-buoy/") + '" target="_blank" rel="noopener">King County buoy ↗</a>';
+    var open = '<div class="cx cx-lake"><p class="cx-k">Thermal line<span>King County buoy</span></p>';
+    if (L.status !== "ok" || !Array.isArray(L.profile) || !L.profile.length) {
+      return open + '<p class="cx-f">No buoy profile right now, so no line is shown. ' + link + "</p></div>";
+    }
+    if (ageH(L.observed_utc) > LAKE_STALE_H) {
+      return open + '<p class="cx-f"><span class="cx-old">Last cast ' + esc(when(L.observed_utc)) + "</span>. No fresh profile, so no line is shown. " + link + "</p></div>";
+    }
+    var lay = L.layer;
+    if (!lay || !isFinite(lay.steepest_ft) || !isFinite(lay.drop_f_per_ft) || !isFinite(lay.above_f) || !isFinite(lay.below_f) || !Array.isArray(lay.band_ft)) lay = null;
+    var sf = Math.round(L.surface_f), bf = Math.round(L.bottom_f), line = lay ? Math.round(lay.steepest_ft) : 0;
+    var aria = "Temperature by depth, measured at the King County buoy: " + sf + " degrees F at the surface" +
+      (lay ? ", steepest drop at " + line + " feet" : ", no thermal line") + ", " + bf + " degrees F at " + L.bottom_ft + " feet";
+    var facts = lay
+      ? "<p>" + Math.round(lay.above_f) + " °F just above the line · " + Math.round(lay.below_f) + " °F just below</p>" +
+        "<p>Drop runs " + lay.band_ft[0] + "–" + lay.band_ft[1] + " ft</p>" +
+        (Array.isArray(L.range_24h_ft) ? "<p>Moved " + Math.round(L.range_24h_ft[0]) + "–" + Math.round(L.range_24h_ft[1]) + " ft in the last 24 h</p>" : "")
+      : "";
+    facts += "<p>" + (sf === bf ? sf + " °F (" + Number(L.surface_c).toFixed(1) + " °C) top to bottom, " + L.bottom_ft + " ft deep"
+      : sf + " °F (" + Number(L.surface_c).toFixed(1) + " °C) at the surface · " + bf + " °F at " + L.bottom_ft + " ft") + "</p>";
+    var lead = lay ? "<b>Steepest drop at " + line + " ft</b> · " + lay.drop_f_per_ft.toFixed(1) + " °F per foot" : "<b>No thermal line today</b> · mixed top to bottom";
+    return open + profileSVG(L, lay, aria) + '<p class="lk-cap">Temperature (°F) across · depth (ft) down</p><p class="lk-lead">' + lead + '</p><div class="lk-facts">' + facts + "</div>" +
+      '<p class="cx-f">Cast ' + esc(when(L.observed_utc)) + " · measured · King County · provisional" +
+      (lay ? " · The layer moves within a day and around the lake" : "") + " · " + link + "</p></div>";
+  }
+
+  function waterInner(id) { return riverHTML(id) + hatcheryHTML(id) + ballardHTML(id) + dartHTML(id) + lakeHTML(id); }
   // waters.js calls this while building a card/sheet; before the data arrive it
   // gets an empty slot that is filled in place once they load.
   function waterHTML(id) {
-    return '<div class="cx-slot" data-cx="' + esc(id) + '">' + (rivers || counts ? waterInner(id) : "") + "</div>";
+    return '<div class="cx-slot" data-cx="' + esc(id) + '">' + (rivers || counts || lakes ? waterInner(id) : "") + "</div>";
   }
   function fillSlots() {
     document.querySelectorAll(".cx-slot").forEach(function (el) { el.innerHTML = waterInner(el.getAttribute("data-cx")); });
@@ -267,7 +336,8 @@
     Promise.all([
       getJSON("./data/rivers.json").then(function (d) { rivers = d; }).catch(function () { rivers = null; }),
       getJSON("./data/counts.json").then(function (d) { counts = d; }).catch(function () { counts = null; }),
-      getJSON("./data/water_temp.json").then(function (d) { temps = d; }).catch(function () { temps = null; })
+      getJSON("./data/water_temp.json").then(function (d) { temps = d; }).catch(function () { temps = null; }),
+      getJSON("./data/lake_profiles.json").then(function (d) { lakes = d; }).catch(function () { lakes = null; })
     ]).then(function () {
       fillSlots();
       try { window.dispatchEvent(new Event("salish:conditions")); } catch (e) { /* old browser */ }

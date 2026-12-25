@@ -62,6 +62,14 @@ jobs:
         run: python3 scripts/fetch_counts.py
       - name: Refresh sea water temperature (NOAA NDBC + CO-OPS; fail-closed)
         run: python3 scripts/fetch_water_temp.py
+      - name: Keep the last lake profiles (the King County buoy is re-read only when it has a new cast)
+        uses: actions/cache@v4
+        with:
+          path: site/data/lake_profiles.json
+          key: lake-profiles-${{ github.run_id }}
+          restore-keys: lake-profiles-
+      - name: Refresh King County lake profiles (thermal line; fail-closed)
+        run: python3 scripts/fetch_lake_profiles.py
       - name: Refresh DOH shellfish biotoxin closures (fail-closed)
         run: python3 scripts/fetch_shellfish.py
       - name: Stamp service worker cache version (built site/ copy only)
