@@ -22,7 +22,7 @@
     items = items.filter(function (x) { return x.h; });
     if (!items.length) return "";
     return '<section class="money"><h4>Gear &amp; trips</h4>' + items.map(function (x) {
-      return '<a class="money-l" href="' + esc(x.h) + '" target="_blank" rel="sponsored noopener">' + esc(x.label) + " ↗</a>";
+      return '<a class="money-l" href="' + esc(x.h) + '" target="_blank" rel="sponsored noopener noreferrer">' + esc(x.label) + " ↗</a>";
     }).join("") + '<p class="money-d">Paid link · ' + esc((cfg && cfg.disclosure) || "We may earn a commission.") + "</p></section>";
   }
   // Rig/knot detail: shop this rig's parts.

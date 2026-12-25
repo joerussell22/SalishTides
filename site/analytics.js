@@ -4,6 +4,9 @@
 (function () {
   "use strict";
 
+  // Note on SRI: Cloudflare serves beacon.min.js at an unversioned rolling URL
+  // (Cache-Control: max-age=86400) with no fixed versioned URL, so pinning a
+  // static integrity hash would break whenever Cloudflare updates the beacon.
   var BEACON_SRC = "https://static.cloudflareinsights.com/beacon.min.js";
   var TOKEN_RE = /^[A-Za-z0-9_-]{1,128}$/;
 

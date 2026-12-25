@@ -120,7 +120,7 @@
     if (href) {
       var lbl = String(opts.link.label || "Source");
       if (!/↗$/.test(lbl)) lbl += " ↗";
-      acts += '<a class="st-state-link" href="' + escHtml(href) + '" target="_blank" rel="noopener">' + escHtml(lbl) + "</a>";
+      acts += '<a class="st-state-link" href="' + escHtml(href) + '" target="_blank" rel="noopener noreferrer">' + escHtml(lbl) + "</a>";
     }
     if (acts) h += '<div class="st-state-acts">' + acts + "</div>";
     return h + "</div>";

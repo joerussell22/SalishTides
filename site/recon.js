@@ -351,7 +351,7 @@
       var a = document.createElement("a");
       a.href = u;
       a.target = "_blank";
-      a.rel = "noopener";
+      a.rel = "noopener noreferrer";
       a.textContent = title;
       li.appendChild(a);
     } else {
@@ -393,7 +393,7 @@
       ? window.SalishTap.directionsUrl(+spec.lat, +spec.lon)
       : "https://www.google.com/maps/dir/?api=1&destination=" + (+spec.lat).toFixed(6) + "," + (+spec.lon).toFixed(6);
     var dirBtn = (kind === "launch" || kind === "pier" || kind === "beach" || kind === "lake") && isFinite(+spec.lat) && isFinite(+spec.lon)
-      ? '<a class="rb-btn go" href="' + esc(dirUrl) + '" target="_blank" rel="noopener">Directions ↗</a>'
+      ? '<a class="rb-btn go" href="' + esc(dirUrl) + '" target="_blank" rel="noopener noreferrer">Directions ↗</a>'
       : "";
     var metaHtml = renderMetaHTML(spec);
     var answer = firstTimerAnswer(spec);
@@ -498,7 +498,7 @@
     if (when.hazards && when.hazards.length) whenFolds += renderFold("Hazards (" + when.hazards.length + ")", renderList(when.hazards), false);
     var linksHtml = links.length
       ? '<div class="rb-links">' + links.map(function (l) {
-        return '<a class="rb-link" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + " ↗</a>";
+        return '<a class="rb-link" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + " ↗</a>";
       }).join("") + "</div>"
       : "";
     var slotWhen = (bannerHtml || whenFolds || linksHtml)
@@ -519,7 +519,7 @@
     });
     var srcListHtml = '<ul class="rb-list" data-rb-src-list>' + srcs.map(function (s) {
       var u = safeURL(s.url);
-      var lbl = u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(s.title || u) + " ↗</a>" : esc(s.title || "");
+      var lbl = u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title || u) + " ↗</a>" : esc(s.title || "");
       var meta = [sourceTag(s), s.as_of ? "read " + s.as_of : ""].filter(Boolean).join(" · ");
       return "<li>" + lbl + (meta ? " <small>(" + esc(meta) + ")</small>" : "") + "</li>";
     }).join("") + "</ul>";
@@ -528,7 +528,7 @@
 
     // Hidden .sp and .wxcard sentinels prevent legacy species.js / weather.js from appending duplicate generic panels
     // outside the 7-slot Recon Brief structure. Live wind hydrates Slot 2 NOW directly via SalishWeather.hours.
-    var safety = '<p class="rb-safe">Planning only — not for navigation. <a href="' + WDFW_REGS + '" target="_blank" rel="noopener">Check WDFW rules and seasons before you go ↗</a></p>' +
+    var safety = '<p class="rb-safe">Planning only — not for navigation. <a href="' + WDFW_REGS + '" target="_blank" rel="noopener noreferrer">Check WDFW rules and seasons before you go ↗</a></p>' +
       '<div class="sp" hidden></div><div class="wxcard" hidden></div><div class="cr-strip" hidden></div>';
 
     var placeId = spec.id || (kind + ":" + spec.name);

@@ -153,7 +153,7 @@
   }
   function openOfficial(url) {
     if (!/^https:\/\//i.test(url || "")) return;
-    window.open(url, "_blank", "noopener");
+    window.open(url, "_blank", "noopener,noreferrer");
   }
   function closeAll() {
     closeSearch(true);

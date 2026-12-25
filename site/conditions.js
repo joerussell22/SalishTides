@@ -99,7 +99,7 @@
     var rd = g.readings || {}, f = rd.flow_cfs, s = rd.stage_ft, t = rd.water_temp_c;
     var latest = [f, s, t].filter(function (x) { return x && x.value != null && x.observed_utc; }).sort(function (a, b) { return Date.parse(b.observed_utc) - Date.parse(a.observed_utc); })[0];
     if (g.status !== "ok" || !latest) {
-      return '<div class="cx-reach"><span>' + esc(gaugeName(g.name)) + ' · unavailable</span><a href="' + esc(page) + '" target="_blank" rel="noopener">USGS gauge ↗</a></div>';
+      return '<div class="cx-reach"><span>' + esc(gaugeName(g.name)) + ' · unavailable</span><a href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">USGS gauge ↗</a></div>';
     }
     var old = ageH(latest.observed_utc) > STALE_H;
     var parts = [];
@@ -109,7 +109,7 @@
     parts.push(old
       ? '<span class="cx-old">stale · last reading ' + esc(when(latest.observed_utc)) + "</span>"
       : "as of " + esc(when(latest.observed_utc)));
-    return '<div class="cx-reach"><span>' + esc(gaugeName(g.name)) + ": " + parts.join(" · ") + '</span><a href="' + esc(page) + '" target="_blank" rel="noopener">USGS gauge ↗</a></div>';
+    return '<div class="cx-reach"><span>' + esc(gaugeName(g.name)) + ": " + parts.join(" · ") + '</span><a href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">USGS gauge ↗</a></div>';
   }
   function riverHTML(id) {
     if (!rivers || rivers.status !== "ok" || !rivers.waters || !rivers.waters[id]) return "";
@@ -122,7 +122,7 @@
     var rd = g.readings || {}, f = rd.flow_cfs, s = rd.stage_ft, t = rd.water_temp_c;
     var latest = [f, s, t].filter(function (x) { return x && x.value != null && x.observed_utc; }).sort(function (a, b) { return Date.parse(b.observed_utc) - Date.parse(a.observed_utc); })[0];
     if (g.status !== "ok" || !latest) {
-      return '<div class="cx cx-river">' + head + '<p class="cx-f">This USGS gauge isn\'t reporting right now. <a href="' + esc(page) + '" target="_blank" rel="noopener">USGS gauge ↗</a></p>' + extraBlock + "</div>";
+      return '<div class="cx cx-river">' + head + '<p class="cx-f">This USGS gauge isn\'t reporting right now. <a href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">USGS gauge ↗</a></p>' + extraBlock + "</div>";
     }
     var old = ageH(latest.observed_utc) > STALE_H, v = [];
     if (f && f.value != null) v.push('<span class="cx-m"><b>' + num(Math.round(f.value)) + "</b> <small>cfs</small></span>");
@@ -135,7 +135,7 @@
     if (t && t.value != null) v.push('<span class="cx-m"><b>' + esc(t.value_f != null ? Math.round(t.value_f) : Math.round(t.value * 9 / 5 + 32)) + "°F</b> <small>water</small></span>");
     return '<div class="cx cx-river">' + head + '<div class="cx-v">' + v.join("") + "</div>" +
       '<p class="cx-f"><span class="' + (old ? "cx-old" : "") + '">' + (old ? "Last reading " : "USGS reading ") + esc(when(latest.observed_utc)) + "</span> · provisional · " +
-      '<a href="' + esc(page) + '" target="_blank" rel="noopener">USGS gauge ↗</a></p>' + extraBlock + "</div>";
+      '<a href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">USGS gauge ↗</a></p>' + extraBlock + "</div>";
   }
 
   // ---- Fish at the hatchery (WDFW trap estimates) ----
@@ -157,7 +157,7 @@
       '<p class="cx-sub">' + (one ? esc(one) + " · " : "") + "adults counted at the trap</p>" + '<ul class="cx-list">' + gs.slice(0, 5).map(function (g) {
       return "<li><b>" + esc(num(g.adult_7d || 0)) + "</b><span>" + esc(fishWord(g)) + (g.origin && g.origin !== "unknown" ? " · " + esc(g.origin) : "") + (g.jack_7d ? " <small>+" + esc(num(g.jack_7d)) + " jack" + (g.jack_7d === 1 ? "" : "s") + "</small>" : "") + "</span>" + (one ? "" : "<small>" + esc(title(g.facility)) + "</small>") + "</li>";
     }).join("") + "</ul>" +
-      '<p class="cx-f">' + (more ? "+" + more + " more · " : "") + "WDFW trap counts, not river totals. Preliminary; latest " + esc(shortDay(h.latest_date)) + '. <a href="' + esc(src) + '" target="_blank" rel="noopener">WDFW dataset ↗</a></p></div>';
+      '<p class="cx-f">' + (more ? "+" + more + " more · " : "") + "WDFW trap counts, not river totals. Preliminary; latest " + esc(shortDay(h.latest_date)) + '. <a href="' + esc(src) + '" target="_blank" rel="noopener noreferrer">WDFW dataset ↗</a></p></div>';
   }
 
   function ballardHTML(id) {
@@ -180,7 +180,7 @@
         return "<li><b>" + esc(num(val)) + "</b><span>" + esc(title(r.sp)) +
           (r.s.running_total != null ? " <small>season " + esc(num(r.s.running_total)) + "</small>" : "") +
           "</span><small>" + esc(whenTxt) + "</small></li>";
-      }).join("") + '</ul><p class="cx-f">WDFW &amp; Muckleshoot Indian Tribe Ballard Locks counts, preliminary. <a href="' + esc(src) + '" target="_blank" rel="noopener">WDFW counts ↗</a></p></div>';
+      }).join("") + '</ul><p class="cx-f">WDFW &amp; Muckleshoot Indian Tribe Ballard Locks counts, preliminary. <a href="' + esc(src) + '" target="_blank" rel="noopener noreferrer">WDFW counts ↗</a></p></div>';
   }
 
   var DART_LABELS = { Chin: "Chinook", JChin: "Jack Chinook", Stlhd: "Steelhead", Sock: "Sockeye", Coho: "Coho", JCoho: "Jack coho", Chum: "Chum", Pink: "Pink" };
@@ -201,7 +201,7 @@
         return "<li><b>" + esc(num(l7[k])) + "</b><span>" + esc(DART_LABELS[k]) +
           (p.year_to_date && p.year_to_date[k] != null ? " <small>YTD " + esc(num(p.year_to_date[k])) + "</small>" : "") +
           "</span><small>" + esc(shortDay(p.latest_date)) + "</small></li>";
-      }).join("") + '</ul><p class="cx-f">Columbia River DART / USACE adult ladder counts, preliminary. <a href="' + esc(src) + '" target="_blank" rel="noopener">DART ↗</a></p></div>';
+      }).join("") + '</ul><p class="cx-f">Columbia River DART / USACE adult ladder counts, preliminary. <a href="' + esc(src) + '" target="_blank" rel="noopener noreferrer">DART ↗</a></p></div>';
   }
 
   // ---- Thermal line: today's measured temperature by depth (King County profiling buoy) ----
@@ -249,7 +249,7 @@
   function lakeHTML(id) {
     var L = lakes && lakes.status === "ok" && lakes.lakes ? lakes.lakes[id] : null;
     if (!L) return "";
-    var link = '<a class="lk-src" href="' + esc(safeURL(L.page_url) || "https://green2.kingcounty.gov/lake-buoy/") + '" target="_blank" rel="noopener">King County buoy ↗</a>';
+    var link = '<a class="lk-src" href="' + esc(safeURL(L.page_url) || "https://green2.kingcounty.gov/lake-buoy/") + '" target="_blank" rel="noopener noreferrer">King County buoy ↗</a>';
     var open = '<div class="cx-lake">';
     if (L.status !== "ok" || !Array.isArray(L.profile) || !L.profile.length) {
       return open + '<p class="lk-now">No King County buoy profile right now, so no line is shown.</p>' + link + "</div>";
@@ -339,7 +339,7 @@
       var distTxt = nm >= 10 ? Math.round(nm) + " nm" : nm.toFixed(1) + " nm";
       p.innerHTML = THERMO + "<span>Water <b>" + esc(f) + "°F</b> (" + esc(s.water_temp_c.toFixed(1)) + "°C) at " + esc(String(s.name).replace(/\s*\(.*\)$/, "")) + ", " + esc(distTxt) + " away" +
         '<small><span class="' + (old ? "cx-old" : "") + '">' + (old ? "Last reading " : "") + esc(when(s.observed_utc)) + "</span> · " + (s.source === "coops" ? "NOAA tide station" : "NOAA NDBC buoy") +
-        (safeURL(s.page_url) ? ' · <a href="' + esc(safeURL(s.page_url)) + '" target="_blank" rel="noopener">Source ↗</a>' : "") + "</small></span>";
+        (safeURL(s.page_url) ? ' · <a href="' + esc(safeURL(s.page_url)) + '" target="_blank" rel="noopener noreferrer">Source ↗</a>' : "") + "</small></span>";
       var anchor = body.querySelector(":scope > .bd-near") || body.querySelector(":scope > .src");
       if (anchor) body.insertBefore(p, anchor); else body.appendChild(p);
     });

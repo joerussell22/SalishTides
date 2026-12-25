@@ -115,7 +115,7 @@
       if (ma && ma.area) {
         srcs.push("WDFW");
         var url = safeURL(ma.wdfw_url);
-        parts.push(url ? '<a class="gps-pill gps-link" href="' + esc(url) + '" target="_blank" rel="noopener">WDFW MA ' + esc(ma.area) + " rules ↗</a>"
+        parts.push(url ? '<a class="gps-pill gps-link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">WDFW MA ' + esc(ma.area) + " rules ↗</a>"
           : '<span class="gps-pill">MA ' + esc(ma.area) + (ma.name ? " · " + esc(ma.name) : "") + "</span>");
       }
       if (near) {

@@ -153,8 +153,8 @@
                 esc(r.name + ", " + MON[seg.start - 1] + (seg.end > seg.start ? " to " + MON[seg.end - 1] : "") + (isOdd ? ", odd years only" : "")) + '"></button>';
             }).join("") + "</div>" +
             '<div class="rc-rowmeta">' + (ma ? '<span class="rc-ma">' + esc(ma) + "</span>" : "") +
-              '<a class="rc-rlink" href="' + esc(rUrl) + '" target="_blank" rel="noopener">WDFW rules ↗</a>' +
-              '<a class="rc-rlink" href="' + WDFW_EMERG + '" target="_blank" rel="noopener">Emergency rules ↗</a>' +
+              '<a class="rc-rlink" href="' + esc(rUrl) + '" target="_blank" rel="noopener noreferrer">WDFW rules ↗</a>' +
+              '<a class="rc-rlink" href="' + WDFW_EMERG + '" target="_blank" rel="noopener noreferrer">Emergency rules ↗</a>' +
             "</div></div>";
         }).join("") + "</div>";
     }).join("");
@@ -229,8 +229,8 @@
     oddNote.hidden = !shown("pink");
     var pinkUrl = pinkSourceUrl();
     oddNote.innerHTML = n.y % 2
-      ? "<b>Pink salmon: odd-year run.</b> " + n.y + ' is an odd year — pink salmon return this summer. <a href="' + esc(pinkUrl) + '" target="_blank" rel="noopener">WDFW source ↗</a>'
-      : "<b>Pink salmon: odd-year run.</b> None expected in " + n.y + "; return in " + nextOdd + '. <a href="' + esc(pinkUrl) + '" target="_blank" rel="noopener">WDFW source ↗</a>';
+      ? "<b>Pink salmon: odd-year run.</b> " + n.y + ' is an odd year — pink salmon return this summer. <a href="' + esc(pinkUrl) + '" target="_blank" rel="noopener noreferrer">WDFW source ↗</a>'
+      : "<b>Pink salmon: odd-year run.</b> None expected in " + n.y + "; return in " + nextOdd + '. <a href="' + esc(pinkUrl) + '" target="_blank" rel="noopener noreferrer">WDFW source ↗</a>';
     var oddLeg = panel.querySelector(".rc-leg-odd");
     if (oddLeg) oddLeg.hidden = !shown("pink");
     panel.querySelector(".rc-months").innerHTML = '<span class="rc-mgut" aria-hidden="true"></span>' + MON.map(function (m, i) {
@@ -311,10 +311,10 @@
       '<p class="rs-k">' + (steps.length > 1 ? "The route" : "How it moves") + "</p>" +
       (steps.length > 1 ? '<ol class="rs-path">' + steps.map(function (s, i) { return '<li style="--i:' + i + '">' + esc(s) + "</li>"; }).join("") + "</ol>" : '<p class="rs-move">' + esc(r.path) + "</p>") +
       '<p class="rs-k">Where</p><div class="rs-where">' + renderWhereTags(r) + "</div>" +
-      '<p class="rs-warn">' + esc(data.note) + ' <a href="' + esc(rUrl) + '" target="_blank" rel="noopener">WDFW rules ↗</a> · <a href="' + WDFW_EMERG + '" target="_blank" rel="noopener">Emergency rules ↗</a></p>' +
+      '<p class="rs-warn">' + esc(data.note) + ' <a href="' + esc(rUrl) + '" target="_blank" rel="noopener noreferrer">WDFW rules ↗</a> · <a href="' + WDFW_EMERG + '" target="_blank" rel="noopener noreferrer">Emergency rules ↗</a></p>' +
       '<details class="rs-srcbox" data-sources><summary>Sources (' + r.sources.length + ')</summary><ul class="rs-src">' + r.sources.map(function (s) {
         var tag = window.SalishRecon && window.SalishRecon.sourceTag ? window.SalishRecon.sourceTag(s) : (s.kind === "forum" ? "Forum" : s.kind);
-        return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + " ↗</a><span>" + esc(tag) + "</span></li>";
+        return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title) + " ↗</a><span>" + esc(tag) + "</span></li>";
       }).join("") + "</ul></details>";
     sheet.hidden = false;
     sheet.scrollTop = 0;
@@ -407,7 +407,7 @@
       '<div class="rc-legend" aria-label="Bar strength key"><span><i class="l1"></i>A few</span><span><i class="l2"></i>Running</span><span><i class="l3"></i>Peak</span><span class="rc-leg-odd"><i class="lo"></i>Odd yrs</span></div>' +
       '<div class="rc-cal"><div class="rc-months" role="group" aria-label="Jump to a month"></div><div class="rc-grid"><div class="rc-gutter"></div><div class="rc-ticks" aria-hidden="true"></div></div>' +
         '<div class="rc-body"><div class="rc-lanes"></div><div class="rc-todaywrap"><div class="rc-today"><span>Today</span></div></div></div></div>' +
-      '<p class="rc-warn"><b>Presence doesn\'t mean fishing is open.</b> <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener">WDFW rules ↗</a> · <a href="' + WDFW_EMERG + '" target="_blank" rel="noopener">Emergency rules ↗</a></p>' +
+      '<p class="rc-warn"><b>Presence doesn\'t mean fishing is open.</b> <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW rules ↗</a> · <a href="' + WDFW_EMERG + '" target="_blank" rel="noopener noreferrer">Emergency rules ↗</a></p>' +
       '<p class="rc-fine">Planning only — not for navigation. Tap any run for route, timing and Sources (N).</p></div>' +
       '<div class="rc-sheet" role="region" aria-labelledby="rsTitle" hidden></div>';
     document.body.appendChild(panel);

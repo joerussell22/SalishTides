@@ -236,9 +236,9 @@
       counties().map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + "</option>"; }).join("") + "</select></label></div>" +
       '<p class="st-sum"></p><ol class="st-rows"></ol>' +
       '<p class="st-fine">WDFW fish plants since ' + esc(shortDate(data.since)) + ", newest first (preliminary; green glow = stocked within " + GLOW_DAYS + " days). Planning only — not for navigation. Check WDFW rules and seasons before you go. " +
-      (rep ? '<a href="' + esc(rep) + '" target="_blank" rel="noopener">WDFW stocking report ↗</a>' : "") +
+      (rep ? '<a href="' + esc(rep) + '" target="_blank" rel="noopener noreferrer">WDFW stocking report ↗</a>' : "") +
       (rep && src ? " · " : "") +
-      (src ? '<a href="' + esc(src) + '" target="_blank" rel="noopener">WDFW dataset ↗</a>' : "") + "</p>";
+      (src ? '<a href="' + esc(src) + '" target="_blank" rel="noopener noreferrer">WDFW dataset ↗</a>' : "") + "</p>";
     document.body.appendChild(list);
     list.querySelector(".st-x").addEventListener("click", closeList);
     list.querySelector("select").addEventListener("change", function (e) { county = e.target.value; paintList(); });

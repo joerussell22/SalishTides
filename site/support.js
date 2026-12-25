@@ -43,7 +43,7 @@
     var href = esc(url);
     if (kind === "menu") {
       slotEl.innerHTML =
-        '<a class="panel-link support-link" href="' + href + '" target="_blank" rel="noopener">' + esc(LABEL) + " ↗</a>" +
+        '<a class="panel-link support-link" href="' + href + '" target="_blank" rel="noopener noreferrer">' + esc(LABEL) + " ↗</a>" +
         '<p class="support-note">' + esc(NOTE) + "</p>";
     } else if (kind === "sponsors") {
       slotEl.innerHTML =
@@ -51,10 +51,10 @@
         "<h3>" + esc(LABEL) + "</h3>" +
         "<p>If SalishTides helps you plan better trips on the water, you can leave an optional tip via PayPal. " + esc(NOTE) + "</p>" +
         "</div>" +
-        '<a class="cta" href="' + href + '" target="_blank" rel="noopener">' + esc(LABEL) + " ↗</a></div>";
+        '<a class="cta" href="' + href + '" target="_blank" rel="noopener noreferrer">' + esc(LABEL) + " ↗</a></div>";
     } else {
       slotEl.innerHTML =
-        '<a class="support-link" href="' + href + '" target="_blank" rel="noopener">' + esc(LABEL) + " ↗</a>" +
+        '<a class="support-link" href="' + href + '" target="_blank" rel="noopener noreferrer">' + esc(LABEL) + " ↗</a>" +
         '<span class="support-note"> · ' + esc(NOTE) + "</span>";
     }
     slotEl.hidden = false;

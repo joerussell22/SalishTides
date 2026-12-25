@@ -312,7 +312,7 @@
     var dirLink = function (l) {
       if (typeof l.lat !== "number" || typeof l.lon !== "number") return "";
       var u = "https://www.google.com/maps/dir/?api=1&destination=" + l.lat.toFixed(6) + "," + l.lon.toFixed(6);
-      return '<a class="tap-dir" href="' + esc(u) + '" target="_blank" rel="noopener" aria-label="Directions to ' + esc(l.name) + '">Directions ↗</a>';
+      return '<a class="tap-dir" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer" aria-label="Directions to ' + esc(l.name) + '">Directions ↗</a>';
     };
     if (L.length || X.length) {
       out += "<h4>Launches</h4><ul>" + X.map(function (l) {
@@ -343,7 +343,7 @@
     out += "<h4>Sources (" + srcs.length + ")</h4><ol class=\"hs-src\" style=\"padding-left:18px\">" + srcs.map(function (x) {
       var u = safeURL(x.url);
       var tag = window.SalishRecon && window.SalishRecon.sourceTag ? window.SalishRecon.sourceTag(x) : (x.kind === "forum" ? "Forum" : x.kind);
-      return '<li value="' + esc(x.n) + '">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(x.title) + " ↗</a>" : esc(x.title)) + " · " + esc(tag) + (x.as_of ? ", read " + esc(x.as_of) : "") + "</li>";
+      return '<li value="' + esc(x.n) + '">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(x.title) + " ↗</a>" : esc(x.title)) + " · " + esc(tag) + (x.as_of ? ", read " + esc(x.as_of) : "") + "</li>";
     }).join("") + "</ol>";
     out += '<p class="hs-fine">Planning only — not for navigation. Check WDFW rules for this Marine Area before you fish; seasons and limits change.</p>';
     return out;

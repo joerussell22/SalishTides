@@ -189,8 +189,8 @@
       "</div>" +
       (!fresh ? '<p class="ov-note">This copy of the DOH data is more than 48 hours old or could not be checked, so the app won\'t say whether this beach is open or closed.</p>' : "") +
       (state === "open" ? '<p class="ov-note">No biotoxin closure doesn\'t mean safe or open: beaches can still be closed for pollution, by season or by WDFW rules.</p>' : "") +
-      '<p class="ov-warn"><b>Check the DOH map before harvesting.</b> <a href="' + esc(link) + '" target="_blank" rel="noopener">DOH Shellfish Safety Map ↗</a></p>' +
-      '<p class="ov-link"><a href="https://wdfw.wa.gov/fishing/shellfishing-regulations" target="_blank" rel="noopener">WDFW shellfish seasons and rules ↗</a></p>' +
+      '<p class="ov-warn"><b>Check the DOH map before harvesting.</b> <a href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">DOH Shellfish Safety Map ↗</a></p>' +
+      '<p class="ov-link"><a href="https://wdfw.wa.gov/fishing/shellfishing-regulations" target="_blank" rel="noopener noreferrer">WDFW shellfish seasons and rules ↗</a></p>' +
       '<p class="src">WA DOH Biotoxin Closure Zones. DOH makes no warranty of accuracy or timeliness. Biotoxin closures only.</p><span class="sp" hidden></span></div>';
   }
   function marineSheet(p) {
@@ -198,10 +198,10 @@
     return '<div class="ov-head"><button class="x" aria-label="Close">×</button><p class="ov-kick">WDFW Marine Area</p>' +
       "<h3>Marine Area " + esc(p.area) + (p.name ? " · " + esc(p.name) : "") + "</h3></div>" +
       '<div class="body" style="padding-top:0">' +
-      '<p class="ov-link"><a href="' + esc(url) + '" target="_blank" rel="noopener">WDFW rules for Marine Area ' + esc(p.area) + " ↗</a></p>" +
-      '<p class="ov-link"><a href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener">WDFW emergency rules ↗</a></p>' +
+      '<p class="ov-link"><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">WDFW rules for Marine Area ' + esc(p.area) + " ↗</a></p>" +
+      '<p class="ov-link"><a href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener noreferrer">WDFW emergency rules ↗</a></p>' +
       '<p class="ov-note">Seasons and limits change, sometimes mid-season. Check WDFW before every trip.</p>' +
-      '<p class="src">Lines: WDFW GIS, display only. Legal boundaries are in <a href="https://app.leg.wa.gov/WAC/default.aspx?cite=220-311-010" target="_blank" rel="noopener">WAC 220-311-010 ↗</a>. Planning only — not for navigation.</p><span class="sp" hidden></span></div>';
+      '<p class="src">Lines: WDFW GIS, display only. Legal boundaries are in <a href="https://app.leg.wa.gov/WAC/default.aspx?cite=220-311-010" target="_blank" rel="noopener noreferrer">WAC 220-311-010 ↗</a>. Planning only — not for navigation.</p><span class="sp" hidden></span></div>';
   }
   function openSheet(html) { if (window.SalishOpenCard) { window.SalishOpenCard(html); var c = document.getElementById("card"); if (c) c.scrollTop = 0; } }
 

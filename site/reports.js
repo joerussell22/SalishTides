@@ -144,8 +144,8 @@
       '<div class="cr-sp" role="group" aria-label="Species">' + spBtns + "</div>" +
       '<p class="cr-sum"></p><ol class="cr-rows"></ol>' +
       '<p class="cr-fine">' + esc(data.note) + ". Fish per angler = fish counted ÷ anglers interviewed in that sample. WDFW calls this raw data that may change. " +
-      '<a href="' + esc(safeURL(data.source_url)) + '" target="_blank" rel="noopener">WDFW creel reports ↗</a> · ' +
-      '<a href="' + esc(safeURL(data.dataset_url)) + '" target="_blank" rel="noopener">Dataset ↗</a></p>';
+      '<a href="' + esc(safeURL(data.source_url)) + '" target="_blank" rel="noopener noreferrer">WDFW creel reports ↗</a> · ' +
+      '<a href="' + esc(safeURL(data.dataset_url)) + '" target="_blank" rel="noopener noreferrer">Dataset ↗</a></p>';
     document.body.appendChild(list);
     list.querySelector(".cr-x").addEventListener("click", closeList);
     list.querySelector("select").addEventListener("change", function (e) { area = e.target.value; paintList(); });

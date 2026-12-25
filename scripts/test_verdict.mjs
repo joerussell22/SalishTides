@@ -63,7 +63,8 @@ test("the window reads 1:38–3:38 PM, 10:52 PM–12:52 AM across midnight, and 
 test("the map page wires the line in: markup in reading order, first add-on, hooks, styles and the §25.11 lingo", () => {
   const html = read("site/index.html");
   assert.match(html, /id="hotToggle"[\s\S]*?<div class="verdict" id="verdict" role="group" aria-label="Today's line is loading">\s*<div class="v-when" id="verdictWhen"><span class="st-skel st-skel-v" aria-hidden="true"><\/span><span class="vh">Loading next slack<\/span><\/div>\s*<div class="v-station" id="verdictStation" hidden><\/div>\s*<div class="v-dir" id="verdictDir" hidden><\/div>\s*<div class="v-wind" id="verdictWind">Wind loading<\/div>\s*<div class="v-age" id="verdictAge" hidden><\/div>/);
-  assert.match(html, /var list = \[\s*"\.\/verdict\.js",/, "verdict.js is the first add-on");
+  assert.ok(html.includes('<script src="./loader.js"></script>'), "index.html loads external loader.js");
+  assert.match(read("site/loader.js"), /var list = \[\s*"\.\/verdict\.js",/, "verdict.js is the first add-on");
   assert.match(read("site/app.js"), /window\.SalishPredictionsFailed = true; try \{ window\.dispatchEvent\(new Event\("salish:predictions-failed"\)\)/);
   assert.match(read("site/app.js"), /innerHeight \* 0\.24, Math\.min\(want, 160\)\)/, "the phone peek cap yields to the header");
   assert.match(read("site/weather.js"), /updated: d\.grid && d\.grid\.updateTime/);

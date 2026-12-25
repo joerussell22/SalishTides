@@ -328,7 +328,7 @@
         '<div class="ld-status caution" role="status"><b>CHECK BEFORE YOU GO</b>Launch status is unavailable from this copy, so it is not shown as open.' +
         (age0 ? "<small>Data age: " + esc(age0) + "</small>" : "") + "</div>" +
         '<p class="ld-age">Check WDFW and WA DOH before you leave.</p>' +
-        '<div class="pl-links"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=' + lat.toFixed(6) + "," + lng.toFixed(6) + '" target="_blank" rel="noopener">Directions ↗</a>' + guidesLinkHTML(p, null) + '</div>' +
+        '<div class="pl-links"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=' + lat.toFixed(6) + "," + lng.toFixed(6) + '" target="_blank" rel="noopener noreferrer">Directions ↗</a>' + guidesLinkHTML(p, null) + '</div>' +
         '<p class="src">' + esc(k0.noun) + (p.as_of ? ", inventory read " + esc(p.as_of) : "") + ".</p></div>";
     }
     var k = KINDS[p.kind];
@@ -345,10 +345,10 @@
     var src = safeURL(p.source_url), info = safeURL(p.info_url);
     var wdfw = /wdfw\.wa\.gov/.test(src);
     var maRules = p.marine_area && window.SalishTap && window.SalishTap.wdfwRuleUrl ? window.SalishTap.wdfwRuleUrl(p.marine_area) : "";
-    var links = '<a class="go" href="https://www.google.com/maps/dir/?api=1&destination=' + lat.toFixed(6) + "," + lng.toFixed(6) + '" target="_blank" rel="noopener">Directions ↗</a>' +
-      (maRules ? '<a href="' + esc(maRules) + '" target="_blank" rel="noopener">WDFW MA ' + esc(p.marine_area) + " rules ↗</a>" : "") +
-      (info ? '<a href="' + esc(info) + '" target="_blank" rel="noopener">More info ↗</a>' : "") +
-      '<a href="' + (wdfw ? WDFW_PAGE : ECY_PAGE) + '" target="_blank" rel="noopener">' + (wdfw ? "WDFW access sites ↗" : "Ecology beach finder ↗") + "</a>";
+    var links = '<a class="go" href="https://www.google.com/maps/dir/?api=1&destination=' + lat.toFixed(6) + "," + lng.toFixed(6) + '" target="_blank" rel="noopener noreferrer">Directions ↗</a>' +
+      (maRules ? '<a href="' + esc(maRules) + '" target="_blank" rel="noopener noreferrer">WDFW MA ' + esc(p.marine_area) + " rules ↗</a>" : "") +
+      (info ? '<a href="' + esc(info) + '" target="_blank" rel="noopener noreferrer">More info ↗</a>' : "") +
+      '<a href="' + (wdfw ? WDFW_PAGE : ECY_PAGE) + '" target="_blank" rel="noopener noreferrer">' + (wdfw ? "WDFW access sites ↗" : "Ecology beach finder ↗") + "</a>";
     // Safety floor: never say a beach is open or safe for harvest from this inventory copy.
     var beachSafe = p.kind === "beach"
       ? '<p class="ld-age" role="status">Harvest status is not shown from this copy' + (p.as_of ? " (read " + esc(p.as_of) + ")" : "") +
@@ -360,7 +360,7 @@
       '<div class="pl-facts">' + facts + "</div>" + '<div class="pl-links">' + links + "</div>" +
       '<p class="src">' + (wdfw ? "WDFW Water Access Sites" : "Washington State Department of Ecology, Coastal Atlas public access inventory") +
       (p.as_of ? ", read " + esc(p.as_of) : "") + ". Check posted rules and hours on site. Picture: USGS imagery." +
-      (src ? ' <a href="' + esc(src) + '" target="_blank" rel="noopener">Source record ↗</a>' : "") + "</p></div>";
+      (src ? ' <a href="' + esc(src) + '" target="_blank" rel="noopener noreferrer">Source record ↗</a>' : "") + "</p></div>";
   }
 
   // ---- Launch details (site/data/launch_details.json, scripts/build_launch_details.py) ----
@@ -422,7 +422,7 @@
     var t = e.target;
     if (t && t.classList && t.classList.contains("ld-img") && t.parentNode) t.parentNode.hidden = true;
   }, true);
-  function link(u, text) { u = safeURL(u); var s = String(text == null ? "" : text); return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(s) + (s.indexOf("↗") >= 0 ? "" : " ↗") + "</a>" : esc(s); }
+  function link(u, text) { u = safeURL(u); var s = String(text == null ? "" : text); return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(s) + (s.indexOf("↗") >= 0 ? "" : " ↗") + "</a>" : esc(s); }
   function launchCard(p, d, lng, lat) {
     var lanes = d.lanes != null ? String(d.lanes) : p.ramp_lanes || "";
     var big = d.hand_carry_only ? "Hand-carry launch" : "Boat launch" + (lanes ? " · " + lanes + (lanes === "1" ? " lane" : " lanes") : "");
@@ -470,9 +470,9 @@
     }
     var off = safeURL(d.official_url);
     var maRulesL = area && window.SalishTap && window.SalishTap.wdfwRuleUrl ? window.SalishTap.wdfwRuleUrl(area) : "";
-    h += '<div class="pl-links"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=' + lat.toFixed(6) + "," + lng.toFixed(6) + '" target="_blank" rel="noopener">Directions ↗</a>' +
-      (maRulesL ? '<a href="' + esc(maRulesL) + '" target="_blank" rel="noopener">WDFW MA ' + esc(area) + " rules ↗</a>" : "") +
-      (off ? '<a href="' + esc(off) + '" target="_blank" rel="noopener">Official page ↗</a>' : "") + guidesLinkHTML(p, d) + "</div>";
+    h += '<div class="pl-links"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=' + lat.toFixed(6) + "," + lng.toFixed(6) + '" target="_blank" rel="noopener noreferrer">Directions ↗</a>' +
+      (maRulesL ? '<a href="' + esc(maRulesL) + '" target="_blank" rel="noopener noreferrer">WDFW MA ' + esc(area) + " rules ↗</a>" : "") +
+      (off ? '<a href="' + esc(off) + '" target="_blank" rel="noopener noreferrer">Official page ↗</a>' : "") + guidesLinkHTML(p, d) + "</div>";
     if (d.sources && d.sources.length) {
       var tagOf = window.SalishRecon && window.SalishRecon.sourceTag;
       h += '<details class="ld-src"><summary>Sources (' + d.sources.length + ")</summary><ul>" + d.sources.map(function (s) {
