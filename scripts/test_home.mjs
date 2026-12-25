@@ -214,16 +214,12 @@ test("the pulse block carries the current station's position, and the station is
   const cur = JSON.parse(read("site/data/boot.json")).pulse.current;
   assert.ok(cur.lon < -122.25 && cur.lon > -122.80 && cur.lat > 47.25 && cur.lat < 48.20, `${cur.spot} at ${cur.lon}, ${cur.lat}`);
 });
-
 const HP = sb.SalishHomePlan;
-const params = (s) => s.replace(/^\?/, "").split("&").filter(Boolean).sort();
-test("the planner: the link is the plan, in the live map's own vocabulary (lane C1's plan.js) (§4.3, §7.2)", () => {
-  assert.deepEqual(plain(HP.parse("")), { mode: "", target: "", month: "", area: "", skill: "weekend" }, "nothing said: nothing guessed, Weekend Warrior the default skill");
-  assert.deepEqual(plain(HP.parse("?month=September&target=Crab&area=8-2&skill=nope&mode=fly")), { mode: "", target: "crab", month: "sep", area: "8-2", skill: "weekend" }, "a month by name or number; a Marine Area number is a place; an unknown value is dropped");
-  assert.deepEqual([HP.parse("?area=West%20Point").area, HP.parse("?area=west%20point!").area], ["west-point", ""], "an area is tidied into a slug, or dropped");
-  assert.equal(HP.serialize({ mode: "pier", target: "", skill: "weekend", area: "edmonds" }, ""), "?mode=pier&area=edmonds", "the default skill is left out, and so is anything empty");
-  assert.deepEqual(params(HP.serialize({ area: "kingston" }, "?utm=x&skill=pro&mode=boat")), ["area=kingston", "utm=x"], "other parameters stay; plan keys the new plan drops go");
-  assert.equal(HP.serialize(HP.parse("?mode=boat&skill=pro"), "?mode=pier&extra=1"), "?mode=boat&extra=1&skill=pro", "a plan key in place keeps its place");
-  const html = read("site/index.html");
-  for (const [id, key] of [["planMode", "mode"], ["planTarget", "target"], ["planMonth", "month"], ["planArea", "area"]]) assert.ok(html.includes(`<select id="${id}" data-key="${key}"`), `${id} writes ${key}`);
+test("the planner: one small serializer with the shared spine's parameter names (§4.3, §7.2)", () => {
+  const q = HP.planQuery;
+  assert.equal(q("", { mode: "boat", target: "crab", month: "jun", area: "kingston", skill: "seasoned" }), "?mode=boat&target=crab&month=jun&area=kingston&skill=seasoned");
+  assert.equal(q("", { mode: "pier", target: "", skill: "weekend" }), "?mode=pier", "the default skill and an empty choice are left out");
+  assert.equal(q("?utm=x&mode=old&skill=pro", { area: "edmonds" }), "?utm=x&area=edmonds", "other parameters stay; the plan keys a choice drops go");
+  assert.equal(q("?mode=boat", {}), "", "nothing chosen, no query");
+  assert.equal(Object.keys(HP).join(), "planQuery", "no second parser: until the spine lands, Home only writes");
 });

@@ -157,53 +157,35 @@
   document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
 })();
 
-// The planner (master design 4.3.2, 7.2): the link is the plan. The four choices and the skill are ?mode=&target=&month=&area=&skill=
-// in the live map's vocabulary (lane C1's site/plan.js), so Open Live Map opens the map already set. Where that script is on the
-// page it owns the address and the links; until then this block keeps the same rules itself. Unknown values are dropped, never
-// guessed. What the controls show when the link says nothing is not written back until it is chosen.
+// The planner (master design 4.3.2, 7.2): the link is the plan. The four choices and the skill are ?mode=&target=&month=&area=&skill=,
+// the live map's shared query spine (lane C1's site/plan.js, PR #130). Where that script is on the page it is used as is: it owns the
+// address, rewrites every link and says what a shared link holds. Until it merges, one small function below writes the same five
+// parameters from the controls into the map links, and nothing here reads them back.
 (function () {
   "use strict";
-  var MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-  var OPTIONS = {
-    mode: ["shore", "pier", "boat", "clam-beach"],
-    target: ["salmon", "coho", "chinook", "shellfish", "crab", "steelhead", "lake-trout", "walleye"],
-    month: MON,
-    skill: ["first-day", "weekend", "seasoned", "pro"]
-  };
   var KEYS = ["mode", "target", "month", "area", "skill"], DEFAULT_SKILL = "weekend";
-  function clean(key, v) {
-    v = String(v == null ? "" : v).trim().toLowerCase().replace(/[\s_]+/g, "-");
-    if (key === "month") {
-      if (/^(0?[1-9]|1[0-2])$/.test(v)) return MON[+v - 1];
-      return /^[a-z]{3,9}$/.test(v) && MON.indexOf(v.slice(0, 3)) >= 0 ? v.slice(0, 3) : "";
-    }
-    if (key === "area") return /^[a-z0-9]+(-[a-z0-9]+)*$/.test(v) && v.length <= 40 ? v : ""; // a WDFW Marine Area number or the start of a place name
-    return OPTIONS[key].indexOf(v) >= 0 ? v : "";
-  }
-  function parse(search) {
-    var q = new URLSearchParams(search || ""), p = {};
-    KEYS.forEach(function (k) { p[k] = clean(k, q.get(k)); });
-    p.skill = p.skill || DEFAULT_SKILL; // the product default when the link does not say
-    return p;
-  }
-  function serialize(plan, search) {
+  // The plan as a query string, written over `search`: other parameters stay; an empty choice and the default skill are left out.
+  // Only what was chosen goes in.
+  function planQuery(search, choice) {
     var q = new URLSearchParams(search || "");
     KEYS.forEach(function (k) {
-      var v = clean(k, plan && plan[k]);
+      var v = choice && choice[k];
       if (v && !(k === "skill" && v === DEFAULT_SKILL)) q.set(k, v); else q.delete(k);
     });
-    var s = q.toString();
-    return s ? "?" + s : "";
+    return q.toString() ? "?" + q.toString() : "";
   }
-  window.SalishHomePlan = { parse: parse, serialize: serialize };
+  window.SalishHomePlan = { planQuery: planQuery };
   var form = document.querySelector(".plan");
   if (!form) return;
-  var c1 = window.SalishPlan, pick = form.querySelector("#planArea"), pills = [].slice.call(form.querySelectorAll(".plan-skill button"));
+  var spine = window.SalishPlan, pick = form.querySelector("#planArea"), pills = [].slice.call(form.querySelectorAll(".plan-skill button"));
   var sel = { mode: form.querySelector("#planMode"), target: form.querySelector("#planTarget"), month: form.querySelector("#planMonth"), area: pick };
-  var PACIFIC = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "numeric" });
-  // What the controls show when the link says nothing: the plates' choices, and the current month.
-  var SHOWN = { mode: "shore", target: "coho", month: function () { return MON[+PACIFIC.format(new Date()) - 1]; }, area: "edmonds" };
-  function show(p) {
+  var PACIFIC = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "short" });
+  // What the controls show when nothing says otherwise: the plates' choices, and the current month.
+  var SHOWN = { mode: "shore", target: "coho", month: function () { return PACIFIC.format(new Date()).toLowerCase(); }, area: "edmonds" };
+  function value(k) {
+    return k === "skill" ? (pills.filter(function (b) { return b.getAttribute("aria-pressed") === "true"; })[0] || {}).dataset.skill : sel[k].value;
+  }
+  function show(p) { // the spine's plan onto the controls
     // A place from a shared link that this list does not offer is kept and shown by its name, not swapped for one of ours.
     if (p.area && !sel.area.querySelector('option[value="' + p.area + '"]')) {
       var words = p.area.split("-");
@@ -212,29 +194,24 @@
     for (var k in sel) sel[k].value = p[k] || (typeof SHOWN[k] === "function" ? SHOWN[k]() : SHOWN[k]);
     pills.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.skill === p.skill ? "true" : "false"); });
   }
-  function links(p) {
+  var picked = {}; // what the visitor chose, key by key: what the controls merely show is not written until it is chosen
+  function commit(k) {
+    picked[k] = value(k);
+    if (spine) { var change = {}; change[k] = picked[k]; spine.set(change); show(spine.get()); return; } // the spine rewrites the address and every link
     ["#planMap", "#planBook", "#peekMap", "#peekLayers"].forEach(function (id) {
       var a = document.querySelector(id), h = a.getAttribute("href").split("#")[1];
-      a.setAttribute("href", "./map" + serialize(p, "") + (h ? "#" + h : ""));
+      a.setAttribute("href", "./map" + planQuery("", picked) + (h ? "#" + h : ""));
     });
+    window.dispatchEvent(new CustomEvent("salish:plan", { detail: picked }));
   }
-  function commit(change) {
-    var p = parse(serialize(Object.assign({}, c1 ? c1.get() : parse(location.search), change)));
-    show(p);
-    if (c1) c1.set(change); // lane C1's planner rewrites the address and every link on the page
-    else {
-      history.replaceState(history.state, "", location.pathname + serialize(p, location.search) + location.hash);
-      links(p);
-    }
-    window.dispatchEvent(new CustomEvent("salish:plan", { detail: p }));
-  }
-  Object.keys(sel).forEach(function (k) {
-    sel[k].addEventListener("change", function (e) { var c = {}; c[k] = e.target.value; commit(c); });
+  Object.keys(sel).forEach(function (k) { sel[k].addEventListener("change", function () { commit(k); }); });
+  pills.forEach(function (b) {
+    b.addEventListener("click", function () {
+      pills.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      commit("skill");
+    });
   });
-  pills.forEach(function (b) { b.addEventListener("click", function () { commit({ skill: b.dataset.skill }); }); });
-  var start = c1 ? c1.get() : parse(location.search);
-  show(start);
-  if (!c1) links(start);
+  if (spine) show(spine.get()); else sel.month.value = SHOWN.month();
 })();
 
 // The hero's chart peek (master design 4.3.2). Its window is cut from the generated chart (make_home_chart.py: 1000 x 2568
