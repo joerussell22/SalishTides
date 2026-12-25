@@ -139,11 +139,11 @@ html[data-theme="light"] body .wx-lie{color:var(--st-status-biotoxin)}
 /* ---- Run 3 Z3: Blackboard detail cards (species, Marine Area, run & station cards) ---- */
 .ov-title{margin:8px 52px 6px 0;font:700 20px/1.2 var(--st-font-display,Inter,system-ui,sans-serif);letter-spacing:-.01em;color:var(--st-chalk-primary)}
 .rc-sheet h3,.rb-htitle h3,.card .title h3{font-family:var(--st-font-display,Inter,system-ui,sans-serif)}
-.rb-body .slackbox span,.rb-slot .pill2 b,.rb-meta{font-family:"JetBrains Mono","IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.rb-body .slackbox span,.rb-slot .pill2 b,.rb-meta{font-family:var(--st-font-mono);font-variant-numeric:tabular-nums}
 .rb-cal th.spn{width:116px;padding-right:6px;font-weight:600}
 .rb-cal .tap-link{font-size:12px;text-align:left;min-height:44px;padding:4px 0;line-height:1.2}
 html[data-theme="light"] .rb-cal td i{background:var(--st-chalk-line)}
-html[data-theme="light"] .rc-sheet .tap-tag{background:var(--st-board-pill);color:var(--st-chalk-primary);border-color:var(--st-chalk-guide)}
+html[data-theme="light"] body .rc-sheet .tap-tag{background:var(--st-control-ivory,#EFEAD8);color:var(--st-ink-on-parchment,#1A2B2A);border-color:var(--st-border-interactive-light,#76857F)}
 .rb-cal td.on.s1 i{background:color-mix(in srgb,var(--c,var(--st-signal-active)) 40%,transparent)}
 .rb-cal td.on.s2 i{background:color-mix(in srgb,var(--c,var(--st-signal-active)) 72%,transparent)}
 .rb-cal td.on.s3 i{background:var(--c,var(--st-signal-active))}
