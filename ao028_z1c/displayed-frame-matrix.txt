@@ -1,0 +1,1210 @@
+layers light pointer  tab=Layers        dock 360x418 bottom 530           displayed (201, 204, 185) | canvas (199, 200, 179)  HOLE
+layers light keyboard tab=Layers        dock 360x360 bottom 472           displayed (201, 204, 185) | canvas (199, 200, 179)  HOLE
+Exception in callback wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99
+handle: <Handle wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99>
+Traceback (most recent call last):
+  File "C:\Users\joeru\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py", line 101, in resume
+    g_self.switch()
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\protocol_channels.py", line 5326, in <lambda>
+    lambda event: handler(
+                  ^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 48, in on_event
+    self.emit(event["method"], event["params"])
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 77, in emit
+    self._call_handler(type, handler, args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 141, in wrapper_func
+    return handler(
+           ^^^^^^^^
+  File "C:\Users\joeru\.zcode\workspace\draft-8764bce8-51a3-4491-885d-01c227f06e2f\z1c\scripts\fix_matrix.py", line 47, in <lambda>
+    cdp.on("Page.screencastFrame", lambda params: (frames.append(base64.b64decode(params["data"])), cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\sync_api\_generated.py", line 4560, in send
+    self._sync(
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 63, in send
+    result = await self._channel.send(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TargetClosedError: CDPSession.send: Target page, context or browser has been closed
+Exception in callback wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99
+handle: <Handle wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99>
+Traceback (most recent call last):
+  File "C:\Users\joeru\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py", line 101, in resume
+    g_self.switch()
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\protocol_channels.py", line 5326, in <lambda>
+    lambda event: handler(
+                  ^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 48, in on_event
+    self.emit(event["method"], event["params"])
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 77, in emit
+    self._call_handler(type, handler, args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 141, in wrapper_func
+    return handler(
+           ^^^^^^^^
+  File "C:\Users\joeru\.zcode\workspace\draft-8764bce8-51a3-4491-885d-01c227f06e2f\z1c\scripts\fix_matrix.py", line 47, in <lambda>
+    cdp.on("Page.screencastFrame", lambda params: (frames.append(base64.b64decode(params["data"])), cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\sync_api\_generated.py", line 4560, in send
+    self._sync(
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 63, in send
+    result = await self._channel.send(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TargetClosedError: CDPSession.send: Target page, context or browser has been closed
+layers light corner   tab=Layers        dock 480x424 bottom 536           displayed (201, 204, 185) | canvas (199, 200, 179)  HOLE
+Exception in callback wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99
+handle: <Handle wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99>
+Traceback (most recent call last):
+  File "C:\Users\joeru\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py", line 101, in resume
+    g_self.switch()
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\protocol_channels.py", line 5326, in <lambda>
+    lambda event: handler(
+                  ^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 48, in on_event
+    self.emit(event["method"], event["params"])
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 77, in emit
+    self._call_handler(type, handler, args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 141, in wrapper_func
+    return handler(
+           ^^^^^^^^
+  File "C:\Users\joeru\.zcode\workspace\draft-8764bce8-51a3-4491-885d-01c227f06e2f\z1c\scripts\fix_matrix.py", line 47, in <lambda>
+    cdp.on("Page.screencastFrame", lambda params: (frames.append(base64.b64decode(params["data"])), cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\sync_api\_generated.py", line 4560, in send
+    self._sync(
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 63, in send
+    result = await self._channel.send(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TargetClosedError: CDPSession.send: Target page, context or browser has been closed
+Exception in callback wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99
+handle: <Handle wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99>
+Traceback (most recent call last):
+  File "C:\Users\joeru\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py", line 101, in resume
+    g_self.switch()
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\protocol_channels.py", line 5326, in <lambda>
+    lambda event: handler(
+                  ^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 48, in on_event
+    self.emit(event["method"], event["params"])
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 77, in emit
+    self._call_handler(type, handler, args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 141, in wrapper_func
+    return handler(
+           ^^^^^^^^
+  File "C:\Users\joeru\.zcode\workspace\draft-8764bce8-51a3-4491-885d-01c227f06e2f\z1c\scripts\fix_matrix.py", line 47, in <lambda>
+    cdp.on("Page.screencastFrame", lambda params: (frames.append(base64.b64decode(params["data"])), cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\sync_api\_generated.py", line 4560, in send
+    self._sync(
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 63, in send
+    result = await self._channel.send(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TargetClosedError: CDPSession.send: Target page, context or browser has been closed
+layers dark  pointer  tab=Layers        dock 360x418 bottom 530           displayed (11, 14, 21) | canvas (11, 14, 19)  HOLE
+Exception in callback wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99
+handle: <Handle wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99>
+Traceback (most recent call last):
+  File "C:\Users\joeru\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py", line 101, in resume
+    g_self.switch()
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\protocol_channels.py", line 5326, in <lambda>
+    lambda event: handler(
+                  ^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 48, in on_event
+    self.emit(event["method"], event["params"])
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 77, in emit
+    self._call_handler(type, handler, args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 141, in wrapper_func
+    return handler(
+           ^^^^^^^^
+  File "C:\Users\joeru\.zcode\workspace\draft-8764bce8-51a3-4491-885d-01c227f06e2f\z1c\scripts\fix_matrix.py", line 47, in <lambda>
+    cdp.on("Page.screencastFrame", lambda params: (frames.append(base64.b64decode(params["data"])), cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\sync_api\_generated.py", line 4560, in send
+    self._sync(
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 63, in send
+    result = await self._channel.send(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TargetClosedError: CDPSession.send: Target page, context or browser has been closed
+layers dark  keyboard tab=Layers        dock 360x360 bottom 472           displayed (11, 14, 21) | canvas (11, 14, 19)  HOLE
+Exception in callback wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99
+handle: <Handle wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99>
+Traceback (most recent call last):
+  File "C:\Users\joeru\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py", line 101, in resume
+    g_self.switch()
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\protocol_channels.py", line 5326, in <lambda>
+    lambda event: handler(
+                  ^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 48, in on_event
+    self.emit(event["method"], event["params"])
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 77, in emit
+    self._call_handler(type, handler, args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 141, in wrapper_func
+    return handler(
+           ^^^^^^^^
+  File "C:\Users\joeru\.zcode\workspace\draft-8764bce8-51a3-4491-885d-01c227f06e2f\z1c\scripts\fix_matrix.py", line 47, in <lambda>
+    cdp.on("Page.screencastFrame", lambda params: (frames.append(base64.b64decode(params["data"])), cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\sync_api\_generated.py", line 4560, in send
+    self._sync(
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 63, in send
+    result = await self._channel.send(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TargetClosedError: CDPSession.send: Target page, context or browser has been closed
+Exception in callback wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99
+handle: <Handle wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99>
+Traceback (most recent call last):
+  File "C:\Users\joeru\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py", line 101, in resume
+    g_self.switch()
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\protocol_channels.py", line 5326, in <lambda>
+    lambda event: handler(
+                  ^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 48, in on_event
+    self.emit(event["method"], event["params"])
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 77, in emit
+    self._call_handler(type, handler, args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 141, in wrapper_func
+    return handler(
+           ^^^^^^^^
+  File "C:\Users\joeru\.zcode\workspace\draft-8764bce8-51a3-4491-885d-01c227f06e2f\z1c\scripts\fix_matrix.py", line 47, in <lambda>
+    cdp.on("Page.screencastFrame", lambda params: (frames.append(base64.b64decode(params["data"])), cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\sync_api\_generated.py", line 4560, in send
+    self._sync(
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 63, in send
+    result = await self._channel.send(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TargetClosedError: CDPSession.send: Target page, context or browser has been closed
+layers dark  corner   tab=Layers        dock 480x424 bottom 536           displayed (11, 14, 21) | canvas (11, 14, 19)  HOLE
+Exception in callback wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99
+handle: <Handle wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99>
+Traceback (most recent call last):
+  File "C:\Users\joeru\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py", line 101, in resume
+    g_self.switch()
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\protocol_channels.py", line 5326, in <lambda>
+    lambda event: handler(
+                  ^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 48, in on_event
+    self.emit(event["method"], event["params"])
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 77, in emit
+    self._call_handler(type, handler, args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 141, in wrapper_func
+    return handler(
+           ^^^^^^^^
+  File "C:\Users\joeru\.zcode\workspace\draft-8764bce8-51a3-4491-885d-01c227f06e2f\z1c\scripts\fix_matrix.py", line 47, in <lambda>
+    cdp.on("Page.screencastFrame", lambda params: (frames.append(base64.b64decode(params["data"])), cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\sync_api\_generated.py", line 4560, in send
+    self._sync(
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 63, in send
+    result = await self._channel.send(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TargetClosedError: CDPSession.send: Target page, context or browser has been closed
+recon  light pointer  tab=Recon brief   dock 360x418 bottom 530           displayed (63, 105, 117) | canvas (61, 106, 117)  HOLE
+Exception in callback wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99
+handle: <Handle wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99>
+Traceback (most recent call last):
+  File "C:\Users\joeru\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py", line 101, in resume
+    g_self.switch()
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\protocol_channels.py", line 5326, in <lambda>
+    lambda event: handler(
+                  ^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 48, in on_event
+    self.emit(event["method"], event["params"])
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 77, in emit
+    self._call_handler(type, handler, args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 141, in wrapper_func
+    return handler(
+           ^^^^^^^^
+  File "C:\Users\joeru\.zcode\workspace\draft-8764bce8-51a3-4491-885d-01c227f06e2f\z1c\scripts\fix_matrix.py", line 47, in <lambda>
+    cdp.on("Page.screencastFrame", lambda params: (frames.append(base64.b64decode(params["data"])), cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\sync_api\_generated.py", line 4560, in send
+    self._sync(
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 63, in send
+    result = await self._channel.send(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TargetClosedError: CDPSession.send: Target page, context or browser has been closed
+recon  light keyboard tab=Recon brief   dock 360x360 bottom 472           displayed (63, 105, 117) | canvas (61, 106, 117)  HOLE
+Exception in callback wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99
+handle: <Handle wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99>
+Traceback (most recent call last):
+  File "C:\Users\joeru\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py", line 101, in resume
+    g_self.switch()
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\protocol_channels.py", line 5326, in <lambda>
+    lambda event: handler(
+                  ^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 48, in on_event
+    self.emit(event["method"], event["params"])
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 77, in emit
+    self._call_handler(type, handler, args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 141, in wrapper_func
+    return handler(
+           ^^^^^^^^
+  File "C:\Users\joeru\.zcode\workspace\draft-8764bce8-51a3-4491-885d-01c227f06e2f\z1c\scripts\fix_matrix.py", line 47, in <lambda>
+    cdp.on("Page.screencastFrame", lambda params: (frames.append(base64.b64decode(params["data"])), cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\sync_api\_generated.py", line 4560, in send
+    self._sync(
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 63, in send
+    result = await self._channel.send(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TargetClosedError: CDPSession.send: Target page, context or browser has been closed
+recon  light corner   tab=Recon brief   dock 480x424 bottom 536           displayed (63, 105, 117) | canvas (61, 106, 117)  HOLE
+Exception in callback wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99
+handle: <Handle wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99>
+Traceback (most recent call last):
+  File "C:\Users\joeru\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py", line 101, in resume
+    g_self.switch()
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\protocol_channels.py", line 5326, in <lambda>
+    lambda event: handler(
+                  ^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 48, in on_event
+    self.emit(event["method"], event["params"])
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 77, in emit
+    self._call_handler(type, handler, args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 141, in wrapper_func
+    return handler(
+           ^^^^^^^^
+  File "C:\Users\joeru\.zcode\workspace\draft-8764bce8-51a3-4491-885d-01c227f06e2f\z1c\scripts\fix_matrix.py", line 47, in <lambda>
+    cdp.on("Page.screencastFrame", lambda params: (frames.append(base64.b64decode(params["data"])), cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\sync_api\_generated.py", line 4560, in send
+    self._sync(
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 63, in send
+    result = await self._channel.send(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TargetClosedError: CDPSession.send: Target page, context or browser has been closed
+Exception in callback wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99
+handle: <Handle wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99>
+Traceback (most recent call last):
+  File "C:\Users\joeru\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py", line 101, in resume
+    g_self.switch()
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\protocol_channels.py", line 5326, in <lambda>
+    lambda event: handler(
+                  ^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 48, in on_event
+    self.emit(event["method"], event["params"])
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 77, in emit
+    self._call_handler(type, handler, args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 141, in wrapper_func
+    return handler(
+           ^^^^^^^^
+  File "C:\Users\joeru\.zcode\workspace\draft-8764bce8-51a3-4491-885d-01c227f06e2f\z1c\scripts\fix_matrix.py", line 47, in <lambda>
+    cdp.on("Page.screencastFrame", lambda params: (frames.append(base64.b64decode(params["data"])), cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\sync_api\_generated.py", line 4560, in send
+    self._sync(
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 63, in send
+    result = await self._channel.send(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TargetClosedError: CDPSession.send: Target page, context or browser has been closed
+recon  dark  pointer  tab=Recon brief   dock 360x418 bottom 530           displayed (17, 34, 50) | canvas (17, 34, 50)  OK
+Exception in callback wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99
+handle: <Handle wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99>
+Traceback (most recent call last):
+  File "C:\Users\joeru\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py", line 101, in resume
+    g_self.switch()
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\protocol_channels.py", line 5326, in <lambda>
+    lambda event: handler(
+                  ^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 48, in on_event
+    self.emit(event["method"], event["params"])
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 77, in emit
+    self._call_handler(type, handler, args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 141, in wrapper_func
+    return handler(
+           ^^^^^^^^
+  File "C:\Users\joeru\.zcode\workspace\draft-8764bce8-51a3-4491-885d-01c227f06e2f\z1c\scripts\fix_matrix.py", line 47, in <lambda>
+    cdp.on("Page.screencastFrame", lambda params: (frames.append(base64.b64decode(params["data"])), cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\sync_api\_generated.py", line 4560, in send
+    self._sync(
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 63, in send
+    result = await self._channel.send(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TargetClosedError: CDPSession.send: Target page, context or browser has been closed
+recon  dark  keyboard tab=Recon brief   dock 360x360 bottom 472           displayed (17, 34, 50) | canvas (17, 34, 50)  OK
+Exception in callback wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99
+handle: <Handle wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99>
+Traceback (most recent call last):
+  File "C:\Users\joeru\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py", line 101, in resume
+    g_self.switch()
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\protocol_channels.py", line 5326, in <lambda>
+    lambda event: handler(
+                  ^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 48, in on_event
+    self.emit(event["method"], event["params"])
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 77, in emit
+    self._call_handler(type, handler, args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 141, in wrapper_func
+    return handler(
+           ^^^^^^^^
+  File "C:\Users\joeru\.zcode\workspace\draft-8764bce8-51a3-4491-885d-01c227f06e2f\z1c\scripts\fix_matrix.py", line 47, in <lambda>
+    cdp.on("Page.screencastFrame", lambda params: (frames.append(base64.b64decode(params["data"])), cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\sync_api\_generated.py", line 4560, in send
+    self._sync(
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 63, in send
+    result = await self._channel.send(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TargetClosedError: CDPSession.send: Target page, context or browser has been closed
+Exception in callback wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99
+handle: <Handle wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99>
+Traceback (most recent call last):
+  File "C:\Users\joeru\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py", line 101, in resume
+    g_self.switch()
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\protocol_channels.py", line 5326, in <lambda>
+    lambda event: handler(
+                  ^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 48, in on_event
+    self.emit(event["method"], event["params"])
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 77, in emit
+    self._call_handler(type, handler, args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 141, in wrapper_func
+    return handler(
+           ^^^^^^^^
+  File "C:\Users\joeru\.zcode\workspace\draft-8764bce8-51a3-4491-885d-01c227f06e2f\z1c\scripts\fix_matrix.py", line 47, in <lambda>
+    cdp.on("Page.screencastFrame", lambda params: (frames.append(base64.b64decode(params["data"])), cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\sync_api\_generated.py", line 4560, in send
+    self._sync(
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 63, in send
+    result = await self._channel.send(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TargetClosedError: CDPSession.send: Target page, context or browser has been closed
+recon  dark  corner   tab=Recon brief   dock 480x424 bottom 536           displayed (17, 34, 50) | canvas (17, 34, 50)  HOLE
+runs   light pointer  tab=Run calendar  dock 360x418 bottom 530           displayed (201, 204, 185) | canvas (199, 200, 179)  HOLE
+Exception in callback wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99
+handle: <Handle wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99>
+Traceback (most recent call last):
+  File "C:\Users\joeru\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py", line 101, in resume
+    g_self.switch()
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\protocol_channels.py", line 5326, in <lambda>
+    lambda event: handler(
+                  ^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 48, in on_event
+    self.emit(event["method"], event["params"])
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 77, in emit
+    self._call_handler(type, handler, args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 141, in wrapper_func
+    return handler(
+           ^^^^^^^^
+  File "C:\Users\joeru\.zcode\workspace\draft-8764bce8-51a3-4491-885d-01c227f06e2f\z1c\scripts\fix_matrix.py", line 47, in <lambda>
+    cdp.on("Page.screencastFrame", lambda params: (frames.append(base64.b64decode(params["data"])), cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\sync_api\_generated.py", line 4560, in send
+    self._sync(
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 63, in send
+    result = await self._channel.send(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TargetClosedError: CDPSession.send: Target page, context or browser has been closed
+runs   light keyboard tab=Run calendar  dock 360x360 bottom 472           displayed (201, 204, 185) | canvas (199, 200, 179)  HOLE
+Exception in callback wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99
+handle: <Handle wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99>
+Traceback (most recent call last):
+  File "C:\Users\joeru\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py", line 101, in resume
+    g_self.switch()
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\protocol_channels.py", line 5326, in <lambda>
+    lambda event: handler(
+                  ^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 48, in on_event
+    self.emit(event["method"], event["params"])
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 77, in emit
+    self._call_handler(type, handler, args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 141, in wrapper_func
+    return handler(
+           ^^^^^^^^
+  File "C:\Users\joeru\.zcode\workspace\draft-8764bce8-51a3-4491-885d-01c227f06e2f\z1c\scripts\fix_matrix.py", line 47, in <lambda>
+    cdp.on("Page.screencastFrame", lambda params: (frames.append(base64.b64decode(params["data"])), cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\sync_api\_generated.py", line 4560, in send
+    self._sync(
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 63, in send
+    result = await self._channel.send(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TargetClosedError: CDPSession.send: Target page, context or browser has been closed
+Exception in callback wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99
+handle: <Handle wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99>
+Traceback (most recent call last):
+  File "C:\Users\joeru\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py", line 101, in resume
+    g_self.switch()
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\protocol_channels.py", line 5326, in <lambda>
+    lambda event: handler(
+                  ^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 48, in on_event
+    self.emit(event["method"], event["params"])
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 77, in emit
+    self._call_handler(type, handler, args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 141, in wrapper_func
+    return handler(
+           ^^^^^^^^
+  File "C:\Users\joeru\.zcode\workspace\draft-8764bce8-51a3-4491-885d-01c227f06e2f\z1c\scripts\fix_matrix.py", line 47, in <lambda>
+    cdp.on("Page.screencastFrame", lambda params: (frames.append(base64.b64decode(params["data"])), cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\sync_api\_generated.py", line 4560, in send
+    self._sync(
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 63, in send
+    result = await self._channel.send(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TargetClosedError: CDPSession.send: Target page, context or browser has been closed
+runs   light corner   tab=Run calendar  dock 480x424 bottom 536           displayed (201, 204, 185) | canvas (199, 200, 179)  HOLE
+Exception in callback wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99
+handle: <Handle wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99>
+Traceback (most recent call last):
+  File "C:\Users\joeru\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py", line 101, in resume
+    g_self.switch()
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\protocol_channels.py", line 5326, in <lambda>
+    lambda event: handler(
+                  ^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 48, in on_event
+    self.emit(event["method"], event["params"])
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 77, in emit
+    self._call_handler(type, handler, args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 141, in wrapper_func
+    return handler(
+           ^^^^^^^^
+  File "C:\Users\joeru\.zcode\workspace\draft-8764bce8-51a3-4491-885d-01c227f06e2f\z1c\scripts\fix_matrix.py", line 47, in <lambda>
+    cdp.on("Page.screencastFrame", lambda params: (frames.append(base64.b64decode(params["data"])), cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\sync_api\_generated.py", line 4560, in send
+    self._sync(
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 63, in send
+    result = await self._channel.send(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TargetClosedError: CDPSession.send: Target page, context or browser has been closed
+runs   dark  pointer  tab=Run calendar  dock 360x418 bottom 530           displayed (11, 14, 21) | canvas (11, 14, 19)  HOLE
+Exception in callback wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99
+handle: <Handle wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99>
+Traceback (most recent call last):
+  File "C:\Users\joeru\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py", line 101, in resume
+    g_self.switch()
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\protocol_channels.py", line 5326, in <lambda>
+    lambda event: handler(
+                  ^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 48, in on_event
+    self.emit(event["method"], event["params"])
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 77, in emit
+    self._call_handler(type, handler, args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 141, in wrapper_func
+    return handler(
+           ^^^^^^^^
+  File "C:\Users\joeru\.zcode\workspace\draft-8764bce8-51a3-4491-885d-01c227f06e2f\z1c\scripts\fix_matrix.py", line 47, in <lambda>
+    cdp.on("Page.screencastFrame", lambda params: (frames.append(base64.b64decode(params["data"])), cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\sync_api\_generated.py", line 4560, in send
+    self._sync(
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 63, in send
+    result = await self._channel.send(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TargetClosedError: CDPSession.send: Target page, context or browser has been closed
+Exception in callback wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99
+handle: <Handle wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99>
+Traceback (most recent call last):
+  File "C:\Users\joeru\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py", line 101, in resume
+    g_self.switch()
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\protocol_channels.py", line 5326, in <lambda>
+    lambda event: handler(
+                  ^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 48, in on_event
+    self.emit(event["method"], event["params"])
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 77, in emit
+    self._call_handler(type, handler, args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 141, in wrapper_func
+    return handler(
+           ^^^^^^^^
+  File "C:\Users\joeru\.zcode\workspace\draft-8764bce8-51a3-4491-885d-01c227f06e2f\z1c\scripts\fix_matrix.py", line 47, in <lambda>
+    cdp.on("Page.screencastFrame", lambda params: (frames.append(base64.b64decode(params["data"])), cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\sync_api\_generated.py", line 4560, in send
+    self._sync(
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 63, in send
+    result = await self._channel.send(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TargetClosedError: CDPSession.send: Target page, context or browser has been closed
+runs   dark  keyboard tab=Run calendar  dock 360x360 bottom 472           displayed (11, 14, 21) | canvas (11, 14, 19)  HOLE
+Exception in callback wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99
+handle: <Handle wait_for_future.<locals>.resume(<Task finishe...been closed')>) at C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py:99>
+Traceback (most recent call last):
+  File "C:\Users\joeru\AppData\Local\Programs\Python\Python312\Lib\asyncio\events.py", line 88, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_greenlets.py", line 101, in resume
+    g_self.switch()
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\protocol_channels.py", line 5326, in <lambda>
+    lambda event: handler(
+                  ^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 48, in on_event
+    self.emit(event["method"], event["params"])
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 77, in emit
+    self._call_handler(type, handler, args)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 92, in _call_handler
+    self._handle_listener_error(type, error)
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 120, in _handle_listener_error
+    raise error
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\event_emitter.py", line 86, in _call_handler
+    promise = handler(*args)
+              ^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_impl_to_api_mapping.py", line 141, in wrapper_func
+    return handler(
+           ^^^^^^^^
+  File "C:\Users\joeru\.zcode\workspace\draft-8764bce8-51a3-4491-885d-01c227f06e2f\z1c\scripts\fix_matrix.py", line 47, in <lambda>
+    cdp.on("Page.screencastFrame", lambda params: (frames.append(base64.b64decode(params["data"])), cdp.send("Page.screencastFrameAck", {"sessionId": params["sessionId"]})))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\sync_api\_generated.py", line 4560, in send
+    self._sync(
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\cdp_session.py", line 63, in send
+    result = await self._channel.send(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\joeru\AppData\Roaming\Python\Python312\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TargetClosedError: CDPSession.send: Target page, context or browser has been closed
+runs   dark  corner   tab=Run calendar  dock 480x424 bottom 536           displayed (11, 14, 21) | canvas (11, 14, 19)  HOLE
+
+pane overflow: card:hidden layers:hidden runs:hidden | clip-path: inset(0px) inset(0px) inset(0px)
+RESULT: 16 of 18 combinations show a hole
+exit=0

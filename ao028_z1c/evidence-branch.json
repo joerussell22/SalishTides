@@ -1,0 +1,502 @@
+[
+ {
+  "side": "branch",
+  "viewport": "1440x900",
+  "theme": "dark",
+  "stage": "boot (Layers)",
+  "result": "NOT SHOWN above the fold",
+  "lines": [
+   {
+    "label": "weather strip",
+    "text": "Small Craft Advisory SE 16 kt 46120 \u00b7 11:50 AM \u00b7 1h 31m ago 48\u00b0 40\u00b0 4% Jefferson Head",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict",
+    "text": "Next slack 3:45\u20135:45 PM ? Jefferson Head before ebb ? S 4\u201311 kt NOAA 1:09 PM \u00b7 NWS 10:26 AM",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict direction",
+    "text": "before ebb ?",
+    "aboveFold": true
+   }
+  ],
+  "overflow": 0
+ },
+ {
+  "side": "branch",
+  "viewport": "1440x900",
+  "theme": "dark",
+  "stage": "spot card open",
+  "result": "NOT SHOWN above the fold",
+  "lines": [
+   {
+    "label": "weather strip",
+    "text": "Small Craft Advisory SE 16 kt 46120 \u00b7 11:50 AM \u00b7 1h 31m ago 48\u00b0 40\u00b0 4% Jefferson Head",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict",
+    "text": "Next slack 3:45\u20135:45 PM ? Jefferson Head before ebb ? S 4\u201311 kt NOAA 1:09 PM \u00b7 NWS 10:26 AM",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict direction",
+    "text": "before ebb ?",
+    "aboveFold": true
+   },
+   {
+    "label": "recon now 1",
+    "text": "Off-tide \u00b7 ebb 4:45 PM (3 h 23 min)",
+    "aboveFold": true
+   },
+   {
+    "label": "recon now 2",
+    "text": "Flooding \u00b7 Jefferson Head",
+    "aboveFold": true
+   },
+   {
+    "label": "recon now 3",
+    "text": "Wind S 15 kt, gusts 18 kt \u00b7 1:00 PM",
+    "aboveFold": true
+   }
+  ],
+  "overflow": 0
+ },
+ {
+  "side": "branch",
+  "viewport": "1440x900",
+  "theme": "dark",
+  "stage": "dock resized 480 x 50vh",
+  "result": "NOT SHOWN above the fold",
+  "lines": [
+   {
+    "label": "weather strip",
+    "text": "Small Craft Advisory SE 16 kt 46120 \u00b7 11:50 AM \u00b7 1h 31m ago 48\u00b0 40\u00b0 4% Jefferson Head",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict",
+    "text": "Next slack 3:45\u20135:45 PM ? Jefferson Head before ebb ? S 4\u201311 kt NOAA 1:09 PM \u00b7 NWS 10:26 AM",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict direction",
+    "text": "before ebb ?",
+    "aboveFold": true
+   },
+   {
+    "label": "recon now 1",
+    "text": "Off-tide \u00b7 ebb 4:45 PM (3 h 23 min)",
+    "aboveFold": true
+   },
+   {
+    "label": "recon now 2",
+    "text": "Flooding \u00b7 Jefferson Head",
+    "aboveFold": true
+   }
+  ],
+  "overflow": 0
+ },
+ {
+  "side": "branch",
+  "viewport": "1440x900",
+  "theme": "light",
+  "stage": "boot (Layers)",
+  "result": "NOT SHOWN above the fold",
+  "lines": [
+   {
+    "label": "weather strip",
+    "text": "Small Craft Advisory SE 16 kt 46120 \u00b7 11:50 AM \u00b7 1h 31m ago 48\u00b0 40\u00b0 4% Jefferson Head",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict",
+    "text": "Next slack 3:45\u20135:45 PM ? Jefferson Head before ebb ? S 4\u201311 kt NOAA 1:09 PM \u00b7 NWS 10:26 AM",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict direction",
+    "text": "before ebb ?",
+    "aboveFold": true
+   }
+  ],
+  "overflow": 0
+ },
+ {
+  "side": "branch",
+  "viewport": "1440x900",
+  "theme": "light",
+  "stage": "spot card open",
+  "result": "NOT SHOWN above the fold",
+  "lines": [
+   {
+    "label": "weather strip",
+    "text": "Small Craft Advisory SE 16 kt 46120 \u00b7 11:50 AM \u00b7 1h 31m ago 48\u00b0 40\u00b0 4% Jefferson Head",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict",
+    "text": "Next slack 3:45\u20135:45 PM ? Jefferson Head before ebb ? S 4\u201311 kt NOAA 1:09 PM \u00b7 NWS 10:26 AM",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict direction",
+    "text": "before ebb ?",
+    "aboveFold": true
+   },
+   {
+    "label": "recon now 1",
+    "text": "Off-tide \u00b7 ebb 4:45 PM (3 h 23 min)",
+    "aboveFold": true
+   },
+   {
+    "label": "recon now 2",
+    "text": "Flooding \u00b7 Jefferson Head",
+    "aboveFold": true
+   },
+   {
+    "label": "recon now 3",
+    "text": "Wind S 15 kt, gusts 18 kt \u00b7 1:00 PM",
+    "aboveFold": true
+   }
+  ],
+  "overflow": 0
+ },
+ {
+  "side": "branch",
+  "viewport": "1440x900",
+  "theme": "light",
+  "stage": "dock resized 480 x 50vh",
+  "result": "NOT SHOWN above the fold",
+  "lines": [
+   {
+    "label": "weather strip",
+    "text": "Small Craft Advisory SE 16 kt 46120 \u00b7 11:50 AM \u00b7 1h 31m ago 48\u00b0 40\u00b0 4% Jefferson Head",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict",
+    "text": "Next slack 3:45\u20135:45 PM ? Jefferson Head before ebb ? S 4\u201311 kt NOAA 1:09 PM \u00b7 NWS 10:26 AM",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict direction",
+    "text": "before ebb ?",
+    "aboveFold": true
+   },
+   {
+    "label": "recon now 1",
+    "text": "Off-tide \u00b7 ebb 4:45 PM (3 h 23 min)",
+    "aboveFold": true
+   },
+   {
+    "label": "recon now 2",
+    "text": "Flooding \u00b7 Jefferson Head",
+    "aboveFold": true
+   }
+  ],
+  "overflow": 0
+ },
+ {
+  "side": "branch",
+  "viewport": "5120x1440",
+  "theme": "dark",
+  "stage": "boot (Layers)",
+  "result": "NOT SHOWN above the fold",
+  "lines": [
+   {
+    "label": "weather strip",
+    "text": "Small Craft Advisory SE 16 kt 46120 \u00b7 11:50 AM \u00b7 1h 32m ago 48\u00b0 40\u00b0 4% Jefferson Head",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict",
+    "text": "Next slack 3:45\u20135:45 PM ? Jefferson Head before ebb ? S 4\u201311 kt NOAA 1:09 PM \u00b7 NWS 10:26 AM",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict direction",
+    "text": "before ebb ?",
+    "aboveFold": true
+   }
+  ],
+  "overflow": 0
+ },
+ {
+  "side": "branch",
+  "viewport": "5120x1440",
+  "theme": "dark",
+  "stage": "spot card open",
+  "result": "NOT SHOWN above the fold",
+  "lines": [
+   {
+    "label": "weather strip",
+    "text": "Small Craft Advisory SE 16 kt 46120 \u00b7 11:50 AM \u00b7 1h 32m ago 48\u00b0 40\u00b0 4% Jefferson Head",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict",
+    "text": "Next slack 3:45\u20135:45 PM ? Jefferson Head before ebb ? S 4\u201311 kt NOAA 1:09 PM \u00b7 NWS 10:26 AM",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict direction",
+    "text": "before ebb ?",
+    "aboveFold": true
+   },
+   {
+    "label": "recon now 1",
+    "text": "Off-tide \u00b7 ebb 4:45 PM (3 h 23 min)",
+    "aboveFold": true
+   },
+   {
+    "label": "recon now 2",
+    "text": "Flooding \u00b7 Jefferson Head",
+    "aboveFold": true
+   },
+   {
+    "label": "recon now 3",
+    "text": "Wind S 15 kt, gusts 18 kt \u00b7 1:00 PM",
+    "aboveFold": true
+   }
+  ],
+  "overflow": 0
+ },
+ {
+  "side": "branch",
+  "viewport": "5120x1440",
+  "theme": "light",
+  "stage": "boot (Layers)",
+  "result": "NOT SHOWN above the fold",
+  "lines": [
+   {
+    "label": "weather strip",
+    "text": "Small Craft Advisory SE 16 kt 46120 \u00b7 11:50 AM \u00b7 1h 32m ago 48\u00b0 40\u00b0 4% Jefferson Head",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict",
+    "text": "Next slack 3:45\u20135:45 PM ? Jefferson Head before ebb ? S 4\u201311 kt NOAA 1:09 PM \u00b7 NWS 10:26 AM",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict direction",
+    "text": "before ebb ?",
+    "aboveFold": true
+   }
+  ],
+  "overflow": 0
+ },
+ {
+  "side": "branch",
+  "viewport": "5120x1440",
+  "theme": "light",
+  "stage": "spot card open",
+  "result": "NOT SHOWN above the fold",
+  "lines": [
+   {
+    "label": "weather strip",
+    "text": "Small Craft Advisory SE 16 kt 46120 \u00b7 11:50 AM \u00b7 1h 32m ago 48\u00b0 40\u00b0 4% Jefferson Head",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict",
+    "text": "Next slack 3:45\u20135:45 PM ? Jefferson Head before ebb ? S 4\u201311 kt NOAA 1:09 PM \u00b7 NWS 10:26 AM",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict direction",
+    "text": "before ebb ?",
+    "aboveFold": true
+   },
+   {
+    "label": "recon now 1",
+    "text": "Off-tide \u00b7 ebb 4:45 PM (3 h 23 min)",
+    "aboveFold": true
+   },
+   {
+    "label": "recon now 2",
+    "text": "Flooding \u00b7 Jefferson Head",
+    "aboveFold": true
+   },
+   {
+    "label": "recon now 3",
+    "text": "Wind S 15 kt, gusts 18 kt \u00b7 1:00 PM",
+    "aboveFold": true
+   }
+  ],
+  "overflow": 0
+ },
+ {
+  "side": "branch",
+  "viewport": "390x844",
+  "theme": "dark",
+  "stage": "boot (peek sheet)",
+  "result": "NOT SHOWN above the fold",
+  "lines": [
+   {
+    "label": "weather strip",
+    "text": "Small Craft Advisory SE 16 kt",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict",
+    "text": "Next slack 3:45\u20135:45 PM ? Jefferson Head before ebb ? S 4\u201311 kt NOAA 1:09 PM \u00b7 NWS 10:26 AM",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict direction",
+    "text": "before ebb ?",
+    "aboveFold": true
+   },
+   {
+    "label": "tide now",
+    "text": "8.9 ft MLLW now \u00b7 lower high 11.4 ft at 4:30 PM",
+    "aboveFold": false
+   },
+   {
+    "label": "next slack",
+    "text": "Jefferson Head: 4:45 PM (before ebb)",
+    "aboveFold": false
+   }
+  ],
+  "overflow": 0
+ },
+ {
+  "side": "branch",
+  "viewport": "390x844",
+  "theme": "dark",
+  "stage": "spot card open",
+  "result": "NOT SHOWN above the fold",
+  "lines": [
+   {
+    "label": "weather strip",
+    "text": "Small Craft Advisory SE 16 kt",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict",
+    "text": "Next slack 3:45\u20135:45 PM ? Jefferson Head before ebb ? S 4\u201311 kt NOAA 1:09 PM \u00b7 NWS 10:26 AM",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict direction",
+    "text": "before ebb ?",
+    "aboveFold": true
+   },
+   {
+    "label": "tide now",
+    "text": "8.9 ft MLLW now \u00b7 lower high 11.4 ft at 4:30 PM",
+    "aboveFold": false
+   },
+   {
+    "label": "next slack",
+    "text": "Jefferson Head: 4:45 PM (before ebb)",
+    "aboveFold": false
+   },
+   {
+    "label": "recon now 1",
+    "text": "Off-tide \u00b7 ebb 4:45 PM (3 h 23 min)",
+    "aboveFold": true
+   },
+   {
+    "label": "recon now 2",
+    "text": "Flooding \u00b7 Jefferson Head",
+    "aboveFold": true
+   },
+   {
+    "label": "recon now 3",
+    "text": "Wind S 15 kt, gusts 18 kt \u00b7 1:00 PM",
+    "aboveFold": false
+   }
+  ],
+  "overflow": 0
+ },
+ {
+  "side": "branch",
+  "viewport": "390x844",
+  "theme": "light",
+  "stage": "boot (peek sheet)",
+  "result": "NOT SHOWN above the fold",
+  "lines": [
+   {
+    "label": "weather strip",
+    "text": "Small Craft Advisory SE 16 kt",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict",
+    "text": "Next slack 3:45\u20135:45 PM ? Jefferson Head before ebb ? S 4\u201311 kt NOAA 1:09 PM \u00b7 NWS 10:26 AM",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict direction",
+    "text": "before ebb ?",
+    "aboveFold": true
+   },
+   {
+    "label": "tide now",
+    "text": "8.9 ft MLLW now \u00b7 lower high 11.4 ft at 4:30 PM",
+    "aboveFold": false
+   },
+   {
+    "label": "next slack",
+    "text": "Jefferson Head: 4:45 PM (before ebb)",
+    "aboveFold": false
+   }
+  ],
+  "overflow": 0
+ },
+ {
+  "side": "branch",
+  "viewport": "390x844",
+  "theme": "light",
+  "stage": "spot card open",
+  "result": "NOT SHOWN above the fold",
+  "lines": [
+   {
+    "label": "weather strip",
+    "text": "Small Craft Advisory SE 16 kt",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict",
+    "text": "Next slack 3:45\u20135:45 PM ? Jefferson Head before ebb ? S 4\u201311 kt NOAA 1:09 PM \u00b7 NWS 10:26 AM",
+    "aboveFold": true
+   },
+   {
+    "label": "verdict direction",
+    "text": "before ebb ?",
+    "aboveFold": true
+   },
+   {
+    "label": "tide now",
+    "text": "8.9 ft MLLW now \u00b7 lower high 11.4 ft at 4:30 PM",
+    "aboveFold": false
+   },
+   {
+    "label": "next slack",
+    "text": "Jefferson Head: 4:45 PM (before ebb)",
+    "aboveFold": false
+   },
+   {
+    "label": "recon now 1",
+    "text": "Off-tide \u00b7 ebb 4:45 PM (3 h 22 min)",
+    "aboveFold": true
+   },
+   {
+    "label": "recon now 2",
+    "text": "Flooding \u00b7 Jefferson Head",
+    "aboveFold": true
+   },
+   {
+    "label": "recon now 3",
+    "text": "Wind S 15 kt, gusts 18 kt \u00b7 1:00 PM",
+    "aboveFold": false
+   }
+  ],
+  "overflow": 0
+ }
+]

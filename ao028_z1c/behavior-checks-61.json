@@ -1,0 +1,473 @@
+[
+ {
+  "check": "boot: dock shown on Layers",
+  "ok": true,
+  "detail": [
+   "layers",
+   {
+    "x": 1072,
+    "y": 112,
+    "w": 360,
+    "h": 648,
+    "r": 1432,
+    "b": 760
+   }
+  ]
+ },
+ {
+  "check": "boot: Layers sits in the dock box under the strip",
+  "ok": true,
+  "detail": "panels fit the dock box"
+ },
+ {
+  "check": "boot: default size = 360px (card's old default) x 72vh",
+  "ok": true,
+  "detail": [
+   "360px",
+   "72vh",
+   648
+  ]
+ },
+ {
+  "check": "boot: Recon tab disabled until a spot is picked",
+  "ok": true,
+  "detail": "recon:sel=false,dis=true,ti=-1"
+ },
+ {
+  "check": "boot: old per-panel grips hidden on desktop",
+  "ok": true,
+  "detail": [
+   "layers:none",
+   "card:none"
+  ]
+ },
+ {
+  "check": "boot: no horizontal overflow",
+  "ok": true,
+  "detail": 0
+ },
+ {
+  "check": "boot: tab labels fit (no clipping)",
+  "ok": true,
+  "detail": [
+   "Recon brief w=113 sw=113",
+   "Run calendar w=128 sw=128",
+   "Layers w=77 sw=77"
+  ]
+ },
+ {
+  "check": "Runs nav button: dock shows Run calendar, one panel only",
+  "ok": true,
+  "detail": [
+   "runs",
+   false,
+   true
+  ]
+ },
+ {
+  "check": "Run calendar sits in the dock box",
+  "ok": true,
+  "detail": "panels fit the dock box"
+ },
+ {
+  "check": "spot click: dock swaps to Recon brief and closes Runs",
+  "ok": true,
+  "detail": [
+   "recon",
+   false
+  ]
+ },
+ {
+  "check": "Recon card sits in the dock box",
+  "ok": true,
+  "detail": "panels fit the dock box"
+ },
+ {
+  "check": "Runs nav button over an open card: card goes down",
+  "ok": true,
+  "detail": [
+   "runs",
+   false
+  ]
+ },
+ {
+  "check": "LAYERS tab: shows Layers, card gone",
+  "ok": true,
+  "detail": [
+   "layers",
+   false
+  ]
+ },
+ {
+  "check": "RECON BRIEF tab: brings the last card back",
+  "ok": true,
+  "detail": [
+   "recon"
+  ]
+ },
+ {
+  "check": "RUN CALENDAR tab: shows Runs, card and Layers down",
+  "ok": true,
+  "detail": [
+   "runs",
+   false,
+   false
+  ]
+ },
+ {
+  "check": "card over Runs: Runs went down",
+  "ok": true,
+  "detail": "recon"
+ },
+ {
+  "check": "card close (x) over Runs: nothing to restore, dock closes",
+  "ok": true,
+  "detail": [
+   null,
+   false
+  ]
+ },
+ {
+  "check": "card close (x) over Layers: LAYERS comes back",
+  "ok": true,
+  "detail": [
+   "layers",
+   true
+  ]
+ },
+ {
+  "check": "closing the last panel closes the dock",
+  "ok": true,
+  "detail": [
+   false,
+   true
+  ]
+ },
+ {
+  "check": "closed state persisted (one key, open=0)",
+  "ok": true,
+  "detail": {
+   "v": 1,
+   "w": 360,
+   "h": 72,
+   "tab": "layers",
+   "open": 0
+  }
+ },
+ {
+  "check": "drag left edge out 120px: width 360 -> 480",
+  "ok": true,
+  "detail": [
+   "480px"
+  ]
+ },
+ {
+  "check": "width clamps at 320px minimum",
+  "ok": true,
+  "detail": [
+   "320px"
+  ]
+ },
+ {
+  "check": "320px: Reset label folds away so the tabs fit",
+  "ok": true,
+  "detail": [
+   [
+    "Recon brief w=99 sw=99",
+    "Run calendar w=115 sw=115",
+    "Layers w=64 sw=64"
+   ]
+  ]
+ },
+ {
+  "check": "width clamps at min(560, 45vw) = 560px at 1440",
+  "ok": true,
+  "detail": [
+   "560px"
+  ]
+ },
+ {
+  "check": "drag bottom edge down 100px: height grows",
+  "ok": true,
+  "detail": [
+   "83.1vh",
+   748
+  ]
+ },
+ {
+  "check": "height clamps at 88vh and never runs past the window",
+  "ok": true,
+  "detail": [
+   "88vh",
+   892
+  ]
+ },
+ {
+  "check": "height clamps at 40vh minimum",
+  "ok": true,
+  "detail": [
+   "40vh",
+   360
+  ]
+ },
+ {
+  "check": "corner grip moves both axes at once",
+  "ok": true,
+  "detail": [
+   [
+    320,
+    360
+   ],
+   [
+    400,
+    440
+   ]
+  ]
+ },
+ {
+  "check": "keyboard on left grip: Home 320, then +16, +64 (Shift), -16 = 384px",
+  "ok": true,
+  "detail": "384px"
+ },
+ {
+  "check": "keyboard Home = minimum width",
+  "ok": true,
+  "detail": "320px"
+ },
+ {
+  "check": "keyboard End = maximum width",
+  "ok": true,
+  "detail": "560px"
+ },
+ {
+  "check": "keyboard Enter on the width grip resets width only",
+  "ok": true,
+  "detail": "360px"
+ },
+ {
+  "check": "keyboard ArrowDown on the bottom grip adds 2vh",
+  "ok": true,
+  "detail": "50.9vh"
+ },
+ {
+  "check": "keyboard End on the bottom grip = 88vh",
+  "ok": true,
+  "detail": "88vh"
+ },
+ {
+  "check": "keyboard Enter on the corner resets the whole dock",
+  "ok": true,
+  "detail": [
+   "360px",
+   "72vh"
+  ]
+ },
+ {
+  "check": "card expand button widens the whole dock to max",
+  "ok": true,
+  "detail": [
+   "560px",
+   true
+  ]
+ },
+ {
+  "check": "expand button reads 'Restore dock width' when wide",
+  "ok": true,
+  "detail": "Restore dock width"
+ },
+ {
+  "check": "card restore button brings the dock back",
+  "ok": true,
+  "detail": [
+   "360px"
+  ]
+ },
+ {
+  "check": "Reset Dock returns size to the default and keeps the tab",
+  "ok": true,
+  "detail": [
+   "360px",
+   "72vh",
+   "recon"
+  ]
+ },
+ {
+  "check": "tab strip: ArrowLeft moves to Run calendar and opens it",
+  "ok": true,
+  "detail": "runs"
+ },
+ {
+  "check": "no runtime errors so far (desktop dark)",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "check": "reload restores size, tab and open state",
+  "ok": true,
+  "detail": [
+   [
+    "376px",
+    "74vh",
+    "runs"
+   ],
+   [
+    "376px",
+    "74vh",
+    "runs",
+    true
+   ]
+  ]
+ },
+ {
+  "check": "reload after closing: dock stays closed",
+  "ok": true,
+  "detail": [
+   false,
+   false
+  ]
+ },
+ {
+  "check": "corrupt JSON: default dock (Layers open, default size)",
+  "ok": true,
+  "detail": [
+   "layers",
+   "360px",
+   "72vh"
+  ]
+ },
+ {
+  "check": "bad fields: each falls back (w,h default; tab layers; open undecided = app default)",
+  "ok": true,
+  "detail": [
+   "layers",
+   "360px",
+   "72vh"
+  ]
+ },
+ {
+  "check": "out-of-range values are clamped; saved Runs tab reopens",
+  "ok": true,
+  "detail": [
+   "560px",
+   "40vh",
+   "runs",
+   true
+  ]
+ },
+ {
+  "check": "saved Recon tab with no card yet: falls back to Layers",
+  "ok": true,
+  "detail": [
+   "layers",
+   "420px",
+   "60vh"
+  ]
+ },
+ {
+  "check": "no key + user had closed Layers on main: dock stays closed, choice respected",
+  "ok": true,
+  "detail": [
+   false,
+   {
+    "dock": "{\"v\":1,\"w\":360,\"h\":72,\"tab\":\"layers\",\"open\":0}",
+    "layers": "0"
+   }
+  ]
+ },
+ {
+  "check": "light: Layers sits inside the 4px moss frame",
+  "ok": true,
+  "detail": [
+   "panels fit the dock box",
+   "rgb(58, 76, 70)",
+   "20px",
+   "16px"
+  ]
+ },
+ {
+  "check": "light: Recon card inside the frame",
+  "ok": true,
+  "detail": "panels fit the dock box"
+ },
+ {
+  "check": "light: Run calendar inside the frame",
+  "ok": true,
+  "detail": "panels fit the dock box"
+ },
+ {
+  "check": "light: no runtime errors",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "check": "5120: dock anchors on Z2's 2100px safe-zone (right edge at 3610px)",
+  "ok": true,
+  "detail": [
+   3610,
+   "panels fit the dock box"
+  ]
+ },
+ {
+  "check": "5120: default width 480px, no overflow",
+  "ok": true,
+  "detail": [
+   "480px",
+   0
+  ]
+ },
+ {
+  "check": "5120: Run calendar also inside the safe-zone dock",
+  "ok": true,
+  "detail": "panels fit the dock box"
+ },
+ {
+  "check": "5120 light: Recon card inside the frame",
+  "ok": true,
+  "detail": "panels fit the dock box"
+ },
+ {
+  "check": "390: dock hidden, nothing open at boot, no overflow",
+  "ok": true,
+  "detail": [
+   "none",
+   0
+  ]
+ },
+ {
+  "check": "390: Layers is still the full-width bottom sheet above the thumb dock",
+  "ok": true,
+  "detail": {
+   "x": 0,
+   "y": 112,
+   "w": 390,
+   "h": 680,
+   "r": 390,
+   "b": 792
+  }
+ },
+ {
+  "check": "390: spot card is still the full-width snap sheet (half detent)",
+  "ok": true,
+  "detail": {
+   "x": 0,
+   "y": 411,
+   "w": 390,
+   "h": 680,
+   "r": 390,
+   "b": 1091
+  }
+ },
+ {
+  "check": "390: nothing written to the dock key on a phone",
+  "ok": true,
+  "detail": {
+   "dock": null,
+   "layers": null
+  }
+ },
+ {
+  "check": "390: no runtime errors",
+  "ok": true,
+  "detail": []
+ }
+]

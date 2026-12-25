@@ -1,0 +1,50 @@
+== 1440x900 dark ==
+  layers           visible main=32  branch=31  missing=['V div|separator||||Resize panel'] added=1
+  runs             visible main=84  branch=83  missing=['V div|separator||||Resize panel'] added=1
+  run_detail       visible main=12  branch=12  missing=none added=0
+  card             visible main=32  branch=32  missing=['V button||button|||Expand card width', 'V div|separator||||Resize panel', 'V summary|||||Sources (11)'] added=4
+  nav              visible main=12  branch=12  missing=none added=0
+  phone_dock       visible main=0   branch=0   missing=none added=0
+  sheet            visible main=12  branch=12  missing=none added=0
+  dock(new)        visible main=0   branch=7   missing=n/a added=7
+  right-edge panels up with Runs opened over Layers: main=['#layers', '#runs'] branch=['#runs']
+  up after a spot click: main=['#runs', '#card'] branch=['#card']
+  console errors: only on branch=0 only on main=1 common=0
+== 1440x900 light ==
+  layers           visible main=32  branch=31  missing=['V div|separator||||Resize panel'] added=1
+  runs             visible main=84  branch=83  missing=['V div|separator||||Resize panel'] added=1
+  run_detail       visible main=12  branch=12  missing=none added=0
+  card             visible main=32  branch=32  missing=['V button||button|||Expand card width', 'V div|separator||||Resize panel', 'V summary|||||Sources (11)'] added=4
+  nav              visible main=12  branch=12  missing=none added=0
+  phone_dock       visible main=0   branch=0   missing=none added=0
+  sheet            visible main=12  branch=12  missing=none added=0
+  dock(new)        visible main=0   branch=7   missing=n/a added=7
+  right-edge panels up with Runs opened over Layers: main=['#layers', '#runs'] branch=['#runs']
+  up after a spot click: main=['#runs', '#card'] branch=['#card']
+  console errors: only on branch=0 only on main=0 common=0
+== 390x844 dark ==
+  layers           visible main=31  branch=31  missing=none added=0
+  runs             visible main=84  branch=84  missing=none added=0
+  run_detail       visible main=13  branch=13  missing=none added=0
+  card             visible main=32  branch=32  missing=none added=0
+  nav              visible main=5   branch=5   missing=none added=0
+  phone_dock       visible main=0   branch=0   missing=none added=0
+  sheet            visible main=60  branch=60  missing=none added=0
+  dock(new)        visible main=0   branch=0   missing=n/a added=7
+  right-edge panels up with Runs opened over Layers: main=['#layers', '#runs'] branch=['#layers', '#runs']
+  up after a spot click: main=['#runs', '#card'] branch=['#runs', '#card']
+  console errors: only on branch=0 only on main=0 common=0
+== 390x844 light ==
+  layers           visible main=31  branch=31  missing=none added=0
+  runs             visible main=84  branch=84  missing=none added=0
+  run_detail       visible main=13  branch=13  missing=none added=0
+  card             visible main=32  branch=32  missing=none added=0
+  nav              visible main=5   branch=5   missing=none added=0
+  phone_dock       visible main=0   branch=0   missing=none added=0
+  sheet            visible main=60  branch=60  missing=none added=0
+  dock(new)        visible main=0   branch=0   missing=n/a added=7
+  right-edge panels up with Runs opened over Layers: main=['#layers', '#runs'] branch=['#layers', '#runs']
+  up after a spot click: main=['#runs', '#card'] branch=['#runs', '#card']
+  console errors: only on branch=0 only on main=0 common=0
+
+SUMMARY: {'controls_missing_on_branch_total': 10, 'console_errors_only_on_branch_total': 0}
