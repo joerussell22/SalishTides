@@ -6,6 +6,8 @@ Fails (exit 1) on:
   - raw rasters (.tif/.tiff/.nc) anywhere
   - likely secrets (API keys, tokens, private keys)
   - absolute paths in site/ (must be relative: ./data/, ./tiles/)
+  - uncited claims that were removed by a ruling and must not come back (UNCITED_CLAIMS)
+  - retired colour literals in site/ that now live in one token (RETIRED_LITERALS)
 """
 import os
 import re
@@ -33,6 +35,18 @@ SECRET_PATTERNS = [
 # In site/, these would break when the site moves hosts or folders.
 ABS_PATH = re.compile(r"""(?:src|href|fetch\()\s*=?\s*["'(]\s*/(?!/)""")
 SW_SHELL_LINE = 'const SHELL = "st-shell-__BUILD__";'
+# AO-029.1 §3: no agency source prints a fixed window around a tide high/low (NOAA CO-OPS gives the
+# instant and the height). The ±1 h "turn window" was invented in one line of app.js and copied into the
+# chart band, its legend, its aria-label and "Tide turn now". It must not be re-added in any wording.
+UNCITED_CLAIMS = [
+    (re.compile(r"\btide[- ]turn windows?\b|\bturn windows?\b|\bTide turn now\b|\bTide turning\b", re.I), "a window around a tide turn (AO-029.1 §3: show the exact NOAA high/low instead)"),
+    (re.compile(r"(?:hour|1 h) either side of (?:each|the|every) (?:turn|high|low)", re.I), "a fixed hour around a tide turn (AO-029.1 §3)"),
+]
+# AO-029.1 §4.6: Light amber text ink is var(--st-amber-ink) (#92400E, site/tokens.css). The old ink
+# was copied as a literal in eight places, which is how one value drifted below WCAG AA.
+RETIRED_LITERALS = [
+    (re.compile(r"#B45309\b|rgba\(\s*180\s*,\s*83\s*,\s*9\s*,", re.I), "old Light amber ink; use var(--st-amber-ink) / var(--st-amber-tint)"),
+]
 
 
 def walk():
@@ -63,6 +77,10 @@ def main():
                 for m in ABS_PATH.finditer(text):
                     line = text.count("\n", 0, m.start()) + 1
                     problems.append(f"{rel}:{line}: absolute path; use ./ relative paths")
+                for pat, why in ([] if rel.startswith(os.path.join("site", "vendor")) else UNCITED_CLAIMS + RETIRED_LITERALS):
+                    for m in pat.finditer(text):
+                        line = text.count("\n", 0, m.start()) + 1
+                        problems.append(f"{rel}:{line}: {m.group(0)!r}: {why}")
     sw_path = os.path.join(ROOT, "site", "sw.js")
     if os.path.exists(sw_path):
         with open(sw_path, encoding="utf-8") as fh:

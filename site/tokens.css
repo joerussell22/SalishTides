@@ -10,6 +10,7 @@
   --st-ink-display: #E2E8F0; --st-ink-chalk: #F1F5F9; --st-ink-secondary: #CBD5E1; --st-ink-muted: #B0BFCF; --st-ink-tertiary: #94A3B8;
   --st-accent-cyan: #22D3EE; --st-divider-passive: rgba(241, 245, 249, 0.12); --st-border-interactive: rgba(241, 245, 249, 0.38);
   --st-status-biotoxin: #F59E0B; --st-status-biotoxin-deep: #F59E0B; --st-status-closed: #F87171;
+  --st-amber-ink: var(--st-status-biotoxin); --st-amber-tint: rgba(245, 158, 11, 0.16);
   --st-pigment-seafoam: #7ED4C1; --st-pigment-coral: #E58D7A; --st-pigment-ochre: #D4AF6A; --st-pigment-emerald: #6BB388; --st-pigment-sand: #C9B79C;
   --st-radius-panel: 8px; --st-radius-card: 8px; --st-radius-control: 8px; --st-radius-pill: 9999px;
   --st-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -45,6 +46,9 @@ html[data-theme="light"] {
   --st-accent-seaglass: #6EC2C4; --st-accent-seaglass-ink: #1D6B6E; --st-accent-seaglass-ink-deep: #14595C;
   --st-border-interactive-light: #76857F; --st-border-interactive-pine: rgba(245, 242, 232, 0.52);
   --st-status-biotoxin: #9A5B04; --st-status-biotoxin-deep: #7C4700; --st-status-closed: #B42318;
+  /* Amber text/badge ink on parchment & ivory (AO-029.1 §4.6): #92400E = 6.17:1 on #F3EFE4, 5.91:1 on #EFEAD8, 7.1:1 on #FFF.
+     The ONE source for light amber ink: app.css, species.js and print read var(--st-amber-ink); no literal copies. */
+  --st-amber-ink: #92400E; --st-amber-tint: rgba(146, 64, 14, 0.16);
   --st-pigment-teal: #5A8790; --st-pigment-sage: #7A947E; --st-pigment-coral: #C9705F; --st-pigment-ochre: #C2A064; --st-pigment-slate: #8DA1A6;
   --st-map-water: #3E6B76; --st-map-land: #C7C8B3; --st-map-shore: #2C4447; --st-map-road: #9FA492;
   --st-board-bg: var(--st-canvas-obsidian); --st-board-pill: var(--st-control-ivory);
@@ -77,3 +81,5 @@ html[data-theme="light"] {
   --st-accent-link-bg: var(--st-signal-active-soft); --st-accent-link-line: rgba(29, 107, 110, 0.38);
 }
 html[data-theme="light"] body { background-image: var(--st-paper-grain); }
+/* Print is always ink on white, whatever the screen theme: the light amber ink. */
+@media print { html, html[data-theme="dark"], html[data-theme="light"] { --st-amber-ink: #92400E; --st-amber-tint: rgba(146, 64, 14, 0.16); } }
