@@ -18,16 +18,28 @@ const { matchExactRecords: rawMatch, recordNoteHtml } = sandbox.window.SalishDer
 const matchExactRecords = (d, r) => Array.from(rawMatch(d, r));
 const byId = (id) => derbies.find((d) => d.id === id);
 
-test("Bonaparte matches exact species (rainbow trout + smallmouth bass) and never guesses largemouth bass", () => {
+test("Bonaparte matches exact species (rainbow trout + kokanee + smallmouth bass) and never guesses largemouth bass", () => {
   const d = byId("bonaparte-lake-ice-derby");
   assert.ok(d, "bonaparte-lake-ice-derby exists");
   const species = matchExactRecords(d, records).map((r) => r.species);
-  assert.deepEqual(species, ["Rainbow trout", "Smallmouth bass"]);
+  assert.deepEqual(species, ["Rainbow trout", "Kokanee", "Smallmouth bass"]);
   const html = recordNoteHtml(d, records);
   assert.match(html, /class="fb-pin/);
   assert.match(html, /Smallmouth bass/);
   assert.match(html, /Rainbow trout/);
+  assert.match(html, /Kokanee.*6\.25 lb/);
   assert.doesNotMatch(html, /Largemouth bass/);
+});
+
+test("kokanee derbies pin the verified WDFW kokanee state record (6.25 lb, Lake Roosevelt, 2003)", () => {
+  const d = byId("lake-stevens-kokanee-derby");
+  assert.ok(d, "lake-stevens-kokanee-derby exists");
+  const matches = matchExactRecords(d, records);
+  assert.deepEqual(matches.map((r) => r.species), ["Kokanee"]);
+  assert.equal(matches[0].weight_lb, 6.25);
+  const html = recordNoteHtml(d, records);
+  assert.match(html, /6\.25 lb/);
+  assert.match(html, /Clarence F\. Rief/);
 });
 
 test("Molson ('Trout (per WDFW calendar)') shows no record pin and only the WDFW records link", () => {

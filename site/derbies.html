@@ -91,7 +91,7 @@
 .fb-rec-link{margin:0;font-size:14px}.fb-rec-link a{font-weight:600;color:var(--teal)}
 .fb-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);margin-top:auto;padding-top:var(--s2);border-top:1px solid var(--st-fb-rule)}
 .fb-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:8px;border:1.5px solid var(--st-fb-border);background:var(--st-fb-btn-bg);color:var(--text);font-family:inherit;font-size:14px;font-weight:700;line-height:1.2;text-align:center;cursor:pointer;text-decoration:none}
-.fb-btn:hover{background:var(--st-fb-btn-hover);border-color:var(--teal);text-decoration:none}
+.fb-btn:not(.is-disabled):hover{background:var(--st-fb-btn-hover);border-color:var(--teal);text-decoration:none}
 .fb-btn-primary{border-color:var(--teal);color:var(--teal)}
 .fb-btn-plan[aria-pressed="true"]{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
 .fb-btn.is-disabled{cursor:default;border-style:dashed;color:var(--muted)}
@@ -165,7 +165,7 @@ summary.bar-sum::-webkit-details-marker{display:none}
   </section>
   <section class="sec" aria-labelledby="recHeading">
     <div class="sec-head"><h2 id="recHeading">Washington state records</h2><p class="sec-sub">WDFW species pages · checked Dec 24, 2026</p></div>
-    <p class="meta" style="margin-bottom:var(--s3)">WDFW species pages list no state record for <strong>sockeye</strong> or <strong>kokanee</strong>. Where WDFW prints two entries for a species (e.g. method or water category), both are shown as published.</p>
+    <p class="meta" style="margin-bottom:var(--s3)">WDFW species pages list no state record for <strong>sockeye</strong>. Where WDFW prints two entries for a species (e.g. method or water category), both are shown as published.</p>
     <div class="tbl-wrap"><table class="tbl" aria-label="Washington state fishing records"><thead><tr><th>Species</th><th>Weight</th><th>Angler</th><th>Water</th><th>Date</th><th>Source</th></tr></thead><tbody id="recordsBody"></tbody></table></div>
   </section>
   <section class="sec" aria-labelledby="creelHeading">

@@ -176,6 +176,8 @@ Style: **the angler's field book on a blackboard** — extends §25 Blackboard B
 | `--st-fb-stamp-ok` | `#22D3EE` | `#0C627A` | `#0F172A` | Confirmed date stamp ink/border (≥ 4.5:1) |
 | `--st-fb-stamp-warn` | `#F59E0B` | `#92400E` | `#0F172A` | Not-announced-yet stamp ink/border (≥ 4.5:1) |
 | `--st-fb-pin-bg` | `rgba(245, 158, 11, .10)` | `rgba(146, 64, 14, .08)` | `#F8FAFC` | Pinned record note wash |
+| `--st-fb-btn-bg` | `#162030` | `#EBF0F4` | `#FFFFFF` | Chalk button resting fill |
+| `--st-fb-btn-hover` | `rgba(241, 245, 249, .08)` | `rgba(18, 32, 43, .07)` | `#FFFFFF` | Chalk button hover wash (enabled buttons only) |
 
 ### 26.2 Borders, ruled grid & surface restraint
 - **One chalk border:** every Field Book card has a single `1.5 px solid var(--st-fb-border)` outline with `12 px` (`--r1`) radius.
@@ -194,7 +196,7 @@ Style: **the angler's field book on a blackboard** — extends §25 Blackboard B
 ### 26.4 Chalk buttons & accessibility
 - Two primary chalk buttons (`min-height: 44 px`, `14 px` bold, `1.5 px` chalk border, `2 px` focus ring):
   1. `Official page ↗` — external link to the organizer's official site (or muted non-interactive `Official page: not published` when absent).
-  2. `Add to my plan` — toggle (`aria-pressed="false|true"`, switching to `In my plan ✓`), stored locally in `localStorage` (`st-derby-plan`), never uploaded.
+  2. `Add to my plan` — toggle (`aria-pressed="false|true"`, switching to `In my plan ✓`), stored locally in `localStorage` (`st-derby-plan`), never uploaded, paired with a `My plan (N)` filter pill in the toolbar.
 - Every interactive control (buttons, links, `<summary>`, filters) meets the `44×44 px` touch-target floor and ≥ `4.5:1` text contrast in both dark and light modes.
 
 ### 26.5 Print rules (`@media print`)

@@ -70,8 +70,9 @@
     [/\bchum salmon\b/i, /^chum salmon$/i],
     [/\bsteelhead\b/i, /^steelhead$/i],
     [/\brainbow trout\b/i, /^rainbow trout$/i],
+    [/\bkokanee\b/i, /^kokanee$/i],
     [/\blingcod\b/i, /^lingcod$/i],
-    [/\bpacific halibut\b/i, /^pacific halibut$/i],
+    [/\bhalibut\b/i, /^pacific halibut$/i],
     [/\bwalleye\b/i, /^walleye$/i],
     [/\blargemouth bass\b/i, /^largemouth bass$/i],
     [/\bsmallmouth bass\b/i, /^smallmouth bass$/i]
@@ -188,6 +189,7 @@
   if (typeof window !== "undefined") {
     window.SalishDerbies = { matchExactRecords: matchExactRecords, recordNoteHtml: recordNoteHtml, isNonWaWater: isNonWaWater };
   }
+  // Must stay at end of <body>: returns early when #monthFilter is absent (e.g. in unit tests).
   if (typeof document === "undefined" || !$("monthFilter")) return;
   document.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-plan-id]");
