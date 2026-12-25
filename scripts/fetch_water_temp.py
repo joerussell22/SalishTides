@@ -21,6 +21,8 @@ import sys
 import urllib.parse
 import urllib.request
 
+from feed_guard import dump, num
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIONS = os.path.join(ROOT, "data", "water_temp_stations.csv")
 OUT = os.path.join(ROOT, "site", "data", "water_temp.json")
@@ -59,7 +61,7 @@ def read_ndbc(sid, now):
                         tzinfo=dt.timezone.utc)
         if now - t > dt.timedelta(days=DAYS):
             break  # newest first
-        pts.append((t, float(row["WTMP"])))
+        pts.append((t, num(row["WTMP"], "water_temp_c")))
     pts.reverse()
     return pts, url
 
@@ -77,7 +79,7 @@ def read_coops(sid, now):
         if p.get("v") in (None, ""):
             continue
         t = dt.datetime.strptime(p["t"], "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc)
-        pts.append((t, float(p["v"])))
+        pts.append((t, num(p["v"], "water_temp_c")))
     return pts, url.replace("&application=SalishTides", "")
 
 
@@ -131,7 +133,7 @@ def main():
         out["error"] = "no station could be read"
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:
-        json.dump(out, fh, indent=1)
+        dump(out, fh, indent=1)
     print(f"water_temp: {ok}/{len(rows)} stations ok -> {os.path.relpath(OUT, ROOT)}")
     return 0
 

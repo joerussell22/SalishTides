@@ -24,6 +24,8 @@ import urllib.parse
 import urllib.request
 from zoneinfo import ZoneInfo
 
+from feed_guard import dumps, num
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRED = os.path.join(ROOT, "site", "data", "predictions.json")
 OBS = os.path.join(ROOT, "site", "data", "live_obs.json")
@@ -153,7 +155,7 @@ def seattle_from_noaa(now):
         "range": 48, "datum": "MLLW", "interval": "hilo",
     })
     events = [{"time_utc": iso_utc(p["t"]), "type": "high" if p["type"] == "H" else "low",
-               "height_ft_mllw": float(p["v"])} for p in data["predictions"]]
+               "height_ft_mllw": num(p["v"], "tide_ft_mllw")} for p in data["predictions"]]
     high = next_tide(events, "high", now)
     low = next_tide(events, "low", now)
     if not high or not low:
@@ -222,7 +224,7 @@ def slack_from_noaa(now):
             events = []
             for i, cp in enumerate(cps):
                 kind = cp["Type"].lower()
-                ev = {"time_utc": iso_utc(cp["Time"]), "type": kind, "speed_kt": abs(float(cp["Velocity_Major"]))}
+                ev = {"time_utc": iso_utc(cp["Time"]), "type": kind, "speed_kt": abs(num(cp["Velocity_Major"], "current_kt"))}
                 if kind == "slack":
                     nxt = next((c["Type"].lower() for c in cps[i + 1:] if c["Type"].lower() != "slack"), None)
                     ev["label"] = {"flood": "before flood", "ebb": "before ebb"}.get(nxt, "slack")
@@ -383,14 +385,14 @@ def main():
     out["pulse"] = pulse_facts(pred, load_json(OBS), now)
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    blob = json.dumps(out, separators=(",", ":"), ensure_ascii=True)
+    blob = dumps(out, separators=(",", ":"), ensure_ascii=True)
     raw = blob.encode("utf-8")
     if len(raw) > MAX_BYTES:
         # Drop optional headline text first; never invent or drop required facts.
         for a in (out.get("alerts") or {}).get("alerts") or []:
             a.pop("headline", None)
             a.pop("severity", None)
-        blob = json.dumps(out, separators=(",", ":"), ensure_ascii=True)
+        blob = dumps(out, separators=(",", ":"), ensure_ascii=True)
         raw = blob.encode("utf-8")
     if len(raw) > MAX_BYTES:
         print(f"boot.json: FAIL {len(raw)} bytes exceeds {MAX_BYTES}", file=sys.stderr)
