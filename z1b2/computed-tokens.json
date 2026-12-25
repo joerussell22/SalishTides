@@ -1,0 +1,1844 @@
+{
+ "generated_utc": "2026-12-25T19:56:34.401Z",
+ "pages": {
+  "/ 5120x1440 dark": {
+   "theme": "dark",
+   "overflow": 0,
+   "body": {
+    "backgroundColor": "#0B0E13"
+   },
+   "hero": {
+    "backgroundColor": "#0F1622",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderRadius": "20px",
+    "borderTopColor": "#F1F5F9@0.12 (rgba(241, 245, 249, 0.12))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "textTransform": "none"
+   },
+   "h1": {
+    "backgroundColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "backgroundImage": "none",
+    "color": "rgb(226, 232, 240)",
+    "borderRadius": "0px",
+    "borderTopColor": "#E2E8F0",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "40px",
+    "fontWeight": "700",
+    "textTransform": "none"
+   },
+   "eyebrow": {
+    "backgroundColor": "#162030",
+    "backgroundImage": "none",
+    "color": "rgb(34, 211, 238)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#22D3EE",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "700",
+    "textTransform": "uppercase"
+   },
+   "cta": {
+    "backgroundColor": "#22D3EE",
+    "backgroundImage": "none",
+    "color": "rgb(11, 14, 19)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "700",
+    "textTransform": "none"
+   },
+   "ctaSecondary": {
+    "backgroundColor": "#162030",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#F1F5F9@0.38 (rgba(241, 245, 249, 0.38))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "700",
+    "textTransform": "none"
+   },
+   "skillPressed": {
+    "backgroundColor": "#22D3EE",
+    "backgroundImage": "none",
+    "color": "rgb(11, 14, 19)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "skillIdle": {
+    "backgroundColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#F1F5F9@0.38 (rgba(241, 245, 249, 0.38))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "select": {
+    "backgroundColor": "#0B0E13",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#F1F5F9@0.38 (rgba(241, 245, 249, 0.38))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "peek": {
+    "backgroundColor": "#0F1622",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderRadius": "20px",
+    "borderTopColor": "#F1F5F9@0.12 (rgba(241, 245, 249, 0.12))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "textTransform": "none"
+   },
+   "peekLand": {
+    "fill": "rgb(15, 22, 34)"
+   },
+   "peekWater": {
+    "fill": "rgb(22, 32, 48)"
+   },
+   "peekShapes": [
+    "mask",
+    "image",
+    "rect.peek-land fill=rgb(15, 22, 34) image=",
+    "rect.peek-water fill=rgb(22, 32, 48) image=",
+    "use",
+    "g.peek-flow",
+    "title",
+    "path",
+    "g",
+    "circle.peek-ring",
+    "circle.peek-dot",
+    "text.peek-name"
+   ],
+   "cards": [
+    {
+     "backgroundColor": "#0F1622",
+     "borderRadius": "16px",
+     "backgroundImage": "none",
+     "color": "rgb(226, 232, 240)",
+     "headingSize": "18px",
+     "numberColor": "#B0BFCF",
+     "numberSize": "16px"
+    },
+    {
+     "backgroundColor": "#0F1622",
+     "borderRadius": "16px",
+     "backgroundImage": "none",
+     "color": "rgb(226, 232, 240)",
+     "headingSize": "18px",
+     "numberColor": "#B0BFCF",
+     "numberSize": "16px"
+    },
+    {
+     "backgroundColor": "#0F1622",
+     "borderRadius": "16px",
+     "backgroundImage": "none",
+     "color": "rgb(226, 232, 240)",
+     "headingSize": "18px",
+     "numberColor": "#B0BFCF",
+     "numberSize": "16px"
+    }
+   ],
+   "hold": {
+    "backgroundColor": "#0F1622",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderRadius": "20px",
+    "borderTopColor": "#F1F5F9",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "textTransform": "none"
+   },
+   "holdPill": {
+    "backgroundColor": "#22D3EE@0.14 (rgba(34, 211, 238, 0.14))",
+    "backgroundImage": "none",
+    "color": "rgb(34, 211, 238)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#22D3EE",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "13px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "safety": {
+    "backgroundColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "backgroundImage": "none",
+    "color": "rgb(176, 191, 207)",
+    "borderRadius": "0px",
+    "borderTopColor": "#B0BFCF",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "600",
+    "textTransform": "uppercase"
+   },
+   "footerLinks": [
+    "Derbies #B0BFCF",
+    "Privacy #B0BFCF"
+   ],
+   "pulse": {
+    "backgroundColor": "#0F1622",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#F1F5F9@0.12 (rgba(241, 245, 249, 0.12))",
+    "fontFamily": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+    "fontSize": "14px",
+    "fontWeight": "500",
+    "textTransform": "none"
+   },
+   "nav": {
+    "bg": "#0B0E13",
+    "brand": "SALISHTIDES",
+    "themePressed": "#22D3EE",
+    "themePressedInk": "#0B0E13",
+    "themeRadius": "999px",
+    "controls": [
+     "SalishTides",
+     "Home (icon)",
+     "Live map (icon)",
+     "Field book (icon)",
+     "Gear (icon)",
+     "Charters (icon)",
+     "My water (icon)",
+     "Search",
+     "Light",
+     "Dark"
+    ]
+   },
+   "backgrounds": {
+    "rgb(11, 14, 19) = #0B0E13": 5,
+    "rgba(0, 0, 0, 0) = #000000 @ 0": 126,
+    "rgba(34, 211, 238, 0.14) = #22D3EE @ 0.14": 2,
+    "rgb(34, 211, 238) = #22D3EE": 5,
+    "rgb(15, 22, 34) = #0F1622": 7,
+    "rgb(22, 32, 48) = #162030": 2,
+    "color(srgb 0.0588235 0.0862745 0.133333 / 0.76) = color(srgb 0.0588235 0.0862745 0.133333 / 0.76)": 4
+   },
+   "count11161F": 0
+  },
+  "/ 5120x1440 light": {
+   "theme": "light",
+   "overflow": 0,
+   "body": {
+    "backgroundColor": "#1C343A"
+   },
+   "hero": {
+    "backgroundColor": "#3A4C46",
+    "backgroundImage": "none",
+    "color": "rgb(26, 43, 42)",
+    "borderRadius": "20px",
+    "borderTopColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "textTransform": "none"
+   },
+   "h1": {
+    "backgroundColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "backgroundImage": "none",
+    "color": "rgb(245, 242, 232)",
+    "borderRadius": "0px",
+    "borderTopColor": "#F5F2E8",
+    "fontFamily": "Fraunces, Georgia, \"Times New Roman\", serif",
+    "fontSize": "40px",
+    "fontWeight": "500",
+    "textTransform": "none"
+   },
+   "eyebrow": {
+    "backgroundColor": "color(srgb 0.960784 0.94902 0.909804 / 0.14)",
+    "backgroundImage": "none",
+    "color": "rgb(245, 242, 232)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#F5F2E8",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "700",
+    "textTransform": "uppercase"
+   },
+   "cta": {
+    "backgroundColor": "#6EC2C4",
+    "backgroundImage": "none",
+    "color": "rgb(26, 43, 42)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "700",
+    "textTransform": "none"
+   },
+   "ctaSecondary": {
+    "backgroundColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "backgroundImage": "none",
+    "color": "rgb(245, 242, 232)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#F5F2E8@0.52 (rgba(245, 242, 232, 0.52))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "700",
+    "textTransform": "none"
+   },
+   "skillPressed": {
+    "backgroundColor": "#6EC2C4",
+    "backgroundImage": "none",
+    "color": "rgb(26, 43, 42)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "skillIdle": {
+    "backgroundColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "backgroundImage": "none",
+    "color": "rgb(245, 242, 232)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#76857F",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "select": {
+    "backgroundColor": "#EFEAD8",
+    "backgroundImage": "none",
+    "color": "rgb(26, 43, 42)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "peek": {
+    "backgroundColor": "#C7C8B3",
+    "backgroundImage": "none",
+    "color": "rgb(26, 43, 42)",
+    "borderRadius": "20px",
+    "borderTopColor": "#1A2B2A@0.14 (rgba(26, 43, 42, 0.14))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "textTransform": "none"
+   },
+   "peekLand": {
+    "fill": "rgb(199, 200, 179)"
+   },
+   "peekWater": {
+    "fill": "rgb(62, 107, 118)"
+   },
+   "peekShapes": [
+    "mask",
+    "image",
+    "rect.peek-land fill=rgb(199, 200, 179) image=",
+    "rect.peek-water fill=rgb(62, 107, 118) image=",
+    "use",
+    "g.peek-flow",
+    "title",
+    "path",
+    "g",
+    "circle.peek-ring",
+    "circle.peek-dot",
+    "text.peek-name"
+   ],
+   "cards": [
+    {
+     "backgroundColor": "#F3EFE4",
+     "borderRadius": "16px",
+     "backgroundImage": "url(\"data:image/svg+xml,%3Csvg xmlns='ht",
+     "color": "rgb(26, 43, 42)",
+     "headingSize": "18px",
+     "numberColor": "#475A56",
+     "numberSize": "16px"
+    },
+    {
+     "backgroundColor": "#F3EFE4",
+     "borderRadius": "16px",
+     "backgroundImage": "url(\"data:image/svg+xml,%3Csvg xmlns='ht",
+     "color": "rgb(26, 43, 42)",
+     "headingSize": "18px",
+     "numberColor": "#475A56",
+     "numberSize": "16px"
+    },
+    {
+     "backgroundColor": "#F3EFE4",
+     "borderRadius": "16px",
+     "backgroundImage": "url(\"data:image/svg+xml,%3Csvg xmlns='ht",
+     "color": "rgb(26, 43, 42)",
+     "headingSize": "18px",
+     "numberColor": "#475A56",
+     "numberSize": "16px"
+    }
+   ],
+   "hold": {
+    "backgroundColor": "#3A4C46",
+    "backgroundImage": "none",
+    "color": "rgb(245, 242, 232)",
+    "borderRadius": "20px",
+    "borderTopColor": "#F5F2E8",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "textTransform": "none"
+   },
+   "holdPill": {
+    "backgroundColor": "#6EC2C4",
+    "backgroundImage": "none",
+    "color": "rgb(26, 43, 42)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#1A2B2A",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "13px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "safety": {
+    "backgroundColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "backgroundImage": "none",
+    "color": "rgb(201, 211, 205)",
+    "borderRadius": "0px",
+    "borderTopColor": "#C9D3CD",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "600",
+    "textTransform": "uppercase"
+   },
+   "footerLinks": [
+    "Derbies #C9D3CD",
+    "Privacy #C9D3CD"
+   ],
+   "pulse": {
+    "backgroundColor": "#3A4C46",
+    "backgroundImage": "none",
+    "color": "rgb(245, 242, 232)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#1A2B2A@0.14 (rgba(26, 43, 42, 0.14))",
+    "fontFamily": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+    "fontSize": "14px",
+    "fontWeight": "500",
+    "textTransform": "none"
+   },
+   "nav": {
+    "bg": "#1C343A",
+    "brand": "SALISHTIDES",
+    "themePressed": "#6EC2C4",
+    "themePressedInk": "#1A2B2A",
+    "themeRadius": "999px",
+    "controls": [
+     "SalishTides",
+     "Home (icon)",
+     "Live map (icon)",
+     "Field book (icon)",
+     "Gear (icon)",
+     "Charters (icon)",
+     "My water (icon)",
+     "Search",
+     "Light",
+     "Dark"
+    ]
+   },
+   "backgrounds": {
+    "rgb(28, 52, 58) = #1C343A": 1,
+    "rgba(0, 0, 0, 0) = #000000 @ 0": 127,
+    "rgba(110, 194, 196, 0.1) = #6EC2C4 @ 0.1": 1,
+    "rgb(110, 194, 196) = #6EC2C4": 6,
+    "rgb(58, 76, 70) = #3A4C46": 3,
+    "color(srgb 0.960784 0.94902 0.909804 / 0.14) = color(srgb 0.960784 0.94902 0.909804 / 0.14)": 1,
+    "rgb(239, 234, 216) = #EFEAD8": 4,
+    "rgb(199, 200, 179) = #C7C8B3": 1,
+    "color(srgb 0.952941 0.937255 0.894118 / 0.76) = color(srgb 0.952941 0.937255 0.894118 / 0.76)": 4,
+    "rgb(243, 239, 228) = #F3EFE4": 3
+   },
+   "count11161F": 0
+  },
+  "/ 1440x900 dark": {
+   "theme": "dark",
+   "overflow": 0,
+   "body": {
+    "backgroundColor": "#0B0E13"
+   },
+   "hero": {
+    "backgroundColor": "#0F1622",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderRadius": "20px",
+    "borderTopColor": "#F1F5F9@0.12 (rgba(241, 245, 249, 0.12))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "textTransform": "none"
+   },
+   "h1": {
+    "backgroundColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "backgroundImage": "none",
+    "color": "rgb(226, 232, 240)",
+    "borderRadius": "0px",
+    "borderTopColor": "#E2E8F0",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "40px",
+    "fontWeight": "700",
+    "textTransform": "none"
+   },
+   "eyebrow": {
+    "backgroundColor": "#162030",
+    "backgroundImage": "none",
+    "color": "rgb(34, 211, 238)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#22D3EE",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "700",
+    "textTransform": "uppercase"
+   },
+   "cta": {
+    "backgroundColor": "#22D3EE",
+    "backgroundImage": "none",
+    "color": "rgb(11, 14, 19)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "700",
+    "textTransform": "none"
+   },
+   "ctaSecondary": {
+    "backgroundColor": "#162030",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#F1F5F9@0.38 (rgba(241, 245, 249, 0.38))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "700",
+    "textTransform": "none"
+   },
+   "skillPressed": {
+    "backgroundColor": "#22D3EE",
+    "backgroundImage": "none",
+    "color": "rgb(11, 14, 19)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "skillIdle": {
+    "backgroundColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#F1F5F9@0.38 (rgba(241, 245, 249, 0.38))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "select": {
+    "backgroundColor": "#0B0E13",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#F1F5F9@0.38 (rgba(241, 245, 249, 0.38))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "peek": {
+    "backgroundColor": "#0F1622",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderRadius": "20px",
+    "borderTopColor": "#F1F5F9@0.12 (rgba(241, 245, 249, 0.12))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "textTransform": "none"
+   },
+   "peekLand": {
+    "fill": "rgb(15, 22, 34)"
+   },
+   "peekWater": {
+    "fill": "rgb(22, 32, 48)"
+   },
+   "peekShapes": [
+    "mask",
+    "image",
+    "rect.peek-land fill=rgb(15, 22, 34) image=",
+    "rect.peek-water fill=rgb(22, 32, 48) image=",
+    "use",
+    "g.peek-flow",
+    "title",
+    "path",
+    "g",
+    "circle.peek-ring",
+    "circle.peek-dot",
+    "text.peek-name"
+   ],
+   "cards": [
+    {
+     "backgroundColor": "#0F1622",
+     "borderRadius": "16px",
+     "backgroundImage": "none",
+     "color": "rgb(226, 232, 240)",
+     "headingSize": "18px",
+     "numberColor": "#B0BFCF",
+     "numberSize": "16px"
+    },
+    {
+     "backgroundColor": "#0F1622",
+     "borderRadius": "16px",
+     "backgroundImage": "none",
+     "color": "rgb(226, 232, 240)",
+     "headingSize": "18px",
+     "numberColor": "#B0BFCF",
+     "numberSize": "16px"
+    },
+    {
+     "backgroundColor": "#0F1622",
+     "borderRadius": "16px",
+     "backgroundImage": "none",
+     "color": "rgb(226, 232, 240)",
+     "headingSize": "18px",
+     "numberColor": "#B0BFCF",
+     "numberSize": "16px"
+    }
+   ],
+   "hold": {
+    "backgroundColor": "#0F1622",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderRadius": "20px",
+    "borderTopColor": "#F1F5F9",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "textTransform": "none"
+   },
+   "holdPill": {
+    "backgroundColor": "#22D3EE@0.14 (rgba(34, 211, 238, 0.14))",
+    "backgroundImage": "none",
+    "color": "rgb(34, 211, 238)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#22D3EE",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "13px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "safety": {
+    "backgroundColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "backgroundImage": "none",
+    "color": "rgb(176, 191, 207)",
+    "borderRadius": "0px",
+    "borderTopColor": "#B0BFCF",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "600",
+    "textTransform": "uppercase"
+   },
+   "footerLinks": [
+    "Derbies #B0BFCF",
+    "Privacy #B0BFCF"
+   ],
+   "pulse": {
+    "backgroundColor": "#0F1622",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#F1F5F9@0.12 (rgba(241, 245, 249, 0.12))",
+    "fontFamily": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+    "fontSize": "14px",
+    "fontWeight": "500",
+    "textTransform": "none"
+   },
+   "nav": {
+    "bg": "#0B0E13",
+    "brand": "SALISHTIDES",
+    "themePressed": "#22D3EE",
+    "themePressedInk": "#0B0E13",
+    "themeRadius": "999px",
+    "controls": [
+     "SalishTides",
+     "Home (icon)",
+     "Live map (icon)",
+     "Field book (icon)",
+     "Gear (icon)",
+     "Charters (icon)",
+     "My water (icon)",
+     "Search",
+     "Light",
+     "Dark"
+    ]
+   },
+   "backgrounds": {
+    "rgb(11, 14, 19) = #0B0E13": 5,
+    "rgba(0, 0, 0, 0) = #000000 @ 0": 126,
+    "rgba(34, 211, 238, 0.14) = #22D3EE @ 0.14": 2,
+    "rgb(34, 211, 238) = #22D3EE": 5,
+    "rgb(15, 22, 34) = #0F1622": 7,
+    "rgb(22, 32, 48) = #162030": 2,
+    "color(srgb 0.0588235 0.0862745 0.133333 / 0.76) = color(srgb 0.0588235 0.0862745 0.133333 / 0.76)": 4
+   },
+   "count11161F": 0
+  },
+  "/ 1440x900 light": {
+   "theme": "light",
+   "overflow": 0,
+   "body": {
+    "backgroundColor": "#1C343A"
+   },
+   "hero": {
+    "backgroundColor": "#3A4C46",
+    "backgroundImage": "none",
+    "color": "rgb(26, 43, 42)",
+    "borderRadius": "20px",
+    "borderTopColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "textTransform": "none"
+   },
+   "h1": {
+    "backgroundColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "backgroundImage": "none",
+    "color": "rgb(245, 242, 232)",
+    "borderRadius": "0px",
+    "borderTopColor": "#F5F2E8",
+    "fontFamily": "Fraunces, Georgia, \"Times New Roman\", serif",
+    "fontSize": "40px",
+    "fontWeight": "500",
+    "textTransform": "none"
+   },
+   "eyebrow": {
+    "backgroundColor": "color(srgb 0.960784 0.94902 0.909804 / 0.14)",
+    "backgroundImage": "none",
+    "color": "rgb(245, 242, 232)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#F5F2E8",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "700",
+    "textTransform": "uppercase"
+   },
+   "cta": {
+    "backgroundColor": "#6EC2C4",
+    "backgroundImage": "none",
+    "color": "rgb(26, 43, 42)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "700",
+    "textTransform": "none"
+   },
+   "ctaSecondary": {
+    "backgroundColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "backgroundImage": "none",
+    "color": "rgb(245, 242, 232)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#F5F2E8@0.52 (rgba(245, 242, 232, 0.52))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "700",
+    "textTransform": "none"
+   },
+   "skillPressed": {
+    "backgroundColor": "#6EC2C4",
+    "backgroundImage": "none",
+    "color": "rgb(26, 43, 42)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "skillIdle": {
+    "backgroundColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "backgroundImage": "none",
+    "color": "rgb(245, 242, 232)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#76857F",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "select": {
+    "backgroundColor": "#EFEAD8",
+    "backgroundImage": "none",
+    "color": "rgb(26, 43, 42)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "peek": {
+    "backgroundColor": "#C7C8B3",
+    "backgroundImage": "none",
+    "color": "rgb(26, 43, 42)",
+    "borderRadius": "20px",
+    "borderTopColor": "#1A2B2A@0.14 (rgba(26, 43, 42, 0.14))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "textTransform": "none"
+   },
+   "peekLand": {
+    "fill": "rgb(199, 200, 179)"
+   },
+   "peekWater": {
+    "fill": "rgb(62, 107, 118)"
+   },
+   "peekShapes": [
+    "mask",
+    "image",
+    "rect.peek-land fill=rgb(199, 200, 179) image=",
+    "rect.peek-water fill=rgb(62, 107, 118) image=",
+    "use",
+    "g.peek-flow",
+    "title",
+    "path",
+    "g",
+    "circle.peek-ring",
+    "circle.peek-dot",
+    "text.peek-name"
+   ],
+   "cards": [
+    {
+     "backgroundColor": "#F3EFE4",
+     "borderRadius": "16px",
+     "backgroundImage": "url(\"data:image/svg+xml,%3Csvg xmlns='ht",
+     "color": "rgb(26, 43, 42)",
+     "headingSize": "18px",
+     "numberColor": "#475A56",
+     "numberSize": "16px"
+    },
+    {
+     "backgroundColor": "#F3EFE4",
+     "borderRadius": "16px",
+     "backgroundImage": "url(\"data:image/svg+xml,%3Csvg xmlns='ht",
+     "color": "rgb(26, 43, 42)",
+     "headingSize": "18px",
+     "numberColor": "#475A56",
+     "numberSize": "16px"
+    },
+    {
+     "backgroundColor": "#F3EFE4",
+     "borderRadius": "16px",
+     "backgroundImage": "url(\"data:image/svg+xml,%3Csvg xmlns='ht",
+     "color": "rgb(26, 43, 42)",
+     "headingSize": "18px",
+     "numberColor": "#475A56",
+     "numberSize": "16px"
+    }
+   ],
+   "hold": {
+    "backgroundColor": "#3A4C46",
+    "backgroundImage": "none",
+    "color": "rgb(245, 242, 232)",
+    "borderRadius": "20px",
+    "borderTopColor": "#F5F2E8",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "textTransform": "none"
+   },
+   "holdPill": {
+    "backgroundColor": "#6EC2C4",
+    "backgroundImage": "none",
+    "color": "rgb(26, 43, 42)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#1A2B2A",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "13px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "safety": {
+    "backgroundColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "backgroundImage": "none",
+    "color": "rgb(201, 211, 205)",
+    "borderRadius": "0px",
+    "borderTopColor": "#C9D3CD",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "600",
+    "textTransform": "uppercase"
+   },
+   "footerLinks": [
+    "Derbies #C9D3CD",
+    "Privacy #C9D3CD"
+   ],
+   "pulse": {
+    "backgroundColor": "#3A4C46",
+    "backgroundImage": "none",
+    "color": "rgb(245, 242, 232)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#1A2B2A@0.14 (rgba(26, 43, 42, 0.14))",
+    "fontFamily": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+    "fontSize": "14px",
+    "fontWeight": "500",
+    "textTransform": "none"
+   },
+   "nav": {
+    "bg": "#1C343A",
+    "brand": "SALISHTIDES",
+    "themePressed": "#6EC2C4",
+    "themePressedInk": "#1A2B2A",
+    "themeRadius": "999px",
+    "controls": [
+     "SalishTides",
+     "Home (icon)",
+     "Live map (icon)",
+     "Field book (icon)",
+     "Gear (icon)",
+     "Charters (icon)",
+     "My water (icon)",
+     "Search",
+     "Light",
+     "Dark"
+    ]
+   },
+   "backgrounds": {
+    "rgb(28, 52, 58) = #1C343A": 1,
+    "rgba(0, 0, 0, 0) = #000000 @ 0": 127,
+    "rgba(110, 194, 196, 0.1) = #6EC2C4 @ 0.1": 1,
+    "rgb(110, 194, 196) = #6EC2C4": 6,
+    "rgb(58, 76, 70) = #3A4C46": 3,
+    "color(srgb 0.960784 0.94902 0.909804 / 0.14) = color(srgb 0.960784 0.94902 0.909804 / 0.14)": 1,
+    "rgb(239, 234, 216) = #EFEAD8": 4,
+    "rgb(199, 200, 179) = #C7C8B3": 1,
+    "color(srgb 0.952941 0.937255 0.894118 / 0.76) = color(srgb 0.952941 0.937255 0.894118 / 0.76)": 4,
+    "rgb(243, 239, 228) = #F3EFE4": 3
+   },
+   "count11161F": 0
+  },
+  "/ 390x844 dark": {
+   "theme": "dark",
+   "overflow": 0,
+   "body": {
+    "backgroundColor": "#0B0E13"
+   },
+   "hero": {
+    "backgroundColor": "#0F1622",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderRadius": "20px",
+    "borderTopColor": "#F1F5F9@0.12 (rgba(241, 245, 249, 0.12))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "textTransform": "none"
+   },
+   "h1": {
+    "backgroundColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "backgroundImage": "none",
+    "color": "rgb(226, 232, 240)",
+    "borderRadius": "0px",
+    "borderTopColor": "#E2E8F0",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "32px",
+    "fontWeight": "700",
+    "textTransform": "none"
+   },
+   "eyebrow": {
+    "backgroundColor": "#162030",
+    "backgroundImage": "none",
+    "color": "rgb(34, 211, 238)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#22D3EE",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "700",
+    "textTransform": "uppercase"
+   },
+   "cta": {
+    "backgroundColor": "#22D3EE",
+    "backgroundImage": "none",
+    "color": "rgb(11, 14, 19)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "700",
+    "textTransform": "none"
+   },
+   "ctaSecondary": {
+    "backgroundColor": "#162030",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#F1F5F9@0.38 (rgba(241, 245, 249, 0.38))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "700",
+    "textTransform": "none"
+   },
+   "skillPressed": {
+    "backgroundColor": "#22D3EE",
+    "backgroundImage": "none",
+    "color": "rgb(11, 14, 19)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "skillIdle": {
+    "backgroundColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#F1F5F9@0.38 (rgba(241, 245, 249, 0.38))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "select": {
+    "backgroundColor": "#0B0E13",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#F1F5F9@0.38 (rgba(241, 245, 249, 0.38))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "peek": {
+    "backgroundColor": "#0F1622",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderRadius": "20px",
+    "borderTopColor": "#F1F5F9@0.12 (rgba(241, 245, 249, 0.12))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "textTransform": "none"
+   },
+   "peekLand": {
+    "fill": "rgb(15, 22, 34)"
+   },
+   "peekWater": {
+    "fill": "rgb(22, 32, 48)"
+   },
+   "peekShapes": [
+    "mask",
+    "image",
+    "rect.peek-land fill=rgb(15, 22, 34) image=",
+    "rect.peek-water fill=rgb(22, 32, 48) image=",
+    "use",
+    "g.peek-flow",
+    "title",
+    "path",
+    "g",
+    "circle.peek-ring",
+    "circle.peek-dot",
+    "text.peek-name"
+   ],
+   "cards": [
+    {
+     "backgroundColor": "#0F1622",
+     "borderRadius": "16px",
+     "backgroundImage": "none",
+     "color": "rgb(226, 232, 240)",
+     "headingSize": "18px",
+     "numberColor": "#B0BFCF",
+     "numberSize": "16px"
+    },
+    {
+     "backgroundColor": "#0F1622",
+     "borderRadius": "16px",
+     "backgroundImage": "none",
+     "color": "rgb(226, 232, 240)",
+     "headingSize": "18px",
+     "numberColor": "#B0BFCF",
+     "numberSize": "16px"
+    },
+    {
+     "backgroundColor": "#0F1622",
+     "borderRadius": "16px",
+     "backgroundImage": "none",
+     "color": "rgb(226, 232, 240)",
+     "headingSize": "18px",
+     "numberColor": "#B0BFCF",
+     "numberSize": "16px"
+    }
+   ],
+   "hold": {
+    "backgroundColor": "#0F1622",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderRadius": "20px",
+    "borderTopColor": "#F1F5F9",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "textTransform": "none"
+   },
+   "holdPill": {
+    "backgroundColor": "#22D3EE@0.14 (rgba(34, 211, 238, 0.14))",
+    "backgroundImage": "none",
+    "color": "rgb(34, 211, 238)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#22D3EE",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "13px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "safety": {
+    "backgroundColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "backgroundImage": "none",
+    "color": "rgb(176, 191, 207)",
+    "borderRadius": "0px",
+    "borderTopColor": "#B0BFCF",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "600",
+    "textTransform": "uppercase"
+   },
+   "footerLinks": [
+    "Derbies #B0BFCF",
+    "Privacy #B0BFCF"
+   ],
+   "pulse": {
+    "backgroundColor": "#0F1622",
+    "backgroundImage": "none",
+    "color": "rgb(241, 245, 249)",
+    "borderRadius": "14px",
+    "borderTopColor": "#F1F5F9@0.12 (rgba(241, 245, 249, 0.12))",
+    "fontFamily": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+    "fontSize": "12px",
+    "fontWeight": "500",
+    "textTransform": "none"
+   },
+   "nav": {
+    "bg": "#0B0E13",
+    "brand": "SALISHTIDES",
+    "themePressed": "#22D3EE",
+    "themePressedInk": "#0B0E13",
+    "themeRadius": "999px",
+    "controls": [
+     "SalishTides",
+     "Search (icon)",
+     "Light",
+     "Dark"
+    ]
+   },
+   "backgrounds": {
+    "rgb(11, 14, 19) = #0B0E13": 6,
+    "rgba(0, 0, 0, 0) = #000000 @ 0": 113,
+    "rgb(34, 211, 238) = #22D3EE": 5,
+    "rgb(15, 22, 34) = #0F1622": 7,
+    "rgb(22, 32, 48) = #162030": 2,
+    "rgba(34, 211, 238, 0.14) = #22D3EE @ 0.14": 1
+   },
+   "count11161F": 0
+  },
+  "/ 390x844 light": {
+   "theme": "light",
+   "overflow": 0,
+   "body": {
+    "backgroundColor": "#1C343A"
+   },
+   "hero": {
+    "backgroundColor": "#3A4C46",
+    "backgroundImage": "none",
+    "color": "rgb(26, 43, 42)",
+    "borderRadius": "20px",
+    "borderTopColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "textTransform": "none"
+   },
+   "h1": {
+    "backgroundColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "backgroundImage": "none",
+    "color": "rgb(245, 242, 232)",
+    "borderRadius": "0px",
+    "borderTopColor": "#F5F2E8",
+    "fontFamily": "Fraunces, Georgia, \"Times New Roman\", serif",
+    "fontSize": "32px",
+    "fontWeight": "500",
+    "textTransform": "none"
+   },
+   "eyebrow": {
+    "backgroundColor": "color(srgb 0.960784 0.94902 0.909804 / 0.14)",
+    "backgroundImage": "none",
+    "color": "rgb(245, 242, 232)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#F5F2E8",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "700",
+    "textTransform": "uppercase"
+   },
+   "cta": {
+    "backgroundColor": "#6EC2C4",
+    "backgroundImage": "none",
+    "color": "rgb(26, 43, 42)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "700",
+    "textTransform": "none"
+   },
+   "ctaSecondary": {
+    "backgroundColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "backgroundImage": "none",
+    "color": "rgb(245, 242, 232)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#F5F2E8@0.52 (rgba(245, 242, 232, 0.52))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "15px",
+    "fontWeight": "700",
+    "textTransform": "none"
+   },
+   "skillPressed": {
+    "backgroundColor": "#6EC2C4",
+    "backgroundImage": "none",
+    "color": "rgb(26, 43, 42)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "skillIdle": {
+    "backgroundColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "backgroundImage": "none",
+    "color": "rgb(245, 242, 232)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#76857F",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "select": {
+    "backgroundColor": "#EFEAD8",
+    "backgroundImage": "none",
+    "color": "rgb(26, 43, 42)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "14px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "peek": {
+    "backgroundColor": "#C7C8B3",
+    "backgroundImage": "none",
+    "color": "rgb(26, 43, 42)",
+    "borderRadius": "20px",
+    "borderTopColor": "#1A2B2A@0.14 (rgba(26, 43, 42, 0.14))",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "textTransform": "none"
+   },
+   "peekLand": {
+    "fill": "rgb(199, 200, 179)"
+   },
+   "peekWater": {
+    "fill": "rgb(62, 107, 118)"
+   },
+   "peekShapes": [
+    "mask",
+    "image",
+    "rect.peek-land fill=rgb(199, 200, 179) image=",
+    "rect.peek-water fill=rgb(62, 107, 118) image=",
+    "use",
+    "g.peek-flow",
+    "title",
+    "path",
+    "g",
+    "circle.peek-ring",
+    "circle.peek-dot",
+    "text.peek-name"
+   ],
+   "cards": [
+    {
+     "backgroundColor": "#F3EFE4",
+     "borderRadius": "16px",
+     "backgroundImage": "url(\"data:image/svg+xml,%3Csvg xmlns='ht",
+     "color": "rgb(26, 43, 42)",
+     "headingSize": "18px",
+     "numberColor": "#475A56",
+     "numberSize": "16px"
+    },
+    {
+     "backgroundColor": "#F3EFE4",
+     "borderRadius": "16px",
+     "backgroundImage": "url(\"data:image/svg+xml,%3Csvg xmlns='ht",
+     "color": "rgb(26, 43, 42)",
+     "headingSize": "18px",
+     "numberColor": "#475A56",
+     "numberSize": "16px"
+    },
+    {
+     "backgroundColor": "#F3EFE4",
+     "borderRadius": "16px",
+     "backgroundImage": "url(\"data:image/svg+xml,%3Csvg xmlns='ht",
+     "color": "rgb(26, 43, 42)",
+     "headingSize": "18px",
+     "numberColor": "#475A56",
+     "numberSize": "16px"
+    }
+   ],
+   "hold": {
+    "backgroundColor": "#3A4C46",
+    "backgroundImage": "none",
+    "color": "rgb(245, 242, 232)",
+    "borderRadius": "20px",
+    "borderTopColor": "#F5F2E8",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "16px",
+    "fontWeight": "400",
+    "textTransform": "none"
+   },
+   "holdPill": {
+    "backgroundColor": "#6EC2C4",
+    "backgroundImage": "none",
+    "color": "rgb(26, 43, 42)",
+    "borderRadius": "9999px",
+    "borderTopColor": "#1A2B2A",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "13px",
+    "fontWeight": "600",
+    "textTransform": "none"
+   },
+   "safety": {
+    "backgroundColor": "#000000@0 (rgba(0, 0, 0, 0))",
+    "backgroundImage": "none",
+    "color": "rgb(201, 211, 205)",
+    "borderRadius": "0px",
+    "borderTopColor": "#C9D3CD",
+    "fontFamily": "Inter, system-ui, -apple-system, \"Segoe UI\", sans-serif",
+    "fontSize": "12px",
+    "fontWeight": "600",
+    "textTransform": "uppercase"
+   },
+   "footerLinks": [
+    "Derbies #C9D3CD",
+    "Privacy #C9D3CD"
+   ],
+   "pulse": {
+    "backgroundColor": "#3A4C46",
+    "backgroundImage": "none",
+    "color": "rgb(245, 242, 232)",
+    "borderRadius": "14px",
+    "borderTopColor": "#1A2B2A@0.14 (rgba(26, 43, 42, 0.14))",
+    "fontFamily": "\"JetBrains Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+    "fontSize": "12px",
+    "fontWeight": "500",
+    "textTransform": "none"
+   },
+   "nav": {
+    "bg": "#1C343A",
+    "brand": "SALISHTIDES",
+    "themePressed": "#6EC2C4",
+    "themePressedInk": "#1A2B2A",
+    "themeRadius": "999px",
+    "controls": [
+     "SalishTides",
+     "Search (icon)",
+     "Light",
+     "Dark"
+    ]
+   },
+   "backgrounds": {
+    "rgb(28, 52, 58) = #1C343A": 2,
+    "rgba(0, 0, 0, 0) = #000000 @ 0": 114,
+    "rgb(110, 194, 196) = #6EC2C4": 6,
+    "rgb(58, 76, 70) = #3A4C46": 3,
+    "color(srgb 0.960784 0.94902 0.909804 / 0.14) = color(srgb 0.960784 0.94902 0.909804 / 0.14)": 1,
+    "rgb(239, 234, 216) = #EFEAD8": 4,
+    "rgb(199, 200, 179) = #C7C8B3": 1,
+    "rgb(243, 239, 228) = #F3EFE4": 3
+   },
+   "count11161F": 0
+  },
+  "/map 5120x1440 dark": {
+   "theme": "dark",
+   "overflow": 0,
+   "body": {
+    "backgroundColor": "#0B0E13"
+   },
+   "hero": null,
+   "h1": null,
+   "eyebrow": null,
+   "cta": null,
+   "ctaSecondary": null,
+   "skillPressed": null,
+   "skillIdle": null,
+   "select": null,
+   "peek": null,
+   "peekLand": null,
+   "peekWater": null,
+   "peekShapes": null,
+   "cards": [],
+   "hold": null,
+   "holdPill": null,
+   "safety": null,
+   "footerLinks": [],
+   "pulse": null,
+   "nav": {
+    "bg": "#0B0E13",
+    "brand": "SALISHTIDES",
+    "themePressed": "#22D3EE",
+    "themePressedInk": "#0B0E13",
+    "themeRadius": "999px",
+    "controls": [
+     "SalishTides",
+     "Home (icon)",
+     "Live map (icon)",
+     "fishBtn",
+     "Gear (icon)",
+     "Charters (icon)",
+     "navWater (icon)",
+     "searchBtn",
+     "runsBtn (icon)",
+     "layersBtn (icon)",
+     "Light",
+     "Dark"
+    ]
+   },
+   "backgrounds": {
+    "rgba(0, 0, 0, 0) = #000000 @ 0": 232,
+    "rgba(15, 22, 34, 0.97) = #0F1622 @ 0.97": 19,
+    "rgba(17, 23, 30, 0.72) = #11171E @ 0.72": 1,
+    "rgb(11, 14, 19) = #0B0E13": 2,
+    "rgba(34, 211, 238, 0.14) = #22D3EE @ 0.14": 2,
+    "rgb(242, 179, 91) = #F2B35B": 1,
+    "rgb(34, 211, 238) = #22D3EE": 8,
+    "rgb(15, 22, 34) = #0F1622": 4,
+    "rgb(22, 32, 48) = #162030": 4,
+    "rgba(0, 209, 193, 0.45) = #00D1C1 @ 0.45": 1,
+    "rgba(241, 245, 249, 0.14) = #F1F5F9 @ 0.14": 11,
+    "rgba(17, 23, 30, 0.82) = #11171E @ 0.82": 1,
+    "rgba(17, 23, 30, 0.7) = #11171E @ 0.7": 1,
+    "rgba(95, 179, 163, 0.35) = #5FB3A3 @ 0.35": 1,
+    "rgb(242, 153, 74) = #F2994A": 1,
+    "rgb(185, 140, 240) = #B98CF0": 1,
+    "rgb(242, 209, 107) = #F2D16B": 1,
+    "rgb(255, 255, 255) = #FFFFFF": 1,
+    "rgba(201, 92, 84, 0.28) = #C95C54 @ 0.28": 1,
+    "rgba(95, 179, 163, 0.18) = #5FB3A3 @ 0.18": 1,
+    "rgb(95, 179, 163) = #5FB3A3": 1,
+    "rgba(255, 255, 255, 0.04) = #FFFFFF @ 0.04": 7,
+    "rgb(143, 184, 222) = #8FB8DE": 1,
+    "rgb(127, 224, 176) = #7FE0B0": 3,
+    "rgb(201, 214, 227) = #C9D6E3": 1,
+    "rgb(183, 166, 224) = #B7A6E0": 1,
+    "rgb(233, 166, 184) = #E9A6B8": 1,
+    "rgb(224, 113, 95) = #E0715F": 1,
+    "rgb(216, 192, 138) = #D8C08A": 1,
+    "rgb(127, 199, 154) = #7FC79A": 1
+   },
+   "count11161F": 0
+  },
+  "/map 5120x1440 light": {
+   "theme": "light",
+   "overflow": 0,
+   "body": {
+    "backgroundColor": "#1C343A"
+   },
+   "hero": null,
+   "h1": null,
+   "eyebrow": null,
+   "cta": null,
+   "ctaSecondary": null,
+   "skillPressed": null,
+   "skillIdle": null,
+   "select": null,
+   "peek": null,
+   "peekLand": null,
+   "peekWater": null,
+   "peekShapes": null,
+   "cards": [],
+   "hold": null,
+   "holdPill": null,
+   "safety": null,
+   "footerLinks": [],
+   "pulse": null,
+   "nav": {
+    "bg": "#1C343A",
+    "brand": "SALISHTIDES",
+    "themePressed": "#6EC2C4",
+    "themePressedInk": "#1A2B2A",
+    "themeRadius": "999px",
+    "controls": [
+     "SalishTides",
+     "Home (icon)",
+     "Live map (icon)",
+     "fishBtn",
+     "Gear (icon)",
+     "Charters (icon)",
+     "navWater (icon)",
+     "searchBtn",
+     "runsBtn (icon)",
+     "layersBtn (icon)",
+     "Light",
+     "Dark"
+    ]
+   },
+   "backgrounds": {
+    "rgba(0, 0, 0, 0) = #000000 @ 0": 229,
+    "rgba(243, 239, 228, 0.96) = #F3EFE4 @ 0.96": 21,
+    "rgba(248, 250, 252, 0.84) = #F8FAFC @ 0.84": 1,
+    "rgb(28, 52, 58) = #1C343A": 1,
+    "rgba(110, 194, 196, 0.1) = #6EC2C4 @ 0.1": 2,
+    "rgb(242, 179, 91) = #F2B35B": 1,
+    "rgb(110, 194, 196) = #6EC2C4": 1,
+    "rgb(243, 239, 228) = #F3EFE4": 4,
+    "rgba(18, 32, 43, 0.05) = #12202B @ 0.05": 9,
+    "rgba(18, 32, 43, 0.06) = #12202B @ 0.06": 1,
+    "rgba(15, 118, 110, 0.14) = #0F766E @ 0.14": 1,
+    "rgb(20, 89, 92) = #14595C": 7,
+    "rgba(0, 168, 155, 0.45) = #00A89B @ 0.45": 1,
+    "rgba(241, 245, 249, 0.14) = #F1F5F9 @ 0.14": 11,
+    "rgba(17, 23, 30, 0.7) = #11171E @ 0.7": 1,
+    "rgb(239, 234, 216) = #EFEAD8": 2,
+    "rgba(95, 179, 163, 0.35) = #5FB3A3 @ 0.35": 1,
+    "rgb(242, 153, 74) = #F2994A": 1,
+    "rgb(185, 140, 240) = #B98CF0": 1,
+    "rgb(242, 209, 107) = #F2D16B": 1,
+    "rgb(255, 255, 255) = #FFFFFF": 1,
+    "rgba(201, 92, 84, 0.28) = #C95C54 @ 0.28": 1,
+    "rgba(24, 122, 107, 0.14) = #187A6B @ 0.14": 1,
+    "rgb(95, 179, 163) = #5FB3A3": 1,
+    "rgb(143, 184, 222) = #8FB8DE": 1,
+    "rgb(127, 224, 176) = #7FE0B0": 3,
+    "rgb(201, 214, 227) = #C9D6E3": 1,
+    "rgb(183, 166, 224) = #B7A6E0": 1,
+    "rgb(233, 166, 184) = #E9A6B8": 1,
+    "rgb(224, 113, 95) = #E0715F": 1,
+    "rgb(216, 192, 138) = #D8C08A": 1,
+    "rgb(127, 199, 154) = #7FC79A": 1
+   },
+   "count11161F": 0
+  },
+  "/map 1440x900 dark": {
+   "theme": "dark",
+   "overflow": 0,
+   "body": {
+    "backgroundColor": "#0B0E13"
+   },
+   "hero": null,
+   "h1": null,
+   "eyebrow": null,
+   "cta": null,
+   "ctaSecondary": null,
+   "skillPressed": null,
+   "skillIdle": null,
+   "select": null,
+   "peek": null,
+   "peekLand": null,
+   "peekWater": null,
+   "peekShapes": null,
+   "cards": [],
+   "hold": null,
+   "holdPill": null,
+   "safety": null,
+   "footerLinks": [],
+   "pulse": null,
+   "nav": {
+    "bg": "#0B0E13",
+    "brand": "SALISHTIDES",
+    "themePressed": "#22D3EE",
+    "themePressedInk": "#0B0E13",
+    "themeRadius": "999px",
+    "controls": [
+     "SalishTides",
+     "Home (icon)",
+     "Live map (icon)",
+     "fishBtn",
+     "Gear (icon)",
+     "Charters (icon)",
+     "navWater (icon)",
+     "searchBtn",
+     "runsBtn (icon)",
+     "layersBtn (icon)",
+     "Light",
+     "Dark"
+    ]
+   },
+   "backgrounds": {
+    "rgba(0, 0, 0, 0) = #000000 @ 0": 254,
+    "rgba(15, 22, 34, 0.97) = #0F1622 @ 0.97": 19,
+    "rgba(17, 23, 30, 0.72) = #11171E @ 0.72": 1,
+    "rgb(11, 14, 19) = #0B0E13": 2,
+    "rgba(34, 211, 238, 0.14) = #22D3EE @ 0.14": 2,
+    "rgb(242, 179, 91) = #F2B35B": 1,
+    "rgb(34, 211, 238) = #22D3EE": 8,
+    "rgba(241, 245, 249, 0.38) = #F1F5F9 @ 0.38": 2,
+    "rgb(15, 22, 34) = #0F1622": 4,
+    "rgb(22, 32, 48) = #162030": 4,
+    "rgba(0, 209, 193, 0.45) = #00D1C1 @ 0.45": 1,
+    "rgba(241, 245, 249, 0.14) = #F1F5F9 @ 0.14": 11,
+    "rgba(17, 23, 30, 0.82) = #11171E @ 0.82": 1,
+    "rgba(17, 23, 30, 0.7) = #11171E @ 0.7": 1,
+    "rgba(95, 179, 163, 0.35) = #5FB3A3 @ 0.35": 1,
+    "rgb(242, 153, 74) = #F2994A": 1,
+    "rgb(185, 140, 240) = #B98CF0": 1,
+    "rgb(242, 209, 107) = #F2D16B": 1,
+    "rgb(255, 255, 255) = #FFFFFF": 1,
+    "rgba(201, 92, 84, 0.28) = #C95C54 @ 0.28": 1,
+    "rgba(95, 179, 163, 0.18) = #5FB3A3 @ 0.18": 1,
+    "rgb(95, 179, 163) = #5FB3A3": 1,
+    "rgba(255, 255, 255, 0.04) = #FFFFFF @ 0.04": 7,
+    "rgb(143, 184, 222) = #8FB8DE": 1,
+    "rgb(127, 224, 176) = #7FE0B0": 3,
+    "rgb(201, 214, 227) = #C9D6E3": 1,
+    "rgb(183, 166, 224) = #B7A6E0": 1,
+    "rgb(233, 166, 184) = #E9A6B8": 1,
+    "rgb(224, 113, 95) = #E0715F": 1,
+    "rgb(216, 192, 138) = #D8C08A": 1,
+    "rgb(127, 199, 154) = #7FC79A": 1
+   },
+   "count11161F": 0
+  },
+  "/map 1440x900 light": {
+   "theme": "light",
+   "overflow": 0,
+   "body": {
+    "backgroundColor": "#1C343A"
+   },
+   "hero": null,
+   "h1": null,
+   "eyebrow": null,
+   "cta": null,
+   "ctaSecondary": null,
+   "skillPressed": null,
+   "skillIdle": null,
+   "select": null,
+   "peek": null,
+   "peekLand": null,
+   "peekWater": null,
+   "peekShapes": null,
+   "cards": [],
+   "hold": null,
+   "holdPill": null,
+   "safety": null,
+   "footerLinks": [],
+   "pulse": null,
+   "nav": {
+    "bg": "#1C343A",
+    "brand": "SALISHTIDES",
+    "themePressed": "#6EC2C4",
+    "themePressedInk": "#1A2B2A",
+    "themeRadius": "999px",
+    "controls": [
+     "SalishTides",
+     "Home (icon)",
+     "Live map (icon)",
+     "fishBtn",
+     "Gear (icon)",
+     "Charters (icon)",
+     "navWater (icon)",
+     "searchBtn",
+     "runsBtn (icon)",
+     "layersBtn (icon)",
+     "Light",
+     "Dark"
+    ]
+   },
+   "backgrounds": {
+    "rgba(0, 0, 0, 0) = #000000 @ 0": 251,
+    "rgba(243, 239, 228, 0.96) = #F3EFE4 @ 0.96": 21,
+    "rgba(248, 250, 252, 0.84) = #F8FAFC @ 0.84": 1,
+    "rgb(28, 52, 58) = #1C343A": 1,
+    "rgba(110, 194, 196, 0.1) = #6EC2C4 @ 0.1": 2,
+    "rgb(242, 179, 91) = #F2B35B": 1,
+    "rgb(110, 194, 196) = #6EC2C4": 1,
+    "rgba(18, 32, 43, 0.28) = #12202B @ 0.28": 2,
+    "rgb(243, 239, 228) = #F3EFE4": 4,
+    "rgba(18, 32, 43, 0.05) = #12202B @ 0.05": 9,
+    "rgba(18, 32, 43, 0.06) = #12202B @ 0.06": 1,
+    "rgba(15, 118, 110, 0.14) = #0F766E @ 0.14": 1,
+    "rgb(20, 89, 92) = #14595C": 7,
+    "rgba(0, 168, 155, 0.45) = #00A89B @ 0.45": 1,
+    "rgba(241, 245, 249, 0.14) = #F1F5F9 @ 0.14": 11,
+    "rgba(17, 23, 30, 0.7) = #11171E @ 0.7": 1,
+    "rgb(239, 234, 216) = #EFEAD8": 2,
+    "rgba(95, 179, 163, 0.35) = #5FB3A3 @ 0.35": 1,
+    "rgb(242, 153, 74) = #F2994A": 1,
+    "rgb(185, 140, 240) = #B98CF0": 1,
+    "rgb(242, 209, 107) = #F2D16B": 1,
+    "rgb(255, 255, 255) = #FFFFFF": 1,
+    "rgba(201, 92, 84, 0.28) = #C95C54 @ 0.28": 1,
+    "rgba(24, 122, 107, 0.14) = #187A6B @ 0.14": 1,
+    "rgb(95, 179, 163) = #5FB3A3": 1,
+    "rgb(143, 184, 222) = #8FB8DE": 1,
+    "rgb(127, 224, 176) = #7FE0B0": 3,
+    "rgb(201, 214, 227) = #C9D6E3": 1,
+    "rgb(183, 166, 224) = #B7A6E0": 1,
+    "rgb(233, 166, 184) = #E9A6B8": 1,
+    "rgb(224, 113, 95) = #E0715F": 1,
+    "rgb(216, 192, 138) = #D8C08A": 1,
+    "rgb(127, 199, 154) = #7FC79A": 1
+   },
+   "count11161F": 0
+  },
+  "/map 390x844 dark": {
+   "theme": "dark",
+   "overflow": 0,
+   "body": {
+    "backgroundColor": "#0B0E13"
+   },
+   "hero": null,
+   "h1": null,
+   "eyebrow": null,
+   "cta": null,
+   "ctaSecondary": null,
+   "skillPressed": null,
+   "skillIdle": null,
+   "select": null,
+   "peek": null,
+   "peekLand": null,
+   "peekWater": null,
+   "peekShapes": null,
+   "cards": [],
+   "hold": null,
+   "holdPill": null,
+   "safety": null,
+   "footerLinks": [],
+   "pulse": null,
+   "nav": {
+    "bg": "#0B0E13",
+    "brand": "SALISHTIDES",
+    "themePressed": "#22D3EE",
+    "themePressedInk": "#0B0E13",
+    "themeRadius": "999px",
+    "controls": [
+     "SalishTides",
+     "searchBtn (icon)",
+     "layersBtn (icon)",
+     "Light (icon)",
+     "Dark (icon)"
+    ]
+   },
+   "backgrounds": {
+    "rgba(0, 0, 0, 0) = #000000 @ 0": 266,
+    "rgba(15, 22, 34, 0.97) = #0F1622 @ 0.97": 18,
+    "rgba(17, 23, 30, 0.72) = #11171E @ 0.72": 1,
+    "rgb(11, 14, 19) = #0B0E13": 3,
+    "rgb(34, 211, 238) = #22D3EE": 3,
+    "rgba(241, 245, 249, 0.38) = #F1F5F9 @ 0.38": 1,
+    "rgb(15, 22, 34) = #0F1622": 3,
+    "rgba(95, 179, 163, 0.18) = #5FB3A3 @ 0.18": 1,
+    "rgb(95, 179, 163) = #5FB3A3": 1,
+    "rgba(255, 255, 255, 0.04) = #FFFFFF @ 0.04": 20,
+    "rgb(143, 184, 222) = #8FB8DE": 1,
+    "rgb(127, 224, 176) = #7FE0B0": 3,
+    "rgb(201, 214, 227) = #C9D6E3": 1,
+    "rgb(183, 166, 224) = #B7A6E0": 1,
+    "rgb(233, 166, 184) = #E9A6B8": 1,
+    "rgb(224, 113, 95) = #E0715F": 1,
+    "rgb(216, 192, 138) = #D8C08A": 1,
+    "rgb(127, 199, 154) = #7FC79A": 1,
+    "rgba(34, 211, 238, 0.14) = #22D3EE @ 0.14": 1,
+    "rgb(22, 32, 48) = #162030": 1,
+    "rgba(95, 179, 163, 0.2) = #5FB3A3 @ 0.2": 1,
+    "rgba(224, 168, 79, 0.18) = #E0A84F @ 0.18": 2,
+    "rgba(255, 255, 255, 0.06) = #FFFFFF @ 0.06": 1
+   },
+   "count11161F": 0
+  },
+  "/map 390x844 light": {
+   "theme": "light",
+   "overflow": 0,
+   "body": {
+    "backgroundColor": "#1C343A"
+   },
+   "hero": null,
+   "h1": null,
+   "eyebrow": null,
+   "cta": null,
+   "ctaSecondary": null,
+   "skillPressed": null,
+   "skillIdle": null,
+   "select": null,
+   "peek": null,
+   "peekLand": null,
+   "peekWater": null,
+   "peekShapes": null,
+   "cards": [],
+   "hold": null,
+   "holdPill": null,
+   "safety": null,
+   "footerLinks": [],
+   "pulse": null,
+   "nav": {
+    "bg": "#1C343A",
+    "brand": "SALISHTIDES",
+    "themePressed": "#6EC2C4",
+    "themePressedInk": "#1A2B2A",
+    "themeRadius": "999px",
+    "controls": [
+     "SalishTides",
+     "searchBtn (icon)",
+     "layersBtn (icon)",
+     "Light (icon)",
+     "Dark (icon)"
+    ]
+   },
+   "backgrounds": {
+    "rgba(0, 0, 0, 0) = #000000 @ 0": 264,
+    "rgba(243, 239, 228, 0.96) = #F3EFE4 @ 0.96": 18,
+    "rgba(248, 250, 252, 0.84) = #F8FAFC @ 0.84": 1,
+    "rgb(28, 52, 58) = #1C343A": 2,
+    "rgb(110, 194, 196) = #6EC2C4": 1,
+    "rgba(18, 32, 43, 0.28) = #12202B @ 0.28": 1,
+    "rgb(243, 239, 228) = #F3EFE4": 4,
+    "rgba(18, 32, 43, 0.05) = #12202B @ 0.05": 8,
+    "rgba(24, 122, 107, 0.14) = #187A6B @ 0.14": 2,
+    "rgb(95, 179, 163) = #5FB3A3": 1,
+    "rgb(143, 184, 222) = #8FB8DE": 1,
+    "rgb(127, 224, 176) = #7FE0B0": 3,
+    "rgb(201, 214, 227) = #C9D6E3": 1,
+    "rgb(183, 166, 224) = #B7A6E0": 1,
+    "rgb(233, 166, 184) = #E9A6B8": 1,
+    "rgb(224, 113, 95) = #E0715F": 1,
+    "rgb(216, 192, 138) = #D8C08A": 1,
+    "rgb(127, 199, 154) = #7FC79A": 1,
+    "rgb(20, 89, 92) = #14595C": 2,
+    "rgba(18, 32, 43, 0.04) = #12202B @ 0.04": 13,
+    "rgba(14, 116, 144, 0.12) = #0E7490 @ 0.12": 1,
+    "rgb(239, 234, 216) = #EFEAD8": 1,
+    "rgba(174, 110, 18, 0.14) = #AE6E12 @ 0.14": 2,
+    "rgba(18, 32, 43, 0.07) = #12202B @ 0.07": 1
+   },
+   "count11161F": 0
+  }
+ }
+}
