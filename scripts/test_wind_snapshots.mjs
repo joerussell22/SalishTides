@@ -1,6 +1,7 @@
 // Unit tests for R2-A NDBC wind snapshots, age/stale (>2h), fail-closed, and NWS marine warning lead.
 // Run: node --test scripts/test_wind_snapshots.mjs
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
@@ -76,6 +77,20 @@ test("formatMarineLead leads with severity-colored warnings, clear PZZ status, o
     assert.equal(clear.shortText, "No marine warnings · checked 12:45 PM");
   }
 
+  // Marine (zone) alert leads over land alert; land alert follows as +n
+  const mixed = W.formatMarineLead([
+    { event: "Frost Advisory", __marine: false },
+    { event: "Small Craft Advisory", __marine: true }
+  ], false, "PZZ135", checked);
+  assert.equal(mixed.kind, "alert");
+  assert.equal(mixed.level, "amber");
+  assert.equal(mixed.text, "Small Craft Advisory +1");
+
+  const marineOnly = W.formatMarineLead([
+    { event: "Small Craft Advisory", __marine: true }
+  ], false, "PZZ135", checked);
+  assert.equal(marineOnly.text, "Small Craft Advisory");
+
   // Inland points with no PZZ zone drop the marine claim
   const inland = W.formatMarineLead([], false, null, checked);
   assert.equal(inland.kind, "none");
@@ -101,4 +116,56 @@ test("pages.yml guards fetch_live_obs.py -> site/data/live_obs.json (no extra wo
   assert.ok(csvText.includes("WPOW1,ndbc,"));
   assert.ok(csvText.includes("46088,ndbc,"));
   assert.ok(csvText.includes("PTWW1,ndbc,"));
+});
+
+test("390px phone strip stays <=48px tall with scrollWidth <= clientWidth in offline and alert states", () => {
+  const py = `
+import json, pathlib, sys
+from playwright.sync_api import sync_playwright
+root = pathlib.Path(sys.argv[1])
+css = "<style>" + (root/"site/app.css").read_text(encoding="utf-8") + "\\n" + (root/"site/polish.css").read_text(encoding="utf-8") + "</style>"
+cases = {
+  "offline": """<button id="wxStrip" class="wxstrip has-lead liefi" type="button" aria-label="Marine warnings unavailable. Wind S 13/17 kt. Offline · 6:02 PM">
+    <span class="wx-warn-off"><span class="wx-warn-full">Marine warnings unavailable</span><span class="wx-warn-short">Warnings n/a</span></span>
+    <span class="wx-sep wx-sep-lead"></span>
+    <span class="wx-obs"><b>S</b> 13/17 kt <span class="wx-age">WPOW1 · 5:20 PM · 42m ago</span></span>
+    <span class="wx-sep wx-sep-wx"></span><span class="wx-t"><b>46°</b><span class="lo">43°</span></span>
+    <svg class="wchev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+    <span class="wx-lie" role="status">Offline · 6:02 PM</span></button>""",
+  "alert": """<button id="wxStrip" class="wxstrip has-lead alert alert-red" type="button" aria-label="Gale Warning +1. Wind S 13/17 kt.">
+    <span class="wx-adv red"></span><span class="wx-advt red">Gale Warning +1</span>
+    <span class="wx-sep wx-sep-lead"></span>
+    <span class="wx-obs"><b>S</b> 13/17 kt <span class="wx-age">WPOW1 · 5:20 PM · 42m ago</span></span>
+    <span class="wx-sep wx-sep-wx"></span><span class="wx-t"><b>46°</b><span class="lo">43°</span></span>
+    <svg class="wchev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>""",
+  "alert_offline": """<button id="wxStrip" class="wxstrip has-lead alert alert-red liefi" type="button" aria-label="Gale Warning +1. Wind S 13/17 kt. Offline · 6:03 PM">
+    <span class="wx-adv red"></span><span class="wx-advt red">Gale Warning +1</span>
+    <span class="wx-sep wx-sep-lead"></span>
+    <span class="wx-obs"><b>S</b> 13/17 kt <span class="wx-age">WPOW1 · 5:20 PM · 43m ago</span></span>
+    <span class="wx-sep wx-sep-wx"></span><span class="wx-t"><b>46°</b><span class="lo">43°</span></span>
+    <svg class="wchev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+    <span class="wx-lie" role="status">Offline · 6:03 PM</span></button>"""
+}
+out = {}
+with sync_playwright() as p:
+  b = p.chromium.launch()
+  for name, body in cases.items():
+    pg = b.new_page(viewport={"width": 390, "height": 844})
+    pg.set_content(f"<!doctype html><html><head>{css}</head><body>{body}</body></html>")
+    out[name] = pg.evaluate("""() => {
+      const s = document.getElementById('wxStrip');
+      const r = s.getBoundingClientRect();
+      const lie = s.querySelector('.wx-lie');
+      const lr = lie ? lie.getBoundingClientRect() : null;
+      return { h: Math.round(r.height), sw: s.scrollWidth, cw: s.clientWidth, srRight: Math.round(r.right), lieRight: lr ? Math.round(lr.right) : 0 };
+    }""")
+    pg.close()
+  b.close()
+print(json.dumps(out))`;
+  const res = JSON.parse(execFileSync("python", ["-c", py, ROOT], { encoding: "utf8" }));
+  for (const [name, r] of Object.entries(res)) {
+    assert.ok(r.h <= 48, `${name}: strip height ${r.h}px must be <= 48px`);
+    assert.ok(r.sw <= r.cw, `${name}: scrollWidth ${r.sw} must be <= clientWidth ${r.cw}`);
+    if (r.lieRight) assert.ok(r.lieRight <= r.srRight + 1, `${name}: Offline chip clipped (${r.lieRight} > ${r.srRight})`);
+  }
 });

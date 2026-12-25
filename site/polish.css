@@ -845,3 +845,40 @@ html[data-theme="light"] body .st-state-error .st-state-title,html[data-theme="l
 html[data-theme="light"] body .st-offline-bar{color:#9A4C00;background:#F7F5F0;border-color:rgba(180,83,9,.5)}
 html[data-theme="light"] body .st-state-detail{color:#415566}
 html[data-theme="light"] body .st-state-retry,html[data-theme="light"] body .st-state-link{background:#E8EEF3;border-color:rgba(18,32,43,.28);color:#12202B}
+
+/* R2-A: on <=599 px phone, keep ONE 44 px row in every state (normal, alert, offline/liefi) without clipping */
+@media (max-width:599px){
+  html body .wxstrip,
+  html body .wxstrip.alert,
+  html body .wxstrip.liefi{
+    height:44px;min-height:44px;
+    width:auto;max-width:calc(100vw - 16px - var(--safe-l,0px) - var(--safe-r,0px));
+    flex-wrap:nowrap;overflow:hidden;border-radius:999px;padding:0 10px;gap:6px
+  }
+  html body .wxstrip.has-lead .wx-sep-wx,
+  html body .wxstrip.alert .wx-sep-wx,
+  html body .wxstrip.liefi .wx-sep-wx,
+  html body .wxstrip.has-lead .wxi,
+  html body .wxstrip.alert .wxi,
+  html body .wxstrip.liefi .wxi,
+  html body .wxstrip.has-lead .wx-t,
+  html body .wxstrip.alert .wx-t,
+  html body .wxstrip.liefi .wx-t,
+  html body .wxstrip.has-lead .wx-obs .wx-age,
+  html body .wxstrip.alert .wx-obs .wx-age,
+  html body .wxstrip.liefi .wx-obs .wx-age,
+  html body .wxstrip.has-lead .wx-w .wx-age,
+  html body .wxstrip.alert .wx-w .wx-age,
+  html body .wxstrip.liefi .wx-w .wx-age,
+  html body .wxstrip.liefi .wx-off{display:none}
+  html body .wxstrip .wx-advt,
+  html body .wxstrip.alert .wx-advt,
+  html body .wxstrip .wx-warn-ok,
+  html body .wxstrip .wx-warn-off{
+    flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+  }
+  html body .wxstrip .wx-obs,
+  html body .wxstrip .wx-w,
+  html body .wxstrip .wx-lie,
+  html body .wxstrip .wchev{flex:none;white-space:nowrap}
+}

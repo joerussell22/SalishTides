@@ -200,8 +200,10 @@
     if (zone) reqs.push(getJSON(API + "/alerts/active/zone/" + zone));
     return Promise.all(reqs).then(function (rs) {
       var raw = [], live = rs.every(function (r) { return r && !r.__savedAt; });
-      rs.forEach(function (r) {
-        (r.features || []).forEach(function (f) { if (f && f.properties) raw.push(f.properties); });
+      // Zone (marine) bulletins go in first so normalizeAlerts() keeps the marine copy of a duplicate.
+      [1, 0].forEach(function (i) {
+        var r = rs[i]; if (!r) return;
+        (r.features || []).forEach(function (f) { if (f && f.properties) raw.push(Object.assign({}, f.properties, { __marine: i === 1 })); });
       });
       var out = normalizeAlerts(raw, Date.now(), true);
       out.__live = live;
@@ -236,7 +238,7 @@
         windSnap = body; windSnapAt = Date.now(); windSnapDone = true;
         return windSnap;
       })
-      .catch(function () { windSnap = null; windSnapAt = Date.now(); windSnapDone = true; return null; })
+      .catch(function () { windSnapAt = Date.now(); windSnapDone = true; return windSnap; })
       .finally(function () { clearTimeout(timer); });
   }
   function pickWindObs(data, lat, lon, nowMs, maxNm) {
@@ -268,13 +270,17 @@
   }
   function formatMarineLead(list, failed, zone, checkedMs) {
     if (list && list.length) {
-      var top = list[0], lvl = alertClass(top);
+      var marine = list.filter(function (a) { return a.__marine; });
+      var top = marine.length ? marine[0] : list[0], lvl = alertClass(top);
       var txt = top.event + (list.length > 1 ? " +" + (list.length - 1) : "");
-      return { kind: "alert", level: lvl, text: txt, html: '<span class="wx-adv ' + lvl + '" title="' + esc(txt) + '"></span><span class="wx-advt ' + lvl + '">' + esc(txt) + "</span>" };
+      return { kind: "alert", level: lvl, top: top, text: txt, html: '<span class="wx-adv ' + lvl + '" title="' + esc(txt) + '"></span><span class="wx-advt ' + lvl + '">' + esc(txt) + "</span>" };
     }
     if (!zone) return { kind: "none", level: "none", text: "", html: "" };
     if (failed || list == null || !checkedMs) {
-      return { kind: "unknown", level: "unknown", text: "Marine warnings unavailable", html: '<span class="wx-warn-off">Marine warnings unavailable</span>' };
+      return {
+        kind: "unknown", level: "unknown", text: "Marine warnings unavailable", shortText: "Warnings n/a",
+        html: '<span class="wx-warn-off"><span class="wx-warn-full">Marine warnings unavailable</span><span class="wx-warn-short">Warnings n/a</span></span>'
+      };
     }
     var clk = pt(checkedMs);
     var full = "No NWS marine warnings · " + zone + " · checked " + clk;
@@ -485,13 +491,13 @@
     var nh = nowH ? localHour(nowH.t) : 12, first = nowH ? { shortForecast: gridWords(nowH, nh >= 7 && nh < 17), isDaytime: nh >= 7 && nh < 17 } : today.main;
     var place = (window.SalishHome && window.SalishHome.name) || (d.props.relativeLocation && d.props.relativeLocation.properties ? d.props.relativeLocation.properties.city : "");
     var al = normalizeAlerts(d.alerts, VIEW(), isLive());
-    var top = al[0];
     var isStale = degraded || showingSaved || navigator.onLine === false;
     var asOfTxt = isStale && lastReadingAt ? savedClock(lastReadingAt) : "";
     var alertsLive = !!d.alertsLive && !isStale && navigator.onLine !== false;
     var alertsFailed = d.alerts == null || (!alertsLive && !al.length);
     var lead = formatMarineLead(d.alerts == null ? null : al, alertsFailed, d.zone, alertsLive ? (d.alertsCheckedAt || 0) : 0);
-    var obs = isLive() ? pickWindObs(windSnap, d.lat, d.lon, Date.now()) : null;
+    var top = lead.top || al[0];
+    var obs = isLive() ? pickWindObs(windSnap, d.obsLat != null ? d.obsLat : d.lat, d.obsLon != null ? d.obsLon : d.lon, Date.now()) : null;
     var obsOut = isLive() ? windObsHTML(obs) : { text: "", html: "" };
     var hiLo = (today.hi != null ? '<b>' + today.hi + "°</b>" : "") + (today.lo != null ? '<span class="lo">' + today.lo + "°</span>" : "");
     var fcWindTxt = (dirName(today.wdir) ? dirName(today.wdir) + " " : "") + kt(today.wlo, today.whi) + " (NWS forecast)";
@@ -515,8 +521,8 @@
     try { window.dispatchEvent(new CustomEvent("salish:weather", { detail: lastDay })); } catch (e) { /* old browser */ }
     strip.setAttribute("aria-label", (lead.text ? lead.text + ". " : "") + (isLive() ? "Today" : "Viewed day") + " near " + (place || "map center") + ": " + first.shortForecast + ", wind " + (obsOut.text || fcWindTxt) + ", rain chance " + today.pop + "%" + (top ? ", " + top.event : "") + ". Show 7 days.");
     strip.classList.toggle("alert", !!top);
-    strip.classList.toggle("alert-red", !!(top && alertClass(top) === "red"));
-    strip.classList.toggle("alert-amber", !!(top && alertClass(top) === "amber"));
+    strip.classList.toggle("alert-red", lead.kind === "alert" && lead.level === "red");
+    strip.classList.toggle("alert-amber", lead.kind === "alert" && lead.level === "amber");
     strip.classList.toggle("has-lead", !!lead.html);
     renderPanel(d, ds, place, obs, lead);
   }
@@ -619,7 +625,8 @@
     var home = window.SalishHome, c = window.SalishMap && window.SalishMap.getCenter ? window.SalishMap.getCenter() : null;
     var uLat = home && isFinite(home.lat) ? home.lat : (c ? c.lat : 47.662), uLon = home && isFinite(home.lon) ? home.lon : (c ? c.lng : -122.435);
     var uObs = windObsHTML(pickWindObs(windSnap, uLat, uLon, Date.now()));
-    strip.innerHTML = '<span class="wx-warn-off">Marine warnings unavailable</span>' + (uObs.html ? '<span class="wx-sep wx-sep-lead" aria-hidden="true"></span>' + uObs.html : "") + '<span class="wx-sep wx-sep-wx" aria-hidden="true"></span><span class="wx-off">Forecast unavailable</span>' + CHEV + lieFiHTML();
+    strip.innerHTML = '<span class="wx-warn-off"><span class="wx-warn-full">Marine warnings unavailable</span><span class="wx-warn-short">Warnings n/a</span></span>' + (uObs.html ? '<span class="wx-sep wx-sep-lead" aria-hidden="true"></span>' + uObs.html : "") + '<span class="wx-sep wx-sep-wx" aria-hidden="true"></span><span class="wx-off">Forecast unavailable</span>' + CHEV + lieFiHTML();
+    strip.setAttribute("aria-label", "Marine warnings unavailable. " + (uObs.text ? "Wind " + uObs.text + ". " : "") + "Forecast unavailable. " + lieFiText());
     strip.classList.add("liefi");
     strip.classList.remove("alert", "alert-red", "alert-amber");
     panel.innerHTML = '<div class="wxp-head"><div><small>Weather</small><h2>Forecast unavailable</h2></div><button class="wxp-x" type="button" aria-label="Close forecast">×</button></div>' +
@@ -652,6 +659,7 @@
     loadWindSnap().then(function () { if (my === seq && current && current.d) renderStrip(current.d); });
     loadDaily(lat, lon).then(function (d) {
       if (my !== seq) return;
+      d.obsLat = lat0; d.obsLon = lon0;
       current = { t: Date.now(), d: d };
       if (!degraded) {
         showingSaved = false;
