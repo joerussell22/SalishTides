@@ -15,19 +15,19 @@
   "parts": [
     {
       "name": "Swivel",
-      "note": "Front of the flasher, to the downrigger release or diver."
+      "note": "#3–#4 ball-bearing swivel (50–100 lb) on the front of the flasher, to the downrigger release or diver."
     },
     {
       "name": "Flasher",
-      "note": "8 in or 11 in. It rolls and flashes; the leader whips the hoochie behind it."
+      "note": "8 in (<60 ft) or 11 in (>60 ft). It rolls ~1 turn/sec; the leader whips the hoochie behind it."
     },
     {
       "name": "Leader",
-      "note": "40–60 lb mono or fluorocarbon. Length from the chart."
+      "note": "40–60 lb mono or 30–40 lb fluorocarbon. Length by species from the WDFW chart (18–50 in)."
     },
     {
       "name": "Hoochie",
-      "note": "Plastic squid skirt with tandem hooks inside."
+      "note": "Plastic squid skirt: 3.5 in standard (Chinook/coho), 2.0–2.5 in mini (pink); 5–6 mm glow beads + 3/0–5/0 barbless tandem octopus hooks (3/0 coho/pink, 4/0–5/0 Chinook)."
     }
   ],
   "diagram": "rigs/flasher-hoochie-leader.svg",
@@ -66,8 +66,12 @@
       "source": 3
     },
     {
-      "text": "Pinks: a small pink hoochie 16–24 in behind a white flasher, trolled so slowly there is barely an angle in the downrigger wire.",
+      "text": "Pinks: a small 2.0–2.5 in pink hoochie 18–24 in behind an 8 in white flasher, trolled so slowly there is barely an angle in the downrigger wire.",
       "source": 4
+    },
+    {
+      "text": "Puget Sound hoochie sizing: 3.5 in standard hoochie for Chinook and coho (2.0–2.5 in mini for pinks), spaced with 2–4 glow beads (5–6 mm) over tandem barbless octopus hooks (3/0 for coho/pink, 4/0–5/0 for Chinook) and a #3–#4 ball-bearing swivel.",
+      "source": 5
     }
   ],
   "knots": [
@@ -103,6 +107,13 @@
       "url": "https://northwestfishingreports.com/Articles/Details/226",
       "kind": "guide",
       "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Seattle Fishing Co: Flasher & Hoochie Setup — Trolling for Chinook and Coho Salmon",
+      "url": "https://seattlefishingco.com/blogs/rigging-how-to-gear-guide/flasher-hoochie-setup-trolling-for-chinook-and-coho-salmon",
+      "kind": "guide",
+      "as_of": "2026-12-24"
     }
   ]
 }

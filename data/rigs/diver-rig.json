@@ -14,31 +14,31 @@
   "parts": [
     {
       "name": "Rod + braid mainline",
-      "note": "Graphite rod rated 30–50 lb line; 30–40 lb mainline. Low-stretch braid helps the diver trip."
+      "note": "Graphite rod rated 30–50 lb line; 30–40 lb low-stretch braid mainline helps the diver trip."
     },
     {
       "name": "Snap + trip",
-      "note": "Clips the diver to your line; a bite trips it so it stops pulling down."
+      "note": "Front #3–#4 snap and adjustable trip arm; pops open on a bite."
     },
     {
       "name": "Diver",
-      "note": "A weighted plate that dives and steers to the side. Can reach about 100 ft."
+      "note": "Directional diving plate: Size 0 (3¼ in, to 35 ft), Size 1 (4⅛ in, to 50 ft), or Magnum (to ~100 ft)."
     },
     {
       "name": "Snubber",
-      "note": "Optional shock cord behind the diver; adds stretch to braid."
+      "note": "Optional 6–12 in shock-cord snubber (8 in typical, 115 lb core) behind the diver; adds stretch to braid."
     },
     {
       "name": "Leader 4–6 ft",
-      "note": "Diver to flasher."
+      "note": "30–40 lb mono/fluoro, 4–6 ft from diver to flasher."
     },
     {
       "name": "Flasher",
-      "note": "Same as downrigger trolling."
+      "note": "8 in (<60 ft) or 11 in (>60 ft) rotating flasher."
     },
     {
       "name": "Hoochie or spoon",
-      "note": "On the flasher leader (see the flasher + hoochie chart)."
+      "note": "3.5 in hoochie (2.0–2.5 in pink) with 3/0–5/0 barbless hooks, or 2.5–4.5 in spoon on 18–50 in leader."
     }
   ],
   "diagram": "rigs/diver-rig.svg",
@@ -77,8 +77,12 @@
       "source": 2
     },
     {
-      "text": "Leader from flasher to lure follows the same chart as downrigger trolling.",
-      "source": 1
+      "text": "Leader from flasher to lure follows the same chart as downrigger trolling (18–50 in, 3.5 in hoochie for Chinook/coho or 2.0–2.5 in mini for pink).",
+      "source": 5
+    },
+    {
+      "text": "Diver sizes: Size 0 (3¼ in, to 35 ft), Size 1 (4⅛ in, to 50 ft), and Magnum (to ~100 ft). Pair with a 6–12 in (8 in typical) snubber.",
+      "source": [3, 4]
     }
   ],
   "knots": [
@@ -99,6 +103,27 @@
       "url": "https://fishusa.com/how-to-fish-a-dipsy-diver",
       "kind": "guide",
       "as_of": "2026-12-23"
+    },
+    {
+      "n": 3,
+      "title": "FishUSA: How to Use a Dipsy Diver (sizes and depth ratings)",
+      "url": "https://www.fishusa.com/learn/how-to-use-a-dipsy-diver/",
+      "kind": "guide",
+      "as_of": "2026-12-24"
+    },
+    {
+      "n": 4,
+      "title": "FishUSA: Luhr-Jensen Dipsy Diver Snubber (6–12 in specs)",
+      "url": "https://www.fishusa.com/Luhr-Jensen-Dipsy-Diver-Snubber/",
+      "kind": "maker",
+      "as_of": "2026-12-24"
+    },
+    {
+      "n": 5,
+      "title": "Seattle Fishing Co: Flasher & Hoochie Setup — Trolling for Chinook and Coho Salmon",
+      "url": "https://seattlefishingco.com/blogs/rigging-how-to-gear-guide/flasher-hoochie-setup-trolling-for-chinook-and-coho-salmon",
+      "kind": "guide",
+      "as_of": "2026-12-24"
     }
   ]
 }

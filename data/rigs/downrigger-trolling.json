@@ -15,15 +15,15 @@
   "parts": [
     {
       "name": "Downrigger + wire cable",
-      "note": "Holds the cannonball at a set depth; read the depth on its line counter."
+      "note": "150 lb wire cable with depth counter; aim for 25–40° blowback (30–35° best)."
     },
     {
       "name": "Cannonball",
-      "note": "10–15 lb; heavier balls blow back less."
+      "note": "10–15 lb lead ball; heavier balls blow back less."
     },
     {
       "name": "Release clip",
-      "note": "Holds your fishing line just above the ball and pops open when a fish bites."
+      "note": "Sits on cable just above the ball; holds line with 8–20 ft setback to the flasher."
     },
     {
       "name": "Rod + mainline",
@@ -31,15 +31,15 @@
     },
     {
       "name": "Flasher",
-      "note": "11 in deeper than about 60 ft, 8 in shallower. Rolls about once a second."
+      "note": "11 in deeper than 60 ft, 8 in shallower; rolls ~1 turn/sec."
     },
     {
       "name": "Leader",
-      "note": "Flasher to lure; length depends on species and flasher size (see the flasher + hoochie chart)."
+      "note": "40–60 lb mono/fluoro, 18–50 in by species (see the flasher + hoochie chart)."
     },
     {
       "name": "Hoochie or spoon",
-      "note": "The lure. A plug goes on its own 4–8 ft leader with no flasher."
+      "note": "3.5 in hoochie (2.0–2.5 in pink) with 3/0–5/0 barbless hooks, or 2.5–4.5 in spoon; plugs run on 4–8 ft leader with no flasher."
     }
   ],
   "diagram": "rigs/downrigger-trolling.svg",
@@ -97,6 +97,10 @@
     {
       "text": "Hook rules (barbless, number of hooks) differ by marine area. Check the WDFW rules before you go.",
       "source": 4
+    },
+    {
+      "text": "Match lure size to target fish: 3.5 in hoochie or 3.0–4.5 in spoon for Chinook and coho (3/0–5/0 barbless octopus hooks); 2.0–2.5 in mini hoochie for pinks.",
+      "source": 5
     }
   ],
   "knots": [
@@ -131,6 +135,13 @@
       "url": "https://wdfw.wa.gov/fishing/regulations",
       "kind": "agency",
       "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Seattle Fishing Co: Flasher & Hoochie Setup — Trolling for Chinook and Coho Salmon",
+      "url": "https://seattlefishingco.com/blogs/rigging-how-to-gear-guide/flasher-hoochie-setup-trolling-for-chinook-and-coho-salmon",
+      "kind": "guide",
+      "as_of": "2026-12-24"
     }
   ]
 }

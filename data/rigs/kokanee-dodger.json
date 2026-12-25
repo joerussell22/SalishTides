@@ -13,35 +13,35 @@
   "parts": [
     {
       "name": "Mainline",
-      "note": "From the rod to the weight or downrigger."
+      "note": "10–12 lb mono/fluoro (or 10–20 lb braid with 10–12 lb mono top shot) to cushion soft kokanee mouths."
     },
     {
       "name": "Inline weight",
-      "note": "Or a downrigger, to reach the fish's depth."
+      "note": "1–3 oz inline weight (long-lining) or a 1–2 lb lake downrigger ball."
     },
     {
       "name": "Bead-chain swivel",
-      "note": "Stops line twist."
+      "note": "Small 4-bead chain swivel (#5 / light duty) to stop line twist."
     },
     {
       "name": "Dodger 4–6 in",
-      "note": "Swings side to side to attract and give the lure action."
+      "note": "4–6 in kokanee dodger (4 in clear/shallow, 6 in cloudy/deep); swings side to side."
     },
     {
       "name": "Leader",
-      "note": "Short: about 2–2½ times the dodger length for lures with no action of their own."
+      "note": "8–12 lb fluoro/mono, 8–15 in (2–2½× dodger length; 12–14 in typical)."
     },
     {
       "name": "Hoochie",
-      "note": "A small generic squid skirt or spinner on two hooks."
+      "note": "1.0–2.0 in micro kokanee hoochie (1.5 in typical) on tandem #2–#4 barbless octopus hooks."
     },
     {
       "name": "White corn or maggots",
-      "note": "One kernel or two small maggots per hook."
+      "note": "1 corn or 2 maggots per hook."
     },
     {
       "name": "Shrimp scent",
-      "note": "A dab of shrimp scent gel or a bit of cured shrimp."
+      "note": "A dab of shrimp or krill scent gel, or cured shrimp."
     }
   ],
   "diagram": "rigs/kokanee-dodger.svg",
@@ -100,6 +100,10 @@
     {
       "text": "Bait and scent rules differ by lake. Check WDFW rules.",
       "source": 3
+    },
+    {
+      "text": "Kokanee-specific small tackle: 1.0–2.0 in (1.5 in typical) micro hoochie, #2–#4 barbless tandem octopus hooks, 8–12 lb fluoro leader (8–15 in behind a 4–6 in dodger), 10–12 lb mono mainline, and 1–3 oz inline weight (or 1–2 lb downrigger ball).",
+      "source": [4, 5, 6]
     }
   ],
   "knots": [
@@ -127,6 +131,27 @@
       "url": "https://wdfw.wa.gov/fishing/regulations",
       "kind": "agency",
       "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Mack's Lure: Pro Tips — The Basics of Kokanee Dodgers (4–6 in)",
+      "url": "https://mackslure.com/blogs/mack-attack/pro-tips-the-basics-of-kokanee-dodgers",
+      "kind": "maker",
+      "as_of": "2026-12-24"
+    },
+    {
+      "n": 5,
+      "title": "Mack's Lure: Mastering Winter and Early Spring Kokanee Fishing (line, micro hoochie, #2–#4 hooks, 1–3 oz weight)",
+      "url": "https://mackslure.com/blogs/mack-attack/mastering-winter-and-early-spring-kokanee-fishing",
+      "kind": "maker",
+      "as_of": "2026-12-24"
+    },
+    {
+      "n": 6,
+      "title": "FishUSA: Bead Tackle Chain Swivels",
+      "url": "https://www.fishusa.com/Bead-Tackle-Chain-Swivels/",
+      "kind": "maker",
+      "as_of": "2026-12-24"
     }
   ]
 }

@@ -18,23 +18,23 @@
     },
     {
       "name": "Banana sinker",
-      "note": "Curved weight, 2–6 oz; 3–4 oz covers most of Puget Sound."
+      "note": "Curved lead weight, 2–6 oz; 3–4 oz covers most of Puget Sound."
     },
     {
       "name": "Bead chain swivel",
-      "note": "Small chain of swivels behind the sinker that keeps the spinning bait from twisting your line."
+      "note": "4–6 bead chain swivel (75 lb) behind the sinker; stops line twist."
     },
     {
       "name": "Leader 4–8 ft",
-      "note": "20–30 lb mono with two hooks."
+      "note": "20–30 lb mono, 4–8 ft long, with tandem hooks ~3 in apart."
     },
     {
       "name": "Tandem hooks",
-      "note": "2/0–4/0 barbless octopus hooks; bigger hook in front."
+      "note": "2/0–4/0 barbless octopus hooks (4/0 front, 3/0 rear for 5–6 in herring)."
     },
     {
       "name": "Cut-plug herring",
-      "note": "Head cut off at an angle so it rolls (see the cut-plug herring guide)."
+      "note": "5–6 in green-label herring, head cut at 45° (coho) or 60° (Chinook)."
     }
   ],
   "diagram": "rigs/mooching-rig.svg",
@@ -81,8 +81,12 @@
       "source": 3
     },
     {
-      "text": "Bring 1–3 trays of herring per person per day, and pinch the barbs where barbless hooks are required.",
+      "text": "Bring 1–3 trays of 5–6 in green-label herring per person per day, and pinch the barbs where barbless hooks are required.",
       "source": 1
+    },
+    {
+      "text": "Use a 4–6 bead chain swivel (75 lb test) behind the banana sinker to absorb constant twist from the spinning herring.",
+      "source": 4
     }
   ],
   "knots": [
@@ -111,6 +115,13 @@
       "url": "https://anglingunlimited.com/2013/12/18/spin-control-mooching/",
       "kind": "guide",
       "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "FishUSA: Bead Tackle Chain Swivels",
+      "url": "https://www.fishusa.com/Bead-Tackle-Chain-Swivels/",
+      "kind": "maker",
+      "as_of": "2026-12-24"
     }
   ]
 }
