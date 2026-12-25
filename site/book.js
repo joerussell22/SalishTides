@@ -2,11 +2,24 @@
 (function () {
   "use strict";
   var manifestP = null, SIZES = "(max-width: 1080px) 94vw, 796px";
+  function getJSON(url) {
+    return fetch(url, { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .catch(function () { return {}; });
+  }
+  // Fact gate (site/assets/plates/facts.json, enforced for static pages by
+  // scripts/check_plates.py): a plate shows only when its painted text is
+  // CLEAR. Missing or unreadable facts fail closed to "coming soon".
   function loadManifest() {
     if (!manifestP) {
-      manifestP = fetch("./assets/plates/manifest.json", { cache: "no-store" })
-        .then(function (r) { return r.ok ? r.json() : {}; })
-        .catch(function () { return {}; });
+      manifestP = Promise.all([getJSON("./assets/plates/manifest.json"), getJSON("./assets/plates/facts.json")])
+        .then(function (r) {
+          var plates = (r[0] && r[0].plates) || {}, facts = (r[1] && r[1].plates) || {}, ok = {};
+          Object.keys(plates).forEach(function (id) {
+            if (facts[id] && facts[id].status === "CLEAR") ok[id] = plates[id];
+          });
+          return { plates: ok };
+        });
     }
     return manifestP;
   }
