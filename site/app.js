@@ -2126,6 +2126,43 @@
       return '<span class="big-p">' + esc(p).replace(/(\d(?:\.\d+)?)\s+(kt|ft|mph)\b/gi, "$1&nbsp;$2") + "</span>";
     }).join('<span class="big-sep" aria-hidden="true">·</span>');
   }
+  // Slack copy for the station card (AO-029.1 §4.8, GEMINI-GENERAL), every bracket filled from the feed:
+  //   active   "Slack water now · 11:38 AM–12:06 PM (~28 min ≤0.5 kt)"
+  //            "Exact turn 11:52 AM before ebb · Tacoma Narrows (NOAA)"
+  //   upcoming "Next slack 12:52 PM · Window 12:38–1:06 PM (~28 min ≤0.5 kt)"
+  //            "Turns to flood · Now ebbing NNE 1.4 kt · Tacoma Narrows (NOAA)"
+  // Window = the slack's win_start_utc/win_end_utc, ~N = weak_min, X = predictions.json slack_window.weak_kt
+  // (scripts/slack_window.py, NOAA Table 4). A value the feed does not carry is left out, never filled in.
+  // A slack on another day than the viewed moment carries its weekday. Returns null with no slack ahead.
+  function ptDay(t) { return new Date(clockMs(t)).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles" }); }
+  // "12:38–1:06 PM" (one meridiem when both ends share it), "11:38 AM–12:06 PM"; a weekday only when the day changes.
+  function spanPT(a, b, now) {
+    var da = ptDay(a) !== ptDay(now), db = ptDay(b) !== ptDay(a), sa = pt(a, da), sb = pt(b, db);
+    return (!db && sa.slice(-2) === sb.slice(-2) ? sa.slice(0, -3) : sa) + "–" + sb;
+  }
+  function slackCopy(st, s, now, dir, kt, weakKt) {
+    var ev = s.activeSlack || s.nextSlack;
+    if (!ev) return null;
+    var t = Date.parse(ev.time_utc), w = slackWin(ev);
+    var turnAt = pt(t, ptDay(t) !== ptDay(now)), station = st.spot || st.station_name || "";
+    var mins = ev.weak_min != null && isFinite(ev.weak_min) ? "~" + Math.round(ev.weak_min) + " min" : "";
+    var thr = weakKt != null && isFinite(weakKt) ? "≤" + weakKt + " kt" : "";
+    var paren = mins ? " (" + mins + (thr ? " " + thr : "") + ")" : "";
+    var lab = ev.label === "before ebb" ? "ebb" : ev.label === "before flood" ? "flood" : "";
+    var src = station ? station + " (NOAA)" : "NOAA";
+    var line, sub, away = window.SalishTime && !window.SalishTime.live(); // viewing another moment: no "now"
+    if (s.activeSlack && w) {
+      line = "Slack water" + (away ? "" : " now") + " · " + spanPT(w.a, w.b, now) + paren;
+      sub = ["Exact turn " + turnAt + (lab ? " before " + lab : ""), src].join(" · ");
+    } else {
+      line = "Next slack " + turnAt + (w ? " · Window " + spanPT(w.a, w.b, now) + paren : "");
+      var flowNow = s.phase === "flood" || s.phase === "ebb"
+        ? (away ? "" : "Now ") + (s.phase === "flood" ? (away ? "Flooding" : "flooding") : (away ? "Ebbing" : "ebbing")) + (dir != null ? " " + compass(dir) : "") + (kt != null ? " " + kt.toFixed(1) + " kt" : "") : "";
+      sub = [lab ? "Turns to " + lab : "", flowNow, src].filter(Boolean).join(" · ");
+    }
+    var pop = w ? "Fishable slack window" + (thr ? " (" + thr + ")" : "") + " calculated from predicted peak current velocity per NOAA Tidal Current Tables Table 4; exact 0.0 kt turn is " + turnAt + "." : "";
+    return { line: line, sub: sub, pop: pop };
+  }
   function currentCard(id, st) {
     var now = NOW(), s = currentState(st, now);
     if (s.phase === "none") {
@@ -2165,11 +2202,7 @@
       if (kt != null) headParts.push(kt.toFixed(1) + " kt");
     }
     var headHTML = phraseHeadline(headParts);
-    var nsw = slackWin(s.nextSlack), asw = slackWin(s.activeSlack);
-    var swWin = nsw ? pt(nsw.a) + "–" + pt(nsw.b) : "";
-    var sub = s.activeSlack && asw
-      ? "Slack window now (" + pt(asw.a) + "–" + pt(asw.b) + ") · " + s.activeSlack.label
-      : !s.nextSlack ? "" : (nsw ? "Next slack window " + swWin : "Next slack " + pt(Date.parse(s.nextSlack.time_utc))) + " (in " + inWords(Date.parse(s.nextSlack.time_utc) - now) + ") · " + s.nextSlack.label;
+    var sc = slackCopy(st, s, now, dir, kt, predData && predData.slack_window && predData.slack_window.weak_kt);
     var tideNear = nearestTide(st.lat, st.lon), win = "", nt = tideNear && nextTurn(tideNear, now);
     if (nt) {
       var te = Date.parse(nt.time_utc), inWin = now >= te - HOUR && now <= te + HOUR, tg = tideTag(tideNear.events, nt);
@@ -2188,7 +2221,9 @@
     return hero(st.lat, st.lon, chip, chipText, st.spot) +
       '<div class="body rb-body"><div class="rb-tier1"><h4 class="rb-tag">Now<span>NOAA CO-OPS</span></h4>' +
       '<div class="big">' + headHTML + "</div>" +
-      (sub ? '<ul class="rb-now"><li>' + esc(sub) + "</li></ul>" : "") + win + "</div>" +
+      (sc ? '<ul class="rb-now slk"><li><span class="slk-l">' + esc(sc.line) + "</span>" +
+        (sc.pop ? '<details class="tkey slk-q"><summary aria-label="Where the slack window comes from">(?)</summary><p>' + esc(sc.pop) + "</p></details>" : "") +
+        (sc.sub ? '<small class="slk-s">' + esc(sc.sub) + "</small>" : "") + "</li></ul>" : "") + win + "</div>" +
       '<div class="rb-slot"><h4 class="rb-tag">Current curve<span>Flood / Ebb</span></h4>' +
       '<div class="card-tchart" data-current-chart>' + currentHeroChart(st, now, chartWidthFor("card")) + "</div></div>" +
       '<div class="rb-slot"><h4 class="rb-tag">Wind vs current</h4><section class="chop" data-chop><p class="chop-v">Checking the NWS hourly wind for this spot…</p></section></div>' +
