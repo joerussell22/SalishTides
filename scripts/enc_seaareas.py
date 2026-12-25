@@ -40,9 +40,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = os.environ.get("DEPTHWORK", os.path.join(os.path.dirname(ROOT), "depthwork"))
 OUT = os.path.join(ROOT, "data", "enc")
 ZIP = "https://charts.noaa.gov/ENCs/WA_ENCs.zip"
-AREA = (-124.9, 47.1, -122.1, 49.0)  # W, S, E, N: every hole dossier, Canadian banks included
+AREA = (-125.1, 47.1, -122.1, 49.0)  # W, S, E, N: every hole's charted feature, Swiftsure Bank at the strait's mouth included
 SIMPLIFY, LIMIT, BEYOND = 0.0001, 100.0, 50.0  # degrees (about 10 m); metres: shortest cell limit, how far beyond it the coastal polygon must reach
-BRIDGE, NEAR = 0.0001, 0.5  # degrees: joins pieces of one name under about 20 m apart; how far outside the area a name still gets a line in the meta
+BRIDGE, NEAR = 0.0001, 0.05  # degrees: joins pieces of one name under about 20 m apart; how far outside the area a name still gets a line in the meta
 SAME = {"mcarthurbank": "mcarthur bank"}  # one feature the chart spells two ways: the name in small letters without spaces
 # S-57 category of sea area (CATSEA), values 1-54 in order (IHO S-57 Appendix A, chapter 2)
 CAT = tuple(s.strip() for s in (
@@ -151,7 +151,6 @@ def read(encdir):
                     areas[(k, name)] = areas.get((k, name), 0.0) + part.GetArea()
             if polys and not any(overlaps(p) for p in polys) and any(overlaps(p, NEAR) for p in polys):
                 note(missing, name, "its polygon does not reach the area", cell)
-                print(f"  {name} ({cell}): " + "; ".join(f"{g.GetGeometryName()} of area {p.GetArea():.3g}, envelope {tuple(round(v, 4) for v in p.GetEnvelope())}" for p in polys[:3]))
         for name in raw_names(path) - seen:
             note(missing, name, "OGR builds no feature for its record", cell)
     spell = {k: max((n for kk, n in areas if kk == k), key=lambda n: areas[(k, n)]) for k in {kk for kk, _ in areas}}
