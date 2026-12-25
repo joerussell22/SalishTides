@@ -227,17 +227,18 @@
           var y0 = yOf(b[0]), y1 = yOf(b[1]);
           bandRect = '<rect class="p-band" x="' + xL + '" y="' + y0.toFixed(1) + '" width="' + (xR - xL) + '" height="' + Math.max(6, y1 - y0).toFixed(1) + '" fill="rgba(34,211,238,.14)" stroke="#22D3EE" stroke-width="1" stroke-dasharray="3 3"/>';
         }
-        var spanTxt = (pr.from_dir && pr.to_dir ? pr.from_dir + "→" + pr.to_dir + " · " : "") + (pr.span_nm ? pr.span_nm + " nm" : "");
+        var dirTxt = pr.from_dir && pr.to_dir ? pr.from_dir + "→" + pr.to_dir : "";
         var rngTxt = Math.round(pr.min_ft) + "–" + Math.round(pr.max_ft) + " ft";
-        return '<svg class="rb-plate" data-bluetopo-profile="1" viewBox="0 0 ' + W + " " + H2 + '" role="img" aria-label="NOAA BlueTopo depth cross-section ' + esc(rngTxt + " below MLLW") + '">' +
+        var lineRngTxt = rngTxt + (pr.span_nm ? " along this " + pr.span_nm + " nm line" : "");
+        return '<svg class="rb-plate" data-bluetopo-profile="1" viewBox="0 0 ' + W + " " + H2 + '" role="img" aria-label="NOAA BlueTopo depth cross-section ' + esc(lineRngTxt + ", below MLLW") + '">' +
           '<line class="p-ink" x1="' + xL + '" x2="' + xR + '" y1="' + yT + '" y2="' + yT + '" stroke="#F1F5F9" stroke-width="1" stroke-dasharray="4 3"/>' +
           '<text x="' + xL + '" y="16" class="pmuted">0 ft MLLW</text>' +
           '<text x="' + xR + '" y="16" text-anchor="end" class="psig">' + esc(b ? b[0] + "–" + b[1] + " ft target" : rngTxt) + "</text>" +
           bandRect +
           (fillD ? '<path class="p-fill" d="' + fillD + '" fill="rgba(34,211,238,.10)"/>' : "") +
           '<path class="p-ink" d="' + lineD + '" fill="none" stroke="#F1F5F9" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/>' +
-          '<text x="' + xL + '" y="103" class="pmuted">' + esc(spanTxt) + "</text>" +
-          '<text x="' + xR + '" y="103" text-anchor="end" class="pmuted">' + esc("Range " + rngTxt) + "</text>" +
+          '<text x="' + xL + '" y="103" class="pmuted">' + esc(lineRngTxt) + "</text>" +
+          (dirTxt ? '<text x="' + xR + '" y="103" text-anchor="end" class="pmuted">' + esc(dirTxt) + "</text>" : "") +
           '<text x="' + xL + '" y="118" class="pmuted">NOAA BlueTopo, ft below MLLW</text></svg>';
       }
     }

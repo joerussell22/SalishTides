@@ -204,16 +204,16 @@
     var hw = Math.max((c[0] - a[0]) / 2, (c[1] - a[1]) * aspect / 2, 600) * 1.3, hh = hw / aspect;
     var box = [cx - hw, cy - hh, cx + hw, cy + hh];
     var url = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=" + box.map(Math.round).join(",") + "&bboxSR=3857&imageSR=3857&size=" + sz[0] + "," + sz[1] + "&format=jpg&f=image";
-    var px = function (ll) { var m = merc(ll[0], ll[1]); return ((m[0] - box[0]) / (2 * hw) * 800).toFixed(1) + " " + ((box[3] - m[1]) / (2 * hh) * 280).toFixed(1); };
+    var px = function (ll) { var m = merc(ll[0], ll[1]); return ((m[0] - box[0]) / (2 * hw) * sz[0]).toFixed(1) + " " + ((box[3] - m[1]) / (2 * hh) * sz[1]).toFixed(1); };
     var paths = list.map(function (x) {
       var polys = x.footprint.type === "MultiPolygon" ? x.footprint.coordinates : [x.footprint.coordinates];
       var d = polys.map(function (poly) { return poly.map(function (ring) { return "M" + ring.map(px).join("L") + "Z"; }).join(""); }).join("");
       var on = x === h;
       return '<path d="' + d + '" fill="rgba(95,179,163,' + (on ? ".22" : ".08") + ')" stroke="#7FD1C1" stroke-opacity="' + (on ? ".95" : ".5") + '" stroke-width="' + (on ? 2.4 : 1.4) + '" fill-rule="evenodd" vector-effect="non-scaling-stroke"' + (x.footprint_method === "approximate" ? ' stroke-dasharray="6 5"' : "") + "/>";
     }).join("");
-    var pin = px([h.lon, h.lat]).split(" ");
-    return { url: url, svg: '<svg viewBox="0 0 800 280" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">' + paths +
-      '<circle cx="' + pin[0] + '" cy="' + pin[1] + '" r="5" fill="#E8EDF2" stroke="#0F141A" stroke-width="1.5"/></svg>' };
+    var pin = px([h.lon, h.lat]).split(" "), pinR = (5 * Math.max(1, sz[1] / 140)).toFixed(1);
+    return { url: url, svg: '<svg viewBox="0 0 ' + sz[0] + " " + sz[1] + '" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">' + paths +
+      '<circle cx="' + pin[0] + '" cy="' + pin[1] + '" r="' + pinR + '" fill="#E8EDF2" stroke="#0F141A" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>' };
   }
   function band(h) { var b = val(h, "prime_depth_band_ft_mllw"); return b && b.length === 2 ? b : null; }
   function bandText(b) { return b ? b[0] + "–" + b[1] + " ft" : ""; }
