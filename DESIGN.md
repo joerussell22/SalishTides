@@ -88,6 +88,7 @@ Source: "SalishTides — Modular Layers, Left Drawer & Live Cursor Waypoints Spe
 - One panel at a time per side. Desktop: Layers open by default with all groups expanded (Joe, 12:59 PM); a Recon card on the right replaces Layers and closing it brings Layers back; the left Fish drawer starts collapsed. Phone: one bottom sheet at a time (Fish, Layers or Recon), snapping to peek 88 px / half / full; Layers starts closed and opens fully expanded. The map keeps ≥ 75% of desktop width and ≥ 70% of the phone screen at rest.
 - One chart per screen: a station card shows that station's current curve; the drawer shows the tide. Never the same chart twice.
 - One Home water: the station nearest the map centre (or the user's pick) drives weather, tide, slack and moon together, named once at the top of the drawer.
+- **Home's chart peek (master design §4.3, Dec 25 2026):** built from the depth tiles, not drawn. `scripts/make_home_chart.py` reads `depth_bands.pmtiles` with `scripts/pmtiles_reader.py` and writes `assets/home-chart.svg` (the 30 ft lines from 30 to 240 ft, 1000 x 2568 units, about 53 KB gzipped; deeper water stays flat and the live map has every line) and `assets/home-shore.png` (a 10 KB grayscale mask of the same bands: water white, land black). Neither file holds a colour: the page sets `--hc-water`, `--hc-land` and `--hc-line` from the map's tokens. Run it again only when the tiles change.
 - First-visit tour ("Why anglers switch") is a slim pill (`New here? 6 things ▸`), never auto-opened over the map.
 
 ### 25.3 Words
