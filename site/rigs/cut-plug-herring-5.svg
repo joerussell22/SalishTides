@@ -1,53 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" width="360" height="220" role="img" aria-labelledby="cph5-t"><title id="cph5-t">Step 5: bury 3/0 barbless trailing hook in the side about 3 in behind the 4/0 front hook</title><defs>
-<linearGradient id="cph5-bg" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#162030"/>
-  <stop offset="50%" stop-color="#0F1622"/>
-  <stop offset="100%" stop-color="#0B111B"/>
-</linearGradient>
-<linearGradient id="cph5-water" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.16"/>
-  <stop offset="55%" stop-color="#22D3EE" stop-opacity="0.06"/>
-  <stop offset="100%" stop-color="#0E7490" stop-opacity="0.12"/>
-</linearGradient>
-<linearGradient id="cph5-silver" x1="0" y1="0" x2="0.2" y2="1">
-  <stop offset="0%" stop-color="#F8FAFC"/>
-  <stop offset="35%" stop-color="#CBD5E1"/>
-  <stop offset="75%" stop-color="#64748B"/>
-  <stop offset="100%" stop-color="#CBD5E1"/>
-</linearGradient>
-<linearGradient id="cph5-gold" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#FEF3C7"/>
-  <stop offset="40%" stop-color="#FBBF24"/>
-  <stop offset="100%" stop-color="#B45309"/>
-</linearGradient>
-<linearGradient id="cph5-coral" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#FDA4AF"/>
-  <stop offset="45%" stop-color="#FB7185"/>
-  <stop offset="85%" stop-color="#A7F3D0" stop-opacity="0.75"/>
-  <stop offset="100%" stop-color="#BE123C"/>
-</linearGradient>
-<linearGradient id="cph5-fish" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#5B7366"/>
-  <stop offset="42%" stop-color="#7C9082"/>
-  <stop offset="78%" stop-color="#D1D9D4"/>
-  <stop offset="100%" stop-color="#94A3B8"/>
-</linearGradient>
-<linearGradient id="cph5-lead" x1="0" y1="0" x2="0.3" y2="1">
-  <stop offset="0%" stop-color="#94A3B8"/>
-  <stop offset="45%" stop-color="#64748B"/>
-  <stop offset="100%" stop-color="#334155"/>
-</linearGradient>
-<linearGradient id="cph5-boat" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#CBD5E1" stop-opacity="0.28"/>
-  <stop offset="100%" stop-color="#475569" stop-opacity="0.18"/>
-</linearGradient>
-<marker id="cph5-ar-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-  <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-</marker>
-<marker id="cph5-ar-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-  <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#22D3EE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-</marker>
-<marker id="cph5-ar-chalk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-  <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#CBD5E1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-</marker>
-</defs><rect x="0" y="0" width="360" height="220" rx="6" fill="url(#cph5-bg)"/><g><circle cx="12.9" cy="71" r="0.9" fill="#F1F5F9" opacity="0.13"/><circle cx="314.6" cy="204.4" r="0.6" fill="#F1F5F9" opacity="0.07"/><circle cx="189.2" cy="140" r="0.6" fill="#F1F5F9" opacity="0.12"/><circle cx="103.3" cy="145.8" r="0.9" fill="#F1F5F9" opacity="0.08"/><circle cx="154.4" cy="146.9" r="0.8" fill="#F1F5F9" opacity="0.08"/><circle cx="329" cy="79.1" r="0.7" fill="#F1F5F9" opacity="0.06"/><circle cx="332.4" cy="149.2" r="0.9" fill="#F1F5F9" opacity="0.10"/><circle cx="74.4" cy="12.6" r="0.8" fill="#F1F5F9" opacity="0.12"/><circle cx="346.7" cy="28.8" r="0.5" fill="#F1F5F9" opacity="0.06"/><circle cx="62.3" cy="160.5" r="0.9" fill="#F1F5F9" opacity="0.12"/><circle cx="141.3" cy="44" r="1" fill="#F1F5F9" opacity="0.14"/><circle cx="50.2" cy="21.6" r="0.6" fill="#F1F5F9" opacity="0.08"/><circle cx="233.6" cy="148.6" r="0.6" fill="#F1F5F9" opacity="0.07"/><circle cx="192.2" cy="205.8" r="1.1" fill="#F1F5F9" opacity="0.06"/><circle cx="48.3" cy="17.5" r="0.8" fill="#F1F5F9" opacity="0.09"/><circle cx="261.4" cy="76.4" r="1" fill="#F1F5F9" opacity="0.12"/><circle cx="108" cy="197.2" r="0.9" fill="#F1F5F9" opacity="0.05"/><circle cx="265.4" cy="141" r="0.9" fill="#F1F5F9" opacity="0.10"/><circle cx="145" cy="156.1" r="0.9" fill="#F1F5F9" opacity="0.05"/><circle cx="154.6" cy="101.7" r="0.7" fill="#F1F5F9" opacity="0.11"/><circle cx="93.7" cy="196.7" r="0.9" fill="#F1F5F9" opacity="0.07"/><circle cx="129.7" cy="45.9" r="0.8" fill="#F1F5F9" opacity="0.09"/><circle cx="91.9" cy="65.7" r="0.7" fill="#F1F5F9" opacity="0.14"/><circle cx="60.1" cy="202.7" r="0.7" fill="#F1F5F9" opacity="0.08"/><circle cx="40.5" cy="118.8" r="1" fill="#F1F5F9" opacity="0.11"/><circle cx="12.1" cy="111" r="0.6" fill="#F1F5F9" opacity="0.06"/><circle cx="68.3" cy="143.2" r="0.6" fill="#F1F5F9" opacity="0.12"/><circle cx="171.3" cy="46.1" r="0.5" fill="#F1F5F9" opacity="0.12"/><path d="M97.6 171.7 L166.5 177.1" stroke="#F1F5F9" stroke-width="6" stroke-linecap="round" opacity="0.025"/><path d="M157.2 113.5 L297.2 118.5" stroke="#F1F5F9" stroke-width="6" stroke-linecap="round" opacity="0.025"/><path d="M70.9 179.5 L175.1 185.8" stroke="#F1F5F9" stroke-width="6" stroke-linecap="round" opacity="0.025"/><path d="M165.4 185.8 L258.9 187.7" stroke="#F1F5F9" stroke-width="6" stroke-linecap="round" opacity="0.025"/></g><rect x="5" y="5" width="350" height="210" rx="3" fill="none" stroke="#F1F5F9" stroke-width="0.7" opacity="0.22"/><rect x="8.5" y="8.5" width="343" height="203" rx="2" fill="none" stroke="#FBBF24" stroke-width="0.6" opacity="0.28"/><path d="M2 5 L8 5 M5 2 L5 8 M352 5 L358 5 M355 2 L355 8 M2 215 L8 215 M5 212 L5 218 M352 215 L358 215 M355 212 L355 218" stroke="#F1F5F9" stroke-width="0.8" opacity="0.35"/><circle cx="24" cy="24" r="11" fill="#FBBF24" fill-opacity="0.16" stroke="#FBBF24" stroke-width="1.5"/><text x="24" y="28.5" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#FBBF24" text-anchor="middle">5</text><text x="42" y="28.5" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#F1F5F9" letter-spacing="0.04em">BURY 3/0 TRAILING HOOK ~3 IN BACK</text><line x1="16" y1="40" x2="344" y2="40" stroke="#F1F5F9" stroke-width="0.7" opacity="0.2"/><g transform="translate(64 122) rotate(0)"><path d="M30.2 -25.2 C82.1 -30.6 129.6 -27.6 170.6 -8.4 L216.0 -27.0 L198.7 0 L216.0 27.0 L170.6 8.4 C129.6 27.6 86.4 28.8 54.0 25.2 Z" fill="url(#cph5-fish)" stroke="#F1F5F9" stroke-width="1.6" stroke-linejoin="round"/><path d="M30.2 -25.2 Q36.1 0 54.0 25.2 Q47.1 0 30.2 -25.2 Z" fill="#FB7185" fill-opacity="0.38" stroke="#F59E0B" stroke-width="1.6"/><path d="M95.0 -26.4 L116.6 -39.6 L131.8 -21.6" fill="#7C9082" fill-opacity="0.45" stroke="#F1F5F9" stroke-width="1.2" stroke-linejoin="round"/><path d="M136.1 21.6 L151.2 30.6 L162.0 16.2" fill="#7C9082" fill-opacity="0.35" stroke="#F1F5F9" stroke-width="1.1" stroke-linejoin="round"/><path d="M56.2 -2.4 C103.7 -5.4 146.9 -3.0 183.6 0" fill="none" stroke="#F1F5F9" stroke-width="0.9" stroke-dasharray="4 3" opacity="0.55"/><path d="M69.1 15.6 Q121.0 19.8 159.8 8.4" fill="none" stroke="#F8FAFC" stroke-width="1.2" opacity="0.55" stroke-linecap="round"/><path d="M181.4 -5.4 L209.5 -18.6 M181.4 5.4 L209.5 18.6" stroke="#F1F5F9" stroke-width="0.8" opacity="0.5"/></g><path d="M22 100 Q66 108 102 122" fill="none" stroke="#CBD5E1" stroke-width="1.4"/><g transform="translate(136 104) rotate(-10) scale(0.9)"><line x1="4.0" y1="-2.2" x2="5.2" y2="2.2" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round"/><line x1="6.4" y1="-2.2" x2="7.6" y2="2.2" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round"/><line x1="8.8" y1="-2.2" x2="10.0" y2="2.2" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round"/><line x1="11.2" y1="-2.2" x2="12.4" y2="2.2" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round"/><circle cx="1.5" cy="0" r="2.2" fill="none" stroke="#FBBF24" stroke-width="1.5"/><path d="M3.5 0 L15 0 Q23 0 23 6.5 Q23 13 15.5 13 L11.5 9.5" fill="none" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 -0.6 L14.5 -0.6 Q21.5 -0.6 21.8 5.5" fill="none" stroke="#FEF3C7" stroke-width="0.9" stroke-linecap="round" opacity="0.85"/></g><path d="M150 100 Q178 92 208 114" fill="none" stroke="#F1F5F9" stroke-width="1.5"/><g transform="translate(206 114) rotate(10) scale(1.1)"><line x1="4.0" y1="-2.2" x2="5.2" y2="2.2" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round"/><line x1="6.4" y1="-2.2" x2="7.6" y2="2.2" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round"/><line x1="8.8" y1="-2.2" x2="10.0" y2="2.2" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round"/><line x1="11.2" y1="-2.2" x2="12.4" y2="2.2" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round"/><circle cx="1.5" cy="0" r="2.2" fill="none" stroke="#FBBF24" stroke-width="1.5"/><path d="M3.5 0 L15 0 Q23 0 23 6.5 Q23 13 15.5 13 L11.5 9.5" fill="none" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 -0.6 L14.5 -0.6 Q21.5 -0.6 21.8 5.5" fill="none" stroke="#FEF3C7" stroke-width="0.9" stroke-linecap="round" opacity="0.85"/></g><path d="M146 98 L146 68" fill="none" stroke="#CBD5E1" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/><circle cx="146" cy="98" r="2" fill="#F1F5F9"/><text x="146" y="72" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#FBBF24" text-anchor="middle" letter-spacing="0.04em">4/0 FRONT</text><path d="M218 118 L196 174" fill="none" stroke="#CBD5E1" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/><circle cx="218" cy="118" r="2" fill="#F1F5F9"/><text x="196" y="178" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#FBBF24" text-anchor="middle" letter-spacing="0.04em">3/0 BARBLESS (~3 IN BACK)</text><text x="196" y="192" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#CBD5E1" text-anchor="middle" letter-spacing="0.01em">usually hooks the fish</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 210" width="360" height="210" role="img" aria-labelledby="cp5-t"><title id="cp5-t">Cut-plug step 5: set the trailing hook</title><style>
+.ln{stroke:#E8EDF2;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.lnf{stroke:#E8EDF2;stroke-width:2;fill:rgba(232,237,242,.10);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.ths{stroke:#E8EDF2;stroke-width:1.25;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.ac{stroke:#F2B35B;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.acf{stroke:#F2B35B;stroke-width:2;fill:rgba(242,179,91,.18);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.wl{stroke:#5FB3A3;stroke-width:2;fill:none;stroke-dasharray:7 6;stroke-linecap:round}
+.wt{fill:#5FB3A3;opacity:.06}
+.bed{fill:rgba(174,185,197,.09);stroke:#AEB9C5;stroke-width:1.25;stroke-linejoin:round}
+.lb{font:12px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#AEB9C5}
+.lbb{font:600 12px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#E8EDF2}
+.lb2{font:11px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#8794A2}
+.lba{font:600 12px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#F2B35B}
+.wtx{font:11px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#5FB3A3}
+.ttl{font:700 13px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#E8EDF2;letter-spacing:.02em}
+.ld{stroke:#AEB9C5;stroke-width:.75;fill:none;opacity:.85}
+.dot{fill:#AEB9C5}
+.zoom{stroke:#AEB9C5;stroke-width:1;fill:none;stroke-dasharray:3 3;opacity:.8}
+.dimln{stroke:#8794A2;stroke-width:1;fill:none}
+</style><defs>
+<marker id="cp5-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#F2B35B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="cp5-dm" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#8794A2" stroke-width="1.6"/></marker>
+</defs><circle cx="25" cy="25" r="11" fill="#F2B35B"/><text x="25" y="29.5" text-anchor="middle" style="font:700 12px Inter,system-ui,sans-serif;fill:#0F141A">5</text><g transform="translate(43.6 100.0) rotate(0.0) scale(1 1)"><path class="lnf" d="M26.4 -25.3 C66.0 -30.800000000000004 110.0 -30.800000000000004 180.39999999999998 -8.8 L220 -26.4 L209.0 0 L220 26.4 L180.39999999999998 8.8 C110.0 30.800000000000004 66.0 28.6 48.4 25.3 Z"/><path class="lnf" style="stroke-width:1.25" d="M99.0 -27.5 L116.60000000000001 -39.6 L132.0 -23.099999999999998"/><path class="ths" style="opacity:.4" d="M44.0 -2.2 C99.0 -6.6 143.0 -4.4 187.0 0"/></g><path class="ths" d="M10 80 Q40 86 74 98 L100 84"/><g transform="translate(100.0 84.0) rotate(-10.0) scale(1 1)"><path class="ln" d="M0 0 L16 0 A4.48 4.48 0 0 0 16 -8.96 L8.8 -4.0"/></g><path class="ths" d="M116 82 Q150 74 176 92"/><g transform="translate(176.0 94.0) rotate(15.0) scale(1 1)"><path class="ac" d="M0 0 L15 0 A4.2 4.2 0 0 0 15 -8.4 L8.3 -3.8"/></g><path class="ac" d="M214 54 Q200 72 190 86" marker-end="url(#cp5-ar)"/><circle class="dot" cx="184.0" cy="98.0" r="2"/><path class="ld" d="M184.0 98.0 L200.0 150.0"/><text x="204.0" y="154.0" text-anchor="start"><tspan class="lb" x="204.0" dy="0">Trailing hook in the side,</tspan><tspan class="lb2" x="204.0" dy="14">farther back. It hooks</tspan><tspan class="lb2" x="204.0" dy="14">most of the fish.</tspan></text><text x="20.0" y="196.0" text-anchor="start"><tspan class="lbb" x="20.0" dy="0">Set the trailing hook</tspan></text></svg>

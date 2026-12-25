@@ -1,53 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" width="360" height="220" role="img" aria-labelledby="cph1-t"><title id="cph1-t">Step 1: cut head off 5 to 6 in green-label herring behind gill plate slanting toward belly</title><defs>
-<linearGradient id="cph1-bg" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#162030"/>
-  <stop offset="50%" stop-color="#0F1622"/>
-  <stop offset="100%" stop-color="#0B111B"/>
-</linearGradient>
-<linearGradient id="cph1-water" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.16"/>
-  <stop offset="55%" stop-color="#22D3EE" stop-opacity="0.06"/>
-  <stop offset="100%" stop-color="#0E7490" stop-opacity="0.12"/>
-</linearGradient>
-<linearGradient id="cph1-silver" x1="0" y1="0" x2="0.2" y2="1">
-  <stop offset="0%" stop-color="#F8FAFC"/>
-  <stop offset="35%" stop-color="#CBD5E1"/>
-  <stop offset="75%" stop-color="#64748B"/>
-  <stop offset="100%" stop-color="#CBD5E1"/>
-</linearGradient>
-<linearGradient id="cph1-gold" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#FEF3C7"/>
-  <stop offset="40%" stop-color="#FBBF24"/>
-  <stop offset="100%" stop-color="#B45309"/>
-</linearGradient>
-<linearGradient id="cph1-coral" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#FDA4AF"/>
-  <stop offset="45%" stop-color="#FB7185"/>
-  <stop offset="85%" stop-color="#A7F3D0" stop-opacity="0.75"/>
-  <stop offset="100%" stop-color="#BE123C"/>
-</linearGradient>
-<linearGradient id="cph1-fish" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#5B7366"/>
-  <stop offset="42%" stop-color="#7C9082"/>
-  <stop offset="78%" stop-color="#D1D9D4"/>
-  <stop offset="100%" stop-color="#94A3B8"/>
-</linearGradient>
-<linearGradient id="cph1-lead" x1="0" y1="0" x2="0.3" y2="1">
-  <stop offset="0%" stop-color="#94A3B8"/>
-  <stop offset="45%" stop-color="#64748B"/>
-  <stop offset="100%" stop-color="#334155"/>
-</linearGradient>
-<linearGradient id="cph1-boat" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#CBD5E1" stop-opacity="0.28"/>
-  <stop offset="100%" stop-color="#475569" stop-opacity="0.18"/>
-</linearGradient>
-<marker id="cph1-ar-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-  <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-</marker>
-<marker id="cph1-ar-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-  <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#22D3EE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-</marker>
-<marker id="cph1-ar-chalk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-  <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#CBD5E1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-</marker>
-</defs><rect x="0" y="0" width="360" height="220" rx="6" fill="url(#cph1-bg)"/><g><circle cx="269.7" cy="139" r="0.7" fill="#F1F5F9" opacity="0.07"/><circle cx="240.1" cy="203.9" r="0.8" fill="#F1F5F9" opacity="0.13"/><circle cx="22.3" cy="115.6" r="0.6" fill="#F1F5F9" opacity="0.09"/><circle cx="217.8" cy="181.2" r="0.8" fill="#F1F5F9" opacity="0.13"/><circle cx="121.1" cy="35.7" r="0.8" fill="#F1F5F9" opacity="0.11"/><circle cx="250.7" cy="17.3" r="0.6" fill="#F1F5F9" opacity="0.07"/><circle cx="170.3" cy="182.3" r="0.7" fill="#F1F5F9" opacity="0.05"/><circle cx="315.3" cy="183.8" r="1" fill="#F1F5F9" opacity="0.05"/><circle cx="98.6" cy="45.4" r="1" fill="#F1F5F9" opacity="0.06"/><circle cx="53.3" cy="54.1" r="1" fill="#F1F5F9" opacity="0.07"/><circle cx="344.3" cy="71.6" r="0.9" fill="#F1F5F9" opacity="0.07"/><circle cx="109.3" cy="183.1" r="1.1" fill="#F1F5F9" opacity="0.07"/><circle cx="128.8" cy="21.5" r="0.6" fill="#F1F5F9" opacity="0.08"/><circle cx="187.2" cy="124.6" r="0.7" fill="#F1F5F9" opacity="0.06"/><circle cx="198.9" cy="79.8" r="0.7" fill="#F1F5F9" opacity="0.14"/><circle cx="209.7" cy="13" r="1.1" fill="#F1F5F9" opacity="0.14"/><circle cx="142.6" cy="205.9" r="0.6" fill="#F1F5F9" opacity="0.13"/><circle cx="67.4" cy="182.8" r="0.9" fill="#F1F5F9" opacity="0.14"/><circle cx="112.8" cy="140.8" r="1.1" fill="#F1F5F9" opacity="0.06"/><circle cx="72.9" cy="121.4" r="0.6" fill="#F1F5F9" opacity="0.05"/><circle cx="15.3" cy="79.4" r="0.9" fill="#F1F5F9" opacity="0.09"/><circle cx="215.4" cy="15.3" r="0.6" fill="#F1F5F9" opacity="0.10"/><circle cx="63.3" cy="12.6" r="0.5" fill="#F1F5F9" opacity="0.11"/><circle cx="336.4" cy="109.3" r="0.5" fill="#F1F5F9" opacity="0.07"/><circle cx="241.6" cy="168.5" r="0.6" fill="#F1F5F9" opacity="0.09"/><circle cx="22.3" cy="118" r="1" fill="#F1F5F9" opacity="0.09"/><circle cx="277" cy="56.8" r="0.9" fill="#F1F5F9" opacity="0.09"/><circle cx="215.2" cy="24.6" r="0.8" fill="#F1F5F9" opacity="0.11"/><path d="M51.3 119.7 L103.1 117.1" stroke="#F1F5F9" stroke-width="6" stroke-linecap="round" opacity="0.025"/><path d="M170.1 136.5 L265.7 148.3" stroke="#F1F5F9" stroke-width="6" stroke-linecap="round" opacity="0.025"/><path d="M128.5 111.6 L212.3 123.6" stroke="#F1F5F9" stroke-width="6" stroke-linecap="round" opacity="0.025"/><path d="M106.8 107.8 L190.2 96.6" stroke="#F1F5F9" stroke-width="6" stroke-linecap="round" opacity="0.025"/></g><rect x="5" y="5" width="350" height="210" rx="3" fill="none" stroke="#F1F5F9" stroke-width="0.7" opacity="0.22"/><rect x="8.5" y="8.5" width="343" height="203" rx="2" fill="none" stroke="#FBBF24" stroke-width="0.6" opacity="0.28"/><path d="M2 5 L8 5 M5 2 L5 8 M352 5 L358 5 M355 2 L355 8 M2 215 L8 215 M5 212 L5 218 M352 215 L358 215 M355 212 L355 218" stroke="#F1F5F9" stroke-width="0.8" opacity="0.35"/><circle cx="24" cy="24" r="11" fill="#FBBF24" fill-opacity="0.16" stroke="#FBBF24" stroke-width="1.5"/><text x="24" y="28.5" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#FBBF24" text-anchor="middle">1</text><text x="42" y="28.5" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#F1F5F9" letter-spacing="0.04em">CUT HEAD BEHIND GILLS</text><line x1="16" y1="40" x2="344" y2="40" stroke="#F1F5F9" stroke-width="0.7" opacity="0.2"/><g transform="translate(72 120) rotate(0)"><path d="M0 0 C21.6 -23.8 75.6 -29.0 168.5 -8.1 L216.0 -25.5 L198.7 0 L216.0 25.5 L168.5 8.1 C75.6 27.5 21.6 23.2 0 0 Z" fill="url(#cph1-fish)" stroke="#F1F5F9" stroke-width="1.6" stroke-linejoin="round"/><circle cx="19.4" cy="-3.5" r="4.1" fill="#F1F5F9" stroke="#0F1622" stroke-width="0.9"/><circle cx="19.4" cy="-3.5" r="2.0" fill="#0F1622"/><path d="M38.9 -16.8 Q49.7 0 36.7 16.2" fill="none" stroke="#F1F5F9" stroke-width="1.3" opacity="0.85"/><path d="M95.0 -25.5 L116.6 -38.3 L131.8 -20.9" fill="#7C9082" fill-opacity="0.45" stroke="#F1F5F9" stroke-width="1.2" stroke-linejoin="round"/><path d="M136.1 20.9 L151.2 29.6 L162.0 15.7" fill="#7C9082" fill-opacity="0.35" stroke="#F1F5F9" stroke-width="1.1" stroke-linejoin="round"/><path d="M56.2 -2.3 C103.7 -5.2 146.9 -2.9 183.6 0" fill="none" stroke="#F1F5F9" stroke-width="0.9" stroke-dasharray="4 3" opacity="0.55"/><path d="M69.1 15.1 Q121.0 19.1 159.8 8.1" fill="none" stroke="#F8FAFC" stroke-width="1.2" opacity="0.55" stroke-linecap="round"/><path d="M181.4 -5.2 L209.5 -18.0 M181.4 5.2 L209.5 18.0" stroke="#F1F5F9" stroke-width="0.8" opacity="0.5"/></g><line x1="112" y1="76" x2="142" y2="164" stroke="#F59E0B" stroke-width="2.2" stroke-dasharray="5 3"/><path d="M126 96 L164 68" fill="none" stroke="#CBD5E1" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/><circle cx="126" cy="96" r="2" fill="#F1F5F9"/><text x="168" y="72" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#F59E0B" text-anchor="start" letter-spacing="0.04em">SLANT BACK</text><text x="168" y="86" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#CBD5E1" text-anchor="start" letter-spacing="0.01em">toward belly</text><text x="18" y="192" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#CBD5E1" text-anchor="start" letter-spacing="0.04em">5–6 in green-label herring · cut behind gills</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 222" width="360" height="222" role="img" aria-labelledby="cp1-t"><title id="cp1-t">Cut-plug step 1: cut off the head at an angle</title><style>
+.ln{stroke:#E8EDF2;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.lnf{stroke:#E8EDF2;stroke-width:2;fill:rgba(232,237,242,.10);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.ths{stroke:#E8EDF2;stroke-width:1.25;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.ac{stroke:#F2B35B;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.acf{stroke:#F2B35B;stroke-width:2;fill:rgba(242,179,91,.18);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.wl{stroke:#5FB3A3;stroke-width:2;fill:none;stroke-dasharray:7 6;stroke-linecap:round}
+.wt{fill:#5FB3A3;opacity:.06}
+.bed{fill:rgba(174,185,197,.09);stroke:#AEB9C5;stroke-width:1.25;stroke-linejoin:round}
+.lb{font:12px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#AEB9C5}
+.lbb{font:600 12px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#E8EDF2}
+.lb2{font:11px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#8794A2}
+.lba{font:600 12px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#F2B35B}
+.wtx{font:11px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#5FB3A3}
+.ttl{font:700 13px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#E8EDF2;letter-spacing:.02em}
+.ld{stroke:#AEB9C5;stroke-width:.75;fill:none;opacity:.85}
+.dot{fill:#AEB9C5}
+.zoom{stroke:#AEB9C5;stroke-width:1;fill:none;stroke-dasharray:3 3;opacity:.8}
+.dimln{stroke:#8794A2;stroke-width:1;fill:none}
+</style><defs>
+<marker id="cp1-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#F2B35B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="cp1-dm" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#8794A2" stroke-width="1.6"/></marker>
+</defs><circle cx="25" cy="25" r="11" fill="#F2B35B"/><text x="25" y="29.5" text-anchor="middle" style="font:700 12px Inter,system-ui,sans-serif;fill:#0F141A">1</text><g transform="translate(70.0 92.0) rotate(0.0) scale(1 1)"><path class="lnf" d="M0 0 C39.6 -30.800000000000004 110.0 -30.800000000000004 180.39999999999998 -8.8 L220 -26.4 L209.0 0 L220 26.4 L180.39999999999998 8.8 C110.0 30.800000000000004 44.0 28.6 0 0 Z"/><circle cx="15.4" cy="-4.4" r="2" fill="#E8EDF2"/><path class="ths" d="M37.400000000000006 -18.700000000000003 Q28.6 0 37.400000000000006 18.700000000000003"/><path class="lnf" style="stroke-width:1.25" d="M99.0 -27.5 L116.60000000000001 -39.6 L132.0 -23.099999999999998"/><path class="ths" style="opacity:.4" d="M44.0 -2.2 C99.0 -6.6 143.0 -4.4 187.0 0"/></g><path class="ac" style="stroke-dasharray:5 4" d="M96.4 61.199999999999996 L118.4 122.80000000000001"/><g transform="translate(92.0 54.6) rotate(68.0) scale(1 1)"><path class="lnf" d="M0 0 L46 0 L52 -4 L46 -8 L0 -8 Z"/><rect class="lnf" x="-30" y="-9" width="30" height="10" rx="3"/></g><circle class="dot" cx="114.0" cy="114.0" r="2"/><path class="ld" d="M114.0 114.0 L40.0 150.0"/><text x="44.0" y="154.0" text-anchor="start"><tspan class="lb" x="44.0" dy="0">Cut just behind the gill plate,</tspan><tspan class="lb2" x="44.0" dy="14">slanting back toward the belly</tspan></text><text x="20.0" y="196.0" text-anchor="start"><tspan class="lbb" x="20.0" dy="0">Cut off the head at an angle</tspan><tspan class="lb2" x="20.0" dy="14">Sharp knife, wet hands. A miter-box cutter helps beginners.</tspan></text></svg>

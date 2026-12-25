@@ -1,53 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" width="360" height="220" role="img" aria-labelledby="moo2-t"><title id="moo2-t">Step 2: tie 15 to 20 lb mainline to 2 to 6 oz banana sinker and 20 to 30 lb leader to 4 to 6 bead 75 lb chain swivel</title><defs>
-<linearGradient id="moo2-bg" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#162030"/>
-  <stop offset="50%" stop-color="#0F1622"/>
-  <stop offset="100%" stop-color="#0B111B"/>
-</linearGradient>
-<linearGradient id="moo2-water" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.16"/>
-  <stop offset="55%" stop-color="#22D3EE" stop-opacity="0.06"/>
-  <stop offset="100%" stop-color="#0E7490" stop-opacity="0.12"/>
-</linearGradient>
-<linearGradient id="moo2-silver" x1="0" y1="0" x2="0.2" y2="1">
-  <stop offset="0%" stop-color="#F8FAFC"/>
-  <stop offset="35%" stop-color="#CBD5E1"/>
-  <stop offset="75%" stop-color="#64748B"/>
-  <stop offset="100%" stop-color="#CBD5E1"/>
-</linearGradient>
-<linearGradient id="moo2-gold" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#FEF3C7"/>
-  <stop offset="40%" stop-color="#FBBF24"/>
-  <stop offset="100%" stop-color="#B45309"/>
-</linearGradient>
-<linearGradient id="moo2-coral" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#FDA4AF"/>
-  <stop offset="45%" stop-color="#FB7185"/>
-  <stop offset="85%" stop-color="#A7F3D0" stop-opacity="0.75"/>
-  <stop offset="100%" stop-color="#BE123C"/>
-</linearGradient>
-<linearGradient id="moo2-fish" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#5B7366"/>
-  <stop offset="42%" stop-color="#7C9082"/>
-  <stop offset="78%" stop-color="#D1D9D4"/>
-  <stop offset="100%" stop-color="#94A3B8"/>
-</linearGradient>
-<linearGradient id="moo2-lead" x1="0" y1="0" x2="0.3" y2="1">
-  <stop offset="0%" stop-color="#94A3B8"/>
-  <stop offset="45%" stop-color="#64748B"/>
-  <stop offset="100%" stop-color="#334155"/>
-</linearGradient>
-<linearGradient id="moo2-boat" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#CBD5E1" stop-opacity="0.28"/>
-  <stop offset="100%" stop-color="#475569" stop-opacity="0.18"/>
-</linearGradient>
-<marker id="moo2-ar-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-  <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-</marker>
-<marker id="moo2-ar-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-  <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#22D3EE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-</marker>
-<marker id="moo2-ar-chalk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-  <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#CBD5E1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-</marker>
-</defs><rect x="0" y="0" width="360" height="220" rx="6" fill="url(#moo2-bg)"/><g><circle cx="20.8" cy="203.8" r="0.6" fill="#F1F5F9" opacity="0.14"/><circle cx="331.9" cy="61.7" r="0.8" fill="#F1F5F9" opacity="0.09"/><circle cx="149.3" cy="167.9" r="1" fill="#F1F5F9" opacity="0.07"/><circle cx="194.9" cy="147.2" r="0.9" fill="#F1F5F9" opacity="0.06"/><circle cx="143" cy="108.6" r="1.1" fill="#F1F5F9" opacity="0.12"/><circle cx="239.4" cy="66" r="1.1" fill="#F1F5F9" opacity="0.07"/><circle cx="124.9" cy="41.4" r="0.9" fill="#F1F5F9" opacity="0.12"/><circle cx="248.6" cy="175.4" r="0.9" fill="#F1F5F9" opacity="0.11"/><circle cx="95.5" cy="201.7" r="1.1" fill="#F1F5F9" opacity="0.12"/><circle cx="349" cy="186.7" r="1" fill="#F1F5F9" opacity="0.12"/><circle cx="286" cy="148.2" r="0.6" fill="#F1F5F9" opacity="0.13"/><circle cx="129.8" cy="138.7" r="1" fill="#F1F5F9" opacity="0.09"/><circle cx="101.9" cy="120.7" r="1" fill="#F1F5F9" opacity="0.13"/><circle cx="347.9" cy="191.6" r="1" fill="#F1F5F9" opacity="0.09"/><circle cx="72.1" cy="196.6" r="0.5" fill="#F1F5F9" opacity="0.14"/><circle cx="227.3" cy="57.2" r="0.6" fill="#F1F5F9" opacity="0.11"/><circle cx="34.6" cy="96.2" r="0.6" fill="#F1F5F9" opacity="0.06"/><circle cx="95.5" cy="140.5" r="0.5" fill="#F1F5F9" opacity="0.13"/><circle cx="224.3" cy="61.7" r="0.9" fill="#F1F5F9" opacity="0.06"/><circle cx="96.2" cy="110.8" r="1" fill="#F1F5F9" opacity="0.11"/><circle cx="23.5" cy="201.8" r="0.6" fill="#F1F5F9" opacity="0.07"/><circle cx="206.5" cy="24.1" r="0.7" fill="#F1F5F9" opacity="0.07"/><circle cx="163.2" cy="79.9" r="0.8" fill="#F1F5F9" opacity="0.08"/><circle cx="173.1" cy="141.4" r="0.8" fill="#F1F5F9" opacity="0.10"/><circle cx="110.9" cy="89.5" r="0.5" fill="#F1F5F9" opacity="0.09"/><circle cx="181.4" cy="41.9" r="0.7" fill="#F1F5F9" opacity="0.10"/><circle cx="175.2" cy="136.2" r="0.7" fill="#F1F5F9" opacity="0.12"/><circle cx="60.6" cy="193.9" r="0.7" fill="#F1F5F9" opacity="0.07"/><path d="M68.4 190.4 L180.9 204.6" stroke="#F1F5F9" stroke-width="6" stroke-linecap="round" opacity="0.025"/><path d="M178.5 103.6 L300.8 89" stroke="#F1F5F9" stroke-width="6" stroke-linecap="round" opacity="0.025"/><path d="M148.5 66.1 L228.6 71.5" stroke="#F1F5F9" stroke-width="6" stroke-linecap="round" opacity="0.025"/><path d="M97.5 119.3 L176.3 115.9" stroke="#F1F5F9" stroke-width="6" stroke-linecap="round" opacity="0.025"/></g><rect x="5" y="5" width="350" height="210" rx="3" fill="none" stroke="#F1F5F9" stroke-width="0.7" opacity="0.22"/><rect x="8.5" y="8.5" width="343" height="203" rx="2" fill="none" stroke="#FBBF24" stroke-width="0.6" opacity="0.28"/><path d="M2 5 L8 5 M5 2 L5 8 M352 5 L358 5 M355 2 L355 8 M2 215 L8 215 M5 212 L5 218 M352 215 L358 215 M355 212 L355 218" stroke="#F1F5F9" stroke-width="0.8" opacity="0.35"/><circle cx="24" cy="24" r="11" fill="#FBBF24" fill-opacity="0.16" stroke="#FBBF24" stroke-width="1.5"/><text x="24" y="28.5" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#FBBF24" text-anchor="middle">2</text><text x="42" y="28.5" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#F1F5F9" letter-spacing="0.04em">TIE BANANA SINKER &amp; BEAD CHAIN</text><line x1="16" y1="40" x2="344" y2="40" stroke="#F1F5F9" stroke-width="0.7" opacity="0.2"/><line x1="20" y1="114" x2="104" y2="114" stroke="#F1F5F9" stroke-width="1.8"/><g transform="translate(104 114) rotate(0)"><circle cx="2" cy="0" r="2.3" fill="none" stroke="#FBBF24" stroke-width="1.5"/><path d="M4.5 0 C15 -14 37 -14 48 0 C37 -4.5 15 -4.5 4.5 0 Z" fill="url(#moo2-lead)" stroke="#F1F5F9" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 -4.5 C20 -9.5 32 -9.5 40 -4.5" fill="none" stroke="#F8FAFC" stroke-width="1" opacity="0.7" stroke-linecap="round"/><circle cx="50.5" cy="0" r="2.3" fill="none" stroke="#FBBF24" stroke-width="1.5"/></g><g transform="translate(158 114) rotate(0) scale(1.1)"><circle cx="2.5" cy="0" r="2.3" fill="none" stroke="#FBBF24" stroke-width="1.4"/><line x1="5" y1="0" x2="38.6" y2="0" stroke="#B45309" stroke-width="1.3"/><circle cx="7.5" cy="0" r="2.5" fill="url(#moo2-gold)" stroke="#F1F5F9" stroke-width="0.8"/><circle cx="6.8" cy="-0.8" r="0.8" fill="#FEF3C7" opacity="0.9"/><circle cx="12.9" cy="0" r="2.5" fill="url(#moo2-gold)" stroke="#F1F5F9" stroke-width="0.8"/><circle cx="12.2" cy="-0.8" r="0.8" fill="#FEF3C7" opacity="0.9"/><circle cx="18.3" cy="0" r="2.5" fill="url(#moo2-gold)" stroke="#F1F5F9" stroke-width="0.8"/><circle cx="17.6" cy="-0.8" r="0.8" fill="#FEF3C7" opacity="0.9"/><circle cx="23.7" cy="0" r="2.5" fill="url(#moo2-gold)" stroke="#F1F5F9" stroke-width="0.8"/><circle cx="23" cy="-0.8" r="0.8" fill="#FEF3C7" opacity="0.9"/><circle cx="29.1" cy="0" r="2.5" fill="url(#moo2-gold)" stroke="#F1F5F9" stroke-width="0.8"/><circle cx="28.4" cy="-0.8" r="0.8" fill="#FEF3C7" opacity="0.9"/><circle cx="34.5" cy="0" r="2.5" fill="url(#moo2-gold)" stroke="#F1F5F9" stroke-width="0.8"/><circle cx="33.8" cy="-0.8" r="0.8" fill="#FEF3C7" opacity="0.9"/><circle cx="39.9" cy="0" r="2.3" fill="none" stroke="#FBBF24" stroke-width="1.4"/></g><line x1="204" y1="114" x2="338" y2="114" stroke="#F59E0B" stroke-width="1.8"/><path d="M56 114 L16 70" fill="none" stroke="#CBD5E1" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/><circle cx="56" cy="114" r="2" fill="#F1F5F9"/><text x="20" y="74" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#F1F5F9" text-anchor="start" letter-spacing="0.04em">15–20 LB MAINLINE</text><text x="20" y="88" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#CBD5E1" text-anchor="start" letter-spacing="0.01em">to front eye</text><path d="M130 104 L116 168" fill="none" stroke="#CBD5E1" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/><circle cx="130" cy="104" r="2" fill="#F1F5F9"/><text x="116" y="172" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#F1F5F9" text-anchor="middle" letter-spacing="0.04em">2–6 OZ SINKER</text><text x="116" y="186" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#CBD5E1" text-anchor="middle" letter-spacing="0.01em">3–4 oz typical</text><path d="M182 120 L256 168" fill="none" stroke="#CBD5E1" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/><circle cx="182" cy="120" r="2" fill="#F1F5F9"/><text x="256" y="172" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#FBBF24" text-anchor="middle" letter-spacing="0.04em">4–6 BALL (75 LB)</text><text x="256" y="186" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#CBD5E1" text-anchor="middle" letter-spacing="0.01em">to 20–30 lb leader</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 210" width="360" height="210" role="img" aria-labelledby="mo2-t"><title id="mo2-t">Mooching step 2</title><style>
+.ln{stroke:#E8EDF2;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.lnf{stroke:#E8EDF2;stroke-width:2;fill:rgba(232,237,242,.10);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.ths{stroke:#E8EDF2;stroke-width:1.25;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.ac{stroke:#F2B35B;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.acf{stroke:#F2B35B;stroke-width:2;fill:rgba(242,179,91,.18);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.wl{stroke:#5FB3A3;stroke-width:2;fill:none;stroke-dasharray:7 6;stroke-linecap:round}
+.wt{fill:#5FB3A3;opacity:.06}
+.bed{fill:rgba(174,185,197,.09);stroke:#AEB9C5;stroke-width:1.25;stroke-linejoin:round}
+.lb{font:12px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#AEB9C5}
+.lbb{font:600 12px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#E8EDF2}
+.lb2{font:11px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#8794A2}
+.lba{font:600 12px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#F2B35B}
+.wtx{font:11px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#5FB3A3}
+.ttl{font:700 13px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#E8EDF2;letter-spacing:.02em}
+.ld{stroke:#AEB9C5;stroke-width:.75;fill:none;opacity:.85}
+.dot{fill:#AEB9C5}
+.zoom{stroke:#AEB9C5;stroke-width:1;fill:none;stroke-dasharray:3 3;opacity:.8}
+.dimln{stroke:#8794A2;stroke-width:1;fill:none}
+</style><defs>
+<marker id="mo2-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#F2B35B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="mo2-dm" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#8794A2" stroke-width="1.6"/></marker>
+</defs><circle cx="25" cy="25" r="11" fill="#F2B35B"/><text x="25" y="29.5" text-anchor="middle" style="font:700 12px Inter,system-ui,sans-serif;fill:#0F141A">2</text><path class="ln" d="M30.0 100.0 L60.0 100.0"/><g transform="translate(60.0 100.0) rotate(0.0) scale(1 1)"><circle class="ths" cx="2" cy="0" r="2"/><path class="lnf" d="M5 0 C21.0 -13 49.0 -13 65 0 C49.0 -5 21.0 -5 5 0 Z"/><circle class="ths" cx="68" cy="0" r="2"/></g><g transform="translate(130.0 100.0) rotate(0.0) scale(1 1)"><circle cx="3" cy="0" r="2.2" fill="#E8EDF2"/><circle cx="8" cy="0" r="2.2" fill="#E8EDF2"/><circle cx="13" cy="0" r="2.2" fill="#E8EDF2"/><circle cx="18" cy="0" r="2.2" fill="#E8EDF2"/><circle cx="23" cy="0" r="2.2" fill="#E8EDF2"/><circle cx="28" cy="0" r="2.2" fill="#E8EDF2"/><circle cx="33" cy="0" r="2.2" fill="#E8EDF2"/><path class="ths" d="M0 0 L36 0"/></g><path class="ths" d="M166.0 100.0 L340.0 100.0"/><circle class="dot" cx="44.0" cy="100.0" r="2"/><path class="ld" d="M44.0 100.0 L44.0 84.0"/><text x="48.0" y="66.0" text-anchor="start"><tspan class="lb" x="48.0" dy="0">Mainline</tspan><tspan class="lb2" x="48.0" dy="14">to front eye</tspan></text><circle class="dot" cx="96.0" cy="92.0" r="2"/><path class="ld" d="M96.0 92.0 L110.0 150.0"/><text x="110.0" y="154.0" text-anchor="middle"><tspan class="lb" x="110.0" dy="0">Banana sinker</tspan></text><circle class="dot" cx="148.0" cy="100.0" r="2"/><path class="ld" d="M148.0 100.0 L190.0 84.0"/><text x="194.0" y="66.0" text-anchor="start"><tspan class="lb" x="194.0" dy="0">Bead chain</tspan><tspan class="lb2" x="194.0" dy="14">rear eye</tspan></text><circle class="dot" cx="270.0" cy="100.0" r="2"/><path class="ld" d="M270.0 100.0 L270.0 150.0"/><text x="270.0" y="154.0" text-anchor="middle"><tspan class="lb" x="270.0" dy="0">Leader to herring</tspan></text><text x="20.0" y="194.0" text-anchor="start"><tspan class="lbb" x="20.0" dy="0">Mainline, sinker, bead chain, leader</tspan></text></svg>

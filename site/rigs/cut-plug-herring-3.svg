@@ -1,53 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" width="360" height="220" role="img" aria-labelledby="cph3-t"><title id="cph3-t">Step 3: pull guts from 5 to 6 in herring without tearing thin belly skin</title><defs>
-<linearGradient id="cph3-bg" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#162030"/>
-  <stop offset="50%" stop-color="#0F1622"/>
-  <stop offset="100%" stop-color="#0B111B"/>
-</linearGradient>
-<linearGradient id="cph3-water" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.16"/>
-  <stop offset="55%" stop-color="#22D3EE" stop-opacity="0.06"/>
-  <stop offset="100%" stop-color="#0E7490" stop-opacity="0.12"/>
-</linearGradient>
-<linearGradient id="cph3-silver" x1="0" y1="0" x2="0.2" y2="1">
-  <stop offset="0%" stop-color="#F8FAFC"/>
-  <stop offset="35%" stop-color="#CBD5E1"/>
-  <stop offset="75%" stop-color="#64748B"/>
-  <stop offset="100%" stop-color="#CBD5E1"/>
-</linearGradient>
-<linearGradient id="cph3-gold" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#FEF3C7"/>
-  <stop offset="40%" stop-color="#FBBF24"/>
-  <stop offset="100%" stop-color="#B45309"/>
-</linearGradient>
-<linearGradient id="cph3-coral" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#FDA4AF"/>
-  <stop offset="45%" stop-color="#FB7185"/>
-  <stop offset="85%" stop-color="#A7F3D0" stop-opacity="0.75"/>
-  <stop offset="100%" stop-color="#BE123C"/>
-</linearGradient>
-<linearGradient id="cph3-fish" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#5B7366"/>
-  <stop offset="42%" stop-color="#7C9082"/>
-  <stop offset="78%" stop-color="#D1D9D4"/>
-  <stop offset="100%" stop-color="#94A3B8"/>
-</linearGradient>
-<linearGradient id="cph3-lead" x1="0" y1="0" x2="0.3" y2="1">
-  <stop offset="0%" stop-color="#94A3B8"/>
-  <stop offset="45%" stop-color="#64748B"/>
-  <stop offset="100%" stop-color="#334155"/>
-</linearGradient>
-<linearGradient id="cph3-boat" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0%" stop-color="#CBD5E1" stop-opacity="0.28"/>
-  <stop offset="100%" stop-color="#475569" stop-opacity="0.18"/>
-</linearGradient>
-<marker id="cph3-ar-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-  <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-</marker>
-<marker id="cph3-ar-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-  <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#22D3EE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-</marker>
-<marker id="cph3-ar-chalk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-  <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#CBD5E1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-</marker>
-</defs><rect x="0" y="0" width="360" height="220" rx="6" fill="url(#cph3-bg)"/><g><circle cx="144.9" cy="27.1" r="0.9" fill="#F1F5F9" opacity="0.06"/><circle cx="173.9" cy="76.4" r="0.9" fill="#F1F5F9" opacity="0.06"/><circle cx="338.9" cy="24.5" r="0.5" fill="#F1F5F9" opacity="0.11"/><circle cx="344.6" cy="182.3" r="1" fill="#F1F5F9" opacity="0.06"/><circle cx="77.4" cy="68.8" r="0.6" fill="#F1F5F9" opacity="0.07"/><circle cx="113.5" cy="85.5" r="0.7" fill="#F1F5F9" opacity="0.12"/><circle cx="293.6" cy="36.9" r="0.8" fill="#F1F5F9" opacity="0.12"/><circle cx="21.9" cy="198.9" r="0.8" fill="#F1F5F9" opacity="0.09"/><circle cx="147.5" cy="190.5" r="0.8" fill="#F1F5F9" opacity="0.09"/><circle cx="334.1" cy="46.7" r="0.8" fill="#F1F5F9" opacity="0.13"/><circle cx="295.2" cy="165.7" r="1" fill="#F1F5F9" opacity="0.06"/><circle cx="238.8" cy="111.1" r="1.1" fill="#F1F5F9" opacity="0.14"/><circle cx="144.3" cy="171.7" r="0.7" fill="#F1F5F9" opacity="0.09"/><circle cx="254.5" cy="186.6" r="1" fill="#F1F5F9" opacity="0.07"/><circle cx="32.4" cy="198.7" r="0.8" fill="#F1F5F9" opacity="0.10"/><circle cx="248.8" cy="198.6" r="0.9" fill="#F1F5F9" opacity="0.11"/><circle cx="164.8" cy="147.8" r="0.9" fill="#F1F5F9" opacity="0.10"/><circle cx="338.5" cy="83.6" r="1" fill="#F1F5F9" opacity="0.14"/><circle cx="260.8" cy="90.8" r="0.8" fill="#F1F5F9" opacity="0.08"/><circle cx="282.6" cy="163.5" r="0.6" fill="#F1F5F9" opacity="0.08"/><circle cx="268.6" cy="42.4" r="1" fill="#F1F5F9" opacity="0.10"/><circle cx="66.5" cy="82.6" r="1" fill="#F1F5F9" opacity="0.06"/><circle cx="172" cy="207.4" r="0.7" fill="#F1F5F9" opacity="0.12"/><circle cx="148.3" cy="196.2" r="1.1" fill="#F1F5F9" opacity="0.12"/><circle cx="79.4" cy="196.5" r="0.7" fill="#F1F5F9" opacity="0.12"/><circle cx="236.2" cy="133" r="0.7" fill="#F1F5F9" opacity="0.12"/><circle cx="343.2" cy="183.9" r="1" fill="#F1F5F9" opacity="0.07"/><circle cx="93.6" cy="159" r="0.8" fill="#F1F5F9" opacity="0.13"/><path d="M96.3 193.8 L147.6 207.5" stroke="#F1F5F9" stroke-width="6" stroke-linecap="round" opacity="0.025"/><path d="M61 154.1 L164.1 158.4" stroke="#F1F5F9" stroke-width="6" stroke-linecap="round" opacity="0.025"/><path d="M86.5 157.9 L214 153.4" stroke="#F1F5F9" stroke-width="6" stroke-linecap="round" opacity="0.025"/><path d="M132.9 116.4 L243.1 116.9" stroke="#F1F5F9" stroke-width="6" stroke-linecap="round" opacity="0.025"/></g><rect x="5" y="5" width="350" height="210" rx="3" fill="none" stroke="#F1F5F9" stroke-width="0.7" opacity="0.22"/><rect x="8.5" y="8.5" width="343" height="203" rx="2" fill="none" stroke="#FBBF24" stroke-width="0.6" opacity="0.28"/><path d="M2 5 L8 5 M5 2 L5 8 M352 5 L358 5 M355 2 L355 8 M2 215 L8 215 M5 212 L5 218 M352 215 L358 215 M355 212 L355 218" stroke="#F1F5F9" stroke-width="0.8" opacity="0.35"/><circle cx="24" cy="24" r="11" fill="#FBBF24" fill-opacity="0.16" stroke="#FBBF24" stroke-width="1.5"/><text x="24" y="28.5" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#FBBF24" text-anchor="middle">3</text><text x="42" y="28.5" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#F1F5F9" letter-spacing="0.04em">CLEAN CAVITY, SAVE BELLY SKIN</text><line x1="16" y1="40" x2="344" y2="40" stroke="#F1F5F9" stroke-width="0.7" opacity="0.2"/><g transform="translate(78 116) rotate(0)"><path d="M29.4 -24.4 C79.8 -29.6 126.0 -26.7 165.9 -8.1 L210.0 -26.1 L193.2 0 L210.0 26.1 L165.9 8.1 C126.0 26.7 84.0 27.8 52.5 24.4 Z" fill="url(#cph3-fish)" stroke="#F1F5F9" stroke-width="1.6" stroke-linejoin="round"/><path d="M29.4 -24.4 Q35.0 0 52.5 24.4 Q46.0 0 29.4 -24.4 Z" fill="#FB7185" fill-opacity="0.38" stroke="#F59E0B" stroke-width="1.6"/><path d="M92.4 -25.5 L113.4 -38.3 L128.1 -20.9" fill="#7C9082" fill-opacity="0.45" stroke="#F1F5F9" stroke-width="1.2" stroke-linejoin="round"/><path d="M132.3 20.9 L147.0 29.6 L157.5 15.7" fill="#7C9082" fill-opacity="0.35" stroke="#F1F5F9" stroke-width="1.1" stroke-linejoin="round"/><path d="M54.6 -2.3 C100.8 -5.2 142.8 -2.9 178.5 0" fill="none" stroke="#F1F5F9" stroke-width="0.9" stroke-dasharray="4 3" opacity="0.55"/><path d="M67.2 15.1 Q117.6 19.1 155.4 8.1" fill="none" stroke="#F8FAFC" stroke-width="1.2" opacity="0.55" stroke-linecap="round"/><path d="M176.4 -5.2 L203.7 -18.0 M176.4 5.2 L203.7 18.0" stroke="#F1F5F9" stroke-width="0.8" opacity="0.5"/></g><path d="M116 122 Q80 130 50 118" fill="none" stroke="#F59E0B" stroke-width="2" marker-end="url(#cph3-ar-amber)"/><text x="20" y="102" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#F59E0B" text-anchor="start" letter-spacing="0.04em">PULL GUTS</text><path d="M156 140 L170 176" fill="none" stroke="#CBD5E1" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/><circle cx="156" cy="140" r="2" fill="#F1F5F9"/><text x="174" y="180" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#F1F5F9" text-anchor="start" letter-spacing="0.04em">5–6 IN HERRING</text><text x="174" y="194" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#CBD5E1" text-anchor="start" letter-spacing="0.01em">keep belly skin whole</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 210" width="360" height="210" role="img" aria-labelledby="cp3-t"><title id="cp3-t">Cut-plug step 3: clean out the cavity</title><style>
+.ln{stroke:#E8EDF2;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.lnf{stroke:#E8EDF2;stroke-width:2;fill:rgba(232,237,242,.10);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.ths{stroke:#E8EDF2;stroke-width:1.25;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.ac{stroke:#F2B35B;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.acf{stroke:#F2B35B;stroke-width:2;fill:rgba(242,179,91,.18);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.wl{stroke:#5FB3A3;stroke-width:2;fill:none;stroke-dasharray:7 6;stroke-linecap:round}
+.wt{fill:#5FB3A3;opacity:.06}
+.bed{fill:rgba(174,185,197,.09);stroke:#AEB9C5;stroke-width:1.25;stroke-linejoin:round}
+.lb{font:12px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#AEB9C5}
+.lbb{font:600 12px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#E8EDF2}
+.lb2{font:11px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#8794A2}
+.lba{font:600 12px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#F2B35B}
+.wtx{font:11px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#5FB3A3}
+.ttl{font:700 13px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#E8EDF2;letter-spacing:.02em}
+.ld{stroke:#AEB9C5;stroke-width:.75;fill:none;opacity:.85}
+.dot{fill:#AEB9C5}
+.zoom{stroke:#AEB9C5;stroke-width:1;fill:none;stroke-dasharray:3 3;opacity:.8}
+.dimln{stroke:#8794A2;stroke-width:1;fill:none}
+</style><defs>
+<marker id="cp3-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#F2B35B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="cp3-dm" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#8794A2" stroke-width="1.6"/></marker>
+</defs><circle cx="25" cy="25" r="11" fill="#F2B35B"/><text x="25" y="29.5" text-anchor="middle" style="font:700 12px Inter,system-ui,sans-serif;fill:#0F141A">3</text><g transform="translate(43.6 96.0) rotate(0.0) scale(1 1)"><path class="lnf" d="M26.4 -25.3 C66.0 -30.800000000000004 110.0 -30.800000000000004 180.39999999999998 -8.8 L220 -26.4 L209.0 0 L220 26.4 L180.39999999999998 8.8 C110.0 30.800000000000004 66.0 28.6 48.4 25.3 Z"/><path class="ac" d="M26.4 -25.3 L48.4 25.3"/><path class="lnf" style="stroke-width:1.25" d="M99.0 -27.5 L116.60000000000001 -39.6 L132.0 -23.099999999999998"/><path class="ths" style="opacity:.4" d="M44.0 -2.2 C99.0 -6.6 143.0 -4.4 187.0 0"/></g><path class="ths" style="stroke-dasharray:3 3" d="M80 108 Q140 126 170 106"/><path class="ac" d="M150 108 Q110 146 54 136" marker-end="url(#cp3-ar)"/><circle class="dot" cx="130.0" cy="112.0" r="2"/><path class="ld" d="M130.0 112.0 L214.0 150.0"/><text x="218.0" y="154.0" text-anchor="start"><tspan class="lb" x="218.0" dy="0">Pull out the guts;</tspan><tspan class="lb2" x="218.0" dy="14">keep the belly skin</tspan></text><text x="20.0" y="196.0" text-anchor="start"><tspan class="lbb" x="20.0" dy="0">Clean out the cavity</tspan></text></svg>
