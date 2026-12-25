@@ -98,6 +98,27 @@ test("wind: the compass point it blows from, whole knots; a reading over 2 h old
   assert.equal(P.wind(pulseAt(NOW, { wind: { status: "ok", dir_deg: 160, kt: 15.6, observed_utc: "nonsense" } }), NOW), null);
 });
 
+test("the page: the bar sits first in the stage, under the nav, with its own stylesheet and script", () => {
+  const html = read("site/index.html");
+  assert.match(html, /<main class="wrap home">\s*<section class="pulse" aria-label="Puget Sound right now">/);
+  const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+  assert.ok(main.indexOf('class="pulse"') < main.indexOf('class="hero"'), "above the hero");
+  for (const cls of ["pulse-spark", "pulse-live", "pulse-tide", "pulse-flow", "pulse-wind"]) assert.ok(main.includes(cls), cls);
+  assert.match(html, /<link rel="stylesheet" href="\.\/home\.css">/);
+  assert.match(html, /<script defer src="\.\/home\.js"><\/script>/);
+  assert.doesNotMatch(read("site/map.html"), /home\.(?:css|js)/, "the live map does not load Home's files");
+});
+
+test("the words and the colours are pinned (§4.2)", () => {
+  const js = read("site/home.js");
+  for (const s of ["Tide direction unavailable", "Current unavailable", 'fetch("./data/boot.json"', "STALE = 2 * HOUR"]) assert.ok(js.includes(s), s);
+  assert.doesNotMatch(js, /innerHTML/, "facts go in as text only");
+  const css = read("site/home.css");
+  assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b/i, "no hex outside tokens.css");
+  for (const t of ["--st-board-elevated", "--st-panel-moss", "--st-accent-cyan", "--st-accent-seaglass", "--st-ink-on-pine"]) assert.ok(css.includes(t), t);
+  assert.doesNotMatch(css, /font-size:\s*1[01]px/, "no text under 12 px");
+});
+
 test("fetch_boot.py writes the pulse block, and the tracked boot.json has it under the 15 KB cap", () => {
   assert.match(read("scripts/fetch_boot.py"), /out\["pulse"\] = pulse_facts\(pred, load_json\(OBS\), now\)/);
   const raw = read("site/data/boot.json"), boot = JSON.parse(raw);

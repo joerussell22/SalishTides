@@ -59,6 +59,83 @@
     return { text: compass(w.dir_deg) + " " + Math.round(w.kt) + " kt" };
   }
 
-  // The bar itself (how the page shows these, keeps them current and fails closed) is the next PR of this lane.
+  // ---- the bar ----
   window.SalishPulse = { tide: tide, current: current, wind: wind };
+  var bar = document.querySelector(".pulse");
+  if (!bar) return;
+  var tideEl = bar.querySelector(".pulse-tide"), flowEl = bar.querySelector(".pulse-flow"), windEl = bar.querySelector(".pulse-wind");
+  var liveEl = bar.querySelector(".pulse-live span"), spark = bar.querySelector(".pulse-spark");
+  var line = spark.querySelector("path"), dot = spark.querySelector("circle");
+  var pulse = null, generated = 0;
+  function fresh() { return generated > 0 && Date.now() - generated <= STALE; }
+  function node(cls, text) { var n = document.createElement("span"); if (cls) n.className = "pulse-" + cls; if (text != null) n.textContent = text; return n; }
+  function run(fact) { var r = node("run"); fact.appendChild(r); return r; }
+  function put(parent, cls, text) { var n = node(cls, text); parent.appendChild(n); return n; }
+  function text(parent, s) { parent.appendChild(document.createTextNode(s)); }
+  function head(r, f) { put(r, "arrow", f.arrow); text(r, " "); put(r, "word", f.word); }
+  function paint() {
+    var now = Date.now(), ok = fresh(), t = tide(ok ? pulse : null, now), c = current(ok ? pulse : null, now), w = wind(ok ? pulse : null, now);
+    var live = ok && (t || c);
+    liveEl.textContent = live ? "LIVE" : ok || !generated ? "NO DATA" : navigator.onLine === false ? "OFFLINE" : "STALE";
+    bar.classList.toggle("is-stale", !live);
+    // The bar's wording follows 4.2; where each fact was measured sits in its tooltip.
+    var src = [];
+    if (t) src.push("tide at " + pulse.tide.name);
+    if (c) src.push("current at " + pulse.current.spot);
+    if (w) src.push("wind at " + pulse.wind.name);
+    bar.title = src.join(" · ") + (src.length ? " (NOAA and NDBC)" : "");
+    tideEl.textContent = ""; flowEl.textContent = ""; windEl.textContent = "";
+    if (t) {
+      head(run(tideEl), t);
+      text(tideEl, " ");
+      var r = run(tideEl);
+      put(r, "sep", "· "); text(r, t.station + " " + t.height + " ft");
+      put(tideEl, "gap", " ·");
+    } else put(tideEl, "off", "Tide direction unavailable");
+    if (c) {
+      r = run(flowEl);
+      head(r, c);
+      if (c.word === "Slack") {
+        put(r, "at", " at");
+        if (c.at) text(r, " " + c.at);
+        if (c.then) {
+          text(flowEl, " ");
+          r = run(flowEl);
+          put(r, "sep", "· then "); put(r, "word", c.then.word); put(r, "toward", " toward");
+          text(r, " " + c.then.dir + " (" + c.then.deg + "°)");
+        }
+      } else {
+        put(r, "toward", " toward");
+        text(r, " " + c.dir + " (" + c.deg + "°) " + c.kt + " kt");
+        if (c.slack) { text(flowEl, " "); r = run(flowEl); put(r, "sep", "· Slack "); put(r, "at", "at "); text(r, c.slack); }
+      }
+      if (w) put(flowEl, "gap", " ·");
+    } else put(flowEl, "off", "Current unavailable");
+    if (w) text(run(windEl), w.text);
+    // The sparkline is the same tide curve, six hours back and the next two and a half (the dot is now), as a 1.5 px line.
+    var s = ok && pulse && pulse.tide && pulse.tide.status === "ok" ? pulse.tide.series : null;
+    if (!s || s.length < 3) { spark.setAttribute("hidden", ""); return; }
+    var t0 = Date.parse(s[0][0]), t1 = Date.parse(s[s.length - 1][0]), lo = Infinity, hi = -Infinity, hn = valueAt(s, now);
+    s.forEach(function (p) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); });
+    var x = function (ms) { return (ms - t0) / ((t1 - t0) || 1) * 160; }, y = function (ft) { return 21 - (ft - lo) / ((hi - lo) || 1) * 18; };
+    line.setAttribute("d", s.map(function (p, i) { return (i ? "L" : "M") + x(Date.parse(p[0])).toFixed(1) + " " + y(p[1]).toFixed(1); }).join(""));
+    dot.setAttribute("cx", x(now).toFixed(1)); dot.setAttribute("cy", y(hn == null ? s[s.length - 1][1] : hn).toFixed(1));
+    spark.removeAttribute("hidden"); // an svg has no `hidden` property: the attribute itself has to go
+  }
+  function fetchBoot() {
+    return fetch("./data/boot.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  function load(once) {
+    fetchBoot().then(function (b) {
+      if (b && Date.parse(b.generated_utc) >= generated) { pulse = b.pulse || null; generated = Date.parse(b.generated_utc) || 0; }
+      paint();
+      // The worker answers from its saved copy first and refreshes it behind the page; ask once more so a stale copy is not left showing.
+      if (!once && !(fresh() && pulse)) setTimeout(function () { load(true); }, 4000);
+    });
+  }
+  load();
+  setInterval(paint, 60000);
+  setInterval(function () { if (!document.hidden) load(); }, 10 * 60000);
+  window.addEventListener("online", function () { load(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
 })();

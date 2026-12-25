@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="./tokens.css">
 <link rel="stylesheet" href="./directory.css">
 <link rel="stylesheet" href="./nav.css">
+<link rel="stylesheet" href="./home.css">
 <script src="./nav.js" defer></script>
 </head>
 <body>
@@ -28,7 +29,15 @@
   </ul></nav>
 </header>
 
-<main class="wrap">
+<main class="wrap home">
+  <section class="pulse" aria-label="Puget Sound right now">
+    <svg class="pulse-spark" viewBox="0 0 160 24" aria-hidden="true" hidden><path d=""/><circle r="2.5"/></svg>
+    <span class="pulse-live"><i aria-hidden="true"></i><span></span></span>
+    <span class="pulse-fact pulse-tide"></span>
+    <span class="pulse-fact pulse-flow"></span>
+    <span class="pulse-fact pulse-wind"></span>
+  </section>
+
   <section class="hero">
     <p class="eyebrow">Puget Sound fishing planning</p>
     <h1>SalishTides</h1>
@@ -51,5 +60,6 @@
 </main>
 <script defer src="./config.js"></script>
 <script defer src="./analytics.js"></script>
+<script defer src="./home.js"></script>
 </body>
 </html>
