@@ -15,8 +15,6 @@
   var pub = function (v) { return (v == null || String(v).trim() === "" || /^unknown$/i.test(String(v).trim())) ? "not published" : String(v); };
   var num = function (n) { return n == null ? "not published" : Number(n).toLocaleString("en-US"); };
   try {
-    var savedTheme = localStorage.getItem("st-theme");
-    if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme;
     JSON.parse(localStorage.getItem(PLAN_KEY) || "[]").forEach(function (id) { if (id) planIds[id] = 1; });
   } catch (e) { /* private mode */ }
   function savePlan() {
