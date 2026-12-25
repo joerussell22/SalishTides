@@ -68,11 +68,12 @@ def main():
             if not name or g is None or g.GetDimension() != 2:
                 continue
             g = g.SimplifyPreserveTopology(0.00004)  # about 4 m: drops digitizing noise, keeps the charted shape
-            for part in g:
+            polys = [g] if ogr.GT_Flatten(g.GetGeometryType()) == ogr.wkbPolygon else [p for p in g if ogr.GT_Flatten(p.GetGeometryType()) == ogr.wkbPolygon]
+            for part in polys:
                 w, e, s, n = part.GetEnvelope()
                 if e < AREA[0] or w > AREA[2] or n < AREA[1] or s > AREA[3]:
                     continue
-                rings = [part.GetGeometryRef(0)] + [part.GetGeometryRef(i) for i in range(1, part.GetGeometryCount())]
+                rings = [part.GetGeometryRef(i) for i in range(part.GetGeometryCount())]  # the outer ring first
                 coords = [[[round(p[0], 6), round(p[1], 6)] for p in ring.GetPoints()] for ring in rings]
                 features.append({"type": "Feature", "properties": {"name": name, "cat": field(f, "SEAARE"), "cell": cell, "scale_band": int(cell[2])},
                                  "geometry": {"type": "Polygon", "coordinates": coords}})
