@@ -209,3 +209,29 @@ test("pan-to-Tacoma + late Seattle-only boot.json: paintBoot preserves Tacoma ha
   assert.ok(els.slackNow.textContent.includes("Tacoma Narrows"), "paintBoot must still paint slack");
   assert.ok(els.moonNow.textContent.includes("Full moon"), "paintBoot must still paint moon");
 });
+
+test("yearly event count matches NOAA hilo per station (drops < 0.1 ft stand pairs; no phantom stand on 2026-06-05)", () => {
+  const { H } = loadHarmonics();
+  const fixture = JSON.parse(read("data/fixtures/noaa_hilo_2026.json"));
+  const yStart = Date.UTC(2026, 0, 1, 0, 0, 0);
+  const yEnd = Date.UTC(2026, 11, 31, 23, 59, 59);
+
+  for (const [sid, fSt] of Object.entries(fixture.stations)) {
+    const comp = H.extrema(sid, yStart, yEnd);
+    const noaaN = fSt.events.length;
+    if (sid === "9444900") {
+      // NOAA publishes 6 Port Townsend pairs in 2026 with dh = 0.044..0.091 ft (< 0.1 ft);
+      // dropping < 0.1 ft stand pairs therefore yields 1362 vs NOAA's 1374 (never > NOAA).
+      assert.ok(comp.length <= noaaN && noaaN - comp.length <= 14,
+        `${sid} (${fSt.name}): computed ${comp.length} vs NOAA ${noaaN}`);
+    } else {
+      assert.equal(comp.length, noaaN,
+        `${sid} (${fSt.name}): computed yearly count ${comp.length} != NOAA ${noaaN}`);
+    }
+    console.log(`  2026 count ${sid} ${fSt.name}: computed ${comp.length} vs NOAA ${noaaN}`);
+  }
+
+  // Regression: Port Townsend 2026-06-05 stand day must have only the 2 NOAA events (no 6.46/6.46 pair)
+  const ptStand = H.extrema("9444900", Date.UTC(2026, 5, 5, 0, 0, 0), Date.UTC(2026, 5, 5, 23, 59, 59));
+  assert.equal(ptStand.length, 2, `expected 2 events on 2026-06-05 stand day, got ${ptStand.length}`);
+});
