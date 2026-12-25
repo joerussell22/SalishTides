@@ -30,7 +30,6 @@ html[data-theme="light"] .stnav{--nav-pill:var(--st-accent-seaglass);--nav-pill-
 .stnav-search svg{width:24px;height:24px;flex:none}
 .stnav-search:hover{background:var(--st-nav-hover,var(--st-board-pill));color:var(--st-nav-ink,var(--st-ink-chalk));text-decoration:none}
 .stnav-tools .stnav-theme{margin-left:2px}
-.stnav-brand .pill{color:var(--st-nav-muted,var(--st-ink-muted));border-color:var(--st-nav-line,var(--st-divider-passive))}
 .stnav-menu{display:none}
 .stnav :focus-visible{outline:2px solid var(--st-nav-accent,var(--st-accent-cyan));outline-offset:-2px}
 @media (min-width:680px){.stnav .btn>span{color:var(--st-nav-ink,var(--st-ink-chalk))}}
@@ -51,8 +50,9 @@ html[data-theme="light"] .stnav{--nav-pill:var(--st-accent-seaglass);--nav-pill-
   .stnav-list{height:100%;margin:0;padding:0;border-left:0}
   .stnav .btn>span,.stnav-search span{text-transform:uppercase;letter-spacing:.03em}
 }
-/* The map carries Runs and Layers at the right as well, so its cluster folds in steps until the centred tabs have room. */
-@media (min-width:1100px) and (max-width:1599px){.stnav.is-fixed .btn:not(#searchBtn)>span{display:none}}
+/* The map carries Runs and Layers at the right as well, so its cluster folds in steps until the centred tabs have room, and
+   nothing unfolds again above that: Runs and Layers stay icons at every desktop width, so an ultrawide shows the bar of 1440. */
+@media (min-width:1100px){.stnav.is-fixed .btn:not(#searchBtn)>span{display:none}}
 @media (min-width:1100px) and (max-width:1375px){.stnav.is-fixed .stnav-theme button span{display:none}}
 @media (min-width:1100px) and (max-width:1279px){.stnav.is-fixed .btn>span{display:none}.stnav.is-fixed .btn{padding:0 8px}}
 @media (max-width:899px){
@@ -114,4 +114,3 @@ html[data-theme="light"] .stnav{--nav-pill:var(--st-accent-seaglass);--nav-pill-
   .zmore-sh{bottom:calc(49px + var(--safe-b,env(safe-area-inset-bottom,0px)))}
   .zmore-sh a,.zmore-sh button{min-height:44px}
 }
-@media (max-width:520px){.stnav-brand .pill{display:none}}
