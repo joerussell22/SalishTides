@@ -610,12 +610,13 @@
       [X - hw, Y - hh, X + hw, Y + hh].map(Math.round).join(",") + "&bboxSR=3857&imageSR=3857&size=800,400&format=jpg&f=image";
   }
 
-  // ---- theme (dark / light, remembered in localStorage with try/catch; first-visit default = dark) ----
+  // ---- theme (dark / light, remembered in localStorage with try/catch; Master Design §1: default from prefers-color-scheme) ----
   var THEME_KEY = "st_theme", LEGACY_THEME_KEY = "st-theme";
   var theme = (function () {
     try {
       var saved = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_THEME_KEY);
       if (saved === "light" || saved === "dark") return saved;
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) return "light";
     } catch (e) {}
     return "dark";
   })();

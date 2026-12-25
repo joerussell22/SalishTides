@@ -11,7 +11,7 @@
   --st-accent-cyan: #22D3EE; --st-divider-passive: rgba(241, 245, 249, 0.12); --st-border-interactive: rgba(241, 245, 249, 0.38);
   --st-status-biotoxin: #F59E0B; --st-status-biotoxin-deep: #F59E0B; --st-status-closed: #F87171;
   --st-pigment-seafoam: #7ED4C1; --st-pigment-coral: #E58D7A; --st-pigment-ochre: #D4AF6A; --st-pigment-emerald: #6BB388; --st-pigment-sand: #C9B79C;
-  --st-radius-panel: 16px; --st-radius-card: 16px; --st-radius-control: 12px; --st-radius-pill: 9999px;
+  --st-radius-panel: 8px; --st-radius-card: 8px; --st-radius-control: 8px; --st-radius-pill: 9999px;
   --st-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --st-font-display: var(--st-font-sans);
   --st-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -58,6 +58,6 @@ html[data-theme="light"] {
   --text: var(--st-ink-on-parchment); --muted: var(--st-ink-secondary-light); --teal: var(--st-accent-seaglass-ink-deep); --teal-soft: var(--st-signal-active-soft);
   --gold: var(--st-status-biotoxin-deep); --gold-soft: var(--st-signal-warn-soft); --flood: var(--st-accent-seaglass-ink); --ebb: var(--st-status-biotoxin-deep);
   --glass: rgba(243, 239, 228, 0.96); --glass-2: var(--st-board-elevated); --glass-line: rgba(26, 43, 42, 0.16); --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  --lift: 0 8px 24px rgba(15, 28, 30, 0.22); --lift-lg: 0 16px 40px rgba(15, 28, 30, 0.28); --st-marker-ink: var(--st-ink-on-parchment);
+  --lift: 0 8px 24px rgba(10, 20, 22, 0.24); --lift-lg: 0 16px 40px rgba(10, 20, 22, 0.28); --st-marker-ink: var(--st-ink-on-parchment);
 }
 html[data-theme="light"] body { background-image: var(--st-paper-grain); }

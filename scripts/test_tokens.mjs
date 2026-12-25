@@ -20,11 +20,11 @@ test("S1: tokens.css matches Blueprint §3 Dark & §3B Light palettes, self-host
   for (const f of fs.readdirSync(path.join(ROOT, "site")).filter((n) => n.endsWith(".css"))) assert.equal(/11161f/i.test(read(f)), false, f);
 });
 
-test("S1: pre-paint theme.js + tokens.css on all 7 pages, default dark, try/catch storage, sw.js untouched", () => {
+test("S1: pre-paint theme.js + tokens.css on all 7 pages, prefers-color-scheme default, try/catch storage, sw.js untouched", () => {
   for (const p of PAGES) {
     const h = read(p);
     assert.ok(h.includes('<script src="./theme.js"></script>') && h.includes('href="./tokens.css"') && h.indexOf("./theme.js") < h.indexOf("./tokens.css"), p);
   }
-  assert.match(read("theme.js"), /var t = "dark"[\s\S]*try\s*\{[\s\S]*localStorage\.getItem/);
+  assert.match(read("theme.js"), /try\s*\{[\s\S]*localStorage\.getItem[\s\S]*prefers-color-scheme:\s*light/);
   assert.ok(read("sw.js").includes('const SHELL = "st-shell-__BUILD__";'), "site/sw.js untouched");
 });
