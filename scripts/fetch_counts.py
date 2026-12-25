@@ -39,6 +39,8 @@ import sys
 import urllib.parse
 import urllib.request
 
+from safe_read import read_capped
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "site", "data", "counts.json")
 UA = "SalishTides/0.1 (github.com/joerussell22/SalishTides)"
@@ -110,7 +112,7 @@ FACILITY_WATER = {
 def fetch(url, timeout=60, accept="application/json"):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read().decode("utf-8", "replace"), resp.geturl()
+        return read_capped(resp).decode("utf-8", "replace"), resp.geturl()
 
 
 def zulu(t):

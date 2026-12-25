@@ -26,6 +26,8 @@ import sys
 import urllib.parse
 import urllib.request
 
+from safe_read import read_capped
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "site", "data", "creel.json")
 PLACES = os.path.join(ROOT, "site", "data", "places.geojson")
@@ -83,7 +85,7 @@ SITE_PLACES = {
 def get_json(url, timeout=60):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+        return json.loads(read_capped(resp).decode("utf-8"))
 
 
 def count(v):

@@ -24,6 +24,8 @@ import sys
 import urllib.parse
 import urllib.request
 
+from safe_read import ResponseTooBig, read_capped
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUOYS = os.path.join(ROOT, "data", "lake_buoys.csv")
 OUT = os.path.join(ROOT, "site", "data", "lake_profiles.json")
@@ -50,7 +52,7 @@ def to_f(c):
 def request(url, data=None, timeout=90):
     req = urllib.request.Request(url, data=data, headers={"User-Agent": UA})
     with OPENER.open(req, timeout=timeout) as resp:
-        return resp.read().decode("utf-8", "replace")
+        return read_capped(resp).decode("utf-8", "replace")
 
 
 def inputs(raw):
@@ -220,7 +222,10 @@ def main():
                 year = when.year if first <= when.month else when.year - 1
                 rec.update(lake_record(download(buoy, year, first, when.month), label), checked_utc=zulu(now))
         except Exception as exc:  # fail closed, say why
-            rec.update({"status": "unavailable", "error": f"{type(exc).__name__}: {exc}"[:200]})
+            if isinstance(exc, ResponseTooBig) and old.get("status") == "ok":
+                rec.update(old)  # a runaway reply says nothing about the lake: keep the last good cast, its age is shown
+            else:
+                rec.update({"status": "unavailable", "error": f"{type(exc).__name__}: {exc}"[:200]})
         if rec.get("status") == "ok":
             rec["age_hours"] = round((now - dt.datetime.fromisoformat(rec["observed_utc"])).total_seconds() / 3600, 1)
         out["lakes"][wid] = rec

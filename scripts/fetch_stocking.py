@@ -22,6 +22,8 @@ import sys
 import urllib.parse
 import urllib.request
 
+from safe_read import read_capped
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "site", "data", "stocking.json")
 WATERS = os.path.join(ROOT, "data", "waters")
@@ -46,7 +48,7 @@ ABBR = {"LK": "LAKE", "LKS": "LAKES", "PD": "POND", "PDS": "PONDS", "CR": "CREEK
 def get_json(url, timeout=60):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+        return json.loads(read_capped(resp).decode("utf-8"))
 
 
 def num(v, kind=float):

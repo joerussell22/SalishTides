@@ -13,6 +13,8 @@ import os
 import sys
 import urllib.request
 
+from safe_read import read_capped
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIONS = os.path.join(ROOT, "data", "live_stations.csv")
 OUT = os.path.join(ROOT, "site", "data", "live_obs.json")
@@ -28,7 +30,7 @@ def read_ndbc(station_id):
     url = f"https://www.ndbc.noaa.gov/data/realtime2/{station_id}.txt"
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=20) as resp:
-        lines = resp.read().decode("utf-8", "replace").splitlines()
+        lines = read_capped(resp).decode("utf-8", "replace").splitlines()
     header = lines[0].lstrip("#").split()
     for line in lines[2:26]:
         vals = line.split()
