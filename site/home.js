@@ -1,4 +1,4 @@
-// Home front door (master design 4.2, 4.3): the live Puget Sound pulse bar under the nav.
+// Home front door (master design 4.2, 4.3): the live Puget Sound pulse bar under the nav, and the hero's chart peek.
 // Its facts come from the small `pulse` block of boot.json: a few hours of NOAA's tide and current curves, which this
 // file reads at the page's own clock, so a tab left open keeps up with the water and fails closed once the curves run
 // out (never a direction arrow from data over 2 h old).
@@ -138,4 +138,44 @@
   setInterval(function () { if (!document.hidden) load(); }, 10 * 60000);
   window.addEventListener("online", function () { load(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
+})();
+
+// The hero's chart peek (master design 4.3.2). Its window is cut from the generated chart (make_home_chart.py: 1000 x 2568
+// units over the central Sound) at one scale, about 50 m a pixel, so the lines, the ping and its place name keep their size
+// on any panel. The ping, the name and the link's label follow the place chosen in the planner.
+(function () {
+  "use strict";
+  var RAD = Math.PI / 180, W = 1000, H = 2568, UNITS = 1.2, TOP = Math.asinh(Math.tan(48.20 * RAD));
+  var K = W / ((-122.25 + 122.80) * RAD);
+  function at(lon, lat) { return [(lon + 122.80) * RAD * K, (TOP - Math.asinh(Math.tan(lat * RAD))) * K]; }
+  // The window's top-left corner: the place sits 68 % across (30 % on the Kitsap shore, so the water east of it shows)
+  // and 30 % down (72 % in the south Sound), kept inside the chart.
+  function corner(x, y, w, h, lon, lat) {
+    return [Math.max(0, Math.min(W - w, x - w * (lon < -122.55 ? 0.3 : 0.68))), Math.max(0, Math.min(H - h, y - h * (lat < 47.45 ? 0.72 : 0.3)))];
+  }
+  window.SalishPeek = { at: at, corner: corner, UNITS: UNITS };
+  var svg = document.querySelector("#peekSvg");
+  if (!svg) return;
+  var pick = document.querySelector("#planArea"), ping = document.querySelector("#peekPing"), name = document.querySelector("#peekName");
+  var link = document.querySelector("#peekMap");
+  function frame() {
+    var o = pick.selectedOptions[0], b = svg.parentElement.getBoundingClientRect();
+    if (!o || !b.width) return;
+    // A panel wider than the chart (a tablet, stacked) zooms out a little rather than cropping.
+    var u = Math.min(UNITS, W / b.width), w = Math.round(b.width * u), h = Math.round(b.height * u);
+    var p = at(+o.dataset.lon, +o.dataset.lat), c = corner(p[0], p[1], w, h, +o.dataset.lon, +o.dataset.lat);
+    svg.setAttribute("viewBox", c[0].toFixed(1) + " " + c[1].toFixed(1) + " " + w + " " + h);
+    ping.setAttribute("transform", "translate(" + p[0].toFixed(1) + " " + p[1].toFixed(1) + ")");
+    name.textContent = o.textContent;
+    // The name sits to the right of the ping unless it would run off the chart's edge.
+    var right = p[0] + 19 + name.getComputedTextLength() < c[0] + w;
+    name.setAttribute("text-anchor", right ? "start" : "end");
+    name.setAttribute("x", (p[0] + (right ? 19 : -19)).toFixed(1));
+    name.setAttribute("y", (p[1] + 5).toFixed(1));
+    name.textContent = o.textContent;
+    link.setAttribute("aria-label", "Open the live map near " + o.textContent);
+  }
+  pick.addEventListener("change", frame);
+  new ResizeObserver(frame).observe(svg.parentElement);
+  frame();
 })();

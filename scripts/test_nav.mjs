@@ -40,7 +40,7 @@ test("the map page carries the same bar, with Search and Layers at the right", (
 test("/ is Home, /map is the live map, /home.html is a thin redirect to Home, and an old /#fish link hops to the map", () => {
   const home = read("index.html"), stub = read("home.html"), map = read("map.html");
   assert.equal(/id="map"|app\.js/.test(home), false, "Home loads neither the map canvas nor the map app");
-  assert.ok(home.includes('<a class="cta" href="./map">Open the live map</a>'), "Home links the live map");
+  assert.ok(home.includes('<a class="cta" id="planMap" href="./map">Open Live Map</a>'), "Home links the live map");
   assert.ok(home.includes('<script src="./redirect.js"></script>'), "Home hops an old map hash through the external redirect.js");
   assert.match(home, /Planning only — not for navigation\./, "Home keeps the safety line (DESIGN.md §25.11)");
   assert.ok(stub.includes('<script src="./redirect.js" data-to="./"></script>'), "/home.html delegates its redirect to external redirect.js");
