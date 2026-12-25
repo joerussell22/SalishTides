@@ -1,0 +1,72 @@
+// SalishTides Field Book (/book.html) — manifest-gated dual-theme native plate loader, mobile TOC & lightbox.
+(function () {
+  "use strict";
+  var manifestP = null, SIZES = "(max-width: 1080px) 94vw, 796px";
+  function loadManifest() {
+    if (!manifestP) {
+      manifestP = fetch("./assets/plates/manifest.json", { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : {}; })
+        .catch(function () { return {}; });
+    }
+    return manifestP;
+  }
+  function buildSrcset(ed, fmt) {
+    return Object.keys(ed).map(Number).sort(function (a, b) { return a - b; })
+      .filter(function (k) { return ed[k] && ed[k][fmt]; })
+      .map(function (k) { return "./" + ed[k][fmt] + " " + (ed[k].w || k) + "w"; }).join(", ");
+  }
+  function syncPlates() {
+    var theme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    loadManifest().then(function (m) {
+      var plates = (m && m.plates) || {};
+      document.querySelectorAll(".bk-plate[data-plate]").forEach(function (fig) {
+        var id = fig.getAttribute("data-plate"), img = fig.querySelector("img");
+        var avif = fig.querySelector('source[type="image/avif"]'), webp = fig.querySelector('source[type="image/webp"]');
+        var entry = plates[id], ed = entry && entry.editions && entry.editions[theme];
+        if (!img) return;
+        if (!ed || !Object.keys(ed).length) {
+          fig.classList.add("is-pending");
+          if (avif) avif.srcset = "";
+          if (webp) webp.srcset = "";
+          img.removeAttribute("src");
+          return;
+        }
+        var fallback = ed["1280"] || ed["960"] || ed["640"] || ed[Object.keys(ed)[0]];
+        fig.classList.remove("is-pending");
+        if (avif) { avif.srcset = buildSrcset(ed, "avif"); avif.sizes = SIZES; }
+        if (webp) { webp.srcset = buildSrcset(ed, "webp"); webp.sizes = SIZES; }
+        if (entry.alt) img.alt = entry.alt;
+        img.onerror = function () { fig.classList.add("is-pending"); };
+        img.onload = function () { fig.classList.remove("is-pending"); };
+        img.src = "./" + (fallback.webp || fallback.avif);
+      });
+    });
+  }
+  function init() {
+    syncPlates();
+    window.addEventListener("salish:theme", syncPlates);
+    new MutationObserver(syncPlates).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    var toc = document.querySelector(".bk-toc"), btn = document.getElementById("bkTocBtn"), links = document.querySelectorAll('.bk-toc-list a[href^="#"]');
+    if (btn && toc) btn.addEventListener("click", function () { btn.setAttribute("aria-expanded", String(toc.classList.toggle("is-open"))); });
+    links.forEach(function (a) {
+      a.addEventListener("click", function () {
+        links.forEach(function (x) { x.removeAttribute("aria-current"); });
+        a.setAttribute("aria-current", "true");
+        if (toc && btn) { toc.classList.remove("is-open"); btn.setAttribute("aria-expanded", "false"); }
+      });
+    });
+    var dlg = document.getElementById("bkZoom"), img = document.getElementById("bkZoomImg"), cap = document.getElementById("bkZoomCap"), x = document.getElementById("bkZoomX");
+    if (dlg && img && x) {
+      document.addEventListener("click", function (e) {
+        var b = e.target.closest && e.target.closest(".bk-plate-btn"), fig = b && b.closest(".bk-plate"), src = fig && fig.querySelector("img");
+        if (!fig || fig.classList.contains("is-pending") || !src) return;
+        img.src = src.currentSrc || src.src; img.alt = src.alt;
+        if (cap) cap.textContent = fig.getAttribute("data-title") || "";
+        if (dlg.showModal) dlg.showModal();
+      });
+      x.addEventListener("click", function () { dlg.close(); });
+      dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
