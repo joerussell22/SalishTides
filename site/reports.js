@@ -27,9 +27,9 @@
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
-  function todayPT() { return new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }); }
-  function dayNum(iso) { var p = iso.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000; }
-  function daysAgo(iso) { return Math.max(0, Math.round(dayNum(todayPT()) - dayNum(iso))); }
+  // "Days ago" counts from the viewed day (time.js, the app's one clock). A sample is a dated record: the viewed
+  // day shows none dated after it, so known() is where every count in this file starts.
+  function daysAgo(iso) { return window.SalishTime.daysAgo(iso); }
   function agoText(d) { return d === 0 ? "Today" : d === 1 ? "Yesterday" : d + " days ago"; }
   function niceDate(iso) {
     var p = iso.split("-");
@@ -57,7 +57,10 @@
       return '<span class="cr-chip" style="--c:' + s.color + '"><b>' + c[k] + "</b> " + esc(s.label) + "</span>";
     }).join("");
   }
-  function inRange(days) { return data.rows.filter(function (r) { return daysAgo(r.date) <= days; }); }
+  function known() { return window.SalishTime.onOrBefore(data.rows); }
+  function inRange(days) { return known().filter(function (r) { return daysAgo(r.date) <= days; }); }
+  // The latest sample the viewed day knows about (the file's rows are not in date order).
+  function latest() { return known().reduce(function (m, r) { return r.date > m ? r.date : m; }, ""); }
 
   // ---- hot(): catch per angler by area and species ----
   function hot(days) {
@@ -82,7 +85,7 @@
       });
     });
     top.sort(function (x, y) { return y.per_angler - x.per_angler || y.fish - x.fish; });
-    return { days: days, today: todayPT(), generated_utc: data.generated_utc, latest_date: data.latest_date || null,
+    return { days: days, today: window.SalishTime.today(), generated_utc: data.generated_utc, latest_date: latest() || null,
       source_url: data.source_url, note: data.note, areas: areas, top: top };
   }
 
@@ -100,7 +103,7 @@
     var spl = species === "all" ? "fish" : (SP[species] ? SP[species].label : species);
     list.querySelector(".cr-sum").innerHTML = rows.length ?
       "<b>" + fish + "</b> " + esc(spl) + " from <b>" + anglers + "</b> anglers sampled · <b>" + rate(fish, anglers) + "</b> per angler" : "";
-    var html = "", day = "";
+    var html = "", day = "", last = latest();
     shown.forEach(function (r) {
       if (r.date !== day) {
         day = r.date;
@@ -124,7 +127,7 @@
     });
     list.querySelector(".cr-rows").innerHTML = html || '<li class="cr-empty">' + (rows.length && species !== "all" ?
       "No " + esc(spl) + " in " + rows.length + " samples" : "No WDFW samples") + " in the last " + range + " days" +
-      (area !== "all" ? " in " + esc(areaLabel(area)) : "") + "." + (data.latest_date ? " Latest sample: " + esc(niceDate(data.latest_date)) + "." : "") + "</li>";
+      (area !== "all" ? " in " + esc(areaLabel(area)) : "") + "." + (last ? " Latest sample: " + esc(niceDate(last)) + "." : "") + "</li>";
     list.querySelectorAll(".cr-seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.r === range)); });
     list.querySelectorAll(".cr-sp button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.s === species)); });
     var sel = list.querySelector("select"); if (sel.value !== area) sel.value = area;
@@ -225,7 +228,7 @@
     return null;
   }
   function strip(code) {
-    var rows = data.rows.filter(function (r) { return r.site === code; });
+    var rows = known().filter(function (r) { return r.site === code; });
     if (!rows.length) return null;
     var anglers = 0, fish = 0;
     rows.forEach(function (r) { anglers += r.anglers; fish += fishIn(r, "all"); });
@@ -287,9 +290,8 @@
     var p = req.then(function (d) {
       if (!d || d.status !== "ok" || !Array.isArray(d.rows) || !d.sites) throw new Error("creel unavailable");
       data = d;
-      var wk = inRange(7).length, latest = d.latest_date;
-      setButton(latest ? (wk ? wk + " samples this week · latest " : "Latest sample ") + niceDate(latest) : "No samples in " + d.days + " days", !!d.rows.length);
-      try { window.dispatchEvent(new CustomEvent("salish:reports", { detail: { latest_date: latest || null, rows: d.rows.length } })); } catch (e) { /* old browser */ }
+      paintButton();
+      try { window.dispatchEvent(new CustomEvent("salish:reports", { detail: { latest_date: d.latest_date || null, rows: d.rows.length } })); } catch (e) { /* old browser */ }
       loadedResolve(true);
       return true;
     }).catch(function () {
@@ -305,6 +307,17 @@
   window.addEventListener("salish:online", function () { if (loadFailed && !data) loadCreel(); });
   if (window.SalishFetch) window.SalishFetch.whenDetails(loadCreel);
   else loadCreel();
+  // The button's line, as the viewed day has it: a week of samples and the latest of them.
+  function paintButton() {
+    var wk = inRange(7).length, last = latest();
+    setButton(last ? (wk ? wk + " samples this week · latest " : "Latest sample ") + niceDate(last) : "No samples in " + data.days + " days", !!data.rows.length);
+  }
+  // Time machine: samples are shown, counted and dated as the viewed day had them.
+  if (window.SalishTime) window.SalishTime.onChange(function () {
+    if (!data) return;
+    paintButton();
+    if (list && !list.hidden) paintList();
+  });
   window.SalishReports = { open: openList, close: closeList, hot: hot, ready: loaded, areaLabel: areaLabel,
     rows: function () { return data ? data.rows.slice() : []; }, site: function (code) { return data && data.sites[code] || null; } };
 })();
