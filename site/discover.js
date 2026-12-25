@@ -785,9 +785,19 @@
   }
 
   // ---------- private waypoints ----------
-  var wps = (function () { try { var a = JSON.parse(lsGet(WP_KEY) || "[]"); return Array.isArray(a) ? a.filter(function (w) { return w && isFinite(w.lat) && isFinite(w.lon); }) : []; } catch (e) { return []; } })();
+  function readWps() { try { var a = JSON.parse(lsGet(WP_KEY) || "[]"); return Array.isArray(a) ? a.filter(function (w) { return w && isFinite(w.lat) && isFinite(w.lon); }) : []; } catch (e) { return []; } }
+  var wps = readWps();
   var pins = {}, tempPin = null, pinsOn = true;
   function saveWps() { lsSet(WP_KEY, JSON.stringify(wps)); countWp(); }
+  // Spot cards (recon.js) and My Water write the same list. Take their change at once, or the next save here would erase it.
+  function syncWps() {
+    var had = wps;
+    wps = readWps().map(function (w) { return Object.assign(had.filter(function (x) { return x.id === w.id; })[0] || {}, w); });
+    Object.keys(pins).forEach(function (id) { if (!wps.some(function (w) { return w.id === id; })) { pins[id].remove(); delete pins[id]; } });
+    wps.forEach(addPin); countWp();
+  }
+  window.addEventListener("salish:waypoints", syncWps);
+  window.addEventListener("storage", function (e) { if (e.key === WP_KEY) syncWps(); });
   function countWp() { var n = document.querySelector("#layers .wp-n"); if (n) n.textContent = wps.length ? "(" + wps.length + ")" : ""; }
   function ddm1(v, pos, neg) {
     var a = Math.abs(v), d = Math.floor(a), m = (a - d) * 60;

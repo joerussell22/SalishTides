@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, "site", p), "utf8");
-const PAGES = ["index.html", "guides.html", "sponsors.html", "coming-soon.html", "gear.html", "charters.html"];
-const LINKS = [["Home", "./"], ["Live map", "./map"], ["Gear", "./gear"], ["Charters", "./charters"]];
+const PAGES = ["index.html", "guides.html", "sponsors.html", "coming-soon.html", "gear.html", "charters.html", "my-water.html"];
+const LINKS = [["Home", "./"], ["Live map", "./map"], ["Gear", "./gear"], ["Charters", "./charters"], ["My water", "./my-water"]];
 
 test("every directory page carries the same bar: wordmark, Home, Live map, Field book, Gear, Charters, My water, Menu (48 px)", () => {
   for (const p of PAGES) {
@@ -16,7 +16,7 @@ test("every directory page carries the same bar: wordmark, Home, Live map, Field
     assert.match(html, /<header class="stnav">/, `${p} has the global bar`);
     assert.match(html, /class="stnav-brand" href="\.\/"/, `${p} wordmark links Home`);
     for (const [label, href] of LINKS) assert.match(html, new RegExp(`href="${href.replace(/\./g, "\\.")}"( aria-current="page")?>${label}<`), `${p} links ${label}`);
-    for (const [label, hash] of [["Field book", "#fish"], ["My water", "#water"]]) assert.match(html, new RegExp(`href="\\.\\/map${hash}">${label}<`), `${p} links ${label}`);
+    for (const [label, hash] of [["Field book", "#fish"]]) assert.match(html, new RegExp(`href="\\.\\/map${hash}">${label}<`), `${p} links ${label}`);
     assert.match(html, /id="stnavBtn"[^>]*aria-controls="stnavMenu"/, `${p} Menu button controls the link list`);
     assert.ok(html.includes('href="./nav.css"') && html.includes('src="./nav.js"'), `${p} loads nav.css and nav.js`);
     assert.equal(html.includes('class="topbar"'), false, `${p} drops the old per-page header`);
@@ -32,7 +32,8 @@ test("the map page carries the same bar, with Search and Layers at the right", (
   assert.match(map, /<a href="\.\/map" aria-current="page">Live map</, "Live map is the current page");
   assert.match(map, /<div class="stnav-tools">\s*<button id="searchBtn"[\s\S]*<button id="layersBtn"/, "Search and Layers sit at the right");
   assert.match(map, /<button id="fishBtn"[^>]*>Field book</, "Field book is the Fish guide button");
-  assert.match(map, /<button id="navWater"[^>]*aria-controls="sheet">My water</, "My water opens the left drawer");
+  assert.match(map, /<a href="\.\/my-water">My water</, "My water is its own page");
+  assert.match(read("nav.js"), /h === "#water"\) openWater\(\)/, "an old #water link still opens the left drawer");
   assert.match(read("discover.js"), /brand = document\.querySelector\("#searchBtn"\)/, "search is wired to the bar's Search button");
   assert.match(read("nav.js"), /addEventListener\("hashchange"/, "#fish / #water links are followed");
 });
