@@ -47,7 +47,10 @@ test("The Thermal Line includes provenance badges, Blackboard SVG diagram, and r
   for (const cls of ["prov-measured", "prov-model", "prov-estimate", "prov-unverified"]) {
     assert.ok(html.includes(cls), `thermal-line.html renders ${cls} badge`);
   }
-  assert.match(html, /<svg class="st-chalk-plate"/, "includes §25.7 Blackboard Blueprint SVG diagram");
+  assert.match(html, /<svg class="st-chalk-plate plate-desktop"/, "includes desktop §25.7 Blackboard Blueprint SVG diagram");
+  assert.match(html, /<svg class="st-chalk-plate plate-phone"/, "includes phone 360-wide SVG diagram so labels stay >= 12 px on 390 px phones");
+  assert.equal(html.includes("GLM-ARCH"), false, "no internal seat names in public article");
+  assert.equal(html.includes("10 sigma"), false, "no unsupported SSCOFS layer count");
   for (const kw of ["King County", "SSCOFS", "ORCA", "USGS", "Lake Washington", "Puget Sound", "1,592", "2026-03-26", "2026-12-09", "10.4319/lo.2004.49.1.0256", "Hasnain"]) {
     assert.ok(html.includes(kw), `thermal-line.html covers ${kw}`);
   }

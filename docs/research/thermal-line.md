@@ -9,7 +9,7 @@ topic: Water Column & Limnology
 tags: Thermocline, Lake Washington, Puget Sound, Rivers, Water Temperature
 ---
 
-> **Short answer:** Yes — the "thermal line" anglers talk about for trolling Lake Washington is real physical limnology (the **thermocline**), and in Lake Washington it is **measured directly** by a King County profiling buoy rather than guessed. In mid-summer, Lake Washington's temperature can drop more than `11 °F` [measured] across just `3 ft` [measured] of depth. Puget Sound is a different system driven mainly by **salt layers** and tidal mixing, while Washington rivers are too turbulent to layer at all — there, bulk water temperature is what matters.
+> **Short answer:** Yes — the "thermal line" anglers talk about for trolling Lake Washington is real physical limnology (the **thermocline**), and in Lake Washington it is **measured directly** by a King County profiling buoy rather than guessed. In mid-summer, Lake Washington's temperature can drop more than `11 °F` [measured] across just `3 ft` [measured] of depth. Puget Sound is a different system driven mainly by **salt layers** and tidal mixing, while flowing Washington rivers rarely form a lake-style thermocline — there, bulk water temperature is what matters.
 
 ---
 
@@ -80,19 +80,14 @@ WDFW's own Lake Washington species guidance matches this biology: WDFW notes tha
 Lake Washington covers `21,933.6 acres` [measured] (WDFW) with an average depth near `33 m` (`~108 ft`) [estimate]. King County operates an automated **profiling buoy** in the central basin (plus a second buoy on **Lake Sammamish**) that winches a sensor package down through the entire water column, measuring water temperature, dissolved oxygen, conductivity, pH, chlorophyll, and turbidity (`green2.kingcounty.gov/lake-buoy/`).
 
 <figure class="st-figure">
-  <svg class="st-chalk-plate" viewBox="0 0 720 360" role="img" aria-label="Lake Washington measured temperature by depth: August 16, 2025 stratified profile versus January 16, 2025 winter mixed profile from King County profiling buoy">
+  <svg class="st-chalk-plate plate-desktop" viewBox="0 0 720 360" role="img" aria-label="Lake Washington measured temperature by depth: August 16, 2025 stratified profile versus January 16, 2025 winter mixed profile from King County profiling buoy">
     <rect class="chalk-bg" x="0" y="0" width="720" height="360" rx="8" fill="#0F1622"/>
-    <!-- Title -->
     <text class="chalk-label" x="24" y="28" fill="#F1F5F9" font-size="14" font-weight="700">LAKE WASHINGTON · MEASURED TEMPERATURE BY DEPTH</text>
     <text class="chalk-unit" x="24" y="46" fill="#94A3B8" font-size="12">King County central-basin buoy (quality-checked casts, 2025)</text>
-    <!-- Plot frame: x=80..520 (40F..75F), y=72..312 (0..180 ft) -->
-    <!-- Thermocline highlight band: 36.6 to 46.3 ft -> y=120.8 to 133.7 -->
     <rect class="chalk-cyan-fill" x="80" y="121" width="440" height="14" fill="rgba(34,211,238,0.16)"/>
     <line class="chalk-cyan" x1="80" y1="121" x2="520" y2="121" stroke="#22D3EE" stroke-width="1" stroke-dasharray="4 3"/>
     <line class="chalk-cyan" x1="80" y1="135" x2="520" y2="135" stroke="#22D3EE" stroke-width="1" stroke-dasharray="4 3"/>
-    <!-- 50-55 F trout/kokanee band: 46.3 to 62.6 ft -> y=135 to 155 -->
     <rect x="80" y="135" width="440" height="20" fill="rgba(245,158,11,0.10)"/>
-    <!-- Gridlines: Depth (ft) 0, 30, 60, 90, 120, 150, 180 -->
     <g class="chalk-leader" stroke="rgba(241,245,249,0.22)" stroke-width="1" stroke-dasharray="4 3">
       <line x1="80" y1="72" x2="520" y2="72"/>
       <line x1="80" y1="112" x2="520" y2="112"/>
@@ -102,10 +97,8 @@ Lake Washington covers `21,933.6 acres` [measured] (WDFW) with an average depth 
       <line x1="80" y1="272" x2="520" y2="272"/>
       <line x1="80" y1="312" x2="520" y2="312"/>
     </g>
-    <!-- Axes -->
     <line class="chalk-ink" x1="80" y1="72" x2="80" y2="312" stroke="#F1F5F9" stroke-width="1.5"/>
     <line class="chalk-ink" x1="80" y1="312" x2="520" y2="312" stroke="#F1F5F9" stroke-width="1.5"/>
-    <!-- Depth labels -->
     <g class="chalk-unit" fill="#94A3B8" font-size="12" text-anchor="end">
       <text x="72" y="76">0 ft</text>
       <text x="72" y="116">30 ft</text>
@@ -115,7 +108,6 @@ Lake Washington covers `21,933.6 acres` [measured] (WDFW) with an average depth 
       <text x="72" y="276">150 ft</text>
       <text x="72" y="316">180 ft</text>
     </g>
-    <!-- Temperature ticks: 40, 50, 60, 70, 75 F -> x = 80 + (T-40)/35 * 440 -->
     <g class="chalk-unit" fill="#94A3B8" font-size="12" text-anchor="middle">
       <text x="80" y="334">40 °F</text>
       <text x="206" y="334">50 °F</text>
@@ -123,41 +115,68 @@ Lake Washington covers `21,933.6 acres` [measured] (WDFW) with an average depth 
       <text x="457" y="334">70 °F</text>
       <text x="520" y="334">75 °F</text>
     </g>
-    <!-- Jan 16, 2025 isothermal curve: 47.7F at 3ft -> 47.8F at 164ft -> 47.4F at 177.5ft -->
     <polyline class="chalk-ink" fill="none" stroke="#F1F5F9" stroke-width="1.75" stroke-dasharray="6 4"
       points="177,76 178,116 178,160 178,247 178,291 173,309"/>
-    <!-- Aug 16, 2025 stratified curve (measured points):
-         3.1ft:72.3F(486,76), 16.7ft:72.2F(485,94), 26.6ft:72.1F(483,107), 33.3ft:71.7F(478,116),
-         36.6ft:71.5F(476,121), 39.7ft:59.7F(328,125), 49.4ft:52.2F(233,138), 59.4ft:51.1F(220,151),
-         66.1ft:49.5F(199,160), 82.3ft:47.9F(179,182), 98.8ft:47.1F(169,204), 131.4ft:46.3F(159,247),
-         164.3ft:46.1F(157,291), 177.4ft:46.0F(155,309) -->
     <polyline class="chalk-cyan" fill="none" stroke="#22D3EE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
       points="486,76 485,94 483,107 478,116 476,121 328,125 233,138 220,151 199,160 179,182 169,204 159,247 157,291 155,309"/>
-    <!-- Callouts on right side -->
     <text class="chalk-label" x="536" y="92" fill="#F1F5F9" font-size="12" font-weight="700">Epilimnion</text>
     <text class="chalk-unit" x="536" y="108" fill="#94A3B8" font-size="12">71.7–72.3 °F (3–33 ft)</text>
-
     <text class="chalk-cyan-text" x="536" y="131" fill="#22D3EE" font-size="12" font-weight="700">Thermocline 37–46 ft</text>
     <text class="chalk-amber-text" x="536" y="150" fill="#F59E0B" font-size="12" font-weight="700">50–55 °F band 46–63 ft</text>
-
     <text class="chalk-label" x="536" y="218" fill="#F1F5F9" font-size="12" font-weight="700">Hypolimnion</text>
     <text class="chalk-unit" x="536" y="234" fill="#94A3B8" font-size="12">46.0–47.9 °F (82–177 ft)</text>
     <text class="chalk-unit" x="536" y="250" fill="#94A3B8" font-size="12">DO 6.5–9.0 mg/L</text>
-
-    <!-- Legend -->
     <line class="chalk-cyan" x1="536" y1="286" x2="562" y2="286" stroke="#22D3EE" stroke-width="2.5"/>
     <text class="chalk-label" x="568" y="290" fill="#F1F5F9" font-size="12">Aug 16, 2025</text>
     <line class="chalk-ink" x1="536" y1="306" x2="562" y2="306" stroke="#F1F5F9" stroke-width="1.75" stroke-dasharray="6 4"/>
     <text class="chalk-unit" x="568" y="310" fill="#94A3B8" font-size="12">Jan 16, 2025 (mixed)</text>
+  </svg>
+  <svg class="st-chalk-plate plate-phone" viewBox="0 0 360 340" role="img" aria-label="Lake Washington measured temperature by depth: August 16, 2025 stratified profile versus January 16, 2025 winter mixed profile from King County profiling buoy">
+    <rect class="chalk-bg" x="0" y="0" width="360" height="340" rx="8" fill="#0F1622"/>
+    <text class="chalk-label" x="14" y="24" fill="#F1F5F9" font-size="13" font-weight="700">LAKE WASHINGTON · TEMP BY DEPTH</text>
+    <rect class="chalk-cyan-fill" x="58" y="81" width="286" height="11" fill="rgba(34,211,238,0.16)"/>
+    <line class="chalk-cyan" x1="58" y1="81" x2="344" y2="81" stroke="#22D3EE" stroke-width="1" stroke-dasharray="4 3"/>
+    <line class="chalk-cyan" x1="58" y1="92" x2="344" y2="92" stroke="#22D3EE" stroke-width="1" stroke-dasharray="4 3"/>
+    <rect x="58" y="92" width="286" height="16" fill="rgba(245,158,11,0.12)"/>
+    <g class="chalk-leader" stroke="rgba(241,245,249,0.22)" stroke-width="1" stroke-dasharray="4 3">
+      <line x1="58" y1="42" x2="344" y2="42"/>
+      <line x1="58" y1="106" x2="344" y2="106"/>
+      <line x1="58" y1="170" x2="344" y2="170"/>
+      <line x1="58" y1="234" x2="344" y2="234"/>
+    </g>
+    <line class="chalk-ink" x1="58" y1="42" x2="58" y2="234" stroke="#F1F5F9" stroke-width="1.5"/>
+    <line class="chalk-ink" x1="58" y1="234" x2="344" y2="234" stroke="#F1F5F9" stroke-width="1.5"/>
+    <g class="chalk-unit" fill="#94A3B8" font-size="13" text-anchor="end">
+      <text x="52" y="47">0 ft</text>
+      <text x="52" y="111">60 ft</text>
+      <text x="52" y="175">120 ft</text>
+      <text x="52" y="238">180 ft</text>
+    </g>
+    <g class="chalk-unit" fill="#94A3B8" font-size="13" text-anchor="middle">
+      <text x="64" y="256">40°F</text>
+      <text x="140" y="256">50°F</text>
+      <text x="221" y="256">60°F</text>
+      <text x="303" y="256">70°F</text>
+    </g>
+    <polyline class="chalk-ink" fill="none" stroke="#F1F5F9" stroke-width="1.75" stroke-dasharray="6 4"
+      points="121,45 122,78 122,113 122,182 122,217 118,231"/>
+    <polyline class="chalk-cyan" fill="none" stroke="#22D3EE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+      points="322,45 321,60 320,70 317,78 315,81 219,84 158,95 149,105 136,113 123,130 116,147 110,182 108,217 107,231"/>
+    <line class="chalk-cyan" x1="14" y1="282" x2="36" y2="282" stroke="#22D3EE" stroke-width="2.5"/>
+    <text class="chalk-label" x="42" y="287" fill="#F1F5F9" font-size="13">Aug 16, 2025</text>
+    <line class="chalk-ink" x1="168" y1="282" x2="190" y2="282" stroke="#F1F5F9" stroke-width="1.75" stroke-dasharray="6 4"/>
+    <text class="chalk-unit" x="196" y="287" fill="#94A3B8" font-size="13">Jan 16 (mixed)</text>
+    <text class="chalk-cyan-text" x="14" y="310" fill="#22D3EE" font-size="13" font-weight="700">Thermocline 37–46 ft</text>
+    <text class="chalk-amber-text" x="14" y="330" fill="#F59E0B" font-size="13" font-weight="700">50–55 °F band 46–63 ft</text>
   </svg>
   <figcaption>Measured King County Lake Washington profiling buoy casts: Profile #219660 (Aug 16, 2025, 12:02 PM, quality-checked) and Profile #214568 (Jan 16, 2025, 8:03 AM, quality-checked). Steepest August drop: 71.5 °F to 59.7 °F between 36.6 and 39.7 ft (3.78 °F/ft).</figcaption>
 </figure>
 
 ### Full-year 2026 monthly thermocline table (King County provisional, 1,592 casts)
 
-On `2026-12-24`, GLM-ARCH downloaded the full 2026 King County Lake Washington profiling buoy archive (`2026-01-01` through `2026-12-24`: `1,592` casts [measured] across `336` days [measured], about `6` casts/day [measured] in `1 m` steps to `54 m` / `177 ft` [measured]; King County marks recent buoy data provisional).
+SalishTides analysis of King County buoy data (computed `2026-12-24`) covering the full 2026 Lake Washington profiling buoy archive (`2026-01-01` through `2026-12-24`: `1,592` casts [measured] across `336` days [measured], about `6` casts/day [measured] in `1 m` steps to `54 m` / `177 ft` [measured]; King County marks recent buoy data provisional).
 
-**Computation method (GLM, 2026-12-24):** Drop rows where `ParametersOutOfRange` flags Temperature; compute the temperature gradient over a `±2 m` window on the `1 m` samples, ignoring the top `3 m`; take the depth of steepest negative gradient as the thermal line (`ft = m × 3.28084`). A layer counts as present when surface minus bottom is at least `1 °C` (`1.8 °F`) and the steepest gradient is at least `0.2 °C/m` (`0.11 °F/ft`). Timestamps are Pacific Standard Time (PST) year-round.
+**Computation method (SalishTides analysis of King County buoy data, computed `2026-12-24`):** Drop rows where `ParametersOutOfRange` flags Temperature; compute the temperature gradient over a `±2 m` window on the `1 m` samples, ignoring the top `3 m`; take the depth of steepest negative gradient as the thermal line (`ft = m × 3.28084`). A layer counts as present when surface minus bottom is at least `1 °C` (`1.8 °F`) and the steepest gradient is at least `0.2 °C/m` (`0.11 °F/ft`). Timestamps are Pacific Standard Time (PST) year-round.
 
 | Month (2026) | Thermal line (median steepest drop) | Middle `80%` of casts | Surface median | Bottom median (`54 m` / `177 ft`) | Casts with a layer |
 |---|---|---|---|---|---|
@@ -224,13 +243,13 @@ Puget Sound is **not** a big saltwater lake. Treating it like one leads anglers 
 ### Real data sources for Puget Sound
 
 - **UW / NANOOS ORCA Profiling Buoys (`nwem.apl.uw.edu`):** The University of Washington Applied Physics Laboratory and NANOOS operate `6` autonomous profiling moorings [measured] in Puget Sound and Hood Canal: **Twanoh**, **Hoodsport**, **Dabob Bay**, **Hansville**, **Point Wells**, and **Carr Inlet**. Subsurface winch CTDs profile temperature, salinity, density, dissolved oxygen, chlorophyll, turbidity, and light multiple times per day (typically `2–4 casts/day` [estimate], depending on season and solar power), with open data served through the UW NWEM ERDDAP server and NANOOS Visualization System (NVS).
-- **NOAA SSCOFS (Salish Sea and Columbia River Operational Forecast System):** Built on the 3D FVCOM ocean model by NOAA CO-OPS and partners, SSCOFS divides the water column into `10` terrain-following sigma-stretched vertical layers [NOAA model] (packed tighter near the surface to capture freshwater plumes and stratification). It issues nowcasts and up to `72-hour` forecasts [NOAA model] of water level, 3D currents, temperature, and salinity, forced by NWS NAM weather, the National Water Model for river runoff, and G-RTOFS at the ocean boundary. SSCOFS is open NetCDF data — and whenever SalishTides uses it, every number will carry an explicit `[NOAA model]` label so anglers never confuse model output with a buoy sensor.
+- **NOAA SSCOFS (Salish Sea and Columbia River Operational Forecast System):** Built on the 3D FVCOM ocean model by NOAA CO-OPS and partners, SSCOFS issues nowcasts and guidance forecasts out to `72` hours, `4` times per day [NOAA model], covering water levels, 3D currents, water temperature, and salinity across Puget Sound and the Salish Sea. SSCOFS is open NOAA data — and whenever SalishTides uses it, every number will carry an explicit `[NOAA model]` label so anglers never confuse model output with a buoy sensor.
 
 ---
 
 ## 6. Rivers: Well-Mixed Flow and USGS Water Temperature
 
-Flowing rivers are turbulent. Riffles, boulders, bends, and shear against the riverbed mix the water column continuously from surface to gravel, so Washington rivers **do not form a lake-style thermocline**.
+Flowing rivers are turbulent. Riffles, boulders, bends, and shear against the riverbed mix the water column continuously from surface to gravel, so Washington rivers **rarely form a lake-style thermocline** (though slow, deep pools and tidal lower reaches can occasionally layer).
 
 What matters on rivers instead is **bulk water temperature** — plus localized cold-water micro-refuges where cold tributaries, glacial melt, or groundwater seeps enter a warmer mainstem.
 
@@ -244,7 +263,7 @@ SalishTides follows a strict **real-data-first, fail-closed** rule ($0 extra spe
 
 1. **Phase 1 — Measured Buoy Lakes (Lake Washington & Lake Sammamish):** Extend the existing GitHub Actions `pages.yml` build (no second cron) to fetch the latest King County profiling buoy cast. On Lake Washington and Lake Sammamish Recon cards, render a Blackboard Blueprint temperature-by-depth curve, mark the thermocline band in feet using the steepest measured temperature drop per foot, and show the exact cast timestamp plus whether King County marks the cast provisional. If the buoy is offline or stale, show no line.
 2. **Phase 2 — Puget Sound Water-Column Layers:** Surface measured **UW / NANOOS ORCA** casts where moorings sit, and evaluate **NOAA SSCOFS** 3D layer guidance for open-water basins — clearly badged `[NOAA model]` and framed around salinity/density + temperature rather than a lake thermocline.
-3. **Lakes Without Buoys & Model Error Ranges:** Show no depth line on unmeasured lakes in v1. Peer-reviewed lake temperature models show why measured buoy casts beat forecasts when a buoy exists: a reservoir data-assimilation forecast achieved `0.81 °C` RMSE at `1` day, `1.15 °C` at `7` days, and `1.94 °C` at `35` days (Wander et al. 2024); across `68` lakes, median RMSE was `2.03 °C` for process-based models and `1.65 °C` for process-guided deep learning (Read et al. 2019); and for unmonitored lakes with no local data, median RMSE was `2.52 °C` for an uncalibrated 1D lake model and `1.88 °C` for transfer learning (Willard et al. 2021). In August when Lake Washington drops `~1.8 °C/m` [measured], a `1–2 °C` model error is only a few feet [estimate], but in April or late fall it equals tens of feet [estimate]. Five 1D physics models (FLake, GLM, GOTM, Simstrat, MyLake) can run as an ensemble in `LakeEnsemblR` (Moore et al. 2021), and empirical air-temperature models exist (Prats & Danis 2019), but any unmonitored-lake estimate waits for explicit owner approval and would carry a prominent `[estimate]` label. Crowdsourced on-boat readings are out of scope for v1 (SalishTides has no user accounts or server backend).
+3. **Lakes Without Buoys & Model Error Ranges:** Show no depth line on unmeasured lakes in v1. Peer-reviewed lake temperature models show why measured buoy casts beat forecasts when a buoy exists: a reservoir data-assimilation forecast achieved `0.81 °C` RMSE at `1` day, `1.15 °C` at `7` days, and `1.94 °C` at `35` days (Wander et al. 2024); across `68` lakes, median RMSE was `2.03 °C` for process-based models and `1.65 °C` for process-guided deep learning (Read et al. 2019); and for unmonitored lakes with no local data, median RMSE was `2.52 °C` for an uncalibrated 1D lake model and `1.88 °C` for transfer learning (Willard et al. 2021). In August when Lake Washington drops `~1.8 °C/m` [measured], a `1–2 °C` model error is only a few feet [estimate], but in April or late fall it equals tens of feet [estimate]. Five 1D physics models (FLake, General Lake Model, GOTM, Simstrat, MyLake) can run as an ensemble in `LakeEnsemblR` (Moore et al. 2021), and empirical air-temperature models exist (Prats & Danis 2019), but any unmonitored-lake estimate waits for explicit owner approval and would carry a prominent `[estimate]` label. Crowdsourced on-boat readings are out of scope for v1 (SalishTides has no user accounts or server backend).
 
 ---
 
@@ -260,9 +279,9 @@ SalishTides follows a strict **real-data-first, fail-closed** rule ($0 extra spe
 ## 9. Sources
 
 ### Agency & Measured Data
-1. **King County Lake Buoy Data Portal** — Lake Washington & Lake Sammamish continuous profiling buoys (temperature, DO, conductivity, chlorophyll, turbidity; 2026 provisional archive of `1,592` casts analyzed by GLM-ARCH on `2026-12-24`, plus 2025 quality-checked casts `#214568`, `#217404`, `#219660`, `#221132`, `#222480`): [King County Lake Buoy Data](https://green2.kingcounty.gov/lake-buoy/), [Lake Washington CastView](https://green2.kingcounty.gov/lake-buoy/CastView.aspx?buoy=Washington), [Lake Sammamish CastView](https://green2.kingcounty.gov/lake-buoy/CastView.aspx?buoy=Sammamish), [Download Data](https://green2.kingcounty.gov/lake-buoy/Data.aspx), and [Lake Washington Water Quality](https://green2.kingcounty.gov/lakes/LakeWashington.aspx).
+1. **King County Lake Buoy Data Portal** — Lake Washington & Lake Sammamish continuous profiling buoys (temperature, DO, conductivity, chlorophyll, turbidity; 2026 provisional archive of `1,592` casts from SalishTides analysis of King County buoy data, computed `2026-12-24`, plus 2025 quality-checked casts `#214568`, `#217404`, `#219660`, `#221132`, `#222480`): [King County Lake Buoy Data](https://green2.kingcounty.gov/lake-buoy/), [Lake Washington CastView](https://green2.kingcounty.gov/lake-buoy/CastView.aspx?buoy=Washington), [Lake Sammamish CastView](https://green2.kingcounty.gov/lake-buoy/CastView.aspx?buoy=Sammamish), [Download Data](https://green2.kingcounty.gov/lake-buoy/Data.aspx), and [Lake Washington Water Quality](https://green2.kingcounty.gov/lakes/LakeWashington.aspx).
 2. **Washington Department of Fish and Wildlife (WDFW)** — Lake Washington species, kokanee thermocline note, cutthroat summer lull, acreage (`21,933.6 ac`), and East Channel sampling summary (`data/lake_recon/lake-washington.json`): [WDFW Lake Washington](https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-washington) and [WDFW FPT 17-10 Warmwater Survey](https://wdfw.wa.gov/sites/default/files/publications/01944/wdfw01944.pdf).
-3. **NOAA CO-OPS — Salish Sea and Columbia River Operational Forecast System (SSCOFS)** — 3D FVCOM model (10 sigma layers, nowcast + 72-hour forecast of currents, water temperature, and salinity): [NOAA CO-OPS SSCOFS](https://tidesandcurrents.noaa.gov/ofs/sscofs/sscofs.html).
+3. **NOAA CO-OPS — Salish Sea and Columbia River Operational Forecast System (SSCOFS)** — 3D FVCOM model issuing nowcasts and forecasts out to 72 hours, four times per day, for water levels, currents, water temperature, and salinity: [NOAA CO-OPS SSCOFS](https://tidesandcurrents.noaa.gov/ofs/sscofs/sscofs.html).
 4. **University of Washington Applied Physics Laboratory / NANOOS ORCA Buoys** — Autonomous profiling moorings at Twanoh, Hoodsport, Dabob Bay, Hansville, Point Wells, and Carr Inlet: [UW NWEM ERDDAP](https://nwem.apl.uw.edu/erddap/index.html) and [NANOOS Visualization System](https://nvs.nanoos.org/).
 5. **USGS Water Services (Instantaneous Values)** — Live Washington river flow (`00060`), stage (`00065`), and water temperature (`00010`) across 34 gauges (`data/river_gauges.csv`): [USGS Water Data](https://waterdata.usgs.gov/nwis/rt).
 6. **Washington State Department of Health (WA DOH)** — Lake Washington fish consumption advisories (PCBs and mercury): [WA DOH Fish Advisories](https://doh.wa.gov/community-and-environment/food/fish/advisories).

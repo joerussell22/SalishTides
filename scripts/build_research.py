@@ -298,7 +298,7 @@ def estimate_read_time(md_text):
 
 def render_article_page(art):
     toc_items = "".join(
-        f'<li><a href="#{html.escape(uid, quote=True)}">{html.escape(title)}</a></li>'
+        f'<li><a href="#{html.escape(uid, quote=True)}">{html.escape(re.sub(r"^\\d+\\.\\s+", "", title))}</a></li>'
         for uid, title in art["toc"]
     )
     toc_html = (
