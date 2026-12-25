@@ -157,10 +157,67 @@
   document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
 })();
 
+// The planner (master design 4.3.2, 7.2): the link is the plan. The four choices and the skill are ?mode=&target=&month=&area=&skill=,
+// the live map's shared query spine (lane C1's site/plan.js, PR #130). Where that script is on the page it is used as is: it owns the
+// address, rewrites every link and says what a shared link holds. Until it merges, one small function below writes the same five
+// parameters from the controls into the map links, and nothing here reads them back.
+(function () {
+  "use strict";
+  var KEYS = ["mode", "target", "month", "area", "skill"], DEFAULT_SKILL = "weekend";
+  // The plan as a query string, written over `search`: other parameters stay; an empty choice and the default skill are left out.
+  // Only what was chosen goes in.
+  function planQuery(search, choice) {
+    var q = new URLSearchParams(search || "");
+    KEYS.forEach(function (k) {
+      var v = choice && choice[k];
+      if (v && !(k === "skill" && v === DEFAULT_SKILL)) q.set(k, v); else q.delete(k);
+    });
+    return q.toString() ? "?" + q.toString() : "";
+  }
+  window.SalishHomePlan = { planQuery: planQuery };
+  var form = document.querySelector(".plan");
+  if (!form) return;
+  var spine = window.SalishPlan, pick = form.querySelector("#planArea"), pills = [].slice.call(form.querySelectorAll(".plan-skill button"));
+  var sel = { mode: form.querySelector("#planMode"), target: form.querySelector("#planTarget"), month: form.querySelector("#planMonth"), area: pick };
+  var PACIFIC = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "short" });
+  // What the controls show when nothing says otherwise: the plates' choices, and the current month.
+  var SHOWN = { mode: "shore", target: "coho", month: function () { return PACIFIC.format(new Date()).toLowerCase(); }, area: "edmonds" };
+  function value(k) {
+    return k === "skill" ? (pills.filter(function (b) { return b.getAttribute("aria-pressed") === "true"; })[0] || {}).dataset.skill : sel[k].value;
+  }
+  function show(p) { // the spine's plan onto the controls
+    // A place from a shared link that this list does not offer is kept and shown by its name, not swapped for one of ours.
+    if (p.area && !sel.area.querySelector('option[value="' + p.area + '"]')) {
+      var words = p.area.split("-");
+      sel.area.add(new Option(/^[a-z]/.test(p.area) ? words.map(function (w) { return w[0].toUpperCase() + w.slice(1); }).join(" ") : p.area, p.area));
+    }
+    for (var k in sel) sel[k].value = p[k] || (typeof SHOWN[k] === "function" ? SHOWN[k]() : SHOWN[k]);
+    pills.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.skill === p.skill ? "true" : "false"); });
+  }
+  var picked = {}; // what the visitor chose, key by key: what the controls merely show is not written until it is chosen
+  function commit(k) {
+    picked[k] = value(k);
+    if (spine) { var change = {}; change[k] = picked[k]; spine.set(change); show(spine.get()); return; } // the spine rewrites the address and every link
+    ["#planMap", "#planBook", "#peekMap", "#peekLayers"].forEach(function (id) {
+      var a = document.querySelector(id), h = a.getAttribute("href").split("#")[1];
+      a.setAttribute("href", "./map" + planQuery("", picked) + (h ? "#" + h : ""));
+    });
+    window.dispatchEvent(new CustomEvent("salish:plan", { detail: picked }));
+  }
+  Object.keys(sel).forEach(function (k) { sel[k].addEventListener("change", function () { commit(k); }); });
+  pills.forEach(function (b) {
+    b.addEventListener("click", function () {
+      pills.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      commit("skill");
+    });
+  });
+  if (spine) show(spine.get()); else sel.month.value = SHOWN.month();
+})();
+
 // The hero's chart peek (master design 4.3.2). Its window is cut from the generated chart (make_home_chart.py: 1000 x 2568
 // units over the central Sound) at one scale, about 50 m a pixel, so the lines, the ping and its place name keep their size
-// on any panel. The ping, the name and the link's label follow the place chosen in the planner; the pill and the current
-// arrow come from the pulse bar's reading, the arrow standing at the station that measured it.
+// on any panel. The ping, the name and the link's label follow the plan; the pill and the current arrow come from the pulse
+// bar's reading, the arrow standing at the station that measured it.
 (function () {
   "use strict";
   var RAD = Math.PI / 180, W = 1000, H = 2568, UNITS = 1.2, TOP = Math.asinh(Math.tan(48.20 * RAD));
@@ -182,6 +239,14 @@
   function frame() {
     var o = pick.selectedOptions[0], b = svg.parentElement.getBoundingClientRect();
     if (!o || !b.width) return;
+    if (!o.dataset.lon) { // a place from a shared link with no chart position here: the window stays, the ping and its name go
+      ping.setAttribute("hidden", "");
+      name.setAttribute("hidden", "");
+      link.setAttribute("aria-label", "Open the live map");
+      return;
+    }
+    ping.removeAttribute("hidden");
+    name.removeAttribute("hidden");
     // About 50 m a pixel; one step in is 25 m and one step out 100 m, as far as the chart allows.
     var fit = Math.min(W / b.width, H / b.height), base = Math.min(UNITS, fit);
     var u = level < 0 ? Math.min(base * 2, fit) : base * Math.pow(2, -level);
@@ -214,7 +279,7 @@
     outBtn.disabled = level === -1 || (level === 0 && fit <= base + 1e-9);
   }
   window.addEventListener("salish:pulse", function (e) { pulse = e.detail; frame(); });
-  pick.addEventListener("change", frame);
+  window.addEventListener("salish:plan", frame);
   inBtn.addEventListener("click", function () { level = Math.min(1, level + 1); frame(); });
   outBtn.addEventListener("click", function () { level = Math.max(-1, level - 1); frame(); });
   new ResizeObserver(frame).observe(svg.parentElement);

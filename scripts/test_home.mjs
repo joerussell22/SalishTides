@@ -9,8 +9,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 const noop = () => {};
-// The bar's pure parts run with no DOM: with no bar on the page the file only exposes them.
-const sb = { document: { querySelector: () => null }, console };
+// The bar's and the planner's pure parts run with no DOM: with no bar or planner on the page the file only exposes them.
+const sb = { document: { querySelector: () => null }, console, URLSearchParams }; // URLSearchParams is a host global, so it goes in by hand
 sb.window = sb; sb.window.addEventListener = noop;
 vm.runInNewContext(read("site/home.js"), sb, { filename: "site/home.js" });
 const P = sb.SalishPulse, HOUR = 3600000, MIN = 60000;
@@ -213,4 +213,13 @@ test("the pulse block carries the current station's position, and the station is
   assert.match(read("scripts/fetch_boot.py"), /"lat": st\.get\("lat"\), "lon": st\.get\("lon"\)/);
   const cur = JSON.parse(read("site/data/boot.json")).pulse.current;
   assert.ok(cur.lon < -122.25 && cur.lon > -122.80 && cur.lat > 47.25 && cur.lat < 48.20, `${cur.spot} at ${cur.lon}, ${cur.lat}`);
+});
+const HP = sb.SalishHomePlan;
+test("the planner: one small serializer with the shared spine's parameter names (§4.3, §7.2)", () => {
+  const q = HP.planQuery;
+  assert.equal(q("", { mode: "boat", target: "crab", month: "jun", area: "kingston", skill: "seasoned" }), "?mode=boat&target=crab&month=jun&area=kingston&skill=seasoned");
+  assert.equal(q("", { mode: "pier", target: "", skill: "weekend" }), "?mode=pier", "the default skill and an empty choice are left out");
+  assert.equal(q("?utm=x&mode=old&skill=pro", { area: "edmonds" }), "?utm=x&area=edmonds", "other parameters stay; the plan keys a choice drops go");
+  assert.equal(q("?mode=boat", {}), "", "nothing chosen, no query");
+  assert.equal(Object.keys(HP).join(), "planQuery", "no second parser: until the spine lands, Home only writes");
 });
