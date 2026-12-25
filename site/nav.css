@@ -25,6 +25,7 @@ html[data-theme="light"] .stnav{--nav-pill:var(--st-accent-seaglass);--nav-pill-
 .stnav-theme button::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px} /* a 44 px target on a 32 px half */
 .stnav-theme button svg{width:16px;height:16px;flex:none}
 .stnav-theme button[aria-pressed="true"]{background:var(--nav-pill);color:var(--nav-pill-ink)}
+.stnav-theme button[aria-pressed="true"]:focus-visible{outline-color:var(--nav-pill-ink)} /* the lit half: the bar's ring is the accent, which is the lit half's own fill (1:1), so there the ring takes the pill's ink, the colour the fill was chosen against */
 /* Search on the pages without the map (nav.js adds it): a plain link to the map with its search open, styled like the map's */
 .stnav-search{display:inline-flex;align-items:center;gap:6px;height:44px;min-width:44px;padding:0 10px;border-radius:999px;background:transparent;color:var(--st-nav-muted,var(--st-ink-muted));font:600 var(--st-t14,14px)/1 Inter,system-ui,sans-serif;text-decoration:none;white-space:nowrap}
 .stnav-search svg{width:24px;height:24px;flex:none}
