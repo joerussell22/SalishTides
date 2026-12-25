@@ -180,6 +180,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .sec h2 {
   margin: 0;
+  font-family: var(--st-font-display);
   font-size: 20px;
   letter-spacing: -.01em;
   color: var(--st-on-canvas);
@@ -241,8 +242,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .card-box h3 {
   margin: 0;
+  font-family: var(--st-font-display);
   font-size: 16px;
   line-height: 1.25;
+  color: var(--st-ink-display);
 }
 
 .badges {
@@ -336,8 +339,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 .empty h3 {
   margin: 0 0 6px;
+  font-family: var(--st-font-display);
   font-size: 16px;
-  color: var(--text);
+  color: var(--st-ink-display);
 }
 .empty p { margin: 0 0 12px; max-width: 64ch; }
 .empty p:last-child { margin-bottom: 0; }
@@ -432,7 +436,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   justify-content: space-between;
   gap: 16px;
 }
-.contact-card h3 { margin: 0 0 4px; font-size: 16px; }
+.contact-card h3 { margin: 0 0 4px; font-family: var(--st-font-display); font-size: 16px; color: var(--st-ink-display); }
 .contact-card p { margin: 0; color: var(--muted); max-width: 60ch; font-size: 14px; }
 
 .site-foot {
@@ -465,3 +469,4 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 .empty.is-error h3 { color: var(--st-signal-warn); }
 .empty .cta-sec { min-height: 44px; }
+html[data-theme="light"] .hero, html[data-theme="light"] .card-box, html[data-theme="light"] .notice, html[data-theme="light"] .empty { background-image: var(--st-paper-grain); }
