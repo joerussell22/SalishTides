@@ -40,6 +40,7 @@ FOOT_HTML = """  <footer class="site-foot">
       <a href="./index.html">Research library</a>
       <a href="../guides.html">Local guides &amp; charters</a>
       <a href="../sponsors.html">Sponsors</a>
+      <a href="../privacy.html">Privacy</a>
     </div>
   </footer>"""
 

@@ -359,7 +359,7 @@ svg.st-chalk-plate {
   color: var(--st-chalk-muted);
 }
 
-.plate-phone { display: none; }
+svg.st-chalk-plate.plate-phone { display: none; }
 
 .foot-links a {
   display: inline-flex;
@@ -370,8 +370,8 @@ svg.st-chalk-plate {
 @media (max-width: 640px) {
   .res-wrap { padding: 16px 12px 36px; }
   .res-toc ol { columns: 1; }
-  .plate-desktop { display: none; }
-  .plate-phone { display: block; }
+  svg.st-chalk-plate.plate-desktop { display: none; }
+  svg.st-chalk-plate.plate-phone { display: block; }
 }
 
 /* Print / Save PDF layout — dark ink on white paper (§25.7) */
@@ -406,8 +406,8 @@ svg.st-chalk-plate {
   .prov-estimate { background: #FFFBEB !important; border-color: #B45309 !important; color: #B45309 !important; }
   .prov-unverified { background: #F8FAFC !important; border-color: #64748B !important; color: #475569 !important; }
   .st-figure { break-inside: avoid; }
-  .plate-phone { display: none !important; }
-  .plate-desktop { display: block !important; }
+  svg.st-chalk-plate.plate-phone { display: none !important; }
+  svg.st-chalk-plate.plate-desktop { display: block !important; }
   svg.st-chalk-plate {
     background: #FFFFFF !important;
     border: 1px solid #94A3B8 !important;
