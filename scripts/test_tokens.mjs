@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -20,12 +21,24 @@ test("S1: tokens.css matches Blueprint §3 Dark & §3B Light palettes, self-host
   for (const f of fs.readdirSync(path.join(ROOT, "site")).filter((n) => n.endsWith(".css"))) assert.equal(/11161f/i.test(read(f)), false, f);
 });
 
-test("S1: pre-paint theme.js + tokens.css on all 7 pages, prefers-color-scheme default, try/catch storage, sw.js untouched", () => {
+test("S1: pre-paint theme.js + tokens.css on all 7 pages; a first visit opens Light and the OS preference is not followed (AO-028.8 §1); try/catch storage; sw.js untouched", () => {
   for (const p of PAGES) {
     const h = read(p);
     assert.ok(h.includes('<script src="./theme.js"></script>') && h.includes('href="./tokens.css"') && h.indexOf("./theme.js") < h.indexOf("./tokens.css"), p);
   }
-  assert.match(read("theme.js"), /try\s*\{[\s\S]*localStorage\.getItem[\s\S]*prefers-color-scheme:\s*light/);
+  const boot = (store, osPrefers) => { // theme.js in a sandbox: store is what localStorage holds (or "throws"), osPrefers is what the OS asks for
+    const root = { dataset: {} };
+    vm.runInNewContext(read("theme.js"), { document: { documentElement: root, querySelector: () => null, addEventListener() {} },
+      localStorage: store === "throws" ? { getItem() { throw new Error("blocked"); } } : { getItem: (k) => (k in store ? store[k] : null) },
+      window: { matchMedia: () => ({ matches: osPrefers === "light" }) } });
+    return root.dataset.theme;
+  };
+  assert.deepEqual([boot({}, "dark"), boot({}, "light")], ["light", "light"]); // no saved theme: Light, whatever the OS prefers
+  assert.deepEqual([boot({ st_theme: "dark" }, "light"), boot({ "st-theme": "dark" }, "light")], ["dark", "dark"]); // a saved theme wins, the old key too
+  assert.deepEqual([boot({ st_theme: "blue" }, "dark"), boot("throws", "dark")], ["light", "light"]); // a bad value or blocked storage falls back to Light
+  for (const f of ["theme.js", "app.js", "nav.js"]) assert.equal(/prefers-color-scheme/.test(read(f)), false, `${f} no longer follows the OS theme`);
+  assert.match(read("app.js"), /if \(saved === "light" \|\| saved === "dark"\) return saved;\s*\} catch \(e\) \{\}\s*return "light";/, "app.js's own copy of the rule agrees with theme.js");
+  assert.match(read("theme.js"), /try\s*\{\s*var v = localStorage\.getItem/);
   assert.ok(read("sw.js").includes('const SHELL = "st-shell-__BUILD__";'), "site/sw.js untouched");
 });
 

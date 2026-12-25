@@ -101,3 +101,9 @@ test("Gear and Charters lead to a plain Coming soon page: no form, products, pri
   for (const bad of ["<form", "<input", "mailto:", "$", "price", "sponsor", "affiliate", "paypal"]) assert.equal(soon.toLowerCase().includes(bad), false, `coming-soon.html has no ${bad}`);
   assert.match(soon, /Planning only — not for navigation\./, "Coming soon keeps the safety line (DESIGN.md §25.11)");
 });
+
+test("Z1a theme default (AO-028.8 §1): if theme.js has not run, the pill and the More sheet fall back to Light, the first visit's default", () => {
+  const js = read("nav.js");
+  assert.equal((js.match(/dataset\.theme \|\| "light"/g) || []).length, 2, "both syncTheme calls fall back to light");
+  assert.equal(js.includes('|| "dark"'), false, "no dark fallback is left in the bar");
+});
