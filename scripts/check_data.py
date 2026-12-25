@@ -83,6 +83,39 @@ def check_shore_json(path):
     return problems
 
 
+def check_hotspots_json(path):
+    problems = []
+    rel = os.path.relpath(path, ROOT)
+    with open(path, encoding="utf-8") as fh:
+        d = json.load(fh)
+    srcs = [s for s in (d.get("sources") or []) if isinstance(s, dict) and isinstance(s.get("n"), int) and str(s.get("url") or "").startswith("https://")]
+    if not srcs:
+        return [f"{rel}: missing sources with https URLs"]
+    nums = {s["n"] for s in srcs}
+    for s in [d] + (d.get("sub_holes") or []):
+        sid = s.get("spot_id") or "<unknown>"
+        pb = s.get("prime_depth_band_ft_mllw")
+        if pb is not None:
+            ok_pb = isinstance(pb, list) and len(pb) == 2 and all(isinstance(x, (int, float)) and not isinstance(x, bool) and x >= 0 for x in pb) and pb[0] <= pb[1]
+            if not ok_pb:
+                problems.append(f"{rel}:{sid}: invalid prime_depth_band_ft_mllw={pb!r}")
+            if not str(s.get("depth_source") or "").strip():
+                problems.append(f"{rel}:{sid}: prime_depth_band_ft_mllw missing depth_source")
+        if str(s.get("fish_depth_note") or "").strip():
+            fsrc = [n for n in (s.get("fish_depth_src") or []) if n in nums]
+            if not fsrc:
+                problems.append(f"{rel}:{sid}: fish_depth_note missing valid fish_depth_src")
+        if str(s.get("summary") or "").strip():
+            ssrc = [n for n in (s.get("summary_src") or []) if n in nums]
+            if not ssrc:
+                problems.append(f"{rel}:{sid}: summary missing valid summary_src")
+        rn = s.get("rules_note")
+        if rn is not None:
+            if not isinstance(rn, dict) or not [n for n in (rn.get("src") or []) if n in nums]:
+                problems.append(f"{rel}:{sid}: rules_note missing valid src")
+    return problems
+
+
 def main():
     files = sorted(glob.glob(os.path.join(ROOT, "data", "*.csv")))
     derby_files = sorted(glob.glob(os.path.join(ROOT, "data", "derbies", "*.json")))
@@ -90,6 +123,7 @@ def main():
         glob.glob(os.path.join(ROOT, "data", "shore", "*.json"))
         + glob.glob(os.path.join(ROOT, "data", "shore", "*", "*.json"))
     )
+    hotspot_files = sorted(glob.glob(os.path.join(ROOT, "data", "hotspots", "*.json")))
     problems = []
     for path in files:
         problems += check_csv(path)
@@ -97,12 +131,14 @@ def main():
         problems += check_derbies_json(path)
     for path in shore_files:
         problems += check_shore_json(path)
+    for path in hotspot_files:
+        problems += check_hotspots_json(path)
     if problems:
         print("check_data: FAIL")
         for p in problems:
             print("  -", p)
         return 1
-    print(f"check_data: PASS ({len(files)} CSV files, {len(derby_files)} derby JSON files, {len(shore_files)} shore JSON files)")
+    print(f"check_data: PASS ({len(files)} CSV files, {len(derby_files)} derby JSON files, {len(shore_files)} shore JSON files, {len(hotspot_files)} hotspot JSON files)")
     return 0
 
 
