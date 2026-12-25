@@ -42,8 +42,9 @@ test("/ stays the map, /home.html is a light Home page, and /map is a thin redir
   assert.equal(/id="map"|app\.js/.test(home), false, "Home loads neither the map canvas nor the map app");
   assert.ok(home.includes('<a class="cta" href="./index.html">Open the live map</a>'), "Home links the live map");
   assert.match(home, /Planning only — not for navigation\./, "Home keeps the safety line (DESIGN.md §25.11)");
-  assert.match(stub, /location\.replace\("\.\/index\.html" \+ location\.hash\)/, "/map hands over to the map with its hash");
-  assert.equal(stub.includes("<script src"), false, "the redirect loads no scripts or data");
+  assert.ok(stub.includes('<script src="./redirect.js"></script>'), "/map delegates redirect to external redirect.js");
+  assert.match(read("redirect.js"), /location\.replace\("\.\/index\.html" \+ location\.hash\)/, "/map hands over to the map with its hash");
+  assert.equal(/app\.js|maplibre/.test(stub), false, "the redirect loads no map app or data");
   assert.equal(JSON.parse(read("manifest.webmanifest")).start_url, "./", "the PWA still starts on the map at /");
 });
 

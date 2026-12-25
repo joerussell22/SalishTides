@@ -479,13 +479,13 @@
     h += fold("How to tell it apart", simpleList(g.id_tips), (g.id_tips || []).length);
     h += fold("Pro tips", simpleList(g.pro_tips), (g.pro_tips || []).length);
     h += section("Rules", '<div class="sp-rules">' + (g.rules_links && g.rules_links.length ? g.rules_links : [{ label: "WDFW sport fishing rules", url: "https://wdfw.wa.gov/fishing/regulations" }]).map(function (l) {
-      return '<a href="' + esc(safeURL(l.url)) + '" target="_blank" rel="noopener">' + esc(l.label) + " ↗</a>";
+      return '<a href="' + esc(safeURL(l.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + " ↗</a>";
     }).join("") + '</div><p class="sp-note">Planning only — not for navigation. Seasons and limits change; check WDFW rules before every trip.</p>');
     if (g.sources && g.sources.length) {
       var tagOf = window.SalishRecon && window.SalishRecon.sourceTag;
       h += fold("Sources (" + g.sources.length + ")", '<ol class="sp-src">' + g.sources.map(function (s) {
         var tag = tagOf ? tagOf(s) : (s.kind === "forum" ? "Forum" : s.kind);
-        return '<li data-n="' + esc(s.n) + '"><span class="n">' + esc(s.n) + '</span><span><a href="' + esc(safeURL(s.url)) + '" target="_blank" rel="noopener">' + esc(s.title || s.url) + " ↗</a>" +
+        return '<li data-n="' + esc(s.n) + '"><span class="n">' + esc(s.n) + '</span><span><a href="' + esc(safeURL(s.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title || s.url) + " ↗</a>" +
           '<br><span class="meta">' + esc([tag, s.as_of ? "checked " + s.as_of : ""].filter(Boolean).join(" · ")) + "</span></span></li>";
       }).join("") + "</ol>", 0);
     }

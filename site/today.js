@@ -453,7 +453,7 @@
         b = esc(c.slack.spot);
         s = cap(slackText(c.slack, view)).replace(/ at .*$/, "") + " · ±1 h slack window";
       }
-      var foot = src && src.url ? '<div class="hot-foot"><a class="hot-src-link" href="' + esc(src.url) + '" target="_blank" rel="noopener">' + esc(src.label) + " ↗</a></div>" : "";
+      var foot = src && src.url ? '<div class="hot-foot"><a class="hot-src-link" href="' + esc(src.url) + '" target="_blank" rel="noopener noreferrer">' + esc(src.label) + " ↗</a></div>" : "";
       return '<article class="hot-card" style="--c:' + esc(color) + '"><button type="button" class="hot-main" data-i="' + i + '"><span class="k">' + k + '<span class="hot-go" aria-hidden="true">▸</span></span><b>' + b + "</b><small>" + s + "</small></button>" + foot + "</article>";
     }).join("");
   }

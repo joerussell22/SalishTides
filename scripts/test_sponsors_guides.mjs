@@ -241,7 +241,7 @@ test("support.js enforces strict PayPal allowlist, hides when empty, labels 'Sup
     assert.ok(s.innerHTML.includes("Support SalishTides"), "uses Support SalishTides label");
     assert.equal(/donate/i.test(s.innerHTML), false, "never says Donate");
     assert.ok(s.innerHTML.includes('target="_blank"'), "opens in new tab");
-    assert.ok(s.innerHTML.includes('rel="noopener"'), "includes rel=noopener");
+    assert.ok(s.innerHTML.includes('rel="noopener noreferrer"'), "includes rel=noopener noreferrer");
     assert.ok(s.innerHTML.includes("SalishVibes LLC"), "mentions SalishVibes LLC");
     assert.ok(s.innerHTML.includes("tax-deductible"), "mentions not tax-deductible");
   }

@@ -162,7 +162,7 @@
       return '<details class="wr" data-run="' + esc(r.id) + '" data-sp="' + esc(r.species) + '" style="--c:' + sp.color + '"><summary><span class="rs-sp"><i></i>' + esc(sp.name) + (r.odd_years_only ? " · odd years" : "") + "</span><b>" + esc(r.name) + "</b></summary>" +
         stripHTML(r) + (r.text ? '<p class="rs-text">' + esc(r.text) + "</p>" : "") +
         '<ul class="rs-src">' + r.sources.map(function (s) {
-          return '<li><a href="' + esc(safeURL(s.url)) + '" target="_blank" rel="noopener">' + esc(s.title) + ' ↗</a><span class="wr-stag">' + esc(sourceTag(s)) + "</span></li>";
+          return '<li><a href="' + esc(safeURL(s.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title) + ' ↗</a><span class="wr-stag">' + esc(sourceTag(s)) + "</span></li>";
         }).join("") + "</ul></details>";
     }).join("");
   }
@@ -199,7 +199,7 @@
       var d = daysAgo(p.date);
       return '<div class="ws-ev' + (d <= 14 ? " fresh" : "") + '"><span class="st-ago' + (d <= 14 ? " fresh" : "") + '">' + esc(agoText(d)) + "</span><b>" + Number(p.count).toLocaleString("en-US") + "</b><small>" + esc(p.species || p.species_type) + " · " + esc(shortDate(p.date)) + "</small></div>";
     }).join("") + "</div>" +
-      '<p class="ws-fine">WDFW fish plants since ' + esc(shortDate(s.since)) + " (preliminary)." + (s.report ? ' <a href="' + esc(s.report) + '" target="_blank" rel="noopener">Stocking report ↗</a>' : "") + "</p></div>";
+      '<p class="ws-fine">WDFW fish plants since ' + esc(shortDate(s.since)) + " (preliminary)." + (s.report ? ' <a href="' + esc(s.report) + '" target="_blank" rel="noopener noreferrer">Stocking report ↗</a>' : "") + "</p></div>";
   }
 
   // One water's calendar block (embedded inside Recon Brief or stocked-lake cards).
@@ -218,7 +218,7 @@
       (oddRuns && n.y % 2 === 0 ? '<p class="rc-oddnote"><b>Pinks skip even years.</b> Next big pink run: ' + (n.y + 1) + ".</p>" : "") +
       (opts.noStock ? "" : stockHTML(w)) +
       '<p class="rs-k">Run notes &amp; sources</p><div class="wr-list">' + runsDetail(w, ids) + "</div>" +
-      (opts.embedded ? "" : '<p class="rs-warn">' + esc(w.note) + ' <a href="' + esc(safeURL(w.rules_url) || "https://wdfw.wa.gov/fishing/regulations") + '" target="_blank" rel="noopener">WDFW rules ↗</a></p>') +
+      (opts.embedded ? "" : '<p class="rs-warn">' + esc(w.note) + ' <a href="' + esc(safeURL(w.rules_url) || "https://wdfw.wa.gov/fishing/regulations") + '" target="_blank" rel="noopener noreferrer">WDFW rules ↗</a></p>') +
       "</div>";
   }
   function openRunIn(root, runId) {
@@ -310,7 +310,7 @@
         '<input type="search" placeholder="Search rivers, lakes, fish…" aria-label="Search rivers and lakes" autocomplete="off"></label>' +
       '<div class="rc-seg" role="group" aria-label="Show species"></div>' +
       '<p class="wl-sum"></p><div class="wl-list"></div>' +
-      '<p class="rc-warn"><b>A run being present doesn\'t mean fishing is open.</b> River and lake rules change often, sometimes mid-season. Check WDFW rules and seasons before you go: <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener">WDFW regulations ↗</a>.</p>' +
+      '<p class="rc-warn"><b>A run being present doesn\'t mean fishing is open.</b> River and lake rules change often, sometimes mid-season. Check WDFW rules and seasons before you go: <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW regulations ↗</a>.</p>' +
       '<p class="rc-fine">Run timing combines agency pages, guides, articles and angler forums; tap any run to check its sources. Positions: WDFW lake points and USGS GNIS.</p></div>' +
       '<div class="rc-sheet wl-sheet" role="region" aria-labelledby="wsTitle" hidden></div>';
     document.body.appendChild(panel);
@@ -472,7 +472,7 @@
           da.className = "rb-btn go";
           da.href = dirUrl;
           da.target = "_blank";
-          da.rel = "noopener";
+          da.rel = "noopener noreferrer";
           da.textContent = "Directions ↗";
           acts.appendChild(da);
         }

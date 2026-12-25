@@ -92,7 +92,7 @@
         })();
     if (opts.failed) {
       alertRow.hidden = false;
-      alertEl.innerHTML = 'Alerts unavailable — <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener">check NWS ↗</a>';
+      alertEl.innerHTML = 'Alerts unavailable — <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener noreferrer">check NWS ↗</a>';
       return;
     }
     if (!norm.length) { alertRow.hidden = true; alertEl.textContent = ""; return; }
@@ -566,12 +566,12 @@
     return '<details class="srcbox"><summary>Sources (' + list.length + ")</summary><ul>" +
       list.map(function (s) {
         var tag = tagOf ? tagOf({ url: s.href, kind: s.kind }) : "";
-        return '<li><a href="' + esc(s.href) + '" target="_blank" rel="noopener">' + esc(s.label) + " ↗</a>" + (tag ? " <small>(" + esc(tag) + ")</small>" : "") + "</li>";
+        return '<li><a href="' + esc(s.href) + '" target="_blank" rel="noopener noreferrer">' + esc(s.label) + " ↗</a>" + (tag ? " <small>(" + esc(tag) + ")</small>" : "") + "</li>";
       }).join("") +
       "</ul></details>";
   }
   function safetyHTML(list) {
-    return '<p class="fine">Planning only — not for navigation. <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener">Check WDFW rules ↗</a> · <a href="#" class="src-open">Sources ▾</a></p>' +
+    return '<p class="fine">Planning only — not for navigation. <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Check WDFW rules ↗</a> · <a href="#" class="src-open">Sources ▾</a></p>' +
       sourcesHTML(list || SHEET_SOURCES);
   }
   function exchanges(events) {
@@ -642,7 +642,7 @@
         openmaptiles: {
           type: "vector",
           url: OPENMAPTILES_URL,
-          attribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+          attribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
         }
       },
       glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
@@ -2282,7 +2282,7 @@
       v.innerHTML = "<b>" + esc(verdict) + "</b><small>" + wl + "</small><small>" + cl + "</small><small>\"Against\" = the wind comes from within ±60° of the way the current runs.</small>";
     }).catch(function () {
       clearTimeout(slow);
-      if (my === chopSeq && box.isConnected) v.innerHTML = 'Wind forecast unavailable. Check <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener">weather.gov/sew ↗</a> or VHF weather.';
+      if (my === chopSeq && box.isConnected) v.innerHTML = 'Wind forecast unavailable. Check <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener noreferrer">weather.gov/sew ↗</a> or VHF weather.';
     });
   }
   function gpxDownload(name, lat, lon, desc, file) {

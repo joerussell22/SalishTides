@@ -132,9 +132,9 @@
   function ruleHTML(r, hi) {
     var url = safeURL(r.official_url), buy = safeURL(r.buy_url), extra = (r.extra_urls || []).map(safeURL).filter(Boolean);
     var host = function (u) { return u.replace(/^https:\/\/(www\.)?/i, "").split("/")[0]; };
-    var links = (url ? 'Official page: <a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(host(url)) + " ↗</a>" : "") +
-      (buy ? ' · <a href="' + esc(buy) + '" target="_blank" rel="noopener">Buy licence online (DFO) ↗</a>' : "") +
-      extra.map(function (u) { return ' · <a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(host(u)) + " ↗</a>"; }).join("");
+    var links = (url ? 'Official page: <a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(host(url)) + " ↗</a>" : "") +
+      (buy ? ' · <a href="' + esc(buy) + '" target="_blank" rel="noopener noreferrer">Buy licence online (DFO) ↗</a>' : "") +
+      extra.map(function (u) { return ' · <a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(host(u)) + " ↗</a>"; }).join("");
     return '<li><details class="bd-item' + (r.checks_belief ? " flag" : "") + (hi ? " hi" : "") + '"' + (hi ? " open" : "") + ' data-id="' + esc(r.id || "") + '">' +
       "<summary>" + esc(r.topic) + "</summary>" +
       '<p class="bd-txt">' + esc(r.plain_english) + "</p>" +
@@ -165,7 +165,7 @@
       "<h3>Crossing into Canadian waters</h3>" +
       '<p class="bd-lede">A short checklist with the official pages. Plain-English pointers, not legal advice — rules change, so open each page before you cross.</p></div>' +
       '<div class="body" style="padding-top:0">' + body +
-      '<p class="src">Line: ' + src + '. Planning only — not for navigation. <a href="' + esc(safeURL(geo && geo.source_url) || "https://nauticalcharts.noaa.gov/data/us-maritime-limits-and-boundaries.html") + '" target="_blank" rel="noopener">Source ↗</a></p></div>';
+      '<p class="src">Line: ' + src + '. Planning only — not for navigation. <a href="' + esc(safeURL(geo && geo.source_url) || "https://nauticalcharts.noaa.gov/data/us-maritime-limits-and-boundaries.html") + '" target="_blank" rel="noopener noreferrer">Source ↗</a></p></div>';
   }
   function open(ruleId) {
     load().then(function () {

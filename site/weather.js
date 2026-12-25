@@ -127,7 +127,7 @@
     }
     return inside;
   }
-  var EC = '<a href="https://weather.gc.ca/marine/" target="_blank" rel="noopener">Environment Canada marine forecasts ↗</a>';
+  var EC = '<a href="https://weather.gc.ca/marine/" target="_blank" rel="noopener noreferrer">Environment Canada marine forecasts ↗</a>';
   function points(lat, lon) {
     if (inCanada(+lat, +lon)) { var e = new Error("canada"); e.canada = true; return Promise.reject(e); }
     return getJSON(API + "/points/" + ll(lat, lon)).then(function (d) { return d.properties; });
@@ -458,10 +458,10 @@
     var today = ds[0], staleAlerts = degraded || showingSaved || navigator.onLine === false;
     var normAl = d.alerts == null ? null : normalizeAlerts(d.alerts, VIEW(), isLive());
     var alertsBit = normAl == null
-      ? ' · <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener">Alerts unavailable — check NWS ↗</a>'
+      ? ' · <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener noreferrer">Alerts unavailable — check NWS ↗</a>'
       : (function () {
           if (normAl.length) return " · " + esc(normAl[0].event) + (normAl.length > 1 ? " +" + (normAl.length - 1) : "") + (staleAlerts && lastReadingAt ? " (as of " + esc(savedClock(lastReadingAt)) + ")" : "");
-          if (staleAlerts) return ' · <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener">Alerts unavailable — check NWS ↗</a>';
+          if (staleAlerts) return ' · <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener noreferrer">Alerts unavailable — check NWS ↗</a>';
           return " · no NWS alerts";
         })();
     var ans = (today ? esc(dirName(today.wdir) + " " + kt(today.wlo, today.whi)) + " · " + today.pop + "% rain" : "") + alertsBit;
@@ -474,13 +474,13 @@
       '<ul class="wx7">' + rows + "</ul>" +
       marineHTML(d) +
       '<p class="wxsrc">NWS ' + esc(d.props.gridId) + " gridded forecast" + (upd ? ", updated " + esc(pt(upd, { weekday: "short" })) : "") +
-      ". Wind converted from km/h to knots. Follows the map center. <a href=\"https://forecast.weather.gov/MapClick.php?lat=" + esc((+d.lat).toFixed(3)) + "&lon=" + esc((+d.lon).toFixed(3)) + '" target="_blank" rel="noopener">weather.gov ↗</a></p>';
+      ". Wind converted from km/h to knots. Follows the map center. <a href=\"https://forecast.weather.gov/MapClick.php?lat=" + esc((+d.lat).toFixed(3)) + "&lon=" + esc((+d.lon).toFixed(3)) + '" target="_blank" rel="noopener noreferrer">weather.gov ↗</a></p>';
     panel.querySelector(".wxp-x").addEventListener("click", function () { toggle(false); strip.focus(); });
   }
 
   function alertsHTML(list) {
     var stale = degraded || showingSaved || navigator.onLine === false;
-    if (list == null || (stale && !list.length)) return '<p class="wxnote">Alerts unavailable right now' + (stale && lastReadingAt ? " (as of " + esc(savedClock(lastReadingAt)) + ")" : "") + '. Check <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener">weather.gov ↗</a> before you go.</p>';
+    if (list == null || (stale && !list.length)) return '<p class="wxnote">Alerts unavailable right now' + (stale && lastReadingAt ? " (as of " + esc(savedClock(lastReadingAt)) + ")" : "") + '. Check <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener noreferrer">weather.gov ↗</a> before you go.</p>';
     if (!list.length) return '<p class="wxnote">No active NWS alerts here.</p>';
     return list.map(function (a) {
       var when = (a.onset || a.effective) ? pt(a.onset || a.effective, { weekday: "short" }) : "";
@@ -534,7 +534,7 @@
     strip.classList.add("liefi");
     strip.classList.remove("alert");
     panel.innerHTML = '<div class="wxp-head"><div><small>Weather</small><h2>Forecast unavailable</h2></div><button class="wxp-x" type="button" aria-label="Close forecast">×</button></div>' +
-      '<p class="wxnote">We couldn\'t reach the National Weather Service. Check <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener">weather.gov/sew ↗</a> or VHF weather radio before you go.</p>';
+      '<p class="wxnote">We couldn\'t reach the National Weather Service. Check <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener noreferrer">weather.gov/sew ↗</a> or VHF weather radio before you go.</p>';
     panel.querySelector(".wxp-x").addEventListener("click", function () { toggle(false); });
   }
 
@@ -696,7 +696,7 @@
       if (err && err.canada) { body.innerHTML = '<p class="wxnote">This spot is in Canadian waters. NWS forecasts cover U.S. waters only; check ' + EC + ' before you go.</p>'; return; }
       degraded = true;
       body.innerHTML = (lieFiText() ? '<p class="wx-stale-banner" role="status">' + esc(lieFiText()) + "</p>" : "") +
-        '<p class="wxnote">Forecast unavailable. Check <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener">weather.gov/sew ↗</a> or VHF weather radio before you go.</p>';
+        '<p class="wxnote">Forecast unavailable. Check <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener noreferrer">weather.gov/sew ↗</a> or VHF weather radio before you go.</p>';
     });
     return sec;
   }

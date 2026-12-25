@@ -8,7 +8,7 @@
   var state = { species: "", month: "", water: "", family: false, starter: false }, derbies = [], winnersByDerby = {};
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var safeUrl = function (u) { var s = String(u || "").trim(); return /^https?:\/\//i.test(s) ? s : ""; };
+  var safeUrl = function (u) { var s = String(u || "").trim(); return /^https:\/\//i.test(s) ? s : ""; };
   var pub = function (v) { return (v == null || String(v).trim() === "" || /^unknown$/i.test(String(v).trim())) ? "not published" : String(v); };
   var num = function (n) { return n == null ? "not published" : Number(n).toLocaleString("en-US"); };
   function fmtDate(iso) {
