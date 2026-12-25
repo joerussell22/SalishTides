@@ -36,6 +36,7 @@ test("S1b: light-theme drawer tokens defined in both themes and wired in app.css
     assert.ok(light.includes(tok), "light " + tok);
   }
   const app = read("app.css");
-  for (const s of ["var(--st-sp-ink-mix", "var(--st-rig-ink", "var(--st-riglink-ink", "var(--st-fresh-ink", "var(--st-lv-beg-ink", "var(--st-chip-on-ink"]) assert.ok(app.includes(s), s);
+  for (const s of ["var(--st-sp-ink-mix", "var(--st-rig-ink", "var(--st-riglink-ink", "var(--st-fresh-ink", "var(--st-lv-beg-ink", "var(--st-chip-on-ink", "var(--st-font-display)"]) assert.ok(app.includes(s), s);
+  assert.ok(!light.includes("#115E3C"), "light tokens stay on Blueprint §3B palette");
   assert.ok(read("species.js").includes("var(--st-live-ink") && !read("species.js").includes("color:#0E7490"), "species.js tokenized");
 });
