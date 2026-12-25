@@ -32,6 +32,7 @@ DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # per-row message so the derby gate reads the same set.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_links  # noqa: E402
+import check_rules_2026  # noqa: E402
 
 RETIRED_DERBY_URLS = check_links.retired_set(ROOT)
 DERBY_URL_FIELDS = (
@@ -572,6 +573,7 @@ def main():
     for n in link_notes:
         print("  note:", n)
     problems += link_problems
+    problems += check_rules_2026.check()
     if problems:
         print("check_data: FAIL")
         for p in problems:
