@@ -18,6 +18,7 @@
   function openSearch() { if (searchBtn) searchBtn.click(); else location.href = "./map#search"; } // Ctrl+K: the map opens its search, any other page goes to the map with it open
   if (!searchBtn) { // a page without the map: Search is a plain link to the map with its search open
     var sLink = document.createElement("a"); sLink.className = "stnav-search"; sLink.href = "./map#search";
+    sLink.setAttribute("aria-label", "Search"); // under 900 px CSS hides the word, and display:none takes it from the accessibility tree: the name stays, as the pill's halves keep theirs
     sLink.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search</span>';
     tools.insertBefore(sLink, tools.firstChild);
   }
