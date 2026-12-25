@@ -2072,8 +2072,7 @@
     closeCard: closeCard,
     resizing: function () { notifyPanelResize("card", defaultCardW(), false); }, // the open spot and the charts follow the drag, as with the old card grip
     reframe: function (wChanged) { if (wChanged) notifyPanelResize("card", defaultCardW(), true); }, // a wider dock can cover the open spot: ease it back into view
-    syncMax: function (on) { var mb = card.querySelector(".card-max"); syncCardMaxBtn(on ? panelMaxW() : 0); if (mb) { mb.setAttribute("aria-label", on ? "Restore dock width" : "Expand dock width"); mb.setAttribute("title", on ? "Restore width" : "Expand width"); } },
-    fitMap: function () { if (!phone() && deskHotOpen && bothPanelsUnder60(defaultCardW())) setDeskHot(false); }
+    syncMax: function (on) { var mb = card.querySelector(".card-max"); syncCardMaxBtn(on ? panelMaxW() : 0); if (mb) { mb.setAttribute("aria-label", on ? "Restore dock width" : "Expand dock width"); mb.setAttribute("title", on ? "Restore width" : "Expand width"); } }
   };
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;

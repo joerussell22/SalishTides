@@ -4,7 +4,8 @@
 // time and follows whichever one opens, so nothing stacks on the right edge. It owns the dock's size
 // (drag the left edge, the bottom edge or the corner), the Reset Dock button, and one localStorage
 // key, st_rdock_v1 (size, tab and open state). A missing or bad value falls back to the default dock.
-// Phones keep the three bottom sheets exactly as before.
+// A panel closed by its own control brings back the panel it displaced, because on main the two stayed
+// open together. Phones keep the three bottom sheets exactly as before.
 (function () {
   "use strict";
   var KEY = "st_rdock_v1", LAYERS_KEY = "st_layers_v2"; // app.js reads the second at boot. It is kept in step so the saved tab opens without Layers showing first.
@@ -14,6 +15,7 @@
   var tabs = dock.querySelectorAll(".rdock-tab"), resetBtn = document.getElementById("rdockReset");
   var grips = { w: dock.querySelector(".rdock-h"), h: dock.querySelector(".rdock-v"), c: dock.querySelector(".rdock-c") };
   var active = null, lastTab = "layers", st = { w: 0, h: DEF_H }, maxFrom = 0, drag = null, hideTimer = 0, saveTimer = 0;
+  var stack = [], userClose = null, focusWhen = null; // stack, last first: each panel the Run calendar took the dock from, or that took it from the calendar
   function desk() { return window.innerWidth >= 900; }
   function el(tab) { return document.getElementById(PANES[tab]); }
   // shown = counts as the open tab. closing = sliding out on its way to hidden.
@@ -58,7 +60,7 @@
   var pending = null; // a panel that started opening but has not finished sliding in (Runs takes two frames)
   function sync(recs) {
     if (!desk() || !st.w) return;
-    var cand = null, i, t;
+    var was = active, cand = null, i, t;
     for (i = 0; recs && i < recs.length; i++) { // a panel "opens" when it is un-hidden, or when Runs first gains .open (runs.js builds it already un-hidden)
       var rec = recs[i];
       t = TAB[rec.target.id];
@@ -76,6 +78,7 @@
       }
     }
     if (active) lastTab = active;
+    if (was && active && active !== was && (was === "runs" || active === "runs")) stack.push(was); // on main the calendar and the panel it covered stayed open together, so each stays beneath the other
     for (i = 0; i < ORDER.length; i++) { // one panel at a time: anything else still up goes back down
       t = ORDER[i];
       if (t === active || closing(t)) continue;
@@ -93,21 +96,34 @@
       if (dock.hidden) requestAnimationFrame(function () { body.classList.add("rdock-on"); });
       dock.hidden = false;
       if (active === "recon" && host) host.syncMax(st.w >= maxW());
-    } else hideTimer = setTimeout(function () { body.classList.remove("rdock-on"); dock.hidden = true; }, 320);
+    } else if (userClose && stack.length) { show(stack.pop()); return; } // closed by its own control: the panel beneath it comes back
+    else {
+      stack.length = 0; focusWhen = null;
+      hideTimer = setTimeout(function () { // focus does not drop to the page when the dock goes
+        var inside = dock.contains(document.activeElement), nb = document.getElementById(lastTab === "runs" ? "runsBtn" : "layersBtn");
+        body.classList.remove("rdock-on"); dock.hidden = true;
+        if (inside && nb) nb.focus({ preventScroll: true });
+      }, 320);
+    }
+    if (userClose && (userClose !== active || (shown(userClose) && !closing(userClose)))) userClose = null; // the closed panel is gone, or the close never happened
+    if (focusWhen && focusWhen === active) { focusWhen = null; focusTab(); }
     save();
   }
+  function focusTab() { var b = dock.querySelector('.rdock-tab[aria-selected="true"]'); if (b) b.focus({ preventScroll: true }); }
   function show(tab, user) {
     if (!desk() || !st.w || !tab || (tab === active && shown(tab))) return;
     if (tab === "recon" && !(host && host.hasCard())) tab = "layers"; // no spot picked yet: the dock opens on Layers
+    pending = tab; // the requested tab wins this sync(), or the loop in it puts Layers straight back down while Runs is still up
+    if (user) focusWhen = tab; // opened from the strip: focus stays on the strip instead of jumping into the panel
     if (tab === "recon") host.reopenCard();
     else if (tab === "runs") openRuns(40);
-    else window.SalishLayers.setOpen(true, !!user); // a tab click also moves focus into Layers; boot does not
+    else window.SalishLayers.setOpen(true, false);
     sync();
   }
   function openRuns(tries) { // runs.js loads after the first map frame: wait for the file, then for its data
     if (!window.SalishRuns) { if (tries > 0) setTimeout(function () { openRuns(tries - 1); }, 250); return; }
     window.SalishRuns.ready.then(function (d) {
-      if (d) { window.SalishRuns.open(); if (host) host.fitMap(); sync(); } else document.getElementById("runsBtn").click(); // no data: the button retries
+      if (d) { window.SalishRuns.open(); sync(); } else { focusWhen = null; document.getElementById("runsBtn").click(); } // no data: the button retries
     });
   }
   function toggleMax() { // the card's expand / restore button, now for the whole dock
@@ -166,6 +182,11 @@
     if (tabs[i].getAttribute("aria-disabled") === "true") return;
     tabs[i].focus(); show(tabs[i].getAttribute("data-pane"), true);
   });
+  // Only a panel's own control brings anything back: its close button, Escape, or its nav button while it is open. The 60% map rule in
+  // app.js, the weather panel and the swaps above close panels without one, so the dock never reopens a panel over a drawer the reader opened.
+  var CLOSES = "#card .card-ctrls .x,#layersClose,#runs .rc-close,#runsBtn[aria-expanded=true],#layersBtn[aria-expanded=true]";
+  document.addEventListener("click", function (e) { userClose = e.target.closest && e.target.closest(CLOSES) ? active : null; }, true);
+  document.addEventListener("keydown", function (e) { userClose = e.key === "Escape" ? active : null; }, true);
   function boot() {
     if (!desk()) return;
     var s = load();
@@ -180,7 +201,7 @@
   window.addEventListener("load", boot); // runs after app.js's own load boot, which opens Layers unless st_layers_v2 is "0"
   window.addEventListener("resize", function () {
     clearTimeout(hideTimer);
-    if (!desk()) { active = null; body.classList.remove("rdock-on", "rdock-drag"); dock.hidden = true; return; } // phones keep the bottom sheets from app.css
+    if (!desk()) { active = null; stack.length = 0; focusWhen = null; body.classList.remove("rdock-on", "rdock-drag"); dock.hidden = true; return; } // phones keep the bottom sheets from app.css
     if (!st.w) { boot(); return; }
     if (st.w > maxW()) size(maxW(), null); else size(null, null);
     sync();
