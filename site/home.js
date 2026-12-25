@@ -157,10 +157,90 @@
   document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
 })();
 
+// The planner (master design 4.3.2, 7.2): the link is the plan. The four choices and the skill are ?mode=&target=&month=&area=&skill=
+// in the live map's vocabulary (lane C1's site/plan.js), so Open Live Map opens the map already set. Where that script is on the
+// page it owns the address and the links; until then this block keeps the same rules itself. Unknown values are dropped, never
+// guessed. What the controls show when the link says nothing is not written back until it is chosen.
+(function () {
+  "use strict";
+  var MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  var OPTIONS = {
+    mode: ["shore", "pier", "boat", "clam-beach"],
+    target: ["salmon", "coho", "chinook", "shellfish", "crab", "steelhead", "lake-trout", "walleye"],
+    month: MON,
+    skill: ["first-day", "weekend", "seasoned", "pro"]
+  };
+  var KEYS = ["mode", "target", "month", "area", "skill"], DEFAULT_SKILL = "weekend";
+  function clean(key, v) {
+    v = String(v == null ? "" : v).trim().toLowerCase().replace(/[\s_]+/g, "-");
+    if (key === "month") {
+      if (/^(0?[1-9]|1[0-2])$/.test(v)) return MON[+v - 1];
+      return /^[a-z]{3,9}$/.test(v) && MON.indexOf(v.slice(0, 3)) >= 0 ? v.slice(0, 3) : "";
+    }
+    if (key === "area") return /^[a-z0-9]+(-[a-z0-9]+)*$/.test(v) && v.length <= 40 ? v : ""; // a WDFW Marine Area number or the start of a place name
+    return OPTIONS[key].indexOf(v) >= 0 ? v : "";
+  }
+  function parse(search) {
+    var q = new URLSearchParams(search || ""), p = {};
+    KEYS.forEach(function (k) { p[k] = clean(k, q.get(k)); });
+    p.skill = p.skill || DEFAULT_SKILL; // the product default when the link does not say
+    return p;
+  }
+  function serialize(plan, search) {
+    var q = new URLSearchParams(search || "");
+    KEYS.forEach(function (k) {
+      var v = clean(k, plan && plan[k]);
+      if (v && !(k === "skill" && v === DEFAULT_SKILL)) q.set(k, v); else q.delete(k);
+    });
+    var s = q.toString();
+    return s ? "?" + s : "";
+  }
+  window.SalishHomePlan = { parse: parse, serialize: serialize };
+  var form = document.querySelector(".plan");
+  if (!form) return;
+  var c1 = window.SalishPlan, pick = form.querySelector("#planArea"), pills = [].slice.call(form.querySelectorAll(".plan-skill button"));
+  var sel = { mode: form.querySelector("#planMode"), target: form.querySelector("#planTarget"), month: form.querySelector("#planMonth"), area: pick };
+  var PACIFIC = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "numeric" });
+  // What the controls show when the link says nothing: the plates' choices, and the current month.
+  var SHOWN = { mode: "shore", target: "coho", month: function () { return MON[+PACIFIC.format(new Date()) - 1]; }, area: "edmonds" };
+  function show(p) {
+    // A place from a shared link that this list does not offer is kept and shown by its name, not swapped for one of ours.
+    if (p.area && !sel.area.querySelector('option[value="' + p.area + '"]')) {
+      var words = p.area.split("-");
+      sel.area.add(new Option(/^[a-z]/.test(p.area) ? words.map(function (w) { return w[0].toUpperCase() + w.slice(1); }).join(" ") : p.area, p.area));
+    }
+    for (var k in sel) sel[k].value = p[k] || (typeof SHOWN[k] === "function" ? SHOWN[k]() : SHOWN[k]);
+    pills.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.skill === p.skill ? "true" : "false"); });
+  }
+  function links(p) {
+    ["#planMap", "#planBook", "#peekMap", "#peekLayers"].forEach(function (id) {
+      var a = document.querySelector(id), h = a.getAttribute("href").split("#")[1];
+      a.setAttribute("href", "./map" + serialize(p, "") + (h ? "#" + h : ""));
+    });
+  }
+  function commit(change) {
+    var p = parse(serialize(Object.assign({}, c1 ? c1.get() : parse(location.search), change)));
+    show(p);
+    if (c1) c1.set(change); // lane C1's planner rewrites the address and every link on the page
+    else {
+      history.replaceState(history.state, "", location.pathname + serialize(p, location.search) + location.hash);
+      links(p);
+    }
+    window.dispatchEvent(new CustomEvent("salish:plan", { detail: p }));
+  }
+  Object.keys(sel).forEach(function (k) {
+    sel[k].addEventListener("change", function (e) { var c = {}; c[k] = e.target.value; commit(c); });
+  });
+  pills.forEach(function (b) { b.addEventListener("click", function () { commit({ skill: b.dataset.skill }); }); });
+  var start = c1 ? c1.get() : parse(location.search);
+  show(start);
+  if (!c1) links(start);
+})();
+
 // The hero's chart peek (master design 4.3.2). Its window is cut from the generated chart (make_home_chart.py: 1000 x 2568
 // units over the central Sound) at one scale, about 50 m a pixel, so the lines, the ping and its place name keep their size
-// on any panel. The ping, the name and the link's label follow the place chosen in the planner; the pill and the current
-// arrow come from the pulse bar's reading, the arrow standing at the station that measured it.
+// on any panel. The ping, the name and the link's label follow the plan; the pill and the current arrow come from the pulse
+// bar's reading, the arrow standing at the station that measured it.
 (function () {
   "use strict";
   var RAD = Math.PI / 180, W = 1000, H = 2568, UNITS = 1.2, TOP = Math.asinh(Math.tan(48.20 * RAD));
@@ -182,6 +262,14 @@
   function frame() {
     var o = pick.selectedOptions[0], b = svg.parentElement.getBoundingClientRect();
     if (!o || !b.width) return;
+    if (!o.dataset.lon) { // a place from a shared link with no chart position here: the window stays, the ping and its name go
+      ping.setAttribute("hidden", "");
+      name.setAttribute("hidden", "");
+      link.setAttribute("aria-label", "Open the live map");
+      return;
+    }
+    ping.removeAttribute("hidden");
+    name.removeAttribute("hidden");
     // About 50 m a pixel; one step in is 25 m and one step out 100 m, as far as the chart allows.
     var fit = Math.min(W / b.width, H / b.height), base = Math.min(UNITS, fit);
     var u = level < 0 ? Math.min(base * 2, fit) : base * Math.pow(2, -level);
@@ -214,7 +302,7 @@
     outBtn.disabled = level === -1 || (level === 0 && fit <= base + 1e-9);
   }
   window.addEventListener("salish:pulse", function (e) { pulse = e.detail; frame(); });
-  pick.addEventListener("change", frame);
+  window.addEventListener("salish:plan", frame);
   inBtn.addEventListener("click", function () { level = Math.min(1, level + 1); frame(); });
   outBtn.addEventListener("click", function () { level = Math.max(-1, level - 1); frame(); });
   new ResizeObserver(frame).observe(svg.parentElement);
