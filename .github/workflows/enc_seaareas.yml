@@ -28,6 +28,8 @@ jobs:
           restore-keys: wa-encs-
       - name: Extract named sea areas
         run: python3 scripts/enc_seaareas.py
+        env:
+          DEPTHWORK: ${{ github.workspace }}/depthwork  # inside the workspace, where the download is cached
       - name: Upload for committing
         uses: actions/upload-artifact@v4
         with:
