@@ -1,0 +1,28 @@
+name: Refresh shore access snapshots
+
+# Monthly (or manual) refresh of WA legal shore & bank access snapshots
+# under data/shore/. Never runs in the 20-minute pages.yml workflow.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 1 * *"
+
+permissions:
+  contents: read
+
+jobs:
+  refresh-shore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch shore access snapshots (fail-closed)
+        run: python3 scripts/fetch_shore_access.py
+      - name: Run shore access tests
+        run: python3 scripts/test_shore_access.py
+      - name: Repo and data hygiene checks
+        run: |
+          python3 scripts/check_repo.py
+          python3 scripts/check_data.py
