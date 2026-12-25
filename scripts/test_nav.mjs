@@ -25,6 +25,18 @@ test("every directory page carries the same bar: wordmark, Home, Live map, Field
   assert.match(read("nav.js"), /menuBtn\.focus\(\)/, "Esc hands focus back to the Menu button");
 });
 
+test("no page carries a Beta pill, and the map's Runs and Layers stay icons at every desktop width (AO-028.3, fix 6)", () => {
+  for (const p of [...PAGES, "map.html", "derbies.html", "privacy.html"]) {
+    assert.equal(read(p).includes(">Beta<"), false, `${p} drops the Beta pill`);
+    assert.match(read(p), /<span>SalishTides<\/span><\/a>/, `${p} wordmark`);
+  }
+  assert.doesNotMatch(read("nav.css"), /\.stnav-brand \.pill/, "no rule left for the pill");
+  assert.match(read("nav.css"), /@media \(min-width:1100px\)\{\.stnav\.is-fixed \.btn:not\(#searchBtn\)>span\{display:none\}\}/, "Runs and Layers fold from 1100 px up with no upper bound: an ultrawide shows the bar of 1440");
+  // Both stay in the bar as controls, exactly as at 1440: nothing is lost.
+  assert.match(read("map.html"), /<button id="runsBtn"[^>]*aria-label="Run calendar"/);
+  assert.match(read("map.html"), /<button id="layersBtn"[^>]*aria-label="Map layers"/);
+});
+
 test("the map page carries the same bar, with Search and Layers at the right", () => {
   const map = read("map.html");
   assert.match(map, /<header class="stnav is-fixed">/, "the map's bar is fixed; the map has no page flow");

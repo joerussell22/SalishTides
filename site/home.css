@@ -140,7 +140,7 @@ html[data-theme="light"] .plan-chip select { background: var(--st-control-ivory)
 .plan-skill button:hover { border-color: var(--st-chalk-guide); }
 .plan-skill button[aria-pressed="true"] { background: var(--st-cta-bg); border-color: transparent; color: var(--st-cta-ink); }
 .plan-cta { display: flex; flex-wrap: wrap; gap: 12px; }
-.hero .plan-cta .cta, .hero .plan-cta .cta-sec { padding: 0 24px; font-size: 15px; }
+.hero .plan-cta .cta, .hero .plan-cta .cta-sec { padding: 0 24px; border-radius: var(--st-radius-pill); font-size: 15px; } /* the pill token itself, 9999 px (AO-028.3, item 7) */
 html[data-theme="light"] .plan .cta-sec { background: transparent; border-color: var(--st-border-interactive-pine); color: var(--st-on-canvas); }
 /* The chart peek: the generated lines and shore mask (make_home_chart.py), themed here, with the ping, its place
    name and the current arrow in the chart's own coordinates, so they sit on the place at every panel size. */
