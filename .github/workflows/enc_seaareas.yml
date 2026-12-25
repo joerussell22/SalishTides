@@ -1,0 +1,36 @@
+name: ENC sea areas (dev tool)
+
+# Refreshes data/enc/seaareas.geojson from NOAA's Washington ENCs. The footprint tool puts the
+# charted, named feature first and needs those sea areas, but reading S-57 takes GDAL, which no
+# plain Python has: so this runs here. Dev-time only: download the artifact and commit both files.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/enc_seaareas.yml
+      - scripts/enc_seaareas.py
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: GDAL with Python bindings (system)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gdal-bin python3-gdal
+      - name: Keep the ENC download between runs
+        uses: actions/cache@v4
+        with:
+          path: depthwork/WA_ENCs.zip
+          key: wa-encs-${{ github.run_id }}
+          restore-keys: wa-encs-
+      - name: Extract named sea areas
+        run: python3 scripts/enc_seaareas.py
+      - name: Upload for committing
+        uses: actions/upload-artifact@v4
+        with:
+          name: enc-seaareas
+          path: data/enc/
+          retention-days: 14
