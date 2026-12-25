@@ -323,7 +323,8 @@ def pulse_facts(pred, obs, now):
             lo, hi = now - dt.timedelta(hours=2), now + dt.timedelta(hours=24)
             slacks = [{"time_utc": ev["time_utc"], "label": ev.get("label") or "slack"} for ev in st.get("events") or []
                       if ev.get("type") == "slack" and ev.get("time_utc") and lo <= (parse_utc(ev["time_utc"]) or lo) <= hi]
-            out["current"] = {"status": "ok", "station_id": sid, "spot": st.get("spot") or sid,
+            # The station's position goes along: Home's chart peek draws its current arrow there, where it was measured.
+            out["current"] = {"status": "ok", "station_id": sid, "spot": st.get("spot") or sid, "lat": st.get("lat"), "lon": st.get("lon"),
                               "flood_dir_deg": st.get("flood_dir_deg"), "ebb_dir_deg": st.get("ebb_dir_deg"),
                               "series": series, "slacks": slacks}
     anchor = near[1] if near else {"lat": HOME_CENTRE[0], "lon": HOME_CENTRE[1]}

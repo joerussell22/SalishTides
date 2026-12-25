@@ -136,10 +136,10 @@ test("the chart peek's files come from the depth tiles, carry no colour, and sta
   assert.doesNotMatch(svg, /#[0-9a-f]{3,8}\b|fill="rgb|stroke="rgb/i, "no colour in the file: the page sets --hc-water and --hc-line");
   assert.ok((svg.match(/stroke="var\(--hc-line\)"/g) || []).length === 2, "two line weights");
   assert.ok(svg.length < 200 * 1024, `${svg.length} bytes`);
-  assert.ok(png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) && png.readUInt32BE(16) === 500 && png.readUInt32BE(20) === 1284 && png[24] === 8 && png[25] === 0, "a 500 x 1284 grayscale PNG");
-  assert.ok(png.length < 16 * 1024, `${png.length} bytes`);
+  assert.ok(png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) && png.readUInt32BE(16) === 1000 && png.readUInt32BE(20) === 2568 && png[24] === 8 && png[25] === 0, "a 1000 x 2568 grayscale mask, one unit a pixel");
+  assert.ok(png.length < 32 * 1024, `${png.length} bytes`);
   const gen = read("scripts/make_home_chart.py");
-  for (const t of ["import pmtiles_reader", "SHALLOW, DEEPEST = 120, 240", "TOL = 1.2", "var(--hc-line)"]) assert.ok(gen.includes(t), t);
+  for (const t of ["import pmtiles_reader", "SHALLOW, DEEPEST = 120, 240", "TOL = 1.2", "CELL = 1 ", "var(--hc-line)"]) assert.ok(gen.includes(t), t);
   assert.match(read("scripts/pmtiles_reader.py"), /class Archive/);
 });
 
@@ -188,4 +188,29 @@ test("each \"near\" option is a real place from places.geojson, at the coordinat
     const [lo, la] = hits[0].geometry.coordinates;
     assert.ok(Math.abs(lo - lon) < 0.0006 && Math.abs(la - lat) < 0.0006, `${value}: page ${lon}, ${lat}; file ${lo}, ${la}`);
   }
+});
+
+test("the peek's pill: the bar's two facts in short, and no arrow without a fresh bearing (§4.2, §4.3)", () => {
+  const text = (runs) => runs.map((r) => r[0]).join(""), arrows = (runs) => runs.filter((r) => r[1] === "arrow").map((r) => r[0]);
+  const fx = pulseAt(NOW), t = plain(P.tide(fx, NOW)), c = plain(P.current(fx, NOW));
+  const both = plain(P.peek(t, c));
+  assert.equal(text(both), "↑ Rising +6.0 ft · ↗ Flooding NE (45°) 1.2 kt");
+  assert.deepEqual(arrows(both), ["↑", "↗"], "both arrows take the accent");
+  const tideOnly = plain(P.peek(t, null)), curOnly = plain(P.peek(null, c)), none = plain(P.peek(null, null));
+  assert.equal(text(tideOnly), "↑ Rising +6.0 ft · Current unavailable");
+  assert.equal(tideOnly.at(-1)[1], "off");
+  assert.equal(text(curOnly), "Tide direction unavailable · ↗ Flooding NE (45°) 1.2 kt");
+  assert.equal(arrows(curOnly).length, 1);
+  assert.equal(text(none), "Tide direction unavailable · Current unavailable");
+  assert.deepEqual(arrows(none), [], "no arrow at all when nothing is known");
+  const turn = pulseAt(NOW, { turn: 0 }); // the current is turning now
+  const slack = plain(P.peek(plain(P.tide(turn, NOW)), plain(P.current(turn, NOW))));
+  assert.match(text(slack), /^↑ Rising \+6\.0 ft · → Slack at \d{1,2}:\d\d (AM|PM) · then Ebbing$/, text(slack));
+  assert.match(read("site/index.html"), /<g id="peekFlow" class="peek-flow" hidden><title><\/title><path vector-effect="non-scaling-stroke"/, "the arrow waits hidden, with a title for its station");
+});
+
+test("the pulse block carries the current station's position, and the station is on the chart", () => {
+  assert.match(read("scripts/fetch_boot.py"), /"lat": st\.get\("lat"\), "lon": st\.get\("lon"\)/);
+  const cur = JSON.parse(read("site/data/boot.json")).pulse.current;
+  assert.ok(cur.lon < -122.25 && cur.lon > -122.80 && cur.lat > 47.25 && cur.lat < 48.20, `${cur.spot} at ${cur.lon}, ${cur.lat}`);
 });
