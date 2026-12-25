@@ -1,0 +1,108 @@
+// Zero-dependency unit tests for Home's live pulse bar (Run 3 lane Z1b). Run: node --test scripts/test_home.mjs
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
+const noop = () => {};
+// The bar's pure parts run with no DOM: with no bar on the page the file only exposes them.
+const sb = { document: { querySelector: () => null }, console };
+sb.window = sb; sb.window.addEventListener = noop;
+vm.runInNewContext(read("site/home.js"), sb, { filename: "site/home.js" });
+const P = sb.SalishPulse, HOUR = 3600000, MIN = 60000;
+// Objects made inside the sandbox have their own prototypes, so they go through JSON before a deep comparison.
+const plain = (o) => JSON.parse(JSON.stringify(o));
+const tideAt = (p, now) => plain(P.tide(p, now)), flowAt = (p, now) => plain(P.current(p, now));
+const iso = (ms) => new Date(ms).toISOString().replace(".000Z", "Z");
+const NOW = Date.parse("2026-12-25T15:00:00Z"); // 7:00 AM Pacific
+// A tide that crests `crest` hours from now and a current whose next slack is `turn` hours from now (flooding before it,
+// ebbing after): both on the 12.42 h tidal period, a 12 ft range about MLLW, 1.2 kt at the peak, sliced as fetch_boot.py does.
+function pulseAt(now, o = {}) {
+  const crest = now + (o.crest ?? 3.105) * HOUR, turn = now + (o.turn ?? 3.105) * HOUR, tide = [], cur = [];
+  for (let t = now - 6 * HOUR; t <= now + 2.5 * HOUR; t += 30 * MIN) tide.push([iso(t), +(6 + 6 * Math.cos(2 * Math.PI * (t - crest) / 12.42 / HOUR)).toFixed(2)]);
+  for (let t = now - 1 * HOUR; t <= now + 2.5 * HOUR; t += 30 * MIN) cur.push([iso(t), +(1.2 * Math.sin(2 * Math.PI * (turn - t) / 12.42 / HOUR)).toFixed(2)]);
+  return {
+    tide: { status: "ok", station_id: "9447130", name: "Seattle", series: tide },
+    current: { status: "ok", station_id: "PUG1509", spot: "Jefferson Head", flood_dir_deg: o.flood ?? 45, ebb_dir_deg: o.ebb ?? 225, series: cur,
+      slacks: [{ time_utc: iso(turn - 6.21 * HOUR), label: "before flood" }, { time_utc: iso(turn), label: "before ebb" },
+        { time_utc: iso(turn + 6.21 * HOUR), label: "before flood" }] },
+    wind: o.wind ?? { status: "ok", station_id: "46120", name: "Point Wells", dir_deg: 315, kt: 8, observed_utc: iso(now - 20 * MIN) },
+  };
+}
+
+test("tide: arrow + word + height above MLLW, the word from the slope through now (§4.2)", () => {
+  assert.deepEqual(tideAt(pulseAt(NOW), NOW), { arrow: "↑", word: "Rising", station: "Seattle", height: "+6.0" });
+  assert.deepEqual(tideAt(pulseAt(NOW, { crest: -3.105 }), NOW), { arrow: "↓", word: "Falling", station: "Seattle", height: "+6.0" }, "past the crest it falls");
+  assert.deepEqual(tideAt(pulseAt(NOW, { crest: 0 }), NOW), { arrow: "→", word: "Steady", station: "Seattle", height: "+12.0" }, "at the crest");
+});
+
+test("current: compass arrow + flow word + direction + bearing + knots, with the next slack alongside (§4.2)", () => {
+  assert.deepEqual(flowAt(pulseAt(NOW), NOW), { arrow: "↗", word: "Flooding", dir: "NE", deg: 45, kt: "1.2", slack: "10:06 AM" });
+  assert.deepEqual(flowAt(pulseAt(NOW, { turn: -3.105 }), NOW), { arrow: "↙", word: "Ebbing", dir: "SW", deg: 225, kt: "1.2", slack: "10:06 AM" },
+    "ebbing since the last slack, with the next one alongside; the arrow follows the bearing (225° is south-west, so down-left)");
+  const jefferson = flowAt(pulseAt(NOW, { flood: 217, ebb: 31 }), NOW);
+  assert.equal(jefferson.arrow + " " + jefferson.word + " toward " + jefferson.dir + " (" + jefferson.deg + "°) " + jefferson.kt + " kt",
+    "↙ Flooding toward SW (217°) 1.2 kt", "Jefferson Head floods to the south-west");
+  const jeffersonEbb = flowAt(pulseAt(NOW, { ebb: 31, turn: -3.105 }), NOW);
+  assert.equal(jeffersonEbb.arrow + " " + jeffersonEbb.dir + " (" + jeffersonEbb.deg + "°)", "↗ NNE (31°)", "and ebbs to the north-north-east");
+});
+
+test("current: at or near the turn it says slack, names the turn, and the flow that follows", () => {
+  const soon = flowAt(pulseAt(NOW, { turn: 15 / 60 }), NOW);
+  assert.deepEqual(soon, { arrow: "→", word: "Slack", at: "7:15 AM", then: { word: "Ebbing", dir: "SW", deg: 225 } }, "15 minutes out, the turn named");
+  assert.equal(flowAt(pulseAt(NOW, { turn: 5 / 60 }), NOW).at, "7:05 AM");
+  assert.deepEqual(flowAt(pulseAt(NOW, { turn: -5 / 60 }), NOW), { arrow: "→", word: "Slack", at: "6:55 AM", then: { word: "Ebbing", dir: "SW", deg: 225 } },
+    "after the turn the same slack is named");
+  const beforeFlood = pulseAt(NOW, { turn: -5 / 60 });
+  beforeFlood.current.slacks = [{ time_utc: iso(NOW - 5 * MIN), label: "before flood" }];
+  assert.deepEqual(flowAt(beforeFlood, NOW).then, { word: "Flooding", dir: "NE", deg: 45 }, "a slack before flood is followed by the flood");
+  const bare = pulseAt(NOW, { turn: -5 / 60 });
+  bare.current.slacks = [{ time_utc: iso(NOW - 5 * MIN), label: "slack" }];
+  assert.deepEqual(flowAt(bare, NOW), { arrow: "→", word: "Slack", at: "6:55 AM", then: null }, "an unlabelled slack adds no direction");
+  const noSlacks = pulseAt(NOW, { turn: 5 / 60 });
+  noSlacks.current.slacks = [];
+  assert.deepEqual(flowAt(noSlacks, NOW), { arrow: "→", word: "Slack", at: "", then: null }, "slack by speed alone, no event to name");
+});
+
+test("fail closed: no direction from missing, old or bearing-less data (§4.2)", () => {
+  assert.equal(P.tide(null, NOW), null);
+  assert.equal(P.current(null, NOW), null);
+  const p = pulseAt(NOW), broken = JSON.parse(JSON.stringify(p));
+  broken.tide.status = "unavailable"; broken.current.status = "unavailable";
+  assert.equal(P.tide(broken, NOW), null);
+  assert.equal(P.current(broken, NOW), null);
+  assert.equal(P.tide(p, NOW + 3 * HOUR), null, "past the end of the curve");
+  assert.equal(P.current(p, NOW + 3 * HOUR), null);
+  assert.equal(P.tide(p, NOW - 7 * HOUR), null, "before its start");
+  assert.equal(P.current(p, NOW - 2 * HOUR), null);
+  const noBearing = JSON.parse(JSON.stringify(p));
+  noBearing.current.flood_dir_deg = null;
+  assert.equal(P.current(noBearing, NOW), null, "no bearing from NOAA: no arrow either");
+  const short = JSON.parse(JSON.stringify(p));
+  short.tide.series = short.tide.series.slice(0, 2);
+  assert.equal(P.tide(short, NOW), null);
+  const bare = { tide: { status: "ok", series: [] }, current: { status: "ok", series: [] } };
+  assert.equal(P.tide(bare, NOW), null);
+  assert.equal(P.current(bare, NOW), null);
+});
+
+test("wind: the compass point it blows from, whole knots; a reading over 2 h old is not shown", () => {
+  assert.deepEqual(plain(P.wind(pulseAt(NOW), NOW)), { text: "NW 8 kt" });
+  assert.equal(plain(P.wind(pulseAt(NOW, { wind: { status: "ok", dir_deg: 160, kt: 15.6, observed_utc: iso(NOW - 10 * MIN) } }), NOW)).text, "SSE 16 kt");
+  assert.equal(P.wind(pulseAt(NOW), NOW + 2 * HOUR + MIN), null);
+  assert.equal(P.wind(pulseAt(NOW, { wind: { status: "unavailable" } }), NOW), null);
+  assert.equal(P.wind(pulseAt(NOW, { wind: { status: "ok", dir_deg: 160, kt: 15.6, observed_utc: "nonsense" } }), NOW), null);
+});
+
+test("fetch_boot.py writes the pulse block, and the tracked boot.json has it under the 15 KB cap", () => {
+  assert.match(read("scripts/fetch_boot.py"), /out\["pulse"\] = pulse_facts\(pred, load_json\(OBS\), now\)/);
+  const raw = read("site/data/boot.json"), boot = JSON.parse(raw);
+  assert.ok(raw.length < 15 * 1024, `${raw.length} bytes`);
+  assert.ok(boot.pulse.tide.series.length >= 3 && boot.pulse.current.series.length >= 3, "both curves present");
+  assert.equal(boot.pulse.tide.station_id, "9447130");
+  assert.ok(boot.pulse.current.flood_dir_deg != null && boot.pulse.current.ebb_dir_deg != null, "bearings for the arrows");
+});

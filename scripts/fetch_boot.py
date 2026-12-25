@@ -5,6 +5,11 @@ Contains Seattle's next high and next low, the next slack (station + time),
 the moon phase as an astronomical fact, and active NWS alerts for marine
 zones PZZ130-PZZ135. Target size is a few KB (hard cap 15 KB).
 
+`pulse` holds what Home's live bar needs for "right now" (master design 4.2):
+a few hours of Seattle's tide curve and of the home water's current curve,
+the home water's coming slacks, and the nearest live wind reading. The page
+reads the curves at its own clock and fails closed once they run out.
+
 Reads site/data/predictions.json when the 20-minute collector has just
 written it; otherwise fetches the same NOAA CO-OPS products. Fail-closed:
 a missing source is written with status "unavailable", never guessed.
@@ -21,6 +26,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRED = os.path.join(ROOT, "site", "data", "predictions.json")
+OBS = os.path.join(ROOT, "site", "data", "live_obs.json")
 STATIONS = os.path.join(ROOT, "data", "current_stations.csv")
 OUT = os.path.join(ROOT, "site", "data", "boot.json")
 NOAA = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter"
@@ -28,6 +34,10 @@ NWS = "https://api.weather.gov"
 UA = "SalishTides/0.1 (github.com/joerussell22/SalishTides)"
 PT = ZoneInfo("America/Los_Angeles")
 SEATTLE = ("9447130", "Seattle")
+# The live map opens on this centre (app.js `center`); the nearest current station is Home's water too.
+HOME_CENTRE = (47.78, -122.48)
+# Hours of curve written before and after generation. The page fails closed at 2 h; the extra half hour keeps an end to interpolate to.
+CURVE_BEFORE, CURVE_AFTER = 6, 2.5
 ZONES = ("PZZ130", "PZZ131", "PZZ132", "PZZ133", "PZZ134", "PZZ135")
 MAX_BYTES = 15 * 1024
 SYNODIC = 29.530588853
@@ -264,20 +274,73 @@ def nws_alerts(now):
     return out
 
 
-def load_predictions():
-    if not os.path.exists(PRED):
+def load_json(path):
+    if not os.path.exists(path):
         return None
     try:
-        with open(PRED, encoding="utf-8") as fh:
+        with open(path, encoding="utf-8") as fh:
             return json.load(fh)
     except Exception:
         return None
 
 
+def nearest(rows, lat, lon):
+    """(id, row) of the ok station nearest a point, by the map's own rule (app.js nearestCurrent)."""
+    best = None
+    for sid, st in rows.items():
+        if not st or st.get("status") != "ok" or st.get("lat") is None:
+            continue
+        dy = st["lat"] - lat
+        dx = (st["lon"] - lon) * math.cos(math.radians(lat))
+        d = dx * dx + dy * dy
+        if best is None or d < best[0]:
+            best = (d, sid, st)
+    return None if best is None else best[1:]
+
+
+def curve(series, now, before, after):
+    """[time_utc, value] rows from now-before to now+after."""
+    t0, t1 = now - dt.timedelta(hours=before), now + dt.timedelta(hours=after)
+    out = []
+    for p in series or []:
+        t = parse_utc(p[0])
+        if t and t0 <= t <= t1:
+            out.append([p[0], round(float(p[1]), 2)])
+    return out
+
+
+def pulse_facts(pred, obs, now):
+    tide = ((pred or {}).get("tides") or {}).get(SEATTLE[0]) or {}
+    out = {"tide": {"status": "unavailable"}, "current": {"status": "unavailable"}, "wind": {"status": "unavailable"}}
+    series = curve(tide.get("series_ft"), now, CURVE_BEFORE, CURVE_AFTER)
+    if tide.get("status") == "ok" and len(series) > 2:
+        out["tide"] = {"status": "ok", "station_id": SEATTLE[0], "name": tide.get("name") or SEATTLE[1], "series": series}
+    near = nearest((pred or {}).get("currents") or {}, *HOME_CENTRE)
+    if near:
+        sid, st = near
+        series = curve(st.get("series_kt"), now, 1, CURVE_AFTER)
+        if len(series) > 2:
+            lo, hi = now - dt.timedelta(hours=2), now + dt.timedelta(hours=24)
+            slacks = [{"time_utc": ev["time_utc"], "label": ev.get("label") or "slack"} for ev in st.get("events") or []
+                      if ev.get("type") == "slack" and ev.get("time_utc") and lo <= (parse_utc(ev["time_utc"]) or lo) <= hi]
+            out["current"] = {"status": "ok", "station_id": sid, "spot": st.get("spot") or sid,
+                              "flood_dir_deg": st.get("flood_dir_deg"), "ebb_dir_deg": st.get("ebb_dir_deg"),
+                              "series": series, "slacks": slacks}
+    anchor = near[1] if near else {"lat": HOME_CENTRE[0], "lon": HOME_CENTRE[1]}
+    wind = nearest((obs or {}).get("stations") or {}, anchor["lat"], anchor["lon"])
+    if wind:
+        sid, st = wind
+        seen = parse_utc(st.get("observed_utc"))
+        if st.get("wind_kt") is not None and st.get("wind_dir_deg") is not None and seen and now - seen <= dt.timedelta(hours=2):
+            out["wind"] = {"status": "ok", "station_id": sid, "name": st.get("name") or sid, "dir_deg": st["wind_dir_deg"],
+                           "kt": st["wind_kt"], "observed_utc": st["observed_utc"]}
+    return out
+
+
 def main():
     now = dt.datetime.now(dt.timezone.utc)
     local = now.astimezone(PT)
-    pred = load_predictions()
+    pred = load_json(PRED)
     out = {
         "generated_utc": now.isoformat().replace("+00:00", "Z"),
         "as_of": pt_human(now),
@@ -316,6 +379,7 @@ def main():
         out["alerts"] = {"status": "unavailable", "zones": list(ZONES), "alerts": [],
                          "error": f"{type(exc).__name__}: {exc}"[:200]}
         out["status"] = "degraded"
+    out["pulse"] = pulse_facts(pred, load_json(OBS), now)
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     blob = json.dumps(out, separators=(",", ":"), ensure_ascii=True)
