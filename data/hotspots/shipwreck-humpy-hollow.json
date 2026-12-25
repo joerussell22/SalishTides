@@ -902,7 +902,7 @@
       ]
     ]
   },
-  "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW): the one connected piece of water 200-6000 ft that holds the guide point, inside the area the sources describe (Humpy Hollow and the deep water off the Shipwreck, 200 ft and deeper, within 0.55 nm of the mainland shore from the Shipwreck north to just south of the Mukilteo ferry dock (approximate: the guide only sketches the oval)); 1 other patch dropped; the pin stands ashore, 665 m from the outline. BlueTopo depths inside: about 242-655 ft (5th-95th percentile).",
+  "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW): the one connected piece of water 200 ft and deeper that holds the guide point, inside the area the sources describe (Humpy Hollow and the deep water off the Shipwreck, 200 ft and deeper, within 0.55 nm of the mainland shore from the Shipwreck north to just south of the Mukilteo ferry dock (approximate: the guide only sketches the oval)); 1 other patch dropped; the pin stands ashore, 665 m from the outline. BlueTopo depths inside: about 242-655 ft (5th-95th percentile).",
   "footprint_method": "bathymetry",
   "footprint_origin": {
     "method": "bluetopo_feature",
@@ -1475,7 +1475,7 @@
           ]
         ]
       },
-      "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW): the one connected piece of water 200-6000 ft that holds the guide point, inside the area the sources describe (the shore about half a mile either side of the wreck where the 8-2 / 9 line comes ashore); 1 other patch dropped; the pin stands ashore, 665 m from the outline. BlueTopo depths inside: about 238-622 ft (5th-95th percentile).",
+      "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW): the one connected piece of water 200 ft and deeper that holds the guide point, inside the area the sources describe (the shore about half a mile either side of the wreck where the 8-2 / 9 line comes ashore); 1 other patch dropped; the pin stands ashore, 665 m from the outline. BlueTopo depths inside: about 238-622 ft (5th-95th percentile).",
       "footprint_method": "bathymetry",
       "footprint_origin": {
         "method": "bluetopo_piece",
@@ -2020,7 +2020,7 @@
           ]
         ]
       },
-      "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW): the one connected piece of water 200-6000 ft that holds the guide point, inside the area the sources describe (the John's Sporting Goods oval from just south of the Mukilteo ferry dock to the Shipwreck); 1 other patch dropped. BlueTopo depths inside: about 246-658 ft (5th-95th percentile).",
+      "footprint_source": "NOAA OCS BlueTopo (8 m, feet below MLLW): the one connected piece of water 200 ft and deeper that holds the guide point, inside the area the sources describe (the John's Sporting Goods oval from just south of the Mukilteo ferry dock to the Shipwreck); 1 other patch dropped. BlueTopo depths inside: about 246-658 ft (5th-95th percentile).",
       "footprint_method": "bathymetry",
       "footprint_origin": {
         "method": "bluetopo_piece",

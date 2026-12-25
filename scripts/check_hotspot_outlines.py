@@ -103,8 +103,8 @@ def check(obj, enc):
     if pin in ("enc_seaare", "enc_depth_areas"):
         if obj.get("footprint_depth_ft") is not None:
             bad.append(f"{where}: a charted outline has no BlueTopo depths")
-        if pin == "enc_depth_areas" and "traced by hand" not in src:
-            bad.append(f"{where}: a hand-traced outline must say so in footprint_source")
+        if pin == "enc_depth_areas" and src.count("traced by hand") != 1:  # the generator adds these words on every run: once, and only once
+            bad.append(f"{where}: a hand-traced outline must say 'traced by hand' in footprint_source, exactly once")
         if pin == "enc_seaare":
             names = org.get("names") or []
             hits = [f for n in names for f in enc.get(norm(n), [])]

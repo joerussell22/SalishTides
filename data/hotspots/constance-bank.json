@@ -739,7 +739,7 @@
       ]
     ]
   },
-  "footprint_source": "NOAA ENC depth areas (DEPARE) overlapping 100-300 ft (BlueTopo has no data here), traced by hand, traced by hand, traced by hand, in the area the sources describe: the slopes of the charted bank (about 2 miles long), within 1.1 nm of its ENC label point; cut to water with the NOAA ENC shoreline.",
+  "footprint_source": "NOAA ENC depth areas (DEPARE) overlapping 100-300 ft (BlueTopo has no data here), traced by hand, in the area the sources describe: the slopes of the charted bank (about 2 miles long), within 1.1 nm of its ENC label point; cut to water with the NOAA ENC shoreline.",
   "footprint_method": "chart",
   "footprint_origin": {
     "method": "enc_depth_areas",

@@ -289,6 +289,14 @@ def polys(gj):
     return [gj["coordinates"]] if gj["type"] == "Polygon" else gj["coordinates"]
 
 
+OPEN_ENDED_FT = 6000  # a base this deep means "and deeper": the ground runs past any band a source gives
+
+
+def band_words(top, base):
+    """The depth band in words; site/hotspots.js outlineMethod writes the same two forms."""
+    return f"{top:g} ft and deeper" if base >= OPEN_ENDED_FT else f"{top:g}-{base:g} ft"
+
+
 def bluetopo(obj, spec, ground, grids, pts, sub, not_charted=None):
     """The one piece of the ground, water from top to base feet, inside the described extent that holds
     the guide point. A sub-hole without a band of its own shares its complex's. A pin that stands ashore
@@ -308,7 +316,7 @@ def bluetopo(obj, spec, ground, grids, pts, sub, not_charted=None):
     depths = depth_ft(piece, g)
     return {"footprint": polygon(piece, g, [] if ashore else pts), "footprint_method": "bathymetry", "footprint_depth_ft": depths, "approx_radius_nm": None,
             "footprint_area_km2": round(int(piece.sum()) * RES * RES / 1e6, 2),
-            "footprint_source": f"NOAA OCS BlueTopo (8 m, feet below MLLW): the one connected piece of water {top:g}-{base:g} ft that holds the guide point, inside the area the sources describe ({spec['why']})"
+            "footprint_source": f"NOAA OCS BlueTopo (8 m, feet below MLLW): the one connected piece of water {band_words(top, base)} that holds the guide point, inside the area the sources describe ({spec['why']})"
                                 + (f"; necks under {2 * neck:g} m cut" if neck else "") + (f"; {dropped} other patch{'es' if dropped != 1 else ''} dropped" if dropped else "")
                                 + (f"; the pin stands ashore, {off} m from the outline" if ashore else "")
                                 + (f"; the chart's '{not_charted}' is not this ground: {spec['not_charted']}" if not_charted else "") + (f". BlueTopo depths inside: about {depths[0]}-{depths[1]} ft (5th-95th percentile)." if depths else "."),
@@ -333,10 +341,12 @@ def main(only):
                 if names:  # a hole named for a charted sea area is that polygon; aliases name the water around it, never the feature
                     fields = charted([enc[norm(n)] for n in names])
                 elif obj["spot_id"] in HAND:  # a charted name the chart only labels, in water BlueTopo does not cover: the outline traced from depth areas stays
-                    if "has no data here), " not in obj["footprint_source"]:
-                        raise ValueError("the hand-traced outline lost its source")
-                    fields = {"footprint_method": "chart", "approx_radius_nm": None,
-                              "footprint_source": obj["footprint_source"].replace("has no data here), ", "has no data here), traced by hand, ", 1),
+                    source = obj["footprint_source"]
+                    if "traced by hand" not in source:  # a second run finds its own words and leaves them alone
+                        if "has no data here), " not in source:
+                            raise ValueError("the hand-traced outline lost its source")
+                        source = source.replace("has no data here), ", "has no data here), traced by hand, ", 1)
+                    fields = {"footprint_method": "chart", "approx_radius_nm": None, "footprint_source": source,
                               "footprint_origin": {"method": "enc_depth_areas", "name": obj["name"], "source": ENC_URL, "note": HAND[obj["spot_id"]]}}
                 elif "approx" in SPECS.get(obj["spot_id"], {}):  # a pin off the ground it describes: the dashed ring, no outline
                     r = SPECS[obj["spot_id"]]
@@ -353,9 +363,8 @@ def main(only):
                 bad.append(obj["spot_id"])
                 print(f"{obj['spot_id']:28s} LEFT AS IS: {exc}")
                 continue
-            org = fields.pop("footprint_origin", None)
             obj.update(fields)
-            if org is not None:  # the outline's story reads together: every outline field where the first one stood
+            if "footprint_origin" in fields:  # the outline's story reads together: every outline field where the first one stood
                 out, placed = {}, False
                 for k, v in obj.items():
                     if k in OUTLINE:

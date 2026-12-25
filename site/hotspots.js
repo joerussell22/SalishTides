@@ -591,9 +591,14 @@
     try { m.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: pad, maxZoom: 14, duration: 700 }); } catch (e) { /* bad bounds */ }
   }
   function fpKind(x) { return x.footprint_method === "approximate" ? "afp" : "fp"; }
+  // A base of 6000 ft means "and deeper": the ground runs past any band a source gives (scripts/build_hotspot_footprints.py band_words).
+  function bandWords(band) {
+    if (!band) return "";
+    return band[1] >= 6000 ? band[0] + " ft and deeper" : band[0] + "–" + band[1] + " ft";
+  }
   // How the outline was made, in a few words, from footprint_origin (data/hotspots/SCHEMA.md).
   function outlineMethod(h) {
-    var o = h.footprint_origin || {}, ft = o.band_ft ? o.band_ft[0] + "–" + o.band_ft[1] + " ft" : "";
+    var o = h.footprint_origin || {}, ft = bandWords(o.band_ft);
     if (o.method === "enc_seaare") return "charted, NOAA ENC sea area " + (o.names || []).map(function (n) { return "'" + n + "'"; }).join(" and ") + " as the chart draws it";
     if (o.method === "enc_depth_areas") return "charted, traced by hand from NOAA ENC depth areas";
     if (o.method === "bluetopo_piece") return "from BlueTopo, one connected piece of " + ft + " around this hole's pin";
