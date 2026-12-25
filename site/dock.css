@@ -1,0 +1,43 @@
+/* Z1c Right Docked Inspector (Master Design §4.4). Desktop (900 px and up) only: one dock frames the three right
+   panels (#card Recon brief, #runs Run calendar, #layers Layers). The panels keep their own DOM and close buttons from
+   app.css and runs.js; this file only moves them into the dock's box and draws the tab strip and resize handles.
+   Colors come from tokens.css only. Phones keep the three bottom sheets from app.css. */
+#rdock{display:none}
+@media (min-width:900px){
+  html{--rdock-w:400px;--rdock-h:72vh;--rdock-tab:48px;--rdock-pad:0px;--rdock-r:var(--s2);--rdock-anch:var(--below-wx,calc(var(--wx-top) + 52px));--rdock-hc:min(var(--rdock-h),calc(100vh - var(--rdock-anch) - var(--s2)))}
+  html[data-theme="light"]{--rdock-pad:4px}
+  #rdock{display:flex;position:fixed;right:var(--rdock-r);top:var(--rdock-anch);width:var(--rdock-w);height:var(--rdock-hc);z-index:5;flex-direction:column;padding:var(--rdock-pad);border-radius:var(--st-radius-panel);background:var(--st-panel-moss,var(--st-board-elevated));box-shadow:var(--lift-lg);transform:translateX(calc(100% + 24px));transition:transform .3s cubic-bezier(.2,.8,.2,1),width .2s,height .2s}
+  #rdock[hidden]{display:none}
+  body.rdock-on #rdock{transform:none}
+  .rdock-bar{flex:none;display:flex;align-items:stretch;height:var(--rdock-tab);border-bottom:1px solid var(--st-chalk-line)}
+  html[data-theme="light"] .rdock-bar{border-bottom-color:transparent}
+  .rdock-tabs{flex:1;display:flex;align-items:stretch;gap:2px;min-width:0;padding:0 2px}
+  .rdock-tab,.rdock-reset{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 8px;border:0;border-radius:var(--st-radius-control);background:transparent;color:var(--st-nav-muted);font:600 var(--st-t12)/1 var(--st-font-sans);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s}
+  .rdock-tab{flex:1 1 auto;min-width:0;box-shadow:inset 0 -2px 0 transparent}
+  .rdock-tab:hover,.rdock-reset:hover{background:var(--st-nav-hover);color:var(--st-nav-ink)}
+  .rdock-tab[aria-selected="true"]{color:var(--st-nav-ink);box-shadow:inset 0 -2px 0 var(--st-nav-accent)}
+  .rdock-tab[aria-disabled="true"]{opacity:.55;cursor:default;background:transparent;color:var(--st-nav-muted)}
+  .rdock-tab:focus-visible,.rdock-reset:focus-visible{outline:2px solid var(--st-nav-accent);outline-offset:-2px}
+  .rdock-reset{flex:none;margin:0 2px 0 0;color:var(--st-nav-ink)}
+  .rdock-reset svg{width:16px;height:16px;flex:none}
+  .rdock-tight .rdock-reset span{display:none}
+  html body #layers,html body #card,html body #runs{top:calc(var(--rdock-anch) + var(--rdock-tab) + var(--rdock-pad));right:calc(var(--rdock-r) + var(--rdock-pad));bottom:auto;left:auto;width:calc(var(--rdock-w) - 2 * var(--rdock-pad));height:calc(var(--rdock-hc) - var(--rdock-tab) - 2 * var(--rdock-pad));max-width:none;max-height:none;margin:0;border-radius:var(--st-radius-card);box-shadow:none}
+  /* Chromium skips drawing the map where a pane's scrolled content used to be once the pane gets shorter, until a reload. A clip-path keeps that content clipped to the pane. */
+  html body #layers,html body #card,html body #runs{clip-path:inset(0)}
+  html body #layers > .st-resize-grip,html body #card > .st-resize-grip,html body #runs > .st-resize-grip{display:none}
+  html body.rdock-on .maplibregl-ctrl-bottom-right{right:calc(var(--rdock-w) + 16px + var(--rdock-r) - var(--s2))}
+  .rdock-h,.rdock-v,.rdock-c{position:absolute;display:flex;z-index:2;touch-action:none}
+  .rdock-h{left:-20px;top:0;bottom:0;width:20px;cursor:col-resize;justify-content:flex-end;align-items:center}
+  .rdock-v{left:0;right:0;bottom:-20px;height:20px;cursor:row-resize;justify-content:center;align-items:flex-end}
+  .rdock-c{left:-22px;bottom:-22px;width:34px;height:34px;z-index:3;cursor:nesw-resize;justify-content:flex-start;align-items:flex-end}
+  .rdock-h::before,.rdock-v::before,.rdock-c::before{content:"";flex:none;border-radius:var(--st-radius-pill);background:var(--st-nav-accent);opacity:0;transition:opacity .15s}
+  .rdock-h::before{width:3px;height:44px}
+  .rdock-v::before{width:44px;height:3px}
+  .rdock-c::before{width:22px;height:3px;transform:rotate(45deg)}
+  .rdock-h:hover::before,.rdock-v:hover::before,.rdock-c:hover::before,.rdock-h:focus-visible::before,.rdock-v:focus-visible::before,.rdock-c:focus-visible::before,body.rdock-drag .rdock-h::before,body.rdock-drag .rdock-v::before,body.rdock-drag .rdock-c::before{opacity:1}
+  .rdock-h:focus-visible,.rdock-v:focus-visible,.rdock-c:focus-visible{outline:none}
+  body.rdock-drag,body.rdock-drag *{cursor:var(--rdock-cur,col-resize)!important;user-select:none!important;-webkit-user-select:none!important}
+  body.rdock-drag #rdock,body.rdock-drag #layers,body.rdock-drag #card,body.rdock-drag #runs,body.rdock-drag .maplibregl-ctrl-bottom-right{transition:none!important}
+}
+@media (min-width:2200px){html{--rdock-r:var(--safe-r)}} /* Z2's 2100 px ultrawide safe-zone (polish.css) */
+@media (prefers-reduced-motion:reduce){#rdock{transition:none}}
