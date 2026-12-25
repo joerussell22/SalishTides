@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0E13">
+<title>Privacy · SalishTides</title>
+<meta name="description" content="Plain-language privacy summary for SalishTides: cookieless visitor counting, no accounts, no personal data, and on-device GPS.">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./directory.css">
+<link rel="stylesheet" href="./nav.css">
+<script src="./nav.js" defer></script>
+</head>
+<body>
+<header class="stnav">
+  <a class="stnav-brand" href="./home.html"><img src="./icon.svg" alt="" width="24" height="24"><span>SalishTides</span><span class="pill">Beta</span></a>
+  <button class="stnav-menu" id="stnavBtn" type="button" aria-expanded="false" aria-controls="stnavMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <nav aria-label="Site"><ul class="stnav-list" id="stnavMenu">
+    <li><a href="./home.html">Home</a></li><li><a href="./index.html">Live map</a></li><li><a href="./index.html#fish">Field book</a></li>
+    <li><a href="./coming-soon.html">Gear</a></li><li><a href="./coming-soon.html">Charters</a></li><li><a href="./index.html#water">My water</a></li>
+  </ul></nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Privacy</p>
+    <h1>Privacy &amp; visitor counting</h1>
+    <p>SalishTides is built to help you plan fishing trips without tracking who you are. No accounts, no personal data, and no creepy ad trackers.</p>
+  </section>
+
+  <section class="sec" aria-labelledby="countingHeading">
+    <div class="notice">
+      <p><strong id="countingHeading">Visitor counting:</strong> We count visits and page views with <a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener noreferrer">Cloudflare Web Analytics ↗</a>, which uses no cookies and does not track individuals across sites. It helps us see which pages are useful without building a profile on you.</p>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="detailsHeading">
+    <div class="sec-head">
+      <h2 id="detailsHeading">What we do and do not collect</h2>
+    </div>
+    <div class="grid">
+      <article class="card-box">
+        <h3>No accounts</h3>
+        <p class="meta">SalishTides has no sign-ins, logins, or user profiles. Everything on the map works directly in your browser.</p>
+      </article>
+
+      <article class="card-box">
+        <h3>No personal data</h3>
+        <p class="meta">We do not collect, store, or sell personal information — no names, email addresses, cookies, or browser fingerprints. Our host (GitHub Pages) and Cloudflare see your IP address like any web server; SalishTides never receives or stores it. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub privacy statement ↗</a> and <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare privacy policy ↗</a>.</p>
+      </article>
+
+      <article class="card-box">
+        <h3>GPS stays on your device</h3>
+        <p class="meta">If you use location or GPS to center the map on your water, your coordinates stay in your browser on your device and are never sent to SalishTides. Weather and tide lookups for the area on the map go to NOAA/NWS.</p>
+      </article>
+
+      <article class="card-box">
+        <h3>Affiliate &amp; external links</h3>
+        <p class="meta">Affiliate gear links are clearly labeled <strong>Paid link</strong>. When you tap an affiliate or external link, that partner or website may count the click or use its own cookies under its own privacy policy.</p>
+      </article>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <p>Planning only — not for navigation. Check <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW rules ↗</a> before every trip.</p>
+    <div class="foot-links">
+      <a href="./index.html">Live map</a>
+      <a href="./derbies.html">Derbies</a>
+      <a href="./guides.html">Local guides &amp; charters</a>
+      <a href="./sponsors.html">Sponsors</a>
+      <a href="./privacy.html">Privacy</a>
+    </div>
+  </footer>
+</main>
+
+<script defer src="./config.js"></script>
+<script defer src="./analytics.js"></script>
+</body>
+</html>

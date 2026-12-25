@@ -475,6 +475,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .site-foot p { margin: 0; }
 .foot-links { display: flex; flex-wrap: wrap; gap: var(--s4); }
+.foot-links a { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; }
 
 @media (max-width: 520px) {
   .wrap { padding: var(--s4) var(--s3) var(--s6); }
