@@ -228,3 +228,42 @@ test("the bar names the station that measured the current, from 1001 px up (issu
   assert.match(read("site/home.js"), /function station\(\) \{[\s\S]*?text\(r, pulse\.current\.spot\);/, "the current's station, from the feed's own name");
   assert.match(read("site/home.css"), /@media \(max-width: 1000px\) \{\s*\.pulse-station \{ display: none; \}/, "under 1001 px it stays in the tooltip: no room in the bar");
 });
+test("the page: three chapter cards under the hero, each a preview of its plate in both editions (§4.3)", () => {
+  const html = read("site/index.html"), css = read("site/home.css");
+  assert.match(html, /<\/section>\s*<section class="chapters" aria-label="Field book chapters">[\s\S]*<\/section>\s*<footer/);
+  const sec = html.match(/<section class="chapters"[^>]*>([\s\S]*?)<\/section>/)[1];
+  const cards = [...sec.matchAll(/<a class="chapter" href="([^"]+)" data-book-href="([^"]+)" aria-label="Chapter (\d\d), ([^:]+): ([^"]+)">([\s\S]*?)<\/a>/g)];
+  assert.deepEqual(cards.map((m) => m[3] + " " + m[4].replace("&amp;", "&")), ["01 Puget Sound Salt", "02 Rivers & Lakes", "03 Blackboard Rigs"]);
+  // The /book/* pages do not exist yet, and main must have zero 404s (Joe + Gemini-General, 11:15 AM PT (#144 comment 8074361919)): each card opens a route that is
+  // already live, and data-book-href holds the chapter it will open, for the PR that ships /book. Stored relative, as every link on the site is.
+  assert.deepEqual(cards.map((m) => m[1]), ["./map.html#fish", "./map.html#water", "./map.html#fish"]);
+  assert.deepEqual(cards.map((m) => m[2]), ["./book/shellfish", "./book/rivers", "./book/saltwater-rigs"]);
+  for (const m of cards) assert.ok(fs.existsSync(path.join(ROOT, "site", m[1].slice(2).split("#")[0])), m[1] + " is a page on disk");
+  assert.ok(cards.every((m) => m[6].replace(/&amp;/g, "&").includes(`<span class="chapter-no" aria-hidden="true">${m[3]}</span>${m[4]}</h2>`)), "the number is for the eye; the name is read once");
+  const manifest = JSON.parse(read("site/assets/plates/manifest.json")).plates, shown = [];
+  const pic = /<picture class="plate (is-dark|is-light)"><source type="image\/avif" sizes="[^"]+" srcset="([^"]+)"><source type="image\/webp" sizes="[^"]+" srcset="([^"]+)"><img src="([^"]+)" width="1280" height="800" loading="lazy" decoding="async" alt=""><\/picture>/g;
+  for (const m of cards) {
+    const pics = [...m[6].matchAll(pic)], slugs = [...new Set(pics.map((x) => x[2].match(/\/(p\d\d-[a-z-]+)-640/)[1]))];
+    shown.push(slugs.join("+"));
+    assert.deepEqual(pics.map((x) => x[1]), slugs.flatMap(() => ["is-dark", "is-light"]), "both editions of each plate");
+    for (const [, ed, avif, webp, fallback] of pics) {
+      const dir = ed === "is-dark" ? "dark" : "light", slug = avif.match(/\/(p\d\d-[a-z-]+)-640/)[1];
+      for (const list of [avif, webp]) {
+        const [files, sizes] = [0, 1].map((i) => list.split(", ").map((f) => f.split(" ")[i])); // the file, then its width
+        assert.deepEqual(sizes, ["640w", "960w", "1280w"]);
+        for (const f of files) assert.ok(fs.existsSync(path.join(ROOT, "site", f.slice(2))), f);
+        assert.ok(files.every((f) => f.startsWith(`./assets/plates/${dir}/${slug}-`)), `${ed} ${slug}`);
+      }
+      assert.equal(fallback, `./assets/plates/${dir}/${slug}-960.webp`);
+    }
+    for (const slug of slugs) {
+      const entry = Object.values(manifest).find((p) => p.slug === slug);
+      assert.ok(entry && entry.editions.dark["640"] && entry.editions.light["1280"], slug + " is in the plate manifest in both editions");
+    }
+  }
+  assert.deepEqual(shown, ["p01-intertidal-shellfish+p05-shore-pier-jigging", "p07-river-seam-float-rig", "p02-flasher-hoochie-rig"], "master design §4.3: P01/P05, P07, P02");
+  assert.match(css, /\.plate \{[^}]*mask-image: linear-gradient\(90deg, transparent, black 9%, black 91%, transparent\)[^}]*mask-composite: intersect;/, "the edges feather into the card, with keywords for the mask colours");
+  assert.match(css, /html:not\(\[data-theme="light"\]\) \.plate\.is-light, html\[data-theme="light"\] \.plate\.is-dark \{ display: none; \}/, "only the theme's edition is laid out, so the other is never fetched");
+  assert.match(css, /@media \(max-width: 900px\) \{\s*\.chapters \{ grid-template-columns: minmax\(0, 1fr\); \}/, "one column on a phone");
+  assert.doesNotMatch(sec, /<svg/, "no code-drawn art: the plates are pictures");
+});
