@@ -147,3 +147,11 @@ test("st-land keeps its contract (same fetch, fail open on 204/404)", async () =
   const r = await protocols["st-land"]({ url: "st-land://light/10/163/357" }, new AbortController());
   assert.equal(r.data.byteLength, 0);
 });
+
+test("st-land hands MapLibre an ImageBitmap of the mask canvas (no PNG round trip)", async () => {
+  const { protocols, log } = setup();
+  const r = await protocols["st-land"]({ url: "st-land://dark/10/163/357" }, new AbortController());
+  assert.deepEqual(r.data, { tag: "tile" });
+  assert.ok(log.some((e) => e[0] === "fill" && e[1] === "destination-out"), "water punched out of the land fill");
+  assert.equal(/toBlob\(function \(blob\) \{\s*if \(!blob\) return reject\(new Error\("land mask blob failed"\)\)/.test(appJs), false);
+});

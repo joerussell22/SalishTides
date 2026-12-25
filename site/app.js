@@ -1079,12 +1079,9 @@
         drawMvtPolys(ctx, parsed.bytes, parsed.water, SZ / parsed.waterExt);
       }
     }
-    return new Promise(function (resolve, reject) {
-      c.toBlob(function (blob) {
-        if (!blob) return reject(new Error("land mask blob failed"));
-        blob.arrayBuffer().then(resolve, reject);
-      }, "image/png");
-    });
+    // Hand MapLibre the canvas as an ImageBitmap (addProtocol accepts one): no PNG encode and
+    // decode per mask tile. Mask tiles now queue ahead of the chart, so their cost is on its path.
+    return canvasTile(c);
   }
   // The OpenFreeMap .pbf behind both the land mask and the chart's own cut (same URLs as the
   // basemap, so these are HTTP-cache hits). null = no tile there (204/404): nothing to cut.
@@ -1155,7 +1152,7 @@
       var mode = m[1];
       return fetchLandPbf(m[2], m[3], m[4], abortController && abortController.signal).then(function (buf) {
         if (buf === null) return { data: new ArrayBuffer(0) }; // fail open: never hide water
-        return renderLandTile(buf, mode).then(function (png) { return { data: png }; });
+        return renderLandTile(buf, mode);
       });
     });
     // The Nautical chart: the NOAA export and its land cut arrive as ONE tile, so the chart's
