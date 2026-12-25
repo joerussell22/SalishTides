@@ -15,7 +15,7 @@
   "use strict";
   var API = "https://api.weather.gov";
   var WIND_URL = "./data/live_obs.json";
-  var TTL = 30 * 60000, HOUR = 3600000, WIND_TTL = 5 * 60000, WIND_STALE_MS = 2 * HOUR;
+  var TTL = 30 * 60000, HOUR = 3600000, WIND_TTL = 5 * 60000, WIND_STALE_MS = 2 * HOUR, WIND_MAX_NM = 15;
   var MPH_KT = 0.868976, KMH_KT = 0.539957;
   var cache = {};
   var windSnap = null, windSnapAt = 0, windSnapDone = false;
@@ -239,24 +239,25 @@
       .catch(function () { windSnap = null; windSnapAt = Date.now(); windSnapDone = true; return null; })
       .finally(function () { clearTimeout(timer); });
   }
-  function pickWindObs(data, lat, lon, nowMs) {
+  function pickWindObs(data, lat, lon, nowMs, maxNm) {
     if (!data || !data.stations || !isFinite(lat) || !isFinite(lon)) return null;
     var now = nowMs != null ? nowMs : Date.now();
-    var cos = Math.cos(lat * Math.PI / 180), best = null, bestD = Infinity;
+    var cap = maxNm != null ? maxNm : WIND_MAX_NM;
+    var cos = Math.cos(lat * Math.PI / 180), best = null, bestNm = Infinity;
     Object.keys(data.stations).forEach(function (id) {
       var s = data.stations[id];
       if (!s || s.status !== "ok" || !isFinite(s.lat) || !isFinite(s.lon) || !isFinite(s.wind_kt)) return;
       var obsMs = Date.parse(s.observed_utc || "");
       if (!isFinite(obsMs)) return;
-      var d = Math.pow(s.lat - lat, 2) + Math.pow((s.lon - lon) * cos, 2);
-      if (d < bestD) { bestD = d; best = { id: id, s: s, obsMs: obsMs }; }
+      var distNm = Math.hypot((s.lat - lat) * 60, (s.lon - lon) * 60 * cos);
+      if (distNm <= cap && distNm < bestNm) { bestNm = distNm; best = { id: id, s: s, obsMs: obsMs, distNm: distNm }; }
     });
     if (!best) return null;
     var ageMs = Math.max(0, now - best.obsMs);
     return {
       id: best.id, name: best.s.name || best.id, wind_kt: best.s.wind_kt, gust_kt: best.s.gust_kt,
       wind_dir_deg: best.s.wind_dir_deg, observed_utc: best.s.observed_utc, obsMs: best.obsMs,
-      ageMs: ageMs, stale: ageMs > WIND_STALE_MS, source_url: best.s.source_url || ""
+      ageMs: ageMs, stale: ageMs > WIND_STALE_MS, dist_nm: Math.round(best.distNm * 10) / 10, source_url: best.s.source_url || ""
     };
   }
   function formatWindAge(ageMs, stale) {
@@ -271,26 +272,29 @@
       var txt = top.event + (list.length > 1 ? " +" + (list.length - 1) : "");
       return { kind: "alert", level: lvl, text: txt, html: '<span class="wx-adv ' + lvl + '" title="' + esc(txt) + '"></span><span class="wx-advt ' + lvl + '">' + esc(txt) + "</span>" };
     }
+    if (!zone) return { kind: "none", level: "none", text: "", html: "" };
     if (failed || list == null || !checkedMs) {
       return { kind: "unknown", level: "unknown", text: "Marine warnings unavailable", html: '<span class="wx-warn-off">Marine warnings unavailable</span>' };
     }
-    var ok = "No NWS marine warnings" + (zone ? " · " + zone : "") + " · checked " + pt(checkedMs);
-    return { kind: "clear", level: "ok", text: ok, html: '<span class="wx-warn-ok">' + esc(ok) + "</span>" };
+    var clk = pt(checkedMs);
+    var full = "No NWS marine warnings · " + zone + " · checked " + clk;
+    var shortTxt = "No marine warnings · checked " + clk;
+    return {
+      kind: "clear", level: "ok", text: full, shortText: shortTxt,
+      html: '<span class="wx-warn-ok"><span class="wx-warn-full">' + esc(full) + '</span><span class="wx-warn-short">' + esc(shortTxt) + "</span></span>"
+    };
   }
-  function windObsHTML(obs, loaded) {
-    if (obs) {
-      var dir = obs.wind_dir_deg != null ? dirName(obs.wind_dir_deg) : "";
-      var w = Math.round(obs.wind_kt), g = obs.gust_kt != null ? Math.round(obs.gust_kt) : null;
-      var spd = (g != null && g > w ? w + "/" + g : w) + " kt";
-      var stamp = pt(obs.obsMs), age = formatWindAge(obs.ageMs, obs.stale);
-      var meta = obs.id + " · " + stamp + (obs.stale ? " · stale" : " · " + age);
-      return {
-        text: (dir ? dir + " " : "") + spd + " (" + obs.id + ", " + stamp + ", " + age + ")",
-        html: '<span class="wx-obs' + (obs.stale ? " is-stale" : "") + '">' + arrow(obs.wind_dir_deg) + (dir ? "<b>" + esc(dir) + "</b> " : "") + esc(spd) + ' <span class="wx-age">' + esc(meta) + "</span></span>"
-      };
-    }
-    if (loaded) return { text: "Wind obs unavailable", html: '<span class="wx-obs is-off">Wind obs unavailable</span>' };
-    return { text: "", html: "" };
+  function windObsHTML(obs) {
+    if (!obs) return { text: "", html: "" };
+    var dir = obs.wind_dir_deg != null ? dirName(obs.wind_dir_deg) : "";
+    var w = Math.round(obs.wind_kt), g = obs.gust_kt != null ? Math.round(obs.gust_kt) : null;
+    var spd = (g != null && g > w ? w + "/" + g : w) + " kt";
+    var stamp = pt(obs.obsMs), age = formatWindAge(obs.ageMs, obs.stale);
+    var meta = obs.id + " · " + stamp + (obs.stale ? " · stale" : " · " + age);
+    return {
+      text: (dir ? dir + " " : "") + spd + " (" + obs.id + ", " + stamp + ", " + age + ")",
+      html: '<span class="wx-obs' + (obs.stale ? " is-stale" : "") + '">' + arrow(obs.wind_dir_deg) + (dir ? "<b>" + esc(dir) + "</b> " : "") + esc(spd) + ' <span class="wx-age">' + esc(meta) + "</span></span>"
+    };
   }
 
   // ---- parsing helpers ----
@@ -488,14 +492,14 @@
     var alertsFailed = d.alerts == null || (!alertsLive && !al.length);
     var lead = formatMarineLead(d.alerts == null ? null : al, alertsFailed, d.zone, alertsLive ? (d.alertsCheckedAt || 0) : 0);
     var obs = isLive() ? pickWindObs(windSnap, d.lat, d.lon, Date.now()) : null;
-    var obsOut = isLive() ? windObsHTML(obs, windSnapDone) : { text: "", html: "" };
+    var obsOut = isLive() ? windObsHTML(obs) : { text: "", html: "" };
     var hiLo = (today.hi != null ? '<b>' + today.hi + "°</b>" : "") + (today.lo != null ? '<span class="lo">' + today.lo + "°</span>" : "");
-    var windPart = obsOut.html || ('<span class="wx-w">' + arrow(today.wdir) + "<b>" + esc(dirName(today.wdir)) + "</b> " + esc(kt(today.wlo, today.whi)) + "</span>");
+    var fcWindTxt = (dirName(today.wdir) ? dirName(today.wdir) + " " : "") + kt(today.wlo, today.whi) + " (NWS forecast)";
+    var windPart = obsOut.html || ('<span class="wx-w">' + arrow(today.wdir) + "<b>" + esc(dirName(today.wdir)) + "</b> " + esc(kt(today.wlo, today.whi)) + ' <span class="wx-age">NWS fcst</span></span>');
     strip.innerHTML =
-      lead.html +
-      '<span class="wx-sep" aria-hidden="true"></span>' +
+      (lead.html ? lead.html + '<span class="wx-sep wx-sep-lead" aria-hidden="true"></span>' : "") +
       windPart +
-      '<span class="wx-sep" aria-hidden="true"></span>' +
+      '<span class="wx-sep wx-sep-wx" aria-hidden="true"></span>' +
       icon(first.shortForecast, first.isDaytime) +
       '<span class="wx-t">' + hiLo + "</span>" +
       '<span class="wx-r">' + DROP + today.pop + "%</span>" +
@@ -509,14 +513,15 @@
       alertsFailed: alertsFailed, t: today.t, degraded: isStale, asOf: asOfTxt
     };
     try { window.dispatchEvent(new CustomEvent("salish:weather", { detail: lastDay })); } catch (e) { /* old browser */ }
-    strip.setAttribute("aria-label", lead.text + ". " + (isLive() ? "Today" : "Viewed day") + " near " + (place || "map center") + ": " + first.shortForecast + ", wind " + (obsOut.text || (dirName(today.wdir) + " " + kt(today.wlo, today.whi))) + ", rain chance " + today.pop + "%" + (top ? ", " + top.event : "") + ". Show 7 days.");
+    strip.setAttribute("aria-label", (lead.text ? lead.text + ". " : "") + (isLive() ? "Today" : "Viewed day") + " near " + (place || "map center") + ": " + first.shortForecast + ", wind " + (obsOut.text || fcWindTxt) + ", rain chance " + today.pop + "%" + (top ? ", " + top.event : "") + ". Show 7 days.");
     strip.classList.toggle("alert", !!top);
     strip.classList.toggle("alert-red", !!(top && alertClass(top) === "red"));
     strip.classList.toggle("alert-amber", !!(top && alertClass(top) === "amber"));
-    renderPanel(d, ds, place, obs);
+    strip.classList.toggle("has-lead", !!lead.html);
+    renderPanel(d, ds, place, obs, lead);
   }
 
-  function renderPanel(d, ds, place, obs) {
+  function renderPanel(d, ds, place, obs, lead) {
     var all = ds.map(function (x) { return x.hi; }).concat(ds.map(function (x) { return x.lo; })).filter(function (v) { return v != null; });
     var mn = Math.min.apply(null, all), mx = Math.max.apply(null, all), span = Math.max(1, mx - mn);
     var rows = ds.map(function (x, i) {
@@ -545,11 +550,12 @@
         })();
     var ans = (today ? esc(dirName(today.wdir) + " " + kt(today.wlo, today.whi)) + " · " + today.pop + "% rain" : "") + alertsBit;
     var staleBanner = lieFiText() ? '<p class="wx-stale-banner" role="status">' + esc(lieFiText()) + " — showing cached NWS forecast</p>" : "";
-    var obsNote = obs ? '<p class="wxnote' + (obs.stale ? ' wx-stale-banner' : '') + '">Live wind: <b>' + esc((obs.wind_dir_deg != null ? dirName(obs.wind_dir_deg) + " " : "") + Math.round(obs.wind_kt) + (obs.gust_kt != null && Math.round(obs.gust_kt) > Math.round(obs.wind_kt) ? "/" + Math.round(obs.gust_kt) : "") + " kt") + "</b> · " + esc(obs.name) + " (" + esc(obs.id) + ") · " + esc(pt(obs.obsMs)) + " (" + esc(formatWindAge(obs.ageMs, obs.stale)) + ') · <a href="https://www.ndbc.noaa.gov/station_page.php?station=' + esc(obs.id.toLowerCase()) + '" target="_blank" rel="noopener">NDBC ↗</a></p>' : "";
+    var leadNote = lead && (lead.kind === "clear" || lead.kind === "unknown") ? '<p class="wxnote">' + esc(lead.text) + "</p>" : "";
+    var obsNote = obs ? '<p class="wxnote' + (obs.stale ? ' wx-stale-banner' : '') + '">Live wind: <b>' + esc((obs.wind_dir_deg != null ? dirName(obs.wind_dir_deg) + " " : "") + Math.round(obs.wind_kt) + (obs.gust_kt != null && Math.round(obs.gust_kt) > Math.round(obs.wind_kt) ? "/" + Math.round(obs.gust_kt) : "") + " kt") + "</b> · " + esc(obs.name) + " (" + esc(obs.id) + ", " + esc(obs.dist_nm) + " nm) · " + esc(pt(obs.obsMs)) + " (" + esc(formatWindAge(obs.ageMs, obs.stale)) + ') · <a href="https://www.ndbc.noaa.gov/station_page.php?station=' + esc(obs.id.toLowerCase()) + '" target="_blank" rel="noopener">NDBC ↗</a></p>' : "";
     panel.innerHTML =
       '<div class="wxp-head"><div><small>Forecast near</small><h2>' + headPlace + "</h2></div>" +
       '<button class="wxp-x" type="button" aria-label="Close forecast">×</button></div>' +
-      staleBanner + obsNote + (ans ? '<p class="answer-first">' + ans + "</p>" : "") +
+      staleBanner + leadNote + obsNote + (ans ? '<p class="answer-first">' + ans + "</p>" : "") +
       alertsHTML(normAl) +
       '<ul class="wx7">' + rows + "</ul>" +
       marineHTML(d) +
@@ -612,8 +618,8 @@
     try { window.dispatchEvent(new CustomEvent("salish:weather", { detail: lastDay })); } catch (e) { /* old browser */ }
     var home = window.SalishHome, c = window.SalishMap && window.SalishMap.getCenter ? window.SalishMap.getCenter() : null;
     var uLat = home && isFinite(home.lat) ? home.lat : (c ? c.lat : 47.662), uLon = home && isFinite(home.lon) ? home.lon : (c ? c.lng : -122.435);
-    var uObs = windObsHTML(pickWindObs(windSnap, uLat, uLon, Date.now()), windSnapDone);
-    strip.innerHTML = '<span class="wx-warn-off">Marine warnings unavailable</span>' + (uObs.html ? '<span class="wx-sep" aria-hidden="true"></span>' + uObs.html : "") + '<span class="wx-sep" aria-hidden="true"></span><span class="wx-off">Forecast unavailable</span>' + CHEV + lieFiHTML();
+    var uObs = windObsHTML(pickWindObs(windSnap, uLat, uLon, Date.now()));
+    strip.innerHTML = '<span class="wx-warn-off">Marine warnings unavailable</span>' + (uObs.html ? '<span class="wx-sep wx-sep-lead" aria-hidden="true"></span>' + uObs.html : "") + '<span class="wx-sep wx-sep-wx" aria-hidden="true"></span><span class="wx-off">Forecast unavailable</span>' + CHEV + lieFiHTML();
     strip.classList.add("liefi");
     strip.classList.remove("alert", "alert-red", "alert-amber");
     panel.innerHTML = '<div class="wxp-head"><div><small>Weather</small><h2>Forecast unavailable</h2></div><button class="wxp-x" type="button" aria-label="Close forecast">×</button></div>' +

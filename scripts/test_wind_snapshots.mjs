@@ -46,6 +46,13 @@ test("pickWindObs selects nearest ok NDBC station, computes age & >2h stale, and
   assert.equal(staleObs.stale, true);
   assert.match(W.formatWindAge(staleObs.ageMs, staleObs.stale), /stale/);
 
+  // 15 nm distance cap: <=15 nm control matches, ~55 nm (Westport) and ~95 nm (Lake Chelan) return null
+  const within15 = W.pickWindObs(snap, 47.76, -122.44, now); // ~6 nm from WPOW1
+  assert.equal(within15.id, "WPOW1");
+  assert.ok(within15.dist_nm <= 15);
+  assert.equal(W.pickWindObs(snap, 46.90, -124.10, now), null, "Westport (~55 nm from TCMW1) must not use Tacoma buoy");
+  assert.equal(W.pickWindObs(snap, 47.85, -120.20, now), null, "Lake Chelan (~95 nm from Sound) must not use Sound buoy");
+
   // Fail closed on missing/malformed data
   assert.equal(W.pickWindObs(null, 47.66, -122.44, now), null);
   assert.equal(W.pickWindObs({ stations: { BAD1: { lat: 47.66, lon: -122.44, status: "unavailable" } } }, 47.66, -122.44, now), null);
@@ -66,7 +73,13 @@ test("formatMarineLead leads with severity-colored warnings, clear PZZ status, o
     const clear = W.formatMarineLead([], false, zone, checked);
     assert.equal(clear.kind, "clear");
     assert.equal(clear.text, `No NWS marine warnings · ${zone} · checked 12:45 PM`);
+    assert.equal(clear.shortText, "No marine warnings · checked 12:45 PM");
   }
+
+  // Inland points with no PZZ zone drop the marine claim
+  const inland = W.formatMarineLead([], false, null, checked);
+  assert.equal(inland.kind, "none");
+  assert.equal(inland.html, "");
 
   // Fail closed when fetch fails OR stale/not live (checkedMs === 0)
   const fail = W.formatMarineLead(null, true, "PZZ135", checked);
