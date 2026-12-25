@@ -80,7 +80,9 @@
   function data() { return g.SalishHarmonicsData || null; }
   function rawStation(id) { var d = data(); return d && d.stations ? d.stations[id] || null : null; }
 
-  // Cache nodal factors at mid-year (July 1 12:00 UTC), matching NOAA CO-OPS / Schureman.
+  // LOAD-BEARING: NOAA CO-OPS prediction tables evaluate Schureman nodal factors (f, u)
+  // once per calendar year at mid-year (July 1 12:00 UTC). Do NOT switch this to Jan 1
+  // (degrades up to ~67 min / 0.31 ft) or per-date (~15 min / 0.20 ft); locked by test_harmonics.mjs.
   var nodalCache = {};
   function nodalFor(ms) {
     var yr = new Date(ms).getUTCFullYear();
