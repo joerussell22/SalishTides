@@ -65,6 +65,16 @@ test("the desktop bar follows master design §4.1: six centred uppercase tabs, t
   assert.equal(/#[0-9A-Fa-f]{6}\b/.test(css), false, "nav.css names no hex: the pill's colours come from tokens");
 });
 
+test("phones get the dual bar of master design §4.1: a header with Search and the pill, the five-icon dock, and its More sheet", () => {
+  const css = read("nav.css"), js = read("nav.js");
+  for (const rule of [".zdock{position:fixed;left:0;right:0;bottom:0;z-index:9;grid-template-columns:repeat(5,minmax(0,1fr))", ".zdock a,.zdock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px", ".zdock svg,.zmore svg{width:22px;height:22px;flex:none}", ".zdock [aria-current=\"page\"]", ".zmore-sh a,.zmore-sh button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px", ".stnav-menu,.stnav>nav{display:none}", "html body #phoneDock{display:none}", "html body.zdock-body{padding-bottom:", ".zmore[hidden]{display:none}"]) assert.ok(css.includes(rule), `nav.css has ${rule}`);
+  assert.deepEqual([...js.matchAll(/<span>(Home|Map|Book|Gear|More)<\/span>/g)].map((m) => m[1]), ["Home", "Map", "Book", "Gear", "More"], "the dock is Home, Map, Book, Gear, More, in that order");
+  for (const row of ["Charters", "My water", "Run calendar", "Layers", "Light theme", "Dark theme"]) assert.ok(js.includes(`<span>${row}</span>`), `More holds ${row}`);
+  assert.match(js, /more\.setAttribute\("role", "dialog"\); more\.setAttribute\("aria-modal", "true"\)/, "the sheet is a modal dialog");
+  assert.match(js, /e\.key === "Escape"\) \{ e\.stopPropagation\(\); return setMore\(false\); \}/, "Esc closes it and focus goes back to More");
+  assert.match(js, /dock\.className = "zdock"; dock\.setAttribute\("aria-label", "Sections"\)/, "the dock is a landmark");
+});
+
 test("Gear and Charters lead to a plain Coming soon page: no form, products, prices or sponsors", () => {
   const soon = read("coming-soon.html");
   assert.match(soon, /<h1>Coming soon<\/h1>/);

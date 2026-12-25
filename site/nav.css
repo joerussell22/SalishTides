@@ -64,4 +64,54 @@ html[data-theme="light"] .stnav{--nav-pill:var(--st-accent-seaglass);--nav-pill-
   html body .phone-dock [data-dock="search"],html body .phone-dock [data-dock="layers"]{display:none}
   html body .stnav-tools #runsBtn{display:none}
 }
+/* ---- phones, under 900 px: the dual bar of master design §4.1 ----
+   The 48 px header keeps the wordmark, Search and the Light | Dark pill. The six tabs live in the five-icon dock and its More sheet,
+   so the Menu button and its list step aside. On the map the dock replaces the two-button thumb dock. */
+.zdock,.zmore{display:none}
+@media (max-width:899px){
+  .stnav-menu,.stnav>nav{display:none}
+  html body .stnav-theme button[aria-pressed="true"]{display:inline-flex} /* both halves again: the header has the room now */
+  html body .stnav-theme button{gap:4px;padding:0 7px}
+  .stnav.is-fixed .btn{padding:0 10px} /* the map's Search and Layers are icons here */
+  .stnav.is-fixed .btn>span{display:none}
+  html body #phoneDock{display:none}
+  html body .zdock{display:grid}
+  html body.zdock-body{padding-bottom:calc(57px + var(--safe-b,env(safe-area-inset-bottom,0px)))} /* the dock is 53 px: 4 + 44 + 4 and its top border */
+  html body .zmore{display:block}
+}
+@media (max-width:439px){ /* the map's header also holds Layers: there the pill is its icons, and the More sheet's Theme rows are the fallback */
+  .stnav.is-fixed .stnav-theme button span{display:none}
+  .stnav.is-fixed .stnav-brand{padding-right:var(--s1,4px)}
+}
+@media (max-width:339px){ /* the narrowest phones: the pill is its icons everywhere, and on the map Layers sits in the More sheet */
+  .stnav-theme button span{display:none}
+  .stnav.is-fixed #layersBtn{display:none}
+}
+.zdock{position:fixed;left:0;right:0;bottom:0;z-index:9;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;
+  padding:4px max(8px,var(--safe-r,env(safe-area-inset-right,0px))) calc(var(--safe-b,env(safe-area-inset-bottom,0px)) + 4px) max(8px,var(--safe-l,env(safe-area-inset-left,0px)));
+  background:var(--st-nav-bg,var(--st-canvas-obsidian));border-top:1px solid var(--st-nav-line,var(--st-divider-passive));box-shadow:0 -4px 20px rgba(0,0,0,.42)}
+.zdock a,.zdock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;padding:4px 2px;border:0;border-radius:12px;background:transparent;
+  color:var(--st-nav-muted,var(--st-ink-muted));font:600 var(--st-t12,12px)/1 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.zdock svg,.zmore svg{width:22px;height:22px;flex:none}
+.zdock [aria-current="page"],.zdock [aria-expanded="true"]{color:var(--st-nav-accent,var(--st-accent-cyan))}
+.zdock :focus-visible,.zmore :focus-visible{outline:2px solid var(--st-nav-accent,var(--st-accent-cyan));outline-offset:-2px}
+/* More: a sheet that rises over the dock; the dock's More button holds it open */
+.zmore{position:fixed;inset:0;z-index:40}
+.zmore[hidden]{display:none}
+.zmore-bk{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.zmore-sh{position:absolute;left:0;right:0;bottom:calc(53px + var(--safe-b,env(safe-area-inset-bottom,0px))); /* the dock's height: the sheet rises from its top edge */
+  padding:0 max(8px,var(--safe-r,env(safe-area-inset-right,0px))) var(--safe-b,env(safe-area-inset-bottom,0px)) max(8px,var(--safe-l,env(safe-area-inset-left,0px)));
+  border-radius:20px 20px 0 0;background:var(--st-nav-bg,var(--st-canvas-obsidian));border-top:1px solid var(--st-nav-line,var(--st-divider-passive));box-shadow:0 -12px 32px rgba(0,0,0,.5)}
+.zmore-sh h2{margin:6px 12px 4px;color:var(--st-nav-muted,var(--st-ink-muted));font:600 var(--st-t12,12px)/1.2 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.zmore-sh a,.zmore-sh button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:var(--st-nav-ink,var(--st-ink-chalk));
+  font:600 var(--st-t16,16px)/1 Inter,system-ui,sans-serif;text-decoration:none;text-align:left;cursor:pointer}
+.zmore-sh a:hover,.zmore-sh button:hover{background:var(--st-nav-hover,var(--st-board-pill))}
+.zmore-sh [aria-pressed="true"]{color:var(--st-nav-accent,var(--st-accent-cyan))}
+@media (max-width:899px) and (max-height:500px){ /* landscape phone: the dock is a row, as the thumb dock was */
+  .zdock{padding-top:2px;padding-bottom:calc(var(--safe-b,env(safe-area-inset-bottom,0px)) + 2px)}
+  .zdock a,.zdock button{flex-direction:row;gap:6px}
+  html body.zdock-body{padding-bottom:calc(53px + var(--safe-b,env(safe-area-inset-bottom,0px)))}
+  .zmore-sh{bottom:calc(49px + var(--safe-b,env(safe-area-inset-bottom,0px)))}
+  .zmore-sh a,.zmore-sh button{min-height:44px}
+}
 @media (max-width:520px){.stnav-brand .pill{display:none}}

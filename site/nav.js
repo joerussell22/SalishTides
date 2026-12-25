@@ -39,6 +39,8 @@
   }
   function syncTheme(mode) {
     for (var i = 0; i < pill.children.length; i++) pill.children[i].setAttribute("aria-pressed", String(pill.children[i].getAttribute("data-theme") === mode));
+    var rows = document.querySelectorAll('.zmore [data-z="light"], .zmore [data-z="dark"]');
+    for (var j = 0; j < rows.length; j++) rows[j].setAttribute("aria-pressed", String(rows[j].getAttribute("data-z") === mode));
   }
   pill.addEventListener("click", function (e) {
     var b = e.target.closest("button[data-theme]");
@@ -77,4 +79,68 @@
     if (document.readyState === "complete") deepLink(); else window.addEventListener("load", function () { setTimeout(deepLink, 400); });
     window.addEventListener("hashchange", deepLink);
   }
+  // ---- phones, under 900 px (master design §4.1): the five-icon dock and its More sheet. The six tabs live here, so the Menu
+  // button and its list step aside (CSS). On the map, Book is the Field book, and More also holds My water, the Run calendar and
+  // Layers (under 340 px the header has no room for its Layers button). ----
+  var MAP = !!document.getElementById("map"), root = new URL("./", location.href).pathname, here = location.pathname.replace(root, "/");
+  if (here === "/index.html") here = "/";
+  function cur(p) { return here === p ? ' aria-current="page"' : ""; }
+  var I = {
+    home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7v9a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1v-9Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+    map: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Zm0 0v14m6-12v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+    book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2Zm0 0v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 12h2.5m5 0h8.5M4 17h10m5 0h1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>',
+    boat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15h16l-2 4H6l-2-4Zm8-12v12M12 3l6 8H6l6-8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+    drop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.7 12 3.5 12 3.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+    layers: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z" fill="currentColor" opacity=".9"/><path d="m3 12.5 9 5 9-5M3 16.5l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 3v4M8 3v4M3.5 10h17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+  };
+  var dock = document.createElement("nav"); dock.className = "zdock"; dock.setAttribute("aria-label", "Sections");
+  dock.innerHTML =
+    '<a href="./"' + cur("/") + ">" + I.home + "<span>Home</span></a>" +
+    '<a href="./map"' + cur("/map") + ">" + I.map + "<span>Map</span></a>" +
+    (MAP ? '<button type="button" data-z="book" aria-label="Field book: fish and species guide">' : '<a href="./map#fish">') + I.book + "<span>Book</span>" + (MAP ? "</button>" : "</a>") +
+    '<a href="./coming-soon.html"' + cur("/coming-soon.html") + ">" + I.gear + "<span>Gear</span></a>" +
+    '<button type="button" data-z="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="zMore">' + I.more + "<span>More</span></button>";
+  document.body.appendChild(dock);
+  if (!MAP) document.body.classList.add("zdock-body"); // keeps a page's end clear of the dock; the map reserves its own room
+  var more = document.createElement("div"); more.id = "zMore"; more.className = "zmore"; more.hidden = true;
+  more.setAttribute("role", "dialog"); more.setAttribute("aria-modal", "true"); more.setAttribute("aria-label", "More");
+  more.innerHTML = '<div class="zmore-bk" data-z="close"></div><div class="zmore-sh"><h2>More</h2>' +
+    '<a href="./coming-soon.html">' + I.boat + "<span>Charters</span></a>" +
+    (MAP ? '<button type="button" data-z="water">' : '<a href="./map#water">') + I.drop + "<span>My water</span>" + (MAP ? "</button>" : "</a>") +
+    (MAP ? '<button type="button" data-z="runs">' + I.cal + "<span>Run calendar</span></button>" : "") +
+    (MAP ? '<button type="button" data-z="layers">' + I.layers + "<span>Layers</span></button>" : "") +
+    "<h2>Theme</h2>" +
+    '<button type="button" data-z="light" aria-pressed="false">' + SUN + "<span>Light theme</span></button>" +
+    '<button type="button" data-z="dark" aria-pressed="false">' + MOON + "<span>Dark theme</span></button></div>";
+  document.body.appendChild(more);
+  syncTheme(document.documentElement.dataset.theme || "dark"); // the sheet's theme rows start in step with the pill
+  var moreBtn = dock.querySelector('[data-z="more"]'), moreFocus = null;
+  function setMore(open) {
+    more.hidden = !open; moreBtn.setAttribute("aria-expanded", String(open));
+    if (open) { moreFocus = document.activeElement; more.querySelector(".zmore-sh a, .zmore-sh button").focus(); }
+    else if (moreFocus) moreFocus.focus();
+  }
+  dock.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-z]"); if (!b) return;
+    if (b.getAttribute("data-z") === "book") document.getElementById("fishBtn").click(); else setMore(more.hidden);
+  });
+  more.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-z]"); if (!t) return;
+    var k = t.getAttribute("data-z");
+    if (k === "light" || k === "dark") setTheme(k);
+    else if (k === "water") document.getElementById("navWater").click();
+    else if (k === "runs") { var rb = document.querySelector(".rc-btn"); if (rb) rb.click(); }
+    else if (k === "layers") document.getElementById("layersBtn").click();
+    setMore(false);
+  });
+  more.addEventListener("keydown", function (e) { // Esc closes; Tab and Shift+Tab stay inside while it is open
+    if (e.key === "Escape") { e.stopPropagation(); return setMore(false); }
+    if (e.key !== "Tab") return;
+    var f = more.querySelectorAll(".zmore-sh a, .zmore-sh button"), first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
 })();
