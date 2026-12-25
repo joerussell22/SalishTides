@@ -31,7 +31,7 @@ html[data-theme="light"] .stnav{--nav-pill:var(--st-accent-seaglass);--nav-pill-
 .stnav-search:hover{background:var(--st-nav-hover,var(--st-board-pill));color:var(--st-nav-ink,var(--st-ink-chalk));text-decoration:none}
 .stnav-tools .stnav-theme{margin-left:2px}
 .stnav-menu{display:none}
-.stnav :focus-visible{outline:2px solid var(--st-nav-accent,var(--st-accent-cyan));outline-offset:-2px}
+.stnav :focus-visible{outline:2px solid var(--st-nav-accent,var(--st-accent-cyan));outline-offset:-2px;box-shadow:none} /* the bar keeps its one inset ring: its accent already clears 3:1 on the bar in both themes */
 @media (min-width:680px){.stnav .btn>span{color:var(--st-nav-ink,var(--st-ink-chalk))}}
 @media (max-width:1099px){
   /* The Menu button sits before the link list in the DOM so Tab steps from it into the menu; `order` puts it last, and an auto margin on the link list pushes it to the right edge. On the map the tools carry their own auto margin, so this on the Menu button itself would split the free space with them and pull Search and Layers toward the middle. */
@@ -96,7 +96,7 @@ html[data-theme="light"] .stnav{--nav-pill:var(--st-accent-seaglass);--nav-pill-
   color:var(--st-nav-muted,var(--st-ink-muted));font:600 var(--st-t12,12px)/1 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .zdock svg,.zmore svg{width:22px;height:22px;flex:none}
 .zdock [aria-current="page"],.zdock [aria-expanded="true"]{color:var(--st-nav-accent,var(--st-accent-cyan))}
-.zdock :focus-visible,.zmore :focus-visible{outline:2px solid var(--st-nav-accent,var(--st-accent-cyan));outline-offset:-2px}
+.zdock :focus-visible,.zmore :focus-visible{outline:2px solid var(--st-nav-accent,var(--st-accent-cyan));outline-offset:-2px;box-shadow:none}
 /* More: a sheet that rises over the dock; the dock's More button holds it open */
 .zmore{position:fixed;inset:0;z-index:40}
 .zmore[hidden]{display:none}
