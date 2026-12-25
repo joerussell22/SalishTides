@@ -28,3 +28,15 @@ test("S1: pre-paint theme.js + tokens.css on all 7 pages, prefers-color-scheme d
   assert.match(read("theme.js"), /try\s*\{[\s\S]*localStorage\.getItem[\s\S]*prefers-color-scheme:\s*light/);
   assert.ok(read("sw.js").includes('const SHELL = "st-shell-__BUILD__";'), "site/sw.js untouched");
 });
+
+test("S1b: light-theme drawer tokens defined in both themes and wired in app.css/species.js", () => {
+  const [dark, light] = read("tokens.css").split('html[data-theme="light"]');
+  for (const tok of ["--st-sp-ink-mix", "--st-rig-ink", "--st-riglink-ink", "--st-live-ink", "--st-fresh-ink", "--st-lv-beg-ink", "--st-lv-pro-ink", "--st-chip-on-ink"]) {
+    assert.ok(dark.includes(tok), "dark " + tok);
+    assert.ok(light.includes(tok), "light " + tok);
+  }
+  const app = read("app.css");
+  for (const s of ["var(--st-sp-ink-mix", "var(--st-rig-ink", "var(--st-riglink-ink", "var(--st-fresh-ink", "var(--st-lv-beg-ink", "var(--st-chip-on-ink", "var(--st-font-display)"]) assert.ok(app.includes(s), s);
+  assert.ok(!light.includes("#115E3C"), "light tokens stay on Blueprint §3B palette");
+  assert.ok(read("species.js").includes("var(--st-live-ink") && !read("species.js").includes("color:#0E7490"), "species.js tokenized");
+});

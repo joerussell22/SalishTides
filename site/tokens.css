@@ -28,6 +28,14 @@
   --gold: var(--st-status-biotoxin); --gold-soft: var(--st-signal-warn-soft); --flood: var(--st-accent-cyan); --ebb: var(--st-status-biotoxin);
   --glass: rgba(15, 22, 34, 0.97); --glass-2: var(--st-board-elevated); --glass-line: var(--st-divider-passive); --glass-hi: inset 0 1px 0 rgba(241, 245, 249, 0.06);
   --lift: 0 8px 24px rgba(0, 0, 0, 0.38); --lift-lg: 0 16px 40px rgba(0, 0, 0, 0.48); --st-marker-ink: var(--st-ink-chalk);
+  --st-sp-ink-mix: 100%; --st-chip-on-ink: #FFFFFF; --st-chip-on-base: transparent; --st-pill-subtle: rgba(255, 255, 255, 0.08);
+  --st-rig-ink: #F2C27F; --st-rig-bg: rgba(242, 179, 91, 0.10); --st-rig-border: rgba(242, 179, 91, 0.45);
+  --st-riglink-ink: #FBBF24; --st-riglink-bg: rgba(251, 191, 36, 0.10); --st-riglink-border: rgba(251, 191, 36, 0.42);
+  --st-live-ink: #7FE0B0; --st-live-bg: rgba(127, 224, 176, 0.16); --st-live-border: rgba(127, 224, 176, 0.45);
+  --st-fresh-ink: #9DF5C4; --st-fresh-bg: rgba(124, 255, 178, 0.16);
+  --st-lv-beg-ink: #9FE0B6; --st-lv-beg-bg: rgba(127, 199, 154, 0.16); --st-lv-int-bg: rgba(242, 179, 91, 0.16);
+  --st-lv-pro-ink: #F0A091; --st-lv-pro-bg: rgba(224, 113, 95, 0.18);
+  --st-accent-link-bg: rgba(34, 211, 238, 0.12); --st-accent-link-line: rgba(34, 211, 238, 0.40);
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --r1: var(--st-radius-control); --r2: var(--st-radius-card);
 }
 html[data-theme="light"] {
@@ -59,5 +67,13 @@ html[data-theme="light"] {
   --gold: var(--st-status-biotoxin-deep); --gold-soft: var(--st-signal-warn-soft); --flood: var(--st-accent-seaglass-ink); --ebb: var(--st-status-biotoxin-deep);
   --glass: rgba(243, 239, 228, 0.96); --glass-2: var(--st-board-elevated); --glass-line: rgba(26, 43, 42, 0.16); --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.65);
   --lift: 0 8px 24px rgba(10, 20, 22, 0.24); --lift-lg: 0 16px 40px rgba(10, 20, 22, 0.28); --st-marker-ink: var(--st-ink-on-parchment);
+  --st-sp-ink-mix: 22%; --st-chip-on-ink: var(--st-ink-on-parchment); --st-chip-on-base: var(--st-board-elevated); --st-pill-subtle: var(--st-control-ivory);
+  --st-rig-ink: var(--st-signal-warn); --st-rig-bg: var(--st-signal-warn-soft); --st-rig-border: rgba(154, 91, 4, 0.42);
+  --st-riglink-ink: var(--st-signal-warn); --st-riglink-bg: var(--st-signal-warn-soft); --st-riglink-border: rgba(154, 91, 4, 0.42);
+  --st-live-ink: var(--st-signal-active); --st-live-bg: var(--st-signal-active-soft); --st-live-border: rgba(29, 107, 110, 0.38);
+  --st-fresh-ink: var(--st-live-ink); --st-fresh-bg: var(--st-live-bg);
+  --st-lv-beg-ink: var(--st-live-ink); --st-lv-beg-bg: var(--st-live-bg); --st-lv-int-bg: var(--st-signal-warn-soft);
+  --st-lv-pro-ink: var(--st-status-closed); --st-lv-pro-bg: rgba(180, 35, 24, 0.12);
+  --st-accent-link-bg: var(--st-signal-active-soft); --st-accent-link-line: rgba(29, 107, 110, 0.38);
 }
 html[data-theme="light"] body { background-image: var(--st-paper-grain); }
