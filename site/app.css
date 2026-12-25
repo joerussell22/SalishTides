@@ -30,7 +30,7 @@
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--r1:12px;--r2:16px;
   --glass:rgba(15,22,34,.97);--glass-line:var(--st-chalk-line);--glass-fx:blur(14px) saturate(1.2);--lift:0 4px 16px rgba(0,0,0,.38);
   --safe-t:env(safe-area-inset-top);--bar-h:44px;--wx-h:44px;--wx-top:calc(var(--safe-t) + 60px);--below-wx:calc(var(--wx-top) + var(--wx-h) + 8px);--peek:88px;
-  --drawer-w:clamp(320px,22vw,440px);--layers-w:clamp(360px,24vw,480px);--card-w:clamp(360px,24vw,480px);--runs-w:clamp(560px,40vw,820px)}
+  --drawer-w:clamp(380px,27vw,480px);--layers-w:clamp(360px,24vw,480px);--card-w:clamp(360px,24vw,480px);--runs-w:clamp(560px,40vw,820px)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;background:var(--st-board-bg);color:var(--st-chalk-primary);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -1444,6 +1444,21 @@ html[data-theme="light"] body .mk.cl{background:var(--st-board-elevated,#F3EFE4)
 .slackbox.tidewin{background:rgba(34,211,238,.08);border-color:rgba(34,211,238,.35)}
 .slackbox.tidewin b{color:var(--st-signal-active)}
 
+.hot-bar{display:flex;align-items:center;gap:8px;width:100%}
+.hot-bar .hot-toggle{flex:1;min-width:0;margin:0}
+.hot-min{display:none;flex:none;min-width:44px;min-height:44px;border-radius:var(--r1);border:1px solid var(--st-border-interactive);background:var(--card-2);color:var(--text);font-size:20px;line-height:1;cursor:pointer;place-items:center}
+.sheet.desk-open .hot-min{display:inline-grid}
+.lp-lock{margin:4px 0 8px;font-size:12px;color:var(--muted)}
+.lp-lock b{color:var(--text)}
+.lp-slack{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;padding:8px 10px;border-radius:var(--r1);background:var(--card-2);border:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums}
+.lp-sk-item b{color:var(--teal);margin-right:4px}
+.lp-sp-bridge{margin:8px 0;padding:10px 12px;border-radius:var(--r1);background:var(--card-2);border:1px solid var(--line)}
+.lp-sp-depth{margin:0 0 8px;font-size:12px;color:var(--muted)}
+.lp-sp-depth b{color:var(--text)}
+.lp-sp-acts{display:flex;flex-wrap:wrap;gap:8px}
+.lp-hl-btn,.lp-open-btn{min-height:44px;padding:0 12px;border-radius:var(--st-radius-pill,9999px);border:1px solid var(--st-border-interactive);background:var(--card);color:var(--text);font-size:13px;font-weight:600;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.lp-hl-btn.on{background:var(--st-cta-bg);color:var(--st-cta-ink);border-color:var(--st-cta-bg)}
+.lp-open-btn{color:var(--teal)}
 /* HUD polish */
 .brand,.tools,.wxstrip,.hot-toggle{transition:border-color .2s,background .2s,box-shadow .2s}
 .btn:hover{background:rgba(241,245,249,.08)}
