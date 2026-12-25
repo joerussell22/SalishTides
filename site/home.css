@@ -161,6 +161,8 @@ html[data-theme="light"] .peek { --hc-water: var(--st-map-water); --hc-land: var
 .peek-dot { fill: var(--st-accent-cyan); }
 /* The name sits on water or land depending on the place, so it carries its own halo rather than borrowing either. */
 .peek-name { fill: var(--st-on-canvas); stroke: var(--hc-land); stroke-width: 6px; stroke-linejoin: round; paint-order: stroke; font: 600 16px var(--st-font-sans); }
+/* The current arrow stands at the station that measured it; its shaft is 20 chart-scaled units, its stroke stays 2 px. */
+.peek-flow { fill: none; stroke: var(--st-accent-cyan); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
 .peek-rose { position: absolute; left: 18px; bottom: 62px; width: 24px; height: 24px; fill: none; stroke: var(--st-on-canvas); stroke-width: 1.5; opacity: .75; }
 .peek-tools { position: absolute; top: 14px; right: 14px; display: grid; gap: 6px; }
 .peek-tool, .hero .peek-status {
@@ -178,16 +180,20 @@ html[data-theme="light"] .peek { --hc-water: var(--st-map-water); --hc-land: var
   cursor: pointer;
 }
 .peek-tool:hover { border-color: var(--st-chalk-guide); }
+.peek-tool[disabled] { opacity: .45; cursor: default; }
+.peek-tool[disabled]:hover { border-color: var(--st-border-interactive); }
 .peek-tool svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-html[data-theme="light"] .peek-tool { color: var(--st-ink-on-parchment); }
+html[data-theme="light"] .peek-tool, html[data-theme="light"] .peek-status { color: var(--st-ink-on-parchment); }
 html[data-theme="light"] .peek-name { stroke: var(--st-panel-moss); }
+/* On the light chart's water the seaglass ink all but vanishes: the arrow takes the ink. */
+html[data-theme="light"] .peek-flow { stroke: var(--st-ink-on-parchment); }
 html[data-theme="light"] .peek-rose { stroke: var(--st-ink-on-parchment); }
 .hero .peek-status {
   position: absolute;
   left: 14px;
   bottom: 14px;
-  display: inline-flex;
-  gap: 10px;
+  --pulse-accent: var(--st-accent-cyan);
+  display: block; /* inline runs, so the spaces between them count */
   margin: 0;
   padding: 8px 14px;
   border-radius: var(--st-radius-pill);
@@ -206,5 +212,5 @@ html[data-theme="light"] .peek-rose { stroke: var(--st-ink-on-parchment); }
   .plan-cta { flex-direction: column; }
   .plan-cta .cta, .plan-cta .cta-sec { width: 100%; }
   /* Plate 16: on a phone the peek keeps the ping and its name only. */
-  .peek-tools, .peek-rose, .peek-status { display: none; }
+  .hero .peek-tools, .hero .peek-rose, .hero .peek-status, .peek-flow { display: none; }
 }

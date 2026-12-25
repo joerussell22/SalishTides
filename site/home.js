@@ -58,12 +58,23 @@
     if (!w || w.status !== "ok" || !isFinite(seen) || now - seen > STALE) return null;
     return { text: compass(w.dir_deg) + " " + Math.round(w.kt) + " kt" };
   }
+  // The chart peek's compact pill (master design 4.3.2): the same two facts without the station names, as [text, class]
+  // runs so the arrows take the bar's accent colour.
+  function peek(t, c) {
+    var r = t ? [[t.arrow, "arrow"], [" " + t.word + " " + t.height + " ft"]] : [["Tide direction unavailable", "off"]];
+    r.push([" · ", "sep"]);
+    if (!c) r.push(["Current unavailable", "off"]);
+    else if (c.word === "Slack") { r.push([c.arrow, "arrow"], [" Slack" + (c.at ? " at " + c.at : "")]); if (c.then) r.push([" · then ", "sep"], [c.then.word]); }
+    else r.push([c.arrow, "arrow"], [" " + c.word + " " + c.dir + " (" + c.deg + "°) " + c.kt + " kt"]);
+    return r;
+  }
 
   // ---- the bar ----
-  window.SalishPulse = { tide: tide, current: current, wind: wind };
+  window.SalishPulse = { tide: tide, current: current, wind: wind, peek: peek };
   var bar = document.querySelector(".pulse");
   if (!bar) return;
   var tideEl = bar.querySelector(".pulse-tide"), flowEl = bar.querySelector(".pulse-flow"), windEl = bar.querySelector(".pulse-wind");
+  var peekEl = document.querySelector("#peekStatus");
   var liveEl = bar.querySelector(".pulse-live span"), spark = bar.querySelector(".pulse-spark");
   var line = spark.querySelector("path"), dot = spark.querySelector("circle");
   var pulse = null, generated = 0;
@@ -112,6 +123,12 @@
       if (w) put(flowEl, "gap", " ·");
     } else put(flowEl, "off", "Current unavailable");
     if (w) text(run(windEl), w.text);
+    if (peekEl) {
+      peekEl.textContent = "";
+      peek(t, c).forEach(function (p) { peekEl.appendChild(node(p[1], p[0])); });
+    }
+    // The hero's chart peek draws its current arrow from the same reading.
+    window.dispatchEvent(new CustomEvent("salish:pulse", { detail: ok ? pulse : null }));
     // The sparkline is the same tide curve, six hours back and the next two and a half (the dot is now), as a 1.5 px line.
     var s = ok && pulse && pulse.tide && pulse.tide.status === "ok" ? pulse.tide.series : null;
     if (!s || s.length < 3) { spark.setAttribute("hidden", ""); return; }
@@ -142,7 +159,8 @@
 
 // The hero's chart peek (master design 4.3.2). Its window is cut from the generated chart (make_home_chart.py: 1000 x 2568
 // units over the central Sound) at one scale, about 50 m a pixel, so the lines, the ping and its place name keep their size
-// on any panel. The ping, the name and the link's label follow the place chosen in the planner.
+// on any panel. The ping, the name and the link's label follow the place chosen in the planner; the pill and the current
+// arrow come from the pulse bar's reading, the arrow standing at the station that measured it.
 (function () {
   "use strict";
   var RAD = Math.PI / 180, W = 1000, H = 2568, UNITS = 1.2, TOP = Math.asinh(Math.tan(48.20 * RAD));
@@ -157,25 +175,48 @@
   var svg = document.querySelector("#peekSvg");
   if (!svg) return;
   var pick = document.querySelector("#planArea"), ping = document.querySelector("#peekPing"), name = document.querySelector("#peekName");
-  var link = document.querySelector("#peekMap");
+  var link = document.querySelector("#peekMap"), flow = document.querySelector("#peekFlow");
+  var ring = ping.querySelector(".peek-ring"), dot = ping.querySelector(".peek-dot"), arrow = flow.querySelector("path");
+  var inBtn = document.querySelector("#peekIn"), outBtn = document.querySelector("#peekOut");
+  var level = 0, pulse = null;
   function frame() {
     var o = pick.selectedOptions[0], b = svg.parentElement.getBoundingClientRect();
     if (!o || !b.width) return;
-    // A panel wider than the chart (a tablet, stacked) zooms out a little rather than cropping.
-    var u = Math.min(UNITS, W / b.width), w = Math.round(b.width * u), h = Math.round(b.height * u);
+    // About 50 m a pixel; one step in is 25 m and one step out 100 m, as far as the chart allows.
+    var fit = Math.min(W / b.width, H / b.height), base = Math.min(UNITS, fit);
+    var u = level < 0 ? Math.min(base * 2, fit) : base * Math.pow(2, -level);
+    var w = Math.round(b.width * u), h = Math.round(b.height * u);
     var p = at(+o.dataset.lon, +o.dataset.lat), c = corner(p[0], p[1], w, h, +o.dataset.lon, +o.dataset.lat);
     svg.setAttribute("viewBox", c[0].toFixed(1) + " " + c[1].toFixed(1) + " " + w + " " + h);
     ping.setAttribute("transform", "translate(" + p[0].toFixed(1) + " " + p[1].toFixed(1) + ")");
+    // The ping and its name stay 20 px and 13 px at every zoom.
+    ring.setAttribute("r", (10 * u).toFixed(1));
+    dot.setAttribute("r", (2.5 * u).toFixed(1));
     name.textContent = o.textContent;
+    name.style.fontSize = (13.3 * u).toFixed(1) + "px";
+    name.style.strokeWidth = (5 * u).toFixed(1) + "px";
     // The name sits to the right of the ping unless it would run off the chart's edge.
-    var right = p[0] + 19 + name.getComputedTextLength() < c[0] + w;
+    var right = p[0] + 16 * u + name.getComputedTextLength() < c[0] + w;
     name.setAttribute("text-anchor", right ? "start" : "end");
-    name.setAttribute("x", (p[0] + (right ? 19 : -19)).toFixed(1));
-    name.setAttribute("y", (p[1] + 5).toFixed(1));
-    name.textContent = o.textContent;
+    name.setAttribute("x", (p[0] + (right ? 16 * u : -16 * u)).toFixed(1));
+    name.setAttribute("y", (p[1] + 4 * u).toFixed(1));
     link.setAttribute("aria-label", "Open the live map near " + o.textContent);
+    // The current arrow stands where the current was measured, while that station is in view and the reading is fresh.
+    var cur = pulse && pulse.current, f = cur && window.SalishPulse.current(pulse, Date.now()), s = cur && at(cur.lon, cur.lat);
+    var show = !!f && f.deg != null && s[0] > c[0] && s[0] < c[0] + w && s[1] > c[1] && s[1] < c[1] + h;
+    if (show) {
+      flow.setAttribute("transform", "translate(" + s[0].toFixed(1) + " " + s[1].toFixed(1) + ") scale(" + u.toFixed(3) + ")");
+      arrow.setAttribute("transform", "rotate(" + f.deg + ")");
+      flow.querySelector("title").textContent = "Current at " + cur.spot + ": " + f.word.toLowerCase() + " toward " + f.dir + " (" + f.deg + "°), " + f.kt + " kt";
+      flow.removeAttribute("hidden");
+    } else flow.setAttribute("hidden", "");
+    inBtn.disabled = level === 1;
+    outBtn.disabled = level === -1 || (level === 0 && fit <= base + 1e-9);
   }
+  window.addEventListener("salish:pulse", function (e) { pulse = e.detail; frame(); });
   pick.addEventListener("change", frame);
+  inBtn.addEventListener("click", function () { level = Math.min(1, level + 1); frame(); });
+  outBtn.addEventListener("click", function () { level = Math.max(-1, level - 1); frame(); });
   new ResizeObserver(frame).observe(svg.parentElement);
   frame();
 })();
