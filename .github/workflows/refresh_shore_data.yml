@@ -1,11 +1,10 @@
 name: Refresh shore access snapshots
 
-# Monthly (or manual) refresh of WA legal shore & bank access snapshots
-# under data/shore/. Never runs in the 20-minute pages.yml workflow.
+# Manual (workflow_dispatch) validation run for WA legal shore & bank access
+# collectors. Never runs on a schedule or inside the 20-minute pages.yml.
+# Snapshots under data/shore/ are refreshed by hand (see docs/DATA_COLLECTORS.md).
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 6 1 * *"
 
 permissions:
   contents: read

@@ -86,7 +86,10 @@ def check_shore_json(path):
 def main():
     files = sorted(glob.glob(os.path.join(ROOT, "data", "*.csv")))
     derby_files = sorted(glob.glob(os.path.join(ROOT, "data", "derbies", "*.json")))
-    shore_files = sorted(glob.glob(os.path.join(ROOT, "data", "shore", "*.json")))
+    shore_files = sorted(
+        glob.glob(os.path.join(ROOT, "data", "shore", "*.json"))
+        + glob.glob(os.path.join(ROOT, "data", "shore", "*", "*.json"))
+    )
     problems = []
     for path in files:
         problems += check_csv(path)

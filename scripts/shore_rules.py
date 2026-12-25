@@ -6,9 +6,10 @@ Colour rule (SalishTides R3-C, Joe's rule: only legal places):
   - amber:  state-owned aquatic bed with no known way in, or boat-only access
   - red:    private tidelands, shorelands, or uplands
   - purple: tribal land or tribal-owned aquatic parcels
-  - None:   no data, excluded public manager (DoD, Corrections, etc.), or closed/inactive
+  - None:   no data, excluded public manager (DoD, Corrections, etc.), or closed/view-only
 """
 import datetime as dt
+import re
 
 ALLOWED_PUBLIC_MANAGERS = frozenset({
     "Army Corps of Engineers",
@@ -42,13 +43,14 @@ LISTED_ACCESS_KINDS = frozenset({
     "seattle_street_end",
 })
 
+ALLOWED_SSE_CATEGORIES = frozenset({"SSE-WATER", "SSE-KAYAK", "SSE-BOAT"})
+
 _BOAT_ONLY_HINTS = ("no overland public route", "boat access only", "boat-only")
-_TRIBAL_HINTS = ("tribe", "tribal", "indian", "reservation", "confederated")
+_TRIBAL_WORD_RE = re.compile(r"\bTRIBES?\b", re.IGNORECASE)
 
 
 def _is_tribal_owner(owner):
-    text = (owner or "").strip().lower()
-    return any(h in text for h in _TRIBAL_HINTS)
+    return bool(_TRIBAL_WORD_RE.search(owner or ""))
 
 
 def _is_boat_only(rec):
@@ -56,6 +58,15 @@ def _is_boat_only(rec):
         return True
     notes = (rec.get("notes") or rec.get("Notes") or "").lower()
     return any(h in notes for h in _BOAT_ONLY_HINTS)
+
+
+def access_season_meta(record):
+    """Carry WDFW ClosureType and OpenDates so UI can amber seasonal sites out of season."""
+    if not isinstance(record, dict):
+        return {"closure_type": None, "open_dates": None}
+    ct = (record.get("ClosureType") or record.get("closure_type") or "").strip() or None
+    od = (record.get("OpenDates") or record.get("open_dates") or "").strip() or None
+    return {"closure_type": ct, "open_dates": od}
 
 
 def classify_shore_access(record):
@@ -70,8 +81,10 @@ def classify_shore_access(record):
     if _is_boat_only(record):
         return "amber"
     if kind in LISTED_ACCESS_KINDS:
-        if kind == "seattle_street_end" and record.get("CURRENT_STATUS") not in (None, "INSVC"):
-            return None
+        if kind == "seattle_street_end":
+            status_ok = record.get("CURRENT_STATUS") in (None, "INSVC")
+            cat = (record.get("CATEGORY") or "").strip().upper()
+            return "green" if (status_ok and cat in ALLOWED_SSE_CATEGORIES) else None
         if kind == "state_park" and (record.get("PublicRoadAccess") or "").strip().lower() == "no":
             return "amber"
         return "green"

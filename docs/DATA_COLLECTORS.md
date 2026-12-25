@@ -23,6 +23,7 @@ Last checked: 2026-12-23. Each endpoint was tested with curl before its collecto
 | `fetch_water_temp.py` | `site/data/water_temp.json` | NOAA NDBC + CO-OPS | every run | **working**: 9/12 stations |
 | `fetch_shellfish.py` | `site/data/shellfish.json`, `site/data/shellfish_zones.geojson` | WA DOH Biotoxin Closure Zones (ArcGIS) | every run | **working** |
 | `fetch_marine_areas.py` | `site/data/marine_areas.geojson` (committed) | WDFW Marine_Areas MapServer | by hand | **working** (one-time) |
+| `fetch_shore_access.py` | `data/shore/*.json` and county shards (committed) | WDFW, WA DNR, WA State Parks, Seattle SDOT (ArcGIS REST) | by hand | **working** (8 sources; Ecology omitted) |
 | emergency rules | — | WDFW | — | **skipped**: no reachable feed |
 | Ballard Locks sockeye | — | WDFW | — | **skipped**: no machine-readable source |
 
@@ -146,6 +147,22 @@ returns **HTTP 403** (Varnish/Fastly bot block) to scripted requests. No data.wa
   `area, name, wac, wdfw_url`.
 - **Refresh:** run it by hand when WDFW changes boundaries. It is not in the workflow. If the download
   fails, it keeps the existing file and exits 1.
+
+## fetch_shore_access.py: statewide legal shore & bank access (by hand, committed)
+- **Sources (8 ArcGIS REST layers):** WDFW Water Access Sites (points + boundaries, carrying `ClosureType`/`OpenDates`),
+  WDFW Shore Fishing Sites (`FP_FishMaps/ShoreFishingSites/MapServer/0`), WDFW Public Fishing Piers,
+  DNR Aquatic Parcel Ownership (`Washington_State_Aquatic_Lands_and_Boundaries/MapServer/1`),
+  DNR Non-DNR Major Public Lands (allow-listed `MANAGER` values only; DoD, Corrections, DSHS, DOE, State University excluded),
+  WA State Parks boundaries, and Seattle Shoreline Street Ends (`CURRENT_STATUS = 'INSVC'`).
+  Ecology Public Beach Access (layer 2004) is omitted pending commercial-use terms.
+- **Precision & county splitting:** Plain JSON at full legal precision (`geometryPrecision=6`, no `maxAllowableOffset`,
+  `generalization_m <= 1 m`). Any source over 25 MB (currently `dnr_aquatic_parcels`) is split by WA county under
+  `data/shore/<source_id>/<county>.json`; no gzip.
+- **Refresh (by hand, monthly or as needed):** run `python3 scripts/fetch_shore_access.py`, then verify with
+  `python3 scripts/test_shore_access.py`, `python3 scripts/check_repo.py`, and `python3 scripts/check_data.py`,
+  and commit the updated snapshots in a PR. Fail-closed: errors, schema drift, or >20% count drops keep the
+  previous snapshot untouched and exit non-zero. `.github/workflows/refresh_shore_data.yml` is `workflow_dispatch`-only
+  for dry-run verification and never commits.
 
 ## Skipped: WDFW emergency rules
 - Rules are published only on `wdfw.wa.gov/fishing/regulations/emergency-rules` (with a search page).
