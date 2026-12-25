@@ -223,3 +223,8 @@ test("the planner: one small serializer with the shared spine's parameter names 
   assert.equal(q("?mode=boat", {}), "", "nothing chosen, no query");
   assert.equal(Object.keys(HP).join(), "planQuery", "no second parser: until the spine lands, Home only writes");
 });
+
+test("the bar names the station that measured the current, from 1001 px up (issue #136: never a silent mismatch)", () => {
+  assert.match(read("site/home.js"), /function station\(\) \{[\s\S]*?text\(r, pulse\.current\.spot\);/, "the current's station, from the feed's own name");
+  assert.match(read("site/home.css"), /@media \(max-width: 1000px\) \{\s*\.pulse-station \{ display: none; \}/, "under 1001 px it stays in the tooltip: no room in the bar");
+});

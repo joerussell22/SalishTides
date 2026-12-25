@@ -47,6 +47,9 @@ html[data-theme="light"] .pulse {
 @media (max-width: 1200px) {
   .pulse-spark { display: none; }
 }
+@media (max-width: 1000px) {
+  .pulse-station { display: none; } /* the current's station needs about 1000 px beside the facts; under that it stays in the tooltip */
+}
 @media (max-width: 960px) {
   .pulse-gap { display: none; }
 }
