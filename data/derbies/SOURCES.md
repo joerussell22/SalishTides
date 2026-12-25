@@ -1,0 +1,121 @@
+# Sources for derbies.json
+
+Date checked: 2026-12-24. Every field in derbies.json came from one of the pages below. Fields not found are null and are listed under each record's `unconfirmed_fields`.
+
+## How pages were opened
+- **WebFetch** reads pages through a summarizing model. Some answers came from a cached copy, which the tool flagged as "stored copy" with a retrieval date. The WDFW calendar copy was retrieved 2026-12-20.
+- **curl**: raw HTML, converted to text (status code shown).
+
+## Opened with WebFetch
+- https://nwsalmonderbyseries.com
+- https://wdfw.wa.gov/fishing/contests/trout-derby
+- https://wdfw.wa.gov/fishing/contests/calendar
+- https://wdfw.wa.gov/fishing/contests/calendar?page=1
+- https://wdfw.wa.gov/fishing/contests/calendar?page=2
+- https://wdfw.wa.gov/fishing/contests/calendar?page=3
+- https://www.resurrectionderby.com/
+- https://www.resurrectionderby.com/weigh-in-locations/
+- https://www.edmondscohoderby.com/
+- https://gigharborpsa.org/
+- https://gardinersalmonderby.org/
+- https://www.tbcpress.com/Fishing-Tournaments-Derbies-WA.html
+- https://www.salmonforsoldiers.com/
+- https://salmonforsoldiers.org
+- https://fridayharborsalmonclassic.com/ (FAILED: robots unreachable)
+- https://whidbeypsa.com (FAILED: robots unreachable)
+- https://dawgderby.com (FAILED: robots unreachable)
+- https://lakerooseveltwalleyeclub.com
+- https://lakerooseveltwalleyeclub.com/schedule-rules (FAILED)
+- https://spokanewalleyeclub.com/
+- https://smw66.org
+- https://www.lcaaidaho.com/big-one-derby
+- https://www.kingstoncohoderby.com/tickets
+- https://www.rcaw.com/events/
+- https://missionoutdoors.org/
+- https://missionoutdoors.org/programs/wsc/
+- https://missionoutdoors.org/programs/wtc/
+- https://everettcohoderby.com/
+- https://www.rocheharbor.com/resort-events/
+- https://www.peninsuladailynews.com/2026/03/13/outdoors-halibut-derby-returning-to-pa/
+- https://www.peninsuladailynews.com/?p=268637
+- https://www.peninsuladailynews.com/?p=266903
+- https://www.peninsuladailynews.com/?p=267148
+- https://www.peninsuladailynews.com/?p=270041
+- https://www.peninsuladailynews.com/sports/outdoors-salmon-derbies-coming-to-north-olympic-peninsula-2
+- https://peninsuladailynews.com/sports/outdoors-olympic-peninsula-salmon-derby-sticking-with-changes-made-last-year
+- https://www.ptleader.com/stories/olympic-peninsula-salmon-derby-begins-march-13,68255
+- https://www.sanjuanjournal.com/sports/10000-prize-at-salmon-classic-for-16-6-pound-catch/
+- https://www.heraldnet.com/sports/roche-harbor-salmon-classic
+- https://www.heraldnet.com/sports/friday-harbor-salmon-classic-a-hot-ticket
+- https://www.heraldnet.com/sports/weather-fishing-make-everett-blackmouth-derby-a-success
+- https://www.gazette-tribune.com/?p=88414
+- https://nwsportsmanmag.com/?p=56206
+- https://nwsportsmanmag.com/northwest-late-summer-fishing-derby-schedule/
+- https://nwsportsmanmag.com/its-nw-fishing-derby-season-again/
+- https://www.ilwaco-wa.gov/black-lake-fishing-derby
+- https://cob.org/event/bellingham-kids-fishing-derby-2026
+- https://www.nps.gov/laro/learn/news/2026-fish-fest.htm
+- https://visitgraysharbor.com/events/2026-10-10/
+- https://burgundy-elephant-y6h3.squarespace.com/westport-blog/hooked-on-westport-westport-fishing-derby
+- https://pacificnw.exchange/features/weekly-fishing-report/fishing-magician-may-14-2026 (paper closed; no data)
+- https://cdapress.com/news/2026/jul/23/big-one-derby-hooks-over-250-anglers-on-lake-coeur-dalene/ (FAILED)
+
+## Opened with curl (status)
+- http://bellinghampsa.com/wp/derby/ — 200 https://bellinghampsa.com/derby/
+- http://brewstersalmonderby.com/ — 200 https://www.brewsterkingsalmonderby.com/
+- http://edmondscohoderby.com/ — 200 https://www.edmondscohoderby.com/
+- http://everettcohoderby.com/ — 200 https://everettcohoderby.com/
+- http://gigharborpsa.org/ — 200 https://gigharborpsa.org/
+- http://spokanewalleyeclub.com/tournaments-1 — 404 https://spokanewalleyeclub.com/tournaments-1
+- http://www.pugetsoundanglers.org/ — 200 https://pugetsoundanglers.org/
+- https://buoy10challenge.com — 200 https://buoy10challenge.com/
+- https://ccawashington.org/bakerlake — 200 https://ccawashington.org/chapters/north-sound/baker-lake/
+- https://ccawashington.org/kingofthereach — 200 https://ccawashington.org/chapters/tri-cities/king-of-the-reach/
+- https://charterwestport.com/fishing.html — 404 https://charterwestport.com/fishing.html
+- https://dawgderby.com — 000 https://dawgderby.com/
+- https://everettcohoderby.com/about/ — 200 https://everettcohoderby.com/about/
+- https://everettcohoderby.com/prizes/ — 404 https://everettcohoderby.com/prizes/
+- https://everettcohoderby.com/team-tournament/ — 200 https://everettcohoderby.com/team-tournament/
+- https://everettcohoderby.com/tickets/ — 200 https://everettcohoderby.com/tickets/
+- https://forkswa.com/salmonderby — 404 https://forkswa.com/salmonderby
+- https://fridayharborsalmonclassic.com/ — 406 https://fridayharborsalmonclassic.com/
+- https://gardinersalmonderby.org/ — 200 https://gardinersalmonderby.org/
+- https://kingstoncohoderby.com — 200 https://www.kingstoncohoderby.com/
+- https://lakerooseveltwalleyeclub.com — 000 https://lakerooseveltwalleyeclub.com/
+- https://lipsticksalmonslayer.com — 200 https://lipsticksalmonslayer.com/
+- https://missionoutdoors.org/wtc — 200 https://missionoutdoors.org/product/wtc/
+- https://psasnoking.org — 200 https://psasnoking.org/
+- https://pugetsoundanglers.net/ — 000 https://pugetsoundanglers.net/
+- https://rcaw.com/events — 200 https://www.rcaw.com/events/
+- https://salmonforsoldiers.org — 406 https://salmonforsoldiers.org/
+- https://seattleboatshow.com/2020-2021-nw-fishing-derby-series-grand-prize-boat-awarded-to-everett-angler/ — 404 https://seattleboatshow.com/2020-2021-nw-fishing-derby-series-grand-prize-boat-awarded-to-everett-angler/
+- https://smw66.org — 406 https://smw66.org/
+- https://spokanewalleyeclub.com/ — 429 https://spokanewalleyeclub.com/
+- https://visitgraysharbor.com/event/boat-basin-salmon-derby/ — 406 https://visitgraysharbor.com/event/boat-basin-salmon-derby/
+- https://wdfw.wa.gov/fishing/contests/calendar — 403 https://wdfw.wa.gov/fishing/contests/calendar
+- https://wdfw.wa.gov/fishing/contests/trout-derby — 403 https://wdfw.wa.gov/fishing/contests/trout-derby
+- https://wdfw.wa.gov/fishing/contests/trout-derby/lakes — 403 https://wdfw.wa.gov/fishing/contests/trout-derby/lakes
+- https://wenatcheesalmonderby.com — 200 https://wenatcheesalmonderby.com/
+- https://westportgrayland-chamber.org — 200 https://westportgrayland-chamber.org/
+- https://whidbeypsa.com — 000 https://whidbeypsa.com/
+- https://www.anacortesnow.com/news/arts-a-leisure/3097-anacortes-salmon-derby-cancelled — 200 https://www.anacortesnow.com/news/arts-a-leisure/3097-anacortes-salmon-derby-cancelled
+- https://www.brewsterkingsalmonderby.com/registration-tickets — 200 https://www.brewsterkingsalmonderby.com/registration-tickets
+- https://www.brewsterkingsalmonderby.com/rules-regulations — 404 https://www.brewsterkingsalmonderby.com/rules-regulations
+- https://www.brewsterkingsalmonderby.com/side-pots — 200 https://www.brewsterkingsalmonderby.com/side-pots/
+- https://www.decksidemarina.com/vancouver-chinook-classic — 200 https://www.decksidemarina.com/
+- https://www.edmondscohoderby.com/purchase/ — 200 https://www.edmondscohoderby.com/purchase/
+- https://www.lcaaidaho.com/ — 200 https://www.lcaaidaho.com/
+- https://www.northwestbass.com/ — 200 https://northwestbass.com/
+- https://www.orovillewachamber.com/ — 200 https://www.orovillewachamber.com/
+- https://www.resurrectionderby.com/ — 406 https://www.resurrectionderby.com/
+- https://www.salmonforsoldiers.com/ — 000 https://www.salmonforsoldiers.com/
+- https://www.somethingcatchy.org/derbies/ — 200 https://www.somethingcatchy.org/derbies/
+- https://www.tbcpress.com/Fishing-Tournaments-Derbies-WA.html — 200 https://www.tbcpress.com/Fishing-Tournaments-Derbies-WA.html
+
+## What is confirmed vs unconfirmed
+- **Confirmed with 2027 dates (published by the organizer or WDFW):** Brewster King Salmon Derby (Jul 30–Aug 1, 2027), Molson Ice Fishing Derby (Jan 16, 2027 on the WDFW calendar; the chamber site says the 23rd annual is open for registration), Black Lake kids derby in Ilwaco (Apr 24, 2027), RCAW Salmon Derby (Jul 29, 2027), Lake Stevens Lions kokanee derby (May 15, 2027, WDFW calendar), Northwest Bass circuit dates (WDFW calendar), and 178 WDFW-permitted contests (177 in 2027, plus a CRWAA walleye event on Lake Wallula on Dec 19–20, 2026).
+- **Confirmed 2026 details, 2027 not announced:** Everett Coho, Edmonds Coho, Resurrection, Gig Harbor PSA, Kingston Coho, Baker Lake Sockeye Derby, WDFW Trout Derby, Port Angeles Halibut Derby, Big One Derby (Idaho), Washington Salmon Classic, Washington Tuna Classic, Boat Basin Derby (Westport), Lipstick Salmon Slayers (OR), and kids' events.
+- **Past or status unknown (latest info is old):** Olympic Peninsula/Gardiner (2016), Roche Harbor Classic (2011 article), Friday Harbor Classic (2018), Anacortes (cancelled 2015), Bellingham PSA derby (2020 cancellation notice still posted), Everett Blackmouth (2017), Buoy 10 Challenge (last held 2024), King of the Reach (not held 2026), Pete Flohr/Wenatchee (2024; site private), Whidbey Coho (2025), Last Chance LaPush (2015), and others.
+- **NW Salmon Derby Series:** CONFIRMED DISCONTINUED in 2021. There is no grand-prize boat anymore.
+- **Not found and not invented:** no current sturgeon derby, no stand-alone public lingcod derby (lingcod is only a category in the Westport Charterboat derby), no Point Defiance/Tacoma derby other than Gig Harbor PSA (which weighs in at Point Defiance), no current Vashon, South King County PSA or Sekiu public salmon derby (Sekiu only had a veterans' outing), no Pateros or Wells Dam king derby other than Brewster, and no Spokane Walleye Club public dates.
+- **Caveats:** the 178 WDFW rows were transcribed from WebFetch summaries of the calendar's 4 pages, so spot-check them before publishing. The Molson, Lake Stevens and NW Bass records overlap with their WDFW calendar rows. The date for the Something Catchy kokanee shootout (Feb 27, 2027) is derived from its 'last Saturday of February' rule. The Bonaparte Lake year (2026) is inferred.

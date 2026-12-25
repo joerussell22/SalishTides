@@ -8,6 +8,7 @@ Exit 1 on any problem. Run: python3 scripts/check_data.py
 """
 import csv
 import glob
+import json
 import os
 import re
 import sys
@@ -51,17 +52,36 @@ def check_csv(path):
     return problems
 
 
+def check_derbies_json(path):
+    problems = []
+    rel = os.path.relpath(path, ROOT)
+    data = json.load(open(path, encoding="utf-8"))
+    rows = data if isinstance(data, list) else [r for v in data.values() if isinstance(v, list) for r in v] if isinstance(data, dict) else []
+    if not rows:
+        return [f"{rel}: expected non-empty JSON records"]
+    for i, r in enumerate(rows):
+        if not DATE.match(str(r.get("date_checked") or "")):
+            problems.append(f"{rel}[{i}]: date_checked must be YYYY-MM-DD")
+        srcs = r.get("sources") or ([r["source_url"]] if r.get("source_url") else [])
+        if not srcs or not all(str(u).startswith(("http://", "https://")) for u in srcs):
+            problems.append(f"{rel}[{i}]: sources must be http/https links")
+    return problems
+
+
 def main():
     files = sorted(glob.glob(os.path.join(ROOT, "data", "*.csv")))
+    derby_files = sorted(glob.glob(os.path.join(ROOT, "data", "derbies", "*.json")))
     problems = []
     for path in files:
         problems += check_csv(path)
+    for path in derby_files:
+        problems += check_derbies_json(path)
     if problems:
         print("check_data: FAIL")
         for p in problems:
             print("  -", p)
         return 1
-    print(f"check_data: PASS ({len(files)} CSV files)")
+    print(f"check_data: PASS ({len(files)} CSV files, {len(derby_files)} derby JSON files)")
     return 0
 
 
