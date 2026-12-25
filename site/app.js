@@ -135,7 +135,7 @@
     });
     var nextHigh = highs[0] || (tide && tide.next_high && Date.parse(tide.next_high.time_utc) > now ? tide.next_high : null);
     var nextLow = lows[0] || (tide && tide.next_low && Date.parse(tide.next_low.time_utc) > now ? tide.next_low : null);
-    if (tideEl && tide && tide.status === "ok" && nextHigh && nextLow && !(window.SalishState && window.SalishState.isOffline())) {
+    if (tideEl && tide && tide.status === "ok" && nextHigh && nextLow && !(window.SalishState && window.SalishState.isOffline()) && !window.SalishHarmonics) {
       tideEl.textContent = "High " + Number(nextHigh.height_ft_mllw).toFixed(1) + " ft at " + pt(nextHigh.time_utc) +
         " · Low " + Number(nextLow.height_ft_mllw).toFixed(1) + " ft at " + pt(nextLow.time_utc);
     } else if (tideEl && !window.SalishHarmonics && tide && tide.status === "ok") {

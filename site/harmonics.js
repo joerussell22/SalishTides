@@ -119,6 +119,25 @@
     return { time_utc: new Date(tm).toISOString(), type: isHigh ? "high" : "low", height_ft_mllw: +heightAt(id, tm).toFixed(2) };
   }
 
+  // A turn of 0.1 ft or less is the water standing on a slope, not a high or low.
+  function dropStands(list) {
+    var out = [], ok = [];
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i], p = out[out.length - 1];
+      if (p && Math.abs(e.height_ft_mllw - p.height_ft_mllw) <= 0.1) continue;
+      out.push(e);
+    }
+    for (var j = 0; j < out.length; j++) {
+      var a = ok[ok.length - 1];
+      if (a && a.type === out[j].type) {
+        if (out[j].type === "high" ? out[j].height_ft_mllw > a.height_ft_mllw : out[j].height_ft_mllw < a.height_ft_mllw) ok[ok.length - 1] = out[j];
+        continue;
+      }
+      ok.push(out[j]);
+    }
+    return ok;
+  }
+
   function extrema(id, fromMs, toMs) {
     if (!rawStation(id)) return [];
     var step = 15 * 60000, out = [];
@@ -136,7 +155,7 @@
       }
       prevT = curT; prevH = curH; curT = nxtT; curH = nxtH;
     }
-    return out;
+    return dropStands(out);
   }
 
   function series(id, fromMs, toMs, stepMin) {

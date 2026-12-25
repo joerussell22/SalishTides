@@ -160,4 +160,52 @@ test("browser wiring: tides never say Loading, online NOAA stays primary, offlin
   assert.ok(appJs.includes("showTide(null);"), "app.js paints harmonic tides synchronously before network");
   assert.ok(appJs.includes("computed from NOAA harmonics"), "offline/harmonic tides must be labelled");
   assert.ok(appJs.includes("window.SalishTide = { at: tideAt, formatNow: formatTideNow, formatCompact: formatTideCompact }"));
+  assert.ok(appJs.includes("&& !window.SalishHarmonics)"), "paintBoot must not overwrite harmonic tides with Seattle-only boot.json");
+});
+
+test("pan-to-Tacoma + late Seattle-only boot.json: paintBoot preserves Tacoma harmonic label/value and still paints slack/moon", () => {
+  const appJs = read("site/app.js");
+  const start = appJs.indexOf("function paintBoot(boot) {");
+  const end = appJs.indexOf("function valueAt(series, t) {", start);
+  assert.ok(start > 0 && end > start, "failed to extract paintBoot from site/app.js");
+  const paintBootSrc = appJs.slice(start, end);
+
+  const tacomaVal = "10.9 ft MLLW now · lower low -4.0 ft at 11:00 PM · computed from NOAA harmonics";
+  const els = {
+    bootAsOfRow: { hidden: true }, bootAsOf: { textContent: "" },
+    tideLab: { textContent: "Tide · Tacoma" }, tideNow: { textContent: tacomaVal },
+    slackNow: { textContent: "" }, moonNow: { textContent: "" }
+  };
+  const ctx = {
+    window: null,
+    SalishHarmonics: { station() {} },
+    SalishState: { isOffline: () => false },
+    document: { getElementById: (id) => els[id] || null },
+    BOOT_MAX_AGE: 2 * 3600000,
+    bootData: null, bootStale: false,
+    bootAgeMs: () => 60000,
+    pt: () => "8:13 PM",
+    renderAlertsRow: () => {},
+    markFirstPaint: () => {}
+  };
+  ctx.window = ctx;
+  vm.runInNewContext(paintBootSrc + "\nthis._paintBoot = paintBoot;", ctx, { filename: "paintBoot.js" });
+
+  const now = Date.now();
+  const seattleBoot = {
+    as_of_iso: new Date(now - 60000).toISOString(),
+    tide: {
+      status: "ok",
+      next_high: { time_utc: new Date(now + 3600000).toISOString(), type: "high", height_ft_mllw: 7.3 },
+      next_low: { time_utc: new Date(now + 7 * 3600000).toISOString(), type: "low", height_ft_mllw: 2.1 }
+    },
+    slack: { status: "ok", spot: "Tacoma Narrows", time_utc: new Date(now + 1800000).toISOString(), label: "before ebb" },
+    moon: { status: "ok", phase: "Full moon", illumination_pct: 100 }
+  };
+  ctx._paintBoot(seattleBoot);
+
+  assert.equal(els.tideLab.textContent, "Tide · Tacoma");
+  assert.equal(els.tideNow.textContent, tacomaVal, "late Seattle boot.json must not clobber Tacoma harmonic value or drop tag");
+  assert.ok(els.slackNow.textContent.includes("Tacoma Narrows"), "paintBoot must still paint slack");
+  assert.ok(els.moonNow.textContent.includes("Full moon"), "paintBoot must still paint moon");
 });
