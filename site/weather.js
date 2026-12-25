@@ -41,7 +41,9 @@
   function dayName(t) { return new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "short" }); }
   function dayKey(t) { return new Date(t).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles" }); }
 
-  function freshEnough(t) { return t && Date.now() - t <= MAX_AGE; }
+  // A saved copy is fresh for MAX_AGE after it was saved, never before: a timestamp from the future (a changed clock, a
+  // hand-edited or corrupted store) would otherwise keep a copy "fresh" for ever.
+  function freshEnough(t) { var age = Date.now() - t; return typeof t === "number" && t > 0 && age >= 0 && age <= MAX_AGE; }
   function readJSONStore() {
     try {
       var s = JSON.parse(localStorage.getItem(STORE) || "{}"), out = {}, k;
@@ -64,10 +66,19 @@
   function readLast() {
     try {
       var last = JSON.parse(localStorage.getItem(LAST) || "null");
-      return last && last.d && freshEnough(last.t) ? last : null;
+      return last && freshEnough(last.t) && usableReading(last.d) ? last : null;
     } catch (e) { return null; }
   }
+  // One check at the store's door, used both ways: a reading is kept, and replayed, only if the strip can draw it
+  // (an NWS points answer and a grid with at least one forecast day). An NWS reply with empty grid layers used to be
+  // saved, replayed by unavailable(), fail again in renderStrip() and call unavailable() again, without end: the strip
+  // stayed a blank skeleton, the marine warnings line never drew, and the saved copy did the same on every load for 6 h.
+  function usableReading(d) {
+    if (!d || typeof d !== "object" || !d.props || typeof d.props !== "object" || !d.grid || typeof d.grid !== "object") return false;
+    try { return daysFromGrid(d.grid).length > 0; } catch (e) { return false; }
+  }
   function writeLast(key, d, t) {
+    if (!usableReading(d)) return;
     try { localStorage.setItem(LAST, JSON.stringify({ key: key, t: t || Date.now(), d: d })); } catch (e) { /* quota */ }
   }
   function savedClock(t) {
@@ -486,7 +497,7 @@
     var ds = daysFromGrid(d.grid);
     strip.hidden = false;
     // Viewing a day past the NWS grid (about 7 days): hide rather than guess.
-    if (!ds.length || (!isLive() && dayKey(ds[0].t) !== dayKey(VIEW()))) { if (!isLive()) { strip.hidden = true; toggle(false); return; } return unavailable(); }
+    if (!ds.length || (!isLive() && dayKey(ds[0].t) !== dayKey(VIEW()))) { if (!isLive()) { strip.hidden = true; toggle(false); return; } return unavailable(false, true); }
     var today = ds[0], nowH = gridHours(d.grid).filter(function (h) { return h.t <= VIEW(); }).slice(-1)[0];
     var nh = nowH ? localHour(nowH.t) : 12, first = nowH ? { shortForecast: gridWords(nowH, nh >= 7 && nh < 17), isDaytime: nh >= 7 && nh < 17 } : today.main;
     var place = (window.SalishHome && window.SalishHome.name) || (d.props.relativeLocation && d.props.relativeLocation.properties ? d.props.relativeLocation.properties.city : "");
@@ -601,7 +612,8 @@
     return esc(s).replace(/(\b[NSEW]{1,3} wind \d+(?: to \d+)? kt|[Gg]usts (?:up )?to \d+ kt|[Ww]aves (?:around )?[\d to]+ ft(?: or less)?|\b\w+ (?:wind )?\d+ to \d+ kt)/g, "<b>$1</b>");
   }
 
-  function unavailable(canada) {
+  // noSaved: the reading just drawn failed, so do not replay the saved copy (it may be that same reading).
+  function unavailable(canada, noSaved) {
     if (canada) {
       strip.innerHTML = '<span class="wx-off">Canadian waters · no NWS forecast</span>' + CHEV;
       strip.classList.remove("alert");
@@ -610,7 +622,7 @@
       panel.querySelector(".wxp-x").addEventListener("click", function () { toggle(false); });
       return;
     }
-    var last = readLast();
+    var last = noSaved ? null : readLast();
     if (last && last.d) {
       degraded = true;
       showingSaved = true;
@@ -874,5 +886,5 @@
       };
     });
   }
-  window.SalishWeather = { hours: hoursAt, day: function () { return lastDay; }, normalizeAlerts: normalizeAlerts, formatWind: formatWind, pickWindObs: pickWindObs, formatWindAge: formatWindAge, formatMarineLead: formatMarineLead, refresh: function () { current = null; lastKey = ""; windSnapDone = false; if (window.SalishMap) update(window.SalishMap); } };
+  window.SalishWeather = { usableReading: usableReading, hours: hoursAt, day: function () { return lastDay; }, normalizeAlerts: normalizeAlerts, formatWind: formatWind, pickWindObs: pickWindObs, formatWindAge: formatWindAge, formatMarineLead: formatMarineLead, refresh: function () { current = null; lastKey = ""; windSnapDone = false; if (window.SalishMap) update(window.SalishMap); } };
 })();
