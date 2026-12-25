@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="./discover.css">
 <link rel="stylesheet" href="./polish.css">
 <link rel="stylesheet" href="./gps.css">
+<link rel="stylesheet" href="./dock.css">
 </head>
 <body>
 <div id="map" aria-label="Fishing map of Puget Sound"></div>
@@ -40,6 +41,18 @@
   </div>
 </header>
 <button id="wxStrip" class="wxstrip" type="button" aria-expanded="false" aria-controls="wxPanel" aria-label="Loading forecast"><span class="st-skel st-skel-wx" aria-hidden="true"></span></button>
+
+<!-- Z1c Right Inspector (dock.js): on desktop this strip sits above whichever of #card and #layers is open. It comes first so Tab reads strip, then panel. -->
+<section id="rdock" class="rdock" hidden aria-label="Right inspector">
+  <div class="rdock-bar">
+    <div class="rdock-tabs" role="tablist" aria-label="Inspector panels">
+      <button type="button" class="rdock-tab" role="tab" data-pane="recon" aria-controls="card" aria-selected="false" aria-disabled="true" tabindex="-1">Recon brief</button>
+      <button type="button" class="rdock-tab" role="tab" data-pane="layers" aria-controls="layers" aria-selected="false">Layers</button>
+    </div>
+    <button type="button" class="rdock-reset" id="rdockReset" aria-label="Reset dock width" title="Reset dock width"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4M3 4v5h5"/></svg><span>Reset Dock</span></button>
+  </div>
+  <div class="rdock-h" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize dock width" aria-valuemin="320" aria-valuemax="560" aria-valuenow="400"></div>
+</section>
 
 <aside id="layers" class="panel" hidden aria-labelledby="layersTitle">
   <div class="ly-head">
@@ -150,6 +163,7 @@
 <script src="./depth.js"></script>
 <script src="./soundings.js"></script>
 <script src="./app.js"></script>
+<script src="./dock.js"></script>
 <script src="./loader.js"></script>
 </body>
 </html>

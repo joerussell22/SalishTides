@@ -1,0 +1,35 @@
+/* Z1c Right Inspector (Master Design §4.4). Desktop (900 px and up) only: one dock frames the right panels (#card
+   Recon brief, #layers Layers). The panels keep their own DOM and close buttons from app.css; this file only moves them
+   into the dock's box and draws the tab strip and the resize handle. Colors come from tokens.css only. Phones keep
+   their bottom sheets from app.css. */
+#rdock{display:none}
+@media (min-width:900px){
+  html{--rdock-w:400px;--rdock-tab:48px;--rdock-pad:0px;--rdock-r:var(--s2);--rdock-anch:var(--below-wx,calc(var(--wx-top) + 52px));--rdock-hc:calc(100vh - var(--rdock-anch) - var(--s2))}
+  html[data-theme="light"]{--rdock-pad:4px}
+  #rdock{display:flex;position:fixed;right:var(--rdock-r);top:var(--rdock-anch);width:var(--rdock-w);height:var(--rdock-hc);z-index:5;flex-direction:column;padding:var(--rdock-pad);border-radius:var(--st-radius-panel);background:var(--st-panel-moss,var(--st-board-elevated));box-shadow:var(--lift-lg);transform:translateX(calc(100% + 24px));transition:transform .3s cubic-bezier(.2,.8,.2,1),width .2s}
+  #rdock[hidden]{display:none}
+  body.rdock-on #rdock{transform:none}
+  .rdock-bar{flex:none;display:flex;align-items:stretch;height:var(--rdock-tab);border-bottom:1px solid var(--st-chalk-line)}
+  html[data-theme="light"] .rdock-bar{border-bottom-color:transparent}
+  .rdock-tabs{flex:1;display:flex;align-items:stretch;gap:2px;min-width:0;padding:0 2px}
+  .rdock-tab,.rdock-reset{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 8px;border:0;border-radius:var(--st-radius-control);background:transparent;color:var(--st-nav-muted);font:600 var(--st-t12)/1 var(--st-font-sans);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s}
+  .rdock-tab{flex:1 1 auto;min-width:0;box-shadow:inset 0 -2px 0 transparent}
+  .rdock-tab:hover,.rdock-reset:hover{background:var(--st-nav-hover);color:var(--st-nav-ink)}
+  .rdock-tab[aria-selected="true"]{color:var(--st-nav-ink);box-shadow:inset 0 -2px 0 var(--st-nav-accent)}
+  .rdock-tab[aria-disabled="true"]{opacity:.55;cursor:default;background:transparent;color:var(--st-nav-muted)}
+  .rdock-tab:focus-visible,.rdock-reset:focus-visible{outline:2px solid var(--st-nav-accent);outline-offset:-2px}
+  .rdock-reset{flex:none;min-width:44px;margin:0 2px 0 0;color:var(--st-nav-ink)}
+  .rdock-reset svg{width:16px;height:16px;flex:none}
+  .rdock-tight .rdock-reset span{display:none}
+  html body #layers,html body #card{top:calc(var(--rdock-anch) + var(--rdock-tab) + var(--rdock-pad));right:calc(var(--rdock-r) + var(--rdock-pad));bottom:auto;left:auto;width:calc(var(--rdock-w) - 2 * var(--rdock-pad));height:calc(var(--rdock-hc) - var(--rdock-tab) - 2 * var(--rdock-pad));max-width:none;max-height:none;margin:0;border-radius:var(--st-radius-card);box-shadow:none}
+  html body #layers > .st-resize-grip,html body #card > .st-resize-grip{display:none}
+  html body.rdock-on .maplibregl-ctrl-bottom-right{right:calc(var(--rdock-w) + 16px + var(--rdock-r) - var(--s2))}
+  .rdock-h{position:absolute;left:-20px;top:0;bottom:0;width:20px;z-index:2;display:flex;justify-content:flex-end;align-items:center;touch-action:none;cursor:col-resize}
+  .rdock-h::before{content:"";flex:none;width:3px;height:44px;border-radius:var(--st-radius-pill);background:var(--st-nav-accent);opacity:0;transition:opacity .15s}
+  .rdock-h:hover::before,.rdock-h:focus-visible::before,body.rdock-drag .rdock-h::before{opacity:1}
+  .rdock-h:focus-visible{outline:none}
+  body.rdock-drag,body.rdock-drag *{cursor:var(--rdock-cur,col-resize)!important;user-select:none!important;-webkit-user-select:none!important}
+  body.rdock-drag #rdock,body.rdock-drag #layers,body.rdock-drag #card,body.rdock-drag .maplibregl-ctrl-bottom-right{transition:none!important}
+}
+@media (min-width:2200px){html{--rdock-r:var(--safe-r)}} /* the 2100 px ultrawide safe-zone (polish.css) */
+@media (prefers-reduced-motion:reduce){#rdock{transition:none}}

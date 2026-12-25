@@ -2056,6 +2056,26 @@
       ret.focus({ preventScroll: true });
     }
   }
+  // ---- Z1c Right Inspector (site/dock.js). Desktop: the right panels sit in one dock and share its width. ----
+  var rdockLast = null, rdockDefW = defaultCardW, rdockOpen = openCard;
+  openCard = function (html, lngLat) { rdockLast = { html: html, lngLat: lngLat }; rdockOpen(html, lngLat); }; // the dock's Recon brief tab brings the last card back
+  defaultCardW = function () { var w = !phone() && window.SalishDock ? window.SalishDock.width() : 0; return w || rdockDefW(); };
+  activeCardW = activeLayersW = defaultCardW;
+  card.addEventListener("click", function (e) { // the card's expand / restore button now widens the whole dock, not the card alone
+    if (phone() || !window.SalishDock || !e.target.closest(".card-max")) return;
+    e.stopPropagation(); e.preventDefault();
+    window.SalishDock.toggleMax();
+  }, true);
+  window.SalishDockHost = {
+    hasCard: function () { return !!rdockLast; },
+    reopenCard: function () { if (rdockLast) openCard(rdockLast.html, rdockLast.lngLat); },
+    resizing: function () { notifyPanelResize("card", defaultCardW(), false); map.triggerRepaint(); }, // MapLibre does not repaint the map a shrinking dock uncovers until its next frame
+    reframe: function () { // only a dock that got wider can have covered the open spot: ease it back into view, as the old card grip did
+      notifyPanelResize("card", defaultCardW(), true);
+      if (cardLngLat && !card.hidden) map.once("idle", function () { map.triggerRepaint(); }); // idle = after the tiles the move asked for have loaded
+    },
+    syncMax: function (on) { var mb = card.querySelector(".card-max"); syncCardMaxBtn(on ? panelMaxW() : 0); if (mb) { mb.setAttribute("aria-label", on ? "Restore dock width" : "Expand dock width"); mb.setAttribute("title", on ? "Restore width" : "Expand width"); } }
+  };
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     if (!card.hidden) { closeCard(); return; }
