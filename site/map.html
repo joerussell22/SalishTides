@@ -65,7 +65,7 @@
       <h3 id="lyGrpDepth" class="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18M5 12h14M8 17h8"/></svg>Depth</h3>
       <div class="ly-list">
         <label class="ly-row"><i class="ly-key ly-depth" aria-hidden="true"></i><span class="ly-tx"><b>Depth contours</b><small>60/120/300 ft · 30 ft close · NOAA</small></span><input type="checkbox" data-layer="depth" class="ly-sw" checked></label>
-        <label class="ly-row"><i class="ly-key ly-bands" aria-hidden="true"></i><span class="ly-tx"><b>Depth bands</b><small>Follows fish · NOAA</small></span><input type="checkbox" data-layer="bands" class="ly-sw"></label>
+        <label class="ly-row"><i class="ly-key ly-bands" aria-hidden="true"></i><span class="ly-tx"><b>Target fish depth</b><small>Highlights NOAA contours · MLLW</small></span><input type="checkbox" data-layer="bands" class="ly-sw"></label>
         <label class="ly-row"><i class="ly-key ly-chart" aria-hidden="true"></i><span class="ly-tx"><b>Nautical chart</b><small>NOAA ENC</small></span><input type="checkbox" data-layer="chart" class="ly-sw"></label>
       </div>
     </section>
@@ -109,21 +109,27 @@
 <section id="sheet" class="sheet desk-collapsed" aria-label="What's hot">
   <div class="sheet-head">
     <button type="button" class="grip" id="sheetGrip" aria-controls="sheet" aria-expanded="false" aria-label="Show more"></button>
-    <button type="button" class="hot-toggle" id="hotToggle" aria-expanded="false" aria-controls="sheet" aria-label="Show What's hot today">
-      <span>What's hot today</span>
-      <span class="hot-chev" aria-hidden="true">▸</span>
-    </button>
+    <div class="hot-bar">
+      <button type="button" class="hot-toggle" id="hotToggle" aria-expanded="false" aria-controls="sheet" aria-label="Show What's hot today">
+        <span>What's hot today</span>
+        <span class="hot-chev" aria-hidden="true">▸</span>
+      </button>
+      <button type="button" class="hot-min" id="hotMinBtn" aria-label="Minimize What's hot panel" title="Minimize (Esc)">−</button>
+    </div>
     <div class="verdict" id="verdict" role="group" aria-label="Today's line is loading">
       <div class="v-when" id="verdictWhen"><span class="st-skel st-skel-v" aria-hidden="true"></span><span class="vh">Loading next slack</span></div><div class="v-station" id="verdictStation" hidden></div><div class="v-dir" id="verdictDir" hidden></div><div class="v-wind" id="verdictWind">Wind loading</div><div class="v-age" id="verdictAge" hidden></div>
     </div>
   </div>
   <h2>Right now</h2>
   <p class="home-water" id="homeWater">Home water</p>
+  <p class="lp-lock" id="lpLocationLock" hidden></p>
   <p class="answer-first" id="tideAnswer" hidden></p>
+  <div class="lp-slack" id="lpSlackStrip" hidden></div>
   <div class="rows">
     <div class="row st-stale-row" id="bootAsOfRow" role="status" hidden><span class="k">Status</span><span id="bootAsOf" class="v"></span></div>
     <div class="row"><span class="k" id="tideLab">Tide · Seattle</span><span id="tideNow" class="v"><span class="st-skel st-skel-v" aria-hidden="true"></span><span class="vh">Loading</span></span></div>
     <div id="tideChart" class="tidechart"></div>
+    <div class="lp-sp-bridge" id="lpSpeciesBridge" hidden></div>
     <div class="row"><span class="k">Next slack</span><span id="slackNow" class="v"><span class="st-skel st-skel-v" aria-hidden="true"></span><span class="vh">Loading</span></span></div>
     <div class="row" id="alertRow" hidden><span class="k">Alerts</span><span id="alertNow" class="v"></span></div>
   </div>

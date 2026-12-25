@@ -1387,7 +1387,7 @@
   function drawerPx() {
     var saved = readPanelWidths().sheet;
     if (typeof saved === "number" && isFinite(saved)) return Math.round(Math.max(PANEL_MIN_W, Math.min(panelMaxW(), saved)));
-    return Math.round(Math.max(320, Math.min(440, window.innerWidth * 0.22)));
+    return Math.round(Math.max(380, Math.min(480, window.innerWidth * 0.27)));
   }
   function rightPanelPx(overrideW) {
     if (overrideW) return overrideW;
