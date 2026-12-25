@@ -133,10 +133,23 @@
     svg.setAttribute("focusable", "false");
     return svg;
   }
+  function isLightTheme() { return document.documentElement && document.documentElement.dataset && document.documentElement.dataset.theme === "light"; }
+  function themedPath(path) {
+    return isLightTheme() && /^rigs\/[^/]+\.svg$/.test(path || "") ? path.replace(/^rigs\//, "rigs/print/") : path;
+  }
   function getSVG(path) {
     if (!/^rigs\/[a-z0-9][a-z0-9\/-]*\.svg$/.test(path || "")) return Promise.resolve(null);
-    if (!svgCache[path]) svgCache[path] = fetch("./" + path).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); }).catch(function () { delete svgCache[path]; return ""; });
-    return svgCache[path].then(function (t) { return t ? sanitize(t, "rg" + (++uid) + "-") : null; });
+    var src = themedPath(path);
+    if (!svgCache[src]) {
+      svgCache[src] = fetch("./" + src).then(function (r) {
+        if (!r.ok) {
+          if (src !== path) return fetch("./" + path).then(function (r2) { if (!r2.ok) throw new Error("HTTP " + r2.status); return r2.text(); });
+          throw new Error("HTTP " + r.status);
+        }
+        return r.text();
+      }).catch(function () { delete svgCache[src]; return ""; });
+    }
+    return svgCache[src].then(function (t) { return t ? sanitize(t, "rg" + (++uid) + "-") : null; });
   }
   function inlineInto(host, path, alt) {
     host.classList.add("rg-loading");
@@ -390,6 +403,8 @@
     // drawing + zoom
     var box = d.querySelector(".rg-zoom"), zin = d.querySelector(".rg-zin");
     zoomable(box, zin);
+    zin.setAttribute("data-svg", it.diagram);
+    zin.setAttribute("data-alt", it.name);
     inlineInto(zin, it.diagram, it.name);
     // steps
     var car = d.querySelector(".rg-car");
@@ -546,6 +561,16 @@
     e.preventDefault();
     if (ui.cur) showList(); else close();
   }, true);
+
+  // Follow theme toggles so open rig/knot diagrams swap between dark blackboard and light print ink.
+  window.addEventListener("salish:theme", function () {
+    if (!ui || !ui.cur) return;
+    var zin = ui.detail.querySelector(".rg-zin[data-svg]");
+    if (zin) inlineInto(zin, zin.getAttribute("data-svg"), zin.getAttribute("data-alt"));
+    Array.prototype.forEach.call(ui.detail.querySelectorAll(".rg-sv[data-svg]"), function (sv, i) {
+      inlineInto(sv, sv.getAttribute("data-svg"), "Step " + (i + 1));
+    });
+  });
 
   // Follow the app's species pick (single id or a list).
   window.addEventListener("salish:species", function (e) {

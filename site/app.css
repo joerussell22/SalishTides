@@ -1393,6 +1393,15 @@ html[data-theme="light"] body .rg-top{background:var(--glass);border-bottom-colo
 html[data-theme="light"] body .spf .sp-tabs,
 html[data-theme="light"] body .rg-seg{background:var(--card-2);border-color:var(--line)}
 html[data-theme="light"] body .rg-segb[aria-selected=true]{background:var(--st-inv-bg);color:var(--st-inv-ink)}
+html[data-theme="light"] body .rg-zoom,
+html[data-theme="light"] body .rg-track{background:#FFFFFF;border-color:var(--line)}
+html[data-theme="light"] body .rg-zc{background:rgba(243,239,228,.94);border-color:var(--line)}
+html[data-theme="light"] body .rg-zc button{color:var(--text)}
+html[data-theme="light"] body .rg-zc button:hover{background:rgba(18,32,43,.08)}
+html[data-theme="light"] body .rg-arr{background:var(--card);border-color:var(--st-border-interactive);color:var(--text)}
+html[data-theme="light"] body .rg-dots button::before{background:var(--st-border-interactive)}
+html[data-theme="light"] body .rg-dots button[aria-selected=true]::before{background:var(--st-signal-warn)}
+html[data-theme="light"] body .rg-rule{background:var(--st-signal-warn-soft);border-color:var(--st-rig-border);color:var(--text)}
 html[data-theme="light"] body .rc-eyebrow,
 html[data-theme="light"] body .wl-group h3{color:var(--teal)}
 html[data-theme="light"] body .rc-nowlab,
