@@ -8,9 +8,15 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, "site", p), "utf8");
 const PAGES = ["index.html", "home.html", "derbies.html", "guides.html", "sponsors.html", "coming-soon.html", "privacy.html"];
 
-test("S1: tokens.css defines Dark/Light palettes, inverted pairs, and zero #11161F", () => {
+test("S1: tokens.css matches Blueprint §3 Dark & §3B Light palettes, self-hosted fonts, inverted pairs, zero #11161F", () => {
   const css = read("tokens.css");
-  for (const t of ["#0B0E13", "#0F1622", "#E2E8F0", "#F1F5F9", "#22D3EE", "#1C343A", "#F3EFE4", "#1A2B2A", "#14595C", "#7C4700", "--st-inv-bg", "--st-inv-ink", "--st-toggle-on-bg", "--st-toggle-on-knob"]) assert.ok(css.includes(t), t);
+  for (const t of ["#0B0E13", "#0F1622", "#E2E8F0", "#F1F5F9", "#CBD5E1", "#B0BFCF", "#94A3B8", "#22D3EE", "#F59E0B", "#F87171",
+    "#1C343A", "#3A4C46", "#F3EFE4", "#EFEAD8", "#1A2B2A", "#475A56", "#F5F2E8", "#C9D3CD", "#6EC2C4", "#1D6B6E", "#76857F", "#9A5B04", "#B42318",
+    "--st-inv-bg", "--st-inv-ink", "--st-toggle-on-bg", "--st-toggle-on-knob", "--st-paper-grain"]) assert.ok(css.includes(t), t);
+  for (const f of ["fraunces-700.woff2", "inter-var.woff2", "jetbrains-mono-var.woff2"]) {
+    assert.ok(fs.existsSync(path.join(ROOT, "site", "fonts", f)), `self-hosted font ${f} exists`);
+    assert.ok(css.includes(`./fonts/${f}`), `tokens.css loads ${f}`);
+  }
   for (const f of fs.readdirSync(path.join(ROOT, "site")).filter((n) => n.endsWith(".css"))) assert.equal(/11161f/i.test(read(f)), false, f);
 });
 
