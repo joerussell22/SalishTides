@@ -13,6 +13,8 @@ import os
 import sys
 import urllib.request
 
+from feed_guard import dump, opt
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIONS = os.path.join(ROOT, "data", "live_stations.csv")
 OUT = os.path.join(ROOT, "site", "data", "live_obs.json")
@@ -20,8 +22,9 @@ UA = "SalishTides/0.1 (github.com/joerussell22/SalishTides)"
 MS_TO_KT = 1.943844
 
 
-def num(v):
-    return None if v in ("MM", "", None) else float(v)
+def num(v, kind):
+    """NDBC writes MM for a missing value; anything else must be a real number in range (feed_guard)."""
+    return None if v in ("MM", "", None) else opt(v, kind)
 
 
 def read_ndbc(station_id):
@@ -35,20 +38,20 @@ def read_ndbc(station_id):
         if len(vals) != len(header):
             continue
         row = dict(zip(header, vals))
-        wspd = num(row.get("WSPD"))
+        wspd = num(row.get("WSPD"), "wind_ms")
         if wspd is None:
             continue
         observed = dt.datetime(int(row["YY"]), int(row["MM"]), int(row["DD"]),
                                int(row["hh"]), int(row["mm"]), tzinfo=dt.timezone.utc)
-        gst = num(row.get("GST"))
+        gst = num(row.get("GST"), "wind_ms")
         return {
             "status": "ok",
             "observed_utc": observed.isoformat().replace("+00:00", "Z"),
-            "wind_dir_deg": num(row.get("WDIR")),
+            "wind_dir_deg": num(row.get("WDIR"), "direction_deg"),
             "wind_kt": round(wspd * MS_TO_KT, 1),
             "gust_kt": None if gst is None else round(gst * MS_TO_KT, 1),
-            "pressure_hpa": num(row.get("PRES")),
-            "water_temp_c": num(row.get("WTMP")),
+            "pressure_hpa": num(row.get("PRES"), "pressure_hpa"),
+            "water_temp_c": num(row.get("WTMP"), "water_temp_c"),
             "source_url": url,
         }
     raise ValueError("no recent wind observation rows")
@@ -71,7 +74,7 @@ def main():
                                         "error": f"{type(exc).__name__}: {exc}"[:200]}
         os.makedirs(os.path.dirname(OUT), exist_ok=True)
         with open(OUT, "w", encoding="utf-8") as fh:
-            json.dump(out, fh, separators=(",", ":"))
+            dump(out, fh, separators=(",", ":"))
             fh.write("\n")
         ok = sum(1 for v in out["stations"].values() if v["status"] == "ok")
         print(f"live_obs: {ok}/{len(out['stations'])} stations ok -> {os.path.relpath(OUT, ROOT)}")

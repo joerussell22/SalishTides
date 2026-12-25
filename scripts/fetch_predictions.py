@@ -26,6 +26,8 @@ import time
 import urllib.parse
 import urllib.request
 
+from feed_guard import dump, num, opt
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIONS = os.path.join(ROOT, "data", "current_stations.csv")
 TIDE_STATIONS = os.path.join(ROOT, "data", "tide_stations.csv")
@@ -75,13 +77,13 @@ def currents(station_id, begin, event_begin):
     events = []
     for i, cp in enumerate(cps):
         kind = cp["Type"].lower()
-        ev = {"time_utc": iso_utc(cp["Time"]), "type": kind, "speed_kt": abs(float(cp["Velocity_Major"]))}
+        ev = {"time_utc": iso_utc(cp["Time"]), "type": kind, "speed_kt": abs(num(cp["Velocity_Major"], "current_kt"))}
         if kind == "slack":
             nxt = next((c["Type"].lower() for c in cps[i + 1:] if c["Type"].lower() != "slack"), None)
             ev["label"] = {"flood": "before flood", "ebb": "before ebb"}.get(nxt, "slack")
         events.append(ev)
     first = cps[0]
-    return {"status": "ok", "flood_dir_deg": first.get("meanFloodDir"), "ebb_dir_deg": first.get("meanEbbDir"),
+    return {"status": "ok", "flood_dir_deg": opt(first.get("meanFloodDir"), "direction_deg"), "ebb_dir_deg": opt(first.get("meanEbbDir"), "direction_deg"),
             "depth_ft": float(first["Depth"]) if first.get("Depth") else None, "events": events,
             "series_kt": current_series(station_id, begin), "source_url": url}
 
@@ -89,19 +91,19 @@ def currents(station_id, begin, event_begin):
 def current_series(station_id, begin):
     cps, _ = get_rows({"station": station_id, "product": "currents_predictions", "begin_date": begin,
                        "range": 36, "interval": "30"})
-    return [[iso_utc(c["Time"]), round(float(c["Velocity_Major"]), 2)] for c in cps]
+    return [[iso_utc(c["Time"]), round(num(c["Velocity_Major"], "current_kt"), 2)] for c in cps]
 
 
 def tide_series(station_id, begin):
     rows, _ = get_rows({"station": station_id, "product": "predictions", "begin_date": begin,
                         "range": 36, "datum": "MLLW", "interval": "30"})
-    return [[iso_utc(p["t"]), round(float(p["v"]), 2)] for p in rows]
+    return [[iso_utc(p["t"]), round(num(p["v"], "tide_ft_mllw"), 2)] for p in rows]
 
 
 def tides(station_id, begin):
     rows, url = get_rows({"station": station_id, "product": "predictions", "begin_date": begin,
                           "range": 24 * EVENT_DAYS, "datum": "MLLW", "interval": "hilo"})
-    evs = [{"time_utc": iso_utc(p["t"]), "type": "high" if p["type"] == "H" else "low", "height_ft_mllw": float(p["v"])}
+    evs = [{"time_utc": iso_utc(p["t"]), "type": "high" if p["type"] == "H" else "low", "height_ft_mllw": num(p["v"], "tide_ft_mllw")}
            for p in rows]
     return {"status": "ok", "datum": "MLLW", "events": evs, "series_ft": tide_series(station_id, begin), "source_url": url}
 
@@ -135,7 +137,7 @@ def main():
             out["tides"][tid] = {**base, "status": "unavailable", "error": f"{type(exc).__name__}: {exc}"[:200]}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:
-        json.dump(out, fh, indent=1)
+        dump(out, fh, indent=1)
     ok = sum(1 for v in out["currents"].values() if v["status"] == "ok")
     tok = sum(1 for v in out["tides"].values() if v["status"] == "ok")
     print(f"predictions: {ok}/{len(rows)} current stations ok; {tok}/{len(out['tides'])} tide stations ok")
