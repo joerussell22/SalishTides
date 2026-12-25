@@ -164,3 +164,44 @@ One concept = one name across every tab, panel, card, drawer, and directory page
 | **Commercial & support links** | **Sponsored** (paid placements) · **Paid link** (affiliate) · **Support SalishTides** (optional tip) | *Donate*, *Partner* without *Sponsored*, undisclosed links | Always include FTC disclosure; never on the map canvas. |
 
 Copy tone rules: calm, plain, answer-first; active voice; Tier 1 above-the-fold ≤ 45 words; never repeat the same fact in two adjacent slots (keep the clearest one and link or omit the duplicate).
+
+## 26. Field Book cards (Round 3 R3-D, Dec 24 2026)
+
+Style: **the angler's field book on a blackboard** — extends §25 Blackboard Blueprint tokens to structured reference cards (starting with `site/derbies.html`, reusable across field-book sheets). Where §25 and §26 both apply, §25's type scale, contrast floor, touch-target floor, and no-cards-inside-cards rules remain binding.
+
+### 26.1 Tokens (layered on §25.1)
+| Token | Dark (default) | Light (`data-theme="light"` / `prefers-color-scheme: light`) | Print (`@media print`) | Role |
+|---|---|---|---|---|
+| `--st-fb-panel` | `#0F1622` | `#F8FAFC` | `#FFFFFF` | Matte slate / paper card surface |
+| `--st-fb-grid` | `rgba(241, 245, 249, .055)` | `rgba(18, 32, 43, .06)` | `transparent` | Faint 24 px ruled ledger grid |
+| `--st-fb-border` | `rgba(241, 245, 249, .32)` | `rgba(18, 32, 43, .28)` | `#0F172A` | Single 1.5 px outer chalk border |
+| `--st-fb-rule` | `rgba(241, 245, 249, .14)` | `rgba(18, 32, 43, .14)` | `#CBD5E1` | 1 px ruled log-book row hairlines |
+| `--st-fb-stamp-ok` | `#22D3EE` | `#0C627A` | `#0F172A` | Confirmed date stamp ink/border (≥ 4.5:1) |
+| `--st-fb-stamp-warn` | `#F59E0B` | `#92400E` | `#0F172A` | Not-announced-yet stamp ink/border (≥ 4.5:1) |
+| `--st-fb-pin-bg` | `rgba(245, 158, 11, .10)` | `rgba(146, 64, 14, .08)` | `#F8FAFC` | Pinned record note wash |
+| `--st-fb-btn-bg` | `#162030` | `#EBF0F4` | `#FFFFFF` | Chalk button resting fill |
+| `--st-fb-btn-hover` | `rgba(241, 245, 249, .08)` | `rgba(18, 32, 43, .07)` | `#FFFFFF` | Chalk button hover wash (enabled buttons only) |
+
+### 26.2 Borders, ruled grid & surface restraint
+- **One chalk border:** every Field Book card has a single `1.5 px solid var(--st-fb-border)` outline with `12 px` (`--r1`) radius.
+- **Faint ruled grid:** CSS `linear-gradient` 24 px ledger lines at ≤ 6% opacity. Never use grain, noise, speckle, or paper-fiber textures that obscure text or reduce contrast.
+- **No cards inside cards (§25.1):** internal sections (species row, log-book facts, past-winner tally, actions, footer) separate with `1 px` chalk hairlines (`--st-fb-rule`), never nested rounded boxes.
+
+### 26.3 Card anatomy & typography
+- **§25.1 type sizes only:** `12 / 14 / 16 / 20 / 28 px` — nothing under `12 px` in CSS or SVG. `font-variant-numeric: tabular-nums` on every year, date, weight, length, fee, and count.
+- **Chalk display header + year stamp:** card title in bold chalk display face (`20 px`, `-0.015em` tracking, system display stack) paired with a bordered `12 px` tabular year stamp (`2027`, `2026`).
+- **Date stamp block:** `1.5 px` chalk-stamped block (`solid` + `--st-fb-stamp-ok` for confirmed dates; `dashed` + `--st-fb-stamp-warn` for not announced yet; `dashed` muted for past/unconfirmed) pairing the `12 px` status stamp with `14 px` tabular dates.
+- **Chalk fish icon + species line:** inline monoline chalk SVG silhouette (`1.5 px` stroke, round caps/joins, `fill="none"`, `aria-hidden="true"`, §25.7 style) beside the exact published species name and location line (`location · water body`).
+- **Ruled log-book facts:** two-column `<dl>` ledger with `1 px` bottom hairlines for Entry fee, Kids, Prizes, Weigh station, and Rules link (`WDFW rules ↗` for WA/shared waters). Missing values render as `not published`; never invent or guess data.
+- **Chalk tally of past winners:** collapsed `<details>` (`Past winners (N) ▾`) with `1 px`-ruled tally rows (`year · place · angler · species · weight/length · prize · source ↗`). **Youth privacy:** youth-division winners are always unnamed (`Youth winner`).
+- **Pinned record note:** compact left-ruled callout displaying exact-species matches from `records.json` for WA/shared waters (never guessing from generic labels like `Bass`, `Trout`, or `Salmon`); when the species is generic, missing, or unmatched, omit the pin and show only the WDFW state records link (omitted on non-WA waters).
+
+### 26.4 Chalk buttons & accessibility
+- Two primary chalk buttons (`min-height: 44 px`, `14 px` bold, `1.5 px` chalk border, `2 px` focus ring):
+  1. `Official page ↗` — external link to the organizer's official site (or muted non-interactive `Official page: not published` when absent).
+  2. `Add to my plan` — toggle (`aria-pressed="false|true"`, switching to `In my plan ✓`), stored locally in `localStorage` (`st-derby-plan`), never uploaded, paired with a `My plan (N)` filter pill in the toolbar.
+- Every interactive control (buttons, links, `<summary>`, filters) meets the `44×44 px` touch-target floor and ≥ `4.5:1` text contrast in both dark and light modes.
+
+### 26.5 Print rules (`@media print`)
+- Pure `#FFFFFF` page and card surfaces, `#0F172A` ink, `#CBD5E1` hairline rules; remove ruled-grid background ink and box shadows.
+- Hide top navigation, filter controls, and interactive plan buttons; set `break-inside: avoid` on every `.fb-card` and `.month-grp h3` (`break-after: avoid`) so cards print cleanly on paper without splitting mid-entry.

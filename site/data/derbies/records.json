@@ -215,6 +215,18 @@
       "source_url": "https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu",
       "date_checked": "2026-12-24",
       "note": "WDFW species page lists this entry under \"State record\"; where a page lists two entries it does not say which category each is (WDFW keeps separate records, e.g. by method or by fresh/salt water)"
+    },
+    {
+      "type": "state_record",
+      "species": "Kokanee",
+      "weight_lb": 6.25,
+      "angler": "Clarence F. Rief",
+      "method": "Hook",
+      "location": "Lake Roosevelt, Grant County",
+      "date_caught": "2003-06-26",
+      "source_url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-nerka-kokanee",
+      "date_checked": "2026-12-24",
+      "note": "Read directly from WDFW's kokanee species page under \"State record\" (the same Oncorhynchus nerka page also prints 10.63 lb Lake Washington 1982 and 9.37 lb Sekiu 2004 entries)"
     }
   ],
   "derby_records": [],
