@@ -118,6 +118,33 @@ class TestDepthGrid(unittest.TestCase):
         self.assertAlmostEqual(float(dg.Grid(a, 0, 0).slope()[6, 6]), dg.NMM / 8, delta=0.5)  # feet per nautical mile, well inside the grid
         self.assertAlmostEqual(float(dg.box_mean(np.array([[1, np.nan, 5]], "float32"), 3)[0, 1]), 3.0, places=5)
 
+    def test_window_keeps_a_value_where_the_later_tile_is_empty(self):
+        # two tiles overlapping by twenty cells, each with an empty two-cell border as BlueTopo's tiles have
+        def tile(z):
+            a = np.full((300, 600, 3), z, "float32")
+            a[..., 1:] = 1.0
+            for edge in (a[:2], a[-2:], a[:, :2], a[:, -2:]):  # nodata, in every band
+                edge[...] = 110
+            return a
+
+        def box(x0, y0):  # W, S, E, N of a 600 x 300 px tile, rounded to 0.001 degree like the real index
+            return tuple(round(float(v), 3) for v in (*dg.utm2ll(x0, y0 - 1200)[:1], dg.utm2ll(x0, y0 - 1200)[1], dg.utm2ll(x0 + 2400, y0)[0], dg.utm2ll(x0, y0)[1]))
+
+        old_work, old_sep, dg.WORK, dg.sep_m = dg.WORK, dg.sep_m, self.tmp.name, (lambda lon, lat: 0.1)
+        try:
+            idx, folder = {}, os.path.join(self.tmp.name, "bluetopo")  # where window() caches its tiles
+            os.makedirs(folder)
+            for name, x0, z in (("L", 536000.0, -20.0), ("R", 538320.0, -40.0)):
+                write_tile(os.path.join(folder, f"BlueTopo_TEST{name}_20260101.tiff"), tile(z), x0, 5316104.0)
+                idx[name] = ("https://example.invalid/BlueTopo_TEST%s_20260101.tiff" % name,) + box(x0, 5316104.0)
+            g = dg.window(*dg.utm2ll(538360.0, 5315500.0), 0.08, idx=idx)
+        finally:
+            dg.WORK, dg.sep_m = old_work, old_sep
+        at = lambda x: float(g.depth[int(g.cell(*dg.utm2ll(x, 5315500.0))[0]), int(g.cell(*dg.utm2ll(x, 5315500.0))[1])])
+        self.assertTrue(np.isfinite(g.depth).all())
+        self.assertAlmostEqual(at(538324), 19.9 * dg.M2FT, places=3)  # the later tile is empty here: the first tile's value stays
+        self.assertAlmostEqual(at(538396), 39.9 * dg.M2FT, places=3)  # the first tile is empty here: the later tile fills it in
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -228,8 +228,16 @@ def window(lon, lat, half_nm, res=8, idx=None):
         if (ox % RES, oy % RES) != phase:
             raise ValueError(f"{os.path.basename(url)}: its 4 m lattice does not line up with the other tiles")
         r, c = int(round((y0 - oy) / RES)), int(round((ox - x0) / RES))  # block corner in native cells, never north or west of the grid
-        h, w = min(tz.shape[0], z4.shape[0] - r), min(tz.shape[1], z4.shape[1] - c)
-        z4[r:r + h, c:c + w], u4[r:r + h, c:c + w] = tz[:h, :w], tu[:h, :w]
+        lay(z4, u4, r, c, tz, tu)
     if z4 is None:
         raise ValueError(f"no BlueTopo tile covers {lat:.4f}, {lon:.4f}")
     return assemble(z4, u4, x0, y0, res)
+
+
+def lay(z4, u4, r, c, tz, tu):
+    """Copy a tile's cells into the mosaic at native row r, column c. Neighbouring tiles overlap by a few
+    cells and each tile's outermost cells are empty, so a cell that already has a value keeps it."""
+    h, w = min(tz.shape[0], z4.shape[0] - r), min(tz.shape[1], z4.shape[1] - c)
+    take = ~np.isfinite(z4[r:r + h, c:c + w]) & np.isfinite(tz[:h, :w])
+    z4[r:r + h, c:c + w][take] = tz[:h, :w][take]
+    u4[r:r + h, c:c + w][take] = tu[:h, :w][take]
