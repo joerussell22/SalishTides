@@ -763,6 +763,15 @@
     try { return localStorage.getItem(ROADS_KEY) !== "0"; } catch (e) { return true; }
   })();
   var satOn = false;
+  // Boot gate for every opt-in source/sprite this file mounts (Satellite, Nautical chart, road
+  // sprite). MapLibre fires "load" only when Map#loaded() is true, and that requires every source
+  // already in the style to have finished every tile (Style#loaded -> each SourceCache#loaded) plus
+  // the sprite. Everything else on this page waits for that "load" (salish:ready: land mask, depth,
+  // hotspots, weather, wind, rivers, soundings). Layer toggles restored from st-layers-v1 on window
+  // "load" can fire first; if they mounted the NOAA chart export or USGS imagery then, the whole boot
+  // waited on a slow third-party raster (about 25 s at 2560 px wide with the chart on). So before
+  // boot a toggle only records its state, and the map "load" handler mounts from the checkboxes.
+  var mapBooted = false;
   var LINE_GEOM = ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false];
   var ROAD_LAYER_IDS = [
     "st-road-service", "st-road-minor", "st-road-arterial-casing", "st-road-arterial",
@@ -772,7 +781,7 @@
   var roadsAdded = false, spriteLoaded = false;
   window.SalishRoadsOn = roadsOn;
   function ensureRoadLayers() {
-    if (roadsAdded || !map.getSource("openmaptiles")) return;
+    if (!mapBooted || roadsAdded || !map.getSource("openmaptiles")) return;
     roadsAdded = true;
     if (!spriteLoaded && typeof map.setSprite === "function") {
       spriteLoaded = true;
@@ -1167,7 +1176,7 @@
   // Lazy raster sources: never call map.addSource() for Satellite or Nautical chart until toggled ON.
   // Satellite sits strictly BELOW boundaries, st-road-*, st-shield-*, and place labels so roads draw ABOVE satellite.
   function ensureSat() {
-    if (map.getSource("sat")) return;
+    if (!mapBooted || map.getSource("sat")) return;
     var before = map.getLayer("boundary_3") ? "boundary_3"
       : (map.getLayer("st-road-service") ? "st-road-service"
       : (map.getLayer("label_town") ? "label_town"
@@ -1177,7 +1186,7 @@
     map.addLayer({ id: "sat", type: "raster", source: "sat", layout: { visibility: "visible" } }, before);
   }
   function ensureChart() {
-    if (map.getSource("chart")) return;
+    if (!mapBooted || map.getSource("chart")) return;
     var before = map.getLayer("bands") ? "bands" : (map.getLayer("contours") ? "contours" : landMaskAnchor());
     map.addSource("chart", { type: "raster", tiles: [CHART], tileSize: 512, attribution: "NOAA Office of Coast Survey" });
     map.addLayer({ id: "chart", type: "raster", source: "chart", paint: theme === "light" ? CHART_PAINT_LIGHT : CHART_PAINT, layout: { visibility: "visible" } }, before);
@@ -1190,6 +1199,7 @@
   var roadsBoxInit = document.querySelector('input[data-layer="roads"]');
   if (roadsBoxInit) roadsBoxInit.checked = roadsOn;
   map.on("load", function () {
+    mapBooted = true; // first "load" listener: the opt-in mounts below read the restored checkboxes
     var omt = map.getSource("openmaptiles");
     if (omt && omt.tiles && omt.tiles.length) landTileTpl = omt.tiles[0];
     // Only mount opt-in raster sources if already checked; default boot stays minimal & fast.
