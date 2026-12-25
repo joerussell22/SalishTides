@@ -160,8 +160,8 @@ def thermal(z, t):
 def lake_record(text, label):
     """The latest full-depth cast in the file with its profile and thermal line.
 
-    behind is True when the county's page names a newer cast than the one shown: that
-    cast was still descending, so the next run looks again instead of carrying this one."""
+    behind is True when the county's page names a newer cast than the one shown: that cast was
+    still descending, so later runs look again (at most once an hour) instead of carrying this one."""
     casts = parse_profiles(text)
     if not casts:
         raise ValueError("no temperature rows in the file")
@@ -205,9 +205,10 @@ def main():
         wid, buoy = r["water_id"].strip(), r["buoy"].strip()
         rec = {"name": r["name"], "buoy": buoy, "page_url": r["source_url"]}
         old = prev.get(wid) or {}
+        hour_old = bool(old.get("checked_utc")) and now - dt.datetime.fromisoformat(old["checked_utc"]) < dt.timedelta(hours=1)
         try:
             label = latest_cast(buoy)
-            if old.get("status") == "ok" and label and old.get("cast_label") == label and not old.get("behind"):
+            if old.get("status") == "ok" and label and old.get("cast_label") == label and (hour_old or not old.get("behind")):
                 rec.update(old)  # same cast as the last run: nothing new to download
             elif not label and old.get("checked_utc") and now - dt.datetime.fromisoformat(old["checked_utc"]) < dt.timedelta(hours=2):
                 rec.update(old)  # the county page shows no cast: look again at most every 2 h

@@ -62,6 +62,34 @@ class TestFetchLakeProfiles(unittest.TestCase):
         self.assertTrue(rec["behind"])  # the county page names the 08:03 cast, still descending
         self.assertFalse(fl.lake_record(text, "8/15/2026 4:03:00 AM")["behind"])
 
+    def test_a_cast_still_descending_is_looked_at_again_at_most_once_an_hour(self):
+        import json
+        import tempfile
+        text = file(rows(0, august(), "1"), rows(8, dict(list(august().items())[:12]), "3"))
+        calls, saved = [], {k: getattr(fl, k) for k in ("OUT", "latest_cast", "download")}
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                fl.OUT = os.path.join(tmp, "lake_profiles.json")
+                fl.latest_cast = lambda buoy: "8/15/2026 8:03:00 AM"  # names the 12 m cast on both lakes
+                fl.download = lambda *a: calls.append(a) or text
+                fl.main()
+                fl.main()
+                self.assertEqual(len(calls), 2)  # one download per lake on the first run; the next run waits
+                ages = json.load(open(fl.OUT, encoding="utf-8"))
+                for lake in ages["lakes"].values():
+                    lake["checked_utc"] = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=2)).isoformat()
+                json.dump(ages, open(fl.OUT, "w", encoding="utf-8"))
+                fl.main()
+                self.assertEqual(len(calls), 4)  # an hour has passed: look again
+                for lake in ages["lakes"].values():
+                    lake["behind"] = False
+                json.dump(ages, open(fl.OUT, "w", encoding="utf-8"))
+                fl.main()
+                self.assertEqual(len(calls), 4)  # same complete cast: never download again
+            finally:
+                for k, v in saved.items():
+                    setattr(fl, k, v)
+
     def test_warning_line_and_flagged_rows_are_handled(self):
         bad = "8/15/2026 12:03:00 AM\t5\t99\t109\t9\t104\t8.1\t3\t0.5\t0.2\tNo\t\tTemperature;pH;\tWilliam\t9"
         casts = fl.parse_profiles("\n".join([HEADER, bad] + rows(0, dict(list(august().items())[:10]), "9")))

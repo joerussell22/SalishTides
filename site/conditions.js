@@ -7,8 +7,8 @@
 //                            dam counts (hidden when stale or unavailable).
 //  - ./data/water_temp.json  NOAA NDBC / CO-OPS sea temperature → one line in salt-water
 //                            spot cards when a station is within ~20 km.
-//  - ./data/lake_profiles.json  King County profiling lake buoy → today's temperature-by-depth
-//                            line and the thermal line in lake cards (Lake Washington, Lake Sammamish)
+//  - ./data/lake_profiles.json  King County profiling lake buoy → one thermal-line reading in NOW and
+//                            the temperature-by-depth plate behind a fold, in lake cards (Lake Washington, Lake Sammamish)
 // Fail-closed: a missing file, a non-ok status or an old reading shows its age or
 // nothing; no value is ever guessed.
 // API: window.SalishConditions.{ready, waterHTML(id), hatcheryHot(days), seaTempNear(lat, lon)}
@@ -74,15 +74,16 @@
     ".cx-sea{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-size:14px;line-height:1.35}",
     ".cx-sea svg{flex:none;width:18px;height:18px}",
     ".cx-sea small{display:block;font-size:12px;color:var(--muted)}.cx-sea a{color:var(--teal)}",
-    ".cx-lake .lk-svg{display:block;width:100%;max-width:340px;height:auto;margin:2px 0}",
-    ".cx-lake .lk-svg text{font:500 11.5px Inter,system-ui,sans-serif;fill:var(--st-chalk-muted,#94A3B8)}",
-    ".cx-lake .lk-axis{stroke:var(--st-chalk-line,rgba(241,245,249,.12))}",
-    ".cx-lake .lk-curve{fill:none;stroke:var(--st-signal-active,#22D3EE);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}",
-    ".cx-lake .lk-band{fill:var(--st-signal-warn,#F59E0B);opacity:.16}",
-    ".cx-lake .lk-line{stroke:var(--st-signal-warn,#F59E0B);stroke-width:2;stroke-dasharray:4 3}",
-    ".cx-lake .lk-cap{margin:0;font-size:12px;color:var(--st-chalk-muted,#94A3B8)}",
-    ".cx-lake .lk-lead{margin:6px 0 2px;font-size:14px;line-height:1.35}.cx-lake .lk-lead b{font-size:16px;font-weight:700}",
-    ".cx-lake .lk-facts p{margin:2px 0 0;font-size:14px;line-height:1.4;color:var(--st-chalk-primary,#F1F5F9)}"
+    ".cx-lake .lk-now{margin:0;font:500 14px/1.35 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--st-chalk-primary,#F1F5F9)}.cx-lake .lk-now b{font-weight:700}",
+    ".cx-lake details.lk-fold{margin:4px 0 0}",
+    ".cx-lake summary.lk-more{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;font:600 14px/1.2 Inter,system-ui,sans-serif;color:var(--st-chalk-primary,#F1F5F9);border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.14))}",
+    ".cx-lake summary.lk-more::-webkit-details-marker{display:none}",
+    ".cx-lake summary.lk-more:focus-visible{outline:2px solid var(--st-signal-active,#22D3EE);outline-offset:2px}",
+    ".cx-lake summary.lk-more::after{content:'▾';font-size:14px;color:var(--st-chalk-muted,#94A3B8);margin-left:8px}.cx-lake details[open] summary.lk-more::after{transform:rotate(180deg)}",
+    ".cx-lake svg.st-chalk-plate .lk-line{stroke-width:1.5;stroke-dasharray:4 3}.cx-lake svg.st-chalk-plate .lk-end{text-anchor:end}",
+    ".cx-lake .lk-cap{margin:0;font-size:12px;line-height:1.4;color:var(--st-chalk-muted,#94A3B8)}",
+    ".cx-lake .lk-facts p{margin:4px 0 0;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums;color:var(--st-chalk-primary,#F1F5F9)}",
+    ".cx-lake a.lk-src{display:inline-flex;align-items:center;min-height:44px;margin:2px 0 0;padding:0 14px;border:1px solid var(--st-chalk-guide,rgba(241,245,249,.26));border-radius:999px;font:600 14px/1 Inter,system-ui,sans-serif;color:var(--st-chalk-primary,#F1F5F9);text-decoration:none}"
   ].join("\n");
   document.head.appendChild(css);
 
@@ -208,7 +209,9 @@
   // [[ft, °F, DO mg/L], …] and either layer {steepest_ft, drop_f_per_ft, band_ft: [top, bottom],
   // above_f, below_f} or null when the lake is mixed. Shown only inside LAKE_STALE_H, the
   // county's own "latest profile collected in the last 24-hours" window: an old or missing
-  // cast draws no line.
+  // cast draws no line. NOW (Tier 1, DESIGN 25.4) gets one measured line, 12 to 14 words so the
+  // whole lake card stays under the 45-word cap once its wind line lands; the plate and the facts
+  // sit behind a Tier 2 fold (25.3). The plate uses the shared chalk classes (25.7).
   var LAKE_STALE_H = 24;
   function profileSVG(L, lay, label) {
     var W = 260, H = 150, LEFT = 40, RIGHT = W - 6, TOP = 6, BOTTOM = H - 18, pw = RIGHT - LEFT, ph = BOTTOM - TOP;
@@ -219,46 +222,60 @@
     var tstep = hi - lo > 30 ? 10 : hi - lo > 12 ? 5 : 2;
     function x(t) { return LEFT + (t - lo) / (hi - lo) * pw; }
     function y(f) { return TOP + f / deep * ph; }
-    function txt(xa, ya, s, anchor) { return '<text x="' + xa + '" y="' + ya + '"' + (anchor ? ' text-anchor="' + anchor + '"' : "") + ">" + s + "</text>"; }
+    function txt(xa, ya, s, cls, end) { return '<text class="' + cls + '"' + (end ? ' style="text-anchor:end"' : "") + ' x="' + xa + '" y="' + ya + '">' + s + "</text>"; }
     var s = "", v;
-    for (v = 0; v <= deep; v += dstep) s += '<line class="lk-axis" x1="' + LEFT + '" x2="' + RIGHT + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '"/>' + txt(LEFT - 6, (y(v) + 4).toFixed(1), v, "end");
-    for (v = Math.ceil(lo / tstep) * tstep; v <= hi; v += tstep) s += txt(x(v).toFixed(1), H - 4, v);
+    for (v = 0; v <= deep; v += dstep) s += '<line class="chalk-leader" x1="' + LEFT + '" x2="' + RIGHT + '" y1="' + y(v).toFixed(1) + '" y2="' + y(v).toFixed(1) + '"/>' + txt(LEFT - 6, (y(v) + 4).toFixed(1), v, "chalk-label", true);
+    for (v = Math.ceil(lo / tstep) * tstep; v <= hi; v += tstep) s += txt(x(v).toFixed(1), H - 4, v, "chalk-label");
     if (lay) {
-      s += '<rect class="lk-band" x="' + LEFT + '" y="' + y(lay.band_ft[0]).toFixed(1) + '" width="' + pw + '" height="' + Math.max(1, y(lay.band_ft[1]) - y(lay.band_ft[0])).toFixed(1) + '"/>' +
-        '<line class="lk-line" x1="' + LEFT + '" x2="' + RIGHT + '" y1="' + y(lay.steepest_ft).toFixed(1) + '" y2="' + y(lay.steepest_ft).toFixed(1) + '"/>';
+      s += '<rect class="chalk-cyan" style="stroke:none" x="' + LEFT + '" y="' + y(lay.band_ft[0]).toFixed(1) + '" width="' + pw + '" height="' + Math.max(1, y(lay.band_ft[1]) - y(lay.band_ft[0])).toFixed(1) + '"/>' +
+        '<line class="chalk-cyan lk-line" x1="' + LEFT + '" x2="' + RIGHT + '" y1="' + y(lay.steepest_ft).toFixed(1) + '" y2="' + y(lay.steepest_ft).toFixed(1) + '"/>';
     }
-    s += '<path class="lk-curve" d="' + L.profile.map(function (p, i) { return (i ? "L" : "M") + x(p[1]).toFixed(1) + " " + y(p[0]).toFixed(1); }).join("") + '"/>';
+    s += '<path class="chalk-ink" d="' + L.profile.map(function (p, i) { return (i ? "L" : "M") + x(p[1]).toFixed(1) + " " + y(p[0]).toFixed(1); }).join("") + '"/>';
     // The depth label sits on the cold (left) side of the line, where the curve only goes near the bottom.
-    if (lay) s += txt(LEFT + 4, (y(lay.steepest_ft) < 20 ? y(lay.steepest_ft) + 12 : y(lay.steepest_ft) - 5).toFixed(1), Math.round(lay.steepest_ft) + " ft", "start");
-    return '<svg class="lk-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(label) + '">' + s + "</svg>";
+    if (lay) s += txt(LEFT + 4, (y(lay.steepest_ft) < 20 ? y(lay.steepest_ft) + 12 : y(lay.steepest_ft) - 5).toFixed(1), Math.round(lay.steepest_ft) + " ft", "chalk-cyan-tx");
+    return '<svg class="st-chalk-plate lk-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(label) + '">' + s + "</svg>";
+  }
+  // A cast's clock time the way the card's other NOW lines give it: no zone, and the day only
+  // once the cast may be yesterday's. Tier 1 is capped at 45 words (DESIGN 25.3) and the lake
+  // card spends most of them on its county, species, action and wind lines, so this block stays short.
+  function castTime(iso) {
+    var t = Date.parse(iso), age = Date.now() - t, Z = "America/Los_Angeles";
+    if (isNaN(t)) return "at an unknown time";
+    var clock = window.SalishTime && window.SalishTime.clock ? window.SalishTime.clock(t) : new Date(t).toLocaleString("en-US", { timeZone: Z, hour: "numeric", minute: "2-digit" });
+    if (age <= 20 * HOUR) return clock;
+    if (age <= 7 * 24 * HOUR) return new Date(t).toLocaleString("en-US", { timeZone: Z, weekday: "short" }) + " " + clock;
+    return new Date(t).toLocaleString("en-US", { timeZone: Z, month: "short", day: "numeric" }) + ", " + clock;
   }
   function lakeHTML(id) {
     var L = lakes && lakes.status === "ok" && lakes.lakes ? lakes.lakes[id] : null;
     if (!L) return "";
-    var link = '<a href="' + esc(safeURL(L.page_url) || "https://green2.kingcounty.gov/lake-buoy/") + '" target="_blank" rel="noopener">King County buoy ↗</a>';
-    var open = '<div class="cx cx-lake"><p class="cx-k">Thermal line<span>King County buoy</span></p>';
+    var link = '<a class="lk-src" href="' + esc(safeURL(L.page_url) || "https://green2.kingcounty.gov/lake-buoy/") + '" target="_blank" rel="noopener">King County buoy ↗</a>';
+    var open = '<div class="cx-lake">';
     if (L.status !== "ok" || !Array.isArray(L.profile) || !L.profile.length) {
-      return open + '<p class="cx-f">No buoy profile right now, so no line is shown. ' + link + "</p></div>";
+      return open + '<p class="lk-now">No King County buoy profile right now, so no line is shown.</p>' + link + "</div>";
     }
     if (ageH(L.observed_utc) > LAKE_STALE_H) {
-      return open + '<p class="cx-f"><span class="cx-old">Last cast ' + esc(when(L.observed_utc)) + "</span>. No fresh profile, so no line is shown. " + link + "</p></div>";
+      return open + '<p class="lk-now">No fresh profile since <span class="cx-old">' + esc(castTime(L.observed_utc)) + "</span> · no line shown</p>" + link + "</div>";
     }
     var lay = L.layer;
     if (!lay || !isFinite(lay.steepest_ft) || !isFinite(lay.drop_f_per_ft) || !isFinite(lay.above_f) || !isFinite(lay.below_f) || !Array.isArray(lay.band_ft)) lay = null;
-    var sf = Math.round(L.surface_f), bf = Math.round(L.bottom_f), line = lay ? Math.round(lay.steepest_ft) : 0;
+    var sf = Math.round(L.surface_f), bf = Math.round(L.bottom_f), line = lay ? Math.round(lay.steepest_ft) : 0, cast = esc(castTime(L.observed_utc));
+    var above = lay ? Math.round(lay.above_f) : 0, below = lay ? Math.round(lay.below_f) : 0;
+    var now = lay
+      ? "Thermal line <b>" + line + " ft</b> · " + above + " to " + below + " °F · cast " + cast
+      : "No thermal line today · mixed, " + sf + " °F · cast " + cast;
     var aria = "Temperature by depth, measured at the King County buoy: " + sf + " degrees F at the surface" +
       (lay ? ", steepest drop at " + line + " feet" : ", no thermal line") + ", " + bf + " degrees F at " + L.bottom_ft + " feet";
     var facts = lay
-      ? "<p>" + Math.round(lay.above_f) + " °F just above the line · " + Math.round(lay.below_f) + " °F just below</p>" +
-        "<p>Drop runs " + lay.band_ft[0] + "–" + lay.band_ft[1] + " ft</p>" +
-        (Array.isArray(L.range_24h_ft) ? "<p>Moved " + Math.round(L.range_24h_ft[0]) + "–" + Math.round(L.range_24h_ft[1]) + " ft in the last 24 h</p>" : "")
+      ? "<p>" + above + " °F just above the line, " + below + " °F below · steepest drop " + lay.drop_f_per_ft.toFixed(1) + " °F per foot · runs " + lay.band_ft[0] + "–" + lay.band_ft[1] + " ft" +
+        (Array.isArray(L.range_24h_ft) ? " · moved " + Math.round(L.range_24h_ft[0]) + "–" + Math.round(L.range_24h_ft[1]) + " ft in 24 h" : "") + "</p>"
       : "";
     facts += "<p>" + (sf === bf ? sf + " °F (" + Number(L.surface_c).toFixed(1) + " °C) top to bottom, " + L.bottom_ft + " ft deep"
       : sf + " °F (" + Number(L.surface_c).toFixed(1) + " °C) at the surface · " + bf + " °F at " + L.bottom_ft + " ft") + "</p>";
-    var lead = lay ? "<b>Steepest drop at " + line + " ft</b> · " + lay.drop_f_per_ft.toFixed(1) + " °F per foot" : "<b>No thermal line today</b> · mixed top to bottom";
-    return open + profileSVG(L, lay, aria) + '<p class="lk-cap">Temperature (°F) across · depth (ft) down</p><p class="lk-lead">' + lead + '</p><div class="lk-facts">' + facts + "</div>" +
-      '<p class="cx-f">Cast ' + esc(when(L.observed_utc)) + " · measured · King County · provisional" +
-      (lay ? " · The layer moves within a day and around the lake" : "") + " · " + link + "</p></div>";
+    return open + '<p class="lk-now">' + now + "</p>" +
+      '<details class="lk-fold"><summary class="lk-more">' + (lay ? "Thermal line" : "Temperature by depth") + "</summary>" +
+      profileSVG(L, lay, aria) + '<p class="lk-cap">Temperature (°F) across · depth (ft) down · one cast, measured at the buoy</p><div class="lk-facts">' + facts + "</div>" +
+      '<p class="cx-f">measured · King County · provisional' + (lay ? " · The layer moves within a day and around the lake" : "") + "</p>" + link + "</details></div>";
   }
 
   function waterInner(id) { return riverHTML(id) + hatcheryHTML(id) + ballardHTML(id) + dartHTML(id) + lakeHTML(id); }

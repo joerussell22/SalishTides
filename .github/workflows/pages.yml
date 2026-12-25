@@ -69,6 +69,7 @@ jobs:
           key: lake-profiles-${{ github.run_id }}
           restore-keys: lake-profiles-
       - name: Refresh King County lake profiles (thermal line; fail-closed)
+        continue-on-error: true
         run: python3 scripts/fetch_lake_profiles.py
       - name: Refresh DOH shellfish biotoxin closures (fail-closed)
         run: python3 scripts/fetch_shellfish.py

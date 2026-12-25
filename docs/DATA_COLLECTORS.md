@@ -134,19 +134,23 @@ returns **HTTP 403** (Varnish/Fastly bot block) to scripted requests. No data.wa
   `<Buoy>Profile.txt` for whole calendar months (1.5–2 MB each). A POST without `__VIEWSTATEENCRYPTED` gets an error page.
 - **Load:** a run downloads only the month of the latest cast, and only when that cast is not already in the previous
   run's file, which an `actions/cache` step in pages.yml keeps. Most runs make no download. When the Latest Profiles page
-  shows no cast, the script looks again at most every 2 h.
+  shows no cast, the script looks again at most every 2 h. The step is `continue-on-error`, so a crash there can never
+  stop the deploy.
 - **License/terms:** King County data. The county marks it **provisional** and subject to revision. Cast times are in
   Pacific Standard Time all year; the script writes them in UTC.
 - **Output fields:** `lakes.<water_id>`: `name, buoy, page_url, status, observed_utc, age_hours, bottom_ft, surface_f,
   surface_c, bottom_f, profile [[ft, °F, DO mg/L], …], layer, range_24h_ft, behind`. `layer` is `null` when the lake is
   mixed, else `{steepest_ft, drop_f_per_ft, band_ft: [top, bottom], above_f, below_f}`. `behind` is true when the county
-  page already names a newer cast than the one shown (it was still descending), which makes the next run look again.
+  page already names a newer cast than the one shown (it was still descending); later runs then look again, at most once an hour.
 - **Thermal line rule:** `steepest_ft` is the depth of the steepest temperature drop (gradient over ±2 m on the 1 m
   samples, top 3 m ignored). A layer counts only when the surface is at least 1 °C warmer than the bottom and that
   gradient is at least 0.2 °C/m. The band runs from the first depth more than 1 °C cooler than the surface to the last
   depth more than 1 °C warmer than the bottom. The latest **full-depth** cast is used, so a cast still running is never shown.
-- **Card:** conditions.js shows it inside 24 h, the county's own "latest profile collected in the last 24-hours" window.
-  An old or missing cast draws no line. Measured only: a lake without a buoy gets nothing, not an estimate.
+- **Card:** conditions.js shows it inside 24 h, the county's own "latest profile collected in the last 24-hours" window:
+  one measured line in NOW (Tier 1), e.g. `Thermal line 40 ft · 71 to 59 °F · cast 2:49 PM` or `No thermal line today ·
+  mixed, 49 °F · cast 8:03 AM`, kept to 12–14 words because the lake card shares Tier 1's 45-word cap (DESIGN 25) with
+  its wind line; the temperature-by-depth plate with its facts sits behind a `Thermal line ▾` fold (Tier 2). An old or
+  missing cast draws no line. Measured only: a lake without a buoy gets nothing, not an estimate.
 - **Checked 2026-12-24:** 2/2 lakes. On the August 2026 file the rule puts the 2026-08-15 cast's steepest drop at
   39.6 ft (1.01 °F per foot), 70.3 °F above and 57.1 °F below, band 30–89 ft. Numbers and sources: issue #79,
   comment "GLM-ARCH | THERMAL LINE RESEARCH".
