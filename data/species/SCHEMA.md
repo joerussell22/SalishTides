@@ -2,6 +2,7 @@
 
 One JSON file per species: `data/species/<id>.json` (ids: chinook, coho, pink, chum, sockeye, halibut, lingcod).
 Every fact carries a source. If no source says it, it does not go in.
+Nicknames in `also_called` and in the bracket of `name` ("Coho (silver)") are checked against `data/glossary.json` by `scripts/check_glossary.py`: each one needs an entry there that names this species and quotes a page that uses it.
 
 ```json
 {

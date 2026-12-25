@@ -30,6 +30,8 @@ jobs:
         run: python3 scripts/check_repo.py
       - name: Data checks
         run: python3 scripts/check_data.py
+      - name: Local terms checks (data/glossary.json)
+        run: python3 scripts/check_glossary.py
       - name: Refresh live observations (fail-closed)
         run: python3 scripts/fetch_live_obs.py || true
       - name: Refresh NOAA tide and current predictions (fail-closed)

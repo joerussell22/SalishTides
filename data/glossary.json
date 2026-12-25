@@ -1,0 +1,455 @@
+{
+  "about": "Local, angler and project terms the site prints. Every local term names the fish or place it belongs to and quotes a page that uses it that way. scripts/check_glossary.py fails the build when a printed species nickname has no entry here, when a term is tied to the wrong fish, when a season term (blackmouth) is put on a run outside its season, or when a name the project made up is offered as a local name. status 'sourced' needs a url and a word-for-word quote; 'unverified' means no page we can cite prints it yet (listed by the check, never presented as checked).",
+  "as_of": "2026-12-25",
+  "terms": [
+    {
+      "term": "king",
+      "variants": [
+        "kings",
+        "king salmon"
+      ],
+      "kind": "species_nickname",
+      "species": [
+        "chinook"
+      ],
+      "means": "Chinook salmon.",
+      "status": "sourced",
+      "sources": [
+        {
+          "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-tshawytscha",
+          "quote": "King",
+          "where": "Common names"
+        }
+      ]
+    },
+    {
+      "term": "blackmouth",
+      "variants": [
+        "winter blackmouth"
+      ],
+      "kind": "species_nickname",
+      "species": [
+        "chinook"
+      ],
+      "means": "Resident (immature) Chinook that stay in Puget Sound and the Strait; a winter and early-spring fishery.",
+      "season_months": [
+        10,
+        11,
+        12,
+        1,
+        2,
+        3,
+        4
+      ],
+      "season_source": "WDFW marine-areas page (winter and early spring) and the WDFW area pages runs.json cites (October-April in South Sound).",
+      "status": "sourced",
+      "sources": [
+        {
+          "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-tshawytscha",
+          "quote": "Blackmouth (immature)",
+          "where": "Common names"
+        },
+        {
+          "url": "https://wdfw.wa.gov/fishing/basics/salmon/marine-areas",
+          "quote": "Typically fished in the winter and early-spring, blackmouth are generally found within 10’ of the bottom"
+        }
+      ]
+    },
+    {
+      "term": "silver",
+      "variants": [
+        "silvers",
+        "silver salmon"
+      ],
+      "kind": "species_nickname",
+      "species": [
+        "coho"
+      ],
+      "means": "Coho salmon.",
+      "status": "sourced",
+      "sources": [
+        {
+          "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-kisutch",
+          "quote": "Silver salmon",
+          "where": "Common names"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Coho",
+          "quote": "Coho salmon are also known as silver salmon (or \"silvers\")"
+        }
+      ]
+    },
+    {
+      "term": "resident coho",
+      "variants": [],
+      "kind": "species_nickname",
+      "species": [
+        "coho"
+      ],
+      "means": "Coho that spend their whole lives inside the Salish Sea (not a synonym for all coho).",
+      "status": "sourced",
+      "sources": [
+        {
+          "url": "https://wdfw.wa.gov/fishing/basics/salmon/marine-areas",
+          "quote": "Similar to blackmouth, resident coho spend their entire lives within the Salish Sea"
+        }
+      ]
+    },
+    {
+      "term": "hooknose",
+      "variants": [],
+      "kind": "species_nickname",
+      "species": [
+        "coho"
+      ],
+      "means": "Printed as a name for big male coho.",
+      "status": "unverified",
+      "sources": [],
+      "note": "Not on the WDFW coho page or the coho sources checked on 2026-12-25. Needs a page that uses it for coho, or a copy call (GEMINI-GENERAL)."
+    },
+    {
+      "term": "dog salmon",
+      "variants": [
+        "dogs",
+        "dog"
+      ],
+      "kind": "species_nickname",
+      "species": [
+        "chum"
+      ],
+      "means": "Chum salmon.",
+      "status": "sourced",
+      "sources": [
+        {
+          "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-keta",
+          "quote": "Dog salmon",
+          "where": "Common names"
+        }
+      ]
+    },
+    {
+      "term": "calico",
+      "variants": [],
+      "kind": "species_nickname",
+      "species": [
+        "chum"
+      ],
+      "means": "Chum salmon (spawning colors).",
+      "status": "sourced",
+      "sources": [
+        {
+          "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-keta",
+          "quote": "Calico",
+          "where": "Common names"
+        }
+      ]
+    },
+    {
+      "term": "keta",
+      "variants": [
+        "keta salmon"
+      ],
+      "kind": "species_nickname",
+      "species": [
+        "chum"
+      ],
+      "means": "Chum salmon (from Oncorhynchus keta).",
+      "status": "sourced",
+      "sources": [
+        {
+          "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-keta",
+          "quote": "Keta salmon",
+          "where": "Common names"
+        }
+      ]
+    },
+    {
+      "term": "humpy",
+      "variants": [
+        "humpies",
+        "humpie"
+      ],
+      "kind": "species_nickname",
+      "species": [
+        "pink"
+      ],
+      "means": "Pink salmon, from the hump on spawning males.",
+      "status": "sourced",
+      "sources": [
+        {
+          "url": "https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77",
+          "quote": "Their nickname \"humpies\" or \"humpy\" comes from the dramatic hump that forms on the back of male pink salmon"
+        },
+        {
+          "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-gorbuscha",
+          "quote": "Humpie",
+          "where": "Common names"
+        }
+      ]
+    },
+    {
+      "term": "humpback salmon",
+      "variants": [],
+      "kind": "species_nickname",
+      "species": [
+        "pink"
+      ],
+      "means": "Pink salmon.",
+      "status": "sourced",
+      "sources": [
+        {
+          "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-gorbuscha",
+          "quote": "Male pink salmon develop a large hump on their back during spawning, hence the nickname humpback salmon."
+        }
+      ]
+    },
+    {
+      "term": "red salmon",
+      "variants": [
+        "red",
+        "reds"
+      ],
+      "kind": "species_nickname",
+      "species": [
+        "sockeye"
+      ],
+      "means": "Sockeye salmon.",
+      "status": "sourced",
+      "sources": [
+        {
+          "url": "https://wdfw.wa.gov/species-habitats/species/oncorhynchus-nerka",
+          "quote": "Red salmon",
+          "where": "Common names"
+        }
+      ]
+    },
+    {
+      "term": "barn door",
+      "variants": [
+        "barn doors"
+      ],
+      "kind": "species_nickname",
+      "species": [
+        "halibut"
+      ],
+      "means": "A very big halibut.",
+      "status": "sourced",
+      "sources": [
+        {
+          "url": "https://peninsuladailynews.com/sports/outdoors-catch-a-barn-door-when-halibut-season-opens-today",
+          "quote": "Catch a barn door when halibut season opens today",
+          "where": "headline"
+        }
+      ]
+    },
+    {
+      "term": "hali",
+      "variants": [],
+      "kind": "species_nickname",
+      "species": [
+        "halibut"
+      ],
+      "means": "Printed as a short name for halibut.",
+      "status": "unverified",
+      "sources": [],
+      "note": "Not on the halibut sources checked on 2026-12-25. Needs a page, or a copy call (GEMINI-GENERAL)."
+    },
+    {
+      "term": "butt",
+      "variants": [
+        "butts"
+      ],
+      "kind": "species_nickname",
+      "species": [
+        "halibut"
+      ],
+      "means": "Printed as a short name for halibut.",
+      "status": "unverified",
+      "sources": [],
+      "note": "Not on the halibut sources checked on 2026-12-25 (Peninsula Daily News 'barn door' column has no 'butt'). Needs a page, or a copy call (GEMINI-GENERAL)."
+    },
+    {
+      "term": "ling",
+      "variants": [
+        "lings",
+        "ling cod"
+      ],
+      "kind": "species_nickname",
+      "species": [
+        "lingcod"
+      ],
+      "means": "Lingcod.",
+      "status": "sourced",
+      "sources": [
+        {
+          "url": "https://www.heraldnet.com/sports/hooking-a-ling-cod-isnt-easy",
+          "quote": "Hooking a ling cod isn’t easy",
+          "where": "headline"
+        },
+        {
+          "url": "https://www.heraldnet.com/sports/hooking-a-ling-cod-isnt-easy",
+          "quote": "lings have rebounded strongly over the past dozen years or so in Puget Sound waters"
+        }
+      ]
+    },
+    {
+      "term": "mooching",
+      "variants": [
+        "drift mooching"
+      ],
+      "kind": "technique",
+      "species": [
+        "chinook",
+        "coho"
+      ],
+      "means": "Drifting a cut-plug or whole herring under a light banana-shaped weight.",
+      "status": "sourced",
+      "sources": [
+        {
+          "url": "https://wdfw.wa.gov/fishing/basics/salmon/marine-areas",
+          "quote": "Mooching is essentially fishing with a light banana shaped weight"
+        }
+      ]
+    },
+    {
+      "term": "motor mooching",
+      "variants": [
+        "motor-mooching"
+      ],
+      "kind": "technique",
+      "species": [
+        "chinook",
+        "coho"
+      ],
+      "means": "Slow trolling the mooching rig (banana weight + cut-plug herring).",
+      "status": "sourced",
+      "sources": [
+        {
+          "url": "https://wdfw.wa.gov/fishing/basics/salmon/marine-areas",
+          "quote": "Motor mooching is trolling with the same banana shaped weight and cut plug herring used by drift moochers"
+        }
+      ]
+    },
+    {
+      "term": "The Racetrack",
+      "variants": [
+        "Racetrack"
+      ],
+      "kind": "place",
+      "place": "Ridge between Hat Island and Camano Head, Marine Area 8-2 (data/hotspots/racetrack.json)",
+      "means": "A blackmouth troll along the ridge from Hat Island to Camano Head.",
+      "status": "sourced",
+      "sources": [
+        {
+          "url": "https://theoutdoorline.com/marine-area-8-2-home-water/",
+          "quote": "Racetrack",
+          "note": "The page names an underwater ridge north of Hat Island the \"Racetrack\", running from Hat Island to Camano Head (only the name was captured word for word on 2026-12-25)."
+        },
+        {
+          "url": "https://www.heraldnet.com/sports/blackmouth-fishing-jumps-from-lousy-to-not-too-shabby",
+          "quote": "on the south side of Hat Island",
+          "note": "Same sentence names the racetrack between Hat Island and Camano Head as a separate spot from Pilot Point."
+        }
+      ]
+    },
+    {
+      "term": "Humpy Hollow",
+      "variants": [],
+      "kind": "place",
+      "place": "Possession Sound off Mukilteo (data/hotspots/shipwreck-humpy-hollow.json)",
+      "means": "The pink salmon water off Mukilteo. John's Sporting Goods' map draws it from Mukilteo south toward the Shipwreck; the Everett Herald once put it north of Mukilteo.",
+      "status": "sourced",
+      "sources": [
+        {
+          "url": "https://johnssportinggoods.com/wp-content/uploads/2013/03/Map_Humy_Hollow.pdf",
+          "quote": "Fish this area for humpys."
+        },
+        {
+          "url": "https://www.heraldnet.com/sports/its-not-called-humpy-hollow-for-nothing",
+          "quote": "in the Humpy Hollow area north of Mukilteo"
+        }
+      ]
+    },
+    {
+      "term": "Tin Shed",
+      "variants": [
+        "Tin Shed Drift"
+      ],
+      "kind": "place",
+      "place": "South face of Possession Bar (data/hotspots/possession-point.json)",
+      "means": "A Chinook drift on the steep edge of Possession Bar. Riptide calls it the deep bowl between West Bar and East Bar; John's map puts the oval on that steep edge.",
+      "status": "sourced",
+      "sources": [
+        {
+          "url": "https://johnssportinggoods.com/wp-content/uploads/2016/12/Map-Tin-Shed-Drift.pdf",
+          "quote": "The edge of the Bar in this area is very steep."
+        },
+        {
+          "url": "https://riptidefish.com/possession-bar-salmon-fishing/",
+          "quote": "the deep bowl that separates West Bar and East Bar"
+        }
+      ]
+    },
+    {
+      "term": "Bait Box",
+      "variants": [
+        "Bait Box Hole"
+      ],
+      "kind": "place",
+      "place": "Steep shelf north of the Possession Point green can (data/hotspots/possession-point.json)",
+      "means": "A coho and Chinook spot off Possession Point.",
+      "status": "sourced",
+      "sources": [
+        {
+          "url": "https://riptidefish.com/possession-bar-salmon-fishing/",
+          "quote": "located right off the steep shelf north of the Possession Point Green Can"
+        }
+      ]
+    },
+    {
+      "term": "Blackboard Rigs",
+      "variants": [
+        "Blackboard Rigs & Knots"
+      ],
+      "kind": "project_name",
+      "invented": true,
+      "means": "SalishTides' own chapter title for the rigs plates (from the DESIGN.md §25.10 'colored pencil on blackboard' art style). Not a local or angler term.",
+      "status": "project",
+      "sources": [
+        {
+          "url": "https://github.com/joerussell22/SalishTides/commit/b33c3bae70c4cdde8eeb83617aa14f8c6de586b0",
+          "quote": "03 Blackboard Rigs (P02)"
+        }
+      ]
+    },
+    {
+      "term": "Field Book",
+      "variants": [
+        "Field book"
+      ],
+      "kind": "project_name",
+      "invented": true,
+      "means": "SalishTides' name for its guide section.",
+      "status": "project",
+      "sources": []
+    },
+    {
+      "term": "Recon Brief",
+      "variants": [],
+      "kind": "project_name",
+      "invented": true,
+      "means": "SalishTides' name for its spot card.",
+      "status": "project",
+      "sources": []
+    },
+    {
+      "term": "Puget Sound Salt",
+      "variants": [],
+      "kind": "project_name",
+      "invented": true,
+      "means": "SalishTides' chapter title.",
+      "status": "project",
+      "sources": []
+    }
+  ]
+}
