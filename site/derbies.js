@@ -63,10 +63,12 @@
     }
     return '<div class="' + cls + '"><span class="fb-stamp-status">' + esc(lbl) + '</span><span class="fb-stamp-dates nums">' + esc(dt) + "</span></div>";
   }
+  function isNonWaWater(d) {
+    return /\b(idaho|british columbia|alaska)\b|,\s*(id|bc|ak)\b/i.test([d.location_town, d.water_body].join(" "));
+  }
   function rulesLinkHtml(d) {
-    var ma = d.wdfw_marine_area ? String(d.wdfw_marine_area).replace(/\s*\([^)]*\)/g, "").trim() : "";
-    var label = ma ? "WDFW MA " + ma + " rules ↗" : "WDFW rules ↗";
-    return '<a class="fb-rules-link" href="' + WDFW_RULES + '" target="_blank" rel="noopener noreferrer">' + esc(label) + "</a>";
+    if (isNonWaWater(d)) return "not published";
+    return '<a class="fb-rules-link" href="' + WDFW_RULES + '" target="_blank" rel="noopener noreferrer">WDFW rules ↗</a>';
   }
   function topRecord(re) {
     var matches = stateRecords.filter(function (r) { return re.test(String(r.species || "")); });
@@ -74,10 +76,8 @@
     return matches.reduce(function (a, b) { return (+b.weight_lb || 0) > (+a.weight_lb || 0) ? b : a; });
   }
   function recordNoteHtml(d) {
+    if (isNonWaWater(d)) return "";
     var sp = String(d.target_species || "").toLowerCase();
-    if (/kokanee|sockeye/.test(sp)) {
-      return '<div class="fb-pin"><span class="fb-pin-k">Pinned record note</span>WDFW lists no WA state record for sockeye or kokanee.</div>';
-    }
     var r = /chinook|king|blackmouth/.test(sp) ? topRecord(/chinook/i)
       : /coho/.test(sp) ? topRecord(/coho/i)
       : /halibut/.test(sp) ? topRecord(/halibut/i)

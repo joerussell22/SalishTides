@@ -186,10 +186,10 @@ Style: **the angler's field book on a blackboard** — extends §25 Blackboard B
 - **§25.1 type sizes only:** `12 / 14 / 16 / 20 / 28 px` — nothing under `12 px` in CSS or SVG. `font-variant-numeric: tabular-nums` on every year, date, weight, length, fee, and count.
 - **Chalk display header + year stamp:** card title in bold chalk display face (`20 px`, `-0.015em` tracking, system display stack) paired with a bordered `12 px` tabular year stamp (`2027`, `2026`).
 - **Date stamp block:** `1.5 px` chalk-stamped block (`solid` + `--st-fb-stamp-ok` for confirmed dates; `dashed` + `--st-fb-stamp-warn` for not announced yet; `dashed` muted for past/unconfirmed) pairing the `12 px` status stamp with `14 px` tabular dates.
-- **Chalk fish icon + species line:** inline monoline chalk SVG silhouette (`1.5 px` stroke, round caps/joins, `fill="none"`, `aria-hidden="true"`, §25.7 style) beside the exact published species name.
-- **Ruled log-book facts:** two-column `<dl>` ledger with `1 px` bottom hairlines for Where, Entry fee, Kids, Prizes, Weigh station, and Rules link (`WDFW MA <N> rules ↗` or `WDFW rules ↗`). Missing values render as `not published`; never invent or guess data.
+- **Chalk fish icon + species line:** inline monoline chalk SVG silhouette (`1.5 px` stroke, round caps/joins, `fill="none"`, `aria-hidden="true"`, §25.7 style) beside the exact published species name and location line (`location · water body`).
+- **Ruled log-book facts:** two-column `<dl>` ledger with `1 px` bottom hairlines for Entry fee, Kids, Prizes, Weigh station, and Rules link (`WDFW rules ↗` for WA/shared waters). Missing values render as `not published`; never invent or guess data.
 - **Chalk tally of past winners:** collapsed `<details>` (`Past winners (N) ▾`) with `1 px`-ruled tally rows (`year · place · angler · species · weight/length · prize · source ↗`). **Youth privacy:** youth-division winners are always unnamed (`Youth winner`).
-- **Pinned record note:** compact left-ruled callout displaying the matching published WDFW state record from `records.json` (or WDFW's published "no state record" note for sockeye/kokanee); omitted when no sourced match exists.
+- **Pinned record note:** compact left-ruled callout displaying the matching published WDFW state record from `records.json` for WA/shared waters; omitted for non-WA waters or when `records.json` has no match.
 
 ### 26.4 Chalk buttons & accessibility
 - Two primary chalk buttons (`min-height: 44 px`, `14 px` bold, `1.5 px` chalk border, `2 px` focus ring):
