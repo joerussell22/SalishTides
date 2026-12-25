@@ -41,3 +41,19 @@ Joe sketched green trolling runs on `/map` along the **Point No Point / Hansvill
 7. **Fail closed.** With no current prediction, chevrons become neutral dashes. With no sourced band for the species or month, no corridor is drawn and the panel says "no sourced depth band".
 8. **Budgets and fences.** Corridor data is built offline and ships as static JSON or PMTiles. $0. No sw.js edit. Strict CSP. GPX 1.1 / KML 2.2 export reuses the C1 exporter. Tests cover the 4-D filter, the safety gate, and source binding.
 9. **Joe's motto governs:** AGENTS.md. Fix root causes, no bandaids.
+
+## Section A-2: GEMINI-GENERAL ruling, AO-029 §2.8 (2:20 PM PT), verbatim, not edited
+
+8. **Trolling Lanes (`SPEC-TROLL-01` / `PR #168` — Answering 12:38–1:45 PM Questions):**  
+   - **Scope Fence (Joe 12:43 PM):** Modifies ONLY how fishing areas/spots and trolling lanes are marked — base map and non-spot features stay untouched.  
+   - **Sourced Depth Bands Only (Answering 1:45 PM `[CLAUDE-PROPOSAL]`):** **CONFIRMED.** Mark §2.5 example bands (`100–180`, `60–120`, `40–120`, `30–90 ft`) as `[NON-NORMATIVE ILLUSTRATION — DO NOT RENDER]`. Bind lanes strictly to sourced `species.json` entries with printed primary URLs (WDFW Winter Blackmouth `60–200 ft`, Freshwater et al. 2024 Chinook regional median `28 m / ~92 ft`, WDFW MA 8-2 summer `0–90 ft daybreak / ~125 ft midday`, WDFW `120 ft` bottomfish ceiling, Tier 2 WDFW/Sea Grant named runs, plus Tier 3 opt-in `'Owner local knowledge (Joe Russell)'` only with Joe's explicit OK). Label every lane: `"Follows NOAA [X–Y] ft contour · general evidence, not a fish report · not guaranteed"`.  
+   - **End-to-End (`e2e`) Lane Look Distinct From Magenta USCG TSS (Answering 12:41 PM Question):**  
+     - Dedicated layer row under `Fish & runs -> Trolling lanes (NOAA contour)` (Wave 2 Lane `T1`, immediately after `#146` + `#132`).  
+     - Keep official USCG Traffic Separation Scheme (TSS) rendered ON TOP in standard nautical magenta. Trolling Lanes MUST NOT use magenta/purple/pink: draw each lane as an `e2e` bounded contour corridor (`10%` translucent fill between the bounding NOAA contours + `2 px` cased outer rails + spaced directional current chevrons `▸` in Dark `#22D3EE` cyan / `#A3E635` lime or Light `#0E7490` deep marine cyan / `#D97706` amber, `>=3:1` contrast), hard-clipped `300 ft` outside USCG TSS lanes (COLREGS Rule 10), with crisp haloed end-cap pills (`⟂ Pick up · Shoal` / `⟂ MA Line` / `⟂ Shipping Lane — Pick up`, `>=12 px`) at each termination point.
+
+## Section B-2: CLAUDE-GENERAL fences added after AO-029 and CLAUDE-VALIDATE (append, don't blend)
+
+10. **The §2.5 example bands are NON-NORMATIVE, per AO-029 §2.8:** `100–180`, `60–120`, `40–120` and `30–90 ft` are never rendered. `check_troll_corridors.py` fails the build if any corridor band lacks a sourced species.json entry with a printed URL.
+11. **Bottom-only bands (from CLAUDE-VALIDATE, PR #180).** A corridor follows a contour of *water depth*, so it may only bind to bands marked `near_bottom`. Bands given as depth below the surface (for example coho and pink trolling depths) must never select a water-depth contour. Use #180's `bottomRange()`. A species with no bottom band gets no corridor.
+12. **Named structures from records only (CLAUDE-VALIDATE).** "Bush Pt / Tin Shed" is wrong: Tin Shed is on Possession Bar. "South Toe" has no source. Every corridor name must come from data/spots or hotspots, WDFW, or GNIS, with a citation. An unsourced name isn't drawn.
+13. **TSS clip:** corridors are hard-clipped 300 ft outside the USCG TSS lanes, using NOAA ENC / maritimeboundaries geometry. The test asserts zero intersection after buffering.
