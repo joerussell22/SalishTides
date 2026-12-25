@@ -106,7 +106,7 @@ def index():
     table = con.execute("select table_name from gpkg_contents").fetchone()[0]
     out = {}
     for tile, link, geom in con.execute(f"select tile, GeoTIFF_Link, geom from '{table}'"):
-        if geom[:2] == b"GP" and ((geom[3] >> 1) & 7) == 1:  # GPKG header: magic, version, flags; envelope type 1
+        if link and geom[:2] == b"GP" and ((geom[3] >> 1) & 7) == 1:  # GPKG header: magic, version, flags; envelope type 1
             w, e, s, n = struct.unpack("<4d", geom[8:40])
             out[tile] = (link, w, s, e, n)
     return out
@@ -195,7 +195,7 @@ def assemble(z4, u4, x0, y0, res):
     z4, u4 = z4.reshape(-1, kk, z4.shape[1] // kk, kk), u4.reshape(-1, kk, u4.shape[1] // kk, kk)
     with np.errstate(invalid="ignore"):
         n = np.isfinite(z4).sum(axis=(1, 3))
-        z, u = np.nansum(z4, axis=(1, 3)) / n, np.nanmax(u4, axis=(1, 3))
+        z, u = np.nansum(z4, axis=(1, 3)) / n, np.fmax.reduce(u4, axis=(1, 3))  # the widest uncertainty; NaN only where no 4 m cell has a value
     z[n == 0] = np.nan
     rows, cols = np.indices(z.shape)
     lo, la = utm2ll(x0 + (cols + 0.5) * res, y0 - (rows + 0.5) * res)
