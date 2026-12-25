@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+"""Fetch today's measured temperature-by-depth profile from King County's profiling
+lake buoys (data/lake_buoys.csv) and write site/data/lake_profiles.json.
+
+Source: https://green2.kingcounty.gov/lake-buoy/ (King County Water and Land Resources,
+Lakes). One buoy per lake takes a full-depth cast in 1 m steps: about every 4 h in the
+fishing season, less often in winter. Data.aspx is an ASP.NET WebForms page, so one
+download is three requests (GET, POST the buoy dropdown, POST year + month + Download).
+The file holds whole calendar months, so a run downloads only the month of the latest
+cast, and only when that cast is not already in the previous run's file (kept by the CI
+cache). Each lake gets its latest full-depth cast and its thermal line: the depth of the
+steepest temperature drop and the band it sits in. Fail-closed: a lake that cannot be
+read is written with status "unavailable" and the reason. Standard library only.
+Details: docs/DATA_COLLECTORS.md.
+"""
+import csv
+import datetime as dt
+import html
+import http.cookiejar
+import json
+import os
+import re
+import sys
+import urllib.parse
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BUOYS = os.path.join(ROOT, "data", "lake_buoys.csv")
+OUT = os.path.join(ROOT, "site", "data", "lake_profiles.json")
+UA = "SalishTides/0.1 (github.com/joerussell22/SalishTides)"
+BASE = "https://green2.kingcounty.gov/lake-buoy/"
+P = "ctl00$kcMasterPagePlaceHolder$c_"  # every server control on these pages sits under this
+STATE = ("__EVENTTARGET", "__EVENTARGUMENT", "__LASTFOCUS", "__VIEWSTATE", "__VIEWSTATEGENERATOR",
+         "__VIEWSTATEENCRYPTED", "__EVENTVALIDATION")
+LICENSE = ("King County Water and Land Resources lake buoy data. The county marks it provisional "
+           "and subject to revision.")
+FT = 3.28084
+PST = dt.timezone(dt.timedelta(hours=-8))  # the county stamps casts in Pacific Standard Time all year
+OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+
+
+def zulu(t):
+    return t.isoformat().replace("+00:00", "Z")
+
+
+def to_f(c):
+    return round(c * 9 / 5 + 32, 1)
+
+
+def request(url, data=None, timeout=90):
+    req = urllib.request.Request(url, data=data, headers={"User-Agent": UA})
+    with OPENER.open(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8", "replace")
+
+
+def inputs(raw):
+    """Every named <input> on an ASP.NET page with its value, as the next POST must send it back."""
+    out = {}
+    for tag in re.findall(r"<input\b[^>]*>", raw, re.I):
+        n, v = re.search(r'\bname="([^"]+)"', tag), re.search(r'\bvalue="([^"]*)"', tag)
+        if n:
+            out[n.group(1)] = html.unescape(v.group(1)) if v else ""
+    return out
+
+
+def post(state, fields, timeout=90):
+    """POST Data.aspx back to itself with the page's form state plus the given dropdown values."""
+    body = {k: state.get(k, "") for k in STATE}
+    body["__EVENTTARGET"] = fields.pop("__EVENTTARGET", "")
+    body.update(fields)
+    return request(BASE + "Data.aspx", urllib.parse.urlencode(body).encode(), timeout)
+
+
+def latest_cast(buoy):
+    """Cast time shown on the county's Latest Profiles page, or "" when the page has none or fails."""
+    try:
+        return inputs(request(BASE + "CastView.aspx?buoy=" + urllib.parse.quote(buoy))).get(P + "HiddenField", "").strip()
+    except Exception:
+        return ""
+
+
+def download(buoy, year, first, last):
+    """Profile rows of one buoy for months first..last of a year, as the county writes them."""
+    pick = {P + "TypeDropDownList": "Profile", P + "BuoyDropDownList": buoy}
+    state = inputs(post(inputs(request(BASE + "Data.aspx")), {**pick, "__EVENTTARGET": P + "BuoyDropDownList"}))
+    months = {P + "YearDropDownList": str(year), P + "MonthStartDropDownList": str(first),
+              P + "EndMonthDropDownList": str(last), P + "DownloadButton": "Download"}
+    return post(state, {**pick, **months}, timeout=240)
+
+
+def parse_profiles(text):
+    """Casts in a <Buoy>Profile.txt file, oldest first: {num, start, pts: [(depth_m, temp_c, do_mg_l or None)], ...}.
+    Rows the county flags out of range for temperature are dropped. Rows that share a profile
+    number belong to one cast unless more than 3 h pass between them, so a cast that runs past
+    midnight stays whole."""
+    lines = text.splitlines()
+    try:
+        head = next(i for i, line in enumerate(lines) if line.startswith("Date\t"))
+    except StopIteration:
+        raise ValueError("no table header: " + " ".join(text[:80].split()))
+    cols = lines[head].split("\t")
+    rows = []
+    for line in lines[head + 1:]:
+        row = dict(zip(cols, line.split("\t")))
+        try:
+            depth, temp = float(row["Depth (m)"]), float(row["Temperature (\u00b0C)"])
+            start = dt.datetime.strptime(row["Date"], "%m/%d/%Y %I:%M:%S %p").replace(tzinfo=PST)
+        except (KeyError, ValueError):
+            continue  # blank or unparsable cells
+        if "Temperature" not in row.get("ParametersOutOfRange", ""):
+            try:
+                do = float(row["DO Concentration (mg/l)"])
+            except (KeyError, ValueError):
+                do = None
+            rows.append((start, row.get("Profile Number", ""), depth, temp, do))
+    rows.sort()
+    casts = []
+    for start, num, depth, temp, do in rows:
+        if not casts or casts[-1]["num"] != num or start - casts[-1]["start"] > dt.timedelta(hours=3):
+            casts.append({"num": num, "start": start, "pts": {}})
+        casts[-1]["pts"].setdefault(depth, (temp, do))
+    for cast in casts:
+        cast["pts"] = [(d, v[0], v[1]) for d, v in sorted(cast["pts"].items())]
+    return casts
+
+
+def temp_at(z, t, depth):
+    for i in range(1, len(z)):
+        if z[i] >= depth:
+            return t[i - 1] + (t[i] - t[i - 1]) * (depth - z[i - 1]) / (z[i] - z[i - 1])
+    return t[-1]
+
+
+def thermal(z, t):
+    """The thermal line in one cast, or None when the lake is mixed.
+
+    steepest_ft is the depth of the steepest temperature drop (gradient over +/-2 m on the 1 m
+    samples, top 3 m ignored). A layer counts only when the surface is at least 1 C warmer than
+    the bottom and that gradient is at least 0.2 C per m. band_ft runs from the first depth more
+    than 1 C cooler than the surface to the last depth more than 1 C warmer than the bottom.
+    above_f and below_f are the temperatures 2 m either side of the line."""
+    n = len(z)
+    best = None
+    for i in range(2, n - 2):
+        if z[i] < 3:
+            continue
+        g = (t[i + 2] - t[i - 2]) / (z[i + 2] - z[i - 2])
+        if best is None or g < best[1]:
+            best = (z[i], g)
+    if best is None or t[0] - t[-1] < 1.0 or best[1] > -0.2:
+        return None
+    top = next((z[i] for i in range(n) if z[i] > 2 and t[i] <= t[0] - 1.0), z[0])
+    bot = next((z[i] for i in range(n - 1, -1, -1) if t[i] >= t[-1] + 1.0), z[-1])
+    d = best[0]
+    return {"steepest_ft": round(d * FT, 1), "drop_f_per_ft": round(-best[1] * 1.8 / FT, 2),
+            "band_ft": [round(top * FT), round(bot * FT)],
+            "above_f": to_f(temp_at(z, t, d - 2)), "below_f": to_f(temp_at(z, t, d + 2))}
+
+
+def lake_record(text, label):
+    """The latest full-depth cast in the file with its profile and thermal line.
+
+    behind is True when the county's page names a newer cast than the one shown: that cast was
+    still descending, so later runs look again (at most once an hour) instead of carrying this one."""
+    casts = parse_profiles(text)
+    if not casts:
+        raise ValueError("no temperature rows in the file")
+    deepest = max(c["pts"][-1][0] for c in casts)
+    full = [c for c in casts if c["pts"][-1][0] >= deepest - 2]  # a cast still running stops short
+    cast = full[-1]
+    z = [p[0] for p in cast["pts"]]
+    t = [p[1] for p in cast["pts"]]
+    try:
+        named = dt.datetime.strptime(label, "%m/%d/%Y %I:%M:%S %p").replace(tzinfo=PST)
+    except ValueError:
+        named = cast["start"]
+    rec = {"status": "ok", "cast_label": label, "observed_utc": zulu(cast["start"].astimezone(dt.timezone.utc)),
+           "behind": abs((named - cast["start"]).total_seconds()) > 300,
+           "bottom_ft": round(z[-1] * FT), "surface_f": to_f(t[0]), "surface_c": round(t[0], 1), "bottom_f": to_f(t[-1]),
+           "profile": [[round(p[0] * FT, 1), to_f(p[1]), None if p[2] is None else round(p[2], 1)] for p in cast["pts"]],
+           "layer": thermal(z, t)}
+    day = dt.timedelta(hours=24)
+    lines = sorted(line["steepest_ft"] for c in full if cast["start"] - day <= c["start"] <= cast["start"]
+                   for line in [thermal([p[0] for p in c["pts"]], [p[1] for p in c["pts"]])] if line)
+    if len(lines) >= 2:
+        rec["range_24h_ft"] = [lines[0], lines[-1]]
+    return rec
+
+
+def main():
+    now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+    with open(BUOYS, newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    prev = {}
+    if os.path.exists(OUT):  # pages.yml restores the last run's file from the CI cache
+        try:
+            with open(OUT, encoding="utf-8") as fh:
+                prev = json.load(fh).get("lakes", {})
+        except (OSError, ValueError):
+            prev = {}
+    out = {"generated_utc": zulu(now), "status": "ok", "source_url": BASE, "license": LICENSE,
+           "note": "Measured by one profiling buoy per lake. The layer moves several feet within a day and elsewhere in the lake.",
+           "lakes": {}}
+    for r in rows:
+        wid, buoy = r["water_id"].strip(), r["buoy"].strip()
+        rec = {"name": r["name"], "buoy": buoy, "page_url": r["source_url"]}
+        old = prev.get(wid) or {}
+        hour_old = bool(old.get("checked_utc")) and now - dt.datetime.fromisoformat(old["checked_utc"]) < dt.timedelta(hours=1)
+        try:
+            label = latest_cast(buoy)
+            if old.get("status") == "ok" and label and old.get("cast_label") == label and (hour_old or not old.get("behind")):
+                rec.update(old)  # same cast as the last run: nothing new to download
+            elif not label and old.get("checked_utc") and now - dt.datetime.fromisoformat(old["checked_utc"]) < dt.timedelta(hours=2):
+                rec.update(old)  # the county page shows no cast: look again at most every 2 h
+            else:
+                when = dt.datetime.strptime(label, "%m/%d/%Y %I:%M:%S %p") if label else now.astimezone(PST)
+                first = when.month
+                if not label and when.day <= 3:  # no cast time to go by: the latest cast may be last month's
+                    first = 1 if when.month == 1 else when.month - 1
+                year = when.year if first <= when.month else when.year - 1
+                rec.update(lake_record(download(buoy, year, first, when.month), label), checked_utc=zulu(now))
+        except Exception as exc:  # fail closed, say why
+            rec.update({"status": "unavailable", "error": f"{type(exc).__name__}: {exc}"[:200]})
+        if rec.get("status") == "ok":
+            rec["age_hours"] = round((now - dt.datetime.fromisoformat(rec["observed_utc"])).total_seconds() / 3600, 1)
+        out["lakes"][wid] = rec
+    if not any(v.get("status") == "ok" for v in out["lakes"].values()):
+        out["status"] = "unavailable"
+        out["error"] = "no lake profile could be read"
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, indent=1)
+    ok = sum(1 for v in out["lakes"].values() if v.get("status") == "ok")
+    print(f"lake_profiles: {ok}/{len(rows)} lakes ok -> {os.path.relpath(OUT, ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
