@@ -302,20 +302,27 @@
       ? T.speciesChipHTML(r.species, sp.name, r.odd_years_only ? " · odd years only" : "")
       : '<span class="rs-sp"><i></i>' + esc(sp.name) + (r.odd_years_only ? " · odd years only" : "") + "</span>";
     var rUrl = rulesUrlForRun(r);
+    var depthNote = window.SalishSpecies && window.SalishSpecies.depthSummary ? window.SalishSpecies.depthSummary(r.species) : "";
     sheet.style.setProperty("--c", sp.color);
     sheet.innerHTML = '<div class="grip" aria-hidden="true"></div>' +
       '<button class="rc-x rs-close" aria-label="Close run details">×</button>' +
-      spHTML +
+      '<div class="rb-tier1">' + spHTML +
       '<h3 id="rsTitle">' + esc(r.name) + "</h3>" +
-      '<p class="rs-text">' + esc(r.text) + "</p>" + monthStrip(r) +
-      '<p class="rs-k">' + (steps.length > 1 ? "The route" : "How it moves") + "</p>" +
-      (steps.length > 1 ? '<ol class="rs-path">' + steps.map(function (s, i) { return '<li style="--i:' + i + '">' + esc(s) + "</li>"; }).join("") + "</ol>" : '<p class="rs-move">' + esc(r.path) + "</p>") +
-      '<p class="rs-k">Where</p><div class="rs-where">' + renderWhereTags(r) + "</div>" +
-      '<p class="rs-warn">' + esc(data.note) + ' <a href="' + esc(rUrl) + '" target="_blank" rel="noopener noreferrer">WDFW rules ↗</a> · <a href="' + WDFW_EMERG + '" target="_blank" rel="noopener noreferrer">Emergency rules ↗</a></p>' +
+      (depthNote ? '<p class="rb-meta">Depth · ' + esc(depthNote) + "</p>" : "") + "</div>" +
+      '<div class="rb-slot"><h4 class="rb-tag">12-month run<span>Tap a month</span></h4>' + monthStrip(r) + "</div>" +
+      '<div class="rb-slot"><h4 class="rb-tag">Overview</h4><p class="rs-text">' + esc(r.text) + "</p></div>" +
+      '<div class="rb-slot"><h4 class="rb-tag">' + (steps.length > 1 ? "The route" : "How it moves") + "</h4>" +
+      (steps.length > 1 ? '<ol class="rs-path">' + steps.map(function (s, i) { return '<li style="--i:' + i + '">' + esc(s) + "</li>"; }).join("") + "</ol>" : '<p class="rs-move">' + esc(r.path) + "</p>") + "</div>" +
+      '<div class="rb-slot"><h4 class="rb-tag">Where</h4><div class="rs-where">' + renderWhereTags(r) + "</div></div>" +
+      '<div class="rb-slot"><h4 class="rb-tag">When &amp; go</h4>' +
+      '<div class="rb-banner"><b>Check WDFW before you fish</b>' + esc(data.note) + "</div>" +
+      '<div class="rb-links"><a class="rb-link" href="' + esc(rUrl) + '" target="_blank" rel="noopener noreferrer">WDFW rules ↗</a>' +
+      '<a class="rb-link" href="' + WDFW_EMERG + '" target="_blank" rel="noopener noreferrer">Emergency rules ↗</a></div></div>' +
       '<details class="rs-srcbox" data-sources><summary>Sources (' + r.sources.length + ')</summary><ul class="rs-src">' + r.sources.map(function (s) {
         var tag = window.SalishRecon && window.SalishRecon.sourceTag ? window.SalishRecon.sourceTag(s) : (s.kind === "forum" ? "Forum" : s.kind);
         return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title) + " ↗</a><span>" + esc(tag) + "</span></li>";
-      }).join("") + "</ul></details>";
+      }).join("") + "</ul></details>" +
+      '<p class="rb-safe">Planning only — not for navigation.</p>';
     sheet.hidden = false;
     sheet.scrollTop = 0;
     requestAnimationFrame(function () { sheet.classList.add("open"); panel.classList.add("sheeted"); });

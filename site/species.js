@@ -91,7 +91,32 @@
     });
     return isFinite(lo) && isFinite(hi) ? [lo, hi] : null;
   }
-  // Depth glow = union of the picked fish's ranges (or the focused fish's); none = default.
+  function depthSummary(id) {
+    var g = data && data.species && data.species[id], r = depthRange(id);
+    if (!g || !r) return "";
+    var nums = (g.depth || []).filter(function (d) { return typeof d.min_ft === "number" || typeof d.max_ft === "number"; });
+    var mllw = nums.length && nums.every(function (d) { return !!d.near_bottom; });
+    return (r[0] === r[1] ? r[0] : r[0] + "–" + r[1]) + (mllw ? " ft MLLW" : " ft");
+  }
+  function speciesRunsHTML(spId) {
+    var R = window.SalishRuns;
+    if (!R || typeof R.runs !== "function") return "";
+    var list = (R.runs() || []).filter(function (r) { return r && r.species === spId; });
+    if (!list.length) return "";
+    var mon = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+    var curM = window.SalishTime ? window.SalishTime.pt(window.SalishTime.now()).m : new Date().getMonth() + 1;
+    var c = (R.colors && R.colors[spId]) || "var(--st-signal-active)";
+    var head = '<tr><th class="spn">Run</th>' + mon.map(function (m) { return "<th>" + m + "</th>"; }).join("") + "</tr>";
+    var rows = list.map(function (r) {
+      var byM = {}; (r.months || []).forEach(function (x) { byM[x.m] = x.s; });
+      return '<tr style="--c:' + esc(c) + '"><th class="spn"><button type="button" class="tap-link" data-sp-run="' + esc(r.id) + '">' + esc(r.name) + "</button></th>" +
+        mon.map(function (m, i) {
+          var s = byM[i + 1] || 0;
+          return '<td class="' + (s ? "on s" + s : "") + (i + 1 === curM ? " cur" : "") + '"><i></i></td>';
+        }).join("") + "</tr>";
+    }).join("");
+    return section("12-month runs", '<table class="rb-cal" aria-label="12-month runs">' + head + rows + "</table>");
+  }
   function tuneMap() {
     var D = window.SalishDepth;
     if (!D) return false;
@@ -199,9 +224,10 @@
     ".sp-fold[open]>summary{margin-bottom:6px}",
     ".sp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}",
     ".sp-list li{font-size:14px;line-height:1.45}",
-    ".sp-tile{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}",
+    ".sp-tile{padding:10px 0;border-top:1px solid var(--st-chalk-line)}",
+    ".sp-tile:first-child{border-top:0;padding-top:2px}",
     ".sp-tile b{display:block;font-size:14px;margin-bottom:2px}",
-    ".sp-tile.here{border-color:rgba(95,179,163,.6);background:linear-gradient(135deg,rgba(95,179,163,.2),rgba(95,179,163,.05));box-shadow:0 0 0 1px rgba(95,179,163,.2),0 6px 20px rgba(95,179,163,.12)}",
+    ".sp-tile.here{border-left:3px solid var(--st-signal-active);padding-left:10px}",
     ".sp-badge{display:inline-block;margin-left:6px;padding:3px 8px;border-radius:999px;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;vertical-align:1px;background:rgba(255,255,255,.1);color:var(--muted)}",
     ".sp-badge.here{background:var(--teal);color:#0F141A}",
     ".sp-badge.easy{background:rgba(127,199,154,.2);color:#9FE0B6}",
@@ -241,7 +267,7 @@
     ".sp-soon{display:flex;gap:12px;align-items:center;padding:18px 16px;border-radius:16px;border:1px dashed rgba(255,255,255,.15);background:rgba(255,255,255,.03);color:var(--muted);font-size:14px}",
     ".sp-soon svg{flex:0 0 28px;height:28px;opacity:.8}",
     ".sp-rules{display:flex;flex-wrap:wrap;gap:8px}",
-    ".sp-rules a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(95,179,163,.45);color:var(--teal);font-size:14px;font-weight:600;text-decoration:none}",
+    ".sp-rules a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--st-chalk-guide);color:var(--st-signal-active);font-size:14px;font-weight:600;text-decoration:none}",
     ".sp-note{font-size:12px;color:var(--muted);margin:8px 0 0}",
     // chip row: multi-select toggles docked at the top of the bottom sheet.
     ".spm{margin:0 -16px;position:relative}",
@@ -435,7 +461,9 @@
     var here = [], away = [];
     (g.where || []).forEach(function (w) { (matches(w.place, spot) ? here : away).push(w); });
     if (here.length) h += section("At this place", '<ul class="sp-list">' + here.map(function (w) { return whereTile(w, true, tab.id); }).join("") + "</ul>");
+    h += speciesRunsHTML(tab.id);
     if (g.depth && g.depth.length) {
+      var dSum = depthSummary(tab.id);
       var plottedList = [], qualList = [];
       g.depth.forEach(function (d) { (isNum(d.min_ft) || isNum(d.max_ft) ? plottedList : qualList).push(d); });
       var colN = 0;
@@ -455,7 +483,7 @@
         var r = rangeText(d);
         return "<li><b>" + esc(d.label || r) + (d.label && r ? ' <span style="color:var(--st-chalk-muted,#94A3B8);font-weight:600">' + esc(r) + "</span>" : "") + ":</b> " + esc(d.text) + cite(d) + "</li>";
       }).join("") + "</ul></details>" : "";
-      h += section("Depth", depthChart(g.depth, width) + tags + why);
+      h += section(dSum ? "Depth · " + dSum : "Depth", depthChart(g.depth, width) + tags + why);
     }
     h += section("When", simpleList(g.when));
     if (g.methods && g.methods.length) {
@@ -574,6 +602,13 @@
       if (e.key === "ArrowLeft") { e.preventDefault(); paint(ids[(i + ids.length - 1) % ids.length], true); }
     });
     paneEl.addEventListener("click", function (e) {
+      var runBtn = e.target.closest("[data-sp-run]");
+      if (runBtn && window.SalishRuns && window.SalishRuns.openRun) {
+        e.preventDefault();
+        close();
+        window.SalishRuns.openRun(runBtn.getAttribute("data-sp-run"));
+        return;
+      }
       var act = e.target.closest("[data-sp-act]");
       if (act) {
         e.preventDefault();
@@ -792,6 +827,7 @@
     focus: focus,
     showNow: function () { return showNow; },
     setShowNow: setShowNow,
-    depthRange: depthRange
+    depthRange: depthRange,
+    depthSummary: depthSummary
   };
 })();
