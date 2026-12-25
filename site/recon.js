@@ -178,10 +178,15 @@
         : opts.structure === "shelf" || opts.structure === "gravel_bar"
           ? "M16 32 L130 38 L200 76 L296 88"
           : "M16 30 L96 36 L176 78 L296 90";
-      return '<svg class="rb-plate" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Depth cross-section ' + esc(lo + " to " + hi + " feet MLLW") + '">' +
+      var isNoaaMllw = opts.depthUnit === "ft_mllw_noaa";
+      var isWdfw = opts.depthUnit === "ft_sounder_wdfw";
+      var ariaUnit = isNoaaMllw ? "feet MLLW" : isWdfw ? "ft (WDFW sounder depth)" : "ft (sounder depth)";
+      var topLeft = isNoaaMllw ? "0 ft MLLW" : isWdfw ? "0 ft · WDFW sounder" : "0 ft · sounder";
+      var topRight = isNoaaMllw ? (lo + "–" + hi + " ft MLLW") : isWdfw ? (lo + "–" + hi + " ft (WDFW sounder)") : (lo + "–" + hi + " ft sounder");
+      return '<svg class="rb-plate" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Depth cross-section ' + esc(lo + " to " + hi + " " + ariaUnit) + '">' +
         '<line x1="16" x2="304" y1="24" y2="24" stroke="#F1F5F9" stroke-width="1.5" stroke-dasharray="4 4"/>' +
-        '<text x="16" y="16" class="pmuted">0 ft MLLW</text>' +
-        '<text x="304" y="16" text-anchor="end" class="psig">' + esc(lo + "–" + hi + " ft band") + "</text>" +
+        '<text x="16" y="16" class="pmuted">' + esc(topLeft) + '</text>' +
+        '<text x="304" y="16" text-anchor="end" class="psig">' + esc(topRight) + "</text>" +
         '<rect x="16" y="' + y0.toFixed(1) + '" width="288" height="' + Math.max(8, y1 - y0).toFixed(1) + '" fill="rgba(34,211,238,.14)" stroke="#22D3EE" stroke-width="1" stroke-dasharray="3 3"/>' +
         '<path d="' + profile + '" fill="none" stroke="#F1F5F9" stroke-width="1.5" stroke-linejoin="round"/>' +
         '<text x="304" y="98" text-anchor="end" class="pmuted">Schematic · ' + esc(opts.label || "Depth profile") + "</text></svg>";

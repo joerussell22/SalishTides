@@ -802,10 +802,11 @@
   "summary_src": [
     1
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     200,
     400
   ],
+  "depth_unit": "ft_sounder_wdfw",
   "depth_source": "Band from WDFW (200-400 ft). Checked on NOAA ENC: 32 NOAA ENC soundings in the ground area: 1-510 ft (median 384 ft, middle half 210-462 ft, MLLW).",
   "bottom_composition": "rock and sand, some shells, gravel, mud",
   "bottom_source": "NOAA ENC SBDARE (rock x17, sand x7, mixed)",

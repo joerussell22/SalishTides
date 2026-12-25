@@ -26,6 +26,7 @@
       "min_ft": 32,
       "max_ft": 328,
       "near_bottom": true,
+      "depth_unit": "ft_sounder_wdfw",
       "text": "Most lingcod live on rocky bottom from about 32 to 328 feet. Puget Sound has bottomfish depth rules, so check WDFW.",
       "source": 1
     },
@@ -34,6 +35,7 @@
       "min_ft": 60,
       "max_ft": 90,
       "near_bottom": true,
+      "depth_unit": "ft_sounder_guide",
       "text": "Look for small rockpiles, dropoffs and holes on the bar in 60 to 90 feet.",
       "source": 5
     },
@@ -42,6 +44,7 @@
       "min_ft": 30,
       "max_ft": 80,
       "near_bottom": true,
+      "depth_unit": "ft_sounder_guide",
       "text": "One Seattle angler's preferred zone. Hold bait a couple feet above the bottom.",
       "source": 6
     },
@@ -50,6 +53,7 @@
       "min_ft": 50,
       "max_ft": 90,
       "near_bottom": true,
+      "depth_unit": "ft_sounder_guide",
       "text": "Lingcod are often found from 50 to 90 feet.",
       "source": 7
     },
@@ -58,6 +62,7 @@
       "min_ft": null,
       "max_ft": 30,
       "near_bottom": true,
+      "depth_unit": "ft_sounder_guide",
       "text": "Fly anglers work rockpiles no deeper than about 30 feet with baitfish streamers.",
       "source": 5
     }

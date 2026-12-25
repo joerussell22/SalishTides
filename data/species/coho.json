@@ -40,6 +40,7 @@
       "min_ft": 0,
       "max_ft": 50,
       "near_bottom": false,
+      "depth_unit": "ft_sounder_wdfw",
       "text": "Coho usually hold in the top 50 ft, day or night. Bright sun can push them deeper.",
       "source": 1
     },
@@ -48,6 +49,7 @@
       "min_ft": 10,
       "max_ft": 30,
       "near_bottom": false,
+      "depth_unit": "ft_sounder_guide",
       "text": "Start early and shallow in the top 10-30 ft.",
       "source": 2
     },
@@ -56,6 +58,7 @@
       "min_ft": 40,
       "max_ft": 60,
       "near_bottom": false,
+      "depth_unit": "ft_sounder_guide",
       "text": "Drop about 10 ft every hour until you reach 40-60 ft. Follow marks deeper if you see them.",
       "source": 2
     },
@@ -64,6 +67,7 @@
       "min_ft": 0,
       "max_ft": 100,
       "near_bottom": false,
+      "depth_unit": "ft_sounder_guide",
       "text": "Surface to 45 ft in the morning, dropping to 60 or even 100 ft later in the day.",
       "source": 7
     },
@@ -72,6 +76,7 @@
       "min_ft": 30,
       "max_ft": 60,
       "near_bottom": false,
+      "depth_unit": "ft_sounder_guide",
       "text": "Downriggers at 30-60 ft caught resident coho off West Point.",
       "source": 11
     },
@@ -80,6 +85,7 @@
       "min_ft": 50,
       "max_ft": 50,
       "near_bottom": false,
+      "depth_unit": "ft_sounder_guide",
       "text": "A Sekiu trip limited out with the downrigger at 50 ft over 530-550 ft of water.",
       "source": 13
     },
@@ -88,6 +94,7 @@
       "min_ft": 50,
       "max_ft": 100,
       "near_bottom": false,
+      "depth_unit": "ft_sounder_guide",
       "text": "In the open ocean, fish the top 50-100 ft.",
       "source": 5
     },
@@ -96,6 +103,7 @@
       "min_ft": 6,
       "max_ft": 12,
       "near_bottom": false,
+      "depth_unit": "ft_sounder_guide",
       "text": "For ocean coho, start 6-12 ft down, just below where you can see the gear. Go deeper only if that fails.",
       "source": 18
     }

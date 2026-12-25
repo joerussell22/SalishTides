@@ -1207,10 +1207,11 @@
     5,
     6
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     85,
     120
   ],
+  "depth_unit": "ft_sounder_guide",
   "depth_source": "Guide: troll the 85-120 ft line. BlueTopo: 78-87 ft at the guide's two points; NOAA ENC depth area 60-300 ft (cells US5SEAMG/MH).",
   "bottom_composition": "sand and gravel (guide)",
   "bottom_source": "Riptidefish guide article; no ENC seabed sample read here",

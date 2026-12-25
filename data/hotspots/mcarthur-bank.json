@@ -284,10 +284,11 @@
     1,
     2
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     140,
     300
   ],
+  "depth_unit": "ft_mllw_noaa",
   "depth_source": "From NOAA ENC: the bank top is about 138-300 ft (160 NOAA ENC soundings in the ground area: 90-354 ft (median 270 ft, middle half 216-298 ft, MLLW)). Strait anglers usually try 200-300 ft, per a Sequim tackle shop.",
   "bottom_composition": "rock, sand, mud, some shells and gravel",
   "bottom_source": "NOAA ENC SBDARE (rock x4, sand x3, sand/shells, sand/mud/gravel/shells, sand/mud, mud)",

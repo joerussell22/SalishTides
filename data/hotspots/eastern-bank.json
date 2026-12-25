@@ -200,10 +200,11 @@
     2,
     3
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     90,
     200
   ],
+  "depth_unit": "ft_mllw_noaa",
   "depth_source": "Top of the bank on NOAA ENC is about 96-204 ft; the band keeps to the charted top and upper slopes inside the 80-200 ft drift range a charter skipper gives. 104 NOAA ENC soundings in the ground area: 60-492 ft (median 162 ft, middle half 90-276 ft, MLLW).",
   "bottom_composition": "sand; mud and sand",
   "bottom_source": "NOAA ENC SBDARE (sand; mud,sand)",

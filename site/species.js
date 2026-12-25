@@ -91,12 +91,21 @@
     });
     return isFinite(lo) && isFinite(hi) ? [lo, hi] : null;
   }
+  function depthUnitLabel(unit, nearBottom) {
+    if (unit === "ft_mllw_noaa") return " ft MLLW";
+    if (unit === "ft_sounder_wdfw") return " ft (WDFW sounder depth)";
+    return nearBottom ? " ft (sounder depth)" : " ft";
+  }
   function depthSummary(id) {
     var g = data && data.species && data.species[id], r = depthRange(id);
     if (!g || !r) return "";
     var nums = (g.depth || []).filter(function (d) { return typeof d.min_ft === "number" || typeof d.max_ft === "number"; });
-    var mllw = nums.length && nums.every(function (d) { return !!d.near_bottom; });
-    return (r[0] === r[1] ? r[0] : r[0] + "–" + r[1]) + (mllw ? " ft MLLW" : " ft");
+    var allNoaa = nums.length && nums.every(function (d) { return d.depth_unit === "ft_mllw_noaa"; });
+    var allWdfw = nums.length && nums.every(function (d) { return d.depth_unit === "ft_sounder_wdfw"; });
+    var anyWdfw = nums.some(function (d) { return d.depth_unit === "ft_sounder_wdfw"; });
+    var anyBottom = nums.some(function (d) { return !!d.near_bottom; });
+    var unit = allNoaa ? " ft MLLW" : allWdfw ? " ft (WDFW sounder depth)" : (anyWdfw || anyBottom) ? " ft (sounder depth)" : " ft";
+    return (r[0] === r[1] ? r[0] : r[0] + "–" + r[1]) + unit;
   }
   function speciesRunsHTML(spId) {
     var R = window.SalishRuns;
@@ -347,8 +356,9 @@
   function isNum(v) { return typeof v === "number" && isFinite(v); }
   function rangeText(b) {
     var lo = isNum(b.min_ft), hi = isNum(b.max_ft);
-    // MLLW is the chart/seafloor datum. near_bottom bands are bottom depths; suspended and lake bands are feet below the live surface.
-    var unit = b.near_bottom ? " ft MLLW" : " ft";
+    // ft MLLW is reserved strictly for NOAA ENC / BlueTopo / CoNED chart depths (ft_mllw_noaa).
+    // WDFW narrative ranges (ft_sounder_wdfw) print "ft (WDFW sounder depth)".
+    var unit = depthUnitLabel(b.depth_unit, b.near_bottom);
     return lo && hi ? (b.min_ft === b.max_ft ? b.min_ft + unit : b.min_ft + "–" + b.max_ft + unit) : lo ? b.min_ft + "+" + unit : hi ? "to " + b.max_ft + unit : "";
   }
   function depthChart(all, width) {

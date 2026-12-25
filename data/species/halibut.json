@@ -27,6 +27,7 @@
       "min_ft": 90,
       "max_ft": 150,
       "near_bottom": true,
+      "depth_unit": "ft_sounder_wdfw",
       "text": "WDFW says halibut are found in 90 to 150 feet at Admiralty Bay.",
       "source": 1
     },
@@ -35,6 +36,7 @@
       "min_ft": 80,
       "max_ft": 200,
       "near_bottom": true,
+      "depth_unit": "ft_sounder_guide",
       "text": "Standard procedure: drift with a spreader bar and enough lead to reach bottom in 80 to 200 feet.",
       "source": 6
     },
@@ -43,6 +45,7 @@
       "min_ft": 90,
       "max_ft": 200,
       "near_bottom": true,
+      "depth_unit": "ft_sounder_guide",
       "text": "Find the bottom type and depth halibut like, usually 90 to 200 feet, and fish there.",
       "source": 5
     },
@@ -51,6 +54,7 @@
       "min_ft": 60,
       "max_ft": 300,
       "near_bottom": true,
+      "depth_unit": "ft_sounder_guide",
       "text": "Anglers often try 200 to 300 feet, but fish can be as shallow as 60 feet, says a Sequim tackle shop owner.",
       "source": 9
     },
@@ -59,6 +63,7 @@
       "min_ft": null,
       "max_ft": 300,
       "near_bottom": true,
+      "depth_unit": "ft_sounder_wdfw",
       "text": "Hein Bank is fished in depths up to 300 feet. Currents can be strong.",
       "source": 2
     }

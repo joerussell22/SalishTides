@@ -1008,7 +1008,9 @@
   function pickNames() {
     var S = window.SalishSpecies, ids = S && S.selectedList ? S.selectedList() : [];
     var names = { chinook: "Chinook", coho: "Coho", pink: "Pink", chum: "Chum", sockeye: "Sockeye", halibut: "Halibut", lingcod: "Lingcod" };
-    return ids.map(function (id) { return { id: id, name: names[id] || id, range: S.depthRange ? S.depthRange(id) : null }; });
+    return ids.map(function (id) {
+      return { id: id, name: names[id] || id, range: S.depthRange ? S.depthRange(id) : null, summary: S.depthSummary ? S.depthSummary(id) : "" };
+    });
   }
   function checkEmpty() {
     var sheet = document.getElementById("sheet"), head = sheet && sheet.querySelector(".sheet-head");
@@ -1038,7 +1040,7 @@
       var picks = pickNames(), bands = document.querySelector('input[data-layer="bands"]'), m = map();
       var home = m && (m.getZoom() < 7.5 || nm(m.getCenter().lat, m.getCenter().lng, 47.78, -122.48) > 60);
       if (!on.length) html = "<span>The map is clear. Turn on currents for slack times.</span><button type=\"button\" data-do=\"currents\">Turn on currents</button>";
-      else if (picks.length && bands && !bands.checked && picks[0].range && !home) html = "<span>Nothing marked here. See " + esc(picks[0].name) + " water (" + picks[0].range[0] + "–" + picks[0].range[1] + " ft) on the depth bands.</span><button type=\"button\" data-do=\"bands\">Show depth bands</button>";
+      else if (picks.length && bands && !bands.checked && picks[0].range && !home) html = "<span>Nothing marked here. See " + esc(picks[0].name) + " water (" + esc(picks[0].summary || (picks[0].range[0] + "–" + picks[0].range[1] + " ft")) + ") on the NOAA ft MLLW depth bands.</span><button type=\"button\" data-do=\"bands\">Show depth bands</button>";
       else if (home) html = "<span>Nothing marked out here.</span><button type=\"button\" data-do=\"home\">Back to Puget Sound</button>";
       else html = "<span>Nothing marked in this view.</span><button type=\"button\" data-do=\"zoom\">Zoom out</button><button type=\"button\" data-do=\"search\">Search</button>";
     }

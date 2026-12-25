@@ -406,10 +406,11 @@
     3,
     4
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     90,
     120
   ],
+  "depth_unit": "ft_sounder_guide",
   "depth_source": "Guide: 90-120 ft, out to the 150 ft line if bait is off the bar. BlueTopo: 56-150 ft on the shelf, 300-800 ft east of it.",
   "bottom_composition": null,
   "bottom_source": null,

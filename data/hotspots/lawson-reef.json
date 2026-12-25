@@ -233,10 +233,11 @@
     2,
     3
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     30,
     80
   ],
+  "depth_unit": "ft_sounder_guide",
   "depth_source": "Band from the guide's usual lingcod zone (30-80 ft). Checked on NOAA ENC: 59 NOAA ENC soundings in the ground area: 20-264 ft (median 78 ft, middle half 39-144 ft, MLLW).",
   "bottom_composition": "rock, stone, shells",
   "bottom_source": "NOAA ENC SBDARE (rock x4, shells x3, stone, shells/stone, hard)",

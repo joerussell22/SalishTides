@@ -93,10 +93,11 @@
     2,
     3
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     30,
     80
   ],
+  "depth_unit": "ft_sounder_guide",
   "depth_source": "Band from a Puget Sound guide's usual lingcod zone (30-80 ft). Checked on NOAA ENC: shoal top 21-30 ft, sides falling past 100 ft (6 NOAA ENC soundings in the ground area: 21-306 ft (median 108 ft, middle half 30-114 ft, MLLW)).",
   "bottom_composition": "rock",
   "bottom_source": "NOAA ENC SBDARE (rock)",

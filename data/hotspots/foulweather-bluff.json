@@ -144,10 +144,11 @@
     1,
     2
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     60,
     90
   ],
+  "depth_unit": "ft_sounder_guide",
   "depth_source": "Band from the cited guide (60-90 ft). Checked on NOAA ENC: 85 NOAA ENC soundings in the ground area: 6-372 ft (median 69 ft, middle half 44-145 ft, MLLW).",
   "bottom_composition": "rock and boulders near the bluff; sand, mud, shells, silt",
   "bottom_source": "NOAA ENC SBDARE (rock/boulder x2, boulder, rock, shells x2, sand, sand/mud, silt); Coast Pilot notes boulders off the bluff",

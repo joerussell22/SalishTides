@@ -16,6 +16,7 @@ import glob
 import json
 import math
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -24,6 +25,10 @@ OUT = os.path.join(ROOT, "site", "data", "hotspots.json")
 METHODS = {"noaa_enc_feature", "noaa_enc_depth", "bluetopo_depth", "wdfw_boundary_vertex",
            "guide_coordinate_checked", "approx_from_guide_map"}
 STATUS = {"official", "cited_local_guide", "forum_tip_unverified"}
+DEPTH_UNITS = {"ft_mllw_noaa", "ft_sounder_wdfw", "ft_sounder_guide"}
+NOAA_DEPTH_RE = re.compile(r"\b(?:NOAA\s+ENC|BlueTopo|CoNED|Coast\s+Pilot)\b", re.I)
+WDFW_BAND_RE = re.compile(r"\bband\s+from\s+wdfw\b", re.I)
+NON_NOAA_BAND_RE = re.compile(r"^\s*(?:Band\s+from\s+(?:WDFW|the\s+guide|a\s+|the\s+cited)|Band\s+cent(?:re|er)d\s+on|Guide:)", re.I)
 SPECIES = {"chinook", "coho", "pink", "chum", "sockeye", "halibut", "lingcod", "rockfish", "flatfish", "squid"}
 PHASES = {"flood", "ebb", "slack", "either", None}
 VESSELS = {"shore", "small_boat", "sound_18ft", "offshore", None}
@@ -209,6 +214,29 @@ def clean_spot(s, nums, rigs, runs, ctx, parent=None):
             o[k] = clean_src(o[k], nums, f"{where}.{k}")
     for k in ("hazards", "tips", "other_plans"):
         o[k] = [x for x in (clean_text_item(i, nums, f"{where}.{k}") for i in (o.get(k) or [])) if x]
+    if "prime_depth_band_ft_mllw" in o:
+        warn(f"{where}: legacy prime_depth_band_ft_mllw is retired; use prime_depth_band + depth_unit (dropped)")
+        o.pop("prime_depth_band_ft_mllw", None)
+    if o.get("prime_depth_band") is not None:
+        pb = o["prime_depth_band"]
+        du = o.get("depth_unit")
+        ds = str(o.get("depth_source") or "")
+        bad_band = not (isinstance(pb, list) and len(pb) == 2 and all(isinstance(v, (int, float)) and not isinstance(v, bool) and v >= 0 for v in pb) and pb[0] <= pb[1])
+        if bad_band or du not in DEPTH_UNITS:
+            warn(f"{where}: prime_depth_band requires [min, max] and depth_unit in {sorted(DEPTH_UNITS)}, dropped")
+            o["prime_depth_band"] = None
+            o["depth_unit"] = None
+        elif du == "ft_mllw_noaa" and (not NOAA_DEPTH_RE.search(ds) or WDFW_BAND_RE.search(ds) or NON_NOAA_BAND_RE.search(ds)):
+            warn(f"{where}: depth_unit ft_mllw_noaa requires NOAA ENC/BlueTopo/CoNED chart depth_source (not WDFW/guide), dropped")
+            o["prime_depth_band"] = None
+            o["depth_unit"] = None
+        elif WDFW_BAND_RE.search(ds) and du != "ft_sounder_wdfw":
+            warn(f"{where}: WDFW-sourced band must use depth_unit ft_sounder_wdfw (got {du!r}), dropped")
+            o["prime_depth_band"] = None
+            o["depth_unit"] = None
+    elif "depth_unit" in o and o["depth_unit"] is not None:
+        warn(f"{where}: depth_unit set without prime_depth_band, cleared")
+        o["depth_unit"] = None
     if o.get("prime_tide_phase") not in PHASES:
         warn(f"{where}: prime_tide_phase {o.get('prime_tide_phase')!r} unknown, set to null")
         o["prime_tide_phase"] = None

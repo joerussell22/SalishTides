@@ -748,10 +748,11 @@
     2,
     3
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     100,
     300
   ],
+  "depth_unit": "ft_mllw_noaa",
   "depth_source": "Coast Pilot: general depths 8-13 fathoms on top, inside the 20-fathom curve. A BC writer says it rises from 400 to 100 ft; band = the slopes. NOAA ENC: 21 NOAA ENC soundings in the ground area: 51-341 ft (median 216 ft, middle half 131-305 ft, MLLW).",
   "bottom_composition": "rock; sand and gravel",
   "bottom_source": "Coast Pilot 10 (rocky bottom); NOAA ENC SBDARE (rock, sand, sand/gravel)",

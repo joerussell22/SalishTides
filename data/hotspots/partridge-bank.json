@@ -253,10 +253,11 @@
     3,
     4
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     80,
     180
   ],
+  "depth_unit": "ft_mllw_noaa",
   "depth_source": "Coast Pilot: within the 10-fathom curve, 2.5 fathoms at the shoalest, north and east sides fall to 20-30 fathoms. Band = those slopes inside the 80-200 ft drift range a charter skipper gives. 95 NOAA ENC soundings in the ground area: 15-252 ft (median 65 ft, middle half 42-180 ft, MLLW).",
   "bottom_composition": "mud, sand, shells, some gravel and rock",
   "bottom_source": "NOAA ENC SBDARE (mud x5, sand, mud/sand/shells, sand/gravel/shells, shells, rock)",

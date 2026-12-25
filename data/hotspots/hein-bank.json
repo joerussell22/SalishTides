@@ -387,10 +387,11 @@
     2,
     3
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     90,
     150
   ],
+  "depth_unit": "ft_mllw_noaa",
   "depth_source": "NOAA ENC US4WA1JH depth areas at the guide's points: 30-60 ft on the top, 60-180 ft on the edges.",
   "bottom_composition": null,
   "bottom_source": null,

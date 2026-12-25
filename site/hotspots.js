@@ -206,8 +206,14 @@
     return { url: url, svg: '<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">' + paths +
       '<circle cx="' + pin[0] + '" cy="' + pin[1] + '" r="5" fill="#E8EDF2" stroke="#0F141A" stroke-width="1.5"/></svg>' };
   }
-  function band(h) { var b = val(h, "prime_depth_band_ft_mllw"); return b && b.length === 2 ? b : null; }
-  function bandText(b) { return b ? b[0] + "–" + b[1] + " ft" : ""; }
+  function band(h) { var b = val(h, "prime_depth_band"); return b && b.length === 2 ? b : null; }
+  function depthUnit(h) { return val(h, "depth_unit") || ""; }
+  function unitSuffix(u) {
+    if (u === "ft_mllw_noaa") return " ft MLLW";
+    if (u === "ft_sounder_wdfw") return " ft (WDFW sounder depth)";
+    return " ft (sounder depth)";
+  }
+  function bandText(b, u) { return b ? b[0] + "–" + b[1] + (u ? unitSuffix(u) : " ft") : ""; }
   function maName(h) {
     var m = val(h, "marine_area");
     if (!m) return "";
@@ -222,9 +228,9 @@
     }).join(" ") + "</span>";
   }
   function card(h) {
-    var p = top(h), b = band(h), alert = h.border_alert || (h.__parent ? null : p.border_alert);
+    var p = top(h), b = band(h), du = depthUnit(h), alert = h.border_alert || (h.__parent ? null : p.border_alert);
     var maHtml = maName(h);
-    var subRest = [STRUCT[val(h, "structure_type")] || "", b ? bandText(b) + " MLLW" : ""].filter(Boolean).join(" · ");
+    var subRest = [STRUCT[val(h, "structure_type")] || "", b ? bandText(b, du) : ""].filter(Boolean).join(" · ");
     var subHtml = [maHtml, subRest ? esc(subRest) : ""].filter(Boolean).join(" · ");
     var sum = h.summary || (h.__parent ? "" : p.summary);
     var ah = areaHero(h);
@@ -283,7 +289,11 @@
     if (tips.length) out += "<ul>" + tips.map(function (t) { return "<li>" + esc(t.text) + refs(t.src) + (t.verification_status === "forum_tip_unverified" ? '<span class="hs-tag">forum tip, unverified</span>' : "") + "</li>"; }).join("") + "</ul>";
 
     out += "<h4>Depth</h4>";
-    if (b) out += "<p><b>" + esc(bandText(b)) + "</b> below MLLW. " + esc(val(h, "depth_source") || "") + "</p>";
+    if (b) {
+      var du = depthUnit(h);
+      var dLead = du === "ft_mllw_noaa" ? esc(bandText(b, du)) + "</b> (NOAA chart datum). " : esc(bandText(b, du)) + "</b>. ";
+      out += "<p><b>" + dLead + esc(val(h, "depth_source") || "") + "</p>";
+    }
     var fd = val(h, "fish_depth_note");
     if (fd) out += "<p>" + esc(fd) + refs(val(h, "fish_depth_src")) + "</p>";
     var bot = val(h, "bottom_composition");
@@ -351,9 +361,9 @@
 
   function gpx(h) {
     var x = function (s) { return String(s).replace(/[<>&"']/g, function (c) { return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" }[c]; }); };
-    var b = band(h), t = new Date().toISOString();
+    var b = band(h), du = depthUnit(h), t = new Date().toISOString();
     var short = (h.local_aliases && h.local_aliases[0] && h.local_aliases[0].length <= 16 ? h.local_aliases[0] : h.name).slice(0, 16);
-    var desc = h.name + (b ? " · " + bandText(b) + " MLLW" : "") + (val(h, "marine_area") ? " · " + maName(h) : "") + " · SalishTides. Planning only — not for navigation.";
+    var desc = h.name + (b ? " · " + bandText(b, du) : "") + (val(h, "marine_area") ? " · " + maName(h) : "") + " · SalishTides. Planning only — not for navigation.";
     var doc = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="SalishTides" xmlns="http://www.topografix.com/GPX/1/1">\n' +
       "  <metadata><name>" + x(h.name) + "</name><desc>Planning only — not for navigation. Use your chart plotter.</desc><time>" + t + "</time></metadata>\n" +
       '  <wpt lat="' + h.lat.toFixed(6) + '" lon="' + h.lon.toFixed(6) + '">\n    <name>' + x(short) + "</name>\n    <desc>" + x(desc) + "</desc>\n    <sym>Fishing Area</sym>\n  </wpt>\n</gpx>\n";
@@ -398,10 +408,10 @@
   }
 
   function reconSpec(h) {
-    var p = top(h), b = band(h), alert = h.border_alert || (h.__parent ? null : p.border_alert);
+    var p = top(h), b = band(h), du = depthUnit(h), alert = h.border_alert || (h.__parent ? null : p.border_alert);
     var area = val(h, "marine_area") || "";
     var struct = STRUCT[val(h, "structure_type")] || "";
-    var meta = [area ? "MA " + area : "", b ? bandText(b) + " MLLW" : "", struct].filter(Boolean).join(" · ");
+    var meta = [area ? "MA " + area : "", b ? bandText(b, du) : "", struct].filter(Boolean).join(" · ");
     var st = status(h), season = inSeason(h);
     var shortAns = (st.text || "")
       .replace(/ · best on the (flood|ebb), which starts in ([^(]+)\(([^)]+)\)/i, " · $1 $3 ($2)")
@@ -501,7 +511,7 @@
       nowLines: nowLines,
       fish: fishSpec,
       recon: {
-        plate: b ? { mode: "band", band: b, structure: val(h, "structure_type"), label: struct || "Depth profile" } : null,
+        plate: b ? { mode: "band", band: b, depthUnit: du, structure: val(h, "structure_type"), label: struct || "Depth profile" } : null,
         facts: reconFacts.slice(0, 3),
         playbookHtml: plays ? '<div class="rb-play">' + plays + "</div>" : "",
         band: b,

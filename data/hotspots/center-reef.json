@@ -293,10 +293,11 @@
     1,
     2
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     30,
     80
   ],
+  "depth_unit": "ft_sounder_guide",
   "depth_source": "Band from the guide's usual lingcod zone (30-80 ft). Checked on NOAA ENC: 82 NOAA ENC soundings in the ground area: 7-402 ft (median 252 ft, middle half 96-306 ft, MLLW); the reef itself bares.",
   "bottom_composition": "rock",
   "bottom_source": "NOAA ENC SBDARE (rock x8, sand/mud)",

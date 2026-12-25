@@ -518,10 +518,11 @@
     2,
     3
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     90,
     200
   ],
+  "depth_unit": "ft_sounder_guide",
   "depth_source": "Band from a Whidbey Weekly guide (offshore of Whidbey, 90-200 ft). Checked on NOAA ENC: 88 NOAA ENC soundings in the ground area: 3-336 ft (median 102 ft, middle half 59-156 ft, MLLW); Coast Pilot gives 10-20 fathoms near the bay centre.",
   "bottom_composition": "pebbles, sand, shells; some rock",
   "bottom_source": "NOAA ENC SBDARE (pebbles x4, pebbles/sand x2, sand, shells/mud, shells/pebbles, rock)",

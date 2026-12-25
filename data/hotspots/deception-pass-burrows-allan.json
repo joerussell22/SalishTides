@@ -1647,10 +1647,11 @@
     1,
     2
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     30,
     80
   ],
+  "depth_unit": "ft_sounder_guide",
   "depth_source": "Band from a Puget Sound guide's usual lingcod zone (30-80 ft). Checked on NOAA ENC: 71 NOAA ENC soundings in the ground area: 3-240 ft (median 108 ft, middle half 72-186 ft, MLLW).",
   "bottom_composition": "rock, mud, sand and shells",
   "bottom_source": "NOAA ENC SBDARE in the area (rock x39, mud x23, sand x12, sand/shells x8)",

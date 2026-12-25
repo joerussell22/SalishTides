@@ -247,7 +247,7 @@ def depth_stats(g, d, gt):
 
 
 def band_of(h, parent):
-    b = h.get("prime_depth_band_ft_mllw") or (parent or {}).get("prime_depth_band_ft_mllw")
+    b = h.get("prime_depth_band") or (parent or {}).get("prime_depth_band")
     return list(b) if b else None
 
 

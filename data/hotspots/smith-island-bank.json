@@ -531,10 +531,11 @@
     3,
     4
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     80,
     200
   ],
+  "depth_unit": "ft_sounder_guide",
   "depth_source": "Coast Pilot: the rocky bank west of the island is 3-6 fathoms. ENC soundings on the drop-offs south and north of the island run 84-156 ft. Band from a charter skipper's 80-200 ft drift range.",
   "bottom_composition": "mixed: mud, sand, shells, gravel; rock on the bank west of the island",
   "bottom_source": "NOAA ENC SBDARE around the island; Coast Pilot 10 (rocky bank)",

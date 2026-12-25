@@ -10,7 +10,11 @@ Every fact carries a source. If no source says it, it does not go in.
   "also_called": ["king", "blackmouth (resident winter Chinook)"],
   "one_line": "Plain-English summary a beginner understands (max 20 words).",
   "when": [{"text": "...", "source": 1}],
-  "depth": [{"label": "Winter blackmouth", "min_ft": 90, "max_ft": 120, "near_bottom": true, "text": "...", "source": 2}],
+  "depth": [{"label": "Winter blackmouth", "min_ft": 90, "max_ft": 120, "near_bottom": true, "depth_unit": "ft_sounder_wdfw", "text": "...", "source": 2}],
+  // depth_unit (required whenever min_ft or max_ft is a number):
+  //   ft_mllw_noaa     — NOAA ENC, BlueTopo, or CoNED chart depths ONLY (prints "ft MLLW")
+  //   ft_sounder_wdfw  — WDFW narrative depth ranges (prints "ft (WDFW sounder depth)")
+  //   ft_sounder_guide — non-WDFW guide/charter/magazine/lake ranges (prints "ft (sounder depth)" or "ft")
   "where": [{"place": "Point No Point", "marine_area": "9", "lat": null, "lon": null, "text": "...", "source": 3}],
   "methods": [{"name": "Trolling with downrigger", "beginner": true, "text": "...", "troll_speed_kt": [2.0, 3.0], "source": 4}],
   "gear": [{"item": "Flasher + hoochie", "text": "...", "source": 4}],

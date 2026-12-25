@@ -321,10 +321,11 @@
     2,
     3
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     90,
     150
   ],
+  "depth_unit": "ft_sounder_guide",
   "depth_source": "Guide: troll the 90-150 ft contour. BlueTopo: 60-150 ft shelf along 122.511-122.517 W south of the point, 200-600 ft beyond.",
   "bottom_composition": null,
   "bottom_source": null,

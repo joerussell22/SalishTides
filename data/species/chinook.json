@@ -34,6 +34,7 @@
       "min_ft": 60,
       "max_ft": 200,
       "near_bottom": true,
+      "depth_unit": "ft_sounder_wdfw",
       "text": "Blackmouth usually hold within 10 ft of the bottom in 60-200 ft of water.",
       "source": 1
     },
@@ -42,6 +43,7 @@
       "min_ft": 100,
       "max_ft": 200,
       "near_bottom": true,
+      "depth_unit": "ft_sounder_guide",
       "text": "A charter captain fished within 10-20 ft of bottom in 100-200 ft of water and said staying close to bottom is crucial.",
       "source": 10
     },
@@ -50,6 +52,7 @@
       "min_ft": 100,
       "max_ft": 140,
       "near_bottom": true,
+      "depth_unit": "ft_sounder_guide",
       "text": "Troll the 100-140 ft depth range and keep gear close to bottom with bottom checks.",
       "source": 5
     },
@@ -58,6 +61,7 @@
       "min_ft": 40,
       "max_ft": 80,
       "near_bottom": false,
+      "depth_unit": "ft_sounder_wdfw",
       "text": "Start at 40-80 ft. Kings can be anywhere from the top 20 ft to 200+ ft.",
       "source": 1
     },
@@ -66,6 +70,7 @@
       "min_ft": 20,
       "max_ft": 120,
       "near_bottom": false,
+      "depth_unit": "ft_sounder_wdfw",
       "text": "Fish near kelp beds and other structure at 20-120 ft.",
       "source": 1
     },
@@ -82,6 +87,7 @@
       "min_ft": 20,
       "max_ft": 30,
       "near_bottom": false,
+      "depth_unit": "ft_sounder_guide",
       "text": "At first light kings can be 20-30 ft down. Go deeper (60, then 80-90 ft) as the sun comes up.",
       "source": 9
     }

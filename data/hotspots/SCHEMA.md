@@ -49,7 +49,8 @@ is dropped with a warning, and the build carries on. `site/hotspots.js` reads th
   "structure_type": "bank",                // bank | shelf | headland_eddy | gravel_bar | drop_off | reef | corridor | ridge | rock_pile
   "summary": "One or two plain sentences: what is under the water and why fish are there.",
   "summary_src": [3],
-  "prime_depth_band_ft_mllw": [90, 130],   // [min, max] bottom depth to fish
+  "prime_depth_band": [90, 130],           // [min, max] bottom depth to fish (null if closed/none)
+  "depth_unit": "ft_mllw_noaa",            // ft_mllw_noaa (NOAA ENC/BlueTopo/CoNED chart depths ONLY) | ft_sounder_wdfw (WDFW narrative ranges -> prints "ft (WDFW sounder depth)") | ft_sounder_guide (guide/charter sounder ranges) | null
   "depth_source": "BlueTopo: bar top 30-70 ft, east edge drops from 90 to 200+ ft within ~150 m; ENC US5SEAJK DEPARE 18-37 m",
   "fish_depth_note": "Optional: how deep to run gear (e.g. pinks suspended 30-60 ft over 300+ ft water).",
   "fish_depth_src": [3],

@@ -476,10 +476,11 @@
     3,
     5
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     80,
     120
   ],
+  "depth_unit": "ft_mllw_noaa",
   "depth_source": "BlueTopo: crown 40-125 ft along 48.029-48.050 N, sides 300-550 ft; NOAA ENC depth area 60-120 ft on the crown.",
   "bottom_composition": null,
   "bottom_source": null,

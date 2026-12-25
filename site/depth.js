@@ -97,7 +97,7 @@
     state.added = true;
     var ids = map.getStyle().layers.map(function (l) { return l.id; });
     var at = ids.indexOf("chart"), before = at >= 0 && at + 1 < ids.length ? ids[at + 1] : undefined;
-    map.addSource(SRC, { type: "vector", url: "pmtiles://" + URL, attribution: "Depth contours: NOAA OCS BlueTopo, NOAA ENC shoreline (ft below MLLW)" });
+    map.addSource(SRC, { type: "vector", url: "pmtiles://" + URL, attribution: "Depth bands & contours: NOAA OCS BlueTopo, NOAA ENC shoreline (ft MLLW)" });
     // Shaded bands stay hidden unless the opt-in "Depth bands (glow follows your fish)" toggle is ON.
     map.addLayer({ id: "bands", type: "fill", source: SRC, "source-layer": "bands", layout: { visibility: "none" },
       paint: { "fill-color": baseColor(isLight() ? CALM_LIGHT : CALM), "fill-opacity": 0.45, "fill-antialias": false } }, before);

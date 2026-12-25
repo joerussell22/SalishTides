@@ -16,6 +16,7 @@ import datetime
 import glob
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -23,6 +24,23 @@ ORDER = ["chinook", "coho", "pink", "chum", "sockeye", "halibut", "lingcod"]
 # Lists whose items must each carry a valid "source" number.
 SOURCED = ["when", "depth", "where", "methods", "gear", "tide_current", "id_tips", "pro_tips"]
 TEXT_FIELDS = ["also_called", "one_line"]
+DEPTH_UNITS = {"ft_mllw_noaa", "ft_sounder_wdfw", "ft_sounder_guide"}
+NOAA_SRC_RE = re.compile(r"\b(?:NOAA|ENC|BlueTopo|CoNED)\b|charttools\.noaa\.gov|coast\.noaa\.gov|nauticalcharts\.noaa\.gov", re.I)
+
+
+def is_wdfw_source(src_obj):
+    if not isinstance(src_obj, dict):
+        return False
+    url = str(src_obj.get("url") or "").lower()
+    title = str(src_obj.get("title") or "").lower()
+    return "wdfw.wa.gov" in url or "wdfw.medium.com" in url or "wdfw" in title
+
+
+def is_noaa_depth_source(src_obj):
+    if not isinstance(src_obj, dict):
+        return False
+    blob = f"{src_obj.get('title') or ''} {src_obj.get('url') or ''}"
+    return bool(NOAA_SRC_RE.search(blob))
 
 
 def warn(msg):
@@ -37,7 +55,7 @@ def num(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
-def clean_item(key, item, nums, where):
+def clean_item(key, item, nums, where, sources_by_n=None):
     if not isinstance(item, dict):
         warn(f"{where}: {key} item is not an object, dropped")
         return None
@@ -46,9 +64,12 @@ def clean_item(key, item, nums, where):
         if not src or any(s not in nums for s in src):
             warn(f"{where}: {key} item cites unknown source {src}, dropped")
             return None
+        src_ids = src
     elif src not in nums:
         warn(f"{where}: {key} item cites unknown source {src!r}, dropped")
         return None
+    else:
+        src_ids = [src]
     if key == "depth":
         # null is allowed (a source gave text but no number); the chart skips it
         # or draws an open-ended band. Negative, non-numeric or inverted is dropped.
@@ -57,6 +78,20 @@ def clean_item(key, item, nums, where):
         if bad or (num(lo) and num(hi) and lo > hi):
             warn(f"{where}: depth item {item.get('label')!r} has bad min_ft/max_ft, dropped")
             return None
+        if num(lo) or num(hi):
+            du = item.get("depth_unit")
+            if du not in DEPTH_UNITS:
+                warn(f"{where}: depth item {item.get('label')!r} missing valid depth_unit, dropped")
+                return None
+            cited = [(sources_by_n or {}).get(n) for n in src_ids]
+            wdfw = any(is_wdfw_source(s) for s in cited)
+            noaa = any(is_noaa_depth_source(s) for s in cited)
+            if du == "ft_mllw_noaa" and (wdfw or not noaa):
+                warn(f"{where}: depth item {item.get('label')!r} cannot use ft_mllw_noaa without NOAA ENC/BlueTopo/CoNED source (never WDFW), dropped")
+                return None
+            if wdfw and du != "ft_sounder_wdfw":
+                warn(f"{where}: WDFW-sourced depth item {item.get('label')!r} must use depth_unit ft_sounder_wdfw, dropped")
+                return None
     if key == "methods":
         ts = item.get("troll_speed_kt")
         if ts is not None and not (isinstance(ts, list) and len(ts) == 2 and all(num(x) for x in ts)):
@@ -87,6 +122,7 @@ def clean_guide(g, path):
         warn(f"{where}: no usable sources, skipped")
         return None
     nums = {s["n"] for s in sources}
+    sources_by_n = {s["n"]: s for s in sources}
     out = {"id": str(g["id"]), "name": str(g["name"]), "sources": sources}
     for f in TEXT_FIELDS:
         if f in g:
@@ -96,7 +132,7 @@ def clean_guide(g, path):
         if not isinstance(items, list):
             warn(f"{where}: {key} is not a list, ignored")
             continue
-        out[key] = [c for c in (clean_item(key, it, nums, where) for it in items) if c is not None]
+        out[key] = [c for c in (clean_item(key, it, nums, where, sources_by_n) for it in items) if c is not None]
     links = []
     for l in g.get("rules_links") or []:
         if isinstance(l, dict) and is_url(l.get("url")):

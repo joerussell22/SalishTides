@@ -699,10 +699,11 @@
     1,
     2
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     80,
     180
   ],
+  "depth_unit": "ft_mllw_noaa",
   "depth_source": "NOAA ENC: flats of about 40-160 ft off Green Point, reaching the 30-fathom (180 ft) line about 2 nm out (64 NOAA ENC soundings in the ground area: 6-192 ft (median 72 ft, middle half 42-120 ft, MLLW)). Anglers have done well along the 30-fathom line, and fish can be as shallow as 60 ft.",
   "bottom_composition": "sand, gravel, pebbles, shells",
   "bottom_source": "NOAA ENC SBDARE (sand/shells x2, pebbles x2, sand/gravel, gravel/shells, mixed)",

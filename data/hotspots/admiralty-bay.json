@@ -448,10 +448,11 @@
     1,
     2
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     90,
     150
   ],
+  "depth_unit": "ft_sounder_wdfw",
   "depth_source": "Band from WDFW (90-150 ft). Checked on NOAA ENC: inside the bay it is mostly under 80 ft; 62 NOAA ENC soundings in the ground area: 66-228 ft (median 108 ft, middle half 90-138 ft, MLLW) on the outer edge.",
   "bottom_composition": "hard: rock and shells, some gravel",
   "bottom_source": "NOAA ENC SBDARE (rock x18, shells x7, gravel x3); Coast Pilot calls the bay bottom hard",

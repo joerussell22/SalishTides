@@ -327,7 +327,8 @@
     3,
     1
   ],
-  "prime_depth_band_ft_mllw": null,
+  "prime_depth_band": null,
+  "depth_unit": null,
   "depth_source": "No fishing band: closed. NOAA ENC: least depth 18 fathoms (Coast Pilot); 60 NOAA ENC soundings in the ground area: 108-276 ft (median 186 ft, middle half 162-216 ft, MLLW). Before the closure, a 2000 trip fished the Canadian side at 410-470 ft.",
   "bottom_composition": "rock and sand, some mud, gravel, pebbles",
   "bottom_source": "NOAA ENC SBDARE (sand x5, rock x5, mud x2, coral x2, mixed)",

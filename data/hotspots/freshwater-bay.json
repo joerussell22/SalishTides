@@ -316,10 +316,11 @@
     2,
     3
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     150,
     210
   ],
+  "depth_unit": "ft_sounder_guide",
   "depth_source": "Band centred on the ~180 ft depth in the 2016 report. NOAA ENC: the bay itself is 6-10 fathoms (Coast Pilot); 150-210 ft lies about 1-1.5 nm off the mouth (27 NOAA ENC soundings in the ground area: 4-402 ft (median 174 ft, middle half 96-252 ft, MLLW)).",
   "bottom_composition": "rock, sand and shells, some boulders",
   "bottom_source": "NOAA ENC SBDARE off the bay (rock x8, sand/shells x5, sand x2, mud/sand, boulder)",

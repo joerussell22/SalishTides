@@ -279,10 +279,11 @@
     3,
     4
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     80,
     160
   ],
+  "depth_unit": "ft_sounder_guide",
   "depth_source": "Band from the cited charter report (80-160 ft). Checked on NOAA ENC: 283 NOAA ENC soundings in the ground area: 2-322 ft (median 77 ft, middle half 32-162 ft, MLLW); Coast Pilot puts the 10-fathom curve about 2.5 mi north of the island, with over 20 fathoms beyond it.",
   "bottom_composition": "sand, shells, pebbles, some silt and mud",
   "bottom_source": "NOAA ENC SBDARE points on and around the bank (sand x5, sand/shells x2, pebbles, mud/pebbles, sand/silt)",

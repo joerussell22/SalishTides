@@ -347,10 +347,11 @@
     1,
     2
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     60,
     90
   ],
+  "depth_unit": "ft_sounder_guide",
   "depth_source": "Band from the cited guide (60-90 ft). Checked on NOAA ENC: 93 NOAA ENC soundings in the ground area: 1-378 ft (median 78 ft, middle half 37-198 ft, MLLW).",
   "bottom_composition": "sand, gravel, shells; some rock and boulder",
   "bottom_source": "NOAA ENC SBDARE (sand/shells x2, sand/gravel x2, rock/boulder, pebbles)",

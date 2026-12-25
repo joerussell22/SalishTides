@@ -392,10 +392,11 @@
     5,
     6
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     200,
     600
   ],
+  "depth_unit": "ft_mllw_noaa",
   "depth_source": "BlueTopo profiles at 47.895-47.942 N: beach to 300-600 ft within 0.2-0.4 nm; NOAA ENC US5SEAJL depth area 300-600 ft (91-183 m) at 47.915 N 122.335 W, 60-120 ft (18-37 m) only right off the beach at 47.895 N. The 60-120 ft ENC area is a narrow beach fringe, not the fishing band: the guide says most of the fishing is over water deeper than 200 ft, with no bottom contour to follow.",
   "fish_depth_note": "Pinks here are suspended, not on the bottom. The guide sets gear 20-30 ft down at daylight, about 60 ft by 8:30, 60-90 ft by 9, and as deep as 120 ft by late morning. The Humpy Hollow map says 30-60 ft, and 60-90 ft after 10 AM.",
   "fish_depth_src": [

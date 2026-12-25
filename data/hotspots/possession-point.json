@@ -1073,10 +1073,11 @@
     4,
     5
   ],
-  "prime_depth_band_ft_mllw": [
+  "prime_depth_band": [
     90,
     120
   ],
+  "depth_unit": "ft_mllw_noaa",
   "depth_source": "BlueTopo grid: bar top 30-70 ft, edges 90-150 ft then 200-700 ft; NOAA ENC depth areas 30-60 ft (9-18 m) on the top and 60-120 ft (18-37 m) on the edges. The guide gives the top as 60-90 ft on average and the drop at 90-100 ft.",
   "bottom_composition": "sand, gravel, shells",
   "bottom_source": "NOAA ENC US5SEAJK seabed area (survey H-12053) on the bar top",
@@ -1255,10 +1256,11 @@
       "summary_src": [
         4
       ],
-      "prime_depth_band_ft_mllw": [
+      "prime_depth_band": [
         90,
         130
       ],
+      "depth_unit": "ft_mllw_noaa",
       "depth_source": "BlueTopo: 85-130 ft along 122.400-122.402 W at 47.884-47.893 N, 170-280 ft 100 m further east.",
       "flood_plan": {
         "text": "The guide's flood-tide spot for Chinook.",
@@ -1576,10 +1578,11 @@
         4,
         6
       ],
-      "prime_depth_band_ft_mllw": [
+      "prime_depth_band": [
         90,
         150
       ],
+      "depth_unit": "ft_mllw_noaa",
       "depth_source": "BlueTopo at 47.872 N: 96-104 ft on the finger, 200-350 ft in the trough to the east. Guide's chart: 16-26 fathoms in the oval.",
       "ebb_plan": {
         "text": "The guide's favorite: on the outgoing tide the current pushes bait and salmon up against this steep edge.",
@@ -1786,10 +1789,11 @@
         4,
         7
       ],
-      "prime_depth_band_ft_mllw": [
+      "prime_depth_band": [
         120,
         240
       ],
+      "depth_unit": "ft_mllw_noaa",
       "depth_source": "NOAA ENC US5SEAJL depth area 180-240 ft (55-73 m) at the coordinate; BlueTopo 195 ft.",
       "species_calendar": [
         {
@@ -2172,10 +2176,11 @@
         9,
         10
       ],
-      "prime_depth_band_ft_mllw": [
+      "prime_depth_band": [
         45,
         65
       ],
+      "depth_unit": "ft_sounder_guide",
       "depth_source": "Guide: lingcod mostly in 45-65 ft on the bar. BlueTopo near the buoy: 26-56 ft.",
       "species_calendar": [
         {
