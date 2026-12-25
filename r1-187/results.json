@@ -1,0 +1,30 @@
+{
+ "upcoming-dark": {
+  "line": "Next slack 5:33 PM \u00b7 Window 5:18\u20135:47 PM (~28 min \u22640.5 kt)",
+  "sub": "Turns to ebb \u00b7 Now flooding SSW 0.3 kt \u00b7 Tacoma Narrows (NOAA)",
+  "pop": "Fishable slack window (\u22640.5 kt) calculated from predicted peak current velocity per NOAA Tidal Current Tables Table 4; exact 0.0 kt turn is 5:33 PM.",
+  "consoleErrors": 1,
+  "csp": 0
+ },
+ "upcoming-light": {
+  "line": "Next slack 5:33 PM \u00b7 Window 5:18\u20135:47 PM (~28 min \u22640.5 kt)",
+  "sub": "Turns to ebb \u00b7 Now flooding SSW 0.3 kt \u00b7 Tacoma Narrows (NOAA)",
+  "pop": "Fishable slack window (\u22640.5 kt) calculated from predicted peak current velocity per NOAA Tidal Current Tables Table 4; exact 0.0 kt turn is 5:33 PM.",
+  "consoleErrors": 1,
+  "csp": 0
+ },
+ "active-dark": {
+  "line": "Slack water now \u00b7 5:18\u20135:47 PM (~28 min \u22640.5 kt)",
+  "sub": "Exact turn 5:33 PM before ebb \u00b7 Tacoma Narrows (NOAA)",
+  "pop": "Fishable slack window (\u22640.5 kt) calculated from predicted peak current velocity per NOAA Tidal Current Tables Table 4; exact 0.0 kt turn is 5:33 PM.",
+  "consoleErrors": 1,
+  "csp": 0
+ },
+ "active-light": {
+  "line": "Slack water now \u00b7 5:18\u20135:47 PM (~28 min \u22640.5 kt)",
+  "sub": "Exact turn 5:33 PM before ebb \u00b7 Tacoma Narrows (NOAA)",
+  "pop": "Fishable slack window (\u22640.5 kt) calculated from predicted peak current velocity per NOAA Tidal Current Tables Table 4; exact 0.0 kt turn is 5:33 PM.",
+  "consoleErrors": 1,
+  "csp": 0
+ }
+}
