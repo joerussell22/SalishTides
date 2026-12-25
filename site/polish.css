@@ -135,6 +135,29 @@ html[data-theme="light"] body .st-stale-row .k,
 html[data-theme="light"] body .st-stale-row .v,
 html[data-theme="light"] body .wx-stale-banner,
 html[data-theme="light"] body .wx-lie{color:var(--st-status-biotoxin)}
+
+/* ---- Run 3 Z3: Blackboard detail cards (species, Marine Area, run & station cards) ---- */
+.ov-title{margin:8px 52px 6px 0;font:700 20px/1.2 var(--st-font-display,Inter,system-ui,sans-serif);letter-spacing:-.01em;color:var(--st-chalk-primary)}
+.rc-sheet h3,.rb-htitle h3,.card .title h3{font-family:var(--st-font-display,Inter,system-ui,sans-serif)}
+.rb-body .slackbox span,.rb-slot .pill2 b,.rb-meta{font-family:var(--st-font-mono);font-variant-numeric:tabular-nums}
+.rb-cal th.spn{width:116px;padding-right:6px;font-weight:600}
+.rb-cal .tap-link{font-size:12px;text-align:left;min-height:44px;padding:4px 0;line-height:1.2}
+html[data-theme="light"] .rb-cal td i{background:var(--st-chalk-line)}
+html[data-theme="light"] body .rc-sheet .tap-tag{background:var(--st-control-ivory,#EFEAD8);color:var(--st-ink-on-parchment,#1A2B2A);border-color:var(--st-border-interactive-light,#76857F)}
+.rb-cal td.on.s1 i{background:color-mix(in srgb,var(--c,var(--st-signal-active)) 40%,transparent)}
+.rb-cal td.on.s2 i{background:color-mix(in srgb,var(--c,var(--st-signal-active)) 72%,transparent)}
+.rb-cal td.on.s3 i{background:var(--c,var(--st-signal-active))}
+.rb-body .slackbox.tidewin{margin:10px 0 0;padding:8px 12px;border-radius:var(--st-radius-control,10px);background:var(--st-board-pill);border:1px solid var(--st-chalk-line)}
+.rb-body .slackbox.tidewin b{color:var(--st-chalk-muted)}
+.rb-body .slackbox.tidewin.live{background:var(--st-signal-active-soft,rgba(34,211,238,.14));border-color:var(--st-signal-active);box-shadow:0 0 0 1px var(--st-signal-active)}
+.rb-body .slackbox.tidewin.live b{color:var(--st-signal-active)}
+.rb-slot .chop{margin:0;padding:0;border:0;background:none;border-radius:0}
+.rb-slot .chop.opp{padding:8px 12px;border-left:3px solid var(--st-signal-warn);background:var(--st-signal-warn-soft,rgba(245,158,11,.12))}
+.rb-slot .pills{margin:0}
+.rb-slot .pill2{border-radius:var(--st-radius-control,8px);background:var(--st-board-pill);border:1px solid var(--st-chalk-line);font-variant-numeric:tabular-nums}
+.rc-sheet .rb-slot{margin-top:14px;padding-top:14px}
+.rc-sheet .rs-text{margin:0;line-height:1.45}
+.rc-sheet .rs-strip{margin:0}
 html body .wxstrip::before{inset:0}
 html body .wxpanel{top:calc(var(--wx-top) + 52px)}
 @media (min-width:900px){

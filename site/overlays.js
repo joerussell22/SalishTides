@@ -199,17 +199,70 @@
       '<p class="ov-link"><a href="https://wdfw.wa.gov/fishing/shellfishing-regulations" target="_blank" rel="noopener noreferrer">WDFW shellfish seasons and rules ↗</a></p>' +
       '<p class="src">WA DOH Biotoxin Closure Zones. DOH makes no warranty of accuracy or timeliness. Biotoxin closures only.</p><span class="sp" hidden></span></div>';
   }
+  var MON = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+  function maRunsHTML(area) {
+    var R = window.SalishRuns;
+    if (!R || typeof R.runs !== "function" || !area) return "";
+    var pre = "ma:" + String(area), curM = window.SalishTime ? window.SalishTime.pt(window.SalishTime.now()).m : new Date().getMonth() + 1;
+    var list = (R.runs() || []).filter(function (r) {
+      return Array.isArray(r.units) && r.units.some(function (u) { return u === pre || String(u).indexOf(pre + "/") === 0; });
+    });
+    if (!list.length) return "";
+    var cols = (R.colors) || {};
+    var head = '<tr><th class="spn">Run</th>' + MON.map(function (m) { return "<th>" + m + "</th>"; }).join("") + "</tr>";
+    var rows = list.map(function (r) {
+      var byM = {}; (r.months || []).forEach(function (x) { byM[x.m] = x.s; });
+      var c = cols[r.species] || "var(--st-signal-active)";
+      return '<tr style="--c:' + esc(c) + '"><th class="spn"><button type="button" class="tap-link" data-ma-run="' + esc(r.id) + '">' + esc(r.name) + "</button></th>" +
+        MON.map(function (m, i) {
+          var s = byM[i + 1] || 0;
+          return '<td class="' + (s ? "on s" + s : "") + (i + 1 === curM ? " cur" : "") + '"><i></i></td>';
+        }).join("") + "</tr>";
+    }).join("");
+    return '<div class="rb-slot"><h4 class="rb-tag">Salmon runs · 12-month<span>' + list.length + ' sourced</span></h4>' +
+      '<table class="rb-cal" aria-label="12-month salmon runs in Marine Area ' + esc(area) + '">' + head + rows + "</table></div>";
+  }
   function marineSheet(p) {
     var url = safeURL(p.wdfw_url) || "https://wdfw.wa.gov/fishing/regulations";
-    return '<div class="ov-head"><button class="x" aria-label="Close">×</button><p class="ov-kick">WDFW Marine Area</p>' +
-      "<h3>Marine Area " + esc(p.area) + (p.name ? " · " + esc(p.name) : "") + "</h3></div>" +
-      '<div class="body" style="padding-top:0">' +
-      '<p class="ov-link"><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">WDFW rules for Marine Area ' + esc(p.area) + " ↗</a></p>" +
-      '<p class="ov-link"><a href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener noreferrer">WDFW emergency rules ↗</a></p>' +
-      '<p class="ov-note">Seasons and limits change, sometimes mid-season. Check WDFW before every trip.</p>' +
-      '<p class="src">Lines: WDFW GIS, display only. Legal boundaries are in <a href="https://app.leg.wa.gov/WAC/default.aspx?cite=220-311-010" target="_blank" rel="noopener noreferrer">WAC 220-311-010 ↗</a>. Planning only — not for navigation.</p><span class="sp" hidden></span></div>';
+    var wac = p.wac ? "WAC " + p.wac : "WAC 220-311-010";
+    var title = "Marine Area " + esc(p.area) + (p.name ? " · " + esc(p.name) : "");
+    return '<div class="rb-card"><div class="rb-body">' +
+      '<div class="rb-tier1"><span class="rb-kind">Marine Area</span>' +
+      '<h3 class="ov-title">' + title + "</h3>" +
+      '<p class="rb-meta">WDFW · ' + esc(wac) + "</p></div>" +
+      maRunsHTML(p.area) +
+      '<div class="rb-slot"><h4 class="rb-tag">When &amp; go</h4>' +
+      '<div class="rb-banner"><b>Check WDFW before you fish</b>Seasons and limits change mid-season.</div>' +
+      '<div class="rb-links">' +
+        '<a class="rb-link" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">WDFW MA ' + esc(p.area) + " rules ↗</a>" +
+        '<a class="rb-link" href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener noreferrer">Emergency rules ↗</a>' +
+      "</div></div>" +
+      '<div class="rb-slot"><details class="rb-fold" data-sources><summary>Sources (2)</summary><ul class="rb-list">' +
+        '<li><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">WDFW Marine Area ' + esc(p.area) + " ↗</a> <small>(WDFW)</small></li>" +
+        '<li>Lines: WDFW GIS, display only. Legal boundaries: <a href="https://app.leg.wa.gov/WAC/default.aspx?cite=220-311-010" target="_blank" rel="noopener noreferrer">WAC 220-311-010 ↗</a> <small>(WA State)</small></li>' +
+      "</ul></details></div>" +
+      '<p class="rb-safe">Planning only — not for navigation. <a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Check WDFW rules ↗</a></p>' +
+      '<span class="sp" hidden></span></div></div>';
   }
-  function openSheet(html) { if (window.SalishOpenCard) { window.SalishOpenCard(html); var c = document.getElementById("card"); if (c) c.scrollTop = 0; } }
+  function openSheet(html) {
+    if (!window.SalishOpenCard) return;
+    window.SalishOpenCard(html);
+    var c = document.getElementById("card");
+    if (c) {
+      c.scrollTop = 0;
+      c.querySelectorAll("[data-ma-run]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (window.SalishRuns && window.SalishRuns.openRun) window.SalishRuns.openRun(b.getAttribute("data-ma-run"));
+        });
+      });
+    }
+  }
+  function openMarine(area) {
+    return loadMarine().then(function () {
+      var f = marine && (marine.features || []).filter(function (x) { return x.properties && String(x.properties.area) === String(area); })[0];
+      if (f) openSheet(marineSheet(f.properties));
+    }).catch(function () {});
+  }
 
   // One tap handler: other tap layers (places, hotspots, border...) win; then a
   // shellfish zone, then a marine area.
@@ -265,5 +318,5 @@
   if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
   window.addEventListener("salish:theme", applyTheme);
 
-  window.SalishOverlays = { setShellfish: setShellfish, setMarine: setMarine };
+  window.SalishOverlays = { setShellfish: setShellfish, setMarine: setMarine, openMarine: openMarine };
 })();

@@ -2141,16 +2141,18 @@
     var kt = speed != null && isFinite(speed) ? Math.abs(speed) : null;
     var away = window.SalishTime && !window.SalishTime.live();
     var headParts = [], chip = s.phase, chipText = s.phase.toUpperCase();
+    var flowWord = s.phase === "flood" ? "↗ Flooding" : "↘ Ebbing";
+    var dirTxt = dir != null ? " toward " + compass(dir) + " (" + Math.round(dir) + "°)" : "";
     if (s.phase === "slack") {
       headParts.push("Slack current" + (away ? "" : " now"));
       if (kt != null) headParts.push(kt.toFixed(1) + " kt");
     } else if (kt != null && kt < WEAK_KT) {
       chip = "slack"; chipText = "NEAR SLACK";
       headParts.push("Near slack");
-      headParts.push((s.phase === "flood" ? "flooding" : "ebbing") + (dir != null ? " toward " + compass(dir) : ""));
+      headParts.push(flowWord + dirTxt);
       headParts.push(kt.toFixed(1) + " kt");
     } else {
-      headParts.push((s.phase === "flood" ? "Flooding" : "Ebbing") + (dir != null ? " toward " + compass(dir) : ""));
+      headParts.push(flowWord + dirTxt);
       if (kt != null) headParts.push(kt.toFixed(1) + " kt");
     }
     var headHTML = phraseHeadline(headParts);
@@ -2162,22 +2164,32 @@
     var tideNear = nearestTide(st.lat, st.lon), win = "", nt = tideNear && nextTurn(tideNear, now);
     if (nt) {
       var te = Date.parse(nt.time_utc), inWin = now >= te - HOUR && now <= te + HOUR, tg = tideTag(tideNear.events, nt);
+      var tideDir = Math.abs(te - now) <= 15 * 60000 ? "→ Steady" : (nt.type === "H" ? "↑ Rising" : "↓ Falling");
+      var curH = tideNear.series_ft && covers(tideNear.series_ft, now, now) ? valueAt(tideNear.series_ft, now) : valueAt(tideFromEvents(tideNear.events, now - HOUR, now + HOUR), now);
+      var statePrefix = tideDir + (curH != null ? " " + (curH >= 0 ? "+" : "") + curH.toFixed(1) + " ft MLLW · " : " · ");
       var lagNote = "NOAA CO-OPS predictions";
       if (s.nextSlack) {
         var ts = Date.parse(s.nextSlack.time_utc), dm = Math.round(Math.abs(ts - te) / 60000);
         if (dm <= 240) lagNote = (dm < 1 ? "Slack matches tide turn" : "Slack " + dm + " min " + (ts > te ? "after" : "before") + " tide turn") + " · NOAA CO-OPS";
       }
       win = '<div class="slackbox tidewin' + (inWin ? " live" : "") + '"><b>' + (inWin ? "Tide turning · " : "Next tide · ") + esc(tideNear.name) + "</b>" +
-        "<span>" + esc((TIDE_WORD[tg] || tg) + " " + nt.height_ft_mllw.toFixed(1) + " ft at " + pt(te)) + "</span><small>" + esc(lagNote) + "</small></div>";
+        "<span>" + esc(statePrefix + (TIDE_WORD[tg] || tg) + " " + nt.height_ft_mllw.toFixed(1) + " ft MLLW at " + pt(te)) + "</span><small>" + esc(lagNote) + "</small></div>";
     }
-    var peak = s.nextPeak ? "Strongest next: " + s.nextPeak.speed_kt.toFixed(1) + " kt " + s.nextPeak.type + " at " + pt(s.nextPeak.time_utc) : "";
+    var peak = s.nextPeak ? "Strongest next · " + s.nextPeak.speed_kt.toFixed(1) + " kt " + s.nextPeak.type + " at " + pt(s.nextPeak.time_utc) : "";
     return hero(st.lat, st.lon, chip, chipText, st.spot) +
-      '<div class="body"><div class="nowgrid"><div class="nowcard"><span class="k">Current · ' + esc(st.spot) + '</span><div class="big">' + headHTML + "</div>" + (sub ? '<div class="sub">' + esc(sub) + "</div>" : "") + "</div></div>" +
-      '<div class="card-tchart" data-current-chart>' + currentHeroChart(st, now, chartWidthFor("card")) + "</div>" + win +
-      '<section class="chop" data-chop><p class="chop-h">Chop · wind vs current</p><p class="chop-v">Checking the NWS hourly wind for this spot…</p></section>' +
-      '<div class="pills">' + s.upcoming.map(function (e) { return '<span class="pill2"><b>' + esc(pt(e.time_utc, true)) + "</b>" + esc(e.label) + "</span>"; }).join("") + "</div>" +
-      (peak ? '<div class="sub">' + esc(peak) + "</div>" : "") +
-      '<div class="boatrow"><button type="button" class="boat-gpx">Send to my boat</button><span class="boat-ok" role="status" hidden></span></div>' +
+      '<div class="body rb-body"><div class="rb-tier1"><h4 class="rb-tag">Now<span>NOAA CO-OPS</span></h4>' +
+      '<div class="big">' + headHTML + "</div>" +
+      (sub ? '<ul class="rb-now"><li>' + esc(sub) + "</li></ul>" : "") + win + "</div>" +
+      '<div class="rb-slot"><h4 class="rb-tag">Current curve<span>Flood / Ebb</span></h4>' +
+      '<div class="card-tchart" data-current-chart>' + currentHeroChart(st, now, chartWidthFor("card")) + "</div></div>" +
+      '<div class="rb-slot"><h4 class="rb-tag">Wind vs current</h4><section class="chop" data-chop><p class="chop-v">Checking the NWS hourly wind for this spot…</p></section></div>' +
+      '<div class="rb-slot"><h4 class="rb-tag">Upcoming slacks</h4><div class="pills">' + s.upcoming.map(function (e) { return '<span class="pill2"><b>' + esc(pt(e.time_utc, true)) + "</b>" + esc(e.label) + "</span>"; }).join("") + "</div>" +
+      (peak ? '<p class="sub">' + esc(peak) + "</p>" : "") + "</div>" +
+      '<div class="rb-slot"><h4 class="rb-tag">When &amp; go</h4><div class="rb-acts">' +
+      '<button type="button" class="rb-btn boat-gpx">Send to my boat</button>' +
+      '<a class="rb-link" href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW rules ↗</a>' +
+      '<a class="rb-link" href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener noreferrer">Emergency rules ↗</a>' +
+      '</div><span class="boat-ok rb-fb" role="status" hidden></span></div>' +
       safetyHTML([
         { href: "https://tidesandcurrents.noaa.gov/noaacurrents/predictions?id=" + id, label: "NOAA current predictions · " + st.station_name },
         { href: "https://tidesandcurrents.noaa.gov/", label: "NOAA tide predictions" },
