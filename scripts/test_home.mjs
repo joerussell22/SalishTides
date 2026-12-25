@@ -127,3 +127,18 @@ test("fetch_boot.py writes the pulse block, and the tracked boot.json has it und
   assert.equal(boot.pulse.tide.station_id, "9447130");
   assert.ok(boot.pulse.current.flood_dir_deg != null && boot.pulse.current.ebb_dir_deg != null, "bearings for the arrows");
 });
+
+test("the chart peek's files come from the depth tiles, carry no colour, and stay small (§4.3)", () => {
+  const svg = read("site/assets/home-chart.svg"), png = fs.readFileSync(path.join(ROOT, "site/assets/home-shore.png"));
+  assert.ok(svg.endsWith("\n") && svg.trim().split("\n").length === 1, "one line");
+  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 1000 2568"><g id="sound">/);
+  assert.ok(svg.trim().endsWith("</g></svg>"));
+  assert.doesNotMatch(svg, /#[0-9a-f]{3,8}\b|fill="rgb|stroke="rgb/i, "no colour in the file: the page sets --hc-water and --hc-line");
+  assert.ok((svg.match(/stroke="var\(--hc-line\)"/g) || []).length === 2, "two line weights");
+  assert.ok(svg.length < 200 * 1024, `${svg.length} bytes`);
+  assert.ok(png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) && png.readUInt32BE(16) === 500 && png.readUInt32BE(20) === 1284 && png[24] === 8 && png[25] === 0, "a 500 x 1284 grayscale PNG");
+  assert.ok(png.length < 16 * 1024, `${png.length} bytes`);
+  const gen = read("scripts/make_home_chart.py");
+  for (const t of ["import pmtiles_reader", "SHALLOW, DEEPEST = 120, 240", "TOL = 1.2", "var(--hc-line)"]) assert.ok(gen.includes(t), t);
+  assert.match(read("scripts/pmtiles_reader.py"), /class Archive/);
+});
