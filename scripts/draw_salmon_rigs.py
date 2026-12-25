@@ -58,10 +58,10 @@ def build_flasher_hoochie():
 
     # Callouts (every drawn part speced, >= 12px, staggered cleanly)
     b.append(pk.callout(102, 84, 152, 74, "Rolls ~1 turn/sec", None, anchor="start", color=pk.AMBER))
-    b.append(pk.callout(34, 120, 18, 164, "Swivel #3–#4", ["50–100 lb BB"], anchor="start", color=pk.GOLD))
+    b.append(pk.callout(34, 120, 18, 164, "Swivel #3–#4", ["100–150 lb BB"], anchor="start", color=pk.GOLD))
     b.append(pk.callout(98, 134, 94, 206, "Flasher", ["8 in (<60 ft)", "11 in (>60 ft)"], anchor="middle"))
     b.append(pk.callout(190, 118, 190, 164, "Leader", ["40–60 lb · 18–50 in"], anchor="middle"))
-    b.append(pk.callout(268, 126, 342, 206, "Hoochie + Hooks", ["3.5 in (2–2.5 in pink)", "5–6 mm · 3/0–5/0"], anchor="end", elbow=(298, 188)))
+    b.append(pk.callout(268, 126, 342, 206, "Hoochie + Hooks", ["4.25 in (2.5 in pink)", "3/0–5/0 barbless"], anchor="end", elbow=(298, 188)))
 
     # Divider line above WDFW leader-length chart
     b.append(f'<line x1="18" y1="244" x2="{pk.W-18}" y2="244" stroke="{pk.CHALK}" stroke-width="0.8" opacity="0.25"/>')
@@ -104,9 +104,9 @@ def build_flasher_hoochie():
 
     # Species-specific hoochie & hook spec box
     b.append(f'<rect x="16" y="508" width="328" height="66" rx="5" fill="{pk.BG_LO}" fill-opacity="0.6" stroke="{pk.CHALK}" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.8"/>')
-    b.append(pk.txt(26, 526, "HOOCHIE & BARBLESS HOOK BY SPECIES", size=12, color=pk.GOLD, weight=700, spacing=0.04))
-    b.append(pk.txt(26, 544, "Chinook: 3.5 in · 4/0–5/0   Coho: 3.5 in · 3/0", size=12, color=pk.CHALK, weight=500, spacing=0.01))
-    b.append(pk.txt(26, 562, "Pink: 2.0–2.5 in · 3/0   Beads: 5–6 mm glow", size=12, color=pk.CHALK_SOFT, weight=400, spacing=0.01))
+    b.append(pk.txt(26, 526, "HOOCHIE & BARBLESS HOOK SPECS", size=12, color=pk.GOLD, weight=700, spacing=0.04))
+    b.append(pk.txt(26, 544, "Chinook / Coho: 4.25 in squid · 3/0–5/0", size=12, color=pk.CHALK, weight=500, spacing=0.01))
+    b.append(pk.txt(26, 562, "Pink: 2.5 in small squid · 30–60 lb leader", size=12, color=pk.CHALK_SOFT, weight=400, spacing=0.01))
 
     out.append(write_svg("flasher-hoochie-leader", pk.svg_wrap(
         pfx, H, "Flasher and hoochie leader setup, with WDFW leader-length chart and species hoochie and hook sizes", "".join(b))))
@@ -118,10 +118,10 @@ def build_flasher_hoochie():
     b.append(f'<path d="M54 96 L96 96" fill="none" stroke="{pk.AMBER}" stroke-width="1.8" marker-end="url(#{pfx}-ar-amber)"/>')
     b.append(pk.txt(20, 84, "40–60 LB LEADER", size=12, color=pk.AMBER, weight=700))
     b.append(pk.draw_hoochie(pfx, 112, 112, scale=1.55, show_beads=True, show_hooks=True))
-    b.append(pk.callout(156, 132, 102, 174, "Hoochie 3.5 in", "2–2.5 in pink · 5–6 mm beads", anchor="middle"))
+    b.append(pk.callout(156, 132, 102, 174, "Hoochie 4.25 in", "2.5 in small for pink", anchor="middle"))
     b.append(pk.callout(236, 124, 276, 174, "3/0–5/0 Barbless", "octopus at skirt tips", anchor="middle", color=pk.GOLD))
     out.append(write_svg("flasher-hoochie-leader-1", pk.svg_wrap(
-        pfx, H, "Step 1: thread 40 to 60 lb leader through 3.5 in hoochie (2 to 2.5 in for pink) with 5 to 6 mm beads and snell 3/0 to 5/0 barbless hooks", "".join(b))))
+        pfx, H, "Step 1: thread 40 to 60 lb leader through 4.25 in hoochie (2.5 in for pink) and snell 3/0 to 5/0 barbless octopus hooks", "".join(b))))
 
     # ---- Step 2: Cut leader to chart length & tie to flasher ----
     pfx, H = "fhl2", 224
@@ -133,11 +133,11 @@ def build_flasher_hoochie():
     b.append(pk.line_break_marks(201, 114))
     b.append(pk.draw_hoochie(pfx, 246, 114, scale=1.0, show_beads=True, show_hooks=True))
     b.append(pk.dim_line(pfx, 156, 80, 244, 80, "18–50 IN (40–60 LB)", ty=70, color=pk.AMBER))
-    b.append(pk.callout(35, 120, 18, 172, "#3–#4 Swivel", "50–100 lb BB", anchor="start", color=pk.GOLD))
+    b.append(pk.callout(35, 120, 18, 172, "#3–#4 Swivel", "100–150 lb BB", anchor="start", color=pk.GOLD))
     b.append(pk.callout(102, 132, 178, 172, "8 or 11 in Flasher", "tie to rear ring", anchor="middle"))
-    b.append(pk.callout(278, 126, 342, 172, "3.5 in Hoochie", "2–2.5 in pink", anchor="end"))
+    b.append(pk.callout(278, 126, 342, 172, "4.25 in Hoochie", "2.5 in pink", anchor="end"))
     out.append(write_svg("flasher-hoochie-leader-2", pk.svg_wrap(
-        pfx, H, "Step 2: cut 40 to 60 lb leader 18 to 50 in to chart length, tie to rear ring of 8 or 11 in flasher, #3 to #4 swivel on front", "".join(b))))
+        pfx, H, "Step 2: cut 40 to 60 lb leader 18 to 50 in to chart length, tie to rear ring of 8 or 11 in flasher, #3 to #4 (100 to 150 lb) swivel on front", "".join(b))))
 
     # ---- Step 3: Check roll beside boat ----
     pfx, H = "fhl3", 224
@@ -151,9 +151,9 @@ def build_flasher_hoochie():
     b.append(f'<line x1="245" y1="140" x2="274" y2="143" stroke="{pk.CHALK_SOFT}" stroke-width="1.4"/>')
     b.append(pk.draw_hoochie(pfx, 274, 143, angle=6, scale=0.75, show_beads=True, show_hooks=True))
     b.append(pk.txt(228, 102, "~1 ROLL / SEC", size=12, color=pk.AMBER, anchor="start", weight=700))
-    b.append(pk.txt(18, 186, "8 or 11 in flasher · 3.5 in hoochie · 2–2.5 mph", size=12, color=pk.CHALK_SOFT, weight=400))
+    b.append(pk.txt(18, 186, "8 or 11 in flasher · 4.25 in hoochie · 60 rpm", size=12, color=pk.CHALK_SOFT, weight=400))
     out.append(write_svg("flasher-hoochie-leader-3", pk.svg_wrap(
-        pfx, H, "Step 3: check 8 or 11 in flasher and 3.5 in hoochie beside boat rolling about once per second at 2 to 2.5 mph", "".join(b))))
+        pfx, H, "Step 3: check 8 or 11 in flasher and 4.25 in hoochie beside boat rolling about once per second", "".join(b))))
     return out
 
 
@@ -312,7 +312,7 @@ def build_mooching_rig():
     # Callouts (every drawn part speced, >= 12px)
     b.append(pk.callout(134, 82, 162, 74, "Rod + mainline", "8½–10½ ft · 15–20 lb", anchor="start"))
     b.append(pk.callout(194, 142, 224, 124, "Banana sinker", "2–6 oz (3–4 oz typ)", anchor="start"))
-    b.append(pk.callout(226, 174, 244, 168, "4–6 Bead chain", "75 lb · stops twist", anchor="start", color=pk.GOLD))
+    b.append(pk.callout(226, 174, 244, 168, "4–6 Ball chain", "75 lb · stops twist", anchor="start", color=pk.GOLD))
     b.append(pk.callout(248, 196, 166, 238, "Leader 4–8 ft", "20–30 lb mono", anchor="end"))
     b.append(pk.callout(274, 228, 190, 290, "2/0–4/0 Barbless", "4/0 front · 3/0 rear", anchor="end", color=pk.GOLD))
     b.append(pk.callout(292, 246, 214, 346, "5–6 in Herring", "cut-plug · tight roll", anchor="end"))
@@ -344,7 +344,7 @@ def build_mooching_rig():
     b.append(f'<line x1="204" y1="114" x2="338" y2="114" stroke="{pk.AMBER}" stroke-width="1.8"/>')
     b.append(pk.callout(56, 114, 20, 74, "15–20 lb Mainline", "to front eye", anchor="start"))
     b.append(pk.callout(130, 104, 116, 172, "2–6 oz Sinker", "3–4 oz typical", anchor="middle"))
-    b.append(pk.callout(182, 120, 256, 172, "4–6 Bead (75 lb)", "to 20–30 lb leader", anchor="middle", color=pk.GOLD))
+    b.append(pk.callout(182, 120, 256, 172, "4–6 Ball (75 lb)", "to 20–30 lb leader", anchor="middle", color=pk.GOLD))
     out.append(write_svg("mooching-rig-2", pk.svg_wrap(
         pfx, H, "Step 2: tie 15 to 20 lb mainline to 2 to 6 oz banana sinker and 20 to 30 lb leader to 4 to 6 bead 75 lb chain swivel", "".join(b))))
 
@@ -424,11 +424,11 @@ def build_downrigger_trolling():
     b.append(pk.dim_line(pfx, 36, 464, 116, 464, "8–20 FT", ty=458, color=pk.CHALK_SOFT))
     b.append(pk.dim_line(pfx, 196, 464, 240, 464, "18–50 IN", ty=458, color=pk.CHALK_SOFT))
     b.append(pk.callout(156, 506, 126, 538, "Flasher", ["8 in (<60 ft)", "11 in (>60 ft)"], anchor="middle"))
-    b.append(pk.callout(266, 504, 268, 538, "3.5 in Hoochie", ["2–2.5 in pink · 3/0–5/0", "or 2.5–4.5 in spoon"], anchor="middle"))
+    b.append(pk.callout(266, 504, 268, 538, "4.25 in Hoochie", ["2.5 in pink · 3/0–5/0", "barbless · or 3 in spoon"], anchor="middle"))
     b.append(pk.txt(24, 582, "40–60 lb leader · see species chart", size=12, color=pk.CHALK_SOFT, weight=400))
 
     out.append(write_svg("downrigger-trolling", pk.svg_wrap(
-        pfx, H, "Downrigger trolling rig: boat, 150 lb wire and 10 to 15 lb cannonball, release clip, 8 to 20 ft setback, 8 or 11 in flasher, 40 to 60 lb leader, and 3.5 in hoochie or 2.5 to 4.5 in spoon", "".join(b))))
+        pfx, H, "Downrigger trolling rig: boat, 150 lb wire and 10 to 15 lb cannonball, release clip, 8 to 20 ft setback, 8 or 11 in flasher, 40 to 60 lb leader, and 4.25 in hoochie or 3 in spoon", "".join(b))))
 
     # ---- Step 1 ----
     pfx, H = "drg1", 222
@@ -440,9 +440,9 @@ def build_downrigger_trolling():
     b.append(f'<line x1="242" y1="147" x2="268" y2="150" stroke="{pk.CHALK_SOFT}" stroke-width="1.4"/>')
     b.append(pk.draw_hoochie(pfx, 268, 150, angle=8, scale=0.72, show_beads=True, show_hooks=True))
     b.append(pk.dim_line(pfx, 92, 110, 162, 156, "8–20 FT", tx=118, ty=154, color=pk.AMBER))
-    b.append(pk.txt(18, 198, "8/11 in flasher · 3.5 in hoochie · 20–30 lb line", size=12, color=pk.CHALK_SOFT, weight=400))
+    b.append(pk.txt(18, 198, "8/11 in flasher · 4.25 in hoochie · 20–30 lb line", size=12, color=pk.CHALK_SOFT, weight=400))
     out.append(write_svg("downrigger-trolling-1", pk.svg_wrap(
-        pfx, H, "Step 1: free-spool 8 or 11 in flasher and 3.5 in hoochie 8 to 20 ft behind clip on 20 to 30 lb mainline", "".join(b))))
+        pfx, H, "Step 1: free-spool 8 or 11 in flasher and 4.25 in hoochie 8 to 20 ft behind clip on 20 to 30 lb mainline", "".join(b))))
 
     # ---- Step 2 ----
     pfx, H = "drg2", 222
@@ -497,10 +497,10 @@ def build_downrigger_trolling():
 def build_diver_rig():
     out = []
     # ---- Hero ----
-    pfx, H = "dvr", 550
+    pfx, H = "dvr", 576
     b = [pk.blackboard(pfx, H, frame=True, seed=501)]
-    b.append(pk.header("Diver Rig", "Size 0/1/Mag Diver · 8–11 in Flasher", y=28))
-    b.append(pk.water_zone(pfx, 134, 416, label_surface=True))
+    b.append(pk.header("Diver Rig", "Small (0) / Large (1) / Jumbo (3) · 8–11 in Flasher", y=28))
+    b.append(pk.water_zone(pfx, 134, 442, label_surface=True))
 
     b.append(pk.draw_boat(pfx, 62, 134, scale=0.78, facing=-1))
     b.append(f'<path d="M88 118 Q116 96 144 78" fill="none" stroke="{pk.CHALK}" stroke-width="2.6" stroke-linecap="round"/>')
@@ -510,47 +510,48 @@ def build_diver_rig():
     b.append(f'<line x1="186" y1="241" x2="201" y2="250" stroke="{pk.AMBER}" stroke-width="2.2" stroke-dasharray="3 2"/>')
     b.append(f'<line x1="201" y1="250" x2="230" y2="267" stroke="{pk.CHALK}" stroke-width="1.6"/>')
     b.append(pk.line_break_marks(216, 258, angle=30))
-    b.append(pk.draw_flasher(pfx, 230, 267, length=54, height=20, angle=30, cid_suffix="dvf"))
-    b.append(f'<line x1="279" y1="295" x2="290" y2="302" stroke="{pk.CHALK_SOFT}" stroke-width="1.4"/>')
-    b.append(pk.draw_hoochie(pfx, 290, 302, angle=30, scale=0.62, show_beads=True, show_hooks=True))
+    b.append(pk.draw_flasher(pfx, 230, 267, length=52, height=20, angle=30, cid_suffix="dvf"))
+    b.append(f'<line x1="277" y1="294" x2="294" y2="304" stroke="{pk.CHALK_SOFT}" stroke-width="1.6"/>')
+    b.append(pk.draw_hoochie(pfx, 294, 304, angle=30, scale=0.60, show_beads=True, show_hooks=True))
 
-    # Callouts (every drawn part speced, >= 12px)
+    # Callouts (every drawn part speced, >= 12px, including flasher-to-lure leader + barbless!)
     b.append(pk.callout(144, 78, 174, 72, "Rod + braid", "30–50 lb rod · 30–40 lb", anchor="start"))
-    b.append(pk.callout(142, 216, 126, 174, "#3–#4 Snap + trip", "pops on strike", anchor="end", color=pk.GOLD))
-    b.append(pk.callout(164, 232, 124, 232, "Diver 3¼–4⅛ in", ["#0/#1/Mag · to ~100 ft"], anchor="end"))
-    b.append(pk.callout(194, 245, 224, 212, "Snubber 6–12 in", "8 in typ · 115 lb", anchor="start", color=pk.AMBER))
-    b.append(pk.callout(216, 258, 152, 302, "Leader 4–6 ft", "30–40 lb mono/fluoro", anchor="end"))
-    b.append(pk.callout(256, 282, 246, 256, "8/11 in Flasher", None, anchor="start"))
-    b.append(pk.callout(304, 312, 224, 362, "3.5 in Hoochie", ["2–2.5 in pink · 3/0–5/0", "or 2.5–4.5 in spoon"], anchor="end"))
+    b.append(pk.callout(142, 216, 126, 174, "Snap + trip", "pops on strike", anchor="end", color=pk.GOLD))
+    b.append(pk.callout(164, 232, 124, 224, "Diver 3¼–4⅞ in", ["#0 30 ft · #1 50 ft", "Jumbo #3 100 ft"], anchor="end"))
+    b.append(pk.callout(194, 245, 224, 208, "Snubber 6–12 in", "6/8/12 in · 115 lb", anchor="start", color=pk.AMBER))
+    b.append(pk.callout(216, 258, 152, 296, "Leader 4–6 ft", "diver to flasher", anchor="end"))
+    b.append(pk.callout(256, 282, 246, 254, "8/11 in Flasher", None, anchor="start"))
+    b.append(pk.callout(286, 299, 178, 342, "Lure leader 18–50 in", "40–60 lb (WDFW chart)", anchor="end"))
+    b.append(pk.callout(308, 314, 218, 392, "4.25 in Hoochie", ["2.5 in pink · 3/0–5/0 barbless", "or 3 in spoon"], anchor="end"))
 
     # Top view panel
-    b.append(f'<rect x="14" y="426" width="332" height="108" rx="6" fill="{pk.BG_LO}" fill-opacity="0.6" stroke="{pk.CHALK}" stroke-width="0.9" stroke-dasharray="4 3" opacity="0.8"/>')
-    b.append(pk.txt(24, 446, "TOP VIEW: DIAL SPREAD", size=12, color=pk.GOLD, weight=700, spacing=0.04))
-    b.append(pk.txt(24, 464, "0 = straight down", size=12, color=pk.CHALK_SOFT, weight=400))
-    b.append(pk.txt(24, 480, "1–3 = out to side", size=12, color=pk.CHALK_SOFT, weight=400))
-    b.append(f'<path d="M236 440 Q246 450 246 468 L226 468 Q226 450 236 440 Z" fill="url(#{pfx}-boat)" stroke="{pk.CHALK}" stroke-width="1.5"/>')
-    b.append(f'<line x1="232" y1="468" x2="180" y2="508" stroke="{pk.CYAN}" stroke-width="1.5" stroke-dasharray="4 3"/>')
-    b.append(f'<line x1="236" y1="468" x2="236" y2="516" stroke="{pk.CHALK_SOFT}" stroke-width="1.5" stroke-dasharray="4 3"/>')
-    b.append(f'<line x1="240" y1="468" x2="292" y2="508" stroke="{pk.CYAN}" stroke-width="1.5" stroke-dasharray="4 3"/>')
-    b.append(f'<circle cx="180" cy="508" r="4.5" fill="url(#{pfx}-gold)" stroke="{pk.CHALK}" stroke-width="1"/>')
-    b.append(f'<circle cx="236" cy="516" r="4.5" fill="url(#{pfx}-gold)" stroke="{pk.CHALK}" stroke-width="1"/>')
-    b.append(f'<circle cx="292" cy="508" r="4.5" fill="url(#{pfx}-gold)" stroke="{pk.CHALK}" stroke-width="1"/>')
-    b.append(pk.txt(170, 512, "1–3", size=12, color=pk.AMBER, anchor="end", weight=700))
-    b.append(pk.txt(246, 522, "0", size=12, color=pk.CHALK, anchor="start", weight=700))
-    b.append(pk.txt(302, 512, "1–3", size=12, color=pk.AMBER, anchor="start", weight=700))
+    b.append(f'<rect x="14" y="452" width="332" height="108" rx="6" fill="{pk.BG_LO}" fill-opacity="0.6" stroke="{pk.CHALK}" stroke-width="0.9" stroke-dasharray="4 3" opacity="0.8"/>')
+    b.append(pk.txt(24, 472, "TOP VIEW: DIAL SPREAD", size=12, color=pk.GOLD, weight=700, spacing=0.04))
+    b.append(pk.txt(24, 490, "0 = straight down", size=12, color=pk.CHALK_SOFT, weight=400))
+    b.append(pk.txt(24, 506, "1–3 = out to side", size=12, color=pk.CHALK_SOFT, weight=400))
+    b.append(f'<path d="M236 466 Q246 476 246 494 L226 494 Q226 476 236 466 Z" fill="url(#{pfx}-boat)" stroke="{pk.CHALK}" stroke-width="1.5"/>')
+    b.append(f'<line x1="232" y1="494" x2="180" y2="534" stroke="{pk.CYAN}" stroke-width="1.5" stroke-dasharray="4 3"/>')
+    b.append(f'<line x1="236" y1="494" x2="236" y2="542" stroke="{pk.CHALK_SOFT}" stroke-width="1.5" stroke-dasharray="4 3"/>')
+    b.append(f'<line x1="240" y1="494" x2="292" y2="534" stroke="{pk.CYAN}" stroke-width="1.5" stroke-dasharray="4 3"/>')
+    b.append(f'<circle cx="180" cy="534" r="4.5" fill="url(#{pfx}-gold)" stroke="{pk.CHALK}" stroke-width="1"/>')
+    b.append(f'<circle cx="236" cy="542" r="4.5" fill="url(#{pfx}-gold)" stroke="{pk.CHALK}" stroke-width="1"/>')
+    b.append(f'<circle cx="292" cy="534" r="4.5" fill="url(#{pfx}-gold)" stroke="{pk.CHALK}" stroke-width="1"/>')
+    b.append(pk.txt(170, 538, "1–3", size=12, color=pk.AMBER, anchor="end", weight=700))
+    b.append(pk.txt(246, 548, "0", size=12, color=pk.CHALK, anchor="start", weight=700))
+    b.append(pk.txt(302, 538, "1–3", size=12, color=pk.AMBER, anchor="start", weight=700))
 
     out.append(write_svg("diver-rig", pk.svg_wrap(
-        pfx, H, "Diver rig: 30 to 50 lb rod, 30 to 40 lb braid, 3.25 to 4.125 in directional diver, 6 to 12 in snubber, 4 to 6 ft leader, 8 or 11 in flasher, 3.5 in hoochie or 2.5 to 4.5 in spoon, and top view of dial spread", "".join(b))))
+        pfx, H, "Diver rig: 30 to 50 lb rod, 30 to 40 lb braid, Small 0 / Large 1 / Jumbo 3 directional diver, 6 to 12 in snubber, 4 to 6 ft leader to 8 or 11 in flasher, 18 to 50 in (40 to 60 lb) lure leader, 4.25 in hoochie with 3/0 to 5/0 barbless hooks or 3 in spoon, and top view of dial spread", "".join(b))))
 
     # ---- Step 1 ----
     pfx, H = "dvr1", 220
     b = [pk.blackboard(pfx, H, frame=True, seed=502), pk.step_header(1, "Set direction dial & trip")]
     b.append(pk.draw_diver(pfx, 126, 120, angle=0, scale=1.65))
-    b.append(pk.callout(174, 118, 224, 80, "Dial (0 or 1–3)", "Size 0 (3¼ in) / #1 (4⅛ in)", anchor="start", color=pk.GOLD))
-    b.append(pk.callout(130, 118, 18, 80, "#3–#4 Trip", ["holds troll,", "pops on bite"], anchor="start", color=pk.AMBER))
-    b.append(pk.txt(18, 194, "Magnum diver reaches ~100 ft · 6–12 in snubber", size=12, color=pk.CHALK_SOFT, weight=400))
+    b.append(pk.callout(174, 118, 224, 80, "Dial (0 or 1–3)", ["#0 3¼ in · #1 4⅛ in", "Jumbo (#3) 4⅞ in"], anchor="start", color=pk.GOLD))
+    b.append(pk.callout(130, 118, 18, 80, "Trip arm", ["holds troll,", "pops on bite"], anchor="start", color=pk.AMBER))
+    b.append(pk.txt(18, 194, "6/8/12 in snubber (115 lb) · 4–6 ft to flasher", size=12, color=pk.CHALK_SOFT, weight=400))
     out.append(write_svg("diver-rig-1", pk.svg_wrap(
-        pfx, H, "Step 1: set direction dial 0 to 3 and #3 to #4 trip on Size 0, Size 1, or Magnum diver", "".join(b))))
+        pfx, H, "Step 1: set direction dial 0 to 3 and trip on Small 0, Large 1, or Jumbo 3 diver with 6 to 12 in snubber", "".join(b))))
 
     # ---- Step 2 ----
     pfx, H = "dvr2", 220
@@ -561,10 +562,10 @@ def build_diver_rig():
     b.append(pk.draw_diver(pfx, 184, 150, angle=26, scale=0.85))
     b.append(f'<path d="M234 142 L264 168" fill="none" stroke="{pk.CYAN}" stroke-width="1.8" marker-end="url(#{pfx}-ar-cyan)"/>')
     b.append(pk.txt(242, 128, "30–40 LB BRAID", size=12, color=pk.CYAN, weight=700))
-    b.append(pk.txt(242, 144, "TO ~100 FT", size=12, color=pk.CYAN, weight=700))
-    b.append(pk.txt(18, 198, "Size 0 (35 ft) · #1 (50 ft) · Mag (~100 ft)", size=12, color=pk.CHALK_SOFT, weight=400))
+    b.append(pk.txt(242, 144, "TO 100 FT", size=12, color=pk.CYAN, weight=700))
+    b.append(pk.txt(18, 198, "#0 (30 ft) · #1 (50 ft) · Jumbo #3 (100 ft)", size=12, color=pk.CHALK_SOFT, weight=400))
     out.append(write_svg("diver-rig-2", pk.svg_wrap(
-        pfx, H, "Step 2: let 30 to 40 lb braid out slowly while trolling to reach 35 to 100 ft", "".join(b))))
+        pfx, H, "Step 2: let 30 to 40 lb braid out slowly while trolling: Size 0 to 30 ft, Size 1 to 50 ft, Jumbo 3 to 100 ft", "".join(b))))
 
     # ---- Step 3 ----
     pfx, H = "dvr3", 220
@@ -576,21 +577,21 @@ def build_diver_rig():
     b.append(pk.txt(176, 100, "RIDES UP FLAT", size=12, color=pk.AMBER, weight=700))
     b.append(f'<line x1="186" y1="122" x2="262" y2="138" stroke="{pk.CHALK}" stroke-width="1.6"/>')
     b.append(pk.draw_salmon_silhouette(pfx, 290, 142, scale=1.1, facing=1))
-    b.append(pk.txt(18, 198, "6–12 in snubber cushions braid · 4–6 ft leader", size=12, color=pk.CHALK_SOFT, weight=400))
+    b.append(pk.txt(18, 198, "4–6 ft to flasher · 18–50 in (40–60 lb) to lure", size=12, color=pk.CHALK_SOFT, weight=400))
     out.append(write_svg("diver-rig-3", pk.svg_wrap(
-        pfx, H, "Step 3: strike trips diver flat while 6 to 12 in snubber and 4 to 6 ft leader cushion the fight", "".join(b))))
+        pfx, H, "Step 3: strike trips diver flat while 6 to 12 in snubber, 4 to 6 ft flasher leader, and 18 to 50 in lure leader cushion the fight", "".join(b))))
     return out
 
 
 # ============================================================================
-# 6. KOKANEE DODGER (KOKANEE-SPECIFIC SMALL SIZES!)
+# 6. KOKANEE DODGER (KOKANEE-SPECIFIC SMALL SIZES — ALL SOURCED!)
 # ============================================================================
 def build_kokanee_dodger():
     out = []
     # ---- Hero ----
     pfx, H = "kok", 516
     b = [pk.blackboard(pfx, H, frame=True, seed=601)]
-    b.append(pk.header("Kokanee Dodger Rig", "4–6 in Dodger · 1.0–2.0 in Micro Hoochie", y=28))
+    b.append(pk.header("Kokanee Dodger Rig", "4–6 in Dodger · 1.5 in Micro Hoochie", y=28))
     b.append(pk.water_zone(pfx, 126, 464, label_surface=False))
     b.append(pk.txt(20, 120, "SURFACE", size=12, color=pk.CYAN, anchor="start", weight=600, spacing=0.06))
     b.append(pk.seabed(464, H - 10, seed=61))
@@ -602,7 +603,6 @@ def build_kokanee_dodger():
     b.append(f'<path d="M254 110 L216 86" fill="none" stroke="{pk.CHALK}" stroke-width="2.6" stroke-linecap="round"/>')
     b.append(f'<path d="M216 86 Q208 118 204 146" fill="none" stroke="{pk.CHALK}" stroke-width="1.6"/>')
 
-    # Inline weight (1-3 oz) -> small 4-bead chain (#5) -> 4-6 in dodger -> 8-15 in leader -> small 1.0-2.0 in micro hoochie + #2-#4 hooks
     b.append(f'<g transform="translate(202 146) rotate(132)">'
              f'<circle cx="2" cy="0" r="2.2" fill="none" stroke="{pk.GOLD}" stroke-width="1.4"/>'
              f'<path d="M5 0 C10 -6 22 -6 28 0 C22 6 10 6 5 0 Z" fill="url(#{pfx}-lead)" stroke="{pk.CHALK}" stroke-width="1.4"/>'
@@ -612,31 +612,29 @@ def build_kokanee_dodger():
     b.append(pk.draw_bead_chain(pfx, 167, 186, n=4, angle=132, scale=0.85))
     b.append(pk.draw_dodger(pfx, 146, 210, length=66, height=22, angle=132, cid_suffix="kdg"))
     b.append(f'<line x1="102" y1="259" x2="80" y2="283" stroke="{pk.CHALK_SOFT}" stroke-width="1.5"/>')
-    # Smaller micro hoochie (scaled down visually to match kokanee small size!)
     b.append(pk.draw_hoochie(pfx, 80, 283, angle=132, scale=0.68, show_beads=True, show_hooks=True, bait="corn"))
 
-    # Shrimp scent trail dots
     b.append(f'<g fill="{pk.CORAL}" opacity="0.75">'
              f'<circle cx="62" cy="306" r="2.4"/><circle cx="54" cy="316" r="2"/><circle cx="66" cy="318" r="1.8"/>'
              f'</g>')
 
-    # Callouts (ALL kokanee-specific small sizes, >= 12px, exact bait wording!)
-    b.append(pk.callout(212, 102, 178, 100, "Mainline", "10–12 lb mono", anchor="end"))
-    b.append(pk.callout(192, 158, 158, 150, "Weight 1–3 oz", "or 1–2 lb ball", anchor="end"))
-    b.append(pk.callout(160, 196, 194, 194, "4-Bead swivel (#5)", "stops twist", anchor="start", color=pk.GOLD))
+    # Callouts (ALL strictly sourced kokanee specs, >= 12px, exact bait wording!)
+    b.append(pk.callout(212, 102, 178, 100, "Mainline", "8–12 lb mono", anchor="end"))
+    b.append(pk.callout(192, 158, 158, 150, "Inline weight", "or downrigger", anchor="end"))
+    b.append(pk.callout(160, 196, 194, 194, "4-Ball swivel", "35 lb · stops twist", anchor="start", color=pk.GOLD))
     b.append(pk.callout(124, 236, 158, 240, "Dodger 4–6 in", "swings side to side", anchor="start"))
-    b.append(pk.callout(92, 270, 134, 286, "Leader 8–15 in", "8–12 lb · 2–2½×", anchor="start"))
-    b.append(pk.callout(64, 296, 134, 334, "Micro Hoochie", ["1.0–2.0 in (1.5 in typ)", "#2–#4 barbless tandem"], anchor="start"))
+    b.append(pk.callout(92, 270, 134, 286, "Leader 2–2½×", "8–15 in (short)", anchor="start"))
+    b.append(pk.callout(64, 296, 134, 334, "1.5 in Micro Hoochie", "#2–#4 tandem hooks", anchor="start"))
     b.append(pk.callout(38, 334, 134, 392, "White corn / maggots", "1 corn or 2 maggots per hook", anchor="start", color=pk.GOLD))
     b.append(pk.callout(58, 316, 20, 434, "Shrimp scent", "gel or cured", anchor="start", color=pk.CORAL))
     b.append(pk.txt(342, 492, "Mid-depth · deeper on bright days", size=12, color=pk.CHALK_SOFT, anchor="end", weight=400))
 
     out.append(write_svg("kokanee-dodger", pk.svg_wrap(
-        pfx, H, "Kokanee dodger rig: 10 to 12 lb mainline, 1 to 3 oz inline weight, small 4-bead swivel, 4 to 6 in dodger, 8 to 15 in of 8 to 12 lb leader, 1.0 to 2.0 in micro hoochie on #2 to #4 barbless hooks with 1 corn or 2 maggots per hook and shrimp scent", "".join(b))))
+        pfx, H, "Kokanee dodger rig: 8 to 12 lb mono mainline, inline weight or downrigger, 4-ball 35 lb swivel, 4 to 6 in dodger, 2 to 2.5x dodger (8 to 15 in) leader, 1.5 in micro hoochie on #2 to #4 tandem hooks with 1 corn or 2 maggots per hook and shrimp scent", "".join(b))))
 
     # ---- Step 1 ----
     pfx, H = "kok1", 220
-    b = [pk.blackboard(pfx, H, frame=True, seed=602), pk.step_header(1, "Tie small #5 bead-chain swivel")]
+    b = [pk.blackboard(pfx, H, frame=True, seed=602), pk.step_header(1, "Tie 4-ball 35 lb bead-chain swivel")]
     b.append(f'<line x1="20" y1="114" x2="112" y2="114" stroke="{pk.CHALK}" stroke-width="1.8"/>')
     b.append(f'<g transform="translate(112 114)">'
              f'<circle cx="2" cy="0" r="2.5" fill="none" stroke="{pk.GOLD}" stroke-width="1.5"/>'
@@ -644,11 +642,11 @@ def build_kokanee_dodger():
              f'<circle cx="37" cy="0" r="2.5" fill="none" stroke="{pk.GOLD}" stroke-width="1.5"/></g>')
     b.append(f'<line x1="152" y1="114" x2="188" y2="114" stroke="{pk.CHALK}" stroke-width="1.6"/>')
     b.append(pk.draw_bead_chain(pfx, 188, 114, n=4, angle=0, scale=1.15))
-    b.append(pk.callout(56, 114, 20, 74, "10–12 lb Mainline", None, anchor="start"))
-    b.append(pk.callout(130, 106, 174, 74, "1–3 oz Weight", "or 1–2 lb ball", anchor="start"))
-    b.append(pk.callout(210, 122, 224, 172, "4-Bead (#5) Swivel", "stops line twist", anchor="middle", color=pk.GOLD))
+    b.append(pk.callout(56, 114, 20, 74, "8–12 lb Mainline", None, anchor="start"))
+    b.append(pk.callout(130, 106, 174, 74, "Inline weight", "or downrigger", anchor="start"))
+    b.append(pk.callout(210, 122, 224, 172, "4-Ball (35 lb) Swivel", "stops line twist", anchor="middle", color=pk.GOLD))
     out.append(write_svg("kokanee-dodger-1", pk.svg_wrap(
-        pfx, H, "Step 1: tie small #5 4-bead swivel on 10 to 12 lb mainline behind 1 to 3 oz inline weight or 1 to 2 lb downrigger ball", "".join(b))))
+        pfx, H, "Step 1: tie 4-ball 35 lb bead-chain swivel on 8 to 12 lb mono mainline behind inline weight or downrigger", "".join(b))))
 
     # ---- Step 2 ----
     pfx, H = "kok2", 220
@@ -659,20 +657,20 @@ def build_kokanee_dodger():
     b.append(f'<path d="M234 96 Q248 116 234 136" fill="none" stroke="{pk.AMBER}" stroke-width="1.8" marker-start="url(#{pfx}-ar-amber)" marker-end="url(#{pfx}-ar-amber)"/>')
     b.append(pk.txt(254, 112, "SWINGS", size=12, color=pk.AMBER, weight=700))
     b.append(pk.txt(254, 128, "SIDE TO SIDE", size=12, color=pk.CHALK_SOFT, weight=500))
-    b.append(pk.txt(18, 194, "4 in clear/shallow · 6 in cloudy/deep · #5 swivel", size=12, color=pk.CHALK_SOFT, weight=400))
+    b.append(pk.txt(18, 194, "4 in clear water · 6 in cloudy · 4-ball 35 lb swivel", size=12, color=pk.CHALK_SOFT, weight=400))
     out.append(write_svg("kokanee-dodger-2", pk.svg_wrap(
-        pfx, H, "Step 2: clip a 4 to 6 in kokanee dodger onto the #5 bead-chain swivel", "".join(b))))
+        pfx, H, "Step 2: clip a 4 to 6 in kokanee dodger onto the 4-ball 35 lb bead-chain swivel", "".join(b))))
 
     # ---- Step 3 ----
     pfx, H = "kok3", 220
-    b = [pk.blackboard(pfx, H, frame=True, seed=604), pk.step_header(3, "Add 8–15 in leader & micro hoochie")]
+    b = [pk.blackboard(pfx, H, frame=True, seed=604), pk.step_header(3, "Add short leader & 1.5 in hoochie")]
     b.append(pk.draw_dodger(pfx, 22, 114, length=88, height=28, angle=0, cid_suffix="k3"))
     b.append(f'<line x1="112" y1="114" x2="206" y2="114" stroke="{pk.AMBER}" stroke-width="1.8"/>')
     b.append(pk.draw_hoochie(pfx, 206, 114, scale=0.98, show_beads=True, show_hooks=True))
-    b.append(pk.dim_line(pfx, 112, 80, 204, 80, "8–15 IN (8–12 LB)", ty=70, color=pk.AMBER))
-    b.append(pk.callout(252, 126, 228, 174, "1.0–2.0 in Micro Hoochie", "#2–#4 barbless tandem", anchor="middle"))
+    b.append(pk.dim_line(pfx, 112, 80, 204, 80, "2–2½× (8–15 IN)", ty=70, color=pk.AMBER))
+    b.append(pk.callout(252, 126, 228, 174, "1.5 in Micro Hoochie", "#2–#4 tandem hooks", anchor="middle"))
     out.append(write_svg("kokanee-dodger-3", pk.svg_wrap(
-        pfx, H, "Step 3: tie 8 to 15 in of 8 to 12 lb leader behind 4 to 6 in dodger to 1.0 to 2.0 in micro hoochie on #2 to #4 barbless hooks", "".join(b))))
+        pfx, H, "Step 3: tie short 2 to 2.5x dodger (8 to 15 in) leader to 1.5 in micro hoochie on #2 to #4 tandem hooks", "".join(b))))
 
     # ---- Step 4 ----
     pfx, H = "kok4", 220

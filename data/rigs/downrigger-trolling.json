@@ -39,7 +39,7 @@
     },
     {
       "name": "Hoochie or spoon",
-      "note": "3.5 in hoochie (2.0–2.5 in pink) with 3/0–5/0 barbless hooks, or 2.5–4.5 in spoon; plugs run on 4–8 ft leader with no flasher."
+      "note": "4.25 in octopus hoochie (2.5 in small pink) with 3/0–5/0 barbless hooks, or 3 in trolling spoon; plugs run on 4–8 ft leader with no flasher."
     }
   ],
   "diagram": "rigs/downrigger-trolling.svg",
@@ -99,8 +99,8 @@
       "source": 4
     },
     {
-      "text": "Match lure size to target fish: 3.5 in hoochie or 3.0–4.5 in spoon for Chinook and coho (3/0–5/0 barbless octopus hooks); 2.0–2.5 in mini hoochie for pinks.",
-      "source": 5
+      "text": "Lure specs: 4.25 in octopus squid hoochie (Gold Star/Yamashita) or 2.5 in small squid (P-Line Sunrise) with 3/0–5/0 barbless octopus hooks, or a 3 in trolling spoon (Silver Horde Coho Killer).",
+      "source": [5, 6, 7, 8]
     }
   ],
   "knots": [
@@ -138,10 +138,31 @@
     },
     {
       "n": 5,
-      "title": "Seattle Fishing Co: Flasher & Hoochie Setup — Trolling for Chinook and Coho Salmon",
+      "title": "Seattle Fishing Co: Flasher & Hoochie Setup — Trolling for Chinook and Coho Salmon (3/0–5/0 hooks)",
       "url": "https://seattlefishingco.com/blogs/rigging-how-to-gear-guide/flasher-hoochie-setup-trolling-for-chinook-and-coho-salmon",
       "kind": "guide",
       "as_of": "2026-12-24"
+    },
+    {
+      "n": 6,
+      "title": "Seattle Fishing Co: Gold Star Yamashita Octopus Squid (4.25 in)",
+      "url": "https://seattlefishingco.com/products/gold-star-yamashita-octopus-squid",
+      "kind": "maker",
+      "as_of": "2026-12-25"
+    },
+    {
+      "n": 7,
+      "title": "Seattle Fishing Co: P-Line Sunrise Squid 2.5 in",
+      "url": "https://seattlefishingco.com/products/p-line-sunrise-squid-2-5",
+      "kind": "maker",
+      "as_of": "2026-12-25"
+    },
+    {
+      "n": 8,
+      "title": "FishUSA: Silver Horde Coho Killer Trolling Spoon (3 in)",
+      "url": "https://www.fishusa.com/Silver-Horde-Coho-Killer-Trolling-Spoon/",
+      "kind": "maker",
+      "as_of": "2026-12-25"
     }
   ]
 }
