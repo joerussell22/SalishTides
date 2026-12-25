@@ -1,23 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 226" width="360" height="226" role="img" aria-labelledby="dr2-t"><title id="dr2-t">Downrigger step 2: clip the fishing line into the release just above the ball</title><style>
-.ln{stroke:#1A2230;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.lnf{stroke:#1A2230;stroke-width:2;fill:rgba(26,34,48,.10);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.ths{stroke:#1A2230;stroke-width:1.25;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.ac{stroke:#C07A12;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.acf{stroke:#C07A12;stroke-width:2;fill:rgba(192,122,18,.18);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.wl{stroke:#2E8A79;stroke-width:2;fill:none;stroke-dasharray:7 6;stroke-linecap:round}
-.wt{fill:#2E8A79;opacity:.06}
-.bed{fill:rgba(74,88,104,.09);stroke:#4A5868;stroke-width:1.25;stroke-linejoin:round}
-.lb{font:12px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#4A5868}
-.lbb{font:600 12px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1A2230}
-.lb2{font:11px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#5A6676}
-.lba{font:600 12px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#C07A12}
-.wtx{font:11px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#2E8A79}
-.ttl{font:700 13px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#1A2230;letter-spacing:.02em}
-.ld{stroke:#4A5868;stroke-width:.75;fill:none;opacity:.85}
-.dot{fill:#4A5868}
-.zoom{stroke:#4A5868;stroke-width:1;fill:none;stroke-dasharray:3 3;opacity:.8}
-.dimln{stroke:#5A6676;stroke-width:1;fill:none}
-</style><defs>
-<marker id="dr2-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#C07A12" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
-<marker id="dr2-dm" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#5A6676" stroke-width="1.6"/></marker>
-</defs><circle cx="25" cy="25" r="11" fill="#C07A12"/><text x="25" y="29.5" text-anchor="middle" style="font:700 12px Inter,system-ui,sans-serif;fill:#FFFFFF">2</text><path class="ln" style="stroke:#5A6676;stroke-width:1.5" d="M148 6 L196 152"/><g transform="translate(200.0 170.0) rotate(0.0) scale(1 1)"><path class="ln" d="M-2 -20 L0 -16"/><circle class="lnf" cx="0" cy="0" r="16"/><path class="lnf" d="M14 -4 L30 -12 L30 12 L14 4"/><path class="ths" style="opacity:.5" d="M-8.0 -8.8 A11.2 11.2 0 0 1 7.2 -9.6"/></g><g transform="translate(178.0 98.0) rotate(72.0) scale(1 1)"><rect class="acf" x="-16" y="-9" width="32" height="18" rx="6"/><path class="ac" d="M-16 0 L16 0"/></g><path class="ln" style="stroke-width:1.5" d="M30 40 Q120 70 176 98"/><path class="ln" style="stroke-width:1.5" d="M180 100 Q260 112 350 122"/><path class="ac" d="M124 138 Q150 132 166 110" marker-end="url(#dr2-ar)"/><circle class="dot" cx="60.0" cy="50.0" r="2"/><path class="ld" d="M60.0 50.0 L40.0 30.0"/><text x="44.0" y="26.0" text-anchor="start"><tspan class="lb" x="44.0" dy="0">From the rod</tspan></text><circle class="dot" cx="172.0" cy="108.0" r="2"/><path class="ld" d="M172.0 108.0 L110.0 150.0"/><text x="106.0" y="154.0" text-anchor="end"><tspan class="lb" x="106.0" dy="0">Release clip</tspan><tspan class="lb2" x="106.0" dy="14">pinch the line in</tspan></text><circle class="dot" cx="160.0" cy="42.0" r="2"/><path class="ld" d="M160.0 42.0 L200.0 38.0"/><text x="204.0" y="34.0" text-anchor="start"><tspan class="lb" x="204.0" dy="0">Downrigger cable</tspan></text><circle class="dot" cx="200.0" cy="156.0" r="2"/><path class="ld" d="M200.0 156.0 L250.0 170.0"/><text x="254.0" y="174.0" text-anchor="start"><tspan class="lb" x="254.0" dy="0">Cannonball</tspan></text><circle class="dot" cx="310.0" cy="119.0" r="2"/><path class="ld" d="M310.0 119.0 L310.0 100.0"/><text x="310.0" y="96.0" text-anchor="middle"><tspan class="lb" x="310.0" dy="0">To the flasher</tspan></text><text x="20.0" y="212.0" text-anchor="start"><tspan class="lbb" x="20.0" dy="0">Clip the line into the release</tspan></text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 210" width="360" height="210" role="img" aria-labelledby="drg2-t"><title id="drg2-t">Step 2: pinch fishing line into the release clip just above the cannonball</title><defs>
+<linearGradient id="drg2-bg" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#F8FAFC"/>
+  <stop offset="50%" stop-color="#FFFFFF"/>
+  <stop offset="100%" stop-color="#F1F5F9"/>
+</linearGradient>
+<linearGradient id="drg2-water" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#0E7490" stop-opacity="0.16"/>
+  <stop offset="55%" stop-color="#0E7490" stop-opacity="0.06"/>
+  <stop offset="100%" stop-color="#0E7490" stop-opacity="0.12"/>
+</linearGradient>
+<linearGradient id="drg2-silver" x1="0" y1="0" x2="0.2" y2="1">
+  <stop offset="0%" stop-color="#E2E8F0"/>
+  <stop offset="35%" stop-color="#475569"/>
+  <stop offset="75%" stop-color="#64748B"/>
+  <stop offset="100%" stop-color="#475569"/>
+</linearGradient>
+<linearGradient id="drg2-gold" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#FDE68A"/>
+  <stop offset="40%" stop-color="#B45309"/>
+  <stop offset="100%" stop-color="#B45309"/>
+</linearGradient>
+<linearGradient id="drg2-coral" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#FB7185"/>
+  <stop offset="45%" stop-color="#E11D48"/>
+  <stop offset="85%" stop-color="#6EE7B7" stop-opacity="0.75"/>
+  <stop offset="100%" stop-color="#BE123C"/>
+</linearGradient>
+<linearGradient id="drg2-fish" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#5B7366"/>
+  <stop offset="42%" stop-color="#7C9082"/>
+  <stop offset="78%" stop-color="#94A3B8"/>
+  <stop offset="100%" stop-color="#64748B"/>
+</linearGradient>
+<linearGradient id="drg2-lead" x1="0" y1="0" x2="0.3" y2="1">
+  <stop offset="0%" stop-color="#64748B"/>
+  <stop offset="45%" stop-color="#64748B"/>
+  <stop offset="100%" stop-color="#334155"/>
+</linearGradient>
+<linearGradient id="drg2-boat" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#475569" stop-opacity="0.28"/>
+  <stop offset="100%" stop-color="#475569" stop-opacity="0.18"/>
+</linearGradient>
+<marker id="drg2-ar-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+  <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+<marker id="drg2-ar-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+  <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#0E7490" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+<marker id="drg2-ar-chalk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+  <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#475569" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs><rect x="0" y="0" width="360" height="210" rx="6" fill="url(#drg2-bg)"/><g><circle cx="94.9" cy="75" r="1" fill="#1E293B" opacity="0.13"/><circle cx="346.8" cy="149.2" r="0.8" fill="#1E293B" opacity="0.14"/><circle cx="308.7" cy="170.2" r="0.9" fill="#1E293B" opacity="0.13"/><circle cx="145.3" cy="141.9" r="1.1" fill="#1E293B" opacity="0.11"/><circle cx="309.2" cy="183.7" r="0.6" fill="#1E293B" opacity="0.06"/><circle cx="267" cy="194.2" r="0.9" fill="#1E293B" opacity="0.12"/><circle cx="259.8" cy="98.1" r="1" fill="#1E293B" opacity="0.12"/><circle cx="339.4" cy="151.8" r="0.5" fill="#1E293B" opacity="0.11"/><circle cx="279.8" cy="148.4" r="0.7" fill="#1E293B" opacity="0.08"/><circle cx="134.1" cy="176.1" r="0.9" fill="#1E293B" opacity="0.14"/><circle cx="50.3" cy="106.9" r="1" fill="#1E293B" opacity="0.09"/><circle cx="331.3" cy="116" r="0.8" fill="#1E293B" opacity="0.11"/><circle cx="173.9" cy="155" r="0.8" fill="#1E293B" opacity="0.12"/><circle cx="45.8" cy="41.9" r="0.5" fill="#1E293B" opacity="0.11"/><circle cx="322.2" cy="149.8" r="0.9" fill="#1E293B" opacity="0.10"/><circle cx="249.7" cy="83.5" r="0.8" fill="#1E293B" opacity="0.13"/><circle cx="229.6" cy="79.9" r="0.7" fill="#1E293B" opacity="0.08"/><circle cx="173.1" cy="36" r="0.8" fill="#1E293B" opacity="0.06"/><circle cx="62.3" cy="77.7" r="0.9" fill="#1E293B" opacity="0.08"/><circle cx="213.3" cy="127.8" r="0.6" fill="#1E293B" opacity="0.06"/><circle cx="130" cy="176.5" r="0.7" fill="#1E293B" opacity="0.13"/><circle cx="103.4" cy="146.3" r="0.6" fill="#1E293B" opacity="0.10"/><circle cx="71" cy="82.7" r="0.9" fill="#1E293B" opacity="0.13"/><circle cx="161.4" cy="51.5" r="1.1" fill="#1E293B" opacity="0.05"/><circle cx="101.5" cy="174.6" r="0.9" fill="#1E293B" opacity="0.13"/><circle cx="297.4" cy="83" r="1" fill="#1E293B" opacity="0.08"/><circle cx="121.7" cy="149.4" r="1" fill="#1E293B" opacity="0.08"/><circle cx="141.8" cy="115.7" r="0.7" fill="#1E293B" opacity="0.09"/><path d="M142.6 70.8 L277.1 69.8" stroke="#1E293B" stroke-width="6" stroke-linecap="round" opacity="0.025"/><path d="M174.6 133.6 L260.4 124.4" stroke="#1E293B" stroke-width="6" stroke-linecap="round" opacity="0.025"/><path d="M28.9 31.9 L129.8 31.8" stroke="#1E293B" stroke-width="6" stroke-linecap="round" opacity="0.025"/><path d="M96.4 94.9 L233.2 100.5" stroke="#1E293B" stroke-width="6" stroke-linecap="round" opacity="0.025"/></g><rect x="5" y="5" width="350" height="200" rx="3" fill="none" stroke="#1E293B" stroke-width="0.7" opacity="0.22"/><rect x="8.5" y="8.5" width="343" height="193" rx="2" fill="none" stroke="#B45309" stroke-width="0.6" opacity="0.28"/><path d="M2 5 L8 5 M5 2 L5 8 M352 5 L358 5 M355 2 L355 8 M2 205 L8 205 M5 202 L5 208 M352 205 L358 205 M355 202 L355 208" stroke="#1E293B" stroke-width="0.8" opacity="0.35"/><circle cx="24" cy="24" r="11" fill="#B45309" fill-opacity="0.16" stroke="#B45309" stroke-width="1.5"/><text x="24" y="28.5" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#B45309" text-anchor="middle">2</text><text x="42" y="28.5" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#1E293B" letter-spacing="0.04em">PINCH LINE INTO RELEASE CLIP</text><line x1="16" y1="40" x2="344" y2="40" stroke="#1E293B" stroke-width="0.7" opacity="0.2"/><line x1="126" y1="52" x2="126" y2="156" stroke="#475569" stroke-width="1.8"/><g transform="translate(126 172)"><circle cx="0" cy="-16.5" r="2.4" fill="none" stroke="#B45309" stroke-width="1.5"/><path d="M10.5 -4.2 L26.6 -10.5 L26.6 10.5 L10.5 4.2 Z" fill="url(#drg2-lead)" stroke="#1E293B" stroke-width="1.3" stroke-linejoin="round"/><circle cx="0" cy="0" r="14" fill="url(#drg2-lead)" stroke="#1E293B" stroke-width="1.6"/><path d="M-7.0 -7.7 A9.8 9.8 0 0 1 5.6 -8.4" fill="none" stroke="#E2E8F0" stroke-width="1.4" stroke-linecap="round" opacity="0.75"/></g><g transform="translate(126 108) rotate(0)"><path d="M0 -3 L13 -5 L15 4 L2 6 Z" fill="url(#drg2-gold)" stroke="#1E293B" stroke-width="1.2" stroke-linejoin="round"/><line x1="-6" y1="2" x2="1" y2="1" stroke="#B45309" stroke-width="1.6"/><circle cx="11" cy="-0.5" r="1.4" fill="#FFFFFF"/></g><path d="M36 96 Q90 106 138 110 L328 114" fill="none" stroke="#B45309" stroke-width="2"/><path d="M138 108 L180 74" fill="none" stroke="#475569" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/><circle cx="138" cy="108" r="2" fill="#1E293B"/><text x="184" y="78" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#B45309" text-anchor="start" letter-spacing="0.04em">RELEASE CLIP</text><text x="184" y="92" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="start" letter-spacing="0.01em">just above ball</text><path d="M126 172 L180 170" fill="none" stroke="#475569" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/><circle cx="126" cy="172" r="2" fill="#1E293B"/><text x="184" y="174" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#1E293B" text-anchor="start" letter-spacing="0.04em">CANNONBALL</text><text x="184" y="188" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#475569" text-anchor="start" letter-spacing="0.01em">10–15 lb</text></svg>

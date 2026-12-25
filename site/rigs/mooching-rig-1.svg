@@ -1,23 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 228" width="360" height="228" role="img" aria-labelledby="mo1-t"><title id="mo1-t">Mooching step 1: snell two hooks about 3 inches apart</title><style>
-.ln{stroke:#E8EDF2;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.lnf{stroke:#E8EDF2;stroke-width:2;fill:rgba(232,237,242,.10);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.ths{stroke:#E8EDF2;stroke-width:1.25;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.ac{stroke:#F2B35B;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.acf{stroke:#F2B35B;stroke-width:2;fill:rgba(242,179,91,.18);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.wl{stroke:#5FB3A3;stroke-width:2;fill:none;stroke-dasharray:7 6;stroke-linecap:round}
-.wt{fill:#5FB3A3;opacity:.06}
-.bed{fill:rgba(174,185,197,.09);stroke:#AEB9C5;stroke-width:1.25;stroke-linejoin:round}
-.lb{font:12px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#AEB9C5}
-.lbb{font:600 12px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#E8EDF2}
-.lb2{font:11px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#8794A2}
-.lba{font:600 12px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#F2B35B}
-.wtx{font:11px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#5FB3A3}
-.ttl{font:700 13px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;fill:#E8EDF2;letter-spacing:.02em}
-.ld{stroke:#AEB9C5;stroke-width:.75;fill:none;opacity:.85}
-.dot{fill:#AEB9C5}
-.zoom{stroke:#AEB9C5;stroke-width:1;fill:none;stroke-dasharray:3 3;opacity:.8}
-.dimln{stroke:#8794A2;stroke-width:1;fill:none}
-</style><defs>
-<marker id="mo1-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#F2B35B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
-<marker id="mo1-dm" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#8794A2" stroke-width="1.6"/></marker>
-</defs><circle cx="25" cy="25" r="11" fill="#F2B35B"/><text x="25" y="29.5" text-anchor="middle" style="font:700 12px Inter,system-ui,sans-serif;fill:#0F141A">1</text><path class="ths" d="M20.0 100.0 L180.0 100.0"/><g transform="translate(180.0 100.0) rotate(0.0) scale(1 1)"><path class="ln" d="M0 0 L34 0 A8 8 0 0 1 34 16 L21.2 7.2"/></g><path class="ac" style="stroke-width:1.25" d="M186 96 L188 104"/><path class="ac" style="stroke-width:1.25" d="M190 96 L192 104"/><path class="ac" style="stroke-width:1.25" d="M194 96 L196 104"/><path class="ac" style="stroke-width:1.25" d="M198 96 L200 104"/><path class="ac" style="stroke-width:1.25" d="M202 96 L204 104"/><path class="ths" d="M214.0 100.0 L252.0 100.0"/><g transform="translate(252.0 100.0) rotate(0.0) scale(1 1)"><path class="ln" d="M0 0 L28 0 A6.5 6.5 0 0 1 28 13.0 L17.6 5.9"/></g><path class="ac" style="stroke-width:1.25" d="M257 96 L259 104"/><path class="ac" style="stroke-width:1.25" d="M261 96 L263 104"/><path class="ac" style="stroke-width:1.25" d="M265 96 L267 104"/><path class="ac" style="stroke-width:1.25" d="M269 96 L271 104"/><circle class="dot" cx="196.0" cy="112.0" r="2"/><path class="ld" d="M196.0 112.0 L170.0 160.0"/><text x="166.0" y="164.0" text-anchor="end"><tspan class="lb" x="166.0" dy="0">Front hook</tspan><tspan class="lb2" x="166.0" dy="14">4/0 for green-label</tspan></text><circle class="dot" cx="268.0" cy="110.0" r="2"/><path class="ld" d="M268.0 110.0 L272.0 160.0"/><text x="276.0" y="164.0" text-anchor="start"><tspan class="lb" x="276.0" dy="0">Trailing hook</tspan><tspan class="lb2" x="276.0" dy="14">3/0</tspan></text><path class="dimln" d="M190 72 L262 72" marker-start="url(#mo1-dm)" marker-end="url(#mo1-dm)"/><text class="lb2" x="226.0" y="66.0" text-anchor="middle">about 3 in apart</text><circle class="dot" cx="80.0" cy="100.0" r="2"/><path class="ld" d="M80.0 100.0 L80.0 84.0"/><text x="80.0" y="66.0" text-anchor="middle"><tspan class="lb" x="80.0" dy="0">Leader 4–8 ft</tspan><tspan class="lb2" x="80.0" dy="14">20–30 lb mono</tspan></text><text x="20.0" y="204.0" text-anchor="start"><tspan class="lbb" x="20.0" dy="0">Snell two hooks on the leader</tspan><tspan class="lb2" x="20.0" dy="14">Orange = snell wraps (see the snell knot).</tspan></text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 210" width="360" height="210" role="img" aria-labelledby="moo1-t"><title id="moo1-t">Step 1: snell two barbless octopus hooks about 3 in apart on 4 to 8 ft leader</title><defs>
+<linearGradient id="moo1-bg" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#162030"/>
+  <stop offset="50%" stop-color="#0F1622"/>
+  <stop offset="100%" stop-color="#0B111B"/>
+</linearGradient>
+<linearGradient id="moo1-water" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.16"/>
+  <stop offset="55%" stop-color="#22D3EE" stop-opacity="0.06"/>
+  <stop offset="100%" stop-color="#0E7490" stop-opacity="0.12"/>
+</linearGradient>
+<linearGradient id="moo1-silver" x1="0" y1="0" x2="0.2" y2="1">
+  <stop offset="0%" stop-color="#F8FAFC"/>
+  <stop offset="35%" stop-color="#CBD5E1"/>
+  <stop offset="75%" stop-color="#64748B"/>
+  <stop offset="100%" stop-color="#CBD5E1"/>
+</linearGradient>
+<linearGradient id="moo1-gold" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#FEF3C7"/>
+  <stop offset="40%" stop-color="#FBBF24"/>
+  <stop offset="100%" stop-color="#B45309"/>
+</linearGradient>
+<linearGradient id="moo1-coral" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#FDA4AF"/>
+  <stop offset="45%" stop-color="#FB7185"/>
+  <stop offset="85%" stop-color="#A7F3D0" stop-opacity="0.75"/>
+  <stop offset="100%" stop-color="#BE123C"/>
+</linearGradient>
+<linearGradient id="moo1-fish" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#5B7366"/>
+  <stop offset="42%" stop-color="#7C9082"/>
+  <stop offset="78%" stop-color="#D1D9D4"/>
+  <stop offset="100%" stop-color="#94A3B8"/>
+</linearGradient>
+<linearGradient id="moo1-lead" x1="0" y1="0" x2="0.3" y2="1">
+  <stop offset="0%" stop-color="#94A3B8"/>
+  <stop offset="45%" stop-color="#64748B"/>
+  <stop offset="100%" stop-color="#334155"/>
+</linearGradient>
+<linearGradient id="moo1-boat" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0%" stop-color="#CBD5E1" stop-opacity="0.28"/>
+  <stop offset="100%" stop-color="#475569" stop-opacity="0.18"/>
+</linearGradient>
+<marker id="moo1-ar-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+  <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#F59E0B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+<marker id="moo1-ar-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+  <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#22D3EE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+<marker id="moo1-ar-chalk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+  <path d="M1 1.5 L8.5 5 L1 8.5" fill="none" stroke="#CBD5E1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</marker>
+</defs><rect x="0" y="0" width="360" height="210" rx="6" fill="url(#moo1-bg)"/><g><circle cx="338.2" cy="112.4" r="0.8" fill="#F1F5F9" opacity="0.09"/><circle cx="74.3" cy="17.1" r="0.7" fill="#F1F5F9" opacity="0.10"/><circle cx="273.6" cy="74.5" r="1.1" fill="#F1F5F9" opacity="0.06"/><circle cx="233.5" cy="15.5" r="0.6" fill="#F1F5F9" opacity="0.06"/><circle cx="342.5" cy="139" r="0.8" fill="#F1F5F9" opacity="0.13"/><circle cx="333.8" cy="81.7" r="1" fill="#F1F5F9" opacity="0.08"/><circle cx="249.3" cy="167.4" r="0.7" fill="#F1F5F9" opacity="0.11"/><circle cx="258.1" cy="26.8" r="1" fill="#F1F5F9" opacity="0.07"/><circle cx="108.5" cy="55.8" r="0.7" fill="#F1F5F9" opacity="0.13"/><circle cx="157.3" cy="172.8" r="0.6" fill="#F1F5F9" opacity="0.07"/><circle cx="13.9" cy="99.9" r="1.1" fill="#F1F5F9" opacity="0.10"/><circle cx="254.6" cy="41.1" r="0.5" fill="#F1F5F9" opacity="0.07"/><circle cx="333.9" cy="142.5" r="1.1" fill="#F1F5F9" opacity="0.12"/><circle cx="98.7" cy="46.4" r="0.9" fill="#F1F5F9" opacity="0.06"/><circle cx="174.6" cy="112.2" r="0.7" fill="#F1F5F9" opacity="0.14"/><circle cx="29.8" cy="185.6" r="0.5" fill="#F1F5F9" opacity="0.14"/><circle cx="149.6" cy="38.8" r="0.9" fill="#F1F5F9" opacity="0.11"/><circle cx="144.8" cy="100.5" r="0.9" fill="#F1F5F9" opacity="0.07"/><circle cx="116.2" cy="142.8" r="0.8" fill="#F1F5F9" opacity="0.13"/><circle cx="161.6" cy="147.9" r="0.8" fill="#F1F5F9" opacity="0.07"/><circle cx="133.9" cy="116.1" r="0.8" fill="#F1F5F9" opacity="0.11"/><circle cx="239.2" cy="142" r="0.6" fill="#F1F5F9" opacity="0.13"/><circle cx="320.9" cy="78" r="1" fill="#F1F5F9" opacity="0.09"/><circle cx="102.4" cy="21.9" r="0.9" fill="#F1F5F9" opacity="0.11"/><circle cx="234.1" cy="90.4" r="0.6" fill="#F1F5F9" opacity="0.05"/><circle cx="220.3" cy="134.2" r="1.1" fill="#F1F5F9" opacity="0.12"/><circle cx="196.2" cy="195.8" r="0.5" fill="#F1F5F9" opacity="0.13"/><circle cx="184.5" cy="98.7" r="0.9" fill="#F1F5F9" opacity="0.08"/><path d="M96.5 169.7 L208.7 182.9" stroke="#F1F5F9" stroke-width="6" stroke-linecap="round" opacity="0.025"/><path d="M94.8 51.3 L188.6 59.3" stroke="#F1F5F9" stroke-width="6" stroke-linecap="round" opacity="0.025"/><path d="M64.5 125.8 L175 121.4" stroke="#F1F5F9" stroke-width="6" stroke-linecap="round" opacity="0.025"/><path d="M12.1 140.5 L89.1 156.1" stroke="#F1F5F9" stroke-width="6" stroke-linecap="round" opacity="0.025"/></g><rect x="5" y="5" width="350" height="200" rx="3" fill="none" stroke="#F1F5F9" stroke-width="0.7" opacity="0.22"/><rect x="8.5" y="8.5" width="343" height="193" rx="2" fill="none" stroke="#FBBF24" stroke-width="0.6" opacity="0.28"/><path d="M2 5 L8 5 M5 2 L5 8 M352 5 L358 5 M355 2 L355 8 M2 205 L8 205 M5 202 L5 208 M352 205 L358 205 M355 202 L355 208" stroke="#F1F5F9" stroke-width="0.8" opacity="0.35"/><circle cx="24" cy="24" r="11" fill="#FBBF24" fill-opacity="0.16" stroke="#FBBF24" stroke-width="1.5"/><text x="24" y="28.5" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#FBBF24" text-anchor="middle">1</text><text x="42" y="28.5" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="700" fill="#F1F5F9" letter-spacing="0.04em">SNELL TANDEM HOOKS ~3 IN APART</text><line x1="16" y1="40" x2="344" y2="40" stroke="#F1F5F9" stroke-width="0.7" opacity="0.2"/><line x1="20" y1="112" x2="262" y2="112" stroke="#F1F5F9" stroke-width="1.6"/><g transform="translate(64 112) rotate(0)"><rect x="-3" y="-3" width="6" height="6" fill="#0F1622"/><path d="M-4 6 L0 -6 M2 6 L6 -6" stroke="#CBD5E1" stroke-width="1.2" stroke-linecap="round"/></g><g transform="translate(128 112) rotate(0) scale(1.2)"><line x1="4.0" y1="-2.2" x2="5.2" y2="2.2" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round"/><line x1="6.4" y1="-2.2" x2="7.6" y2="2.2" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round"/><line x1="8.8" y1="-2.2" x2="10.0" y2="2.2" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round"/><line x1="11.2" y1="-2.2" x2="12.4" y2="2.2" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round"/><circle cx="1.5" cy="0" r="2.2" fill="none" stroke="#FBBF24" stroke-width="1.5"/><path d="M3.5 0 L15 0 Q23 0 23 6.5 Q23 13 15.5 13 L11.5 9.5" fill="none" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 -0.6 L14.5 -0.6 Q21.5 -0.6 21.8 5.5" fill="none" stroke="#FEF3C7" stroke-width="0.9" stroke-linecap="round" opacity="0.85"/></g><g transform="translate(236 112) rotate(0) scale(1.1)"><line x1="4.0" y1="-2.2" x2="5.2" y2="2.2" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round"/><line x1="6.4" y1="-2.2" x2="7.6" y2="2.2" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round"/><line x1="8.8" y1="-2.2" x2="10.0" y2="2.2" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round"/><line x1="11.2" y1="-2.2" x2="12.4" y2="2.2" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round"/><circle cx="1.5" cy="0" r="2.2" fill="none" stroke="#FBBF24" stroke-width="1.5"/><path d="M3.5 0 L15 0 Q23 0 23 6.5 Q23 13 15.5 13 L11.5 9.5" fill="none" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 -0.6 L14.5 -0.6 Q21.5 -0.6 21.8 5.5" fill="none" stroke="#FEF3C7" stroke-width="0.9" stroke-linecap="round" opacity="0.85"/></g><path d="M134 80 L242 80" fill="none" stroke="#F59E0B" stroke-width="1" stroke-dasharray="3 3" marker-start="url(#moo1-ar-chalk)" marker-end="url(#moo1-ar-chalk)"/><path d="M134 75 L134 85 M242 75 L242 85" fill="none" stroke="#F59E0B" stroke-width="1" opacity="0.85"/><text x="188" y="72" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="600" fill="#F1F5F9" text-anchor="middle" letter-spacing="0.03em">≈3 IN APART</text><path d="M146 126 L126 162" fill="none" stroke="#CBD5E1" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/><circle cx="146" cy="126" r="2" fill="#F1F5F9"/><text x="126" y="166" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#FBBF24" text-anchor="middle" letter-spacing="0.04em">FRONT 4/0</text><text x="126" y="180" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#CBD5E1" text-anchor="middle" letter-spacing="0.01em">bigger hook</text><path d="M252 124 L266 162" fill="none" stroke="#CBD5E1" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/><circle cx="252" cy="124" r="2" fill="#F1F5F9"/><text x="266" y="166" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="700" fill="#FBBF24" text-anchor="middle" letter-spacing="0.04em">REAR 3/0</text><text x="266" y="180" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12" font-weight="400" fill="#CBD5E1" text-anchor="middle" letter-spacing="0.01em">for herring</text></svg>

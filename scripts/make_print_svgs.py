@@ -25,18 +25,39 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 HEX = {
-    "E8EDF2": "1A2230",  # line
-    "F2B35B": "C07A12",  # accent
-    "AEB9C5": "4A5868",  # labels
-    "5FB3A3": "2E8A79",  # water line
-    "0F141A": "FFFFFF",  # halo behind crossings, text on badges
-    "8D9AA9": "5A6676",  # hook metal
-    "8794A2": "5A6676",  # secondary labels
+    "E8EDF2": "1A2230",  # legacy line
+    "F2B35B": "C07A12",  # legacy accent
+    "AEB9C5": "4A5868",  # legacy labels
+    "5FB3A3": "2E8A79",  # legacy water line
+    "0F141A": "FFFFFF",  # legacy halo behind crossings, text on badges
+    "8D9AA9": "5A6676",  # legacy hook metal
+    "8794A2": "5A6676",  # legacy secondary labels
     "7F8C99": "66727F",
-    "F2A7BC": "D46F91",  # pink hoochie: darker so it reads on white
+    "F2A7BC": "D46F91",  # legacy pink hoochie
     "F3D98B": "C9A43A",
     "FFE3DA": "F4C3B4",
     "F4FFD0": "DDE8A8",
+    # §25.10 colored-pencil-on-blackboard -> white-paper print palette
+    "0F1622": "FFFFFF",  # slate board -> white paper
+    "162030": "F8FAFC",  # board top highlight -> soft paper
+    "0B111B": "F1F5F9",  # inset panel -> light card
+    "F1F5F9": "1E293B",  # chalk-white linework -> deep ink
+    "CBD5E1": "475569",  # soft chalk / leaders -> slate ink
+    "94A3B8": "64748B",  # muted chalk -> mid slate
+    "FBBF24": "B45309",  # gold hardware -> rich ochre/bronze
+    "FEF3C7": "FDE68A",  # gold specular -> warm highlight
+    "F59E0B": "B45309",  # amber motion arrows -> readable amber-brown
+    "22D3EE": "0E7490",  # cyan water -> deep teal-cyan
+    "FB7185": "E11D48",  # coral hoochie -> crisp coral-rose
+    "FDA4AF": "FB7185",  # coral highlight
+    "A7F3D0": "6EE7B7",  # mint belly tint
+    "F8FAFC": "E2E8F0",  # silver highlight -> light silver on white
+    "67E8F9": "0891B2",  # prism cyan facet
+    "FDE047": "CA8A04",  # prism gold facet
+    "C4B5FD": "7C3AED",  # prism lavender facet
+    "99F6E4": "0D9488",  # prism teal facet
+    "D1D9D4": "94A3B8",  # herring silver belly
+    "FEF08A": "EAB308",  # corn kernel on white
 }
 # rgba(r,g,b,a) tints keyed by their rgb
 RGB = {
