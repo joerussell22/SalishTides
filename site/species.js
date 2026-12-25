@@ -226,7 +226,7 @@
     ".sp-tile b{display:block;font-size:14px;margin-bottom:2px}",
     ".sp-tile.here{border-left:3px solid var(--st-signal-active);padding-left:10px}",
     ".sp-badge{display:inline-block;margin-left:6px;padding:3px 8px;border-radius:999px;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;vertical-align:1px;background:rgba(255,255,255,.1);color:var(--muted)}",
-    ".sp-badge.here{background:var(--teal);color:#0F141A}",
+    ".sp-badge.here{background:var(--st-cta-bg,var(--teal));color:var(--st-cta-ink,#0F141A)}",
     ".sp-badge.easy{background:rgba(127,199,154,.2);color:#9FE0B6}",
     ".sp-speed{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:5px 10px;border-radius:999px;background:rgba(79,163,224,.15);color:#A9D3F2;font:600 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}",
     ".sp-speed svg{width:14px;height:14px}",

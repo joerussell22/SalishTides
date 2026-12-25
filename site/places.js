@@ -49,7 +49,7 @@
     ".pl-fact.unk b{color:var(--muted);font-weight:500}",
     ".pl-links{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 4px}",
     ".pl-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--text);font-weight:600;font-size:14px;text-decoration:none}",
-    ".pl-links a.go{background:var(--teal);border-color:var(--teal);color:#0F141A}",
+    ".pl-links a.go{background:var(--st-cta-bg,var(--teal));border-color:var(--st-cta-bg,var(--teal));color:var(--st-cta-ink,#0F141A)}",
     ".hero .pin.pl{border-radius:50% 50% 50% 0;transform:rotate(-45deg);width:22px;height:22px;margin:-18px 0 0 -11px}",
     // Launch details (data/launch_details.json): banner, chip, tide line, facts list, photo, sources.
     ".ld-status{margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.35;border:1px solid}",
