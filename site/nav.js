@@ -84,6 +84,7 @@
   // Layers (under 353 px the header has no room for its Layers button). ----
   var MAP = !!document.getElementById("map"), root = new URL("./", location.href).pathname, here = location.pathname.replace(root, "/");
   if (here === "/index.html") here = "/";
+  if (here === "/map.html") here = "/map";
   function cur(p) { return here === p ? ' aria-current="page"' : ""; }
   var I = {
     home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7v9a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1v-9Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
