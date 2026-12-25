@@ -189,7 +189,7 @@ Style: **the angler's field book on a blackboard** — extends §25 Blackboard B
 - **Chalk fish icon + species line:** inline monoline chalk SVG silhouette (`1.5 px` stroke, round caps/joins, `fill="none"`, `aria-hidden="true"`, §25.7 style) beside the exact published species name and location line (`location · water body`).
 - **Ruled log-book facts:** two-column `<dl>` ledger with `1 px` bottom hairlines for Entry fee, Kids, Prizes, Weigh station, and Rules link (`WDFW rules ↗` for WA/shared waters). Missing values render as `not published`; never invent or guess data.
 - **Chalk tally of past winners:** collapsed `<details>` (`Past winners (N) ▾`) with `1 px`-ruled tally rows (`year · place · angler · species · weight/length · prize · source ↗`). **Youth privacy:** youth-division winners are always unnamed (`Youth winner`).
-- **Pinned record note:** compact left-ruled callout displaying the matching published WDFW state record from `records.json` for WA/shared waters; omitted for non-WA waters or when `records.json` has no match.
+- **Pinned record note:** compact left-ruled callout displaying exact-species matches from `records.json` for WA/shared waters (never guessing from generic labels like `Bass`, `Trout`, or `Salmon`); when the species is generic, missing, or unmatched, omit the pin and show only the WDFW state records link (omitted on non-WA waters).
 
 ### 26.4 Chalk buttons & accessibility
 - Two primary chalk buttons (`min-height: 44 px`, `14 px` bold, `1.5 px` chalk border, `2 px` focus ring):

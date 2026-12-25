@@ -63,6 +63,19 @@
     }
     return '<div class="' + cls + '"><span class="fb-stamp-status">' + esc(lbl) + '</span><span class="fb-stamp-dates nums">' + esc(dt) + "</span></div>";
   }
+  var EXACT_SPECIES = [
+    [/\bchinook\b/i, /^chinook salmon$/i],
+    [/\bcoho\b/i, /^coho salmon$/i],
+    [/\bpink salmon\b/i, /^pink salmon$/i],
+    [/\bchum salmon\b/i, /^chum salmon$/i],
+    [/\bsteelhead\b/i, /^steelhead$/i],
+    [/\brainbow trout\b/i, /^rainbow trout$/i],
+    [/\blingcod\b/i, /^lingcod$/i],
+    [/\bpacific halibut\b/i, /^pacific halibut$/i],
+    [/\bwalleye\b/i, /^walleye$/i],
+    [/\blargemouth bass\b/i, /^largemouth bass$/i],
+    [/\bsmallmouth bass\b/i, /^smallmouth bass$/i]
+  ];
   function isNonWaWater(d) {
     return /\b(idaho|british columbia|alaska)\b|,\s*(id|bc|ak)\b/i.test([d.location_town, d.water_body].join(" "));
   }
@@ -70,24 +83,36 @@
     if (isNonWaWater(d)) return "not published";
     return '<a class="fb-rules-link" href="' + WDFW_RULES + '" target="_blank" rel="noopener noreferrer">WDFW rules ↗</a>';
   }
-  function topRecord(re) {
-    var matches = stateRecords.filter(function (r) { return re.test(String(r.species || "")); });
+  function topRecord(re, recs) {
+    var matches = (recs || stateRecords).filter(function (r) { return re.test(String(r.species || "")); });
     if (!matches.length) return null;
     return matches.reduce(function (a, b) { return (+b.weight_lb || 0) > (+a.weight_lb || 0) ? b : a; });
   }
-  function recordNoteHtml(d) {
+  function matchExactRecords(d, recs) {
+    if (isNonWaWater(d)) return [];
+    var sp = String(d.target_species || "");
+    if (!sp.trim()) return [];
+    var out = [];
+    EXACT_SPECIES.forEach(function (pair) {
+      if (!pair[0].test(sp)) return;
+      var rec = topRecord(pair[1], recs);
+      if (rec) out.push(rec);
+    });
+    return out;
+  }
+  function recordNoteHtml(d, recs) {
     if (isNonWaWater(d)) return "";
-    var sp = String(d.target_species || "").toLowerCase();
-    var r = /chinook|king|blackmouth/.test(sp) ? topRecord(/chinook/i)
-      : /coho/.test(sp) ? topRecord(/coho/i)
-      : /halibut/.test(sp) ? topRecord(/halibut/i)
-      : /walleye/.test(sp) ? topRecord(/walleye/i)
-      : /\bbass\b/.test(sp) ? topRecord(/largemouth bass/i)
-      : /trout/.test(sp) ? topRecord(/rainbow trout/i) : null;
-    if (!r) return "";
-    var yr = String(r.date_caught || "").slice(0, 4);
-    return '<div class="fb-pin nums"><span class="fb-pin-k">Pinned WA state record</span>' +
-      esc(r.species) + ": <strong>" + esc(r.weight_lb) + " lb</strong> · " + esc(pub(r.angler)) + (yr ? " (" + esc(yr) + ")" : "") + "</div>";
+    var matches = matchExactRecords(d, recs);
+    if (!matches.length) {
+      return '<p class="fb-rec-link"><a href="#recHeading">WDFW state records</a></p>';
+    }
+    var lines = matches.map(function (r) {
+      var yr = String(r.date_caught || "").slice(0, 4);
+      var src = safeUrl(r.source_url);
+      return esc(r.species) + ": <strong>" + esc(r.weight_lb) + " lb</strong> · " + esc(pub(r.angler)) +
+        (yr ? " (" + esc(yr) + ")" : "") + (src ? ' · <a href="' + esc(src) + '" target="_blank" rel="noopener noreferrer">WDFW ↗</a>' : "");
+    }).join("<br>");
+    return '<div class="fb-pin nums"><span class="fb-pin-k">Pinned WA state record</span>' + lines + "</div>";
   }
   function winnersHtml(id) {
     var rows = winnersByDerby[id];
@@ -160,6 +185,10 @@
         grp[m].length + '</span></h3><div class="grid">' + grp[m].map(cardHtml).join("") + "</div></div>";
     }).join("");
   }
+  if (typeof window !== "undefined") {
+    window.SalishDerbies = { matchExactRecords: matchExactRecords, recordNoteHtml: recordNoteHtml, isNonWaWater: isNonWaWater };
+  }
+  if (typeof document === "undefined" || !$("monthFilter")) return;
   document.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-plan-id]");
     if (!btn) return;
