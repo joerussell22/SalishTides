@@ -209,10 +209,12 @@ def feature(k, pieces, cells_of, spell, cats):
     if band is None:  # every band shows a cell limit: the one with the most ground
         band = max(bands, key=lambda b: merged[b].GetArea())
     elif band != max(bands):
-        print(f"  {spell[k][0]}: band {max(bands)} is cut by a cell limit, band {band} kept")
+        print(f"  {spell[k]}: band {max(bands)} is cut by a cell limit, band {band} kept")
     polys = parts(merged[band].SimplifyPreserveTopology(SIMPLIFY))
+    if not polys:
+        return None  # a union that left nothing but lines
     one = len(polys) == 1
-    return {"type": "Feature", "properties": {"name": spell[k][0], "cat": cats.get(k), "scale_band": band, "cells": sorted(cells_of[(k, band)])},
+    return {"type": "Feature", "properties": {"name": spell[k], "cat": cats.get(k), "scale_band": band, "cells": sorted(cells_of[(k, band)])},
             "geometry": {"type": "Polygon" if one else "MultiPolygon", "coordinates": rings(polys[0]) if one else [rings(p) for p in polys]}}
 
 
@@ -226,7 +228,8 @@ def main():
     if not os.path.isdir(encdir):
         zipfile.ZipFile(zp).extractall(encdir)
     pieces, cells_of, spell, cats, missing, cells = read(encdir)
-    features = [feature(k, pieces, cells_of, spell, cats) for k in sorted(pieces, key=lambda k: spell[k][0].lower())]
+    names = sorted({n for n, _ in pieces}, key=lambda k: spell[k].lower())
+    features = [f for k in names if (f := feature(k, pieces, cells_of, spell, cats))]
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "seaareas.geojson"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump({"type": "FeatureCollection", "features": features}, fh, ensure_ascii=False, separators=(",", ":"))
