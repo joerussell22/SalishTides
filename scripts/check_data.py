@@ -68,20 +68,41 @@ def check_derbies_json(path):
     return problems
 
 
+def check_shore_json(path):
+    problems = []
+    rel = os.path.relpath(path, ROOT)
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    if not str(data.get("source_url") or "").startswith(("http://", "https://")):
+        problems.append(f"{rel}: source_url missing or not a link")
+    if not DATE.match(str(data.get("fetched_at") or "")):
+        problems.append(f"{rel}: fetched_at must be YYYY-MM-DD")
+    feats = data.get("features")
+    if not isinstance(feats, list) or not feats or data.get("count") != len(feats):
+        problems.append(f"{rel}: count must match non-empty features list")
+    return problems
+
+
 def main():
     files = sorted(glob.glob(os.path.join(ROOT, "data", "*.csv")))
     derby_files = sorted(glob.glob(os.path.join(ROOT, "data", "derbies", "*.json")))
+    shore_files = sorted(
+        glob.glob(os.path.join(ROOT, "data", "shore", "*.json"))
+        + glob.glob(os.path.join(ROOT, "data", "shore", "*", "*.json"))
+    )
     problems = []
     for path in files:
         problems += check_csv(path)
     for path in derby_files:
         problems += check_derbies_json(path)
+    for path in shore_files:
+        problems += check_shore_json(path)
     if problems:
         print("check_data: FAIL")
         for p in problems:
             print("  -", p)
         return 1
-    print(f"check_data: PASS ({len(files)} CSV files, {len(derby_files)} derby JSON files)")
+    print(f"check_data: PASS ({len(files)} CSV files, {len(derby_files)} derby JSON files, {len(shore_files)} shore JSON files)")
     return 0
 
 

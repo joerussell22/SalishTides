@@ -1,0 +1,27 @@
+name: Refresh shore access snapshots
+
+# Manual (workflow_dispatch) validation run for WA legal shore & bank access
+# collectors. Never runs on a schedule or inside the 20-minute pages.yml.
+# Snapshots under data/shore/ are refreshed by hand (see docs/DATA_COLLECTORS.md).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refresh-shore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch shore access snapshots (fail-closed)
+        run: python3 scripts/fetch_shore_access.py
+      - name: Run shore access tests
+        run: python3 scripts/test_shore_access.py
+      - name: Repo and data hygiene checks
+        run: |
+          python3 scripts/check_repo.py
+          python3 scripts/check_data.py
