@@ -1,9 +1,9 @@
 // Low-signal ("Lie-Fi") service worker.
-// Install precache is the app shell only (fewer than 5 files). No /data/* on install.
+// Install precache is the app shell only (5 files: Home, the live map, 3 app files). No /data/* on install.
 // /data/*.json: stale-while-revalidate with a 3 s network race.
 // api.weather.gov is never cached here; weather.js keeps the last reading and its time.
 const SHELL = "st-shell-__BUILD__";
-const FILES = ["./index.html", "./app.css", "./fetch.js", "./app.js"];
+const FILES = ["./index.html", "./map.html", "./app.css", "./fetch.js", "./app.js"];
 const MAP_HOSTS = {
   "cdn.jsdelivr.net": 1,
   "tiles.openfreemap.org": 1,
@@ -76,7 +76,14 @@ async function trimMapCache(cache) {
 self.addEventListener("install", (e) => {
   e.waitUntil((async () => {
     const cache = await caches.open(SHELL);
-    await cache.addAll(FILES);
+    // cache: "reload" skips the HTTP cache. Pages sends max-age=600, so a returning visitor's copy of a shell file can still be
+    // fresh there after a deploy, and cache.addAll() would then precache the old file as the new one (index.html changed from the
+    // map to Home in the route split).
+    await Promise.all(FILES.map(async (f) => {
+      const resp = await fetch(f, { cache: "reload" });
+      if (!resp.ok) throw new Error(`precache ${f}: ${resp.status}`);
+      await cache.put(f, resp);
+    }));
     await self.skipWaiting();
   })());
 });
@@ -237,6 +244,15 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
+  // Clean URLs (route split, master design 4.1): "/" is Home and "/map" the live map, the offline and PWA start. Each is served
+  // its precached page by name, so an upgrading visitor is never handed the page that URL held before the split, from the HTTP
+  // cache or from an old cache.
+  const root = new URL("./", self.location).pathname, clean = url.pathname.replace(/\.html$/, "");
+  const page = clean === root ? "./index.html" : clean === root + "map" ? "./map.html" : "";
+  if (page) {
+    e.respondWith(cacheFirst(request, page).catch(() => caches.match(page)));
+    return;
+  }
   if (isPmtiles(url)) {
     e.respondWith(handlePmtiles(request, url));
     return;

@@ -48,6 +48,10 @@ test("/ is Home, /map is the live map, /home.html is a thin redirect to Home, an
   assert.equal(/app\.js|maplibre/.test(stub), false, "the redirect loads no map app or data");
   assert.ok(map.includes('<div id="map" aria-label="Fishing map of Puget Sound"></div>') && map.includes('src="./app.js"'), "the live map is /map (map.html)");
   assert.equal(JSON.parse(read("manifest.webmanifest")).start_url, "./map", "the PWA starts on the live map (relative: the site lives under /SalishTides/)");
+  const sw = read("sw.js");
+  assert.ok(sw.includes('"./index.html", "./map.html", "./app.css"'), "the service worker precaches Home and the live map");
+  assert.match(sw, /const page = clean === root \? "\.\/index\.html" : clean === root \+ "map" \? "\.\/map\.html" : "";/, "the clean URLs / and /map are served their precached page by name");
+  assert.match(sw, /fetch\(f, \{ cache: "reload" }\)[\s\S]{0,160}await cache\.put\(f, resp\)/, "the install precache skips the HTTP cache, so a returning visitor gets the new files");
 });
 
 test("Gear and Charters lead to a plain Coming soon page: no form, products, prices or sponsors", () => {
