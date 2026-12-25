@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, "site", p), "utf8");
-const PAGES = ["index.html", "guides.html", "sponsors.html", "coming-soon.html"];
-const LINKS = [["Home", "./"], ["Live map", "./map"], ["Gear", "./coming-soon.html"], ["Charters", "./coming-soon.html"]];
+const PAGES = ["index.html", "guides.html", "sponsors.html", "coming-soon.html", "gear.html", "charters.html"];
+const LINKS = [["Home", "./"], ["Live map", "./map"], ["Gear", "./gear"], ["Charters", "./charters"]];
 
 test("every directory page carries the same bar: wordmark, Home, Live map, Field book, Gear, Charters, My water, Menu (48 px)", () => {
   for (const p of PAGES) {
@@ -54,9 +54,12 @@ test("/ is Home, /map is the live map, /home.html is a thin redirect to Home, an
   assert.match(sw, /fetch\(f, \{ cache: "reload" }\)[\s\S]{0,160}await cache\.put\(f, resp\)/, "the install precache skips the HTTP cache, so a returning visitor gets the new files");
 });
 
-test("Gear and Charters lead to a plain Coming soon page: no form, products, prices or sponsors", () => {
-  const soon = read("coming-soon.html");
-  assert.match(soon, /<h1>Coming soon<\/h1>/);
-  for (const bad of ["<form", "<input", "mailto:", "$", "price", "sponsor", "affiliate", "paypal"]) assert.equal(soon.toLowerCase().includes(bad), false, `coming-soon.html has no ${bad}`);
-  assert.match(soon, /Planning only — not for navigation\./, "Coming soon keeps the safety line (DESIGN.md §25.11)");
+test("Gear and Charters are Hold #1 pages: a plate slot and a Coming Soon badge; no form, products, prices or sponsors", () => {
+  for (const [p, plate] of [["gear.html", "P11"], ["charters.html", "P12"], ["coming-soon.html", ""]]) {
+    const soon = read(p);
+    if (plate) assert.ok(soon.includes(`data-plate="${plate}"`) && soon.includes('<span class="hold-badge">Coming Soon</span>') && soon.includes('aria-current="page"'), `${p} plate slot and badge`);
+    for (const bad of ["<form", "<input", "<select", "mailto:", "$", "price", "sponsor", "affiliate", "paypal"]) assert.equal(soon.toLowerCase().includes(bad), false, `${p} has no ${bad}`);
+    assert.match(soon, plate ? /Planning only, not navigation/ : /Planning only — not for navigation\./, `${p} keeps the safety line (DESIGN.md §25.11)`);
+  }
+  assert.match(read("plate.js"), /classList\.add\("is-pending"\)/, "a missing plate leaves the slot's plain line, never a broken image");
 });
