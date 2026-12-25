@@ -14,7 +14,11 @@
   "parts": [
     {
       "name": "Leader",
-      "note": "Mooching or trolling leader with two hooks 3–5 in apart (more for big baits)."
+      "note": "Mooching or trolling leader with two hooks 3–5 in apart (more for big baits).",
+      "source": 1,
+      "quote": [
+        "Space them apart from three to five inches depending on the"
+      ]
     },
     {
       "name": "Rear hook",
@@ -66,7 +70,11 @@
     },
     {
       "text": "For green-label herring use two needle-sharp 3/0 or 2/0 light-wire hooks, spaced 3–5 in depending on bait size.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "is the most commonly used-3/0 or 2/0 light wire hooks work",
+        "Space them apart from three to five inches depending on the"
+      ]
     },
     {
       "text": "Chinook like a slow roll and coho a faster spin, so adjust the bend.",

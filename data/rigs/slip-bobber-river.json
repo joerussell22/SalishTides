@@ -37,7 +37,11 @@
     },
     {
       "name": "Leader 12–24 in",
-      "note": "Lighter than the main line, so a snag costs you only the leader."
+      "note": "Lighter than the main line, so a snag costs you only the leader.",
+      "source": 1,
+      "quote": [
+        "12-24\" leader to a bait"
+      ]
     },
     {
       "name": "Jig",
@@ -45,7 +49,11 @@
     },
     {
       "name": "River bottom",
-      "note": "Keep the bait 1–2 ft above it once the sun is on the water."
+      "note": "Keep the bait 1–2 ft above it once the sun is on the water.",
+      "source": 2,
+      "quote": [
+        "to want to fish 1-2' from the bottom and"
+      ]
     }
   ],
   "diagram": "rigs/slip-bobber-river.svg",
@@ -73,12 +81,21 @@
     {
       "n": 5,
       "text": "Tie on 12–24 in of lighter leader, then a jig, or a hook with an egg cluster.",
-      "svg": "rigs/slip-bobber-river-5.svg"
+      "svg": "rigs/slip-bobber-river-5.svg",
+      "source": 1,
+      "quote": [
+        "12-24\" leader to a bait"
+      ]
     },
     {
       "n": 6,
       "text": "Set depth: find the bottom, then slide the stop down until the bait rides 1–2 ft above it. Shorten 6 in at a time if you snag.",
-      "svg": "rigs/slip-bobber-river-6.svg"
+      "svg": "rigs/slip-bobber-river-6.svg",
+      "source": 2,
+      "quote": [
+        "to want to fish 1-2' from the bottom and",
+        "up, and shorten in 6 inch spurts until your"
+      ]
     },
     {
       "n": 7,
@@ -89,7 +106,11 @@
   "tips": [
     {
       "text": "Use a sliding float, a swivel and a 12–24 in leader on a 10–12 ft rod. Set the bobber stop for depth.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "12-24\" leader to a bait",
+        "Rods of 10-12' are not uncommon for"
+      ]
     },
     {
       "text": "Early in the morning fish may hold higher; once the sun hits the water, set the bait within a foot of the bottom.",
@@ -105,7 +126,11 @@
     },
     {
       "text": "To find depth: touch bottom, reel up, then shorten in 6 in steps. Keep jigs 12–18 in off the bottom.",
-      "source": 2
+      "source": 2,
+      "quote": [
+        "shorten in 6 inch spurts",
+        "keep the jig within 12-18 inches of bottom."
+      ]
     },
     {
       "text": "Make the leader lighter than the main line so a snag only costs the leader.",

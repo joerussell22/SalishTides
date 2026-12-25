@@ -15,7 +15,12 @@
   "parts": [
     {
       "name": "Mainline",
-      "note": "At least 20–25 lb on an 8½–9 ft rod rated 15–30 lb."
+      "note": "At least 20–25 lb on an 8½–9 ft rod rated 15–30 lb.",
+      "source": 2,
+      "quote": [
+        "An 8 1/2 or 9 foot rod rated for 15-30 pound line.",
+        "Use at least 20-25 pound line for tidewater"
+      ]
     },
     {
       "name": "Three-way swivel",
@@ -23,15 +28,27 @@
     },
     {
       "name": "Dropper 12–36 in",
-      "note": "Lighter line than the mainline so it breaks first if the weight snags."
+      "note": "Lighter line than the mainline so it breaks first if the weight snags.",
+      "source": 2,
+      "quote": [
+        "a 12-36\" dropper line and weight"
+      ]
     },
     {
       "name": "Weight 2–8 oz",
-      "note": "Depends on current and boat speed."
+      "note": "Depends on current and boat speed.",
+      "source": 2,
+      "quote": [
+        "Weights are usually 2-8 ounces depending on the"
+      ]
     },
     {
       "name": "Leader 4–8 ft",
-      "note": "Plugs run with no flasher or dodger."
+      "note": "Plugs run with no flasher or dodger.",
+      "source": 2,
+      "quote": [
+        "a 4-8' foot leader with twin"
+      ]
     },
     {
       "name": "Plug + sardine wrap",
@@ -39,7 +56,11 @@
     },
     {
       "name": "Sardine fillet on the belly",
-      "note": "About ¼–⅓ the plug's length, a little narrower than the plug."
+      "note": "About ¼–⅓ the plug's length, a little narrower than the plug.",
+      "source": 1,
+      "quote": [
+        "Length should be about one quarter to one third the length of the plug."
+      ]
     },
     {
       "name": "Tie-on eye",
@@ -55,7 +76,11 @@
     {
       "n": 1,
       "text": "Cut a sardine fillet about ¼ to ⅓ as long as the plug and a little narrower. Cut a slit down the middle.",
-      "svg": "rigs/sardine-wrapped-plug-1.svg"
+      "svg": "rigs/sardine-wrapped-plug-1.svg",
+      "source": 1,
+      "quote": [
+        "Length should be about one quarter to one third the length of the plug."
+      ]
     },
     {
       "n": 2,
@@ -84,15 +109,27 @@
     },
     {
       "text": "Replace wraps often: one guide says 45 minutes is the maximum, others as little as 20.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "good anglers say that 45 minutes is the maximum",
+        "me as little as 20 minutes is all you"
+      ]
     },
     {
       "text": "In tidewater, troll a three-way swivel with a 12–36 in weight dropper (lighter than the mainline) and a 4–8 ft leader; plugs and kwikfish are options. A kwikfish wrapped with a small fillet of sardine is popular on the Columbia.",
-      "source": 2
+      "source": 2,
+      "quote": [
+        "a 4-8' foot leader with twin",
+        "a 12-36\" dropper line and weight"
+      ]
     },
     {
       "text": "In the salt, run a 4–6 in plug on a 4–8 ft leader with no flasher or dodger.",
-      "source": 3
+      "source": 3,
+      "quote": [
+        "Most plugs will come in 4”, 5” and 6” sizes",
+        "Rig the plug on a decent sized leader (4-8 feet)"
+      ]
     },
     {
       "text": "Some waters require single-point hooks. Check the WDFW rules for where you fish.",

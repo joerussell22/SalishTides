@@ -13,11 +13,19 @@
   "parts": [
     {
       "name": "Mainline 4–6 lb",
-      "note": "Monofilament."
+      "note": "Monofilament.",
+      "source": 1,
+      "quote": [
+        "my mainline, I run 4- to-6 -pound monofilament."
+      ]
     },
     {
       "name": "Sliding egg sinker",
-      "note": "¼–½ oz egg or bullet sinker that slides on the line."
+      "note": "¼–½ oz egg or bullet sinker that slides on the line.",
+      "source": 1,
+      "quote": [
+        "almost all occasions, a ¼ to ½ ounce weight will work"
+      ]
     },
     {
       "name": "Bead",
@@ -29,11 +37,20 @@
     },
     {
       "name": "Leader 2–4 lb",
-      "note": "Clear mono or fluorocarbon. Start at 2–3 ft; go longer in spring."
+      "note": "Clear mono or fluorocarbon. Start at 2–3 ft; go longer in spring.",
+      "source": 1,
+      "quote": [
+        "I use 2-4-pound clear monofilament",
+        "In the winter, I use 2-3 foot leaders to start"
+      ]
     },
     {
       "name": "Small treble",
-      "note": "Size 16–18 holds dough bait best."
+      "note": "Size 16–18 holds dough bait best.",
+      "source": 1,
+      "quote": [
+        "I use a size 16 or 18 treble hook."
+      ]
     },
     {
       "name": "Floating dough bait",
@@ -55,7 +72,12 @@
     {
       "n": 3,
       "text": "Tie a 2–3 ft light leader to the swivel and a size 16–18 treble to the end.",
-      "svg": "rigs/slip-sinker-floating-bait-3.svg"
+      "svg": "rigs/slip-sinker-floating-bait-3.svg",
+      "source": 1,
+      "quote": [
+        "I use a size 16 or 18 treble hook.",
+        "the winter, I use 2-3 foot leaders to start,"
+      ]
     },
     {
       "n": 4,
@@ -71,15 +93,26 @@
   "tips": [
     {
       "text": "Rig order: main line, sliding sinker, bead, small snap swivel, leader. A ¼–½ oz weight is usually enough.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "almost all occasions, a ¼ to ½ ounce weight will work"
+      ]
     },
     {
       "text": "Use 4–6 lb main line and a 2–4 lb leader. Start with 2–3 ft leaders in winter; in spring you may need 6–10 ft.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "For my mainline, I run 4- to-6 -pound monofilament.",
+        "I use 2-4-pound clear monofilament",
+        "I use 2-3 foot leaders to start, but in the spring I’m often fishing 6,8,or even 10 foot leaders."
+      ]
     },
     {
       "text": "Dough bait stays on a size 16 or 18 treble better than on a single hook. Choose a leader long enough to keep the bait above the weeds.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "I use a size 16 or 18 treble hook."
+      ]
     },
     {
       "text": "In lowland lakes, spring and fall are best; in summer trout go deeper or to cooler high lakes.",

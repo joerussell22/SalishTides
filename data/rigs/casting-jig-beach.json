@@ -15,11 +15,24 @@
   "parts": [
     {
       "name": "Rod 8½–10 ft",
-      "note": "Medium-heavy spinning rod rated 1/2–3 oz, 200–300 size reel, 20 lb mono."
+      "note": "Medium-heavy spinning rod rated 1/2–3 oz, 200–300 size reel, 20 lb mono.",
+      "source": [
+        5
+      ],
+      "quote": [
+        "I prefer a rod at least 8 ½ feet, but ideally 10 feet",
+        "The reel should be a 200 or 300 series spool",
+        "My rod is medium heavy and rated to toss ½ to 3 ounce lures.",
+        "My reel has 20 pound mono on it."
+      ]
     },
     {
       "name": "Casting jig",
-      "note": "A heavy metal or plastic jig with fins that flutter on the fall. 1/2–2 oz from shore."
+      "note": "A heavy metal or plastic jig with fins that flutter on the fall. 1/2–2 oz from shore.",
+      "source": 1,
+      "quote": [
+        "a lure that is 1/2 to 2 oz."
+      ]
     },
     {
       "name": "Swivel",
@@ -31,7 +44,11 @@
     },
     {
       "name": "Single barbless hook",
-      "note": "Replace store trebles; 1/0–2/0."
+      "note": "Replace store trebles; 1/0–2/0.",
+      "source": 4,
+      "quote": [
+        "like a 1/0 or 2/0 size."
+      ]
     }
   ],
   "diagram": "rigs/casting-jig-beach.svg",
@@ -39,22 +56,37 @@
     {
       "n": 1,
       "text": "Take off the store treble and add a single barbless hook (1/0–2/0).",
-      "svg": "rigs/casting-jig-beach-1.svg"
+      "svg": "rigs/casting-jig-beach-1.svg",
+      "source": 4,
+      "quote": [
+        "like a 1/0 or 2/0 size."
+      ]
     },
     {
       "n": 2,
       "text": "Cast out and let the jig sink. Lift the rod about 6 in, then let the jig flutter back down on a slack line. Most strikes come on the fall.",
-      "svg": "rigs/casting-jig-beach-2.svg"
+      "svg": "rigs/casting-jig-beach-2.svg",
+      "source": 2,
+      "quote": [
+        "raise your arm up about 6 inches to raise the lure"
+      ]
     }
   ],
   "tips": [
     {
       "text": "From shore use a lure of 1/2 to 2 oz; 1 oz is a good size. Pick one light enough to retrieve before it hangs bottom.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "you must use a lure that is 1/2 to 2 oz. in weight.",
+        "I prefer the 1 oz size"
+      ]
     },
     {
       "text": "Let it sink, lift about 6 in, then let it flutter down. Most strikes come on the fall.",
-      "source": 2
+      "source": 2,
+      "quote": [
+        "your arm up about 6 inches to raise the"
+      ]
     },
     {
       "text": "Buzz-Bomb-style jigs need a rise-and-fall motion; Rotator-style jigs work on a steady retrieve.",
@@ -62,11 +94,21 @@
     },
     {
       "text": "Store-bought trebles are illegal for salmon in Marine Areas 1–13. Bend the jig's eyelets in and use a 1/0 or 2/0 single barbless hook.",
-      "source": 4
+      "source": 4,
+      "quote": [
+        "they're illegal for salmon in Marine Catch Areas 1 to 13.",
+        "like a 1/0 or 2/0 size."
+      ]
     },
     {
       "text": "Beach rod: 8½–10 ft medium-heavy spinning rod rated 1/2–3 oz, a 200–300 size reel and 20 lb mono.",
-      "source": 5
+      "source": 5,
+      "quote": [
+        "I prefer a rod at least 8 ½ feet, but ideally 10 feet",
+        "The reel should be a 200 or 300 series spool",
+        "My rod is medium heavy and rated to toss ½ to 3 ounce lures.",
+        "My reel has 20 pound mono on it."
+      ]
     },
     {
       "text": "Rules change. Check WDFW before you fish.",

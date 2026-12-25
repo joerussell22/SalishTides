@@ -11,6 +11,8 @@ Checks (see data/rigs/SCHEMA.md), per item:
   - every id in "knots" is a knot item that exists
   - every tip cites a source number listed in "sources", and every source has
     an http(s) url and a title
+  - with --strict, every printed number cites a quoted source line
+    (scripts/claimcheck.py; check_data.py runs the same gate in CI)
 An item that fails is left out of rigs.json with a warning (the deploy never
 blocks on one bad drawing). With --strict any problem exits 1 (use locally
 and in review).
@@ -23,6 +25,8 @@ import glob
 import json
 import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "site")
@@ -140,6 +144,18 @@ def main():
                 problems += 1
                 print(f"build_rigs: WARN {item['id']}: knot {k!r} does not exist, link dropped", file=sys.stderr)
         item["knots"] = [k for k in item.get("knots") or [] if k in good and good[k]["kind"] == "knot" and k != item["id"]]
+
+    # Number claims (quote, calc) are review data checked by scripts/claimcheck.py;
+    # the app shows the sources list, so leave them out of the shipped JSON.
+    for item in good.values():
+        for row in (item.get("parts") or []) + (item.get("steps") or []) + (item.get("tips") or []):
+            row.pop("quote", None)
+            row.pop("calc", None)
+    if a.strict:
+        import claimcheck
+        for msg in claimcheck.check_all(a.src):
+            problems += 1
+            print(f"build_rigs: WARN {msg}", file=sys.stderr)
 
     order = {"knot": 0, "rig": 1, "lure": 1}
     lv = {"beginner": 0, "intermediate": 1, "pro": 2}

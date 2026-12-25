@@ -14,7 +14,12 @@
   "parts": [
     {
       "name": "Rod + braid mainline",
-      "note": "Graphite rod rated 30–50 lb line; 30–40 lb mainline. Low-stretch braid helps the diver trip."
+      "note": "Graphite rod rated 30–50 lb line; 30–40 lb mainline. Low-stretch braid helps the diver trip.",
+      "source": 1,
+      "quote": [
+        "Use 30-40 pound mainline to ensure",
+        "graphite rod rated for 30-50 pound line will do"
+      ]
     },
     {
       "name": "Snap + trip",
@@ -22,7 +27,11 @@
     },
     {
       "name": "Diver",
-      "note": "A weighted plate that dives and steers to the side. Can reach about 100 ft."
+      "note": "A weighted plate that dives and steers to the side. Can reach about 100 ft.",
+      "source": 1,
+      "quote": [
+        "at depths up to 100'."
+      ]
     },
     {
       "name": "Snubber",
@@ -30,7 +39,11 @@
     },
     {
       "name": "Leader 4–6 ft",
-      "note": "Diver to flasher."
+      "note": "Diver to flasher.",
+      "source": 2,
+      "quote": [
+        "split the distance — 4–6 ft from the diver"
+      ]
     },
     {
       "name": "Flasher",
@@ -46,7 +59,11 @@
     {
       "n": 1,
       "text": "Set the direction dial: 0 dives straight down; 1 to 3 steer the diver out to one side. Set the trip so it holds while trolling but lets go on a strike.",
-      "svg": "rigs/diver-rig-1.svg"
+      "svg": "rigs/diver-rig-1.svg",
+      "source": 2,
+      "quote": [
+        "A setting of \"0\" dives straight down, while settings from \"1\" to \"3\" veer the diver"
+      ]
     },
     {
       "n": 2,
@@ -62,7 +79,12 @@
   "tips": [
     {
       "text": "Divers can take gear down to about 100 ft and trip on a strike. Use a quality graphite rod rated for 30–50 lb line and 30–40 lb mainline.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "Use 30-40 pound mainline to ensure",
+        "at depths up to 100'.",
+        "graphite rod rated for 30-50 pound line will do"
+      ]
     },
     {
       "text": "Running two divers? Set them to opposite sides so the lines spread away from the wake.",
@@ -74,7 +96,10 @@
     },
     {
       "text": "Leader from diver to flasher about 4–6 ft; a snubber adds the stretch braid lacks.",
-      "source": 2
+      "source": 2,
+      "quote": [
+        "split the distance — 4–6 ft from the diver"
+      ]
     },
     {
       "text": "Leader from flasher to lure follows the same chart as downrigger trolling.",

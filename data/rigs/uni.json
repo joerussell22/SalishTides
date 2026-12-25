@@ -24,7 +24,11 @@
     },
     {
       "name": "6 wraps",
-      "note": "through the loop, around both lines"
+      "note": "through the loop, around both lines",
+      "source": 1,
+      "quote": [
+        "Make 6 turns with the tag end around the double line"
+      ]
     },
     {
       "name": "Tag end",
@@ -45,7 +49,11 @@
     {
       "n": 2,
       "text": "Bend the tag over to make a loop, then wrap it 6 times around both lines, passing through the loop each time.",
-      "svg": "rigs/uni-2.svg"
+      "svg": "rigs/uni-2.svg",
+      "source": 1,
+      "quote": [
+        "Make 6 turns with the tag end around the double line"
+      ]
     },
     {
       "n": 3,
@@ -61,11 +69,17 @@
   "tips": [
     {
       "text": "6 turns works for monofilament. Some anglers find it easier to tie than the improved clinch and it holds just as well.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "Make 6 turns with the tag"
+      ]
     },
     {
-      "text": "Braid is slippery: use more turns (about 8–10) when you tie it in braid.",
-      "source": 2
+      "text": "Braid is slippery: use more turns (about 10) when you tie it in braid.",
+      "source": 2,
+      "quote": [
+        "(10 x for braid or 5 x for mono/fluoro)"
+      ]
     },
     {
       "text": "Stop before the knot reaches the eye and you get a small loop that lets a lure swing freely.",

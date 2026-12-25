@@ -218,6 +218,7 @@ River fish face upstream into the current and wait for food to come to them. Alm
 1. [WDFW: Freshwater salmon fishing (drift, float, plunking, trolling basics)](https://wdfw.wa.gov/fishing/basics/salmon/freshwater) (agency, checked 2026-12-23)
 2. [Northwest Fishing Reports: Steelhead side drifting 101](https://northwestfishingreports.com/Articles/Details/725) (magazine, checked 2026-12-23)
 3. [WDFW: Sport fishing rules (seasons, limits, hook and bait rules)](https://wdfw.wa.gov/fishing/regulations) (agency, checked 2026-12-23)
+4. [WDFW: Salmon fishing in tidewater (rod and line)](https://wdfw.wa.gov/fishing/basics/salmon/tidewater) (agency, checked 2026-12-25)
 
 </details>
 
@@ -266,8 +267,8 @@ River fish face upstream into the current and wait for food to come to them. Alm
 **Tips**
 
 - Active lures such as winged bobbers, spoons, spinners or Kwikfish are often used when plunking in current, from shore or an anchored boat. [1]
-- Plunk lower river sections, inside bends and the soft edge on the shallow side. Short casts of about 20 ft are enough; fish may pass right at your feet. [2]
-- Plunking is best 1 to 5 days after high water peaks, as the river drops. [2]
+- Plunk lower river sections, inside bends and the soft edge on the shallow side. Short casts are enough; fish may pass right at your feet. [2]
+- Plunking is best in the days after high water peaks, as the river drops. [2]
 - Use roe or sand shrimp, set the rod in a sand-spike holder, and keep watching the rod tip. [2]
 - Angler consensus: a sliding sinker of about 4–8 oz, a 1–3 ft leader of 15–25 lb, and a bead or two above the winged bobber. [3]
 - Check WDFW rules for the river and season before you plunk. [4]

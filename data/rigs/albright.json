@@ -29,7 +29,11 @@
     },
     {
       "name": "10–12 wraps",
-      "note": "braid wrapped back over the loop"
+      "note": "braid wrapped back over the loop",
+      "source": 1,
+      "quote": [
+        "ten to twelve wraps."
+      ]
     },
     {
       "name": "Tags",
@@ -46,7 +50,11 @@
     {
       "n": 2,
       "text": "Wrap the braid back over itself and both sides of the loop 10–12 times, working toward the loop end.",
-      "svg": "rigs/albright-2.svg"
+      "svg": "rigs/albright-2.svg",
+      "source": 1,
+      "quote": [
+        "ten to twelve wraps."
+      ]
     },
     {
       "n": 3,
@@ -62,7 +70,10 @@
   "tips": [
     {
       "text": "Pack the 10–12 wraps tight and don't let them slide off the end of the loop.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "ten to twelve wraps."
+      ]
     },
     {
       "text": "For extra hold, add a few half hitches with the braid tag before you trim.",
@@ -70,7 +81,10 @@
     },
     {
       "text": "Ready to step up? The FG knot is thinner still and grips the leader with about 20 wraps finished by half hitches, but it takes practice.",
-      "source": 2
+      "source": 2,
+      "quote": [
+        "20 times so that you"
+      ]
     }
   ],
   "knots": [

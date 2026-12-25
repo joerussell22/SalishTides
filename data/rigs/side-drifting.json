@@ -22,15 +22,27 @@
     },
     {
       "name": "Cast ~45° upstream",
-      "note": "Toward the bank, seams and structure."
+      "note": "Toward the bank, seams and structure.",
+      "source": 1,
+      "quote": [
+        "towards the shore, roughly 45-degree angle upstream."
+      ]
     },
     {
       "name": "10 lb hi-vis mainline",
-      "note": "On a long, light spinning rod, so you can see the drift."
+      "note": "On a long, light spinning rod, so you can see the drift.",
+      "source": 1,
+      "quote": [
+        "spool it up with 10-pound high visibility mono line."
+      ]
     },
     {
       "name": "Pencil lead",
-      "note": "Just enough to tap bottom every 3–5 seconds."
+      "note": "Just enough to tap bottom every 3–5 seconds.",
+      "source": 1,
+      "quote": [
+        "tap bottom about every 3 to 5 seconds."
+      ]
     },
     {
       "name": "Leader",
@@ -51,17 +63,29 @@
     {
       "n": 2,
       "text": "Cast about 45° upstream, close to the bank, and take up slack right away.",
-      "svg": "rigs/side-drifting-2.svg"
+      "svg": "rigs/side-drifting-2.svg",
+      "source": 1,
+      "quote": [
+        "towards the shore, roughly 45-degree angle upstream."
+      ]
     },
     {
       "n": 3,
       "text": "Use just enough pencil lead to feel it tap bottom every 3–5 seconds.",
-      "svg": "rigs/side-drifting-3.svg"
+      "svg": "rigs/side-drifting-3.svg",
+      "source": 1,
+      "quote": [
+        "tap bottom about every 3 to 5 seconds."
+      ]
     },
     {
       "n": 4,
       "text": "Hold the rod at 10 o'clock and watch the tip. If it loads up, set the hook.",
-      "svg": "rigs/side-drifting-4.svg"
+      "svg": "rigs/side-drifting-4.svg",
+      "source": 1,
+      "quote": [
+        "hold the rod up at a 10 o’clock position"
+      ]
     }
   ],
   "tips": [
@@ -71,11 +95,18 @@
     },
     {
       "text": "Cast at roughly a 45° angle upstream, very close to the shoreline or along seams and structure.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "towards the shore, roughly 45-degree angle upstream."
+      ]
     },
     {
       "text": "Use 3/16 in pencil lead cut to length: just enough to feel it tap bottom every 3 to 5 seconds.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "tap bottom about every 3 to 5 seconds.",
+        "I typically use 3/16 diameter for most of"
+      ]
     },
     {
       "text": "Take up slack as soon as the gear lands; slack lets the weight settle and snag. Recast if the line drifts too far up or down.",

@@ -41,7 +41,11 @@
     {
       "n": 1,
       "text": "Double about 6 inches of line and push the loop through the eye. For a tiny eye, push the end through, then back through from the other side.",
-      "svg": "rigs/palomar-1.svg"
+      "svg": "rigs/palomar-1.svg",
+      "source": 1,
+      "quote": [
+        "Knot Tying Instructions Double 6 inches of line and"
+      ]
     },
     {
       "n": 2,

@@ -20,7 +20,11 @@
     },
     {
       "name": "Mainline 15–25 lb",
-      "note": "Heavy enough to hold a big sinker in fast water."
+      "note": "Heavy enough to hold a big sinker in fast water.",
+      "source": 3,
+      "quote": [
+        "2-3ft leader 15-25lb."
+      ]
     },
     {
       "name": "Sinker slider",
@@ -28,7 +32,11 @@
     },
     {
       "name": "Pyramid sinker",
-      "note": "4–8 oz, enough to hold bottom in the current."
+      "note": "4–8 oz, enough to hold bottom in the current.",
+      "source": 3,
+      "quote": [
+        "pyramid or disc sinker (4-8 oz depending on current"
+      ]
     },
     {
       "name": "Bead",
@@ -40,7 +48,13 @@
     },
     {
       "name": "Leader 1–3 ft",
-      "note": "The current lifts it downstream off the bottom."
+      "note": "The current lifts it downstream off the bottom.",
+      "source": 3,
+      "quote": [
+        "2-3ft leader 15-25lb.",
+        "Use a 12-18 inch leader tied to a snap swivel."
+      ],
+      "calc": "12–18 in is 1–1½ ft"
     },
     {
       "name": "Winged bobber",
@@ -61,12 +75,22 @@
     {
       "n": 2,
       "text": "Tie a 1–3 ft leader: a bead, the winged bobber, then a hook with yarn or bait.",
-      "svg": "rigs/plunking-winged-bobber-2.svg"
+      "svg": "rigs/plunking-winged-bobber-2.svg",
+      "source": 3,
+      "quote": [
+        "2-3ft leader 15-25lb.",
+        "Use a 12-18 inch leader tied to a snap swivel."
+      ],
+      "calc": "12–18 in is 1–1½ ft"
     },
     {
       "n": 3,
       "text": "Clip a 4–8 oz pyramid sinker to the slider.",
-      "svg": "rigs/plunking-winged-bobber-3.svg"
+      "svg": "rigs/plunking-winged-bobber-3.svg",
+      "source": 3,
+      "quote": [
+        "pyramid or disc sinker (4-8 oz depending on current"
+      ]
     },
     {
       "n": 4,
@@ -80,11 +104,11 @@
       "source": 1
     },
     {
-      "text": "Plunk lower river sections, inside bends and the soft edge on the shallow side. Short casts of about 20 ft are enough; fish may pass right at your feet.",
+      "text": "Plunk lower river sections, inside bends and the soft edge on the shallow side. Short casts are enough; fish may pass right at your feet.",
       "source": 2
     },
     {
-      "text": "Plunking is best 1 to 5 days after high water peaks, as the river drops.",
+      "text": "Plunking is best in the days after high water peaks, as the river drops.",
       "source": 2
     },
     {
@@ -93,7 +117,13 @@
     },
     {
       "text": "Angler consensus: a sliding sinker of about 4–8 oz, a 1–3 ft leader of 15–25 lb, and a bead or two above the winged bobber.",
-      "source": 3
+      "source": 3,
+      "quote": [
+        "Use a pyramid or disc sinker (4-8 oz depending on current strength)",
+        "2-3ft leader 15-25lb.",
+        "Use a 12-18 inch leader tied to a snap swivel."
+      ],
+      "calc": "12–18 in is 1–1½ ft"
     },
     {
       "text": "Check WDFW rules for the river and season before you plunk.",

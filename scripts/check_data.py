@@ -4,6 +4,8 @@
 Every CSV row must have source_url (http/https) and as_of (YYYY-MM-DD).
 Rows with lat/lon must sit inside a Washington bounding box.
 Columns named depth_* must say MLLW in the file's datum column or header.
+Every number the Rigs & knots data prints (and every number in a rig/knot
+drawing) must cite a source and quote the source line (scripts/claimcheck.py).
 Exit 1 on any problem. Run: python3 scripts/check_data.py
 """
 import csv
@@ -12,6 +14,9 @@ import json
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import claimcheck  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Washington State, generous box (includes the Strait and the coast).
@@ -97,12 +102,15 @@ def main():
         problems += check_derbies_json(path)
     for path in shore_files:
         problems += check_shore_json(path)
+    rig_problems = claimcheck.check_all()
+    problems += rig_problems
     if problems:
         print("check_data: FAIL")
         for p in problems:
             print("  -", p)
         return 1
-    print(f"check_data: PASS ({len(files)} CSV files, {len(derby_files)} derby JSON files, {len(shore_files)} shore JSON files)")
+    print(f"check_data: PASS ({len(files)} CSV files, {len(derby_files)} derby JSON files, {len(shore_files)} shore JSON files, "
+          f"{len(claimcheck.load())} rig files with every number quoted)")
     return 0
 
 

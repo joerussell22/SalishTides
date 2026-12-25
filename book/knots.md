@@ -8,10 +8,10 @@ Almost every fish lost on a first trip is lost at the knot. The good news: you o
 
 ## Four rules for every knot
 
-1. **Leave enough tag.** About 6 inches (15 cm) is plenty to start. Running short is the #1 beginner mistake.
+1. **Leave enough tag.** Leave plenty of tag end to tie with. Running short is a common beginner mistake.
 2. **Wet it before you pull it tight.** Spit is fine. A dry knot heats up as it cinches and that weakens the line.
 3. **Pull every end.** Pull the tag and the standing line both, so nothing can slip. Slipping causes most breaks.
-4. **Test it, then trim it.** Give it a hard tug. Then trim the tag, leaving about 1/8 inch (3 mm).
+4. **Test it, then trim it.** Give it a hard tug. Then trim the tag.
 
 ## Which knot do I need?
 
@@ -40,7 +40,7 @@ The classic knot for tying a hook, lure or swivel to monofilament line.
 
 ![Improved clinch knot, finished](../site/rigs/improved-clinch.svg)
 
-1. Pass about 6 inches (15 cm) of line through the eye.
+1. Pass the end of the line through the eye.
 
    ![Step 1](../site/rigs/improved-clinch-1.svg)
 
@@ -56,7 +56,7 @@ The classic knot for tying a hook, lure or swivel to monofilament line.
 
    ![Step 4](../site/rigs/improved-clinch-4.svg)
 
-5. Wet the knot, hold the tag, pull the standing line so the coils snug down against the eye. Trim, leaving about 1/8 inch.
+5. Wet the knot, hold the tag, pull the standing line so the coils snug down against the eye. Clip the tag close.
 
    ![Step 5](../site/rigs/improved-clinch-5.svg)
 
@@ -124,7 +124,7 @@ One knot that does almost everything: hook to line, swivel to line, and (doubled
 **Tips**
 
 - 6 turns works for monofilament. Some anglers find it easier to tie than the improved clinch and it holds just as well. ([NetKnots](https://www.netknots.com/fishing_knots/uni-knot))
-- Braid is slippery: use more turns (about 8–10) when you tie it in braid. ([Salt Strong](https://www.saltstrong.com/?p=16702))
+- Braid is slippery: use more turns (about 10) when you tie it in braid. ([Salt Strong](https://www.saltstrong.com/?p=16702))
 - Stop before the knot reaches the eye and you get a small loop that lets a lure swing freely. ([NetKnots](https://www.netknots.com/fishing_knots/uni-knot))
 
 ## Joining two lines
@@ -137,11 +137,11 @@ Joins two lines, like braid main line to a mono or fluorocarbon leader, with two
 
 ![Double uni knot (line to line), finished](../site/rigs/double-uni.svg)
 
-1. Lay the two line ends side by side so they overlap about 6 inches.
+1. Lay the two line ends side by side so they overlap, with the tags pointing in opposite directions.
 
    ![Step 1](../site/rigs/double-uni-1.svg)
 
-2. With the main-line tag, tie a uni knot around both lines (5 turns in mono, 8–10 in braid). Snug it.
+2. With the main-line tag, tie a uni knot around both lines (about 5 turns in mono or fluoro, about 10 in braid). Snug it.
 
    ![Step 2](../site/rigs/double-uni-2.svg)
 
@@ -199,7 +199,7 @@ Ties line along the hook shank instead of to the eye, so a tug pulls the point s
 
 ![Snell knot, finished](../site/rigs/snell.svg)
 
-1. Push about 8 inches of line through the eye from the point side and lay the tag along the shank toward the bend.
+1. Push the line through the eye from the point side and lay the tag along the shank toward the bend.
 
    ![Step 1](../site/rigs/snell-1.svg)
 
@@ -207,7 +207,7 @@ Ties line along the hook shank instead of to the eye, so a tug pulls the point s
 
    ![Step 2](../site/rigs/snell-2.svg)
 
-3. Wrap the tag around the shank and both lines 7 times, working toward the eye and through the loop.
+3. Wrap the tag around the shank and both lines 7 or 8 times, working toward the eye and through the loop.
 
    ![Step 3](../site/rigs/snell-3.svg)
 
@@ -237,7 +237,7 @@ Two snelled hooks on one leader for plug-cut or whole herring when mooching or t
 
    ![Step 2](../site/rigs/snell-tandem-2.svg)
 
-3. Wrap that loop around the shank and line 7 times, working from the eye toward the bend, then pull the rod end to close it.
+3. Wrap that loop around the shank and line 7 or 8 times, working from the eye toward the bend, then pull the rod end to close it.
 
    ![Step 3](../site/rigs/snell-tandem-3.svg)
 
@@ -264,7 +264,7 @@ A snell with a built-in loop that pinches roe, yarn or shrimp onto the hook. A N
 
    ![Step 1](../site/rigs/egg-loop-1.svg)
 
-2. Wrap the long end around the shank and the short end 10–12 times, keeping the turns tight.
+2. Wrap the long end around the shank and the short end about 15 times, keeping the turns tight.
 
    ![Step 2](../site/rigs/egg-loop-2.svg)
 
@@ -272,7 +272,7 @@ A snell with a built-in loop that pinches roe, yarn or shrimp onto the hook. A N
 
    ![Step 3](../site/rigs/egg-loop-3.svg)
 
-4. Wrap that loop around the shank about 5 more times, then pull the long end to tighten.
+4. Wrap that loop around the shank about 7 more times, then pull the long end to tighten.
 
    ![Step 4](../site/rigs/egg-loop-4.svg)
 

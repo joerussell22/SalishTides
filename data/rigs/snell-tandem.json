@@ -14,15 +14,27 @@
   "parts": [
     {
       "name": "Trailing hook",
-      "note": "smaller hook at the end of the leader (about 3/0 for 5–6 in herring)"
+      "note": "smaller hook at the end of the leader (about 3/0 for 5–6 in herring)",
+      "source": 1,
+      "quote": [
+        "the rod and a 3/0 hook away from the rod match up well with \"green pack\" (5-6\") herring."
+      ]
     },
     {
       "name": "Front hook",
-      "note": "bigger hook nearer the rod (about 4/0)"
+      "note": "bigger hook nearer the rod (about 4/0)",
+      "source": 2,
+      "quote": [
+        "a 4/0 front hook and a"
+      ]
     },
     {
       "name": "Gap",
-      "note": "space between hooks, set to fit your herring"
+      "note": "space between hooks, 3–5 in, set to fit your herring",
+      "source": 4,
+      "quote": [
+        "Space them apart from three to five inches depending on the"
+      ]
     },
     {
       "name": "Leader",
@@ -43,8 +55,12 @@
     },
     {
       "n": 3,
-      "text": "Wrap that loop around the shank and line 7 times, working from the eye toward the bend, then pull the rod end to close it.",
-      "svg": "rigs/snell-tandem-3.svg"
+      "text": "Wrap that loop around the shank and line 7 or 8 times, working from the eye toward the bend, then pull the rod end to close it.",
+      "svg": "rigs/snell-tandem-3.svg",
+      "source": 3,
+      "quote": [
+        "shank of the hook 7 or 8 times."
+      ]
     },
     {
       "n": 4,
@@ -55,15 +71,30 @@
   "tips": [
     {
       "text": "WDFW suggests a 4/0 hook closest to the rod and a 3/0 farther away for 5–6 inch 'green pack' herring. Match hook size to bait size.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "a 4/0 hook closest to the rod and a 3/0 hook away from the",
+        "well with \"green pack\" (5-6\") herring."
+      ]
     },
     {
       "text": "WDFW lists main line of 10–20 lb and leaders of 8–15 lb for mooching; some Puget Sound moochers use heavier 20–30 lb leaders because salmon aren't line shy.",
-      "source": 1
+      "source": [
+        1,
+        5
+      ],
+      "quote": [
+        "a main line of 10-20 pounds, and leaders of 8-15 pounds.",
+        "20 pound to 30 pound leader."
+      ]
     },
     {
       "text": "A 5–6 foot leader handles well on an 8-foot rod.",
-      "source": 2
+      "source": 2,
+      "quote": [
+        "so I will typically run a 5′ to 6′ leader.",
+        "I fish with shorter 8’2 mooching rods."
+      ]
     },
     {
       "text": "Washington salmon rules generally require barbless hooks. Pinch barbs flat and check the current rules for your area.",
@@ -94,6 +125,20 @@
       "url": "https://www.animatedknots.com/snell-knot",
       "kind": "guide",
       "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Northwest Fishing Reports: Herring rigging (hook size and spacing)",
+      "url": "https://northwestfishingreports.com/Articles/Details/957",
+      "kind": "magazine",
+      "as_of": "2026-12-25"
+    },
+    {
+      "n": 5,
+      "title": "Riptidefish: How to mooch for salmon in Puget Sound",
+      "url": "https://riptidefish.com/how-to-mooch-for-salmon-puget-sound/",
+      "kind": "guide",
+      "as_of": "2026-12-25"
     }
   ]
 }

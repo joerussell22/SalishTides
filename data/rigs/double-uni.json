@@ -35,13 +35,17 @@
   "steps": [
     {
       "n": 1,
-      "text": "Lay the two line ends side by side so they overlap about 6 inches.",
+      "text": "Lay the two line ends side by side so they overlap, with the tags pointing in opposite directions.",
       "svg": "rigs/double-uni-1.svg"
     },
     {
       "n": 2,
-      "text": "With the main-line tag, tie a uni knot around both lines (5 turns in mono, 8–10 in braid). Snug it.",
-      "svg": "rigs/double-uni-2.svg"
+      "text": "With the main-line tag, tie a uni knot around both lines (about 5 turns in mono or fluoro, about 10 in braid). Snug it.",
+      "svg": "rigs/double-uni-2.svg",
+      "source": 1,
+      "quote": [
+        "top of the loop (10 x for braid or 5 x for mono/fluoro)"
+      ]
     },
     {
       "n": 3,
@@ -57,7 +61,10 @@
   "tips": [
     {
       "text": "Wrap braid about 10 times and mono or fluoro about 5 times.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "top of the loop (10 x for braid or 5 x for mono/fluoro)"
+      ]
     },
     {
       "text": "Tie the two uni knots facing opposite directions and leave plenty of tag on each line.",

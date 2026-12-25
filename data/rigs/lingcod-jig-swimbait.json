@@ -12,16 +12,32 @@
   "one_line": "A heavy lead head with a soft swimbait, bounced over rocky reefs where lingcod hide.",
   "parts": [
     {
-      "name": "Rod 7–9 ft",
-      "note": "Medium-heavy with a strong backbone."
+      "name": "Rod ~7 ft",
+      "note": "Fairly stout, with a lighter tip so you feel the bite.",
+      "source": 3,
+      "quote": [
+        "upward sweep of the 7-foot Ugly Stik as I"
+      ]
     },
     {
       "name": "Braid 30–50 lb",
-      "note": "No stretch, so you feel the bottom and the bite."
+      "note": "No stretch, so you feel the bottom and the bite.",
+      "source": 3,
+      "quote": [
+        "with braided line in 30- to 50-pound test."
+      ]
     },
     {
       "name": "Jighead 2–8 oz",
-      "note": "3–4 oz in shallow water or slack tide; up to 8 oz in deep water or strong tide."
+      "note": "3–4 oz in shallow water or slack tide; up to 8 oz in deep water or strong tide.",
+      "source": [
+        1,
+        2
+      ],
+      "quote": [
+        "2 ounce to 8 ounce jigheads.",
+        "during slack tide a 3 to 4-ounce jig works really well."
+      ]
     },
     {
       "name": "Swimbait or twin-tail grub",
@@ -57,23 +73,38 @@
   "tips": [
     {
       "text": "Fish 2–8 oz jigheads depending on depth and current. Too heavy snags more; too light never reaches the fish.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "2 ounce to 8 ounce jigheads."
+      ]
     },
     {
       "text": "Use 3–4 oz in shallow water or slack tide and up to 8 oz in strong tide or deep water. Assist hooks looped through the jig eye ride higher and snag less.",
-      "source": 2
+      "source": 2,
+      "quote": [
+        "during slack tide a 3 to 4-ounce jig works really well.",
+        "use jigs up to 8 ounces."
+      ]
     },
     {
       "text": "UV or glow paint does well, especially on overcast May and June days.",
       "source": 2
     },
     {
-      "text": "Big white or olive twin-tail rubber jigs on a 3–5 oz head work. Use a medium-heavy 7–9 ft rod with a strong backbone and 30–50 lb braid.",
-      "source": 3
+      "text": "Big white or olive twin-tail rubber jigs on a 3–5 oz head work. One guide fishes a 7 ft medium-action rod with 30–50 lb braid.",
+      "source": 3,
+      "quote": [
+        "with braided line in 30- to 50-pound test.",
+        "rubber jigs with a 3- to 5-ounce lead head, particularly those",
+        "upward sweep of the 7-foot Ugly Stik as I"
+      ]
     },
     {
       "text": "Let the jig sink to bottom, reel up a couple of cranks, then lift and fall. Don't drop and drag; it costs gear. Look for rock piles, reefs and breakwaters, often 30–80 ft.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "30' to 80' deep."
+      ]
     },
     {
       "text": "Keep a descending device rigged and ready to release rockfish.",

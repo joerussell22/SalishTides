@@ -13,7 +13,13 @@
   "parts": [
     {
       "name": "Rod 8–9 ft",
-      "note": "Salmon or trout rod with 8–12 lb line (or a 6–7 weight fly rod)."
+      "note": "Salmon or trout rod with 8–12 lb line (or a 6–7 weight fly rod).",
+      "source": 2,
+      "quote": [
+        "eight- to 12-pound test.",
+        "A six- to seven-weight fly rod.",
+        "a stout eight- to nine-foot salmon or trout rod."
+      ]
     },
     {
       "name": "Small pink jig",
@@ -41,7 +47,12 @@
     {
       "n": 1,
       "text": "Bend the jig's eyelets in and add single barbless hooks, 1/0 or 2/0, tied tandem with about 1 in or less between them.",
-      "svg": "rigs/pink-beach-rig-1.svg"
+      "svg": "rigs/pink-beach-rig-1.svg",
+      "source": 2,
+      "quote": [
+        "like a 1/0 or 2/0 size.",
+        "The gap between the hooks should be about one inch or less"
+      ]
     },
     {
       "n": 2,
@@ -60,7 +71,12 @@
     },
     {
       "text": "Store-bought trebles are illegal for salmon in Marine Areas 1–13. Use 1/0 or 2/0 single barbless hooks, tied tandem with a gap of about 1 in or less.",
-      "source": 2
+      "source": 2,
+      "quote": [
+        "they're illegal for salmon in Marine Catch Areas 1 to 13.",
+        "like a 1/0 or 2/0 size.",
+        "The gap between the hooks should be about one inch or less"
+      ]
     },
     {
       "text": "Let a jig sink about a foot per second and keep it moving; reel up when the line goes slack.",

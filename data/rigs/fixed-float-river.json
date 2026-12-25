@@ -32,7 +32,11 @@
     },
     {
       "name": "Leader 18–24 in",
-      "note": "Lighter than the main line."
+      "note": "Lighter than the main line.",
+      "source": 1,
+      "quote": [
+        "length is usually around 18-24 inches below the swivel."
+      ]
     },
     {
       "name": "Hook + bait",
@@ -54,7 +58,11 @@
     {
       "n": 3,
       "text": "Tie on a swivel, an 18–24 in leader and your hook and bait.",
-      "svg": "rigs/fixed-float-river-3.svg"
+      "svg": "rigs/fixed-float-river-3.svg",
+      "source": 1,
+      "quote": [
+        "length is usually around 18-24 inches below the swivel."
+      ]
     },
     {
       "n": 4,
@@ -69,11 +77,17 @@
     },
     {
       "text": "For jigs, place a couple of size 3 split shot near the swivel. For worms, spread split shot along the leader.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "with a couple of size 3 split shot attached near the swivel."
+      ]
     },
     {
       "text": "Jig and worm leaders run 18–24 in below the swivel.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "length is usually around 18-24 inches below the swivel."
+      ]
     },
     {
       "text": "The float should stand straight up with little slack belly in the line. When it pulls under, reel up slack and set the hook.",

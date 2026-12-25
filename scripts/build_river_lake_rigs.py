@@ -3,7 +3,10 @@
 Facts come only from the listed sources (checked 2026-12-23). Forum advice is labeled "angler consensus".
 Seasons, limits and gear rules change: tips point to WDFW rules rather than stating them.
 """
-import json, pathlib
+import json, pathlib, sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from claimcheck import keep_claims  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "rigs"
@@ -65,6 +68,7 @@ def make(rid, name, kind, for_, water, level, one_line, parts, steps_text, tips,
         "tips": [{"text": t, "source": num[k]} for t, k in tips],
         "knots": knots, "sources": srcs,
     }
+    keep_claims(d, OUT / f"{rid}.json")
     (OUT / f"{rid}.json").write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
     return d
 
@@ -166,8 +170,8 @@ RIGS.append(make(
      "Clip a 4–8 oz pyramid sinker to the slider.",
      "Cast a short way into soft water on an inside bend, set the rod in a holder and watch the tip."],
     [("Active lures such as winged bobbers, spoons, spinners or Kwikfish are often used when plunking in current, from shore or an anchored boat.", "wdfw_how"),
-     ("Plunk lower river sections, inside bends and the soft edge on the shallow side. Short casts of about 20 ft are enough; fish may pass right at your feet.", "jd_plunk"),
-     ("Plunking is best 1 to 5 days after high water peaks, as the river drops.", "jd_plunk"),
+     ("Plunk lower river sections, inside bends and the soft edge on the shallow side. Short casts are enough; fish may pass right at your feet.", "jd_plunk"),
+     ("Plunking is best in the days after high water peaks, as the river drops.", "jd_plunk"),
      ("Use roe or sand shrimp, set the rod in a sand-spike holder, and keep watching the rod tip.", "jd_plunk"),
      ("Angler consensus: a sliding sinker of about 4–8 oz, a 1–3 ft leader of 15–25 lb, and a bead or two above the winged bobber.", "off_plunk"),
      ("Check WDFW rules for the river and season before you plunk.", "wdfw_regs")],

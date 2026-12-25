@@ -137,7 +137,7 @@ A curved sinker takes a spinning herring down; you drift or creep along and feel
 
 **What you need**
 
-- **Rod + mainline**: 8½–10½ ft rod, level-wind reel with a line counter, 15–20 lb mono.
+- **Rod + mainline**: 8–10½ ft rod, level-wind reel with a line counter, 15–20 lb mono.
 - **Banana sinker**: Curved weight, 2–6 oz; 3–4 oz covers most of Puget Sound.
 - **Bead chain swivel**: Small chain of swivels behind the sinker that keeps the spinning bait from twisting your line.
 - **Leader 4–8 ft**: 20–30 lb mono with two hooks.
@@ -146,7 +146,7 @@ A curved sinker takes a spinning herring down; you drift or creep along and feel
 
 **How to rig it**
 
-1. Snell two hooks on a 4–8 ft leader, about 3 in apart. Match hooks to the bait: 4/0 in front and 3/0 behind for green-label herring.
+1. Snell two hooks on a 4–8 ft leader, 3–5 in apart depending on bait size. Match hooks to the bait: 4/0 in front and 3/0 behind for green-label herring.
 
    ![Step 1](../site/rigs/mooching-rig-1.svg)
 
@@ -163,7 +163,7 @@ A curved sinker takes a spinning herring down; you drift or creep along and feel
 - Rig: 2–6 oz mooching sinker (3–4 oz most of the time), 20–30 lb leader 4–8 ft long, and 2/0–4/0 tandem octopus hooks. [1]
 - Keep the line near 45 degrees. In fast current, back into it with the motor. [2]
 - If the rig tangles on the way down, use a lighter sinker and drop it more slowly. [1]
-- Chinook may follow a bait from 70 ft down to 150 ft; coho are usually in the top 50–100 ft. [1]
+- One Chinook fed at 70 ft and followed a bait down to 150 ft. In the shipping lanes, the author works the top 50–100 ft for coho. [1]
 - Motor-mooching: slowly troll the same rig. For Chinook go under 2 mph, near bottom and near kelp or structure. [2]
 - The bait should spin tight to its own axis, like a herring on a rotisserie, and start rolling at slow speed. [3]
 - Bring 1–3 trays of herring per person per day, and pinch the barbs where barbless hooks are required. [1]
@@ -223,7 +223,7 @@ Cut the head off a herring at an angle and hook it so it rolls like a hurt baitf
 
 - Bevel the cut from front to back and from side to side so the bait spins. Beginners can use a miter-box style herring cutter. [1]
 - Chinook cut is about 60 degrees and coho cut about 45 degrees. Chinook prefer a slow roll; coho a faster spin. Moving the front hook closer to the backbone gives a less erratic spin. [2]
-- Use a sharp knife and wet hands to save scales. Brine the cut baits the night before: about 1/3 cup rock salt per pack, roughly 12 hours. [3]
+- Use a sharp knife and wet hands to save scales. Brine the cut baits the night before. [3]
 - The front hook matters most for a good roll; the trailing hook usually catches the fish. Check the roll before you drop it. [3]
 - Angler consensus: bury the trailing hook on the lateral line just behind the dorsal fin, and scoop the cavity clean to help the roll. [4]
 - Match hook size to the herring: for 5–6 in green-label herring, 4/0 in front and 3/0 behind. [1]
@@ -536,7 +536,7 @@ An L-shaped wire keeps a big bait off a heavy weight that you bounce on the bott
 
 - Snap a short 20–24 in leader to the long arm and the sinker to the short arm. Use 1–3 lb sinkers, 100–150 lb leader, 8/0–10/0 hooks and 65–80 lb braid. [1]
 - Angler consensus: the classic bar has about a 20 in long arm and 8 in short arm; hang the weight on a short, lighter mono breakaway. [2]
-- Constant contact with the bottom is the No. 1 thing. If your line angles away, add weight. [3]
+- Constant contact with the bottom is the most important thing. If your line angles away, add weight. [3]
 - Angler consensus: with bait, let the fish take it and start moving away before you set the hook. Fish downhill on a slope, never up-current, to snag less. [2]
 - Small green-label herring sometimes outfish big ones. Squid, salmon bellies and octopus also work. [1]
 - Halibut seasons are set each year. Check WDFW before you go. [4]
@@ -561,7 +561,7 @@ A heavy lead head with a soft swimbait, bounced over rocky reefs where lingcod h
 
 **What you need**
 
-- **Rod 7–9 ft**: Medium-heavy with a strong backbone.
+- **Rod ~7 ft**: Fairly stout, with a lighter tip so you feel the bite.
 - **Braid 30–50 lb**: No stretch, so you feel the bottom and the bite.
 - **Jighead 2–8 oz**: 3–4 oz in shallow water or slack tide; up to 8 oz in deep water or strong tide.
 - **Swimbait or twin-tail grub**: White, olive or UV/glow plastics.
@@ -587,7 +587,7 @@ A heavy lead head with a soft swimbait, bounced over rocky reefs where lingcod h
 - Fish 2–8 oz jigheads depending on depth and current. Too heavy snags more; too light never reaches the fish. [1]
 - Use 3–4 oz in shallow water or slack tide and up to 8 oz in strong tide or deep water. Assist hooks looped through the jig eye ride higher and snag less. [2]
 - UV or glow paint does well, especially on overcast May and June days. [2]
-- Big white or olive twin-tail rubber jigs on a 3–5 oz head work. Use a medium-heavy 7–9 ft rod with a strong backbone and 30–50 lb braid. [3]
+- Big white or olive twin-tail rubber jigs on a 3–5 oz head work. One guide fishes a 7 ft medium-action rod with 30–50 lb braid. [3]
 - Let the jig sink to bottom, reel up a couple of cranks, then lift and fall. Don't drop and drag; it costs gear. Look for rock piles, reefs and breakwaters, often 30–80 ft. [1]
 - Keep a descending device rigged and ready to release rockfish. [2]
 - Check WDFW for lingcod seasons, size limits and gear rules. [4]

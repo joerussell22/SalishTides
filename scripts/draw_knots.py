@@ -34,7 +34,7 @@ def improved_clinch():
         f.strand(f"M94 110 L352 110", LINE, z=20)   # standing line, enters eye from the right
 
     # 1 thread
-    f = Fig(step=1, caption="Pass 6 in (15 cm) of line through the eye")
+    f = Fig(step=1, caption="Pass the end of the line through the eye")
     base(f)
     f.tag("M86 110 C64 110 50 104 40 92", z=25)
     f.end_dot(40, 92)
@@ -95,7 +95,7 @@ def improved_clinch():
     f.pull(240, 96, 0, 50)
     f.label("pull the standing line", 350, 86, anchor="end")
     f.scissors(160, 76)
-    f.label("trim, leave 1/8 in", 172, 60, anchor="start")
+    f.label("clip the tag close", 172, 60, anchor="start")
     figs.append(f)
 
     # finished
@@ -251,7 +251,7 @@ def uni():
     f.end_dot(132, 86)
     f.pull(250, 104, 0, 50)
     f.scissors(144, 80)
-    f.label("leave 1/8 in of tag", 156, 64, anchor="start")
+    f.label("trim the tag", 156, 64, anchor="start")
     figs.append(f)
 
     f = Fig(h=200)
@@ -279,7 +279,7 @@ def double_uni():
         f.strand(f"M8 {A} L150 {A}", LINE, z=20)
         f.strand(f"M352 {B} L210 {B}", LINE, z=20)
 
-    f = Fig(step=1, caption="Overlap the two line ends by about 6 in")
+    f = Fig(step=1, caption="Overlap the two line ends, tags opposite")
     overlap(f)
     f.tag(f"M150 {A} L300 {A}", z=20, halo=0); f.end_dot(300, A)
     f.tag(f"M210 {B} L60 {B}", z=21, halo=0); f.end_dot(60, B)
@@ -295,7 +295,7 @@ def double_uni():
     f.tag(f"M150 {A} L310 {A} C344 {A} 344 52 300 52 C262 52 226 60 218 96", z=22)
     xe, ye = f.coil(218, 106, 5, 15, 14, z_back=15, z_front=30)
     f.tag(f"M{xe} {ye} C{xe + 6} {ye - 6} {xe + 8} {ye - 12} {xe + 6} {ye - 20}", z=31); f.end_dot(xe + 6, ye - 20)
-    f.label("5 turns (8–10 on braid)", 210, 160, 250, 121, anchor="start")
+    f.label("5 turns (10 on braid)", 210, 160, 250, 121, anchor="start")
     figs.append(f)
 
     f = Fig(step=3, caption="Repeat with the leader tag, other way")
@@ -345,7 +345,7 @@ def snell():
     def hk(f):
         hook_h(f, 300, Y, L=180, eye_front=40, point_up=False)
 
-    f = Fig(step=1, caption="Push 8 in of line through the eye")
+    f = Fig(step=1, caption="Push the line through the eye")
     hk(f)
     f.strand(f"M352 {Y + 5} L304 {Y + 5}", LINE, z=20)
     f.tag(f"M296 {Y + 5} L130 {Y + 5}", z=20); f.end_dot(130, Y + 5)
@@ -365,13 +365,13 @@ def snell():
     f.label("loop", 160, Y + 82, 150, Y + 52, anchor="middle")
     figs.append(f)
 
-    f = Fig(step=3, caption="Wrap shank and lines 7 times, toward the eye")
+    f = Fig(step=3, caption="Wrap shank and lines 7 or 8 times, toward the eye")
     hk(f)
     f.strand(f"M352 {Y + 5} L304 {Y + 5}", LINE, z=20)
     f.tag(f"M296 {Y + 5} L128 {Y + 5} C104 {Y + 5} 100 {Y + 50} 140 {Y + 52} C170 {Y + 53} 160 {Y + 30} 150 {Y + 14}", z=22)
     xe, ye = f.coil(150, Y + 4, 7, 17, 11, z_back=15, z_front=30, start_top=False)
     f.tag(f"M{xe} {ye} C{xe + 8} {ye + 8} {xe + 6} {ye + 20} {xe - 2} {ye + 30}", z=31); f.end_dot(xe - 2, ye + 30)
-    f.label("7 wraps through the loop", 140, 66, 200, Y - 7, anchor="start")
+    f.label("7–8 wraps through the loop", 140, 66, 200, Y - 7, anchor="start")
     figs.append(f)
 
     def done(f, y=Y):
@@ -433,7 +433,7 @@ def snell_tandem():
     f.label("to the rod", 348, 86, 346, Y - 4, anchor="end")
     figs.append(f)
 
-    f = Fig(step=3, caption="Wrap the loop around the shank 7 times")
+    f = Fig(step=3, caption="Wrap the loop around the shank 7 or 8 times")
     trailing(f); front(f)
     f.strand(f"M122 {Y + 4} L314 {Y + 4}", LINE, z=20)
     f.tag(f"M322 {Y - 3} L352 {Y - 3}", z=22)
@@ -454,7 +454,7 @@ def snell_tandem():
     f.strand(f"M322 {Y - 2} L352 {Y - 2}", LINE, z=22)
     f.pull(330, Y - 16, 0, 22)
     f.add(f'<path d="M118 {Y + 70} L240 {Y + 70} M118 {Y + 64} L118 {Y + 76} M240 {Y + 64} L240 {Y + 76}" stroke="#AEB9C5" stroke-width="1"/>', 100)
-    f.label("about 3–4 in for a 5–6 in herring", 179, Y + 90, anchor="middle")
+    f.label("3–5 in apart, to fit the herring", 179, Y + 90, anchor="middle")
     figs.append(f)
 
     f = Fig(h=210)
@@ -490,20 +490,20 @@ def egg_loop():
     f.label("long end", 348, 140, 336, Y + 6, anchor="end")
     figs.append(f)
 
-    f = Fig(step=2, caption="Wrap the long end around shank + tag 10 times")
+    f = Fig(step=2, caption="Wrap shank + tag about 15 times")
     hk(f)
     f.tag(f"M296 {Y + 5} L150 {Y + 5}", z=20); f.end_dot(150, Y + 5)
     f.strand(f"M352 {Y + 5} C330 {Y + 5} 316 {Y - 6} 286 {Y - 8}", LINE, z=31)
-    xe, ye = f.coil(286, Y + 2, 10, -10, 10, color=LINE, z_back=15, z_front=30)
+    xe, ye = f.coil(286, Y + 2, 15, -6, 10, color=LINE, z_back=15, z_front=30)
     f.strand(f"M{xe} {ye} C{xe - 12} {ye - 4} {xe - 16} {ye - 18} {xe - 10} {ye - 28}", LINE, z=31)
     f.arrow(f"M{xe - 4} {ye - 36} C{xe + 30} {ye - 70} 280 {ye - 60} 296 {ye - 18}")
-    f.label("10–12 tight wraps", 200, 160, 220, Y + 13, anchor="middle")
+    f.label("about 15 tight wraps", 200, 160, 220, Y + 13, anchor="middle")
     figs.append(f)
 
     def wrapped(f, y=Y):
         f.tag(f"M296 {y + 5} L150 {y + 5}", z=20); f.end_dot(150, y + 5)
         f.strand(f"M352 {y + 5} C330 {y + 5} 316 {y - 6} 286 {y - 8}", LINE, z=31)
-        return f.coil(286, y + 2, 10, -10, 10, color=LINE, z_back=15, z_front=30)
+        return f.coil(286, y + 2, 15, -6, 10, color=LINE, z_back=15, z_front=30)
 
     f = Fig(h=240, step=3, caption="Push the long end back through the eye")
     hk(f)
@@ -514,10 +514,10 @@ def egg_loop():
     f.label("this hanging loop does the rest", 30, Y + 104, 190, Y + 72, anchor="start")
     figs.append(f)
 
-    f = Fig(h=240, step=4, caption="Wrap with the loop 5 more times; pull tight")
+    f = Fig(h=240, step=4, caption="Wrap with the loop about 7 more times; pull tight")
     hk(f)
     xe, ye = wrapped(f)
-    xe2, ye2 = f.coil(xe, Y + 2, 5, -10, 10, color=LINE, z_back=15, z_front=30, start_top=False)
+    xe2, ye2 = f.coil(xe, Y + 2, 7, -6, 10, color=LINE, z_back=15, z_front=30, start_top=False)
     f.strand(f"M{xe2} {ye2} C{xe2 - 20} {Y + 50} 230 {Y + 64} 270 {Y + 54} C300 {Y + 44} 304 {Y + 20} 296 {Y - 2}", LINE, z=29)
     f.strand(f"M304 {Y - 2} L352 {Y - 2}", LINE, z=29)
     f.pull(322, Y - 14, 0, 26)
@@ -694,7 +694,7 @@ def albright():
         xe, ye = f.coil(228, Y, n, -8, 14, z_back=15, z_front=30)
         return xe, ye
 
-    f = Fig(step=2, caption="Wrap braid back over 3 strands, 10–12 times")
+    f = Fig(step=2, caption="Wrap braid back over the loop, 10–12 times")
     xe, ye = wraps(f)
     f.tag(f"M{xe} {ye} C{xe - 10} {ye} {xe - 14} {ye - 6} {xe - 16} {ye - 14}", z=31, w=1.6); f.end_dot(xe - 16, ye - 14)
     f.label("work toward the loop", 150, 170, 180, Y + 15, anchor="middle")
@@ -713,7 +713,7 @@ def albright():
         f.coil(242, y, 10, -7, 8, z_back=15, z_front=30, lean=0.12)
         f.tag(f"M172 {y - 8} C168 {y - 12} 168 {y - 16} 170 {y - 20}", z=31, w=1.6); f.end_dot(170, y - 20)
 
-    f = Fig(step=4, caption="Wet it, pull all 4 ends, trim both tags")
+    f = Fig(step=4, caption="Wet it, pull all four ends, trim both tags")
     done(f)
     f.pull(60, Y + 40, 180, 40)
     f.pull(300, Y + 20, 0, 40)

@@ -34,7 +34,11 @@
     },
     {
       "name": "Leader 12–18 in",
-      "note": "Mono or fluorocarbon."
+      "note": "Mono or fluorocarbon.",
+      "source": 1,
+      "quote": [
+        "12-18\"; shorter for pressured fish."
+      ]
     },
     {
       "name": "Wedding ring",
@@ -55,7 +59,11 @@
     {
       "n": 2,
       "text": "Tie a 12–18 in leader to the troll's back ring.",
-      "svg": "rigs/lake-troll-wedding-ring-2.svg"
+      "svg": "rigs/lake-troll-wedding-ring-2.svg",
+      "source": 1,
+      "quote": [
+        "12-18\"; shorter for pressured fish."
+      ]
     },
     {
       "n": 3,
@@ -65,25 +73,43 @@
     {
       "n": 4,
       "text": "Troll at 1.2–2.0 mph and make gentle S-turns to vary speed.",
-      "svg": "rigs/lake-troll-wedding-ring-4.svg"
+      "svg": "rigs/lake-troll-wedding-ring-4.svg",
+      "source": 1,
+      "quote": [
+        "Cast or troll at 1.2-2.0 mph."
+      ]
     }
   ],
   "tips": [
     {
       "text": "Wedding-ring style spinners troll well at 1.2–2.0 mph on a 12–18 in leader (10–12 lb mono or 8 lb fluoro); shorter for wary fish.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "Rig on 10-12 lb mono or 8 lb fluoro leader (12-18\").",
+        "Cast or troll at 1.2-2.0 mph."
+      ]
     },
     {
       "text": "For trout, 1.5–2.5 mph is usually preferred, with 8–20 in of leader behind the attractor. Nightcrawlers or maggots are good baits.",
-      "source": 2
+      "source": 2,
+      "quote": [
+        "For trout 1.5-2.5 MPH is usually preferred,",
+        "dodger, have anywhere from 8-20 inches of leader line"
+      ]
     },
     {
       "text": "Keep the leader at least 12 in back to the lure. Troll slowly and vary your speed every few minutes.",
-      "source": 3
+      "source": 3,
+      "quote": [
+        "should extend at least 12 inches back to the lure (many anglers prefer leaders of 12 to 18 inches, but"
+      ]
     },
     {
       "text": "In summer, troll near the thermocline, usually 15–50 ft down in most lakes. In clear or shallow water use fewer, smaller blades.",
-      "source": 3
+      "source": 3,
+      "quote": [
+        "This will be from 15 to 50 feet down in most"
+      ]
     },
     {
       "text": "Check WDFW rules for the lake, including bait rules.",

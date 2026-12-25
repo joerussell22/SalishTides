@@ -13,7 +13,12 @@
   "parts": [
     {
       "name": "Heavy rod + braid",
-      "note": "65–80 lb braid; a reel that holds about 300 yards."
+      "note": "65–80 lb braid; a reel that holds about 300 yards.",
+      "source": 1,
+      "quote": [
+        "in 65 pound to 80 pound test.",
+        "Make sure your reel can hold a full 300 yards of braid"
+      ]
     },
     {
       "name": "Swivel",
@@ -21,7 +26,16 @@
     },
     {
       "name": "Spreader bar",
-      "note": "L-shaped wire. Keeps the bait from tangling with the heavy weight."
+      "note": "L-shaped wire. Keeps the bait from tangling with the heavy weight.",
+      "source": [
+        1,
+        2
+      ],
+      "quote": [
+        "I prefer 100 pound to 150 pound leader material",
+        "120 # mono or a wire leader about 18”",
+        "Snap a short 20″ to 24″ leader to the long arm"
+      ]
     },
     {
       "name": "Breakaway line",
@@ -29,15 +43,33 @@
     },
     {
       "name": "Weight 1–3 lb",
-      "note": "Ball or square sinker on the short arm. Use enough to stay on bottom."
+      "note": "Ball or square sinker on the short arm. Use enough to stay on bottom.",
+      "source": 1,
+      "quote": [
+        "square sinkers that are 1 to 3 Pounds."
+      ]
     },
     {
       "name": "Leader 18–24 in",
-      "note": "100–150 lb mono on the long arm."
+      "note": "100–150 lb mono on the long arm.",
+      "source": [
+        1,
+        2
+      ],
+      "quote": [
+        "Leader Material I prefer 100 pound to 150 pound leader material for",
+        "a wire leader about 18” to the end the",
+        "A short 24″ leader snapped onto a"
+      ]
     },
     {
       "name": "Hook + bait",
-      "note": "8/0–10/0 octopus or bait hook with whole herring, squid or octopus."
+      "note": "8/0–10/0 octopus or bait hook with whole herring, squid or octopus.",
+      "source": 1,
+      "quote": [
+        "are Gamakatsu Octopus in 8/0 to 10/0 , and if you",
+        "River Bait Hook in 8/0 to 12/0 are super"
+      ]
     }
   ],
   "diagram": "rigs/halibut-spreader-bar.svg",
@@ -61,14 +93,25 @@
   "tips": [
     {
       "text": "Snap a short 20–24 in leader to the long arm and the sinker to the short arm. Use 1–3 lb sinkers, 100–150 lb leader, 8/0–10/0 hooks and 65–80 lb braid.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "teflon coated braid, in 65 pound to 80 pound test.",
+        "Snap a short 20″ to 24″ leader to the long",
+        "Leader Material I prefer 100 pound to 150 pound leader material for",
+        "square sinkers that are 1 to 3 Pounds.",
+        "are Gamakatsu Octopus in 8/0 to 10/0 , and if you",
+        "River Bait Hook in 8/0 to 12/0 are super"
+      ]
     },
     {
       "text": "Angler consensus: the classic bar has about a 20 in long arm and 8 in short arm; hang the weight on a short, lighter mono breakaway.",
-      "source": 2
+      "source": 2,
+      "quote": [
+        "The larger ones are 20\" long on one side and 8\" on the other."
+      ]
     },
     {
-      "text": "Constant contact with the bottom is the No. 1 thing. If your line angles away, add weight.",
+      "text": "Constant contact with the bottom is the most important thing. If your line angles away, add weight.",
       "source": 3
     },
     {

@@ -22,7 +22,11 @@
     },
     {
       "name": "Wraps",
-      "note": "7–8 turns around the shank and line"
+      "note": "7–8 turns around the shank and line",
+      "source": 1,
+      "quote": [
+        "shank of the hook 7 or 8 times."
+      ]
     },
     {
       "name": "Point side",
@@ -37,7 +41,7 @@
   "steps": [
     {
       "n": 1,
-      "text": "Push about 8 inches of line through the eye from the point side and lay the tag along the shank toward the bend.",
+      "text": "Push the line through the eye from the point side and lay the tag along the shank toward the bend.",
       "svg": "rigs/snell-1.svg"
     },
     {
@@ -47,8 +51,12 @@
     },
     {
       "n": 3,
-      "text": "Wrap the tag around the shank and both lines 7 times, working toward the eye and through the loop.",
-      "svg": "rigs/snell-3.svg"
+      "text": "Wrap the tag around the shank and both lines 7 or 8 times, working toward the eye and through the loop.",
+      "svg": "rigs/snell-3.svg",
+      "source": 1,
+      "quote": [
+        "shank of the hook 7 or 8 times."
+      ]
     },
     {
       "n": 4,
@@ -67,7 +75,10 @@
     },
     {
       "text": "Animated Knots shows another way: pass the line through the eye twice and wrap that loop around the shank 7–8 times. Both work.",
-      "source": 1
+      "source": 1,
+      "quote": [
+        "shank of the hook 7 or 8 times."
+      ]
     }
   ],
   "knots": [
