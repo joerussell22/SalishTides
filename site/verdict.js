@@ -1,0 +1,167 @@
+// The "Today" verdict (Run 3 lane R1-B, DESIGN.md §25.3): the answer at the top of What's Hot, on screen without a tap on every size.
+// Built only from what the drawer already shows: the slack at the home-water current station (NOAA CO-OPS predictions) and the NWS
+// wind. Nothing is scored. A missing or stale input is named, never guessed, and each input's age is shown.
+(function () {
+  "use strict";
+  var HOUR = 3600000, DAY = 24 * HOUR;
+  // Anglers' lingo (DESIGN.md §25.11). Each term in the line carries a `Term ?` badge (§25.9) that opens this one line.
+  var TERM = {
+    slack: "Slack: current near 0 kt between ebb and flood. The window is NOAA's slack time \u00b11 h.",
+    "the turn": "The turn: the moment the current reverses, ebb to flood or back. It is NOAA's slack time.",
+    ebb: "Ebb: the tide running out to sea. \u201cBefore ebb\u201d is the slack just before the ebb starts.",
+    flood: "Flood: the tide running in from the sea. \u201cBefore flood\u201d is the slack just before it starts."
+  };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  // Pacific clock text through the shared time machine (time.js); the plain-browser form only if that script failed to load.
+  var PT = { timeZone: "America/Los_Angeles" };
+  function clock(ms) { return window.SalishTime && window.SalishTime.clock ? window.SalishTime.clock(ms) : new Date(ms).toLocaleString("en-US", Object.assign({ hour: "numeric", minute: "2-digit" }, PT)); }
+  function dayKey(ms) { var p = window.SalishTime && window.SalishTime.pt ? window.SalishTime.pt(ms) : null; return p ? p.y * 10000 + p.m * 100 + p.d : new Date(ms).toLocaleDateString("en-CA", PT); }
+  // "2:47 PM", or "Fri 2:47 PM" when the moment is not on the day it is compared with.
+  function stamp(ms, ref) {
+    return dayKey(ms) === dayKey(ref) ? clock(ms) : new Date(ms).toLocaleString("en-US", Object.assign({ weekday: "short" }, PT)) + " " + clock(ms);
+  }
+  // "2:47–4:47 PM" when both ends share a half-day, "10:52 PM–12:52 AM" across midnight (the half-day change says so),
+  // else "Thu 2:47–Fri 4:47 PM".
+  function span(a, b, ref) {
+    var sa = stamp(a, ref), sb = stamp(b, ref);
+    var same = sa.slice(-2) === sb.slice(-2) && sa.split(" ").length === sb.split(" ").length; // same half-day, and the day is said once
+    if (same) return sa.slice(0, -3) + "\u2013" + sb.split(" ").slice(sa.split(" ").length - 2).join(" ");
+    return sa + "\u2013" + (sa.slice(-2) === "PM" && sb.slice(-2) === "AM" ? clock(b) : sb);
+  }
+  // The slack the line is about: the one whose \u00b11 h window holds "now", else NOAA's next one.
+  function slackEvent(st, now) {
+    var next = null, best = null;
+    (st.events || []).forEach(function (e) {
+      if (e.type !== "slack") return;
+      var t = Date.parse(e.time_utc), d = Math.abs(t - now);
+      if (!next && t > now) next = e; if (d <= HOUR && (!best || d < Math.abs(Date.parse(best.time_utc) - now))) best = e;
+    });
+    return best || next;
+  }
+  function badge(term) { return '<button type="button" class="gl" data-term="' + term + '" aria-expanded="false" aria-label="What does ' + term + ' mean?">?</button>'; }
+
+  // The line, from inputs that are already resolved. Pure: no DOM, no clock of its own. slack is "loading" | "failed" | null (no current
+  // station in this view) | { ev: the slack event or null }; windText is SalishWeather.formatWind's string, "" when there is no wind to show.
+  function build(i) {
+    var o = { when: "", dir: "", station: "", wind: "", age: "", text: "" }, s = i.slack, now = i.now, sk, age = [];
+    if (s === "loading") { o.when = '<span class="st-skel st-skel-v" aria-hidden="true"></span><span class="vh">Loading next slack</span>'; sk = "Loading next slack"; }
+    else if (s === "failed") sk = o.when = "Slack unavailable";
+    else if (!s) sk = o.when = "No current station in view";
+    else if (!s.ev) sk = o.when = "No slack in loaded predictions";
+    else {
+      var t = Date.parse(s.ev.time_utc), inWin = Math.abs(t - now) <= HOUR, lab = s.ev.label || "", win = span(t - HOUR, t + HOUR, now);
+      sk = (inWin ? "Slack now " : "Next slack ") + win;
+      o.when = (inWin ? "Slack now" : "Next slack") + " " + esc(win) + badge("slack");
+      // The turn is still ahead inside the window; otherwise what the water does at that slack, in NOAA's own words.
+      if (inWin && now < t) { o.dir = "the turn " + esc(clock(t)) + badge("the turn"); sk += ", the turn " + clock(t); }
+      else if (lab === "before ebb" || lab === "before flood") { o.dir = lab + badge(lab.slice(7)); sk += ", " + lab; }
+      else if (lab && lab !== "slack") { o.dir = esc(lab); sk += ", " + lab; }
+    }
+    if (i.home && i.home.name) {
+      sk += " at " + i.home.name;
+      var name = '<span class="v-name">' + esc(i.home.name) + "</span>";
+      // A station name is a tap target only when the station card it opens has its data (fail closed: plain text otherwise).
+      o.station = i.link && i.home.id
+        ? '<button type="button" class="tap-link v-link" data-tap-station="' + esc(i.home.id) + '" aria-label="Open ' + esc(i.home.name) + ' station card">' + name + "</button>"
+        : '<span class="v-link">' + name + "</span>";
+    }
+    o.wind = i.windState === "loading" ? "Wind loading" : i.windText ? esc(i.windText) : "Wind unavailable";
+    if (!i.live) age.push("At " + stamp(now, Date.now()));
+    if (isFinite(i.predAt)) age.push("NOAA " + stamp(i.predAt, Date.now()) + (i.predStale ? " \u00b7 stale" : ""));
+    // Saved wind already says when it was saved; a fresh forecast only says when NWS issued it.
+    if (i.windText && !(i.windDegraded && i.windAsOf) && isFinite(i.windUpdated)) age.push("NWS " + stamp(i.windUpdated, Date.now()));
+    o.age = esc(age.join(" \u00b7 "));
+    o.text = sk + " \u00b7 " + o.wind + (age.length ? " \u00b7 " + age.join(" \u00b7 ") : "");
+    return o;
+  }
+
+  var el = {}, box = document.getElementById("verdict");
+  ["when", "dir", "station", "wind", "age"].forEach(function (k) { el[k] = document.getElementById("verdict" + k.charAt(0).toUpperCase() + k.slice(1)); });
+  function read() {
+    var T = window.SalishTime, now = T && T.now ? T.now() : Date.now();
+    var pred = window.SalishPredictions, home = window.SalishHome, W = window.SalishWeather, day = W && W.day ? W.day() : null;
+    var strip = document.getElementById("wxStrip"), noForecast = strip && (strip.hidden || strip.querySelector(".wx-off"));
+    var st = pred && home && home.id ? pred.currents && pred.currents[home.id] : null;
+    var state = st && window.SalishCurrentState ? window.SalishCurrentState(home.id, now) : null;
+    var i = { now: now, live: !T || T.live(), home: home || null, link: !!pred, slack: null, windState: "ready", windText: "",
+      windDegraded: false, windAsOf: "", windUpdated: NaN, predAt: NaN, predStale: false };
+    if (!pred) i.slack = window.SalishPredictionsFailed ? "failed" : "loading";
+    else if (home && home.id) i.slack = { ev: !state || state.phase === "none" ? null : slackEvent(st, now) };
+    // The strip is hidden for a viewed day past the NWS grid, and says so itself when there is no forecast here.
+    if (!W || (!day && !noForecast)) i.windState = "loading";
+    else if (day) {
+      i.windText = W.formatWind ? W.formatWind(day) : "";
+      i.windDegraded = !!day.degraded; i.windAsOf = day.asOf || ""; i.windUpdated = Date.parse(day.updated || "");
+    }
+    if (pred) { i.predAt = Date.parse(pred.generated_utc || ""); i.predStale = isFinite(i.predAt) && Date.now() - i.predAt > DAY; }
+    return i;
+  }
+  function set(node, html, hideWhenEmpty) {
+    if (!node || node._v === html) return;
+    node._v = html; node.innerHTML = html || ""; node.hidden = !!(hideWhenEmpty && !html);
+  }
+  // Rows are not elements, so after layout: mark what starts a row (no dot before it) and rows that already hold a 44 px control
+  // (the badge there can be 44 px itself; on a text-only row it borrows the space above and below). The direction's own height
+  // depends on that mark, so it is left out of the row's height.
+  function layout() {
+    var line = null, all = [];
+    for (var n = box && box.firstElementChild; n; n = n.nextElementSibling) {
+      if (n.hidden) continue;
+      var r = n.getBoundingClientRect();
+      if (!line || r.top >= line.bottom - 1) all.push(line = { items: [], bottom: r.bottom, h: 0 });
+      line.bottom = Math.max(line.bottom, r.bottom); line.items.push(n);
+      if (n !== el.dir) line.h = Math.max(line.h, r.height);
+    }
+    all.forEach(function (l) { l.items.forEach(function (n, k) { n.classList.toggle("v-first", !k); n.classList.toggle("v-tall", l.h >= 44); }); });
+  }
+  // The sheet's empty-state hint (discover.js) must stay whole in the phone peek, which the line now fills: while it shows on a phone it
+  // moves into the header under the answer row (.v-hint in app.css: the line keeps that row only, the chips sit below).
+  function hintPlace() {
+    var head = box && box.parentNode, sheet = head && head.parentNode, de = sheet && sheet.querySelector(".de");
+    var inHead = !!de && !de.hidden && window.innerWidth < 900;
+    if (!de || de.parentNode === (inHead ? head : sheet)) return;
+    (inHead ? head : sheet).insertBefore(de, inHead ? null : head.nextSibling);
+    head.classList.toggle("v-hint", inHead); layout(); if (window.SalishSheet) window.SalishSheet.measure();
+  }
+  function paint() {
+    if (!el.when) return;
+    var v = build(read());
+    set(el.when, v.when); set(el.dir, v.dir, true); set(el.station, v.station, true); set(el.wind, v.wind); set(el.age, v.age, true);
+    if (box) box.setAttribute("aria-label", v.text);
+    if (openBtn && !document.contains(openBtn)) closePop(); // its button was re-rendered
+    layout();
+  }
+
+  // ---- the `Term ?` badge's one-line popover (§25.9). One shared box on the body, so the sheet's overflow never clips it. ----
+  var pop = null, openBtn = null;
+  function closePop(focus) {
+    if (!openBtn) return;
+    var b = openBtn; openBtn = null; pop.hidden = true;
+    b.setAttribute("aria-expanded", "false"); b.removeAttribute("aria-describedby"); if (focus) b.focus();
+  }
+  function openPop(btn) {
+    closePop();
+    if (!pop) { pop = document.createElement("div"); pop.className = "gl-pop"; pop.id = "glPop"; pop.setAttribute("role", "tooltip"); document.body.appendChild(pop); }
+    pop.textContent = TERM[btn.getAttribute("data-term")] || "";
+    pop.hidden = false; openBtn = btn; btn.setAttribute("aria-expanded", "true"); btn.setAttribute("aria-controls", "glPop"); btn.setAttribute("aria-describedby", "glPop");
+    var r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, dock = document.getElementById("phoneDock");
+    var below = innerHeight - (dock ? dock.offsetHeight : 0) - r.bottom - 8, above = r.top - 8, under = below >= h && below >= above;
+    pop.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8)) + "px";
+    pop.style.top = (under ? r.bottom + 8 : Math.max(56, r.top - 8 - h)) + "px";
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest(".gl[data-term]") : null;
+    if (!t || t === openBtn) closePop(!!t); else openPop(t); // a click elsewhere closes; a second click on the badge toggles
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && openBtn) { e.stopPropagation(); closePop(true); } }, true);
+  document.addEventListener("focusin", function (e) { if (openBtn && e.target !== openBtn) closePop(); });
+  window.addEventListener("resize", function () { closePop(); layout(); hintPlace(); });
+  if (box && window.MutationObserver) new MutationObserver(hintPlace).observe(box.parentNode.parentNode, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] }); // the hint comes and goes
+
+  ["salish:predictions", "salish:predictions-failed", "salish:home", "salish:weather", "salish:time", "salish:online", "offline"].forEach(function (n) { window.addEventListener(n, paint); });
+  var strip = document.getElementById("wxStrip"); // the weather strip repainting without an event (another day viewed, no forecast)
+  if (window.MutationObserver && strip) new MutationObserver(paint).observe(strip, { childList: true, attributes: true, attributeFilter: ["hidden"] });
+  if (typeof setInterval === "function") setInterval(paint, 60000); // "Slack now" starts and ends with the clock, with no event to listen for
+  paint();
+  window.SalishVerdict = { build: build, paint: paint, badge: badge, TERM: TERM, span: span, slackEvent: slackEvent };
+})();

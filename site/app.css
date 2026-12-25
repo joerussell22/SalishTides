@@ -164,6 +164,43 @@ button,input,select,textarea{font-family:inherit;font-size:var(--st-t14)}
   .maplibregl-ctrl-bottom-left{left:var(--s2);transition:left .25s cubic-bezier(.2,.8,.2,1)}
   body.hot-open .maplibregl-ctrl-bottom-left{left:calc(min(var(--drawer-w),calc(50vw - 16px)) + 16px)}
 }
+/* ---- Today's verdict (Run 3 R1-B, DESIGN.md §25.3): the answer at the top of What's Hot, on screen without a tap ----
+   Five parts in reading order that wrap by width, so each size gets the shortest layout it can hold: one row on a landscape phone, two
+   on a wide drawer, and three on a phone and on the narrow desktop drawer. A row with a control is 44 px; the rest are one line of text.
+   Every part keeps a 14 px slot for the dot before it (verdict.js hides the dot on a row's first part), so a dot never re-wraps a row. */
+.verdict{display:flex;flex-wrap:wrap;align-items:center;min-width:0;margin:0 0 2px -14px;font-size:14px;font-weight:650;line-height:20px;letter-spacing:-.01em;color:var(--st-chalk-primary);font-variant-numeric:tabular-nums}
+.verdict>*{position:relative;flex:none;min-width:0;padding-left:14px;white-space:nowrap}
+.verdict>*::before{content:"\b7";position:absolute;left:0;top:50%;transform:translateY(-50%);color:var(--st-chalk-muted);font-weight:400}
+.v-first::before{visibility:hidden}.verdict>[hidden]{display:none}
+.v-when,.v-dir{display:flex;align-items:center}.v-when{min-height:44px}.v-age{font-size:12px;font-weight:600;line-height:14px;color:var(--st-chalk-muted)}
+.v-station{display:flex;align-items:center;flex:1 1 0;min-width:120px} /* a long name takes two lines inside its 44 px target; narrower than this it starts its own row */
+.v-link{display:flex;align-items:center;flex:1;min-width:0;min-height:44px;color:inherit}
+.v-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;overflow-wrap:anywhere;line-height:20px}
+.v-station .tap-link{margin:0;padding:0;border:0;background:none;font:inherit;text-align:left;text-decoration:underline;text-decoration-color:rgba(34,211,238,.55);text-underline-offset:3px;cursor:pointer}
+.v-station .tap-link:hover{color:var(--st-signal-active);text-decoration-color:currentColor}.v-station .tap-link:focus-visible{outline:2px solid var(--st-signal-active);outline-offset:-2px}
+/* `Term ?` (§25.9): a 16 px circle. On a 44 px row the button is the target; on a text row it is 20 px and borrows 12 px above and below. */
+.gl{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:20px;margin:0 3px 0 -5px;padding:0;border:0;background:none;color:var(--st-chalk-muted);font:700 12px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer}
+.gl::before{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:1px solid currentColor;border-radius:50%}
+.gl::after{content:"";position:absolute;top:-12px;bottom:-12px;left:-10px;right:-10px}
+.v-tall .gl{height:44px}.v-tall .gl::after{top:0;bottom:0}
+.gl:hover,.gl[aria-expanded="true"]{color:var(--st-signal-active)}.gl:focus-visible{outline:none}.gl:focus-visible::before{box-shadow:0 0 0 2px var(--st-signal-active)}
+.gl-pop{position:fixed;z-index:30;max-width:min(340px,calc(100vw - 16px));padding:8px 12px;border-radius:var(--r1);border:1px solid var(--st-chalk-line);background:var(--st-board-elevated);box-shadow:0 12px 32px rgba(0,0,0,.5);color:var(--st-chalk-primary);font:400 14px/1.35 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}.gl-pop[hidden]{display:none}
+/* The narrow desktop drawer: the station keeps the wider column its longest two-line names need (they only ever sit at the minimum there),
+   and the collapsed drawer is transparent over the map, so the line carries its own backing, like the pills above and below it. */
+@media (min-width:900px){.v-station{min-width:126px}.sheet.desk-collapsed .verdict{margin-left:0;padding:0 12px 6px 0;border:1px solid var(--glass-line);border-radius:var(--r2);background:var(--st-board-elevated);box-shadow:var(--lift)}}
+/* Phones: the verdict takes the peek, so the species chips sit just under the header, behind the dock while the sheet peeks on a phone too
+   short for both, and whenever the sheet's empty-state hint shows (verdict.js moves it into the header: .v-hint; the line then keeps its
+   answer row only, the hint whole under it). The header's height never depends on the sheet's state, so the peek keeps its single measure. */
+@media (max-width:899px){
+  .sheet-head.v-hint .verdict>:not(.v-when):not(.v-station){display:none} /* the answer row: slack and where */
+@media (max-width:359px){.sheet-head.v-hint .v-station{display:none}} /* too narrow for both: the row would wrap and push the hint down */
+  .sheet-head.v-hint>.spm{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--card)}
+  .sheet-head.v-hint{margin-bottom:calc(var(--s1) + 52px)}
+}
+@media (max-width:899px) and (max-height:754px){
+  .sheet-head>.spm{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--card)}
+  .sheet-head{margin-bottom:calc(var(--s1) + 52px)}
+}
 .rows{display:flex;flex-direction:column;gap:6px}
 .row{display:flex;justify-content:space-between;gap:12px;font-size:14px}
 .k{color:var(--muted)}

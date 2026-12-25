@@ -1,0 +1,75 @@
+// Zero-dependency unit tests for the Today's verdict line (Run 3 lane R1-B). Run: node --test scripts/test_verdict.mjs
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
+const noop = () => {};
+// The line's pure parts run with the real time machine and no DOM.
+const sb = { document: { getElementById: () => null, addEventListener: noop }, console };
+sb.window = sb; sb.window.addEventListener = noop;
+vm.runInNewContext(read("site/time.js"), sb);
+vm.runInNewContext(read("site/verdict.js"), sb, { filename: "site/verdict.js" });
+const V = sb.SalishVerdict, T = sb.SalishTime, HOUR = 3600000;
+const p = T.pt(Date.now()), at = (h, mi) => T.fromPT(p.y, p.m, p.d, h, mi);
+const slack = (h, mi, label) => ({ type: "slack", time_utc: new Date(at(h, mi)).toISOString(), label });
+const base = { now: at(9, 0), live: true, home: { id: "PUG1509", name: "Jefferson Head" }, link: true, slack: { ev: slack(14, 38, "before ebb") },
+  windState: "ready", windText: "S 10–15 kt", windDegraded: false, windAsOf: "", windUpdated: at(10, 26), predAt: at(8, 46), predStale: false };
+const build = (o) => V.build(Object.assign({}, base, o));
+const text = (o) => build(o).text;
+const atJ = " at Jefferson Head", wind = " · S 10–15 kt", ages = " · NOAA 8:46 AM · NWS 10:26 AM", next = "Next slack 1:38–3:38 PM";
+
+test("the line says the next slack, where, which way, the wind and each input's age (§25.3)", () => {
+  assert.equal(text({}), `${next}, before ebb${atJ}${wind}${ages}`);
+  assert.equal(text({ slack: { ev: slack(20, 5, "before flood") } }), `Next slack 7:05–9:05 PM, before flood${atJ}${wind}${ages}`);
+  assert.equal(text({ slack: { ev: slack(14, 38, "slack") } }), `${next}${atJ}${wind}${ages}`, "an unlabelled slack adds no direction");
+  const o = build({});
+  assert.match(o.when, /^Next slack 1:38–3:38 PM<button type="button" class="gl" data-term="slack" aria-expanded="false"/);
+  assert.equal(o.dir, 'before ebb<button type="button" class="gl" data-term="ebb" aria-expanded="false" aria-label="What does ebb mean?">?</button>');
+  assert.equal(o.station, '<button type="button" class="tap-link v-link" data-tap-station="PUG1509" aria-label="Open Jefferson Head station card"><span class="v-name">Jefferson Head</span></button>');
+});
+test("inside the slack window it says so, with the turn while it is still ahead", () => {
+  assert.equal(text({ now: at(14, 10) }), `Slack now 1:38–3:38 PM, the turn 2:38 PM${atJ}${wind}${ages}`);
+  assert.equal(text({ now: at(14, 50) }), `Slack now 1:38–3:38 PM, before ebb${atJ}${wind}${ages}`);
+  assert.match(build({ now: at(14, 10) }).dir, /^the turn 2:38 PM<button[^>]*data-term="the turn"/);
+  const events = [{ type: "ebb", time_utc: new Date(at(13, 0)).toISOString() }, slack(14, 38, "before ebb"), slack(20, 5, "before flood")];
+  assert.equal(V.slackEvent({ events }, at(14, 50)).label, "before ebb", "after the turn, the window's own slack is still the one to name");
+  assert.equal(V.slackEvent({ events }, at(16, 5)).label, "before flood", "outside it, NOAA's next one");
+});
+test("a missing or stale input is named, never guessed", () => {
+  assert.equal(text({ slack: "loading", predAt: NaN }), `Loading next slack${atJ}${wind} · NWS 10:26 AM`);
+  assert.equal(build({ slack: "loading" }).when, '<span class="st-skel st-skel-v" aria-hidden="true"></span><span class="vh">Loading next slack</span>');
+  assert.equal(text({ slack: "failed", link: false }), `Slack unavailable${atJ}${wind}${ages}`);
+  assert.match(build({ slack: "failed", link: false }).station, /^<span class="v-link">/, "no predictions loaded, so the station is plain text");
+  assert.equal(text({ slack: null, home: null }), `No current station in view${wind}${ages}`);
+  assert.equal(text({ slack: { ev: null } }), `No slack in loaded predictions${atJ}${wind}${ages}`);
+  assert.equal(text({ windState: "loading" }), `${next}, before ebb${atJ} · Wind loading · NOAA 8:46 AM · NWS 10:26 AM`);
+  assert.equal(text({ windText: "" }), `${next}, before ebb${atJ} · Wind unavailable · NOAA 8:46 AM`);
+  assert.equal(text({ windText: "S 10–15 kt (saved 2:05 PM)", windDegraded: true, windAsOf: "2:05 PM" }), `${next}, before ebb${atJ} · S 10–15 kt (saved 2:05 PM) · NOAA 8:46 AM`, "saved wind carries its own age");
+  assert.match(text({ live: false, predAt: at(9, 0) - 25 * HOUR, predStale: true }), /^Next slack 1:38–3:38 PM, before ebb at Jefferson Head · S 10–15 kt · At 9:00 AM · NOAA (Sun|Mon|Tue|Wed|Thu|Fri|Sat) 8:00 AM · stale · NWS 10:26 AM$/);
+  assert.equal(build({ home: { id: 'a"b', name: "<b>&" } }).station, '<button type="button" class="tap-link v-link" data-tap-station="a&quot;b" aria-label="Open &lt;b&gt;&amp; station card"><span class="v-name">&lt;b&gt;&amp;</span></button>');
+});
+test("the window reads 1:38–3:38 PM, 10:52 PM–12:52 AM across midnight, and carries the day when it is not the viewed day", () => {
+  const around = (ms) => V.span(ms - HOUR, ms + HOUR, at(9, 0));
+  assert.equal(around(at(14, 38)), "1:38–3:38 PM");
+  assert.equal(around(at(13, 38)), "12:38–2:38 PM", "a two-digit hour on one end only");
+  assert.equal(around(at(23, 52)), "10:52 PM–12:52 AM");
+  assert.equal(V.span(T.fromPT(2026, 12, 17, 14, 38) - HOUR, T.fromPT(2026, 12, 17, 14, 38) + HOUR, T.fromPT(2026, 12, 16, 9, 0)), "Thu 1:38–3:38 PM");
+});
+test("the map page wires the line in: markup in reading order, first add-on, hooks, styles and the §25.11 lingo", () => {
+  const html = read("site/index.html");
+  assert.match(html, /id="hotToggle"[\s\S]*?<div class="verdict" id="verdict" role="group" aria-label="Today's line is loading">\s*<div class="v-when" id="verdictWhen"><span class="st-skel st-skel-v" aria-hidden="true"><\/span><span class="vh">Loading next slack<\/span><\/div>\s*<div class="v-station" id="verdictStation" hidden><\/div>\s*<div class="v-dir" id="verdictDir" hidden><\/div>\s*<div class="v-wind" id="verdictWind">Wind loading<\/div>\s*<div class="v-age" id="verdictAge" hidden><\/div>/);
+  assert.match(html, /var list = \[\s*"\.\/verdict\.js",/, "verdict.js is the first add-on");
+  assert.match(read("site/app.js"), /window\.SalishPredictionsFailed = true; try \{ window\.dispatchEvent\(new Event\("salish:predictions-failed"\)\)/);
+  assert.match(read("site/app.js"), /innerHeight \* 0\.24, Math\.min\(want, 160\)\)/, "the phone peek cap yields to the header");
+  assert.match(read("site/weather.js"), /updated: d\.grid && d\.grid\.updateTime/);
+  const css = read("site/app.css");
+  for (const rule of [".verdict{display:flex;flex-wrap:wrap", ".v-first::before{visibility:hidden}", ".v-tall .gl{height:44px}", ".gl-pop{position:fixed", ".sheet-head.v-hint .verdict>:not(.v-when):not(.v-station){display:none}", "@media (max-width:899px) and (max-height:754px)", ".sheet.desk-collapsed .verdict{"]) assert.ok(css.includes(rule), `app.css has ${rule}`);
+  const design = read("DESIGN.md").toLowerCase();
+  assert.ok(design.includes("**today's verdict (joe, dec 24 2026):**"));
+  for (const term of Object.keys(V.TERM)) assert.ok(design.includes(`**${term}**`), `DESIGN.md §25.11 lists ${term}`);
+});
