@@ -12,14 +12,17 @@
 
 Times are local (Pacific) as NOAA returns them with time_zone=lst_ldt,
 and are stored with an explicit -08:00/-07:00 offset worked out by
-NOAA's own local-time rule. Fail-closed: a station that can't be read is
-written with status "unavailable". Standard library only, keyless.
+NOAA's own local-time rule. Fail-closed: a station that can't be read, or
+that NOAA answers with an empty list, is written with status "unavailable"
+(the app then uses the nearest station that has data, under its own name).
+Standard library only, keyless.
 """
 import csv
 import datetime as dt
 import json
 import os
 import sys
+import time
 import urllib.parse
 import urllib.request
 
@@ -31,6 +34,11 @@ API = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter"
 UA = "SalishTides/0.1 (github.com/joerussell22/SalishTides)"
 TIDE_STATION = ("9447130", "Seattle")
 EVENT_DAYS = 14  # the app's time machine scrubs today ... +13 days
+LOOKBACK_H = 3
+# Slack / max events can be over 7 h apart. The list must start before "now", or a station with no 30-minute
+# series (subordinate, e.g. PCT1496) has nothing that spans the moment and the app shows no slack at all.
+EVENT_LOOKBACK_H = 12
+EMPTY_RETRY_WAITS_S = (2, 5)
 
 
 def get(params):
@@ -44,14 +52,26 @@ def get(params):
     return data, url.replace("&application=SalishTides", "")
 
 
+def get_rows(params):
+    """The prediction rows and their URL. NOAA now and then answers 200 with an empty list for a station that has
+    predictions (PUG1509, 2026-12-25 01:11Z), so ask again, then raise: an empty list is never "ok"."""
+    for wait in EMPTY_RETRY_WAITS_S + (None,):
+        data, url = get(params)
+        rows = data["current_predictions"]["cp"] if params["product"] == "currents_predictions" else data["predictions"]
+        if rows:
+            return rows, url
+        if wait is not None:
+            time.sleep(wait)
+    raise ValueError(f"NOAA returned no rows in {len(EMPTY_RETRY_WAITS_S) + 1} tries")
+
+
 def iso_utc(s):
     return dt.datetime.strptime(s, "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc).isoformat().replace("+00:00", "Z")
 
 
-def currents(station_id, begin):
-    data, url = get({"station": station_id, "product": "currents_predictions", "begin_date": begin,
-                     "range": 24 * EVENT_DAYS, "interval": "MAX_SLACK"})
-    cps = data["current_predictions"]["cp"]
+def currents(station_id, begin, event_begin):
+    cps, url = get_rows({"station": station_id, "product": "currents_predictions", "begin_date": event_begin,
+                         "range": 24 * EVENT_DAYS + EVENT_LOOKBACK_H - LOOKBACK_H, "interval": "MAX_SLACK"})
     events = []
     for i, cp in enumerate(cps):
         kind = cp["Type"].lower()
@@ -60,35 +80,35 @@ def currents(station_id, begin):
             nxt = next((c["Type"].lower() for c in cps[i + 1:] if c["Type"].lower() != "slack"), None)
             ev["label"] = {"flood": "before flood", "ebb": "before ebb"}.get(nxt, "slack")
         events.append(ev)
-    first = cps[0] if cps else {}
+    first = cps[0]
     return {"status": "ok", "flood_dir_deg": first.get("meanFloodDir"), "ebb_dir_deg": first.get("meanEbbDir"),
             "depth_ft": float(first["Depth"]) if first.get("Depth") else None, "events": events,
             "series_kt": current_series(station_id, begin), "source_url": url}
 
 
 def current_series(station_id, begin):
-    data, _ = get({"station": station_id, "product": "currents_predictions", "begin_date": begin,
-                   "range": 36, "interval": "30"})
-    return [[iso_utc(c["Time"]), round(float(c["Velocity_Major"]), 2)] for c in data["current_predictions"]["cp"]]
+    cps, _ = get_rows({"station": station_id, "product": "currents_predictions", "begin_date": begin,
+                       "range": 36, "interval": "30"})
+    return [[iso_utc(c["Time"]), round(float(c["Velocity_Major"]), 2)] for c in cps]
 
 
 def tide_series(station_id, begin):
-    data, _ = get({"station": station_id, "product": "predictions", "begin_date": begin,
-                   "range": 36, "datum": "MLLW", "interval": "30"})
-    return [[iso_utc(p["t"]), round(float(p["v"]), 2)] for p in data["predictions"]]
+    rows, _ = get_rows({"station": station_id, "product": "predictions", "begin_date": begin,
+                        "range": 36, "datum": "MLLW", "interval": "30"})
+    return [[iso_utc(p["t"]), round(float(p["v"]), 2)] for p in rows]
 
 
 def tides(station_id, begin):
-    data, url = get({"station": station_id, "product": "predictions", "begin_date": begin,
-                     "range": 24 * EVENT_DAYS, "datum": "MLLW", "interval": "hilo"})
+    rows, url = get_rows({"station": station_id, "product": "predictions", "begin_date": begin,
+                          "range": 24 * EVENT_DAYS, "datum": "MLLW", "interval": "hilo"})
     evs = [{"time_utc": iso_utc(p["t"]), "type": "high" if p["type"] == "H" else "low", "height_ft_mllw": float(p["v"])}
-           for p in data["predictions"]]
+           for p in rows]
     return {"status": "ok", "datum": "MLLW", "events": evs, "series_ft": tide_series(station_id, begin), "source_url": url}
 
 
 def main():
     now = dt.datetime.now(dt.timezone.utc)
-    begin = (now - dt.timedelta(hours=3)).strftime("%Y%m%d %H:%M")
+    begin, event_begin = ((now - dt.timedelta(hours=h)).strftime("%Y%m%d %H:%M") for h in (LOOKBACK_H, EVENT_LOOKBACK_H))
     out = {"generated_utc": now.isoformat().replace("+00:00", "Z"), "note": "NOAA predictions, not observations",
            "event_days": EVENT_DAYS, "series_hours": 36,
            "currents": {}, "tides": {}}
@@ -97,7 +117,7 @@ def main():
     for r in rows:
         sid = r["station_id"].strip()
         try:
-            out["currents"][sid] = {"spot": r["spot"], "station_name": r["station_name"], "lat": float(r["lat"]), "lon": float(r["lon"]), **currents(sid, begin)}
+            out["currents"][sid] = {"spot": r["spot"], "station_name": r["station_name"], "lat": float(r["lat"]), "lon": float(r["lon"]), **currents(sid, begin, event_begin)}
         except Exception as exc:
             out["currents"][sid] = {"spot": r["spot"], "station_name": r["station_name"], "lat": float(r["lat"]), "lon": float(r["lon"]), "status": "unavailable",
                                     "error": f"{type(exc).__name__}: {exc}"[:200]}
@@ -119,6 +139,9 @@ def main():
     ok = sum(1 for v in out["currents"].values() if v["status"] == "ok")
     tok = sum(1 for v in out["tides"].values() if v["status"] == "ok")
     print(f"predictions: {ok}/{len(rows)} current stations ok; {tok}/{len(out['tides'])} tide stations ok")
+    for sid, v in [*out["currents"].items(), *out["tides"].items()]:
+        if v["status"] != "ok":
+            print(f"predictions: {sid} unavailable: {v['error']}")
     return 0
 
 
