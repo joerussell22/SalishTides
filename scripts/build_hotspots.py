@@ -257,6 +257,37 @@ def clean_spot(s, nums, rigs, runs, ctx, parent=None):
     return o
 
 
+def load_shore_access():
+    pts = []
+    p = os.path.join(ROOT, "data", "shore_access.csv")
+    if not os.path.exists(p):
+        return pts
+    with open(p, newline="", encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            if str(r.get("fishing_allowed") or "").strip().lower() == "no":
+                continue
+            try:
+                pts.append({
+                    "name": r["name"].strip(),
+                    "kind": (r.get("kind") or "shore").strip().lower(),
+                    "lat": float(r["lat"]),
+                    "lon": float(r["lon"]),
+                    "source_url": (r.get("source_url") or "").strip(),
+                })
+            except (KeyError, ValueError):
+                pass
+    return pts
+
+
+def load_profiles():
+    p = os.path.join(SRC, "profiles.json")
+    try:
+        d = json.load(open(p, encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
 def main():
     rigs = {os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(ROOT, "data", "rigs", "*.json"))}
     try:
@@ -264,9 +295,12 @@ def main():
     except (OSError, ValueError, KeyError):
         runs = set()
     stations, launches, areas = load_stations(), load_launches(), load_areas()
+    shore_pts, profiles = load_shore_access(), load_profiles()
     spots = []
     for path in sorted(glob.glob(os.path.join(SRC, "*.json"))):
         name = os.path.splitext(os.path.basename(path))[0]
+        if name == "profiles":
+            continue
         try:
             d = json.load(open(path, encoding="utf-8"))
         except (OSError, ValueError) as e:
@@ -304,6 +338,14 @@ def main():
                                                 "distance_nm": dist}
                 if dist > 8.1:  # ~15 km: predictions there may not match this spot
                     s["nearest_current_station"]["note"] = "far from any station; tide timing here can differ"
+            if s["spot_id"] in profiles:
+                s["depth_profile"] = profiles[s["spot_id"]]
+        if shore_pts:
+            near_sh = sorted(
+                (dict(p, nm=round(nm(top["lat"], top["lon"], p["lat"], p["lon"]), 1)) for p in shore_pts),
+                key=lambda x: x["nm"],
+            )
+            top["nearest_shore_access"] = near_sh[:2]
         # Hand-checked launches near the spot win over the auto-picked list, which
         # only covers Marine Areas 9-13. Closed launches are never suggested.
         cand = []

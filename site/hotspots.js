@@ -179,32 +179,41 @@
   }
 
   // ---------- card ----------
+  function heroSize() {
+    var dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+    var cardEl = document.getElementById("card");
+    var cw = Math.max(480, cardEl && cardEl.clientWidth ? cardEl.clientWidth : 480);
+    var w = Math.min(2048, Math.round(cw * dpr));
+    var h = Math.min(2048, Math.round(140 * dpr));
+    return [w, h];
+  }
   function heroURL(lat, lon) {
     var X = lon * 20037508.34 / 180, Y = Math.log(Math.tan((90 + lat) * Math.PI / 360)) * 6378137;
-    var k = 1 / Math.cos(lat * Math.PI / 180), hw = 2400 * k, hh = 1200 * k;
+    var k = 1 / Math.cos(lat * Math.PI / 180), sz = heroSize(), hw = 2400 * k, hh = hw * (sz[1] / sz[0]);
     return "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=" +
-      [X - hw, Y - hh, X + hw, Y + hh].map(Math.round).join(",") + "&bboxSR=3857&imageSR=3857&size=800,400&format=jpg&f=image";
+      [X - hw, Y - hh, X + hw, Y + hh].map(Math.round).join(",") + "&bboxSR=3857&imageSR=3857&size=" + sz[0] + "," + sz[1] + "&format=jpg&f=image";
   }
-  // Hero for a hole with an area: USGS imagery framed on the whole area, with the outline
-  // drawn in an SVG inside the (animated) image layer so they move together.
+  // Hero for a hole with an area: USGS imagery framed on the whole area at device DPR (2x/3x),
+  // with the outline drawn in an SVG inside the image layer so they stay crisp together.
   function merc(lon, lat) { return [lon * 20037508.34 / 180, Math.log(Math.tan((90 + lat) * Math.PI / 360)) * 6378137]; }
   function areaHero(h) {
     var p = top(h), list = [p].concat(p.sub_holes || []).filter(function (x) { return x.footprint && x.footprint.coordinates; });
     if (!h.footprint || !list.length) return null;
-    var bx = holeBox(h), a = merc(bx[0], bx[1]), c = merc(bx[2], bx[3]);
-    var cx = (a[0] + c[0]) / 2, cy = (a[1] + c[1]) / 2, hw = Math.max((c[0] - a[0]) / 2, (c[1] - a[1]), 600) * 1.3, hh = hw / 2;
+    var bx = holeBox(h), a = merc(bx[0], bx[1]), c = merc(bx[2], bx[3]), sz = heroSize();
+    var cx = (a[0] + c[0]) / 2, cy = (a[1] + c[1]) / 2, aspect = sz[0] / sz[1];
+    var hw = Math.max((c[0] - a[0]) / 2, (c[1] - a[1]) * aspect / 2, 600) * 1.3, hh = hw / aspect;
     var box = [cx - hw, cy - hh, cx + hw, cy + hh];
-    var url = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=" + box.map(Math.round).join(",") + "&bboxSR=3857&imageSR=3857&size=800,400&format=jpg&f=image";
-    var px = function (ll) { var m = merc(ll[0], ll[1]); return ((m[0] - box[0]) / (2 * hw) * 800).toFixed(1) + " " + ((box[3] - m[1]) / (2 * hh) * 400).toFixed(1); };
+    var url = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=" + box.map(Math.round).join(",") + "&bboxSR=3857&imageSR=3857&size=" + sz[0] + "," + sz[1] + "&format=jpg&f=image";
+    var px = function (ll) { var m = merc(ll[0], ll[1]); return ((m[0] - box[0]) / (2 * hw) * sz[0]).toFixed(1) + " " + ((box[3] - m[1]) / (2 * hh) * sz[1]).toFixed(1); };
     var paths = list.map(function (x) {
       var polys = x.footprint.type === "MultiPolygon" ? x.footprint.coordinates : [x.footprint.coordinates];
       var d = polys.map(function (poly) { return poly.map(function (ring) { return "M" + ring.map(px).join("L") + "Z"; }).join(""); }).join("");
       var on = x === h;
       return '<path d="' + d + '" fill="rgba(95,179,163,' + (on ? ".22" : ".08") + ')" stroke="#7FD1C1" stroke-opacity="' + (on ? ".95" : ".5") + '" stroke-width="' + (on ? 2.4 : 1.4) + '" fill-rule="evenodd" vector-effect="non-scaling-stroke"' + (x.footprint_method === "approximate" ? ' stroke-dasharray="6 5"' : "") + "/>";
     }).join("");
-    var pin = px([h.lon, h.lat]).split(" ");
-    return { url: url, svg: '<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">' + paths +
-      '<circle cx="' + pin[0] + '" cy="' + pin[1] + '" r="5" fill="#E8EDF2" stroke="#0F141A" stroke-width="1.5"/></svg>' };
+    var pin = px([h.lon, h.lat]).split(" "), pinR = (5 * Math.max(1, sz[1] / 140)).toFixed(1);
+    return { url: url, svg: '<svg viewBox="0 0 ' + sz[0] + " " + sz[1] + '" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">' + paths +
+      '<circle cx="' + pin[0] + '" cy="' + pin[1] + '" r="' + pinR + '" fill="#E8EDF2" stroke="#0F141A" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>' };
   }
   function band(h) { var b = val(h, "prime_depth_band_ft_mllw"); return b && b.length === 2 ? b : null; }
   function bandText(b) { return b ? b[0] + "–" + b[1] + " ft" : ""; }
@@ -485,10 +494,42 @@
     var hz = (val(h, "hazards") || []).map(function (x) { return x.text; }).filter(Boolean);
     var vc = val(h, "vessel_class");
     var ah = areaHero(h);
+    var fpDepth = h.footprint_depth_ft || (!h.__parent ? p.footprint_depth_ft : null);
+    var depthRange = fpDepth && fpDepth.length === 2 ? fpDepth[0] + "–" + fpDepth[1] + " ft MLLW"
+      : (b ? bandText(b) + " MLLW (target band)" : (h.depth_profile ? Math.round(h.depth_profile.min_ft) + "–" + Math.round(h.depth_profile.max_ft) + " ft MLLW" : ""));
+    var areaKm2 = h.footprint_area_km2 || (!h.__parent ? p.footprint_area_km2 : null);
+    var sizeText = areaKm2 ? areaKm2.toFixed(2) + " km² (" + (areaKm2 / 3.4299).toFixed(2) + " nm²)"
+      : (h.approx_radius_nm ? "~" + h.approx_radius_nm + " nm radius" : "");
+    var fpMethod = h.footprint_method || (!h.__parent ? p.footprint_method : "");
+    var fpSrc = h.footprint_source || (!h.__parent ? p.footprint_source : "");
+    var methodLabel = fpMethod === "chart" ? "NOAA ENC named chart polygon"
+      : fpMethod === "bathymetry" ? "NOAA OCS BlueTopo depth band"
+      : fpMethod === "approximate" ? "Approximate area from guide extent" : "";
+    var outlineMethod = methodLabel + (fpSrc ? " — " + fpSrc.split(";")[0] : "");
+    var slackLine = "";
+    if (sNow && sNow.nextSlack && sNow.nextSlack.time_utc) {
+      var sMs = Date.parse(sNow.nextSlack.time_utc);
+      if (isFinite(sMs)) slackLine = "Next slack " + pt(sMs) + " (" + inWords(sMs - NOW()) + (sNow.nextSlack.label ? ", " + sNow.nextSlack.label : "") + ")";
+    }
+    if (slackLine && nowLines.length && nowLines[0].text.indexOf("slack") < 0) {
+      nowLines[0].text += " · " + slackLine;
+    }
+    var nearLaunch = (p.nearest_launches && p.nearest_launches[0]) ? Object.assign({}, p.nearest_launches[0]) : null;
+    if (nearLaunch && typeof nearLaunch.lat === "number" && typeof nearLaunch.lon === "number") {
+      nearLaunch.dir = compass8(h.lat, h.lon, nearLaunch.lat, nearLaunch.lon);
+    }
+    var nearShore = (p.nearest_shore_access && p.nearest_shore_access[0]) || null;
+    var shoreNoteObj = val(h, "shore_access");
+    var botComp = val(h, "bottom_composition");
+    var botSrc = val(h, "bottom_source");
+    var hasSbdare = !!(botComp && /NOAA ENC.*(?:SBDARE|seabed)/i.test(botSrc || ""));
+    var spotBottomText = hasSbdare ? botComp : "";
+    var spotBottomSrc = hasSbdare ? botSrc : "";
+    var kindLabel = h.__parent ? "SUB-HOLE" : (struct ? struct.toUpperCase() : "HOLE");
     return {
       id: "hole:" + h.spot_id,
       kind: "hole",
-      kindLabel: h.__parent ? "SUB-HOLE" : "HOLE",
+      kindLabel: kindLabel,
       name: h.name,
       lat: h.lat,
       lon: h.lon,
@@ -499,13 +540,20 @@
       answer: ans,
       answerTone: tone,
       nowLines: nowLines,
-      fish: fishSpec,
-      recon: {
-        plate: b ? { mode: "band", band: b, structure: val(h, "structure_type"), label: struct || "Depth profile" } : null,
-        facts: reconFacts.slice(0, 3),
-        playbookHtml: plays ? '<div class="rb-play">' + plays + "</div>" : "",
+      spotCard: {
+        depthRange: depthRange,
+        sizeText: sizeText,
+        outlineMethod: outlineMethod,
+        subHoles: subs,
+        parentHole: h.__parent ? { id: p.spot_id, name: p.name } : null,
+        bottomText: spotBottomText,
+        bottomSource: spotBottomSrc,
+        playbookHtml: plays,
         band: b,
-        subHoles: subs
+        profile: h.depth_profile || (!h.__parent ? p.depth_profile : null),
+        nearestLaunch: nearLaunch,
+        nearestShore: nearShore,
+        shoreNote: shoreNoteObj && shoreNoteObj.text ? shoreNoteObj.text : ""
       },
       when: {
         passBadge: vc ? (VESSEL[vc] || vc) : "",
@@ -525,6 +573,9 @@
             title: "NOAA CO-OPS current predictions — " + noaaName + " (" + stNear.id + ")",
             url: noaaUrl
           });
+        }
+        if (h.depth_profile && !list.some(function (x) { return /nauticalcharts\.noaa\.gov\/data\/bluetopo/i.test(x.url || ""); })) {
+          list.push({ title: "NOAA OCS BlueTopo bathymetry (ft below MLLW)", url: "https://nauticalcharts.noaa.gov/data/bluetopo.html", kind: "agency" });
         }
         return list;
       })()

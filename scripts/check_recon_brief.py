@@ -194,6 +194,11 @@ def audit_recon(page):
       const answer = rb.querySelector('[data-rb-answer]')?.textContent?.trim() || '';
       const fullText = rb.innerText || '';
       const dirEl = rb.querySelector('a.rb-btn.go');
+      const heroImg = rb.querySelector('[data-spot-hero] img.rb-hero-img');
+      const heroSvg = rb.querySelector('[data-spot-hero] .img svg');
+      const sizeM = heroImg && /[?&]size=(\\d+),(\\d+)/.exec(heroImg.src || '');
+      const vb = heroSvg && (heroSvg.getAttribute('viewBox') || '').trim().split(/\\s+/).map(Number);
+      const plateEl = rb.querySelector('svg.rb-plate');
       return {
         present: true,
         kind: rb.getAttribute('data-recon-brief'),
@@ -215,7 +220,10 @@ def audit_recon(page):
         hasZeroNm: nowLines.some(ln => /\\b0\\.0\\s*nm\\b/i.test(ln)),
         hasPlaceholderNA: /\\bN\\/A\\b|Not listed/i.test(fullText),
         hasInventedRule: /barbless|Buzz Bomb|metal jigs/i.test(fullText),
-        hasBlackboardPlate: !!rb.querySelector('svg.rb-plate'),
+        hasBlackboardPlate: !!plateEl,
+        plateText: plateEl ? (plateEl.textContent || '') : '',
+        heroImgAspect: sizeM && +sizeM[2] ? (+sizeM[1] / +sizeM[2]) : null,
+        heroSvgAspect: vb && vb.length === 4 && vb[3] ? (vb[2] / vb[3]) : null,
         distinctFontSizes: Array.from(fontSizes).sort((a, b) => a - b),
         unnamedBtnsCount: unnamedBtns.length,
         smallTaps,
@@ -322,6 +330,10 @@ def main() -> int:
                     if name == "hotspot":
                         if not r["hasBlackboardPlate"]:
                             failures.append(f"{tag}: hotspot missing Blackboard depth plate")
+                        if "along this" not in r["plateText"] or "nm line" not in r["plateText"]:
+                            failures.append(f"{tag}: hotspot profile missing 'along this X nm line' label: {r['plateText']}")
+                        if r["heroImgAspect"] and r["heroSvgAspect"] and abs(r["heroImgAspect"] - r["heroSvgAspect"]) > 1e-3:
+                            failures.append(f"{tag}: hero SVG viewBox aspect {r['heroSvgAspect']:.4f} != image aspect {r['heroImgAspect']:.4f}")
                         if not r["hasStationTap"]:
                             failures.append(f"{tag}: hotspot missing #57 station tap link ([data-tap-station])")
                         if not r["hasNoaaSource"]:
