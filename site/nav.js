@@ -81,7 +81,7 @@
   }
   // ---- phones, under 900 px (master design §4.1): the five-icon dock and its More sheet. The six tabs live here, so the Menu
   // button and its list step aside (CSS). On the map, Book is the Field book, and More also holds My water, the Run calendar and
-  // Layers (under 340 px the header has no room for its Layers button). ----
+  // Layers (under 353 px the header has no room for its Layers button). ----
   var MAP = !!document.getElementById("map"), root = new URL("./", location.href).pathname, here = location.pathname.replace(root, "/");
   if (here === "/index.html") here = "/";
   function cur(p) { return here === p ? ' aria-current="page"' : ""; }
