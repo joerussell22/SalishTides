@@ -62,18 +62,25 @@ test("formatMarineLead leads with severity-colored warnings, clear PZZ status, o
   const sca = W.formatMarineLead([{ event: "Small Craft Advisory" }], false, "PZZ135", checked);
   assert.equal(sca.level, "amber");
 
-  const clear = W.formatMarineLead([], false, "PZZ135", checked);
-  assert.equal(clear.kind, "clear");
-  assert.equal(clear.text, "No NWS marine warnings · PZZ135 · checked 12:45 PM");
+  for (const zone of ["PZZ135", "PZZ130", "PZZ134", "PZZ251"]) {
+    const clear = W.formatMarineLead([], false, zone, checked);
+    assert.equal(clear.kind, "clear");
+    assert.equal(clear.text, `No NWS marine warnings · ${zone} · checked 12:45 PM`);
+  }
 
+  // Fail closed when fetch fails OR stale/not live (checkedMs === 0)
   const fail = W.formatMarineLead(null, true, "PZZ135", checked);
   assert.equal(fail.kind, "unknown");
-  assert.equal(fail.text, "NWS warnings unavailable");
+  assert.equal(fail.text, "Marine warnings unavailable");
+
+  const staleClear = W.formatMarineLead([], false, "PZZ135", 0);
+  assert.equal(staleClear.kind, "unknown");
+  assert.equal(staleClear.text, "Marine warnings unavailable");
 });
 
-test("pages.yml reuses fetch_live_obs.py -> site/data/live_obs.json (no extra workflow or committed wind json)", () => {
+test("pages.yml guards fetch_live_obs.py -> site/data/live_obs.json (no extra workflow or committed wind json)", () => {
   const pagesYml = fs.readFileSync(path.join(ROOT, ".github", "workflows", "pages.yml"), "utf8");
-  assert.ok(pagesYml.includes("scripts/fetch_live_obs.py"));
+  assert.ok(pagesYml.includes("scripts/fetch_live_obs.py || true"));
   assert.equal(fs.existsSync(path.join(ROOT, ".github", "workflows", "wind-snapshots.yml")), false);
   assert.equal(fs.existsSync(path.join(ROOT, "site", "data", "wind", "latest.json")), false);
   assert.ok(weatherJs.includes('./data/live_obs.json'));

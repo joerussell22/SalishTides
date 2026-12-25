@@ -199,11 +199,14 @@
     var reqs = [getJSON(API + "/alerts/active?point=" + ll(lat, lon))];
     if (zone) reqs.push(getJSON(API + "/alerts/active/zone/" + zone));
     return Promise.all(reqs).then(function (rs) {
-      var raw = [];
+      var raw = [], live = rs.every(function (r) { return r && !r.__savedAt; });
       rs.forEach(function (r) {
         (r.features || []).forEach(function (f) { if (f && f.properties) raw.push(f.properties); });
       });
-      return normalizeAlerts(raw, Date.now(), true);
+      var out = normalizeAlerts(raw, Date.now(), true);
+      out.__live = live;
+      out.__checkedAt = live ? Date.now() : 0;
+      return out;
     });
   }
   function formatWind(w) {
@@ -268,10 +271,10 @@
       var txt = top.event + (list.length > 1 ? " +" + (list.length - 1) : "");
       return { kind: "alert", level: lvl, text: txt, html: '<span class="wx-adv ' + lvl + '" title="' + esc(txt) + '"></span><span class="wx-advt ' + lvl + '">' + esc(txt) + "</span>" };
     }
-    if (failed || list == null) {
-      return { kind: "unknown", level: "unknown", text: "NWS warnings unavailable", html: '<span class="wx-warn-off">NWS warnings unavailable</span>' };
+    if (failed || list == null || !checkedMs) {
+      return { kind: "unknown", level: "unknown", text: "Marine warnings unavailable", html: '<span class="wx-warn-off">Marine warnings unavailable</span>' };
     }
-    var ok = "No NWS marine warnings" + (zone ? " · " + zone : "") + (checkedMs ? " · checked " + pt(checkedMs) : "");
+    var ok = "No NWS marine warnings" + (zone ? " · " + zone : "") + " · checked " + pt(checkedMs);
     return { kind: "clear", level: "ok", text: ok, html: '<span class="wx-warn-ok">' + esc(ok) + "</span>" };
   }
   function windObsHTML(obs, loaded) {
@@ -405,7 +408,7 @@
       ]).then(function (r) {
         var z = r[1][0];
         return alerts(lat, lon, z).catch(function () { return null; }).then(function (al) {
-          return { lat: lat, lon: lon, props: p, grid: r[0].properties, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsCheckedAt: al == null ? 0 : Date.now() };
+          return { lat: lat, lon: lon, props: p, grid: r[0].properties, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsLive: !!(al && al.__live), alertsCheckedAt: al && al.__live ? (al.__checkedAt || Date.now()) : 0 };
         });
       });
     });
@@ -481,8 +484,9 @@
     var top = al[0];
     var isStale = degraded || showingSaved || navigator.onLine === false;
     var asOfTxt = isStale && lastReadingAt ? savedClock(lastReadingAt) : "";
-    var alertsFailed = d.alerts == null || (isStale && !al.length);
-    var lead = formatMarineLead(d.alerts == null ? null : al, alertsFailed, d.zone, d.alertsCheckedAt || lastReadingAt || Date.now());
+    var alertsLive = !!d.alertsLive && !isStale && navigator.onLine !== false;
+    var alertsFailed = d.alerts == null || (!alertsLive && !al.length);
+    var lead = formatMarineLead(d.alerts == null ? null : al, alertsFailed, d.zone, alertsLive ? (d.alertsCheckedAt || 0) : 0);
     var obs = isLive() ? pickWindObs(windSnap, d.lat, d.lon, Date.now()) : null;
     var obsOut = isLive() ? windObsHTML(obs, windSnapDone) : { text: "", html: "" };
     var hiLo = (today.hi != null ? '<b>' + today.hi + "°</b>" : "") + (today.lo != null ? '<span class="lo">' + today.lo + "°</span>" : "");
@@ -609,7 +613,7 @@
     var home = window.SalishHome, c = window.SalishMap && window.SalishMap.getCenter ? window.SalishMap.getCenter() : null;
     var uLat = home && isFinite(home.lat) ? home.lat : (c ? c.lat : 47.662), uLon = home && isFinite(home.lon) ? home.lon : (c ? c.lng : -122.435);
     var uObs = windObsHTML(pickWindObs(windSnap, uLat, uLon, Date.now()), windSnapDone);
-    strip.innerHTML = '<span class="wx-warn-off">NWS warnings unavailable</span>' + (uObs.html ? '<span class="wx-sep" aria-hidden="true"></span>' + uObs.html : "") + '<span class="wx-sep" aria-hidden="true"></span><span class="wx-off">Forecast unavailable</span>' + CHEV + lieFiHTML();
+    strip.innerHTML = '<span class="wx-warn-off">Marine warnings unavailable</span>' + (uObs.html ? '<span class="wx-sep" aria-hidden="true"></span>' + uObs.html : "") + '<span class="wx-sep" aria-hidden="true"></span><span class="wx-off">Forecast unavailable</span>' + CHEV + lieFiHTML();
     strip.classList.add("liefi");
     strip.classList.remove("alert", "alert-red", "alert-amber");
     panel.innerHTML = '<div class="wxp-head"><div><small>Weather</small><h2>Forecast unavailable</h2></div><button class="wxp-x" type="button" aria-label="Close forecast">×</button></div>' +
@@ -619,9 +623,10 @@
 
   function update(map) {
     var home = window.SalishHome, c = map.getCenter();
-    // Home water (nearest current station to the map centre) drives the strip, so
-    // weather, tide, slack and moon name the same place.
-    var lat0 = home && isFinite(home.lat) ? home.lat : c.lat, lon0 = home && isFinite(home.lon) ? home.lon : c.lng;
+    // Home water (nearest current station to the map centre) drives the strip when nearby;
+    // when panned far (e.g. outer coast PZZ251), follow map center so each place gets its own marine zone.
+    var nearHome = home && isFinite(home.lat) && isFinite(home.lon) && Math.hypot(home.lat - c.lat, home.lon - c.lng) <= 0.45;
+    var lat0 = nearHome ? home.lat : c.lat, lon0 = nearHome ? home.lon : c.lng;
     // One forecast per ~0.1° cell (about 11 km); keeps requests low while panning.
     var lat = Math.round(lat0 * 10) / 10, lon = Math.round(lon0 * 10) / 10, key = (home && home.id ? home.id + ":" : "") + lat + "," + lon;
     if (key === lastKey && current && Date.now() - current.t < TTL) return;

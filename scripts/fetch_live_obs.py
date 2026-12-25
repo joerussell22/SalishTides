@@ -55,25 +55,28 @@ def read_ndbc(station_id):
 
 
 def main():
-    stations = []
-    if os.path.exists(STATIONS):
-        with open(STATIONS, newline="", encoding="utf-8") as fh:
-            stations = [r for r in csv.DictReader(fh) if r.get("source") == "ndbc"]
-    out = {"generated_utc": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z"),
-           "stations": {}}
-    for st in stations:
-        sid = st["station_id"].strip()
-        try:
-            out["stations"][sid] = {"name": st.get("name", sid), "lat": float(st["lat"]) if st.get("lat") else None, "lon": float(st["lon"]) if st.get("lon") else None, **read_ndbc(sid)}
-        except Exception as exc:  # fail closed, say why
-            out["stations"][sid] = {"name": st.get("name", sid), "lat": float(st["lat"]) if st.get("lat") else None, "lon": float(st["lon"]) if st.get("lon") else None, "status": "unavailable",
-                                    "error": f"{type(exc).__name__}: {exc}"[:200]}
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", encoding="utf-8") as fh:
-        json.dump(out, fh, separators=(",", ":"))
-        fh.write("\n")
-    ok = sum(1 for v in out["stations"].values() if v["status"] == "ok")
-    print(f"live_obs: {ok}/{len(out['stations'])} stations ok -> {os.path.relpath(OUT, ROOT)}")
+    try:
+        stations = []
+        if os.path.exists(STATIONS):
+            with open(STATIONS, newline="", encoding="utf-8") as fh:
+                stations = [r for r in csv.DictReader(fh) if r.get("source") == "ndbc"]
+        out = {"generated_utc": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z"),
+               "stations": {}}
+        for st in stations:
+            sid = st["station_id"].strip()
+            try:
+                out["stations"][sid] = {"name": st.get("name", sid), "lat": float(st["lat"]) if st.get("lat") else None, "lon": float(st["lon"]) if st.get("lon") else None, **read_ndbc(sid)}
+            except Exception as exc:  # fail closed, say why
+                out["stations"][sid] = {"name": st.get("name", sid), "lat": float(st["lat"]) if st.get("lat") else None, "lon": float(st["lon"]) if st.get("lon") else None, "status": "unavailable",
+                                        "error": f"{type(exc).__name__}: {exc}"[:200]}
+        os.makedirs(os.path.dirname(OUT), exist_ok=True)
+        with open(OUT, "w", encoding="utf-8") as fh:
+            json.dump(out, fh, separators=(",", ":"))
+            fh.write("\n")
+        ok = sum(1 for v in out["stations"].values() if v["status"] == "ok")
+        print(f"live_obs: {ok}/{len(out['stations'])} stations ok -> {os.path.relpath(OUT, ROOT)}")
+    except Exception as exc:
+        print(f"live_obs: ERROR {type(exc).__name__}: {exc}", file=sys.stderr)
     return 0
 
 

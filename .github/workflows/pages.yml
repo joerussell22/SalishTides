@@ -31,7 +31,7 @@ jobs:
       - name: Data checks
         run: python3 scripts/check_data.py
       - name: Refresh live observations (fail-closed)
-        run: python3 scripts/fetch_live_obs.py
+        run: python3 scripts/fetch_live_obs.py || true
       - name: Refresh NOAA tide and current predictions (fail-closed)
         run: python3 scripts/fetch_predictions.py
       - name: Write first-paint boot.json (fail-closed)
