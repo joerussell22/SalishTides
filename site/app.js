@@ -2056,6 +2056,24 @@
       ret.focus({ preventScroll: true });
     }
   }
+  // ---- Z1c Right Docked Inspector (site/dock.js). Desktop: the three right panels sit in one dock and share its width. ----
+  var rdockLast = null, rdockDefW = defaultCardW, rdockOpen = openCard;
+  openCard = function (html, lngLat) { rdockLast = { html: html, lngLat: lngLat }; rdockOpen(html, lngLat); }; // the dock's Recon brief tab brings the last card back
+  defaultCardW = function () { var w = !phone() && window.SalishDock ? window.SalishDock.width() : 0; return w || rdockDefW(); };
+  activeCardW = activeLayersW = defaultCardW;
+  card.addEventListener("click", function (e) { // the card's expand / restore button now widens the whole dock, not the card alone
+    if (phone() || !window.SalishDock || !e.target.closest(".card-max")) return;
+    e.stopPropagation(); e.preventDefault();
+    window.SalishDock.toggleMax();
+  }, true);
+  window.SalishDockHost = {
+    hasCard: function () { return !!rdockLast; },
+    reopenCard: function () { if (rdockLast) openCard(rdockLast.html, rdockLast.lngLat); },
+    closeCard: closeCard,
+    resizing: function () { notifyPanelResize("card", defaultCardW(), false); }, // the open spot and the charts follow the drag, as with the old card grip
+    reframe: function (wChanged) { if (wChanged) notifyPanelResize("card", defaultCardW(), true); }, // a wider dock can cover the open spot: ease it back into view
+    syncMax: function (on) { var mb = card.querySelector(".card-max"); syncCardMaxBtn(on ? panelMaxW() : 0); if (mb) { mb.setAttribute("aria-label", on ? "Restore dock width" : "Expand dock width"); mb.setAttribute("title", on ? "Restore width" : "Expand width"); } }
+  };
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     if (!card.hidden) { closeCard(); return; }
