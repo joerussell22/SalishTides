@@ -48,7 +48,7 @@ test("every public page loads plan.js and has a full share card whose image exis
     for (const k of ["og:title", "og:description", "og:type", "og:image:alt"]) assert.ok(tag(k), `${p} ${k}`);
     assert.equal(tag("twitter:card"), "summary_large_image", p);
     assert.match(tag("og:description"), /Planning only, not navigation\.$/, p);
-    assert.equal(tag("og:url"), base + ({ "index.html": "", "map.html": "map" }[p] ?? p), p);
+    assert.equal(tag("og:url"), base + ({ "index.html": "", "map.html": "map", "gear.html": "gear", "charters.html": "charters" }[p] ?? p), p);
     const img = tag("og:image");
     assert.ok(img.startsWith(base) && fs.existsSync(path.join(SITE, img.slice(base.length))), `${p} image exists`);
     const plate = Object.values(JSON.parse(read("assets/plates/manifest.json")).plates).find((x) => img.includes(x.slug));
