@@ -30,10 +30,8 @@
   function shown(id) { return !filter.length || filter.indexOf(id) >= 0; }
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function pacificNow() {
-    var p = new Date(window.SalishTime ? window.SalishTime.now() : Date.now()).toLocaleString("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "numeric", day: "numeric" }).split("/");
-    return { m: +p[0], d: +p[1], y: +p[2] };
-  }
+  // The viewed day, from the app's one clock (time.js); realDay() is the real day, for the mark that shows where now is.
+  function pacificNow() { return window.SalishTime.day(); }
   function strengthIn(run, m) {
     for (var i = 0; i < run.months.length; i++) if (run.months[i].m === m) return run.months[i].s;
     return 0;
@@ -52,7 +50,7 @@
     if (!data) return [];
     var m, y = null;
     if (arg == null) { var n = pacificNow(); m = n.m; y = n.y; }
-    else if (arg instanceof Date) { var pa = arg.toLocaleString("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "numeric" }).split("/"); m = +pa[0]; y = +pa[1]; }
+    else if (arg instanceof Date) { var pa = window.SalishTime.pt(+arg); m = pa.m; y = pa.y; }
     else m = +arg;
     return data.runs.filter(function (r) {
       return strengthIn(r, m) > 0 && !yearOff(r, y);
@@ -93,7 +91,7 @@
     if (!data) return [];
     var m0, y0;
     if (arg == null) { var n = pacificNow(); m0 = n.m; y0 = n.y; }
-    else if (arg instanceof Date) { var pa = arg.toLocaleString("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "numeric" }).split("/"); m0 = +pa[0]; y0 = +pa[1]; }
+    else if (arg instanceof Date) { var pa = window.SalishTime.pt(+arg); m0 = pa.m; y0 = pa.y; }
     else { m0 = +arg; y0 = pacificNow().y; }
     var out = [];
     data.runs.forEach(function (r) {
@@ -201,10 +199,7 @@
     return null;
   }
 
-  function realNow() {
-    var p = new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "numeric", day: "numeric" }).split("/");
-    return { m: +p[0], d: +p[1], y: +p[2] };
-  }
+  function realNow() { return window.SalishTime.realDay(); }
 
   function render() {
     var n = pacificNow(), rn = realNow(), nextOdd = n.y % 2 ? n.y : n.y + 1;

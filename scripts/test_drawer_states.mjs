@@ -41,7 +41,7 @@ test("reports.js offline -> salish:online auto-recovery -> tap opens Latest catc
   const mkEl = (tag) => {
     const el = {
       tagName: tag.toUpperCase(), id: "", className: "", hidden: false, disabled: false, textContent: "", _ev: {},
-      classList: { s: new Set(), add(c) { this.s.add(c); }, remove(c) { this.s.delete(c); }, contains(c) { return this.s.has(c); } },
+      classList: { s: new Set(), add(c) { this.s.add(c); }, remove(c) { this.s.delete(c); }, contains(c) { return this.s.has(c); }, toggle(c, on) { if (on) this.s.add(c); else this.s.delete(c); } },
       setAttribute() {}, focus() {}, appendChild(c) { if (c.id) els[c.id] = c; if (c.className === "cr-list") els.crList = c; return c; },
       insertBefore(c) { return this.appendChild(c); },
       addEventListener(t, fn) { (this._ev[t] = this._ev[t] || []).push(fn); },
@@ -63,12 +63,12 @@ test("reports.js offline -> salish:online auto-recovery -> tap opens Latest catc
     rows: [{ date: "2026-12-19", site: "S1", area: "9", anglers: 4, catch: { coho: 2 } }]
   };
   const ctx = {
-    window: null, console, Date, Math, Array, Object, Promise, Set, JSON, Error,
+    window: null, console, Date, Math, Array, Object, Promise, Set, JSON, Error, Intl,
     CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o && o.detail; } },
     requestAnimationFrame: (fn) => fn(), setTimeout: (fn) => fn(),
     localStorage: { getItem() { return null; } },
     document: {
-      activeElement: null, body: mkEl("body"),
+      activeElement: null, body: mkEl("body"), documentElement: mkEl("html"),
       getElementById: (id) => els[id] || null,
       createElement: mkEl, addEventListener() {}
     },
@@ -77,6 +77,9 @@ test("reports.js offline -> salish:online auto-recovery -> tap opens Latest catc
     fetch: () => failNext ? Promise.reject(new Error("offline")) : Promise.resolve({ ok: true, json: () => Promise.resolve(sample) })
   };
   ctx.window = ctx;
+  // reports.js reads the app's one clock (time.js); hold it on Dec 24, five days after the sample.
+  vm.runInNewContext(read("site/time.js"), ctx, { filename: "site/time.js" });
+  ctx.SalishTime.set(Date.UTC(2026, 11, 25, 4, 0, 0));
   vm.runInNewContext(reportsJs, ctx, { filename: "site/reports.js" });
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(els.crBtn.disabled, false);
