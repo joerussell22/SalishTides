@@ -3,8 +3,9 @@
 //  - Top bar "Fish" button: the same guide full screen, without a spot.
 //  - Chip row (docked at the top of the bottom sheet): multi-select toggles.
 //    Tap a fish to add or remove it; "All" clears. The whole app follows the
-//    picks: the depth layer (union of the picked fish's depth ranges, via
-//    window.SalishDepth.highlightRanges), the tabs in every card (only the
+//    picks: the depth layer (union of the picked fish's near-bottom depth
+//    ranges, via window.SalishDepth.highlightRanges; a fish with only suspended
+//    or lake depths lights no chart band), the tabs in every card (only the
 //    picked fish), and a window event "salish:species"
 //    {detail:{ids:[...], id: first pick or "all"}} for other layers.
 //    Picks are kept in localStorage "st-species" as a JSON array (the old
@@ -91,6 +92,22 @@
     });
     return isFinite(lo) && isFinite(hi) ? [lo, hi] : null;
   }
+  // Bottom depth only: the [min, max] of the near_bottom bands (feet of water under
+  // the fish, the same kind of number as the map's chart depth bands). A
+  // suspended band ("coho in the top 50 ft") or a lake band is feet below the
+  // surface, which says nothing about how deep the water is, so it never drives
+  // the map glow. A fish with no near_bottom band gets no glow (null).
+  function bottomRange(id) {
+    var g = data && data.species && data.species[id];
+    if (!g || !g.depth || !g.depth.length) return null;
+    var lo = Infinity, hi = -Infinity;
+    g.depth.forEach(function (d) {
+      if (!d.near_bottom) return;
+      if (typeof d.min_ft === "number") { lo = Math.min(lo, d.min_ft); hi = Math.max(hi, d.min_ft); }
+      if (typeof d.max_ft === "number") { lo = Math.min(lo, d.max_ft); hi = Math.max(hi, d.max_ft); }
+    });
+    return isFinite(lo) && isFinite(hi) ? [lo, hi] : null;
+  }
   function depthSummary(id) {
     var g = data && data.species && data.species[id], r = depthRange(id);
     if (!g || !r) return "";
@@ -121,7 +138,7 @@
     var D = window.SalishDepth;
     if (!D) return false;
     var ids = picks.length ? picks : focusId ? [focusId] : [];
-    var rs = ids.map(depthRange).filter(Boolean);
+    var rs = ids.map(bottomRange).filter(Boolean);
     try {
       if (rs.length && D.highlightRanges) D.highlightRanges(rs);
       else if (rs.length && D.highlight) D.highlight(rs[0][0], rs[0][1]);
@@ -823,6 +840,7 @@
     showNow: function () { return showNow; },
     setShowNow: setShowNow,
     depthRange: depthRange,
+    bottomRange: bottomRange,
     depthSummary: depthSummary
   };
 })();
