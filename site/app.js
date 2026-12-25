@@ -2479,8 +2479,11 @@
     var box = document.querySelector('input[data-layer="wind"]');
     if (box && box.checked) setGroup("wind", true);
   }
-  var WIND_STALE_MS = 3 * HOUR;
+  // A wind marker is fresh inside its feed's own window: live_obs.json `stale_after_h` (fetch_live_obs.py), read here exactly as
+  // the weather strip reads it (SalishWeather.windStaleMs), so one reading is never fresh on the map and stale in the strip. A
+  // feed that states no window is not trusted. Speeds are whole knots, as on the strip and on Home.
   function mountWind(obs) {
+    var winMs = typeof obs.stale_after_h === "number" && isFinite(obs.stale_after_h) && obs.stale_after_h > 0 ? obs.stale_after_h * HOUR : 0;
     Object.keys(obs.stations || {}).forEach(function (id) {
       var s = obs.stations[id];
       if (s.lat == null || s.lon == null) return;
@@ -2488,12 +2491,13 @@
       el.type = "button";
       el.className = "mk wind";
       var obsMs = s.observed_utc ? Date.parse(s.observed_utc) : NaN;
-      var stale = !isFinite(obsMs) || (Date.now() - obsMs > WIND_STALE_MS);
+      var stale = !isFinite(obsMs) || !(winMs > 0) || Date.now() - obsMs > winMs;
       var ok = s.status === "ok" && s.wind_kt != null && !stale;
+      var kt = Math.round(s.wind_kt), gust = s.gust_kt != null ? Math.round(s.gust_kt) : null;
       if (stale) el.classList.add("none");
       el.innerHTML = ok && s.wind_dir_deg != null ? arrow((s.wind_dir_deg + 180) % 360) : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="#AEB9C5"/></svg>';
       var windHead = ok
-        ? phraseHeadline(["From " + compass(s.wind_dir_deg), s.wind_kt + " kt" + (s.gust_kt != null ? ", gusts " + s.gust_kt : "")])
+        ? phraseHeadline(["From " + compass(s.wind_dir_deg), kt + " kt" + (gust != null ? ", gusts " + gust + " kt" : "")])
         : (stale && isFinite(obsMs) ? "Stale wind reading" : "Wind reading unavailable");
       var body = ok
         ? '<div class="big">' + windHead + "</div>" +
@@ -2504,7 +2508,7 @@
         safetyHTML([{ href: "https://www.ndbc.noaa.gov/station_page.php?station=" + id.toLowerCase(), label: "NOAA NDBC · " + s.name + " (" + id + ")" }, { href: "https://wdfw.wa.gov/fishing/regulations", label: "WDFW fishing regulations" }]) + "</div>";
       el.addEventListener("click", function (ev) { ev.stopPropagation(); openCard(html, [s.lon, s.lat]); });
       var m = new maplibregl.Marker({ element: el }).setLngLat([s.lon, s.lat]).addTo(map);
-      el.setAttribute("aria-label", s.name + " wind station" + (ok ? ", from " + compass(s.wind_dir_deg) + " " + s.wind_kt + " kt" : ", live wind unavailable"));
+      el.setAttribute("aria-label", s.name + " wind station" + (ok ? ", from " + compass(s.wind_dir_deg) + " " + kt + " kt" + (gust != null ? ", gusts " + gust + " kt" : "") : ", live wind unavailable"));
       groups.wind.items.push({ ll: [s.lon, s.lat], el: el, marker: m, name: s.name });
     });
   }
