@@ -21,6 +21,8 @@ import sys
 import urllib.parse
 import urllib.request
 
+from safe_read import read_capped
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GAUGES = os.path.join(ROOT, "data", "river_gauges.csv")
 OUT = os.path.join(ROOT, "site", "data", "rivers.json")
@@ -47,7 +49,7 @@ def fetch(site_ids):
     url = API + "?" + urllib.parse.urlencode(q)
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=60) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+        data = json.loads(read_capped(resp).decode("utf-8"))
     series = {}
     for ts in data["value"]["timeSeries"]:
         sid = ts["sourceInfo"]["siteCode"][0]["value"]

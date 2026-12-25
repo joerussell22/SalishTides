@@ -21,6 +21,8 @@ import sys
 import urllib.parse
 import urllib.request
 
+from safe_read import read_capped
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIONS = os.path.join(ROOT, "data", "water_temp_stations.csv")
 OUT = os.path.join(ROOT, "site", "data", "water_temp.json")
@@ -38,7 +40,7 @@ def zulu(t):
 def get_text(url, timeout=30):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read().decode("utf-8", "replace")
+        return read_capped(resp).decode("utf-8", "replace")
 
 
 def read_ndbc(sid, now):

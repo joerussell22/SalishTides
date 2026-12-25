@@ -19,6 +19,8 @@ import urllib.parse
 import urllib.request
 from zoneinfo import ZoneInfo
 
+from safe_read import read_capped
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRED = os.path.join(ROOT, "site", "data", "predictions.json")
 STATIONS = os.path.join(ROOT, "data", "current_stations.csv")
@@ -41,7 +43,7 @@ MOON_NAMES = (
 def get_json(url, headers=None, timeout=30):
     req = urllib.request.Request(url, headers=headers or {"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+        return json.loads(read_capped(resp).decode("utf-8"))
 
 
 def noaa(params):

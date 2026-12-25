@@ -24,6 +24,8 @@ import sys
 import urllib.parse
 import urllib.request
 
+from safe_read import read_capped
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data", "places.csv")
 UA = "Mozilla/5.0 (SalishTides data refresh)"
@@ -41,7 +43,7 @@ def get(url, params):
     q = url + "/query?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(q, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=90) as r:
-        d = json.load(r)
+        d = json.loads(read_capped(r))
     if "error" in d:
         raise RuntimeError(f"{url}: {d['error']}")
     if d.get("exceededTransferLimit"):

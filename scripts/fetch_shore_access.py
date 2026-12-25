@@ -20,12 +20,15 @@ import tempfile
 import urllib.parse
 import urllib.request
 
+from safe_read import read_capped
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(ROOT, "data", "shore")
 UA = "Mozilla/5.0 (SalishTides shore-access refresh)"
 MAX_PAGES = 100
 DROP_RATIO = 0.80
 MAX_FILE_BYTES = 25 * 1024 * 1024
+MAX_REPLY_BYTES = 64 * 1024 * 1024  # over the shared 20 MB cap: one page of DNR aquatic parcels is 31 MB (2026-12-25)
 WA_COUNTIES_URL = "https://gis.dnr.wa.gov/site3/rest/services/Public_Boundaries/WADNR_PUBLIC_Cadastre_OpenData/FeatureServer/11"
 
 DNR_ALLOWED_WHERE = (
@@ -123,7 +126,7 @@ def fetch_json(url, params=None, timeout=180):
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         if resp.status != 200:
             raise RuntimeError(f"HTTP {resp.status} for {url}")
-        data = json.load(resp)
+        data = json.loads(read_capped(resp, MAX_REPLY_BYTES))
     if "error" in data:
         raise RuntimeError(f"ArcGIS error for {url}: {data['error']}")
     return data

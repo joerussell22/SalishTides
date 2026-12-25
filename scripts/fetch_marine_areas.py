@@ -19,6 +19,8 @@ import sys
 import urllib.parse
 import urllib.request
 
+from safe_read import read_capped
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "site", "data", "marine_areas.geojson")
 OUT_LINES = os.path.join(ROOT, "site", "data", "marine_area_lines.geojson")
@@ -123,7 +125,7 @@ def main():
     try:
         req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/geo+json"})
         with urllib.request.urlopen(req, timeout=120) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+            data = json.loads(read_capped(resp).decode("utf-8"))
         if data.get("exceededTransferLimit") or data.get("properties", {}).get("exceededTransferLimit"):
             raise ValueError("server truncated the result (exceededTransferLimit)")
         feats = data.get("features") or []

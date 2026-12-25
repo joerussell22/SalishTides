@@ -26,6 +26,8 @@ import time
 import urllib.parse
 import urllib.request
 
+from safe_read import read_capped
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIONS = os.path.join(ROOT, "data", "current_stations.csv")
 TIDE_STATIONS = os.path.join(ROOT, "data", "tide_stations.csv")
@@ -46,7 +48,7 @@ def get(params):
     url = API + "?" + urllib.parse.urlencode(q)
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=30) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+        data = json.loads(read_capped(resp).decode("utf-8"))
     if "error" in data:
         raise ValueError(data["error"].get("message", "NOAA error"))
     return data, url.replace("&application=SalishTides", "")

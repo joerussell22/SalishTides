@@ -25,6 +25,8 @@ import sys
 import urllib.parse
 import urllib.request
 
+from safe_read import read_capped
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "site", "data", "border.geojson")
 UA = "SalishTides/0.1"
@@ -42,7 +44,7 @@ def query(layer, where):
     url = SVC + "/" + str(layer) + "/query?" + urllib.parse.urlencode(q)
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=120) as r:
-        return json.loads(r.read().decode("utf-8")).get("features", [])
+        return json.loads(read_capped(r).decode("utf-8")).get("features", [])
 
 
 def ms_date(v):
