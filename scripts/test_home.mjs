@@ -32,7 +32,7 @@ function pulseAt(now, o = {}) {
     tide: { status: "ok", station_id: "9447130", name: "Seattle", series: tide },
     current: { status: "ok", station_id: "PUG1509", spot: "Jefferson Head", flood_dir_deg: o.flood ?? 45, ebb_dir_deg: o.ebb ?? 225, series: cur,
       slacks: [sl(turn - 6.21 * HOUR, "before flood", o.weak), sl(turn, "before ebb", o.weak), sl(turn + 6.21 * HOUR, "before flood", o.weak)] },
-    wind: o.wind ?? { status: "ok", station_id: "46120", name: "Point Wells", dir_deg: 315, kt: 8, observed_utc: iso(now - 20 * MIN) },
+    wind: o.wind ?? { status: "ok", station_id: "46120", name: "Point Wells", dir_deg: 315, kt: 8, observed_utc: iso(now - 20 * MIN), stale_after_h: 2 },
   };
 }
 
@@ -102,12 +102,18 @@ test("fail closed: no direction from missing, old or bearing-less data (§4.2)",
   assert.equal(P.current(bare, NOW), null);
 });
 
-test("wind: the compass point it blows from, whole knots; a reading over 2 h old is not shown", () => {
+test("wind: the compass point it blows from, whole knots; a reading past its feed's window is not shown", () => {
   assert.deepEqual(plain(P.wind(pulseAt(NOW), NOW)), { text: "NW 8 kt" });
-  assert.equal(plain(P.wind(pulseAt(NOW, { wind: { status: "ok", dir_deg: 160, kt: 15.6, observed_utc: iso(NOW - 10 * MIN) } }), NOW)).text, "SSE 16 kt");
+  const wind = (o) => pulseAt(NOW, { wind: Object.assign({ status: "ok", dir_deg: 160, kt: 15.6, stale_after_h: 2, observed_utc: iso(NOW - 10 * MIN) }, o) });
+  assert.equal(plain(P.wind(wind({}), NOW)).text, "SSE 16 kt");
   assert.equal(P.wind(pulseAt(NOW), NOW + 2 * HOUR + MIN), null);
-  assert.equal(P.wind(pulseAt(NOW, { wind: { status: "unavailable" } }), NOW), null);
-  assert.equal(P.wind(pulseAt(NOW, { wind: { status: "ok", dir_deg: 160, kt: 15.6, observed_utc: "nonsense" } }), NOW), null);
+  assert.equal(plain(P.wind(pulseAt(NOW), NOW + 2 * HOUR - 21 * MIN)).text, "NW 8 kt", "shown to the last minute of the window (the reading is 20 min old at NOW)");
+  assert.equal(P.wind(wind({ observed_utc: iso(NOW - 2 * HOUR - MIN) }), NOW), null, "one minute past the window");
+  assert.equal(plain(P.wind(wind({ stale_after_h: 3, observed_utc: iso(NOW - 2 * HOUR - MIN) }), NOW)).text, "SSE 16 kt", "the feed's window decides, not the page");
+  assert.equal(P.wind(wind({ stale_after_h: undefined }), NOW), null, "a feed that states no window is not trusted");
+  assert.equal(P.wind(wind({ stale_after_h: 0 }), NOW), null);
+  assert.equal(P.wind(wind({ status: "unavailable" }), NOW), null);
+  assert.equal(P.wind(wind({ observed_utc: "nonsense" }), NOW), null);
 });
 
 test("the page: the bar sits first in the stage, under the nav, with its own stylesheet and script", () => {

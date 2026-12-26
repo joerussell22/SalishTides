@@ -1,7 +1,7 @@
 // Home front door (master design 4.2, 4.3): the live Puget Sound pulse bar under the nav, and the hero's chart peek.
 // Its facts come from the small `pulse` block of boot.json: a few hours of NOAA's tide and current curves, which this
 // file reads at the page's own clock, so a tab left open keeps up with the water and fails closed once the curves run
-// out (never a direction arrow from data over 2 h old).
+// out (never a direction arrow from data over 2 h old; a wind reading only inside the window its feed states).
 (function () {
   "use strict";
   var HOUR = 3600000, STALE = 2 * HOUR, STEADY_FT_HR = 0.1;
@@ -56,7 +56,10 @@
   }
   function wind(pulse, now) {
     var w = pulse && pulse.wind, seen = w && Date.parse(w.observed_utc);
-    if (!w || w.status !== "ok" || !isFinite(seen) || now - seen > STALE) return null;
+    // How old a reading may be is the wind feed's own number (fetch_live_obs.py stale_after_h, passed on by boot.json), the same
+    // one the weather strip and the map's wind markers use; a feed that does not state it is not trusted.
+    var window_ = w && w.stale_after_h;
+    if (!w || w.status !== "ok" || !(typeof window_ === "number" && isFinite(window_) && window_ > 0) || !isFinite(seen) || now - seen > window_ * HOUR) return null;
     return { text: compass(w.dir_deg) + " " + Math.round(w.kt) + " kt" };
   }
   // The chart peek's compact pill (master design 4.3.2): the same two facts without the station names, as [text, class]
