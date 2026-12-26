@@ -380,7 +380,8 @@
     grid += '<text x="' + (L - 8) + '" y="' + (surfY + 4) + '" text-anchor="end" class="chalk-unit">0 ft</text>';
     grid += '<text x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end" class="chalk-unit">Scale: 0–300 ft</text>';
     // Surface line (cyan dashed) + colored-pencil skiff (silver hull + gold downrigger rod, §25.10)
-    var defs = '<defs><pattern id="st-pd-water" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">' +
+    var patId = "st-pd-water-" + (++uid);
+    var defs = '<defs><pattern id="' + patId + '" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">' +
       '<line x1="0" y1="0" x2="0" y2="7" class="pencil-hatch-cyan"/></pattern></defs>';
     var waterCol = '<rect x="' + L + '" y="' + surfY + '" width="' + pw + '" height="' + (botY - surfY) + '" class="pencil-water-ebb"/>';
     var surf = '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + surfY + '" y2="' + surfY + '" class="chalk-cyan-line" stroke-dasharray="6 4"/>' +
@@ -401,7 +402,7 @@
       var badgeY = 22;
       var out = '<line x1="' + cx.toFixed(1) + '" y1="' + (badgeY + 10) + '" x2="' + cx.toFixed(1) + '" y2="' + y0.toFixed(1) + '" class="chalk-leader"/>';
       out += '<rect x="' + bx.toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="3" class="chalk-cyan" stroke-width="1.4"' + (b.open_top ? ' stroke-dasharray="4 3"' : "") + "/>";
-      out += '<rect x="' + (bx + 1).toFixed(1) + '" y="' + (y0 + 1).toFixed(1) + '" width="' + Math.max(2, barW - 2).toFixed(1) + '" height="' + Math.max(2, bh - 2).toFixed(1) + '" rx="2" fill="url(#st-pd-water)" opacity="0.7"/>';
+      out += '<rect x="' + (bx + 1).toFixed(1) + '" y="' + (y0 + 1).toFixed(1) + '" width="' + Math.max(2, barW - 2).toFixed(1) + '" height="' + Math.max(2, bh - 2).toFixed(1) + '" rx="2" fill="url(#' + patId + ')" opacity="0.7"/>';
       out += '<line x1="' + (bx - 2).toFixed(1) + '" x2="' + (bx + barW + 2).toFixed(1) + '" y1="' + y0.toFixed(1) + '" y2="' + y0.toFixed(1) + '" class="chalk-ink"/>';
       // Small pencil grey-green fish silhouette inside bands tall enough to frame it cleanly (§25.10)
       if (bh >= 22 && barW >= 18) {
@@ -648,6 +649,7 @@
   // ---- public: spot card hook ----
   function render(cardEl) {
     if (!cardEl) return;
+    if (window.SalishFetch && window.SalishFetch.needDetails) window.SalishFetch.needDetails();
     var body = cardEl.querySelector(".body");
     if (!body || body.querySelector(".sp")) return;
     var t = cardEl.querySelector(".title h3");
@@ -667,6 +669,7 @@
   }
   function open() {
     if (full) return;
+    if (window.SalishFetch && window.SalishFetch.needDetails) window.SalishFetch.needDetails();
     lastFocus = document.activeElement;
     full = document.createElement("div");
     full.className = "spf";
