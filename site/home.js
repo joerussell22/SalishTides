@@ -4,7 +4,7 @@
 // out (never a direction arrow from data over 2 h old; a wind reading only inside the window its feed states).
 (function () {
   "use strict";
-  var HOUR = 3600000, STALE = 2 * HOUR, STEADY_FT_HR = 0.1, SLACK_KT = 0.15, NEAR_SLACK = 20 * 60000;
+  var HOUR = 3600000, STALE = 2 * HOUR, STEADY_FT_HR = 0.1;
   var COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
   var ARROWS = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
   var CLOCK = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" });
@@ -33,7 +33,8 @@
     return { arrow: ARROWS[Math.round(deg / 45) % 8], word: phase === "flood" ? "Flooding" : "Ebbing", dir: compass(deg), deg: Math.round(deg), kt: Math.abs(kt).toFixed(1) };
   }
   // Horizontal current state: compass arrow + flow word + direction + bearing + knots, and the next slack alongside.
-  // At slack (under 0.15 kt, or the turn under 20 minutes away: the live map's own test, app.js currentState) it names the turn.
+  // At slack (now inside a slack's weak-current window from the feed, NOAA Table 4 via scripts/slack_window.py: the live map's own
+  // test, app.js currentState) it names the turn. A slack without a window is never "Slack" here (fail closed).
   function current(pulse, now) {
     var cur = pulse && pulse.current;
     if (!cur || cur.status !== "ok") return null;
@@ -43,9 +44,9 @@
     var slacks = (cur.slacks || []).filter(function (s) { return isFinite(at(s)); });
     var next = slacks.filter(function (s) { return at(s) > now; })[0] || null;
     var last = slacks.filter(function (s) { return at(s) <= now; }).pop() || null;
-    var turning = !!next && at(next) - now < NEAR_SLACK;
-    if (Math.abs(v) < SLACK_KT || turning) {
-      var turn = turning ? next : last;
+    var inWin = function (s) { var a = Date.parse(s && s.win_start_utc), b = Date.parse(s && s.win_end_utc); return isFinite(a) && isFinite(b) && now >= a && now <= b; };
+    var turn = inWin(next) ? next : inWin(last) ? last : null;
+    if (turn) {
       var then = turn && (turn.label === "before flood" ? flow(cur, "flood", v) : turn.label === "before ebb" ? flow(cur, "ebb", v) : null);
       return { arrow: "→", word: "Slack", at: turn ? clock(at(turn)) : "", then: then ? { word: then.word, dir: then.dir, deg: then.deg } : null };
     }

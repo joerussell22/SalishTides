@@ -13,7 +13,7 @@ import check_mirrors as cm
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAMES = ("Marine Area names", ("site/data/marine_areas.geojson", cm.geojson_table),
          [("site/today.js", lambda t: cm.js_table("AREA_NAMES", t))], "table")
-CENTRE, SLACK, WINDOW = cm.MIRRORS[1], cm.MIRRORS[2], cm.MIRRORS[3]
+CENTRE, WINDOW = cm.MIRRORS[1], cm.MIRRORS[2]
 
 
 def write(root, rel, text):
@@ -125,15 +125,6 @@ class Values(unittest.TestCase):
         self.t.put("scripts/fetch_boot.py", "HOME_CENTRE = (-122.48, 47.78)\n")
         self.assertRegex(cm.compare(self.t.dir, CENTRE)[0], r"site/app\.js says \(47\.78, -122\.48\) but scripts/fetch_boot\.py says \(-122\.48, 47\.78\)")
 
-    def test_home_s_slack_test_must_be_the_map_s(self):
-        self.assertEqual(cm.compare(self.t.dir, SLACK), [])
-        self.home(2, 0.2, 15)
-        self.assertEqual(cm.compare(self.t.dir, SLACK), ["the slack test (current under N kt, or N minutes around NOAA's slack time): site/app.js says (0.15, 20.0) but site/home.js says (0.2, 15.0)"])
-
-    def test_the_map_s_own_two_sides_of_the_slack_must_agree(self):
-        self.t.put("site/app.js", APP_JS.replace("now - Date.parse(prev.time_utc) < 20 * 60000", "now - Date.parse(prev.time_utc) < 25 * 60000"))
-        self.assertRegex(cm.compare(self.t.dir, SLACK)[0], r"tests 20 min before the slack and 25 min after it")
-
     def test_boot_s_freshness_window_is_the_same_on_the_map_and_on_home(self):
         self.assertEqual(cm.compare(self.t.dir, WINDOW), [])
         self.home(3, 0.15, 20)
@@ -141,9 +132,26 @@ class Values(unittest.TestCase):
 
     def test_a_mirror_whose_source_cannot_be_read_fails(self):
         self.t.put("site/app.js", "nothing here\n")
-        for spec in (CENTRE, SLACK, WINDOW):
+        for spec in (CENTRE, WINDOW):
             with self.subTest(mirror=spec[0]):
                 self.assertRegex(cm.compare(self.t.dir, spec)[0], r"cannot read it from site/app\.js")
+
+
+class Retired(unittest.TestCase):
+    def test_the_real_repo_keeps_no_retired_copy(self):
+        self.assertEqual(cm.retired(ROOT), [])
+
+    def test_a_page_that_re_derives_the_slack_window_fails(self):
+        for line in ("var SLACK_KT = 0.15;", "var NEAR_SLACK = 20 * 60000;",
+                     "if (Date.parse(nextSlack.time_utc) - now < 20 * 60000) x = 1;",
+                     "if (now - Date.parse(prev.time_utc) < 20 * 60000) x = 1;"):
+            with self.subTest(line=line):
+                t = Tree().put("site/home.js", line + "\n")
+                self.assertRegex(cm.retired(t.dir)[0], r"site/home\.js keeps its own copy again")
+
+    def test_reading_the_feed_window_passes(self):
+        t = Tree().put("site/home.js", "var a = Date.parse(s.win_start_utc), b = Date.parse(s.win_end_utc);\n")
+        self.assertEqual(cm.retired(t.dir), [])
 
 
 if __name__ == "__main__":

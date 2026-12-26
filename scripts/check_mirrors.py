@@ -92,24 +92,6 @@ def map_centre_js(text):
     return (float(hit[1]), float(hit[0])) if hit else None
 
 
-def slack_test_js(text):
-    """app.js currentState: |speed| under X kt, or Y minutes either side of NOAA's slack time."""
-    body = function_body("currentState", text)
-    if not body:
-        return None
-    kt = number(r"Math\.abs\(speed\) < %s" % NUM, body)
-    before = number(r"Date\.parse\(nextSlack\.time_utc\) - now < %s \* 60000" % NUM, body)
-    after = number(r"now - Date\.parse\(prev\.time_utc\) < %s \* 60000" % NUM, body)
-    return (kt, before, after) if None not in (kt, before, after) else None
-
-
-def slack_test_home(text):
-    """home.js repeats that test for the pulse bar: the same knots, the same minutes before the turn."""
-    kt = number(r"SLACK_KT = %s" % NUM, text)
-    near = number(r"NEAR_SLACK = %s \* 60000" % NUM, text)
-    return (kt, near) if None not in (kt, near) else None
-
-
 def hours_js(name, unit, text):
     return (lambda h: h and (h,))(number(r"%s = %s \* %s\b" % (re.escape(name), NUM, unit), text))
 
@@ -138,10 +120,6 @@ MIRRORS = [
      ("site/app.js", map_centre_js),
      [("scripts/fetch_boot.py", lambda t: (lambda h: h and (float(h[0]), float(h[1])))(one(r"HOME_CENTRE = \(%s, %s\)" % (NUM, NUM), t)))],
      "value"),
-    ("the slack test (current under N kt, or N minutes around NOAA's slack time)",
-     ("site/app.js", slack_test_js),
-     [("site/home.js", slack_test_home)],
-     "slack"),
     ("boot.json's freshness window in hours",
      ("site/app.js", lambda t: hours_js("BOOT_MAX_AGE", "3600000", t)),
      [("site/home.js", lambda t: hours_js("STALE", "HOUR", t))],
@@ -165,11 +143,6 @@ def compare(root, spec):
     if want is None:
         return [f"{label}: cannot read it from {src_file} (the source changed: update scripts/check_mirrors.py)"]
     problems = []
-    if spec[3] == "slack":
-        kt, before, after = want
-        if before != after:
-            problems.append(f"{label}: {src_file} tests {before:g} min before the slack and {after:g} min after it")
-        want = (kt, before)
     for copy_file, copy_read in spec[2]:
         try:
             got = copy_read(text_at(root, copy_file))
@@ -207,11 +180,40 @@ def unchecked(root, spec):
     return notes
 
 
+# Retired copies: facts that now have ONE source, so no page may keep its own copy again.
+# The slack window was copied as "N minutes around NOAA's slack time" / "under N kt" into app.js and home.js
+# (an uncited rule). Since AO-029.1 §3 / #187 every reader takes the window from the feed's own
+# win_start_utc / win_end_utc (scripts/test_slack_window.mjs). A page that re-derives it fails here.
+RETIRED = [
+    ("the slack window (one source: the feed's win_start_utc / win_end_utc, #187)",
+     [r"\bSLACK_KT\s*=", r"\bNEAR_SLACK\s*=", r"time_utc\)\s*-\s*now\s*<\s*\d", r"now\s*-\s*Date\.parse\([^)]*time_utc\)\s*<\s*\d"]),
+]
+
+
+def retired(root=ROOT):
+    problems = []
+    site = os.path.join(root, "site")
+    for dirpath, _, files in os.walk(site):
+        for name in sorted(files):
+            if not name.endswith(".js") or name == "sw.js":
+                continue
+            path = os.path.join(dirpath, name)
+            rel = os.path.relpath(path, root).replace(os.sep, "/")
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+            for label, pats in RETIRED:
+                for pat in pats:
+                    m = re.search(pat, text)
+                    if m:
+                        problems.append(f"{label}: {rel} keeps its own copy again ({m.group(0)!r}); read the single source instead")
+    return problems
+
+
 def run(root=ROOT):
     problems = []
     for spec in MIRRORS:
         problems += compare(root, spec)
-    return problems
+    return problems + retired(root)
 
 
 def main():
@@ -221,7 +223,7 @@ def main():
         for p in problems:
             print("  -", p)
         return 1
-    print(f"check_mirrors: PASS ({len(MIRRORS)} mirrors)")
+    print(f"check_mirrors: PASS ({len(MIRRORS)} mirrors, {len(RETIRED)} retired copy kept out)")
     for n in notes:
         print("  · " + n)
     return 0
