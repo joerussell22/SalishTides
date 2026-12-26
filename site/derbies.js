@@ -175,19 +175,28 @@
     }
     return true;
   }
+  // AO-035 P1: Confirmed = the data confirms a date this season or later; Archive = past (or a confirmed season
+  // that has gone by); Awaiting dates = everything else. Only the status and year already in derbies.json are read.
+  function ptYear() { return +new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles", year: "numeric" }); }
+  function section(d, year) {
+    var y = year || ptYear();
+    if (d.status === "past") return "archive";
+    if (/\bconfirmed$/i.test(String(d.status || ""))) return +d.year >= y ? "confirmed" : "archive";
+    return "awaiting";
+  }
+  var SECTIONS = [["confirmed", "Confirmed"], ["awaiting", "Awaiting dates"]];
   function render() {
-    var up = derbies.filter(function (d) { return d.status !== "past" && matchDerby(d); });
+    var up = derbies.filter(function (d) { return section(d) !== "archive" && matchDerby(d); });
     $("derbyCount").textContent = up.length + " derbies shown";
     if (!up.length) { $("calendarList").innerHTML = '<div class="empty"><h3>No derbies match these filters</h3><p>Clear one or more filters to view the full calendar.</p></div>'; return; }
-    var grp = {};
-    up.forEach(function (d) { var m = firstMonth(d); (grp[m] = grp[m] || []).push(d); });
-    $("calendarList").innerHTML = Object.keys(grp).map(Number).sort(function (a, b) { return a - b; }).map(function (m) {
-      return '<div class="month-grp"><h3><span>' + (m < 12 ? MONTHS[m] : "Season-long / multi-month") + '</span><span class="sec-sub nums">' +
-        grp[m].length + '</span></h3><div class="grid">' + grp[m].map(cardHtml).join("") + "</div></div>";
+    $("calendarList").innerHTML = SECTIONS.map(function (sec) {
+      var list = up.filter(function (d) { return section(d) === sec[0]; }).sort(function (a, b) { return firstMonth(a) - firstMonth(b); });
+      return list.length ? '<div class="month-grp" data-section="' + sec[0] + '"><h3><span>' + sec[1] + '</span><span class="sec-sub nums">' +
+        list.length + '</span></h3><div class="grid">' + list.map(cardHtml).join("") + "</div></div>" : "";
     }).join("");
   }
   if (typeof window !== "undefined") {
-    window.SalishDerbies = { matchExactRecords: matchExactRecords, recordNoteHtml: recordNoteHtml, isNonWaWater: isNonWaWater };
+    window.SalishDerbies = { matchExactRecords: matchExactRecords, recordNoteHtml: recordNoteHtml, isNonWaWater: isNonWaWater, section: section };
   }
   // Must stay at end of <body>: returns early when #monthFilter is absent (e.g. in unit tests).
   if (typeof document === "undefined" || !$("monthFilter")) return;
@@ -231,8 +240,8 @@
     var rec = res[2];
     if (rec && rec.state_records) stateRecords = rec.state_records;
     derbies = res[0].filter(function (d) { return d.id !== "nw-salmon-derby-series"; });
-    var past = derbies.filter(function (d) { return d.status === "past"; });
-    $("pastSummary").textContent = "Past or discontinued derbies (" + past.length + ") ▾";
+    var past = derbies.filter(function (d) { return section(d) === "archive"; });
+    $("pastSummary").textContent = "Archive · past or discontinued derbies (" + past.length + ") ▾";
     $("pastList").innerHTML = past.map(cardHtml).join("");
     render();
     if (!rec) {

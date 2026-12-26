@@ -109,7 +109,7 @@
   }
 
   // Loaded on first open; each resolves to a list the providers read.
-  var lists = { places: null, rigs: null, species: null, stocking: null, links: null };
+  var lists = { places: null, rigs: null, species: null, stocking: null, links: null, derbies: null };
   function loadLists() {
     if (!lists.places) {
       lists.places = [];
@@ -120,6 +120,11 @@
       lists.links = [];
       fetch("./data/search.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) { lists.links = (d && d.links) || []; render(); }).catch(function () {});
+    }
+    if (!lists.derbies) {
+      lists.derbies = [];
+      fetch("./data/derbies/derbies.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { lists.derbies = Array.isArray(d) ? d.filter(function (x) { return x && x.name && x.id !== "nw-salmon-derby-series"; }) : []; render(); }).catch(function () {});
     }
     if (!lists.rigs) {
       lists.rigs = [];
@@ -278,6 +283,20 @@
         action: function () { R.open({ id: it.id }); } };
     });
   } });
+  // Field Book chapters: the six chapter anchors that book.html has today (#ch-salt ... #ch-rigs).
+  var BOOK_CH = [["salt", "Puget Sound Salt"], ["coast", "Ocean Coast & Strait"], ["rivers", "Rivers & Runs"], ["lakes", "Lakes & Eastside Recon"], ["species", "Species Guide"], ["rigs", "Rigs & Knots"]];
+  register({ name: "Field Book", rank: 48, search: function (q) {
+    return top(BOOK_CH, q, function (c) { return c[1]; }, function () { return "field book chapter lesson"; }, 6).map(function (c) {
+      return { title: c[1], sub: "Field Book chapter", icon: "dot", action: function () { location.href = "./book.html#ch-" + c[0]; } };
+    });
+  } });
+  // Derbies: name, dates and status exactly as data/derbies/derbies.json has them (Archive = past, as on derbies.html).
+  register({ name: "Derbies", rank: 60, search: function (q) {
+    return top(lists.derbies || [], q, function (d) { return d.name; }, function (d) { return "derby " + [d.target_species, d.location_town, d.water_body].join(" "); }, 10).map(function (d) {
+      var st = d.status === "past" ? "Archive" : /\bconfirmed$/i.test(String(d.status || "")) ? "Confirmed" : "Awaiting dates";
+      return { title: d.name, sub: "Derby · " + st + (d.dates ? " · " + firstLine(d.dates, 56) : ""), icon: "run", action: function () { location.href = "./derbies.html"; } };
+    });
+  } });
   register({ name: "Marine areas", rank: 11, search: function (q) {
     var T = window.SalishTap, st = T && T._store;
     if (!st || !st.maFeatures) return [];
@@ -421,20 +440,19 @@
       ui.acts = [];
       return;
     }
-    var acts = [], titles = [], any = false;
-    providers.forEach(function (p, pi) {
-      var res = [];
-      try { res = p.search(q) || []; } catch (e) { res = []; }
-      res = res.filter(function (r) { return r && r.title && typeof r.action === "function"; });
-      if (!res.length) return;
-      any = true;
-      var key = String(pi), show = expanded[key] ? res : res.slice(0, 5);
-      h += '<h3 class="ds-h">' + esc(p.name) + '</h3><ul class="ds-list">' + show.map(function (r) {
-        acts.push(r.action);
-        titles.push(r.title);
-        return '<li><button type="button" class="ds-item" data-a="' + (acts.length - 1) + '"><span class="ds-ic">' + iconSVG(r.icon) + '</span><span class="ds-tx"><b>' + hilite(r.title, q) + "</b>" +
-          (r.sub ? "<small>" + esc(r.sub) + "</small>" : "") + '</span><span class="ds-chev" aria-hidden="true">▸</span></button></li>';
-      }).join("") + (res.length > show.length ? '<li><button type="button" class="ds-more" data-more="' + key + '">Show all ' + res.length + "</button></li>" : "") + "</ul>";
+    var acts = [], titles = [], SM = window.SalishSearchMatch;
+    // AO-035 P1: one heading per group, in the order Places · Lessons · Species · Events; a group with no match is not drawn.
+    var grouped = SM && SM.groupResults ? SM.groupResults(providers, q) : [], any = grouped.length > 0;
+    grouped.forEach(function (G) {
+      h += '<section class="ds-grp" data-group="' + esc(G.group) + '"><h3 class="ds-h">' + esc(G.group) + "</h3>" + G.lists.map(function (L) {
+        var res = L.res, show = expanded[L.key] ? res : res.slice(0, 5);
+        return '<ul class="ds-list" aria-label="' + esc(L.name) + '">' + show.map(function (r) {
+          acts.push(r.action);
+          titles.push(r.title);
+          return '<li><button type="button" class="ds-item" data-a="' + (acts.length - 1) + '"><span class="ds-ic">' + iconSVG(r.icon) + '</span><span class="ds-tx"><b>' + hilite(r.title, q) + "</b>" +
+            (r.sub ? "<small>" + esc(r.sub) + "</small>" : "") + '</span><span class="ds-chev" aria-hidden="true">▸</span></button></li>';
+        }).join("") + (res.length > show.length ? '<li><button type="button" class="ds-more" data-more="' + L.key + '">Show all ' + res.length + " · " + esc(L.name) + "</button></li>" : "") + "</ul>";
+      }).join("") + "</section>";
     });
     if (!any) h = '<p class="ds-none">No match for “' + esc(q) + '”.</p><h3 class="ds-h">Try</h3>' + chips(examples.slice(0, 8));
     ui.body.innerHTML = h;
