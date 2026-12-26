@@ -15,6 +15,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 scripts/check_repo.py
+      # The node:test suites (scripts/test_*.mjs) hold the behaviour guards; run them on every PR.
+      # Two of them render CSS in headless Chromium through Python Playwright, so install it first.
+      - run: python3 -m pip install --quiet playwright==1.63.0 && python3 -m playwright install --with-deps chromium
+      - run: node --version && node --test scripts/test_*.mjs
       - run: python3 scripts/check_data.py
       - run: python3 scripts/check_plates.py
       - run: python3 scripts/build_places.py

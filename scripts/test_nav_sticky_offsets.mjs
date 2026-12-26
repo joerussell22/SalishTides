@@ -16,7 +16,8 @@ test("sticky rows under a panel header read the measured header height, not a fi
   const species = read("species.js"), css = read("app.css");
   assert.match(species, /\.spf \.sp-tabs\{position:sticky;top:var\(--spf-top-h,/, "Fish guide tabs stick at the measured header height");
   assert.match(css, /\.rg-seg\{position:sticky;top:var\(--rg-top-h,/, "Rigs & knots Kind row sticks at the measured header height");
-  assert.match(css, /\.rg-detail>\.rg-fig\{[^}]*top:calc\(var\(--rg-top-h,/, "the sticky rig drawing clears the measured header");
+  assert.match(css, /\.rg-split\.has-parts>\.rg-fig\{[^}]*position:sticky;top:calc\(var\(--rg-top-h,79px\) \+ 9px\)/, "the sticky rig drawing clears the measured header");
+  assert.equal(/\.rg-fig\{[^}]*position:sticky;top:\d+px/.test(css), false, "no sticky rig drawing goes back to a fixed pixel offset");
   assert.equal(/\.rg-seg\{top:\d+px\}/.test(css), false, "the desktop Rigs & knots override reads the measured height too");
   // no other sticky row in these panels may go back to a bare env()+px offset
   for (const [name, src] of [["species.js", species], ["app.css", css]]) {
