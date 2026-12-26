@@ -8,6 +8,8 @@
   data/tide_stations.csv (Seattle 9447130 only if that file is missing). The
   table's station_type column says which stations NOAA publishes 30-minute
   heights for (R, harmonic; S, subordinate: asked for events only).
+- Each slack carries weak_min / win_start_utc / win_end_utc: the time NOAA's Table 4
+  (Duration of slack) gives for the current to stay under 0.5 kt (scripts/slack_window.py).
 - 30-minute series (current speed, tide height) cover only the next 36 h;
   the app draws later days from the event times (and says the shape between
   NOAA times is approximate).
@@ -31,6 +33,9 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import slack_window  # noqa: E402  NOAA Table 4: how long the current stays weak around each slack
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATIONS = os.path.join(ROOT, "data", "current_stations.csv")
@@ -89,7 +94,7 @@ def iso_utc(s):
     return dt.datetime.strptime(s, "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc).isoformat().replace("+00:00", "Z")
 
 
-def currents(station_id, begin, event_begin):
+def currents(station_id, begin, event_begin, station_name=""):
     cps, url = get_rows({"station": station_id, "product": "currents_predictions", "begin_date": event_begin,
                          "range": 24 * EVENT_DAYS + EVENT_LOOKBACK_H - LOOKBACK_H, "interval": "MAX_SLACK"})
     events = []
@@ -100,6 +105,7 @@ def currents(station_id, begin, event_begin):
             nxt = next((c["Type"].lower() for c in cps[i + 1:] if c["Type"].lower() != "slack"), None)
             ev["label"] = {"flood": "before flood", "ebb": "before ebb"}.get(nxt, "slack")
         events.append(ev)
+    slack_window.annotate(events, station_name)
     first = cps[0]
     return {"status": "ok", "flood_dir_deg": first.get("meanFloodDir"), "ebb_dir_deg": first.get("meanEbbDir"),
             "depth_ft": float(first["Depth"]) if first.get("Depth") else None, "events": events,
@@ -145,7 +151,7 @@ def current_station(r, begin, event_begin):
     sid = r["station_id"].strip()
     base = {"spot": r["spot"], "station_name": r["station_name"], "lat": float(r["lat"]), "lon": float(r["lon"])}
     try:
-        return sid, {**base, **currents(sid, begin, event_begin)}
+        return sid, {**base, **currents(sid, begin, event_begin, r["station_name"])}
     except Exception as exc:
         return sid, {**base, "status": "unavailable", "error": f"{type(exc).__name__}: {exc}"[:200]}
 
@@ -166,7 +172,7 @@ def main():
     now = dt.datetime.now(dt.timezone.utc)
     begin, event_begin = ((now - dt.timedelta(hours=h)).strftime("%Y%m%d %H:%M") for h in (LOOKBACK_H, EVENT_LOOKBACK_H))
     out = {"generated_utc": now.isoformat().replace("+00:00", "Z"), "note": "NOAA predictions, not observations",
-           "event_days": EVENT_DAYS, "series_hours": 36,
+           "event_days": EVENT_DAYS, "series_hours": 36, "slack_window": slack_window.feed_rule(),
            "currents": {}, "tides": {}}
     with open(STATIONS, newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))

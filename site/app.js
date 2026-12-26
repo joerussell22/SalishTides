@@ -241,23 +241,30 @@
     put.box = function (l, r, t, b) { var bx = { l: l, r: r, t: t, b: b }; if (!free(bx)) return false; boxes.push(bx); return true; };
     return put;
   }
-  // Slack windows (±1 h around each NOAA slack). Two slacks whose in-between peak
-  // stays under 0.5 kt (NOAA event speed and the 30-min series) merge into one
-  // "long slack" window: the current never really gets going.
+  // Slack windows: the weak-current window the feed gives each NOAA slack (win_start_utc / win_end_utc,
+  // scripts/slack_window.py from NOAA Table 4 "Duration of slack", 0.5 kt column). A slack without one gets
+  // no band and is never "slack now" (fail closed). Two slacks whose in-between peak stays under 0.5 kt (NOAA
+  // event speed and the 30-min series) merge into one "long slack" window: the current never really gets going.
   var WEAK_KT = 0.5;
+  function slackWin(e) {
+    var a = Date.parse(e && e.win_start_utc), b = Date.parse(e && e.win_end_utc);
+    return isFinite(a) && isFinite(b) ? { a: a, b: b } : null;
+  }
+  function inSlackWin(e, t) { var w = slackWin(e); return !!w && t >= w.a && t <= w.b; }
   function slackWindows(events, series, from, to) {
     var sl = events.filter(function (e) { return e.type === "slack"; }), out = [], cur = null;
     for (var i = 0; i < sl.length; i++) {
-      var t = Date.parse(sl[i].time_utc);
+      var t = Date.parse(sl[i].time_utc), sw = slackWin(sl[i]);
       if (t < from - 30 * HOUR || t > to + 30 * HOUR) continue;
+      if (!sw) { if (cur) out.push(cur); cur = null; continue; }
       if (cur) {
         var a = Date.parse(cur.last.time_utc), pk = null;
         events.forEach(function (e) { var te = Date.parse(e.time_utc); if (e.type !== "slack" && te > a && te < t && (!pk || e.speed_kt > pk.kt)) pk = { kt: e.speed_kt, type: e.type, t: te }; });
         (series || []).forEach(function (p) { var tp = Date.parse(p[0]); if (tp > a && tp < t && (!pk || Math.abs(p[1]) > pk.kt)) pk = { kt: Math.abs(p[1]), type: p[1] < 0 ? "ebb" : "flood", t: tp }; });
-        if (pk && pk.kt < WEAK_KT) { cur.b = t + HOUR; cur.last = sl[i]; cur.n++; if (!cur.peak || pk.kt > cur.peak.kt) cur.peak = pk; continue; }
+        if (pk && pk.kt < WEAK_KT) { cur.b = sw.b; cur.last = sl[i]; cur.n++; if (!cur.peak || pk.kt > cur.peak.kt) cur.peak = pk; continue; }
         out.push(cur);
       }
-      cur = { a: t - HOUR, b: t + HOUR, first: sl[i], last: sl[i], n: 1, peak: null };
+      cur = { a: sw.a, b: sw.b, first: sl[i], last: sl[i], n: 1, peak: null };
     }
     if (cur) out.push(cur);
     return out.map(function (w) { w.long = w.n > 1; return w; }).filter(function (w) { return w.b >= from && w.a <= to; });
@@ -505,7 +512,7 @@
     put.box(W - R - 102, W - R, plotT - 12, plotT + 6);
     put.box(W - R - 102, W - R, plotB - 4, plotB + 14);
     put.box(W - R - 62, W - R, mid - 20, mid + 6);
-    // Station slack windows (±1 h around each NOAA slack, or merged long slack < 0.5 kt)
+    // Station slack windows (NOAA Table 4 weak-current window around each slack, or merged long slack < 0.5 kt)
     var sws = slackWindows(st.events || [], series, t0, t1);
     var nextSw = sws.filter(function (w) { return w.b >= now; })[0] || null;
     sws.forEach(function (w) {
@@ -554,7 +561,7 @@
       if (ph) txt += '<text x="' + ph.x.toFixed(1) + '" y="' + rowTick + '" class="chalk-unit tick" style="text-anchor:' + ph.anc + '">' + hl + "</text>";
     }
     var head = '<p class="chart-h"><b>Current · kt</b><span class="tk">' + esc(st.spot || st.station_name) + " · Flood / Ebb</span></p>";
-    var legend = '<p class="tlegend"><i aria-hidden="true"></i><span>±1 h slack window · above 0 = flood, below 0 = ebb.</span></p>';
+    var legend = '<p class="tlegend"><i aria-hidden="true"></i><span>Slack window = current under 0.5 kt (NOAA Table 4) · above 0 = flood, below 0 = ebb.</span></p>';
     // Soft cyan colored-pencil flood/ebb velocity fill between curve and 0.0 kt baseline (§25.10)
     var area = line + "L" + xy[xy.length - 1][0].toFixed(1) + " " + mid.toFixed(1) + "L" + xy[0][0].toFixed(1) + " " + mid.toFixed(1) + "Z";
     var defs = '<defs><pattern id="st-pc-water" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">' +
@@ -2129,9 +2136,11 @@
       if (next.type === "slack") phase = next.label === "before ebb" ? "flood" : "ebb";
       else phase = next.type;
     }
-    if (nextSlack && Date.parse(nextSlack.time_utc) - now < 20 * 60000) phase = "slack";
-    if (prev && prev.type === "slack" && now - Date.parse(prev.time_utc) < 20 * 60000) phase = "slack";
-    return { phase: phase, nextSlack: nextSlack, nextPeak: nextPeak, speed: speed,
+    // Slack = inside a slack's NOAA Table 4 weak-current window (the same window every page shows).
+    var activeSlack = inSlackWin(nextSlack, now) ? nextSlack : prev && prev.type === "slack" && inSlackWin(prev, now) ? prev : null;
+    if (activeSlack) phase = "slack";
+    else if (phase === "slack") phase = speed != null && speed < 0 ? "ebb" : "flood";
+    return { phase: phase, nextSlack: nextSlack, nextPeak: nextPeak, speed: speed, activeSlack: activeSlack,
       upcoming: ev.filter(function (e) { return Date.parse(e.time_utc) > now && e.type === "slack"; }).slice(0, 4) };
   }
 
@@ -2145,6 +2154,43 @@
     return parts.filter(Boolean).map(function (p) {
       return '<span class="big-p">' + esc(p).replace(/(\d(?:\.\d+)?)\s+(kt|ft|mph)\b/gi, "$1&nbsp;$2") + "</span>";
     }).join('<span class="big-sep" aria-hidden="true">·</span>');
+  }
+  // Slack copy for the station card (AO-029.1 §4.8, GEMINI-GENERAL), every bracket filled from the feed:
+  //   active   "Slack water now · 11:38 AM–12:06 PM (~28 min ≤0.5 kt)"
+  //            "Exact turn 11:52 AM before ebb · Tacoma Narrows (NOAA)"
+  //   upcoming "Next slack 12:52 PM · Window 12:38–1:06 PM (~28 min ≤0.5 kt)"
+  //            "Turns to flood · Now ebbing NNE 1.4 kt · Tacoma Narrows (NOAA)"
+  // Window = the slack's win_start_utc/win_end_utc, ~N = weak_min, X = predictions.json slack_window.weak_kt
+  // (scripts/slack_window.py, NOAA Table 4). A value the feed does not carry is left out, never filled in.
+  // A slack on another day than the viewed moment carries its weekday. Returns null with no slack ahead.
+  function ptDay(t) { return new Date(clockMs(t)).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles" }); }
+  // "12:38–1:06 PM" (one meridiem when both ends share it), "11:38 AM–12:06 PM"; a weekday only when the day changes.
+  function spanPT(a, b, now) {
+    var da = ptDay(a) !== ptDay(now), db = ptDay(b) !== ptDay(a), sa = pt(a, da), sb = pt(b, db);
+    return (!db && sa.slice(-2) === sb.slice(-2) ? sa.slice(0, -3) : sa) + "–" + sb;
+  }
+  function slackCopy(st, s, now, dir, kt, weakKt) {
+    var ev = s.activeSlack || s.nextSlack;
+    if (!ev) return null;
+    var t = Date.parse(ev.time_utc), w = slackWin(ev);
+    var turnAt = pt(t, ptDay(t) !== ptDay(now)), station = st.spot || st.station_name || "";
+    var mins = ev.weak_min != null && isFinite(ev.weak_min) ? "~" + Math.round(ev.weak_min) + " min" : "";
+    var thr = weakKt != null && isFinite(weakKt) ? "≤" + weakKt + " kt" : "";
+    var paren = mins ? " (" + mins + (thr ? " " + thr : "") + ")" : "";
+    var lab = ev.label === "before ebb" ? "ebb" : ev.label === "before flood" ? "flood" : "";
+    var src = station ? station + " (NOAA)" : "NOAA";
+    var line, sub, away = window.SalishTime && !window.SalishTime.live(); // viewing another moment: no "now"
+    if (s.activeSlack && w) {
+      line = "Slack water" + (away ? "" : " now") + " · " + spanPT(w.a, w.b, now) + paren;
+      sub = ["Exact turn " + turnAt + (lab ? " before " + lab : ""), src].join(" · ");
+    } else {
+      line = "Next slack " + turnAt + (w ? " · Window " + spanPT(w.a, w.b, now) + paren : "");
+      var flowNow = s.phase === "flood" || s.phase === "ebb"
+        ? (away ? "" : "Now ") + (s.phase === "flood" ? (away ? "Flooding" : "flooding") : (away ? "Ebbing" : "ebbing")) + (dir != null ? " " + compass(dir) : "") + (kt != null ? " " + kt.toFixed(1) + " kt" : "") : "";
+      sub = [lab ? "Turns to " + lab : "", flowNow, src].filter(Boolean).join(" · ");
+    }
+    var pop = w ? "Fishable slack window" + (thr ? " (" + thr + ")" : "") + " calculated from predicted peak current velocity per NOAA Tidal Current Tables Table 4; exact 0.0 kt turn is " + turnAt + "." : "";
+    return { line: line, sub: sub, pop: pop };
   }
   function currentCard(id, st) {
     var now = NOW(), s = currentState(st, now);
@@ -2185,11 +2231,7 @@
       if (kt != null) headParts.push(kt.toFixed(1) + " kt");
     }
     var headHTML = phraseHeadline(headParts);
-    var slackSoon = s.nextSlack && Date.parse(s.nextSlack.time_utc) - now < 20 * 60000;
-    var swWin = s.nextSlack ? pt(Date.parse(s.nextSlack.time_utc) - HOUR) + "–" + pt(Date.parse(s.nextSlack.time_utc) + HOUR) : "";
-    var sub = !s.nextSlack ? "" : (s.phase === "slack" && slackSoon)
-      ? "Slack window now (" + swWin + ") · " + s.nextSlack.label
-      : "Next slack window " + swWin + " (in " + inWords(Date.parse(s.nextSlack.time_utc) - now) + ") · " + s.nextSlack.label;
+    var sc = slackCopy(st, s, now, dir, kt, predData && predData.slack_window && predData.slack_window.weak_kt);
     var tideNear = nearestTide(st.lat, st.lon), win = "", nt = tideNear && nextTurn(tideNear, now);
     if (nt) {
       // Between NOAA extremes the predicted height moves one way: toward the next high it rises, toward the next low it falls.
@@ -2210,7 +2252,9 @@
     return hero(st.lat, st.lon, chip, chipText, st.spot) +
       '<div class="body rb-body"><div class="rb-tier1"><h4 class="rb-tag">Now<span>NOAA CO-OPS</span></h4>' +
       '<div class="big">' + headHTML + "</div>" +
-      (sub ? '<ul class="rb-now"><li>' + esc(sub) + "</li></ul>" : "") + win + "</div>" +
+      (sc ? '<ul class="rb-now slk"><li><span class="slk-l">' + esc(sc.line) + "</span>" +
+        (sc.pop ? '<details class="tkey slk-q"><summary aria-label="Where the slack window comes from">(?)</summary><p>' + esc(sc.pop) + "</p></details>" : "") +
+        (sc.sub ? '<small class="slk-s">' + esc(sc.sub) + "</small>" : "") + "</li></ul>" : "") + win + "</div>" +
       '<div class="rb-slot"><h4 class="rb-tag">Current curve<span>Flood / Ebb</span></h4>' +
       '<div class="card-tchart" data-current-chart>' + currentHeroChart(st, now, chartWidthFor("card")) + "</div></div>" +
       '<div class="rb-slot"><h4 class="rb-tag">Wind vs current</h4><section class="chop" data-chop><p class="chop-v">Checking the NWS hourly wind for this spot…</p></section></div>' +
@@ -2328,7 +2372,7 @@
       else if (angDiff((h.dir + 180) % 360, cdir) <= 60) verdict = "Wind with tide: flatter than the wind alone suggests";
       else verdict = "Cross wind: wind and current not opposed";
       var wl = "Wind from " + compass(h.dir) + " (" + Math.round(h.dir) + "°) " + h.kt + " kt" + (h.gust != null ? ", gusts " + h.gust + " kt" : "") + " · NWS " + esc(r.office || "") + " hourly for " + esc(pt(h.t)) + " PT" + (r.degraded && r.asOf ? " (saved " + esc(r.asOf) + ")" : r.updated ? " (updated " + esc(pt(r.updated, true)) + ")" : "");
-      var slackAt = s.nextSlack && Math.abs(Date.parse(s.nextSlack.time_utc) - t) <= 20 * 60000 ? s.nextSlack : (st.events || []).filter(function (e) { return e.type === "slack" && Math.abs(Date.parse(e.time_utc) - t) <= 20 * 60000; })[0];
+      var slackAt = inSlackWin(s.nextSlack, t) ? s.nextSlack : (st.events || []).filter(function (e) { return e.type === "slack" && inSlackWin(e, t); })[0];
       var cl = s.phase === "slack" || cdir == null ? "Current: slack" + (slackAt ? " at " + esc(pt(slackAt.time_utc)) + (slackAt.label ? ", " + slackAt.label : "") : " now") + " · NOAA current station" : "Current: " + (s.phase === "flood" ? "flooding" : "ebbing") + " toward " + compass(cdir) + " (" + Math.round(cdir) + "°)" + (kt != null ? " " + kt.toFixed(1) + " kt" : "") + " at " + esc(pt(t)) + " · NOAA prediction";
       box.className = "chop " + cls;
       v.innerHTML = "<b>" + esc(verdict) + "</b><small>" + wl + "</small><small>" + cl + "</small><small>\"Against\" = the wind comes from within ±60° of the way the current runs.</small>";

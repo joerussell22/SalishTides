@@ -224,12 +224,15 @@
   }
   function marineSheet(p) {
     var url = safeURL(p.wdfw_url) || "https://wdfw.wa.gov/fishing/regulations";
-    var wac = p.wac ? "WAC " + p.wac : "WAC 220-311-010";
+    // The card names a WAC only when the file carries one the collector saw served as a current section (fetch_marine_areas.py).
+    // It used to print WDFW's own field, 220-056-185 (a chapter repealed in 1980), and to fall back on a citation of its own.
+    // The legal definition of the areas is cited once, in Sources below.
+    var wac = p.wac ? " · WAC " + p.wac : "";
     var title = "Marine Area " + esc(p.area) + (p.name ? " · " + esc(p.name) : "");
     return '<div class="rb-card"><div class="rb-body">' +
       '<div class="rb-tier1"><span class="rb-kind">Marine Area</span>' +
       '<h3 class="ov-title">' + title + "</h3>" +
-      '<p class="rb-meta">WDFW · ' + esc(wac) + "</p></div>" +
+      '<p class="rb-meta">WDFW' + esc(wac) + "</p></div>" +
       maRunsHTML(p.area) +
       '<div class="rb-slot"><h4 class="rb-tag">When &amp; go</h4>' +
       '<div class="rb-banner"><b>Check WDFW before you fish</b>Seasons and limits change mid-season.</div>' +
