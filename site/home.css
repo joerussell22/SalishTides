@@ -96,6 +96,7 @@ html[data-theme="light"] .plan-eyebrow { background: color-mix(in srgb, var(--st
 html[data-theme="light"] .plan-eyebrow i { background: var(--st-accent-seaglass); }
 .plan h1 { margin: 0 0 18px; font-size: clamp(32px, 4vw, 40px); line-height: 1.12; color: var(--st-ink-display); }
 html[data-theme="light"] .plan h1 { color: var(--st-ink-on-pine); font-weight: 500; }
+.hero .plan-welcome { margin: -6px 0 12px; max-width: 46ch; color: var(--st-on-canvas); line-height: 1.45; text-wrap: pretty; }
 .hero .plan-line { max-width: none; margin: 0 0 16px; color: var(--st-on-canvas); font: 400 16px/2.9 var(--st-font-sans); }
 .plan-slot { white-space: nowrap; }
 /* A native select is as wide as its longest option; this sizes it to the chosen one (where unsupported, the longest). */
