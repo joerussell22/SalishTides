@@ -11,6 +11,17 @@
 //   SalishTime.pt(ms)       Pacific wall clock {y, m, d, h, mi, wd}
 //   SalishTime.fromPT(y, m, d, h, mi)  UTC ms of a Pacific wall-clock time (DST-safe)
 //   SalishTime.clock(ms)    one display format everywhere: "2:42 PM"
+//
+// One "today", too. A panel that names a month, counts "N days ago" or says which
+// records the day may show asks these, so it follows the scrubber like the rest:
+//   SalishTime.day()        Pacific calendar day {y, m, d} of the viewed moment
+//   SalishTime.realDay()    the same on the real clock
+//   SalishTime.today(ms)    that day as "YYYY-MM-DD", to compare with a record's date
+//   SalishTime.dayNum(iso)  a "YYYY-MM-DD" date as a day count, to sort and subtract
+//   SalishTime.daysAgo(iso, ms)  whole days from that date to that day (0 for a later date)
+//   SalishTime.onOrBefore(list, ms)  the {date: "YYYY-MM-DD"} records not after that day
+// With no ms argument these read the viewed moment; pass Date.now() to ask about real time.
+// A record (a fish plant, a catch sample) is a dated event: a viewed day shows none after it.
 (function () {
   "use strict";
   var fixed = null, fns = [];
@@ -51,5 +62,20 @@
     return h + ":" + (p.mi < 10 ? "0" : "") + p.mi + " " + (p.h < 12 ? "AM" : "PM");
   }
 
-  window.SalishTime = { now: now, set: set, onChange: onChange, live: function () { return fixed == null; }, pt: pt, fromPT: fromPT, clock: clock };
+  function day(ms) {
+    var p = pt(ms == null ? now() : +ms);
+    return { y: p.y, m: p.m, d: p.d };
+  }
+  function realDay() { return day(Date.now()); }
+  function iso(p) { return p.y + "-" + (p.m < 10 ? "0" : "") + p.m + "-" + (p.d < 10 ? "0" : "") + p.d; }
+  function today(ms) { return iso(day(ms)); }
+  function dayNum(date) { var p = String(date).split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000; }
+  function daysAgo(date, ms) { return Math.max(0, Math.round(dayNum(today(ms)) - dayNum(date))); }
+  function onOrBefore(list, ms) {
+    var t = dayNum(today(ms));
+    return list.filter(function (r) { return dayNum(r.date) <= t; });
+  }
+
+  window.SalishTime = { now: now, set: set, onChange: onChange, live: function () { return fixed == null; }, pt: pt, fromPT: fromPT, clock: clock,
+    day: day, realDay: realDay, today: today, dayNum: dayNum, daysAgo: daysAgo, onOrBefore: onOrBefore };
 })();

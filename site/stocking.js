@@ -18,9 +18,8 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
   function num(n) { return Number(n).toLocaleString("en-US"); }
-  function todayPT() { return new Date(window.SalishTime ? window.SalishTime.now() : Date.now()).toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }); }
-  function dayNum(iso) { var p = iso.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000; }
-  function daysAgo(iso) { return Math.max(0, Math.round(dayNum(todayPT()) - dayNum(iso))); }
+  // "Days ago" counts from the viewed day (time.js, the app's one clock), as every other panel's does.
+  function daysAgo(iso) { return window.SalishTime.daysAgo(iso); }
   function agoText(d) { return d === 0 ? "Today" : d === 1 ? "Yesterday" : d + " days ago"; }
   function niceDate(iso) {
     var p = iso.split("-");
@@ -36,7 +35,10 @@
     var s = f < 1 ? "about " + (Math.round(10 / f) / 10) + " lb each" : f + " fish/lb";
     return (p.lifestage ? p.lifestage + " · " : "") + s;
   }
-  function recentPlants(w, days) { return w.plants.filter(function (p) { return daysAgo(p.date) <= days; }); }
+  // The plants the viewed day knows about, newest first: none is dated after it. Every count, glow and "days ago"
+  // starts here, so the list, the map layer, the lake card and today.js cannot disagree.
+  function plantsAsOf(w) { return window.SalishTime.onOrBefore(w.plants); }
+  function recentPlants(w, days) { return plantsAsOf(w).filter(function (p) { return daysAgo(p.date) <= days; }); }
 
   // ---- card ----
   function heroURL(lat, lon) {
@@ -46,9 +48,11 @@
       [X - hw, Y - hh, X + hw, Y + hh].map(Math.round).join(",") + "&bboxSR=3857&imageSR=3857&size=800,400&format=jpg&f=image";
   }
   function stockReconSpec(w) {
-    var d = daysAgo(w.last_date), fresh = d <= GLOW_DAYS, p0 = w.plants[0];
-    var total = w.plants.reduce(function (a, p) { return a + p.count; }, 0);
-    var rows = w.plants.map(function (p) {
+    var plants = plantsAsOf(w);
+    if (!plants.length) return null; // nothing planted here as of the viewed day
+    var d = daysAgo(plants[0].date), fresh = d <= GLOW_DAYS, p0 = plants[0];
+    var total = plants.reduce(function (a, p) { return a + p.count; }, 0);
+    var rows = plants.map(function (p) {
       var pd = daysAgo(p.date);
       return '<li class="st-ev' + (pd <= GLOW_DAYS ? " fresh" : "") + '"><span class="st-dot" aria-hidden="true"></span>' +
         '<div class="st-evh"><b>' + esc(niceDate(p.date)) + '</b><span class="st-ago' + (pd <= GLOW_DAYS ? " fresh" : "") + '">' + esc(agoText(pd)) + "</span></div>" +
@@ -56,7 +60,7 @@
         '<small>' + esc(size(p)) + (p.hatchery ? " · " + esc(p.hatchery) : "") + "</small></div></li>";
     }).join("");
     var spSeen = {}, spList = [];
-    w.plants.forEach(function (p) {
+    plants.forEach(function (p) {
       var lbl = p.species || p.species_type;
       if (lbl && !spSeen[lbl]) { spSeen[lbl] = 1; spList.push({ label: lbl, inSeason: daysAgo(p.date) <= GLOW_DAYS }); }
     });
@@ -76,13 +80,13 @@
       lat: w.lat != null ? w.lat : NaN,
       lon: w.lon != null ? w.lon : NaN,
       heroUrl: w.lat != null ? heroURL(w.lat, w.lon) : "",
-      meta: [w.county ? w.county + " County" : "", num(total) + " fish in " + w.plants.length + (w.plants.length === 1 ? " plant" : " plants")].filter(Boolean).join(" · "),
+      meta: [w.county ? w.county + " County" : "", num(total) + " fish in " + plants.length + (plants.length === 1 ? " plant" : " plants")].filter(Boolean).join(" · "),
       answer: (fresh ? "Stocked " : "Last stocked ") + agoText(d).toLowerCase() + (p0 ? " · " + num(p0.count) + " " + (p0.species || p0.species_type) : ""),
       answerTone: fresh ? "active" : "",
       fish: spList.length ? { species: spList } : null,
       stockedCreel: {
         summary: p0 ? "WDFW stocked " + num(p0.count) + " " + (p0.species || p0.species_type) + " · " + agoText(d) + " (" + niceDate(p0.date) + ")" : "",
-        foldLabel: "Recent plants (" + w.plants.length + ")",
+        foldLabel: "Recent plants (" + plants.length + ")",
         detailsHtml: '<ol class="st-tl">' + rows + '</ol><p class="ws-fine">Since ' + esc(niceDate(data.since)) + " (preliminary WDFW data).</p>"
       },
       when: {
@@ -109,9 +113,8 @@
   }
   function openWater(w) {
     closeList();
-    if (window.SalishRecon) {
-      window.SalishRecon.open(stockReconSpec(w), w.lat != null ? [w.lon, w.lat] : null);
-    }
+    var spec = stockReconSpec(w);
+    if (window.SalishRecon && spec) window.SalishRecon.open(spec, w.lat != null ? [w.lon, w.lat] : null);
   }
 
   // ---- map layer ----
@@ -129,10 +132,15 @@
     return { width: s, height: s, data: g.getImageData(0, 0, s, s).data };
   }
   function features() {
-    return data.waters.filter(function (w) { return w.lat != null && w.lon != null; }).map(function (w) {
-      return { type: "Feature", geometry: { type: "Point", coordinates: [w.lon, w.lat] },
-        properties: { id: w.id, name: w.name, fish: w.total_fish, ago: daysAgo(w.last_date) } };
+    var out = [];
+    data.waters.forEach(function (w) {
+      if (w.lat == null || w.lon == null) return;
+      var plants = plantsAsOf(w); // as of the viewed day: a water with no plant by then is not on the layer
+      if (!plants.length) return;
+      out.push({ type: "Feature", geometry: { type: "Point", coordinates: [w.lon, w.lat] },
+        properties: { id: w.id, name: w.name, fish: plants.reduce(function (a, p) { return a + p.count; }, 0), ago: daysAgo(plants[0].date) } });
     });
+    return out;
   }
   function addLayer(map) {
     if (map.getSource("st-lakes")) return;
@@ -316,7 +324,7 @@
   // For today.js: waters planted within the last `days` of the viewed day, freshest first.
   function recent(days) {
     if (!data) return [];
-    return data.waters.map(function (w) { return { w: w, ps: recentPlants(w, days).filter(function (p) { return dayNum(p.date) <= dayNum(todayPT()); }) }; })
+    return data.waters.map(function (w) { return { w: w, ps: recentPlants(w, days) }; })
       .filter(function (r) { return r.ps.length; })
       .map(function (r) {
         var fish = r.ps.reduce(function (a, p) { return a + p.count; }, 0), sp = {};

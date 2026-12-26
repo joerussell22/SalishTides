@@ -48,10 +48,9 @@
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
-  function pacificNow() {
-    var p = new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles", year: "numeric", month: "numeric", day: "numeric" }).split("/");
-    return { m: +p[0], d: +p[1], y: +p[2] };
-  }
+  // The viewed day, from the app's one clock (time.js), as runs.js has it; "days ago" counts from the same day.
+  function pacificNow() { return window.SalishTime.day(); }
+  function viewing() { return !window.SalishTime.live(); }
   function strengthIn(run, m) {
     for (var i = 0; i < run.months.length; i++) if (run.months[i].m === m) return run.months[i].s;
     return 0;
@@ -121,7 +120,7 @@
   }
   function todayLine() {
     var tp = todayPct();
-    return '<div class="rc-todaywrap"><div class="rc-today' + (tp > 88 ? " end" : tp < 8 ? " start" : "") + '" style="left:' + tp.toFixed(2) + '%"><span>Today</span></div></div>';
+    return '<div class="rc-todaywrap"><div class="rc-today' + (tp > 88 ? " end" : tp < 8 ? " start" : "") + '" style="left:' + tp.toFixed(2) + '%"><span>' + (viewing() ? "Viewing" : "Today") + "</span></div></div>";
   }
   function nextRunLabel(w, filtered) {
     var n = pacificNow(), runs = filtered ? w.runs.filter(function (r) { return filter.indexOf(r.species) >= 0; }) : w.runs;
@@ -183,12 +182,11 @@
     var plants = [];
     hits.forEach(function (h) { h.plants.forEach(function (p) { plants.push(p); }); });
     plants.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    plants = window.SalishTime.onOrBefore(plants); // a viewed day shows no plant dated after it
+    if (!plants.length) return null;
     return { plants: plants, report: safeURL(stock.report_url), since: stock.since };
   }
-  function daysAgo(iso) {
-    var t = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }).split("-"), p = iso.split("-");
-    return Math.max(0, Math.round((Date.UTC(+t[0], +t[1] - 1, +t[2]) - Date.UTC(+p[0], +p[1] - 1, +p[2])) / 86400000));
-  }
+  function daysAgo(iso) { return window.SalishTime.daysAgo(iso); }
   function agoText(d) { return d === 0 ? "Today" : d === 1 ? "Yesterday" : d + " days ago"; }
   function shortDate(iso) { var p = iso.split("-"); return MON[+p[1] - 1] + " " + (+p[2]); }
   function stockHTML(w, opts) {
@@ -210,7 +208,7 @@
     var oddRuns = w.runs.some(function (r) { return r.odd_years_only; });
     return '<div class="wc' + (opts.compact || opts.embedded ? " wc-in" : "") + '" data-water="' + esc(w.id) + '">' +
       (opts.compact && !opts.embedded ? '<p class="wc-h">Run calendar</p>' : "") +
-      (opts.embedded ? "" : '<div class="rc-now wc-now"><p class="rc-nowlab">In now · ' + MONTH_NAMES[n.m - 1] + '</p><div class="rc-chips">' + chipsHTML(w) + "</div></div>") +
+      (opts.embedded ? "" : '<div class="rc-now wc-now' + (viewing() ? " viewing" : "") + '"><p class="rc-nowlab">' + (viewing() ? "Viewing · " : "In now · ") + MONTH_NAMES[n.m - 1] + (viewing() ? " " + n.y : "") + '</p><div class="rc-chips">' + chipsHTML(w) + "</div></div>") +
       (filter.length && !useFilter(w) ? '<p class="wc-nofilter">No ' + esc(pickNames()) + " runs here; showing all runs.</p>" : "") +
       '<div class="rc-cal"><div class="rc-months" role="list" aria-label="Months of the year">' + monthsRow() + '</div><div class="rc-grid"><div class="rc-gutter"></div><div class="rc-ticks" aria-hidden="true"></div></div>' +
       '<div class="rc-body"><div class="rc-lanes grow">' + lanesHTML(w, ids) + "</div>" + todayLine() + "</div></div>" +
@@ -287,9 +285,9 @@
   // ---- panel ----
   function render() {
     if (!panel) return;
-    var n = pacificNow(), cnt = 0;
+    var n = pacificNow(), cnt = 0, away = viewing();
     data.waters.forEach(function (w) { if (inNow(w).length) cnt++; });
-    panel.querySelector(".wl-sum").textContent = data.waters.length + " waters · " + cnt + " with fish in now (" + MONTH_NAMES[n.m - 1] + ")";
+    panel.querySelector(".wl-sum").textContent = data.waters.length + " waters · " + cnt + (away ? " with fish in " + MONTH_NAMES[n.m - 1] + " " + n.y : " with fish in now (" + MONTH_NAMES[n.m - 1] + ")");
     panel.querySelector(".rc-seg").innerHTML = segHTML();
     panel.querySelector(".wl-list").innerHTML = listHTML();
   }
@@ -503,25 +501,33 @@
   }
   // conditions.js (optional): "River now" (USGS) + "Fish at the hatchery" (WDFW trap counts).
   function liveHTML(w) { var C = window.SalishConditions; return C && C.waterHTML ? C.waterHTML(w.id) : ""; }
+  var sheetWater = null; // the water whose sheet is open, so a change of viewed day can refill it
   function openSheet(id, runId) {
     var w = byId(id);
     if (!w) return;
     if (!panel) build();
-    var sheet = panel.querySelector(".wl-sheet");
-    var spec = waterReconSpec(w, { inSheet: true, runId: runId });
-    sheet.innerHTML = window.SalishRecon ? window.SalishRecon.render(spec) : '<button type="button" class="rc-x rs-close ws-close" aria-label="Close ' + esc(w.name) + '">×</button><h3>' + esc(w.name) + "</h3>" + calendarHTML(w);
-    if (window.SalishRecon) window.SalishRecon.wire(sheet, spec);
-    var h3 = sheet.querySelector("h3");
-    if (h3) h3.id = "wsTitle";
+    sheetWater = { id: id, runId: runId };
+    var sheet = fillSheet(w, runId);
     sheet.hidden = false;
     sheet.scrollTop = 0;
     requestAnimationFrame(function () { sheet.classList.add("open"); panel.classList.add("sheeted"); });
     var closeBtn = sheet.querySelector(".ws-close, .x");
     if (closeBtn) closeBtn.focus({ preventScroll: true });
   }
+  // One water's sheet as the viewed day has it; run again when that day changes under an open sheet.
+  function fillSheet(w, runId) {
+    var sheet = panel.querySelector(".wl-sheet");
+    var spec = waterReconSpec(w, { inSheet: true, runId: runId });
+    sheet.innerHTML = window.SalishRecon ? window.SalishRecon.render(spec) : '<button type="button" class="rc-x rs-close ws-close" aria-label="Close ' + esc(w.name) + '">×</button><h3>' + esc(w.name) + "</h3>" + calendarHTML(w);
+    if (window.SalishRecon) window.SalishRecon.wire(sheet, spec);
+    var h3 = sheet.querySelector("h3");
+    if (h3) h3.id = "wsTitle";
+    return sheet;
+  }
   function closeSheet() {
     var sheet = panel && panel.querySelector(".wl-sheet");
     if (!sheet || sheet.hidden) return false;
+    sheetWater = null;
     sheet.classList.remove("open"); panel.classList.remove("sheeted");
     setTimeout(function () { if (!sheet.classList.contains("open")) sheet.hidden = true; }, 320);
     return true;
@@ -722,6 +728,15 @@
   else loadWaters();
   function start() { ready.then(function (d) { if (d && window.SalishMap) addMarkers(window.SalishMap); }); }
   if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
+
+  // Time machine: the map's "now" pills, the list, the summary line and an open water's sheet follow the viewed day.
+  if (window.SalishTime) window.SalishTime.onChange(function () {
+    paintMarkers();
+    if (!panel || panel.hidden || !data) return;
+    render();
+    var sheet = panel.querySelector(".wl-sheet");
+    if (sheetWater && sheet && !sheet.hidden) fillSheet(byId(sheetWater.id), sheetWater.runId);
+  });
 
   window.SalishWaters = {
     ready: ready, open: open, close: close,

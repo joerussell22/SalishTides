@@ -95,10 +95,14 @@ function loadRunsModule() {
       addEventListener() {},
       dispatchEvent(ev) { if (ev && ev.type === "salishruns:ready") readyData = true; },
       body: { appendChild() {} },
+      documentElement: { classList: { toggle() {} } },
     },
-    SalishTime: { now() { return Date.UTC(2026, 11, 23, 20, 0, 0); }, onChange() {} },
+    Intl,
   };
   ctx.window = ctx;
+  // runs.js reads the app's one clock (time.js), not a stub: hold it at Dec 23, 2026, noon Pacific.
+  vm.runInNewContext(timeSrc, ctx, { filename: "site/time.js" });
+  ctx.SalishTime.set(Date.UTC(2026, 11, 23, 20, 0, 0));
   vm.runInNewContext(runsJsSrc, ctx, { filename: "site/runs.js" });
   return { api: ctx.SalishRuns, waitReady: () => new Promise((r) => setTimeout(r, 20)) };
 }
