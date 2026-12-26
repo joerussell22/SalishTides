@@ -348,16 +348,19 @@
       esc((it.water || []).map(function (w) { return w === "salt" ? "saltwater" : w; }).join(", ")) + "</span></div>" +
       "<h3>" + esc(it.name) + '</h3><p class="rg-one">' + esc(it.one_line) + "</p>" +
       '<div class="rg-forrow"><span>For</span>' + fishChips(it.for, true) + "</div></header>";
+    var hasParts = !!(it.parts && it.parts.length);
+    h += '<div class="rg-split' + (hasParts ? " has-parts" : "") + '">';
     h += '<figure class="rg-fig"><div class="rg-zoom" tabindex="0" aria-label="Labeled drawing. Pinch, double-tap or use the plus and minus buttons to zoom.">' +
       '<div class="rg-zin"></div>' +
       '<div class="rg-zc"><button type="button" data-z="out" aria-label="Zoom out">' + ICON.zout + '</button><span class="rg-zv" aria-live="polite">100%</span>' +
       '<button type="button" data-z="in" aria-label="Zoom in">' + ICON.zin + '</button><button type="button" data-z="fit" aria-label="Fit drawing">' + ICON.zfit + "</button></div></div>" +
       '<figcaption>Pinch or double-tap to zoom</figcaption></figure>';
-    if (it.parts && it.parts.length) {
+    if (hasParts) {
       h += '<section class="rg-sec"><h4>Parts <span>' + it.parts.length + '</span></h4><ol class="rg-parts">' + it.parts.map(function (p) {
         return "<li><b>" + esc(p.name) + "</b>" + (p.note ? "<span>" + esc(p.note) + "</span>" : "") + "</li>";
       }).join("") + "</ol></section>";
     }
+    h += "</div>";
     if (steps.length) {
       h += '<section class="rg-sec rg-car" aria-roledescription="carousel" aria-label="Steps"><h4>Step by step <span class="rg-cnt">1 / ' + steps.length + "</span></h4>" +
         '<div class="rg-stage">' +

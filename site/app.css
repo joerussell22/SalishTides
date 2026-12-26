@@ -933,11 +933,10 @@ html body .wc .rc-name{min-height:44px;font-size:12px}
 .rg-src .meta{color:var(--muted);font-size:12px}
 @media (min-width:700px){.rg-list{grid-template-columns:1fr 1fr}.rg-parts,.rg-knots{grid-template-columns:1fr 1fr}}
 @media (min-width:900px){.rg{padding:32px 0}.rg-in{height:auto;max-height:100%;border-radius:24px;border:1px solid rgba(255,255,255,.08);box-shadow:0 24px 80px rgba(0,0,0,.5)}.rg-top{border-radius:24px 24px 0 0;padding-top:14px}.rg-seg{top:79px}
-  .rg-detail{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:22px;align-items:start}
-  .rg-detail>*{grid-column:1/-1}
-  .rg-detail>.rg-fig{grid-column:1;grid-row:2;position:sticky;top:88px}
-  .rg-detail>.rg-sec:first-of-type{grid-column:2;grid-row:2;margin-top:16px}
-  .rg-detail .rg-parts{grid-template-columns:1fr}}
+  .rg-split.has-parts{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:22px;align-items:start}
+  .rg-split.has-parts>.rg-fig{position:sticky;top:88px}
+  .rg-split.has-parts>.rg-sec{margin-top:16px}
+  .rg-split.has-parts .rg-parts{grid-template-columns:1fr}}
 /* entry points: fish guide button + "See the rig" link in species method rows */
 .spf-top>div:first-child{flex:1 1 auto;min-width:0}
 .spf-rigs{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--st-rig-border,rgba(242,179,91,.45));background:var(--st-rig-bg,rgba(242,179,91,.1));color:var(--st-rig-ink,#F2C27F);font:650 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
@@ -1139,6 +1138,10 @@ svg.st-chalk-plate .pencil-hatch-slate{stroke:rgba(241,245,249,.22);stroke-width
 .slackcmp.curline{margin-top:4px}
 html body .slackbox small a{color:var(--teal);padding:14px 0;margin:-14px 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .tlegend .lg-s{color:var(--st-signal-active);font-weight:650}.tlegend .lg-b{color:var(--st-signal-warn);font-weight:650}
+/* Tide chart: paired NOAA current station's slack instants (AO-029.1 §3), a thin dashed vertical, not a band. */
+.chart.st-chalk-plate .curslack{stroke:var(--st-signal-active);stroke-width:1.25;stroke-dasharray:3 3;opacity:.85}
+.chart.st-chalk-plate .curslacklab{fill:var(--st-signal-active);paint-order:stroke;stroke:var(--st-board-elevated);stroke-width:3px;stroke-linejoin:round}
+.tlegend.has-slack i{width:0;height:14px;border:0;border-left:1.5px dashed var(--st-signal-active);border-radius:0;background:none}
 
 /* ---- dark / light map theme toggle control (44 x 44) & light-mode readability ---- */
 html body .maplibregl-ctrl-group button.st-theme-btn{display:grid;place-items:center;padding:0;color:var(--text)}
@@ -1272,7 +1275,7 @@ html[data-theme="light"] body .chart-h .tk,
 html[data-theme="light"] body .tkey summary,
 html[data-theme="light"] body .swings abbr,
 html[data-theme="light"] body .tlegend .lg-s{color:var(--teal)}
-html[data-theme="light"] body .tlegend .lg-b{color:var(--st-signal-warn)}
+html[data-theme="light"] body .tlegend .lg-b{color:var(--st-amber-ink)}
 html[data-theme="light"] body .tlegend i{background:var(--teal-soft);border-color:var(--st-accent-link-line)}
 html[data-theme="light"] body .ov-stat.closed{color:var(--st-status-closed);background:var(--st-lv-pro-bg)}
 html[data-theme="light"] body .ov-stat.open{color:var(--teal);background:var(--teal-soft)}
@@ -1296,10 +1299,10 @@ html[data-theme="light"] body svg.st-chalk-plate .pencil-fish{fill:#5C7D70;strok
 html[data-theme="light"] body svg.st-chalk-plate .pencil-silver{fill:rgba(148,163,184,.30);stroke:#0F172A}
 html[data-theme="light"] body svg.st-chalk-plate .pencil-coral{fill:rgba(225,29,72,.20);stroke:#BE123C}
 html[data-theme="light"] body svg.st-chalk-plate .pencil-coral-tx{fill:#BE123C}
-html[data-theme="light"] body svg.st-chalk-plate .pencil-gold{fill:rgba(180,83,9,.16);stroke:#B45309}
-html[data-theme="light"] body svg.st-chalk-plate .pencil-gold-line{stroke:#B45309}
+html[data-theme="light"] body svg.st-chalk-plate .pencil-gold{fill:var(--st-amber-tint);stroke:var(--st-amber-ink)}
+html[data-theme="light"] body svg.st-chalk-plate .pencil-gold-line{stroke:var(--st-amber-ink)}
 html[data-theme="light"] body svg.st-chalk-plate .pencil-gold-dot{fill:#D97706;stroke:#FFFFFF}
-html[data-theme="light"] body svg.st-chalk-plate .pencil-gold-tx{fill:#B45309}
+html[data-theme="light"] body svg.st-chalk-plate .pencil-gold-tx{fill:var(--st-amber-ink)}
 html[data-theme="light"] body svg.st-chalk-plate .pencil-hatch-cyan{stroke:rgba(14,116,144,.22)}
 html[data-theme="light"] body svg.st-chalk-plate .pencil-hatch-slate{stroke:rgba(15,23,42,.20)}
 html[data-theme="light"] body .chart.st-chalk-plate .grid{stroke:rgba(15,23,42,.10)}
@@ -1316,13 +1319,15 @@ html[data-theme="light"] body .chart.st-chalk-plate .turntime,
 html[data-theme="light"] body .chart.st-chalk-plate .slacklab,
 html[data-theme="light"] body .chart.st-chalk-plate .swlab{stroke:#FFFFFF}
 html[data-theme="light"] body .chart.st-chalk-plate .swlab.small{fill:#0E7490}
-html[data-theme="light"] body .chart.st-chalk-plate .swlab.big{fill:#B45309}
+html[data-theme="light"] body .chart.st-chalk-plate .swlab.big{fill:var(--st-amber-ink)}
 html[data-theme="light"] body .chart.st-chalk-plate .slackwin{fill:rgba(15,23,42,.05)}
 html[data-theme="light"] body .chart.st-chalk-plate .slackwin.next{fill:rgba(14,116,144,.12);stroke:#0E7490}
 html[data-theme="light"] body .tlegend{color:#475569}
 html[data-theme="light"] body .tlegend i{background:rgba(14,116,144,.12);border-color:#0E7490}
 html[data-theme="light"] body .tlegend .lg-s{color:#0E7490}
-html[data-theme="light"] body .tlegend .lg-b{color:#B45309}
+html[data-theme="light"] body .tlegend.has-slack i{background:none;border-color:#0E7490}
+html[data-theme="light"] body .chart.st-chalk-plate .curslack{stroke:#0E7490}
+html[data-theme="light"] body .chart.st-chalk-plate .curslacklab{fill:#0E7490;stroke:#FFFFFF}
 @media print{
   svg.st-chalk-plate .bb-bg{fill:#FFFFFF!important;stroke:rgba(15,23,42,.25)!important}
   svg.st-chalk-plate .chalk-ink,
@@ -1336,7 +1341,7 @@ html[data-theme="light"] body .tlegend .lg-b{color:#B45309}
   svg.st-chalk-plate .chalk-unit{fill:#475569!important}
   svg.st-chalk-plate .pencil-water{fill:rgba(14,116,144,.10)!important}
   svg.st-chalk-plate .pencil-fish{fill:#5C7D70!important;stroke:#0F172A!important}
-  svg.st-chalk-plate .pencil-gold{fill:rgba(180,83,9,.16)!important;stroke:#B45309!important}
+  svg.st-chalk-plate .pencil-gold{fill:var(--st-amber-tint)!important;stroke:var(--st-amber-ink)!important}
   svg.st-chalk-plate .pencil-coral{fill:rgba(225,29,72,.20)!important;stroke:#BE123C!important}
 }
 html[data-theme="light"] body .wxchart .wgust{stroke:#12202B}
