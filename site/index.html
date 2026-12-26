@@ -24,7 +24,7 @@
   <a class="stnav-brand" href="./"><img src="./icon.svg" alt="" width="24" height="24"><span>SalishTides</span></a>
   <button class="stnav-menu" id="stnavBtn" type="button" aria-expanded="false" aria-controls="stnavMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <nav aria-label="Site"><ul class="stnav-list" id="stnavMenu">
-    <li><a href="./" aria-current="page">Home</a></li><li><a href="./map">Live map</a></li><li><a href="./map#fish">Field book</a></li>
+    <li><a href="./" aria-current="page">Home</a></li><li><a href="./map">Live map</a></li><li><a href="./book.html" aria-label="Reference Manual"><span>Reference<span class="stnav-long"> Manual</span></span></a></li>
     <li><a href="./coming-soon.html">Gear</a></li><li><a href="./coming-soon.html">Charters</a></li><li><a href="./map#water">My water</a></li>
   </ul></nav>
 </header>
@@ -56,7 +56,7 @@
       </div>
       <div class="plan-cta">
         <a class="cta" id="planMap" href="./map">Open Live Map</a>
-        <a class="cta-sec" id="planBook" href="./map#fish">Read Field Book</a>
+        <a class="cta-sec" id="planBook" href="./book.html">Open Reference Manual</a>
       </div>
     </div>
     <div class="peek">
@@ -79,22 +79,22 @@
       <p class="peek-status" id="peekStatus"></p>
     </div>
   </section>
-  <section class="chapters" aria-label="Field book chapters">
-    <a class="chapter" href="./map.html#fish" data-book-href="./book/shellfish" aria-label="Chapter 01, Puget Sound Salt: shellfish, and fishing from the shore and pier">
+  <section class="chapters" aria-label="Reference Manual sections">
+    <a class="chapter" href="./book.html#sec-1-0" data-book-href="./book.html#sec-1-0" aria-label="Chapter 01, Puget Sound Salt: shellfish, and fishing from the shore and pier">
       <h2><span class="chapter-no" aria-hidden="true">01</span>Puget Sound Salt</h2>
       <div class="chapter-art">
           <picture class="plate is-dark"><source type="image/avif" sizes="(max-width: 900px) 42vw, (max-width: 1200px) 13vw, 186px" srcset="./assets/plates/dark/p10-catch-release-640.avif 640w, ./assets/plates/dark/p10-catch-release-960.avif 960w, ./assets/plates/dark/p10-catch-release-1280.avif 1280w"><source type="image/webp" sizes="(max-width: 900px) 42vw, (max-width: 1200px) 13vw, 186px" srcset="./assets/plates/dark/p10-catch-release-640.webp 640w, ./assets/plates/dark/p10-catch-release-960.webp 960w, ./assets/plates/dark/p10-catch-release-1280.webp 1280w"><img src="./assets/plates/dark/p10-catch-release-960.webp" width="1280" height="800" loading="lazy" decoding="async" alt=""></picture>
           <picture class="plate is-light"><source type="image/avif" sizes="(max-width: 900px) 42vw, (max-width: 1200px) 13vw, 186px" srcset="./assets/plates/light/p10-catch-release-640.avif 640w, ./assets/plates/light/p10-catch-release-960.avif 960w, ./assets/plates/light/p10-catch-release-1280.avif 1280w"><source type="image/webp" sizes="(max-width: 900px) 42vw, (max-width: 1200px) 13vw, 186px" srcset="./assets/plates/light/p10-catch-release-640.webp 640w, ./assets/plates/light/p10-catch-release-960.webp 960w, ./assets/plates/light/p10-catch-release-1280.webp 1280w"><img src="./assets/plates/light/p10-catch-release-960.webp" width="1280" height="800" loading="lazy" decoding="async" alt=""></picture>
       </div>
     </a>
-    <a class="chapter" href="./map.html#water" data-book-href="./book/rivers" aria-label="Chapter 02, Rivers & Lakes: rivers and lakes">
+    <a class="chapter" href="./book.html#sec-3-0" data-book-href="./book.html#sec-3-0" aria-label="Chapter 02, Rivers & Lakes: rivers and lakes">
       <h2><span class="chapter-no" aria-hidden="true">02</span>Rivers &amp; Lakes</h2>
       <div class="chapter-art">
           <picture class="plate is-dark"><source type="image/avif" sizes="(max-width: 900px) 86vw, (max-width: 1200px) 28vw, 380px" srcset="./assets/plates/dark/p07-river-seam-float-rig-640.avif 640w, ./assets/plates/dark/p07-river-seam-float-rig-960.avif 960w, ./assets/plates/dark/p07-river-seam-float-rig-1280.avif 1280w"><source type="image/webp" sizes="(max-width: 900px) 86vw, (max-width: 1200px) 28vw, 380px" srcset="./assets/plates/dark/p07-river-seam-float-rig-640.webp 640w, ./assets/plates/dark/p07-river-seam-float-rig-960.webp 960w, ./assets/plates/dark/p07-river-seam-float-rig-1280.webp 1280w"><img src="./assets/plates/dark/p07-river-seam-float-rig-960.webp" width="1280" height="800" loading="lazy" decoding="async" alt=""></picture>
           <picture class="plate is-light"><source type="image/avif" sizes="(max-width: 900px) 86vw, (max-width: 1200px) 28vw, 380px" srcset="./assets/plates/light/p07-river-seam-float-rig-640.avif 640w, ./assets/plates/light/p07-river-seam-float-rig-960.avif 960w, ./assets/plates/light/p07-river-seam-float-rig-1280.avif 1280w"><source type="image/webp" sizes="(max-width: 900px) 86vw, (max-width: 1200px) 28vw, 380px" srcset="./assets/plates/light/p07-river-seam-float-rig-640.webp 640w, ./assets/plates/light/p07-river-seam-float-rig-960.webp 960w, ./assets/plates/light/p07-river-seam-float-rig-1280.webp 1280w"><img src="./assets/plates/light/p07-river-seam-float-rig-960.webp" width="1280" height="800" loading="lazy" decoding="async" alt=""></picture>
       </div>
     </a>
-    <a class="chapter" href="./map.html#fish" data-book-href="./book/saltwater-rigs" aria-label="Chapter 03, Rigs & Knots: Puget Sound trolling setups, shore jigs, river float rigs, and barbless knots.">
+    <a class="chapter" href="./book.html#sec-6-0" data-book-href="./book.html#sec-6-0" aria-label="Chapter 03, Rigs & Knots: Puget Sound trolling setups, shore jigs, river float rigs, and barbless knots.">
       <h2><span class="chapter-no" aria-hidden="true">03</span>Rigs &amp; Knots</h2>
       <p class="chapter-sub">Puget Sound trolling setups, shore jigs, river float rigs, and barbless knots.</p>
       <div class="chapter-art">
