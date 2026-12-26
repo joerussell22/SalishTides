@@ -14,7 +14,8 @@ Last checked: 2026-12-23. Each endpoint was tested with curl before its collecto
 | Collector | Output | Source | Refresh | Status |
 |---|---|---|---|---|
 | `fetch_live_obs.py` | `site/data/live_obs.json` | NOAA NDBC realtime2 | every run | working (existing) |
-| `fetch_predictions.py` | `site/data/predictions.json` | NOAA CO-OPS predictions | every run | working, now has 12 current stations and 5 tide stations |
+| `fetch_predictions.py` | `site/data/predictions.json` | NOAA CO-OPS predictions | every run | working: 12 current stations and 159 tide stations |
+| `build_stations.py` | `data/tide_stations.csv` (committed) | NOAA CO-OPS Metadata API (station list) | by hand, when NOAA's list changes | **working**: 159 stations (2026-12-26) |
 | `fetch_boot.py` | `site/data/boot.json` | NOAA CO-OPS + NWS alerts PZZ130–135 + moon fact | every run, after predictions | working: first-paint file, under 15 KB |
 | `fetch_stocking.py` | `site/data/stocking.json` | WDFW Fish Plants (data.wa.gov) | every run | working (existing) |
 | `fetch_creel.py` | `site/data/creel.json` | WDFW Puget Sound creel (data.wa.gov) | every run | working (existing) |
@@ -99,9 +100,17 @@ returns **HTTP 403** (Varnish/Fastly bot block) to scripted requests. No data.wa
   Tacoma Narrows **PUG1527** (0.3 mi N of the bridge), Admiralty Inlet off Bush Point **PUG1616**,
   Marrowstone Point **PUG1619**, Hood Canal Bridge **PUG1603**, and in the Strait (US stations only) New Dungeness
   **PUG1635**, Angeles Point / Port Angeles **PUG1639** and Pillar Point **PUG1641**.
-- **Added tide stations:** new `data/tide_stations.csv`: Seattle 9447130 (still the default, and the app
-  reads it), Port Townsend 9444900, Tacoma 9446484, Everett 9447659 and Neah Bay 9443090. `tides.<id>` now
-  carries `name, lat, lon`. If the CSV is missing, the script falls back to Seattle only.
+- **Tide stations:** `data/tide_stations.csv` is every NOAA tide-prediction station in the marine areas the app
+  draws (159 on 2026-12-26: 49 harmonic, 110 subordinate), written by `build_stations.py` from NOAA's own station
+  list and held to its coverage by `check_data.py`. The app shows a place the tide of the nearest one (app.js
+  `nearestTide`, `tideAt`); with the five stations the table held before, the nearest was a median 9.4 nm away
+  and Hood Canal and South Puget Sound had none. `tides.<id>` carries `name, lat, lon, events, series_ft`; the
+  `station_type` column (R harmonic, S subordinate) says which stations NOAA publishes 30-minute heights for.
+  If the CSV is missing, the script falls back to Seattle only.
+- **Rebuilding the table:** `python3 scripts/build_stations.py tide` (asks NOAA which listed stations answer with
+  predictions today, one at a time); `--check` exits 1 if NOAA's list would change the table; `--no-probe` skips
+  the asking. Rows keep NOAA's id, name and position; a display name the table already had is kept (Seattle, not
+  "SEATTLE (Madison St.), Elliott Bay").
 - **License:** NOAA CO-OPS, U.S. Government public domain. These are predictions, not observations.
 
 ## fetch_live_obs.py: wind observations

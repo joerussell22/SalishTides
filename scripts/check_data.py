@@ -6,11 +6,14 @@ Rows with lat/lon must sit inside a Washington bounding box.
 Columns named depth_* must say MLLW in the file's datum column or header.
 Derby JSON links must be https, must not use a retired URL that now 404s,
 and the published site/data/derbies copies must carry the same links.
+data/tide_stations.csv must cover the app's salt-water places: a station in
+every marine area that has places, and none further than TIDE_MAX_NM from a place.
 Exit 1 on any problem. Run: python3 scripts/check_data.py
 """
 import csv
 import glob
 import json
+import math
 import os
 import re
 import sys
@@ -20,6 +23,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LAT_MIN, LAT_MAX = 45.5, 49.1
 LON_MIN, LON_MAX = -125.0, -116.9
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# The tide the app shows at a place is the nearest station of data/tide_stations.csv (app.js nearestTide and tideAt), so
+# what that table holds decides whether the tide is local. Hand-picked, it had five stations: most places borrowed a tide
+# 10 to 31 nm away and Hood Canal had none (2026-12-26). It is built from NOAA's own station list now (build_stations.py);
+# this holds it to its coverage without the network, against every table of salt-water places the app draws a tide for.
+TIDE_TABLE = os.path.join(ROOT, "data", "tide_stations.csv")
+TIDE_PLACE_TABLES = ("places.csv", "shore_access.csv", "shore_piers.csv", "squid_piers.csv")
+TIDE_AREAS = os.path.join(ROOT, "site", "data", "marine_areas.geojson")
+TIDE_COLUMNS = ("station_id", "name", "lat", "lon", "source_url", "as_of", "station_type")
+# NOAA's two: a CO-OPS station number (9447130) or a NWS tide location (TWC1131).
+TIDE_ID = re.compile(r"^(?:\d{7}|TWC\d{4})$")
+# A place further than this from the nearest station is shown a tide that is not its own (places.js drops the tide line
+# at 15 nm). The built table's worst place is 4.1 nm from its station; the five-station table's was 30.9 nm.
+TIDE_MAX_NM = 6.0
 # Confirmed dead on 2026-12-25 (HTTP 404/410). A printed derby link must land
 # on a live page; check_data used to accept any http(s) string.
 RETIRED_DERBY_URLS = {
@@ -204,6 +220,91 @@ def check_species_json(path):
     return problems
 
 
+def nm(lat0, lon0, lat1, lon1):
+    """Nautical miles between two points, as the map measures (app.js nearestTide)."""
+    return math.hypot((lat1 - lat0) * 60, (lon1 - lon0) * 60 * math.cos(math.radians(lat0)))
+
+
+def in_ring(lon, lat, ring):
+    inside = False
+    j = len(ring) - 1
+    for i in range(len(ring)):
+        xi, yi = ring[i][0], ring[i][1]
+        xj, yj = ring[j][0], ring[j][1]
+        if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / (yj - yi) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
+def check_tide_stations(data_dir=None, areas_path=TIDE_AREAS):
+    """data/tide_stations.csv is well formed and covers the places: every marine area that has places holds a station,
+    and no place is further than TIDE_MAX_NM from the nearest one."""
+    problems = []
+    data_dir = data_dir or os.path.join(ROOT, "data")
+    tide_table = os.path.join(data_dir, "tide_stations.csv")
+    with open(tide_table, newline="", encoding="utf-8") as fh:
+        reader = csv.DictReader(fh)
+        cols = reader.fieldnames or []
+        for need in TIDE_COLUMNS:
+            if need not in cols:
+                problems.append(f"data/tide_stations.csv: missing column {need}")
+        rows = list(reader)
+    if problems:
+        return problems
+    stations, ids = [], set()
+    for n, r in enumerate(rows, start=2):
+        sid = (r.get("station_id") or "").strip()
+        if not TIDE_ID.match(sid):
+            problems.append(f"data/tide_stations.csv:{n}: station_id {sid!r} is not a NOAA station id")
+        elif sid in ids:
+            problems.append(f"data/tide_stations.csv:{n}: station_id {sid} is listed twice")
+        ids.add(sid)
+        if (r.get("station_type") or "").strip() not in ("R", "S"):
+            problems.append(f"data/tide_stations.csv:{n}: station_type must be R (harmonic) or S (subordinate)")
+        if not (r.get("source_url") or "").strip().endswith(f"/stations/{sid}.json"):
+            problems.append(f"data/tide_stations.csv:{n}: source_url must be NOAA's own record of station {sid}")
+        try:
+            stations.append((float(r["lat"]), float(r["lon"]), sid))
+        except (KeyError, ValueError):
+            problems.append(f"data/tide_stations.csv:{n}: lat/lon not numbers")
+    if problems or not stations:
+        return problems or ["data/tide_stations.csv: no station"]
+    place_rows = []
+    for name in TIDE_PLACE_TABLES:
+        path = os.path.join(data_dir, name)
+        if not os.path.exists(path):
+            continue
+        with open(path, newline="", encoding="utf-8") as fh:
+            place_rows += [(name, n, r) for n, r in enumerate(csv.DictReader(fh), start=2)]
+    # Every marine area that places sit in holds at least one station of its own.
+    used = {(r.get("marine_area") or "").strip() for _, _, r in place_rows} - {""}
+    with open(areas_path, encoding="utf-8") as fh:
+        geo = json.load(fh)
+    held = set()
+    for f in geo.get("features") or []:
+        g = f.get("geometry") or {}
+        area = str((f.get("properties") or {}).get("area") or "")
+        if area not in used:
+            continue
+        polys = g.get("coordinates") or []
+        for poly in polys if g.get("type") == "MultiPolygon" else [polys]:
+            if any(in_ring(lon, lat, poly[0]) for lat, lon, _ in stations):
+                held.add(area)
+    for area in sorted(used - held):
+        problems.append(f"data/tide_stations.csv: no tide station inside marine area {area}, which has places (run scripts/build_stations.py tide)")
+    # No place borrows a distant tide.
+    for name, n, r in place_rows:
+        try:
+            lat, lon = float(r["lat"]), float(r["lon"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        d, sid = min((nm(lat, lon, s[0], s[1]), s[2]) for s in stations)
+        if d > TIDE_MAX_NM:
+            problems.append(f"data/{name}:{n}: {r.get('name')!r} is {d:.1f} nm from its nearest tide station {sid}, over {TIDE_MAX_NM:g} nm (run scripts/build_stations.py tide)")
+    return problems
+
+
 def main():
     files = sorted(glob.glob(os.path.join(ROOT, "data", "*.csv")))
     derby_files = sorted(glob.glob(os.path.join(ROOT, "data", "derbies", "*.json")))
@@ -222,6 +323,10 @@ def main():
         problems += check_shore_json(path)
     for path in species_files:
         problems += check_species_json(path)
+    try:
+        problems += check_tide_stations()
+    except OSError as exc:
+        problems.append(f"data/tide_stations.csv: {exc.strerror or exc} (run scripts/build_stations.py tide)")
     built_sp = os.path.join(ROOT, "site", "data", "species.json")
     if species_files and os.path.isfile(built_sp):
         built_doc = json.load(open(built_sp, encoding="utf-8")).get("species") or {}

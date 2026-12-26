@@ -2431,10 +2431,13 @@
       sourceUrl: id ? "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=" + encodeURIComponent(id) : ""
     };
   }
+  // Nearest NOAA tide station to a place, whatever its marine area: the table holds a station in every marine area the
+  // app draws (build_stations.py writes it from NOAA's list, check_data.py holds it to that), so the nearest one is the
+  // local one. Hood Canal used to be left out here by area number, because the table had no Hood Canal station and a
+  // Sound tide was borrowed there.
   function tideAt(lat, lon, opts) {
     opts = opts || {};
     var ts = (predData && predData.tides) || {};
-    if (String(opts.marineArea || "") === "12") return null; // Hood Canal: distinct sill/phase, never borrow Sound stations
     if (!isFinite(lat) || !isFinite(lon)) return null;
     var best = null, maxNm = opts.maxNm != null ? opts.maxNm : Infinity;
     Object.keys(ts).forEach(function (k) {
