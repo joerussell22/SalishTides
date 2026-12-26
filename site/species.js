@@ -109,7 +109,10 @@
     var head = '<tr><th class="spn">Run</th>' + mon.map(function (m) { return "<th>" + m + "</th>"; }).join("") + "</tr>";
     var rows = list.map(function (r) {
       var byM = {}; (r.months || []).forEach(function (x) { byM[x.m] = x.s; });
-      return '<tr style="--c:' + esc(c) + '"><th class="spn"><button type="button" class="tap-link" data-sp-run="' + esc(r.id) + '">' + esc(r.name) + "</button></th>" +
+      // Same rule as the Run calendar (runs.js runParity): a parity run is named as one, so the odd-year pink rows never read as a run every summer.
+      var par = r.year_parity || (r.odd_years_only ? "odd" : "any"), parTx = par === "odd" ? "odd years only" : par === "even" ? "even years only" : "";
+      return '<tr style="--c:' + esc(c) + '"><th class="spn"><button type="button" class="tap-link" data-sp-run="' + esc(r.id) + '"' + (parTx ? ' aria-label="' + esc(r.name + ", " + parTx) + '"' : "") + ">" + esc(r.name) +
+        (parTx ? '<small class="sp-par">' + parTx + "</small>" : "") + "</button></th>" +
         mon.map(function (m, i) {
           var s = byM[i + 1] || 0;
           return '<td class="' + (s ? "on s" + s : "") + (i + 1 === curM ? " cur" : "") + '"><i></i></td>';
@@ -289,6 +292,7 @@
     ".spf-top p{margin:2px 0 0;font-size:14px;color:var(--muted)}",
     ".spf-x{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font-size:20px;line-height:1;cursor:pointer}",
     ".spf .sp{margin:0;border:0;padding:12px 16px calc(env(safe-area-inset-bottom) + 24px)}",
+    ".rb-cal .tap-link:has(.sp-par){flex-wrap:wrap;align-content:center}.rb-cal .sp-par{display:block;flex:0 0 100%;font-size:12px;font-weight:600;color:var(--muted);text-decoration:none}",
     ".spf .sp-h{display:none}",
     ".spf .sp-tabs{position:sticky;top:calc(env(safe-area-inset-top) + 82px);z-index:1;background:rgba(28,36,46,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}",
     "@media (min-width:900px){.spf{padding:32px 0}.spf-in{height:auto;max-height:100%;border-radius:24px;border:1px solid rgba(255,255,255,.08);box-shadow:0 24px 80px rgba(0,0,0,.5)}.spf-top{border-radius:24px 24px 0 0}}",
