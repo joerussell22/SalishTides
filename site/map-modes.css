@@ -73,6 +73,11 @@ html[data-st-activity="rivers"] #verdict,html[data-st-activity="rivers"] #sheet 
 /* Species & Seasons opens the Run calendar (runs.js): it docks under the strip, so the view switch stays in reach. */
 html body #runs.rc{top:calc(var(--safe-t,0px) + 92px)}
 @media (min-width:900px){html body #runs.rc{top:calc(var(--safe-t,0px) + 100px)}}
+/* O-1b: on phones the Run calendar is a bottom sheet of at most 52vh, so the water stays visible above it. */
+@media (max-width:899px) and (min-height:501px){html body #runs.rc{top:auto;bottom:0;height:52vh;max-height:52vh;border-radius:16px 16px 0 0}}
+/* O-1b: in Seasons, routine slack/tide line and wind wait until a place is picked; a warning or alert still shows. */
+html[data-st-view="seasons"]:not([data-st-picked]) #verdict,
+html[data-st-view="seasons"]:not([data-st-picked]) #stModes .wxstrip:not(.alert):not(.alert-amber):not(.alert-red):not(.liefi){display:none}
 
 /* Mid widths: the activity pills fold into the dropdown. */
 @media (max-width:1180px){
@@ -80,15 +85,14 @@ html body #runs.rc{top:calc(var(--safe-t,0px) + 92px)}
   .stm-sel{display:block}
 }
 @media (max-width:899px){html body #stModes .wxstrip .wx-place,html body #stModes .wxstrip .wx-r{display:none}}
-/* Phone: one compact row. The chosen view shows its short word, the other view its glyph only. */
+/* Phone: one compact row. O-1b: both views show their short word ("● Live" | "◈ Seasons"), never a bare glyph. */
 @media (max-width:640px){
   .stm-bar{gap:2px;padding:0 max(4px,var(--safe-r,0px)) 0 max(4px,var(--safe-l,0px))}
   .stm-sep{display:none}
   .stm-sel{max-width:132px;padding:0 22px 0 8px;font-size:13px;background-position:right 6px center}
   .stm-views .stm-pill{padding:0 7px;gap:4px}
   .stm-views .stm-l{display:none}
-  .stm-views .stm-pill[aria-checked="true"] .stm-s{display:inline}
-  .stm-views .stm-pill[aria-checked="false"]{padding:0}
+  .stm-views .stm-s{display:inline}
 }
 /* Narrow: the pill keeps the advisory dot and the wind; the rest is one tap away in its panel. */
 @media (max-width:760px){
@@ -100,11 +104,11 @@ html body #runs.rc{top:calc(var(--safe-t,0px) + 92px)}
   html body #stModes .wxstrip{padding:0 8px}
   html body #stModes .wxstrip .wchev,html body #stModes .wxstrip .wx-sep-lead,html body #stModes .wxstrip .warr{display:none}
 }
-/* Smallest phones: both views show their glyph only (the chosen one stays highlighted; names stay full). */
+/* Smallest phones (345-370 px): the words stay; the glyphs step aside to make room. */
 @media (max-width:370px){
   .stm-sel{max-width:112px}
-  .stm-views .stm-pill[aria-checked="true"]{padding:0}
-  .stm-views .stm-pill[aria-checked="true"] .stm-s{display:none}
+  .stm-views .stm-pill{padding:0 6px}
+  .stm-views .stm-glyph{display:none}
 }
 @media (prefers-reduced-motion:reduce){.stm-pill::before,.stm-help::before{transition:none}}
 @media print{.stm-bar{display:none}}

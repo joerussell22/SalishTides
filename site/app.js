@@ -775,7 +775,7 @@
   };
   map.addControl(new maplibregl.NavigationControl({ showCompass: true }), "bottom-right");
   map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true }), "bottom-right");
-  map.addControl(new ThemeControl(), "bottom-right");
+  // O-1b (AO-035): the 48 px header switch (nav.js) is the only theme control; the on-map moon/sun button is no longer added.
   map.addControl(new maplibregl.ScaleControl({ unit: "nautical" }), "bottom-left");
   // Fold compact attribution and hide north-up compass synchronously on
   // construction so bottom-right controls paint in their resting geometry.
@@ -1369,11 +1369,8 @@
   window.addEventListener("load", function () {
     restoreLayerToggles();
     updateLayersBadge();
-    // DESIGN.md §25.2 & Joe 12:59 PM: desktop starts with Layers OPEN (unless user closed it in st_layers_v2); phone starts closed.
-    if (!phone()) {
-      var pref = lsGetSafe(LAYERS_OPEN_KEY);
-      if (pref !== "0" && (!card || card.hidden)) setLayersOpen(true, false);
-    }
+    // O-1b (AO-035 ATLAS-01, supersedes DESIGN.md §25.2's open-at-boot): Layers starts collapsed on every size, so the left
+    // cards and the right Layers panel are never both open at boot. The header Layers button (its count badge = N) opens it.
   });
   setTimeout(updateLayersBadge, 400);
   document.querySelectorAll('input[name="base"]').forEach(function (r) {
@@ -2100,6 +2097,19 @@
   });
   // Hooks for add-on scripts (places.js, hotspots.js): the map, the shared card, padding helper, and a ready event on map load.
   window.SalishMap = map; window.SalishOpenCard = openCard; window.SalishCloseCard = closeCard; window.SalishCardPadding = cardMapPadding;
+  // O-1b (AO-035 ATLAS-01): in Seasons (html[data-st-view], map-modes.js) routine launch markers wait until a place is picked
+  // (an open card). Map-only: the angler's Layers switch is never flipped, and leaving Seasons puts its choice back.
+  function seasonsDeclutter() {
+    var de = document.documentElement, picked = !!card && !card.hidden, sw = document.querySelector('#layers input[data-place="launch"]');
+    de.toggleAttribute("data-st-picked", picked);
+    var v = sw && sw.checked && (de.getAttribute("data-st-view") !== "seasons" || picked) ? "visible" : "none";
+    ["-cl", "-cn", "-hit", "-pt", "-lab"].forEach(function (k) {
+      if (map.getLayer("pl-launch" + k) && map.getLayoutProperty("pl-launch" + k, "visibility") !== v) map.setLayoutProperty("pl-launch" + k, "visibility", v);
+    });
+  }
+  if (card && window.MutationObserver) new MutationObserver(seasonsDeclutter).observe(card, { attributes: true, attributeFilter: ["hidden"] });
+  window.addEventListener("salish:view", seasonsDeclutter);
+  map.on("idle", seasonsDeclutter);
   // Start with the compact attribution folded on phones (the "i" button opens it).
   map.on("load", function () {
     if (phone()) document.querySelectorAll(".maplibregl-compact-show").forEach(function (el) { el.classList.remove("maplibregl-compact-show"); el.removeAttribute("open"); });

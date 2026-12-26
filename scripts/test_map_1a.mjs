@@ -34,7 +34,7 @@ test("five activities in the spec's order, Boat by default; two views, Live by d
   assert.deepEqual(M.ACTIVITIES.map((a) => a.label), ["Shore", "Boat", "Rivers & Lakes", "Crab", "Clam"]);
   assert.equal(M.DEFAULT_ACTIVITY, "boat");
   assert.deepEqual(M.VIEWS.map((v) => v.id), ["live", "seasons"]);
-  assert.deepEqual(M.VIEWS.map((v) => v.label), ["Live Now", "Species & Seasons"]);
+  assert.deepEqual(M.VIEWS.map((v) => v.label), ["Live Now", "Explore Runs"]);
   assert.equal(M.DEFAULT_VIEW, "live");
   assert.equal(M.ACT_KEY, "st_activity");
 });
@@ -99,10 +99,10 @@ test("readState: ?view=seasons, anything else is Live", () => {
   assert.equal(M.readState("?view=whatever").view, "live");
 });
 
-test("writeSearch keeps other parameters, writes activity, leaves the default view out", () => {
-  assert.equal(M.writeSearch("", { activity: "boat", view: "live" }), "?activity=boat");
+test("writeSearch keeps other parameters, writes activity and always the view (O-1b: ?view=live | ?view=seasons)", () => {
+  assert.equal(M.writeSearch("", { activity: "boat", view: "live" }), "?activity=boat&view=live");
   assert.equal(M.writeSearch("?target=coho&month=sep", { activity: "clam", view: "seasons" }), "?target=coho&month=sep&activity=clam&view=seasons");
-  assert.equal(M.writeSearch("?activity=crab&view=seasons&area=edmonds", { activity: "crab", view: "live" }), "?activity=crab&area=edmonds");
+  assert.equal(M.writeSearch("?activity=crab&view=seasons&area=edmonds", { activity: "crab", view: "live" }), "?activity=crab&view=live&area=edmonds");
   assert.equal(M.writeSearch("?x=1", { activity: "nope", view: "nope" }), "?x=1");
 });
 
