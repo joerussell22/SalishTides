@@ -35,7 +35,7 @@ function gridA() {
 const A = { id: "A1", name: "Alpha Point", lat: 47.6, lon: -122.4 };
 const B = { id: "B1", name: "Bravo Harbor", lat: 48.5, lon: -123.0 }; // a U.S. cell (San Juans), different NWS grid
 
-function load() {
+function load(obs) {
   const store = new Map(), requests = [];
   const strip = el();
   const sb = {
@@ -50,6 +50,7 @@ function load() {
   };
   sb.window = sb; sb.addEventListener = () => {}; sb.dispatchEvent = () => {};
   sb.SalishHome = A;
+  sb.obs = obs; // synthetic live_obs.json
   sb.center = null; // map centre; defaults to the home station
   sb.SalishMap = { on() {}, getCenter: () => sb.center || ({ lat: sb.SalishHome.lat, lng: sb.SalishHome.lon }) };
   sb.SalishReady = true;
@@ -66,7 +67,7 @@ function load() {
     else if (url.includes("/alerts/active")) body = { features: [] };
     else if (url.includes("/zones/forecast/PZZ135/forecast")) body = { properties: { periods: [] } };
     else if (url.includes("/zones/forecast/PZZ135")) body = { properties: { name: "Puget Sound" } };
-    else if (url.includes("live_obs.json")) body = { stations: {} };
+    else if (url.includes("live_obs.json")) body = sb.obs || { stations: {} };
     return body ? Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body) }) : Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve({}) });
   };
   vm.runInNewContext(weatherJs, sb);
@@ -160,4 +161,25 @@ test("A, then outside coverage, then back to A: A gets its own forecast again", 
   assert.match(strip.innerHTML, /77°/);
   assert.match(strip.innerHTML, /Alpha Point/);
   assert.equal(W.day().hi, 77);
+});
+
+// CODEX-REVIEW on #236: home station kept, map centre panned outside coverage. The name and the wind reading follow
+// the centre update() resolved, not the home station. Synthetic stations only.
+test("home kept, centre outside coverage: A's name and A's nearby wind drop; a reading near the centre still shows", async () => {
+  const obsAt = new Date(Date.now() - 10 * 60000).toISOString();
+  const { sb, strip, W } = load({ stale_after_h: 2, stations: {
+    A_OBS: { name: "Alpha Buoy", lat: 47.6, lon: -122.4, status: "ok", observed_utc: obsAt, wind_dir_deg: 200, wind_kt: 31 },
+    FAR_OBS: { name: "Offshore Buoy", lat: 47.05, lon: -126.45, status: "ok", observed_utc: obsAt, wind_dir_deg: 270, wind_kt: 14 }
+  } });
+  await settle();
+  assert.match(strip.innerHTML, /31 kt/, "A shows its own nearby wind reading");
+  sb.center = OUTSIDE; // SalishHome stays A
+  W.refresh();
+  await settle();
+  assertUnverified(strip, W);
+  assert.doesNotMatch(strip.innerHTML, /31 kt|A_OBS/, "A's wind reading is not shown for the far centre");
+  assert.doesNotMatch(strip.getAttribute("aria-label"), /31 kt|A_OBS|Alpha/);
+  assert.notEqual(W.day().place, "Alpha Point");
+  assert.match(strip.innerHTML, /14 kt/, "a real reading near the new centre still shows");
+  assert.match(strip.getAttribute("aria-label"), /FAR_OBS/);
 });
