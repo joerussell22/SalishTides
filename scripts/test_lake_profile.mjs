@@ -27,10 +27,11 @@ function august(hoursAgo = 2) {
 const mixed = () => ({ ...august(), layer: null, surface_f: 49.3, surface_c: 9.6, bottom_f: 48.5,
   profile: [[3.3,49.3], [19.7,49.1], [33.1,49], [39.6,48.9], [46,48.7], [65.6,48.6], [177.4,48.5]] });
 
-async function conditions(lakeProfiles, otherFiles = {}) {
+async function conditions(lakeProfiles, otherFiles = {}, host = {}) {
   const noop = () => {};
   const sb = { document: { createElement: () => ({}), head: { appendChild: noop }, querySelectorAll: () => [] },
     addEventListener: noop, dispatchEvent: noop, console };
+  Object.assign(sb, host);
   sb.window = sb;
   // Each of the other collector files either resolves to `otherFiles[name]` or rejects (its collector is down).
   sb.fetch = (u) => {
@@ -125,9 +126,7 @@ async function checkBad(patch) {
 }
 
 test("future, absent, impossible or timezone-free timestamps cannot pass as current", async () => {
-  for (const observed_utc of [august(-1).observed_utc, undefined, null, "n/a", "2025-02-30T05:42:00Z", "2026-03-01T09:00:00"]) {
-    await checkBad({ observed_utc });
-  }
+  for (const observed_utc of [august(-1).observed_utc, undefined, null, "n/a", "2025-02-30T05:42:00Z", "2026-03-01T09:00:00"]) await checkBad({ observed_utc });
 });
 
 test("short, nonfinite, duplicate-depth and malformed casts never draw a profile", async () => {
@@ -138,12 +137,10 @@ test("short, nonfinite, duplicate-depth and malformed casts never draw a profile
 });
 
 test("only an explicit null layer can mean no line was detected", async () => {
-  for (const band_ft of [[95,36],[33,33],[null,93],[20,35],[36,200],[36],[36,95,96]]) {
+  for (const band_ft of [[95,36],[33,33],[null,93],[20,35],[36,200],[36],[36,95,96]])
     await checkBad({ layer: { ...august().layer, band_ft } });
-  }
-  for (const key of ["above_f","below_f","steepest_ft","drop_f_per_ft"]) {
+  for (const key of ["above_f","below_f","steepest_ft","drop_f_per_ft"])
     await checkBad({layer:{...august().layer,[key]:null}});
-  }
   await checkBad({ layer: undefined });
 });
 
@@ -152,4 +149,21 @@ test("optional range and oxygen may be absent without hiding valid temperatures"
   const html = (await ok({ "other-buoy": lake })).waterHTML("other-buoy");
   assert.match(html, /≈40 ft/);
   assert.doesNotMatch(html, /depth range|mg\/L|oxygen|moved|surface|ft deep/);
+});
+
+test("an open lake card expires without a click and after a suspended tab resumes", async () => {
+  let now = Date.now(), tick, delay, events = {}, slot = null;
+  const host = { document: { createElement: () => ({}), head: { appendChild() {} }, querySelectorAll: () => slot ? [slot] : [] },
+    Date: class extends Date { static now() { return now; } },
+    addEventListener(k,f) { events[k] = f; }, clearTimeout() {}, setTimeout(fn,ms) { tick = fn; delay = ms; } };
+  const cast = { ...august(), observed_utc: new Date(now - 24*HOUR + 500).toISOString() };
+  const api = await conditions({status:"ok", lakes:{lake:cast}}, {}, host);
+  assert.equal(delay, 500);
+  assert.match(api.waterHTML("lake"), /≈40 ft/);
+  slot = { closest: () => ({ getAttribute: () => "lake" }), outerHTML: api.waterHTML("lake") };
+  now += 500;
+  tick();
+  assert.match(slot.outerHTML, /No fresh profile/);
+  slot.outerHTML = "restored"; events.pageshow();
+  assert.match(slot.outerHTML, /No fresh profile/);
 });
