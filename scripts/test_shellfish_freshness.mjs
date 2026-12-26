@@ -24,12 +24,13 @@ function emitter() {
   };
 }
 
-function boot({ readAgoH, offline = false }) {
+function boot({ readAgoH, offline = false, zonesAgoH = readAgoH, zonesStatus = "ok" }) {
   const now = Date.parse("2026-12-26T18:00:00Z");
   const meta = { status: "ok", source_url: DOH, layer_last_edit_utc: "2026-12-20T00:00:00Z" };
   if (readAgoH != null) meta.generated_utc = new Date(now - readAgoH * HOUR).toISOString();
   const zones = {
-    type: "FeatureCollection",
+    type: "FeatureCollection", status: zonesStatus,
+    ...(zonesAgoH != null ? { generated_utc: new Date(now - zonesAgoH * HOUR).toISOString() } : {}),
     features: [{ type: "Feature", properties: { zone_id: "Z1", name: "Test Beach", biotoxin_closure: false }, geometry: null }],
   };
   const files = { "./data/shellfish_zones.geojson": zones, "./data/shellfish.json": meta };
@@ -67,6 +68,7 @@ function boot({ readAgoH, offline = false }) {
     static now() { return now + FakeDate.shift; }
   }
   FakeDate.shift = 0;
+  const timers = [];
   const ctx = {
     navigator,
     Date: FakeDate,
@@ -79,7 +81,8 @@ function boot({ readAgoH, offline = false }) {
       addEventListener: doc.addEventListener,
     },
     addEventListener: win.addEventListener,
-    setTimeout: () => 0,
+    setTimeout: (fn, ms) => { timers.push({ fn, at: FakeDate.now() + ms }); return timers.length; },
+    clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].fn = null; },
     fetchOnce: (u) => (files[u] ? Promise.resolve(JSON.parse(JSON.stringify(files[u]))) : Promise.reject(new Error("404"))),
     SalishReady: true,
     SalishMap: map,
@@ -95,6 +98,10 @@ function boot({ readAgoH, offline = false }) {
     tap() { scroll.innerHTML = ""; clickHandler({ point: { x: 1, y: 1 } }); return scroll.innerHTML; },
     openSheetHTML: () => (cardEl.hidden ? "" : scroll.innerHTML),
     goOffline() { navigator.onLine = false; win.dispatch("offline"); },
+    waitVisible(h) {
+      FakeDate.shift += h * HOUR;
+      for (const t of timers.splice(0)) if (t.fn && t.at <= FakeDate.now()) t.fn(); else timers.push(t);
+    },
     resumeAfter(h) { FakeDate.shift += h * HOUR; ctx.document.visibilityState = "visible"; doc.dispatch("visibilitychange"); },
   };
 }
@@ -170,4 +177,25 @@ test("an already-open sheet flips to unknown on resume past 24 h", async () => {
   assert.equal(badge(t.tap()).text, OPEN);
   t.resumeAfter(2);
   assertUnknown(t.openSheetHTML());
+});
+
+test("drawn polygons older than the summary fail closed (files disagree)", async () => {
+  const t = boot({ readAgoH: 2, zonesAgoH: 40 });
+  await t.on();
+  assertUnknown(t.tap());
+});
+
+test("polygon status unavailable with a good summary fails closed", async () => {
+  const t = boot({ readAgoH: 2, zonesStatus: "unavailable" });
+  await t.on();
+  assertUnknown(t.tap());
+});
+
+test("a sheet left visible flips to unknown at the 24 h boundary with no tap or event", async () => {
+  const t = boot({ readAgoH: 23.99 });
+  await t.on();
+  assert.equal(badge(t.tap()).text, OPEN);
+  t.waitVisible(0.02);
+  assertUnknown(t.openSheetHTML());
+  assert.deepEqual(t.setDataStates.at(-1), ["unknown"], "map zones go unknown at expiry");
 });

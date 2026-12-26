@@ -40,14 +40,14 @@
     return day + " " + clock + " PT";
   }
   function ageH(iso) { var t = Date.parse(iso); return isNaN(t) ? Infinity : (Date.now() - t) / HOUR; }
-  // Fresh = we read DOH's layer within 24 h, the collector said ok and we're online.
-  // Unknown or future (> 1 h clock skew) read time fails closed.
+  // Fresh = the polygons we draw were read from DOH within 24 h, their collector said ok,
+  // the summary (if any) is the same read, and we're online. Unknown or future
+  // (> 1 h clock skew) read time fails closed.
   function shellFresh() {
-    if (navigator.onLine === false) return false;
-    if (shellMeta && shellMeta.__fromCache) return false;
-    if (shell && shell.__fromCache) return false;
-    var a = shellMeta ? ageH(shellMeta.generated_utc) : Infinity;
-    return !!(shellMeta && shellMeta.status === "ok" && a >= -1 && a <= STALE_H);
+    if (navigator.onLine === false || !shell || shell.__fromCache || shell.status !== "ok") return false;
+    if (shellMeta && shellMeta !== shell && (shellMeta.__fromCache || shellMeta.status !== shell.status || shellMeta.generated_utc !== shell.generated_utc)) return false;
+    var a = ageH(shell.generated_utc);
+    return a >= -1 && a <= STALE_H;
   }
   // The one place a zone's status, badge and headline are decided.
   function shellState(p) {
@@ -57,8 +57,12 @@
     return { fresh: fresh, state: state, label: label };
   }
   // Re-decide every zone and repaint the map (load, tap, resume, online/offline).
+  var expT = null;
   function restate() {
     if (!shell) return;
+    // One timer re-decides everything when the data cross 24 h, even with nothing tapped.
+    if (expT) clearTimeout(expT);
+    expT = shellFresh() ? setTimeout(restate, Math.max(0, (STALE_H - ageH(shell.generated_utc)) * HOUR) + 1000) : null;
     (shell.features || []).forEach(function (f, i) {
       var p = f.properties || (f.properties = {});
       p._i = i;
