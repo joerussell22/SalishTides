@@ -66,6 +66,15 @@
     });
     var map = window.SalishMap, src = map && map.getSource && map.getSource("shellfish");
     if (src && src.setData) src.setData(shell);
+    // An open shellfish sheet is rebuilt in place so its badge can't outlive the data.
+    var c = document.getElementById("card"), o = c && !c.hidden && c.querySelector("[data-sh-zone]");
+    var f = o && shell.features[+o.getAttribute("data-sh-zone")];
+    if (f) {
+      var sc = c.querySelector(".card-scroll") || c, top = sc.scrollTop;
+      sc.innerHTML = shellSheet(f.properties);
+      if (sc !== c) sc.querySelectorAll(".x").forEach(function (x) { x.remove(); });
+      sc.scrollTop = top;
+    }
   }
 
   var css = document.createElement("style");
@@ -195,12 +204,11 @@
 
   // ---- sheets ----
   function shellSheet(p) {
-    restate();
     var s = shellState(p), fresh = s.fresh, state = s.state, label = s.label;
     var species = state === "closed" ? (p.closed_species || p.doh_text || "Not stated") : state === "open" ? "None listed by DOH" : "—";
     var meta = shellMeta || {};
     var link = safeURL(meta.source_url) || DOH_MAP;
-    return '<div class="ov-head"><button class="x" aria-label="Close">×</button><p class="ov-kick">Shellfish · WA DOH biotoxin zone' + (p.zone_id ? " " + esc(p.zone_id) : "") + "</p>" +
+    return '<div class="ov-head" data-sh-zone="' + esc(p._i) + '"><button class="x" aria-label="Close">×</button><p class="ov-kick">Shellfish · WA DOH biotoxin zone' + (p.zone_id ? " " + esc(p.zone_id) : "") + "</p>" +
       "<h3>" + esc(p.name || "Shellfish zone") + "</h3>" +
       '<span class="ov-stat ' + state + '"><i></i>' + esc(label) + "</span></div>" +
       '<div class="body" style="padding-top:0">' +
@@ -293,7 +301,7 @@
     if (!on.length) return;
     var hits = map.queryRenderedFeatures(e.point, { layers: on });
     var sh = hits.filter(function (f) { return f.layer.id === "sh-hit"; })[0], ma = hits.filter(function (f) { return f.layer.id === "ma-hit"; })[0];
-    if (sh && shell) openSheet(shellSheet(shell.features[sh.properties._i].properties));
+    if (sh && shell) { restate(); openSheet(shellSheet(shell.features[sh.properties._i].properties)); }
     else if (ma && marine) openSheet(marineSheet(marine.features[ma.properties._i].properties));
   }
 

@@ -36,7 +36,17 @@ function boot({ readAgoH, offline = false }) {
 
   const win = emitter(), doc = emitter();
   const sources = {}, layers = {}, setDataStates = [];
-  let clickHandler = null, card = "";
+  let clickHandler = null;
+  // Minimal #card: app.js mounts the sheet HTML inside .card-scroll.
+  const scroll = { innerHTML: "", scrollTop: 0, querySelectorAll: () => [] };
+  const cardEl = {
+    hidden: true, scrollTop: 0, querySelectorAll: () => [],
+    querySelector(sel) {
+      if (sel === ".card-scroll") return scroll;
+      const m = sel === "[data-sh-zone]" && scroll.innerHTML.match(/data-sh-zone="(\d+)"/);
+      return m ? { getAttribute: () => m[1] } : null;
+    },
+  };
   const el = () => ({ style: {}, appendChild() {}, querySelector: () => null, querySelectorAll: () => [], addEventListener() {} });
   const map = {
     on(t, a) { if (t === "click" && typeof a === "function") clickHandler = a; },
@@ -65,7 +75,7 @@ function boot({ readAgoH, offline = false }) {
     document: {
       head: el(), documentElement: { dataset: {} }, visibilityState: "visible",
       createElement: el,
-      getElementById: () => null,
+      getElementById: (id) => (id === "card" ? cardEl : null),
       addEventListener: doc.addEventListener,
     },
     addEventListener: win.addEventListener,
@@ -74,7 +84,7 @@ function boot({ readAgoH, offline = false }) {
     SalishReady: true,
     SalishMap: map,
     SalishFetch: { afterFirstPaint() {} },
-    SalishOpenCard: (html) => { card = html; },
+    SalishOpenCard: (html) => { scroll.innerHTML = html; cardEl.hidden = false; },
   };
   ctx.window = ctx;
   vm.createContext(ctx);
@@ -82,7 +92,8 @@ function boot({ readAgoH, offline = false }) {
   return {
     ctx, navigator, setDataStates,
     async on() { ctx.SalishOverlays.setShellfish(true); for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r)); },
-    tap() { card = ""; clickHandler({ point: { x: 1, y: 1 } }); return card; },
+    tap() { scroll.innerHTML = ""; clickHandler({ point: { x: 1, y: 1 } }); return scroll.innerHTML; },
+    openSheetHTML: () => (cardEl.hidden ? "" : scroll.innerHTML),
     goOffline() { navigator.onLine = false; win.dispatch("offline"); },
     resumeAfter(h) { FakeDate.shift += h * HOUR; ctx.document.visibilityState = "visible"; doc.dispatch("visibilitychange"); },
   };
@@ -143,4 +154,20 @@ test("resuming after the data passed 24 h recomputes map state", async () => {
   t.resumeAfter(2);
   assert.deepEqual(t.setDataStates.at(-1), ["unknown"], "map zones go unknown on resume");
   assertUnknown(t.tap());
+});
+
+test("an already-open sheet flips to unknown when the app goes offline", async () => {
+  const t = boot({ readAgoH: 2 });
+  await t.on();
+  assert.equal(badge(t.tap()).text, OPEN);
+  t.goOffline(); // no new tap: the sheet on screen must be rebuilt
+  assertUnknown(t.openSheetHTML());
+});
+
+test("an already-open sheet flips to unknown on resume past 24 h", async () => {
+  const t = boot({ readAgoH: 23 });
+  await t.on();
+  assert.equal(badge(t.tap()).text, OPEN);
+  t.resumeAfter(2);
+  assertUnknown(t.openSheetHTML());
 });
