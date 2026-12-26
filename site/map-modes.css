@@ -1,0 +1,47 @@
+/* MAP-1a (issue #207): "What are you doing?" command bar, docked centred under the 48 px top bar.
+   Light: #3A4C46 moss-slate pill bar (--st-panel-moss). Dark: #0F1622 chalkboard bar (--st-board-elevated).
+   Every target is >= 44 px. At <= 640 px it wraps to two compact rows. */
+.stm-bar{position:fixed;z-index:4;top:calc(var(--safe-t,0px) + 56px);left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:4px;padding:4px;min-height:52px;box-sizing:border-box;max-width:calc(100vw - 16px);
+  border-radius:var(--st-radius-pill,9999px);background:var(--st-board-elevated,#0F1622);color:var(--st-ink-chalk,#F1F5F9);
+  border:1px solid var(--st-divider-passive,rgba(241,245,249,.12));box-shadow:var(--lift,0 8px 24px rgba(0,0,0,.38));
+  font:600 14px/1 var(--st-font-sans,Inter,system-ui,sans-serif)}
+html[data-theme="light"] .stm-bar{background:var(--st-panel-moss,#3A4C46);color:var(--st-ink-on-pine,#F5F2E8);border-color:var(--st-nav-line,rgba(245,242,232,.18))}
+.stm-grp{display:flex;align-items:center;gap:2px;flex-wrap:nowrap}
+.stm-sep{width:1px;align-self:stretch;margin:6px 4px;background:currentColor;opacity:.28}
+.stm-pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 14px;margin:0;
+  border:0;border-radius:var(--st-radius-pill,9999px);background:transparent;color:inherit;font:inherit;white-space:nowrap;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;transition:background-color .15s,color .15s}
+.stm-pill:hover{background:var(--st-pill-subtle,rgba(255,255,255,.08))}
+html[data-theme="light"] .stm-pill:hover{background:rgba(245,242,232,.12)}
+.stm-pill[aria-checked="true"]{background:var(--st-cta-bg,#22D3EE);color:var(--st-cta-ink,#0B0E13)}
+.stm-pill:focus{outline:none}
+.stm-pill:focus-visible{outline:2px solid var(--st-focus-ring,#22D3EE);outline-offset:var(--st-focus-gap,0px);box-shadow:var(--st-focus-halo,none)}
+.stm-glyph{font-size:12px;line-height:1}
+.stm-views .stm-pill[aria-checked="false"] .stm-glyph{opacity:.7}
+
+/* Own row: the floating chrome under the top bar (weather strip, welcome pill, and the panels below them) moves
+   down by the bar's height. --st-modes-h is the bar's measured height, written by map-modes.js. */
+html.st-modes-stack{--wx-top:calc(var(--safe-t,0px) + 64px + var(--st-modes-h,52px))}
+
+@media (max-width:640px){
+  .stm-bar{flex-wrap:wrap;justify-content:center;row-gap:2px;width:calc(100vw - 16px);border-radius:24px;padding:3px}
+  .stm-sep{display:none}
+  .stm-grp{width:100%;justify-content:center}
+  .stm-acts{justify-content:space-between}
+  .stm-pill{padding:0 9px;font-size:13.5px}
+  .stm-acts .stm-pill{flex:1 1 auto}
+  .stm-views{border-top:1px solid currentColor;border-top-color:color-mix(in srgb,currentColor 18%,transparent);padding-top:2px}
+}
+/* Phone landscape: polish.css pins the weather strip into the top row, so the bar takes the row under it as one
+   sideways-scrolling row, the welcome pill moves below it, and the sheets and panels (z 4+) open over it. */
+@media (max-height:500px){
+  html.st-modes-stack body .welcome-pill{top:calc(var(--safe-t,0px) + 64px + var(--st-modes-h,52px))}
+  .stm-bar{z-index:3;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:auto;border-radius:var(--st-radius-pill,9999px)}
+  .stm-bar::-webkit-scrollbar{display:none}
+  .stm-sep{display:block}
+  .stm-grp{width:auto}
+  .stm-views{border-top:0;padding-top:0}
+}
+@media (prefers-reduced-motion:reduce){.stm-pill{transition:none}}
+@media print{.stm-bar{display:none}}
