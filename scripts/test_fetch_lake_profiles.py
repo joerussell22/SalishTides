@@ -62,6 +62,16 @@ class TestFetchLakeProfiles(unittest.TestCase):
         self.assertTrue(rec["behind"])  # the county page names the 08:03 cast, still descending
         self.assertFalse(fl.lake_record(text, "8/15/2026 4:03:00 AM")["behind"])
 
+    def test_newer_complete_cast_wins_across_washington_stop_counts(self):
+        now = dt.datetime(2026, 8, 16, tzinfo=dt.timezone.utc)
+        for counts in ((55, 54, 54), (54, 54, 55)):
+            text = file(*(rows(4 * i, august(n), str(i + 1)) for i, n in enumerate(counts)))
+            rec = fl.lake_record(text, "8/15/2026 8:03:00 AM", "Washington", now)
+            self.assertEqual(rec["observed_utc"], "2026-08-15T16:03:00Z")
+            self.assertEqual(len(rec["profile"]), counts[-1])
+            self.assertFalse(rec["behind"])
+            self.assertEqual(rec["range_24h_ft"], [36.1, 36.1])
+
     def test_a_cast_still_descending_is_looked_at_again_at_most_once_an_hour(self):
         import json
         import tempfile
@@ -76,15 +86,18 @@ class TestFetchLakeProfiles(unittest.TestCase):
                 fl.main()
                 fl.main()
                 self.assertEqual(len(calls), 2)  # one download per lake on the first run; the next run waits
-                ages = json.load(open(fl.OUT, encoding="utf-8"))
+                with open(fl.OUT, encoding="utf-8") as stream:
+                    ages = json.load(stream)
                 for lake in ages["lakes"].values():
                     lake["checked_utc"] = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=2)).isoformat()
-                json.dump(ages, open(fl.OUT, "w", encoding="utf-8"))
+                with open(fl.OUT, "w", encoding="utf-8") as stream:
+                    json.dump(ages, stream)
                 fl.main()
                 self.assertEqual(len(calls), 4)  # an hour has passed: look again
                 for lake in ages["lakes"].values():
                     lake["behind"] = False
-                json.dump(ages, open(fl.OUT, "w", encoding="utf-8"))
+                with open(fl.OUT, "w", encoding="utf-8") as stream:
+                    json.dump(ages, stream)
                 fl.main()
                 self.assertEqual(len(calls), 4)  # same complete cast: never download again
             finally:
@@ -152,7 +165,7 @@ class TestFetchLakeProfiles(unittest.TestCase):
             fl.lake_record(text, "8/15/2026 8:03:00 AM", now=now)
         cached = {**rec, "buoy": "Washington", "checked_utc": now.isoformat()}
         self.assertTrue(fl.reusable(cached, "Washington", now))
-        for change in ({"observed_utc": "2999-01-01T00:00:00Z"}, {"profile_version": 1},
+        for change in ({"observed_utc": "2999-01-01T00:00:00Z"}, {"profile_version": 1}, {"profile_version": 2},
                        {"profile": rec["profile"][:1]}, {"checked_utc": "invalid"},
                        {"surface_f": float("nan")}):
             self.assertFalse(fl.reusable({**cached, **change}, "Washington", now))
