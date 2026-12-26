@@ -175,7 +175,7 @@ Copy tone rules: calm, plain, answer-first; active voice; Tier 1 above-the-fold 
 Style: **the angler's field book on a blackboard** — extends §25 Blackboard Blueprint tokens to structured reference cards (starting with `site/derbies.html`, reusable across field-book sheets). Where §25 and §26 both apply, §25's type scale, contrast floor, touch-target floor, and no-cards-inside-cards rules remain binding.
 
 ### 26.1 Tokens (layered on §25.1)
-| Token | Dark (default) | Light (`data-theme="light"` / `prefers-color-scheme: light`) | Print (`@media print`) | Role |
+| Token | Dark (the CSS `:root` default; what a visitor sees for `data-theme="dark"` or a saved `st_theme` = dark) | Light (the first visit's default since AO-028.8 §1, 2026-12-25: `theme.js` sets `data-theme="light"` before paint unless a `st_theme` is saved; the OS `prefers-color-scheme` is no longer followed) | Print (`@media print`) | Role |
 |---|---|---|---|---|
 | `--st-fb-panel` | `#0F1622` | `#F8FAFC` | `#FFFFFF` | Matte slate / paper card surface |
 | `--st-fb-grid` | `rgba(241, 245, 249, .055)` | `rgba(18, 32, 43, .06)` | `transparent` | Faint 24 px ruled ledger grid |

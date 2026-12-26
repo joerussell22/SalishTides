@@ -11,7 +11,8 @@
     pier: { label: "Piers", chip: "PIER", color: "#B98CF0", noun: "Fishing pier", on: false },
     beach: { label: "Beaches", chip: "BEACH", color: "#F2D16B", noun: "Public beach", on: false }
   };
-  var AREA = { "9": "Admiralty Inlet", "10": "Seattle–Bremerton", "11": "Tacoma–Vashon", "12": "Hood Canal", "13": "South Puget Sound" };
+  // WDFW's own Marine Area names (data/marine_areas.csv); check_mirrors.py keeps this copy.
+  var AREA = { "9": "Admiralty Inlet", "10": "Seattle-Bremerton Area", "11": "Tacoma-Vashon Island", "12": "Hood Canal", "13": "South Puget Sound" };
   var ECY_PAGE = "https://apps.ecology.wa.gov/coastalatlas/tools/PublicAccess.aspx";
   var WDFW_PAGE = "https://wdfw.wa.gov/places-to-go/water-access-sites";
 
