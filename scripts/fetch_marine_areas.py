@@ -7,7 +7,13 @@ Source: WDFW ArcGIS MapServer "Marine_Areas", layer 3 "Recreational Fishing
 Areas" (keyless). Geometry is simplified server-side with
 maxAllowableOffset (degrees, ~50 m) and 5-decimal precision to keep the file
 well under 2 MB. Simplified edges are for display only — the legal
-boundaries are the WAC 220-311-010 descriptions.
+boundaries are the WAC 220-311-010 descriptions ("Marine area codes").
+
+A feature's `wac` is WDFW's own WAC field, written only when the legislature's
+site serves that citation as a section of the current WAC (current_wac). WDFW
+prints 220-056-185 for every marine area, a chapter repealed in 1980, so the
+file carries none: the card names no WAC of its own, and the legal definition
+of the areas is the one cited in Sources (220-311-010).
 
 Fail-closed: if the download fails or looks wrong, the existing file is left
 untouched and the script exits 1. Standard library only.
@@ -15,7 +21,9 @@ untouched and the script exits 1. Standard library only.
 import datetime as dt
 import json
 import os
+import re
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -32,6 +40,9 @@ LICENSE = ("WDFW GIS data (copyright text: 'WDFW'); public map service, no licen
            "Display only: legal boundaries are defined in WAC 220-311-010.")
 # WDFW GIS WebsiteURL still points at retired /fishing/washington/MarineArea/ pages (HTTP 404).
 # Map each Catch Record Card area to the live WDFW Marine Area page.
+WAC_URL = "https://app.leg.wa.gov/WAC/default.aspx?cite="
+# Title, chapter (two or three digits, an optional letter), section: 220-311-010.
+WAC_CITE = re.compile(r"^\d{3}-\d{2,3}[A-Z]?-\d{3}$")
 LIVE_URLS = {
     "1": "https://wdfw.wa.gov/fishing/locations/marine-areas/ilwaco",
     "2": "https://wdfw.wa.gov/fishing/locations/marine-areas/westport-ocean-shores",
@@ -50,6 +61,30 @@ LIVE_URLS = {
     "12": "https://wdfw.wa.gov/fishing/locations/marine-areas/hood-canal",
     "13": "https://wdfw.wa.gov/fishing/locations/marine-areas/south-puget-sound",
 }
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """The legislature's site answers a repealed or unknown citation with a redirect to the title's disposition page;
+    following none makes that show up as the refusal it is."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def current_wac(cite):
+    """The citation if the legislature's site serves it as a section of the current WAC, else None."""
+    cite = str(cite or "").strip()
+    if not WAC_CITE.match(cite):
+        return None
+    try:
+        with urllib.request.build_opener(_NoRedirect).open(urllib.request.Request(WAC_URL + cite, headers={"User-Agent": UA}), timeout=30) as resp:
+            if resp.status == 200:
+                return cite
+        reason = f"HTTP {resp.status}"
+    except (urllib.error.HTTPError, urllib.error.URLError, OSError) as exc:
+        reason = f"{type(exc).__name__}: {exc}"
+    print(f"marine_areas: WDFW's WAC {cite} is not served as a current section ({reason}); not written"[:300])
+    return None
 
 
 def _seg_dist_sq(px, py, ax, ay, bx, by):
@@ -137,14 +172,17 @@ def main():
            "status": "ok", "source_url": LAYER, "api_url": url, "license": LICENSE,
            "simplified": f"maxAllowableOffset {OFFSET_DEG} deg, 5 decimals",
            "features": []}
+    wacs = {}
     for f in feats:
         p = f.get("properties") or {}
         area = p.get("maNumber") or p.get("MACN")
         web = LIVE_URLS.get(str(area)) or ((p.get("WebsiteURL") or "").replace("http://", "https://") or None)
-        out["features"].append({"type": "Feature",
-                                "properties": {"area": area, "name": p.get("maName"),
-                                               "wac": p.get("WAC"), "wdfw_url": web},
-                                "geometry": f.get("geometry")})
+        props = {"area": area, "name": p.get("maName"), "wdfw_url": web}
+        if p.get("WAC") not in wacs:
+            wacs[p.get("WAC")] = current_wac(p.get("WAC"))
+        if wacs[p.get("WAC")]:
+            props["wac"] = wacs[p.get("WAC")]
+        out["features"].append({"type": "Feature", "properties": props, "geometry": f.get("geometry")})
     out["features"].sort(key=lambda f: [int(x) for x in str(f["properties"]["area"]).split("-") if x.isdigit()])
     text = json.dumps(out, separators=(",", ":"))
     if len(text) > MAX_BYTES:
