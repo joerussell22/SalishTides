@@ -24,7 +24,8 @@ function august(hoursAgo = 2) {
     profile: [[3.3, 71.5], [19.7, 70.6], [33.1, 68.4], [39.6, 64.6], [46, 59.4], [65.6, 50.7], [177.4, 47.1]]
   };
 }
-const mixed = () => ({ ...august(), layer: null, surface_f: 49.3, surface_c: 9.6, bottom_f: 48.5 });
+const mixed = () => ({ ...august(), layer: null, surface_f: 49.3, surface_c: 9.6, bottom_f: 48.5,
+  profile: [[3.3,49.3], [19.7,49.1], [33.1,49], [39.6,48.9], [46,48.7], [65.6,48.6], [177.4,48.5]] });
 
 async function conditions(lakeProfiles, otherFiles = {}) {
   const noop = () => {};
@@ -55,7 +56,7 @@ const castClock = /· cast \d{1,2}:\d{2} [AP]M<\/p>/;
 test("a fresh stratified cast shows one measured line in NOW, with the plate and facts behind a fold", async () => {
   // rivers.json and counts.json are down here: the thermal line must not depend on them.
   const html = (await ok({ "lake-washington": august() })).waterHTML("lake-washington");
-  for (const s of ['<p class="lk-now">Thermal line <b>40 ft</b> · 71 to 59 °F · cast ',
+  for (const s of ['<p class="lk-now">Thermal line <b>≈40 ft</b> · 71 to 59 °F · cast ',
     '<details class="lk-fold"><summary class="lk-more">Thermal line</summary>']) {
     assert.ok(html.includes(s), `missing: ${s}\n${html}`);
   }
@@ -64,21 +65,21 @@ test("a fresh stratified cast shows one measured line in NOW, with the plate and
   const [open, plate, close] = [html.indexOf("<details"), html.indexOf("<svg"), html.indexOf("</details>")];
   assert.ok(open < plate && plate < close, "the plate must sit inside the fold");
   for (const s of ['<svg class="st-chalk-plate lk-svg"',
-    'aria-label="Temperature by depth, measured at the King County buoy: 72 degrees F at the surface, steepest drop at 40 feet, 47 degrees F at 178 feet"',
+    'aria-label="Temperature by depth, measured at the King County buoy: 72 degrees F at 3.3 feet, estimated steepest drop at 40 feet, 47 degrees F at 177.4 feet"',
     '<rect class="chalk-cyan" style="stroke:none"', 'class="chalk-cyan lk-line"', 'class="chalk-ink"', 'class="chalk-leader"',
     'class="chalk-label" style="text-anchor:end"', 'class="chalk-cyan-tx"', ">40 ft</text>",
-    "<p>71 °F just above the line, 59 °F below · steepest drop 0.9 °F per foot · runs 36–95 ft · moved 36–40 ft in 24 h</p>", "72 °F (22.0 °C) at the surface · 47 °F at 178 ft",
-    CREDIT + " · The layer moves within a day and around the lake", '<a class="lk-src" ', "King County buoy ↗"]) {
+    "<p>71 °F above the line, 59 °F below · steepest drop 0.9 °F per foot · estimated band 36–95 ft · 24 h depth range 36–40 ft</p>", "72 °F (22.0 °C) at 3.3 ft · 47 °F at 177.4 ft",
+    CREDIT + " · Layer estimated from this buoy only", '<a class="lk-src" ', "King County buoy ↗"]) {
     assert.ok(html.includes(s), `missing: ${s}\n${html}`);
   }
   assert.equal(js.includes("11.5px"), false); // DESIGN 25.1: nothing under 12 px, in CSS or SVG
 });
 
-test("a mixed lake says so in NOW and keeps its plate behind a fold with no band", async () => {
+test("a valid cast with no clear line still shows its profile without claiming the whole lake is mixed", async () => {
   const html = (await ok({ "lake-washington": mixed() })).waterHTML("lake-washington");
-  assert.ok(html.includes('<p class="lk-now">No thermal line today · mixed, 49 °F · cast ') && castClock.test(html));
+  assert.ok(html.includes('<p class="lk-now">No clear thermal line · 49°F at 3.3ft · cast ') && castClock.test(html) && !html.includes("mixed"));
   assert.ok(html.includes('<summary class="lk-more">Temperature by depth</summary>'));
-  assert.ok(html.includes("49 °F (9.6 °C) top to bottom, 178 ft deep"));
+  assert.ok(html.includes("49 °F (9.6 °C) at 3.3 ft · 49 °F at 177.4 ft"));
   assert.equal(html.includes("lk-line") || html.includes("layer moves"), false);
   assert.ok(html.includes("<svg") && html.includes(CREDIT));
   assert.ok(tier1Words(html) <= BUDGET, `Tier 1 is ${tier1Words(html)} words`);
@@ -110,8 +111,45 @@ test("no buoy record, an unavailable buoy or a broken layer never draws a line",
   assert.ok(down.includes("No King County buoy profile right now, so no line is shown."));
   assert.equal(down.includes("<svg") || down.includes("<details"), false);
   const broken = (await ok({ "lake-washington": { ...august(), layer: { steepest_ft: "40 ft" } } })).waterHTML("lake-washington");
-  assert.ok(broken.includes("No thermal line today"));
+  assert.ok(broken.includes("Buoy profile unverified"));
   assert.equal(broken.includes("lk-line"), false);
   const noFile = await conditions({ status: "unavailable", lakes: {} });
   assert.equal(noFile.waterHTML("lake-washington").includes("cx-lake"), false);
+});
+
+async function checkBad(patch) {
+  const html = (await ok({ "lake-sammamish": { ...august(), ...patch } })).waterHTML("lake-sammamish");
+  assert.match(html, /no line (is )?shown/i);
+  assert.doesNotMatch(html, /<svg|mixed|lk-line|NaN|clear thermal line/);
+  assert.ok(html.includes("King County buoy") && tier1Words(html) <= BUDGET);
+}
+
+test("future, absent, impossible or timezone-free timestamps cannot pass as current", async () => {
+  for (const observed_utc of [august(-1).observed_utc, undefined, null, "n/a", "2025-02-30T05:42:00Z", "2026-03-01T09:00:00"]) {
+    await checkBad({ observed_utc });
+  }
+});
+
+test("short, nonfinite, duplicate-depth and malformed casts never draw a profile", async () => {
+  const p = august().profile;
+  for (const profile of [p.slice(-4), [null,...p], [[2,null],...p], [[2,Infinity],...p],
+    [[2,"72"],...p], [p[0],...p], [p[1],...p]]) await checkBad({ profile });
+  for (const bad of [{bottom_ft: 9999}, {surface_f: null}, {surface_c: NaN}, {surface_f: 69}, {bottom_f: 100}]) await checkBad(bad);
+});
+
+test("only an explicit null layer can mean no line was detected", async () => {
+  for (const band_ft of [[95,36],[33,33],[null,93],[20,35],[36,200],[36],[36,95,96]]) {
+    await checkBad({ layer: { ...august().layer, band_ft } });
+  }
+  for (const key of ["above_f","below_f","steepest_ft","drop_f_per_ft"]) {
+    await checkBad({layer:{...august().layer,[key]:null}});
+  }
+  await checkBad({ layer: undefined });
+});
+
+test("optional range and oxygen may be absent without hiding valid temperatures", async () => {
+  const lake = { ...august(), range_24h_ft:[50,42], profile:august().profile.map(p=>[...p,null]) };
+  const html = (await ok({ "other-buoy": lake })).waterHTML("other-buoy");
+  assert.match(html, /≈40 ft/);
+  assert.doesNotMatch(html, /depth range|mg\/L|oxygen|moved|surface|ft deep/);
 });
