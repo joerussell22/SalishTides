@@ -263,9 +263,12 @@
   }
   // Anglers think in "Area # · Name" (WDFW Marine Areas, data/units/units.json).
   // A run across most of the Sound just says so; the Strait/San Juans get added.
+  // The names are WDFW's own, letter for letter: for Areas 5 to 13 the name on the WDFW page that data/marine_areas.csv
+  // cites (the same spelling the rules and the search show). scripts/check_mirrors.py fails the build if they drift from
+  // that table (they had: "Deception Pass and Skagit Bay" had lost Hope Island).
   var AREA_NAMES = { "1": "Ilwaco", "2": "Westport-Ocean Shores", "2-1": "Willapa Bay", "2-2": "Grays Harbor", "3": "La Push", "4": "Neah Bay",
-    "5": "Sekiu and Pillar Point", "6": "East Juan de Fuca Strait", "7": "San Juan Islands", "8-1": "Deception Pass and Skagit Bay",
-    "8-2": "Ports Susan and Gardner", "9": "Admiralty Inlet", "10": "Seattle-Bremerton", "11": "Tacoma-Vashon", "12": "Hood Canal", "13": "South Puget Sound" };
+    "5": "Sekiu and Pillar Point", "6": "East Juan de Fuca Strait", "7": "San Juan Islands", "8-1": "Deception Pass, Hope Island, and Skagit Bay",
+    "8-2": "Ports Susan and Gardner", "9": "Admiralty Inlet", "10": "Seattle-Bremerton Area", "11": "Tacoma-Vashon Island", "12": "Hood Canal", "13": "South Puget Sound" };
   var SUB_AREA_NAMES = {
     "ma:8-2/tulalip-terminal": "Tulalip Terminal Area",
     "ma:10/shilshole-bay": "Shilshole Bay",

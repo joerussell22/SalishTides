@@ -79,3 +79,25 @@ test("non-WA waters (Lake Coeur d'Alene, Idaho) show neither a WA record pin nor
   assert.deepEqual(matchExactRecords(d, records), []);
   assert.equal(recordNoteHtml(d, records), "");
 });
+
+test("published derby registration and source links are the live pages, not retired 404s", () => {
+  const brewster = byId("brewster-king-salmon-derby");
+  assert.equal(brewster.ticket_registration_url, "https://www.brewsterkingsalmonderby.com/fishing/");
+  const ilwaco = byId("black-lake-derby-ilwaco");
+  assert.equal(ilwaco.ticket_registration_url, "https://www.ilwaco-wa.gov/black-lake-fishing-derby");
+  const blob = JSON.stringify(derbies);
+  for (const dead of [
+    "registration-tickets",
+    "everettcohoderby.com/prizes/",
+    "black-lake-fishing-derby-registration",
+    "forkswa.com/salmonderby",
+    "gazette-tribune.com",
+  ]) {
+    assert.equal(blob.includes(dead), false, `published derbies.json still links ${dead}`);
+  }
+  const winners = readJson("winners.json");
+  assert.equal(JSON.stringify(winners).includes("gazette-tribune.com"), false);
+  const molson = winners.filter((w) => w.derby_id === "molson-ice-fishing-derby" && w.year === 2026);
+  assert.ok(molson.length >= 4);
+  assert.ok(molson.every((w) => w.source_url === "https://nwsportsmanmag.com/22-5-incher-wins-grand-prize-at-molson-ice-fishing-derby/"));
+});

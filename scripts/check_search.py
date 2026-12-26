@@ -24,15 +24,17 @@ KIND = {
     "pier": "Fishing pier pier",
     "beach": "Public beach beach",
 }
+# The same table discover.js builds its search text from: WDFW's own Marine Area names, as the WDFW pages that
+# data/marine_areas.csv cites print them. scripts/check_mirrors.py fails the build if this copy or discover.js's drifts.
 AREA = {
     "5": "Sekiu and Pillar Point",
     "6": "East Juan de Fuca Strait",
     "7": "San Juan Islands",
-    "8-1": "Deception Pass Hope Island Skagit Bay",
+    "8-1": "Deception Pass, Hope Island, and Skagit Bay",
     "8-2": "Ports Susan and Gardner",
     "9": "Admiralty Inlet",
-    "10": "Seattle Bremerton",
-    "11": "Tacoma Vashon",
+    "10": "Seattle-Bremerton Area",
+    "11": "Tacoma-Vashon Island",
     "12": "Hood Canal",
     "13": "South Puget Sound",
 }
