@@ -11,7 +11,8 @@
     {"url": "https://gazette-tribune.com/?p=88442", "checked": "2026-12-25", "why": "404", "replacement": null},
     {"url": "https://www.gazette-tribune.com/?p=87950", "checked": "2026-12-25", "why": "404", "replacement": null},
     {"url": "https://gazette-tribune.com/?p=87950", "checked": "2026-12-25", "why": "404", "replacement": null},
-    {"url": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/tidal-maree/index-eng.html", "checked": "2026-12-25", "why": "302 to the DFO Pacific home page (https://www.pac.dfo-mpo.gc.ca/index-eng.html), not the tidal-waters limits page", "replacement": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/bc-zones-cb-eng.html"}
+    {"url": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/tidal-maree/index-eng.html", "checked": "2026-12-25", "why": "302 to the DFO Pacific home page (https://www.pac.dfo-mpo.gc.ca/index-eng.html), not the tidal-waters limits page", "replacement": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/bc-zones-cb-eng.html"},
+    {"url": "https://wdfw.wa.gov/fishing/reports/creel/puget-sound", "checked": "2026-12-25", "why": "404 (the map's Sources list and the What's hot cards linked it; WDFW's creel index links the Puget Sound reports at /fishing/reports/creel/puget)", "replacement": "https://wdfw.wa.gov/fishing/reports/creel/puget"}
   ],
   "dead_unreplaced": [
     {"url": "https://www.seattle.gov/documents/departments/spu/environmentconservation/archive/2009fishpassrpt.pdf", "checked": "2026-12-25", "why": "404 (seattle.gov is up; the archive PDF is gone)", "tracked_in": "#203", "files": ["data/waters/cedar-river.json", "site/data/waters.json"]},
