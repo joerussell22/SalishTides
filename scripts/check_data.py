@@ -4,6 +4,7 @@
 Every CSV row must have source_url (http/https) and as_of (YYYY-MM-DD).
 Rows with lat/lon must sit inside a Washington bounding box.
 Columns named depth_* must say MLLW in the file's datum column or header.
+data/live_stations.csv (the wind stations) carries NDBC's id in capitals and NDBC's own page for that station.
 Derby JSON links must be https, must not use a retired URL that now 404s,
 and the published site/data/derbies copies must carry the same links.
 No file in site/ or data/ may carry a link listed in data/retired_urls.json
@@ -66,6 +67,33 @@ def check_csv(path):
                     problems.append(f"{rel}:{n}: lat/lon not numbers")
             if "datum" in cols and depth_cols and (row.get("datum") or "").strip().upper() != "MLLW":
                 problems.append(f"{rel}:{n}: depths must be MLLW")
+    return problems
+
+
+# data/live_stations.csv: the wind stations the page picks from. build_live_stations.py writes it from NDBC's own list,
+# which writes an id in capitals (the name its real-time files are stored under) and its page in lower case.
+LIVE_STATION_ID = re.compile(r"^[A-Z0-9]{5}$")
+STATION_PAGE = "https://www.ndbc.noaa.gov/station_page.php?station="
+
+
+def check_live_stations(path):
+    problems = []
+    rel = os.path.relpath(path, ROOT)
+    seen = set()
+    with open(path, newline="", encoding="utf-8") as fh:
+        for n, row in enumerate(csv.DictReader(fh), start=2):
+            sid, where = (row.get("station_id") or "").strip(), f"{rel}:{n}"
+            if not LIVE_STATION_ID.match(sid):
+                problems.append(f"{where}: station_id must be the five capitals or digits NDBC writes ({sid!r})")
+            elif sid in seen:
+                problems.append(f"{where}: {sid} is listed twice")
+            seen.add(sid)
+            if (row.get("source") or "").strip() != "ndbc":
+                problems.append(f"{where}: source must be ndbc; fetch_live_obs.py reads NDBC stations only")
+            if not (row.get("name") or "").strip():
+                problems.append(f"{where}: name missing")
+            if (row.get("source_url") or "").strip() != STATION_PAGE + sid.lower():
+                problems.append(f"{where}: source_url must be NDBC's page for {sid}: {STATION_PAGE}{sid.lower()}")
     return problems
 
 
@@ -210,6 +238,9 @@ def main():
     problems = []
     for path in files:
         problems += check_csv(path)
+    live = os.path.join(ROOT, "data", "live_stations.csv")
+    if os.path.isfile(live):
+        problems += check_live_stations(live)
     for path in derby_files:
         problems += check_derbies_json(path)
     problems += check_published_derby_copies()
