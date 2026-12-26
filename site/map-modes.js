@@ -1,5 +1,5 @@
-// MAP-1a (issue #207, spec docs/specs/MAP-1.md Section A (a)): the "What are you doing?" command bar on /map.
-// Left: five activity pills (Shore · Boat · Rivers & Lakes · Crab · Clam). Right: ● Live Now | ◈ Species & Seasons.
+// MAP-1a (#207) / #220 v2 (AO-034 §0): the ONE control strip under the top bar on /map: activity (Shore · Boat ·
+// Rivers & Lakes · Crab · Clam), ● Live Now | ◈ Species & Seasons, a "?" help button and the one wind/alert pill.
 // State lives in ?activity=&view= and localStorage.st_activity; back/forward and deep links restore it.
 // Choosing an activity flips the Layers panel's own switches (the same inputs, the same "change" events app.js
 // and the add-ons already listen to), so this file owns no layer logic and every layer stays switchable by hand.
@@ -20,18 +20,16 @@
     { id: "clam", label: "Clam" }
   ];
   var VIEWS = [
-    { id: "live", label: "Live Now", glyph: "●" },
-    { id: "seasons", label: "Species & Seasons", glyph: "◈" }
+    { id: "live", label: "Live Now", glyph: "●", short: "Live" },
+    { id: "seasons", label: "Species & Seasons", glyph: "◈", short: "Seasons" }
   ];
   var DEFAULT_ACTIVITY = "boat", DEFAULT_VIEW = "live";
   // Home's planner writes ?mode= (shore | pier | boat | clam-beach); other spellings people type are accepted too.
   var ALIASES = { pier: "shore", "clam-beach": "clam", clams: "clam", shellfish: "clam", oyster: "clam", "rivers-lakes": "rivers",
     river: "rivers", lakes: "rivers", lake: "rivers", freshwater: "rivers", crabbing: "crab" };
 
-  // Activity -> Layers-panel switches. Keys are the Layers panel's own keys (app.js layerKeyOf: the input's id,
-  // else data-layer, else data-place). true = switch on, false = switch off. A layer not named here (roads, wind,
-  // soundings, depth bands, nautical chart, border, my waypoints, running now, satellite) is never touched:
-  // those stay the angler's own choice. Every key is checked against the site by scripts/test_map_1a.mjs.
+  // Activity -> Layers-panel switches (app.js layerKeyOf keys; true = on). A layer not named here is never touched:
+  // it stays the angler's choice. scripts/test_map_1a.mjs checks every key against the site.
   var LAYERS = {
     shore: { pier: true, beach: true, maLayer: true, currents: true, depth: true,
       launch: false, hsLayer: false, shLayer: false, stLayer: false, wLayer: false },
@@ -61,8 +59,7 @@
   function params(search) {
     return new URLSearchParams(String(search || "").replace(/^\?/, ""));
   }
-  // Pure: the state a page address (and the remembered activity) asks for. ?activity= wins, then Home's ?mode=,
-  // then localStorage, then Boat. ?view= is live unless it says seasons.
+  // Pure: ?activity= wins, then Home's ?mode=, then localStorage, then Boat. ?view= is live unless it says seasons.
   function readState(search, stored) {
     var q = params(search);
     var fromUrl = normActivity(q.get("activity")) || normActivity(q.get("mode"));
@@ -94,14 +91,13 @@
   // ---------------- browser only below ----------------
   api.boot = function () {
     if (typeof document === "undefined" || document.getElementById("stModes")) return;
-    var state = { activity: DEFAULT_ACTIVITY, view: DEFAULT_VIEW }, pending = {}, bar, actBtns = [], viewBtns = [];
+    var state = { activity: DEFAULT_ACTIVITY, view: DEFAULT_VIEW }, pending = {}, bar, sel, actBtns = [], viewBtns = [];
     function lsGet() { try { return localStorage.getItem(ACT_KEY); } catch (e) { return null; } }
     function lsSet(v) { try { localStorage.setItem(ACT_KEY, v); } catch (e) { /* private mode */ } }
     function emit(name, detail) { try { window.dispatchEvent(new CustomEvent(name, { detail: detail })); } catch (e) { /* old browser */ } }
     function keyOf(el) { return el.id || el.getAttribute("data-layer") || el.getAttribute("data-place") || ""; }
 
-    // Flip the Layers panel's switches. Add-ons mount their rows after first paint, so a switch that is not
-    // there yet stays pending and is set the moment its row appears (after the panel's own restore runs).
+    // Flip the Layers panel's switches; one whose add-on row has not mounted yet stays pending until it does.
     function flushPending() {
       var panel = document.getElementById("layers");
       if (!panel) return;
@@ -119,9 +115,8 @@
     }
 
     // Species & Seasons: the site's real seasonal view today is the Run calendar (runs.js, #runs, opened by #runsBtn).
-    // The switch mirrors it both ways: Seasons opens it, Live Now closes it, and opening or closing it any other way
-    // (Runs button, its ×, Esc) moves the switch. SS-1's Species -> Season -> Runs left panel is not built yet;
-    // nothing is invented here.
+    // Mirrored both ways: Seasons opens it, Live Now closes it, closing it any other way (Runs button, ×, Esc) moves
+    // the switch. SS-1's Species -> Season -> Runs panel is not built yet; nothing is invented here.
     var runsReady = false;
     function runsBtn() { return document.getElementById("runsBtn"); }
     function runsOpen() { var b = runsBtn(); return !!(b && b.getAttribute("aria-expanded") === "true"); }
@@ -143,6 +138,7 @@
     function paint() {
       actBtns.forEach(function (b) { setChecked(b, b.getAttribute("data-activity") === state.activity); });
       viewBtns.forEach(function (b) { setChecked(b, b.getAttribute("data-view") === state.view); });
+      if (sel) sel.value = state.activity;
       document.documentElement.setAttribute("data-st-activity", state.activity);
       document.documentElement.setAttribute("data-st-view", state.view);
     }
@@ -183,8 +179,11 @@
         b.className = "stm-pill";
         b.setAttribute("role", "radio");
         b.setAttribute(attr, it.id);
-        b.innerHTML = (it.glyph ? '<span class="stm-glyph" aria-hidden="true">' + it.glyph + "</span>" : "") + "<span></span>";
-        b.lastChild.textContent = it.label;
+        // Narrow screens: the short word on the chosen view, the glyph alone on the other; the name stays the full label.
+        b.innerHTML = (it.glyph ? '<span class="stm-glyph" aria-hidden="true">' + it.glyph + "</span>" : "") + '<span class="stm-l"></span>' +
+          (it.short ? '<span class="stm-s" aria-hidden="true"></span>' : "");
+        b.querySelector(".stm-l").textContent = it.label;
+        if (it.short) { b.querySelector(".stm-s").textContent = it.short; b.setAttribute("aria-label", it.label); }
         b.addEventListener("click", function () { onPick(it.id); });
         g.appendChild(b);
         return b;
@@ -204,29 +203,14 @@
       return { el: g, btns: btns };
     }
 
-    // The bar shares the row under the top bar with the weather strip and the welcome pill when it fits between them;
-    // otherwise it takes its own row and the floating chrome below it moves down by the bar's height (--wx-top).
-    function layout() {
-      if (!bar) return;
-      var html = document.documentElement, was = html.classList.contains("st-modes-stack");
-      html.style.setProperty("--st-modes-h", bar.offsetHeight + "px");
-      var stack = window.innerWidth <= 640;
-      if (!stack) {
-        var r = bar.getBoundingClientRect();
-        ["wxStrip", "welcomePill"].forEach(function (id) {
-          var el = document.getElementById(id);
-          if (!el) return;
-          if (!el._stmWatch && window.ResizeObserver) { el._stmWatch = 1; new ResizeObserver(layout).observe(el); } // the strip widens when alerts load
-          if (el.hidden) return;
-          var o = el.getBoundingClientRect();
-          if (o.width && o.right > r.left - 8 && o.left < r.right + 8) stack = true;
-        });
-      }
-      if (stack !== was) {
-        html.classList.toggle("st-modes-stack", stack);
-        // app.js re-measures the weather strip (and --below-wx under it) on resize.
-        requestAnimationFrame(function () { window.dispatchEvent(new Event("resize")); });
-      }
+    // The wind pill is weather.js's own #wxStrip, made here inside the strip (it fills it and opens its panel as before).
+    function helpDot() {
+      var d = bar && bar.querySelector(".stm-help-dot");
+      if (d) d.hidden = !document.getElementById("welcomePill"); // the pill exists until the tour is seen
+    }
+    function adoptPanel() {
+      var p = bar && bar.querySelector("#wxPanel"); // weather.js mounts its panel after the strip
+      if (p) document.body.appendChild(p);
     }
 
     function build() {
@@ -238,24 +222,43 @@
       var a = group("What are you doing?", "stm-acts", ACTIVITIES, "data-activity", function (id) { setActivity(id, "pick"); });
       var v = group("Map view", "stm-views", VIEWS, "data-view", function (id) { setView(id, "pick"); });
       actBtns = a.btns; viewBtns = v.btns;
+      sel = document.createElement("select");
+      sel.className = "stm-sel";
+      sel.setAttribute("aria-label", "What are you doing?");
+      ACTIVITIES.forEach(function (it) { var o = document.createElement("option"); o.value = it.id; o.textContent = it.label; sel.appendChild(o); });
+      sel.addEventListener("change", function () { setActivity(sel.value, "pick"); });
+      bar.appendChild(sel);
       bar.appendChild(a.el);
       var sep = document.createElement("span"); sep.className = "stm-sep"; sep.setAttribute("aria-hidden", "true");
       bar.appendChild(sep);
       bar.appendChild(v.el);
+      var help = document.createElement("button");
+      help.type = "button";
+      help.className = "stm-help";
+      help.setAttribute("aria-label", "Help: New here? 6 things");
+      help.title = "New here? 6 things";
+      help.innerHTML = '<span class="stm-help-q" aria-hidden="true">?</span><b class="stm-help-dot" hidden></b>';
+      help.addEventListener("click", function () { if (window.SalishWelcome) window.SalishWelcome.open(); });
+      bar.appendChild(help);
+      var ws = document.getElementById("wxStrip");
+      if (!ws) {
+        ws = document.createElement("button");
+        ws.id = "wxStrip"; ws.className = "wxstrip"; ws.type = "button";
+        ws.setAttribute("aria-expanded", "false"); ws.setAttribute("aria-controls", "wxPanel"); ws.setAttribute("aria-label", "Loading forecast");
+        ws.innerHTML = '<span class="st-skel st-skel-wx" aria-hidden="true"></span>';
+      }
+      var slot = document.createElement("div"); slot.className = "stm-wx"; slot.appendChild(ws); bar.appendChild(slot);
       var head = document.querySelector("header.stnav");
       if (head && head.nextSibling) head.parentNode.insertBefore(bar, head.nextSibling); else document.body.appendChild(bar);
       paint();
-      layout();
       watchRuns();
-      if (window.ResizeObserver) new ResizeObserver(layout).observe(bar);
-      window.addEventListener("resize", layout);
-      window.addEventListener("salish:ready", layout);
-      setTimeout(layout, 800);
+      if (window.MutationObserver) {
+        new MutationObserver(adoptPanel).observe(bar, { childList: true, subtree: true });
+        new MutationObserver(helpDot).observe(document.body, { childList: true }); // the welcome pill mounts late
+      }
       var panel = document.getElementById("layers");
       if (panel && window.MutationObserver) new MutationObserver(function () { if (Object.keys(pending).length) flushPending(); }).observe(panel, { childList: true, subtree: true });
-      if (window.MutationObserver) new MutationObserver(layout).observe(document.body, { childList: true }); // the welcome pill mounts late
     }
-
     function start() {
       var s = readState(location.search, lsGet());
       // A reload (or Back into this page) keeps its history entry; then the saved switches, hand changes included, win.

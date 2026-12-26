@@ -1,47 +1,110 @@
-/* MAP-1a (issue #207): "What are you doing?" command bar, docked centred under the 48 px top bar.
-   Light: #3A4C46 moss-slate pill bar (--st-panel-moss). Dark: #0F1622 chalkboard bar (--st-board-elevated).
-   Every target is >= 44 px. At <= 640 px it wraps to two compact rows. */
-.stm-bar{position:fixed;z-index:4;top:calc(var(--safe-t,0px) + 56px);left:50%;transform:translateX(-50%);
-  display:flex;align-items:center;gap:4px;padding:4px;min-height:52px;box-sizing:border-box;max-width:calc(100vw - 16px);
-  border-radius:var(--st-radius-pill,9999px);background:var(--st-board-elevated,#0F1622);color:var(--st-ink-chalk,#F1F5F9);
-  border:1px solid var(--st-divider-passive,rgba(241,245,249,.12));box-shadow:var(--lift,0 8px 24px rgba(0,0,0,.38));
-  font:600 14px/1 var(--st-font-sans,Inter,system-ui,sans-serif)}
-html[data-theme="light"] .stm-bar{background:var(--st-panel-moss,#3A4C46);color:var(--st-ink-on-pine,#F5F2E8);border-color:var(--st-nav-line,rgba(245,242,232,.18))}
-.stm-grp{display:flex;align-items:center;gap:2px;flex-wrap:nowrap}
-.stm-sep{width:1px;align-self:stretch;margin:6px 4px;background:currentColor;opacity:.28}
-.stm-pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 14px;margin:0;
-  border:0;border-radius:var(--st-radius-pill,9999px);background:transparent;color:inherit;font:inherit;white-space:nowrap;cursor:pointer;
-  -webkit-tap-highlight-color:transparent;transition:background-color .15s,color .15s}
-.stm-pill:hover{background:var(--st-pill-subtle,rgba(255,255,255,.08))}
-html[data-theme="light"] .stm-pill:hover{background:rgba(245,242,232,.12)}
-.stm-pill[aria-checked="true"]{background:var(--st-cta-bg,#22D3EE);color:var(--st-cta-ink,#0B0E13)}
-.stm-pill:focus{outline:none}
-.stm-pill:focus-visible{outline:2px solid var(--st-focus-ring,#22D3EE);outline-offset:var(--st-focus-gap,0px);box-shadow:var(--st-focus-halo,none)}
+/* MAP-1a (#207) / #220 v2 (AO-034 §0): ONE control strip, full width, right under the 48 px top bar, 44 px tall.
+   [activity pills | dropdown]  [● Live Now | ◈ Species & Seasons]  [?]  ...  [wind/alert pill]
+   Light: #3A4C46 moss-slate (--st-panel-moss). Dark: #0F1622 chalkboard (--st-board-elevated).
+   Every target is >= 44 px (min-height:44px; min-width:44px); the visible pill is drawn inside the target. */
+.stm-bar{position:fixed;z-index:4;top:calc(var(--safe-t,0px) + 48px);left:0;right:0;height:44px;box-sizing:border-box;
+  display:flex;align-items:center;gap:4px;padding:0 max(8px,var(--safe-r,0px)) 0 max(8px,var(--safe-l,0px));
+  background:var(--st-board-elevated,#0F1622);color:var(--st-ink-chalk,#F1F5F9);border-bottom:1px solid var(--st-divider-passive,rgba(241,245,249,.12));
+  font:600 13px/1 var(--st-font-sans,Inter,system-ui,sans-serif)}
+html[data-theme="light"] .stm-bar{background:var(--st-panel-moss,#3A4C46);color:var(--st-ink-on-pine,#F5F2E8);border-bottom-color:var(--st-nav-line,rgba(245,242,232,.18))}
+/* Everything that floated under the old stacked rows now starts under this one strip. */
+html:root{--wx-top:calc(var(--safe-t,0px) + 48px);--wx-h:44px}
+@media (max-height:500px){html:root{--wx-top:calc(var(--safe-t,0px) + 48px);--below-wx:calc(var(--safe-t,0px) + 100px)}}
+
+.stm-grp{display:flex;align-items:center;gap:0;flex-wrap:nowrap;flex:none}
+.stm-sep{width:1px;height:24px;margin:0 4px;flex:none;background:currentColor;opacity:.28}
+.stm-pill,.stm-help{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:44px;min-height:44px;min-width:44px;padding:0 12px;margin:0;border:0;background:transparent;color:inherit;font:inherit;
+  white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stm-pill::before,.stm-help::before{content:"";position:absolute;z-index:-1;inset:5px 1px;border-radius:var(--st-radius-pill,9999px);
+  background:transparent;transition:background-color .15s}
+.stm-pill:hover::before,.stm-help:hover::before{background:var(--st-pill-subtle,rgba(255,255,255,.08))}
+html[data-theme="light"] .stm-pill:hover::before,html[data-theme="light"] .stm-help:hover::before{background:rgba(245,242,232,.12)}
+.stm-pill[aria-checked="true"]{color:var(--st-cta-ink,#0B0E13)}
+.stm-pill[aria-checked="true"]::before{background:var(--st-cta-bg,#22D3EE)}
+.stm-pill:focus,.stm-help:focus,.stm-sel:focus{outline:none}
+.stm-pill:focus-visible,.stm-help:focus-visible,.stm-sel:focus-visible,.stm-bar .wxstrip:focus-visible{outline:2px solid var(--st-focus-ring,#22D3EE);outline-offset:-2px;box-shadow:var(--st-focus-halo,none)}
 .stm-glyph{font-size:12px;line-height:1}
 .stm-views .stm-pill[aria-checked="false"] .stm-glyph{opacity:.7}
+.stm-s{display:none}
 
-/* Own row: the floating chrome under the top bar (weather strip, welcome pill, and the panels below them) moves
-   down by the bar's height. --st-modes-h is the bar's measured height, written by map-modes.js. */
-html.st-modes-stack{--wx-top:calc(var(--safe-t,0px) + 64px + var(--st-modes-h,52px))}
+/* Activity dropdown (narrow screens): the same five choices, kept in step with the pills. */
+.stm-sel{display:none;flex:none;height:44px;min-height:44px;min-width:44px;max-width:150px;margin:0;padding:0 26px 0 10px;box-sizing:border-box;
+  border:0;border-radius:var(--st-radius-pill,9999px);color:inherit;font:600 14px/1 var(--st-font-sans,Inter,system-ui,sans-serif);cursor:pointer;
+  -webkit-appearance:none;appearance:none;field-sizing:content;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%2394A3B8' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 8px center/14px 14px;
+  box-shadow:inset 0 0 0 1px var(--st-divider-passive,rgba(241,245,249,.18));background-clip:padding-box}
+.stm-sel option{color:var(--st-ink-chalk,#F1F5F9);background:var(--st-board-elevated,#0F1622)}
+html[data-theme="light"] .stm-sel option{color:#12202B;background:#F5F2E8}
 
+/* "?" help: the "New here? 6 things" tour lives here now. The dot shows until the tour has been seen. */
+.stm-help{flex:none;padding:0}
+.stm-help::before{inset:6px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;opacity:.75}
+.stm-help-q{font-size:16px;font-weight:700}
+.stm-help-dot{position:absolute;top:8px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--st-cta-bg,#22D3EE)}
+.stm-help-dot[hidden]{display:none}
+html body .welcome-pill{display:none}
+
+/* The ONE wind/alert pill: weather.js's #wxStrip (wind readout + any advisory), right-aligned in the strip. */
+.stm-wx{margin-left:auto;flex:0 1 auto;min-width:0;display:flex;justify-content:flex-end}
+html body #stModes .wxstrip{position:relative;top:auto;left:auto;right:auto;z-index:auto;isolation:isolate;flex:0 1 auto;width:auto;min-width:44px;max-width:min(600px,100%);
+  height:44px;min-height:44px;margin:0;padding:0 12px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap;gap:6px;
+  background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:var(--st-radius-pill,9999px);color:inherit}
+html body #stModes .wxstrip::before{content:"";position:absolute;z-index:-1;inset:5px 0;border-radius:var(--st-radius-pill,9999px);
+  background:var(--st-pill-subtle,rgba(255,255,255,.06));box-shadow:inset 0 0 0 1px var(--st-divider-passive,rgba(241,245,249,.16))}
+html[data-theme="light"] body #stModes .wxstrip::before{background:rgba(245,242,232,.10);box-shadow:inset 0 0 0 1px rgba(245,242,232,.28)}
+html body #stModes .wxstrip.alert::before,html body #stModes .wxstrip.alert-amber::before,html body #stModes .wxstrip.liefi::before{box-shadow:inset 0 0 0 1.5px var(--st-signal-warn,#F59E0B)}
+html body #stModes .wxstrip.alert-red::before{box-shadow:inset 0 0 0 1.5px var(--st-signal-closed,#EF4444)}
+html body #stModes .wxstrip > *{flex:none}
+html body #stModes .wxstrip .wx-advt,html body #stModes .wxstrip .wx-place{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #stModes .wxstrip .wx-w,html body #stModes .wxstrip .wx-obs,html body #stModes .wxstrip .wchev,html body #stModes .wxstrip .wx-adv{flex:none}
+html body #stModes .wxstrip .wx-lie{display:none}
+
+/* Wind exactly once: the bottom slack line drops its own wind copy (the pill above is the readout). */
+#verdictWind{display:none}
+
+/* Gating (AO-034 §0 item 4). The salmon species chips live in Species & Seasons only, and never for Crab or Clam. */
+html[data-st-view="live"] #sheet .spm,html[data-st-activity="crab"] #sheet .spm,html[data-st-activity="clam"] #sheet .spm{display:none}
+/* Never a hidden filter: while a fish is picked (All not pressed) the chips stay up so the pick can be seen and cleared. */
+@supports selector(:has(a)){html body #sheet .spm:has(.sp-tab[data-id="all"][aria-pressed="false"]){display:block}}
+/* Rivers & Lakes: no saltwater slack line, MLLW tide curve or tide/slack rows ("Slack unavailable" never shows on fresh water).
+   Marine Area lines and current arrows are switched off by the activity's layer table (map-modes.js LAYERS.rivers). */
+html[data-st-activity="rivers"] #verdict,html[data-st-activity="rivers"] #sheet .st-salt{display:none}
+
+/* Species & Seasons opens the Run calendar (runs.js): it docks under the strip, so the view switch stays in reach. */
+html body #runs.rc{top:calc(var(--safe-t,0px) + 92px)}
+@media (min-width:900px){html body #runs.rc{top:calc(var(--safe-t,0px) + 100px)}}
+
+/* Mid widths: the activity pills fold into the dropdown. */
+@media (max-width:1180px){
+  .stm-acts{display:none}
+  .stm-sel{display:block}
+}
+@media (max-width:899px){html body #stModes .wxstrip .wx-place,html body #stModes .wxstrip .wx-r{display:none}}
+/* Phone: one compact row. The chosen view shows its short word, the other view its glyph only. */
 @media (max-width:640px){
-  .stm-bar{flex-wrap:wrap;justify-content:center;row-gap:2px;width:calc(100vw - 16px);border-radius:24px;padding:3px}
+  .stm-bar{gap:2px;padding:0 max(4px,var(--safe-r,0px)) 0 max(4px,var(--safe-l,0px))}
   .stm-sep{display:none}
-  .stm-grp{width:100%;justify-content:center}
-  .stm-acts{justify-content:space-between}
-  .stm-pill{padding:0 9px;font-size:13.5px}
-  .stm-acts .stm-pill{flex:1 1 auto}
-  .stm-views{border-top:1px solid currentColor;border-top-color:color-mix(in srgb,currentColor 18%,transparent);padding-top:2px}
+  .stm-sel{max-width:132px;padding:0 22px 0 8px;font-size:13px;background-position:right 6px center}
+  .stm-views .stm-pill{padding:0 7px;gap:4px}
+  .stm-views .stm-l{display:none}
+  .stm-views .stm-pill[aria-checked="true"] .stm-s{display:inline}
+  .stm-views .stm-pill[aria-checked="false"]{padding:0}
 }
-/* Phone landscape: polish.css pins the weather strip into the top row, so the bar takes the row under it as one
-   sideways-scrolling row, the welcome pill moves below it, and the sheets and panels (z 4+) open over it. */
-@media (max-height:500px){
-  html.st-modes-stack body .welcome-pill{top:calc(var(--safe-t,0px) + 64px + var(--st-modes-h,52px))}
-  .stm-bar{z-index:3;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:auto;border-radius:var(--st-radius-pill,9999px)}
-  .stm-bar::-webkit-scrollbar{display:none}
-  .stm-sep{display:block}
-  .stm-grp{width:auto}
-  .stm-views{border-top:0;padding-top:0}
+/* Narrow: the pill keeps the advisory dot and the wind; the rest is one tap away in its panel. */
+@media (max-width:760px){
+  html body #stModes .wxstrip .wx-advt,html body #stModes .wxstrip .wx-place,html body #stModes .wxstrip .wx-r,
+  html body #stModes .wxstrip .wxi,html body #stModes .wxstrip .wx-t,html body #stModes .wxstrip .wx-sep-wx,html body #stModes .wxstrip .wx-age{display:none}
+  html body #stModes .wxstrip .wx-w,html body #stModes .wxstrip .wx-obs{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
 }
-@media (prefers-reduced-motion:reduce){.stm-pill{transition:none}}
+@media (max-width:640px){
+  html body #stModes .wxstrip{padding:0 8px}
+  html body #stModes .wxstrip .wchev,html body #stModes .wxstrip .wx-sep-lead,html body #stModes .wxstrip .warr{display:none}
+}
+/* Smallest phones: both views show their glyph only (the chosen one stays highlighted; names stay full). */
+@media (max-width:370px){
+  .stm-sel{max-width:112px}
+  .stm-views .stm-pill[aria-checked="true"]{padding:0}
+  .stm-views .stm-pill[aria-checked="true"] .stm-s{display:none}
+}
+@media (prefers-reduced-motion:reduce){.stm-pill::before,.stm-help::before{transition:none}}
 @media print{.stm-bar{display:none}}
