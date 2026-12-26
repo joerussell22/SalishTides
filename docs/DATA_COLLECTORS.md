@@ -45,10 +45,14 @@ Last checked: 2026-12-23. Each endpoint was tested with curl before its collecto
   (plus `water_temp_c.value_f`); `trend_24h` and `trend_7d` = `{direction: rising|falling|steady, change_pct, from}`;
   `flow_7d.{min,max,first_utc}`; `series_flow_cfs_hourly` = `[[utc, cfs], …]`.
   `waters.<water_id>` = `{gauges: [...], primary}`.
-- **Trend rule:** the latest flow is compared with the reading nearest 24 h earlier (only if one exists
-  within 2 h of that time), and with the first reading of the 7-day window. A change of more than 5 % is
-  rising or falling. Anything less is steady. Stage-only gauges (tidal: Stillaguamish near Stanwood,
-  Snohomish at Snohomish) get no trend.
+- **Trend rule:** "now" is the mean of the three hours of readings ending at the latest reading; it is compared
+  with the same three hours 24 h earlier (`trend_24h`) and with the first three hours of the 7-day window
+  (`trend_7d`). A change of more than 5 % is rising or falling; anything less is steady. A window needs three
+  readings. A negative discharge is not a reading (none of these gauges is tidal). A gauge whose lowest reading
+  of the window is under 5 % of its median has reported the river all but stopping, and states no trend: it gets
+  `trend_note` instead (Columbia at Vancouver **14144700** plunges below zero for about two hours every
+  afternoon in a river near 150,000 cfs; its latest reading against one of those printed "rising 3664 %" on
+  2026-12-26). Stage-only gauges (tidal: Stillaguamish near Stanwood, Snohomish at Snohomish) get no trend.
 - **Gaps:** these waters have no active USGS discharge gauge, so they have no row: **Sol Duc, Kalama,
   Dosewallips, Hamma Hamma, Chico Creek, Kennedy Creek, Finch Creek**, and all lakes.
   **Wind River near Carson (14128500)** is listed, but USGS is serving it as no-data with the `Dis`
@@ -56,6 +60,27 @@ Last checked: 2026-12-23. Each endpoint was tested with curl before its collecto
 - **Run time:** about 60–70 s, because USGS answers slowly.
 - **Note:** USGS is moving to new Water Data APIs (`api.waterdata.usgs.gov`). If `waterservices` is retired,
   this script will fail closed, and its `fetch()` will need to move to the new API.
+
+## fetch_creel.py: WDFW Puget Sound creel
+
+- **Endpoint:** `https://data.wa.gov/resource/baxp-it9f.json` (Socrata SODA, keyless; posted nightly), every row
+  with `sample_date` in the last 60 days. These are the rows WDFW's own page
+  `https://wdfw.wa.gov/fishing/reports/creel/puget` prints.
+- **What a row is:** one sample day × ramp or shore site × catch area: anglers sampled, the interview count and
+  fish counted per species. WDFW samples a subset of anglers, so it is a sample, not total catch.
+- **The interview count:** the dataset's column is `boats` ("Boats Sampled"), but it counts interviews, boat or
+  shore. WDFW's page prints it as "# interviews (Boat or Shore)" (checked 2026-12-26 on all 94 rows of the
+  previous 60 days: equal on every row). The feed keeps the page's name, `interviews`. A shore site has
+  interviews and no boats (Hoodsport Shore, 2026-11-01: 12 anglers in 6 interviews), so no figure may be
+  printed "per boat" from it.
+- **Links to places:** a ramp is tied to a place in `places.geojson` only through the hand-checked `SITE_PLACES`
+  table in the script (WDFW site code → exact place name), and only when exactly one place has that name.
+- **License:** no license is set on the dataset; data.wa.gov terms of use apply. WDFW calls it raw data that may
+  change after QA/QC.
+- **Output fields:** `status, days, since, source_url, dataset_url, api_url, license, note, species, fields, row_count`;
+  `sites.<code>` = `{name, places: [{name, kind, lon, lat}]}`; `rows[]` = `{date, site, area, catch_area,
+  interviews, anglers, catch}`; `latest_date`. If the feed can't be read: `status: "unavailable"` with the
+  error and no rows.
 
 ## fetch_counts.py: fish counts
 
@@ -100,9 +125,20 @@ returns **HTTP 403** (Varnish/Fastly bot block) to scripted requests. No data.wa
   Tacoma Narrows **PUG1527** (0.3 mi N of the bridge), Admiralty Inlet off Bush Point **PUG1616**,
   Marrowstone Point **PUG1619**, Hood Canal Bridge **PUG1603**, and in the Strait (US stations only) New Dungeness
   **PUG1635**, Angeles Point / Port Angeles **PUG1639** and Pillar Point **PUG1641**.
-- **Added tide stations:** new `data/tide_stations.csv`: Seattle 9447130 (still the default, and the app
-  reads it), Port Townsend 9444900, Tacoma 9446484, Everett 9447659 and Neah Bay 9443090. `tides.<id>` now
-  carries `name, lat, lon`. If the CSV is missing, the script falls back to Seattle only.
+- **Tide stations:** `data/tide_stations.csv`: Seattle 9447130, Port Townsend 9444900, Tacoma 9446484, Everett
+  9447659 and Neah Bay 9443090. `tides.<id>` carries `name, lat, lon, events, series_ft`. If the CSV is missing,
+  the script falls back to Seattle only. The app shows a place the tide of the nearest station that is readable
+  (app.js `nearestTide`, `tideAt`); boot.json's tide is the station nearest the home water's current station
+  (`fetch_boot.py`, the map's own rule), and the map's row names whichever station that is.
+- **What NOAA publishes differs by station class.** Every station's high and low times and heights (`events`) are
+  read. The 30-minute heights (`series_ft`) exist for a harmonic station only; a subordinate one (Edmonds, Union,
+  Olympia) is not asked for them and carries `[]`. A row's `station_type` says which it is (R, S); a row without
+  it is asked anyway, and NOAA's "no predictions" answer to that request is written as `series_ft: []`. Where
+  there is no series the page prints no height "now": it says what the tide is doing between NOAA's extremes
+  ("Rising to higher high 12.5 ft at 3:22 PM").
+- **One request at a time.** NOAA answers HTTP 403 to a client that asks too fast (measured 2026-12-26: about
+  480 requests in two minutes from one address; six threads hit it on every request). The stations are read one
+  after another with a pause between requests, and a 403 is waited out (30 s, then 60 s), never hammered.
 - **License:** NOAA CO-OPS, U.S. Government public domain. These are predictions, not observations.
 
 ## fetch_live_obs.py: wind observations
