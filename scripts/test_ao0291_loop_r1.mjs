@@ -101,7 +101,9 @@ test("§4.6: Light amber ink is ONE token, #92400E, clearing 4.5:1 text and 3:1 
   const app = read("site/app.css");
   for (const sel of [".pencil-gold-tx{fill:var(--st-amber-ink)}", ".swlab.big{fill:var(--st-amber-ink)}", ".tlegend .lg-b{color:var(--st-amber-ink)}", ".pencil-gold-line{stroke:var(--st-amber-ink)}"]) assert.ok(app.includes(sel), sel);
   assert.equal((app.match(/html\[data-theme="light"\] body \.tlegend \.lg-b\{/g) || []).length, 1, "one Light rule for the big-swing ink, not two that fight");
-  assert.ok(read("site/species.js").includes("stroke:var(--st-amber-ink)"));
+  // #194 keeps the depth plate on the dark #0F1622 slab in Light too, so its Light badge override is gone;
+  // the species.js Light amber that remains (the HTML depth-tag numbers) must still read the token.
+  assert.ok(read("site/species.js").includes("html[data-theme=light] .sp-dnum{background:var(--st-amber-tint);border-color:var(--st-amber-ink)"));
 });
 
 // soundings.js in a tiny DOM with a fake map and fetch.
