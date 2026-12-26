@@ -30,6 +30,7 @@ SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MAILTO_RE = re.compile(r"^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$", re.I)
 SERVICE_TYPES = {"guide", "charter", "both"}
+TRIP_STYLES = {"bank", "angler_boat", "guide_boat"}
 VER_STATUSES = {"verified", "pending", "suspended"}
 
 
@@ -88,6 +89,12 @@ def check_guides_doc(doc, valid_units=None):
                 p.append(f"{label}: {field} must be a non-empty string")
         if item.get("service_type") not in SERVICE_TYPES:
             p.append(f"{label}: service_type must be one of {sorted(SERVICE_TYPES)}")
+        if "trip_styles" in item:
+            styles = item["trip_styles"]
+            if (not isinstance(styles, list) or not styles
+                    or not all(isinstance(s, str) and s in TRIP_STYLES for s in styles)
+                    or len(set(styles)) != len(styles)):
+                p.append(f"{label}: trip_styles must list distinct values from {sorted(TRIP_STYLES)}")
         for arr_field in ("home_waters", "species"):
             vals = item.get(arr_field)
             if not isinstance(vals, list) or not vals or not all(isinstance(x, str) and x.strip() for x in vals):

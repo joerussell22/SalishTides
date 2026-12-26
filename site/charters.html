@@ -54,7 +54,7 @@
 
     <div class="filters" role="search" aria-label="Filter guides and charters">
       <label>
-        Port or home water
+        Town, port or water
         <input type="search" id="portFilter" placeholder="e.g. Westport, Neah Bay, Edmonds, Skagit" autocomplete="off">
       </label>
       <label>
@@ -71,6 +71,12 @@
           <option value="rockfish">Rockfish</option>
           <option value="steelhead">Steelhead</option>
           <option value="trout">Trout / Cutthroat</option>
+        </select>
+      </label>
+      <label id="tripStyleLabel" hidden>
+        How you’ll fish
+        <select id="tripStyleFilter">
+          <option value="">All trip styles</option>
         </select>
       </label>
       <div>

@@ -155,6 +155,26 @@ test("guides.js fail-closed gate: unverified listings NEVER show", () => {
   assert.ok(sponsoredHtml.includes("USCG-OUPV-99999"), "shows verified USCG credential");
   assert.ok(sponsoredHtml.includes("Checked 2026-12-23"), "shows checked_on date");
 
+  // A service type, credential or town never implies an available trip style.
+  const shore = { ...verifiedGuide, port: "Kent", home_waters: ["Green River"], trip_styles: ["bank", "angler_boat"] };
+  const charter = { ...verifiedSponsoredCharter, trip_styles: ["guide_boat"] };
+  const options = [shore, charter, verifiedGuide, verifiedSponsoredCharter, { ...pendingListing, trip_styles: ["bank"] }];
+  assert.equal(filterListings(options, { style: "bank" }).length, 1);
+  assert.equal(filterListings(options, { style: "angler_boat", port: "green river", species: "coho", type: "guide" })[0], shore);
+  assert.equal(filterListings(options, { style: "angler_boat", port: "westport" }).length, 0);
+  assert.equal(filterListings(options, { style: "guide_boat" })[0], charter);
+  assert.equal(filterListings(options, { style: "guide_boat" }).length, 1);
+  assert.equal(filterListings(options, { style: "unknown" }).length, 0);
+  assert.match(renderCard(shore), /From the bank · On your boat/);
+  assert.match(renderCard(shore), /Home base/);
+  assert.match(renderCard(charter), /On the guide’s boat/);
+  assert.doesNotMatch(renderCard(verifiedGuide), /How you’ll fish/);
+  for (const trip_styles of [null, "bank", [], ["bank", "bank"], ["bank", "unknown"], [["bank"]]]) {
+    const invalid = { ...verifiedGuide, trip_styles };
+    assert.equal(filterListings([invalid], { style: "bank" }).length, 0);
+    assert.doesNotMatch(renderCard(invalid), /How you’ll fish/);
+  }
+
   const standardHtml = renderCard(verifiedGuide);
   assert.equal(standardHtml.includes(">Sponsored<"), false, "non-sponsored listing does not show Sponsored badge");
   assert.ok(standardHtml.includes("WDFW-12345"), "shows verified WDFW license");
