@@ -8,7 +8,7 @@
 //  - ./data/water_temp.json  NOAA NDBC / CO-OPS sea temperature → one line in salt-water
 //                            spot cards when a station is within ~20 km.
 //  - ./data/lake_profiles.json  King County profiling lake buoy → one thermal-line reading in NOW and
-//                            the temperature-by-depth plate behind a fold, in lake cards (Lake Washington, Lake Sammamish)
+//                            the temperature-by-depth plate behind a fold, in configured lake cards
 // Fail-closed: a missing file, a non-ok status or an old reading shows its age or
 // nothing; no value is ever guessed.
 // API: window.SalishConditions.{ready, waterHTML(id), hatcheryHot(days), seaTempNear(lat, lon)}
@@ -207,7 +207,7 @@
   // ---- Thermal line: today's measured temperature by depth (King County profiling buoy) ----
   // lakes.<water id> in ./data/lake_profiles.json: the latest full-depth cast as profile
   // [[ft, °F, DO mg/L], …] and either layer {steepest_ft, drop_f_per_ft, band_ft: [top, bottom],
-  // above_f, below_f} or null when the lake is mixed. Shown only inside LAKE_STALE_H, the
+  // above_f, below_f} or null when no line was detected. Shown only inside LAKE_STALE_H, the
   // county's own "latest profile collected in the last 24-hours" window: an old or missing
   // cast draws no line. NOW (Tier 1, DESIGN 25.4) gets one measured line, 12 to 14 words so the
   // whole lake card stays under the 45-word cap once its wind line lands; the plate and the facts
@@ -246,6 +246,34 @@
     if (age <= 7 * 24 * HOUR) return new Date(t).toLocaleString("en-US", { timeZone: Z, weekday: "short" }) + " " + clock;
     return new Date(t).toLocaleString("en-US", { timeZone: Z, month: "short", day: "numeric" }) + ", " + clock;
   }
+  // The collector checks full-depth coverage. Validate the shape again before drawing
+  // cached data. A five-sample slope cannot be supported by a shorter profile.
+  function validCast(L) {
+    var p = L.profile;
+    if (!Array.isArray(p) || p.length < 5 || !Number.isFinite(L.bottom_ft) ||
+        !Number.isFinite(L.surface_c) || L.surface_c < -5 || L.surface_c > 50 || !validTemp(L.surface_f) || !validTemp(L.bottom_f)) return false;
+    if (!p.every(function (v, i) {
+      return Array.isArray(v) && Number.isFinite(v[0]) && v[0] >= 0 && validTemp(v[1]) &&
+        (!i || v[0] > p[i - 1][0]);
+    })) return false;
+    return p[0][1] === L.surface_f && p[p.length - 1][1] === L.bottom_f &&
+      L.bottom_ft > 0 && L.bottom_ft <= 328 && Math.abs(L.bottom_ft - p[p.length - 1][0]) < 1;
+  }
+  // King County profiling platform QAPP, Table 3. Sensor limits 100 m (~328 ft) and -5 to 50 °C.
+  function validTemp(f) { return Number.isFinite(f) && f >= 23 && f <= 122; }
+  function depthRange(pair, deepest) {
+    return Array.isArray(pair) && pair.length === 2 && pair.every(Number.isFinite) &&
+      pair[0] >= 0 && pair[0] <= pair[1] && pair[1] <= deepest;
+  }
+  function validLayer(line, L) {
+    if (!line || !depthRange(line.band_ft, L.bottom_ft) || line.band_ft[0] === line.band_ft[1]) return false;
+    var d = line.steepest_ft;
+    // Band edges are rounded to whole feet, whereas the derived depth has one decimal.
+    return Number.isFinite(d) && d > L.profile[0][0] && d < L.bottom_ft &&
+      line.band_ft[0] - 0.5 <= d && d <= line.band_ft[1] + 0.5 &&
+      Number.isFinite(line.drop_f_per_ft) && line.drop_f_per_ft > 0 &&
+      validTemp(line.above_f) && validTemp(line.below_f) && line.above_f > line.below_f;
+  }
   function lakeHTML(id) {
     var L = lakes && lakes.status === "ok" && lakes.lakes ? lakes.lakes[id] : null;
     if (!L) return "";
@@ -254,28 +282,32 @@
     if (L.status !== "ok" || !Array.isArray(L.profile) || !L.profile.length) {
       return open + '<p class="lk-now">No King County buoy profile right now, so no line is shown.</p>' + link + "</div>";
     }
-    if (ageH(L.observed_utc) > LAKE_STALE_H) {
+    var unavailable = open + '<p class="lk-now">Buoy profile unverified · no line shown</p>' + link + "</div>";
+    var iso = L.observed_utc, age = typeof iso === "string" ? ageH(iso) : NaN;
+    if (typeof iso !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(iso) ||
+        !Number.isFinite(age) || age < 0 || new Date(iso).toISOString().slice(0, 19) !== iso.slice(0, 19)) return unavailable;
+    if (age > LAKE_STALE_H) {
       return open + '<p class="lk-now">No fresh profile since <span class="cx-old">' + esc(castTime(L.observed_utc)) + "</span> · no line shown</p>" + link + "</div>";
     }
     var lay = L.layer;
-    if (!lay || !isFinite(lay.steepest_ft) || !isFinite(lay.drop_f_per_ft) || !isFinite(lay.above_f) || !isFinite(lay.below_f) || !Array.isArray(lay.band_ft)) lay = null;
+    if (!validCast(L) || (lay !== null && !validLayer(lay, L))) return unavailable;
+    var first = L.profile[0][0], last = L.profile[L.profile.length - 1][0];
     var sf = Math.round(L.surface_f), bf = Math.round(L.bottom_f), line = lay ? Math.round(lay.steepest_ft) : 0, cast = esc(castTime(L.observed_utc));
     var above = lay ? Math.round(lay.above_f) : 0, below = lay ? Math.round(lay.below_f) : 0;
     var now = lay
-      ? "Thermal line <b>" + line + " ft</b> · " + above + " to " + below + " °F · cast " + cast
-      : "No thermal line today · mixed, " + sf + " °F · cast " + cast;
-    var aria = "Temperature by depth, measured at the King County buoy: " + sf + " degrees F at the surface" +
-      (lay ? ", steepest drop at " + line + " feet" : ", no thermal line") + ", " + bf + " degrees F at " + L.bottom_ft + " feet";
+      ? "Thermal line <b>≈" + line + " ft</b> · " + above + " to " + below + " °F · cast " + cast
+      : "No clear thermal line · " + sf + "°F at " + first + "ft · cast " + cast;
+    var aria = "Temperature by depth, measured at the King County buoy: " + sf + " degrees F at " + first + " feet" +
+      (lay ? ", estimated steepest drop at " + line + " feet" : ", no thermal line detected") + ", " + bf + " degrees F at " + last + " feet";
     var facts = lay
-      ? "<p>" + above + " °F just above the line, " + below + " °F below · steepest drop " + lay.drop_f_per_ft.toFixed(1) + " °F per foot · runs " + lay.band_ft[0] + "–" + lay.band_ft[1] + " ft" +
-        (Array.isArray(L.range_24h_ft) ? " · moved " + Math.round(L.range_24h_ft[0]) + "–" + Math.round(L.range_24h_ft[1]) + " ft in 24 h" : "") + "</p>"
+      ? "<p>" + above + " °F above the line, " + below + " °F below · steepest drop " + lay.drop_f_per_ft.toFixed(1) + " °F per foot · estimated band " + lay.band_ft[0] + "–" + lay.band_ft[1] + " ft" +
+        (depthRange(L.range_24h_ft, L.bottom_ft) ? " · 24 h depth range " + Math.round(L.range_24h_ft[0]) + "–" + Math.round(L.range_24h_ft[1]) + " ft" : "") + "</p>"
       : "";
-    facts += "<p>" + (sf === bf ? sf + " °F (" + Number(L.surface_c).toFixed(1) + " °C) top to bottom, " + L.bottom_ft + " ft deep"
-      : sf + " °F (" + Number(L.surface_c).toFixed(1) + " °C) at the surface · " + bf + " °F at " + L.bottom_ft + " ft") + "</p>";
+    facts += "<p>" + sf + " °F (" + L.surface_c.toFixed(1) + " °C) at " + first + " ft · " + bf + " °F at " + last + " ft</p>";
     return open + '<p class="lk-now">' + now + "</p>" +
       '<details class="lk-fold"><summary class="lk-more">' + (lay ? "Thermal line" : "Temperature by depth") + "</summary>" +
       profileSVG(L, lay, aria) + '<p class="lk-cap">Temperature (°F) across · depth (ft) down · one cast, measured at the buoy</p><div class="lk-facts">' + facts + "</div>" +
-      '<p class="cx-f">measured · King County · provisional' + (lay ? " · The layer moves within a day and around the lake" : "") + "</p>" + link + "</details></div>";
+      '<p class="cx-f">measured · King County · provisional' + (lay ? " · Layer estimated from this buoy only" : "") + "</p>" + link + "</details></div>";
   }
 
   function waterInner(id) { return riverHTML(id) + hatcheryHTML(id) + ballardHTML(id) + dartHTML(id) + lakeHTML(id); }
