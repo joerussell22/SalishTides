@@ -826,7 +826,7 @@ html body .st-state{
   color:var(--st-chalk-primary);font-size:14px;line-height:1.45;
 }
 html body .st-state-error,html body .st-state-offline{
-  border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.08);
+  border-color:rgba(245,158,11,.45);background:linear-gradient(rgba(245,158,11,.08),rgba(245,158,11,.08)),var(--st-board-elevated);
 }
 html body .st-state-title{margin:0;font-size:14px;font-weight:650;color:var(--st-chalk-primary)}
 html body .st-state-error .st-state-title,html body .st-state-offline .st-state-title{color:var(--st-signal-warn)}
@@ -857,9 +857,9 @@ html body .st-offline-bar[hidden]{display:none!important}
   html body .st-offline-bar{right:max(12px,var(--safe-r,0px));bottom:calc(var(--peek,140px) + 56px)}
 }
 html[data-theme="light"] body .st-state{background:var(--card-2);border-color:var(--glass-line);color:var(--text)}
-html[data-theme="light"] body .st-state-error,html[data-theme="light"] body .st-state-offline{border-color:var(--st-status-biotoxin);background:var(--gold-soft)}
-html[data-theme="light"] body .st-state-error .st-state-title,html[data-theme="light"] body .st-state-offline .st-state-title,
-html[data-theme="light"] body .st-offline-bar{color:var(--st-status-biotoxin);background:var(--card);border-color:var(--st-status-biotoxin)}
+html[data-theme="light"] body .st-state-error,html[data-theme="light"] body .st-state-offline{border-color:var(--st-status-biotoxin);background:linear-gradient(var(--gold-soft),var(--gold-soft)),var(--card)}
+html[data-theme="light"] body .st-state-error .st-state-title,html[data-theme="light"] body .st-state-offline .st-state-title{color:var(--st-status-biotoxin-deep)}
+html[data-theme="light"] body .st-offline-bar{color:var(--st-status-biotoxin-deep);background:var(--card);border-color:var(--st-status-biotoxin)}
 html[data-theme="light"] body .st-state-detail{color:var(--muted)}
 html[data-theme="light"] body .st-state-retry,html[data-theme="light"] body .st-state-link{background:var(--card-2);border-color:var(--st-border-interactive);color:var(--text)}
 

@@ -109,7 +109,10 @@
     var head = '<tr><th class="spn">Run</th>' + mon.map(function (m) { return "<th>" + m + "</th>"; }).join("") + "</tr>";
     var rows = list.map(function (r) {
       var byM = {}; (r.months || []).forEach(function (x) { byM[x.m] = x.s; });
-      return '<tr style="--c:' + esc(c) + '"><th class="spn"><button type="button" class="tap-link" data-sp-run="' + esc(r.id) + '">' + esc(r.name) + "</button></th>" +
+      // Same rule as the Run calendar (runs.js runParity): a parity run is named as one, so the odd-year pink rows never read as a run every summer.
+      var par = r.year_parity || (r.odd_years_only ? "odd" : "any"), parTx = par === "odd" ? "odd years only" : par === "even" ? "even years only" : "";
+      return '<tr style="--c:' + esc(c) + '"><th class="spn"><button type="button" class="tap-link" data-sp-run="' + esc(r.id) + '"' + (parTx ? ' aria-label="' + esc(r.name + ", " + parTx) + '"' : "") + ">" + esc(r.name) +
+        (parTx ? '<small class="sp-par">' + parTx + "</small>" : "") + "</button></th>" +
         mon.map(function (m, i) {
           var s = byM[i + 1] || 0;
           return '<td class="' + (s ? "on s" + s : "") + (i + 1 === curM ? " cur" : "") + '"><i></i></td>';
@@ -289,6 +292,7 @@
     ".spf-top p{margin:2px 0 0;font-size:14px;color:var(--muted)}",
     ".spf-x{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font-size:20px;line-height:1;cursor:pointer}",
     ".spf .sp{margin:0;border:0;padding:12px 16px calc(env(safe-area-inset-bottom) + 24px)}",
+    ".rb-cal .tap-link:has(.sp-par){flex-wrap:wrap;align-content:center}.rb-cal .sp-par{display:block;flex:0 0 100%;font-size:12px;font-weight:600;color:var(--muted);text-decoration:none}",
     ".spf .sp-h{display:none}",
     ".spf .sp-tabs{position:sticky;top:var(--spf-top-h,calc(env(safe-area-inset-top) + 82px));z-index:1;background:rgba(28,36,46,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}",
     "@media (min-width:900px){.spf{padding:32px 0}.spf-in{height:auto;max-height:100%;border-radius:24px;border:1px solid rgba(255,255,255,.08);box-shadow:0 24px 80px rgba(0,0,0,.5)}.spf-top{border-radius:24px 24px 0 0}}",
@@ -351,6 +355,15 @@
     var unit = b.near_bottom ? " ft MLLW" : " ft";
     return lo && hi ? (b.min_ft === b.max_ft ? b.min_ft + unit : b.min_ft + "–" + b.max_ft + unit) : lo ? b.min_ft + "+" + unit : hi ? "to " + b.max_ft + unit : "";
   }
+  // Troll-speed chip from troll_speed_kt [min, max]. A 0 floor is the source's "under N" (motor mooching: "under 2 mph"),
+  // not a speed of zero, and min = max is one speed: say "Troll under 1.7 kt" / "Troll about 0.7 kt", never "0.0–1.7" or "0.7–0.7".
+  function speedText(ts) {
+    if (!Array.isArray(ts) || ts.length !== 2 || !isNum(ts[0]) || !isNum(ts[1]) || ts[1] <= 0 || ts[0] > ts[1]) return "";
+    var f = function (v) { return Number(v).toFixed(1); };
+    if (ts[0] <= 0) return "Troll under " + f(ts[1]) + " kt";
+    if (f(ts[0]) === f(ts[1])) return "Troll about " + f(ts[1]) + " kt";
+    return "Troll " + f(ts[0]) + "–" + f(ts[1]) + " kt";
+  }
   function depthChart(all, width) {
     var bands = [];
     all.forEach(function (b) {
@@ -380,7 +393,8 @@
     grid += '<text x="' + (L - 8) + '" y="' + (surfY + 4) + '" text-anchor="end" class="chalk-unit">0 ft</text>';
     grid += '<text x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end" class="chalk-unit">Scale: 0–300 ft</text>';
     // Surface line (cyan dashed) + colored-pencil skiff (silver hull + gold downrigger rod, §25.10)
-    var defs = '<defs><pattern id="st-pd-water" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">' +
+    var patId = "st-pd-water-" + (++uid);
+    var defs = '<defs><pattern id="' + patId + '" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">' +
       '<line x1="0" y1="0" x2="0" y2="7" class="pencil-hatch-cyan"/></pattern></defs>';
     var waterCol = '<rect x="' + L + '" y="' + surfY + '" width="' + pw + '" height="' + (botY - surfY) + '" class="pencil-water-ebb"/>';
     var surf = '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + surfY + '" y2="' + surfY + '" class="chalk-cyan-line" stroke-dasharray="6 4"/>' +
@@ -401,7 +415,7 @@
       var badgeY = 22;
       var out = '<line x1="' + cx.toFixed(1) + '" y1="' + (badgeY + 10) + '" x2="' + cx.toFixed(1) + '" y2="' + y0.toFixed(1) + '" class="chalk-leader"/>';
       out += '<rect x="' + bx.toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="3" class="chalk-cyan" stroke-width="1.4"' + (b.open_top ? ' stroke-dasharray="4 3"' : "") + "/>";
-      out += '<rect x="' + (bx + 1).toFixed(1) + '" y="' + (y0 + 1).toFixed(1) + '" width="' + Math.max(2, barW - 2).toFixed(1) + '" height="' + Math.max(2, bh - 2).toFixed(1) + '" rx="2" fill="url(#st-pd-water)" opacity="0.7"/>';
+      out += '<rect x="' + (bx + 1).toFixed(1) + '" y="' + (y0 + 1).toFixed(1) + '" width="' + Math.max(2, barW - 2).toFixed(1) + '" height="' + Math.max(2, bh - 2).toFixed(1) + '" rx="2" fill="url(#' + patId + ')" opacity="0.7"/>';
       out += '<line x1="' + (bx - 2).toFixed(1) + '" x2="' + (bx + barW + 2).toFixed(1) + '" y1="' + y0.toFixed(1) + '" y2="' + y0.toFixed(1) + '" class="chalk-ink"/>';
       // Small pencil grey-green fish silhouette inside bands tall enough to frame it cleanly (§25.10)
       if (bh >= 22 && barW >= 18) {
@@ -485,7 +499,7 @@
       h += section("How", '<ul class="sp-list">' + g.methods.map(function (m) {
         var ts = m.troll_speed_kt;
         return '<li class="sp-tile"><b>' + esc(m.name) + (m.beginner ? '<span class="sp-badge easy">BEGINNER</span>' : "") + "</b>" + esc(m.text) + cite(m) +
-          (ts && ts.length === 2 ? '<div><span class="sp-speed">' + SPEED_ICON + "Troll " + Number(ts[0]).toFixed(1) + "–" + Number(ts[1]).toFixed(1) + " kt</span></div>" : "") +
+          (speedText(ts) ? '<div><span class="sp-speed">' + SPEED_ICON + esc(speedText(ts)) + "</span></div>" : "") +
           '<span class="sp-rig" data-sp="' + esc(tab.id) + '" data-m="' + esc(m.name) + '"></span></li>'; // rigs.js fills in "See the rig" or removes it
       }).join("") + "</ul>");
     }
@@ -648,6 +662,7 @@
   // ---- public: spot card hook ----
   function render(cardEl) {
     if (!cardEl) return;
+    if (window.SalishFetch && window.SalishFetch.needDetails) window.SalishFetch.needDetails();
     var body = cardEl.querySelector(".body");
     if (!body || body.querySelector(".sp")) return;
     var t = cardEl.querySelector(".title h3");
@@ -667,6 +682,7 @@
   }
   function open() {
     if (full) return;
+    if (window.SalishFetch && window.SalishFetch.needDetails) window.SalishFetch.needDetails();
     lastFocus = document.activeElement;
     full = document.createElement("div");
     full.className = "spf";
@@ -824,6 +840,7 @@
     showNow: function () { return showNow; },
     setShowNow: setShowNow,
     depthRange: depthRange,
-    depthSummary: depthSummary
+    depthSummary: depthSummary,
+    speedText: speedText
   };
 })();
