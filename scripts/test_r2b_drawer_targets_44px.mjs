@@ -48,3 +48,11 @@ test("drawer filter, segment, and action controls meet >= 44 px min-height on al
     assert.ok(h && +h[1] >= 44, `${sel} min-height must be >= 44px (got ${h ? h[1] : "none"})`);
   }
 });
+
+test("44 px step dots wrap inside the inline .rg-nav row instead of pushing the Next arrow off a 390 px phone", () => {
+  // Main's #157 put the arrows and dots in one .rg-nav row; 7 dots at 44 px + two 44 px arrows is ~424 px,
+  // wider than a 390 px phone's content box, so the dot strip must be allowed to shrink and wrap.
+  const body = ruleBody(appCss, ".rg-dots");
+  assert.match(body, /flex-wrap:wrap/, ".rg-dots wraps");
+  assert.match(body, /min-width:0/, ".rg-dots can shrink inside .rg-nav");
+});
