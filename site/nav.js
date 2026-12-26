@@ -144,3 +144,21 @@
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
 })();
+
+// SW-FRESH-01: a returning visitor's first page after a deploy comes from the OLD service worker's cache (sw.js serves
+// pages cache-first), while the new worker installs and takes control a moment later (skipWaiting + clients.claim). Without
+// this, that first visit shows the previous build until the next load. When control changes from an old worker to a new one
+// shortly after load, and the visitor hasn't started using the page, load once more so they see the build that's live.
+// Once per tab session; a first-ever visit (no controller at load) never reloads; sw.js itself is unchanged.
+(function () {
+  if (!("serviceWorker" in navigator) || !navigator.serviceWorker.controller) return;
+  var t0 = Date.now(), touched = false, KEY = "st-sw-fresh";
+  ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (ev) {
+    window.addEventListener(ev, function () { touched = true; }, { once: true, passive: true, capture: true });
+  });
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    var done; try { done = sessionStorage.getItem(KEY); sessionStorage.setItem(KEY, "1"); } catch (e) { done = "1"; }
+    if (done || touched || Date.now() - t0 > 15000) return;
+    location.reload();
+  });
+})();
