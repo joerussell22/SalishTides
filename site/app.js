@@ -2550,9 +2550,11 @@
   }
   // A wind marker is fresh inside its feed's own window: live_obs.json `stale_after_h` (fetch_live_obs.py), read here exactly as
   // the weather strip reads it (SalishWeather.windStaleMs), so one reading is never fresh on the map and stale in the strip. A
-  // feed that states no window is not trusted. Speeds are whole knots, as on the strip and on Home.
+  // feed that states no window is not trusted, and neither is a reading dated after the feed was built. Speeds are whole knots,
+  // as on the strip and on Home.
   function mountWind(obs) {
     var winMs = typeof obs.stale_after_h === "number" && isFinite(obs.stale_after_h) && obs.stale_after_h > 0 ? obs.stale_after_h * HOUR : 0;
+    var builtMs = Date.parse(obs.generated_utc || "");
     Object.keys(obs.stations || {}).forEach(function (id) {
       var s = obs.stations[id];
       if (s.lat == null || s.lon == null) return;
@@ -2560,7 +2562,7 @@
       el.type = "button";
       el.className = "mk wind";
       var obsMs = s.observed_utc ? Date.parse(s.observed_utc) : NaN;
-      var stale = !isFinite(obsMs) || !(winMs > 0) || Date.now() - obsMs > winMs;
+      var stale = !isFinite(obsMs) || !(winMs > 0) || Date.now() - obsMs > winMs || (isFinite(builtMs) && obsMs > builtMs);
       var ok = s.status === "ok" && s.wind_kt != null && !stale;
       var kt = Math.round(s.wind_kt), gust = s.gust_kt != null ? Math.round(s.gust_kt) : null;
       if (stale) el.classList.add("none");

@@ -41,7 +41,9 @@ def zulu(t):
     return t.isoformat().replace("+00:00", "Z")
 
 
-def fetch(site_ids):
+def fetch(site_ids, now=None):
+    """USGS's readings for the gauges, newest last. A reading dated after the clock that read it is not a reading."""
+    now = now or dt.datetime.now(dt.timezone.utc)
     q = {"format": "json", "sites": ",".join(site_ids), "parameterCd": ",".join(PARAMS),
          "period": "P7D", "siteStatus": "all"}
     url = API + "?" + urllib.parse.urlencode(q)
@@ -60,11 +62,14 @@ def fetch(site_ids):
             for v in block["value"]:
                 try:
                     x = float(v["value"])
+                    when = parse_time(v["dateTime"])
                 except (TypeError, ValueError):
                     continue
                 if nodata is not None and x == nodata:
                     continue
-                pts.append((parse_time(v["dateTime"]), x, v.get("qualifiers") or []))
+                if when > now:
+                    continue
+                pts.append((when, x, v.get("qualifiers") or []))
             if len(pts) > len(best):
                 best = pts
         if code in PARAMS and len(best) > len(series.get((sid, code), [])):

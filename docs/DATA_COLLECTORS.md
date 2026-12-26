@@ -3,7 +3,11 @@
 Every collector is a single Python script in `scripts/`, standard library only, keyless, and
 **fail-closed**: if a source can't be read, the output says `"status": "unavailable"` with the
 error, and no value is ever filled in or guessed. Every output carries `generated_utc`,
-`source_url`, a `license` note and `status`.
+`source_url`, a `license` note and `status`. A reading dated after the clock that read it is not a
+reading: `fetch_live_obs.py`, `fetch_water_temp.py` and `fetch_rivers.py` pass it over for the next
+one, and the page's wind readers (the weather strip, the map's wind markers, Home) hold a reading
+to the build time of the file that carries it. A reader asks only whether a reading is too old, so
+without this a station whose clock ran ahead read as brand new until the real clock caught up.
 
 Scheduled collectors run in `.github/workflows/pages.yml` on every push and about every 20 minutes.
 Their outputs are generated in CI and are git-ignored. `marine_areas.geojson` is the exception:
