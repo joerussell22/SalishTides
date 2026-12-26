@@ -147,18 +147,26 @@
 
 // SW-FRESH-01: a returning visitor's first page after a deploy comes from the OLD service worker's cache (sw.js serves
 // pages cache-first), while the new worker installs and takes control a moment later (skipWaiting + clients.claim). Without
-// this, that first visit shows the previous build until the next load. When control changes from an old worker to a new one
-// shortly after load, and the visitor hasn't started using the page, load once more so they see the build that's live.
-// Once per tab session; a first-ever visit (no controller at load) never reloads; sw.js itself is unchanged.
+// this, that first visit shows the previous build until the next load. When control passes from the worker that served this
+// page to a different one within 15 s of navigation, and the visitor hasn't started using or editing the page, load once more.
+// The tab's one reload is spent only when it happens. First-ever visit (no controller) never reloads; sw.js is unchanged.
+// Limits: a page whose cached nav.js predates this block has no listener (so this works from the deploy after it lands), and a
+// handover that lands before this deferred script runs is not seen (the controller is already the new one).
 (function () {
-  if (!("serviceWorker" in navigator) || !navigator.serviceWorker.controller) return;
-  var t0 = Date.now(), touched = false, KEY = "st-sw-fresh";
-  ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (ev) {
-    window.addEventListener(ev, function () { touched = true; }, { once: true, passive: true, capture: true });
-  });
-  navigator.serviceWorker.addEventListener("controllerchange", function () {
-    var done; try { done = sessionStorage.getItem(KEY); sessionStorage.setItem(KEY, "1"); } catch (e) { done = "1"; }
-    if (done || touched || Date.now() - t0 > 15000) return;
+  var sw = navigator.serviceWorker, c0 = sw && sw.controller, busy = false, KEY = "st-sw-fresh";
+  if (!c0) return;
+  function editable(el) { return !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || !!el.isContentEditable); }
+  function on(evs, edit) {
+    evs.forEach(function (ev) {
+      window.addEventListener(ev, function (e) { if (!edit || editable(e.target)) busy = true; }, { passive: true, capture: true });
+    });
+  }
+  on(["pointerdown", "keydown", "wheel", "touchstart"], false);
+  on(["input", "compositionstart", "focusin"], true); // dictation and IME edits send no key or pointer event
+  sw.addEventListener("controllerchange", function () {
+    var c = sw.controller;
+    if (!c || c === c0 || busy || editable(document.activeElement) || performance.now() > 15000) return;
+    try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, "1"); } catch (e) { return; }
     location.reload();
   });
 })();

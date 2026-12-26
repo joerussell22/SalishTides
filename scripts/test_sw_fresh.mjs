@@ -5,33 +5,67 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 const src = readFileSync(new URL("../site/nav.js", import.meta.url), "utf8");
 const block = src.slice(src.indexOf("// SW-FRESH-01"));
-function run({ controller = {}, elapsed = 1000, touched = false, seen = null }) {
+const OLD = { id: "old" }, NEW = { id: "new" };
+const field = (tagName, extra = {}) => ({ tagName, isContentEditable: false, ...extra });
+const PLAIN = field("DIV"), SEARCH = field("INPUT", { type: "search" });
+// One document in a tab. `store` is the tab's sessionStorage, shared across documents. `events` run before the handover:
+// [type, target]. `handover` is [ms after navigation, controller after the change], or null for none.
+function doc(store, { controller = OLD, events = [], active = PLAIN, handover = [1000, NEW], twice = true } = {}) {
   let handler = null, reloads = 0, now = 0;
-  const store = new Map(seen ? [["st-sw-fresh", seen]] : []);
-  const winL = {};
+  const winL = {}, sw = { controller, addEventListener: (ev, fn) => { if (ev === "controllerchange") handler = fn; } };
   const ctx = {
-    navigator: { serviceWorker: { controller, addEventListener: (ev, fn) => { if (ev === "controllerchange") handler = fn; } } },
-    window: { addEventListener: (ev, fn) => { winL[ev] = fn; } },
+    navigator: { serviceWorker: sw },
+    window: { addEventListener: (ev, fn) => { (winL[ev] = winL[ev] || []).push(fn); } },
+    document: { activeElement: active },
+    performance: { now: () => now },
     sessionStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
     location: { reload: () => { reloads++; } },
-    Date: { now: () => now },
   };
   vm.runInNewContext(block, ctx);
-  if (!handler) return { reloads, registered: false };
-  if (touched) winL.pointerdown();
-  now = elapsed; handler(); handler();
-  return { reloads, registered: true };
+  for (const [type, target] of events) (winL[type] || []).forEach((fn) => fn({ type, target }));
+  if (handler && handover) { now = handover[0]; sw.controller = handover[1]; handler(); if (twice) handler(); }
+  return { reloads, registered: !!handler };
 }
-test("old worker hands over right after load: reload exactly once", () => {
-  assert.equal(run({}).reloads, 1);
+const tab = (...docs) => { const store = new Map(); return docs.map((d) => doc(store, d).reloads); };
+
+test("old worker hands over right after load: reload exactly once, even on duplicate events", () => {
+  assert.deepEqual(tab({}), [1]);
 });
-test("first-ever visit (no controller) never reloads", () => {
-  assert.equal(run({ controller: null }).registered, false);
+test("first-ever visit (no controller) registers nothing and never reloads", () => {
+  assert.equal(doc(new Map(), { controller: null }).registered, false);
 });
-test("no reload once the visitor is using the page, late, or already reloaded this session", () => {
-  assert.equal(run({ touched: true }).reloads, 0);
-  assert.equal(run({ elapsed: 20000 }).reloads, 0);
-  assert.equal(run({ seen: "1" }).reloads, 0);
+test("no replacement controller (null, or the same worker) never reloads and keeps the tab's reload", () => {
+  assert.deepEqual(tab({ handover: [1000, null] }, {}), [0, 1]);
+  assert.deepEqual(tab({ handover: [1000, OLD] }, {}), [0, 1]);
+});
+test("each gesture suppresses the reload", () => {
+  for (const ev of ["pointerdown", "keydown", "wheel", "touchstart"]) assert.deepEqual(tab({ events: [[ev, PLAIN]] }), [0], ev);
+});
+test("a skipped reload does not use up the tab's one reload (two documents, shared storage)", () => {
+  assert.deepEqual(tab({ events: [["keydown", PLAIN]] }, {}), [0, 1]);
+  assert.deepEqual(tab({ handover: [15001, NEW] }, {}), [0, 1]);
+  assert.deepEqual(tab({ events: [["input", SEARCH]] }, {}), [0, 1]);
+});
+test("an actual reload is spent once per tab", () => {
+  assert.deepEqual(tab({}, {}), [1, 0]);
+  assert.deepEqual(tab({ handover: [1000, NEW] }, { handover: null }, {}), [1, 0, 0]);
+});
+test("active edits are never interrupted: dictation-style input, IME composition, focus into a field", () => {
+  assert.deepEqual(tab({ events: [["input", SEARCH]] }), [0], "input with no key or pointer event");
+  assert.deepEqual(tab({ events: [["compositionstart", SEARCH]] }), [0]);
+  assert.deepEqual(tab({ events: [["focusin", field("TEXTAREA")]] }), [0]);
+  assert.deepEqual(tab({ events: [["input", field("DIV", { isContentEditable: true })]] }), [0], "contenteditable");
+  assert.deepEqual(tab({ events: [["focusin", field("SELECT")]] }), [0]);
+});
+test("focus moving onto a non-editable element is not an edit", () => {
+  assert.deepEqual(tab({ events: [["focusin", field("A")], ["focusin", field("BUTTON")]] }), [1]);
+});
+test("map Search (./map#search): discover.js opens and focuses the field; an editable activeElement at handover blocks", () => {
+  const ds = readFileSync(new URL("../site/discover.js", import.meta.url), "utf8");
+  assert.match(ds, /<input type="search"/);
+  assert.match(ds, /ui && ui\.input\.focus\(\)/);
+  assert.deepEqual(tab({ active: SEARCH }, {}), [0, 1], "focused search, no events seen (focus came before nav.js listened)");
+  assert.deepEqual(tab({ events: [["focusin", SEARCH], ["input", SEARCH]] }), [0]);
 });
 test("sw.js untouched", () => {
   assert.ok(readFileSync(new URL("../site/sw.js", import.meta.url), "utf8").includes('const SHELL = "st-shell-__BUILD__";'));
