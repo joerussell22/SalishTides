@@ -29,6 +29,6 @@ test("R1-A: index contours 1px ~60% from z8 with N ft labels from z9, simple lin
   assert.match(depthJs, /id:\s*"contours"[\s\S]*?8,\s*1\.0,\s*11,\s*1\.1/, "index contours 1px from z8");
   assert.match(depthJs, /"line-opacity"[\s\S]*?8,\s*0\.58,\s*10,\s*0\.62/, "index contours ~60% from z8");
   assert.match(depthJs, /id:\s*"contours-label"[\s\S]*?minzoom:\s*9\b/, "contour N ft labels from z9");
-  assert.match(depthJs, /id:\s*"bands"[\s\S]*?visibility:\s*"none"/, "no depth bands shading by default");
+  assert.doesNotMatch(depthJs, /id:\s*"bands"/, "no shaded depth bands layer (removed per #138)");
   assert.ok(read("site/sw.js").includes('const SHELL = "st-shell-__BUILD__";'), "site/sw.js untouched");
 });
