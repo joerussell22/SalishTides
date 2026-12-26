@@ -933,11 +933,10 @@ html body .wc .rc-name{min-height:44px;font-size:12px}
 .rg-src .meta{color:var(--muted);font-size:12px}
 @media (min-width:700px){.rg-list{grid-template-columns:1fr 1fr}.rg-parts,.rg-knots{grid-template-columns:1fr 1fr}.rg-arr{top:calc(23vh - 22px)}}
 @media (min-width:900px){.rg{padding:32px 0}.rg-in{height:auto;max-height:100%;border-radius:24px;border:1px solid rgba(255,255,255,.08);box-shadow:0 24px 80px rgba(0,0,0,.5)}.rg-top{border-radius:24px 24px 0 0;padding-top:14px}.rg-seg{top:79px}
-  .rg-detail{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:22px;align-items:start}
-  .rg-detail>*{grid-column:1/-1}
-  .rg-detail>.rg-fig{grid-column:1;grid-row:2;position:sticky;top:88px}
-  .rg-detail>.rg-sec:first-of-type{grid-column:2;grid-row:2;margin-top:16px}
-  .rg-detail .rg-parts{grid-template-columns:1fr}}
+  .rg-split.has-parts{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:22px;align-items:start}
+  .rg-split.has-parts>.rg-fig{position:sticky;top:88px}
+  .rg-split.has-parts>.rg-sec{margin-top:16px}
+  .rg-split.has-parts .rg-parts{grid-template-columns:1fr}}
 /* entry points: fish guide button + "See the rig" link in species method rows */
 .spf-top>div:first-child{flex:1 1 auto;min-width:0}
 .spf-rigs{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--st-rig-border,rgba(242,179,91,.45));background:var(--st-rig-bg,rgba(242,179,91,.1));color:var(--st-rig-ink,#F2C27F);font:650 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
