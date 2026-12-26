@@ -52,7 +52,8 @@ html body #stModes .wxstrip{position:relative;top:auto;left:auto;right:auto;z-in
 html body #stModes .wxstrip::before{content:"";position:absolute;z-index:-1;inset:5px 0;border-radius:var(--st-radius-pill,9999px);
   background:var(--st-pill-subtle,rgba(255,255,255,.06));box-shadow:inset 0 0 0 1px var(--st-divider-passive,rgba(241,245,249,.16))}
 html[data-theme="light"] body #stModes .wxstrip::before{background:rgba(245,242,232,.10);box-shadow:inset 0 0 0 1px rgba(245,242,232,.28)}
-html body #stModes .wxstrip.alert::before,html body #stModes .wxstrip.alert-amber::before,html body #stModes .wxstrip.liefi::before{box-shadow:inset 0 0 0 1.5px var(--st-signal-warn,#F59E0B)}
+html body #stModes .wxstrip.alert::before,html body #stModes .wxstrip.alert-amber::before,html body #stModes .wxstrip.liefi::before{background:var(--st-warn-pill-bg);border:var(--st-warn-pill-border);box-shadow:none}
+html body #stModes .wxstrip.alert,html body #stModes .wxstrip.alert .wx-advt,html body #stModes .wxstrip.alert-amber,html body #stModes .wxstrip.alert-amber .wx-advt,html body #stModes .wxstrip.liefi{color:var(--st-warn-pill-ink)}
 html body #stModes .wxstrip.alert-red::before{box-shadow:inset 0 0 0 1.5px var(--st-signal-closed,#EF4444)}
 html body #stModes .wxstrip > *{flex:none}
 html body #stModes .wxstrip .wx-advt,html body #stModes .wxstrip .wx-place{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
