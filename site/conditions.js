@@ -246,8 +246,7 @@
     if (age <= 7 * 24 * HOUR) return new Date(t).toLocaleString("en-US", { timeZone: Z, weekday: "short" }) + " " + clock;
     return new Date(t).toLocaleString("en-US", { timeZone: Z, month: "short", day: "numeric" }) + ", " + clock;
   }
-  // The collector checks full-depth coverage. Validate the shape again before drawing
-  // cached data. A five-sample slope cannot be supported by a shorter profile.
+  // Validate shape again before drawing cached data. The collector checks depth coverage.
   function validCast(L) {
     var p = L.profile;
     if (!Array.isArray(p) || p.length < 5 || !Number.isFinite(L.bottom_ft) ||
@@ -286,7 +285,7 @@
     var iso = L.observed_utc, age = typeof iso === "string" ? ageH(iso) : NaN;
     if (typeof iso !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(iso) ||
         !Number.isFinite(age) || age < 0 || new Date(iso).toISOString().slice(0, 19) !== iso.slice(0, 19)) return unavailable;
-    if (age > LAKE_STALE_H) {
+    if (age >= LAKE_STALE_H) {
       return open + '<p class="lk-now">No fresh profile since <span class="cx-old">' + esc(castTime(L.observed_utc)) + "</span> · no line shown</p>" + link + "</div>";
     }
     var lay = L.layer;
@@ -309,6 +308,25 @@
       profileSVG(L, lay, aria) + '<p class="lk-cap">Temperature (°F) across · depth (ft) down · one cast, measured at the buoy</p><div class="lk-facts">' + facts + "</div>" +
       '<p class="cx-f">measured · King County · provisional' + (lay ? " · Layer estimated from this buoy only" : "") + "</p>" + link + "</details></div>";
   }
+
+  // One deadline across all casts. Only replace an expired plate, leaving other folds alone.
+  var lakeTimer;
+  function expireLakes() {
+    if (!lakes || !lakes.lakes || !window.setTimeout) return;
+    if (lakeTimer) window.clearTimeout(lakeTimer);
+    var now = Date.now(), delay = Infinity;
+    Object.keys(lakes.lakes).forEach(function (id) {
+      var lake = lakes.lakes[id], left = Date.parse(lake && lake.observed_utc) + LAKE_STALE_H * HOUR - now;
+      if (left > 0 && left <= LAKE_STALE_H * HOUR) delay = Math.min(delay, left);
+    });
+    document.querySelectorAll(".cx-slot .cx-lake").forEach(function (plate) {
+      var id = plate.closest(".cx-slot").getAttribute("data-cx"), lake = lakes.lakes[id];
+      var age = ageH(lake && lake.observed_utc);
+      if (age >= LAKE_STALE_H || age < 0) plate.outerHTML = lakeHTML(id);
+    });
+    if (isFinite(delay)) lakeTimer = window.setTimeout(expireLakes, delay);
+  }
+  ["pageshow", "visibilitychange"].forEach(function (event) { window.addEventListener(event, expireLakes); });
 
   function waterInner(id) { return riverHTML(id) + hatcheryHTML(id) + ballardHTML(id) + dartHTML(id) + lakeHTML(id); }
   // waters.js calls this while building a card/sheet; before the data arrive it
@@ -389,6 +407,7 @@
       getJSON("./data/lake_profiles.json").then(function (d) { lakes = d; }).catch(function () { lakes = null; })
     ]).then(function () {
       fillSlots();
+      expireLakes();
       try { window.dispatchEvent(new Event("salish:conditions")); } catch (e) { /* old browser */ }
       readyResolve();
     });
