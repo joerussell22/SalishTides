@@ -344,7 +344,7 @@
           seen[r.species] = 1; return true;
         }).slice(0, 2);
         if (got.length) return got.map(function (r) {
-          return { kind: "report", species: String(r.species).toLowerCase(), per: +r.per_angler, area: r.area, label: r.label || "", anglers: r.anglers, fish: r.fish, date: r.last_date || (h && h.latest_date) || "", days: wins[i], url: (h && h.source_url) || "https://wdfw.wa.gov/fishing/reports/creel/puget-sound" };
+          return { kind: "report", species: String(r.species).toLowerCase(), per: +r.per_angler, area: r.area, label: r.label || "", anglers: r.anglers, fish: r.fish, date: r.last_date || (h && h.latest_date) || "", days: wins[i], url: (h && h.source_url) || "https://wdfw.wa.gov/fishing/reports/creel/puget" };
         });
       }
       reportNote = "No catch sampled recently (WDFW creel, last 60 days).";
@@ -412,7 +412,7 @@
   }
   function cardSource(c) {
     if (!c) return null;
-    if (c.kind === "report") return { label: "WDFW creel", url: safeURL(c.url) || "https://wdfw.wa.gov/fishing/reports/creel/puget-sound" };
+    if (c.kind === "report") return { label: "WDFW creel", url: safeURL(c.url) || "https://wdfw.wa.gov/fishing/reports/creel/puget" };
     if (c.kind === "hatch") return { label: "WDFW hatchery counts", url: safeURL(c.h && c.h.url) || "https://data.wa.gov/d/9q4e-xhag" };
     if (c.kind === "lake") return { label: "WDFW fish plants", url: safeURL(c.lake && c.lake.url) || "https://data.wa.gov/d/6fex-3r7d" };
     if (c.kind === "slack") return { label: "NOAA currents", url: "https://tidesandcurrents.noaa.gov/noaacurrents/Predictions?id=" + encodeURIComponent((c.slack && c.slack.id) || "") };
