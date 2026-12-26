@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, "site", p), "utf8");
-const PAGES = ["index.html", "guides.html", "sponsors.html", "coming-soon.html"];
+const PAGES = ["index.html", "charters.html", "sponsors.html", "coming-soon.html"];
 const LINKS = [["Home", "./"], ["Live map", "./map"], ["Gear", "./coming-soon.html"], ["Charters", "./coming-soon.html"]];
 
 test("every directory page carries the same bar: wordmark, Home, Live map, Field book, Gear, Charters, My water, Menu (48 px)", () => {
@@ -100,4 +100,10 @@ test("Gear and Charters lead to a plain Coming soon page: no form, products, pri
   assert.match(soon, /<h1>Coming soon<\/h1>/);
   for (const bad of ["<form", "<input", "mailto:", "$", "price", "sponsor", "affiliate", "paypal"]) assert.equal(soon.toLowerCase().includes(bad), false, `coming-soon.html has no ${bad}`);
   assert.match(soon, /Planning only — not for navigation\./, "Coming soon keeps the safety line (DESIGN.md §25.11)");
+});
+
+test("Z1a theme default (AO-028.8 §1): if theme.js has not run, the pill and the More sheet fall back to Light, the first visit's default", () => {
+  const js = read("nav.js");
+  assert.equal((js.match(/dataset\.theme \|\| "light"/g) || []).length, 2, "both syncTheme calls fall back to light");
+  assert.equal(js.includes('|| "dark"'), false, "no dark fallback is left in the bar");
 });

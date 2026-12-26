@@ -32,7 +32,7 @@
     },
     {
       "label": "Fisheries and Oceans Canada (DFO) — BC Tidal Waters",
-      "url": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/tidal-maree/index-eng.html"
+      "url": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/bc-zones-cb-eng.html"
     }
   ],
   "units": [
@@ -75,8 +75,8 @@
       "kind": "group",
       "parent": null,
       "name": "British Columbia Tidal Waters (DFO)",
-      "rules_url": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/tidal-maree/index-eng.html",
-      "source_url": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/tidal-maree/index-eng.html",
+      "rules_url": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/bc-zones-cb-eng.html",
+      "source_url": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/bc-zones-cb-eng.html",
       "as_of": "2026-12-23"
     },
     {

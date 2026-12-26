@@ -21,8 +21,10 @@
     sockeye: { label: "Sockeye", color: "#E0715F" }, cutthroat: { label: "Cutthroat", color: "#E6C27A" },
     halibut: { label: "Halibut", color: "#D8C08A" }, lingcod: { label: "Lingcod", color: "#7FC79A" }
   };
-  var AREA = { "5": "Sekiu", "6": "E. Strait", "7": "San Juans", "8-1": "Skagit Bay", "8-2": "Port Susan–Everett", "9": "Admiralty Inlet",
-    "10": "Seattle–Bremerton", "11": "Tacoma–Vashon", "12": "Hood Canal", "13": "South Puget Sound" };
+  // WDFW's own Marine Area names, as the pages data/marine_areas.csv cites print them. A nickname here
+  // ("Skagit Bay" for the whole of 8-1) was another name for a regulated area; check_mirrors.py keeps this copy.
+  var AREA = { "5": "Sekiu and Pillar Point", "6": "East Juan de Fuca Strait", "7": "San Juan Islands", "8-1": "Deception Pass, Hope Island, and Skagit Bay",
+    "8-2": "Ports Susan and Gardner", "9": "Admiralty Inlet", "10": "Seattle-Bremerton Area", "11": "Tacoma-Vashon Island", "12": "Hood Canal", "13": "South Puget Sound" };
   var data = null, list = null, range = 14, area = "all", species = "all", lastFocus = null;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -35,7 +37,18 @@
     var p = iso.split("-");
     return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
   }
+  // The button names WDFW's latest survey day and its age, from the data's own date: no weekly sample count (AO-035).
+  function surveyLine(latest, days) {
+    return latest ? "Latest WDFW survey " + niceDate(latest) + " · " + agoText(daysAgo(latest)).toLowerCase() : "No WDFW surveys in " + days + " days";
+  }
   function rate(fish, n) { if (!n) return "–"; var r = fish / n; return r === 0 ? "0" : r < 0.1 ? r.toFixed(2) : r.toFixed(r < 10 ? 1 : 0); }
+  // The two counts a row carries, named as WDFW's creel page names them ("Anglers", "# interviews (Boat or Shore)").
+  // WDFW prints the dataset's "boats" column as interviews, boat or shore: Hoodsport Shore, 2026-11-01, 6 interviews and
+  // 12 anglers. A rate's unit is its divisor's noun from this table, so a figure divided by interviews can't be
+  // labelled with a boat's unit again.
+  var NOUN = { anglers: "angler", interviews: "interview" };
+  function count(n, field) { if (!NOUN[field]) throw new Error("no such count: " + field); return n + " " + NOUN[field] + (n === 1 ? "" : "s"); }
+  function per(field) { if (!NOUN[field]) throw new Error("no such count: " + field); return "/" + NOUN[field]; }
   function siteName(code) { var s = data.sites[code]; return s ? s.name : code; }
   function shortName(n) { return n.replace(/\s*\(.*$/, "").replace(/\s+Rm$/, " Ramp") || n; }
   function areaKey(r) { return r.area || r.catch_area || "?"; }
@@ -117,9 +130,9 @@
         : "<b>" + esc(sn) + "</b>";
       html += '<li class="cr-rep"><div class="cr-top"><div class="cr-name">' + nameHtml +
         (sn !== n ? '<small title="' + esc(n) + '">' + esc(n.slice(sn.length).replace(/^\s*\(|\)\s*$/g, "")) + "</small>" : "") + "</div>" +
-        '<div class="cr-rate"><b>' + rate(f, r.anglers) + "</b><small>" + esc(species === "all" ? "fish" : spl) + "/angler</small></div></div>" +
+        '<div class="cr-rate"><b>' + rate(f, r.anglers) + "</b><small>" + esc(species === "all" ? "fish" : spl) + per("anglers") + "</small></div></div>" +
         '<div class="cr-meta">' + areaHtml +
-        "<span>" + r.anglers + (r.anglers === 1 ? " angler" : " anglers") + (r.interviews ? " · " + r.interviews + (r.interviews === 1 ? " interview" : " interviews") + " · " + rate(all, r.interviews) + "/boat" : "") + "</span></div>" +
+        "<span>" + count(r.anglers, "anglers") + (r.interviews ? " · " + count(r.interviews, "interviews") + " · " + rate(all, r.interviews) + per("interviews") : "") + "</span></div>" +
         '<div class="cr-chips">' + chips(r.catch) + "</div></li>";
     });
     list.querySelector(".cr-rows").innerHTML = html || '<li class="cr-empty">' + (rows.length && species !== "all" ?
@@ -143,7 +156,7 @@
       areasPresent().map(function (a) { return '<option value="' + esc(a) + '">' + esc(areaLabel(a)) + "</option>"; }).join("") + "</select></label></div>" +
       '<div class="cr-sp" role="group" aria-label="Species">' + spBtns + "</div>" +
       '<p class="cr-sum"></p><ol class="cr-rows"></ol>' +
-      '<p class="cr-fine">' + esc(data.note) + ". Fish per angler = fish counted ÷ anglers interviewed in that sample. WDFW calls this raw data that may change. " +
+      '<p class="cr-fine">' + esc(data.note) + ". Fish per angler = fish counted ÷ anglers interviewed in that sample. Fish per interview = fish counted ÷ interviews (WDFW's \"# interviews (Boat or Shore)\"). WDFW calls this raw data that may change. " +
       '<a href="' + esc(safeURL(data.source_url)) + '" target="_blank" rel="noopener noreferrer">WDFW creel reports ↗</a> · ' +
       '<a href="' + esc(safeURL(data.dataset_url)) + '" target="_blank" rel="noopener noreferrer">Dataset ↗</a></p>';
     document.body.appendChild(list);
@@ -231,10 +244,10 @@
     rows.forEach(function (r) { anglers += r.anglers; fish += fishIn(r, "all"); });
     var sec = document.createElement("section");
     sec.className = "cr-strip";
-    sec.innerHTML = '<div class="cr-sh"><h4>Recent catch at this ramp</h4><span>' + rate(fish, anglers) + " fish/angler · " + data.days + " days</span></div>" +
+    sec.innerHTML = '<div class="cr-sh"><h4>Recent catch at this ramp</h4><span>' + rate(fish, anglers) + " fish" + per("anglers") + " · " + data.days + " days</span></div>" +
       '<ol class="cr-mini">' + rows.slice(0, 5).map(function (r) {
         return '<li><span class="cr-md"><b>' + esc(niceDate(r.date)) + "</b><small>" + esc(agoText(daysAgo(r.date))) + " · " + esc(areaLabel(areaKey(r)).replace(/ · .*/, "")) + "</small></span>" +
-          '<span class="cr-mn">' + r.anglers + (r.anglers === 1 ? " angler" : " anglers") + "</span>" +
+          '<span class="cr-mn">' + count(r.anglers, "anglers") + "</span>" +
           '<span class="cr-chips">' + chips(r.catch) + "</span></li>";
       }).join("") + "</ol>" +
       '<p class="cr-sf">WDFW creel sample, ' + esc(siteName(code)) + ". A sample of anglers, not total catch. " +
@@ -287,8 +300,8 @@
     var p = req.then(function (d) {
       if (!d || d.status !== "ok" || !Array.isArray(d.rows) || !d.sites) throw new Error("creel unavailable");
       data = d;
-      var wk = inRange(7).length, latest = d.latest_date;
-      setButton(latest ? (wk ? wk + " samples this week · latest " : "Latest sample ") + niceDate(latest) : "No samples in " + d.days + " days", !!d.rows.length);
+      var latest = d.latest_date;
+      setButton(surveyLine(latest, d.days), !!d.rows.length);
       try { window.dispatchEvent(new CustomEvent("salish:reports", { detail: { latest_date: latest || null, rows: d.rows.length } })); } catch (e) { /* old browser */ }
       loadedResolve(true);
       return true;
@@ -305,6 +318,6 @@
   window.addEventListener("salish:online", function () { if (loadFailed && !data) loadCreel(); });
   if (window.SalishFetch) window.SalishFetch.whenDetails(loadCreel);
   else loadCreel();
-  window.SalishReports = { open: openList, close: closeList, hot: hot, ready: loaded, areaLabel: areaLabel,
+  window.SalishReports = { surveyLine: surveyLine, open: openList, close: closeList, hot: hot, ready: loaded, areaLabel: areaLabel,
     rows: function () { return data ? data.rows.slice() : []; }, site: function (code) { return data && data.sites[code] || null; } };
 })();

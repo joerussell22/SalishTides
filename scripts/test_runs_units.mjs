@@ -146,8 +146,10 @@ test("areasText snapshot across all 14 runs + sub-area + Puget Sound-wide rules"
   assert.equal(areasText(["ma:9", "ma:10", "ma:11", "ma:13"]), "Puget Sound-wide");
   // Single sub-area -> "Area # · Sub-area Name" (RFC-11 §2)
   assert.equal(areasText(["ma:10/east-elliott-bay"]), "Area 10 · East Elliott Bay");
-  // Two areas -> "Area # · Name / Area # · Name"
-  assert.equal(areasText(["ma:10", "ma:11"]), "Area 10 · Seattle-Bremerton / Area 11 · Tacoma-Vashon");
+  // Two areas -> "Area # · Name / Area # · Name", in WDFW's own words (data/marine_areas.csv)
+  assert.equal(areasText(["ma:10", "ma:11"]), "Area 10 · Seattle-Bremerton Area / Area 11 · Tacoma-Vashon Island");
+  // A regulation area keeps its whole name: 8-1 had lost "Hope Island" here while the rules page had it
+  assert.equal(areasText(["ma:8-1"]), "Area 8-1 · Deception Pass, Hope Island, and Skagit Bay");
   // Water-only without where -> readable fallback
   assert.equal(areasText(["water:skagit-river"]), "Skagit River");
 
