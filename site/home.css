@@ -218,7 +218,7 @@ html[data-theme="light"] .peek-rose { stroke: var(--st-ink-on-parchment); }
   .hero .peek-tools, .hero .peek-rose, .hero .peek-status, .peek-flow { display: none; }
 }
 
-/* Three chapter cards (master design 4.3.3): the Field Book's first chapters, each a preview of its plate with the edges
+/* Three chapter cards (master design 4.3.3): the Reference Manual's sections, each a preview of its plate with the edges
    feathered into the card. Dark: the matte chalkboard. Light: warm parchment with the body's paper grain. Both editions of a
    plate ride along; the one that matches the theme shows, and the other is never fetched (it is lazy and not laid out). */
 .chapters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 0 0 20px; }

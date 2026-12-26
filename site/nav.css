@@ -1,4 +1,4 @@
-/* Global 48 px top bar (DESIGN.md §25.2), one bar on every page: emblem + SalishTides | Home · Live map · Field book · Gear · Charters · My water.
+/* Global 48 px top bar (DESIGN.md §25.2), one bar on every page: emblem + SalishTides | Home · Live map · Reference Manual · Gear · Charters · My water.
    Search and Layers sit at the right on the map. Under 1100 px the page links fold into a Menu button. Type stays on the §25.1 12 / 14 / 16 px steps. */
 .stnav{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:var(--s1,4px);height:calc(var(--safe-t,env(safe-area-inset-top)) + 48px);margin:0;padding:var(--safe-t,env(safe-area-inset-top)) var(--s2,8px) 0;background:var(--st-nav-bg,var(--st-board-elevated));border-bottom:1px solid var(--st-nav-line,var(--st-divider-passive));color:var(--st-nav-ink,var(--st-ink-chalk));font:600 var(--st-t14,14px)/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 .stnav.is-fixed{position:fixed;left:0;right:0} /* the map has no page flow for a sticky bar to sit in */
@@ -63,7 +63,7 @@ html[data-theme="light"] .stnav{--nav-pill:var(--st-accent-seaglass);--nav-pill-
 @media (min-width:1100px) and (max-width:1375px){.stnav.is-fixed .stnav-theme button span{display:none}}
 @media (min-width:1100px) and (max-width:1279px){.stnav.is-fixed .btn>span{display:none}.stnav.is-fixed .btn{padding:0 8px}}
 @media (max-width:899px){
-  /* Phone map: Search and Layers live in the bar now; the thumb dock keeps Field book and Runs, the two it has no room for. */
+  /* Phone map: Search and Layers live in the bar now; the thumb dock keeps the Reference Manual (Fish guide) and Runs, the two it has no room for. */
   /* Phones keep one 44 px theme toggle, the half that switches the theme; Search on the other pages is its icon. */
   html body .stnav-theme button[aria-pressed="true"]{display:none}
   html body .stnav-search span{display:none}
@@ -123,3 +123,6 @@ html[data-theme="light"] .stnav{--nav-pill:var(--st-accent-seaglass);--nav-pill-
   .zmore-sh{bottom:calc(49px + var(--safe-b,env(safe-area-inset-bottom,0px)))}
   .zmore-sh a,.zmore-sh button{min-height:44px}
 }
+/* Tab 3 is the Reference Manual (AO-034 §1): the full name in the menu and from 1280 px up; "Reference" where the centred tabs are tight. */
+@media (min-width:1100px) and (max-width:1279px){.stnav-long{display:none}}
+@media (min-width:1280px) and (max-width:1319px){.stnav.is-fixed .stnav-long{display:none}} /* the map's fixed bar also holds Runs and Layers: measured 2 px spare at 1280 */

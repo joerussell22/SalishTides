@@ -189,7 +189,7 @@ test("the page: the split hero is the planner beside the chart peek, with 44 px 
   assert.deepEqual(options("planMonth"), ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]);
   const pressed = [...html.matchAll(/data-skill="([a-z-]+)" aria-pressed="true"/g)].map((m) => m[1]);
   assert.deepEqual(pressed, ["weekend"], "Weekend Warrior is the product default");
-  assert.match(html, /<a class="cta" id="planMap" href="\.\/map">Open Live Map<\/a>\s*<a class="cta-sec" id="planBook" href="\.\/map#fish">Read Field Book<\/a>/);
+  assert.match(html, /<a class="cta" id="planMap" href="\.\/map">Open Live Map<\/a>\s*<a class="cta-sec" id="planBook" href="\.\/book\.html">Read Field Book<\/a>/);
   assert.match(html, /<use href="\.\/assets\/home-chart\.svg#sound"\/>/);
   for (const rule of [".plan-chip select", ".plan-skill button"]) assert.match(css, new RegExp(`${rule.replaceAll(".", "\\.")} \\{[^}]*min-height: 44px`), rule);
   assert.match(css, /\.peek-tool \{[^}]*width: 44px;[^}]*height: 44px/, "the chart's zoom and layers buttons");
@@ -248,10 +248,10 @@ test("the bar names the station that measured the current, from 1001 px up (issu
 });
 test("the page: three chapter cards under the hero, each a preview of its plate in both editions (§4.3)", () => {
   const html = read("site/index.html"), css = read("site/home.css");
-  assert.match(html, /<\/section>\s*<section class="chapters" aria-label="Field book chapters">[\s\S]*<\/section>\s*<section class="hold"/);
+  assert.match(html, /<\/section>\s*<section class="chapters" aria-label="Field Book sections">[\s\S]*<\/section>\s*<section class="hold"/);
   const sec = html.match(/<section class="chapters"[^>]*>([\s\S]*?)<\/section>/)[1];
-  const cards = [...sec.matchAll(/<a class="chapter" href="([^"]+)" data-book-href="([^"]+)" aria-label="Chapter (\d\d), ([^:]+): ([^"]+)">([\s\S]*?)<\/a>/g)];
-  assert.deepEqual(cards.map((m) => m[3] + " " + m[4].replace("&amp;", "&")), ["01 Puget Sound Salt", "02 Rivers & Lakes", "03 Rigs & Knots"]);
+  const cards = [...sec.matchAll(/<a class="chapter" href="([^"]+)" data-book-href="([^"]+)" aria-label="()([^:]+): ([^"]+)">([\s\S]*?)<\/a>/g)];
+  assert.deepEqual(cards.map((m) => m[4].replace("&amp;", "&")), ["Puget Sound Salt", "Rivers & Lakes", "Rigs & Knots"], "AO-035 §1: no 01/02/03 digits");
   assert.ok(cards[2][6].includes('<p class="chapter-sub">Puget Sound trolling setups, shore jigs, river float rigs, and barbless knots.</p>'), "AO-029 §2.6 card 03 subtitle");
   // AO-029 §2.6: zero "Blackboard Rigs" jargon in angler-facing site files (and /book Ch 06 when present)
   for (const f of fs.readdirSync(path.join(ROOT, "site")).filter((n) => /\.(html|js|css)$/.test(n))) {
@@ -264,12 +264,12 @@ test("the page: three chapter cards under the hero, each a preview of its plate 
       assert.equal(/blackboard\s+rigs/i.test(txt), false, `no "Blackboard Rigs" in site/book/${f}`);
     }
   }
-  // The /book/* pages do not exist yet, and main must have zero 404s (Joe + Gemini-General, 11:15 AM PT (#144 comment 8074361919)): each card opens a route that is
-  // already live, and data-book-href holds the chapter it will open, for the PR that ships /book. Stored relative, as every link on the site is.
-  assert.deepEqual(cards.map((m) => m[1]), ["./map.html#fish", "./map.html#water", "./map.html#fish"]);
-  assert.deepEqual(cards.map((m) => m[2]), ["./book/shellfish", "./book/rivers", "./book/saltwater-rigs"]);
+  // AO-034 §1: the plates are live. Each card opens its Reference Manual section (book.html #sec-N-0), and data-book-href names the
+  // same section; main still has zero 404s (#144 comment 8074361919): the page is on disk and scripts/test_reference_manual.mjs checks the anchor.
+  assert.deepEqual(cards.map((m) => m[1]), ["./book.html#sec-1-0", "./book.html#sec-3-0", "./book.html#sec-6-0"]);
+  assert.deepEqual(cards.map((m) => m[2]), cards.map((m) => m[1]), "data-book-href is the section the card opens");
   for (const m of cards) assert.ok(fs.existsSync(path.join(ROOT, "site", m[1].slice(2).split("#")[0])), m[1] + " is a page on disk");
-  assert.ok(cards.every((m) => m[6].replace(/&amp;/g, "&").includes(`<span class="chapter-no" aria-hidden="true">${m[3]}</span>${m[4]}</h2>`)), "the number is for the eye; the name is read once");
+  assert.ok(cards.every((m) => m[6].replace(/&amp;/g, "&").includes(`<h2>${m[4]}</h2>`) && !/chapter-no|Chapter \d/.test(m[0])), "AO-035 §1: the card names its chapter, no digits");
   const manifest = JSON.parse(read("site/assets/plates/manifest.json")).plates, shown = [];
   const pic = /<picture class="plate (is-dark|is-light)"><source type="image\/avif" sizes="[^"]+" srcset="([^"]+)"><source type="image\/webp" sizes="[^"]+" srcset="([^"]+)"><img src="([^"]+)" width="1280" height="800" loading="lazy" decoding="async" alt=""><\/picture>/g;
   for (const m of cards) {

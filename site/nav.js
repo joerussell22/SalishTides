@@ -1,4 +1,4 @@
-// Global top bar (DESIGN.md §25.2): the Menu button on narrow screens, and on the map the Field book / My water links.
+// Global top bar (DESIGN.md §25.2): the Menu button on narrow screens, and on the map the Reference Manual (Fish guide) / My water links.
 (function () {
   var nav = document.querySelector(".stnav"), menuBtn = document.getElementById("stnavBtn");
   if (!nav || !menuBtn) return;
@@ -63,7 +63,7 @@
     new MutationObserver(sync).observe(sheet, { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("resize", sync);
     sync();
-    // On a phone the Field book button sits inside the closed menu, so when the Fish guide shuts (it removes itself 260 ms later),
+    // On a phone the Reference Manual button sits inside the closed menu, so when the Fish guide shuts (it removes itself 260 ms later),
     // focus that fell to the page goes to the Menu button; on desktop the guide's own focus return reaches the button.
     new MutationObserver(function () {
       if (fish.getAttribute("aria-expanded") === "false") setTimeout(function () { if (document.activeElement === document.body) menuBtn.focus(); }, 300);
@@ -80,7 +80,7 @@
     window.addEventListener("hashchange", deepLink);
   }
   // ---- phones, under 900 px (master design §4.1): the five-icon dock and its More sheet. The six tabs live here, so the Menu
-  // button and its list step aside (CSS). On the map, Book is the Field book, and More also holds My water, the Run calendar and
+  // button and its list step aside (CSS). On the map, Manual opens the Fish guide (off the map it opens the Reference Manual), and More also holds My water, the Run calendar and
   // Layers (under 353 px the header has no room for its Layers button). ----
   var MAP = !!document.getElementById("map"), root = new URL("./", location.href).pathname, here = location.pathname.replace(root, "/");
   if (here === "/index.html") here = "/";
@@ -100,10 +100,11 @@
   dock.innerHTML =
     '<a href="./"' + cur("/") + ">" + I.home + "<span>Home</span></a>" +
     '<a href="./map"' + cur("/map") + ">" + I.map + "<span>Map</span></a>" +
-    (MAP ? '<button type="button" data-z="book" aria-label="Field book: fish and species guide">' : '<a href="./map#fish">') + I.book + "<span>Book</span>" + (MAP ? "</button>" : "</a>") +
+    '<a href="./book.html' + (MAP ? "?from_map=1" : "") + '"' + (cur("/book.html") || cur("/book")) + ">" + I.book + "<span>Book</span></a>" +
     '<a href="./coming-soon.html"' + cur("/coming-soon.html") + ">" + I.gear + "<span>Gear</span></a>" +
     '<button type="button" data-z="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="zMore">' + I.more + "<span>More</span></button>";
   document.body.appendChild(dock);
+  if (MAP) document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest('a[href*="from_map=1"]')) try { sessionStorage.setItem("st_map_return", "./map" + location.search); } catch (x) {} }); // /book's ← Back to Map (query only: the map keeps no camera in its URL)
   if (!MAP) document.body.classList.add("zdock-body"); // keeps a page's end clear of the dock; the map reserves its own room
   var more = document.createElement("div"); more.id = "zMore"; more.className = "zmore"; more.hidden = true;
   more.setAttribute("role", "dialog"); more.setAttribute("aria-modal", "true"); more.setAttribute("aria-label", "More");

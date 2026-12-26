@@ -1,4 +1,4 @@
-// SalishTides Field Book (/book.html) — manifest-gated dual-theme native plate loader, mobile TOC & lightbox.
+// SalishTides Reference Manual (/book.html) — manifest-gated dual-theme native plate loader, mobile TOC & lightbox.
 (function () {
   "use strict";
   var manifestP = null, SIZES = "(max-width: 1080px) 94vw, 796px";
@@ -126,7 +126,29 @@
     var pb = document.getElementById("bkPrintBtn");
     if (pb) pb.addEventListener("click", printBook);
   }
+  // ---- § section links (#sec-1-0 … #sec-6-2, #sec-a-0; Home's chapter cards link here): a closed reference table opens when
+  // its section is the target, and the TOC marks the chapter that holds it. Old #ch-* links keep working as they are.
+  // Plates settle after the browser's first jump to the hash, so the section is brought back into view once they have, unless the
+  // reader has scrolled, tapped or pressed a key by then.
+  var userMoved = false;
+  ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (t) { window.addEventListener(t, function () { userMoved = true; }, { once: true, passive: true }); });
+  function openSection() {
+    var id = decodeURIComponent(((window.location && window.location.hash) || "").slice(1));
+    if (!/^sec-/.test(id)) return;
+    var el = document.getElementById(id); if (!el) return;
+    var d = el.tagName === "DETAILS" ? el : el.closest("details");
+    if (d && !d.open) d.open = true;
+    el.scrollIntoView();
+    var ch = el.closest(".bk-ch"), links = document.querySelectorAll('.bk-toc-list a[href^="#"]');
+    if (ch) links.forEach(function (a) { if (a.getAttribute("href") === "#" + ch.id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+  }
   function init() {
+    try { if (/[?&]from_map=1(&|$)/.test(window.location.search)) { var r = sessionStorage.getItem("st_map_return") || "", t = document.querySelector(".bk-title"), bk = document.createElement("a"); bk.className = "bk-back"; bk.href = /^\.\/map(\?[^#]*)?$/.test(r) ? r : "./map"; bk.textContent = "← Back to Map"; t.insertBefore(bk, t.firstChild); } } catch (e) {}
+    openSection();
+    window.addEventListener("hashchange", openSection);
+    var settle = function () { if (!userMoved) openSection(); };
+    loadManifest().then(function () { setTimeout(settle, 50); });
+    if (document.readyState === "complete") setTimeout(settle, 50); else window.addEventListener("load", function () { setTimeout(settle, 50); });
     syncPlates();
     initPrint();
     window.addEventListener("salish:theme", syncPlates);
