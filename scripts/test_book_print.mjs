@@ -1,4 +1,4 @@
-// Reference Manual (formerly Field Book) print edition guard (book.html / book-print.css / book.js): "I want that in a printable visual book" (Joe).
+// Field Book print edition guard (book.html / book-print.css / book.js): "I want that in a printable visual book" (Joe).
 // The print stylesheet must hide the web chrome, break one chapter per page, keep plates and table rows whole, print
 // source URLs, and carry the planning-only footer; book.js must open every <details> on beforeprint and put them back
 // on afterprint; the page must offer a Print / Save as PDF button that is itself hidden on paper.
@@ -39,7 +39,7 @@ test("page-break rules: chapter per page, plates and rows whole", () => {
 
 test("source links print their URL and the running footer is set", () => {
   assert.match(flat, /\.bk-src a\[href\^="http"\]::after\{content:attr\(href\);display:block;font:400 8\.5pt\/1\.35 var\(--st-font-mono\)/);
-  assert.match(flat, /@bottom-left\{content:"SalishTides Reference Manual · Planning only, not navigation · salishvibes\.com"/);
+  assert.match(flat, /@bottom-left\{content:"SalishTides Field Book · Planning only, not navigation · salishvibes\.com"/);
   assert.match(flat, /counter\(page\)/);
 });
 
@@ -60,8 +60,8 @@ test("Print / Save as PDF button exists, is labelled, 44 px, and calls window.pr
 test("print cover: title, brand, edition date, chapter list matches the TOC, disclaimer", () => {
   const cover = (html.match(/<section class="bk-cover"[\s\S]*?<\/section>/) || [""])[0];
   assert.ok(cover, "cover section exists");
-  assert.match(cover, /<p class="bk-cover-title">SalishTides Reference Manual<\/p>/);
-  assert.match(cover, /Washington Marine &amp; Freshwater Technical Reference · Sections §1\.0–§6\.0/);
+  assert.match(cover, /<p class="bk-cover-title">SalishTides Field Book<\/p>/);
+  assert.match(cover, /<p class="bk-cover-sub">Illustrated Reference Manual · Sections §1\.0–§6\.2<\/p>/);
   assert.match(cover, /SalishTides/);
   assert.match(cover, /Edition: <span id="bkEdition"><\/span>/);
   assert.match(cover, /Planning only, not navigation\./);

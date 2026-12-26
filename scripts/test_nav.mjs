@@ -10,13 +10,13 @@ const read = (p) => fs.readFileSync(path.join(ROOT, "site", p), "utf8");
 const PAGES = ["index.html", "guides.html", "sponsors.html", "coming-soon.html"];
 const LINKS = [["Home", "./"], ["Live map", "./map"], ["Gear", "./coming-soon.html"], ["Charters", "./coming-soon.html"]];
 
-test("every directory page carries the same bar: wordmark, Home, Live map, Reference Manual, Gear, Charters, My water, Menu (48 px)", () => {
+test("every directory page carries the same bar: wordmark, Home, Live map, Field Book, Gear, Charters, My water, Menu (48 px)", () => {
   for (const p of PAGES) {
     const html = read(p);
     assert.match(html, /<header class="stnav">/, `${p} has the global bar`);
     assert.match(html, /class="stnav-brand" href="\.\/"/, `${p} wordmark links Home`);
     for (const [label, href] of LINKS) assert.match(html, new RegExp(`href="${href.replace(/\./g, "\\.")}"( aria-current="page")?>${label}<`), `${p} links ${label}`);
-    assert.match(html, /<a href="\.\/book\.html"( aria-current="page")? aria-label="Reference Manual"><span>Reference<span class="stnav-long"> Manual<\/span><\/span><\/a>/, `${p} links the Reference Manual (AO-034 §1)`);
+    assert.match(html, /<a href="\.\/book\.html"( aria-current="page")?>Field Book<\/a>/, `${p} links the Field Book (AO-035 §1)`);
     assert.match(html, /href="\.\/map#water">My water</, `${p} links My water`);
     assert.match(html, /id="stnavBtn"[^>]*aria-controls="stnavMenu"/, `${p} Menu button controls the link list`);
     assert.ok(html.includes('href="./nav.css"') && html.includes('src="./nav.js"'), `${p} loads nav.css and nav.js`);
@@ -52,7 +52,7 @@ test("the map page carries the same bar, with Search and Layers at the right", (
   assert.match(map, /class="stnav-brand" href="\.\/"/, "the wordmark leads Home");
   assert.match(map, /<a href="\.\/map" aria-current="page">Live map</, "Live map is the current page");
   assert.match(map, /<div class="stnav-tools">\s*<button id="searchBtn"[\s\S]*<button id="layersBtn"/, "Search and Layers sit at the right");
-  assert.match(map, /<button id="fishBtn"[^>]*aria-label="Reference Manual: fish and species guide"[^>]*><span>Reference<span class="stnav-long"> Manual<\/span><\/span><\/button>/, "on the map, tab 3 (Reference Manual) is the Fish guide button");
+  assert.match(map, /<li><a href="\.\/book\.html\?from_map=1">Field Book<\/a><\/li><li hidden><button id="fishBtn"/, "AO-035 §1: on the map tab 3 opens /book (query before any #fragment); the Fish guide button stays for #fish links");
   assert.match(map, /<button id="navWater"[^>]*aria-controls="sheet">My water</, "My water opens the left drawer");
   assert.match(read("discover.js"), /brand = document\.querySelector\("#searchBtn"\)/, "search is wired to the bar's Search button");
   assert.match(read("nav.js"), /addEventListener\("hashchange"/, "#fish / #water links are followed");
@@ -89,9 +89,8 @@ test("the desktop bar follows master design §4.1: six centred uppercase tabs, t
 test("phones get the dual bar of master design §4.1: a header with Search and the pill, the five-icon dock, and its More sheet", () => {
   const css = read("nav.css"), js = read("nav.js");
   for (const rule of [".zdock{position:fixed;left:0;right:0;bottom:0;z-index:9;grid-template-columns:repeat(5,minmax(0,1fr))", ".zdock a,.zdock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px", ".zdock svg,.zmore svg{width:22px;height:22px;flex:none}", ".zdock [aria-current=\"page\"]", ".zmore-sh a,.zmore-sh button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px", ".stnav-menu,.stnav>nav{display:none}", "html body #phoneDock{display:none}", "html body.zdock-body{padding-bottom:", ".zmore[hidden]{display:none}"]) assert.ok(css.includes(rule), `nav.css has ${rule}`);
-  assert.deepEqual([...js.matchAll(/<span>(Home|Map|Manual|Gear|More)<\/span>/g)].map((m) => m[1]), ["Home", "Map", "Manual", "Gear", "More"], "the dock is Home, Map, Manual, Gear, More, in that order");
-  assert.match(js, /'<a href="\.\/book\.html" aria-label="Reference Manual"'/, "off the map, the dock's Manual opens the Reference Manual");
-  assert.match(css, /@media \(min-width:1100px\) and \(max-width:1279px\)\{\.stnav-long\{display:none\}\}/, "mid-width desktop tab reads Reference");
+  assert.deepEqual([...js.matchAll(/<span>(Home|Map|Book|Gear|More)<\/span>/g)].map((m) => m[1]), ["Home", "Map", "Book", "Gear", "More"], "the dock is Home, Map, Book, Gear, More, in that order");
+  assert.match(js, /'<a href="\.\/book\.html' \+ \(MAP \? "\?from_map=1" : ""\)/, "the dock's Book opens /book on every page, ?from_map=1 from the map");
   for (const row of ["Charters", "My water", "Run calendar", "Layers", "Light theme", "Dark theme"]) assert.ok(js.includes(`<span>${row}</span>`), `More holds ${row}`);
   assert.match(js, /more\.setAttribute\("role", "dialog"\); more\.setAttribute\("aria-modal", "true"\)/, "the sheet is a modal dialog");
   assert.match(js, /e\.key === "Escape"\) \{ e\.stopPropagation\(\); return setMore\(false\); \}/, "Esc closes it and focus goes back to More");

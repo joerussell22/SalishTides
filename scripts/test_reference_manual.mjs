@@ -1,6 +1,7 @@
-// Reference Manual guard (GEMINI-GENERAL AO-034 §1; Joe: "we can always reference the reference manual.. not a field guide feel to it").
-// /book is the SalishTides Reference Manual: no user-visible "Field Book" / "Field Guide" is left in site/*.html|js, the manual carries
-// stable § section anchors (#sec-1-0 … #sec-6-2, #sec-a-0) beside its old #ch-* ids, and every Home chapter card opens one of them.
+// Field Book guard (GEMINI-GENERAL AO-035 §1, Joe OK 5:57 AM; reverses AO-034 §1's rename): the public name is "SalishTides Field Book",
+// subtitled "Illustrated Reference Manual · Sections §1.0–§6.2". Every page's tab 3 reads "Field Book" and opens /book (from the map:
+// book.html?from_map=1). No "Field Guide" / lower-case "Field book" in site/*.html|js. The manual keeps its stable § anchors
+// (#sec-1-0 … #sec-6-2, #sec-a-0) beside its old #ch-* ids, and every Home chapter card opens one of them.
 // Run: node --test scripts/test_reference_manual.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -9,30 +10,32 @@ import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
-const OLD = /field[\s-]*(book|guide)/i;
+const OLD = /field[\s-]*guide|field[\s-]*book(?<!Field Book)/i;
 
 // Comments are for builders, not anglers: drop HTML comments, CSS/JS block comments and JS line comments (not "://" in URLs).
 const stripHtml = (s) => s.replace(/<!--[\s\S]*?-->/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
 const stripJs = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'\\])\/\/[^\n]*/g, "$1");
 
-test('no user-visible "Field Book" / "Field Guide" in site/*.html or site/*.js', () => {
+test('the name is "Field Book" everywhere: no "Field Guide" or "Field book" in site/*.html|js, and every bar\'s tab 3 opens /book', () => {
   const files = fs.readdirSync(path.join(ROOT, "site")).filter((n) => /\.(html|js)$/.test(n) && n !== "sw.js");
   assert.ok(files.includes("book.html") && files.includes("index.html") && files.includes("nav.js"));
   for (const f of files) {
     const src = read("site/" + f), text = f.endsWith(".js") ? stripJs(src) : stripHtml(src);
     const m = text.match(OLD);
-    assert.equal(m, null, `site/${f} still shows "${m && m[0]}"`);
+    assert.equal(m, null, `site/${f} shows "${m && m[0]}"`);
+    if (/<header class="stnav/.test(src)) assert.match(src, /<li><a href="\.\/book\.html(\?from_map=1)?"( aria-current="page")?>Field Book<\/a><\/li>/, `site/${f} tab 3`);
   }
 });
 
-test("the manual is titled SalishTides Reference Manual on screen, in the tab and in print", () => {
+test("the book is titled SalishTides Field Book on screen, in the tab and in print, subtitled Illustrated Reference Manual", () => {
   const html = read("site/book.html");
-  assert.match(html, /<title>SalishTides Reference Manual<\/title>/);
+  assert.match(html, /<title>SalishTides Field Book<\/title>/);
   assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, "one h1");
-  assert.match(html, /<h1 id="bkTitle">SalishTides Reference Manual<\/h1><p class="bk-subtitle">Washington Marine &amp; Freshwater Technical Reference · Sections §1\.0–§6\.0<\/p>/);
-  assert.match(html, /<p class="bk-cover-title">SalishTides Reference Manual<\/p>/);
-  assert.match(read("site/book-print.css"), /@bottom-left\{content:"SalishTides Reference Manual · /);
-  assert.match(read("site/index.html"), /<a class="cta-sec" id="planBook" href="\.\/book\.html">Open Reference Manual<\/a>/);
+  assert.match(html, /<h1 id="bkTitle">SalishTides Field Book<\/h1><p class="bk-subtitle">Illustrated Reference Manual · Sections §1\.0–§6\.2<\/p>/);
+  assert.match(html, /<p class="bk-cover-title">SalishTides Field Book<\/p>/);
+  assert.match(read("site/book-print.css"), /@bottom-left\{content:"SalishTides Field Book · /);
+  assert.match(read("site/index.html"), /<a class="cta-sec" id="planBook" href="\.\/book\.html">Read Field Book<\/a>/);
+  assert.match(read("site/book.js"), /from_map=1[\s\S]{0,400}"← Back to Map"/, "?from_map=1 shows ← Back to Map");
 });
 
 const SECS = [1, 2, 3, 4, 5, 6].flatMap((n) => [0, 1, 2].map((k) => `sec-${n}-${k}`)).concat("sec-a-0");
@@ -57,7 +60,7 @@ test("§ section anchors exist once each, inside the right chapter, and the old 
   assert.match(read("site/book.js"), /function openSection\(\)[\s\S]*?d\.open = true/, "a § link into a closed reference table opens it");
 });
 
-test("every Home chapter card opens an existing Reference Manual section", () => {
+test("every Home chapter card opens an existing Field Book section", () => {
   const home = read("site/index.html"), book = read("site/book.html");
   const sec = home.match(/<section class="chapters"[^>]*>([\s\S]*?)<\/section>/)[1];
   const cards = [...sec.matchAll(/<a class="chapter" href="([^"]+)" data-book-href="([^"]+)"/g)];
@@ -65,7 +68,7 @@ test("every Home chapter card opens an existing Reference Manual section", () =>
   for (const [, href, bookHref] of cards) {
     assert.equal(href, bookHref, "the card opens the section data-book-href names");
     const m = href.match(/^\.\/book\.html#(sec-[1-6a]-\d)$/);
-    assert.ok(m, `${href} points into the Reference Manual`);
+    assert.ok(m, `${href} points into the Field Book`);
     assert.ok(book.includes(`id="${m[1]}"`), `${href} resolves to an anchor in book.html`);
   }
   // The other way in: TOC links to #ch-* and every in-page # link in book.html resolves.

@@ -2,7 +2,7 @@
    A faithful print of the book in the Light / parchment tokens (tokens.css); no new look. book.js switches the page to
    Light and opens every <details> on beforeprint, then restores both on afterprint. */
 @page{size:Letter;margin:0.6in 0.6in 0.75in;
-  @bottom-left{content:"SalishTides Reference Manual · Planning only, not navigation · salishvibes.com";font:9pt/1.2 Inter,system-ui,sans-serif;color:#5B5A52}
+  @bottom-left{content:"SalishTides Field Book · Planning only, not navigation · salishvibes.com";font:9pt/1.2 Inter,system-ui,sans-serif;color:#5B5A52}
   @bottom-right{content:counter(page) " / " counter(pages);font:9pt/1.2 Inter,system-ui,sans-serif;color:#5B5A52}}
 @media print{
   html,body,*{-webkit-print-color-adjust:exact;print-color-adjust:exact}

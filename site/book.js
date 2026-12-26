@@ -143,6 +143,7 @@
     if (ch) links.forEach(function (a) { if (a.getAttribute("href") === "#" + ch.id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
   }
   function init() {
+    try { if (/[?&]from_map=1(&|$)/.test(window.location.search)) { var r = sessionStorage.getItem("st_map_return") || "", t = document.querySelector(".bk-title"), bk = document.createElement("a"); bk.className = "bk-back"; bk.href = /^\.\/map(\?[^#]*)?$/.test(r) ? r : "./map"; bk.textContent = "← Back to Map"; t.insertBefore(bk, t.firstChild); } } catch (e) {}
     openSection();
     window.addEventListener("hashchange", openSection);
     var settle = function () { if (!userMoved) openSection(); };

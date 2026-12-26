@@ -100,10 +100,11 @@
   dock.innerHTML =
     '<a href="./"' + cur("/") + ">" + I.home + "<span>Home</span></a>" +
     '<a href="./map"' + cur("/map") + ">" + I.map + "<span>Map</span></a>" +
-    (MAP ? '<button type="button" data-z="book" aria-label="Reference Manual: fish and species guide">' : '<a href="./book.html" aria-label="Reference Manual"' + (cur("/book.html") || cur("/book")) + ">") + I.book + "<span>Manual</span>" + (MAP ? "</button>" : "</a>") +
+    '<a href="./book.html' + (MAP ? "?from_map=1" : "") + '"' + (cur("/book.html") || cur("/book")) + ">" + I.book + "<span>Book</span></a>" +
     '<a href="./coming-soon.html"' + cur("/coming-soon.html") + ">" + I.gear + "<span>Gear</span></a>" +
     '<button type="button" data-z="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="zMore">' + I.more + "<span>More</span></button>";
   document.body.appendChild(dock);
+  if (MAP) document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest('a[href*="from_map=1"]')) try { sessionStorage.setItem("st_map_return", "./map" + location.search); } catch (x) {} }); // /book's ← Back to Map (query only: the map keeps no camera in its URL)
   if (!MAP) document.body.classList.add("zdock-body"); // keeps a page's end clear of the dock; the map reserves its own room
   var more = document.createElement("div"); more.id = "zMore"; more.className = "zmore"; more.hidden = true;
   more.setAttribute("role", "dialog"); more.setAttribute("aria-modal", "true"); more.setAttribute("aria-label", "More");

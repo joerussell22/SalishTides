@@ -88,3 +88,4 @@ html[data-theme="light"] .bk-print-btn{border-color:var(--st-border-interactive-
 .bk-ref summary .bk-sec{margin-right:8px}
 html[data-theme="light"] .bk-rail .bk-sec,html[data-theme="light"] .bk-rail .bk-age a{color:var(--st-on-canvas-accent)}
 [id^="sec-"]{scroll-margin-top:16px}
+.bk-back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--st-on-canvas-accent)}
