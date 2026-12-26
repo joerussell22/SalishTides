@@ -351,6 +351,15 @@
     var unit = b.near_bottom ? " ft MLLW" : " ft";
     return lo && hi ? (b.min_ft === b.max_ft ? b.min_ft + unit : b.min_ft + "–" + b.max_ft + unit) : lo ? b.min_ft + "+" + unit : hi ? "to " + b.max_ft + unit : "";
   }
+  // Troll-speed chip from troll_speed_kt [min, max]. A 0 floor is the source's "under N" (motor mooching: "under 2 mph"),
+  // not a speed of zero, and min = max is one speed: say "Troll under 1.7 kt" / "Troll about 0.7 kt", never "0.0–1.7" or "0.7–0.7".
+  function speedText(ts) {
+    if (!Array.isArray(ts) || ts.length !== 2 || !isNum(ts[0]) || !isNum(ts[1]) || ts[1] <= 0 || ts[0] > ts[1]) return "";
+    var f = function (v) { return Number(v).toFixed(1); };
+    if (ts[0] <= 0) return "Troll under " + f(ts[1]) + " kt";
+    if (f(ts[0]) === f(ts[1])) return "Troll about " + f(ts[1]) + " kt";
+    return "Troll " + f(ts[0]) + "–" + f(ts[1]) + " kt";
+  }
   function depthChart(all, width) {
     var bands = [];
     all.forEach(function (b) {
@@ -485,7 +494,7 @@
       h += section("How", '<ul class="sp-list">' + g.methods.map(function (m) {
         var ts = m.troll_speed_kt;
         return '<li class="sp-tile"><b>' + esc(m.name) + (m.beginner ? '<span class="sp-badge easy">BEGINNER</span>' : "") + "</b>" + esc(m.text) + cite(m) +
-          (ts && ts.length === 2 ? '<div><span class="sp-speed">' + SPEED_ICON + "Troll " + Number(ts[0]).toFixed(1) + "–" + Number(ts[1]).toFixed(1) + " kt</span></div>" : "") +
+          (speedText(ts) ? '<div><span class="sp-speed">' + SPEED_ICON + esc(speedText(ts)) + "</span></div>" : "") +
           '<span class="sp-rig" data-sp="' + esc(tab.id) + '" data-m="' + esc(m.name) + '"></span></li>'; // rigs.js fills in "See the rig" or removes it
       }).join("") + "</ul>");
     }
@@ -823,6 +832,7 @@
     showNow: function () { return showNow; },
     setShowNow: setShowNow,
     depthRange: depthRange,
-    depthSummary: depthSummary
+    depthSummary: depthSummary,
+    speedText: speedText
   };
 })();
