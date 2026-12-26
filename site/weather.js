@@ -645,10 +645,11 @@
     return esc(s).replace(/(\b[NSEW]{1,3} wind \d+(?: to \d+)? kt|[Gg]usts (?:up )?to \d+ kt|[Ww]aves (?:around )?[\d to]+ ft(?: or less)?|\b\w+ (?:wind )?\d+ to \d+ kt)/g, "<b>$1</b>");
   }
 
-  function unavailable(canada) {
+  function unavailable(canada, outside) {
     if (canada) {
       strip.innerHTML = '<span class="wx-off">Canadian waters · no NWS forecast</span>' + CHEV;
-      strip.classList.remove("alert");
+      strip.setAttribute("aria-label", "Canadian waters · no NWS forecast");
+      strip.classList.remove("alert", "alert-red", "alert-amber", "has-lead", "liefi");
       panel.innerHTML = '<div class="wxp-head"><div><small>Weather</small><h2>Canadian waters</h2></div><button class="wxp-x" type="button" aria-label="Close forecast">×</button></div>' +
         '<p class="wxnote">The map is centred on Canadian waters. NWS forecasts cover U.S. waters only; check ' + EC + ' or VHF weather radio before you go.</p>';
       panel.querySelector(".wxp-x").addEventListener("click", function () { toggle(false); });
@@ -663,7 +664,7 @@
       renderStrip(last.d);
       return;
     }
-    degraded = true;
+    degraded = !outside || navigator.onLine === false; // out of coverage while online is not "Offline"
     lastDay = { place: originName(), alerts: [], alertsFailed: true, degraded: true, asOf: "" };
     try { window.dispatchEvent(new CustomEvent("salish:weather", { detail: lastDay })); } catch (e) { /* old browser */ }
     var home = window.SalishHome, c = window.SalishMap && window.SalishMap.getCenter ? window.SalishMap.getCenter() : null;
@@ -698,6 +699,7 @@
         toggle(false);
         panel.innerHTML = "";
         strip.innerHTML = '<span class="st-skel st-skel-wx" aria-hidden="true"></span>';
+        strip.setAttribute("aria-label", "Checking weather and marine warnings for this location");
         strip.classList.remove("alert", "alert-red", "alert-amber", "has-lead", "liefi");
       }
       placeKey = key;
@@ -705,7 +707,7 @@
     lastKey = key;
     var my = ++seq, sig = placeCtl && placeCtl.signal;
     // Outside NWS coverage: the old place's reading and requests are already gone; say the forecast is unverified here.
-    if (outside) { refreshing = false; unavailable(); return; }
+    if (outside) { refreshing = false; unavailable(false, true); return; }
     var last = readLast(key);
     if (last && last.d) {
       lastReadingAt = last.t || lastReadingAt;
@@ -881,6 +883,7 @@
   function onCard(e) {
     var dt = e.detail || {}, el = dt.el, lat = +dt.lat, lon = +dt.lon;
     if (!el || !isFinite(lat) || !isFinite(lon)) return;
+    if (el.querySelector(".wp-top")) return; // dropped / saved pins: never send a private spot's exact coordinates to NWS
     var body = el.querySelector(".body");
     if (!body || body.querySelector(".wxcard")) return;
     var hasChart = !!body.querySelector("svg.chart");

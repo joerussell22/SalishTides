@@ -48,7 +48,8 @@ function load(obs) {
     setInterval: (f, ms) => { const t = setInterval(f, ms); t.unref?.(); return t; }, clearInterval,
     requestAnimationFrame: (f) => f()
   };
-  sb.window = sb; sb.addEventListener = () => {}; sb.dispatchEvent = () => {};
+  sb.listeners = {};
+  sb.window = sb; sb.addEventListener = (t, f) => { sb.listeners[t] = f; }; sb.dispatchEvent = () => {};
   sb.SalishHome = A;
   sb.obs = obs; // synthetic live_obs.json
   sb.center = null; // map centre; defaults to the home station
@@ -182,4 +183,45 @@ test("home kept, centre outside coverage: A's name and A's nearby wind drop; a r
   assert.notEqual(W.day().place, "Alpha Point");
   assert.match(strip.innerHTML, /14 kt/, "a real reading near the new centre still shows");
   assert.match(strip.getAttribute("aria-label"), /FAR_OBS/);
+});
+
+// CODEX-REVIEW on #236 (3): screen readers hear the new place too, and pins never reach NWS.
+test("aria-label drops A while B loads and in Canadian waters; online out of coverage is not 'Offline'", async () => {
+  const { sb, strip, W } = load();
+  await settle();
+  assert.match(strip.getAttribute("aria-label"), /Alpha Point|PZZ135/, "A's label is announced for A");
+  const noA = (why) => assert.doesNotMatch(strip.getAttribute("aria-label"), /Alpha|PZZ135|23 kt/, why);
+
+  sb.mode = "hang"; sb.center = { lat: 48.5, lng: -123.0 }; // B, still loading
+  W.refresh();
+  assert.equal(strip.getAttribute("aria-label"), "Checking weather and marine warnings for this location");
+  noA("waiting for B");
+
+  sb.mode = "online"; sb.center = { lat: 48.6, lng: -123.5 }; // Canadian waters, home kept as A
+  W.refresh();
+  await settle();
+  assert.match(strip.innerHTML, /Canadian waters/);
+  assert.equal(strip.getAttribute("aria-label"), "Canadian waters · no NWS forecast");
+  noA("Canadian waters");
+
+  sb.center = OUTSIDE; // online, outside coverage
+  W.refresh();
+  await settle();
+  assert.doesNotMatch(strip.innerHTML + strip.getAttribute("aria-label"), /Offline/, "online is not called offline");
+});
+
+test("waypoint cards (dropped or saved pins) send no coordinates to NWS; station cards still do", async () => {
+  const { sb, requests } = load();
+  await settle();
+  const card = (pin) => {
+    const body = { querySelector: () => null, appendChild() {}, insertBefore() {} };
+    return { querySelector: (q) => (q === ".wp-top" ? (pin ? {} : null) : q === ".body" ? body : null) };
+  };
+  const pts = (lat) => requests.filter((r) => r.url.startsWith(API + "/points/" + lat)).length;
+  sb.listeners["salish:card"]({ detail: { el: card(true), lat: 47.12345, lon: -122.54321 } });
+  await settle();
+  assert.equal(pts("47.12"), 0, "a pin's exact spot is never sent to api.weather.gov");
+  sb.listeners["salish:card"]({ detail: { el: card(false), lat: 47.2, lon: -122.5 } });
+  await settle();
+  assert.ok(pts("47.2000") > 0, "a public station card still gets its NWS forecast");
 });
