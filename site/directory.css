@@ -14,9 +14,13 @@ html, body {
 a { color: var(--teal); text-decoration: none; }
 a:hover { text-decoration: underline; }
 .notice a, .meta a, .site-foot p a { text-decoration: underline; text-underline-offset: 2px; }
+/* The focus indicator has its own tokens (tokens.css): a ring, and where the theme paints on both light and dark surfaces a band of
+   the opposite lightness between the component and the ring. It used to borrow --teal, the link ink, which in Light is a dark ink
+   picked for parchment: on the pine canvas (1.63:1) and on Home's moss panel (1.14:1) the ring was not there (WCAG 1.4.11, 2.4.7). */
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
-  outline: 2px solid var(--teal);
-  outline-offset: 2px;
+  outline: 2px solid var(--st-focus-ring, var(--teal));
+  outline-offset: calc(2px + var(--st-focus-gap, 0px));
+  box-shadow: var(--st-focus-halo, none);
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }

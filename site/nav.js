@@ -47,7 +47,7 @@
     if (b && b.getAttribute("aria-pressed") !== "true") setTheme(b.getAttribute("data-theme"));
   });
   tools.appendChild(pill);
-  syncTheme(document.documentElement.dataset.theme || "dark");
+  syncTheme(document.documentElement.dataset.theme || "light"); // theme.js sets it before paint; Light is the first visit's default (AO-028.8 §1)
   window.addEventListener("salish:theme", function (e) { if (e && e.detail && e.detail.theme) syncTheme(e.detail.theme); });
 
   // ---- map page only: My water opens the left "What's hot" drawer, and #fish / #water / #search links from other pages open that panel ----
@@ -116,7 +116,7 @@
     '<button type="button" data-z="light" aria-pressed="false">' + SUN + "<span>Light theme</span></button>" +
     '<button type="button" data-z="dark" aria-pressed="false">' + MOON + "<span>Dark theme</span></button></div>";
   document.body.appendChild(more);
-  syncTheme(document.documentElement.dataset.theme || "dark"); // the sheet's theme rows start in step with the pill
+  syncTheme(document.documentElement.dataset.theme || "light"); // the sheet's theme rows start in step with the pill
   var moreBtn = dock.querySelector('[data-z="more"]'), moreFocus = null;
   function setMore(open) {
     more.hidden = !open; moreBtn.setAttribute("aria-expanded", String(open));

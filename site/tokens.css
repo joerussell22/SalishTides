@@ -22,6 +22,7 @@
   --st-nav-bg: var(--st-canvas-obsidian); --st-nav-ink: var(--st-ink-chalk); --st-nav-muted: var(--st-ink-muted); --st-nav-accent: var(--st-accent-cyan);
   --st-nav-hover: var(--st-board-pill); --st-nav-active-bg: var(--st-signal-active-soft); --st-nav-line: var(--st-divider-passive);
   --st-on-canvas: var(--st-ink-chalk); --st-on-canvas-muted: var(--st-ink-muted); --st-on-canvas-accent: var(--st-accent-cyan);
+  --st-focus-ring: var(--st-accent-cyan); --st-focus-gap: 0px; --st-focus-halo: none; /* Dark paints on dark surfaces only: the accent ring alone clears 3:1 on each of them */
   --st-cta-bg: var(--st-accent-cyan); --st-cta-ink: var(--st-canvas-obsidian); --st-input-bg: var(--st-canvas-obsidian);
   --bg: var(--st-canvas-obsidian); --card: var(--st-board-elevated); --card-2: var(--st-board-pill); --line: var(--st-divider-passive);
   --text: var(--st-ink-chalk); --muted: var(--st-ink-muted); --teal: var(--st-accent-cyan); --teal-soft: var(--st-signal-active-soft);
@@ -61,6 +62,7 @@ html[data-theme="light"] {
   --st-nav-bg: var(--st-canvas-obsidian); --st-nav-ink: var(--st-ink-on-pine); --st-nav-muted: var(--st-ink-muted-pine); --st-nav-accent: var(--st-accent-seaglass);
   --st-nav-hover: rgba(245, 242, 232, 0.10); --st-nav-active-bg: rgba(110, 194, 196, 0.10); --st-nav-line: rgba(245, 242, 232, 0.18);
   --st-on-canvas: var(--st-ink-on-pine); --st-on-canvas-muted: var(--st-ink-muted-pine); --st-on-canvas-accent: var(--st-accent-seaglass);
+  --st-focus-ring: var(--st-accent-seaglass-ink-deep); --st-focus-gap: 2px; --st-focus-halo: 0 0 0 2px var(--st-ink-on-pine); /* Light paints on parchment cards and on a dark pine canvas at once, and no one ink shows 3:1 on both: the ring is the ink that shows on parchment, the band under it the ink that shows on pine (WCAG technique C40) */
   --st-cta-bg: var(--st-accent-seaglass); --st-cta-ink: var(--st-ink-on-parchment); --st-input-bg: var(--st-control-ivory);
   --bg: var(--st-canvas-obsidian); --card: var(--st-board-elevated); --card-2: var(--st-control-ivory); --line: var(--st-divider-passive);
   --text: var(--st-ink-on-parchment); --muted: var(--st-ink-secondary-light); --teal: var(--st-accent-seaglass-ink-deep); --teal-soft: var(--st-signal-active-soft);

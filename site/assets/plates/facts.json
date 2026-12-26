@@ -1,0 +1,169 @@
+{
+  "_rule": "Every number or claim painted into a plate must be printed by a cited source, or the plate may not be shown. Joe: \"i dont want anything fake on this site at all\" / \"No size without a source\". scripts/check_plates.py enforces this: a site page may only reference a plate whose status is CLEAR, unless the plate has a live_exception naming the issue that tracks its fix.",
+  "_status": {
+    "CLEAR": "no painted numbers or claims that need a source; safe to show",
+    "REVIEW": "one or two painted claims still need a source quote",
+    "HOLD": "painted numbers that are wrong, unsourced, or presented as data; do not show"
+  },
+  "plates": {
+    "P01": {
+      "status": "HOLD",
+      "painted": [
+        "Native littleneck (4-10 in)",
+        "Manila clam (2-4 in)",
+        "Nuttall's cockle (1-2 in)",
+        "Varnish clam (1-2 in)",
+        "Butter clam (12-18 in)",
+        "Horse clam (12-24 in)",
+        "Pacific geoduck (24-36 in)",
+        "+7 to -3 ft MLLW scale"
+      ],
+      "problems": [
+        "Native littleneck painted 4-10 in; WA DOH Identifying Bivalve Shellfish prints 'Depth: 6-10 inches'",
+        "Numbers are dig depths but read as clam sizes (no 'dig depth' label)"
+      ],
+      "live_exception": {
+        "issue": 199,
+        "where": [
+          "site/index.html Home card 01"
+        ],
+        "why": "already live before this gate; removal needs Joe's OK"
+      }
+    },
+    "P02": {
+      "status": "HOLD",
+      "painted": [
+        "#3-#4 ball-bearing swivel (100-150 lb)",
+        "~1 roll/sec",
+        "11 in flasher",
+        "40-60 lb leader, 36-50 in Chinook / 26-40 in coho",
+        "4.25 in squid hoochie",
+        "3/0-5/0 tandem hooks"
+      ],
+      "problems": [
+        "No source quote on record for any painted spec"
+      ],
+      "live_exception": {
+        "issue": 199,
+        "where": [
+          "site/index.html Home card 03"
+        ],
+        "why": "already live before this gate; removal needs Joe's OK"
+      }
+    },
+    "P03": {
+      "status": "HOLD",
+      "painted": [
+        "100 ft wire = 86.6 ft at 30 deg",
+        "70.7 ft at 45 deg",
+        "10-15 lb cannonball",
+        "target foraging depth band 80-120 ft",
+        "150 lb stainless wire",
+        "40-60 lb leader (36-48 in)",
+        "8-20 ft setback",
+        "22 ft vessel",
+        "PLATE VII",
+        "FIELD SURVEY DATA - PUGET SOUND"
+      ],
+      "problems": [
+        "Straight-cable depth math (ruled out, AO-028.4 Q4 / AO-029)",
+        "Unsourced ball weight",
+        "Footer claims field survey data that does not exist",
+        "Header says PLATE VII on P03"
+      ]
+    },
+    "P04": {
+      "status": "HOLD",
+      "painted": [
+        "Diver settings small 0 = 30 ft, large 1 = 50 ft, jumbo 3 = 100 ft",
+        "30-40 lb braid",
+        "6-12 in snubber",
+        "4-6 ft leader",
+        "8-11 in flasher",
+        "18-50 in (40-60 lb) lure leader",
+        "3 in spoon"
+      ],
+      "problems": [
+        "Diver depth-per-setting numbers have no source"
+      ]
+    },
+    "P05": {
+      "status": "REVIEW",
+      "painted": [
+        "Sliding casting jig (2-3 in)"
+      ],
+      "problems": [
+        "Jig size has no source quote"
+      ],
+      "live_exception": {
+        "issue": 199,
+        "where": [
+          "site/index.html Home card 01"
+        ],
+        "why": "already live before this gate"
+      }
+    },
+    "P06": {
+      "status": "REVIEW",
+      "painted": [
+        "Chinook black gums, spots both tail lobes",
+        "Coho white gums, spots upper lobe only",
+        "Pink large oval tail spots",
+        "Chum calico bars, no tail spots",
+        "Sockeye no tail spots",
+        "Intact adipose = WILD"
+      ],
+      "problems": [
+        "ID marks need a WDFW source quote each",
+        "'Intact adipose fin = wild' overclaims: an unclipped fish is treated as wild for retention, it is not proof the fish is wild"
+      ]
+    },
+    "P07": {
+      "status": "CLEAR",
+      "painted": [],
+      "problems": []
+    },
+    "P08": {
+      "status": "HOLD",
+      "painted": [
+        "Epilimnion 0-33 ft",
+        "Thermocline 33-66 ft",
+        "Hypolimnion >66 ft",
+        "120 ft scale",
+        "'King County buoy profile' temperature curve 45-70 F"
+      ],
+      "problems": [
+        "Drawn temperature curve is labeled as King County buoy data but is not real buoy data",
+        "Layer depths have no source"
+      ]
+    },
+    "P09": {
+      "status": "CLEAR",
+      "painted": [],
+      "problems": []
+    },
+    "P10": {
+      "status": "CLEAR",
+      "painted": [],
+      "problems": []
+    },
+    "P11": {
+      "status": "HOLD",
+      "painted": [
+        "11 in holographic flasher",
+        "4.25 in squid hoochie",
+        "3 in trolling spoon"
+      ],
+      "problems": [
+        "Product sizes have no source quote"
+      ]
+    },
+    "P12": {
+      "status": "CLEAR",
+      "painted": [
+        "Verify USCG credential, WDFW charter license, safety brief"
+      ],
+      "problems": []
+    }
+  }
+}
