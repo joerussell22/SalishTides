@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, "site", p), "utf8");
-const PAGES = ["index.html", "guides.html", "sponsors.html", "coming-soon.html"];
+const PAGES = ["index.html", "charters.html", "sponsors.html", "coming-soon.html"];
 const LINKS = [["Home", "./"], ["Live map", "./map"], ["Gear", "./coming-soon.html"], ["Charters", "./coming-soon.html"]];
 
 test("every directory page carries the same bar: wordmark, Home, Live map, Field book, Gear, Charters, My water, Menu (48 px)", () => {

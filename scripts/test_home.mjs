@@ -316,7 +316,7 @@ test("the page: Hold #1 and the safety footer name what is coming and sell nothi
   // Joe + Gemini-General, 11:15 AM PT (#144 comment 8074361919): Derbies and Privacy stay as quiet utility links; Local guides & charters and Sponsors leave Home's
   // footer (owner-approved). Both pages stay on disk, so no URL starts returning 404.
   assert.deepEqual(links, ["Derbies ./derbies.html", "Privacy ./privacy.html"]);
-  for (const p of ["derbies.html", "guides.html", "sponsors.html", "privacy.html"]) assert.ok(fs.existsSync(path.join(ROOT, "site", p)), p);
+  for (const p of ["derbies.html", "guides.html", "charters.html", "sponsors.html", "privacy.html"]) assert.ok(fs.existsSync(path.join(ROOT, "site", p)), p);
   assert.equal(JSON.parse(read("site/data/support.json")).paypal_url, "", "the Support link is hidden until Joe confirms the PayPal link (same ruling)");
   assert.match(css, /\.hold \{[^}]*background: var\(--st-board-elevated\); border-radius: 20px;/, "Dark: the chalkboard, 20 px corners");
   assert.match(css, /html\[data-theme="light"\] \.hold \{ background: var\(--st-panel-moss\); \}/, "Light: the moss bar");

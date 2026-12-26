@@ -72,7 +72,7 @@ test("analytics.js uses no cookies, localStorage, fingerprinting, or geolocation
 });
 
 test("every public site page wires config.js + analytics.js and links to privacy.html", () => {
-  const pages = ["index.html", "home.html", "coming-soon.html", "map.html", "derbies.html", "guides.html", "sponsors.html", "privacy.html"];
+  const pages = ["index.html", "home.html", "coming-soon.html", "map.html", "derbies.html", "guides.html", "charters.html", "sponsors.html", "privacy.html"];
   const loaderJs = fs.readFileSync(path.join(ROOT, "site", "loader.js"), "utf8");
   for (const page of pages) {
     const html = fs.readFileSync(path.join(ROOT, "site", page), "utf8");
@@ -101,12 +101,22 @@ test("site/privacy.html uses §25 directory.css and covers all plain-language pr
   assert.ok(html.includes("No accounts"));
   assert.ok(html.includes("No personal data"));
   assert.equal(html.includes("IP logs"), false, "privacy.html must not claim host/CDN never logs IPs");
-  assert.ok(html.includes("Our host (GitHub Pages) and Cloudflare see your IP address like any web server; SalishTides never receives or stores it."));
+  assert.ok(html.includes("Our host (GitHub Pages) sees your IP address like any web server, and so does Cloudflare when visitor counting is on; SalishTides never receives or stores it."));
   assert.ok(html.includes("https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"));
   assert.ok(html.includes("https://www.cloudflare.com/privacypolicy/"));
   assert.ok(html.includes("GPS stays on your device"));
-  assert.ok(html.includes("NOAA/NWS"));
+  assert.ok(html.includes("go to NWS (api.weather.gov)"), "weather lookups name the host they go to");
   assert.ok(html.includes("Paid link"));
   assert.ok(html.includes("Planning only — not for navigation."));
   assert.ok(/\.foot-links a\s*\{[^}]*min-height:\s*44px/.test(css), ".foot-links a has 44px tap target");
+});
+
+test("privacy.html says visitor counting is off exactly while config.js has no beacon token (AO-035 §2)", () => {
+  const html = fs.readFileSync(path.join(ROOT, "site", "privacy.html"), "utf8");
+  const cfg = fs.readFileSync(path.join(ROOT, "site", "config.js"), "utf8");
+  const token = (/cloudflareBeaconToken:\s*"([^"]*)"/.exec(cfg) || [])[1];
+  assert.notEqual(token, undefined, "config.js names cloudflareBeaconToken");
+  const saysOff = /id="countingState">It is off right now/.test(html);
+  assert.equal(saysOff, token.trim() === "", token.trim() ? "a token is set: privacy.html must stop saying counting is off" : "no token: privacy.html must say counting is off");
+  assert.ok(html.includes("static.cloudflareinsights.com"), "privacy.html names the host the beacon loads from");
 });
