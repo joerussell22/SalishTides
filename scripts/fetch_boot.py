@@ -1,13 +1,22 @@
 #!/usr/bin/env python3
 """Write site/data/boot.json: first-paint "Right now" facts only.
 
-Contains Seattle's next high and next low, the next slack (station + time),
-the moon phase as an astronomical fact, and active NWS alerts for marine
-zones PZZ130-PZZ135. Target size is a few KB (hard cap 15 KB).
+Contains the home water's next high and next low, the next slack (station +
+time), the moon phase as an astronomical fact, and active NWS alerts for
+marine zones PZZ130-PZZ135. Target size is a few KB (hard cap 15 KB).
+
+The tide is picked by the map's own rule (app.js showTide), not named here:
+the tide station nearest the current station nearest the map's opening
+centre, i.e. the tide the live map then shows under the same name. It was
+Seattle's by constant while the map opened on Port Jefferson's water, a tide
+10 nm away (2026-12-26, NOAA predictions for the 14 days loaded: Seattle's
+highs ran a median 0.56 ft above Port Jefferson's).
 
 `pulse` holds what Home's live bar needs for "right now" (master design 4.2):
-a few hours of Seattle's tide curve and of the home water's current curve,
-the home water's coming slacks, and the nearest live wind reading. The page
+a few hours of a tide curve and of the home water's current curve, the home
+water's coming slacks, and the nearest live wind reading. The tide curve is
+the nearest station to the home water that publishes one (NOAA gives 30-minute
+heights for a harmonic station only). The page
 reads the curves at its own clock and fails closed once they run out.
 
 Reads site/data/predictions.json when the 20-minute collector has just
@@ -15,6 +24,7 @@ written it; otherwise fetches the same NOAA CO-OPS products. Fail-closed:
 a missing source is written with status "unavailable", never guessed.
 Standard library only, keyless.
 """
+import csv
 import datetime as dt
 import json
 import math
@@ -28,14 +38,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRED = os.path.join(ROOT, "site", "data", "predictions.json")
 OBS = os.path.join(ROOT, "site", "data", "live_obs.json")
 STATIONS = os.path.join(ROOT, "data", "current_stations.csv")
+TIDE_STATIONS = os.path.join(ROOT, "data", "tide_stations.csv")
 OUT = os.path.join(ROOT, "site", "data", "boot.json")
 NOAA = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter"
 NWS = "https://api.weather.gov"
 UA = "SalishTides/0.1 (github.com/joerussell22/SalishTides)"
 PT = ZoneInfo("America/Los_Angeles")
-SEATTLE = ("9447130", "Seattle")
 # The live map opens on this centre (app.js `center`); the nearest current station is Home's water too.
 HOME_CENTRE = (47.78, -122.48)
+# Without predictions.json, the tide stations nearest the home water are asked in turn until one answers.
+NOAA_TRIES = 3
 # Hours of curve written before and after generation. The page fails closed at 2 h; the extra half hour keeps an end to interpolate to.
 CURVE_BEFORE, CURVE_AFTER = 6, 2.5
 ZONES = ("PZZ130", "PZZ131", "PZZ132", "PZZ133", "PZZ134", "PZZ135")
@@ -126,42 +138,80 @@ def upcoming_tides(events, now, limit=4):
     return out
 
 
-def seattle_from_pred(pred, now):
-    tide = ((pred or {}).get("tides") or {}).get(SEATTLE[0]) or {}
-    if tide.get("status") != "ok" or not tide.get("events"):
-        raise ValueError(tide.get("error") or "Seattle tide missing from predictions.json")
-    high = next_tide(tide["events"], "high", now)
-    low = next_tide(tide["events"], "low", now)
-    if not high or not low:
-        raise ValueError("no upcoming Seattle high/low in predictions")
-    return {
-        "status": "ok",
-        "station_id": SEATTLE[0],
-        "name": tide.get("name") or SEATTLE[1],
-        "datum": tide.get("datum") or "MLLW",
-        "next_high": high,
-        "next_low": low,
-        "upcoming": upcoming_tides(tide["events"], now),
-        "source_url": tide.get("source_url") or "https://tidesandcurrents.noaa.gov/stationhome.html?id=9447130",
-    }
+def nm_sq(lat, lon, lat0, lon0):
+    """Squared nautical miles between two points, as the map measures (app.js nearestCurrent, nearestTide)."""
+    dy = lat - lat0
+    dx = (lon - lon0) * math.cos(math.radians(lat0))
+    return dx * dx + dy * dy
 
 
-def seattle_from_noaa(now):
-    begin = (now - dt.timedelta(hours=3)).strftime("%Y%m%d %H:%M")
-    data, url = noaa({
-        "station": SEATTLE[0], "product": "predictions", "begin_date": begin,
-        "range": 48, "datum": "MLLW", "interval": "hilo",
-    })
-    events = [{"time_utc": iso_utc(p["t"]), "type": "high" if p["type"] == "H" else "low",
-               "height_ft_mllw": float(p["v"])} for p in data["predictions"]]
+def read_table(path):
+    with open(path, newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def home_anchor(currents):
+    """Where the home water's tide is read from: the current station nearest the map's opening centre, or the centre
+    itself when none is ok. app.js showTide does the same with the live map's centre."""
+    near = nearest(currents, *HOME_CENTRE)
+    return (near[1]["lat"], near[1]["lon"]) if near else HOME_CENTRE
+
+
+def tide_stations(tides, lat, lon):
+    """(id, block) of every readable tide station, nearest first (app.js nearestTide)."""
+    ok = [(sid, st) for sid, st in (tides or {}).items()
+          if st and st.get("status") == "ok" and st.get("events") and st.get("lat") is not None and st.get("lon") is not None]
+    return sorted(ok, key=lambda row: nm_sq(row[1]["lat"], row[1]["lon"], lat, lon))
+
+
+def tide_fact(sid, name, events, now, url):
+    """Next high, next low and what is coming, from NOAA's high/low events. Raises when there is no coming extreme."""
     high = next_tide(events, "high", now)
     low = next_tide(events, "low", now)
     if not high or not low:
-        raise ValueError("NOAA returned no upcoming Seattle high/low")
-    return {
-        "status": "ok", "station_id": SEATTLE[0], "name": SEATTLE[1], "datum": "MLLW",
-        "next_high": high, "next_low": low, "upcoming": upcoming_tides(events, now), "source_url": url,
-    }
+        raise ValueError(f"no upcoming high/low in station {sid}'s predictions")
+    return {"status": "ok", "station_id": sid, "name": name, "datum": "MLLW",
+            "next_high": high, "next_low": low, "upcoming": upcoming_tides(events, now), "source_url": url}
+
+
+def tide_from_pred(pred, now):
+    currents = (pred or {}).get("currents") or {}
+    near = tide_stations((pred or {}).get("tides") or {}, *home_anchor(currents))
+    if not near:
+        raise ValueError("no readable tide station in predictions.json")
+    sid, tide = near[0]
+    return tide_fact(sid, tide.get("name") or sid, tide["events"], now,
+                     tide.get("source_url") or "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=" + sid)
+
+
+def tide_from_noaa(now):
+    """tide_from_pred without predictions.json: the tide stations nearest the home water (the tables' positions) are
+    asked in turn, nearest first, until one answers, which is the nearest that is ok."""
+    try:
+        currents = read_table(STATIONS)
+    except OSError:
+        currents = []
+    if currents:
+        r = min(currents, key=lambda r: nm_sq(float(r["lat"]), float(r["lon"]), *HOME_CENTRE))
+        anchor = (float(r["lat"]), float(r["lon"]))
+    else:
+        anchor = HOME_CENTRE
+    try:
+        stations = read_table(TIDE_STATIONS)
+    except OSError:
+        stations = []
+    tried = []
+    for r in sorted(stations, key=lambda r: nm_sq(float(r["lat"]), float(r["lon"]), *anchor))[:NOAA_TRIES]:
+        sid, name = r["station_id"].strip(), r["name"]
+        begin = (now - dt.timedelta(hours=3)).strftime("%Y%m%d %H:%M")
+        try:
+            data, url = noaa({"station": sid, "product": "predictions", "begin_date": begin, "range": 48, "datum": "MLLW", "interval": "hilo"})
+            events = [{"time_utc": iso_utc(p["t"]), "type": "high" if p["type"] == "H" else "low", "height_ft_mllw": float(p["v"])}
+                      for p in data["predictions"]]
+            return tide_fact(sid, name, events, now, url)
+        except Exception as exc:
+            tried.append(f"{sid}: {type(exc).__name__}: {exc}"[:120])
+    raise ValueError("; ".join(tried) or f"{TIDE_STATIONS} has no station")
 
 
 def upcoming_slacks(currents, now, limit=3):
@@ -206,12 +256,9 @@ def next_slack_from_currents(currents, now):
 
 
 def slack_from_noaa(now):
-    import csv
     begin = (now - dt.timedelta(hours=3)).strftime("%Y%m%d %H:%M")
     currents = {}
-    with open(STATIONS, newline="", encoding="utf-8") as fh:
-        rows = list(csv.DictReader(fh))
-    for r in rows:
+    for r in read_table(STATIONS):
         sid = r["station_id"].strip()
         try:
             data, url = noaa({
@@ -290,9 +337,7 @@ def nearest(rows, lat, lon):
     for sid, st in rows.items():
         if not st or st.get("status") != "ok" or st.get("lat") is None:
             continue
-        dy = st["lat"] - lat
-        dx = (st["lon"] - lon) * math.cos(math.radians(lat))
-        d = dx * dx + dy * dy
+        d = nm_sq(st["lat"], st["lon"], lat, lon)
         if best is None or d < best[0]:
             best = (d, sid, st)
     return None if best is None else best[1:]
@@ -310,12 +355,17 @@ def curve(series, now, before, after):
 
 
 def pulse_facts(pred, obs, now):
-    tide = ((pred or {}).get("tides") or {}).get(SEATTLE[0]) or {}
     out = {"tide": {"status": "unavailable"}, "current": {"status": "unavailable"}, "wind": {"status": "unavailable"}}
-    series = curve(tide.get("series_ft"), now, CURVE_BEFORE, CURVE_AFTER)
-    if tide.get("status") == "ok" and len(series) > 2:
-        out["tide"] = {"status": "ok", "station_id": SEATTLE[0], "name": tide.get("name") or SEATTLE[1], "series": series}
     near = nearest((pred or {}).get("currents") or {}, *HOME_CENTRE)
+    anchor = near[1] if near else {"lat": HOME_CENTRE[0], "lon": HOME_CENTRE[1]}
+    # The bar's tide is the nearest station to the home water whose NOAA 30-minute heights cover the bar's window:
+    # the curve is what it reads (the sparkline, the slope), and a subordinate station has none. The station's name
+    # goes with it (issue #136: never a silent mismatch).
+    for sid, tide in tide_stations((pred or {}).get("tides") or {}, anchor["lat"], anchor["lon"]):
+        series = curve(tide.get("series_ft"), now, CURVE_BEFORE, CURVE_AFTER)
+        if len(series) > 2:
+            out["tide"] = {"status": "ok", "station_id": sid, "name": tide.get("name") or sid, "series": series}
+            break
     if near:
         sid, st = near
         series = curve(st.get("series_kt"), now, 1, CURVE_AFTER)
@@ -364,13 +414,12 @@ def main():
         "status": "ok",
     }
     try:
-        out["tide"] = seattle_from_pred(pred, now) if pred else seattle_from_noaa(now)
-    except Exception as exc:
+        out["tide"] = tide_from_pred(pred, now) if pred else tide_from_noaa(now)
+    except Exception:
         try:
-            out["tide"] = seattle_from_noaa(now)
+            out["tide"] = tide_from_noaa(now)
         except Exception as exc2:
-            out["tide"] = {"status": "unavailable", "station_id": SEATTLE[0], "name": SEATTLE[1],
-                           "error": f"{type(exc2).__name__}: {exc2}"[:200]}
+            out["tide"] = {"status": "unavailable", "error": f"{type(exc2).__name__}: {exc2}"[:200]}
             out["status"] = "degraded"
     try:
         if pred and pred.get("currents"):

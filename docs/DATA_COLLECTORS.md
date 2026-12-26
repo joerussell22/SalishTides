@@ -99,9 +99,20 @@ returns **HTTP 403** (Varnish/Fastly bot block) to scripted requests. No data.wa
   Tacoma Narrows **PUG1527** (0.3 mi N of the bridge), Admiralty Inlet off Bush Point **PUG1616**,
   Marrowstone Point **PUG1619**, Hood Canal Bridge **PUG1603**, and in the Strait (US stations only) New Dungeness
   **PUG1635**, Angeles Point / Port Angeles **PUG1639** and Pillar Point **PUG1641**.
-- **Added tide stations:** new `data/tide_stations.csv`: Seattle 9447130 (still the default, and the app
-  reads it), Port Townsend 9444900, Tacoma 9446484, Everett 9447659 and Neah Bay 9443090. `tides.<id>` now
-  carries `name, lat, lon`. If the CSV is missing, the script falls back to Seattle only.
+- **Tide stations:** `data/tide_stations.csv`: Seattle 9447130, Port Townsend 9444900, Tacoma 9446484, Everett
+  9447659 and Neah Bay 9443090. `tides.<id>` carries `name, lat, lon, events, series_ft`. If the CSV is missing,
+  the script falls back to Seattle only. The app shows a place the tide of the nearest station that is readable
+  (app.js `nearestTide`, `tideAt`); boot.json's tide is the station nearest the home water's current station
+  (`fetch_boot.py`, the map's own rule), and the map's row names whichever station that is.
+- **What NOAA publishes differs by station class.** Every station's high and low times and heights (`events`) are
+  read. The 30-minute heights (`series_ft`) exist for a harmonic station only; a subordinate one (Edmonds, Union,
+  Olympia) is not asked for them and carries `[]`. A row's `station_type` says which it is (R, S); a row without
+  it is asked anyway, and NOAA's "no predictions" answer to that request is written as `series_ft: []`. Where
+  there is no series the page prints no height "now": it says what the tide is doing between NOAA's extremes
+  ("Rising to higher high 12.5 ft at 3:22 PM").
+- **One request at a time.** NOAA answers HTTP 403 to a client that asks too fast (measured 2026-12-26: about
+  480 requests in two minutes from one address; six threads hit it on every request). The stations are read one
+  after another with a pause between requests, and a 403 is waited out (30 s, then 60 s), never hammered.
 - **License:** NOAA CO-OPS, U.S. Government public domain. These are predictions, not observations.
 
 ## fetch_live_obs.py: wind observations

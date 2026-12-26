@@ -121,7 +121,7 @@
   function localTideLine(info) {
     if (!info) return "";
     if (window.SalishTide && window.SalishTide.formatCompact) return window.SalishTide.formatCompact(info);
-    return "Tide · " + info.name + " " + ft(info.h);
+    return "Tide · " + info.name + (info.h != null ? " " + ft(info.h) : "");
   }
 
   function isYes(v) { return /^yes$/i.test(String(v || "").trim()); }
@@ -404,9 +404,16 @@
     var T = window.SalishTime, t = T ? T.now() : Date.now();
     var info = isFinite(lat) && isFinite(lon) ? nearestLocalTide(lat, lon, area, t) : null;
     if (!info) return "";
-    var live = !T || T.live();
-    return (live ? "Tide now " : "Tide at viewed time ") + "<b>" + ft(info.h) + "</b> — " + (info.h >= limit ? "above" : "below") +
-      " the launch limit (" + esc(info.name) + " tide station" + (info.stale && info.asOf ? ", saved " + esc(info.asOf) : "") + ")";
+    var when = !T || T.live() ? "Tide now " : "Tide at viewed time ";
+    var station = " (" + esc(info.name) + " tide station" + (info.stale && info.asOf ? ", saved " + esc(info.asOf) : "") + ")";
+    // Above or below the launch limit is NOAA's own height to say. Where NOAA publishes none at the moment (a station
+    // with high and low times only, or a series that has run out) the line says what the tide is doing instead: it
+    // used to read a height of 0.0 ft out of nothing, and call it below the limit.
+    if (info.h == null) {
+      var turn = window.SalishTide && window.SalishTide.turn ? window.SalishTide.turn(info) : "";
+      return when + "<b>no height from NOAA at the moment</b>" + (turn ? " — " + esc(turn) : "") + station;
+    }
+    return when + "<b>" + ft(info.h) + "</b> — " + (info.h >= limit ? "above" : "below") + " the launch limit" + station;
   }
   function refreshTide() {
     document.querySelectorAll(".ld-tide[data-limit] .now").forEach(function (el) {
