@@ -1,0 +1,73 @@
+* { box-sizing: border-box }
+:root {
+  color-scheme: light;
+  --paper: #f3efe4; --ink: #1c343a; --sub: #455e5a; --card: #fffdf7;
+  --sea: #11635c; --rule: #c6d2ca; --line: #71847f; --tint: #e0eee7;
+  --bar: #1c343a; --risk: #953817; --face: Georgia, "Times New Roman", serif;
+  --sky: #ace0dc; --sun: #ffb05d; --snow: #fff4df; --ridge: #80aaa4; --trees: #386966; --water: #559994;
+}
+:root.dark {
+  color-scheme: dark;
+  --paper: #0b0e13; --ink: #e7f0ee; --sub: #afc2cc; --card: #0f1924;
+  --sea: #8cdcc9; --rule: #354954; --line: #70888f; --tint: #19363c;
+  --bar: #0f1622; --risk: #ffb991; --face: system-ui, sans-serif;
+  --sky: #182b45; --sun: #ffe4a7; --snow: #a5c6dd; --ridge: #416488; --trees: #17506c; --water: #2c647d;
+}
+[hidden] { display: none !important }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.5 system-ui, sans-serif }
+p, h1, h2, h3 { margin: 0 }
+h1, h2 { font-family: var(--face); letter-spacing: -.038em; line-height: 1.1; text-wrap: balance }
+h1 { font-size: clamp(34px, 5.8vw, 55px); margin: 10px 0 }
+h2 { font-size: clamp(24px, 3.4vw, 31px) }
+h3 { font-size: 18px; overflow-wrap: anywhere }
+p { color: var(--sub); text-wrap: pretty; overflow-wrap: anywhere }
+button, input, select { font: inherit; color: inherit; background: var(--card); min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; min-width: 0; max-width: 100% }
+button { cursor: pointer; font-size: 15px; font-weight: 650 }
+button:hover { border-color: var(--sea); background: var(--tint) }
+button:disabled { opacity: .65; cursor: wait }
+button.primary, button[aria-pressed="true"] { color: var(--paper); background: var(--sea); border-color: var(--sea) }
+button.danger { color: var(--risk) }
+a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; color: var(--sea); text-underline-offset: 4px }
+:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px }
+.wrap { width: min(924px, 100% - 40px); margin-inline: auto }
+.row, nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+header { background: var(--bar); color: #f3efe4 }
+header .row { justify-content: space-between; min-height: 65px }
+.brand { gap: 8px; color: inherit; font-size: 15px; font-weight: 800; letter-spacing: .08em; text-decoration: none }
+#theme { font-size: 14px; background: var(--bar); border-color: #7e9698; border-radius: 30px }
+header :focus-visible { outline-color: #90dacf }
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 28px; margin: 32px 0 20px }
+.hero p:last-child { max-width: 440px; font-size: 17px }
+.art { border-radius: 18px; width: min(32%, 250px); flex-shrink: 0 }
+.tag { color: var(--sea); font: 700 12px/1.35 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .09em }
+.tools { justify-content: flex-end }
+.tools button { font-size: 14px }
+#status { margin-block: 12px; color: var(--sub); font-size: 15px }
+#content, section.panel, article, dialog[open] { display: grid; gap: 14px }
+.panel, dialog { padding: 22px; border: 1px solid var(--rule); background: var(--card); color: var(--ink); border-radius: 18px; min-width: 0 }
+article { border-top: 1px solid var(--rule); padding-top: 16px; gap: 8px }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); gap: 12px }
+label { display: grid; gap: 6px; font-weight: 600; font-size: 15px; min-width: 0 }
+input, select { width: 100%; font-size: 16px; font-weight: 450 }
+label.check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer }
+input[type=checkbox] { width: 22px; min-height: 22px; flex-shrink: 0; accent-color: var(--sea) }
+.picker { display: flex; flex-wrap: wrap; gap: 6px }
+.picker button { flex: 1 0 auto }
+.help, footer { font-size: 14px }
+footer { margin-top: 24px; padding: 18px 0 32px; border-top: 1px solid var(--rule) }
+footer nav { gap: 0 20px }
+dialog { max-width: min(460px, 100% - 28px); box-shadow: 0 18px 70px #051c2840 }
+dialog::backdrop { background: #071d26aa }
+#detail { color: var(--ink) }
+@media (max-width: 660px) {
+  .wrap { width: calc(100% - 28px) }
+  .panel, dialog { padding: 16px }
+  .hero { margin: 21px 0; display: block }
+  .art { display: none }
+  .hero p:last-child { font-size: 16px }
+  .brand { font-size: 13px; letter-spacing: .04em }
+  .picker button { font-size: 14px; padding-inline: 7px }
+  .tools { justify-content: flex-start }
+  .fields { grid-template-columns: 1fr }
+}
+@media print { body { display: none } }

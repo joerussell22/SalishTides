@@ -1,0 +1,36 @@
+# SalishTides • private angler introductions
+
+This is a review build outside the published site. It creates no routes on the live site. Only the in-memory tests use example identities. No provider, migration, mail transport, timer or paid service has been activated.
+
+## Who can do what
+
+Map, Field Book, recon and the editorial examples require no angler account. Every member action, including search, requires registration and a verified, eligible session. Proposed adult pilot only, separate from the broader community age proposal. No payment tier, checkout or payment-based visibility. Hosting pricing remains undecided.
+
+A member creates a fishing alias. Opt-in email notices default off. A private plan uses one of six broad test regions, an outing type and a Pacific date. The pilot tests one plan and one introduction at a time per shared plan, with a 30-day horizon. These are deliberately small review bounds. No statewide coverage claim. Search is exact by area, type and date and returns up to 25 cards. There is no directory dump, location history, photo, latitude, phone, free-text post, gender, age, veteran badge or paid ranking. The name is visible to matching registered members. It must be moderated before a real pilot.
+
+The recipient alone can accept. Acceptance makes the plan unavailable and ends competing requests. Each participant may separately agree to disclose their own verified account email. Only then can a freshly authenticated participant request the other address. Browser reveal lasts up to 30 seconds. A change of verified address must rotate the contact version and invalidate old grants. Either party can stop sharing, closing both grants. Closing, replacing, blocking, deleting a profile or withdrawing after acceptance ends access. No control can retract information someone already copied.
+
+## Run the review
+
+From this directory with Node 24 and its built-in SQLite, run:
+
+```sh
+node --test *.test.mjs
+```
+
+For optional local Chromium proof with an existing Playwright installation, run `node browser-smoke.mjs`. It uses an intercepted .invalid origin, two synthetic browser contexts, the real request handler and an in-memory database. It extracts just the Community navigation from the repository map and injects a review link. It does not operate the live map. CHROMIUM_PATH may point to an existing browser. No network, production account or email is required.
+
+## Wiring for a protected review environment
+
+1. Keep the static PWA separate. The only proposed entry is the fixed “Fish with someone” link in the map’s Community menu. Pass the existing HTML through communityLink in review only. It never forwards the selected waypoint. Do not ship this folder as static assets. Restrict asset reads to review-app.mjs's explicit allowlist. The private review gate must precede both assets and API. Keep the private origin out of service worker scope and analytics, referrers, CDN caches, session recording, error dumps and request-body logs.
+2. Use schema.sql in a new private, foreign-key-enforcing database. Work against a disposable D1 replica in a separate approved environment before launch. The local test adapter verifies SQLite semantics only. Verify D1 batching, RETURNING, triggers, changes(), failure rollback, concurrent acceptance and read consistency there. Keep the data plane private. Restrict administrator access, backups, monitoring and retention separately from the public directory.
+3. Call assembleRegistry with private trusted bindings. Supply the isolated canonical HTTPS origin, a real Better Auth instance, and limit(request) for affirmative rate checks before the session lookup. Never log cookies, bodies, usernames, email addresses or exact locations. Use persistent revocable sessions, host-only Secure HttpOnly SameSite cookies, server-side expiration and provider-supported recovery. No browser-controlled user ID, token or localStorage session. Suppress impersonated sessions.
+4. admit(subject) must consult current server records for registration, address verification, adult-pilot eligibility, community pledge, moderation and suspension. reauth(subject,sessionId) must verify recent step-up for this exact active session. Neither check may trust client fields or return true by default. Apply per-subject throttling and a separate ingress ceiling. On a suspension disable the corresponding members row and revoke the provider session. Review disabled-member deletion and privacy requests through a private support path.
+5. resolve(subject) must return the matching id, email, emailVerified and opaque contactVersion from the protected identity store. Never put raw addresses or identifiers into a version. Serialize address changes with invalidation of pending notices and grants. Recheck membership on every disclosure. In the host app emit salish:logout on sign-out and broadcast logout to other tabs on salish-auth. Test device sharing, back navigation, session revocation and account switching with the chosen provider.
+6. The private registry returns handle, dispatch and purge. Pass only the handle capability to the HTTP boundary. All API calls use same-origin JSON POST /api/angler. Dispatch and purge are internal functions. No public export or queue endpoints. Supply approved daily action and mail caps explicitly. Missing or zero caps deny growth and mail. Privacy exits stay available. These count attempts, not dollars. Authentication, unwanted traffic, database reads and hosting may still cost money. Require provider-side no-overage controls, alarms and usage evidence before enabling anything.
+7. Mail is off. If approved later, the relay sends only a generic inbox link to the verified, opted-in recipient. No user-supplied header, requester contact, tracking pixel, spot or invitation in the message. A claim consumes the event before delivery, avoiding duplicate retries after ambiguous outcomes. A notice may be lost. The inbox remains authoritative. Rehearse opt-out races and provider bounce handling. No advertising or marketing consent is implied.
+8. Expired plans stop displaying at Pacific midnight. The private purge function removes expired plans and notices older than 24 hours. No scheduler installed. Deleting the fishing profile leaves the sign-in identity and minimal block edges intact. A real retention job, incident response, restore test, appeal, report tools, retention and erasure decisions, anonymous abuse protection and review of minors’ safety must precede public access.
+
+## Evidence and remaining decisions
+
+See [the account RFC](https://github.com/joerussell22/SalishTides/pull/40) and [Wave 3 proposal](https://github.com/joerussell22/SalishTides/pull/186). They differ on providers and remain proposals. This review targets the later server-side contract without selecting a paid vendor. Reference [Better Auth sessions](https://www.better-auth.com/docs/concepts/session-management), [D1 sessions](https://developers.cloudflare.com/d1/worker-api/d1-database/) and [D1 transaction semantics](https://developers.cloudflare.com/d1/sql-api/sql-statements/). Never use the example adapter in production. No live sign-up, provider authorization, D1 or email proof, independent security approval, legal clearance or deployment is claimed.
