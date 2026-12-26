@@ -40,7 +40,7 @@ test("SalishWeather.formatWind formats identically and fails closed when degrade
 });
 
 test("app.js, places.js, today.js, and recon.js share SalishTide & SalishWeather wind SSOT", () => {
-  assert.ok(appJs.includes("window.SalishTide = { at: tideAt, formatNow: formatTideNow, formatCompact: formatTideCompact }"));
+  assert.ok(appJs.includes("window.SalishTide = { at: tideAt, formatNow: formatTideNow, formatCompact: formatTideCompact, turn: tideTurn }"));
   assert.ok(placesJs.includes("window.SalishTide.at("));
   assert.equal(placesJs.includes("function tideHeightAt("), false);
   assert.equal(placesJs.includes("function seattleTide("), false);
