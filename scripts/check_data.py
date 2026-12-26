@@ -4,6 +4,8 @@
 Every CSV row must have source_url (http/https) and as_of (YYYY-MM-DD).
 Rows with lat/lon must sit inside a Washington bounding box.
 Columns named depth_* must say MLLW in the file's datum column or header.
+Derby JSON links must be https, must not use a retired URL that now 404s,
+and the published site/data/derbies copies must carry the same links.
 Exit 1 on any problem. Run: python3 scripts/check_data.py
 """
 import csv
@@ -18,6 +20,26 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LAT_MIN, LAT_MAX = 45.5, 49.1
 LON_MIN, LON_MAX = -125.0, -116.9
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# Confirmed dead on 2026-12-25 (HTTP 404/410). A printed derby link must land
+# on a live page; check_data used to accept any http(s) string.
+RETIRED_DERBY_URLS = {
+    "https://www.brewsterkingsalmonderby.com/registration-tickets",
+    "https://everettcohoderby.com/prizes/",
+    "https://ilwaco-wa.gov/black-lake-fishing-derby-registration",
+    "https://forkswa.com/salmonderby",
+    "https://www.gazette-tribune.com/?p=88414",
+    "https://gazette-tribune.com/?p=88414",
+    "https://www.gazette-tribune.com/?p=88442",
+    "https://gazette-tribune.com/?p=88442",
+    "https://www.gazette-tribune.com/?p=87950",
+    "https://gazette-tribune.com/?p=87950",
+}
+DERBY_URL_FIELDS = (
+    "source_url",
+    "prize_source_url",
+    "ticket_registration_url",
+    "official_website",
+)
 
 
 def check_csv(path):
@@ -52,6 +74,18 @@ def check_csv(path):
     return problems
 
 
+def _derby_urls(row):
+    urls = []
+    srcs = row.get("sources")
+    if isinstance(srcs, list):
+        urls.extend(srcs)
+    for field in DERBY_URL_FIELDS:
+        val = row.get(field)
+        if isinstance(val, str) and val.strip():
+            urls.append(val.strip())
+    return urls
+
+
 def check_derbies_json(path):
     problems = []
     rel = os.path.relpath(path, ROOT)
@@ -63,8 +97,45 @@ def check_derbies_json(path):
         if not DATE.match(str(r.get("date_checked") or "")):
             problems.append(f"{rel}[{i}]: date_checked must be YYYY-MM-DD")
         srcs = r.get("sources") or ([r["source_url"]] if r.get("source_url") else [])
-        if not srcs or not all(str(u).startswith(("http://", "https://")) for u in srcs):
-            problems.append(f"{rel}[{i}]: sources must be http/https links")
+        if not srcs or not all(str(u).startswith("https://") for u in srcs):
+            problems.append(f"{rel}[{i}]: sources must be https:// links")
+        for url in _derby_urls(r):
+            if url.startswith("http://"):
+                problems.append(f"{rel}[{i}]: {url} must be https:// (http links are not published)")
+            if url in RETIRED_DERBY_URLS:
+                problems.append(f"{rel}[{i}]: retired derby URL {url} (live page is gone)")
+            if url.startswith("http") and not url.startswith("https://"):
+                problems.append(f"{rel}[{i}]: {url} is not an https link")
+    return problems
+
+
+def check_published_derby_copies():
+    """site/data/derbies is what the derbies page reads; it must not drift back to dead links."""
+    problems = []
+    src_dir = os.path.join(ROOT, "data", "derbies")
+    pub_dir = os.path.join(ROOT, "site", "data", "derbies")
+    for name in ("derbies.json", "winners.json", "records.json", "wdfw_contests.json"):
+        pub = os.path.join(pub_dir, name)
+        if not os.path.exists(pub):
+            problems.append(f"site/data/derbies/{name}: missing published copy")
+            continue
+        problems += check_derbies_json(pub)
+        src = os.path.join(src_dir, name)
+        if os.path.exists(src):
+            src_urls = set()
+            pub_urls = set()
+            for blob, bucket in ((json.load(open(src, encoding="utf-8")), src_urls),
+                                 (json.load(open(pub, encoding="utf-8")), pub_urls)):
+                rows = blob if isinstance(blob, list) else [r for v in blob.values() if isinstance(v, list) for r in v] if isinstance(blob, dict) else []
+                for r in rows:
+                    if isinstance(r, dict):
+                        bucket.update(u for u in _derby_urls(r) if str(u).startswith("http"))
+            missing = sorted(src_urls - pub_urls)
+            extra_dead = sorted(u for u in (pub_urls - src_urls) if u in RETIRED_DERBY_URLS)
+            if missing:
+                problems.append(f"site/data/derbies/{name}: missing source URL(s) from data/derbies/{name}: {missing[0]}")
+            if extra_dead:
+                problems.append(f"site/data/derbies/{name}: published copy still has retired URL {extra_dead[0]}")
     return problems
 
 
@@ -146,6 +217,7 @@ def main():
         problems += check_csv(path)
     for path in derby_files:
         problems += check_derbies_json(path)
+    problems += check_published_derby_copies()
     for path in shore_files:
         problems += check_shore_json(path)
     for path in species_files:

@@ -116,8 +116,10 @@ test("reports.js areaLabel() labels real marine areas, catch-area fallbacks, and
   const { areaLabel } = ctx.SalishReports;
 
   // 1. Real marine-area codes (AREA lookup + /^(\d{1,2}|8-\d)$/ regex)
-  assert.equal(areaLabel("10"), "Marine Area 10 · Seattle–Bremerton");
-  assert.equal(areaLabel("8-2"), "Marine Area 8-2 · Port Susan–Everett");
+  // WDFW's names, as data/marine_areas.csv prints them (these two read "Seattle–Bremerton" and "Port Susan–Everett")
+  assert.equal(areaLabel("10"), "Marine Area 10 · Seattle-Bremerton Area");
+  assert.equal(areaLabel("8-2"), "Marine Area 8-2 · Ports Susan and Gardner");
+  assert.equal(areaLabel("8-1"), "Marine Area 8-1 · Deception Pass, Hope Island, and Skagit Bay");
   assert.equal(areaLabel("4"), "Marine Area 4");
   assert.equal(areaLabel("8-3"), "Marine Area 8-3");
 

@@ -17,6 +17,7 @@ SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 import check_guides
+import check_mirrors
 import check_runs
 import check_units
 
@@ -102,6 +103,14 @@ def main():
     rc, _, _ = check_guides.validate_only()
     if rc != 0:
         return 1
+    # Constants that copy a sourced table (or each other) must still match it.
+    problems = check_mirrors.run(ROOT)
+    if problems:
+        print("check_mirrors: FAIL")
+        for p in problems:
+            print("  -", p)
+        return 1
+    print("check_mirrors: PASS (%d mirrors)" % len(check_mirrors.MIRRORS))
     print("check_repo: PASS")
     return 0
 

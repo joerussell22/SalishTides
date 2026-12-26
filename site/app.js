@@ -635,15 +635,14 @@
       [X - hw, Y - hh, X + hw, Y + hh].map(Math.round).join(",") + "&bboxSR=3857&imageSR=3857&size=800,400&format=jpg&f=image";
   }
 
-  // ---- theme (dark / light, remembered in localStorage with try/catch; Master Design §1: default from prefers-color-scheme) ----
+  // ---- theme (dark / light, remembered in localStorage with try/catch; master design §1 as ruled in AO-028.8 §1: a saved theme wins, else Light. The OS preference is not followed) ----
   var THEME_KEY = "st_theme", LEGACY_THEME_KEY = "st-theme";
   var theme = (function () {
     try {
       var saved = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_THEME_KEY);
       if (saved === "light" || saved === "dark") return saved;
-      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) return "light";
     } catch (e) {}
-    return "dark";
+    return "light";
   })();
   var SUN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   var MOON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a7.5 7.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
@@ -2505,8 +2504,11 @@
     var box = document.querySelector('input[data-layer="wind"]');
     if (box && box.checked) setGroup("wind", true);
   }
-  var WIND_STALE_MS = 3 * HOUR;
+  // A wind marker is fresh inside its feed's own window: live_obs.json `stale_after_h` (fetch_live_obs.py), read here exactly as
+  // the weather strip reads it (SalishWeather.windStaleMs), so one reading is never fresh on the map and stale in the strip. A
+  // feed that states no window is not trusted. Speeds are whole knots, as on the strip and on Home.
   function mountWind(obs) {
+    var winMs = typeof obs.stale_after_h === "number" && isFinite(obs.stale_after_h) && obs.stale_after_h > 0 ? obs.stale_after_h * HOUR : 0;
     Object.keys(obs.stations || {}).forEach(function (id) {
       var s = obs.stations[id];
       if (s.lat == null || s.lon == null) return;
@@ -2514,12 +2516,13 @@
       el.type = "button";
       el.className = "mk wind";
       var obsMs = s.observed_utc ? Date.parse(s.observed_utc) : NaN;
-      var stale = !isFinite(obsMs) || (Date.now() - obsMs > WIND_STALE_MS);
+      var stale = !isFinite(obsMs) || !(winMs > 0) || Date.now() - obsMs > winMs;
       var ok = s.status === "ok" && s.wind_kt != null && !stale;
+      var kt = Math.round(s.wind_kt), gust = s.gust_kt != null ? Math.round(s.gust_kt) : null;
       if (stale) el.classList.add("none");
       el.innerHTML = ok && s.wind_dir_deg != null ? arrow((s.wind_dir_deg + 180) % 360) : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="#AEB9C5"/></svg>';
       var windHead = ok
-        ? phraseHeadline(["From " + compass(s.wind_dir_deg), s.wind_kt + " kt" + (s.gust_kt != null ? ", gusts " + s.gust_kt : "")])
+        ? phraseHeadline(["From " + compass(s.wind_dir_deg), kt + " kt" + (gust != null ? ", gusts " + gust + " kt" : "")])
         : (stale && isFinite(obsMs) ? "Stale wind reading" : "Wind reading unavailable");
       var body = ok
         ? '<div class="big">' + windHead + "</div>" +
@@ -2530,7 +2533,7 @@
         safetyHTML([{ href: "https://www.ndbc.noaa.gov/station_page.php?station=" + id.toLowerCase(), label: "NOAA NDBC · " + s.name + " (" + id + ")" }, { href: "https://wdfw.wa.gov/fishing/regulations", label: "WDFW fishing regulations" }]) + "</div>";
       el.addEventListener("click", function (ev) { ev.stopPropagation(); openCard(html, [s.lon, s.lat]); });
       var m = new maplibregl.Marker({ element: el }).setLngLat([s.lon, s.lat]).addTo(map);
-      el.setAttribute("aria-label", s.name + " wind station" + (ok ? ", from " + compass(s.wind_dir_deg) + " " + s.wind_kt + " kt" : ", live wind unavailable"));
+      el.setAttribute("aria-label", s.name + " wind station" + (ok ? ", from " + compass(s.wind_dir_deg) + " " + kt + " kt" + (gust != null ? ", gusts " + gust + " kt" : "") : ", live wind unavailable"));
       groups.wind.items.push({ ll: [s.lon, s.lat], el: el, marker: m, name: s.name });
     });
   }

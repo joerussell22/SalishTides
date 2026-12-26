@@ -15,7 +15,7 @@
   "use strict";
   var API = "https://api.weather.gov";
   var WIND_URL = "./data/live_obs.json";
-  var TTL = 30 * 60000, HOUR = 3600000, WIND_TTL = 5 * 60000, WIND_STALE_MS = 2 * HOUR, WIND_MAX_NM = 15;
+  var TTL = 30 * 60000, HOUR = 3600000, WIND_TTL = 5 * 60000, WIND_MAX_NM = 15;
   var MPH_KT = 0.868976, KMH_KT = 0.539957;
   var cache = {};
   var windSnap = null, windSnapAt = 0, windSnapDone = false;
@@ -241,10 +241,18 @@
       .catch(function () { windSnapAt = Date.now(); windSnapDone = true; return windSnap; })
       .finally(function () { clearTimeout(timer); });
   }
+  // How old a wind reading may be is the feed's own number: live_obs.json `stale_after_h` (fetch_live_obs.py). The map's wind
+  // markers (app.js) and Home read the same field, so one reading is fresh or stale everywhere. A feed that does not state a
+  // window is not trusted: its readings count as stale.
+  function windStaleMs(data) {
+    var h = data && data.stale_after_h;
+    return typeof h === "number" && isFinite(h) && h > 0 ? h * HOUR : 0;
+  }
   function pickWindObs(data, lat, lon, nowMs, maxNm) {
     if (!data || !data.stations || !isFinite(lat) || !isFinite(lon)) return null;
     var now = nowMs != null ? nowMs : Date.now();
     var cap = maxNm != null ? maxNm : WIND_MAX_NM;
+    var winMs = windStaleMs(data);
     var cos = Math.cos(lat * Math.PI / 180), best = null, bestNm = Infinity;
     Object.keys(data.stations).forEach(function (id) {
       var s = data.stations[id];
@@ -259,7 +267,7 @@
     return {
       id: best.id, name: best.s.name || best.id, wind_kt: best.s.wind_kt, gust_kt: best.s.gust_kt,
       wind_dir_deg: best.s.wind_dir_deg, observed_utc: best.s.observed_utc, obsMs: best.obsMs,
-      ageMs: ageMs, stale: ageMs > WIND_STALE_MS, dist_nm: Math.round(best.distNm * 10) / 10, source_url: best.s.source_url || ""
+      ageMs: ageMs, stale: !(winMs > 0) || ageMs > winMs, dist_nm: Math.round(best.distNm * 10) / 10, source_url: best.s.source_url || ""
     };
   }
   function formatWindAge(ageMs, stale) {
@@ -557,7 +565,9 @@
     var ans = (today ? esc(dirName(today.wdir) + " " + kt(today.wlo, today.whi)) + " · " + today.pop + "% rain" : "") + alertsBit;
     var staleBanner = lieFiText() ? '<p class="wx-stale-banner" role="status">' + esc(lieFiText()) + " — showing cached NWS forecast</p>" : "";
     var leadNote = lead && (lead.kind === "clear" || lead.kind === "unknown") ? '<p class="wxnote">' + esc(lead.text) + "</p>" : "";
-    var obsNote = obs ? '<p class="wxnote' + (obs.stale ? ' wx-stale-banner' : '') + '">Live wind: <b>' + esc((obs.wind_dir_deg != null ? dirName(obs.wind_dir_deg) + " " : "") + Math.round(obs.wind_kt) + (obs.gust_kt != null && Math.round(obs.gust_kt) > Math.round(obs.wind_kt) ? "/" + Math.round(obs.gust_kt) : "") + " kt") + "</b> · " + esc(obs.name) + " (" + esc(obs.id) + ", " + esc(obs.dist_nm) + " nm) · " + esc(pt(obs.obsMs)) + " (" + esc(formatWindAge(obs.ageMs, obs.stale)) + ') · <a href="https://www.ndbc.noaa.gov/station_page.php?station=' + esc(obs.id.toLowerCase()) + '" target="_blank" rel="noopener noreferrer">NDBC ↗</a></p>' : "";
+    // The wind's own words: "Live wind" only while the reading is inside its feed's window; after that the map's wind
+    // marker card already calls the same reading "Stale wind reading", so the panel says the same.
+    var obsNote = obs ? '<p class="wxnote' + (obs.stale ? ' wx-stale-banner' : '') + '">' + (obs.stale ? "Stale wind reading: " : "Live wind: ") + '<b>' + esc((obs.wind_dir_deg != null ? dirName(obs.wind_dir_deg) + " " : "") + Math.round(obs.wind_kt) + (obs.gust_kt != null && Math.round(obs.gust_kt) > Math.round(obs.wind_kt) ? "/" + Math.round(obs.gust_kt) : "") + " kt") + "</b> · " + esc(obs.name) + " (" + esc(obs.id) + ", " + esc(obs.dist_nm) + " nm) · " + esc(pt(obs.obsMs)) + " (" + esc(formatWindAge(obs.ageMs, obs.stale)) + ') · <a href="https://www.ndbc.noaa.gov/station_page.php?station=' + esc(obs.id.toLowerCase()) + '" target="_blank" rel="noopener noreferrer">NDBC ↗</a></p>' : "";
     panel.innerHTML =
       '<div class="wxp-head"><div><small>Forecast near</small><h2>' + headPlace + "</h2></div>" +
       '<button class="wxp-x" type="button" aria-label="Close forecast">×</button></div>' +
@@ -874,5 +884,5 @@
       };
     });
   }
-  window.SalishWeather = { hours: hoursAt, day: function () { return lastDay; }, normalizeAlerts: normalizeAlerts, formatWind: formatWind, pickWindObs: pickWindObs, formatWindAge: formatWindAge, formatMarineLead: formatMarineLead, refresh: function () { current = null; lastKey = ""; windSnapDone = false; if (window.SalishMap) update(window.SalishMap); } };
+  window.SalishWeather = { hours: hoursAt, day: function () { return lastDay; }, normalizeAlerts: normalizeAlerts, formatWind: formatWind, pickWindObs: pickWindObs, windStaleMs: windStaleMs, windObsHTML: windObsHTML, formatWindAge: formatWindAge, formatMarineLead: formatMarineLead, refresh: function () { current = null; lastKey = ""; windSnapDone = false; if (window.SalishMap) update(window.SalishMap); } };
 })();
