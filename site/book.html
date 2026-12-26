@@ -12,7 +12,7 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <script src="./theme.js"></script>
 <link rel="preload" href="./fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./tokens.css"><link rel="stylesheet" href="./nav.css"><link rel="stylesheet" href="./book.css">
+<link rel="stylesheet" href="./tokens.css"><link rel="stylesheet" href="./nav.css"><link rel="stylesheet" href="./book.css"><link rel="stylesheet" href="./book-print.css" media="print">
 <script src="./nav.js" defer></script>
 </head>
 <body>
@@ -37,8 +37,26 @@
       <hr class="bk-div">
       <a href="./map#fish">Interactive Fish Guide ▸</a><a href="./derbies.html">Fishing Derbies ▸</a><a href="./guides.html">Local Guides &amp; Charters ▸</a>
     </nav>
+    <button type="button" class="bk-print-btn" id="bkPrintBtn" aria-label="Print the Field Book or save it as a PDF">Print / Save as PDF</button>
   </aside>
   <main class="bk-spread" id="bookSpread">
+    <section class="bk-cover" aria-label="Printed edition cover">
+      <p class="bk-cover-brand">SalishTides</p>
+      <p class="bk-cover-title">Washington Field Book</p>
+      <p class="bk-cover-ed">Edition: <span id="bkEdition"></span></p>
+      <ol class="bk-cover-toc">
+        <li><span class="bk-num">01</span>Puget Sound Salt</li>
+        <li><span class="bk-num">02</span>Ocean Coast &amp; Strait</li>
+        <li><span class="bk-num">03</span>Rivers &amp; Runs</li>
+        <li><span class="bk-num">04</span>Lakes &amp; Eastside Recon</li>
+        <li><span class="bk-num">05</span>Species Guide</li>
+        <li><span class="bk-num">06</span>Blackboard Rigs &amp; Knots</li>
+      </ol>
+      <div class="bk-cover-note">
+        <p class="bk-cover-warn">Planning only, not navigation.</p>
+        <p>Seasons, limits &amp; biotoxin status live only on WDFW / WA DOH — check data age before launch. Verify <a href="https://wdfw.wa.gov/fishing/regulations">WDFW rules</a>, <a href="https://wdfw.wa.gov/fishing/regulations/emergency-rules">Emergency Rules</a> and <a href="https://doh.wa.gov/shellfishsafety">WA DOH Shellfish Safety</a> before every trip.</p>
+      </div>
+    </section>
     <article class="bk-ch" id="ch-salt" aria-labelledby="h-salt">
       <header class="bk-ch-head"><div><p class="bk-kicker">Chapter 01 · Marine Areas 8–13</p><h1 id="h-salt">Puget Sound Salt</h1><p class="bk-coord">47° 36.156′ N 122° 20.358′ W · NOAA 9447130 Seattle · MLLW</p></div><div class="bk-pills"><a class="bk-pill pri" href="./map#map=11/47.812/-122.384">Open on Live Map ▸</a><a class="bk-pill" href="https://wdfw.wa.gov/fishing/shellfishing-regulations" target="_blank" rel="noopener noreferrer">WDFW Rules ↗</a></div></header>
       <figure class="bk-plate is-16x10" data-plate="P01" data-title="P01 · Intertidal Shore, Tideline &amp; Shellfish Cross-Section"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P01"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P01: Puget Sound intertidal shore, tideline and shellfish cross-section showing MLLW beach bands and dig depths" loading="eager"></picture></button><figcaption><strong>Plate P01</strong> · Intertidal Shore, Tideline &amp; Shellfish Cross-Section (16:10) <span class="bk-pending">Field illustration coming soon</span></figcaption></figure>

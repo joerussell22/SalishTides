@@ -1,0 +1,60 @@
+/* SalishTides Field Book — print edition (linked with media="print" from book.html).
+   A faithful print of the book in the Light / parchment tokens (tokens.css); no new look. book.js switches the page to
+   Light and opens every <details> on beforeprint, then restores both on afterprint. */
+@page{size:Letter;margin:0.6in 0.6in 0.75in;
+  @bottom-left{content:"SalishTides Field Book · Planning only, not navigation · salishvibes.com";font:9pt/1.2 Inter,system-ui,sans-serif;color:#5B5A52}
+  @bottom-right{content:counter(page) " / " counter(pages);font:9pt/1.2 Inter,system-ui,sans-serif;color:#5B5A52}}
+@media print{
+  html,body,*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{background:var(--st-board-elevated)!important;background-image:none!important;color:var(--st-ink-on-parchment,var(--st-ink-chalk));font-size:11pt}
+  body.zdock-body{padding-bottom:0!important}
+
+  /* Web chrome off: top nav, phone dock + More sheet, both rails (TOC + quick launch), live-map pills, zoom, theme pill, print button */
+  .stnav,.zdock,.zmore,.bk-rail,.bk-toc,.bk-side,.bk-pill.pri,.bk-cta,.bk-zoom,.stnav-theme,.bk-print-btn{display:none!important}
+  .bk-plate-btn{cursor:default}
+
+  .bk-stage{display:block;max-width:none;margin:0;padding:0}
+  .bk-spread{display:block}
+
+  /* Cover */
+  .bk-cover{display:flex;flex-direction:column;justify-content:center;min-height:8.6in;break-after:page;padding:0 0.2in}
+  .bk-cover-brand{margin:0 0 6px;font-size:12pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--st-signal-active)}
+  .bk-cover-title{margin:0;font-family:var(--st-font-display);font-size:40pt;line-height:1.05;letter-spacing:-.02em;color:var(--st-ink-display)}
+  .bk-cover-ed{margin:12px 0 28px;font-family:var(--st-font-mono);font-size:10pt;color:var(--st-ink-muted)}
+  .bk-cover-toc{list-style:none;margin:0 0 32px;padding:16px 0 0;border-top:1px solid var(--st-divider-passive);display:flex;flex-direction:column;gap:8px;font-size:14pt;font-weight:600}
+  .bk-cover-toc .bk-num{display:inline-block;width:2.2em;color:var(--st-signal-active)}
+  .bk-cover-note{padding:12px 14px;border:1px solid var(--st-divider-passive);border-radius:var(--st-radius-control);font-size:10pt;color:var(--st-ink-muted)}
+  .bk-cover-note p{margin:0 0 4px}
+  .bk-cover-warn{font-weight:700;color:var(--st-ink-chalk)}
+
+  /* One chapter per page */
+  .bk-ch{break-before:page;border:0;border-radius:0;box-shadow:none!important;background:transparent!important;background-image:none!important;padding:0}
+  .bk-ch-head{break-after:avoid}
+  .bk-ch h1,.bk-ch h2{font-size:24pt}
+  .bk-pills{gap:4px}
+  .bk-pill{min-height:0;padding:0;border:0;background:none;font-size:9pt}
+
+  /* Plates: full width, never split. Not-CLEAR plates print as a framed "in progress" box, not a broken image. */
+  .bk-plate{break-inside:avoid;width:100%;margin:14px 0 0}
+  .bk-plate-btn{background:transparent}
+  .bk-plate.is-pending::before{content:"Plate " attr(data-plate) " · illustration in progress";display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;border:1.5px dashed var(--st-ink-muted);border-radius:var(--st-radius-control);font-size:12pt;font-weight:600;color:var(--st-ink-muted)}
+  .bk-plate.is-16x10.is-pending::before{aspect-ratio:16/10}
+  .bk-plate.is-pending .bk-pending{display:none}
+  .bk-plate figcaption{break-before:avoid}
+
+  /* Every <details> opened by book.js; hide the ▾ disclosure affordance */
+  .bk-ref summary,.bk-src summary{min-height:0;padding:4px 0;color:var(--st-ink-chalk);break-after:avoid}
+
+  /* Tables never split mid-row; header row repeats across pages */
+  .bk-tbl-wrap{overflow:visible}
+  .bk-tbl{min-width:0;font-size:9.5pt}
+  .bk-tbl thead{display:table-header-group}
+  .bk-tbl tr,.bk-specs div{break-inside:avoid}
+  .bk-specs{grid-template-columns:repeat(4,minmax(0,1fr));break-inside:avoid}
+
+  /* Source links print their URL */
+  a[href^="http"]::after{content:" (" attr(href) ")";font-size:8pt;font-weight:400;color:var(--st-ink-muted);word-break:break-all}
+  .bk-tbl th a::after{content:none} /* a header's source link is listed with its URL under the chapter's Sources */
+  .bk-foot-links a,.bk-tbl a,.bk-src a,.bk-specs dd a,.bk-age a{display:inline;min-height:0}
+  .bk-src ul{font-size:10pt}
+}
