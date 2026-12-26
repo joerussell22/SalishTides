@@ -251,7 +251,19 @@ test("the page: three chapter cards under the hero, each a preview of its plate 
   assert.match(html, /<\/section>\s*<section class="chapters" aria-label="Field book chapters">[\s\S]*<\/section>\s*<section class="hold"/);
   const sec = html.match(/<section class="chapters"[^>]*>([\s\S]*?)<\/section>/)[1];
   const cards = [...sec.matchAll(/<a class="chapter" href="([^"]+)" data-book-href="([^"]+)" aria-label="Chapter (\d\d), ([^:]+): ([^"]+)">([\s\S]*?)<\/a>/g)];
-  assert.deepEqual(cards.map((m) => m[3] + " " + m[4].replace("&amp;", "&")), ["01 Puget Sound Salt", "02 Rivers & Lakes", "03 Blackboard Rigs"]);
+  assert.deepEqual(cards.map((m) => m[3] + " " + m[4].replace("&amp;", "&")), ["01 Puget Sound Salt", "02 Rivers & Lakes", "03 Rigs & Knots"]);
+  assert.ok(cards[2][6].includes('<p class="chapter-sub">Puget Sound trolling setups, shore jigs, river float rigs, and barbless knots.</p>'), "AO-029 §2.6 card 03 subtitle");
+  // AO-029 §2.6: zero "Blackboard Rigs" jargon in angler-facing site files (and /book Ch 06 when present)
+  for (const f of fs.readdirSync(path.join(ROOT, "site")).filter((n) => /\.(html|js|css)$/.test(n))) {
+    assert.equal(/blackboard\s+rigs/i.test(read("site/" + f)), false, `no "Blackboard Rigs" in site/${f}`);
+  }
+  const bookDir = path.join(ROOT, "site", "book");
+  if (fs.existsSync(bookDir)) {
+    for (const f of fs.readdirSync(bookDir).filter((n) => n.endsWith(".html"))) {
+      const txt = fs.readFileSync(path.join(bookDir, f), "utf8");
+      assert.equal(/blackboard\s+rigs/i.test(txt), false, `no "Blackboard Rigs" in site/book/${f}`);
+    }
+  }
   // The /book/* pages do not exist yet, and main must have zero 404s (Joe + Gemini-General, 11:15 AM PT (#144 comment 8074361919)): each card opens a route that is
   // already live, and data-book-href holds the chapter it will open, for the PR that ships /book. Stored relative, as every link on the site is.
   assert.deepEqual(cards.map((m) => m[1]), ["./map.html#fish", "./map.html#water", "./map.html#fish"]);
@@ -279,7 +291,14 @@ test("the page: three chapter cards under the hero, each a preview of its plate 
       assert.ok(entry && entry.editions.dark["640"] && entry.editions.light["1280"], slug + " is in the plate manifest in both editions");
     }
   }
-  assert.deepEqual(shown, ["p01-intertidal-shellfish+p05-shore-pier-jigging", "p07-river-seam-float-rig", "p02-flasher-hoochie-rig"], "master design §4.3: P01/P05, P07, P02");
+  // Master design §4.3 plans P01/P05, P07, P02. Until P01, P02 and P05 are redrawn without unsourced painted numbers (#199,
+  // site/assets/plates/facts.json), Home shows CLEAR stand-ins: P10 (catch & release) on 01, P09 (knots) on 03. Joe, 3:51 PM: "you choose".
+  assert.deepEqual(shown, ["p10-catch-release", "p07-river-seam-float-rig", "p09-knots-line-match"], "§4.3 slots with CLEAR stand-ins (#199)");
+  const facts = JSON.parse(read("site/assets/plates/facts.json")).plates;
+  for (const slug of shown.join("+").split("+")) {
+    const id = Object.keys(manifest).find((k) => manifest[k].slug === slug);
+    assert.equal(facts[id].status, "CLEAR", slug + " shows on Home, so its painted text must be CLEAR");
+  }
   assert.match(css, /\.plate \{[^}]*mask-image: linear-gradient\(90deg, transparent, black 9%, black 91%, transparent\)[^}]*mask-composite: intersect;/, "the edges feather into the card, with keywords for the mask colours");
   assert.match(css, /html:not\(\[data-theme="light"\]\) \.plate\.is-light, html\[data-theme="light"\] \.plate\.is-dark \{ display: none; \}/, "only the theme's edition is laid out, so the other is never fetched");
   assert.match(css, /@media \(max-width: 900px\) \{\s*\.chapters \{ grid-template-columns: minmax\(0, 1fr\); \}/, "one column on a phone");
