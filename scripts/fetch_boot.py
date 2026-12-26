@@ -397,7 +397,8 @@ def pulse_facts(pred, obs, now):
         # passed on to the page, which re-checks the age at its clock; a feed that states none is not trusted.
         hours = stale_after_h(obs)
         if hours > 0 and st.get("wind_kt") is not None and st.get("wind_dir_deg") is not None and seen and now - seen <= dt.timedelta(hours=hours):
-            out["wind"] = {"status": "ok", "station_id": sid, "name": st.get("name") or sid, "dir_deg": st["wind_dir_deg"],
+            # Its position goes along so Home can say how far the reading is from the picked water (AO-035).
+            out["wind"] = {"status": "ok", "station_id": sid, "name": st.get("name") or sid, "lat": st.get("lat"), "lon": st.get("lon"), "dir_deg": st["wind_dir_deg"],
                            "kt": st["wind_kt"], "observed_utc": st["observed_utc"], "stale_after_h": hours}
     return out
 

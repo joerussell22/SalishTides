@@ -1464,9 +1464,11 @@
     if (hotToggle) {
       hotToggle.hidden = !desk;
       hotToggle.setAttribute("aria-expanded", String(desk && deskHotOpen));
-      hotToggle.setAttribute("aria-label", deskHotOpen ? "Hide What's hot today" : "Show What's hot today");
+      // Typical runs for the month, from the run calendar and past reports: not a claim about today's fishing (AO-035).
+      var hotName = "Typical " + new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "long" }) + " runs & patterns";
+      hotToggle.setAttribute("aria-label", (deskHotOpen ? "Hide " : "Show ") + hotName);
       var lab = hotToggle.querySelector("span");
-      if (lab) lab.textContent = deskHotOpen ? "Hide What's hot" : "What's hot today";
+      if (lab) lab.textContent = deskHotOpen ? "Hide typical runs" : hotName;
     }
     if (desk && deskHotOpen) {
       sheet.scrollTop = 0;
@@ -2106,6 +2108,33 @@
     document.querySelectorAll(".maplibregl-ctrl-attrib a").forEach(function (a) { a.rel = "noopener noreferrer"; });
   });
   map.on("load", function () { window.SalishReady = true; window.dispatchEvent(new Event("salish:ready")); });
+  // The water picked on Home (?area=, home.js planQuery) is where the map opens and what it names: the places.geojson
+  // places that carry that name (Point Defiance: Boathouse, Owen Beach, Boat Launch...), centred, with a named pin.
+  // The home water (paintHome, on moveend) then follows. A name no place carries moves nothing (fail closed).
+  function areaSlug(search) { var a = new URLSearchParams(search || "").get("area"); return a && /^[a-z0-9-]{2,40}$/.test(a) ? a : null; }
+  function areaPlace(slug, gj) {
+    var lon = 0, lat = 0, n = 0;
+    ((gj && gj.features) || []).forEach(function (f) {
+      var s = String((f.properties || {}).name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""), c = f.geometry && f.geometry.coordinates;
+      if (c && (s === slug || s.indexOf(slug + "-") === 0)) { lon += c[0]; lat += c[1]; n++; }
+    });
+    return n ? { name: slug.split("-").map(function (w) { return w[0].toUpperCase() + w.slice(1); }).join(" "), lon: lon / n, lat: lat / n } : null;
+  }
+  window.SalishArea = { slug: areaSlug, place: areaPlace };
+  (function () {
+    var slug = areaSlug(location.search);
+    if (!slug) return;
+    (window.fetchOnce ? window.fetchOnce("./data/places.geojson") : fetch("./data/places.geojson").then(function (r) { return r.json(); })).then(function (gj) {
+      var p = areaPlace(slug, gj);
+      if (!p) return;
+      var el = document.createElement("div");
+      el.className = "st-area-pin";
+      el.textContent = p.name;
+      map.jumpTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 11.5) });
+      new maplibregl.Marker({ element: el, anchor: "left" }).setLngLat([p.lon, p.lat]).addTo(map);
+      el.setAttribute("aria-label", "Picked on Home: " + p.name); // after addTo: MapLibre labels every marker "Map marker"
+    }).catch(function () { /* no places file: the map stays where it opens */ });
+  })();
 
   function currentState(st, now) {
     var ev = st.events, prev = null, next = null, nextSlack = null, nextPeak = null;
@@ -2296,7 +2325,7 @@
     var nt = nextTurn(tide, now);
     if (!nt) { el.hidden = true; el.textContent = ""; return; }
     var te = Date.parse(nt.time_utc), tg = tideTag(tide.events, nt);
-    var parts = ["Next tide turn " + pt(te) + " · " + (TIDE_WORD[tg] || tg) + " " + nt.height_ft_mllw.toFixed(1) + " ft MLLW"];
+    var parts = ["Predicted tide turn " + pt(te) + " · " + (TIDE_WORD[tg] || tg) + " " + nt.height_ft_mllw.toFixed(1) + " ft MLLW"];
     var all = exchanges(tide.events), curEx = all.filter(function (e) { return e.tb >= now && e.t <= te; })[0];
     if (curEx) {
       var sk = swingKind(curEx, all, now);
@@ -2306,7 +2335,7 @@
     var windTxt = w && window.SalishWeather && window.SalishWeather.formatWind
       ? window.SalishWeather.formatWind(w)
       : (w && w.wlo != null && (!w.degraded || w.asOf) ? (w.wdir ? w.wdir + " " : "") + (w.wlo === w.whi ? w.wlo : w.wlo + "–" + w.whi) + " kt" + (w.degraded && w.asOf ? " (saved " + w.asOf + ")" : "") : "");
-    if (windTxt) parts.push(windTxt);
+    if (windTxt) parts.push("NWS forecast " + windTxt); // a forecast, never read as part of NOAA's prediction
     el.textContent = parts.join(" · ");
     el.hidden = false;
   }
