@@ -253,12 +253,15 @@
     var now = nowMs != null ? nowMs : Date.now();
     var cap = maxNm != null ? maxNm : WIND_MAX_NM;
     var winMs = windStaleMs(data);
+    // A reading dated after the feed that carries it was built cannot exist, so it is not a reading: a station's clock can be
+    // wrong, and one that is ahead would read "<1m ago" until the real clock caught up with it.
+    var builtMs = Date.parse(data.generated_utc || "");
     var cos = Math.cos(lat * Math.PI / 180), best = null, bestNm = Infinity;
     Object.keys(data.stations).forEach(function (id) {
       var s = data.stations[id];
       if (!s || s.status !== "ok" || !isFinite(s.lat) || !isFinite(s.lon) || !isFinite(s.wind_kt)) return;
       var obsMs = Date.parse(s.observed_utc || "");
-      if (!isFinite(obsMs)) return;
+      if (!isFinite(obsMs) || (isFinite(builtMs) && obsMs > builtMs)) return;
       var distNm = Math.hypot((s.lat - lat) * 60, (s.lon - lon) * 60 * cos);
       if (distNm <= cap && distNm < bestNm) { bestNm = distNm; best = { id: id, s: s, obsMs: obsMs, distNm: distNm }; }
     });
