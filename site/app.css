@@ -839,7 +839,7 @@ html body .wc .rc-name{min-height:44px;font-size:12px}
 .rg-back svg{width:20px;height:20px}
 .rg-x:focus-visible,.rg-back:focus-visible,.rg button:focus-visible,.rg-zoom:focus-visible,.rg-track:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .rg-listv{padding:12px 16px calc(env(safe-area-inset-bottom) + 24px)}
-.rg-seg{position:sticky;top:calc(env(safe-area-inset-top) + 79px);z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:rgba(28,36,46,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08)}
+.rg-seg{position:sticky;top:var(--rg-top-h,calc(env(safe-area-inset-top) + 79px));z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:rgba(28,36,46,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08)}
 .rg-segb{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 6px;border:0;border-radius:10px;background:none;color:var(--muted);font:650 14px/1 Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s}
 .rg-segb[aria-selected=true]{background:#E8EDF2;color:#0F141A}
 .rg-n{font:700 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:3px 5px;border-radius:999px;background:rgba(255,255,255,.08)}
@@ -932,9 +932,9 @@ html body .wc .rc-name{min-height:44px;font-size:12px}
 .rg-src .n{flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);font:700 12px/1 Inter,system-ui,sans-serif}
 .rg-src .meta{color:var(--muted);font-size:12px}
 @media (min-width:700px){.rg-list{grid-template-columns:1fr 1fr}.rg-parts,.rg-knots{grid-template-columns:1fr 1fr}}
-@media (min-width:900px){.rg{padding:32px 0}.rg-in{height:auto;max-height:100%;border-radius:24px;border:1px solid rgba(255,255,255,.08);box-shadow:0 24px 80px rgba(0,0,0,.5)}.rg-top{border-radius:24px 24px 0 0;padding-top:14px}.rg-seg{top:79px}
+@media (min-width:900px){.rg{padding:32px 0}.rg-in{height:auto;max-height:100%;border-radius:24px;border:1px solid rgba(255,255,255,.08);box-shadow:0 24px 80px rgba(0,0,0,.5)}.rg-top{border-radius:24px 24px 0 0;padding-top:14px}.rg-seg{top:var(--rg-top-h,79px)}
   .rg-split.has-parts{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:22px;align-items:start}
-  .rg-split.has-parts>.rg-fig{position:sticky;top:88px}
+  .rg-split.has-parts>.rg-fig{position:sticky;top:calc(var(--rg-top-h,79px) + 9px)}
   .rg-split.has-parts>.rg-sec{margin-top:16px}
   .rg-split.has-parts .rg-parts{grid-template-columns:1fr}}
 /* entry points: fish guide button + "See the rig" link in species method rows */

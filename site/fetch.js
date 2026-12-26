@@ -86,8 +86,24 @@
   });
   window.addEventListener("salish:card", needDetails);
 
+  // Sticky rows under a sticky panel header (Fish guide tabs, Rigs & knots Kind row): the header's height changes with
+  // width, wrapping, fonts and the iPhone safe area, so a hard-coded offset hides the row under it (390 px: 110 px header
+  // over an 82 px offset) or leaves a gap. Write the header's real height to a CSS custom property on the scroll host and
+  // keep it current; CSS reads it as `top:var(<prop>, <old fallback>)`.
+  function pinBelow(header, host, prop) {
+    if (!header || !host || !prop) return;
+    var set = function () {
+      var h = header.getBoundingClientRect().height;
+      if (h > 0) host.style.setProperty(prop, Math.round(h * 100) / 100 + "px");
+    };
+    set();
+    if (window.ResizeObserver) new ResizeObserver(set).observe(header);
+    else window.addEventListener("resize", set);
+  }
+
   window.fetchOnce = fetchOnce;
   window.SalishFetch = {
+    pinBelow: pinBelow,
     once: fetchOnce,
     normalize: normalize,
     needDetails: needDetails,

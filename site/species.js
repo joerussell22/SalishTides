@@ -294,7 +294,7 @@
     ".spf .sp{margin:0;border:0;padding:12px 16px calc(env(safe-area-inset-bottom) + 24px)}",
     ".rb-cal .tap-link:has(.sp-par){flex-wrap:wrap;align-content:center}.rb-cal .sp-par{display:block;flex:0 0 100%;font-size:12px;font-weight:600;color:var(--muted);text-decoration:none}",
     ".spf .sp-h{display:none}",
-    ".spf .sp-tabs{position:sticky;top:calc(env(safe-area-inset-top) + 82px);z-index:1;background:rgba(28,36,46,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}",
+    ".spf .sp-tabs{position:sticky;top:var(--spf-top-h,calc(env(safe-area-inset-top) + 82px));z-index:1;background:rgba(28,36,46,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}",
     "@media (min-width:900px){.spf{padding:32px 0}.spf-in{height:auto;max-height:100%;border-radius:24px;border:1px solid rgba(255,255,255,.08);box-shadow:0 24px 80px rgba(0,0,0,.5)}.spf-top{border-radius:24px 24px 0 0}}",
     "@media (prefers-reduced-motion:reduce){.sp-pane,.spf,.spf-in,.spm,.sp-tab .now{animation:none;transition:none}}"
   ].join("\n");
@@ -702,6 +702,7 @@
       if (window.SalishRigs) window.SalishRigs.open(spId ? { tab: "salt", species: spId } : {});
     });
     document.body.appendChild(full);
+    if (window.SalishFetch && window.SalishFetch.pinBelow) window.SalishFetch.pinBelow(full.querySelector(".spf-top"), inner, "--spf-top-h"); // the species tabs stick right under the header
     var fb = document.getElementById("fishBtn");
     if (fb) fb.setAttribute("aria-expanded", "true");
     requestAnimationFrame(function () { requestAnimationFrame(function () { if (full) full.classList.add("open"); }); });
