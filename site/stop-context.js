@@ -72,7 +72,9 @@
 
   function link(parent, title, url) {
     var a = document.createElement("a");
-    a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
     a.textContent = title + " ↗";
     if (title === "Changes") a.setAttribute("aria-label", "WDFW emergency rule changes");
     parent.appendChild(a);
