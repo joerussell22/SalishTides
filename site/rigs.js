@@ -472,6 +472,7 @@
       try { var saved = localStorage.getItem(KEY); if (saved) ui.tab = saved; } catch (e) { /* private mode */ }
       wireShell(el);
       document.body.appendChild(el);
+      if (window.SalishFetch && window.SalishFetch.pinBelow) window.SalishFetch.pinBelow(el.querySelector(".rg-top"), ui.inner, "--rg-top-h"); // the Kind row sticks right under the header
       requestAnimationFrame(function () { requestAnimationFrame(function () { if (ui) el.classList.add("open"); }); });
       ui.el.querySelector(".rg-x").focus({ preventScroll: true });
     }
