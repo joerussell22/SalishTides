@@ -68,8 +68,8 @@
     editionDate();
     document.querySelectorAll("details:not([open])").forEach(function (d) { d.open = true; opened.push(d); });
     // Sources carry every URL a chapter cites, once: list there any link the chapter cites elsewhere (pills, tables, specs).
-    var added = [], unlinked = [];
-    printState.added = added; printState.unlinked = unlinked;
+    var added = [], unlinked = [], recount = [];
+    printState.added = added; printState.unlinked = unlinked; printState.recount = recount;
     document.querySelectorAll(".bk-ch").forEach(function (ch) {
       var ul = ch.querySelector(".bk-src ul"); if (!ul) return;
       var seen = {};
@@ -82,6 +82,13 @@
         link.href = href; link.textContent = a.textContent.replace(/[\s↗▸]+$/, "");
         li.setAttribute("data-print-added", ""); li.appendChild(link); ul.appendChild(li); added.push(li);
       });
+      // The summary's "Sources (N)" must count what prints, including the URLs just listed; exitPrint() puts the text back.
+      var sum = ch.querySelector(".bk-src > summary"), tn = sum && sum.firstChild;
+      if (tn && tn.nodeType === 3 && /Sources \(\d+\)/.test(tn.nodeValue)) {
+        var n = ul.querySelectorAll("li").length;
+        recount.push([tn, tn.nodeValue]);
+        tn.nodeValue = tn.nodeValue.replace(/Sources \(\d+\)/, "Sources (" + n + ")");
+      }
     });
     // Relative links (./map, ./derbies.html) mean nothing on paper; drop their href so the PDF holds no host-relative link.
     document.querySelectorAll('.bk-spread a[href]:not([href^="http"])').forEach(function (a) {
@@ -94,6 +101,7 @@
     var st = printState; printState = null;
     st.opened.forEach(function (d) { d.open = false; });
     (st.added || []).forEach(function (li) { li.remove(); });
+    (st.recount || []).forEach(function (p) { p[0].nodeValue = p[1]; });
     (st.unlinked || []).forEach(function (p) { p[0].setAttribute("href", p[1]); });
     if (st.theme && st.theme !== "light") document.documentElement.setAttribute("data-theme", st.theme);
   }
