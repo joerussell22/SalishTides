@@ -54,12 +54,14 @@
     if (f) f.slack = next ? clock(at(next)) : "";
     return f;
   }
-  function wind(pulse, now) {
+  function wind(pulse, now, builtMs) {
     var w = pulse && pulse.wind, seen = w && Date.parse(w.observed_utc);
     // How old a reading may be is the wind feed's own number (fetch_live_obs.py stale_after_h, passed on by boot.json), the same
-    // one the weather strip and the map's wind markers use; a feed that does not state it is not trusted.
+    // one the weather strip and the map's wind markers use; a feed that does not state it is not trusted. A reading dated after
+    // the file that carries it was built (builtMs) cannot exist, so it is not a reading.
     var window_ = w && w.stale_after_h;
-    if (!w || w.status !== "ok" || !(typeof window_ === "number" && isFinite(window_) && window_ > 0) || !isFinite(seen) || now - seen > window_ * HOUR) return null;
+    if (!w || w.status !== "ok" || !(typeof window_ === "number" && isFinite(window_) && window_ > 0) || !isFinite(seen) || now - seen > window_ * HOUR
+        || (isFinite(builtMs) && builtMs > 0 && seen > builtMs)) return null;
     return { text: compass(w.dir_deg) + " " + Math.round(w.kt) + " kt" };
   }
   // An observation is named as one, apart from NOAA's predictions (AO-035): station · km from the picked water · time PT.
@@ -112,7 +114,7 @@
     return op && op.dataset.lon ? { name: op.textContent, lon: +op.dataset.lon, lat: +op.dataset.lat } : null;
   }
   function paint() {
-    var now = Date.now(), ok = fresh(), t = tide(ok ? pulse : null, now), c = current(ok ? pulse : null, now), w = wind(ok ? pulse : null, now);
+    var now = Date.now(), ok = fresh(), t = tide(ok ? pulse : null, now), c = current(ok ? pulse : null, now), w = wind(ok ? pulse : null, now, generated);
     var live = ok && (t || c);
     liveEl.textContent = live ? "LIVE" : ok || !generated ? "NO DATA" : navigator.onLine === false ? "OFFLINE" : "STALE";
     bar.classList.toggle("is-stale", !live);

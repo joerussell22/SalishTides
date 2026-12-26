@@ -184,9 +184,13 @@ def validate_only():
     else:
         with open(ISSUE_FORM, encoding="utf-8") as fh:
             form_txt = fh.read()
-        for need in ("wdfw_guide_license", "uscg_captain_license", "Sponsored"):
+        for need in ("business_name", "public_website", "wdfw_license_lookup", "Do not post private information", "Sponsored"):
             if need not in form_txt:
                 problems.append(f".github/ISSUE_TEMPLATE/guide-listing.yml: missing required field/disclosure '{need}'")
+        # The form is a public GitHub issue (AO-035 §2): it must not ask for phone, home address, email or license/credential numbers.
+        for pii in ("id: phone", "id: address", "id: email", "wdfw_guide_license", "uscg_captain_license", "contact_url"):
+            if pii in form_txt:
+                problems.append(f".github/ISSUE_TEMPLATE/guide-listing.yml: public form must not ask for '{pii}'")
         if "homeport.uscg.mil" in form_txt.lower():
             problems.append(".github/ISSUE_TEMPLATE/guide-listing.yml: retired homeport.uscg.mil URL is not allowed")
 
