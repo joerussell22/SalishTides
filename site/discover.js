@@ -792,8 +792,9 @@
   function saveWps() { lsSet(WP_KEY, JSON.stringify(wps)); countWp(); }
   function countWp() { var n = document.querySelector("#layers .wp-n"); if (n) n.textContent = wps.length ? "(" + wps.length + ")" : ""; }
   function ddm1(v, pos, neg) {
-    var a = Math.abs(v), d = Math.floor(a), m = (a - d) * 60;
-    return d + "° " + m.toFixed(3) + "′ " + (v >= 0 ? pos : neg);
+    // Round to the printed 0.001′ first, so 46° 59.9996′ reads 47° 00.000′, never "46° 60.000′".
+    var t = Math.round(Math.abs(v) * 60000), d = Math.floor(t / 60000), m = (t - d * 60000) / 1000;
+    return d + "° " + (m < 10 ? "0" : "") + m.toFixed(3) + "′ " + (v >= 0 ? pos : neg);
   }
   function ddm(lat, lon) { return ddm1(lat, "N", "S") + " · " + ddm1(lon, "E", "W"); }
   function nm(lat1, lon1, lat2, lon2) {
