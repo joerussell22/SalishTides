@@ -4,7 +4,7 @@ requestAnimationFrame(function () {
   var list = [
     "./verdict.js", "./vendor/pmtiles.js", "./tap.js", "./recon.js", "./species.js", "./rigs.js", "./places.js", "./runs.js",
     "./weather.js", "./stocking.js", "./waters.js", "./reports.js", "./today.js",
-    "./search-match.js", "./discover.js", "./border.js", "./hotspots.js", "./conditions.js",
+    "./search-match.js", "./stop-context.js", "./discover.js", "./border.js", "./hotspots.js", "./conditions.js",
     "./overlays.js", "./affiliate.js", "./support.js", "./gps.js", "./config.js", "./analytics.js"
   ];
   list.forEach(function (src) {
