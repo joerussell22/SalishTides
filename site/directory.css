@@ -465,7 +465,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .empty.is-error {
   border-style: solid;
   border-color: var(--st-signal-warn);
-  background: var(--gold-soft);
+  background: linear-gradient(var(--gold-soft), var(--gold-soft)), var(--card);
 }
 .empty.is-error h3 { color: var(--st-signal-warn); }
 .empty .cta-sec { min-height: 44px; }

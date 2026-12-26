@@ -241,14 +241,14 @@
     ".sp-depth .sp-badge-bg{fill:rgba(251,191,36,.16);stroke:#FBBF24;stroke-width:1.5}",
     "html[data-theme=light] .sp-depth .sp-dgrid{stroke:rgba(15,23,42,.10)}",
     "html[data-theme=light] .sp-depth .sp-dgrid.maj{stroke:rgba(15,23,42,.18)}",
-    "html[data-theme=light] .sp-depth .sp-badge-bg{fill:rgba(180,83,9,.12);stroke:#B45309}",
+    "html[data-theme=light] .sp-depth .sp-badge-bg{fill:var(--st-amber-tint);stroke:var(--st-amber-ink)}",
     ".sp-dtags{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.14))}",
     ".sp-dtags li{display:flex;align-items:center;gap:8px;min-height:36px;padding:6px 0;border-bottom:1px solid var(--st-chalk-line,rgba(241,245,249,.14));font-size:14px;line-height:1.3}",
     ".sp-dtags li.qual{align-items:flex-start}",
     ".sp-dnote{display:block;margin-top:3px;font-weight:400;font-size:14px;color:var(--st-chalk-muted,#94A3B8);line-height:1.4}",
     ".sp-dnum{flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(251,191,36,.14);border:1.5px solid #FBBF24;color:#F1F5F9;font:700 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}",
     ".sp-dnum.txt{background:var(--st-board-elevated,#0F1622);border-style:dashed;border-color:var(--st-chalk-muted,#94A3B8);color:var(--st-chalk-muted,#94A3B8)}",
-    "html[data-theme=light] .sp-dnum{background:rgba(180,83,9,.12);border-color:#B45309;color:#0F172A}",
+    "html[data-theme=light] .sp-dnum{background:var(--st-amber-tint);border-color:var(--st-amber-ink);color:#0F172A}",
     ".sp-dlab{flex:1 1 auto;min-width:0;color:var(--text);font-weight:600}",
     ".sp-drng{flex:0 0 auto;color:var(--st-signal-active,#22D3EE);font:600 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}",
     ".sp-dbot{flex:0 0 auto;color:var(--muted);font-size:12px;white-space:nowrap}",
@@ -355,6 +355,15 @@
     var unit = b.near_bottom ? " ft MLLW" : " ft";
     return lo && hi ? (b.min_ft === b.max_ft ? b.min_ft + unit : b.min_ft + "–" + b.max_ft + unit) : lo ? b.min_ft + "+" + unit : hi ? "to " + b.max_ft + unit : "";
   }
+  // Troll-speed chip from troll_speed_kt [min, max]. A 0 floor is the source's "under N" (motor mooching: "under 2 mph"),
+  // not a speed of zero, and min = max is one speed: say "Troll under 1.7 kt" / "Troll about 0.7 kt", never "0.0–1.7" or "0.7–0.7".
+  function speedText(ts) {
+    if (!Array.isArray(ts) || ts.length !== 2 || !isNum(ts[0]) || !isNum(ts[1]) || ts[1] <= 0 || ts[0] > ts[1]) return "";
+    var f = function (v) { return Number(v).toFixed(1); };
+    if (ts[0] <= 0) return "Troll under " + f(ts[1]) + " kt";
+    if (f(ts[0]) === f(ts[1])) return "Troll about " + f(ts[1]) + " kt";
+    return "Troll " + f(ts[0]) + "–" + f(ts[1]) + " kt";
+  }
   function depthChart(all, width) {
     var bands = [];
     all.forEach(function (b) {
@@ -384,7 +393,8 @@
     grid += '<text x="' + (L - 8) + '" y="' + (surfY + 4) + '" text-anchor="end" class="chalk-unit">0 ft</text>';
     grid += '<text x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end" class="chalk-unit">Scale: 0–300 ft</text>';
     // Surface line (cyan dashed) + colored-pencil skiff (silver hull + gold downrigger rod, §25.10)
-    var defs = '<defs><pattern id="st-pd-water" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">' +
+    var patId = "st-pd-water-" + (++uid);
+    var defs = '<defs><pattern id="' + patId + '" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">' +
       '<line x1="0" y1="0" x2="0" y2="7" class="pencil-hatch-cyan"/></pattern></defs>';
     var waterCol = '<rect x="' + L + '" y="' + surfY + '" width="' + pw + '" height="' + (botY - surfY) + '" class="pencil-water-ebb"/>';
     var surf = '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + surfY + '" y2="' + surfY + '" class="chalk-cyan-line" stroke-dasharray="6 4"/>' +
@@ -405,7 +415,7 @@
       var badgeY = 22;
       var out = '<line x1="' + cx.toFixed(1) + '" y1="' + (badgeY + 10) + '" x2="' + cx.toFixed(1) + '" y2="' + y0.toFixed(1) + '" class="chalk-leader"/>';
       out += '<rect x="' + bx.toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="3" class="chalk-cyan" stroke-width="1.4"' + (b.open_top ? ' stroke-dasharray="4 3"' : "") + "/>";
-      out += '<rect x="' + (bx + 1).toFixed(1) + '" y="' + (y0 + 1).toFixed(1) + '" width="' + Math.max(2, barW - 2).toFixed(1) + '" height="' + Math.max(2, bh - 2).toFixed(1) + '" rx="2" fill="url(#st-pd-water)" opacity="0.7"/>';
+      out += '<rect x="' + (bx + 1).toFixed(1) + '" y="' + (y0 + 1).toFixed(1) + '" width="' + Math.max(2, barW - 2).toFixed(1) + '" height="' + Math.max(2, bh - 2).toFixed(1) + '" rx="2" fill="url(#' + patId + ')" opacity="0.7"/>';
       out += '<line x1="' + (bx - 2).toFixed(1) + '" x2="' + (bx + barW + 2).toFixed(1) + '" y1="' + y0.toFixed(1) + '" y2="' + y0.toFixed(1) + '" class="chalk-ink"/>';
       // Small pencil grey-green fish silhouette inside bands tall enough to frame it cleanly (§25.10)
       if (bh >= 22 && barW >= 18) {
@@ -489,7 +499,7 @@
       h += section("How", '<ul class="sp-list">' + g.methods.map(function (m) {
         var ts = m.troll_speed_kt;
         return '<li class="sp-tile"><b>' + esc(m.name) + (m.beginner ? '<span class="sp-badge easy">BEGINNER</span>' : "") + "</b>" + esc(m.text) + cite(m) +
-          (ts && ts.length === 2 ? '<div><span class="sp-speed">' + SPEED_ICON + "Troll " + Number(ts[0]).toFixed(1) + "–" + Number(ts[1]).toFixed(1) + " kt</span></div>" : "") +
+          (speedText(ts) ? '<div><span class="sp-speed">' + SPEED_ICON + esc(speedText(ts)) + "</span></div>" : "") +
           '<span class="sp-rig" data-sp="' + esc(tab.id) + '" data-m="' + esc(m.name) + '"></span></li>'; // rigs.js fills in "See the rig" or removes it
       }).join("") + "</ul>");
     }
@@ -652,6 +662,7 @@
   // ---- public: spot card hook ----
   function render(cardEl) {
     if (!cardEl) return;
+    if (window.SalishFetch && window.SalishFetch.needDetails) window.SalishFetch.needDetails();
     var body = cardEl.querySelector(".body");
     if (!body || body.querySelector(".sp")) return;
     var t = cardEl.querySelector(".title h3");
@@ -671,6 +682,7 @@
   }
   function open() {
     if (full) return;
+    if (window.SalishFetch && window.SalishFetch.needDetails) window.SalishFetch.needDetails();
     lastFocus = document.activeElement;
     full = document.createElement("div");
     full.className = "spf";
@@ -827,6 +839,7 @@
     showNow: function () { return showNow; },
     setShowNow: setShowNow,
     depthRange: depthRange,
-    depthSummary: depthSummary
+    depthSummary: depthSummary,
+    speedText: speedText
   };
 })();

@@ -22,13 +22,9 @@
         "Native littleneck painted 4-10 in; WA DOH Identifying Bivalve Shellfish prints 'Depth: 6-10 inches'",
         "Numbers are dig depths but read as clam sizes (no 'dig depth' label)"
       ],
-      "live_exception": {
-        "issue": 199,
-        "where": [
-          "site/index.html Home card 01"
-        ],
-        "why": "already live before this gate; removal needs Joe's OK"
-      }
+      "history": [
+        "2026-12-25: taken off Home (cards 01, 03) until redrawn; see #199"
+      ]
     },
     "P02": {
       "status": "HOLD",
@@ -43,13 +39,9 @@
       "problems": [
         "No source quote on record for any painted spec"
       ],
-      "live_exception": {
-        "issue": 199,
-        "where": [
-          "site/index.html Home card 03"
-        ],
-        "why": "already live before this gate; removal needs Joe's OK"
-      }
+      "history": [
+        "2026-12-25: taken off Home (cards 01, 03) until redrawn; see #199"
+      ]
     },
     "P03": {
       "status": "HOLD",
@@ -95,13 +87,9 @@
       "problems": [
         "Jig size has no source quote"
       ],
-      "live_exception": {
-        "issue": 199,
-        "where": [
-          "site/index.html Home card 01"
-        ],
-        "why": "already live before this gate"
-      }
+      "history": [
+        "2026-12-25: taken off Home (cards 01, 03) until redrawn; see #199"
+      ]
     },
     "P06": {
       "status": "REVIEW",
