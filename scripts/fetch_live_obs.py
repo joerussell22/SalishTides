@@ -31,12 +31,17 @@ def num(v):
     return None if v in ("MM", "", None) else float(v)
 
 
-def read_ndbc(station_id):
+def read_ndbc(station_id, now=None):
+    """The newest row with a wind speed, with that row's own time. A row dated after the clock that read it is not a
+    reading: it is passed over for the next one (a station's clock can be wrong; this file's is what every reader is
+    held to)."""
+    now = now or dt.datetime.now(dt.timezone.utc)
     url = f"https://www.ndbc.noaa.gov/data/realtime2/{station_id}.txt"
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=20) as resp:
         lines = resp.read().decode("utf-8", "replace").splitlines()
     header = lines[0].lstrip("#").split()
+    ahead = 0
     for line in lines[2:26]:
         vals = line.split()
         if len(vals) != len(header):
@@ -47,6 +52,9 @@ def read_ndbc(station_id):
             continue
         observed = dt.datetime(int(row["YY"]), int(row["MM"]), int(row["DD"]),
                                int(row["hh"]), int(row["mm"]), tzinfo=dt.timezone.utc)
+        if observed > now:
+            ahead += 1
+            continue
         gst = num(row.get("GST"))
         return {
             "status": "ok",
@@ -58,7 +66,7 @@ def read_ndbc(station_id):
             "water_temp_c": num(row.get("WTMP")),
             "source_url": url,
         }
-    raise ValueError("no recent wind observation rows")
+    raise ValueError("no recent wind observation rows" + (f"; {ahead} are dated after the clock that read them" if ahead else ""))
 
 
 def main():
