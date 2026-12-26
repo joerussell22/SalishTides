@@ -1,6 +1,160 @@
-station_id,name,lat,lon,source_url,as_of
-9447130,Seattle,47.60264,-122.3393,https://tidesandcurrents.noaa.gov/stationhome.html?id=9447130,2026-12-23
-9444900,Port Townsend,48.11122,-122.759674,https://tidesandcurrents.noaa.gov/stationhome.html?id=9444900,2026-12-23
-9446484,Tacoma,47.2667,-122.4133,https://tidesandcurrents.noaa.gov/stationhome.html?id=9446484,2026-12-23
-9447659,Everett,47.98,-122.223,https://tidesandcurrents.noaa.gov/stationhome.html?id=9447659,2026-12-23
-9443090,Neah Bay,48.370724,-124.601585,https://tidesandcurrents.noaa.gov/stationhome.html?id=9443090,2026-12-23
+station_id,name,lat,lon,source_url,as_of,station_type
+9449679,"Blaine, Semiahmoo Bay",48.991700,-122.765000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9449679.json,2026-12-26,R
+9449639,"Point Roberts, Puget Sound",48.974998,-123.083000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9449639.json,2026-12-26,R
+9449424,Cherry Point,48.862717,-122.758583,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9449424.json,2026-12-26,R
+TWC1189,Ferndale,48.833302,-122.716698,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/TWC1189.json,2026-12-26,S
+9449292,"Sandy Point, Lummi Bay",48.790000,-122.708000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9449292.json,2026-12-26,S
+9449704,Patos Island Wharf,48.786700,-122.970000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9449704.json,2026-12-26,S
+9449712,"Echo Bay, Sucia Islands",48.756700,-122.897000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9449712.json,2026-12-26,S
+TWC1173,Point Migley,48.750000,-122.716667,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/TWC1173.json,2026-12-26,S
+9449211,Bellingham,48.745000,-122.495000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9449211.json,2026-12-26,S
+9449184,Gooseberry Point,48.730000,-122.670000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9449184.json,2026-12-26,S
+9449161,"Village Point, Lummi Island",48.716700,-122.708000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9449161.json,2026-12-26,R
+9449746,"Waldron Island, Puget Sound",48.686798,-123.037598,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9449746.json,2026-12-26,R
+9449771,"Rosario, East Sound, Orcas Island",48.646702,-122.870003,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9449771.json,2026-12-26,R
+9449834,"Roche Harbor, San Juan Island",48.610000,-123.155000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9449834.json,2026-12-26,S
+9449798,"Orcas, Orcas Island",48.600000,-122.950000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9449798.json,2026-12-26,S
+TWC1165,Peavine Pass,48.600000,-122.800000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/TWC1165.json,2026-12-26,S
+9448918,"Tide Point, Cypress Island",48.586700,-122.748000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9448918.json,2026-12-26,S
+9449904,"Shaw Island, Ferry Terminal, Harney Channel",48.585000,-122.928000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9449904.json,2026-12-26,S
+9449828,"Hanbury Point, Mosquito Pass, San Juan I.",48.581700,-123.170000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9449828.json,2026-12-26,R
+9449911,"Upright Head, Lopez Island",48.571701,-122.885002,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9449911.json,2026-12-26,R
+9448876,"Strawberry Bay, Cypress Island",48.565000,-122.722000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9448876.json,2026-12-26,S
+9449880,"Friday Harbor, San Juan Island",48.545278,-123.012500,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9449880.json,2026-12-26,R
+9449932,"Armitage Island, Thatcher Pass",48.535000,-122.797000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9449932.json,2026-12-26,R
+9448794,"Anacortes, Guemes Channel",48.518300,-122.620000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9448794.json,2026-12-26,S
+9448772,"Ship Harbor, Fidalgo Island",48.506700,-122.677000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9448772.json,2026-12-26,S
+9449856,"Kanaka Bay, San Juan Island",48.485001,-123.083000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9449856.json,2026-12-26,R
+9448683,Burrows Bay (Allan Island),48.460000,-122.695000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9448683.json,2026-12-26,S
+9448682,"Swinomish Channel ent., Padilla Bay",48.458302,-122.513000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9448682.json,2026-12-26,R
+9449982,"Richardson, Lopez Island",48.446700,-122.900000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9449982.json,2026-12-26,R
+9448657,"Turner Bay, Similk Bay",48.445000,-122.555000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9448657.json,2026-12-26,R
+9449988,"Telegraph Bay, Puget Sound",48.443298,-122.805000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9449988.json,2026-12-26,R
+9449994,"Aleck Bay, Lopez Island",48.425000,-122.853000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9449994.json,2026-12-26,S
+9448614,"Deception Pass St. Park, Bowman Bay, Fidalgo I.",48.415001,-122.652000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9448614.json,2026-12-26,R
+9448601,"Yokeko Point, Deception Pass",48.413300,-122.615000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9448601.json,2026-12-26,S
+9447995,"Cornet Bay, Whidbey Island, Deception Pass",48.401699,-122.623001,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447995.json,2026-12-26,S
+9448576,Sneeoosh Point,48.400000,-122.548000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9448576.json,2026-12-26,R
+9447993,"Ala Spit, Whidbey Island",48.396700,-122.587000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447993.json,2026-12-26,S
+9442971,"Tatoosh Island, Cape Flattery",48.391701,-124.737000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9442971.json,2026-12-26,S
+9448558,"La Conner, Swinomish Channel",48.391700,-122.497000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9448558.json,2026-12-26,S
+9443090,Neah Bay,48.370722,-124.601589,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9443090.json,2026-12-26,R
+9447973,NAS Whidbey Island,48.342800,-122.685799,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447973.json,2026-12-26,R
+9447985,Smith Island,48.316700,-122.837000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447985.json,2026-12-26,S
+9442861,Makah Bay,48.296700,-124.672000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9442861.json,2026-12-26,S
+9447952,"Crescent Harbor, N. Whidbey Island",48.286700,-122.617000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447952.json,2026-12-26,S
+9447951,"Sunset Beach, Whidbey Island",48.283300,-122.728000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447951.json,2026-12-26,S
+9443361,"Sekiu, Clallam Bay",48.263300,-124.297000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9443361.json,2026-12-26,R
+9447934,"Point Partridge, Whidbey Island",48.231700,-122.765000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447934.json,2026-12-26,S
+9447929,"Coupeville, Penn Cove, Whidbey Island",48.223300,-122.690000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447929.json,2026-12-26,S
+TWC1131,"Stanwood, Stillaguamish River",48.216667,-122.366667,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/TWC1131.json,2026-12-26,S
+9443551,Jim Creek,48.187199,-124.062500,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9443551.json,2026-12-26,R
+9443644,Twin Rivers,48.174999,-123.949997,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9443644.json,2026-12-26,S
+9442705,"Tskawahyah Island, Cape Alava",48.171101,-124.736900,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9442705.json,2026-12-26,R
+9444471,Dungeness,48.166700,-123.117000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9444471.json,2026-12-26,S
+9443826,Crescent Bay,48.161700,-123.725000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9443826.json,2026-12-26,S
+9447905,Admiralty Head,48.158300,-122.668000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447905.json,2026-12-26,S
+9444122,"Ediz Hook, Port Angeles",48.140000,-123.413000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9444122.json,2026-12-26,S
+9448094,Kayak Point,48.136700,-122.367000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9448094.json,2026-12-26,S
+9444090,Port Angeles,48.125000,-123.440002,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9444090.json,2026-12-26,R
+9444900,Port Townsend,48.111222,-122.759678,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9444900.json,2026-12-26,R
+9448043,"Tulare Beach, Port Susan",48.106806,-122.347278,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9448043.json,2026-12-26,R
+9447883,"Greenbank, Whidbey Island",48.105000,-122.570000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447883.json,2026-12-26,R
+9444972,Marrowstone Point,48.091700,-122.690000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9444972.json,2026-12-26,S
+9448009,Spee-Bi-Dah,48.088250,-122.322333,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9448009.json,2026-12-26,R
+9444555,Sequim Bay entrance,48.081700,-123.043000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9444555.json,2026-12-26,S
+9447773,Tulalip,48.065000,-122.288000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447773.json,2026-12-26,R
+9444705,"Gardiner, Discovery Bay",48.058300,-122.917000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9444705.json,2026-12-26,S
+9444971,"Mystery Bay, Marrowstone Island",48.058300,-122.692000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9444971.json,2026-12-26,S
+TWC1125,"Marysville, Quilceda Creek",48.045000,-122.211667,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/TWC1125.json,2026-12-26,S
+9447856,"Sandy Point, Whidbey Island",48.035000,-122.377000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447856.json,2026-12-26,S
+9447717,Priest Point,48.034944,-122.227194,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447717.json,2026-12-26,R
+9447854,"Bush Point, Whidbey Island",48.033300,-122.607000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447854.json,2026-12-26,S
+9447855,"Holly Farms Harbor, Holmes Harbor, Whidbey I.",48.026700,-122.535000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447855.json,2026-12-26,S
+9447659,Everett,47.980000,-122.223000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447659.json,2026-12-26,R
+9447814,"Glendale, Whidbey Island",47.940000,-122.357000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447814.json,2026-12-26,S
+9445016,Foulweather Bluff,47.926700,-122.617000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445016.json,2026-12-26,R
+9445017,Port Ludlow,47.925000,-122.680000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445017.json,2026-12-26,S
+9445526,Hansville,47.918300,-122.545000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445526.json,2026-12-26,S
+9442396,"La Push, Quillayute River",47.912836,-124.635739,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9442396.json,2026-12-26,R
+9442388,James Island,47.906700,-124.647000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9442388.json,2026-12-26,S
+9445059,Port Gamble,47.858300,-122.580000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445059.json,2026-12-26,S
+9445088,Lofall,47.815000,-122.657000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445088.json,2026-12-26,S
+9447427,Edmonds,47.813300,-122.383000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447427.json,2026-12-26,S
+9445272,"Quilcene, Quilcene Bay, Dabob Bay",47.799999,-122.858002,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445272.json,2026-12-26,R
+9445639,"Kingston, Appletree Cove",47.796700,-122.493000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445639.json,2026-12-26,S
+9445246,"Whitney Point, Dabob Bay",47.761700,-122.850000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445246.json,2026-12-26,S
+9445133,Bangor Wharf,47.748300,-122.727000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445133.json,2026-12-26,R
+9445683,Port Jefferson,47.746700,-122.477000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445683.json,2026-12-26,S
+9445719,"Poulsbo, Liberty Bay",47.725000,-122.638000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445719.json,2026-12-26,S
+9445269,"Zelatched Point, Dabob Bay",47.711700,-122.822000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445269.json,2026-12-26,S
+9445753,Port Madison,47.705000,-122.525000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445753.json,2026-12-26,S
+9447265,"Meadow Point, Shilshole Bay",47.688300,-122.403000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447265.json,2026-12-26,S
+TWC0965,Destruction Island,47.666667,-124.483333,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/TWC0965.json,2026-12-26,S
+9445293,Pleasant Harbor,47.665000,-122.912000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445293.json,2026-12-26,S
+9445832,"Brownsville, Port Orchard",47.651700,-122.615000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445832.json,2026-12-26,S
+9445303,"Seabeck, Seabeck Bay",47.641700,-122.828000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445303.json,2026-12-26,S
+9445882,"Eagle Harbor, Bainbridge Island",47.620000,-122.515000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445882.json,2026-12-26,S
+9445901,"Tracyton, Dyes Inlet",47.610000,-122.660000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445901.json,2026-12-26,S
+9445326,Triton Head,47.603300,-122.982000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445326.json,2026-12-26,S
+9447130,Seattle,47.602639,-122.339306,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447130.json,2026-12-26,R
+9445913,Port Blakely,47.596700,-122.510000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445913.json,2026-12-26,S
+9447110,"Lockheed Shipyard, Harbor Island",47.585000,-122.362000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447110.json,2026-12-26,S
+9445938,"Clam Bay, Rich Passage",47.573300,-122.543000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445938.json,2026-12-26,S
+9445958,"Bremerton, Sinclair Inlet, Port Orchard",47.561699,-122.623001,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445958.json,2026-12-26,R
+9447029,"Duwamish Waterway, Eighth Ave. South",47.535000,-122.322000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447029.json,2026-12-26,S
+9445993,"Harper, Yukon Harbor",47.523300,-122.517000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445993.json,2026-12-26,S
+9446025,"Point Vashon, Vashon Island",47.511700,-122.463000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446025.json,2026-12-26,S
+9445388,Ayock Point,47.508300,-123.052000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445388.json,2026-12-26,S
+9445441,Lynch Cove Dock,47.418300,-122.900000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445441.json,2026-12-26,S
+9446248,"Des Moines, East Passage",47.400000,-122.328000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446248.json,2026-12-26,S
+9446254,"Burton, Quartermaster Hbr. (inside), Vashon I.",47.395000,-122.463000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446254.json,2026-12-26,S
+9446281,"Allyn, Case Inlet",47.383300,-122.823000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446281.json,2026-12-26,S
+9446291,"Wauna, Carr Inlet",47.378300,-122.634003,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446291.json,2026-12-26,R
+9445478,Union,47.358300,-123.098000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9445478.json,2026-12-26,R
+9446366,"Vaughn, Case Inlet",47.341700,-122.775000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446366.json,2026-12-26,S
+9446369,Gig Harbor,47.340000,-122.588000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446369.json,2026-12-26,S
+9446375,"Tahlequah, Neil Pt., Dalco Passage, Vashon I.",47.333300,-122.507000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446375.json,2026-12-26,S
+9441627,Point Grenville,47.303300,-124.270000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9441627.json,2026-12-26,S
+9446451,"Horsehead Bay, Carr Inlet",47.301700,-122.682000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446451.json,2026-12-26,S
+9446489,"Walkers Landing, Pickering Passage",47.281700,-122.923000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446489.json,2026-12-26,S
+9446491,"Arletta, Hale Passage",47.280000,-122.652000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446491.json,2026-12-26,S
+9446500,"Home, Von Geldern Cove, Carr Inlet",47.275000,-122.758000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446500.json,2026-12-26,S
+9446486,Tacoma Narrows Bridge,47.271700,-122.552000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446486.json,2026-12-26,S
+9446484,Tacoma,47.266701,-122.413300,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446484.json,2026-12-26,R
+9446583,"McMicken Island, Case Inlet",47.246700,-122.862000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446583.json,2026-12-26,S
+9446628,"Shelton, Oakland Bay",47.215000,-123.083000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446628.json,2026-12-26,S
+9446638,"Longbranch, Filucy Bay",47.210000,-122.753000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446638.json,2026-12-26,S
+9446666,"Arcadia, Totten Inlet",47.196700,-122.938000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446666.json,2026-12-26,S
+9446705,"Yoman Point, Anderson Island, Balch Passage",47.180000,-122.675000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446705.json,2026-12-26,R
+9446714,"Steilacoom, Cormorant Passage",47.173300,-122.603000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446714.json,2026-12-26,S
+9446671,"Devils Head, Drayton Passage",47.166700,-122.763000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446671.json,2026-12-26,S
+9446742,"Barron Point, Little Skookum Inlet Entrance",47.156700,-123.008003,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446742.json,2026-12-26,S
+9446752,Henderson Inlet,47.155000,-122.838000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446752.json,2026-12-26,S
+9446804,"Sandy Point Anderson Island, Puget Sound",47.153000,-122.675102,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446804.json,2026-12-26,R
+9446800,"Dofflemeyer Point, Boston Hbr., Budd Inlet",47.141700,-122.903000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446800.json,2026-12-26,S
+9446828,"Dupont Wharf, Nisqually Reach",47.118300,-122.665000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446828.json,2026-12-26,S
+9446807,"Budd Inlet, Olympia Shoal",47.098300,-122.895000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446807.json,2026-12-26,R
+TWC1115,"Rocky Point, Eld Inlet",47.081667,-123.005000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/TWC1115.json,2026-12-26,S
+9446969,"Olympia, Budd Inlet",47.060000,-122.903000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9446969.json,2026-12-26,S
+9441187,Aberdeen,46.968300,-123.853000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9441187.json,2026-12-26,R
+9441158,"Cosmopolis, Chehalis River",46.966700,-123.778000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9441158.json,2026-12-26,S
+9441156,Point Brown,46.950000,-124.128000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9441156.json,2026-12-26,S
+9441098,Markham,46.906700,-123.998000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9441098.json,2026-12-26,S
+9441102,"Westport, Point Chehalis",46.904310,-124.105083,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9441102.json,2026-12-26,R
+9441038,"Bay City, South Bay",46.861700,-124.060000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9441038.json,2026-12-26,S
+9440910,Toke Point,46.707500,-123.966944,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9440910.json,2026-12-26,R
+TWC0940,"Mailboat Slough, Willapa River",46.688333,-123.816667,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/TWC0940.json,2026-12-26,S
+9440886,"Raymond, Willapa River",46.683300,-123.755000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9440886.json,2026-12-26,S
+9440875,"South Bend, Willapa River",46.663300,-123.798000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9440875.json,2026-12-26,R
+9440846,"Bay Center, Palix River",46.623300,-123.945000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9440846.json,2026-12-26,S
+9440813,"Palix River, south fork",46.586700,-123.910000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9440813.json,2026-12-26,S
+9440747,Nahcotta,46.501700,-124.023000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9440747.json,2026-12-26,S
+9440723,"Paradise Point, Long Island",46.468300,-123.945000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9440723.json,2026-12-26,S
+9440691,"Naselle River, swing bridge",46.430000,-123.903000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9440691.json,2026-12-26,S
+9440650,Greenhead Slough,46.372200,-123.950302,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9440650.json,2026-12-26,R
+TWC0933,Tarlatt Slough,46.370000,-124.005000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/TWC0933.json,2026-12-26,S
+9440597,"Ilwaco, Baker Bay, Wash.",46.303300,-124.040000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9440597.json,2026-12-26,S
+9440581,Cape Disappointment,46.281028,-124.046278,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9440581.json,2026-12-26,R
+9440574,Columbia River entrance (N. Jetty),46.273300,-124.072000,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9440574.json,2026-12-26,S
+9440572,"Fort Canby, Jetty 'A', Wash.",46.268299,-124.037003,https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9440572.json,2026-12-26,R
