@@ -3,8 +3,11 @@
 stations in data/live_stations.csv and write site/data/live_obs.json.
 
 Fail-closed: a station that can't be read is written with status
-"unavailable" and its error, never with made-up values. Uses only the
-Python standard library and keyless public NOAA NDBC feeds.
+"unavailable" and its error, never with made-up values. A station whose
+newest row is hours old is written with that row's own time, never "now":
+the file says how old a reading may be (stale_after_h) and every reader
+(Home, the weather strip, the map's wind markers) applies that one window.
+Uses only the Python standard library and keyless public NOAA NDBC feeds.
 """
 import csv
 import datetime as dt
@@ -18,6 +21,10 @@ STATIONS = os.path.join(ROOT, "data", "live_stations.csv")
 OUT = os.path.join(ROOT, "site", "data", "live_obs.json")
 UA = "SalishTides/0.1 (github.com/joerussell22/SalishTides)"
 MS_TO_KT = 1.943844
+# Hours after its observation time that a wind reading counts as stale. NDBC stations report
+# hourly or oftener, so this is two missed reports. One number, written into the file: the
+# readers keep no copy of it (they fail closed on a feed that does not state one).
+STALE_AFTER_H = 2
 
 
 def num(v):
@@ -61,7 +68,7 @@ def main():
             with open(STATIONS, newline="", encoding="utf-8") as fh:
                 stations = [r for r in csv.DictReader(fh) if r.get("source") == "ndbc"]
         out = {"generated_utc": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z"),
-               "stations": {}}
+               "stale_after_h": STALE_AFTER_H, "stations": {}}
         for st in stations:
             sid = st["station_id"].strip()
             try:
