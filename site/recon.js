@@ -412,27 +412,23 @@
       '<p class="rb-fb" data-rb-fb role="status" hidden></p>';
 
     // Slot 2: SPOT SPECS (<= 5 one-line rows, <= 45 words, 1 schematic thumbnail, Reference Manual §X.Y link)
+    // Live measured lines & hydrated wind stay once in [data-rb-now] (no duplicate readout).
     var nowLines = (spec.nowLines || []).filter(Boolean).slice(0, 2);
     var recon = spec.recon || null;
     var plateSvg = recon && recon.plate ? depthPlateSVG(recon.plate).replace('class="rb-plate"', 'class="rb-plate rb-thumb"') : "";
-    var manualMap = {
-      beach: { sec: "§1.0", href: "./book.html#sec-1-0" },
-      pier: { sec: "§2.0", href: "./book.html#sec-2-0" },
-      hole: { sec: "§3.0", href: "./book.html#sec-3-0" },
-      launch: { sec: "§3.0", href: "./book.html#sec-3-0" },
-      river: { sec: "§4.0", href: "./book.html#sec-4-0" },
-      lake: { sec: "§5.0", href: "./book.html#sec-5-0" }
-    };
-    var manualRef = manualMap[kind] || { sec: "§1.0", href: "./book.html#sec-1-0" };
+    var isCoast = /^[1-7]\b/.test(String(spec.marineArea || "").trim());
+    var manualRef = kind === "river"
+      ? { sec: "§3.0", href: "./book.html#sec-3-0" }
+      : kind === "lake"
+        ? { sec: "§4.0", href: "./book.html#sec-4-0" }
+        : isCoast
+          ? { sec: "§2.0", href: "./book.html#sec-2-0" }
+          : { sec: "§1.0", href: "./book.html#sec-1-0" };
     var specRows = [];
     if (spec.marineArea) specRows.push("Area: Marine Area " + String(spec.marineArea));
     if (recon && recon.band) specRows.push("Depth: " + recon.band[0] + "–" + recon.band[1] + " ft MLLW");
     else if (spec.depthText) specRows.push("Depth: " + String(spec.depthText));
     if (spec.accessText) specRows.push("Access: " + String(spec.accessText));
-    nowLines.forEach(function (n) {
-      var txt = typeof n === "string" ? n : (n && (n.text || n.label) ? String(n.text || n.label) : "");
-      if (txt) specRows.push(txt);
-    });
     if (!specRows.length && answer) specRows.push(answer);
     var wordsLeft = 45, cappedRows = [];
     specRows.slice(0, 5).forEach(function (row) {

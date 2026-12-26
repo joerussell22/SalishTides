@@ -7,14 +7,16 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
 
-test("O-4 Spot Specs: renamed to Spot Specs, <=5 one-line rows, <=45 words, 1 schematic thumbnail, Reference Manual §X.Y link", () => {
+test("O-4 Spot Specs: renamed to Spot Specs, <=5 one-line rows, <=45 words, 1 schematic thumbnail, Reference Manual §X.Y link, no duplicate NOW lines", () => {
   const recon = read("site/recon.js");
   assert.match(recon, /aria-label="Spot Specs"/, "card uses Spot Specs label");
   assert.match(recon, /<p class="rb-tag">SPOT SPECS<\/p>/, "Spot Specs heading present");
   assert.match(recon, /wordsLeft = 45/, "45-word cap enforced");
   assert.match(recon, /specRows\.slice\(0, 5\)/, "5-row cap enforced");
-  assert.match(recon, /Reference Manual ' \+ manualRef\.sec/, "Reference Manual §X.Y link rendered");
-  assert.match(recon, /\.\/book\.html#sec-1-0/, "links to Reference Manual section anchors");
+  assert.doesNotMatch(recon, /nowLines\.forEach\([^)]*specRows\.push/, "nowLines are not duplicated into specRows");
+  assert.match(recon, /kind === "river"[\s\S]*#sec-3-0/, "river links to Reference Manual §3.0");
+  assert.match(recon, /kind === "lake"[\s\S]*#sec-4-0/, "lake links to Reference Manual §4.0");
+  assert.match(recon, /isCoast[\s\S]*#sec-2-0[\s\S]*#sec-1-0/, "saltwater links to §2.0 (MA 1-7) or §1.0 (Puget Sound MA 8-13)");
   assert.ok(read("site/sw.js").includes('const SHELL = "st-shell-__BUILD__";'), "site/sw.js untouched");
 });
 
