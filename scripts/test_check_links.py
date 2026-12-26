@@ -17,6 +17,8 @@ import check_links  # noqa: E402
 
 DFO_OLD = "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/tidal-maree/index-eng.html"
 DFO_NEW = "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/bc-zones-cb-eng.html"
+CREEL_OLD = "https://wdfw.wa.gov/fishing/reports/creel/puget-sound"
+CREEL_LIVE = "https://wdfw.wa.gov/fishing/reports/creel/puget"
 DEAD = "https://example.org/gone.pdf"
 
 
@@ -38,6 +40,12 @@ def main():
             problems.append(f"{rel}: DFO limits link must be the live bc-zones-cb page")
     if DFO_OLD not in check_links.retired_set(ROOT):
         problems.append("retired DFO link must stay in data/retired_urls.json")
+    # The map's "WDFW Puget Sound creel reports" link was this 404 until #218; the registry keeps it out of every file.
+    if CREEL_OLD not in check_links.retired_set(ROOT):
+        problems.append("the dead WDFW Puget Sound creel link must stay in data/retired_urls.json")
+    for rel in ("site/map.html", "site/today.js", "site/recon.js"):
+        if CREEL_LIVE not in open(os.path.join(ROOT, rel), encoding="utf-8").read():
+            problems.append(f"{rel}: must link WDFW's live Puget Sound creel page")
 
     with tempfile.TemporaryDirectory() as tmp:
         write(tmp, check_links.REGISTRY, {
