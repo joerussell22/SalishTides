@@ -48,7 +48,7 @@
     } else if (id === "holes") {
       s = '<polygon points="14,3 25,14 14,25 3,14" fill="' + (L ? "#15803D" : "#A3E635") + '" stroke="' + h + '" stroke-width="1.8"/><circle cx="14" cy="14" r="3" fill="' + h + '"/>';
     } else if (id === "launch") {
-      s = '<rect x="4" y="4" width="20" height="20" rx="5" fill="' + (L ? "#B45309" : "#FBBF24") + '" stroke="' + h + '" stroke-width="1.6"/><path d="M14 8v11m-3-8h6m-7 4c0 3 2 5 4 5s4-2 4-5" fill="none" stroke="' + (L ? "#F5F2E8" : "#0B0E13") + '" stroke-width="1.8" stroke-linecap="round"/>';
+      s = '<rect x="4" y="4" width="20" height="20" rx="5" fill="' + (L ? "#7C4700" : "#FBBF24") + '" stroke="' + h + '" stroke-width="1.6"/><path d="M14 8v11m-3-8h6m-7 4c0 3 2 5 4 5s4-2 4-5" fill="none" stroke="' + (L ? "#F5F2E8" : "#0B0E13") + '" stroke-width="1.8" stroke-linecap="round"/>';
     } else if (id === "pier") {
       s = '<polygon points="8,4 20,4 25,14 20,24 8,24 3,14" fill="' + (L ? "#1D6B6E" : "#38BDF8") + '" stroke="' + h + '" stroke-width="1.6"/><path d="M8 11h12M14 11v9" fill="none" stroke="' + (L ? "#F5F2E8" : "#0B0E13") + '" stroke-width="2.2" stroke-linecap="round"/>';
     } else if (id === "beach") {
@@ -56,8 +56,6 @@
     } else if (id === "depth") {
       var dc = L ? "#DCE6E4" : "#B8DDF0";
       s = '<rect x="2" y="5" width="24" height="18" rx="4" fill="' + w + '"/><path d="M4 16c5-5 10-5 20 0" fill="none" stroke="' + dc + '" stroke-width="1.6" stroke-linecap="round"/><path d="M4 11c5-3 10-3 20 0" fill="none" stroke="' + dc + '" stroke-width="1" opacity="0.65"/>';
-    } else if (id === "bands") {
-      s = '<rect x="2" y="5" width="24" height="18" rx="4" fill="' + w + '"/><rect x="4" y="8" width="20" height="12" rx="3" fill="' + (L ? "#5A8790" : "#22D3EE") + '" opacity="0.55"/>';
     } else if (id === "soundings") {
       var sc = L ? "#10324A" : "#DCEBF7";
       s = '<rect x="3" y="5" width="22" height="18" rx="4" fill="' + (L ? "#EFEAD8" : "#162030") + '" stroke="' + sc + '" stroke-width="1.2"/><text x="14" y="18" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="' + sc + '">ft</text>';
@@ -91,7 +89,6 @@
     { id: "pier", label: "Public fishing piers", source: "WDFW · Ecology", toggle: 'input[data-place="pier"]', src: "pl-pier", lyr: "pl-pier-pt" },
     { id: "beach", label: "Shore & beach access", source: "Ecology Atlas", toggle: 'input[data-place="beach"]', src: "pl-beach", lyr: "pl-beach-pt" },
     { id: "depth", label: "Depth lines (ft)", source: "NOAA BlueTopo", toggle: 'input[data-layer="depth"]', src: "depth", lyr: "contours", minZ: 8 },
-    { id: "bands", label: "Depth bands", source: "NOAA BlueTopo", toggle: 'input[data-layer="bands"]', src: "depth", lyr: "bands" },
     { id: "soundings", label: "Depth numbers (ft)", source: "NOAA ENC", toggle: "#sndLayer", src: "st-soundings", lyr: "st-soundings-txt", minZ: 9 },
     { id: "marine", label: "WDFW Marine Areas", source: "WDFW", toggle: "#maLayer", src: "marine-area-lines", lyr: "ma-line" },
     { id: "shellfish", label: "Shellfish closures", source: "WA DOH", toggle: "#shLayer", src: "shellfish", lyr: "sh-edge" },

@@ -13,12 +13,12 @@ test("Default map layers: simple contours, WDFW Marine Areas, live currents, sou
   const overlays = read("site/overlays.js");
   const hotspots = read("site/hotspots.js");
 
-  // Simple depth contour lines ON, shaded depth bands OFF
+  // Simple depth contour lines ON, shaded depth bands retired (#138 / AO-034)
   assert.match(html, /data-layer="depth"[^>]*checked/, "Depth contours default ON");
-  assert.doesNotMatch(html, /data-layer="bands"[^>]*checked/, "Depth bands default OFF");
+  assert.doesNotMatch(html, /data-layer="bands"/, "Depth bands row retired");
   assert.doesNotMatch(html, /data-layer="chart"[^>]*checked/, "Nautical chart default OFF");
   assert.doesNotMatch(html, /name="base"\s+value="sat"[^>]*checked/, "Satellite default OFF");
-  assert.match(depth, /id:\s*"bands"[\s\S]*?visibility:\s*"none"/, "Depth bands hidden unless toggled on");
+  assert.doesNotMatch(depth, /id:\s*"bands"/, "Shaded depth bands layer retired");
 
   // WDFW Marine Area boundary lines ON (shared-edge LineStrings only, fail closed), Shellfish closures OFF
   assert.match(overlays, /want\s*=\s*\{\s*sh:\s*false,\s*ma:\s*true\s*\}/, "Marine areas default ON, shellfish OFF");
