@@ -242,7 +242,7 @@
     ".sp-dnote{display:block;margin-top:3px;font-weight:400;font-size:14px;color:var(--st-chalk-muted,#94A3B8);line-height:1.4}",
     ".sp-dnum{flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(251,191,36,.14);border:1.5px solid #FBBF24;color:#F1F5F9;font:700 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}",
     ".sp-dnum.txt{background:var(--st-board-elevated,#0F1622);border-style:dashed;border-color:var(--st-chalk-muted,#94A3B8);color:var(--st-chalk-muted,#94A3B8)}",
-    "html[data-theme=light] .sp-dnum{background:rgba(180,83,9,.12);border-color:#B45309;color:#0F172A}",
+    "html[data-theme=light] .sp-dnum{background:var(--st-amber-tint);border-color:var(--st-amber-ink);color:#0F172A}",
     ".sp-dlab{flex:1 1 auto;min-width:0;color:var(--text);font-weight:600}",
     ".sp-drng{flex:0 0 auto;color:var(--st-signal-active,#22D3EE);font:600 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}",
     ".sp-dbot{flex:0 0 auto;color:var(--muted);font-size:12px;white-space:nowrap}",

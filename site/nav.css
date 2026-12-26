@@ -2,6 +2,13 @@
    Search and Layers sit at the right on the map. Under 1100 px the page links fold into a Menu button. Type stays on the §25.1 12 / 14 / 16 px steps. */
 .stnav{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:var(--s1,4px);height:calc(var(--safe-t,env(safe-area-inset-top)) + 48px);margin:0;padding:var(--safe-t,env(safe-area-inset-top)) var(--s2,8px) 0;background:var(--st-nav-bg,var(--st-board-elevated));border-bottom:1px solid var(--st-nav-line,var(--st-divider-passive));color:var(--st-nav-ink,var(--st-ink-chalk));font:600 var(--st-t14,14px)/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 .stnav.is-fixed{position:fixed;left:0;right:0} /* the map has no page flow for a sticky bar to sit in */
+/* The page's scrollport stops short of the bar and of the dock. Keyboard focus and in-page links bring a component to the
+   edge of the viewport, and the bar is sticky at the top edge and the dock fixed at the bottom one, so without this a focused
+   link, a select, or the heading an anchor points at landed under one of them (WCAG 2.2 SC 2.4.11 Focus Not Obscured (Minimum)).
+   Each inset is the height of what covers that edge, by the same expression its own rule uses. */
+html{scroll-padding-top:calc(var(--safe-t,env(safe-area-inset-top)) + 48px)}
+@media (max-width:899px){html{scroll-padding-bottom:calc(57px + var(--safe-b,env(safe-area-inset-bottom,0px)))}} /* the room the page already keeps for the dock */
+@media (max-width:899px) and (max-height:500px){html{scroll-padding-bottom:calc(53px + var(--safe-b,env(safe-area-inset-bottom,0px)))}} /* the landscape dock */
 .stnav-brand{display:inline-flex;align-items:center;gap:var(--s2,8px);flex:none;height:44px;padding:0 var(--s3,12px) 0 var(--s1,4px);border-radius:999px;color:inherit;font-size:var(--st-t16,16px);font-weight:700;letter-spacing:-.01em;white-space:nowrap;text-decoration:none}
 .stnav-brand img{display:block}
 .stnav-brand>span:first-of-type{text-transform:uppercase;letter-spacing:.02em}
@@ -31,7 +38,7 @@ html[data-theme="light"] .stnav{--nav-pill:var(--st-accent-seaglass);--nav-pill-
 .stnav-search:hover{background:var(--st-nav-hover,var(--st-board-pill));color:var(--st-nav-ink,var(--st-ink-chalk));text-decoration:none}
 .stnav-tools .stnav-theme{margin-left:2px}
 .stnav-menu{display:none}
-.stnav :focus-visible{outline:2px solid var(--st-nav-accent,var(--st-accent-cyan));outline-offset:-2px}
+.stnav :focus-visible{outline:2px solid var(--st-nav-accent,var(--st-accent-cyan));outline-offset:-2px;box-shadow:none} /* the bar keeps its one inset ring: its accent already clears 3:1 on the bar in both themes */
 @media (min-width:680px){.stnav .btn>span{color:var(--st-nav-ink,var(--st-ink-chalk))}}
 @media (max-width:1099px){
   /* The Menu button sits before the link list in the DOM so Tab steps from it into the menu; `order` puts it last, and an auto margin on the link list pushes it to the right edge. On the map the tools carry their own auto margin, so this on the Menu button itself would split the free space with them and pull Search and Layers toward the middle. */
@@ -96,7 +103,7 @@ html[data-theme="light"] .stnav{--nav-pill:var(--st-accent-seaglass);--nav-pill-
   color:var(--st-nav-muted,var(--st-ink-muted));font:600 var(--st-t12,12px)/1 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .zdock svg,.zmore svg{width:22px;height:22px;flex:none}
 .zdock [aria-current="page"],.zdock [aria-expanded="true"]{color:var(--st-nav-accent,var(--st-accent-cyan))}
-.zdock :focus-visible,.zmore :focus-visible{outline:2px solid var(--st-nav-accent,var(--st-accent-cyan));outline-offset:-2px}
+.zdock :focus-visible,.zmore :focus-visible{outline:2px solid var(--st-nav-accent,var(--st-accent-cyan));outline-offset:-2px;box-shadow:none}
 /* More: a sheet that rises over the dock; the dock's More button holds it open */
 .zmore{position:fixed;inset:0;z-index:40}
 .zmore[hidden]{display:none}
