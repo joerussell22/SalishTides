@@ -1,5 +1,6 @@
 // SalishTides map: NOAA chart depths over a free base map, NOAA current
-// stations with slack times, live NDBC wind, Seattle tides and moon phase.
+// stations with slack times, live NDBC wind, the nearest NOAA tide station's
+// tides and moon phase.
 // Tapping a marker opens a spot card: a zoomed NOAA chart of the area, the
 // current right now in words, and a 24-hour chart from NOAA's 30-minute
 // predictions. Data files are relative (./data/...) for GitHub Pages.
@@ -120,6 +121,10 @@
     } else if (asOfRow) asOfRow.hidden = true;
     var tide = boot && boot.tide, slack = boot && boot.slack, moon = boot && boot.moon;
     var tideEl = document.getElementById("tideNow"), slackEl = document.getElementById("slackNow"), moonEl = document.getElementById("moonNow");
+    // The row names the station its tide is from. boot.json's is the home water's nearest (fetch_boot.py), whatever NOAA calls it today;
+    // until that loads, and while it is stale, the row says only "Tide" (it said "Tide · Seattle" whatever the numbers were).
+    var tideLab = document.getElementById("tideLab");
+    if (tideLab) tideLab.textContent = tide && tide.status === "ok" && !bootStale && tide.name ? "Tide · " + tide.name : "Tide";
     if (bootStale) {
       if (tideEl) tideEl.textContent = "Loading live NOAA predictions…";
       if (slackEl) slackEl.textContent = "Loading live NOAA predictions…";
@@ -297,7 +302,7 @@
   function nearestTide(lat, lon) {
     var best = null, ts = (predData && predData.tides) || {};
     Object.keys(ts).forEach(function (k) {
-      var t = ts[k]; if (!t || t.status !== "ok" || !t.events) return;
+      var t = ts[k]; if (!t || t.status !== "ok" || !t.events || t.lat == null || t.lon == null) return;
       var dy = t.lat - lat, dx = (t.lon - lon) * Math.cos(lat * Math.PI / 180), d = dx * dx + dy * dy;
       if (!best || d < best.d) best = { d: d, id: k, t: t };
     });
@@ -2232,7 +2237,8 @@
       // Between NOAA extremes the predicted height moves one way: toward the next high it rises, toward the next low it falls.
       var te = Date.parse(nt.time_utc), tg = tideTag(tideNear.events, nt);
       var tideDir = nt.type === "high" ? "↑ Rising" : "↓ Falling";
-      var curH = tideNear.series_ft && covers(tideNear.series_ft, now, now) ? valueAt(tideNear.series_ft, now) : valueAt(tideFromEvents(tideNear.events, now - HOUR, now + HOUR), now);
+      // The height right now is printed only where NOAA publishes one (a 30-minute series covering the moment).
+      var curH = tideNear.series_ft && covers(tideNear.series_ft, now, now) ? valueAt(tideNear.series_ft, now) : null;
       var statePrefix = tideDir + (curH != null ? " " + (curH >= 0 ? "+" : "") + curH.toFixed(1) + " ft MLLW · " : " · ");
       var lagNote = "NOAA CO-OPS predictions";
       if (s.nextSlack) {
@@ -2460,15 +2466,25 @@
   }
 
   // Canonical tide source of truth (sheet, Recon Brief cards, launch ramps).
+  // What NOAA publishes for a tide station: every station's high and low times and heights, but 30-minute heights for a
+  // harmonic station only (Seattle, Port Townsend, Tacoma), not for a subordinate one (Edmonds, Union, Olympia)
+  // whose tide NOAA gives as offsets from a reference station. So `h`, the height right now, is NOAA's own only while
+  // the 30-minute series covers the moment. Between NOAA's extremes the curve on the charts is a drawn approximation
+  // (APPROX; measured against NOAA's heights it runs 0.6 to 0.9 ft off one hour in ten): a height from it is never
+  // printed as a reading, and the line says what the tide is doing in NOAA's own extremes instead.
   function tideInfoFor(id, st, nm, t) {
     if (!st || st.status !== "ok" || !inRange(st.events, t, st.series_ft)) return null;
-    var h = covers(st.series_ft, t, t) ? valueAt(st.series_ft, t) : valueAt(tideFromEvents(st.events, t - HOUR, t + HOUR), t);
-    if (h == null) return null;
-    var next = st.events.filter(function (e) { return Date.parse(e.time_utc) > t; })[0] || null;
+    var h = null;
+    if (covers(st.series_ft, t, t)) {
+      h = valueAt(st.series_ft, t);
+      if (h == null) return null;
+    }
+    var next = st.events.filter(function (e) { return Date.parse(e.time_utc) > t; })[0] || null,
+        prev = st.events.filter(function (e) { return Date.parse(e.time_utc) <= t; }).pop() || null;
     var gen = predData && predData.generated_utc ? Date.parse(predData.generated_utc) : NaN;
     var stale = isFinite(gen) && (Date.now() - gen > 24 * HOUR);
     return {
-      id: id, name: st.name || "NOAA", nm: nm, h: h, st: st, next: next,
+      id: id, name: st.name || "NOAA", nm: nm, h: h, st: st, next: next, prev: prev,
       nextLabel: next ? TIDE_WORD[tideTag(st.events, next)] : "",
       nextTime: next ? pt(next.time_utc) : "",
       stale: stale, asOf: stale ? pt(gen, true) : "",
@@ -2489,24 +2505,40 @@
     });
     return best ? tideInfoFor(best.id, best.st, best.nm, opts.timeMs != null ? opts.timeMs : NOW()) : null;
   }
+  // The tide between two of NOAA's extremes, in NOAA's own numbers: "Rising to HH 12.5 ft at 3:22 PM".
+  function tideTagText(info, e) { return TIDE_WORD[tideTag(info.st.events, e)] || e.type; }
+  function tideTurn(info, compact) {
+    var n = info.next;
+    if (!n) return info.prev ? tideTagText(info, info.prev) + " " + info.prev.height_ft_mllw.toFixed(1) + " ft" : "";
+    return (n.type === "high" ? "Rising" : "Falling") + " to " + tideTagText(info, n) + " " + n.height_ft_mllw.toFixed(1) + " ft" +
+      (compact ? " " : " at ") + info.nextTime;
+  }
   function formatTideNow(info, live) {
     if (!info) return "";
     var isL = live != null ? live : (!window.SalishTime || window.SalishTime.live());
-    var head = info.h.toFixed(1) + " ft MLLW" + (isL ? " now" : "");
-    var nxt = info.next ? " · " + info.nextLabel + " " + info.next.height_ft_mllw.toFixed(1) + " ft at " + info.nextTime : "";
-    return head + nxt + (info.stale && info.asOf ? " (predictions from " + info.asOf + ")" : "");
+    var note = info.stale && info.asOf ? " (predictions from " + info.asOf + ")" : "";
+    if (info.h != null) {
+      var nxt = info.next ? " · " + info.nextLabel + " " + info.next.height_ft_mllw.toFixed(1) + " ft at " + info.nextTime : "";
+      return info.h.toFixed(1) + " ft MLLW" + (isL ? " now" : "") + nxt + note;
+    }
+    return tideTurn(info) + note;
   }
   function formatTideCompact(info) {
     if (!info) return "";
-    var nxt = info.next ? " · " + info.nextLabel + " " + info.nextTime : "";
-    return "Tide · " + info.name + " " + info.h.toFixed(1) + " ft MLLW" + nxt + (info.stale && info.asOf ? " (predictions from " + info.asOf + ")" : "");
+    var note = info.stale && info.asOf ? " (predictions from " + info.asOf + ")" : "";
+    if (info.h != null) {
+      return "Tide · " + info.name + " " + info.h.toFixed(1) + " ft MLLW" + (info.next ? " · " + info.nextLabel + " " + info.nextTime : "") + note;
+    }
+    return "Tide · " + info.name + " " + tideTurn(info, true) + note;
   }
-  window.SalishTide = { at: tideAt, formatNow: formatTideNow, formatCompact: formatTideCompact };
+  // `turn`: the tide between NOAA's extremes in NOAA's own words, for a reader that has no height to compare ("Rising to higher high 12.5 ft at 3:22 PM").
+  window.SalishTide = { at: tideAt, formatNow: formatTideNow, formatCompact: formatTideCompact, turn: tideTurn };
 
   function showTide(pred, homeSt) {
     var c = map.getCenter();
     var st = homeSt || (nearestCurrent(c.lat, c.lng) || {}).st;
-    var t = st ? nearestTide(st.lat, st.lon) : (pred.tides || {})["9447130"], out = document.getElementById("tideNow");
+    // With no readable current station the tide is the one nearest the map's centre itself (Seattle's used to stand in, whatever the centre).
+    var t = st ? nearestTide(st.lat, st.lon) : nearestTide(c.lat, c.lng), out = document.getElementById("tideNow");
     var lab = document.getElementById("tideLab"), asOfRow = document.getElementById("bootAsOfRow"), asOfEl = document.getElementById("bootAsOf");
     if (lab) lab.textContent = t && t.name ? "Tide · " + t.name : "Tide";
     var predGen = pred && pred.generated_utc ? Date.parse(pred.generated_utc) : NaN;
