@@ -332,10 +332,22 @@ def pulse_facts(pred, obs, now):
     if wind:
         sid, st = wind
         seen = parse_utc(st.get("observed_utc"))
-        if st.get("wind_kt") is not None and st.get("wind_dir_deg") is not None and seen and now - seen <= dt.timedelta(hours=2):
+        # The reading's freshness window is the wind feed's own (fetch_live_obs.py stale_after_h). It is
+        # passed on to the page, which re-checks the age at its clock; a feed that states none is not trusted.
+        hours = stale_after_h(obs)
+        if hours > 0 and st.get("wind_kt") is not None and st.get("wind_dir_deg") is not None and seen and now - seen <= dt.timedelta(hours=hours):
             out["wind"] = {"status": "ok", "station_id": sid, "name": st.get("name") or sid, "dir_deg": st["wind_dir_deg"],
-                           "kt": st["wind_kt"], "observed_utc": st["observed_utc"]}
+                           "kt": st["wind_kt"], "observed_utc": st["observed_utc"], "stale_after_h": hours}
     return out
+
+
+def stale_after_h(feed):
+    """Hours a reading of this feed may be old (its own stale_after_h), or 0 when it does not say."""
+    try:
+        hours = float(feed["stale_after_h"])
+    except (KeyError, TypeError, ValueError):
+        return 0.0
+    return hours if 0 < hours < float("inf") else 0.0
 
 
 def main():
