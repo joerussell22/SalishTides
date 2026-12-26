@@ -75,9 +75,14 @@
     if (!i.live) age.push("At " + stamp(now, Date.now()));
     if (isFinite(i.predAt)) age.push("NOAA " + stamp(i.predAt, Date.now()) + (i.predStale ? " \u00b7 stale" : ""));
     // Saved wind already says when it was saved; a fresh forecast only says when NWS issued it.
+    // The forecast's NWS time rides with the wind (#220 v2: the map's wind pill is the one wind readout, so the line's
+    // wind and its NWS time are hidden together on /map); the spoken line keeps both.
+    var nAge = age.length;
     if (i.windText && !(i.windDegraded && i.windAsOf) && isFinite(i.windUpdated)) age.push("NWS " + stamp(i.windUpdated, Date.now()));
-    o.age = esc(age.join(" \u00b7 "));
-    o.text = sk + " \u00b7 " + o.wind + (age.length ? " \u00b7 " + age.join(" \u00b7 ") : "");
+    var wind = o.wind;
+    if (age.length > nAge) o.wind += " \u00b7 " + esc(age[nAge]);
+    o.age = esc(age.slice(0, nAge).join(" \u00b7 "));
+    o.text = sk + " \u00b7 " + wind + (age.length ? " \u00b7 " + age.join(" \u00b7 ") : "");
     return o;
   }
 

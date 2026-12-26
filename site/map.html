@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="./discover.css">
 <link rel="stylesheet" href="./polish.css">
 <link rel="stylesheet" href="./gps.css">
+<link rel="stylesheet" href="./map-modes.css">
 <link rel="stylesheet" href="./map-legend.css">
 </head>
 <body>
@@ -40,7 +41,6 @@
     <button id="layersBtn" class="btn" type="button" aria-expanded="false" aria-controls="layers" aria-label="Map layers" title="Map layers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z" fill="currentColor" opacity=".9"/><path d="m3 12.5 9 5 9-5M3 16.5l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Layers</span><b id="layersCount" class="ly-dot" hidden></b></button>
   </div>
 </header>
-<button id="wxStrip" class="wxstrip" type="button" aria-expanded="false" aria-controls="wxPanel" aria-label="Loading forecast"><span class="st-skel st-skel-wx" aria-hidden="true"></span></button>
 
 <aside id="layers" class="panel" hidden aria-labelledby="layersTitle">
   <div class="ly-head">
@@ -119,12 +119,12 @@
   </div>
   <h2>Right now</h2>
   <p class="home-water" id="homeWater">Home water</p>
-  <p class="answer-first" id="tideAnswer" hidden></p>
+  <p class="answer-first st-salt" id="tideAnswer" hidden></p>
   <div class="rows">
     <div class="row st-stale-row" id="bootAsOfRow" role="status" hidden><span class="k">Status</span><span id="bootAsOf" class="v"></span></div>
-    <div class="row"><span class="k" id="tideLab">Tide</span><span id="tideNow" class="v"><span class="st-skel st-skel-v" aria-hidden="true"></span><span class="vh">Loading</span></span></div>
-    <div id="tideChart" class="tidechart"></div>
-    <div class="row"><span class="k">Next slack</span><span id="slackNow" class="v"><span class="st-skel st-skel-v" aria-hidden="true"></span><span class="vh">Loading</span></span></div>
+    <div class="row st-salt"><span class="k" id="tideLab">Tide</span><span id="tideNow" class="v"><span class="st-skel st-skel-v" aria-hidden="true"></span><span class="vh">Loading</span></span></div>
+    <div id="tideChart" class="tidechart st-salt"></div>
+    <div class="row st-salt"><span class="k">Next slack</span><span id="slackNow" class="v"><span class="st-skel st-skel-v" aria-hidden="true"></span><span class="vh">Loading</span></span></div>
     <div class="row" id="alertRow" hidden><span class="k">Alerts</span><span id="alertNow" class="v"></span></div>
   </div>
   <p class="fine" id="sheetSafe">Planning only — not for navigation. <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Check WDFW rules ↗</a> · <a href="#sheetSources" id="sheetSrcLink">Sources ↗</a></p>
@@ -150,6 +150,7 @@
 <script src="./depth.js"></script>
 <script src="./soundings.js"></script>
 <script src="./app.js"></script>
+<script src="./map-modes.js" defer></script>
 <script src="./loader.js"></script>
 <script src="./map-legend.js" defer></script>
 </body>
