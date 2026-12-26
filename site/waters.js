@@ -616,7 +616,8 @@
     if (!lp || document.getElementById("wLayer")) return;
     var wrap = document.createElement("div");
     wrap.className = "w-group";
-    wrap.innerHTML = '<label class="ly-row"><span class="ly-tx"><b>Rivers &amp; lakes</b><small>53 WA waters · WDFW · USGS</small></span><input type="checkbox" id="wLayer" class="ly-sw"></label>' +
+    // The count is the feed's, written in when waters.json loads (a number kept here would be a copy that drifts).
+    wrap.innerHTML = '<label class="ly-row"><span class="ly-tx"><b>Rivers &amp; lakes</b><small id="wSub">WA waters · WDFW · USGS</small></span><input type="checkbox" id="wLayer" class="ly-sw"></label>' +
       '<button type="button" id="wListBtn" class="w-listbtn">River &amp; lake runs <span class="w-count">Open ▸</span></button>';
     var waterList = lp.querySelector('[data-group="water"] .ly-list');
     if (waterList) waterList.appendChild(wrap);
@@ -702,8 +703,9 @@
         if (S && S.selectedList) { filter = S.selectedList(); showNow = S.showNow(); }
         else { var sel = S && S.selected(); if (sel && SP[sel]) filter = [sel]; }
       } catch (e) { /* species.js missing */ }
-      var lb = document.getElementById("wListBtn");
+      var lb = document.getElementById("wListBtn"), sb = document.getElementById("wSub");
       if (lb) { lb.disabled = false; lb.querySelector(".w-count").textContent = d.waters.length + " ▸"; }
+      if (sb) sb.textContent = d.waters.length + " WA waters · WDFW · USGS";
       addRunsEntry();
       readyResolve(d);
       return d;
