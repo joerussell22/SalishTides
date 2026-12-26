@@ -222,6 +222,14 @@
     return '<div class="rb-slot"><h4 class="rb-tag">Salmon runs · 12-month<span>' + list.length + ' sourced</span></h4>' +
       '<table class="rb-cal" aria-label="12-month salmon runs in Marine Area ' + esc(area) + '">' + head + rows + "</table></div>";
   }
+  function maSpotsHTML(area) {
+    var list = window.SalishHotspots && typeof window.SalishHotspots.list === "function" ? window.SalishHotspots.list() : [];
+    var hits = list.filter(function (s) { return s && String(s.marine_area || "").replace(/^MA\s*/i, "") === String(area); }).slice(0, 6);
+    if (!hits.length) return "";
+    return '<div class="rb-slot" data-ma-spots><h4 class="rb-tag">Named Spots Here</h4><div class="rb-pills">' +
+      hits.map(function (s) { return '<button type="button" class="rb-pill" data-ma-spot="' + esc(s.id) + '">◈ ' + esc(s.name) + "</button>"; }).join("") +
+      "</div></div>";
+  }
   function marineSheet(p) {
     var url = safeURL(p.wdfw_url) || "https://wdfw.wa.gov/fishing/regulations";
     // The card names a WAC only when the file carries one the collector saw served as a current section (fetch_marine_areas.py).
@@ -233,6 +241,7 @@
       '<div class="rb-tier1"><span class="rb-kind">Marine Area</span>' +
       '<h3 class="ov-title">' + title + "</h3>" +
       '<p class="rb-meta">WDFW' + esc(wac) + "</p></div>" +
+      maSpotsHTML(p.area) +
       maRunsHTML(p.area) +
       '<div class="rb-slot"><h4 class="rb-tag">When &amp; go</h4>' +
       '<div class="rb-banner"><b>Check WDFW before you fish</b>Seasons and limits change mid-season.</div>' +
@@ -256,6 +265,11 @@
       c.querySelectorAll("[data-ma-run]").forEach(function (b) {
         b.addEventListener("click", function () {
           if (window.SalishRuns && window.SalishRuns.openRun) window.SalishRuns.openRun(b.getAttribute("data-ma-run"));
+        });
+      });
+      c.querySelectorAll("[data-ma-spot]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (window.SalishHotspots && window.SalishHotspots.open) window.SalishHotspots.open(b.getAttribute("data-ma-spot"), 12);
         });
       });
     }

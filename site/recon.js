@@ -118,6 +118,8 @@
     ".rb-specs li{font:500 14px/1.35 Inter,system-ui,sans-serif;color:var(--st-chalk-primary);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
     ".rb-thumb{max-height:112px;object-fit:contain}",
     ".rb-manual{margin-top:6px}",
+    ".st-area-pill{position:fixed;top:calc(var(--wx-top,48px) + 50px);left:50%;transform:translateX(-50%);z-index:8;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:9999px;border:1px solid var(--st-border-interactive);background:var(--st-board-elevated);color:var(--st-chalk-primary);font:600 14px/1 Inter,system-ui,sans-serif;box-shadow:var(--lift);cursor:pointer;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}",
+    ".st-area-pill:hover{border-color:var(--st-signal-active);color:var(--st-signal-active)}",
     ".rb-now li.warn{color:var(--st-signal-warn)}.rb-now li.active{color:var(--st-signal-active)}",
     ".rb-now .tap-link{font-size:14px;color:var(--st-signal-active)}",
     ".rb-pills{display:flex;flex-wrap:wrap;gap:6px;margin:0}",
@@ -411,27 +413,29 @@
       "</div>" +
       '<p class="rb-fb" data-rb-fb role="status" hidden></p>';
 
-    // Slot 2: SPOT SPECS (<= 5 one-line rows, <= 45 words, 1 schematic thumbnail, Reference Manual §X.Y link)
+    // Slot 2: SPOT SPECS (AO-036 §2(1): entry-mode row priority, <= 6 single-line rows, <= 55 words, 1 schematic thumbnail, Field Book §X.Y link)
     // Live measured lines & hydrated wind stay once in [data-rb-now] (no duplicate readout).
     var nowLines = (spec.nowLines || []).filter(Boolean).slice(0, 2);
     var recon = spec.recon || null;
     var plateSvg = recon && recon.plate ? depthPlateSVG(recon.plate).replace('class="rb-plate"', 'class="rb-plate rb-thumb"') : "";
+    var isSeasons = document.body.classList.contains("mm-seasons") || /[?&]view=seasons\b/.test(location.search);
     var isCoast = /^[1-7]\b/.test(String(spec.marineArea || "").trim());
     var manualRef = kind === "river"
-      ? { sec: "§3.0", href: "./book.html#sec-3-0" }
+      ? { sec: "§3.0", href: "./book.html?from_map=1#sec-3-0" }
       : kind === "lake"
-        ? { sec: "§4.0", href: "./book.html#sec-4-0" }
+        ? { sec: "§4.0", href: "./book.html?from_map=1#sec-4-0" }
         : isCoast
-          ? { sec: "§2.0", href: "./book.html#sec-2-0" }
-          : { sec: "§1.0", href: "./book.html#sec-1-0" };
-    var specRows = [];
-    if (spec.marineArea) specRows.push("Area: Marine Area " + String(spec.marineArea));
-    if (recon && recon.band) specRows.push("Depth: " + recon.band[0] + "–" + recon.band[1] + " ft MLLW");
-    else if (spec.depthText) specRows.push("Depth: " + String(spec.depthText));
-    if (spec.accessText) specRows.push("Access: " + String(spec.accessText));
+          ? { sec: "§2.0", href: "./book.html?from_map=1#sec-2-0" }
+          : { sec: "§1.0", href: "./book.html?from_map=1#sec-1-0" };
+    var rRule = spec.marineArea ? "Rules: Marine Area " + String(spec.marineArea) + " (check WDFW)" : "";
+    var rDepth = recon && recon.band ? "Depth: " + recon.band[0] + "–" + recon.band[1] + " ft MLLW" : (spec.depthText ? "Depth: " + String(spec.depthText) : "");
+    var rSetup = spec.fish && spec.fish.rigs && spec.fish.rigs.length ? "Setup: " + String(spec.fish.rigs[0]).replace(/-/g, " ") : "";
+    var rAccess = spec.accessText ? "Access: " + String(spec.accessText) : "";
+    var rSurvey = spec.stockedCreel && spec.stockedCreel.summary ? String(spec.stockedCreel.summary) : "";
+    var specRows = (isSeasons ? [rRule, rDepth, rSetup, rAccess, rSurvey] : [rRule, rAccess, rDepth, rSetup, rSurvey]).filter(Boolean);
     if (!specRows.length && answer) specRows.push(answer);
-    var wordsLeft = 45, cappedRows = [];
-    specRows.slice(0, 5).forEach(function (row) {
+    var wordsLeft = 55, cappedRows = [];
+    specRows.slice(0, 6).forEach(function (row) {
       if (wordsLeft <= 0) return;
       var ws = String(row).trim().split(/\s+/).filter(Boolean);
       if (!ws.length) return;
@@ -440,9 +444,9 @@
       cappedRows.push(take.join(" ") + (take.length < ws.length ? "…" : ""));
     });
     var specsHtml = cappedRows.length
-      ? '<ul class="rb-specs" data-spot-specs>' + cappedRows.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>"
+      ? '<ul class="rb-specs" data-spot-specs data-entry-mode="' + (isSeasons ? "seasons" : "live") + '">' + cappedRows.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>"
       : "";
-    var manualHtml = '<div class="rb-links"><a class="rb-link rb-manual" href="' + manualRef.href + '">Reference Manual ' + manualRef.sec + " ▸</a></div>";
+    var manualHtml = '<div class="rb-links"><a class="rb-link rb-manual" href="' + manualRef.href + '">Field Book ' + manualRef.sec + " ▸</a></div>";
     var slotNow = '<section class="rb-slot" data-slot="now" data-spot-specs-slot>' +
       '<p class="rb-tag">SPOT SPECS</p>' +
       specsHtml + plateSvg + manualHtml +
@@ -735,8 +739,47 @@
     if (typeof spec.onWire === "function") spec.onWire(cardEl);
   }
 
+  var lastOpenPos = null, areaPill = null, areaTarget = null;
+  function haversineKm(a, b) {
+    var R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLon = (b.lon - a.lon) * Math.PI / 180;
+    var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+  }
+  function updateAreaPill(map) {
+    if (!map || !areaPill) return;
+    if (map.getZoom() < 10.5) { areaPill.hidden = true; return; }
+    var list = window.SalishHotspots && typeof window.SalishHotspots.list === "function" ? window.SalishHotspots.list() : [];
+    var c = map.getCenter(), best = null, bestKm = 18;
+    for (var i = 0; i < list.length; i++) {
+      var s = list[i]; if (!s || !isFinite(+s.lat) || !isFinite(+s.lon)) continue;
+      var d = haversineKm({ lat: c.lat, lon: c.lng }, { lat: +s.lat, lon: +s.lon });
+      if (d < bestKm) { bestKm = d; best = s; }
+    }
+    if (!best) { areaPill.hidden = true; return; }
+    var card = document.getElementById("card"), isOpen = !!(card && !card.hidden);
+    if (isOpen && lastOpenPos && haversineKm({ lat: c.lat, lon: c.lng }, lastOpenPos) <= 3) { areaPill.hidden = true; return; }
+    areaTarget = best;
+    var suffix = best.marine_area ? " · MA " + String(best.marine_area).replace(/^MA\s*/i, "") : "";
+    areaPill.textContent = (isOpen ? "Use this area: " : "Inspect ") + best.name + suffix + " ▸";
+    areaPill.hidden = false;
+  }
+  function mountAreaPill() {
+    if (areaPill || !window.SalishMap) return;
+    areaPill = document.createElement("button");
+    areaPill.id = "stAreaPill"; areaPill.type = "button"; areaPill.className = "st-area-pill"; areaPill.hidden = true;
+    areaPill.addEventListener("click", function () {
+      if (areaTarget && window.SalishHotspots && window.SalishHotspots.open) window.SalishHotspots.open(areaTarget.id, 12);
+      areaPill.hidden = true;
+    });
+    document.body.appendChild(areaPill);
+    window.SalishMap.on("moveend", function () { updateAreaPill(window.SalishMap); });
+  }
+  if (window.SalishReady) mountAreaPill(); else window.addEventListener("salish:ready", mountAreaPill);
+
   function open(spec, lngLat) {
     if (!window.SalishOpenCard) return;
+    lastOpenPos = isFinite(+spec.lat) && isFinite(+spec.lon) ? { lat: +spec.lat, lon: +spec.lon } : null;
+    if (areaPill) areaPill.hidden = true;
     window.SalishOpenCard(render(spec), lngLat);
     var cardEl = document.getElementById("card");
     if (cardEl) wire(cardEl, spec);

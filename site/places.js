@@ -637,10 +637,23 @@
   }
 
   var allFeatures = [];
+  var ACTIVITY_KINDS = { shore: ["pier", "beach"], boat: ["launch"], crab: ["pier", "launch"], clam: ["beach"], waters: ["launch", "beach"] };
+  function applyActivityClusters(act) {
+    var map = window.SalishMap;
+    if (!map || !allFeatures.length) return;
+    var allow = ACTIVITY_KINDS[String(act || "").toLowerCase()] || null;
+    ["launch", "pier", "beach"].forEach(function (kind) {
+      var src = map.getSource("pl-" + kind);
+      if (!src || typeof src.setData !== "function") return;
+      var feats = (!allow || allow.indexOf(kind) >= 0) ? allFeatures.filter(function (f) { return f.properties && f.properties.kind === kind; }) : [];
+      src.setData({ type: "FeatureCollection", features: feats });
+    });
+  }
   function start() {
     if (window.SalishMap && window.SalishOpenCard) {
       setup(window.SalishMap, window.SalishOpenCard);
       window.addEventListener("salish:theme", function () { applyPlaceLabelTheme(window.SalishMap); });
+      window.addEventListener("salish:activity", function (e) { applyActivityClusters(e && e.detail && e.detail.activity); });
     }
   }
   function findFirst(kind) {
