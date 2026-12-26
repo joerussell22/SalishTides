@@ -74,3 +74,47 @@ test("every Home chapter card opens an existing Field Book section", () => {
   // The other way in: TOC links to #ch-* and every in-page # link in book.html resolves.
   for (const [, id] of book.matchAll(/href="#([^"]+)"/g)) assert.ok(book.includes(`id="${id}"`), `book.html #${id} resolves`);
 });
+
+// CODEX-REVIEW #234, 1: on Home, pick Point Defiance, then click Read Field Book. It must open book.html?area=point-defiance,
+// never /map, after the pick and again after Back (pageshow with the browser's restored form). The links are Home's own anchors,
+// read from site/index.html, and the click follows the href the browser would follow. Failed on 8555931f (home.js rewrote #planBook to ./map).
+test("Home: Point Defiance, then a click on Read Field Book opens book.html?area=point-defiance, after the pick and after Back", async () => {
+  const vm = await import("node:vm");
+  const html = read("site/index.html"), base = "https://example.test/", on = {};
+  const anchor = (id, href) => {
+    const el = { id, h: href, handlers: [], getAttribute(n) { return n === "href" ? this.h : n === "id" ? this.id : null; }, setAttribute(n, v) { if (n === "href") this.h = v; },
+      addEventListener(t, f) { if (t === "click") this.handlers.push(f); },
+      click() { // what a left click does: run the page's handlers, then follow the href unless one stopped it
+        const e = { defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, target: this, button: 0 };
+        this.handlers.forEach((f) => f(e));
+        return e.defaultPrevented ? null : new URL(this.h, base);
+      } };
+    return el;
+  };
+  const authored = [...html.matchAll(/<a\b[^>]*\bid="([^"]+)"[^>]*\bhref="([^"]*)"|<a\b[^>]*\bhref="([^"]*)"[^>]*\bid="([^"]+)"/g)]
+    .map((m) => [m[1] || m[4], m[2] != null ? m[2] : m[3]]);
+  assert.ok(authored.some(([id, h]) => id === "planBook" && h === "./book.html"), "Home's #planBook is the Field Book CTA");
+  const links = authored.map(([id, h]) => anchor(id, h)), byId = (id) => links.find((a) => a.id === id) || null;
+  const opt = (value, def) => ({ value, defaultSelected: def });
+  const select = (v, opts) => ({ value: v, get selectedOptions() { return [opts.find((o) => o.value === this.value) || opts[0]]; }, addEventListener(t, f) { if (t === "change") this.fire = f; } });
+  const area = select("edmonds", [opt("edmonds", true), opt("point-defiance", false)]);
+  const sel = { "#planMode": select("shore", [opt("shore", true)]), "#planTarget": select("coho", [opt("coho", true)]), "#planMonth": select("dec", [opt("dec", true)]), "#planArea": area };
+  const form = { querySelector: (q) => sel[q] || null, querySelectorAll: () => [] };
+  const sb = { console, URLSearchParams, URL, location: new URL(base), CustomEvent: class { constructor(n, o) { this.type = n; this.detail = o && o.detail; } },
+    setTimeout: () => 0, setInterval: () => 0, Intl,
+    document: { querySelector: (q) => (q === ".plan" ? form : q === "#planArea" ? area : q[0] === "#" ? byId(q.slice(1)) : null), querySelectorAll: (q) => (/^a/.test(q) ? links : []) } };
+  sb.window = sb; sb.addEventListener = (n, f) => { (on[n] = on[n] || []).push(f); }; sb.dispatchEvent = () => {};
+  vm.runInNewContext(read("site/home.js"), sb);
+  const follow = () => byId("planBook").click();
+  area.value = "point-defiance"; area.fire();
+  let to = follow();
+  assert.equal(to && to.pathname, "/book.html", "after the pick: " + (to && to.href));
+  assert.equal(to.searchParams.get("area"), "point-defiance");
+  // Back: the browser draws Home afresh from index.html and restores the form's pick without a change event, then fires pageshow.
+  links.forEach((a) => { a.h = authored.find(([id]) => id === a.id)[1]; });
+  (on.pageshow || []).forEach((f) => f({ persisted: true }));
+  to = follow();
+  assert.equal(to && to.pathname, "/book.html", "after Back: " + (to && to.href));
+  assert.equal(to.searchParams.get("area"), "point-defiance");
+  assert.equal(new URL(byId("planMap").h, base).pathname, "/map", "Open Live Map still opens the map");
+});
