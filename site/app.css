@@ -133,7 +133,7 @@ button,input,select,textarea{font-family:inherit;font-size:var(--st-t14)}
 .grip{display:block;position:relative;width:calc(100% + 2 * var(--s4));height:20px;margin:0 calc(-1 * var(--s4));padding:0;border:0;background:none;cursor:grab;touch-action:none}
 .grip::before{content:"";position:absolute;left:50%;top:8px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:rgba(255,255,255,.24);transition:background .2s}
 .grip:hover::before,.grip:focus-visible::before{background:rgba(255,255,255,.5)}
-.grip:focus-visible{outline:none}
+.grip:focus-visible{outline:2px solid var(--st-focus-ring,var(--st-signal-active));outline-offset:-3px;box-shadow:var(--st-focus-halo,none);border-radius:var(--r2) var(--r2) 0 0}
 .sheet h2{margin:0 0 6px;font-size:16px}
 .maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right{bottom:0;transform:translateY(calc(-1 * var(--peek)));transition:transform .3s}
 .hot-toggle{display:none}
@@ -1184,7 +1184,7 @@ html[data-theme="light"] body .st-list,
 html[data-theme="light"] body .dw-in{background:var(--glass);border-color:var(--glass-line);box-shadow:var(--lift-lg)}
 html[data-theme="light"] body .sheet{box-shadow:0 -6px 24px rgba(18,32,43,.12)}
 html[data-theme="light"] body .grip::before{background:rgba(18,32,43,.24)}
-html[data-theme="light"] body .grip:hover::before{background:rgba(18,32,43,.45)}
+html[data-theme="light"] body .grip:hover::before,html[data-theme="light"] body .grip:focus-visible::before{background:rgba(18,32,43,.45)}
 html[data-theme="light"] body .hero .title h3{color:#fff}
 html[data-theme="light"] body .wxp-x,
 html[data-theme="light"] body .dw-x,
