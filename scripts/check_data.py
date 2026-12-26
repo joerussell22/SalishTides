@@ -6,6 +6,8 @@ Rows with lat/lon must sit inside a Washington bounding box.
 Columns named depth_* must say MLLW in the file's datum column or header.
 Derby JSON links must be https, must not use a retired URL that now 404s,
 and the published site/data/derbies copies must carry the same links.
+No file in site/ or data/ may carry a link listed in data/retired_urls.json
+(check_links.py).
 Exit 1 on any problem. Run: python3 scripts/check_data.py
 """
 import csv
@@ -20,20 +22,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LAT_MIN, LAT_MAX = 45.5, 49.1
 LON_MIN, LON_MAX = -125.0, -116.9
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-# Confirmed dead on 2026-12-25 (HTTP 404/410). A printed derby link must land
-# on a live page; check_data used to accept any http(s) string.
-RETIRED_DERBY_URLS = {
-    "https://www.brewsterkingsalmonderby.com/registration-tickets",
-    "https://everettcohoderby.com/prizes/",
-    "https://ilwaco-wa.gov/black-lake-fishing-derby-registration",
-    "https://forkswa.com/salmonderby",
-    "https://www.gazette-tribune.com/?p=88414",
-    "https://gazette-tribune.com/?p=88414",
-    "https://www.gazette-tribune.com/?p=88442",
-    "https://gazette-tribune.com/?p=88442",
-    "https://www.gazette-tribune.com/?p=87950",
-    "https://gazette-tribune.com/?p=87950",
-}
+# Dead or redirected links live in one registry, data/retired_urls.json, checked
+# across every published file by check_links.py. Derby rows keep their own
+# per-row message so the derby gate reads the same set.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import check_links  # noqa: E402
+
+RETIRED_DERBY_URLS = check_links.retired_set(ROOT)
 DERBY_URL_FIELDS = (
     "source_url",
     "prize_source_url",
@@ -232,6 +227,10 @@ def main():
                 problems.append(f"site/data/species.json: missing built guide for {sid!r}")
             elif (built_doc[sid].get("id_tips") != src_doc.get("id_tips")) or (built_doc[sid].get("depth") != src_doc.get("depth")):
                 problems.append(f"site/data/species.json: {sid!r} out of sync with data/species/{sid}.json (run build_species.py)")
+    link_problems, link_notes = check_links.check(ROOT)
+    for n in link_notes:
+        print("  note:", n)
+    problems += link_problems
     if problems:
         print("check_data: FAIL")
         for p in problems:
