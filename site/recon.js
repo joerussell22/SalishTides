@@ -774,7 +774,7 @@
     document.body.appendChild(areaPill);
     window.SalishMap.on("moveend", function () { updateAreaPill(window.SalishMap); });
   }
-  if (window.SalishReady) mountAreaPill(); else window.addEventListener("salish:ready", mountAreaPill);
+  if (window.SalishReady) mountAreaPill(); else if (typeof window.addEventListener === "function") window.addEventListener("salish:ready", mountAreaPill);
 
   function open(spec, lngLat) {
     if (!window.SalishOpenCard) return;
