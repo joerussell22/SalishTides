@@ -250,7 +250,7 @@
   function areaOf(w) { for (var i = 0; i < AREAS.length; i++) if (AREAS[i].re.test(w.region)) return AREAS[i].name; return w.region || "Other"; }
   function matches(w, q) {
     if (!q) return true;
-    var hay = [w.name, w.region, w.type, w.enters || ""].concat(w.species.map(function (s) { return SP[s] ? SP[s].name + " " + SP[s].also : s; }))
+    var hay = [w.name, w.region, w.type, w.enters || ""].concat(w.species.map(function (s) { return SP[s] ? SP[s].name + (s === "bass" ? "" : " " + SP[s].also) : s; }))
       .concat(w.runs.map(function (r) { return r.name; })).join(" ").toLowerCase();
     return q.toLowerCase().split(/\s+/).every(function (t) { return hay.indexOf(t) >= 0; });
   }
@@ -265,8 +265,12 @@
     });
     var known = AREAS.map(function (a) { return a.name; });
     order.sort(function (a, b) { var ia = known.indexOf(a), ib = known.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b); });
-    if (!order.length) return '<div class="wl-empty"><p>No rivers or lakes match' + (query ? " “" + esc(query) + "”" : "") + (filter.length ? " with " + esc(pickNames()) : "") + '.</p><button type="button" class="wl-reset">Reset filters</button></div>';
-    return order.map(function (a) {
+    var profiles = window.SalishWaterProfiles ? window.SalishWaterProfiles.search(query, filter) : [];
+    var refs = profiles.length ? '<section class="wl-group"><h3>Agency lake profiles<span>' + profiles.length + '</span></h3><ul>' + profiles.map(function (p) {
+      return '<li><div class="wl-row"><button type="button" class="wl-open" data-profile="' + esc(p.id) + '"><span class="wl-ic lake" aria-hidden="true"></span><span class="wl-n"><b>' + esc(p.name) + '</b><small>' + esc(p.region) + ' · WDFW fish &amp; shore references</small></span></button></div></li>';
+    }).join("") + '</ul></section>' : "";
+    if (!order.length && !refs) return '<div class="wl-empty"><p>No rivers or lakes match' + (query ? " “" + esc(query) + "”" : "") + (filter.length ? " with " + esc(pickNames()) : "") + '.</p><button type="button" class="wl-reset">Reset filters</button></div>';
+    return refs + order.map(function (a) {
       var ws = groups[a].sort(function (x, y) { return (x.type === y.type ? 0 : x.type === "river" ? -1 : 1) || x.name.localeCompare(y.name); });
       return '<section class="wl-group"><h3>' + esc(a) + "<span>" + ws.length + "</span></h3><ul>" + ws.map(function (w) {
         var dots = w.species.map(function (s) { return '<i style="--c:' + COLOR[s] + '" title="' + esc(SP[s] ? SP[s].name : s) + '"></i>'; }).join("");
@@ -289,7 +293,7 @@
     if (!panel) return;
     var n = pacificNow(), cnt = 0;
     data.waters.forEach(function (w) { if (inNow(w).length) cnt++; });
-    panel.querySelector(".wl-sum").textContent = data.waters.length + " waters · " + cnt + " with fish in now (" + MONTH_NAMES[n.m - 1] + ")";
+    panel.querySelector(".wl-sum").textContent = data.waters.length + " calendar waters · " + cnt + " with fish in now (" + MONTH_NAMES[n.m - 1] + ")";
     panel.querySelector(".rc-seg").innerHTML = segHTML();
     panel.querySelector(".wl-list").innerHTML = listHTML();
   }
@@ -304,7 +308,7 @@
     panel.innerHTML =
       '<div class="rc-scroll"><header class="rc-head">' +
         '<div><p class="rc-eyebrow">Freshwater · Washington</p><h2 id="wlTitle">Rivers &amp; Lakes</h2>' +
-        '<p class="rc-lede">River and lake runs by month. Tap any water for its calendar and WDFW links.</p></div>' +
+        '<p class="rc-lede">River and lake runs by month. Search waters or fish for calendars and agency lake profiles.</p></div>' +
         '<button type="button" class="rc-x wl-close" aria-label="Close rivers and lakes">×</button></header>' +
       '<label class="wl-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
         '<input type="search" placeholder="Search rivers, lakes, fish…" aria-label="Search rivers and lakes" autocomplete="off"></label>' +
@@ -320,6 +324,12 @@
       var t = e.target.closest("button,a");
       if (!t || t.tagName === "A") return;
       if (t.classList.contains("wl-close")) return close();
+      if (t.dataset.profile && window.SalishWaterProfiles) {
+        close();
+        if (document.querySelector("#runs.open") && window.SalishRuns) window.SalishRuns.close();
+        window.SalishWaterProfiles.open(t.dataset.profile);
+        return;
+      }
       if (t.classList.contains("wl-reset")) { query = ""; filter = []; input.value = ""; render(); return; }
       if (t.classList.contains("ws-close")) return closeSheet();
       if (t.classList.contains("ws-map")) return showOnMap(t.getAttribute("data-water"));

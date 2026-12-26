@@ -1,0 +1,121 @@
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { runInNewContext } from "node:vm";
+
+const read = (path) => readFileSync(new URL("../site/" + path, import.meta.url), "utf8");
+const evaluate = (name, env) => runInNewContext(read(name), env);
+function element() {
+  const listeners = {}, classes = new Set(), children = {};
+  return {
+    listeners, hidden: true, dataset: {}, style: {}, innerHTML: "", textContent: "",
+    addEventListener(name, f) { listeners[name] = f; },
+    querySelector(q) { return children[q] || (children[q] = element()); },
+    classList: { add: (v) => classes.add(v), remove: (v) => classes.delete(v), contains: (v) => classes.has(v) },
+    setAttribute() {}, focus() {}, appendChild() {}, contains() { return false; }
+  };
+}
+function harness() {
+  const cards = [], document = {
+    createElement: element, head: element(), body: element(), getElementById: () => null,
+    querySelector: () => null, addEventListener() {}, activeElement: null
+  };
+  const window = { addEventListener() {}, SalishOpenCard() {}, SalishRecon: { open(spec, coords) { cards.push({ spec, coords }); } } };
+  const env = { window, document, requestAnimationFrame: (f) => f(), setTimeout: (f) => f() };
+  evaluate("water-profiles.js", env);
+  return { window, document, cards, env, profiles: window.SalishWaterProfiles };
+}
+const ids = (h, q, filter) => Array.from(h.profiles.search(q, filter), (p) => p.id);
+
+test("species and geography use locally sourced matches", () => {
+  const h = harness();
+  assert.deepEqual(ids(h, "Eastern Washington channel catfish"), ["moses-lake", "liberty-lake", "i-82-pond-6", "banks-lake"]);
+  assert.deepEqual(ids(h, "Seattle channel catfish"), ["green-lake-king"]);
+  assert.deepEqual(ids(h, "Angle Lake smallmouth bass"), []);
+  assert.deepEqual(ids(h, "Green Lake crappie"), []);
+  assert.deepEqual(ids(h, "triploid"), ["franklin-roosevelt-lake"]);
+  assert.deepEqual(ids(h, "white sturgeon"), ["franklin-roosevelt-lake"]);
+  assert.deepEqual(ids(h, "halibut"), []);
+  assert.deepEqual(ids(h, "Angle Lake", ["bass"]), ["angle-lake"]);
+  assert.deepEqual(ids(h, "Angle Lake", ["steelhead"]), []);
+  assert.equal(ids(h, "bagre de canal").length, 5);
+  assert.equal(ids(h, "panfish").length, 8);
+  assert.deepEqual(ids(h, ""), []);
+});
+
+test("global discovery opens the sourced profile, with coverage limits and no marine catch hydration", () => {
+  const h = harness(), provider = h.window.SalishSearchPending[0];
+  assert.equal(provider.name, "Agency lake profiles");
+  provider.search("white sturgeon")[0].action();
+  const { spec, coords } = h.cards[0];
+  assert.deepEqual(Array.from(coords), [-118.172461, 47.901889]);
+  assert.match(spec.answer, /Water-center map point, not an access point/);
+  assert.match(spec.when.banner.text, /Special sturgeon rules/);
+  assert.equal(Object.keys(spec.stockedCreel).length, 0);
+  assert.equal(spec.marineArea, undefined);
+  let removed = false;
+  spec.onWire({ querySelector: () => ({ remove: () => { removed = true; } }) });
+  assert.equal(removed, true);
+  evaluate("recon.js", h.env);
+  const html = h.window.SalishRecon.render(spec);
+  assert.match(html, /White sturgeon/);
+  assert.match(html, /triploid rainbow trout/);
+  assert.match(html, /reference checked 2026-12-26/);
+  assert.match(html, /Fish-consumption advisories/);
+  assert.match(html, /data-slot="now" hidden/);
+  assert.match(html, /data-slot="stocked" hidden/);
+  assert.match(html, /https:\/\/wdfw\.wa\.gov\/fishing\/regulations\/emergency-rules/);
+});
+
+test("all profile references are distinct and open at agency water centers", () => {
+  const h = harness();
+  const rows = h.profiles.search("Washington");
+  assert.equal(rows.length, 8);
+  assert.equal(new Set(Array.from(rows, p => p.id)).size, 8);
+  for (const p of rows) {
+    assert.equal(p.url, "https://wdfw.wa.gov/fishing/locations/lowland-lakes/" + p.id);
+    h.profiles.open(p.id);
+    const { spec, coords } = h.cards[h.cards.length - 1];
+    assert.equal(coords[0], spec.lon);
+    assert.equal(coords[1], spec.lat);
+    assert.ok(spec.lon < -116 && spec.lon > -125 && spec.lat > 45 && spec.lat < 50);
+    assert.ok(p.shore);
+    assert.equal(p.checked, "2026-12-26");
+  }
+});
+
+test("Rivers & Lakes existing panel lists and opens profiles without fabricating calendar runs", async () => {
+  const h = harness(), { window, document } = h;
+  let panel;
+  document.body.appendChild = (el) => { panel = el; };
+  window.fetchOnce = async (path) => {
+    if (path.includes("stocking")) return { status: "ok", waters: [] };
+    return { waters: [{ id: "generic-bass", name: "Example Lake", region: "King County", type: "lake", species: ["bass"], runs: [] }] };
+  };
+  evaluate("waters.js", h.env);
+  await window.SalishWaters.ready;
+  window.SalishWaters.open();
+  const input = panel.querySelector("input"), list = panel.querySelector(".wl-list");
+  input.value = "smallmouth bass";
+  input.listeners.input();
+  assert.match(list.innerHTML, /Agency lake profiles/);
+  assert.doesNotMatch(list.innerHTML, /Example Lake/);
+  input.value = "Seattle channel catfish";
+  input.listeners.input();
+  assert.match(list.innerHTML, /data-profile="green-lake-king"/);
+  assert.doesNotMatch(list.innerHTML, /No rivers or lakes match/);
+  const button = element();
+  button.tagName = "BUTTON";
+  button.dataset.profile = "green-lake-king";
+  panel.listeners.click({ target: { closest: () => button } });
+  assert.equal(h.cards[0].spec.name, "Green Lake (King County)");
+  assert.equal(panel.hidden, true);
+  assert.equal(window.SalishWaters.waters().length, 1);
+});
+
+test("loader registers source profiles ahead of the existing search and water consumers", () => {
+  const loader = read("loader.js");
+  assert.ok(loader.indexOf('"./water-profiles.js"') >= 0);
+  assert.ok(loader.indexOf('"./water-profiles.js"') < loader.indexOf('"./waters.js"'));
+  assert.ok(loader.indexOf('"./water-profiles.js"') < loader.indexOf('"./discover.js"'));
+});
