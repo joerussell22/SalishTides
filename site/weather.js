@@ -447,7 +447,7 @@
     var wu = g.windSpeed && g.windSpeed.uom, gu = g.windGust && g.windGust.uom;
     var waveM = !g.waveHeight || /wmoUnit:m$/.test(g.waveHeight.uom || "wmoUnit:m");
     return Object.keys(ws).map(Number).sort(function (a, b) { return a - b; }).map(function (t) {
-      return { t: t, kt: toKt(ws[t], wu), gust: toKt(wg[t], gu), dir: wd[t] != null ? wd[t] : null, pop: pop[t] || 0, tempF: C2F(tc[t]),
+      return { t: t, kt: toKt(ws[t], wu), gust: toKt(wg[t], gu), dir: wd[t] != null ? wd[t] : null, pop: pop[t] != null ? pop[t] : null, tempF: C2F(tc[t]),
         sky: sky[t], wx: wx[t], waveFt: wave[t] != null ? Math.round(wave[t] * (waveM ? 3.28084 : 1) * 10) / 10 : null };
     });
   }
@@ -483,12 +483,17 @@
       var ks = hs.map(function (h) { return h.kt; }).filter(function (v) { return v != null; });
       d.wlo = ks.length ? Math.min.apply(null, ks) : null; d.whi = ks.length ? Math.max.apply(null, ks) : null;
       d.wdir = mid.dir;
-      d.pop = Math.max.apply(null, hs.map(function (h) { return h.pop; }));
+      // The day's rain chance is the highest NWS gave an hour of that day; a day it gave none for has none to print.
+      var ps = hs.map(function (h) { return h.pop; }).filter(function (v) { return v != null; });
+      d.pop = ps.length ? Math.max.apply(null, ps) : null;
     });
     return out.filter(function (d) { return d.hours.length >= 3; }).slice(0, 7);
   }
 
   function kt(lo, hi) { return lo == null ? "–" : lo === hi ? lo + " kt" : lo + "–" + hi + " kt"; }
+  // A rain chance NWS did not give an hour is unknown, not zero (NWS writes 0 when it means none): printed as "–", as a
+  // missing wind speed is.
+  function rainText(p) { return p == null ? "–" : p + "%"; }
 
   function renderStrip(d) {
     var ds = daysFromGrid(d.grid);
@@ -516,7 +521,7 @@
       '<span class="wx-sep wx-sep-wx" aria-hidden="true"></span>' +
       icon(first.shortForecast, first.isDaytime) +
       '<span class="wx-t">' + hiLo + "</span>" +
-      '<span class="wx-r">' + DROP + today.pop + "%</span>" +
+      '<span class="wx-r">' + DROP + rainText(today.pop) + "</span>" +
       '<span class="wx-place">' + (isLive() ? "" : esc(pt(VIEW(), { weekday: "short", dateOnly: true })) + " · ") + esc(place || "Map center") + "</span>" +
       CHEV + lieFiHTML();
     strip.classList.toggle("liefi", !!lieFiText());
@@ -527,7 +532,7 @@
       alertsFailed: alertsFailed, t: today.t, degraded: isStale, asOf: asOfTxt, updated: d.grid && d.grid.updateTime // the forecast's issue time, for the verdict line's data age
     };
     try { window.dispatchEvent(new CustomEvent("salish:weather", { detail: lastDay })); } catch (e) { /* old browser */ }
-    strip.setAttribute("aria-label", (lead.text ? lead.text + ". " : "") + (isLive() ? "Today" : "Viewed day") + " near " + (place || "map center") + ": " + first.shortForecast + ", wind " + (obsOut.text || fcWindTxt) + ", rain chance " + today.pop + "%" + (top ? ", " + top.event : "") + ". Show 7 days.");
+    strip.setAttribute("aria-label", (lead.text ? lead.text + ". " : "") + (isLive() ? "Today" : "Viewed day") + " near " + (place || "map center") + ": " + first.shortForecast + ", wind " + (obsOut.text || fcWindTxt) + ", rain chance " + rainText(today.pop) + (top ? ", " + top.event : "") + ". Show 7 days.");
     strip.classList.toggle("alert", !!top);
     strip.classList.toggle("alert-red", lead.kind === "alert" && lead.level === "red");
     strip.classList.toggle("alert-amber", lead.kind === "alert" && lead.level === "amber");
@@ -544,7 +549,7 @@
       return '<li><span class="d">' + (i === 0 && isLive() ? "Today" : esc(dayName(x.t))) + "</span>" +
         icon(x.main.shortForecast, x.main.isDaytime) +
         '<span class="s">' + esc(x.main.shortForecast) + "</span>" +
-        '<span class="r">' + DROP + x.pop + "%</span>" +
+        '<span class="r">' + DROP + rainText(x.pop) + "</span>" +
         '<span class="w">' + arrow(x.wdir) + esc(kt(x.wlo, x.whi)) + "</span>" +
         '<span class="tt"><span class="lo">' + (x.lo != null ? x.lo + "°" : "") + '</span><span class="tbar"><i style="left:' + a.toFixed(0) + "%;right:" + (100 - b).toFixed(0) + '%"></i></span><b>' + (x.hi != null ? x.hi + "°" : "") + "</b></span></li>";
     }).join("");
@@ -562,7 +567,7 @@
           if (staleAlerts) return ' · <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener noreferrer">Alerts unavailable — check NWS ↗</a>';
           return " · no NWS alerts";
         })();
-    var ans = (today ? esc(dirName(today.wdir) + " " + kt(today.wlo, today.whi)) + " · " + today.pop + "% rain" : "") + alertsBit;
+    var ans = (today ? esc(dirName(today.wdir) + " " + kt(today.wlo, today.whi)) + " · " + rainText(today.pop) + " rain" : "") + alertsBit;
     var staleBanner = lieFiText() ? '<p class="wx-stale-banner" role="status">' + esc(lieFiText()) + " — showing cached NWS forecast</p>" : "";
     var leadNote = lead && (lead.kind === "clear" || lead.kind === "unknown") ? '<p class="wxnote">' + esc(lead.text) + "</p>" : "";
     // The wind's own words: "Live wind" only while the reading is inside its feed's window; after that the map's wind
@@ -725,8 +730,10 @@
       var cx = x(h.t + HOUR / 2), bx = x(h.t) + 1.2, w = Math.max(1.5, bw - 2.4);
       if (h.kt != null) bars += '<rect x="' + bx.toFixed(1) + '" y="' + wy(h.kt).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + (wBot - wy(h.kt)).toFixed(1) + '" rx="2" class="wb ' + windColor(h.kt) + '"/>';
       if (h.gust != null) gpath += (gpath ? "L" : "M") + cx.toFixed(1) + " " + wy(h.gust).toFixed(1);
-      var rh = h.pop / 100 * (rBot - rTop);
-      rain += '<rect x="' + bx.toFixed(1) + '" y="' + (rBot - rh).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(rh, 0.8).toFixed(1) + '" rx="1.5" class="rb" style="opacity:' + (0.35 + h.pop / 160).toFixed(2) + '"/>';
+      if (h.pop != null) { // an hour NWS gave no rain chance gets no bar, not an empty one
+        var rh = h.pop / 100 * (rBot - rTop);
+        rain += '<rect x="' + bx.toFixed(1) + '" y="' + (rBot - rh).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(rh, 0.8).toFixed(1) + '" rx="1.5" class="rb" style="opacity:' + (0.35 + h.pop / 160).toFixed(2) + '"/>';
+      }
       var hk = Math.round((h.t - t0) / HOUR);
       if (hk % 3 === 0 && h.dir != null) {
         var ax = Math.max(8, Math.min(W - 8, cx));
@@ -764,7 +771,7 @@
       bars + (gpath ? '<path d="' + gpath + '" class="wgust"/>' : "") + rain + arrows + lbl +
       '<line x1="' + nx + '" x2="' + nx + '" y1="' + wTop + '" y2="' + rBot + '" class="nowline"/>' + ticks + "</svg>";
     var peak = hrs.filter(function (h) { return h.t >= now - HOUR; }).reduce(function (a, h) { return !a || (h.gust || h.kt || 0) > (a.gust || a.kt || 0) ? h : a; }, null);
-    var wettest = hrs.filter(function (h) { return h.t >= now - HOUR; }).reduce(function (a, h) { return !a || h.pop > a.pop ? h : a; }, null);
+    var wettest = hrs.filter(function (h) { return h.t >= now - HOUR && h.pop != null; }).reduce(function (a, h) { return !a || h.pop > a.pop ? h : a; }, null);
     var nowH = hrs.filter(function (h) { return h.t <= now; }).slice(-1)[0] || hrs[0];
     var waves = hrs.filter(function (h) { return h.t >= now - HOUR && h.waveFt != null; });
     if (!waves.some(function (h) { return h.waveFt > 0; })) waves = []; // land cells carry 0 waves: show nothing
