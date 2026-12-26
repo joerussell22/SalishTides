@@ -24,6 +24,9 @@ import urllib.parse
 import urllib.request
 from zoneinfo import ZoneInfo
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import slack_window  # noqa: E402  NOAA Table 4: the weak-current window around each slack
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRED = os.path.join(ROOT, "site", "data", "predictions.json")
 OBS = os.path.join(ROOT, "site", "data", "live_obs.json")
@@ -164,6 +167,11 @@ def seattle_from_noaa(now):
     }
 
 
+def window_of(ev):
+    """The slack's weak-current window as predictions.json carries it (scripts/slack_window.py); {} when it has none."""
+    return {k: ev[k] for k in ("weak_min", "win_start_utc", "win_end_utc") if ev.get(k) is not None}
+
+
 def upcoming_slacks(currents, now, limit=3):
     found = []
     for sid, st in (currents or {}).items():
@@ -181,6 +189,7 @@ def upcoming_slacks(currents, now, limit=3):
                 "spot": st.get("spot") or st.get("station_name") or sid,
                 "time_utc": ev["time_utc"],
                 "label": ev.get("label") or "slack",
+                **window_of(ev),
                 "source_url": st.get("source_url") or ("https://tidesandcurrents.noaa.gov/noaacurrents/predictions?id=" + sid),
             }))
             break
@@ -200,6 +209,7 @@ def next_slack_from_currents(currents, now):
         "spot": first["spot"],
         "time_utc": first["time_utc"],
         "label": first["label"],
+        **{k: first[k] for k in ("weak_min", "win_start_utc", "win_end_utc") if k in first},
         "upcoming": upcoming,
         "source_url": first["source_url"],
     }
@@ -227,6 +237,7 @@ def slack_from_noaa(now):
                     nxt = next((c["Type"].lower() for c in cps[i + 1:] if c["Type"].lower() != "slack"), None)
                     ev["label"] = {"flood": "before flood", "ebb": "before ebb"}.get(nxt, "slack")
                 events.append(ev)
+            slack_window.annotate(events, r["station_name"])
             currents[sid] = {"status": "ok", "spot": r["spot"], "station_name": r["station_name"],
                              "events": events, "source_url": url}
         except Exception as exc:
@@ -321,7 +332,7 @@ def pulse_facts(pred, obs, now):
         series = curve(st.get("series_kt"), now, 1, CURVE_AFTER)
         if len(series) > 2:
             lo, hi = now - dt.timedelta(hours=2), now + dt.timedelta(hours=24)
-            slacks = [{"time_utc": ev["time_utc"], "label": ev.get("label") or "slack"} for ev in st.get("events") or []
+            slacks = [{"time_utc": ev["time_utc"], "label": ev.get("label") or "slack", **window_of(ev)} for ev in st.get("events") or []
                       if ev.get("type") == "slack" and ev.get("time_utc") and lo <= (parse_utc(ev["time_utc"]) or lo) <= hi]
             # The station's position goes along: Home's chart peek draws its current arrow there, where it was measured.
             out["current"] = {"status": "ok", "station_id": sid, "spot": st.get("spot") or sid, "lat": st.get("lat"), "lon": st.get("lon"),
@@ -332,10 +343,22 @@ def pulse_facts(pred, obs, now):
     if wind:
         sid, st = wind
         seen = parse_utc(st.get("observed_utc"))
-        if st.get("wind_kt") is not None and st.get("wind_dir_deg") is not None and seen and now - seen <= dt.timedelta(hours=2):
+        # The reading's freshness window is the wind feed's own (fetch_live_obs.py stale_after_h). It is
+        # passed on to the page, which re-checks the age at its clock; a feed that states none is not trusted.
+        hours = stale_after_h(obs)
+        if hours > 0 and st.get("wind_kt") is not None and st.get("wind_dir_deg") is not None and seen and now - seen <= dt.timedelta(hours=hours):
             out["wind"] = {"status": "ok", "station_id": sid, "name": st.get("name") or sid, "dir_deg": st["wind_dir_deg"],
-                           "kt": st["wind_kt"], "observed_utc": st["observed_utc"]}
+                           "kt": st["wind_kt"], "observed_utc": st["observed_utc"], "stale_after_h": hours}
     return out
+
+
+def stale_after_h(feed):
+    """Hours a reading of this feed may be old (its own stale_after_h), or 0 when it does not say."""
+    try:
+        hours = float(feed["stale_after_h"])
+    except (KeyError, TypeError, ValueError):
+        return 0.0
+    return hours if 0 < hours < float("inf") else 0.0
 
 
 def main():

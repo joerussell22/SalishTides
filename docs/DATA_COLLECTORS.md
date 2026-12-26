@@ -104,6 +104,19 @@ returns **HTTP 403** (Varnish/Fastly bot block) to scripted requests. No data.wa
   carries `name, lat, lon`. If the CSV is missing, the script falls back to Seattle only.
 - **License:** NOAA CO-OPS, U.S. Government public domain. These are predictions, not observations.
 
+## fetch_live_obs.py: wind observations
+- **Endpoint:** `https://www.ndbc.noaa.gov/data/realtime2/<ID>.txt` (NDBC realtime2 standard meteorological feed; newest row first).
+  Station list: `data/live_stations.csv` (`station_id, source, name, lat, lon, source_url, as_of`).
+- **Output fields:** top level `generated_utc`, `stale_after_h`; `stations.<id>`: `name, lat, lon, status, observed_utc,
+  wind_dir_deg, wind_kt, gust_kt, pressure_hpa, water_temp_c, source_url` (`status: unavailable` with `error` instead, for a station
+  that cannot be read). `WSPD` and `GST` arrive in m/s and are written in knots to one decimal.
+- **A reading keeps its own time.** The newest row with a wind speed is the station's reading, written with that row's
+  `observed_utc`, however old. The collector never stamps "now" on it and never drops it for being old.
+- **`stale_after_h` is the one freshness window (2 h: NDBC reports hourly or oftener, so two missed reports).** Home
+  (`fetch_boot.py` copies it into `boot.json`), the weather strip (`weather.js`) and the map's wind markers (`app.js`) all read it.
+  No reader keeps a number of its own, so one reading is fresh or stale everywhere; a feed that states no window is not trusted.
+- **License:** NOAA NDBC data are U.S. Government public domain. Real-time readings are not fully quality-controlled.
+
 ## fetch_water_temp.py: sea water temperature
 - **Station list:** `data/water_temp_stations.csv` (`station_id, source, name, lat, lon, source_url, as_of`).
 - **Endpoints:**

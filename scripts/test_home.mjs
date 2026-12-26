@@ -19,6 +19,9 @@ const plain = (o) => JSON.parse(JSON.stringify(o));
 const tideAt = (p, now) => plain(P.tide(p, now)), flowAt = (p, now) => plain(P.current(p, now));
 const iso = (ms) => new Date(ms).toISOString().replace(".000Z", "Z");
 const NOW = Date.parse("2026-12-25T15:00:00Z"); // 7:00 AM Pacific
+// A slack as boot.json carries it: NOAA's time plus the weak-current window fetch_boot.py copies from predictions.json
+// (scripts/slack_window.py, NOAA Table 4; 120 min is the 1.0 kt row, the row a 1.2 kt maximum most nearly agrees with).
+const sl = (ms, label, weak = 120) => ({ time_utc: iso(ms), label, weak_min: weak, win_start_utc: iso(ms - weak / 2 * MIN), win_end_utc: iso(ms + weak / 2 * MIN) });
 // A tide that crests `crest` hours from now and a current whose next slack is `turn` hours from now (flooding before it,
 // ebbing after): both on the 12.42 h tidal period, a 12 ft range about MLLW, 1.2 kt at the peak, sliced as fetch_boot.py does.
 function pulseAt(now, o = {}) {
@@ -28,9 +31,8 @@ function pulseAt(now, o = {}) {
   return {
     tide: { status: "ok", station_id: "9447130", name: "Seattle", series: tide },
     current: { status: "ok", station_id: "PUG1509", spot: "Jefferson Head", flood_dir_deg: o.flood ?? 45, ebb_dir_deg: o.ebb ?? 225, series: cur,
-      slacks: [{ time_utc: iso(turn - 6.21 * HOUR), label: "before flood" }, { time_utc: iso(turn), label: "before ebb" },
-        { time_utc: iso(turn + 6.21 * HOUR), label: "before flood" }] },
-    wind: o.wind ?? { status: "ok", station_id: "46120", name: "Point Wells", dir_deg: 315, kt: 8, observed_utc: iso(now - 20 * MIN) },
+      slacks: [sl(turn - 6.21 * HOUR, "before flood", o.weak), sl(turn, "before ebb", o.weak), sl(turn + 6.21 * HOUR, "before flood", o.weak)] },
+    wind: o.wind ?? { status: "ok", station_id: "46120", name: "Point Wells", dir_deg: 315, kt: 8, observed_utc: iso(now - 20 * MIN), stale_after_h: 2 },
   };
 }
 
@@ -58,14 +60,24 @@ test("current: at or near the turn it says slack, names the turn, and the flow t
   assert.deepEqual(flowAt(pulseAt(NOW, { turn: -5 / 60 }), NOW), { arrow: "→", word: "Slack", at: "6:55 AM", then: { word: "Ebbing", dir: "SW", deg: 225 } },
     "after the turn the same slack is named");
   const beforeFlood = pulseAt(NOW, { turn: -5 / 60 });
-  beforeFlood.current.slacks = [{ time_utc: iso(NOW - 5 * MIN), label: "before flood" }];
+  beforeFlood.current.slacks = [sl(NOW - 5 * MIN, "before flood")];
   assert.deepEqual(flowAt(beforeFlood, NOW).then, { word: "Flooding", dir: "NE", deg: 45 }, "a slack before flood is followed by the flood");
   const bare = pulseAt(NOW, { turn: -5 / 60 });
-  bare.current.slacks = [{ time_utc: iso(NOW - 5 * MIN), label: "slack" }];
+  bare.current.slacks = [sl(NOW - 5 * MIN, "slack")];
   assert.deepEqual(flowAt(bare, NOW), { arrow: "→", word: "Slack", at: "6:55 AM", then: null }, "an unlabelled slack adds no direction");
   const noSlacks = pulseAt(NOW, { turn: 5 / 60 });
   noSlacks.current.slacks = [];
-  assert.deepEqual(flowAt(noSlacks, NOW), { arrow: "→", word: "Slack", at: "", then: null }, "slack by speed alone, no event to name");
+  assert.equal(flowAt(noSlacks, NOW).word, "Flooding", "no slack window from the feed: never 'Slack' by a guessed speed (fail closed)");
+  const noWindow = pulseAt(NOW, { turn: 5 / 60 });
+  noWindow.current.slacks = noWindow.current.slacks.map((s) => ({ time_utc: s.time_utc, label: s.label }));
+  assert.equal(flowAt(noWindow, NOW).word, "Flooding", "an old boot.json slack without a window is only an instant");
+});
+
+test("current: slack lasts as long as NOAA's Table 4 window, not a fixed 20 minutes (one rule with the map)", () => {
+  assert.equal(flowAt(pulseAt(NOW, { turn: 50 / 60 }), NOW).word, "Slack", "1.2 kt maximum: the 120 min window holds 50 min out");
+  assert.equal(flowAt(pulseAt(NOW, { turn: 50 / 60, weak: 28 }), NOW).word, "Flooding", "a 6 kt pass (28 min window): 50 min out it still runs");
+  assert.equal(flowAt(pulseAt(NOW, { turn: 10 / 60, weak: 28 }), NOW).word, "Slack", "and 10 min out it is slack");
+  assert.doesNotMatch(read("site/home.js"), /NEAR_SLACK|SLACK_KT/, "no second slack rule of Home's own");
 });
 
 test("fail closed: no direction from missing, old or bearing-less data (§4.2)", () => {
@@ -90,12 +102,18 @@ test("fail closed: no direction from missing, old or bearing-less data (§4.2)",
   assert.equal(P.current(bare, NOW), null);
 });
 
-test("wind: the compass point it blows from, whole knots; a reading over 2 h old is not shown", () => {
+test("wind: the compass point it blows from, whole knots; a reading past its feed's window is not shown", () => {
   assert.deepEqual(plain(P.wind(pulseAt(NOW), NOW)), { text: "NW 8 kt" });
-  assert.equal(plain(P.wind(pulseAt(NOW, { wind: { status: "ok", dir_deg: 160, kt: 15.6, observed_utc: iso(NOW - 10 * MIN) } }), NOW)).text, "SSE 16 kt");
+  const wind = (o) => pulseAt(NOW, { wind: Object.assign({ status: "ok", dir_deg: 160, kt: 15.6, stale_after_h: 2, observed_utc: iso(NOW - 10 * MIN) }, o) });
+  assert.equal(plain(P.wind(wind({}), NOW)).text, "SSE 16 kt");
   assert.equal(P.wind(pulseAt(NOW), NOW + 2 * HOUR + MIN), null);
-  assert.equal(P.wind(pulseAt(NOW, { wind: { status: "unavailable" } }), NOW), null);
-  assert.equal(P.wind(pulseAt(NOW, { wind: { status: "ok", dir_deg: 160, kt: 15.6, observed_utc: "nonsense" } }), NOW), null);
+  assert.equal(plain(P.wind(pulseAt(NOW), NOW + 2 * HOUR - 21 * MIN)).text, "NW 8 kt", "shown to the last minute of the window (the reading is 20 min old at NOW)");
+  assert.equal(P.wind(wind({ observed_utc: iso(NOW - 2 * HOUR - MIN) }), NOW), null, "one minute past the window");
+  assert.equal(plain(P.wind(wind({ stale_after_h: 3, observed_utc: iso(NOW - 2 * HOUR - MIN) }), NOW)).text, "SSE 16 kt", "the feed's window decides, not the page");
+  assert.equal(P.wind(wind({ stale_after_h: undefined }), NOW), null, "a feed that states no window is not trusted");
+  assert.equal(P.wind(wind({ stale_after_h: 0 }), NOW), null);
+  assert.equal(P.wind(wind({ status: "unavailable" }), NOW), null);
+  assert.equal(P.wind(wind({ observed_utc: "nonsense" }), NOW), null);
 });
 
 test("the page: the bar sits first in the stage, under the nav, with its own stylesheet and script", () => {
@@ -233,7 +251,19 @@ test("the page: three chapter cards under the hero, each a preview of its plate 
   assert.match(html, /<\/section>\s*<section class="chapters" aria-label="Field book chapters">[\s\S]*<\/section>\s*<section class="hold"/);
   const sec = html.match(/<section class="chapters"[^>]*>([\s\S]*?)<\/section>/)[1];
   const cards = [...sec.matchAll(/<a class="chapter" href="([^"]+)" data-book-href="([^"]+)" aria-label="Chapter (\d\d), ([^:]+): ([^"]+)">([\s\S]*?)<\/a>/g)];
-  assert.deepEqual(cards.map((m) => m[3] + " " + m[4].replace("&amp;", "&")), ["01 Puget Sound Salt", "02 Rivers & Lakes", "03 Blackboard Rigs"]);
+  assert.deepEqual(cards.map((m) => m[3] + " " + m[4].replace("&amp;", "&")), ["01 Puget Sound Salt", "02 Rivers & Lakes", "03 Rigs & Knots"]);
+  assert.ok(cards[2][6].includes('<p class="chapter-sub">Puget Sound trolling setups, shore jigs, river float rigs, and barbless knots.</p>'), "AO-029 §2.6 card 03 subtitle");
+  // AO-029 §2.6: zero "Blackboard Rigs" jargon in angler-facing site files (and /book Ch 06 when present)
+  for (const f of fs.readdirSync(path.join(ROOT, "site")).filter((n) => /\.(html|js|css)$/.test(n))) {
+    assert.equal(/blackboard\s+rigs/i.test(read("site/" + f)), false, `no "Blackboard Rigs" in site/${f}`);
+  }
+  const bookDir = path.join(ROOT, "site", "book");
+  if (fs.existsSync(bookDir)) {
+    for (const f of fs.readdirSync(bookDir).filter((n) => n.endsWith(".html"))) {
+      const txt = fs.readFileSync(path.join(bookDir, f), "utf8");
+      assert.equal(/blackboard\s+rigs/i.test(txt), false, `no "Blackboard Rigs" in site/book/${f}`);
+    }
+  }
   // The /book/* pages do not exist yet, and main must have zero 404s (Joe + Gemini-General, 11:15 AM PT (#144 comment 8074361919)): each card opens a route that is
   // already live, and data-book-href holds the chapter it will open, for the PR that ships /book. Stored relative, as every link on the site is.
   assert.deepEqual(cards.map((m) => m[1]), ["./map.html#fish", "./map.html#water", "./map.html#fish"]);
@@ -261,7 +291,14 @@ test("the page: three chapter cards under the hero, each a preview of its plate 
       assert.ok(entry && entry.editions.dark["640"] && entry.editions.light["1280"], slug + " is in the plate manifest in both editions");
     }
   }
-  assert.deepEqual(shown, ["p01-intertidal-shellfish+p05-shore-pier-jigging", "p07-river-seam-float-rig", "p02-flasher-hoochie-rig"], "master design §4.3: P01/P05, P07, P02");
+  // Master design §4.3 plans P01/P05, P07, P02. Until P01, P02 and P05 are redrawn without unsourced painted numbers (#199,
+  // site/assets/plates/facts.json), Home shows CLEAR stand-ins: P10 (catch & release) on 01, P09 (knots) on 03. Joe, 3:51 PM: "you choose".
+  assert.deepEqual(shown, ["p10-catch-release", "p07-river-seam-float-rig", "p09-knots-line-match"], "§4.3 slots with CLEAR stand-ins (#199)");
+  const facts = JSON.parse(read("site/assets/plates/facts.json")).plates;
+  for (const slug of shown.join("+").split("+")) {
+    const id = Object.keys(manifest).find((k) => manifest[k].slug === slug);
+    assert.equal(facts[id].status, "CLEAR", slug + " shows on Home, so its painted text must be CLEAR");
+  }
   assert.match(css, /\.plate \{[^}]*mask-image: linear-gradient\(90deg, transparent, black 9%, black 91%, transparent\)[^}]*mask-composite: intersect;/, "the edges feather into the card, with keywords for the mask colours");
   assert.match(css, /html:not\(\[data-theme="light"\]\) \.plate\.is-light, html\[data-theme="light"\] \.plate\.is-dark \{ display: none; \}/, "only the theme's edition is laid out, so the other is never fetched");
   assert.match(css, /@media \(max-width: 900px\) \{\s*\.chapters \{ grid-template-columns: minmax\(0, 1fr\); \}/, "one column on a phone");
