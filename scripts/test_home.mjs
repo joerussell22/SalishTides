@@ -248,7 +248,7 @@ test("the bar names the station that measured the current, from 1001 px up (issu
 });
 test("the page: three chapter cards under the hero, each a preview of its plate in both editions (§4.3)", () => {
   const html = read("site/index.html"), css = read("site/home.css");
-  assert.match(html, /<\/section>\s*<section class="chapters" aria-label="Reference Manual sections">[\s\S]*<\/section>\s*<section class="hold"/);
+  assert.match(html, /<\/section>\s*<section class="chapters" aria-label="Field Book sections">[\s\S]*<\/section>\s*<section class="hold"/);
   const sec = html.match(/<section class="chapters"[^>]*>([\s\S]*?)<\/section>/)[1];
   const cards = [...sec.matchAll(/<a class="chapter" href="([^"]+)" data-book-href="([^"]+)" aria-label="()([^:]+): ([^"]+)">([\s\S]*?)<\/a>/g)];
   assert.deepEqual(cards.map((m) => m[4].replace("&amp;", "&")), ["Puget Sound Salt", "Rivers & Lakes", "Rigs & Knots"], "AO-035 §1: no 01/02/03 digits");
