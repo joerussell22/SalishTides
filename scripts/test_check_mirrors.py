@@ -102,12 +102,19 @@ APP_JS = """(function () {
 """
 HOME_JS = "  var HOUR = 3600000, STALE = %s * HOUR, SLACK_KT = %s, NEAR_SLACK = %s * 60000;\n"
 HOME = (2, 0.15, 20)
+WIND_RANGE = cm.MIRRORS[-1]
 
 
 class Values(unittest.TestCase):
     def setUp(self):
         self.t = Tree().put("site/app.js", APP_JS).put("scripts/fetch_boot.py", "HOME_CENTRE = (47.78, -122.48)\n")
         self.home(*HOME)
+        self.wind_range(15)
+
+    def wind_range(self, page, builder=None):
+        self.t.put("site/weather.js", "  var TTL = 30 * 60000, WIND_TTL = 5 * 60000, WIND_MAX_NM = %s;\n" % page)
+        self.t.put("scripts/build_live_stations.py", "EDGE_NM = %s\n" % (page if builder is None else builder))
+        return self.t
 
     def home(self, stale, kt, near):
         return self.t.put("site/home.js", HOME_JS % (stale, kt, near))
@@ -129,6 +136,13 @@ class Values(unittest.TestCase):
         self.assertEqual(cm.compare(self.t.dir, WINDOW), [])
         self.home(3, 0.15, 20)
         self.assertRegex(cm.compare(self.t.dir, WINDOW)[0], r"site/app\.js says \(2\.0,\) but site/home\.js says \(3\.0,\)")
+
+    def test_the_wind_station_range_is_the_same_on_the_page_and_in_the_station_builder(self):
+        self.assertEqual(WIND_RANGE[1], ("site/weather.js", cm.nm_js))
+        self.assertEqual(WIND_RANGE[2], [("scripts/build_live_stations.py", cm.nm_py)])
+        self.assertEqual(cm.compare(self.t.dir, WIND_RANGE), [])
+        self.wind_range(15, builder=20)
+        self.assertRegex(cm.compare(self.t.dir, WIND_RANGE)[0], r"site/weather\.js says \(15\.0,\) but scripts/build_live_stations\.py says \(20\.0,\)")
 
     def test_a_mirror_whose_source_cannot_be_read_fails(self):
         self.t.put("site/app.js", "nothing here\n")

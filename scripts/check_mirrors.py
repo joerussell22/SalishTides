@@ -96,6 +96,14 @@ def hours_js(name, unit, text):
     return (lambda h: h and (h,))(number(r"%s = %s \* %s\b" % (re.escape(name), NUM, unit), text))
 
 
+def nm_js(text):
+    return (lambda v: v and (v,))(number(r"\bWIND_MAX_NM = %s\b" % NUM, text))
+
+
+def nm_py(text):
+    return (lambda v: v and (v,))(number(r"(?m)^EDGE_NM = %s\b" % NUM, text))
+
+
 def area_sort(area):
     return [int(x) for x in area.split("-")]
 
@@ -123,6 +131,10 @@ MIRRORS = [
     ("boot.json's freshness window in hours",
      ("site/app.js", lambda t: hours_js("BOOT_MAX_AGE", "3600000", t)),
      [("site/home.js", lambda t: hours_js("STALE", "HOUR", t))],
+     "value"),
+    ("how far a wind station may be from a place: the page picks within it, the station builder lists within it",
+     ("site/weather.js", nm_js),
+     [("scripts/build_live_stations.py", nm_py)],
      "value"),
 ]
 
