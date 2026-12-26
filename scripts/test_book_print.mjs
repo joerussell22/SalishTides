@@ -38,7 +38,7 @@ test("page-break rules: chapter per page, plates and rows whole", () => {
 });
 
 test("source links print their URL and the running footer is set", () => {
-  assert.match(flat, /a\[href\^="http"\]::after\{content:" \(" attr\(href\) "\)"/);
+  assert.match(flat, /\.bk-src a\[href\^="http"\]::after\{content:attr\(href\);display:block;font:400 8\.5pt\/1\.35 var\(--st-font-mono\)/);
   assert.match(flat, /@bottom-left\{content:"SalishTides Field Book · Planning only, not navigation · salishvibes\.com"/);
   assert.match(flat, /counter\(page\)/);
 });
@@ -65,7 +65,7 @@ test("print cover: title, brand, edition date, chapter list matches the TOC, dis
   assert.match(cover, /Edition: <span id="bkEdition"><\/span>/);
   assert.match(cover, /Planning only, not navigation\./);
   const toc = [...html.matchAll(/<a href="#ch-[a-z]+"[^>]*><span class="bk-num">(\d+)<\/span>([^<]+)<\/a>/g)].map((m) => m[1] + " " + m[2]);
-  const list = [...cover.matchAll(/<li><span class="bk-num">(\d+)<\/span>([^<]+)<\/li>/g)].map((m) => m[1] + " " + m[2]);
+  const list = [...cover.matchAll(/<li><span class="bk-num">(\d+)<\/span> · ([^<]+)<\/li>/g)].map((m) => m[1] + " " + m[2]);
   assert.equal(toc.length, 6);
   assert.deepEqual(list, toc, "cover chapter list matches the on-screen TOC");
   assert.match(screen, /\.bk-cover\{display:none\}/, "cover is print-only");
@@ -74,4 +74,25 @@ test("print cover: title, brand, edition date, chapter list matches the TOC, dis
 test("plates stay fact-gated in print: not-CLEAR plates print as an 'in progress' frame", () => {
   assert.match(js, /facts\[id\]\.status === "CLEAR"/);
   assert.match(flat, /\.bk-plate\.is-pending::before\{content:"Plate " attr\(data-plate\) " · illustration in progress"/);
+});
+
+test("Fix C (AO-033): adipose wording says marked/unmarked, never 'intact adipose = wild'", () => {
+  assert.doesNotMatch(html, /intact adipose\s*=\s*wild/i);
+  assert.match(html, /Healed fin-clip scar = marked hatchery; intact adipose = unmarked \(verify <a href="https:\/\/wdfw\.wa\.gov\/fishing\/regulations"[^>]*>WDFW mark-selective rules ↗<\/a>\)\./);
+});
+
+test("Fix B (AO-033): the book says 'Rigs & Knots', not 'Blackboard Rigs & Knots'", () => {
+  assert.doesNotMatch(html, /Blackboard Rigs/);
+  assert.equal((html.match(/>(?:<span class="bk-num">06<\/span>(?: · )?)?Rigs &amp; Knots</g) || []).length, 3, "TOC, cover and chapter heading");
+});
+
+test("Fix D (AO-033): print shows URLs only in Sources, never for relative links; no localhost in the print output", () => {
+  const urlRules = rules.filter((r) => /attr\(href\)/.test(r.body));
+  assert.equal(urlRules.length, 1, "exactly one URL-printing rule");
+  assert.deepEqual(urlRules[0].sels, ['.bk-src a[href^="http"]::after'], "scoped to http links inside Sources");
+  assert.doesNotMatch(css + html, /127\.0\.0\.1|localhost/);
+  assert.match(js, /querySelectorAll\('\.bk-spread a\[href\]:not\(\[href\^="http"\]\)'\)/, "beforeprint drops relative hrefs (no host-relative PDF links)");
+  assert.match(js, /p\[0\]\.setAttribute\("href", p\[1\]\)/, "afterprint restores them");
+  assert.match(js, /li\.setAttribute\("data-print-added", ""\)/, "URLs cited outside Sources are listed in Sources once");
+  assert.match(js, /li\.remove\(\)/);
 });

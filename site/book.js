@@ -67,12 +67,34 @@
     printState = { theme: root.getAttribute("data-theme"), opened: opened };
     editionDate();
     document.querySelectorAll("details:not([open])").forEach(function (d) { d.open = true; opened.push(d); });
+    // Sources carry every URL a chapter cites, once: list there any link the chapter cites elsewhere (pills, tables, specs).
+    var added = [], unlinked = [];
+    printState.added = added; printState.unlinked = unlinked;
+    document.querySelectorAll(".bk-ch").forEach(function (ch) {
+      var ul = ch.querySelector(".bk-src ul"); if (!ul) return;
+      var seen = {};
+      ul.querySelectorAll('a[href^="http"]').forEach(function (a) { seen[a.getAttribute("href")] = 1; });
+      ch.querySelectorAll('a[href^="http"]').forEach(function (a) {
+        var href = a.getAttribute("href");
+        if (seen[href] || a.closest(".bk-src")) return;
+        seen[href] = 1;
+        var li = document.createElement("li"), link = document.createElement("a");
+        link.href = href; link.textContent = a.textContent.replace(/[\s↗▸]+$/, "");
+        li.setAttribute("data-print-added", ""); li.appendChild(link); ul.appendChild(li); added.push(li);
+      });
+    });
+    // Relative links (./map, ./derbies.html) mean nothing on paper; drop their href so the PDF holds no host-relative link.
+    document.querySelectorAll('.bk-spread a[href]:not([href^="http"])').forEach(function (a) {
+      unlinked.push([a, a.getAttribute("href")]); a.removeAttribute("href");
+    });
     if (printState.theme !== "light") root.setAttribute("data-theme", "light");
   }
   function exitPrint() {
     if (!printState) return;
     var st = printState; printState = null;
     st.opened.forEach(function (d) { d.open = false; });
+    (st.added || []).forEach(function (li) { li.remove(); });
+    (st.unlinked || []).forEach(function (p) { p[0].setAttribute("href", p[1]); });
     if (st.theme && st.theme !== "light") document.documentElement.setAttribute("data-theme", st.theme);
   }
   // Light plates for paper: the button switches first and waits (max 4 s) for plate images before opening the print dialog.

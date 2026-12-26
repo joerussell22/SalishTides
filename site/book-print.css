@@ -17,12 +17,15 @@
   .bk-spread{display:block}
 
   /* Cover */
-  .bk-cover{display:flex;flex-direction:column;justify-content:center;min-height:8.6in;break-after:page;padding:0 0.2in}
+  .bk-cover{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;height:9.55in;overflow:hidden;break-after:page;padding:0.35in 0.45in;border:3px double var(--st-ink-muted);outline:1px solid var(--st-divider-passive);outline-offset:-10px}
+  .bk-cover-emblem{display:block;width:48px;height:48px;margin:0 0 10px}
+  .bk-cover-hero{width:5.4in;margin:0 0 16px}
+  .bk-cover-hero figcaption{font-size:9pt}
   .bk-cover-brand{margin:0 0 6px;font-size:12pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--st-signal-active)}
-  .bk-cover-title{margin:0;font-family:var(--st-font-display);font-size:40pt;line-height:1.05;letter-spacing:-.02em;color:var(--st-ink-display)}
-  .bk-cover-ed{margin:12px 0 28px;font-family:var(--st-font-mono);font-size:10pt;color:var(--st-ink-muted)}
-  .bk-cover-toc{list-style:none;margin:0 0 32px;padding:16px 0 0;border-top:1px solid var(--st-divider-passive);display:flex;flex-direction:column;gap:8px;font-size:14pt;font-weight:600}
-  .bk-cover-toc .bk-num{display:inline-block;width:2.2em;color:var(--st-signal-active)}
+  .bk-cover-title{margin:0;font-family:var(--st-font-display);font-size:36pt;line-height:1.05;letter-spacing:-.02em;color:var(--st-ink-display)}
+  .bk-cover-ed{margin:8px 0 14px;font-family:var(--st-font-mono);font-size:10pt;color:var(--st-ink-muted)}
+  .bk-cover-toc{list-style:none;margin:0 0 16px;padding:12px 0 0;border-top:1px solid var(--st-divider-passive);display:flex;flex-direction:column;gap:4px;font-size:13pt;font-weight:600}
+  .bk-cover-toc .bk-num{color:var(--st-signal-active)}
   .bk-cover-note{padding:12px 14px;border:1px solid var(--st-divider-passive);border-radius:var(--st-radius-control);font-size:10pt;color:var(--st-ink-muted)}
   .bk-cover-note p{margin:0 0 4px}
   .bk-cover-warn{font-weight:700;color:var(--st-ink-chalk)}
@@ -37,12 +40,13 @@
   /* Plates: full width, never split. Not-CLEAR plates print as a framed "in progress" box, not a broken image. */
   .bk-plate{break-inside:avoid;width:100%;margin:14px 0 0}
   .bk-plate-btn{background:transparent}
-  .bk-plate.is-pending::before{content:"Plate " attr(data-plate) " · illustration in progress";display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;border:1.5px dashed var(--st-ink-muted);border-radius:var(--st-radius-control);font-size:12pt;font-weight:600;color:var(--st-ink-muted)}
+  .bk-plate.is-pending::before{content:"Plate " attr(data-plate) " · illustration in progress";box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;border:1.5px dashed var(--st-ink-muted);border-radius:var(--st-radius-control);font-size:12pt;font-weight:600;color:var(--st-ink-muted)}
   .bk-plate.is-16x10.is-pending::before{aspect-ratio:16/10}
   .bk-plate.is-pending .bk-pending{display:none}
   .bk-plate figcaption{break-before:avoid}
 
   /* Every <details> opened by book.js; hide the ▾ disclosure affordance */
+  .bk-caret{display:none}
   .bk-ref summary,.bk-src summary{min-height:0;padding:4px 0;color:var(--st-ink-chalk);break-after:avoid}
 
   /* Tables never split mid-row; header row repeats across pages */
@@ -52,9 +56,10 @@
   .bk-tbl tr,.bk-specs div{break-inside:avoid}
   .bk-specs{grid-template-columns:repeat(4,minmax(0,1fr));break-inside:avoid}
 
-  /* Source links print their URL */
-  a[href^="http"]::after{content:" (" attr(href) ")";font-size:8pt;font-weight:400;color:var(--st-ink-muted);word-break:break-all}
-  .bk-tbl th a::after{content:none} /* a header's source link is listed with its URL under the chapter's Sources */
+  /* Source URLs print once per chapter, inside Sources only (book.js lists there any URL the chapter cites elsewhere).
+     Other links (pills, table cells and headers, spec cards, cover) print as text; relative links print no URL. */
+  .bk-src a[href^="http"]::after{content:attr(href);display:block;font:400 8.5pt/1.35 var(--st-font-mono);color:var(--st-ink-muted);overflow-wrap:break-word}
+  .bk-src li{break-inside:avoid;margin-bottom:2px}
   .bk-foot-links a,.bk-tbl a,.bk-src a,.bk-specs dd a,.bk-age a{display:inline;min-height:0}
   .bk-src ul{font-size:10pt}
 }
