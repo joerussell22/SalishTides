@@ -30,7 +30,7 @@ function pulseAt(now, o = {}) {
     current: { status: "ok", station_id: "PUG1509", spot: "Jefferson Head", flood_dir_deg: o.flood ?? 45, ebb_dir_deg: o.ebb ?? 225, series: cur,
       slacks: [{ time_utc: iso(turn - 6.21 * HOUR), label: "before flood" }, { time_utc: iso(turn), label: "before ebb" },
         { time_utc: iso(turn + 6.21 * HOUR), label: "before flood" }] },
-    wind: o.wind ?? { status: "ok", station_id: "46120", name: "Point Wells", dir_deg: 315, kt: 8, observed_utc: iso(now - 20 * MIN) },
+    wind: o.wind ?? { status: "ok", station_id: "46120", name: "Point Wells", dir_deg: 315, kt: 8, observed_utc: iso(now - 20 * MIN), stale_after_h: 2 },
   };
 }
 
@@ -90,12 +90,18 @@ test("fail closed: no direction from missing, old or bearing-less data (§4.2)",
   assert.equal(P.current(bare, NOW), null);
 });
 
-test("wind: the compass point it blows from, whole knots; a reading over 2 h old is not shown", () => {
+test("wind: the compass point it blows from, whole knots; a reading past its feed's window is not shown", () => {
   assert.deepEqual(plain(P.wind(pulseAt(NOW), NOW)), { text: "NW 8 kt" });
-  assert.equal(plain(P.wind(pulseAt(NOW, { wind: { status: "ok", dir_deg: 160, kt: 15.6, observed_utc: iso(NOW - 10 * MIN) } }), NOW)).text, "SSE 16 kt");
+  const wind = (o) => pulseAt(NOW, { wind: Object.assign({ status: "ok", dir_deg: 160, kt: 15.6, stale_after_h: 2, observed_utc: iso(NOW - 10 * MIN) }, o) });
+  assert.equal(plain(P.wind(wind({}), NOW)).text, "SSE 16 kt");
   assert.equal(P.wind(pulseAt(NOW), NOW + 2 * HOUR + MIN), null);
-  assert.equal(P.wind(pulseAt(NOW, { wind: { status: "unavailable" } }), NOW), null);
-  assert.equal(P.wind(pulseAt(NOW, { wind: { status: "ok", dir_deg: 160, kt: 15.6, observed_utc: "nonsense" } }), NOW), null);
+  assert.equal(plain(P.wind(pulseAt(NOW), NOW + 2 * HOUR - 21 * MIN)).text, "NW 8 kt", "shown to the last minute of the window (the reading is 20 min old at NOW)");
+  assert.equal(P.wind(wind({ observed_utc: iso(NOW - 2 * HOUR - MIN) }), NOW), null, "one minute past the window");
+  assert.equal(plain(P.wind(wind({ stale_after_h: 3, observed_utc: iso(NOW - 2 * HOUR - MIN) }), NOW)).text, "SSE 16 kt", "the feed's window decides, not the page");
+  assert.equal(P.wind(wind({ stale_after_h: undefined }), NOW), null, "a feed that states no window is not trusted");
+  assert.equal(P.wind(wind({ stale_after_h: 0 }), NOW), null);
+  assert.equal(P.wind(wind({ status: "unavailable" }), NOW), null);
+  assert.equal(P.wind(wind({ observed_utc: "nonsense" }), NOW), null);
 });
 
 test("the page: the bar sits first in the stage, under the nav, with its own stylesheet and script", () => {
@@ -273,7 +279,14 @@ test("the page: three chapter cards under the hero, each a preview of its plate 
       assert.ok(entry && entry.editions.dark["640"] && entry.editions.light["1280"], slug + " is in the plate manifest in both editions");
     }
   }
-  assert.deepEqual(shown, ["p01-intertidal-shellfish+p05-shore-pier-jigging", "p07-river-seam-float-rig", "p02-flasher-hoochie-rig"], "master design §4.3: P01/P05, P07, P02");
+  // Master design §4.3 plans P01/P05, P07, P02. Until P01, P02 and P05 are redrawn without unsourced painted numbers (#199,
+  // site/assets/plates/facts.json), Home shows CLEAR stand-ins: P10 (catch & release) on 01, P09 (knots) on 03. Joe, 3:51 PM: "you choose".
+  assert.deepEqual(shown, ["p10-catch-release", "p07-river-seam-float-rig", "p09-knots-line-match"], "§4.3 slots with CLEAR stand-ins (#199)");
+  const facts = JSON.parse(read("site/assets/plates/facts.json")).plates;
+  for (const slug of shown.join("+").split("+")) {
+    const id = Object.keys(manifest).find((k) => manifest[k].slug === slug);
+    assert.equal(facts[id].status, "CLEAR", slug + " shows on Home, so its painted text must be CLEAR");
+  }
   assert.match(css, /\.plate \{[^}]*mask-image: linear-gradient\(90deg, transparent, black 9%, black 91%, transparent\)[^}]*mask-composite: intersect;/, "the edges feather into the card, with keywords for the mask colours");
   assert.match(css, /html:not\(\[data-theme="light"\]\) \.plate\.is-light, html\[data-theme="light"\] \.plate\.is-dark \{ display: none; \}/, "only the theme's edition is laid out, so the other is never fetched");
   assert.match(css, /@media \(max-width: 900px\) \{\s*\.chapters \{ grid-template-columns: minmax\(0, 1fr\); \}/, "one column on a phone");
