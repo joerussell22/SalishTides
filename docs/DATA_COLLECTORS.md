@@ -44,10 +44,14 @@ Last checked: 2026-12-23. Each endpoint was tested with curl before its collecto
   (plus `water_temp_c.value_f`); `trend_24h` and `trend_7d` = `{direction: rising|falling|steady, change_pct, from}`;
   `flow_7d.{min,max,first_utc}`; `series_flow_cfs_hourly` = `[[utc, cfs], …]`.
   `waters.<water_id>` = `{gauges: [...], primary}`.
-- **Trend rule:** the latest flow is compared with the reading nearest 24 h earlier (only if one exists
-  within 2 h of that time), and with the first reading of the 7-day window. A change of more than 5 % is
-  rising or falling. Anything less is steady. Stage-only gauges (tidal: Stillaguamish near Stanwood,
-  Snohomish at Snohomish) get no trend.
+- **Trend rule:** "now" is the mean of the three hours of readings ending at the latest reading; it is compared
+  with the same three hours 24 h earlier (`trend_24h`) and with the first three hours of the 7-day window
+  (`trend_7d`). A change of more than 5 % is rising or falling; anything less is steady. A window needs three
+  readings. A negative discharge is not a reading (none of these gauges is tidal). A gauge whose lowest reading
+  of the window is under 5 % of its median has reported the river all but stopping, and states no trend: it gets
+  `trend_note` instead (Columbia at Vancouver **14144700** plunges below zero for about two hours every
+  afternoon in a river near 150,000 cfs; its latest reading against one of those printed "rising 3664 %" on
+  2026-12-26). Stage-only gauges (tidal: Stillaguamish near Stanwood, Snohomish at Snohomish) get no trend.
 - **Gaps:** these waters have no active USGS discharge gauge, so they have no row: **Sol Duc, Kalama,
   Dosewallips, Hamma Hamma, Chico Creek, Kennedy Creek, Finch Creek**, and all lakes.
   **Wind River near Carson (14128500)** is listed, but USGS is serving it as no-data with the `Dis`
