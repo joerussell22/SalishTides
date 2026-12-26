@@ -683,7 +683,7 @@
     // One forecast per ~0.1° cell (about 11 km); keeps requests low while panning.
     var lat = Math.round(lat0 * 10) / 10, lon = Math.round(lon0 * 10) / 10, key = (home && home.id ? home.id + ":" : "") + lat + "," + lon;
     if (key === lastKey && current && Date.now() - current.t < TTL) return;
-    if (lat < 45.5 || lat > 49.1 || lon < -125.5 || lon > -116.8) return; // keep to WA waters
+    var outside = lat < 45.5 || lat > 49.1 || lon < -125.5 || lon > -116.8; // keep to WA waters
     if (key !== placeKey) {
       // New place: drop the old place's reading and requests before anything else is shown under the new label.
       if (placeCtl) placeCtl.abort();
@@ -699,6 +699,8 @@
     }
     lastKey = key;
     var my = ++seq, sig = placeCtl && placeCtl.signal;
+    // Outside NWS coverage: the old place's reading and requests are already gone; say the forecast is unverified here.
+    if (outside) { refreshing = false; unavailable(); return; }
     var last = readLast(key);
     if (last && last.d) {
       lastReadingAt = last.t || lastReadingAt;

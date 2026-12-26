@@ -50,7 +50,8 @@ function load() {
   };
   sb.window = sb; sb.addEventListener = () => {}; sb.dispatchEvent = () => {};
   sb.SalishHome = A;
-  sb.SalishMap = { on() {}, getCenter: () => ({ lat: sb.SalishHome.lat, lng: sb.SalishHome.lon }) };
+  sb.center = null; // map centre; defaults to the home station
+  sb.SalishMap = { on() {}, getCenter: () => sb.center || ({ lat: sb.SalishHome.lat, lng: sb.SalishHome.lon }) };
   sb.SalishReady = true;
   // Online answers only for Place A; offline (or `hang`) as the test says.
   sb.mode = "online";
@@ -107,4 +108,56 @@ test("changing place aborts the old place's in-flight requests", async () => {
   W.refresh();
   await tick();
   assert.equal(aReqs[0].sig.aborted, true, "A's request is aborted when B is chosen, not left to finish");
+});
+
+// Outside NWS coverage (CODEX-REVIEW on #236): leaving A for a centre the strip does not cover must not keep A's reading.
+const OUTSIDE = { lat: 47, lng: -126.5 };
+function assertUnverified(strip, W) {
+  assert.doesNotMatch(strip.innerHTML, /77°|23 kt|PZZ135|No NWS marine warnings|Alpha Point/, "no A forecast or A warning status outside coverage");
+  assert.match(strip.innerHTML, /Marine warnings unavailable/);
+  assert.match(strip.innerHTML, /Forecast unavailable/);
+  const day = W.day();
+  assert.ok(day, "Home gets an honest day, not A's");
+  assert.equal(day.hi, undefined);
+  assert.equal(day.wlo, undefined);
+  assert.equal(day.degraded, true);
+  assert.equal(day.alertsFailed, true);
+}
+
+test("A online, then a centre outside NWS coverage: A's forecast and warnings are cleared", async () => {
+  const { sb, strip, W } = load();
+  await settle();
+  assert.match(strip.innerHTML, /77°/);
+  sb.SalishHome = null; sb.center = OUTSIDE;
+  W.refresh();
+  await settle();
+  assertUnverified(strip, W);
+});
+
+test("pending A, then a centre outside coverage: A's request is aborted and its late answer is dropped", async () => {
+  const { sb, strip, requests, W } = load();
+  sb.mode = "hang";
+  await settle();
+  const aReq = requests.find((r) => r.url.includes("/points/47.6000,-122.4000"));
+  assert.ok(aReq && !aReq.sig.aborted, "A's points request is in flight");
+  sb.SalishHome = null; sb.center = OUTSIDE;
+  W.refresh();
+  await settle();
+  assert.equal(aReq.sig.aborted, true, "leaving coverage aborts A's in-flight request");
+  assertUnverified(strip, W);
+});
+
+test("A, then outside coverage, then back to A: A gets its own forecast again", async () => {
+  const { sb, strip, W } = load();
+  await settle();
+  sb.SalishHome = null; sb.center = OUTSIDE;
+  W.refresh();
+  await settle();
+  assertUnverified(strip, W);
+  sb.SalishHome = A; sb.center = null;
+  W.refresh();
+  await settle();
+  assert.match(strip.innerHTML, /77°/);
+  assert.match(strip.innerHTML, /Alpha Point/);
+  assert.equal(W.day().hi, 77);
 });
