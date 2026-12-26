@@ -348,27 +348,31 @@
       esc((it.water || []).map(function (w) { return w === "salt" ? "saltwater" : w; }).join(", ")) + "</span></div>" +
       "<h3>" + esc(it.name) + '</h3><p class="rg-one">' + esc(it.one_line) + "</p>" +
       '<div class="rg-forrow"><span>For</span>' + fishChips(it.for, true) + "</div></header>";
+    var hasParts = !!(it.parts && it.parts.length);
+    h += '<div class="rg-split' + (hasParts ? " has-parts" : "") + '">';
     h += '<figure class="rg-fig"><div class="rg-zoom" tabindex="0" aria-label="Labeled drawing. Pinch, double-tap or use the plus and minus buttons to zoom.">' +
       '<div class="rg-zin"></div>' +
       '<div class="rg-zc"><button type="button" data-z="out" aria-label="Zoom out">' + ICON.zout + '</button><span class="rg-zv" aria-live="polite">100%</span>' +
       '<button type="button" data-z="in" aria-label="Zoom in">' + ICON.zin + '</button><button type="button" data-z="fit" aria-label="Fit drawing">' + ICON.zfit + "</button></div></div>" +
       '<figcaption>Pinch or double-tap to zoom</figcaption></figure>';
-    if (it.parts && it.parts.length) {
+    if (hasParts) {
       h += '<section class="rg-sec"><h4>Parts <span>' + it.parts.length + '</span></h4><ol class="rg-parts">' + it.parts.map(function (p) {
         return "<li><b>" + esc(p.name) + "</b>" + (p.note ? "<span>" + esc(p.note) + "</span>" : "") + "</li>";
       }).join("") + "</ol></section>";
     }
+    h += "</div>";
     if (steps.length) {
       h += '<section class="rg-sec rg-car" aria-roledescription="carousel" aria-label="Steps"><h4>Step by step <span class="rg-cnt">1 / ' + steps.length + "</span></h4>" +
-        '<div class="rg-stage"><button type="button" class="rg-arr prev" aria-label="Previous step" disabled>' + ICON.prev + "</button>" +
+        '<div class="rg-stage">' +
         '<div class="rg-track" tabindex="0" aria-label="Steps, swipe or use arrow keys">' + steps.map(function (s, i) {
           return '<div class="rg-slide" role="group" aria-roledescription="slide" aria-label="Step ' + (i + 1) + " of " + steps.length + '">' +
             '<div class="rg-sv" data-svg="' + esc(s.svg) + '"></div><p><b>' + (i + 1) + "</b>" + esc(s.text) + "</p></div>";
-        }).join("") + "</div>" +
-        '<button type="button" class="rg-arr next" aria-label="Next step"' + (steps.length < 2 ? " disabled" : "") + ">" + ICON.next + "</button></div>" +
+        }).join("") + "</div></div>" +
+        '<div class="rg-nav"><button type="button" class="rg-arr prev" aria-label="Previous step" disabled>' + ICON.prev + "</button>" +
         '<div class="rg-dots" role="tablist" aria-label="Choose a step">' + steps.map(function (s, i) {
           return '<button type="button" role="tab" data-go="' + i + '" aria-label="Step ' + (i + 1) + '" aria-selected="' + (i === 0) + '"></button>';
-        }).join("") + "</div></section>";
+        }).join("") + "</div>" +
+        '<button type="button" class="rg-arr next" aria-label="Next step"' + (steps.length < 2 ? " disabled" : "") + ">" + ICON.next + "</button></div></section>";
     }
     if (knots.length) {
       h += '<section class="rg-sec"><h4>' + (it.kind === "knot" ? "Related knots" : "Knots used") + '</h4><div class="rg-knots">' + knots.map(function (k) {

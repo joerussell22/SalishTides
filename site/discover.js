@@ -141,7 +141,9 @@
   }
 
   var KIND = { launch: ["Boat launch", "launch"], pier: ["Fishing pier", "pier"], beach: ["Public beach", "beach"] };
-  var AREA = { "5": "Sekiu and Pillar Point", "6": "East Juan de Fuca Strait", "7": "San Juan Islands", "8-1": "Deception Pass Hope Island Skagit Bay", "8-2": "Ports Susan and Gardner", "9": "Admiralty Inlet", "10": "Seattle-Bremerton", "11": "Tacoma-Vashon", "12": "Hood Canal", "13": "South Puget Sound" };
+  // WDFW's own Marine Area names, letter for letter: the name on the WDFW page that data/marine_areas.csv cites (the same
+  // spelling the What's hot cards and the rules show). scripts/check_mirrors.py fails the build if this table drifts from it.
+  var AREA = { "5": "Sekiu and Pillar Point", "6": "East Juan de Fuca Strait", "7": "San Juan Islands", "8-1": "Deception Pass, Hope Island, and Skagit Bay", "8-2": "Ports Susan and Gardner", "9": "Admiralty Inlet", "10": "Seattle-Bremerton Area", "11": "Tacoma-Vashon Island", "12": "Hood Canal", "13": "South Puget Sound" };
   function placeMore(f) {
     var p = f.properties, k = KIND[p.kind], bits = [];
     if (k) bits.push(k[0], k[1]);
@@ -649,7 +651,7 @@
     var nWaters = window.SalishWaters && window.SalishWaters.waters ? window.SalishWaters.waters().length : 0;
     var nRigs = (lists.rigs && lists.rigs.length) || 0;
     var H = window.SalishHotspots, out = [];
-    out.push({ t: "Slack and current, right now", p: "NOAA predictions for " + (nSt || "12") + " current stations: which way it runs, how hard, the next slack and the hour either side of it.", live: live, pv: previewCurrent(),
+    out.push({ t: "Slack and current, right now", p: "NOAA predictions for " + (nSt || "12") + " current stations: which way it runs, how hard, the next slack and how long the current stays weak around it (NOAA).", live: live, pv: previewCurrent(),
       go: function () { window.SalishOpenCurrent && window.SalishOpenCurrent("PUG1509"); } });
     out.push({ t: "Depth contours on NOAA survey data", p: "Simple 30 ft MLLW contour lines from NOAA BlueTopo surveys across Puget Sound, the Strait and the San Juans. Optional depth bands sit in Layers.", pv: previewDepth(),
       go: function () { setBox('input[data-layer="depth"]', true); var m = map(); if (m) m.flyTo({ center: [-122.45, 47.80], zoom: 11, duration: 1000 }); } });
