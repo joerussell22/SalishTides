@@ -220,13 +220,18 @@
     var P = window.SalishPredictions;
     return P ? Object.keys(P.currents || {}).filter(function (id) { return P.currents[id].status === "ok"; }).map(function (id) { return { id: id, st: P.currents[id] }; }) : [];
   }
-  // The day's daylight slacks per station; "next" = first whose ±1 h window hasn't closed.
+  // The weak-current window the feed gives each slack (scripts/slack_window.py, NOAA Table 4), or null.
+  function win(e) {
+    var a = Date.parse(e && e.win_start_utc), b = Date.parse(e && e.win_end_utc);
+    return isFinite(a) && isFinite(b) ? [a, b] : null;
+  }
+  // The day's daylight slacks per station; "next" = first whose window hasn't closed (no window: the slack itself hasn't passed).
   function slacks(view) {
     var ds = dayStart(view), de = addDays(ds, 1), s = sun(ds + 12 * HOUR, SEA.lat, SEA.lon), out = {};
     stations().forEach(function (x) {
       var list = x.st.events.filter(function (e) { var t = Date.parse(e.time_utc); return e.type === "slack" && t >= ds && t < de && t >= s.rise && t <= s.set; });
-      var next = list.filter(function (e) { return Date.parse(e.time_utc) + HOUR >= view; })[0];
-      if (next) out[x.id] = { id: x.id, spot: x.st.spot, t: Date.parse(next.time_utc), label: next.label };
+      var next = list.filter(function (e) { var w = win(e); return (w ? w[1] : Date.parse(e.time_utc)) >= view; })[0];
+      if (next) out[x.id] = { id: x.id, spot: x.st.spot, t: Date.parse(next.time_utc), label: next.label, win: win(next), weak: next.weak_min };
     });
     return out;
   }
@@ -315,7 +320,7 @@
     return MON[start - 1] + (end !== start ? "–" + MON[end - 1] : "");
   }
   function slackText(sl, view) {
-    var live = Math.abs(sl.t - view) <= HOUR;
+    var live = !!sl.win && view >= sl.win[0] && view <= sl.win[1];
     return (live ? "in the slack window · daylight slack " : "daylight slack ") + "<strong>" + esc(clock(sl.t)) + "</strong> at " + esc(sl.spot);
   }
 
@@ -454,7 +459,7 @@
         color = COLORS.slack;
         k = "Daylight slack <em>· " + esc(c.slack.label) + "</em>";
         b = esc(c.slack.spot);
-        s = cap(slackText(c.slack, view)).replace(/ at .*$/, "") + " · ±1 h slack window";
+        s = cap(slackText(c.slack, view)).replace(/ at .*$/, "") + (c.slack.win ? " · slack window " + esc(clock(c.slack.win[0])) + "–" + esc(clock(c.slack.win[1])) : "");
       }
       var foot = src && src.url ? '<div class="hot-foot"><a class="hot-src-link" href="' + esc(src.url) + '" target="_blank" rel="noopener noreferrer">' + esc(src.label) + " ↗</a></div>" : "";
       return '<article class="hot-card" style="--c:' + esc(color) + '"><button type="button" class="hot-main" data-i="' + i + '"><span class="k">' + k + '<span class="hot-go" aria-hidden="true">▸</span></span><b>' + b + "</b><small>" + s + "</small></button>" + foot + "</article>";
