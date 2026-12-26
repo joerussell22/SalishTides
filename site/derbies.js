@@ -8,7 +8,7 @@
   var CORR_URL = "https://github.com/joerussell22/SalishTides/issues/new?title=Derby%20winner%20correction";
   var PLAN_KEY = "st-derby-plan";
   var state = { species: "", month: "", water: "", family: false, starter: false, plan: false };
-  var derbies = [], winnersByDerby = {}, stateRecords = [], planIds = {};
+  var derbies = [], winnersByDerby = {}, stateRecords = [], planIds = {}, winnersUnavailable = false;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var safeUrl = function (u) { var s = String(u || "").trim(); return /^https:\/\//i.test(s) ? s : ""; };
@@ -27,6 +27,48 @@
   function fmtDate(iso) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
     return m ? MONTHS[+m[2] - 1].slice(0, 3) + " " + (+m[3]) + ", " + m[1] : pub(iso);
+  }
+  var MONTH_IDX = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+  function formatLooseDate(raw) {
+    var s = String(raw == null ? "" : raw).trim();
+    if (!s) return "";
+    var iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (iso) {
+      var isoMonth = +iso[2] - 1, isoDay = +iso[3], isoYear = +iso[1];
+      if (isoMonth >= 0 && isoMonth < 12 && isoDay >= 1 && isoDay <= 31) {
+        return MONTHS[isoMonth].slice(0, 3) + " " + isoDay + ", " + isoYear;
+      }
+      return "";
+    }
+    var named = /^([A-Za-z]+)\.?\s+(\d{1,2}),?\s+(\d{4})$/.exec(s);
+    if (!named) return "";
+    var key = named[1].slice(0, 3).toLowerCase();
+    if (!Object.prototype.hasOwnProperty.call(MONTH_IDX, key)) return "";
+    var day = +named[2], year = +named[3];
+    if (day < 1 || day > 31 || year < 1900) return "";
+    return MONTHS[MONTH_IDX[key]].slice(0, 3) + " " + day + ", " + year;
+  }
+  function creelReportDate(c) {
+    if (!c) return "Date unavailable";
+    var fromField = formatLooseDate(c.published_date) || formatLooseDate(c.as_of);
+    if (fromField) return fromField;
+    var published = /published\s+([A-Za-z]+\.?\s+\d{1,2},?\s+\d{4}|\d{4}-\d{2}-\d{2})/i.exec(String(c.measures || ""));
+    var fromMeasures = published ? formatLooseDate(published[1]) : "";
+    return fromMeasures || "Date unavailable";
+  }
+  function winnersUnavailableHtml() {
+    return '<p class="meta win-unavailable" role="status">Past winners unavailable. Check your connection and reload.</p>';
+  }
+  function showWinnersUnavailableNotice() {
+    if (typeof document === "undefined" || $("winnersNotice")) return;
+    var host = $("calendarList");
+    if (!host || !host.parentNode || typeof document.createElement !== "function") return;
+    var el = document.createElement("p");
+    el.id = "winnersNotice";
+    el.className = "notice";
+    el.setAttribute("role", "status");
+    el.textContent = "Past winners could not be loaded. Check your connection and reload.";
+    host.parentNode.insertBefore(el, host);
   }
   function waterType(d) {
     var txt = [d.wdfw_marine_area, d.water_body, d.location_town, d.target_species].join(" ").toLowerCase();
@@ -116,6 +158,7 @@
     return '<div class="fb-pin nums"><span class="fb-pin-k">Pinned WA state record</span>' + lines + "</div>";
   }
   function winnersHtml(id) {
+    if (winnersUnavailable) return winnersUnavailableHtml();
     var rows = winnersByDerby[id];
     if (!rows || !rows.length) return "";
     var byLen = rows.some(function (w) { return w.ranked_by === "length"; });
@@ -187,7 +230,15 @@
     }).join("");
   }
   if (typeof window !== "undefined") {
-    window.SalishDerbies = { matchExactRecords: matchExactRecords, recordNoteHtml: recordNoteHtml, isNonWaWater: isNonWaWater };
+    window.SalishDerbies = {
+      matchExactRecords: matchExactRecords,
+      recordNoteHtml: recordNoteHtml,
+      isNonWaWater: isNonWaWater,
+      creelReportDate: creelReportDate,
+      winnersHtml: winnersHtml,
+      winnersUnavailableHtml: winnersUnavailableHtml,
+      setWinnersUnavailable: function (v) { winnersUnavailable = !!v; }
+    };
   }
   // Must stay at end of <body>: returns early when #monthFilter is absent (e.g. in unit tests).
   if (typeof document === "undefined" || !$("monthFilter")) return;
@@ -224,16 +275,25 @@
   var load = function (p) { return fetch(p).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
   Promise.all([
     load("./data/derbies/derbies.json"),
-    load("./data/derbies/winners.json").catch(function () { return []; }),
+    load("./data/derbies/winners.json").then(function (rows) {
+      return { failed: false, rows: rows };
+    }, function () {
+      return { failed: true, rows: null };
+    }),
     load("./data/derbies/records.json").catch(function () { return null; })
   ]).then(function (res) {
-    res[1].forEach(function (w) { (winnersByDerby[w.derby_id] = winnersByDerby[w.derby_id] || []).push(w); });
+    var winLoad = res[1] || { failed: true, rows: null };
+    winnersUnavailable = !!winLoad.failed || !Array.isArray(winLoad.rows);
+    if (!winnersUnavailable) {
+      winLoad.rows.forEach(function (w) { (winnersByDerby[w.derby_id] = winnersByDerby[w.derby_id] || []).push(w); });
+    }
     var rec = res[2];
     if (rec && rec.state_records) stateRecords = rec.state_records;
     derbies = res[0].filter(function (d) { return d.id !== "nw-salmon-derby-series"; });
     var past = derbies.filter(function (d) { return d.status === "past"; });
     $("pastSummary").textContent = "Past or discontinued derbies (" + past.length + ") ▾";
     $("pastList").innerHTML = past.map(cardHtml).join("");
+    if (winnersUnavailable) showWinnersUnavailableNotice();
     render();
     if (!rec) {
       ["recordsBody", "creelBody", "quotaBody"].forEach(function (id) { $(id).innerHTML = '<tr><td colspan="7" class="meta">Could not load records. Check your connection and reload.</td></tr>'; });
@@ -246,10 +306,10 @@
     }).join("");
     $("creelBody").innerHTML = (rec.creel_estimates || []).map(function (c) {
       var mo = Object.keys(c.monthly_chinook_kept || {}).map(function (k) { return k + ": " + num(c.monthly_chinook_kept[k]); }).join(", ");
-      var pubDate = /Feb\. 1, 2026/.test(c.measures) ? "Feb 1, 2026" : "Nov 25, 2025";
+      var pubDate = creelReportDate(c);
       return '<tr><td><strong>MA ' + esc(c.marine_area) + "</strong></td><td>" + esc(c.season) + '<br><span class="meta nums">' + esc(c.season_dates) + '</span></td><td class="nums">' +
         num(c.angler_trips) + '</td><td class="nums">' + num(c.chinook_kept) + '</td><td class="nums">' + num(c.chinook_released) + '</td><td class="nums">' + esc(mo) +
-        '</td><td><a href="' + esc(safeUrl(c.source_url)) + '" target="_blank" rel="noopener noreferrer">WDFW PDF ↗</a><br><span class="meta nums">' + pubDate + "</span></td></tr>";
+        '</td><td><a href="' + esc(safeUrl(c.source_url)) + '" target="_blank" rel="noopener noreferrer">WDFW PDF ↗</a><br><span class="meta nums">' + esc(pubDate) + "</span></td></tr>";
     }).join("");
     $("quotaBody").innerHTML = (rec.season_vs_quota || []).map(function (q) {
       return '<tr><td><strong>MA ' + esc(q.marine_area) + "</strong></td><td>" + esc(q.season) + "</td><td>" + esc(q.metric) + '</td><td class="nums">' + num(q.estimate) + " / " + num(q.guideline_or_quota) +
