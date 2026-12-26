@@ -1,0 +1,24 @@
+{
+  "about": "One registry of outbound links that no longer land on the page they were cited for (HTTP 404/410, or a redirect to an unrelated page such as a site home). scripts/check_data.py fails if any URL listed under 'retired' appears in a published file (site/**) or a data master (data/**/*.json|csv|geojson). Entries under 'dead_unreplaced' have no live replacement yet: check_data prints them every run with the issue that tracks them and fails if they spread to a new file. Re-check a URL with: python3 scripts/check_links.py --online <url>.",
+  "retired": [
+    {"url": "https://www.brewsterkingsalmonderby.com/registration-tickets", "checked": "2026-12-25", "why": "404", "replacement": "https://www.brewsterkingsalmonderby.com/fishing/"},
+    {"url": "https://everettcohoderby.com/prizes/", "checked": "2026-12-25", "why": "404", "replacement": null},
+    {"url": "https://ilwaco-wa.gov/black-lake-fishing-derby-registration", "checked": "2026-12-25", "why": "404", "replacement": "https://www.ilwaco-wa.gov/black-lake-fishing-derby"},
+    {"url": "https://forkswa.com/salmonderby", "checked": "2026-12-25", "why": "404", "replacement": null},
+    {"url": "https://www.gazette-tribune.com/?p=88414", "checked": "2026-12-25", "why": "404", "replacement": null},
+    {"url": "https://gazette-tribune.com/?p=88414", "checked": "2026-12-25", "why": "404", "replacement": null},
+    {"url": "https://www.gazette-tribune.com/?p=88442", "checked": "2026-12-25", "why": "404", "replacement": null},
+    {"url": "https://gazette-tribune.com/?p=88442", "checked": "2026-12-25", "why": "404", "replacement": null},
+    {"url": "https://www.gazette-tribune.com/?p=87950", "checked": "2026-12-25", "why": "404", "replacement": null},
+    {"url": "https://gazette-tribune.com/?p=87950", "checked": "2026-12-25", "why": "404", "replacement": null},
+    {"url": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/tidal-maree/index-eng.html", "checked": "2026-12-25", "why": "302 to the DFO Pacific home page (https://www.pac.dfo-mpo.gc.ca/index-eng.html), not the tidal-waters limits page", "replacement": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/bc-zones-cb-eng.html"}
+  ],
+  "dead_unreplaced": [
+    {"url": "https://www.seattle.gov/documents/departments/spu/environmentconservation/archive/2009fishpassrpt.pdf", "checked": "2026-12-25", "why": "404 (seattle.gov is up; the archive PDF is gone)", "tracked_in": "#203", "files": ["data/waters/cedar-river.json", "site/data/waters.json"]},
+    {"url": "https://hccc.wa.gov/?p=12042", "checked": "2026-12-25", "why": "404 (hccc.wa.gov is up; the old WordPress ?p= link is gone)", "tracked_in": "#203", "files": ["data/waters/dosewallips-river.json", "data/waters/duckabush-river.json", "data/waters/hamma-hamma-river.json", "site/data/waters.json"]},
+    {"url": "https://www.aol.com/salmon-season-does-mean-whatcom-120000088.html", "checked": "2026-12-25", "why": "404 (aol.com is up; the syndicated Bellingham Herald article is gone)", "tracked_in": "#203", "files": ["data/waters/nooksack-river.json", "site/data/waters.json"]},
+    {"url": "https://bigyflyco.com/pages/klickitat-river", "checked": "2026-12-25", "why": "404 (bigyflyco.com is up; no Klickitat page in its sitemap)", "tracked_in": "#203", "files": ["data/waters/klickitat-river.json", "site/data/waters.json"]},
+    {"url": "https://www.masoncountywa.gov/news-releases/2012/latimers_dedication_08282012.pdf", "checked": "2026-12-25", "why": "404 (masoncountywa.gov is up; the 2012 news-release PDF is gone)", "tracked_in": "#203", "files": ["data/launch_details/batch1.json", "site/data/launch_details.json"]},
+    {"url": "https://cob.org/event/bellingham-kids-fishing-derby-2026", "checked": "2026-12-25", "why": "301 to the generic https://cob.org/events list after the event passed", "tracked_in": "#203", "files": ["data/derbies/derbies.json", "site/data/derbies/derbies.json"]}
+  ]
+}
