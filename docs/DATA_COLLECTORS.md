@@ -56,6 +56,27 @@ Last checked: 2026-12-23. Each endpoint was tested with curl before its collecto
 - **Note:** USGS is moving to new Water Data APIs (`api.waterdata.usgs.gov`). If `waterservices` is retired,
   this script will fail closed, and its `fetch()` will need to move to the new API.
 
+## fetch_creel.py: WDFW Puget Sound creel
+
+- **Endpoint:** `https://data.wa.gov/resource/baxp-it9f.json` (Socrata SODA, keyless; posted nightly), every row
+  with `sample_date` in the last 60 days. These are the rows WDFW's own page
+  `https://wdfw.wa.gov/fishing/reports/creel/puget` prints.
+- **What a row is:** one sample day × ramp or shore site × catch area: anglers sampled, the interview count and
+  fish counted per species. WDFW samples a subset of anglers, so it is a sample, not total catch.
+- **The interview count:** the dataset's column is `boats` ("Boats Sampled"), but it counts interviews, boat or
+  shore. WDFW's page prints it as "# interviews (Boat or Shore)" (checked 2026-12-26 on all 94 rows of the
+  previous 60 days: equal on every row). The feed keeps the page's name, `interviews`. A shore site has
+  interviews and no boats (Hoodsport Shore, 2026-11-01: 12 anglers in 6 interviews), so no figure may be
+  printed "per boat" from it.
+- **Links to places:** a ramp is tied to a place in `places.geojson` only through the hand-checked `SITE_PLACES`
+  table in the script (WDFW site code → exact place name), and only when exactly one place has that name.
+- **License:** no license is set on the dataset; data.wa.gov terms of use apply. WDFW calls it raw data that may
+  change after QA/QC.
+- **Output fields:** `status, days, since, source_url, dataset_url, api_url, license, note, species, fields, row_count`;
+  `sites.<code>` = `{name, places: [{name, kind, lon, lat}]}`; `rows[]` = `{date, site, area, catch_area,
+  interviews, anglers, catch}`; `latest_date`. If the feed can't be read: `status: "unavailable"` with the
+  error and no rows.
+
 ## fetch_counts.py: fish counts
 
 ### hatchery section: WDFW Hatchery Adult Salmon Returns
