@@ -1,5 +1,5 @@
 // MAP-1a (#207) / #220 v2 (AO-034 §0): the ONE control strip under the top bar on /map: activity (Shore · Boat ·
-// Rivers & Lakes · Crab · Clam), ● Live Now | ◈ Species & Seasons, a "?" help button and the one wind/alert pill.
+// Rivers & Lakes · Crab · Clam), ● Live Now | ◈ Explore Runs, a "?" help button and the one wind/alert pill.
 // State lives in ?activity=&view= and localStorage.st_activity; back/forward and deep links restore it.
 // Choosing an activity flips the Layers panel's own switches (the same inputs, the same "change" events app.js
 // and the add-ons already listen to), so this file owns no layer logic and every layer stays switchable by hand.
@@ -21,7 +21,7 @@
   ];
   var VIEWS = [
     { id: "live", label: "Live Now", glyph: "●", short: "Live" },
-    { id: "seasons", label: "Species & Seasons", glyph: "◈", short: "Seasons" }
+    { id: "seasons", label: "Explore Runs", glyph: "◈", short: "Seasons" } // O-1b
   ];
   var DEFAULT_ACTIVITY = "boat", DEFAULT_VIEW = "live";
   // Home's planner writes ?mode= (shore | pier | boat | clam-beach); other spellings people type are accepted too.
@@ -69,12 +69,12 @@
       fromUrl: !!fromUrl
     };
   }
-  // Pure: `search` with activity and view written in; every other parameter is kept as it was.
+  // Pure: `search` with activity and view (always, O-1b) written in; every other parameter is kept as it was.
   function writeSearch(search, state) {
     var q = params(search);
     var a = normActivity(state && state.activity), v = normView(state && state.view);
     if (a) q.set("activity", a); else q.delete("activity");
-    if (v && v !== DEFAULT_VIEW) q.set("view", v); else q.delete("view");
+    if (v) q.set("view", v); else q.delete("view");
     var s = q.toString();
     return s ? "?" + s : "";
   }
@@ -179,7 +179,7 @@
         b.className = "stm-pill";
         b.setAttribute("role", "radio");
         b.setAttribute(attr, it.id);
-        // Narrow screens: the short word on the chosen view, the glyph alone on the other; the name stays the full label.
+        // Narrow screens: both views show their short word (O-1b); the name stays the full label.
         b.innerHTML = (it.glyph ? '<span class="stm-glyph" aria-hidden="true">' + it.glyph + "</span>" : "") + '<span class="stm-l"></span>' +
           (it.short ? '<span class="stm-s" aria-hidden="true"></span>' : "");
         b.querySelector(".stm-l").textContent = it.label;

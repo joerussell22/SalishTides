@@ -74,6 +74,13 @@
     });
     return "MA " + list.join(", ");
   }
+  // O-1b (AO-035 ATLAS-01) area×month honesty: runs.json ties months to a run, not to each of its areas. A month chip may
+  // name its area as in season only when the run has one Marine Area; a run over several gets "Regional pattern only".
+  function maTag(run) {
+    var ma = maLabel(run);
+    if (!ma) return "";
+    return '<span class="rc-ma">' + esc(ma) + "</span>" + (ma.indexOf(",") > 0 ? '<span class="rc-ma rc-regional">Regional pattern only</span>' : "");
+  }
   function pinkSourceUrl() {
     if (data && Array.isArray(data.runs)) {
       for (var i = 0; i < data.runs.length; i++) {
@@ -171,10 +178,8 @@
       return '<div class="rc-empty"><span class="rc-none">' + msg + "</span>" + (acts ? '<div class="rc-empty-acts">' + acts + "</div>" : "") + "</div>";
     }
     return list.map(function (r) {
-      var ma = maLabel(r);
       return '<button class="rc-chip" data-run="' + esc(r.id) + '" style="--c:' + r.color + '"><i></i><span>' + esc(r.name) + "</span>" +
-        (r.strength === 3 ? "<b>peak</b>" : "") +
-        (ma ? '<span class="rc-ma">' + esc(ma) + "</span>" : "") + "</button>";
+        (r.strength === 3 ? "<b>peak</b>" : "") + maTag(r) + "</button>";
     }).join("");
   }
 
@@ -182,10 +187,9 @@
     var n = pacificNow(), list = upcomingRuns(new Date(Date.UTC(n.y, n.m - 1, n.d, 20))).filter(function (r) { return shown(r.species); }).slice(0, 4);
     if (!list.length) return "";
     return list.map(function (r) {
-      var ma = maLabel(r), when = MON[r.month - 1] + (r.year !== n.y ? " " + r.year : "");
+      var when = MON[r.month - 1] + (r.year !== n.y ? " " + r.year : "");
       return '<button class="rc-chip rc-chip-next" data-run="' + esc(r.id) + '" style="--c:' + r.color + '"><i></i><span>' + esc(r.name) + "</span>" +
-        '<span class="rc-when">' + esc(when) + "</span>" +
-        (ma ? '<span class="rc-ma">' + esc(ma) + "</span>" : "") + "</button>";
+        '<span class="rc-when">' + esc(when) + "</span>" + maTag(r) + "</button>";
     }).join("");
   }
 
