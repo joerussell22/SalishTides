@@ -55,8 +55,80 @@
       });
     });
   }
+  // ---- Print edition (book-print.css): Light/parchment, every <details> open, cover edition date. Restored after printing.
+  var printState = null;
+  function editionDate() {
+    var el = document.getElementById("bkEdition");
+    if (el) el.textContent = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  }
+  function enterPrint() {
+    if (printState) return;
+    var root = document.documentElement, opened = [];
+    printState = { theme: root.getAttribute("data-theme"), opened: opened };
+    editionDate();
+    document.querySelectorAll("details:not([open])").forEach(function (d) { d.open = true; opened.push(d); });
+    // Sources carry every URL a chapter cites, once: list there any link the chapter cites elsewhere (pills, tables, specs).
+    var added = [], unlinked = [], recount = [];
+    printState.added = added; printState.unlinked = unlinked; printState.recount = recount;
+    document.querySelectorAll(".bk-ch").forEach(function (ch) {
+      var ul = ch.querySelector(".bk-src ul"); if (!ul) return;
+      var seen = {};
+      ul.querySelectorAll('a[href^="http"]').forEach(function (a) { seen[a.getAttribute("href")] = 1; });
+      ch.querySelectorAll('a[href^="http"]').forEach(function (a) {
+        var href = a.getAttribute("href");
+        if (seen[href] || a.closest(".bk-src")) return;
+        seen[href] = 1;
+        var li = document.createElement("li"), link = document.createElement("a");
+        link.href = href; link.textContent = a.textContent.replace(/[\s↗▸]+$/, "");
+        li.setAttribute("data-print-added", ""); li.appendChild(link); ul.appendChild(li); added.push(li);
+      });
+      // The summary's "Sources (N)" must count what prints, including the URLs just listed; exitPrint() puts the text back.
+      var sum = ch.querySelector(".bk-src > summary"), tn = sum && sum.firstChild;
+      if (tn && tn.nodeType === 3 && /Sources \(\d+\)/.test(tn.nodeValue)) {
+        var n = ul.querySelectorAll("li").length;
+        recount.push([tn, tn.nodeValue]);
+        tn.nodeValue = tn.nodeValue.replace(/Sources \(\d+\)/, "Sources (" + n + ")");
+      }
+    });
+    // Relative links (./map, ./derbies.html) mean nothing on paper; drop their href so the PDF holds no host-relative link.
+    document.querySelectorAll('.bk-spread a[href]:not([href^="http"])').forEach(function (a) {
+      unlinked.push([a, a.getAttribute("href")]); a.removeAttribute("href");
+    });
+    if (printState.theme !== "light") root.setAttribute("data-theme", "light");
+  }
+  function exitPrint() {
+    if (!printState) return;
+    var st = printState; printState = null;
+    st.opened.forEach(function (d) { d.open = false; });
+    (st.added || []).forEach(function (li) { li.remove(); });
+    (st.recount || []).forEach(function (p) { p[0].nodeValue = p[1]; });
+    (st.unlinked || []).forEach(function (p) { p[0].setAttribute("href", p[1]); });
+    if (st.theme && st.theme !== "light") document.documentElement.setAttribute("data-theme", st.theme);
+  }
+  // Light plates for paper: the button switches first and waits (max 4 s) for plate images before opening the print dialog.
+  function printBook() {
+    enterPrint();
+    syncPlates();
+    loadManifest().then(function () {
+      var imgs = Array.prototype.filter.call(document.querySelectorAll(".bk-plate:not(.is-pending) img"), function (i) { return i.getAttribute("src") && !i.complete; });
+      var waits = imgs.map(function (i) { return new Promise(function (ok) { i.addEventListener("load", ok, { once: true }); i.addEventListener("error", ok, { once: true }); }); });
+      return Promise.race([Promise.all(waits), new Promise(function (ok) { setTimeout(ok, 4000); })]);
+    }).then(function () { window.print(); });
+  }
+  function initPrint() {
+    editionDate();
+    window.addEventListener("beforeprint", enterPrint);
+    window.addEventListener("afterprint", exitPrint);
+    if (window.matchMedia) {
+      var mq = window.matchMedia("print"), on = function (e) { if (e.matches) enterPrint(); else exitPrint(); };
+      if (mq.addEventListener) mq.addEventListener("change", on); else if (mq.addListener) mq.addListener(on);
+    }
+    var pb = document.getElementById("bkPrintBtn");
+    if (pb) pb.addEventListener("click", printBook);
+  }
   function init() {
     syncPlates();
+    initPrint();
     window.addEventListener("salish:theme", syncPlates);
     new MutationObserver(syncPlates).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     var toc = document.querySelector(".bk-toc"), btn = document.getElementById("bkTocBtn"), links = document.querySelectorAll('.bk-toc-list a[href^="#"]');

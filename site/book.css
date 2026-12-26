@@ -75,3 +75,8 @@ html[data-theme="light"] .bk-rail .bk-foot a{color:var(--st-on-canvas-accent)}
 .bk-zoom img{display:block;max-width:100%;max-height:80vh;margin:0 auto}
 @media (max-width:1080px){.bk-stage{grid-template-columns:1fr;padding:12px 12px 40px}.bk-rail{position:static}.bk-toc-btn{display:inline-flex;align-items:center}.bk-toc-list{display:none;margin-top:10px}.bk-toc.is-open .bk-toc-list{display:flex}.bk-specs{grid-template-columns:repeat(2,minmax(0,1fr))}.bk-ch{padding:16px}}
 @media (max-width:520px){.bk-specs{grid-template-columns:1fr}}
+/* Print edition (screen side): the cover is print-only; the Print / Save as PDF button is screen-only. Print rules: book-print.css. */
+.bk-cover{display:none}
+.bk-print-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:12px;padding:0 14px;border-radius:var(--st-radius-pill);border:1px solid var(--st-border-interactive);background:var(--st-board-pill);color:var(--st-ink-chalk);font:600 14px/1 inherit;cursor:pointer}
+.bk-print-btn:hover{border-color:var(--st-signal-active);color:var(--st-signal-active)}
+html[data-theme="light"] .bk-print-btn{border-color:var(--st-border-interactive-pine);background:var(--st-canvas-obsidian);color:var(--st-ink-on-pine)}
