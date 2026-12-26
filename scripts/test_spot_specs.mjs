@@ -14,9 +14,9 @@ test("O-4 + MAP-DRILL-01 Spot Specs: renamed to Spot Specs, <=6 one-line rows, <
   assert.match(recon, /wordsLeft = 55/, "55-word cap enforced (AO-036 §2(1))");
   assert.match(recon, /specRows\.slice\(0, 6\)/, "6-row cap enforced (AO-036 §2(1))");
   assert.doesNotMatch(recon, /nowLines\.forEach\([^)]*specRows\.push/, "nowLines are not duplicated into specRows");
-  assert.match(recon, /kind === "river"[\s\S]*#sec-3-0/, "river links to Field Book §3.0");
-  assert.match(recon, /kind === "lake"[\s\S]*#sec-4-0/, "lake links to Field Book §4.0");
-  assert.match(recon, /isCoast[\s\S]*#sec-2-0[\s\S]*#sec-1-0/, "saltwater links to §2.0 (MA 1-7) or §1.0 (Puget Sound MA 8-13)");
+  assert.match(recon, /kind === "river"[\s\S]*#ch-rivers/, "river links to Field Book #ch-rivers (§3.0)");
+  assert.match(recon, /kind === "lake"[\s\S]*#ch-lakes/, "lake links to Field Book #ch-lakes (§4.0)");
+  assert.match(recon, /isCoast[\s\S]*#ch-coast[\s\S]*#ch-salt/, "saltwater links to #ch-coast (MA 1-7) or #ch-salt (Puget Sound MA 8-13)");
   assert.ok(read("site/sw.js").includes('const SHELL = "st-shell-__BUILD__";'), "site/sw.js untouched");
 });
 

@@ -637,15 +637,21 @@
   }
 
   var allFeatures = [];
-  var ACTIVITY_KINDS = { shore: ["pier", "beach"], boat: ["launch"], crab: ["pier", "launch"], clam: ["beach"], waters: ["launch", "beach"] };
+  var ACTIVITY_KINDS = { shore: ["pier", "beach"], boat: ["launch"], crab: ["pier", "launch"], clam: ["beach"], rivers: ["launch", "beach"] };
+  function restoreKindData(kind) {
+    var map = window.SalishMap, src = map && map.getSource("pl-" + kind);
+    if (!src || typeof src.setData !== "function" || !allFeatures.length) return;
+    src.setData({ type: "FeatureCollection", features: allFeatures.filter(function (f) { return f.properties && f.properties.kind === kind; }) });
+  }
   function applyActivityClusters(act) {
     var map = window.SalishMap;
     if (!map || !allFeatures.length) return;
     var allow = ACTIVITY_KINDS[String(act || "").toLowerCase()] || null;
     ["launch", "pier", "beach"].forEach(function (kind) {
+      var box = document.querySelector('input[data-place="' + kind + '"]');
       var src = map.getSource("pl-" + kind);
       if (!src || typeof src.setData !== "function") return;
-      var feats = (!allow || allow.indexOf(kind) >= 0) ? allFeatures.filter(function (f) { return f.properties && f.properties.kind === kind; }) : [];
+      var feats = (!allow || allow.indexOf(kind) >= 0 || (box && box.checked)) ? allFeatures.filter(function (f) { return f.properties && f.properties.kind === kind; }) : [];
       src.setData({ type: "FeatureCollection", features: feats });
     });
   }
@@ -654,6 +660,9 @@
       setup(window.SalishMap, window.SalishOpenCard);
       window.addEventListener("salish:theme", function () { applyPlaceLabelTheme(window.SalishMap); });
       window.addEventListener("salish:activity", function (e) { applyActivityClusters(e && e.detail && e.detail.activity); });
+      document.querySelectorAll('input[data-place]').forEach(function (box) {
+        box.addEventListener("change", function () { if (box.checked) restoreKindData(box.getAttribute("data-place")); });
+      });
     }
   }
   function findFirst(kind) {
