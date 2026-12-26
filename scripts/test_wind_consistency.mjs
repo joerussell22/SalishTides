@@ -37,7 +37,7 @@ test("no reader keeps a freshness number of its own: each one reads the feed's s
   assert.ok(mountWind.length > 200, "the wind marker mount is found in app.js");
   // The map's wind markers read the field with the same expression as the strip (SalishWeather.windStaleMs) and fail closed without it.
   assert.match(mountWind, /var winMs = typeof obs\.stale_after_h === "number" && isFinite\(obs\.stale_after_h\) && obs\.stale_after_h > 0 \? obs\.stale_after_h \* HOUR : 0;/);
-  assert.match(mountWind, /var stale = !isFinite\(obsMs\) \|\| !\(winMs > 0\) \|\| Date\.now\(\) - obsMs > winMs;/);
+  assert.match(mountWind, /var stale = !isFinite\(obsMs\) \|\| !\(winMs > 0\) \|\| Date\.now\(\) - obsMs > winMs \|\| \(isFinite\(builtMs\) && obsMs > builtMs\);/);
   assert.doesNotMatch(appJs, /WIND_STALE_MS/, "app.js no longer carries its own 3 h window");
   assert.doesNotMatch(mountWind, /\d\s*\*\s*HOUR/, "no hours of its own in the marker mount");
   // The weather strip.
@@ -47,7 +47,8 @@ test("no reader keeps a freshness number of its own: each one reads the feed's s
   assert.doesNotMatch(weatherJs, /WIND_STALE_MS/, "weather.js no longer carries its own 2 h window");
   // Home's pulse bar, which reads the copy boot.json passes on.
   assert.match(homeJs, /var window_ = w && w\.stale_after_h;/);
-  assert.match(homeJs, /!\(typeof window_ === "number" && isFinite\(window_\) && window_ > 0\) \|\| !isFinite\(seen\) \|\| now - seen > window_ \* HOUR\) return null;/);
+  assert.match(homeJs, /!\(typeof window_ === "number" && isFinite\(window_\) && window_ > 0\) \|\| !isFinite\(seen\) \|\| now - seen > window_ \* HOUR\s*\|\| \(isFinite\(builtMs\) && builtMs > 0 && seen > builtMs\)\) return null;/);
+  assert.match(homeJs, /w = wind\(ok \? pulse : null, now, generated\);/, "Home passes boot.json's own build time to the wind rule");
   // The collector side: boot.json copies the wind feed's number; it keeps none.
   assert.ok(pulseWind.length > 200, "the wind block is found in pulse_facts");
   assert.match(pulseWind, /hours = stale_after_h\(obs\)/);
