@@ -18,6 +18,7 @@ import datetime as dt
 import html
 import http.cookiejar
 import json
+import math
 import os
 import re
 import sys
@@ -35,6 +36,10 @@ STATE = ("__EVENTTARGET", "__EVENTARGUMENT", "__LASTFOCUS", "__VIEWSTATE", "__VI
 LICENSE = ("King County Water and Land Resources lake buoy data. The county marks it provisional "
            "and subject to revision.")
 FT = 3.28084
+# King County Major Lakes Profiling Platforms QAPP, sampling depths and sensor ranges.
+# The county specifies 55/25 m. Recent Washington casts also end at 54 m.
+PROFILE_M = {"Washington": (54, 55), "Sammamish": (25,)}
+PROFILE_VERSION = 2  # invalidate pre-validation records restored by the Pages cache
 PST = dt.timezone(dt.timedelta(hours=-8))  # the county stamps casts in Pacific Standard Time all year
 OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
@@ -107,21 +112,35 @@ def parse_profiles(text):
             start = dt.datetime.strptime(row["Date"], "%m/%d/%Y %I:%M:%S %p").replace(tzinfo=PST)
         except (KeyError, ValueError):
             continue  # blank or unparsable cells
-        if "Temperature" not in row.get("ParametersOutOfRange", ""):
+        flags = row.get("ParametersOutOfRange", "").lower()
+        num = row.get("Profile Number", "").strip()
+        # Broad freshwater plausibility bounds. A dropped temperature leaves a gap
+        # that must fail coverage. Optional oxygen must never poison the JSON.
+        if num and 0 < depth <= 100 and -5 <= temp <= 50 and "temperature" not in flags and "depth" not in flags:
             try:
                 do = float(row["DO Concentration (mg/l)"])
             except (KeyError, ValueError):
                 do = None
-            rows.append((start, row.get("Profile Number", ""), depth, temp, do))
-    rows.sort()
+            if do is not None and (not 0 <= do <= 50 or re.search(r"\bdo\b", flags) or "dissolved oxygen" in flags):
+                do = None
+            rows.append((start, num, depth, temp, do))
+    rows.sort(key=lambda r: r[0])
     casts = []
     for start, num, depth, temp, do in rows:
         if not casts or casts[-1]["num"] != num or start - casts[-1]["start"] > dt.timedelta(hours=3):
             casts.append({"num": num, "start": start, "pts": {}})
+        casts[-1]["end"] = start
         casts[-1]["pts"].setdefault(depth, (temp, do))
     for cast in casts:
         cast["pts"] = [(d, v[0], v[1]) for d, v in sorted(cast["pts"].items())]
     return casts
+
+
+def complete(z, buoy):
+    """One sample per nominal metre. Allow sensor drift but never bridge a missing stop."""
+    return (len(z) in PROFILE_M.get(buoy, ()) and
+            all(abs(d - metre) <= 0.5 for metre, d in enumerate(z, 1)) and
+            all(0.5 <= b - a <= 1.5 for a, b in zip(z, z[1:])))
 
 
 def temp_at(z, t, depth):
@@ -132,7 +151,7 @@ def temp_at(z, t, depth):
 
 
 def thermal(z, t):
-    """The thermal line in one cast, or None when the lake is mixed.
+    """The thermal line in one cast, or None when no defensible band is resolved.
 
     steepest_ft is the depth of the steepest temperature drop (gradient over +/-2 m on the 1 m
     samples, top 3 m ignored). A layer counts only when the surface is at least 1 C warmer than
@@ -140,24 +159,30 @@ def thermal(z, t):
     than 1 C cooler than the surface to the last depth more than 1 C warmer than the bottom.
     above_f and below_f are the temperatures 2 m either side of the line."""
     n = len(z)
+    if (n < 5 or n != len(t) or not all(math.isfinite(v) for v in (*z, *t))
+            or any(not 0.5 <= b - a <= 1.5 for a, b in zip(z, z[1:]))):
+        return None
     best = None
-    for i in range(2, n - 2):
-        if z[i] < 3:
+    for d in z:
+        # Evaluate a real 4 m window, never two array indices either side.
+        if d < 3 or d - 2 < z[0] or d + 2 > z[-1]:
             continue
-        g = (t[i + 2] - t[i - 2]) / (z[i + 2] - z[i - 2])
+        g = (temp_at(z, t, d + 2) - temp_at(z, t, d - 2)) / 4
         if best is None or g < best[1]:
-            best = (z[i], g)
+            best = (d, g)
     if best is None or t[0] - t[-1] < 1.0 or best[1] > -0.2:
         return None
-    top = next((z[i] for i in range(n) if z[i] > 2 and t[i] <= t[0] - 1.0), z[0])
-    bot = next((z[i] for i in range(n - 1, -1, -1) if t[i] >= t[-1] + 1.0), z[-1])
+    top = next((z[i] for i in range(n) if z[i] > 2 and t[i] <= t[0] - 1.0), None)
+    bot = next((z[i] for i in range(n - 1, -1, -1) if t[i] >= t[-1] + 1.0), None)
     d = best[0]
+    if top is None or bot is None or not top <= d <= bot or top >= bot:
+        return None  # the 1 C thresholds cannot support an ordered band around the drop
     return {"steepest_ft": round(d * FT, 1), "drop_f_per_ft": round(-best[1] * 1.8 / FT, 2),
             "band_ft": [round(top * FT), round(bot * FT)],
             "above_f": to_f(temp_at(z, t, d - 2)), "below_f": to_f(temp_at(z, t, d + 2))}
 
 
-def lake_record(text, label):
+def lake_record(text, label, buoy="Washington", now=None):
     """The latest full-depth cast in the file with its profile and thermal line.
 
     behind is True when the county's page names a newer cast than the one shown: that cast was
@@ -165,8 +190,13 @@ def lake_record(text, label):
     casts = parse_profiles(text)
     if not casts:
         raise ValueError("no temperature rows in the file")
-    deepest = max(c["pts"][-1][0] for c in casts)
-    full = [c for c in casts if c["pts"][-1][0] >= deepest - 2]  # a cast still running stops short
+    now = now or dt.datetime.now(dt.timezone.utc)
+    full = [c for c in casts if c["end"] <= now and complete([p[0] for p in c["pts"]], buoy)]
+    if not full:
+        raise ValueError(f"no complete, nonfuture profile for {buoy}")
+    # If the file demonstrates a deeper stop, a shorter descent may still be in progress.
+    depth = max(len(c["pts"]) for c in full)
+    full = [c for c in full if len(c["pts"]) == depth]
     cast = full[-1]
     z = [p[0] for p in cast["pts"]]
     t = [p[1] for p in cast["pts"]]
@@ -174,8 +204,11 @@ def lake_record(text, label):
         named = dt.datetime.strptime(label, "%m/%d/%Y %I:%M:%S %p").replace(tzinfo=PST)
     except ValueError:
         named = cast["start"]
-    rec = {"status": "ok", "cast_label": label, "observed_utc": zulu(cast["start"].astimezone(dt.timezone.utc)),
-           "behind": abs((named - cast["start"]).total_seconds()) > 300,
+    if named > now:
+        raise ValueError("county profile time is in the future")
+    rec = {"status": "ok", "profile_version": PROFILE_VERSION, "cast_label": label,
+           "observed_utc": zulu(cast["start"].astimezone(dt.timezone.utc)),
+           "behind": named > cast["start"] + dt.timedelta(minutes=5),
            "bottom_ft": round(z[-1] * FT), "surface_f": to_f(t[0]), "surface_c": round(t[0], 1), "bottom_f": to_f(t[-1]),
            "profile": [[round(p[0] * FT, 1), to_f(p[1]), None if p[2] is None else round(p[2], 1)] for p in cast["pts"]],
            "layer": thermal(z, t)}
@@ -187,6 +220,21 @@ def lake_record(text, label):
     return rec
 
 
+def reusable(old, buoy, now):
+    """Reject older collector formats and damaged or future-dated cache records."""
+    try:
+        if (old.get("profile_version") != PROFILE_VERSION or old.get("status") != "ok"
+                or old.get("buoy") != buoy):
+            return False
+        json.dumps(old, allow_nan=False)
+        if not complete([row[0] / FT for row in old["profile"]], buoy):
+            return False
+        return (dt.datetime.fromisoformat(old["observed_utc"]) <=
+                dt.datetime.fromisoformat(old["checked_utc"]) <= now)
+    except (AttributeError, KeyError, IndexError, TypeError, ValueError, OverflowError):
+        return False
+
+
 def main():
     now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
     with open(BUOYS, newline="", encoding="utf-8") as fh:
@@ -195,7 +243,9 @@ def main():
     if os.path.exists(OUT):  # pages.yml restores the last run's file from the CI cache
         try:
             with open(OUT, encoding="utf-8") as fh:
-                prev = json.load(fh).get("lakes", {})
+                prior = json.load(fh)
+                if isinstance(prior, dict) and isinstance(prior.get("lakes"), dict):
+                    prev = prior["lakes"]
         except (OSError, ValueError):
             prev = {}
     out = {"generated_utc": zulu(now), "status": "ok", "source_url": BASE, "license": LICENSE,
@@ -205,6 +255,8 @@ def main():
         wid, buoy = r["water_id"].strip(), r["buoy"].strip()
         rec = {"name": r["name"], "buoy": buoy, "page_url": r["source_url"]}
         old = prev.get(wid) or {}
+        if not reusable(old, buoy, now):
+            old = {}
         hour_old = bool(old.get("checked_utc")) and now - dt.datetime.fromisoformat(old["checked_utc"]) < dt.timedelta(hours=1)
         try:
             label = latest_cast(buoy)
@@ -218,7 +270,7 @@ def main():
                 if not label and when.day <= 3:  # no cast time to go by: the latest cast may be last month's
                     first = 1 if when.month == 1 else when.month - 1
                 year = when.year if first <= when.month else when.year - 1
-                rec.update(lake_record(download(buoy, year, first, when.month), label), checked_utc=zulu(now))
+                rec.update(lake_record(download(buoy, year, first, when.month), label, buoy, now), checked_utc=zulu(now))
         except Exception as exc:  # fail closed, say why
             rec.update({"status": "unavailable", "error": f"{type(exc).__name__}: {exc}"[:200]})
         if rec.get("status") == "ok":
@@ -229,7 +281,7 @@ def main():
         out["error"] = "no lake profile could be read"
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:
-        json.dump(out, fh, indent=1)
+        json.dump(out, fh, indent=1, allow_nan=False)
     ok = sum(1 for v in out["lakes"].values() if v.get("status") == "ok")
     print(f"lake_profiles: {ok}/{len(rows)} lakes ok -> {os.path.relpath(OUT, ROOT)}")
     return 0
