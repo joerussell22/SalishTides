@@ -36,10 +36,12 @@ STATE = ("__EVENTTARGET", "__EVENTARGUMENT", "__LASTFOCUS", "__VIEWSTATE", "__VI
 LICENSE = ("King County Water and Land Resources lake buoy data. The county marks it provisional "
            "and subject to revision.")
 FT = 3.28084
-# King County Major Lakes Profiling Platforms QAPP, sampling depths and sensor ranges.
-# The county specifies 55/25 m. Recent Washington casts also end at 54 m.
+# King County Major Lakes Profiling Platforms QAPP (PDF p. 16), 1 m stops to 55/25 m.
+# https://your.kingcounty.gov/dnrp/library/water-and-land/science/misc/2018-05-29-DeGasperi-QAPP-Major-Lakes-Profiling-Platforms.pdf
+# Local 54 m allowance: Dec 26 2026 published Washington profile, 54 readings through 177.3 ft.
+# https://green2.kingcounty.gov/lake-buoy/CastView.aspx?buoy=Washington
 PROFILE_M = {"Washington": (54, 55), "Sammamish": (25,)}
-PROFILE_VERSION = 2  # invalidate pre-validation records restored by the Pages cache
+PROFILE_VERSION = 3  # invalidate cached records selected by maximum stop count
 PST = dt.timezone(dt.timedelta(hours=-8))  # the county stamps casts in Pacific Standard Time all year
 OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
@@ -194,9 +196,7 @@ def lake_record(text, label, buoy="Washington", now=None):
     full = [c for c in casts if c["end"] <= now and complete([p[0] for p in c["pts"]], buoy)]
     if not full:
         raise ValueError(f"no complete, nonfuture profile for {buoy}")
-    # If the file demonstrates a deeper stop, a shorter descent may still be in progress.
-    depth = max(len(c["pts"]) for c in full)
-    full = [c for c in full if len(c["pts"]) == depth]
+    # parse_profiles sorts by time. Both supported Washington stop counts are complete.
     cast = full[-1]
     z = [p[0] for p in cast["pts"]]
     t = [p[1] for p in cast["pts"]]
