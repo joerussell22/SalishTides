@@ -22,7 +22,13 @@
 // (Math.floor) so depth is never overstated. Off by default; remembers state
 // in localStorage only if toggled on (no map.addSource until toggled ON).
 //
-// API: window.SalishSoundings.{setVisible(on), isVisible(), refresh()}
+// Legend vs status (AO-029.1 §4.7, fail closed): the map legend is the key to the
+// numbers on the map, so it shows ONLY while the layer is on, the last NOAA ENC
+// query succeeded and at least one sounding is drawn. Every other state (loading,
+// zoom in, datum-omitted, feed down) is a calm note in the Layers → Soundings row.
+// One state object, one paint(): no caller writes legend text directly.
+//
+// API: window.SalishSoundings.{setVisible(on), isVisible(), refresh(), state()}
 (function () {
   "use strict";
   var BASE = "https://gis.charttools.noaa.gov/arcgis/rest/services/encdirect/";
@@ -38,6 +44,13 @@
   var TIMEOUT_MS = 8000;
   var DEBOUNCE_MS = 280;
   var LEGEND_BASE = "ft below MLLW · NOAA ENC · planning only, not navigation";
+  var ROW_BASE = "ft MLLW · NOAA ENC";
+  var NOTE = {
+    loading: "Loading NOAA soundings…",
+    zoom: "Zoom in for depth numbers",
+    omitted: "Non-MLLW waters omitted (e.g. Lake WA / Canadian datum)",
+    error: "Unavailable · NOAA ENC unreachable"
+  };
   var EMPTY_FC = { type: "FeatureCollection", features: [] };
 
   var map = null;
@@ -47,6 +60,8 @@
   var inflight = null;
   var seq = 0;
   var legendEl = null;
+  // feed: "idle" | "loading" | "ok" | "error"; note: a NOTE key for the Layers row, or "".
+  var st = { feed: "idle", rendered: 0, note: "" };
   var cache = []; // small LRU of { key, features, datumPolys } (max 20)
 
   // Self-contained legend CSS so app.css stays untouched and conflict-free.
@@ -54,9 +69,7 @@
   style.id = "soundings-css";
   style.textContent = [
     ".snd-legend{position:fixed;left:10px;bottom:calc(var(--peek) + 34px);z-index:3;max-width:calc(100vw - 88px);padding:6px 12px;border-radius:999px;background:var(--st-board-elevated,#0F1622);border:1px solid var(--st-chalk-line,rgba(241,245,249,.14));color:var(--st-chalk-primary,#F1F5F9);font:600 12px/1.3 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;box-shadow:var(--lift);backdrop-filter:var(--glass-fx);-webkit-backdrop-filter:var(--glass-fx);pointer-events:none}",
-    ".snd-legend.err{border-color:rgba(245,158,11,.55);color:var(--st-signal-warn,#F59E0B)}",
     "html[data-theme=\"light\"] body .snd-legend{background:var(--glass-2);border-color:var(--glass-line);color:var(--text)}",
-    "html[data-theme=\"light\"] body .snd-legend.err{color:#9A5B06;border-color:rgba(174,110,18,.5)}",
     "@media (min-width:900px){.snd-legend{left:var(--s2);bottom:42px;max-width:calc(100vw - 420px)}body.hot-open .snd-legend{left:calc(min(var(--drawer-w),calc(50vw - 16px)) + 16px)}}"
   ].join("\n");
   document.head.appendChild(style);
@@ -79,11 +92,30 @@
     return el;
   }
 
-  function setLegend(prefix, isErr) {
-    var el = ensureLegend();
-    el.hidden = !visible;
-    el.classList.toggle("err", !!isErr);
-    el.textContent = prefix ? prefix + " · " + LEGEND_BASE : LEGEND_BASE;
+  // The only legend rule (fail closed): on + feed ok + something drawn.
+  function legendShown() { return visible && st.feed === "ok" && st.rendered > 0; }
+
+  function setState(feed, rendered, note) {
+    st.feed = feed;
+    st.rendered = rendered || 0;
+    st.note = note || "";
+    paint();
+  }
+
+  // Derive the legend and the Layers row note from state. Nothing else touches them.
+  function paint() {
+    var show = legendShown();
+    if (show || legendEl) {
+      var el = ensureLegend();
+      el.textContent = LEGEND_BASE;
+      el.hidden = !show;
+    }
+    var row = document.getElementById("sndNote");
+    if (row) {
+      var note = visible && st.note ? NOTE[st.note] : "";
+      row.textContent = note || ROW_BASE;
+      row.setAttribute("aria-live", "polite");
+    }
   }
 
   function applyTheme() {
@@ -314,13 +346,9 @@
   }
 
   function renderResult(rawFeatures, datumPolys, zoom) {
-    var res = thinAndConvert(rawFeatures, datumPolys, zoom);
+    var res = thinAndConvert(rawFeatures, datumPolys, zoom), n = res.fc.features.length;
     setData(res.fc);
-    if (res.fc.features.length === 0 && res.dropped > 0) {
-      setLegend("Non-MLLW waters omitted (e.g. Lake WA / Canadian datum)", false);
-    } else {
-      setLegend("", false);
-    }
+    setState("ok", n, n === 0 && res.dropped > 0 ? "omitted" : "");
   }
 
   function refresh() {
@@ -330,7 +358,7 @@
     if (zoom < MIN_ZOOM) {
       abortInflight();
       setData(EMPTY_FC);
-      setLegend("Zoom in for depth numbers", false);
+      setState("idle", 0, "zoom");
       return;
     }
     var b = map.getBounds();
@@ -353,7 +381,9 @@
     var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     inflight = ctrl;
     var to = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) { /* ignore */ } } }, TIMEOUT_MS);
-    setLegend("Loading NOAA soundings…", false);
+    // The previous numbers stay drawn while the next query runs, so the legend keeps describing what is
+    // on screen; only the row note changes. A first load has nothing drawn yet: no legend.
+    setState(st.feed === "ok" ? "ok" : "loading", st.feed === "ok" ? st.rendered : 0, "loading");
 
     // Query soundings AND non-MLLW Sounding_Datum_area polygons together.
     // Fail-closed: if either query fails, show no soundings rather than mislabeling datum.
@@ -372,7 +402,7 @@
       inflight = null;
       if (err && err.name === "AbortError" && !visible) return;
       setData(EMPTY_FC);
-      setLegend("NOAA ENC soundings unavailable right now", true);
+      setState("error", 0, "error");
     });
   }
 
@@ -392,13 +422,12 @@
       abortInflight();
       if (map && map.getLayer(LYR)) map.setLayoutProperty(LYR, "visibility", "none");
       setData(EMPTY_FC);
-      if (legendEl) legendEl.hidden = true;
+      setState("idle", 0, "");
       return;
     }
     if (map && window.SalishReady) {
       ensureLayer();
       if (map.getLayer(LYR)) map.setLayoutProperty(LYR, "visibility", "visible");
-      setLegend("", false);
       refresh();
     }
   }
@@ -413,14 +442,14 @@
     var lab = document.createElement("label");
     if (depthList || waterList) {
       lab.className = "ly-row";
-      lab.innerHTML = '<i class="ly-key ly-snd" aria-hidden="true">ft</i><span class="ly-tx"><b>Soundings</b><small>ft MLLW · NOAA ENC</small></span><input type="checkbox" id="sndLayer" data-layer="soundings" class="ly-sw">';
+      lab.innerHTML = '<i class="ly-key ly-snd" aria-hidden="true">ft</i><span class="ly-tx"><b>Soundings</b><small id="sndNote">' + ROW_BASE + '</small></span><input type="checkbox" id="sndLayer" data-layer="soundings" class="ly-sw">';
       var target = depthList || waterList;
       var chartRow = target.querySelector('input[data-layer="chart"]');
       var chartLab = chartRow && chartRow.closest("label");
       if (chartLab && chartLab.parentNode === target) target.insertBefore(lab, chartLab);
       else target.appendChild(lab);
     } else {
-      lab.innerHTML = '<input type="checkbox" id="sndLayer" data-layer="soundings"> Depth numbers (soundings · ft MLLW)';
+      lab.innerHTML = '<input type="checkbox" id="sndLayer" data-layer="soundings"> Depth numbers (soundings · <span id="sndNote">' + ROW_BASE + "</span>)";
       var bands = panel.querySelector('input[data-layer="bands"]');
       var after = bands && bands.closest("label");
       if (after && after.parentNode) after.parentNode.insertBefore(lab, after.nextSibling);
@@ -448,6 +477,7 @@
   window.SalishSoundings = {
     setVisible: setVisible,
     isVisible: function () { return visible; },
-    refresh: refresh
+    refresh: refresh,
+    state: function () { return { visible: visible, feed: st.feed, rendered: st.rendered, note: st.note, legend: legendShown() }; }
   };
 })();

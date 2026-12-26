@@ -51,7 +51,7 @@ test("unified in-app chevron ▸ across New here?, What's hot today, and Latest 
 
 test("every What's hot card kind resolves a real https:// source URL and honest tag", () => {
   const { cardSource } = loadToday();
-  const report = cardSource({ kind: "report", url: "https://wdfw.wa.gov/fishing/reports/creel/puget-sound" });
+  const report = cardSource({ kind: "report", url: "https://wdfw.wa.gov/fishing/reports/creel/puget" });
   assert.equal(report.label, "WDFW creel");
   assert.ok(report.url.startsWith("https://wdfw.wa.gov/"));
 

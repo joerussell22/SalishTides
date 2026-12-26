@@ -10,6 +10,13 @@ selected ramps and shore sites; each row is one sample day x site x area
 fished, with interviews (boats or shore anglers), anglers and fish counted
 per species. WDFW calls it raw data that may change after QA/QC.
 
+The dataset calls the interview count "boats" (column header "Boats
+Sampled"). WDFW's page prints the same number as "# interviews (Boat or
+Shore)": a shore site has no boats, but has interviews (Hoodsport Shore,
+2026-11-01: 12 anglers in 6 interviews). Checked 2026-12-26 on all 94 rows
+of the previous 60 days: the page's count equals the dataset's boats on
+every row. This file keeps the name WDFW's page gives it.
+
 Ramps are tied to places.geojson launches only through the hand-checked
 SITE_PLACES table below (WDFW site code -> exact place name) and only when
 that name exists in places.geojson; nothing is matched by fuzzy name or
@@ -141,7 +148,7 @@ def main():
            "status": "ok", "days": DAYS, "since": since,
            "source_url": WDFW_PAGE, "dataset_url": DATASET_PAGE, "api_url": SODA, "license": LICENSE,
            "note": NOTE, "species": SPECIES,
-           "fields": {"interviews": "WDFW '# interviews (Boat or Shore)'", "anglers": "anglers interviewed",
+           "fields": {"interviews": "WDFW '# interviews (Boat or Shore)' (the dataset's boats column)", "anglers": "anglers interviewed",
                       "catch": "fish counted in the interviews, per species"},
            "row_count": 0, "sites": {}, "rows": []}
     try:
@@ -155,7 +162,8 @@ def main():
         date = (r.get("sample_date") or "")[:10]
         code = (r.get("location_code") or "").strip()
         name = re.sub(r"\s+", " ", (r.get("location_name") or "")).strip()
-        anglers, boats = count(r.get("anglers")), count(r.get("boats"))
+        # The dataset's "boats" is WDFW's "# interviews (Boat or Shore)": a count of interviews, not of boats.
+        anglers, interviews = count(r.get("anglers")), count(r.get("boats"))
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) or not code or not name or not anglers:
             continue
         catch = {}
@@ -165,7 +173,7 @@ def main():
                 catch[s] = n
         ma, ca = area(r.get("marine_area_code")), (r.get("catch_area_code") or "").strip().upper() or None
         out["rows"].append({"date": date, "site": code, "area": ma, "catch_area": ca,
-                            "interviews": boats, "anglers": anglers, "catch": catch})
+                            "interviews": interviews, "anglers": anglers, "catch": catch})
         if code not in out["sites"]:
             linked = []
             for pname in SITE_PLACES.get(code, []):

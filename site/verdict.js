@@ -6,7 +6,7 @@
   var HOUR = 3600000, DAY = 24 * HOUR;
   // Anglers' lingo (DESIGN.md §25.11). Each term in the line carries a `Term ?` badge (§25.9) that opens this one line.
   var TERM = {
-    slack: "Slack: current near 0 kt between ebb and flood. The window is NOAA's slack time \u00b11 h.",
+    slack: "Slack: the moment the current stops between ebb and flood (NOAA's slack time). The window is how long NOAA's Table 4 says the current stays under 0.5 kt there: shorter where it runs hard.",
     "the turn": "The turn: the moment the current reverses, ebb to flood or back. It is NOAA's slack time.",
     ebb: "Ebb: the tide running out to sea. \u201cBefore ebb\u201d is the slack just before the ebb starts.",
     flood: "Flood: the tide running in from the sea. \u201cBefore flood\u201d is the slack just before it starts."
@@ -28,13 +28,18 @@
     if (same) return sa.slice(0, -3) + "\u2013" + sb.split(" ").slice(sa.split(" ").length - 2).join(" ");
     return sa + "\u2013" + (sa.slice(-2) === "PM" && sb.slice(-2) === "AM" ? clock(b) : sb);
   }
-  // The slack the line is about: the one whose \u00b11 h window holds "now", else NOAA's next one.
+  // The weak-current window the feed gives each slack (scripts/slack_window.py, NOAA Table 4), or null: no window, no "Slack now".
+  function win(e) {
+    var a = Date.parse(e && e.win_start_utc), b = Date.parse(e && e.win_end_utc);
+    return isFinite(a) && isFinite(b) ? [a, b] : null;
+  }
+  // The slack the line is about: the one whose window holds "now", else NOAA's next one.
   function slackEvent(st, now) {
     var next = null, best = null;
     (st.events || []).forEach(function (e) {
       if (e.type !== "slack") return;
-      var t = Date.parse(e.time_utc), d = Math.abs(t - now);
-      if (!next && t > now) next = e; if (d <= HOUR && (!best || d < Math.abs(Date.parse(best.time_utc) - now))) best = e;
+      var t = Date.parse(e.time_utc), w = win(e);
+      if (!next && t > now) next = e; if (w && now >= w[0] && now <= w[1] && !best) best = e;
     });
     return best || next;
   }
@@ -49,9 +54,10 @@
     else if (!s) sk = o.when = "No current station in view";
     else if (!s.ev) sk = o.when = "No slack in loaded predictions";
     else {
-      var t = Date.parse(s.ev.time_utc), inWin = Math.abs(t - now) <= HOUR, lab = s.ev.label || "", win = span(t - HOUR, t + HOUR, now);
-      sk = (inWin ? "Slack now " : "Next slack ") + win;
-      o.when = (inWin ? "Slack now" : "Next slack") + " " + esc(win) + badge("slack");
+      var t = Date.parse(s.ev.time_utc), w = win(s.ev), inWin = !!w && now >= w[0] && now <= w[1], lab = s.ev.label || "";
+      var when = w ? span(w[0], w[1], now) : stamp(t, now);
+      sk = (inWin ? "Slack now " : "Next slack ") + when;
+      o.when = (inWin ? "Slack now" : "Next slack") + " " + esc(when) + badge("slack");
       // The turn is still ahead inside the window; otherwise what the water does at that slack, in NOAA's own words.
       if (inWin && now < t) { o.dir = "the turn " + esc(clock(t)) + badge("the turn"); sk += ", the turn " + clock(t); }
       else if (lab === "before ebb" || lab === "before flood") { o.dir = lab + badge(lab.slice(7)); sk += ", " + lab; }

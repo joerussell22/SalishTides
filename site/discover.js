@@ -651,7 +651,7 @@
     var nWaters = window.SalishWaters && window.SalishWaters.waters ? window.SalishWaters.waters().length : 0;
     var nRigs = (lists.rigs && lists.rigs.length) || 0;
     var H = window.SalishHotspots, out = [];
-    out.push({ t: "Slack and current, right now", p: "NOAA predictions for " + (nSt || "12") + " current stations: which way it runs, how hard, the next slack and the hour either side of it.", live: live, pv: previewCurrent(),
+    out.push({ t: "Slack and current, right now", p: "NOAA predictions for " + (nSt || "12") + " current stations: which way it runs, how hard, the next slack and how long the current stays weak around it (NOAA).", live: live, pv: previewCurrent(),
       go: function () { window.SalishOpenCurrent && window.SalishOpenCurrent("PUG1509"); } });
     out.push({ t: "Depth contours on NOAA survey data", p: "Simple 30 ft MLLW contour lines from NOAA BlueTopo surveys across Puget Sound, the Strait and the San Juans. Optional depth bands sit in Layers.", pv: previewDepth(),
       go: function () { setBox('input[data-layer="depth"]', true); var m = map(); if (m) m.flyTo({ center: [-122.45, 47.80], zoom: 11, duration: 1000 }); } });

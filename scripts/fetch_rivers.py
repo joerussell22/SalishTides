@@ -5,9 +5,20 @@ and write site/data/rivers.json.
 For each gauge: latest flow (cfs), stage (ft) and water temperature (if the
 gauge measures it), an hourly 7-day flow series, and trends worked out only
 from USGS's own readings:
-  - trend_24h: latest flow vs. the reading nearest 24 h earlier
-  - trend_7d:  latest flow vs. the first reading of the 7-day window
-  rising / falling when the change is more than 5 %, otherwise steady.
+  - trend_24h: the flow now against the flow 24 h earlier
+  - trend_7d:  the flow now against the flow at the start of the 7-day window
+  "Now" and "then" are each the mean of three hours of readings (the three
+  hours ending at the latest reading, and the same three hours a day, or the
+  window, earlier), so that no single reading can swing it. Rising / falling
+  when the change is more than 5 %, otherwise steady.
+
+Two things USGS prints are not a river, and give no trend: a negative
+discharge (none of these gauges is on a tidal reach) and a reading under 5 %
+of the window's median. The latest reading against the one 24 h earlier
+printed "rising 3664 %" for the Columbia at Vancouver on 2026-12-26: that
+gauge plunges to below zero for about two hours every afternoon in a river
+near 150,000 cfs. Such a gauge gets `trend_note` instead of a trend, and its
+newest valid reading is still its own, with its own time.
 
 Source: USGS Water Services instantaneous values (keyless, provisional
 data). Fail-closed: a gauge with no readings is written with status
@@ -17,6 +28,7 @@ import csv
 import datetime as dt
 import json
 import os
+import statistics
 import sys
 import urllib.parse
 import urllib.request
@@ -31,6 +43,10 @@ LICENSE = ("USGS data are U.S. Government public domain. Recent readings are pro
            "subject to revision (https://www.usgs.gov/information-policies-and-instructions).")
 BATCH = 10
 TREND_PCT = 5.0
+DAY = dt.timedelta(hours=24)
+WINDOW = dt.timedelta(hours=3)
+WINDOW_MIN_N = 3  # readings a window needs to have a mean (an hourly gauge gives three)
+LOW_SHARE = 0.05
 
 
 def parse_time(s):
@@ -72,16 +88,36 @@ def fetch(site_ids):
     return series, url
 
 
+def valid_flow(pts):
+    """USGS's discharge readings that can be a river's. A negative one is the gauge's rating failing, not a river flowing
+    backwards: none of these gauges is on a tidal reach, and 14144700 (Columbia River at Vancouver) printed -810 cfs on
+    2026-12-25 00:05Z, between 2,120 and 6,460, in a river running near 150,000."""
+    return [p for p in pts if p[1] >= 0]
+
+
+def window_mean(pts, end):
+    """The mean discharge over the three hours ending at `end`, or None when there are too few readings in them."""
+    w = [p[1] for p in pts if end - WINDOW < p[0] <= end]
+    return sum(w) / len(w) if len(w) >= WINDOW_MIN_N else None
+
+
+def stopped_reading(pts):
+    """The lowest reading of the window, with the window's median, when it is under LOW_SHARE of that median: a gauge that
+    has reported the river all but stopping. A river can rise several times over in a week (a freshet is short, and leaves
+    the median near base flow); it does not fall to a few percent of its usual flow for a couple of hours and return."""
+    if len(pts) < 4:
+        return None
+    median = statistics.median(p[1] for p in pts)
+    low = min(pts, key=lambda p: p[1])
+    return (low[0], low[1], median) if median > 0 and low[1] < LOW_SHARE * median else None
+
+
 def trend(now_v, then_v):
-    if now_v is None or then_v is None or then_v == 0:
+    if now_v is None or then_v is None or then_v <= 0:
         return None
     pct = (now_v - then_v) / then_v * 100
     return {"direction": "rising" if pct > TREND_PCT else "falling" if pct < -TREND_PCT else "steady",
-            "change_pct": round(pct, 1), "from": then_v}
-
-
-def nearest(pts, target):
-    return min(pts, key=lambda p: abs((p[0] - target).total_seconds())) if pts else None
+            "change_pct": round(pct, 1), "from": round(then_v, 1)}
 
 
 def hourly(pts):
@@ -98,19 +134,25 @@ def summarize(sid, series, url):
     rec = {"readings": {}, "api_url": url}
     for code, field in PARAMS.items():
         pts = series.get((sid, code))
+        if code == "00060":
+            pts = valid_flow(pts or [])
         if not pts:
             continue
+        # The newest valid reading, with its own time: a bad one is never "now".
         t, v, q = pts[-1]
         rec["readings"][field] = {"value": v, "observed_utc": zulu(t), "qualifiers": q}
-    flow = series.get((sid, "00060")) or []
+    flow = valid_flow(series.get((sid, "00060")) or [])
     if flow:
-        last_t, last_v, _ = flow[-1]
-        day = nearest(flow, last_t - dt.timedelta(hours=24))
-        # Only call a 24 h trend if a reading exists within 2 h of 24 h ago.
-        if day and abs((day[0] - (last_t - dt.timedelta(hours=24))).total_seconds()) <= 7200:
-            rec["trend_24h"] = trend(last_v, day[1])
-        if (last_t - flow[0][0]) >= dt.timedelta(days=6):
-            rec["trend_7d"] = trend(last_v, flow[0][1])
+        last_t = flow[-1][0]
+        stopped = stopped_reading(flow)
+        if stopped:
+            rec["trend_note"] = (f"No trend is stated for this gauge: it reported {stopped[1]:g} cfs at {zulu(stopped[0])}, under 5% of "
+                                 f"its median of the last 7 days ({stopped[2]:g} cfs).")
+        else:
+            # The same three hours of the day against each other, a day apart: one reading, however wrong, cannot swing it.
+            rec["trend_24h"] = trend(window_mean(flow, last_t), window_mean(flow, last_t - DAY))
+            if last_t - flow[0][0] >= dt.timedelta(days=6):
+                rec["trend_7d"] = trend(window_mean(flow, last_t), window_mean(flow, flow[0][0] + WINDOW))
         vals = [p[1] for p in flow]
         rec["flow_7d"] = {"min": min(vals), "max": max(vals), "first_utc": zulu(flow[0][0])}
         rec["series_flow_cfs_hourly"] = hourly(flow)
@@ -130,7 +172,8 @@ def main():
     out = {"generated_utc": zulu(now.replace(microsecond=0)), "status": "ok",
            "source_url": "https://waterservices.usgs.gov/docs/instantaneous-values/",
            "license": LICENSE,
-           "note": "USGS gauge readings (provisional). Trends compare USGS readings only; rising/falling = more than 5% change.",
+           "note": "USGS gauge readings (provisional). A trend is the mean of three hours of readings against the same "
+                   "three hours a day (7 days: the start of the window) earlier; rising/falling = more than 5% change.",
            "units": {"flow_cfs": "cubic feet per second", "stage_ft": "feet (gauge height, local datum)",
                      "water_temp_c": "degrees C"},
            "gauges": {}, "waters": {}}

@@ -226,7 +226,8 @@ html[data-theme="light"] .peek-rose { stroke: var(--st-ink-on-parchment); }
 .chapter:hover { border-color: var(--st-border-interactive); text-decoration: none; }
 .chapter h2 { display: flex; align-items: baseline; gap: 14px; margin: 0 0 14px; color: var(--st-ink-display); font: 700 18px/1.2 var(--st-font-sans); letter-spacing: .07em; text-transform: uppercase; }
 .chapter-no { color: var(--st-on-canvas-muted); font: 500 16px/1.2 var(--st-font-mono); }
-.chapter-art { display: flex; gap: 10px; height: 132px; }
+.chapter-sub { margin: -8px 0 12px; color: var(--st-on-canvas-muted); font: 400 14px/1.35 var(--st-font-sans); }
+.chapter-art { display: flex; gap: 10px; height: 132px; margin-top: auto; }
 /* Each plate is a labelled blueprint; the preview shows its art, from under the plate's own title line, and feathers every
    edge into the card (the top too: a phone's wider crop reaches a line the desktop crop leaves out). Two plates side by side
    are zoomed a little so they crop the same way. */
@@ -246,6 +247,7 @@ html:not([data-theme="light"]) .plate.is-light, html[data-theme="light"] .plate.
 html[data-theme="light"] .chapter { background-color: var(--st-board-elevated); background-image: var(--st-paper-grain); }
 html[data-theme="light"] .chapter h2 { color: var(--st-ink-on-parchment); }
 html[data-theme="light"] .chapter-no { color: var(--st-ink-secondary-light); }
+html[data-theme="light"] .chapter-sub { color: var(--st-ink-secondary-light); }
 @media (max-width: 900px) {
   .chapters { grid-template-columns: minmax(0, 1fr); }
 }
