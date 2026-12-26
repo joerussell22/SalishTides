@@ -65,13 +65,14 @@ class TestFetchLakeProfiles(unittest.TestCase):
     def test_a_cast_still_descending_is_looked_at_again_at_most_once_an_hour(self):
         import json
         import tempfile
-        text = file(rows(0, august(), "1"), rows(8, dict(list(august().items())[:12]), "3"))
+        files = {name: file(rows(0, august(m), "1"), rows(8, august(12), "3"))
+                 for name, m in (("Washington", 54), ("Sammamish", 25))}
         calls, saved = [], {k: getattr(fl, k) for k in ("OUT", "latest_cast", "download")}
         with tempfile.TemporaryDirectory() as tmp:
             try:
                 fl.OUT = os.path.join(tmp, "lake_profiles.json")
                 fl.latest_cast = lambda buoy: "8/15/2026 8:03:00 AM"  # names the 12 m cast on both lakes
-                fl.download = lambda *a: calls.append(a) or text
+                fl.download = lambda *a: calls.append(a) or files[a[0]]
                 fl.main()
                 fl.main()
                 self.assertEqual(len(calls), 2)  # one download per lake on the first run; the next run waits
@@ -103,6 +104,58 @@ class TestFetchLakeProfiles(unittest.TestCase):
     def test_county_error_page_fails_closed(self):
         with self.assertRaisesRegex(ValueError, "no table header"):
             fl.parse_profiles("<html><title>Lake Buoy Error</title></html>")
+
+    def test_per_buoy_coverage_and_missing_samples(self):
+        for buoy, count in (("Washington", 54), ("Washington", 55), ("Sammamish", 25)):
+            profile = {m + (0.12 if m % 2 else -0.06): t for m, t in august(count).items()}
+            rec = fl.lake_record(file(rows(0, profile, "1")), "", buoy)
+            self.assertEqual(len(rec["profile"]), count)
+            self.assertIsNotNone(rec["layer"])
+            for bad in (august(1), august(count - 2), august(54 if count == 25 else 25),
+                        {m: c for m, c in august(count).items() if m != 11},
+                        {m + (0.4 if m == 8 else -0.4): c for m, c in august(count).items()}):
+                with self.subTest(buoy=buoy, n=len(bad)), self.assertRaises(ValueError):
+                    fl.lake_record(file(rows(0, bad, "1")), "", buoy)
+
+    def test_missing_or_nonfinite_fields(self):
+        for bad in ("NaN", "inf", "-Infinity", "1e309", "999", ""):
+            for col in (1, 2):
+                cast = rows(0, august(), "1")
+                fields = cast[10].split("\t")
+                fields[col] = bad
+                cast[10] = "\t".join(fields)
+                with self.subTest(value=bad, col=col), self.assertRaises(ValueError):
+                    fl.lake_record(file(cast), "")
+        cast = rows(0, august(), "1")
+        cast[0] = cast[0].replace("\t109\t9\t", "\t109\tNaN\t")
+        self.assertIsNone(fl.lake_record(file(cast), "")["profile"][0][2])
+
+    def test_no_reversed_band_or_gap_spanning_gradient(self):
+        z = list(range(1, 26))
+        self.assertIsNone(fl.thermal(z, [10] * 5 + [8.8] * 20))
+        self.assertIsNone(fl.thermal(z[:8] + z[10:], [17] * 8 + [9] * 15))
+        # Deliberately irregular depths around a ramp. Endpoints are exactly 9 and
+        # 13 m, not samples 8.8 and 13.2 m. Linear interpolation gives 1.9 C/m.
+        z = [1, 2, 3, 4, 5, 6, 7, 8, 8.8, 9.8, 11, 12.2, 13.2, 14, 15]
+        t = [20] * 9 + [19, 16, 13, 12, 12, 12]
+        line = fl.thermal(z, t)
+        self.assertEqual(line["steepest_ft"], 36.1)
+        self.assertEqual(line["drop_f_per_ft"], round(1.9 * 1.8 / fl.FT, 2))
+
+    def test_future_cast_and_cache_never_win(self):
+        now = dt.datetime(2026, 8, 15, 4, 30, tzinfo=fl.PST)
+        text = file(rows(0, august(), "1"), rows(4, august(), "2"), rows(8, august(), "3"))
+        rec = fl.lake_record(text, "8/15/2026 4:03:00 AM", now=now)
+        self.assertEqual(rec["observed_utc"], "2026-08-15T08:03:00Z")
+        self.assertTrue(rec["behind"])
+        with self.assertRaises(ValueError):
+            fl.lake_record(text, "8/15/2026 8:03:00 AM", now=now)
+        cached = {**rec, "buoy": "Washington", "checked_utc": now.isoformat()}
+        self.assertTrue(fl.reusable(cached, "Washington", now))
+        for change in ({"observed_utc": "2999-01-01T00:00:00Z"}, {"profile_version": 1},
+                       {"profile": rec["profile"][:1]}, {"checked_utc": "invalid"},
+                       {"surface_f": float("nan")}):
+            self.assertFalse(fl.reusable({**cached, **change}, "Washington", now))
 
 
 if __name__ == "__main__":
