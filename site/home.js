@@ -73,6 +73,10 @@
     parts.push(clock(Date.parse(w.observed_utc)) + " PT");
     return parts.join(" · ");
   }
+  // The bar's badge: LIVE only beside an observation the visitor can see; NOAA's predictions alone say PREDICTED (AO-035).
+  function badge(ok, generated, pred, obsShown, offline) {
+    return ok && obsShown ? "LIVE" : ok && pred ? "PREDICTED" : ok || !generated ? "NO DATA" : offline ? "OFFLINE" : "STALE";
+  }
   // The chart peek's compact pill (master design 4.3.2): the same two facts without the station names, as [text, class]
   // runs so the arrows take the bar's accent colour.
   function peek(t, c) {
@@ -85,7 +89,7 @@
   }
 
   // ---- the bar ----
-  window.SalishPulse = { tide: tide, current: current, wind: wind, observed: observed, peek: peek };
+  window.SalishPulse = { tide: tide, current: current, wind: wind, observed: observed, badge: badge, peek: peek };
   var bar = document.querySelector(".pulse");
   if (!bar) return;
   var tideEl = bar.querySelector(".pulse-tide"), flowEl = bar.querySelector(".pulse-flow"), windEl = bar.querySelector(".pulse-wind");
@@ -107,7 +111,6 @@
     var r = run(flowEl, "pulse-station");
     put(r, "sep", "· ");
     text(r, pulse.current.spot);
-    text(r, " predicted");
   }
   function picked() { // the water picked in the planner, for the wind station's distance
     var o = document.querySelector("#planArea"), op = o && o.selectedOptions && o.selectedOptions[0];
@@ -115,8 +118,8 @@
   }
   function paint() {
     var now = Date.now(), ok = fresh(), t = tide(ok ? pulse : null, now), c = current(ok ? pulse : null, now), w = wind(ok ? pulse : null, now, generated);
-    var live = ok && (t || c);
-    liveEl.textContent = live ? "LIVE" : ok || !generated ? "NO DATA" : navigator.onLine === false ? "OFFLINE" : "STALE";
+    var live = ok && (t || c), phone = !!(window.matchMedia && window.matchMedia("(max-width: 640px)").matches); // home.css hides the wind there
+    liveEl.textContent = badge(ok, generated, !!live, !!w && !phone, navigator.onLine === false);
     bar.classList.toggle("is-stale", !live);
     // The bar's wording follows 4.2; where each fact was measured sits in its tooltip.
     var src = [], from = picked(), obs = w ? observed(pulse.wind, from) : "";
@@ -137,6 +140,7 @@
       if (c.word === "Slack") {
         put(r, "at", " at");
         if (c.at) text(r, " " + c.at);
+        text(r, " predicted"); // the qualifier sits beside the number at every width, never only in the hidden station run
         if (c.then) {
           text(flowEl, " ");
           r = run(flowEl);
@@ -146,7 +150,7 @@
         station();
       } else {
         put(r, "toward", " toward");
-        text(r, " " + c.dir + " (" + c.deg + "°) " + c.kt + " kt");
+        text(r, " " + c.dir + " (" + c.deg + "°) " + c.kt + " kt predicted");
         station();
         if (c.slack) { text(flowEl, " "); r = run(flowEl); put(r, "sep", "· Slack "); put(r, "at", "at "); text(r, c.slack); }
       }
@@ -161,6 +165,7 @@
     if (peekEl) {
       peekEl.textContent = "";
       peek(t, c).forEach(function (p) { peekEl.appendChild(node(p[1], p[0])); });
+      if (t || c) peekEl.appendChild(node("sep", " · NOAA predictions"));
     }
     // The hero's chart peek draws its current arrow from the same reading.
     window.dispatchEvent(new CustomEvent("salish:pulse", { detail: ok ? pulse : null }));
@@ -187,6 +192,8 @@
   }
   load();
   window.addEventListener("salish:plan", paint); // a new water: the wind station's distance is from it
+  var mq = window.matchMedia && window.matchMedia("(max-width: 640px)");
+  if (mq && mq.addEventListener) mq.addEventListener("change", paint); // the wind comes and goes with the width, and the badge with it
   setInterval(paint, 60000);
   setInterval(function () { if (!document.hidden) load(); }, 10 * 60000);
   window.addEventListener("online", function () { load(); });
@@ -230,14 +237,20 @@
     for (var k in sel) sel[k].value = p[k] || (typeof SHOWN[k] === "function" ? SHOWN[k]() : SHOWN[k]);
     pills.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.skill === p.skill ? "true" : "false"); });
   }
+  // Every map link on the page (planner, peek, header, phone nav) and the Field Book CTA carry the plan; each keeps its own page and hash.
+  var root = new URL("./", location.href).pathname;
+  function carry() {
+    [].slice.call(document.querySelectorAll("a[href]")).forEach(function (a) {
+      var u = new URL(a.getAttribute("href"), location.href), page = u.pathname.slice(root.length);
+      if (u.origin !== location.origin || u.pathname.indexOf(root) || !(/^map(\.html)?$/.test(page) || a.id === "planBook")) return;
+      a.setAttribute("href", "./" + page + planQuery(u.search, picked) + u.hash);
+    });
+  }
   var picked = {}; // what the visitor chose, key by key: what the controls merely show is not written until it is chosen
   function commit(k) {
     picked[k] = value(k);
     if (spine) { var change = {}; change[k] = picked[k]; spine.set(change); show(spine.get()); return; } // the spine rewrites the address and every link
-    ["#planMap", "#planBook", "#peekMap", "#peekLayers"].forEach(function (id) {
-      var a = document.querySelector(id), h = a.getAttribute("href").split("#")[1];
-      a.setAttribute("href", "./map" + planQuery("", picked) + (h ? "#" + h : ""));
-    });
+    carry();
     window.dispatchEvent(new CustomEvent("salish:plan", { detail: picked }));
   }
   Object.keys(sel).forEach(function (k) { sel[k].addEventListener("change", function () { commit(k); }); });
@@ -252,6 +265,7 @@
   // so the links and the peek name the water the visitor sees chosen, not Edmonds.
   window.addEventListener("pageshow", function () {
     ["mode", "target", "area"].forEach(function (k) { var o = sel[k].selectedOptions && sel[k].selectedOptions[0]; if (o && !o.defaultSelected && picked[k] !== o.value) commit(k); });
+    if (!spine) carry(); // links a script drew after the last pick (the phone nav) carry it too
   });
 })();
 

@@ -2124,13 +2124,15 @@
   (function () {
     var slug = areaSlug(location.search);
     if (!slug) return;
+    var moved = false; // a visitor who pans or zooms before the places arrive keeps their view: the pin comes, the jump does not
+    map.on("movestart", function (e) { if (e && e.originalEvent) moved = true; });
     (window.fetchOnce ? window.fetchOnce("./data/places.geojson") : fetch("./data/places.geojson").then(function (r) { return r.json(); })).then(function (gj) {
       var p = areaPlace(slug, gj);
       if (!p) return;
       var el = document.createElement("div");
       el.className = "st-area-pin";
       el.textContent = p.name;
-      map.jumpTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 11.5) });
+      if (!moved) map.jumpTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 11.5) });
       new maplibregl.Marker({ element: el, anchor: "left" }).setLngLat([p.lon, p.lat]).addTo(map);
       el.setAttribute("aria-label", "Picked on Home: " + p.name); // after addTo: MapLibre labels every marker "Map marker"
     }).catch(function () { /* no places file: the map stays where it opens */ });
