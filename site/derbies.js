@@ -175,15 +175,8 @@
     }
     return true;
   }
-  // AO-035 P1: Confirmed = the data confirms a date this season or later; Archive = past (or a confirmed season
-  // that has gone by); Awaiting dates = everything else. Only the status and year already in derbies.json are read.
-  function ptYear() { return +new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles", year: "numeric" }); }
-  function section(d, year) {
-    var y = year || ptYear();
-    if (d.status === "past") return "archive";
-    if (/\bconfirmed$/i.test(String(d.status || ""))) return +d.year >= y ? "confirmed" : "archive";
-    return "awaiting";
-  }
+  // AO-035 P1: Confirmed / Awaiting dates / Archive come from the one shared classifier in search-match.js.
+  function section(d, year) { return window.SalishSearchMatch.derbySection(d, year); }
   var SECTIONS = [["confirmed", "Confirmed"], ["awaiting", "Awaiting dates"]];
   function render() {
     var up = derbies.filter(function (d) { return section(d) !== "archive" && matchDerby(d); });
@@ -229,6 +222,15 @@
     ["familyBtn", "starterBtn", "planBtn"].forEach(function (id) { $(id).setAttribute("aria-pressed", "false"); });
     render();
   };
+  // Search opens derbies.html#derby-<id>: show that card, opening the Archive fold when it lives there.
+  function revealHash() {
+    var m = /^#derby-([a-z0-9-]+)$/.exec(location.hash || ""), card = m && document.querySelector('[data-derby-id="' + m[1] + '"]');
+    if (!card) return;
+    if ($("pastFold").contains(card)) $("pastFold").open = true;
+    card.setAttribute("tabindex", "-1");
+    card.scrollIntoView({ block: "start" });
+    card.focus({ preventScroll: true });
+  }
   savePlan();
   var load = function (p) { return fetch(p).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
   Promise.all([
@@ -244,6 +246,7 @@
     $("pastSummary").textContent = "Archive · past or discontinued derbies (" + past.length + ") ▾";
     $("pastList").innerHTML = past.map(cardHtml).join("");
     render();
+    revealHash();
     if (!rec) {
       ["recordsBody", "creelBody", "quotaBody"].forEach(function (id) { $(id).innerHTML = '<tr><td colspan="7" class="meta">Could not load records. Check your connection and reload.</td></tr>'; });
       return;

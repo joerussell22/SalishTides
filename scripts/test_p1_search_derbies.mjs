@@ -64,9 +64,72 @@ test("the search sheet draws group headings, not one heading per provider", () =
 
 function loadDerbies() {
   const sb = { window: {}, document: { getElementById: () => null }, localStorage: { getItem: () => null } };
-  vm.runInNewContext(read("site/derbies.js"), sb);
+  vm.runInNewContext(read("site/search-match.js") + "\n" + read("site/derbies.js"), sb);
   return sb.window.SalishDerbies;
 }
+const DERBIES = JSON.parse(read("site/data/derbies/derbies.json"));
+
+// A bare stub DOM: enough for discover.js to open its search sheet and draw results into a string.
+function stubEl(seen) {
+  const e = { innerHTML: "", value: "", style: {}, classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+    setAttribute() {}, getAttribute: () => null, addEventListener() {}, querySelector: () => stubEl(seen), querySelectorAll: () => [],
+    appendChild() {}, remove() {}, focus() {}, closest: () => null };
+  seen.push(e);
+  return e;
+}
+async function searchHtml(q, isoNow) {
+  const seen = [], win = { addEventListener() {}, innerWidth: 390, open() {} };
+  const RealDate = Date;
+  const ctx = vm.createContext({ window: win, console, setTimeout, clearTimeout, setInterval: () => 0, clearInterval() {}, requestAnimationFrame() {},
+    Event: function () {}, location: { href: "" }, localStorage: { getItem: () => null, setItem() {} },
+    document: { readyState: "loading", addEventListener() {}, createElement: () => stubEl(seen), body: stubEl(seen), querySelector: () => null, querySelectorAll: () => [] },
+    fetch: (u) => Promise.resolve(/derbies\.json$/.test(u) ? { ok: true, json: () => Promise.resolve(DERBIES) } : { ok: false }),
+    Date: isoNow ? class extends RealDate { constructor(...a) { if (a.length) super(...a); else super(isoNow); } } : RealDate });
+  vm.runInContext(read("site/search-match.js") + "\n" + read("site/discover.js"), ctx);
+  win.SalishSearch.open(q);
+  await new Promise((r) => setTimeout(r, 20));
+  return { html: seen.map((e) => e.innerHTML).filter((x) => /ds-grp/.test(x)).pop() || "", ctx };
+}
+
+test("searching derby keeps every match reachable through Show all (more than 10)", async () => {
+  const { html } = await searchHtml("derby");
+  const listed = DERBIES.filter((d) => d.id !== "nw-salmon-derby-series").length;
+  assert.ok(listed > 10);
+  assert.match(html, new RegExp(`Show all ${listed} · Derbies`));
+});
+
+test("search and the calendar share one derby classifier, across a year boundary", async () => {
+  const { section } = loadDerbies();
+  const brewster = DERBIES.find((d) => d.id === "brewster-king-salmon-derby");
+  assert.equal(section(brewster), sm.SalishSearchMatch.derbySection(brewster));
+  const now = (await searchHtml("brewster")).html, later = (await searchHtml("brewster", "2028-03-01T20:00:00Z")).html;
+  assert.match(now, /Derby · Confirmed · July 30 - August 1, 2027/);
+  assert.match(later, /Derby · Archive · July 30 - August 1, 2027/, "simulated 2028: search archives it, as the calendar does");
+  assert.equal(section(brewster, 2028), "archive");
+});
+
+test("an awaiting derby's published date is labelled as past dates, not shown as the coming one", async () => {
+  const { html } = await searchHtml("edmonds coho");
+  assert.match(html, /Derby · Awaiting dates · past dates \(2026\): September 12, 2026/);
+  assert.doesNotMatch(html, /Awaiting dates · September 12, 2026/);
+  assert.match(read("site/discover.js"), /"\.\/derbies\.html#derby-" \+ encodeURIComponent\(d\.id\)/);
+});
+
+test("arriving at derbies.html#derby-<id> reveals that card, opening the Archive fold", async () => {
+  const calls = [], card = { setAttribute() {}, scrollIntoView: () => calls.push("scroll"), focus: () => calls.push("focus") };
+  const fold = { open: false, contains: (x) => x === card }, els = { pastFold: fold };
+  const el = (id) => els[id] || (els[id] = { textContent: "", innerHTML: "", value: "", setAttribute() {}, appendChild() {}, onclick: null, onchange: null });
+  const win = {};
+  const ctx = { window: win, location: { hash: "#derby-dawg-derby" }, localStorage: { getItem: () => null, setItem() {} },
+    document: { getElementById: el, addEventListener() {}, createElement: () => ({}), querySelectorAll: () => [],
+      querySelector: (sel) => (sel === '[data-derby-id="dawg-derby"]' ? card : null) },
+    fetch: (u) => Promise.resolve({ ok: true, json: () => Promise.resolve(/derbies\.json$/.test(u) ? DERBIES : /winners/.test(u) ? [] : { state_records: [] }) }) };
+  vm.runInNewContext(read("site/search-match.js") + "\n" + read("site/derbies.js"), ctx);
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(fold.open, true, "Dawg Derby lives in Archive, so the fold opens");
+  assert.deepEqual(calls, ["scroll", "focus"]);
+  assert.match(el("pastList").innerHTML, /data-derby-id="dawg-derby"/);
+});
 
 test("derbies split into Confirmed / Awaiting dates / Archive from the data's own status and year", () => {
   const { section } = loadDerbies();

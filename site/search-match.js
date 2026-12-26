@@ -45,6 +45,16 @@
   var GROUPS = ["Places", "Lessons", "Species", "Events"];
   var GROUP_OF = { "Field Book": "Lessons", "Rigs & knots": "Lessons", "Fish": "Species", "Run calendar": "Species", "WDFW rules": "Species", "Derbies": "Events" };
   function group(name) { return GROUP_OF[name] || "Places"; }
+  // The one derby classifier (derbies.html calendar and the Search "Events" group): reads only each derby's own
+  // status and year. Confirmed = a confirmed season this Pacific year or later; Archive = past, or a confirmed
+  // season that has gone by; Awaiting dates = everything else.
+  function ptYear() { return +new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles", year: "numeric" }); }
+  function derbySection(d, year) {
+    var y = year || ptYear();
+    if (d.status === "past") return "archive";
+    if (/\bconfirmed$/i.test(String(d.status || ""))) return +d.year >= y ? "confirmed" : "archive";
+    return "awaiting";
+  }
   // providers: [{name, search(q)}] in rank order. Returns the non-empty groups in GROUPS order, each with its
   // providers' usable results ({title, action}) kept in rank order. key = the provider's index (for "Show all").
   function groupResults(providers, q) {
@@ -60,5 +70,5 @@
       return { group: g, lists: lists };
     }).filter(function (x) { return x.lists.length; });
   }
-  root.SalishSearchMatch = { norm: norm, tokens: tokens, score: score, GROUPS: GROUPS, group: group, groupResults: groupResults };
+  root.SalishSearchMatch = { norm: norm, tokens: tokens, score: score, GROUPS: GROUPS, group: group, groupResults: groupResults, derbySection: derbySection, ptYear: ptYear };
 })(typeof window !== "undefined" ? window : globalThis);

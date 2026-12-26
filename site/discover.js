@@ -290,11 +290,18 @@
       return { title: c[1], sub: "Field Book chapter", icon: "dot", action: function () { location.href = "./book.html#ch-" + c[0]; } };
     });
   } });
-  // Derbies: name, dates and status exactly as data/derbies/derbies.json has them (Archive = past, as on derbies.html).
+  // Derbies: name and dates exactly as data/derbies/derbies.json has them, sectioned by the same classifier as
+  // derbies.html. Every match stays reachable through "Show all"; a pick opens that derby's card.
+  var DERBY_ST = { confirmed: "Confirmed", awaiting: "Awaiting dates", archive: "Archive" };
+  function derbySub(d, sec) {
+    var want = +((/\b(\d{4})\b/.exec(String(d.status || "")) || [])[1] || 0), dt = d.dates ? firstLine(d.dates, 56) : "";
+    if (dt && sec === "awaiting" && d.year && want && +d.year < want) dt = "past dates (" + d.year + "): " + dt;
+    return "Derby · " + DERBY_ST[sec] + (dt ? " · " + dt : "");
+  }
   register({ name: "Derbies", rank: 60, search: function (q) {
-    return top(lists.derbies || [], q, function (d) { return d.name; }, function (d) { return "derby " + [d.target_species, d.location_town, d.water_body].join(" "); }, 10).map(function (d) {
-      var st = d.status === "past" ? "Archive" : /\bconfirmed$/i.test(String(d.status || "")) ? "Confirmed" : "Awaiting dates";
-      return { title: d.name, sub: "Derby · " + st + (d.dates ? " · " + firstLine(d.dates, 56) : ""), icon: "run", action: function () { location.href = "./derbies.html"; } };
+    var list = lists.derbies || [], SM = window.SalishSearchMatch;
+    return top(list, q, function (d) { return d.name; }, function (d) { return "derby " + [d.target_species, d.location_town, d.water_body].join(" "); }, list.length).map(function (d) {
+      return { title: d.name, sub: derbySub(d, SM.derbySection(d)), icon: "run", action: function () { location.href = "./derbies.html#derby-" + encodeURIComponent(d.id); } };
     });
   } });
   register({ name: "Marine areas", rank: 11, search: function (q) {
