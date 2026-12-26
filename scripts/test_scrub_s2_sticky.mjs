@@ -22,5 +22,6 @@ test("SCRUB S2: app.css scopes sticky .rg-fig to .rg-split.has-parts instead of 
   assert.doesNotMatch(appCss, /\.rg-detail>\.rg-fig\{[^}]*position:sticky/);
   assert.doesNotMatch(appCss, /\.rg-detail>\.rg-sec:first-of-type\{/);
   assert.match(appCss, /\.rg-split\.has-parts\{display:grid;grid-template-columns:minmax\(0,1\.05fr\) minmax\(0,1fr\)/);
-  assert.match(appCss, /\.rg-split\.has-parts>\.rg-fig\{position:sticky;top:88px\}/);
+  // #214: the sticky drawing sits 9 px under the measured Rigs & knots header (was a fixed 88 px = 79 + 9).
+  assert.match(appCss, /\.rg-split\.has-parts>\.rg-fig\{position:sticky;top:calc\(var\(--rg-top-h,79px\) \+ 9px\)\}/);
 });
