@@ -114,6 +114,10 @@
     ".rb-tag span{font-weight:600;letter-spacing:0;text-transform:none;color:var(--st-signal-active)}",
     ".rb-now{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}",
     ".rb-now li{font:500 14px/1.35 Inter,system-ui,sans-serif;color:var(--st-chalk-primary);font-variant-numeric:tabular-nums}",
+    ".rb-specs{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:4px}",
+    ".rb-specs li{font:500 14px/1.35 Inter,system-ui,sans-serif;color:var(--st-chalk-primary);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".rb-thumb{max-height:112px;object-fit:contain}",
+    ".rb-manual{margin-top:6px}",
     ".rb-now li.warn{color:var(--st-signal-warn)}.rb-now li.active{color:var(--st-signal-active)}",
     ".rb-now .tap-link{font-size:14px;color:var(--st-signal-active)}",
     ".rb-pills{display:flex;flex-wrap:wrap;gap:6px;margin:0}",
@@ -407,11 +411,46 @@
       "</div>" +
       '<p class="rb-fb" data-rb-fb role="status" hidden></p>';
 
-    // Slot 2: NOW (<= 2 lines of live measured data, hidden if none)
+    // Slot 2: SPOT SPECS (<= 5 one-line rows, <= 45 words, 1 schematic thumbnail, Reference Manual §X.Y link)
     var nowLines = (spec.nowLines || []).filter(Boolean).slice(0, 2);
-    var slotNow = '<section class="rb-slot" data-slot="now"' + (nowLines.length ? "" : " hidden") + ">" +
-      '<p class="rb-tag">NOW</p>' +
-      '<ul class="rb-now" data-rb-now>' + nowLines.map(renderNowItem).join("") + "</ul></section>";
+    var recon = spec.recon || null;
+    var plateSvg = recon && recon.plate ? depthPlateSVG(recon.plate).replace('class="rb-plate"', 'class="rb-plate rb-thumb"') : "";
+    var manualMap = {
+      beach: { sec: "§1.0", href: "./book.html#sec-1-0" },
+      pier: { sec: "§2.0", href: "./book.html#sec-2-0" },
+      hole: { sec: "§3.0", href: "./book.html#sec-3-0" },
+      launch: { sec: "§3.0", href: "./book.html#sec-3-0" },
+      river: { sec: "§4.0", href: "./book.html#sec-4-0" },
+      lake: { sec: "§5.0", href: "./book.html#sec-5-0" }
+    };
+    var manualRef = manualMap[kind] || { sec: "§1.0", href: "./book.html#sec-1-0" };
+    var specRows = [];
+    if (spec.marineArea) specRows.push("Area: Marine Area " + String(spec.marineArea));
+    if (recon && recon.band) specRows.push("Depth: " + recon.band[0] + "–" + recon.band[1] + " ft MLLW");
+    else if (spec.depthText) specRows.push("Depth: " + String(spec.depthText));
+    if (spec.accessText) specRows.push("Access: " + String(spec.accessText));
+    nowLines.forEach(function (n) {
+      var txt = typeof n === "string" ? n : (n && (n.text || n.label) ? String(n.text || n.label) : "");
+      if (txt) specRows.push(txt);
+    });
+    if (!specRows.length && answer) specRows.push(answer);
+    var wordsLeft = 45, cappedRows = [];
+    specRows.slice(0, 5).forEach(function (row) {
+      if (wordsLeft <= 0) return;
+      var ws = String(row).trim().split(/\s+/).filter(Boolean);
+      if (!ws.length) return;
+      var take = ws.slice(0, wordsLeft);
+      wordsLeft -= take.length;
+      cappedRows.push(take.join(" ") + (take.length < ws.length ? "…" : ""));
+    });
+    var specsHtml = cappedRows.length
+      ? '<ul class="rb-specs" data-spot-specs>' + cappedRows.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>"
+      : "";
+    var manualHtml = '<div class="rb-links"><a class="rb-link rb-manual" href="' + manualRef.href + '">Reference Manual ' + manualRef.sec + " ▸</a></div>";
+    var slotNow = '<section class="rb-slot" data-slot="now" data-spot-specs-slot>' +
+      '<p class="rb-tag">SPOT SPECS</p>' +
+      specsHtml + plateSvg + manualHtml +
+      '<ul class="rb-now" data-rb-now' + (nowLines.length ? "" : " hidden") + '>' + nowLines.map(renderNowItem).join("") + "</ul></section>";
     tier1 += slotNow + "</div>";
 
     // Slot 3: FISH & USE (species pills, one sourced line each in Tier 2, shore-first on piers/beaches)
@@ -447,11 +486,9 @@
         "</section>";
     }
 
-    // Slot 4: RECON (Blackboard cross-section/ramp/contour plate + <= 3 sourced facts + optional photo/playbook in Tier 2)
-    var recon = spec.recon || null;
+    // Slot 4: SPOT DETAILS (<= 3 sourced facts + optional photo/playbook in Tier 2; schematic thumbnail lives in Spot Specs)
     var slotRecon = "";
-    if (recon && (recon.plate || (recon.facts && recon.facts.length) || recon.playbookHtml || recon.photo || (recon.subHoles && recon.subHoles.length))) {
-      var plateSvg = recon.plate ? depthPlateSVG(recon.plate) : "";
+    if (recon && ((recon.facts && recon.facts.length) || recon.playbookHtml || recon.photo || (recon.subHoles && recon.subHoles.length))) {
       var reconFolds = "";
       if (recon.facts && recon.facts.length) {
         reconFolds += renderFold("Place notes (" + Math.min(recon.facts.length, 3) + ")", renderList(recon.facts.slice(0, 3)), false);
@@ -473,7 +510,7 @@
           "<figcaption>" + (ph.caption ? esc(ph.caption) + " · " : "") + esc(ph.author || "") + (ph.license ? " (" + esc(ph.license) + ")" : "") + "</figcaption></figure>", false);
       }
       slotRecon = '<section class="rb-slot" data-slot="recon">' +
-        '<p class="rb-tag">RECON</p>' + plateSvg + reconFolds + "</section>";
+        '<p class="rb-tag">NOTES</p>' + reconFolds + "</section>";
     }
 
     // Slot 5: STOCKED / CREEL (latest plant, trap, or creel with n; hidden if none in 12 months)
@@ -532,7 +569,7 @@
       '<div class="sp" hidden></div><div class="wxcard" hidden></div><div class="cr-strip" hidden></div>';
 
     var placeId = spec.id || (kind + ":" + spec.name);
-    return '<div class="rb-card" data-recon-brief="' + esc(kind) + '" data-rb-place-id="' + esc(placeId) + '">' + header +
+    return '<div class="rb-card" aria-label="Spot Specs" data-recon-brief="' + esc(kind) + '" data-rb-place-id="' + esc(placeId) + '">' + header +
       '<div class="rb-body">' + tier1 + slotFish + slotRecon + slotStocked + slotWhen + slotSources + safety + "</div></div>";
   }
 
