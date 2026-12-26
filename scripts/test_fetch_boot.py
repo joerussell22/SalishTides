@@ -97,7 +97,7 @@ class WindWindow(unittest.TestCase):
     def test_a_reading_inside_the_window_is_written_with_the_window_attached(self):
         # Point Wells (46120) as live_obs.json had it on 2026-12-25 19:50Z, read at 21:09Z (1 h 19 min old).
         w = self.wind({"stale_after_h": 2, "stations": {"46120": station("46120", 47.761, -122.397, 79 / 60)}})
-        self.assertEqual(w, {"status": "ok", "station_id": "46120", "name": "46120", "dir_deg": 140.0, "kt": 15.6,
+        self.assertEqual(w, {"status": "ok", "station_id": "46120", "name": "46120", "lat": 47.761, "lon": -122.397, "dir_deg": 140.0, "kt": 15.6,
                              "observed_utc": "2026-12-25T19:50:00Z", "stale_after_h": 2.0})
 
     def test_a_reading_past_the_window_is_not_written(self):
