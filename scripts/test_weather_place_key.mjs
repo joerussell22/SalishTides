@@ -1,0 +1,110 @@
+// P0-TRUST-01 (AO-035): the saved/offline weather strip belongs to the NWS place it was fetched for.
+// Place A online, then Place B offline: B must never show A's numbers under B's label, and A's in-flight
+// requests are aborted the moment the place changes. No network: fetch is a stub.
+// Run: node --test scripts/test_weather_place_key.mjs
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const weatherJs = fs.readFileSync(path.join(ROOT, "site", "weather.js"), "utf8");
+const API = "https://api.weather.gov";
+const tick = () => new Promise((r) => setTimeout(r, 0));
+async function settle() { for (let i = 0; i < 30; i++) await tick(); }
+
+function el() {
+  const cls = new Set();
+  return {
+    innerHTML: "", hidden: false, style: {}, dataset: {}, parentNode: null, attrs: {},
+    classList: { add: (...c) => c.forEach((x) => cls.add(x)), remove: (...c) => c.forEach((x) => cls.delete(x)), toggle: (c, on) => (on === undefined ? (cls.has(c) ? cls.delete(c) : cls.add(c)) : on ? cls.add(c) : cls.delete(c)), contains: (c) => cls.has(c) },
+    setAttribute(k, v) { this.attrs[k] = String(v); }, getAttribute(k) { return this.attrs[k]; },
+    addEventListener() {}, querySelector: () => ({ addEventListener() {} }), querySelectorAll: () => [],
+    getBoundingClientRect: () => ({ bottom: 40 })
+  };
+}
+
+// Grid for Place A: distinctive numbers (77° high, 23 kt) so any leak under B is obvious.
+function gridA() {
+  const start = new Date(); start.setUTCMinutes(0, 0, 0);
+  const t0 = start.getTime() - 3600000, vals = (v) => ({ values: Array.from({ length: 60 }, (_, i) => ({ validTime: new Date(t0 + i * 3600000).toISOString() + "/PT1H", value: v })) });
+  return { properties: { updateTime: new Date().toISOString(), windSpeed: Object.assign({ uom: "wmoUnit:kn" }, vals(23)), windGust: Object.assign({ uom: "wmoUnit:kn" }, vals(23)), windDirection: vals(200), probabilityOfPrecipitation: vals(40), temperature: vals(20), maxTemperature: vals(25), minTemperature: vals(10), skyCover: vals(50) } };
+}
+const A = { id: "A1", name: "Alpha Point", lat: 47.6, lon: -122.4 };
+const B = { id: "B1", name: "Bravo Harbor", lat: 48.5, lon: -123.0 }; // a U.S. cell (San Juans), different NWS grid
+
+function load() {
+  const store = new Map(), requests = [];
+  const strip = el();
+  const sb = {
+    navigator: { onLine: true },
+    localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) },
+    document: { hidden: false, head: { appendChild() {} }, body: { appendChild() {} }, addEventListener() {}, getElementById: (id) => (id === "wxStrip" ? strip : null), querySelector: () => null, querySelectorAll: () => [], createElement: () => el() },
+    CustomEvent: class { constructor(t, i) { this.type = t; this.detail = i && i.detail; } },
+    AbortController, Promise, JSON, Math, Date, Object, Error, console,
+    setTimeout: (f, ms) => { const t = setTimeout(f, ms); t.unref?.(); return t; }, clearTimeout,
+    setInterval: (f, ms) => { const t = setInterval(f, ms); t.unref?.(); return t; }, clearInterval,
+    requestAnimationFrame: (f) => f()
+  };
+  sb.window = sb; sb.addEventListener = () => {}; sb.dispatchEvent = () => {};
+  sb.SalishHome = A;
+  sb.SalishMap = { on() {}, getCenter: () => ({ lat: sb.SalishHome.lat, lng: sb.SalishHome.lon }) };
+  sb.SalishReady = true;
+  // Online answers only for Place A; offline (or `hang`) as the test says.
+  sb.mode = "online";
+  sb.fetch = (url, opt) => {
+    const sig = opt && opt.signal;
+    requests.push({ url, sig });
+    if (sb.mode === "offline") return Promise.reject(new TypeError("Failed to fetch"));
+    if (sb.mode === "hang") return new Promise((_, rej) => sig && sig.addEventListener("abort", () => rej(Object.assign(new Error("aborted"), { name: "AbortError" }))));
+    let body = null;
+    if (url.startsWith(API + "/points/47.6000,-122.4000")) body = { properties: { gridId: "SEW", gridX: 124, gridY: 67, forecastGridData: API + "/gridpoints/SEW/124,67", forecastZone: API + "/zones/forecast/PZZ135", relativeLocation: { properties: { city: "Seattle" } } } };
+    else if (url === API + "/gridpoints/SEW/124,67") body = gridA();
+    else if (url.includes("/alerts/active")) body = { features: [] };
+    else if (url.includes("/zones/forecast/PZZ135/forecast")) body = { properties: { periods: [] } };
+    else if (url.includes("/zones/forecast/PZZ135")) body = { properties: { name: "Puget Sound" } };
+    else if (url.includes("live_obs.json")) body = { stations: {} };
+    return body ? Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body) }) : Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve({}) });
+  };
+  vm.runInNewContext(weatherJs, sb);
+  return { sb, strip, requests, W: sb.SalishWeather };
+}
+
+test("A online, then B offline: B shows the honest unavailable state, never A's numbers", async () => {
+  const { sb, strip, W } = load();
+  await settle();
+  assert.match(strip.innerHTML, /77°/, "Place A renders its own forecast online");
+  assert.match(strip.innerHTML, /Alpha Point/);
+
+  sb.mode = "offline"; sb.navigator.onLine = false;
+  sb.SalishHome = B;
+  W.refresh();
+  assert.doesNotMatch(strip.innerHTML, /77°|23 kt/, "the moment B is chosen, A's numbers are gone");
+  await settle();
+  assert.doesNotMatch(strip.innerHTML, /77°|23 kt|Alpha Point/, "B offline with nothing saved for B must not show A's weather");
+  assert.match(strip.innerHTML, /Forecast unavailable/);
+  assert.equal(W.day().place, "Bravo Harbor");
+  assert.equal(W.day().hi, undefined, "Home's weather line gets no A high under B");
+
+  // Back to A, still offline: A's own saved reading is honest to show, marked offline.
+  sb.SalishHome = A;
+  W.refresh();
+  await settle();
+  assert.match(strip.innerHTML, /77°/, "A gets back its own saved reading");
+  assert.match(strip.innerHTML, /Offline/);
+});
+
+test("changing place aborts the old place's in-flight requests", async () => {
+  const { sb, requests, W } = load();
+  sb.mode = "hang";
+  await settle();
+  const aReqs = requests.filter((r) => r.url.includes("/points/47.6000,-122.4000"));
+  assert.ok(aReqs.length, "A's points request is in flight");
+  assert.equal(aReqs[0].sig.aborted, false);
+  sb.SalishHome = B;
+  W.refresh();
+  await tick();
+  assert.equal(aReqs[0].sig.aborted, true, "A's request is aborted when B is chosen, not left to finish");
+});
