@@ -57,10 +57,11 @@ test("the window is the feed's NOAA Table 4 window, not a fixed hour: short wher
 test("a missing or stale input is named, never guessed", () => {
   assert.equal(text({ slack: "loading", predAt: NaN }), `Loading next slack${atJ}${wind} · NWS 10:26 AM`);
   assert.equal(build({ slack: "loading" }).when, '<span class="st-skel st-skel-v" aria-hidden="true"></span><span class="vh">Loading next slack</span>');
-  assert.equal(text({ slack: "failed", link: false }), `Select a place for tide & current${atJ}${wind}${ages}`, "O-1b: unpinned asks for a place");
-  assert.equal(text({ slack: "failed", link: false, picked: true }), `No nearby current prediction${atJ}${wind}${ages}`, "O-1b: pinned says none is near");
+  assert.equal(text({ slack: "failed", link: false }), `Tide & current predictions unavailable${atJ}${wind}${ages}`, "a failed request says unavailable");
+  assert.equal(text({ slack: "failed", link: false, picked: true }), `Tide & current predictions unavailable${atJ}${wind}${ages}`, "never 'no nearby' on a failed request");
   assert.match(build({ slack: "failed", link: false }).station, /^<span class="v-link">/, "no predictions loaded, so the station is plain text");
-  assert.equal(text({ slack: null, home: null }), `No current station in view${wind}${ages}`);
+  assert.equal(text({ slack: null, home: null }), `Select a place for tide & current${wind}${ages}`, "O-1b: loaded, unpinned asks for a place");
+  assert.equal(text({ slack: null, home: null, picked: true }), `No nearby current prediction${wind}${ages}`, "O-1b: loaded, pinned, none near");
   assert.equal(text({ slack: { ev: null } }), `No slack in loaded predictions${atJ}${wind}${ages}`);
   assert.equal(text({ windState: "loading" }), `${next}, before ebb${atJ} · Wind loading · NOAA 8:46 AM · NWS 10:26 AM`);
   assert.equal(text({ windText: "" }), `${next}, before ebb${atJ} · Wind unavailable · NOAA 8:46 AM`);

@@ -50,9 +50,10 @@
   function build(i) {
     var o = { when: "", dir: "", station: "", wind: "", age: "", text: "" }, s = i.slack, now = i.now, sk, age = [];
     if (s === "loading") { o.when = '<span class="st-skel st-skel-v" aria-hidden="true"></span><span class="vh">Loading next slack</span>'; sk = "Loading next slack"; }
-    // O-1b (AO-035): no predictions for the view. Unpinned, it asks for a place; with a place picked it says none is near.
-    else if (s === "failed") sk = o.when = i.picked ? "No nearby current prediction" : "Select a place for tide & current";
-    else if (!s) sk = o.when = "No current station in view";
+    // O-1b (AO-035): a failed request is not missing coverage, so it says only that the feed is unavailable. After a
+    // successful load with no station for the view: unpinned asks for a place; with a place picked, none is near.
+    else if (s === "failed") sk = o.when = "Tide & current predictions unavailable";
+    else if (!s) sk = o.when = i.picked ? "No nearby current prediction" : "Select a place for tide & current";
     else if (!s.ev) sk = o.when = "No slack in loaded predictions";
     else {
       var t = Date.parse(s.ev.time_utc), w = win(s.ev), inWin = !!w && now >= w[0] && now <= w[1], lab = s.ev.label || "";

@@ -71,10 +71,35 @@ test("4. 1440 boot: Layers starts collapsed (no auto-open at load)", () => {
   assert.match(read("map.html"), /id="layersCount" class="ly-dot"/, "the existing button keeps its count badge");
 });
 
-test("5. honest salt fallback replaces the raw 'Slack unavailable'", () => {
+test("5. honest salt fallback: a failed request says unavailable; place wording only after a successful load", () => {
   assert.doesNotMatch(verdict, /"Slack unavailable"/);
-  assert.match(verdict, /i\.picked \? "No nearby current prediction" : "Select a place for tide & current"/);
+  assert.match(verdict, /else if \(s === "failed"\) sk = o\.when = "Tide & current predictions unavailable";/);
+  assert.match(verdict, /else if \(!s\) sk = o\.when = i\.picked \? "No nearby current prediction" : "Select a place for tide & current";/);
   assert.match(verdict, /picked: !!\(card && !card\.hidden\)/);
+  // Recovery: read() checks for loaded predictions before the failed flag, so a later successful load (the
+  // salish:online retry) wins even though SalishPredictionsFailed stays true; verdict repaints on salish:predictions.
+  assert.match(verdict, /if \(!pred\) i\.slack = window\.SalishPredictionsFailed \? "failed" : "loading";/);
+  assert.match(verdict, /\["salish:predictions", "salish:predictions-failed",/);
+});
+
+test("5b. recovery: failed -> successful load runs read()+build() in a sandbox and the line shows the real slack", () => {
+  const events = {}, els = {};
+  const el = () => ({ hidden: false, innerHTML: "", classList: { toggle() {} }, setAttribute() {}, getBoundingClientRect: () => ({ top: 0, bottom: 0, height: 0 }) });
+  ["verdict", "verdictWhen", "verdictDir", "verdictStation", "verdictWind", "verdictAge"].forEach((k) => (els[k] = el()));
+  els.verdict.parentNode = { parentNode: { querySelector: () => null } }; els.verdict.firstElementChild = null;
+  const now = Date.parse("2026-12-26T18:00:00Z");
+  const win = { SalishTime: null, innerWidth: 390, innerHeight: 800, addEventListener: (n, f) => ((events[n] = events[n] || []).push(f)) };
+  const doc = { getElementById: (id) => els[id] || null, addEventListener() {}, contains: () => true, createElement: el };
+  const box = { window: win, document: doc, Date, Math, isFinite, JSON, String, Object, Array, setInterval: undefined };
+  win.window = win; box.MutationObserver = undefined;
+  vm.runInNewContext(read("verdict.js"), Object.assign(box, win));
+  win.SalishPredictionsFailed = true; win.SalishVerdict.paint();
+  assert.equal(els.verdictWhen.innerHTML, "Tide & current predictions unavailable", "failed request");
+  win.SalishHome = { id: "S1", name: "Edmonds" };
+  win.SalishPredictions = { generated_utc: new Date(now).toISOString(), currents: { S1: { events: [{ type: "slack", time_utc: new Date(now + 3600e3).toISOString(), label: "before ebb" }] } } };
+  win.SalishCurrentState = () => ({ phase: "ebb" });
+  win.SalishVerdict.paint();
+  assert.match(els.verdictWhen.innerHTML, /^Next slack /, "after a successful load the real slack replaces the unavailable line");
 });
 
 test("fences: sw.js carries no O-1b change", () => {
