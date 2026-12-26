@@ -4,7 +4,7 @@
 // out (never a direction arrow from data over 2 h old; a wind reading only inside the window its feed states).
 (function () {
   "use strict";
-  var HOUR = 3600000, STALE = 2 * HOUR, STEADY_FT_HR = 0.1;
+  var HOUR = 3600000, STALE = 2 * HOUR, STEADY_FT_HR = 0.1, RAD = Math.PI / 180;
   var COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
   var ARROWS = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
   var CLOCK = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" });
@@ -54,13 +54,28 @@
     if (f) f.slack = next ? clock(at(next)) : "";
     return f;
   }
-  function wind(pulse, now) {
+  function wind(pulse, now, builtMs) {
     var w = pulse && pulse.wind, seen = w && Date.parse(w.observed_utc);
     // How old a reading may be is the wind feed's own number (fetch_live_obs.py stale_after_h, passed on by boot.json), the same
-    // one the weather strip and the map's wind markers use; a feed that does not state it is not trusted.
+    // one the weather strip and the map's wind markers use; a feed that does not state it is not trusted. A reading dated after
+    // the file that carries it was built (builtMs) cannot exist, so it is not a reading.
     var window_ = w && w.stale_after_h;
-    if (!w || w.status !== "ok" || !(typeof window_ === "number" && isFinite(window_) && window_ > 0) || !isFinite(seen) || now - seen > window_ * HOUR) return null;
+    if (!w || w.status !== "ok" || !(typeof window_ === "number" && isFinite(window_) && window_ > 0) || !isFinite(seen) || now - seen > window_ * HOUR
+        || (isFinite(builtMs) && builtMs > 0 && seen > builtMs)) return null;
     return { text: compass(w.dir_deg) + " " + Math.round(w.kt) + " kt" };
+  }
+  // An observation is named as one, apart from NOAA's predictions (AO-035): station · km from the picked water · time PT.
+  // The distance only when both positions are known; the reading's own time, never the page's.
+  function observed(w, from) {
+    var parts = [w.name], km = from && w.lat != null && w.lon != null && isFinite(from.lat) && isFinite(from.lon)
+      ? 6371 * Math.hypot((w.lon - from.lon) * RAD * Math.cos((w.lat + from.lat) / 2 * RAD), (w.lat - from.lat) * RAD) : null;
+    if (km != null) parts.push((km < 10 ? km.toFixed(1) : Math.round(km)) + " km");
+    parts.push(clock(Date.parse(w.observed_utc)) + " PT");
+    return parts.join(" · ");
+  }
+  // The bar's badge: LIVE only beside an observation the visitor can see; NOAA's predictions alone say PREDICTED (AO-035).
+  function badge(ok, generated, pred, obsShown, offline) {
+    return ok && obsShown ? "LIVE" : ok && pred ? "PREDICTED" : ok || !generated ? "NO DATA" : offline ? "OFFLINE" : "STALE";
   }
   // The chart peek's compact pill (master design 4.3.2): the same two facts without the station names, as [text, class]
   // runs so the arrows take the bar's accent colour.
@@ -74,7 +89,7 @@
   }
 
   // ---- the bar ----
-  window.SalishPulse = { tide: tide, current: current, wind: wind, peek: peek };
+  window.SalishPulse = { tide: tide, current: current, wind: wind, observed: observed, badge: badge, peek: peek };
   var bar = document.querySelector(".pulse");
   if (!bar) return;
   var tideEl = bar.querySelector(".pulse-tide"), flowEl = bar.querySelector(".pulse-flow"), windEl = bar.querySelector(".pulse-wind");
@@ -97,23 +112,26 @@
     put(r, "sep", "· ");
     text(r, pulse.current.spot);
   }
+  function picked() { // the water picked in the planner, for the wind station's distance
+    var o = document.querySelector("#planArea"), op = o && o.selectedOptions && o.selectedOptions[0];
+    return op && op.dataset.lon ? { name: op.textContent, lon: +op.dataset.lon, lat: +op.dataset.lat } : null;
+  }
   function paint() {
-    var now = Date.now(), ok = fresh(), t = tide(ok ? pulse : null, now), c = current(ok ? pulse : null, now), w = wind(ok ? pulse : null, now);
-    var live = ok && (t || c);
-    liveEl.textContent = live ? "LIVE" : ok || !generated ? "NO DATA" : navigator.onLine === false ? "OFFLINE" : "STALE";
+    var now = Date.now(), ok = fresh(), t = tide(ok ? pulse : null, now), c = current(ok ? pulse : null, now), w = wind(ok ? pulse : null, now, generated);
+    var live = ok && (t || c), phone = !!(window.matchMedia && window.matchMedia("(max-width: 640px)").matches); // home.css hides the wind there
+    liveEl.textContent = badge(ok, generated, !!live, !!w && !phone, navigator.onLine === false);
     bar.classList.toggle("is-stale", !live);
     // The bar's wording follows 4.2; where each fact was measured sits in its tooltip.
-    var src = [];
+    var src = [], from = picked(), obs = w ? observed(pulse.wind, from) : "";
     if (t) src.push("tide at " + pulse.tide.name);
     if (c) src.push("current at " + pulse.current.spot);
-    if (w) src.push("wind at " + pulse.wind.name);
-    bar.title = src.join(" · ") + (src.length ? " (NOAA and NDBC)" : "");
+    bar.title = (src.length ? "NOAA predictions: " + src.join(" · ") : "") + (w ? (src.length ? " | " : "") + "Observed wind (NDBC): " + obs + (from && pulse.wind.lat != null ? " (km from " + from.name + ")" : "") : "");
     tideEl.textContent = ""; flowEl.textContent = ""; windEl.textContent = "";
     if (t) {
       head(run(tideEl), t);
       text(tideEl, " ");
       var r = run(tideEl);
-      put(r, "sep", "· "); text(r, t.station + " " + t.height + " ft");
+      put(r, "sep", "· "); text(r, t.station + " " + t.height + " ft predicted");
       put(tideEl, "gap", " ·");
     } else put(tideEl, "off", "Tide direction unavailable");
     if (c) {
@@ -122,6 +140,7 @@
       if (c.word === "Slack") {
         put(r, "at", " at");
         if (c.at) text(r, " " + c.at);
+        text(r, " predicted"); // the qualifier sits beside the number at every width, never only in the hidden station run
         if (c.then) {
           text(flowEl, " ");
           r = run(flowEl);
@@ -131,16 +150,22 @@
         station();
       } else {
         put(r, "toward", " toward");
-        text(r, " " + c.dir + " (" + c.deg + "°) " + c.kt + " kt");
+        text(r, " " + c.dir + " (" + c.deg + "°) " + c.kt + " kt predicted");
         station();
         if (c.slack) { text(flowEl, " "); r = run(flowEl); put(r, "sep", "· Slack "); put(r, "at", "at "); text(r, c.slack); }
       }
       if (w) put(flowEl, "gap", " ·");
     } else put(flowEl, "off", "Current unavailable");
-    if (w) text(run(windEl), w.text);
+    if (w) {
+      text(run(windEl), "Observed " + w.text);
+      text(windEl, " ");
+      r = run(windEl, "pulse-station");
+      put(r, "sep", "· "); text(r, obs);
+    }
     if (peekEl) {
       peekEl.textContent = "";
       peek(t, c).forEach(function (p) { peekEl.appendChild(node(p[1], p[0])); });
+      if (t || c) peekEl.appendChild(node("sep", " · NOAA predictions"));
     }
     // The hero's chart peek draws its current arrow from the same reading.
     window.dispatchEvent(new CustomEvent("salish:pulse", { detail: ok ? pulse : null }));
@@ -166,6 +191,9 @@
     });
   }
   load();
+  window.addEventListener("salish:plan", paint); // a new water: the wind station's distance is from it
+  var mq = window.matchMedia && window.matchMedia("(max-width: 640px)");
+  if (mq && mq.addEventListener) mq.addEventListener("change", paint); // the wind comes and goes with the width, and the badge with it
   setInterval(paint, 60000);
   setInterval(function () { if (!document.hidden) load(); }, 10 * 60000);
   window.addEventListener("online", function () { load(); });
@@ -209,14 +237,20 @@
     for (var k in sel) sel[k].value = p[k] || (typeof SHOWN[k] === "function" ? SHOWN[k]() : SHOWN[k]);
     pills.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.skill === p.skill ? "true" : "false"); });
   }
+  // Every map link on the page (planner, peek, header, phone nav) and the Field Book CTA carry the plan; each keeps its own page and hash.
+  var root = new URL("./", location.href).pathname;
+  function carry() {
+    [].slice.call(document.querySelectorAll("a[href]")).forEach(function (a) {
+      var u = new URL(a.getAttribute("href"), location.href), page = u.pathname.slice(root.length);
+      if (u.origin !== location.origin || u.pathname.indexOf(root) || !(/^map(\.html)?$/.test(page) || a.id === "planBook")) return;
+      a.setAttribute("href", "./" + page + planQuery(u.search, picked) + u.hash);
+    });
+  }
   var picked = {}; // what the visitor chose, key by key: what the controls merely show is not written until it is chosen
   function commit(k) {
     picked[k] = value(k);
     if (spine) { var change = {}; change[k] = picked[k]; spine.set(change); show(spine.get()); return; } // the spine rewrites the address and every link
-    ["#planMap", "#planBook", "#peekMap", "#peekLayers"].forEach(function (id) {
-      var a = document.querySelector(id), h = a.getAttribute("href").split("#")[1];
-      a.setAttribute("href", "./map" + planQuery("", picked) + (h ? "#" + h : ""));
-    });
+    carry();
     window.dispatchEvent(new CustomEvent("salish:plan", { detail: picked }));
   }
   Object.keys(sel).forEach(function (k) { sel[k].addEventListener("change", function () { commit(k); }); });
@@ -227,6 +261,12 @@
     });
   });
   if (spine) show(spine.get()); else sel.month.value = SHOWN.month();
+  // A browser that restores the form (Back, a reload) sets the controls without a change event: what they hold is committed,
+  // so the links and the peek name the water the visitor sees chosen, not Edmonds.
+  window.addEventListener("pageshow", function () {
+    ["mode", "target", "area"].forEach(function (k) { var o = sel[k].selectedOptions && sel[k].selectedOptions[0]; if (o && !o.defaultSelected && picked[k] !== o.value) commit(k); });
+    if (!spine) carry(); // links a script drew after the last pick (the phone nav) carry it too
+  });
 })();
 
 // The hero's chart peek (master design 4.3.2). Its window is cut from the generated chart (make_home_chart.py: 1000 x 2568

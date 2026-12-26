@@ -35,7 +35,7 @@
       if (area) hit = "Marine Area " + area;
     }
     if (!hit) return "";
-    return '<a href="./guides.html?port=' + encodeURIComponent(hit) + '">Guides &amp; charters from here</a>';
+    return '<a href="./charters.html?port=' + encodeURIComponent(hit) + '">Guides &amp; charters from here</a>';
   }
 
   // Card styling lives here so app.css stays untouched by this feature.
