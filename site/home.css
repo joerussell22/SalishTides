@@ -4,8 +4,9 @@
 .home { max-width: 1320px; }
 
 /* Live Puget Sound pulse bar (master design 4.2): arrow + word tide and current, the next slack, the wind.
-   Dark: accent arrows and state words, chalk values, on the raised board. Light: seaglass arrows, pine-ink words and
-   values, on the moss bar. A phone gets the two-line form from plate 16 (no curve, no wind, the short wording). */
+   Dark: accent arrows and state words, chalk values, on the raised board. Light: pine-ink arrows, words and
+   values, on the moss bar (seaglass stays on the sparkline and live pip). A phone gets the two-line form from
+   plate 16 (no curve, no wind, the short wording). */
 .pulse {
   --pulse-accent: var(--st-accent-cyan);
   --pulse-word: var(--pulse-accent);
@@ -38,7 +39,7 @@ html[data-theme="light"] .pulse {
 .pulse.is-stale .pulse-live i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--pulse-ink); }
 .pulse-fact { display: block; max-width: 100%; }
 .pulse-run { display: inline-block; white-space: nowrap; }
-.pulse-arrow { color: var(--pulse-accent); font-weight: 600; }
+.pulse-arrow { color: var(--pulse-word); font-weight: 600; }
 .pulse-word { color: var(--pulse-word); font-weight: 600; }
 .pulse-sep, .pulse-gap, .pulse-at, .pulse-toward { color: var(--pulse-ink); }
 .pulse-off { opacity: .85; }
@@ -196,6 +197,7 @@ html[data-theme="light"] .peek-rose { stroke: var(--st-ink-on-parchment); }
   left: 14px;
   bottom: 14px;
   --pulse-accent: var(--st-accent-cyan);
+  --pulse-word: var(--pulse-accent); /* peek arrows keep the accent; the bar's Light arrows follow --pulse-word */
   display: block; /* inline runs, so the spaces between them count */
   margin: 0;
   padding: 8px 14px;
