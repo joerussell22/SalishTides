@@ -1,5 +1,6 @@
 // SalishTides map: NOAA chart depths over a free base map, NOAA current
-// stations with slack times, live NDBC wind, Seattle tides and moon phase.
+// stations with slack times, live NDBC wind, the nearest NOAA tide station's
+// tides and moon phase.
 // Tapping a marker opens a spot card: a zoomed NOAA chart of the area, the
 // current right now in words, and a 24-hour chart from NOAA's 30-minute
 // predictions. Data files are relative (./data/...) for GitHub Pages.
@@ -120,6 +121,10 @@
     } else if (asOfRow) asOfRow.hidden = true;
     var tide = boot && boot.tide, slack = boot && boot.slack, moon = boot && boot.moon;
     var tideEl = document.getElementById("tideNow"), slackEl = document.getElementById("slackNow"), moonEl = document.getElementById("moonNow");
+    // The row names the station its tide is from. boot.json's is the home water's nearest (fetch_boot.py), whatever NOAA calls it today;
+    // until that loads, and while it is stale, the row says only "Tide" (it said "Tide · Seattle" whatever the numbers were).
+    var tideLab = document.getElementById("tideLab");
+    if (tideLab) tideLab.textContent = tide && tide.status === "ok" && !bootStale && tide.name ? "Tide · " + tide.name : "Tide";
     if (bootStale) {
       if (tideEl) tideEl.textContent = "Loading live NOAA predictions…";
       if (slackEl) slackEl.textContent = "Loading live NOAA predictions…";
@@ -236,23 +241,30 @@
     put.box = function (l, r, t, b) { var bx = { l: l, r: r, t: t, b: b }; if (!free(bx)) return false; boxes.push(bx); return true; };
     return put;
   }
-  // Slack windows (±1 h around each NOAA slack). Two slacks whose in-between peak
-  // stays under 0.5 kt (NOAA event speed and the 30-min series) merge into one
-  // "long slack" window: the current never really gets going.
+  // Slack windows: the weak-current window the feed gives each NOAA slack (win_start_utc / win_end_utc,
+  // scripts/slack_window.py from NOAA Table 4 "Duration of slack", 0.5 kt column). A slack without one gets
+  // no band and is never "slack now" (fail closed). Two slacks whose in-between peak stays under 0.5 kt (NOAA
+  // event speed and the 30-min series) merge into one "long slack" window: the current never really gets going.
   var WEAK_KT = 0.5;
+  function slackWin(e) {
+    var a = Date.parse(e && e.win_start_utc), b = Date.parse(e && e.win_end_utc);
+    return isFinite(a) && isFinite(b) ? { a: a, b: b } : null;
+  }
+  function inSlackWin(e, t) { var w = slackWin(e); return !!w && t >= w.a && t <= w.b; }
   function slackWindows(events, series, from, to) {
     var sl = events.filter(function (e) { return e.type === "slack"; }), out = [], cur = null;
     for (var i = 0; i < sl.length; i++) {
-      var t = Date.parse(sl[i].time_utc);
+      var t = Date.parse(sl[i].time_utc), sw = slackWin(sl[i]);
       if (t < from - 30 * HOUR || t > to + 30 * HOUR) continue;
+      if (!sw) { if (cur) out.push(cur); cur = null; continue; }
       if (cur) {
         var a = Date.parse(cur.last.time_utc), pk = null;
         events.forEach(function (e) { var te = Date.parse(e.time_utc); if (e.type !== "slack" && te > a && te < t && (!pk || e.speed_kt > pk.kt)) pk = { kt: e.speed_kt, type: e.type, t: te }; });
         (series || []).forEach(function (p) { var tp = Date.parse(p[0]); if (tp > a && tp < t && (!pk || Math.abs(p[1]) > pk.kt)) pk = { kt: Math.abs(p[1]), type: p[1] < 0 ? "ebb" : "flood", t: tp }; });
-        if (pk && pk.kt < WEAK_KT) { cur.b = t + HOUR; cur.last = sl[i]; cur.n++; if (!cur.peak || pk.kt > cur.peak.kt) cur.peak = pk; continue; }
+        if (pk && pk.kt < WEAK_KT) { cur.b = sw.b; cur.last = sl[i]; cur.n++; if (!cur.peak || pk.kt > cur.peak.kt) cur.peak = pk; continue; }
         out.push(cur);
       }
-      cur = { a: t - HOUR, b: t + HOUR, first: sl[i], last: sl[i], n: 1, peak: null };
+      cur = { a: sw.a, b: sw.b, first: sl[i], last: sl[i], n: 1, peak: null };
     }
     if (cur) out.push(cur);
     return out.map(function (w) { w.long = w.n > 1; return w; }).filter(function (w) { return w.b >= from && w.a <= to; });
@@ -290,7 +302,7 @@
   function nearestTide(lat, lon) {
     var best = null, ts = (predData && predData.tides) || {};
     Object.keys(ts).forEach(function (k) {
-      var t = ts[k]; if (!t || t.status !== "ok" || !t.events) return;
+      var t = ts[k]; if (!t || t.status !== "ok" || !t.events || t.lat == null || t.lon == null) return;
       var dy = t.lat - lat, dx = (t.lon - lon) * Math.cos(lat * Math.PI / 180), d = dx * dx + dy * dy;
       if (!best || d < best.d) best = { d: d, id: k, t: t };
     });
@@ -300,17 +312,30 @@
   // ---- the spot card / sheet chart: a fisherman's TIDE chart ----
   // Tide height in ft above MLLW at the nearest NOAA tide station, a labelled ft axis and
   // a thin 0 ft (MLLW) line. Dots only at the peaks and valleys: the tide turns and stands
-  // there (slack water), each tagged HH/LH/HL/LL + height + time. Soft bands ±1 h around
-  // each turn are the slack windows (SLACK_SRC); the next / current one is brighter and
-  // matches the "Next slack window" box. The swing in ft sits mid-segment between turns.
-  // Current is not plotted here; the card gives it as one text line under the chart.
-  var SLACK_SRC = "About an hour either side of the turn is the classic window for salmon and lingcod.";
+  // there, each tagged HH/LH/HL/LL + height + time. The swing in ft sits mid-segment between turns.
+  // A tide turn is an instant: NOAA CO-OPS publishes the time and height of each high and low and
+  // no window around it (AO-029.1 §3). On a small exchange the water stands for hours; on a big one
+  // it turns in minutes, so no fixed band is drawn or printed anywhere. turns()/nextTurn() are the
+  // one definition of a tide turn every reader uses (chart, station card, the answer line).
+  // Horizontal slack is a different event at a different time: where a NOAA current station sits
+  // within PAIR_KM of the tide station, its slack instants are marked "Current slack (station)".
+  var PAIR_KM = 25;
   function turns(tide, from, to) {
     return (tide.events || []).filter(function (e) { var t = Date.parse(e.time_utc); return (e.type === "high" || e.type === "low") && t >= from && t <= to; });
   }
-  // The first high/low whose ±1 h slack window has not closed yet.
-  function nextTurn(tide, now) { return turns(tide, now - HOUR, Infinity)[0] || null; }
-  function tideHeroChart(tide, now, name, targetW) {
+  // The next NOAA high or low at or after now (exact instant).
+  function nextTurn(tide, now) { return turns(tide, now, Infinity)[0] || null; }
+  function kmBetween(a, b) {
+    var r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  // The current station paired to a tide station for the chart's slack marker, or null past PAIR_KM.
+  function pairedCurrent(tide, st) {
+    if (!tide || !st || st.status !== "ok" || tide.lat == null || st.lat == null) return null;
+    return kmBetween(tide, st) <= PAIR_KM ? st : null;
+  }
+  function tideHeroChart(tide, now, name, targetW, curSt) {
     var W = Math.round(Math.max(240, Math.min(720, targetW || chartWidthFor("card"))));
     var H = 296, L = 52, R = 12, T = 26, B = 64;
     var t0 = now - 2 * HOUR, t1 = now + 22 * HOUR, series = tide.series_ft || [], approx = !covers(series, t0, t1);
@@ -354,11 +379,15 @@
     if (lo <= 0 && hi >= 0) {
       txt += '<text x="' + (W - R) + '" y="' + (y(0) - 4).toFixed(1) + '" class="chalk-cyan-tx datumlab">MLLW</text>';
     }
-    // Tide-turn windows: ±1 h around every high and low (cyan only on next/active turn window)
-    var tv = turns(tide, t0 - 10 * HOUR, t1 + 10 * HOUR), nt = nextTurn(tide, now);
-    tv.forEach(function (e) {
-      var te = Date.parse(e.time_utc), a = Math.max(x(te - HOUR), L), b = Math.min(x(te + HOUR), W - R);
-      if (b > a) bands += '<rect x="' + a.toFixed(1) + '" y="' + T + '" width="' + (b - a).toFixed(1) + '" height="' + (pb - T) + '" rx="4" class="slackwin' + (nt && nt.time_utc === e.time_utc ? " next chalk-cyan" : "") + '"/>';
+    // NOAA highs and lows (exact instants; no band around them).
+    var tv = turns(tide, t0 - 10 * HOUR, t1 + 10 * HOUR);
+    // Paired NOAA current station: its slack instants as thin dashed verticals, named once.
+    var curName = curSt ? (curSt.spot || curSt.station_name || "") : "", curSl = !curSt ? [] : (curSt.events || []).filter(function (e) {
+      var t = Date.parse(e.time_utc); return e.type === "slack" && t > t0 + 5 * 60000 && t < t1 - 5 * 60000;
+    });
+    curSl.forEach(function (e) {
+      var sx = x(Date.parse(e.time_utc)).toFixed(1);
+      bands += '<line x1="' + sx + '" x2="' + sx + '" y1="' + T + '" y2="' + pb + '" class="curslack"/>';
     });
     // Reserve turn dots + now dot + MLLW label before placing turn labels so text never covers dots.
     if (lo <= 0 && hi >= 0) put.box(W - R - 48, W - R, y(0) - 18, y(0) + 2);
@@ -393,6 +422,13 @@
         }
       }
     });
+    // Name the paired current station at its next slack only where the NOAA high/low tags left room
+    // (they always win the space); the legend names it either way.
+    var nextSl = curSl.filter(function (e) { return Date.parse(e.time_utc) >= now; })[0] || curSl[0];
+    if (nextSl) {
+      var slTx = "Current slack (" + curName + ")", slX = x(Date.parse(nextSl.time_utc)), pc = put(slX + 4, T + 12, slTx, "start");
+      if (pc) txt += '<text x="' + pc.x.toFixed(1) + '" y="' + (T + 12) + '" class="chalk-unit curslacklab" style="text-anchor:' + pc.anc + '">' + esc(slTx) + "</text>";
+    }
     // Swing in ft between consecutive turns: dedicated band below pb, exact same 12 px tabular font, never overlapping.
     var all = exchanges(tide.events), rowSw = [pb + 18, pb + 36];
     for (var i = 1; i < tv.length; i++) {
@@ -414,12 +450,13 @@
       if (ph) txt += '<text x="' + ph.x.toFixed(1) + '" y="' + rowTick + '" class="chalk-unit tick" style="text-anchor:' + ph.anc + '">' + hl + "</text>";
     }
     var head = '<p class="chart-h"><b>Tide · ft MLLW</b><span class="tk">' + esc(name) + "</span></p>";
-    var legend = '<p class="tlegend"><i aria-hidden="true"></i><span>±1 h turn window (bright = next) · ↑↓ swing (<b class="lg-s">small</b> · <b class="lg-b">big</b>).</span></p>';
+    var legend = '<p class="tlegend' + (curSl.length ? " has-slack" : "") + '">' + (curSl.length ? '<i aria-hidden="true"></i>' : "") + "<span>" +
+      (curSl.length ? "Current slack (" + esc(curName) + ") · " : "") + "Dots = NOAA high / low · ↑↓ swing (<b class=\"lg-s\">small</b> · <b class=\"lg-b\">big</b>).</span></p>";
     // Soft cyan colored-pencil water wash + diagonal pencil-grain hatch beneath the tide height curve (§25.10)
     var area = line + "L" + xy[xy.length - 1][0].toFixed(1) + " " + pb + "L" + xy[0][0].toFixed(1) + " " + pb + "Z";
     var defs = '<defs><pattern id="st-pt-water" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">' +
       '<line x1="0" y1="0" x2="0" y2="8" class="pencil-hatch-cyan"/></pattern></defs>';
-    return head + '<svg class="chart tchart st-chalk-plate" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(name) + ' tide height in feet above MLLW for the next 24 hours, with tide-turn windows an hour either side of each high and low">' +
+    return head + '<svg class="chart tchart st-chalk-plate" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(name) + ' tide height in feet above MLLW for the next 24 hours, with each NOAA high and low marked' + (curSl.length ? " and current slack at " + esc(curName) : "") + '">' +
       defs + '<rect x="0.5" y="0.5" width="' + (W - 1) + '" height="' + (H - 1) + '" rx="8" class="bb-bg"/>' +
       '<path d="' + area + '" class="pencil-water"/><path d="' + area + '" fill="url(#st-pt-water)" opacity="0.55"/>' +
       bands + grid + leaders + '<path d="' + line + '" class="chalk-ink curve tide"/>' + dots +
@@ -475,7 +512,7 @@
     put.box(W - R - 102, W - R, plotT - 12, plotT + 6);
     put.box(W - R - 102, W - R, plotB - 4, plotB + 14);
     put.box(W - R - 62, W - R, mid - 20, mid + 6);
-    // Station slack windows (±1 h around each NOAA slack, or merged long slack < 0.5 kt)
+    // Station slack windows (NOAA Table 4 weak-current window around each slack, or merged long slack < 0.5 kt)
     var sws = slackWindows(st.events || [], series, t0, t1);
     var nextSw = sws.filter(function (w) { return w.b >= now; })[0] || null;
     sws.forEach(function (w) {
@@ -524,7 +561,7 @@
       if (ph) txt += '<text x="' + ph.x.toFixed(1) + '" y="' + rowTick + '" class="chalk-unit tick" style="text-anchor:' + ph.anc + '">' + hl + "</text>";
     }
     var head = '<p class="chart-h"><b>Current · kt</b><span class="tk">' + esc(st.spot || st.station_name) + " · Flood / Ebb</span></p>";
-    var legend = '<p class="tlegend"><i aria-hidden="true"></i><span>±1 h slack window · above 0 = flood, below 0 = ebb.</span></p>';
+    var legend = '<p class="tlegend"><i aria-hidden="true"></i><span>Slack window = current under 0.5 kt (NOAA Table 4) · above 0 = flood, below 0 = ebb.</span></p>';
     // Soft cyan colored-pencil flood/ebb velocity fill between curve and 0.0 kt baseline (§25.10)
     var area = line + "L" + xy[xy.length - 1][0].toFixed(1) + " " + mid.toFixed(1) + "L" + xy[0][0].toFixed(1) + " " + mid.toFixed(1) + "Z";
     var defs = '<defs><pattern id="st-pc-water" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">' +
@@ -548,7 +585,7 @@
     var longNote = lw ? "; long slack " + esc(pt(lw.a)) + " – " + esc(pt(lw.b)) + " (current under " + WEAK_KT + " kt)" : "";
     return '<p class="slackcmp curline">Current here: ' + parts.join(", ") + longNote + ". NOAA current station " + esc(st.station_name) + ".</p>";
   }
-  function tideChart(t, now) { return tideHeroChart(t, now, t.name || "Seattle", chartWidthFor("sheet")); }
+  function tideChart(t, now, st) { return tideHeroChart(t, now, t.name || "Seattle", chartWidthFor("sheet"), pairedCurrent(t, st)); }
 
   // ---- tide swing size (Seattle prediction): range of each high↔low exchange ----
   // Small = bottom third of the next 7 days' exchanges, or under 4 ft; big = over 10 ft.
@@ -610,15 +647,14 @@
       [X - hw, Y - hh, X + hw, Y + hh].map(Math.round).join(",") + "&bboxSR=3857&imageSR=3857&size=800,400&format=jpg&f=image";
   }
 
-  // ---- theme (dark / light, remembered in localStorage with try/catch; Master Design §1: default from prefers-color-scheme) ----
+  // ---- theme (dark / light, remembered in localStorage with try/catch; master design §1 as ruled in AO-028.8 §1: a saved theme wins, else Light. The OS preference is not followed) ----
   var THEME_KEY = "st_theme", LEGACY_THEME_KEY = "st-theme";
   var theme = (function () {
     try {
       var saved = localStorage.getItem(THEME_KEY) || localStorage.getItem(LEGACY_THEME_KEY);
       if (saved === "light" || saved === "dark") return saved;
-      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) return "light";
     } catch (e) {}
-    return "dark";
+    return "light";
   })();
   var SUN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   var MOON_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a7.5 7.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
@@ -652,50 +688,50 @@
       },
       glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
       layers: [
-        { id: "background", type: "background", paint: { "background-color": L ? "#EFF1ED" : "#0B0E13" } },
+        { id: "background", type: "background", paint: { "background-color": L ? "#C7C8B3" : "#0B0E13" } },
         { id: "park", type: "fill", source: "openmaptiles", "source-layer": "park",
-          paint: { "fill-color": L ? "#E2EAE0" : "#0F1617" } },
+          paint: { "fill-color": L ? "#B6BC9F" : "#0F1617" } },
         // Keep water directly above background/park and strictly BELOW landuse_residential
         // (landMaskAnchor) so chart, depth bands, contours, and st-land-* render over water
         // and clip cleanly at the shoreline (#66).
         { id: "water", type: "fill", source: "openmaptiles", "source-layer": "water",
-          paint: { "fill-color": L ? "#C6DCE9" : "#112233", "fill-antialias": false } },
+          paint: { "fill-color": L ? "#3E6B76" : "#112233", "fill-antialias": false } },
         { id: "waterway", type: "line", source: "openmaptiles", "source-layer": "waterway",
-          paint: { "line-color": L ? "#B6D1E2" : "#183047" } },
+          paint: { "line-color": L ? "#345B65" : "#183047" } },
         { id: "landuse_residential", type: "fill", source: "openmaptiles", "source-layer": "landuse",
           filter: ["==", ["get", "class"], "residential"],
-          paint: { "fill-color": L ? "#E7EAE6" : "#10151C", "fill-opacity": L ? 0.65 : 0.45 } },
+          paint: { "fill-color": L ? "#BEBFA9" : "#10151C", "fill-opacity": L ? 0.55 : 0.45 } },
         { id: "railway", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 10,
           filter: ["all", ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false], ["==", ["get", "class"], "rail"]],
-          paint: { "line-color": L ? "#C8D0D8" : "#232E3A", "line-width": 1, "line-opacity": 0.55 } },
+          paint: { "line-color": L ? "#8A907F" : "#232E3A", "line-width": 1, "line-opacity": 0.55 } },
         { id: "boundary_3", type: "line", source: "openmaptiles", "source-layer": "boundary", minzoom: 7,
           filter: ["==", ["get", "admin_level"], 4],
-          paint: { "line-color": L ? "#9EAAB5" : "#2D3B48", "line-dasharray": [2, 2], "line-width": 1 } },
+          paint: { "line-color": L ? "#6B7568" : "#2D3B48", "line-dasharray": [2, 2], "line-width": 1 } },
         { id: "boundary_2", type: "line", source: "openmaptiles", "source-layer": "boundary",
           filter: ["==", ["get", "admin_level"], 2],
-          paint: { "line-color": L ? "#9EAAB5" : "#2D3B48", "line-width": 1.4 } },
+          paint: { "line-color": L ? "#6B7568" : "#2D3B48", "line-width": 1.4 } },
         { id: "ferry", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 9,
           filter: ["all", ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false], ["==", ["get", "class"], "ferry"]],
-          paint: { "line-color": L ? "#5D88A3" : "#5B7B8C", "line-width": 1.1, "line-dasharray": [4, 4], "line-opacity": 0.55 } },
+          paint: { "line-color": L ? "#DCE6E4" : "#5B7B8C", "line-width": 1.1, "line-dasharray": [4, 4], "line-opacity": L ? 0.65 : 0.55 } },
         { id: "water_name", type: "symbol", source: "openmaptiles", "source-layer": "water_name", minzoom: 7,
           layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Italic"], "text-size": ["interpolate", ["linear"], ["zoom"], 7, 12, 10, 13, 13, 15], "text-letter-spacing": 0.08, "text-max-width": 8, "text-padding": 6 },
-          paint: { "text-color": L ? "rgba(30,77,107,.9)" : "rgba(194,226,245,.92)", "text-halo-color": L ? "rgba(248,250,252,.92)" : "rgba(11,24,38,.92)", "text-halo-width": 1.8 } },
+          paint: { "text-color": L ? "rgba(243,239,228,.94)" : "rgba(194,226,245,.92)", "text-halo-color": L ? "rgba(28,52,58,.92)" : "rgba(11,24,38,.92)", "text-halo-width": 1.8 } },
         { id: "label_village", type: "symbol", source: "openmaptiles", "source-layer": "place", minzoom: 11,
           filter: ["==", ["get", "class"], "village"],
           layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Regular"], "text-size": ["interpolate", ["linear"], ["zoom"], 11, 12, 13, 13], "text-padding": 6 },
-          paint: { "text-color": L ? "#455766" : "#8B9CAC", "text-halo-color": L ? "rgba(248,250,252,.92)" : "rgba(11,14,19,.92)", "text-halo-width": 1.6 } },
+          paint: { "text-color": L ? "#3B4B47" : "#8B9CAC", "text-halo-color": L ? "rgba(243,239,228,.92)" : "rgba(11,14,19,.92)", "text-halo-width": 1.6 } },
         { id: "label_town", type: "symbol", source: "openmaptiles", "source-layer": "place", minzoom: 8,
           filter: ["==", ["get", "class"], "town"],
           layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Regular"], "text-size": ["interpolate", ["linear"], ["zoom"], 8, 12, 12, 13], "text-padding": 6 },
-          paint: { "text-color": L ? "#2E4050" : "#AEBCCB", "text-halo-color": L ? "rgba(248,250,252,.92)" : "rgba(11,14,19,.92)", "text-halo-width": 1.6 } },
+          paint: { "text-color": L ? "#283A38" : "#AEBCCB", "text-halo-color": L ? "rgba(243,239,228,.92)" : "rgba(11,14,19,.92)", "text-halo-width": 1.6 } },
         { id: "label_city", type: "symbol", source: "openmaptiles", "source-layer": "place", minzoom: 5,
           filter: ["==", ["get", "class"], "city"],
           layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 6, 12, 12, 15], "text-padding": 6 },
-          paint: { "text-color": L ? "#1A2835" : "#D5E0EB", "text-halo-color": L ? "rgba(248,250,252,.92)" : "rgba(11,14,19,.94)", "text-halo-width": 1.8 } },
+          paint: { "text-color": L ? "#1A2B2A" : "#D5E0EB", "text-halo-color": L ? "rgba(243,239,228,.92)" : "rgba(11,14,19,.94)", "text-halo-width": 1.8 } },
         { id: "label_state", type: "symbol", source: "openmaptiles", "source-layer": "place", minzoom: 5, maxzoom: 9,
           filter: ["==", ["get", "class"], "state"],
           layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Regular"], "text-size": 12, "text-letter-spacing": 0.12, "text-transform": "uppercase" },
-          paint: { "text-color": L ? "#586978" : "#738394", "text-halo-color": L ? "rgba(248,250,252,.92)" : "rgba(11,14,19,.92)", "text-halo-width": 1.5 } }
+          paint: { "text-color": L ? "#475A56" : "#738394", "text-halo-color": L ? "rgba(243,239,228,.92)" : "rgba(11,14,19,.92)", "text-halo-width": 1.5 } }
       ]
     };
   }
@@ -878,17 +914,17 @@
     if (!map.getStyle()) return;
     var L = mode === "light";
     var set = function (id, k, v) { if (map.getLayer(id)) { try { map.setPaintProperty(id, k, v); } catch (e) { /* skip */ } } };
-    // Land, parks, water, boundaries
-    set("background", "background-color", L ? "#EFF1ED" : "#0B0E13");
-    set("park", "fill-color", L ? "#E2EAE0" : "#0F1617");
-    set("landuse_residential", "fill-color", L ? "#E7EAE6" : "#10151C");
-    set("landuse_residential", "fill-opacity", L ? 0.65 : 0.45);
-    set("water", "fill-color", L ? "#C6DCE9" : "#112233");
-    set("waterway", "line-color", L ? "#B6D1E2" : "#183047");
-    set("railway", "line-color", L ? "#C8D0D8" : "#232E3A");
-    set("ferry", "line-color", satOn ? "#BAE6FD" : (L ? "#5D88A3" : "#5B7B8C"));
-    set("ferry", "line-opacity", satOn ? 0.8 : 0.55);
-    ["boundary_3", "boundary_2"].forEach(function (id) { set(id, "line-color", L ? "#9EAAB5" : "#2D3B48"); });
+    // Land, parks, water, boundaries (Blueprint §3B: hand-tinted parchment/pine light chart)
+    set("background", "background-color", L ? "#C7C8B3" : "#0B0E13");
+    set("park", "fill-color", L ? "#B6BC9F" : "#0F1617");
+    set("landuse_residential", "fill-color", L ? "#BEBFA9" : "#10151C");
+    set("landuse_residential", "fill-opacity", L ? 0.55 : 0.45);
+    set("water", "fill-color", L ? "#3E6B76" : "#112233");
+    set("waterway", "line-color", L ? "#345B65" : "#183047");
+    set("railway", "line-color", L ? "#8A907F" : "#232E3A");
+    set("ferry", "line-color", satOn ? "#BAE6FD" : (L ? "#DCE6E4" : "#5B7B8C"));
+    set("ferry", "line-opacity", satOn ? 0.8 : (L ? 0.65 : 0.55));
+    ["boundary_3", "boundary_2"].forEach(function (id) { set(id, "line-color", L ? "#6B7568" : "#2D3B48"); });
     // Driving road network: warm white #F8FAFC + dark #020617 casing at 100% opacity on Satellite;
     // 60% opacity on dark base (DESIGN.md §25.1); clear contrast on light base.
     if (roadsAdded) {
@@ -922,48 +958,49 @@
         set("st-road-name-major", "text-opacity", 1);
       } else {
         var darkOp = 0.45;
-        set("st-road-service", "line-color", L ? "#D8DFE5" : "#283644");
-        set("st-road-service", "line-opacity", L ? 0.5 : 0.34);
-        set("st-road-minor", "line-color", L ? "#CBD4DC" : "#3B4D5E");
-        set("st-road-minor", "line-opacity", L ? 0.72 : 0.4);
-        set("st-road-arterial-casing", "line-color", L ? "#C6D0D9" : "#020617");
+        var lightOp = 0.6;
+        set("st-road-service", "line-color", L ? "#8E978C" : "#283644");
+        set("st-road-service", "line-opacity", L ? 0.48 : 0.34);
+        set("st-road-minor", "line-color", L ? "#7D887E" : "#3B4D5E");
+        set("st-road-minor", "line-opacity", L ? 0.54 : 0.4);
+        set("st-road-arterial-casing", "line-color", L ? "#D6D6C4" : "#020617");
         set("st-road-arterial-casing", "line-opacity", L ? 0.55 : 0.4);
-        set("st-road-arterial", "line-color", L ? "#9BAAB8" : "#44596D");
-        set("st-road-arterial", "line-opacity", L ? 0.65 : darkOp);
-        set("st-road-highway-casing", "line-color", L ? "#B8C4CF" : "#020617");
+        set("st-road-arterial", "line-color", L ? "#68756C" : "#44596D");
+        set("st-road-arterial", "line-opacity", L ? lightOp : darkOp);
+        set("st-road-highway-casing", "line-color", L ? "#D6D6C4" : "#020617");
         set("st-road-highway-casing", "line-opacity", L ? 0.6 : 0.4);
-        set("st-road-highway", "line-color", L ? "#8899A8" : "#52697F");
-        set("st-road-highway", "line-opacity", L ? 0.72 : darkOp);
-        set("st-road-motorway-casing", "line-color", L ? "#AAB7C4" : "#020617");
-        set("st-road-motorway-casing", "line-opacity", L ? 0.65 : 0.4);
-        set("st-road-motorway", "line-color", L ? "#758799" : "#647B91");
-        set("st-road-motorway", "line-opacity", L ? 0.78 : darkOp);
-        set("st-road-name-access", "text-color", L ? "#4C5C6B" : "#8FA0B0");
-        set("st-road-name-access", "text-halo-color", L ? "rgba(248,250,252,.92)" : "rgba(11,14,19,.92)");
-        set("st-road-name-access", "text-opacity", L ? 1 : 0.5);
-        set("st-road-name-major", "text-color", L ? "#314150" : "#9FB0C0");
-        set("st-road-name-major", "text-halo-color", L ? "rgba(248,250,252,.95)" : "rgba(11,14,19,.92)");
-        set("st-road-name-major", "text-opacity", L ? 1 : 0.55);
+        set("st-road-highway", "line-color", L ? "#59665E" : "#52697F");
+        set("st-road-highway", "line-opacity", L ? lightOp : darkOp);
+        set("st-road-motorway-casing", "line-color", L ? "#D6D6C4" : "#020617");
+        set("st-road-motorway-casing", "line-opacity", L ? 0.62 : 0.4);
+        set("st-road-motorway", "line-color", L ? "#4A5852" : "#647B91");
+        set("st-road-motorway", "line-opacity", L ? lightOp : darkOp);
+        set("st-road-name-access", "text-color", L ? "#3B4B47" : "#8FA0B0");
+        set("st-road-name-access", "text-halo-color", L ? "rgba(243,239,228,.9)" : "rgba(11,14,19,.92)");
+        set("st-road-name-access", "text-opacity", L ? 0.85 : 0.5);
+        set("st-road-name-major", "text-color", L ? "#283A38" : "#9FB0C0");
+        set("st-road-name-major", "text-halo-color", L ? "rgba(243,239,228,.92)" : "rgba(11,14,19,.92)");
+        set("st-road-name-major", "text-opacity", L ? 0.88 : 0.55);
         ["st-shield-interstate", "st-shield-us", "st-shield-other"].forEach(function (id) {
-          set(id, "icon-opacity", L ? 0.98 : 0.46);
-          set(id, "text-opacity", L ? 1 : 0.58);
-          set(id, "text-color", "#16202A");
+          set(id, "icon-opacity", L ? 0.72 : 0.46);
+          set(id, "text-opacity", L ? 0.85 : 0.58);
+          set(id, "text-color", "#1A2B2A");
         });
       }
     }
     // Water & place labels
-    set("water_name", "text-color", satOn ? "#E0F2FE" : (L ? "rgba(30,77,107,.9)" : "rgba(194,226,245,.92)"));
-    set("water_name", "text-halo-color", satOn ? "rgba(2,6,23,.95)" : (L ? "rgba(248,250,252,.92)" : "rgba(11,24,38,.92)"));
+    set("water_name", "text-color", satOn ? "#E0F2FE" : (L ? "rgba(243,239,228,.94)" : "rgba(194,226,245,.92)"));
+    set("water_name", "text-halo-color", satOn ? "rgba(2,6,23,.95)" : (L ? "rgba(28,52,58,.92)" : "rgba(11,24,38,.92)"));
     set("water_name", "text-halo-width", satOn ? 2.0 : 1.8);
     var placeInk = {
-      label_city: L ? "#1A2835" : "#D5E0EB",
-      label_town: L ? "#2E4050" : "#AEBCCB",
-      label_village: L ? "#455766" : "#8B9CAC",
-      label_state: L ? "#586978" : "#738394"
+      label_city: L ? "#1A2B2A" : "#D5E0EB",
+      label_town: L ? "#283A38" : "#AEBCCB",
+      label_village: L ? "#3B4B47" : "#8B9CAC",
+      label_state: L ? "#475A56" : "#738394"
     };
     ["label_village", "label_town", "label_city", "label_state"].forEach(function (id) {
       set(id, "text-color", satOn ? "#F8FAFC" : placeInk[id]);
-      set(id, "text-halo-color", satOn ? "rgba(2,6,23,.95)" : (L ? "rgba(248,250,252,.92)" : "rgba(11,14,19,.92)"));
+      set(id, "text-halo-color", satOn ? "rgba(2,6,23,.95)" : (L ? "rgba(243,239,228,.92)" : "rgba(11,14,19,.92)"));
       set(id, "text-halo-width", id === "label_city" ? 1.8 : 1.6);
     });
     // NOAA nautical chart raster (dark inverted vs natural day chart)
@@ -981,8 +1018,8 @@
   // coarse US3 overview cell overlaps Whidbey at z<=9 or ENC/OSM shorelines differ).
   // Fetches the exact same cached OpenFreeMap .pbf tiles; zero extra repo files.
   var landTileTpl = null, landThemeLoaded = {};
-  var LAND_BG = { dark: "#0B0E13", light: "#EFF1ED" };
-  var PARK_BG = { dark: "#0F1617", light: "#E2EAE0" };
+  var LAND_BG = { dark: "#0B0E13", light: "#C7C8B3" };
+  var PARK_BG = { dark: "#0F1617", light: "#B6BC9F" };
   function mvtVarint(b, s) {
     var r = 0, sh = 0, c;
     do { c = b[s.p++]; r |= (c & 127) << sh; sh += 7; } while (c & 128);
@@ -1427,9 +1464,11 @@
     if (hotToggle) {
       hotToggle.hidden = !desk;
       hotToggle.setAttribute("aria-expanded", String(desk && deskHotOpen));
-      hotToggle.setAttribute("aria-label", deskHotOpen ? "Hide What's hot today" : "Show What's hot today");
+      // Typical runs for the month, from the run calendar and past reports: not a claim about today's fishing (AO-035).
+      var hotName = "Typical " + new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "long" }) + " runs & patterns";
+      hotToggle.setAttribute("aria-label", (deskHotOpen ? "Hide " : "Show ") + hotName);
       var lab = hotToggle.querySelector("span");
-      if (lab) lab.textContent = deskHotOpen ? "Hide What's hot" : "What's hot today";
+      if (lab) lab.textContent = deskHotOpen ? "Hide typical runs" : hotName;
     }
     if (desk && deskHotOpen) {
       sheet.scrollTop = 0;
@@ -1987,7 +2026,7 @@
         if (cbox && st) cbox.innerHTML = currentHeroChart(st, NOW(), chartWidthFor("card"));
         var box = card.querySelector("[data-tide-chart]");
         var tn = st && nearestTide(st.lat, st.lon);
-        if (box && tn) box.innerHTML = tideHeroChart(tn, NOW(), tn.name + " tide", chartWidthFor("card"));
+        if (box && tn) box.innerHTML = tideHeroChart(tn, NOW(), tn.name + " tide", chartWidthFor("card"), pairedCurrent(tn, st));
       }
       if (sheet && (!phone() ? sheet.classList.contains("desk-open") : sheet.classList.contains("open"))) {
         showTide(predData);
@@ -2069,6 +2108,48 @@
     document.querySelectorAll(".maplibregl-ctrl-attrib a").forEach(function (a) { a.rel = "noopener noreferrer"; });
   });
   map.on("load", function () { window.SalishReady = true; window.dispatchEvent(new Event("salish:ready")); });
+  // The water picked on Home (?area=, home.js planQuery) is where the map opens and what it names: the places.geojson
+  // places that carry that name (Point Defiance: Boathouse, Owen Beach, Boat Launch...), centred, with a named pin.
+  // The home water (paintHome, on moveend) then follows. A name no place carries moves nothing (fail closed).
+  function areaSlug(search) { var a = new URLSearchParams(search || "").get("area"); return a && /^[a-z0-9-]{2,40}$/.test(a) ? a : null; }
+  function areaPlace(slug, gj) {
+    var lon = 0, lat = 0, n = 0;
+    ((gj && gj.features) || []).forEach(function (f) {
+      var s = String((f.properties || {}).name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""), c = f.geometry && f.geometry.coordinates;
+      if (c && (s === slug || s.indexOf(slug + "-") === 0)) { lon += c[0]; lat += c[1]; n++; }
+    });
+    return n ? { name: slug.split("-").map(function (w) { return w[0].toUpperCase() + w.slice(1); }).join(" "), lon: lon / n, lat: lat / n } : null;
+  }
+  // A plan link's water arrives after a fetch. It may move the map only while nobody has: not after a pan, zoom, #map= link or search has
+  // changed the view, and not after a tap, wheel or Enter outside the bar and the Layers switches (a new target can still be loading).
+  function openingMove(map) {
+    var c = map.getCenter(), z = map.getZoom(), used = false, evs = ["pointerdown", "wheel", "keydown"];
+    function use(e) { if ((e.type !== "keydown" || e.key === "Enter") && !(e.target.closest && e.target.closest(".stnav,#layers,#stModes"))) { used = true; off(); } }
+    function off() { evs.forEach(function (n) { window.removeEventListener(n, use, true); }); }
+    evs.forEach(function (n) { window.addEventListener(n, use, { capture: true, passive: true }); });
+    return function () { // asked once, when the answer or the error is in: true when the map is still as it opened
+      var n = map.getCenter(); off();
+      return !used && !map.isMoving() && Math.abs(n.lng - c.lng) < 1e-6 && Math.abs(n.lat - c.lat) < 1e-6 && Math.abs(map.getZoom() - z) < 1e-6;
+    };
+  }
+  window.SalishArea = { slug: areaSlug, place: areaPlace, opening: openingMove };
+  (function () {
+    var slug = areaSlug(location.search);
+    if (!slug) return;
+    var untouched = openingMove(map), moved = false; // a visitor who pans or zooms before the places arrive keeps their view: the pin comes, the jump does not
+    map.on("movestart", function (e) { if (e && e.originalEvent) moved = true; });
+    (window.fetchOnce ? window.fetchOnce("./data/places.geojson") : fetch("./data/places.geojson").then(function (r) { return r.json(); })).then(function (gj) {
+      var p = areaPlace(slug, gj);
+      moved = !untouched() || moved;
+      if (!p) return;
+      var el = document.createElement("div");
+      el.className = "st-area-pin";
+      el.textContent = p.name;
+      if (!moved) map.jumpTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 11.5) });
+      new maplibregl.Marker({ element: el, anchor: "left" }).setLngLat([p.lon, p.lat]).addTo(map);
+      el.setAttribute("aria-label", "Picked on Home: " + p.name); // after addTo: MapLibre labels every marker "Map marker"
+    }).catch(function () { untouched(); /* no places file: the map stays where it opens */ });
+  })();
 
   function currentState(st, now) {
     var ev = st.events, prev = null, next = null, nextSlack = null, nextPeak = null;
@@ -2099,9 +2180,11 @@
       if (next.type === "slack") phase = next.label === "before ebb" ? "flood" : "ebb";
       else phase = next.type;
     }
-    if (nextSlack && Date.parse(nextSlack.time_utc) - now < 20 * 60000) phase = "slack";
-    if (prev && prev.type === "slack" && now - Date.parse(prev.time_utc) < 20 * 60000) phase = "slack";
-    return { phase: phase, nextSlack: nextSlack, nextPeak: nextPeak, speed: speed,
+    // Slack = inside a slack's NOAA Table 4 weak-current window (the same window every page shows).
+    var activeSlack = inSlackWin(nextSlack, now) ? nextSlack : prev && prev.type === "slack" && inSlackWin(prev, now) ? prev : null;
+    if (activeSlack) phase = "slack";
+    else if (phase === "slack") phase = speed != null && speed < 0 ? "ebb" : "flood";
+    return { phase: phase, nextSlack: nextSlack, nextPeak: nextPeak, speed: speed, activeSlack: activeSlack,
       upcoming: ev.filter(function (e) { return Date.parse(e.time_utc) > now && e.type === "slack"; }).slice(0, 4) };
   }
 
@@ -2115,6 +2198,43 @@
     return parts.filter(Boolean).map(function (p) {
       return '<span class="big-p">' + esc(p).replace(/(\d(?:\.\d+)?)\s+(kt|ft|mph)\b/gi, "$1&nbsp;$2") + "</span>";
     }).join('<span class="big-sep" aria-hidden="true">·</span>');
+  }
+  // Slack copy for the station card (AO-029.1 §4.8, GEMINI-GENERAL), every bracket filled from the feed:
+  //   active   "Slack water now · 11:38 AM–12:06 PM (~28 min ≤0.5 kt)"
+  //            "Exact turn 11:52 AM before ebb · Tacoma Narrows (NOAA)"
+  //   upcoming "Next slack 12:52 PM · Window 12:38–1:06 PM (~28 min ≤0.5 kt)"
+  //            "Turns to flood · Now ebbing NNE 1.4 kt · Tacoma Narrows (NOAA)"
+  // Window = the slack's win_start_utc/win_end_utc, ~N = weak_min, X = predictions.json slack_window.weak_kt
+  // (scripts/slack_window.py, NOAA Table 4). A value the feed does not carry is left out, never filled in.
+  // A slack on another day than the viewed moment carries its weekday. Returns null with no slack ahead.
+  function ptDay(t) { return new Date(clockMs(t)).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles" }); }
+  // "12:38–1:06 PM" (one meridiem when both ends share it), "11:38 AM–12:06 PM"; a weekday only when the day changes.
+  function spanPT(a, b, now) {
+    var da = ptDay(a) !== ptDay(now), db = ptDay(b) !== ptDay(a), sa = pt(a, da), sb = pt(b, db);
+    return (!db && sa.slice(-2) === sb.slice(-2) ? sa.slice(0, -3) : sa) + "–" + sb;
+  }
+  function slackCopy(st, s, now, dir, kt, weakKt) {
+    var ev = s.activeSlack || s.nextSlack;
+    if (!ev) return null;
+    var t = Date.parse(ev.time_utc), w = slackWin(ev);
+    var turnAt = pt(t, ptDay(t) !== ptDay(now)), station = st.spot || st.station_name || "";
+    var mins = ev.weak_min != null && isFinite(ev.weak_min) ? "~" + Math.round(ev.weak_min) + " min" : "";
+    var thr = weakKt != null && isFinite(weakKt) ? "≤" + weakKt + " kt" : "";
+    var paren = mins ? " (" + mins + (thr ? " " + thr : "") + ")" : "";
+    var lab = ev.label === "before ebb" ? "ebb" : ev.label === "before flood" ? "flood" : "";
+    var src = station ? station + " (NOAA)" : "NOAA";
+    var line, sub, away = window.SalishTime && !window.SalishTime.live(); // viewing another moment: no "now"
+    if (s.activeSlack && w) {
+      line = "Slack water" + (away ? "" : " now") + " · " + spanPT(w.a, w.b, now) + paren;
+      sub = ["Exact turn " + turnAt + (lab ? " before " + lab : ""), src].join(" · ");
+    } else {
+      line = "Next slack " + turnAt + (w ? " · Window " + spanPT(w.a, w.b, now) + paren : "");
+      var flowNow = s.phase === "flood" || s.phase === "ebb"
+        ? (away ? "" : "Now ") + (s.phase === "flood" ? (away ? "Flooding" : "flooding") : (away ? "Ebbing" : "ebbing")) + (dir != null ? " " + compass(dir) : "") + (kt != null ? " " + kt.toFixed(1) + " kt" : "") : "";
+      sub = [lab ? "Turns to " + lab : "", flowNow, src].filter(Boolean).join(" · ");
+    }
+    var pop = w ? "Fishable slack window" + (thr ? " (" + thr + ")" : "") + " calculated from predicted peak current velocity per NOAA Tidal Current Tables Table 4; exact 0.0 kt turn is " + turnAt + "." : "";
+    return { line: line, sub: sub, pop: pop };
   }
   function currentCard(id, st) {
     var now = NOW(), s = currentState(st, now);
@@ -2140,43 +2260,55 @@
     var kt = speed != null && isFinite(speed) ? Math.abs(speed) : null;
     var away = window.SalishTime && !window.SalishTime.live();
     var headParts = [], chip = s.phase, chipText = s.phase.toUpperCase();
+    var flowWord = s.phase === "flood" ? "↗ Flooding" : "↘ Ebbing";
+    var dirTxt = dir != null ? " toward " + compass(dir) + " (" + Math.round(dir) + "°)" : "";
     if (s.phase === "slack") {
       headParts.push("Slack current" + (away ? "" : " now"));
       if (kt != null) headParts.push(kt.toFixed(1) + " kt");
     } else if (kt != null && kt < WEAK_KT) {
       chip = "slack"; chipText = "NEAR SLACK";
       headParts.push("Near slack");
-      headParts.push((s.phase === "flood" ? "flooding" : "ebbing") + (dir != null ? " toward " + compass(dir) : ""));
+      headParts.push(flowWord + dirTxt);
       headParts.push(kt.toFixed(1) + " kt");
     } else {
-      headParts.push((s.phase === "flood" ? "Flooding" : "Ebbing") + (dir != null ? " toward " + compass(dir) : ""));
+      headParts.push(flowWord + dirTxt);
       if (kt != null) headParts.push(kt.toFixed(1) + " kt");
     }
     var headHTML = phraseHeadline(headParts);
-    var slackSoon = s.nextSlack && Date.parse(s.nextSlack.time_utc) - now < 20 * 60000;
-    var swWin = s.nextSlack ? pt(Date.parse(s.nextSlack.time_utc) - HOUR) + "–" + pt(Date.parse(s.nextSlack.time_utc) + HOUR) : "";
-    var sub = !s.nextSlack ? "" : (s.phase === "slack" && slackSoon)
-      ? "Slack window now (" + swWin + ") · " + s.nextSlack.label
-      : "Next slack window " + swWin + " (in " + inWords(Date.parse(s.nextSlack.time_utc) - now) + ") · " + s.nextSlack.label;
+    var sc = slackCopy(st, s, now, dir, kt, predData && predData.slack_window && predData.slack_window.weak_kt);
     var tideNear = nearestTide(st.lat, st.lon), win = "", nt = tideNear && nextTurn(tideNear, now);
     if (nt) {
-      var te = Date.parse(nt.time_utc), inWin = now >= te - HOUR && now <= te + HOUR, tg = tideTag(tideNear.events, nt);
+      // Between NOAA extremes the predicted height moves one way: toward the next high it rises, toward the next low it falls.
+      var te = Date.parse(nt.time_utc), tg = tideTag(tideNear.events, nt);
+      var tideDir = nt.type === "high" ? "↑ Rising" : "↓ Falling";
+      // The height right now is printed only where NOAA publishes one (a 30-minute series covering the moment).
+      var curH = tideNear.series_ft && covers(tideNear.series_ft, now, now) ? valueAt(tideNear.series_ft, now) : null;
+      var statePrefix = tideDir + (curH != null ? " " + (curH >= 0 ? "+" : "") + curH.toFixed(1) + " ft MLLW · " : " · ");
       var lagNote = "NOAA CO-OPS predictions";
       if (s.nextSlack) {
         var ts = Date.parse(s.nextSlack.time_utc), dm = Math.round(Math.abs(ts - te) / 60000);
         if (dm <= 240) lagNote = (dm < 1 ? "Slack matches tide turn" : "Slack " + dm + " min " + (ts > te ? "after" : "before") + " tide turn") + " · NOAA CO-OPS";
       }
-      win = '<div class="slackbox tidewin' + (inWin ? " live" : "") + '"><b>' + (inWin ? "Tide turning · " : "Next tide · ") + esc(tideNear.name) + "</b>" +
-        "<span>" + esc((TIDE_WORD[tg] || tg) + " " + nt.height_ft_mllw.toFixed(1) + " ft at " + pt(te)) + "</span><small>" + esc(lagNote) + "</small></div>";
+      win = '<div class="slackbox tidewin"><b>Next tide · ' + esc(tideNear.name) + "</b>" +
+        "<span>" + esc(statePrefix + (TIDE_WORD[tg] || tg) + " " + nt.height_ft_mllw.toFixed(1) + " ft MLLW at " + pt(te)) + "</span><small>" + esc(lagNote) + "</small></div>";
     }
-    var peak = s.nextPeak ? "Strongest next: " + s.nextPeak.speed_kt.toFixed(1) + " kt " + s.nextPeak.type + " at " + pt(s.nextPeak.time_utc) : "";
+    var peak = s.nextPeak ? "Strongest next · " + s.nextPeak.speed_kt.toFixed(1) + " kt " + s.nextPeak.type + " at " + pt(s.nextPeak.time_utc) : "";
     return hero(st.lat, st.lon, chip, chipText, st.spot) +
-      '<div class="body"><div class="nowgrid"><div class="nowcard"><span class="k">Current · ' + esc(st.spot) + '</span><div class="big">' + headHTML + "</div>" + (sub ? '<div class="sub">' + esc(sub) + "</div>" : "") + "</div></div>" +
-      '<div class="card-tchart" data-current-chart>' + currentHeroChart(st, now, chartWidthFor("card")) + "</div>" + win +
-      '<section class="chop" data-chop><p class="chop-h">Chop · wind vs current</p><p class="chop-v">Checking the NWS hourly wind for this spot…</p></section>' +
-      '<div class="pills">' + s.upcoming.map(function (e) { return '<span class="pill2"><b>' + esc(pt(e.time_utc, true)) + "</b>" + esc(e.label) + "</span>"; }).join("") + "</div>" +
-      (peak ? '<div class="sub">' + esc(peak) + "</div>" : "") +
-      '<div class="boatrow"><button type="button" class="boat-gpx">Send to my boat</button><span class="boat-ok" role="status" hidden></span></div>' +
+      '<div class="body rb-body"><div class="rb-tier1"><h4 class="rb-tag">Now<span>NOAA CO-OPS</span></h4>' +
+      '<div class="big">' + headHTML + "</div>" +
+      (sc ? '<ul class="rb-now slk"><li><span class="slk-l">' + esc(sc.line) + "</span>" +
+        (sc.pop ? '<details class="tkey slk-q"><summary aria-label="Where the slack window comes from">(?)</summary><p>' + esc(sc.pop) + "</p></details>" : "") +
+        (sc.sub ? '<small class="slk-s">' + esc(sc.sub) + "</small>" : "") + "</li></ul>" : "") + win + "</div>" +
+      '<div class="rb-slot"><h4 class="rb-tag">Current curve<span>Flood / Ebb</span></h4>' +
+      '<div class="card-tchart" data-current-chart>' + currentHeroChart(st, now, chartWidthFor("card")) + "</div></div>" +
+      '<div class="rb-slot"><h4 class="rb-tag">Wind vs current</h4><section class="chop" data-chop><p class="chop-v">Checking the NWS hourly wind for this spot…</p></section></div>' +
+      '<div class="rb-slot"><h4 class="rb-tag">Upcoming slacks</h4><div class="pills">' + s.upcoming.map(function (e) { return '<span class="pill2"><b>' + esc(pt(e.time_utc, true)) + "</b>" + esc(e.label) + "</span>"; }).join("") + "</div>" +
+      (peak ? '<p class="sub">' + esc(peak) + "</p>" : "") + "</div>" +
+      '<div class="rb-slot"><h4 class="rb-tag">When &amp; go</h4><div class="rb-acts">' +
+      '<button type="button" class="rb-btn boat-gpx">Send to my boat</button>' +
+      '<a class="rb-link" href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW rules ↗</a>' +
+      '<a class="rb-link" href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener noreferrer">Emergency rules ↗</a>' +
+      '</div><span class="boat-ok rb-fb" role="status" hidden></span></div>' +
       safetyHTML([
         { href: "https://tidesandcurrents.noaa.gov/noaacurrents/predictions?id=" + id, label: "NOAA current predictions · " + st.station_name },
         { href: "https://tidesandcurrents.noaa.gov/", label: "NOAA tide predictions" },
@@ -2207,9 +2339,9 @@
     if (!tide || tide.status !== "ok" || !inRange(tide.events, now, tide.series_ft)) { el.hidden = true; el.textContent = ""; return; }
     var nt = nextTurn(tide, now);
     if (!nt) { el.hidden = true; el.textContent = ""; return; }
-    var te = Date.parse(nt.time_utc), inWin = now >= te - HOUR && now <= te + HOUR;
-    var parts = [(inWin ? "Tide turn now " : "Next tide turn ") + pt(te - HOUR) + "–" + pt(te + HOUR)];
-    var all = exchanges(tide.events), curEx = all.filter(function (e) { return e.tb >= now && e.t <= te + HOUR; })[0];
+    var te = Date.parse(nt.time_utc), tg = tideTag(tide.events, nt);
+    var parts = ["Predicted tide turn " + pt(te) + " · " + (TIDE_WORD[tg] || tg) + " " + nt.height_ft_mllw.toFixed(1) + " ft MLLW"];
+    var all = exchanges(tide.events), curEx = all.filter(function (e) { return e.tb >= now && e.t <= te; })[0];
     if (curEx) {
       var sk = swingKind(curEx, all, now);
       if (sk) parts.push(sk + " swing");
@@ -2218,7 +2350,7 @@
     var windTxt = w && window.SalishWeather && window.SalishWeather.formatWind
       ? window.SalishWeather.formatWind(w)
       : (w && w.wlo != null && (!w.degraded || w.asOf) ? (w.wdir ? w.wdir + " " : "") + (w.wlo === w.whi ? w.wlo : w.wlo + "–" + w.whi) + " kt" + (w.degraded && w.asOf ? " (saved " + w.asOf + ")" : "") : "");
-    if (windTxt) parts.push(windTxt);
+    if (windTxt) parts.push("NWS forecast " + windTxt); // a forecast, never read as part of NOAA's prediction
     el.textContent = parts.join(" · ");
     el.hidden = false;
   }
@@ -2284,7 +2416,7 @@
       else if (angDiff((h.dir + 180) % 360, cdir) <= 60) verdict = "Wind with tide: flatter than the wind alone suggests";
       else verdict = "Cross wind: wind and current not opposed";
       var wl = "Wind from " + compass(h.dir) + " (" + Math.round(h.dir) + "°) " + h.kt + " kt" + (h.gust != null ? ", gusts " + h.gust + " kt" : "") + " · NWS " + esc(r.office || "") + " hourly for " + esc(pt(h.t)) + " PT" + (r.degraded && r.asOf ? " (saved " + esc(r.asOf) + ")" : r.updated ? " (updated " + esc(pt(r.updated, true)) + ")" : "");
-      var slackAt = s.nextSlack && Math.abs(Date.parse(s.nextSlack.time_utc) - t) <= 20 * 60000 ? s.nextSlack : (st.events || []).filter(function (e) { return e.type === "slack" && Math.abs(Date.parse(e.time_utc) - t) <= 20 * 60000; })[0];
+      var slackAt = inSlackWin(s.nextSlack, t) ? s.nextSlack : (st.events || []).filter(function (e) { return e.type === "slack" && inSlackWin(e, t); })[0];
       var cl = s.phase === "slack" || cdir == null ? "Current: slack" + (slackAt ? " at " + esc(pt(slackAt.time_utc)) + (slackAt.label ? ", " + slackAt.label : "") : " now") + " · NOAA current station" : "Current: " + (s.phase === "flood" ? "flooding" : "ebbing") + " toward " + compass(cdir) + " (" + Math.round(cdir) + "°)" + (kt != null ? " " + kt.toFixed(1) + " kt" : "") + " at " + esc(pt(t)) + " · NOAA prediction";
       box.className = "chop " + cls;
       v.innerHTML = "<b>" + esc(verdict) + "</b><small>" + wl + "</small><small>" + cl + "</small><small>\"Against\" = the wind comes from within ±60° of the way the current runs.</small>";
@@ -2378,15 +2510,25 @@
   }
 
   // Canonical tide source of truth (sheet, Recon Brief cards, launch ramps).
+  // What NOAA publishes for a tide station: every station's high and low times and heights, but 30-minute heights for a
+  // harmonic station only (Seattle, Port Townsend, Tacoma), not for a subordinate one (Edmonds, Union, Olympia)
+  // whose tide NOAA gives as offsets from a reference station. So `h`, the height right now, is NOAA's own only while
+  // the 30-minute series covers the moment. Between NOAA's extremes the curve on the charts is a drawn approximation
+  // (APPROX; measured against NOAA's heights it runs 0.6 to 0.9 ft off one hour in ten): a height from it is never
+  // printed as a reading, and the line says what the tide is doing in NOAA's own extremes instead.
   function tideInfoFor(id, st, nm, t) {
     if (!st || st.status !== "ok" || !inRange(st.events, t, st.series_ft)) return null;
-    var h = covers(st.series_ft, t, t) ? valueAt(st.series_ft, t) : valueAt(tideFromEvents(st.events, t - HOUR, t + HOUR), t);
-    if (h == null) return null;
-    var next = st.events.filter(function (e) { return Date.parse(e.time_utc) > t; })[0] || null;
+    var h = null;
+    if (covers(st.series_ft, t, t)) {
+      h = valueAt(st.series_ft, t);
+      if (h == null) return null;
+    }
+    var next = st.events.filter(function (e) { return Date.parse(e.time_utc) > t; })[0] || null,
+        prev = st.events.filter(function (e) { return Date.parse(e.time_utc) <= t; }).pop() || null;
     var gen = predData && predData.generated_utc ? Date.parse(predData.generated_utc) : NaN;
     var stale = isFinite(gen) && (Date.now() - gen > 24 * HOUR);
     return {
-      id: id, name: st.name || "NOAA", nm: nm, h: h, st: st, next: next,
+      id: id, name: st.name || "NOAA", nm: nm, h: h, st: st, next: next, prev: prev,
       nextLabel: next ? TIDE_WORD[tideTag(st.events, next)] : "",
       nextTime: next ? pt(next.time_utc) : "",
       stale: stale, asOf: stale ? pt(gen, true) : "",
@@ -2407,24 +2549,40 @@
     });
     return best ? tideInfoFor(best.id, best.st, best.nm, opts.timeMs != null ? opts.timeMs : NOW()) : null;
   }
+  // The tide between two of NOAA's extremes, in NOAA's own numbers: "Rising to HH 12.5 ft at 3:22 PM".
+  function tideTagText(info, e) { return TIDE_WORD[tideTag(info.st.events, e)] || e.type; }
+  function tideTurn(info, compact) {
+    var n = info.next;
+    if (!n) return info.prev ? tideTagText(info, info.prev) + " " + info.prev.height_ft_mllw.toFixed(1) + " ft" : "";
+    return (n.type === "high" ? "Rising" : "Falling") + " to " + tideTagText(info, n) + " " + n.height_ft_mllw.toFixed(1) + " ft" +
+      (compact ? " " : " at ") + info.nextTime;
+  }
   function formatTideNow(info, live) {
     if (!info) return "";
     var isL = live != null ? live : (!window.SalishTime || window.SalishTime.live());
-    var head = info.h.toFixed(1) + " ft MLLW" + (isL ? " now" : "");
-    var nxt = info.next ? " · " + info.nextLabel + " " + info.next.height_ft_mllw.toFixed(1) + " ft at " + info.nextTime : "";
-    return head + nxt + (info.stale && info.asOf ? " (predictions from " + info.asOf + ")" : "");
+    var note = info.stale && info.asOf ? " (predictions from " + info.asOf + ")" : "";
+    if (info.h != null) {
+      var nxt = info.next ? " · " + info.nextLabel + " " + info.next.height_ft_mllw.toFixed(1) + " ft at " + info.nextTime : "";
+      return info.h.toFixed(1) + " ft MLLW" + (isL ? " now" : "") + nxt + note;
+    }
+    return tideTurn(info) + note;
   }
   function formatTideCompact(info) {
     if (!info) return "";
-    var nxt = info.next ? " · " + info.nextLabel + " " + info.nextTime : "";
-    return "Tide · " + info.name + " " + info.h.toFixed(1) + " ft MLLW" + nxt + (info.stale && info.asOf ? " (predictions from " + info.asOf + ")" : "");
+    var note = info.stale && info.asOf ? " (predictions from " + info.asOf + ")" : "";
+    if (info.h != null) {
+      return "Tide · " + info.name + " " + info.h.toFixed(1) + " ft MLLW" + (info.next ? " · " + info.nextLabel + " " + info.nextTime : "") + note;
+    }
+    return "Tide · " + info.name + " " + tideTurn(info, true) + note;
   }
-  window.SalishTide = { at: tideAt, formatNow: formatTideNow, formatCompact: formatTideCompact };
+  // `turn`: the tide between NOAA's extremes in NOAA's own words, for a reader that has no height to compare ("Rising to higher high 12.5 ft at 3:22 PM").
+  window.SalishTide = { at: tideAt, formatNow: formatTideNow, formatCompact: formatTideCompact, turn: tideTurn };
 
   function showTide(pred, homeSt) {
     var c = map.getCenter();
     var st = homeSt || (nearestCurrent(c.lat, c.lng) || {}).st;
-    var t = st ? nearestTide(st.lat, st.lon) : (pred.tides || {})["9447130"], out = document.getElementById("tideNow");
+    // With no readable current station the tide is the one nearest the map's centre itself (Seattle's used to stand in, whatever the centre).
+    var t = st ? nearestTide(st.lat, st.lon) : nearestTide(c.lat, c.lng), out = document.getElementById("tideNow");
     var lab = document.getElementById("tideLab"), asOfRow = document.getElementById("bootAsOfRow"), asOfEl = document.getElementById("bootAsOf");
     if (lab) lab.textContent = t && t.name ? "Tide · " + t.name : "Tide";
     var predGen = pred && pred.generated_utc ? Date.parse(pred.generated_utc) : NaN;
@@ -2439,7 +2597,7 @@
     if (!inRange(t.events, now, t.series_ft)) { out.textContent = "No prediction loaded for this day"; document.getElementById("tideChart").innerHTML = ""; paintTideAnswer(null, now); return; }
     var info = tideInfoFor(t.id || "", t, 0, now);
     out.textContent = info ? formatTideNow(info) : "Unavailable right now";
-    document.getElementById("tideChart").innerHTML = tideChart(t, now) + swingsHTML(t, now) + TIDE_KEY;
+    document.getElementById("tideChart").innerHTML = tideChart(t, now, st) + swingsHTML(t, now) + TIDE_KEY;
     paintTideAnswer(t, now);
   }
   function showDefaultSlack(pred) {
@@ -2466,8 +2624,13 @@
     var box = document.querySelector('input[data-layer="wind"]');
     if (box && box.checked) setGroup("wind", true);
   }
-  var WIND_STALE_MS = 3 * HOUR;
+  // A wind marker is fresh inside its feed's own window: live_obs.json `stale_after_h` (fetch_live_obs.py), read here exactly as
+  // the weather strip reads it (SalishWeather.windStaleMs), so one reading is never fresh on the map and stale in the strip. A
+  // feed that states no window is not trusted, and neither is a reading dated after the feed was built. Speeds are whole knots,
+  // as on the strip and on Home.
   function mountWind(obs) {
+    var winMs = typeof obs.stale_after_h === "number" && isFinite(obs.stale_after_h) && obs.stale_after_h > 0 ? obs.stale_after_h * HOUR : 0;
+    var builtMs = Date.parse(obs.generated_utc || "");
     Object.keys(obs.stations || {}).forEach(function (id) {
       var s = obs.stations[id];
       if (s.lat == null || s.lon == null) return;
@@ -2475,12 +2638,13 @@
       el.type = "button";
       el.className = "mk wind";
       var obsMs = s.observed_utc ? Date.parse(s.observed_utc) : NaN;
-      var stale = !isFinite(obsMs) || (Date.now() - obsMs > WIND_STALE_MS);
+      var stale = !isFinite(obsMs) || !(winMs > 0) || Date.now() - obsMs > winMs || (isFinite(builtMs) && obsMs > builtMs);
       var ok = s.status === "ok" && s.wind_kt != null && !stale;
+      var kt = Math.round(s.wind_kt), gust = s.gust_kt != null ? Math.round(s.gust_kt) : null;
       if (stale) el.classList.add("none");
       el.innerHTML = ok && s.wind_dir_deg != null ? arrow((s.wind_dir_deg + 180) % 360) : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="#AEB9C5"/></svg>';
       var windHead = ok
-        ? phraseHeadline(["From " + compass(s.wind_dir_deg), s.wind_kt + " kt" + (s.gust_kt != null ? ", gusts " + s.gust_kt : "")])
+        ? phraseHeadline(["From " + compass(s.wind_dir_deg), kt + " kt" + (gust != null ? ", gusts " + gust + " kt" : "")])
         : (stale && isFinite(obsMs) ? "Stale wind reading" : "Wind reading unavailable");
       var body = ok
         ? '<div class="big">' + windHead + "</div>" +
@@ -2491,7 +2655,7 @@
         safetyHTML([{ href: "https://www.ndbc.noaa.gov/station_page.php?station=" + id.toLowerCase(), label: "NOAA NDBC · " + s.name + " (" + id + ")" }, { href: "https://wdfw.wa.gov/fishing/regulations", label: "WDFW fishing regulations" }]) + "</div>";
       el.addEventListener("click", function (ev) { ev.stopPropagation(); openCard(html, [s.lon, s.lat]); });
       var m = new maplibregl.Marker({ element: el }).setLngLat([s.lon, s.lat]).addTo(map);
-      el.setAttribute("aria-label", s.name + " wind station" + (ok ? ", from " + compass(s.wind_dir_deg) + " " + s.wind_kt + " kt" : ", live wind unavailable"));
+      el.setAttribute("aria-label", s.name + " wind station" + (ok ? ", from " + compass(s.wind_dir_deg) + " " + kt + " kt" + (gust != null ? ", gusts " + gust + " kt" : "") : ", live wind unavailable"));
       groups.wind.items.push({ ll: [s.lon, s.lat], el: el, marker: m, name: s.name });
     });
   }

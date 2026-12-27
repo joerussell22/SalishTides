@@ -1,4 +1,4 @@
-/* Gear and Charters while Hold #1 is on (Master Design 4.6, 4.7): one plate spread and a calm badge. Tokens only. */
+/* Gear while Hold #1 is on (Master Design 4.6): one plate spread and a calm badge. Tokens only. */
 .hold { max-width: 1360px; margin: 0 auto; padding: 20px 16px 32px; }
 .hold-spread { padding: 24px 32px; border: 1px solid var(--st-divider-passive); border-radius: var(--st-radius-card); background: var(--st-board-elevated); color: var(--st-ink-chalk); }
 html[data-theme="light"] .hold-spread { background-image: var(--st-paper-grain); box-shadow: var(--lift); }

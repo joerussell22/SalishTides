@@ -59,6 +59,8 @@ def read_ndbc(sid, now):
                         tzinfo=dt.timezone.utc)
         if now - t > dt.timedelta(days=DAYS):
             break  # newest first
+        if t > now:
+            continue  # a reading dated after the clock that read it is not a reading
         pts.append((t, float(row["WTMP"])))
     pts.reverse()
     return pts, url
@@ -77,6 +79,8 @@ def read_coops(sid, now):
         if p.get("v") in (None, ""):
             continue
         t = dt.datetime.strptime(p["t"], "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc)
+        if t > now:
+            continue  # a reading dated after the clock that read it is not a reading
         pts.append((t, float(p["v"])))
     return pts, url.replace("&application=SalishTides", "")
 

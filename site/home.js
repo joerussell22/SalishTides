@@ -1,0 +1,342 @@
+// Home front door (master design 4.2, 4.3): the live Puget Sound pulse bar under the nav, and the hero's chart peek.
+// Its facts come from the small `pulse` block of boot.json: a few hours of NOAA's tide and current curves, which this
+// file reads at the page's own clock, so a tab left open keeps up with the water and fails closed once the curves run
+// out (never a direction arrow from data over 2 h old; a wind reading only inside the window its feed states).
+(function () {
+  "use strict";
+  var HOUR = 3600000, STALE = 2 * HOUR, STEADY_FT_HR = 0.1, RAD = Math.PI / 180;
+  var COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+  var ARROWS = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
+  var CLOCK = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" });
+  function clock(t) { return CLOCK.format(t); }
+  function compass(deg) { return COMPASS[Math.round(deg / 22.5) % 16]; }
+  function valueAt(series, t) {
+    for (var i = 1; i < series.length; i++) {
+      var a = Date.parse(series[i - 1][0]), b = Date.parse(series[i][0]);
+      if (t >= a && t <= b) return series[i - 1][1] + (series[i][1] - series[i - 1][1]) * (t - a) / (b - a);
+    }
+    return null;
+  }
+  // Vertical tide state: arrow + word + height above MLLW. The word is the slope through now, read half an hour either side.
+  function tide(pulse, now) {
+    var t = pulse && pulse.tide;
+    if (!t || t.status !== "ok") return null;
+    var h = valueAt(t.series, now), a = valueAt(t.series, now - HOUR / 2), b = valueAt(t.series, now + HOUR / 2);
+    if (h == null || a == null || b == null) return null;
+    var trend = b - a > STEADY_FT_HR ? "rising" : a - b > STEADY_FT_HR ? "falling" : "steady";
+    return { arrow: { rising: "↑", falling: "↓", steady: "→" }[trend], word: trend[0].toUpperCase() + trend.slice(1),
+             station: t.name, height: (h < 0 ? "−" : "+") + Math.abs(h).toFixed(1) };
+  }
+  function flow(cur, phase, kt) {
+    var deg = phase === "flood" ? cur.flood_dir_deg : cur.ebb_dir_deg;
+    if (deg == null || !isFinite(deg)) return null; // no bearing from NOAA: no arrow either
+    return { arrow: ARROWS[Math.round(deg / 45) % 8], word: phase === "flood" ? "Flooding" : "Ebbing", dir: compass(deg), deg: Math.round(deg), kt: Math.abs(kt).toFixed(1) };
+  }
+  // Horizontal current state: compass arrow + flow word + direction + bearing + knots, and the next slack alongside.
+  // At slack (now inside a slack's weak-current window from the feed, NOAA Table 4 via scripts/slack_window.py: the live map's own
+  // test, app.js currentState) it names the turn. A slack without a window is never "Slack" here (fail closed).
+  function current(pulse, now) {
+    var cur = pulse && pulse.current;
+    if (!cur || cur.status !== "ok") return null;
+    var v = valueAt(cur.series, now);
+    if (v == null) return null;
+    var at = function (s) { return Date.parse(s.time_utc); };
+    var slacks = (cur.slacks || []).filter(function (s) { return isFinite(at(s)); });
+    var next = slacks.filter(function (s) { return at(s) > now; })[0] || null;
+    var last = slacks.filter(function (s) { return at(s) <= now; }).pop() || null;
+    var inWin = function (s) { var a = Date.parse(s && s.win_start_utc), b = Date.parse(s && s.win_end_utc); return isFinite(a) && isFinite(b) && now >= a && now <= b; };
+    var turn = inWin(next) ? next : inWin(last) ? last : null;
+    if (turn) {
+      var then = turn && (turn.label === "before flood" ? flow(cur, "flood", v) : turn.label === "before ebb" ? flow(cur, "ebb", v) : null);
+      return { arrow: "→", word: "Slack", at: turn ? clock(at(turn)) : "", then: then ? { word: then.word, dir: then.dir, deg: then.deg } : null };
+    }
+    var f = flow(cur, v < 0 ? "ebb" : "flood", v);
+    if (f) f.slack = next ? clock(at(next)) : "";
+    return f;
+  }
+  function wind(pulse, now, builtMs) {
+    var w = pulse && pulse.wind, seen = w && Date.parse(w.observed_utc);
+    // How old a reading may be is the wind feed's own number (fetch_live_obs.py stale_after_h, passed on by boot.json), the same
+    // one the weather strip and the map's wind markers use; a feed that does not state it is not trusted. A reading dated after
+    // the file that carries it was built (builtMs) cannot exist, so it is not a reading.
+    var window_ = w && w.stale_after_h;
+    if (!w || w.status !== "ok" || !(typeof window_ === "number" && isFinite(window_) && window_ > 0) || !isFinite(seen) || now - seen > window_ * HOUR
+        || (isFinite(builtMs) && builtMs > 0 && seen > builtMs)) return null;
+    return { text: compass(w.dir_deg) + " " + Math.round(w.kt) + " kt" };
+  }
+  // An observation is named as one, apart from NOAA's predictions (AO-035): station · km from the picked water · time PT.
+  // The distance only when both positions are known; the reading's own time, never the page's.
+  function observed(w, from) {
+    var parts = [w.name], km = from && w.lat != null && w.lon != null && isFinite(from.lat) && isFinite(from.lon)
+      ? 6371 * Math.hypot((w.lon - from.lon) * RAD * Math.cos((w.lat + from.lat) / 2 * RAD), (w.lat - from.lat) * RAD) : null;
+    if (km != null) parts.push((km < 10 ? km.toFixed(1) : Math.round(km)) + " km");
+    parts.push(clock(Date.parse(w.observed_utc)) + " PT");
+    return parts.join(" · ");
+  }
+  // The bar's badge: LIVE only beside an observation the visitor can see; NOAA's predictions alone say PREDICTED (AO-035).
+  function badge(ok, generated, pred, obsShown, offline) {
+    return ok && obsShown ? "LIVE" : ok && pred ? "PREDICTED" : ok || !generated ? "NO DATA" : offline ? "OFFLINE" : "STALE";
+  }
+  // The chart peek's compact pill (master design 4.3.2): the same two facts without the station names, as [text, class]
+  // runs so the arrows take the bar's accent colour.
+  function peek(t, c) {
+    var r = t ? [[t.arrow, "arrow"], [" " + t.word + " " + t.height + " ft"]] : [["Tide direction unavailable", "off"]];
+    r.push([" · ", "sep"]);
+    if (!c) r.push(["Current unavailable", "off"]);
+    else if (c.word === "Slack") { r.push([c.arrow, "arrow"], [" Slack" + (c.at ? " at " + c.at : "")]); if (c.then) r.push([" · then ", "sep"], [c.then.word]); }
+    else r.push([c.arrow, "arrow"], [" " + c.word + " " + c.dir + " (" + c.deg + "°) " + c.kt + " kt"]);
+    return r;
+  }
+
+  // ---- the bar ----
+  window.SalishPulse = { tide: tide, current: current, wind: wind, observed: observed, badge: badge, peek: peek };
+  var bar = document.querySelector(".pulse");
+  if (!bar) return;
+  var tideEl = bar.querySelector(".pulse-tide"), flowEl = bar.querySelector(".pulse-flow"), windEl = bar.querySelector(".pulse-wind");
+  var peekEl = document.querySelector("#peekStatus");
+  var liveEl = bar.querySelector(".pulse-live span"), spark = bar.querySelector(".pulse-spark");
+  var line = spark.querySelector("path"), dot = spark.querySelector("circle");
+  var pulse = null, generated = 0;
+  function fresh() { return generated > 0 && Date.now() - generated <= STALE; }
+  function node(cls, text) { var n = document.createElement("span"); if (cls) n.className = "pulse-" + cls; if (text != null) n.textContent = text; return n; }
+  function run(fact, extra) { var r = node("run" + (extra ? " " + extra : "")); fact.appendChild(r); return r; }
+  function put(parent, cls, text) { var n = node(cls, text); parent.appendChild(n); return n; }
+  function text(parent, s) { parent.appendChild(document.createTextNode(s)); }
+  function head(r, f) { put(r, "arrow", f.arrow); text(r, " "); put(r, "word", f.word); }
+  // The station that measured the current, as the tide's is named (issue #136: never a silent mismatch).
+  // Under 1001 px there is no room for it in the bar, so there it stays in the tooltip.
+  function station() {
+    if (!pulse.current.spot) return;
+    text(flowEl, " ");
+    var r = run(flowEl, "pulse-station");
+    put(r, "sep", "· ");
+    text(r, pulse.current.spot);
+  }
+  function picked() { // the water picked in the planner, for the wind station's distance
+    var o = document.querySelector("#planArea"), op = o && o.selectedOptions && o.selectedOptions[0];
+    return op && op.dataset.lon ? { name: op.textContent, lon: +op.dataset.lon, lat: +op.dataset.lat } : null;
+  }
+  function paint() {
+    var now = Date.now(), ok = fresh(), t = tide(ok ? pulse : null, now), c = current(ok ? pulse : null, now), w = wind(ok ? pulse : null, now, generated);
+    var live = ok && (t || c), phone = !!(window.matchMedia && window.matchMedia("(max-width: 640px)").matches); // home.css hides the wind there
+    liveEl.textContent = badge(ok, generated, !!live, !!w && !phone, navigator.onLine === false);
+    bar.classList.toggle("is-stale", !live);
+    // The bar's wording follows 4.2; where each fact was measured sits in its tooltip.
+    var src = [], from = picked(), obs = w ? observed(pulse.wind, from) : "";
+    if (t) src.push("tide at " + pulse.tide.name);
+    if (c) src.push("current at " + pulse.current.spot);
+    bar.title = (src.length ? "NOAA predictions: " + src.join(" · ") : "") + (w ? (src.length ? " | " : "") + "Observed wind (NDBC): " + obs + (from && pulse.wind.lat != null ? " (km from " + from.name + ")" : "") : "");
+    tideEl.textContent = ""; flowEl.textContent = ""; windEl.textContent = "";
+    if (t) {
+      head(run(tideEl), t);
+      text(tideEl, " ");
+      var r = run(tideEl);
+      put(r, "sep", "· "); text(r, t.station + " " + t.height + " ft predicted");
+      put(tideEl, "gap", " ·");
+    } else put(tideEl, "off", "Tide direction unavailable");
+    if (c) {
+      r = run(flowEl);
+      head(r, c);
+      if (c.word === "Slack") {
+        put(r, "at", " at");
+        if (c.at) text(r, " " + c.at);
+        text(r, " predicted"); // the qualifier sits beside the number at every width, never only in the hidden station run
+        if (c.then) {
+          text(flowEl, " ");
+          r = run(flowEl);
+          put(r, "sep", "· then "); put(r, "word", c.then.word); put(r, "toward", " toward");
+          text(r, " " + c.then.dir + " (" + c.then.deg + "°)");
+        }
+        station();
+      } else {
+        put(r, "toward", " toward");
+        text(r, " " + c.dir + " (" + c.deg + "°) " + c.kt + " kt predicted");
+        station();
+        if (c.slack) { text(flowEl, " "); r = run(flowEl); put(r, "sep", "· Slack "); put(r, "at", "at "); text(r, c.slack); }
+      }
+      if (w) put(flowEl, "gap", " ·");
+    } else put(flowEl, "off", "Current unavailable");
+    if (w) {
+      text(run(windEl), "Observed " + w.text);
+      text(windEl, " ");
+      r = run(windEl, "pulse-station");
+      put(r, "sep", "· "); text(r, obs);
+    }
+    if (peekEl) {
+      peekEl.textContent = "";
+      peek(t, c).forEach(function (p) { peekEl.appendChild(node(p[1], p[0])); });
+      if (t || c) peekEl.appendChild(node("sep", " · NOAA predictions"));
+    }
+    // The hero's chart peek draws its current arrow from the same reading.
+    window.dispatchEvent(new CustomEvent("salish:pulse", { detail: ok ? pulse : null }));
+    // The sparkline is the same tide curve, six hours back and the next two and a half (the dot is now), as a 1.5 px line.
+    var s = ok && pulse && pulse.tide && pulse.tide.status === "ok" ? pulse.tide.series : null;
+    if (!s || s.length < 3) { spark.setAttribute("hidden", ""); return; }
+    var t0 = Date.parse(s[0][0]), t1 = Date.parse(s[s.length - 1][0]), lo = Infinity, hi = -Infinity, hn = valueAt(s, now);
+    s.forEach(function (p) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); });
+    var x = function (ms) { return (ms - t0) / ((t1 - t0) || 1) * 160; }, y = function (ft) { return 21 - (ft - lo) / ((hi - lo) || 1) * 18; };
+    line.setAttribute("d", s.map(function (p, i) { return (i ? "L" : "M") + x(Date.parse(p[0])).toFixed(1) + " " + y(p[1]).toFixed(1); }).join(""));
+    dot.setAttribute("cx", x(now).toFixed(1)); dot.setAttribute("cy", y(hn == null ? s[s.length - 1][1] : hn).toFixed(1));
+    spark.removeAttribute("hidden"); // an svg has no `hidden` property: the attribute itself has to go
+  }
+  function fetchBoot() {
+    return fetch("./data/boot.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  function load(once) {
+    fetchBoot().then(function (b) {
+      if (b && Date.parse(b.generated_utc) >= generated) { pulse = b.pulse || null; generated = Date.parse(b.generated_utc) || 0; }
+      paint();
+      // The worker answers from its saved copy first and refreshes it behind the page; ask once more so a stale copy is not left showing.
+      if (!once && !(fresh() && pulse)) setTimeout(function () { load(true); }, 4000);
+    });
+  }
+  load();
+  window.addEventListener("salish:plan", paint); // a new water: the wind station's distance is from it
+  var mq = window.matchMedia && window.matchMedia("(max-width: 640px)");
+  if (mq && mq.addEventListener) mq.addEventListener("change", paint); // the wind comes and goes with the width, and the badge with it
+  setInterval(paint, 60000);
+  setInterval(function () { if (!document.hidden) load(); }, 10 * 60000);
+  window.addEventListener("online", function () { load(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
+})();
+
+// The planner (master design 4.3.2, 7.2): the link is the plan. The four choices and the skill are ?mode=&target=&month=&area=&skill=,
+// the live map's shared query spine (lane C1's site/plan.js, PR #130). Where that script is on the page it is used as is: it owns the
+// address, rewrites every link and says what a shared link holds. Until it merges, one small function below writes the same five
+// parameters from the controls into the map links, and nothing here reads them back.
+(function () {
+  "use strict";
+  var KEYS = ["mode", "target", "month", "area", "skill"], DEFAULT_SKILL = "weekend";
+  // The plan as a query string, written over `search`: other parameters stay; an empty choice and the default skill are left out.
+  // Only what was chosen goes in.
+  function planQuery(search, choice) {
+    var q = new URLSearchParams(search || "");
+    KEYS.forEach(function (k) {
+      var v = choice && choice[k];
+      if (v && !(k === "skill" && v === DEFAULT_SKILL)) q.set(k, v); else q.delete(k);
+    });
+    return q.toString() ? "?" + q.toString() : "";
+  }
+  window.SalishHomePlan = { planQuery: planQuery };
+  var form = document.querySelector(".plan");
+  if (!form) return;
+  var spine = window.SalishPlan, pick = form.querySelector("#planArea"), pills = [].slice.call(form.querySelectorAll(".plan-skill button"));
+  var sel = { mode: form.querySelector("#planMode"), target: form.querySelector("#planTarget"), month: form.querySelector("#planMonth"), area: pick };
+  var PACIFIC = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "short" });
+  // What the controls show when nothing says otherwise: the plates' choices, and the current month.
+  var SHOWN = { mode: "shore", target: "coho", month: function () { return PACIFIC.format(new Date()).toLowerCase(); }, area: "edmonds" };
+  function value(k) {
+    return k === "skill" ? (pills.filter(function (b) { return b.getAttribute("aria-pressed") === "true"; })[0] || {}).dataset.skill : sel[k].value;
+  }
+  function show(p) { // the spine's plan onto the controls
+    // A place from a shared link that this list does not offer is kept and shown by its name, not swapped for one of ours.
+    if (p.area && !sel.area.querySelector('option[value="' + p.area + '"]')) {
+      var words = p.area.split("-");
+      sel.area.add(new Option(/^[a-z]/.test(p.area) ? words.map(function (w) { return w[0].toUpperCase() + w.slice(1); }).join(" ") : p.area, p.area));
+    }
+    for (var k in sel) sel[k].value = p[k] || (typeof SHOWN[k] === "function" ? SHOWN[k]() : SHOWN[k]);
+    pills.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.skill === p.skill ? "true" : "false"); });
+  }
+  // Every map link on the page (planner, peek, header, phone nav) and the Field Book CTA carry the plan; each keeps its own page and hash.
+  var root = new URL("./", location.href).pathname;
+  function carry() {
+    [].slice.call(document.querySelectorAll("a[href]")).forEach(function (a) {
+      var u = new URL(a.getAttribute("href"), location.href), page = u.pathname.slice(root.length);
+      if (u.origin !== location.origin || u.pathname.indexOf(root) || !(/^map(\.html)?$/.test(page) || a.id === "planBook")) return;
+      a.setAttribute("href", "./" + page + planQuery(u.search, picked) + u.hash);
+    });
+  }
+  var picked = {}; // what the visitor chose, key by key: what the controls merely show is not written until it is chosen
+  function commit(k) {
+    picked[k] = value(k);
+    if (spine) { var change = {}; change[k] = picked[k]; spine.set(change); show(spine.get()); return; } // the spine rewrites the address and every link
+    carry();
+    window.dispatchEvent(new CustomEvent("salish:plan", { detail: picked }));
+  }
+  Object.keys(sel).forEach(function (k) { sel[k].addEventListener("change", function () { commit(k); }); });
+  pills.forEach(function (b) {
+    b.addEventListener("click", function () {
+      pills.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      commit("skill");
+    });
+  });
+  if (spine) show(spine.get()); else sel.month.value = SHOWN.month();
+  // A browser that restores the form (Back, a reload) sets the controls without a change event: what they hold is committed,
+  // so the links and the peek name the water the visitor sees chosen, not Edmonds.
+  window.addEventListener("pageshow", function () {
+    ["mode", "target", "area"].forEach(function (k) { var o = sel[k].selectedOptions && sel[k].selectedOptions[0]; if (o && !o.defaultSelected && picked[k] !== o.value) commit(k); });
+    if (!spine) carry(); // links a script drew after the last pick (the phone nav) carry it too
+  });
+})();
+
+// The hero's chart peek (master design 4.3.2). Its window is cut from the generated chart (make_home_chart.py: 1000 x 2568
+// units over the central Sound) at one scale, about 50 m a pixel, so the lines, the ping and its place name keep their size
+// on any panel. The ping, the name and the link's label follow the plan; the pill and the current arrow come from the pulse
+// bar's reading, the arrow standing at the station that measured it.
+(function () {
+  "use strict";
+  var RAD = Math.PI / 180, W = 1000, H = 2568, UNITS = 1.2, TOP = Math.asinh(Math.tan(48.20 * RAD));
+  var K = W / ((-122.25 + 122.80) * RAD);
+  function at(lon, lat) { return [(lon + 122.80) * RAD * K, (TOP - Math.asinh(Math.tan(lat * RAD))) * K]; }
+  // The window's top-left corner: the place sits 68 % across (30 % on the Kitsap shore, so the water east of it shows)
+  // and 30 % down (72 % in the south Sound), kept inside the chart.
+  function corner(x, y, w, h, lon, lat) {
+    return [Math.max(0, Math.min(W - w, x - w * (lon < -122.55 ? 0.3 : 0.68))), Math.max(0, Math.min(H - h, y - h * (lat < 47.45 ? 0.72 : 0.3)))];
+  }
+  window.SalishPeek = { at: at, corner: corner, UNITS: UNITS };
+  var svg = document.querySelector("#peekSvg");
+  if (!svg) return;
+  var pick = document.querySelector("#planArea"), ping = document.querySelector("#peekPing"), name = document.querySelector("#peekName");
+  var link = document.querySelector("#peekMap"), flow = document.querySelector("#peekFlow");
+  var ring = ping.querySelector(".peek-ring"), dot = ping.querySelector(".peek-dot"), arrow = flow.querySelector("path");
+  var inBtn = document.querySelector("#peekIn"), outBtn = document.querySelector("#peekOut");
+  var level = 0, pulse = null;
+  function frame() {
+    var o = pick.selectedOptions[0], b = svg.parentElement.getBoundingClientRect();
+    if (!o || !b.width) return;
+    if (!o.dataset.lon) { // a place from a shared link with no chart position here: the window stays, the ping and its name go
+      ping.setAttribute("hidden", "");
+      name.setAttribute("hidden", "");
+      link.setAttribute("aria-label", "Open the live map");
+      return;
+    }
+    ping.removeAttribute("hidden");
+    name.removeAttribute("hidden");
+    // About 50 m a pixel; one step in is 25 m and one step out 100 m, as far as the chart allows.
+    var fit = Math.min(W / b.width, H / b.height), base = Math.min(UNITS, fit);
+    var u = level < 0 ? Math.min(base * 2, fit) : base * Math.pow(2, -level);
+    var w = Math.round(b.width * u), h = Math.round(b.height * u);
+    var p = at(+o.dataset.lon, +o.dataset.lat), c = corner(p[0], p[1], w, h, +o.dataset.lon, +o.dataset.lat);
+    svg.setAttribute("viewBox", c[0].toFixed(1) + " " + c[1].toFixed(1) + " " + w + " " + h);
+    ping.setAttribute("transform", "translate(" + p[0].toFixed(1) + " " + p[1].toFixed(1) + ")");
+    // The ping and its name stay 20 px and 13 px at every zoom.
+    ring.setAttribute("r", (10 * u).toFixed(1));
+    dot.setAttribute("r", (2.5 * u).toFixed(1));
+    name.textContent = o.textContent;
+    name.style.fontSize = (13.3 * u).toFixed(1) + "px";
+    name.style.strokeWidth = (5 * u).toFixed(1) + "px";
+    // The name sits to the right of the ping unless it would run off the chart's edge.
+    var right = p[0] + 16 * u + name.getComputedTextLength() < c[0] + w;
+    name.setAttribute("text-anchor", right ? "start" : "end");
+    name.setAttribute("x", (p[0] + (right ? 16 * u : -16 * u)).toFixed(1));
+    name.setAttribute("y", (p[1] + 4 * u).toFixed(1));
+    link.setAttribute("aria-label", "Open the live map near " + o.textContent);
+    // The current arrow stands where the current was measured, while that station is in view and the reading is fresh.
+    var cur = pulse && pulse.current, f = cur && window.SalishPulse.current(pulse, Date.now()), s = cur && at(cur.lon, cur.lat);
+    var show = !!f && f.deg != null && s[0] > c[0] && s[0] < c[0] + w && s[1] > c[1] && s[1] < c[1] + h;
+    if (show) {
+      flow.setAttribute("transform", "translate(" + s[0].toFixed(1) + " " + s[1].toFixed(1) + ") scale(" + u.toFixed(3) + ")");
+      arrow.setAttribute("transform", "rotate(" + f.deg + ")");
+      flow.querySelector("title").textContent = "Current at " + cur.spot + ": " + f.word.toLowerCase() + " toward " + f.dir + " (" + f.deg + "°), " + f.kt + " kt";
+      flow.removeAttribute("hidden");
+    } else flow.setAttribute("hidden", "");
+    inBtn.disabled = level === 1;
+    outBtn.disabled = level === -1 || (level === 0 && fit <= base + 1e-9);
+  }
+  window.addEventListener("salish:pulse", function (e) { pulse = e.detail; frame(); });
+  window.addEventListener("salish:plan", frame);
+  inBtn.addEventListener("click", function () { level = Math.min(1, level + 1); frame(); });
+  outBtn.addEventListener("click", function () { level = Math.max(-1, level - 1); frame(); });
+  new ResizeObserver(frame).observe(svg.parentElement);
+  frame();
+})();

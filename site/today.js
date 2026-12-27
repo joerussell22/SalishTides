@@ -1,4 +1,4 @@
-// SalishTides home: "What's hot today" + the date/time scrubber.
+// SalishTides home: "Typical [Month] runs & patterns" (was "What's hot today", AO-035) + the date/time scrubber.
 //
 // Top of the bottom sheet:
 //  - a slim scrubber: 14 day chips (today ... +13 days) and an hour slider
@@ -147,7 +147,7 @@
   var box = document.createElement("div");
   box.innerHTML =
     '<div class="tm" role="group" aria-label="Pick a day and hour">' +
-      '<div class="tm-top"><h2 id="hotTitle">What\'s hot today</h2>' +
+      '<div class="tm-top"><h2 id="hotTitle"></h2>' +
       '<button type="button" class="hot-runs-btn" id="hotRunsBtn">Run calendar ▸</button>' +
       '<div class="tm-pill" role="status"><span id="tmWhen"></span><button type="button" id="tmLive">Back to now</button></div></div>' +
       '<div class="tm-days" id="tmDays"></div>' +
@@ -220,13 +220,18 @@
     var P = window.SalishPredictions;
     return P ? Object.keys(P.currents || {}).filter(function (id) { return P.currents[id].status === "ok"; }).map(function (id) { return { id: id, st: P.currents[id] }; }) : [];
   }
-  // The day's daylight slacks per station; "next" = first whose ±1 h window hasn't closed.
+  // The weak-current window the feed gives each slack (scripts/slack_window.py, NOAA Table 4), or null.
+  function win(e) {
+    var a = Date.parse(e && e.win_start_utc), b = Date.parse(e && e.win_end_utc);
+    return isFinite(a) && isFinite(b) ? [a, b] : null;
+  }
+  // The day's daylight slacks per station; "next" = first whose window hasn't closed (no window: the slack itself hasn't passed).
   function slacks(view) {
     var ds = dayStart(view), de = addDays(ds, 1), s = sun(ds + 12 * HOUR, SEA.lat, SEA.lon), out = {};
     stations().forEach(function (x) {
       var list = x.st.events.filter(function (e) { var t = Date.parse(e.time_utc); return e.type === "slack" && t >= ds && t < de && t >= s.rise && t <= s.set; });
-      var next = list.filter(function (e) { return Date.parse(e.time_utc) + HOUR >= view; })[0];
-      if (next) out[x.id] = { id: x.id, spot: x.st.spot, t: Date.parse(next.time_utc), label: next.label };
+      var next = list.filter(function (e) { var w = win(e); return (w ? w[1] : Date.parse(e.time_utc)) >= view; })[0];
+      if (next) out[x.id] = { id: x.id, spot: x.st.spot, t: Date.parse(next.time_utc), label: next.label, win: win(next), weak: next.weak_min };
     });
     return out;
   }
@@ -263,9 +268,12 @@
   }
   // Anglers think in "Area # · Name" (WDFW Marine Areas, data/units/units.json).
   // A run across most of the Sound just says so; the Strait/San Juans get added.
+  // The names are WDFW's own, letter for letter: for Areas 5 to 13 the name on the WDFW page that data/marine_areas.csv
+  // cites (the same spelling the rules and the search show). scripts/check_mirrors.py fails the build if they drift from
+  // that table (they had: "Deception Pass and Skagit Bay" had lost Hope Island).
   var AREA_NAMES = { "1": "Ilwaco", "2": "Westport-Ocean Shores", "2-1": "Willapa Bay", "2-2": "Grays Harbor", "3": "La Push", "4": "Neah Bay",
-    "5": "Sekiu and Pillar Point", "6": "East Juan de Fuca Strait", "7": "San Juan Islands", "8-1": "Deception Pass and Skagit Bay",
-    "8-2": "Ports Susan and Gardner", "9": "Admiralty Inlet", "10": "Seattle-Bremerton", "11": "Tacoma-Vashon", "12": "Hood Canal", "13": "South Puget Sound" };
+    "5": "Sekiu and Pillar Point", "6": "East Juan de Fuca Strait", "7": "San Juan Islands", "8-1": "Deception Pass, Hope Island, and Skagit Bay",
+    "8-2": "Ports Susan and Gardner", "9": "Admiralty Inlet", "10": "Seattle-Bremerton Area", "11": "Tacoma-Vashon Island", "12": "Hood Canal", "13": "South Puget Sound" };
   var SUB_AREA_NAMES = {
     "ma:8-2/tulalip-terminal": "Tulalip Terminal Area",
     "ma:10/shilshole-bay": "Shilshole Bay",
@@ -312,7 +320,7 @@
     return MON[start - 1] + (end !== start ? "–" + MON[end - 1] : "");
   }
   function slackText(sl, view) {
-    var live = Math.abs(sl.t - view) <= HOUR;
+    var live = !!sl.win && view >= sl.win[0] && view <= sl.win[1];
     return (live ? "in the slack window · daylight slack " : "daylight slack ") + "<strong>" + esc(clock(sl.t)) + "</strong> at " + esc(sl.spot);
   }
 
@@ -336,7 +344,7 @@
           seen[r.species] = 1; return true;
         }).slice(0, 2);
         if (got.length) return got.map(function (r) {
-          return { kind: "report", species: String(r.species).toLowerCase(), per: +r.per_angler, area: r.area, label: r.label || "", anglers: r.anglers, fish: r.fish, date: r.last_date || (h && h.latest_date) || "", days: wins[i], url: (h && h.source_url) || "https://wdfw.wa.gov/fishing/reports/creel/puget-sound" };
+          return { kind: "report", species: String(r.species).toLowerCase(), per: +r.per_angler, area: r.area, label: r.label || "", anglers: r.anglers, fish: r.fish, date: r.last_date || (h && h.latest_date) || "", days: wins[i], url: (h && h.source_url) || "https://wdfw.wa.gov/fishing/reports/creel/puget" };
         });
       }
       reportNote = "No catch sampled recently (WDFW creel, last 60 days).";
@@ -404,7 +412,7 @@
   }
   function cardSource(c) {
     if (!c) return null;
-    if (c.kind === "report") return { label: "WDFW creel", url: safeURL(c.url) || "https://wdfw.wa.gov/fishing/reports/creel/puget-sound" };
+    if (c.kind === "report") return { label: "WDFW creel", url: safeURL(c.url) || "https://wdfw.wa.gov/fishing/reports/creel/puget" };
     if (c.kind === "hatch") return { label: "WDFW hatchery counts", url: safeURL(c.h && c.h.url) || "https://data.wa.gov/d/9q4e-xhag" };
     if (c.kind === "lake") return { label: "WDFW fish plants", url: safeURL(c.lake && c.lake.url) || "https://data.wa.gov/d/6fex-3r7d" };
     if (c.kind === "slack") return { label: "NOAA currents", url: "https://tidesandcurrents.noaa.gov/noaacurrents/Predictions?id=" + encodeURIComponent((c.slack && c.slack.id) || "") };
@@ -451,7 +459,7 @@
         color = COLORS.slack;
         k = "Daylight slack <em>· " + esc(c.slack.label) + "</em>";
         b = esc(c.slack.spot);
-        s = cap(slackText(c.slack, view)).replace(/ at .*$/, "") + " · ±1 h slack window";
+        s = cap(slackText(c.slack, view)).replace(/ at .*$/, "") + (c.slack.win ? " · slack window " + esc(clock(c.slack.win[0])) + "–" + esc(clock(c.slack.win[1])) : "");
       }
       var foot = src && src.url ? '<div class="hot-foot"><a class="hot-src-link" href="' + esc(src.url) + '" target="_blank" rel="noopener noreferrer">' + esc(src.label) + " ↗</a></div>" : "";
       return '<article class="hot-card" style="--c:' + esc(color) + '"><button type="button" class="hot-main" data-i="' + i + '"><span class="k">' + k + '<span class="hot-go" aria-hidden="true">▸</span></span><b>' + b + "</b><small>" + s + "</small></button>" + foot + "</article>";
@@ -492,10 +500,10 @@
     h += "<span>" + SUN_I + esc(clock(s.rise)) + " – " + esc(clock(s.set)) + "</span>";
     h += "<span>" + MOON_I + esc(m.name) + (m.big ? " · bigger swings" : "") + "</span>";
     var windTxt = w && W && W.formatWind ? W.formatWind(w) : (w && w.wlo != null && (!w.degraded || w.asOf) ? (w.wdir ? w.wdir + " " : "") + (w.wlo === w.whi ? w.wlo : w.wlo + "–" + w.whi) + " kt" + (w.degraded && w.asOf ? " (saved " + w.asOf + ")" : "") : "");
-    if (windTxt) h += "<span>" + WIND_I + esc(windTxt) + "</span>";
+    if (windTxt) h += "<span>" + WIND_I + "NWS forecast " + esc(windTxt) + "</span>"; // a forecast: never shown as an observation
     // Advisories live in one place only: the weather strip at the top (design audit R4).
     condEl.innerHTML = h;
-    condEl.setAttribute("aria-label", "Daylight " + clock(s.rise) + " to " + clock(s.set) + ", " + m.name + (windTxt ? ", wind " + windTxt : "") + (w && w.alerts && w.alerts.length ? ", " + w.alerts[0].event : "") + ". Show forecast.");
+    condEl.setAttribute("aria-label", "Daylight " + clock(s.rise) + " to " + clock(s.set) + ", " + m.name + (windTxt ? ", NWS forecast wind " + windTxt : "") + (w && w.alerts && w.alerts.length ? ", " + w.alerts[0].event : "") + ". Show forecast.");
   }
   condEl.addEventListener("click", function () { var s = document.getElementById("wxStrip"); if (s && !s.hidden) s.click(); });
 
@@ -511,10 +519,12 @@
   });
 
   // ---- wire ----
+  function hotTitle(t) { return "Typical " + new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "long" }) + " runs & patterns"; }
   function all() {
     var live = T.live();
     if (oldH) oldH.textContent = live ? "Right now" : "At that time";
-    document.getElementById("hotTitle").innerHTML = "What's hot today";
+    // The month the cards are worked out for (the viewed day, Pacific): typical runs and patterns, not today's catch.
+    document.getElementById("hotTitle").textContent = hotTitle(T.now());
     paintDays(); paintHour(); compute();
     var bar = document.querySelector("#card .tm-cardbar");
     if (bar) { if (live) bar.remove(); else bar.querySelector("span").textContent = "Viewing " + longWhen(T.now()); }
@@ -535,6 +545,6 @@
     paintCond(T.now());
     if (++polls > 20 || (window.SalishWeather && window.SalishWeather.day && window.SalishWeather.day())) { clearInterval(poll); compute(); }
   }, 3000);
-  window.SalishToday = { areasText: areasText, bestSlackFor: bestSlackFor, cardSource: cardSource };
+  window.SalishToday = { hotTitle: hotTitle, areasText: areasText, bestSlackFor: bestSlackFor, cardSource: cardSource };
   setInterval(function () { if (T.live() && !document.hidden) { paintDays(); paintHour(); compute(); } }, 60000);
 })();

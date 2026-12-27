@@ -26,7 +26,7 @@ DROP_A_META = {
         "aspect": "16:10",
         "ratio": 16 / 10,
         "slots": ["/book/shellfish", "Beach Recon", "/ preview"],
-        "alt": "Cross-section of a Puget Sound beach slope from +7 ft MLLW driftwood cobble to subtidal Zostera marina eelgrass, showing dig depths for Pacific oyster, Manila clam (2–4 in), native littleneck (4–10 in), Nuttall's cockle (1–2 in), biotoxin-retaining varnish (1–2 in) and butter clams (12–18 in), horse clam (12–24 in), Pacific geoduck (24–36 in), and Dungeness vs. red rock crab.",
+        "alt": "Cross-section of a Puget Sound beach slope from high-tide driftwood and cobble down to subtidal eelgrass, with oysters, steamer clams, cockles, butter and varnish clams, horse clam and geoduck drawn at their dig levels, and Dungeness and red rock crab.",
     },
     "p02": {
         "id": "P02",
@@ -35,7 +35,7 @@ DROP_A_META = {
         "aspect": "16:9",
         "ratio": 16 / 9,
         "slots": ["/book/saltwater-rigs", "Boat Recon", "/ Card 03"],
-        "alt": "Puget Sound 11 in holographic flasher and 4.25 in coral-pink squid hoochie rig with #3–#4 ball-bearing swivel, 40–60 lb leader (36–50 in Chinook / 26–40 in Coho), tandem 3/0–5/0 barbless octopus hooks, and Palomar knot, Snell knot, and barbless point check insets.",
+        "alt": "Flasher and squid hoochie trolling rig: braided mainline, ball-bearing swivel, flasher, leader and tandem barbless octopus hooks, with snell knot, Palomar knot and barbless point check insets.",
     },
     "p05": {
         "id": "P05",
@@ -56,6 +56,31 @@ DROP_A_META = {
         "alt": "Pacific Northwest river seam hydraulics showing fast main current, soft seam cushion pocket behind submerged boulders where steelhead hold, paired with a vertical slip-float rig (bobber stop, bead, slip float, inline weight, swivel, fluorocarbon leader, barbless jig/bead).",
     },
 }
+
+
+# Drop B (P03, P04, P06, P08-P12). Source takes are the ones named in Gemini's
+# plates_drop_b_showcase.md. Alt text describes the drawing only and repeats no
+# painted number: painted text is gated by site/assets/plates/facts.json.
+DROP_B_META = {
+    "p03": {"id": "P03", "slug": "p03-downrigger-blowback", "title": "Downrigger Spread & Blowback Depth Cutaway", "aspect": "16:9", "ratio": 16 / 9,
+            "slots": ["/book/saltwater-rigs"], "alt": "Cutaway of a trolling boat running a downrigger: wire angled back from the boom to a cannonball weight, release clip, flasher and squid hoochie, with salmon near the weight."},
+    "p04": {"id": "P04", "slug": "p04-spoon-diver-spread", "title": "Thin-Blade Trolling Spoon & Diver Spread", "aspect": "16:9", "ratio": 16 / 9,
+            "slots": ["/book/saltwater-rigs"], "alt": "Diving plate rig behind a boat: mainline, diver, snubber, leader, flasher and a thin-blade spoon on a single barbless hook, with a top-view inset of diver dial directions."},
+    "p06": {"id": "P06", "slug": "p06-salmon-5-species-id", "title": "Pacific Salmon 5-Species Marine ID & Adipose Check", "aspect": "16:9", "ratio": 16 / 9,
+            "slots": ["/book/species"], "alt": "Side-by-side drawings of Chinook, coho, pink, chum and sockeye salmon with gum and tail-spot ID marks, and an inset comparing an intact and a clipped adipose fin."},
+    "p08": {"id": "P08", "slug": "p08-lake-wa-stratification", "title": "Lake Washington Summer Thermal Stratification", "aspect": "16:9", "ratio": 16 / 9,
+            "slots": ["/book/lakes"], "alt": "Cutaway of a lake in summer showing a warm surface layer, a thermocline where trout hold, and cold deep water, beside a monitoring buoy."},
+    "p09": {"id": "P09", "slug": "p09-knots-line-match", "title": "Essential PNW Knots & Line-Match Wall (FG, Palomar, Snell)", "aspect": "16:9", "ratio": 16 / 9,
+            "slots": ["/book/rigs-knots"], "alt": "Three knot diagrams: FG knot joining braid to fluorocarbon leader, Palomar knot to a barrel swivel, and snell knot to a barbless octopus hook."},
+    "p10": {"id": "P10", "slug": "p10-catch-release", "title": "Wet-Hands Catch & Release Survival Sequence", "aspect": "16:9", "ratio": 16 / 9,
+            "slots": ["/book/stewardship"], "alt": "Four steps to release a salmon: keep it in the water in the net, slip the barbless hook with wet hands, cradle the belly and support the tail, and face it into the current."},
+    "p11": {"id": "P11", "slug": "p11-tackle-foraging-kit", "title": "PNW Tackle & Foraging Kit Anatomy", "aspect": "16:9", "ratio": 16 / 9,
+            "slots": ["/book/gear"], "alt": "Kit layout in three columns: salmon trolling gear, intertidal foraging tools including a clam shovel, shellfish gauge and mesh bag, and safety gear including a VHF radio, life vest and landing net."},
+    "p12": {"id": "P12", "slug": "p12-charter-vetting", "title": "Puget Sound Offshore Hull & Charter Vetting", "aspect": "16:9", "ratio": 16 / 9,
+            "slots": ["/book/charters"], "alt": "Aluminum charter boat with labels for a licensed captain, radar and VHF, offshore life jackets, downriggers and kicker motor, and a reminder to verify the captain's credential, charter license and safety brief."},
+}
+
+DROPS = {"A": DROP_A_META, "B": DROP_B_META}
 
 
 def fit_aspect(img: Image.Image, target_ratio: float, pad_color) -> Image.Image:
@@ -113,14 +138,22 @@ def encode_one(src_path: pathlib.Path, out_dir: pathlib.Path, slug: str, ratio: 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src-map", required=True, help="JSON file mapping p01_dark etc. to PNG paths")
+    ap.add_argument("--src-map", required=True, help="JSON file mapping p01_dark etc. to source image paths")
+    ap.add_argument("--drop", choices=sorted(DROPS), default="A", help="which drop to encode")
     args = ap.parse_args()
     src_map = json.loads(pathlib.Path(args.src_map).read_text(encoding="utf-8"))
 
-    manifest = {"drop": "A", "plates": {}}
-    for key, meta in DROP_A_META.items():
+    # Merge into the existing manifest. Encoding one drop must never drop
+    # another drop's plates from the manifest (root cause of Drop B never
+    # landing: the old script rewrote the whole file with Drop A only).
+    mpath = PLATES_DIR / "manifest.json"
+    manifest = json.loads(mpath.read_text(encoding="utf-8")) if mpath.exists() else {"plates": {}}
+    manifest.pop("drop", None)
+    manifest.setdefault("plates", {})
+    for key, meta in DROPS[args.drop].items():
         entry = dict(meta)
         entry.pop("ratio", None)
+        entry["drop"] = args.drop
         entry["editions"] = {}
         for theme in ("dark", "light"):
             src = pathlib.Path(src_map[f"{key}_{theme}"])
@@ -130,9 +163,10 @@ def main():
             print(f"{meta['id']} {theme:5s}: 640w AVIF={res['640']['avif_kb']}KB WebP={res['640']['webp_kb']}KB | "
                   f"1280w AVIF={res['1280']['avif_kb']}KB | 1920w AVIF={res['1920']['avif_kb']}KB")
         manifest["plates"][meta["id"]] = entry
-
-    mpath = PLATES_DIR / "manifest.json"
-    mpath.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    for pid, entry in manifest["plates"].items():
+        entry.setdefault("drop", "A")
+    manifest["plates"] = dict(sorted(manifest["plates"].items()))
+    mpath.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Wrote {mpath}")
 
 

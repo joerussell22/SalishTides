@@ -26,11 +26,11 @@
 </head>
 <body>
 <header class="stnav">
-  <a class="stnav-brand" href="./"><img src="./icon.svg" alt="" width="24" height="24"><span>SalishTides</span><span class="pill">Beta</span></a>
+  <a class="stnav-brand" href="./"><img src="./icon.svg" alt="" width="24" height="24"><span>SalishTides</span></a>
   <button class="stnav-menu" id="stnavBtn" type="button" aria-expanded="false" aria-controls="stnavMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <nav aria-label="Site"><ul class="stnav-list" id="stnavMenu">
     <li><a href="./">Home</a></li><li><a href="./map">Live map</a></li><li><a href="./map#fish">Field book</a></li>
-    <li><a href="./gear">Gear</a></li><li><a href="./charters">Charters</a></li><li><a href="./map#water">My water</a></li>
+    <li><a href="./gear">Gear</a></li><li><a href="./charters.html">Charters</a></li><li><a href="./map#water">My water</a></li>
   </ul></nav>
 </header>
 
@@ -43,7 +43,7 @@
 
   <section class="sec" aria-labelledby="countingHeading">
     <div class="notice">
-      <p><strong id="countingHeading">Visitor counting:</strong> We count visits and page views with <a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener noreferrer">Cloudflare Web Analytics ↗</a>, which uses no cookies and does not track individuals across sites. It helps us see which pages are useful without building a profile on you.</p>
+      <p><strong id="countingHeading">Visitor counting:</strong> SalishTides is set up to count visits and page views with <a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener noreferrer">Cloudflare Web Analytics ↗</a>, which uses no cookies and does not track individuals across sites. <span id="countingState">It is off right now: no Cloudflare token is set in the site's settings (site/config.js), so no counting script loads and no visit is counted.</span> When it is on, each page loads Cloudflare's beacon from static.cloudflareinsights.com, which reports the page view to Cloudflare; SalishTides adds nothing about you to it.</p>
     </div>
   </section>
 
@@ -59,12 +59,12 @@
 
       <article class="card-box">
         <h3>No personal data</h3>
-        <p class="meta">We do not collect, store, or sell personal information — no names, email addresses, cookies, or browser fingerprints. Our host (GitHub Pages) and Cloudflare see your IP address like any web server; SalishTides never receives or stores it. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub privacy statement ↗</a> and <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare privacy policy ↗</a>.</p>
+        <p class="meta">We do not collect, store, or sell personal information — no names, email addresses, cookies, or browser fingerprints. Our host (GitHub Pages) sees your IP address like any web server, and so does Cloudflare when visitor counting is on; SalishTides never receives or stores it. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub privacy statement ↗</a> and <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare privacy policy ↗</a>.</p>
       </article>
 
       <article class="card-box">
         <h3>GPS stays on your device</h3>
-        <p class="meta">If you use location or GPS to center the map on your water, your coordinates stay in your browser on your device and are never sent to SalishTides. Weather and tide lookups for the area on the map go to NOAA/NWS.</p>
+        <p class="meta">If you use location or GPS to center the map on your water, your coordinates stay in your browser on your device and are never sent to SalishTides. Weather lookups for the area on the map go to NWS (api.weather.gov); tide and current predictions are NOAA's, built into the site ahead of time, so they need no lookup.</p>
       </article>
 
       <article class="card-box">
@@ -79,7 +79,7 @@
     <div class="foot-links">
       <a href="./map">Live map</a>
       <a href="./derbies.html">Derbies</a>
-      <a href="./guides.html">Local guides &amp; charters</a>
+      <a href="./charters.html">Local guides &amp; charters</a>
       <a href="./sponsors.html">Sponsors</a>
       <a href="./privacy.html">Privacy</a>
     </div>
