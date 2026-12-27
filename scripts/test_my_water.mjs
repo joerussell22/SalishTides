@@ -30,3 +30,60 @@ test("the page says what is true today: saved on this device (AO-035), never onl
   assert.ok(html.includes(">Saved on this device<"));
   assert.doesNotMatch(html, /only on this device|never leaves/i);
 });
+
+// ---- a list change from another tab while a note is being typed (#132 review 8107770281). The page script runs as shipped on a small DOM. ----
+function openPage(points) {
+  const store = { "st-waypoints": JSON.stringify(points) }, on = {}, ids = {};
+  class El {
+    constructor(tag) { this.tag = tag; this.children = []; this.on = {}; this.textContent = ""; this.attrs = {}; this.value = ""; }
+    get tBodies() { return [this.body ??= new El("tbody")]; }
+    get options() { return [{}]; }
+    setAttribute(k, v) { this.attrs[k] = v; }
+    addEventListener(n, f) { (this.on[n] ??= []).push(f); }
+    fire(n) { (this.on[n] ?? []).forEach((f) => f.call(this)); }
+    remove() { const c = this.parent?.children; if (c) c.splice(c.indexOf(this), 1); this.parent = null; }
+    insertBefore(el, ref) { el.remove(); this.children.splice(ref ? this.children.indexOf(ref) : this.children.length, 0, el); el.parent = this; return el; }
+    appendChild(el) { return this.insertBefore(el, null); }
+  }
+  const document = { getElementById: (id) => (ids[id] ??= new El(id)), createElement: (t) => new El(t) };
+  const localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { if (localStorage.full) throw new Error("full"); store[k] = v; } };
+  const w = { document, addEventListener: (n, f) => { on[n] = f; } };
+  vm.runInNewContext(js, { window: w, document, localStorage, fetch: () => Promise.reject(new Error("offline")), setTimeout });
+  const rows = () => ids.mwTable.tBodies[0].children.map((tr) => ({ tr, name: tr.children[0].textContent, pos: tr.children[1].textContent, note: tr.children[2].children[0] }));
+  return { rows, localStorage, said: () => ids.mwSaid?.textContent ?? "", units: () => ids.mwUnits.fire("click"), stored: () => JSON.parse(store["st-waypoints"]),
+    otherTab(list) { store["st-waypoints"] = JSON.stringify(list); on.storage({ key: "st-waypoints" }); }, storeOnly(list) { store["st-waypoints"] = JSON.stringify(list); } };
+}
+const A = { id: "a", name: "A", lat: 47.6, lon: -122.4, notes: "before" }, B = { id: "b", name: "B", lat: 47.7, lon: -122.5, notes: "bee" };
+
+test("a note being typed survives another tab's change, keeps its own box, and saves beside that change", () => {
+  const p = openPage([A, B]), box = p.rows()[0].note;
+  box.value = "pending edit";
+  p.otherTab([A, { ...B, name: "B2", notes: "bee2" }]);
+  assert.equal(p.rows()[0].note, box, "the same box, so focus and cursor stay");
+  assert.deepEqual(p.rows().map((r) => [r.name, r.note.value]), [["A", "pending edit"], ["B2", "bee2"]]);
+  p.units(); assert.equal(p.rows()[0].note, box); assert.equal(box.value, "pending edit"); assert.equal(p.rows()[0].pos, "47.60000, -122.40000");
+  p.otherTab([{ id: "n", name: "New", lat: 48, lon: -123 }, { ...B, name: "B2", notes: "bee2" }, A]);
+  assert.deepEqual(p.rows().map((r) => r.name), ["New", "B2", "A"]); assert.equal(p.rows()[2].note, box, "added and reordered points leave it alone");
+  box.fire("blur");
+  assert.deepEqual(p.stored().map((w) => [w.id, w.name, w.notes]), [["n", "New", undefined], ["b", "B2", "bee2"], ["a", "A", "pending edit"]]);
+  p.otherTab([{ ...A, notes: "from the other tab" }]); assert.equal(box.value, "from the other tab", "once saved, the box follows the list again");
+});
+
+test("a point removed in another tab is never brought back, nor its note put on another point; the typed words are shown", () => {
+  for (const eventFirst of [true, false]) {
+    const p = openPage([A, B]), box = p.rows()[0].note;
+    box.value = "pending edit";
+    if (eventFirst) p.otherTab([B]); else p.storeOnly([B]);
+    box.fire("change"); box.fire("blur");
+    assert.deepEqual(p.stored(), [B]); assert.deepEqual(p.rows().map((r) => [r.name, r.note.value]), [["B", "bee"]]);
+    assert.equal(p.said(), "A was removed in another tab. Its unsaved note: pending edit");
+  }
+});
+
+test("a failed save keeps the words and tries again; an untouched box writes nothing", () => {
+  const p = openPage([A, B]), box = p.rows()[0].note;
+  p.localStorage.full = true; box.fire("blur"); assert.equal(p.said(), "");
+  box.value = " typed "; box.fire("change"); assert.match(p.said(), /Could not save/);
+  p.otherTab([A, B]); assert.equal(box.value, " typed ");
+  p.localStorage.full = false; box.fire("blur"); assert.equal(p.stored()[0].notes, "typed"); assert.match(p.said(), /Note saved/);
+});
