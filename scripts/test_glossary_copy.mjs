@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const designMd = fs.readFileSync(path.join(ROOT, "DESIGN.md"), "utf8");
 const conditionsJs = fs.readFileSync(path.join(ROOT, "site", "conditions.js"), "utf8");
-const guidesHtml = fs.readFileSync(path.join(ROOT, "site", "guides.html"), "utf8");
+const guidesHtml = fs.readFileSync(path.join(ROOT, "site", "charters.html"), "utf8");
 const sponsorsHtml = fs.readFileSync(path.join(ROOT, "site", "sponsors.html"), "utf8");
 const supportJs = fs.readFileSync(path.join(ROOT, "site", "support.js"), "utf8");
 const affiliateJs = fs.readFileSync(path.join(ROOT, "site", "affiliate.js"), "utf8");
@@ -116,8 +116,10 @@ test("reports.js areaLabel() labels real marine areas, catch-area fallbacks, and
   const { areaLabel } = ctx.SalishReports;
 
   // 1. Real marine-area codes (AREA lookup + /^(\d{1,2}|8-\d)$/ regex)
-  assert.equal(areaLabel("10"), "Marine Area 10 · Seattle–Bremerton");
-  assert.equal(areaLabel("8-2"), "Marine Area 8-2 · Port Susan–Everett");
+  // WDFW's names, as data/marine_areas.csv prints them (these two read "Seattle–Bremerton" and "Port Susan–Everett")
+  assert.equal(areaLabel("10"), "Marine Area 10 · Seattle-Bremerton Area");
+  assert.equal(areaLabel("8-2"), "Marine Area 8-2 · Ports Susan and Gardner");
+  assert.equal(areaLabel("8-1"), "Marine Area 8-1 · Deception Pass, Hope Island, and Skagit Bay");
   assert.equal(areaLabel("4"), "Marine Area 4");
   assert.equal(areaLabel("8-3"), "Marine Area 8-3");
 

@@ -56,21 +56,24 @@
     var m = state.map;
     if (!m || !m.getLayer("contours")) return;
     var light = isLight();
-    var lineColor = light ? "#2B6082" : "#7FAEC7";
+    // Master Design §4.4: Light #DCE6E4 @ 80% on #3E6B76 = 3.58:1 (>=3:1); labels #F3EFE4 (5.12:1) w/ 1.5px #1C343A halo.
+    // Dark: #B8DDF0 @ ~62% on #112233 = 5.18:1.
+    var lineColor = light ? "#DCE6E4" : "#B8DDF0";
     if (m.getLayer("contours-label")) {
-      m.setPaintProperty("contours-label", "text-color", light ? "#235373" : "#9CC5DB");
-      m.setPaintProperty("contours-label", "text-halo-color", light ? "rgba(198,220,233,.92)" : "rgba(17,34,51,.92)");
+      m.setPaintProperty("contours-label", "text-color", light ? "#F3EFE4" : "#CBE4F2");
+      m.setPaintProperty("contours-label", "text-halo-color", light ? "#1C343A" : "rgba(17,34,51,.92)");
+      m.setPaintProperty("contours-label", "text-halo-width", light ? 1.5 : 1.6);
     }
-    if (!state.visible) { // default (Joe): simple index contour LINES only (60/120/300 ft) at 1px ~60% from z8, no shaded fill
+    if (!state.visible) { // default (Joe): simple index contour LINES only (60/120/300 ft) from z8, no shaded fill
       m.setPaintProperty("contours", "line-color", lineColor);
       m.setPaintProperty("contours", "line-opacity", light
-        ? ["interpolate", ["linear"], ["zoom"], 8, 0.58, 10, 0.62, 12, 0.68]
+        ? ["interpolate", ["linear"], ["zoom"], 8, 0.8, 10, 0.8, 12, 0.85]
         : ["interpolate", ["linear"], ["zoom"], 8, 0.58, 10, 0.62, 12, 0.68]);
       if (m.getLayer("contours-minor")) {
         m.setPaintProperty("contours-minor", "line-color", lineColor);
         m.setPaintProperty("contours-minor", "line-opacity", light
-          ? ["interpolate", ["linear"], ["zoom"], 11, 0.22, 12.5, 0.34, 14, 0.42]
-          : ["interpolate", ["linear"], ["zoom"], 11, 0.18, 12.5, 0.28, 14, 0.36]);
+          ? ["interpolate", ["linear"], ["zoom"], 11, 0.52, 12.5, 0.62, 14, 0.72]
+          : ["interpolate", ["linear"], ["zoom"], 11, 0.24, 12.5, 0.34, 14, 0.44]);
       }
       return;
     }
@@ -100,9 +103,9 @@
       paint: { "fill-color": baseColor(isLight() ? CALM_LIGHT : CALM), "fill-opacity": 0.45, "fill-antialias": false } }, before);
     // Progressive disclosure: major NOAA index contours (60/120/300 ft) from z8; intermediate 30 ft contours only from z11+.
     map.addLayer({ id: "contours-minor", type: "line", source: SRC, "source-layer": "contours", minzoom: 11, filter: MINOR_DEPTHS,
-      paint: { "line-color": "#7FAEC7", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.5, 14, 0.9], "line-opacity": 0.24 } }, before);
+      paint: { "line-color": "#B8DDF0", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.5, 14, 0.9], "line-opacity": 0.24 } }, before);
     map.addLayer({ id: "contours", type: "line", source: SRC, "source-layer": "contours", minzoom: 8, filter: MAJOR_DEPTHS,
-      paint: { "line-color": "#7FAEC7", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.0, 11, 1.1, 14, 1.4], "line-opacity": 0.6 } }, before);
+      paint: { "line-color": "#B8DDF0", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.0, 11, 1.1, 14, 1.4], "line-opacity": 0.6 } }, before);
     map.addLayer({ id: "contours-label", type: "symbol", source: SRC, "source-layer": "contours", minzoom: 9, filter: MAJOR_DEPTHS,
       layout: {
         "symbol-placement": "line", "symbol-spacing": 220,
@@ -110,7 +113,7 @@
         "text-font": ["Noto Sans Regular"], "text-size": 12, "text-padding": 6,
         "text-max-angle": 50, "text-allow-overlap": false
       },
-      paint: { "text-color": "#9CC5DB", "text-halo-color": "rgba(17,34,51,.92)", "text-halo-width": 1.6 } }, before);
+      paint: { "text-color": "#CBE4F2", "text-halo-color": "rgba(17,34,51,.92)", "text-halo-width": 1.6 } }, before);
     return true;
   }
 
