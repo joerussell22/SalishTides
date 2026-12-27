@@ -72,7 +72,7 @@
     // opened before that, so wait for startup to settle, then give the add-ons up to 8 s. Back and Forward (hashchange) run at once.
     function deepLink() {
       var h = location.hash;
-      if (h !== "#fish" && h !== "#rigs" && h !== "#water" && h !== "#search") return;
+      if (h !== "#fish" && h !== "#water" && h !== "#search" && h !== "#rigs") return;
       var target = h === "#water" ? water : h === "#search" ? document.getElementById("searchBtn") : fish, tries = 0;
       (function go() {
         if (location.hash !== h) return;
