@@ -207,22 +207,26 @@ returns **HTTP 403** (Varnish/Fastly bot block) to scripted requests. No data.wa
   stop the deploy.
 - **License/terms:** King County data. The county marks it **provisional** and subject to revision. Cast times are in
   Pacific Standard Time all year; the script writes them in UTC.
-- **Output fields:** `lakes.<water_id>`: `name, buoy, page_url, status, observed_utc, age_hours, bottom_ft, surface_f,
-  surface_c, bottom_f, profile [[ft, °F, DO mg/L], …], layer, range_24h_ft, behind`. `layer` is `null` when the lake is
-  mixed, else `{steepest_ft, drop_f_per_ft, band_ft: [top, bottom], above_f, below_f}`. `behind` is true when the county
-  page already names a newer cast than the one shown (it was still descending); later runs then look again, at most once an hour.
-- **Thermal line rule:** `steepest_ft` is the depth of the steepest temperature drop (gradient over ±2 m on the 1 m
-  samples, top 3 m ignored). A layer counts only when the surface is at least 1 °C warmer than the bottom and that
-  gradient is at least 0.2 °C/m. The band runs from the first depth more than 1 °C cooler than the surface to the last
-  depth more than 1 °C warmer than the bottom. The latest **full-depth** cast is used, so a cast still running is never shown.
-- **Card:** conditions.js shows it inside 24 h, the county's own "latest profile collected in the last 24-hours" window:
-  one measured line in NOW (Tier 1), e.g. `Thermal line 40 ft · 71 to 59 °F · cast 2:49 PM` or `No thermal line today ·
-  mixed, 49 °F · cast 8:03 AM`, kept to 12–14 words because the lake card shares Tier 1's 45-word cap (DESIGN 25) with
-  its wind line; the temperature-by-depth plate with its facts sits behind a `Thermal line ▾` fold (Tier 2). An old or
-  missing cast draws no line. Measured only: a lake without a buoy gets nothing, not an estimate.
-- **Checked 2026-12-24:** 2/2 lakes. On the August 2026 file the rule puts the 2026-08-15 cast's steepest drop at
-  39.6 ft (1.01 °F per foot), 70.3 °F above and 57.1 °F below, band 30–89 ft. Numbers and sources: issue #79,
-  comment "GLM-ARCH | THERMAL LINE RESEARCH".
+- **Version 4.** Use the latest complete nonfuture cast. Washington requires 54 or 55 stops and Sammamish 24 or 25,
+  each within 0.5 m of its nominal metre and spaced 0.5–1.5 m apart. Discard older cache versions.
+  [County export review](https://github.com/joerussell22/SalishTides/pull/243#issuecomment-8110524002) found
+  24 stops in June, August and October 2026 and 25 in December. Stop counts follow the cast, independent of month.
+  Each `profile` row gives depth in feet, temperature in °F and optional oxygen in mg/L.
+- **Analysis window.** Rank sampled centres ≥3 m deep by cooling across ±2 m. Interpolate only inside the cast.
+  `steepest_ft` and `drop_f_per_ft` describe this peak. `window_ft` pairs with `above_f` and `below_f`.
+- **Local interval.** Require a four-metre peak of at least 0.2 °C/m. Starting at its centre, include only
+  consecutive pairs cooling at least half as fast as that peak and at least 0.2 °C/m, using measured spacing.
+  Each edge needs a pair below that cutoff beyond it. Never extend to the first or last reading.
+  The half-peak rule estimates the core of the drop at one buoy. It has no field-calibrated error bound.
+  It can exclude gradual shoulders. Cache reuse requires `interval_method: half-peak-v1` as well as version 4.
+  Require ≥1 °C cooling on each side of the centre within the run and relative to the outermost readings.
+  For tied peaks prefer the sample nearest its run midpoint, then shallower. Display `band_ft` (whole feet)
+  with `band_f` (measured endpoint °F to tenths), shallower first. Unsupported peaks return `layer: null`.
+- **Limits.** Show fresh profiles for 24 h. This estimate describes one buoy. It cannot establish exact boundaries,
+  lakewide conditions or fish locations. `range_24h_ft` gives the min–max of ≥2 available peak centres in the
+  24 h ending at this cast. It does not measure travel. Thresholds need seasonal field validation.
+- **Synthetic August test.** Cooling from 23 to 14 °C over 9–13 m yields 30–43 ft, peak near 36 ft.
+  The old 33–151 ft interval included much of the slowly cooling tail.
 
 ## fetch_shellfish.py: DOH shellfish biotoxin closures
 - **Endpoint:** `https://services8.arcgis.com/rGGrs6HCnw87OFOT/ArcGIS/rest/services/Biotoxin_Closure_Zones/FeatureServer/0/query`
