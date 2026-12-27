@@ -34,6 +34,7 @@ function fakeMap() {
     calls,
     getSource: (id) => sources[id],
     getLayer: (id) => layers[id],
+    getPaintProperty: (id, prop) => id === "water" && prop === "fill-color" ? "#3E6B76" : undefined,
     addSource: (id, def) => { calls.push("addSource:" + id); sources[id] = def; },
     addLayer: (def) => { calls.push("addLayer:" + def.id); layers[def.id] = def; },
     setSprite: (url) => { calls.push("setSprite"); },
@@ -66,6 +67,7 @@ test("after map boot the same calls mount the opt-in sources", () => {
   const ctx = load(true);
   vm.runInContext("ensureSat(); ensureChart(); ensureRoadLayers();", ctx);
   assert.ok(ctx.map.calls.includes("addSource:sat"));
+  assert.equal(ctx.map.getLayer("sat-sea").paint["fill-color"], "#3E6B76");
   assert.ok(ctx.map.calls.includes("addSource:chart"));
   assert.ok(ctx.map.calls.includes("setSprite"));
 });

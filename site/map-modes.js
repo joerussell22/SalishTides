@@ -1,9 +1,5 @@
-// MAP-1a (#207) / #220 v2 (AO-034 §0): the ONE control strip under the top bar on /map: activity (Shore · Boat ·
-// Rivers & Lakes · Crab · Clam), ● Live Now | ◈ Species & Seasons, a "?" help button and the one wind/alert pill.
-// State lives in ?activity=&view= and localStorage.st_activity; back/forward and deep links restore it.
-// Choosing an activity flips the Layers panel's own switches (the same inputs, the same "change" events app.js
-// and the add-ons already listen to), so this file owns no layer logic and every layer stays switchable by hand.
-// Planning only, not navigation.
+// MAP-1a: activity presets and the Live Now / Species & Seasons switch.
+// URL and st_activity track choices. Layer switches stay editable.
 (function (root, factory) {
   "use strict";
   var api = factory();
@@ -114,25 +110,24 @@
       flushPending();
     }
 
-    // Species & Seasons: the site's real seasonal view today is the Run calendar (runs.js, #runs, opened by #runsBtn).
-    // Mirrored both ways: Seasons opens it, Live Now closes it, closing it any other way (Runs button, ×, Esc) moves
-    // the switch. SS-1's Species -> Season -> Runs panel is not built yet; nothing is invented here.
-    var runsReady = false;
+    // A planned date survives closing Runs. Only an explicit view change drives the dialog.
+    var queued = false;
     function runsBtn() { return document.getElementById("runsBtn"); }
     function runsOpen() { var b = runsBtn(); return !!(b && b.getAttribute("aria-expanded") === "true"); }
     function syncRuns() {
-      var b = runsBtn();
-      if (b && runsReady && (state.view === "seasons") !== runsOpen()) b.click();
+      var want = state.view === "seasons", r = window.SalishRuns;
+      if (r && want !== runsOpen()) { if (want) r.open(); else r.close(); }
+      queued = want && !runsOpen();
     }
-    document.addEventListener("salishruns:ready", function () { runsReady = true; syncRuns(); });
+    document.addEventListener("salishruns:ready", function () { if (queued) syncRuns(); });
+    function reflect() {
+      var v = runsOpen() || (window.SalishTime && !window.SalishTime.live()) ? "seasons" : "live";
+      if (v !== state.view) setView(v, "sync");
+    }
     function watchRuns() {
       var b = runsBtn();
-      if (!b || !window.MutationObserver) return;
-      new MutationObserver(function () {
-        if (!runsReady) return;
-        var want = runsOpen() ? "seasons" : "live";
-        if (want !== state.view) setView(want, "runs");
-      }).observe(b, { attributes: true, attributeFilter: ["aria-expanded"] });
+      window.addEventListener("salish:time", reflect);
+      if (b && window.MutationObserver) new MutationObserver(reflect).observe(b, { attributes: true, attributeFilter: ["aria-expanded"] });
     }
 
     function paint() {
@@ -162,9 +157,12 @@
       v = normView(v);
       if (!v) return;
       state.view = v;
+      if (how !== "sync") {
+        syncRuns();
+        if (v === "live" && window.SalishTime) window.SalishTime.set(null);
+      }
       paint();
       if (how !== "pop") pushUrl();
-      syncRuns();
       emit("salish:view", { view: v });
     }
 
@@ -266,6 +264,7 @@
       state.activity = s.activity; state.view = s.view;
       try { history.replaceState({ stModes: { activity: state.activity, view: state.view } }, ""); } catch (e) { /* sandboxed */ }
       build();
+      if (s.view === "seasons") syncRuns();
       emit("salish:view", { view: state.view });
       // A followed link (?activity= or Home's ?mode=) sets the layers; a plain visit keeps the angler's saved switches.
       if (s.fromUrl && !revisit) {

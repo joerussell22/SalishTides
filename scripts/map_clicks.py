@@ -1,0 +1,179 @@
+"""Drive actual site controls in isolated Chromium. No account, geolocation or live external feeds."""
+from pathlib import Path
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright, expect
+import re
+
+site = Path(__file__).resolve().parents[1] / "site"
+base = "https://salish.test/SalishTides/"
+
+
+def serve(route):
+    url = route.request.url
+    cors = {"access-control-allow-origin": "*"}
+    if url == "https://tiles.openfreemap.org/planet":
+        return route.fulfill(json={"tilejson": "3.0.0", "tiles": ["https://tiles.openfreemap.org/mock/{z}/{x}/{y}.pbf"],
+                                   "minzoom": 0, "maxzoom": 14}, headers=cors)
+    if url.startswith("https://tiles.openfreemap.org/"):
+        if url.endswith(".json"):
+            return route.fulfill(json={}, headers=cors)
+        return route.fulfill(status=204, body=b"", headers=cors)
+    if not url.startswith(base):
+        return route.fulfill(status=503, body="", headers=cors)
+    rel = urlsplit(url).path[len("/SalishTides/"):] or "index.html"
+    path = (site / rel).resolve()
+    if not path.suffix:
+        path = path.with_suffix(".html")
+    if not path.is_relative_to(site) or not path.is_file() or path.suffix == ".pmtiles":
+        return route.fulfill(status=404, body="")
+    return route.fulfill(path=path)
+
+
+def exercise(browser, width):
+    phone = width < 640
+    ctx = browser.new_context(viewport={"width": width, "height": 900}, has_touch=phone,
+                              service_workers="block", reduced_motion="reduce", timezone_id="America/Los_Angeles")
+    ctx.route("**/*", serve)
+    p = ctx.new_page()
+    p.set_default_timeout(3200)
+    errors, passed, failed = [], [], []
+    p.on("pageerror", lambda err: errors.append(str(err)))
+    loc = p.locator
+
+    def go():
+        p.goto(base + "map", wait_until="domcontentloaded")
+        loc(".maplibregl-canvas").wait_for()
+        loc("#wLayer").wait_for(state="attached", timeout=9000)
+        loc("#stModes").wait_for()
+        expect(loc("#runsBtn")).to_have_attribute("aria-label", re.compile("Run calendar.*"), timeout=5000)
+
+    def hit(el):
+        if isinstance(el, str):
+            el = loc(el)
+        if phone:
+            el.tap()
+        else:
+            el.click()
+
+    def run(name, fn):
+        try:
+            fn()
+            passed.append(name)
+        except Exception as e:
+            failed.append(name)
+            print("MAP FAIL", width, name, str(e)[:460], flush=True)
+
+    def layers(opened):
+        if loc("#layers").is_visible() != opened:
+            hit("#layersBtn" if opened else "#layersClose")
+        expect(loc("#layersBtn")).to_have_attribute("aria-expanded", str(opened).lower())
+
+    def mode(value):
+        layers(False)
+        radio = loc('[data-activity="' + value + '"]')
+        if loc(".stm-sel").is_visible():
+            loc(".stm-sel").select_option(value)
+        else:
+            hit(radio)
+        expect(radio).to_have_attribute("aria-checked", "true")
+        expect(loc("html")).to_have_attribute("data-st-activity", value)
+
+    def switch(el):
+        layers(True)
+        before = el.is_checked()
+        hit(el)
+        expect(el).to_be_checked(checked=not before)
+        hit(el)
+        expect(el).to_be_checked(checked=before)
+
+    def photo():
+        layers(True)
+        for value in ("sat", "map"):
+            hit(loc(".ly-seg-opt").filter(has=loc('input[value="' + value + '"]')))
+            expect(loc('input[name=base][value="' + value + '"]')).to_be_checked()
+
+    def calendar():
+        layers(False)
+        hit('[data-view="seasons"]')
+        expect(loc("#runs")).to_be_visible()
+        months = loc("#runs [data-mon]")
+        expect(months).to_have_count(12)
+        real = int(loc('#runs [data-mon][aria-pressed="true"]').get_attribute("data-mon"))
+        for i in range(1, 13):
+            m = (real - 1 + i - 1) % 12 + 1
+            el = loc(f'#runs [data-mon="{m}"]')
+            hit(el)
+            expect(el).to_have_attribute("aria-pressed", "true")
+        hit("#runs .rc-close")
+        expect(loc("#runs")).to_be_hidden()
+        expect(loc("html")).to_have_class(re.compile("tm-away"))
+        expect(loc('[data-view="seasons"]')).to_have_attribute("aria-checked", "true")
+        hit('[data-view="live"]')
+        expect(loc("html")).not_to_have_class(re.compile("tm-away"))
+        expect(loc('[data-view="live"]')).to_have_attribute("aria-checked", "true")
+
+    def find_station():
+        layers(False)
+        hit("#searchBtn")
+        p.get_by_role("searchbox").fill("West Point")
+        hit(p.get_by_role("button", name=re.compile("^West Point Current station", re.I)))
+        expect(loc("#card .title h3")).to_have_text("West Point")
+        if not phone:
+            hit("#card .card-max")
+            expect(loc("#card .card-max")).to_have_attribute("aria-pressed", "true")
+            hit("#card .card-max")
+        hit("#card .card-ctrls .x")
+        expect(loc("#card")).not_to_have_class(re.compile(r"\bopen\b"))
+
+    def guide():
+        layers(False)
+        hit('.zdock [data-z="book"]' if phone else "#fishBtn")
+        tabs = loc('.spf [role="tab"]')
+        expect(tabs.first).to_be_visible()
+        count = tabs.count()
+        assert count >= 7, count
+        for tab in tabs.all():
+            hit(tab)
+            expect(tab).to_have_attribute("aria-selected", "true")
+            expect(loc('.spf [role="tabpanel"]')).to_be_visible()
+        hit(".spf-x")
+        expect(loc(".spf-x")).to_be_hidden()
+        print(f"GUIDE {width} {count} fish tabs selected", flush=True)
+
+    def theme():
+        for value in ("dark", "light"):
+            hit('.stnav-theme button[data-theme="' + value + '"]')
+            expect(loc("html")).to_have_attribute("data-theme", value)
+
+    def zoom():
+        layers(False)
+        for label in ("Zoom in", "Zoom out"):
+            hit(p.get_by_role("button", name=label, exact=True))
+        expect(loc(".maplibregl-canvas")).to_be_visible()
+
+    go()
+    run("themes", theme)
+    for value in ("rivers", "clam", "crab", "shore", "boat"):
+        run(value, lambda: mode(value))
+    run("basemaps", photo)
+    run("show layers", lambda: layers(True))
+    boxes = loc('#layers input[type="checkbox"]')
+    assert boxes.count() >= 12, boxes.count()
+    keys = boxes.evaluate_all("els=>els.map(e=>e.id ? '#'+e.id : e.dataset.layer ? '[data-layer='+e.dataset.layer+']' : '[data-place='+e.dataset.place+']')")
+    for key in keys:
+        run("toggle " + key, lambda: switch(loc("#layers " + key)))
+    run("zoom", zoom)
+    for name, fn in [("west point", find_station), ("guide", guide), ("calendar", calendar)]:
+        go()
+        run(name, fn)
+    print("MAP CLICK REPORT", width, len(passed), "passed", len(failed), "failed", failed, "page errors", errors[:6], flush=True)
+    print("PASS", width, ", ".join(passed), flush=True)
+    ctx.close()
+    return not failed and not errors
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(args=["--enable-unsafe-swiftshader"])
+    outcomes = [exercise(browser, w) for w in (390, 1440)]
+    browser.close()
+    assert all(outcomes), "See MAP CLICK REPORT for affected routes"

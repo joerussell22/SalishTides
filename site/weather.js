@@ -97,6 +97,7 @@
         if (!body || (body.properties == null && body.features == null && body.zones == null)) throw new Error("empty");
         body.__savedAt = 0;
         writeJSONStore(url, body);
+        body.__receivedAt = Date.now();
         if (!degraded) lastReadingAt = Date.now();
         return body;
       })
@@ -198,16 +199,21 @@
   function alerts(lat, lon, zone) {
     var reqs = [getJSON(API + "/alerts/active?point=" + ll(lat, lon))];
     if (zone) reqs.push(getJSON(API + "/alerts/active/zone/" + zone));
-    return Promise.all(reqs).then(function (rs) {
-      var raw = [], live = rs.every(function (r) { return r && !r.__savedAt; });
+    // Keep a real warning even if the other request fails. Only a complete check can report silence.
+    return Promise.all(reqs.map(function (p) { return p.catch(function () { return null; }); })).then(function (rs) {
+      var raw = [], live = rs.every(function (r) {
+        return r && !r.__savedAt && r.__receivedAt && Array.isArray(r.features) &&
+          r.features.every(function (f) { return f && f.properties && f.properties.event; });
+      });
       // Zone (marine) bulletins go in first so normalizeAlerts() keeps the marine copy of a duplicate.
       [1, 0].forEach(function (i) {
-        var r = rs[i]; if (!r) return;
-        (r.features || []).forEach(function (f) { if (f && f.properties) raw.push(Object.assign({}, f.properties, { __marine: i === 1 })); });
+        var r = rs[i]; if (!r || !Array.isArray(r.features)) return;
+        r.features.forEach(function (f) { if (f && f.properties) raw.push(Object.assign({}, f.properties, { __marine: i === 1 })); });
       });
       var out = normalizeAlerts(raw, Date.now(), true);
-      out.__live = live;
-      out.__checkedAt = live ? Date.now() : 0;
+      out.__live = live && (!raw.length || !!out.length);
+      // An in-memory cache hit must not advance the time of the last actual check.
+      out.__checkedAt = out.__live ? Math.min.apply(null, rs.map(function (r) { return r.__receivedAt; })) : 0;
       return out;
     });
   }
@@ -279,13 +285,27 @@
     var dur = m < 1 ? "<1m" : m < 60 ? m + "m" : Math.floor(m / 60) + "h" + (m % 60 ? " " + (m % 60) + "m" : "");
     return stale ? "stale · " + dur + " old" : dur + " ago";
   }
+  // Active bulletins have their own clock. The scrubber selects forecast hours only.
+  function alertView(d) {
+    var now = Date.now(), checked = d.alertsCheckedAt;
+    var currentCheck = d.zone && d.alertsLive && Array.isArray(d.alerts) && checked > 0 &&
+      checked <= now && now - checked < TTL && !degraded && !showingSaved && navigator.onLine !== false;
+    var list = normalizeAlerts(d.alerts, now, true);
+    // Expiry can remove a notice. Only an actually empty result can establish a clear check.
+    return { list: list, checked: currentCheck ? checked : 0, clear: !!currentCheck && isLive() && !d.alerts.length };
+  }
   function formatMarineLead(list, failed, zone, checkedMs) {
     if (list && list.length) {
       var marine = list.filter(function (a) { return a.__marine; });
       var top = marine.length ? marine[0] : list[0], lvl = alertClass(top);
       var txt = top.event + (list.length > 1 ? " +" + (list.length - 1) : "");
+      if (!isLive()) txt = (checkedMs ? "Current NWS · " : "NWS bulletin · ") + txt;
       return { kind: "alert", level: lvl, top: top, text: txt, html: '<span class="wx-adv ' + lvl + '" title="' + esc(txt) + '"></span><span class="wx-advt ' + lvl + '">' + esc(txt) + "</span>" };
     }
+    if (!isLive()) return {
+      kind: "unknown", level: "unknown", text: "Alerts for the selected time are unknown", shortText: "Alerts unknown",
+      html: '<span class="wx-warn-off"><span class="wx-warn-full">Alerts for the selected time are unknown</span><span class="wx-warn-short">Alerts unknown</span></span>'
+    };
     if (!zone) return { kind: "none", level: "none", text: "", html: "" };
     if (failed || list == null || !checkedMs) {
       return {
@@ -429,7 +449,7 @@
       ]).then(function (r) {
         var z = r[1][0];
         return alerts(lat, lon, z).catch(function () { return null; }).then(function (al) {
-          return { lat: lat, lon: lon, props: p, grid: r[0].properties, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsLive: !!(al && al.__live), alertsCheckedAt: al && al.__live ? (al.__checkedAt || Date.now()) : 0 };
+          return { lat: lat, lon: lon, props: p, grid: r[0].properties, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsLive: !!(al && al.__live), alertsCheckedAt: al && al.__live ? al.__checkedAt : 0 };
         });
       });
     });
@@ -470,7 +490,7 @@
     var hrs = gridHours(g), now = VIEW(), out = [], byKey = {};
     var maxT = hourlySeries(g.maxTemperature), minT = hourlySeries(g.minTemperature);
     hrs.forEach(function (h) {
-      if (h.t < now - HOUR) return;
+      if (h.t < now - HOUR || (h.t < now && dayKey(h.t) !== dayKey(now))) return;
       var k = dayKey(h.t), d = byKey[k];
       if (!d) { d = byKey[k] = { key: k, t: h.t, hours: [] }; out.push(d); }
       d.hours.push(h);
@@ -501,18 +521,29 @@
   function renderStrip(d) {
     var ds = daysFromGrid(d.grid);
     strip.hidden = false;
-    // Viewing a day past the NWS grid (about 7 days): hide rather than guess.
-    if (!ds.length || (!isLive() && dayKey(ds[0].t) !== dayKey(VIEW()))) { if (!isLive()) { strip.hidden = true; toggle(false); return; } return unavailable(); }
-    var today = ds[0], nowH = gridHours(d.grid).filter(function (h) { return h.t <= VIEW(); }).slice(-1)[0];
+    var at = VIEW(), nowH = gridHours(d.grid).filter(function (h) { return h.t <= at; }).slice(-1)[0];
+    var view = alertView(d), al = view.list, alertsFailed = !al.length && !view.clear;
+    var lead = formatMarineLead(al, alertsFailed, d.zone, view.checked);
+    strip.classList.toggle("alert", !!al.length);
+    strip.classList.toggle("alert-red", lead.level === "red");
+    strip.classList.toggle("alert-amber", lead.level === "amber");
+    strip.classList.toggle("has-lead", !!lead.html);
+    // Outside the grid the forecast is missing, but the active bulletin may still matter.
+    if (!ds.length || (!isLive() && (!nowH || at >= nowH.t + HOUR))) {
+      var msg = isLive() ? "Forecast unavailable" : "No forecast for the selected time";
+      strip.innerHTML = lead.html + '<span class="wx-off">' + msg + "</span>" + CHEV;
+      strip.setAttribute("aria-label", msg + ". " + lead.text);
+      panel.innerHTML = '<div class="wxp-head"><h2>' + msg + '</h2><button class="wxp-x" type="button" aria-label="Close forecast">×</button></div>' + alertsHTML(view);
+      panel.querySelector(".wxp-x").addEventListener("click", function () { toggle(false); strip.focus(); });
+      lastDay = { alerts: al.map(alertSummary), alertsFailed: alertsFailed, degraded: true, asOf: "" };
+      window.dispatchEvent(new CustomEvent("salish:weather", { detail: lastDay }));
+      return;
+    }
+    var today = ds[0];
     var nh = nowH ? localHour(nowH.t) : 12, first = nowH ? { shortForecast: gridWords(nowH, nh >= 7 && nh < 17), isDaytime: nh >= 7 && nh < 17 } : today.main;
     var place = (window.SalishHome && window.SalishHome.name) || (d.props.relativeLocation && d.props.relativeLocation.properties ? d.props.relativeLocation.properties.city : "");
-    var al = normalizeAlerts(d.alerts, VIEW(), isLive());
     var isStale = degraded || showingSaved || navigator.onLine === false;
     var asOfTxt = isStale && lastReadingAt ? savedClock(lastReadingAt) : "";
-    var alertsLive = !!d.alertsLive && !isStale && navigator.onLine !== false;
-    var alertsFailed = d.alerts == null || (!alertsLive && !al.length);
-    var lead = formatMarineLead(d.alerts == null ? null : al, alertsFailed, d.zone, alertsLive ? (d.alertsCheckedAt || 0) : 0);
-    var top = lead.top || al[0];
     var obs = isLive() ? pickWindObs(windSnap, d.obsLat != null ? d.obsLat : d.lat, d.obsLon != null ? d.obsLon : d.lon, Date.now()) : null;
     var obsOut = isLive() ? windObsHTML(obs) : { text: "", html: "" };
     var hiLo = (today.hi != null ? '<b>' + today.hi + "°</b>" : "") + (today.lo != null ? '<span class="lo">' + today.lo + "°</span>" : "");
@@ -531,19 +562,19 @@
     lastDay = {
       place: place, short: first.shortForecast, hi: today.hi, lo: today.lo, wlo: today.wlo, whi: today.whi,
       wdir: dirName(today.wdir), pop: today.pop,
-      alerts: al.map(function (a) { return { event: a.event, level: alertClass(a), ends: a.ends || a.expires || "" }; }),
+      alerts: al.map(alertSummary),
       alertsFailed: alertsFailed, t: today.t, degraded: isStale, asOf: asOfTxt, updated: d.grid && d.grid.updateTime // the forecast's issue time, for the verdict line's data age
     };
     try { window.dispatchEvent(new CustomEvent("salish:weather", { detail: lastDay })); } catch (e) { /* old browser */ }
-    strip.setAttribute("aria-label", (lead.text ? lead.text + ". " : "") + (isLive() ? "Today" : "Viewed day") + " near " + (place || "map center") + ": " + first.shortForecast + ", wind " + (obsOut.text || fcWindTxt) + ", rain chance " + rainText(today.pop) + (top ? ", " + top.event : "") + ". Show 7 days.");
-    strip.classList.toggle("alert", !!top);
-    strip.classList.toggle("alert-red", lead.kind === "alert" && lead.level === "red");
-    strip.classList.toggle("alert-amber", lead.kind === "alert" && lead.level === "amber");
-    strip.classList.toggle("has-lead", !!lead.html);
-    renderPanel(d, ds, place, obs, lead);
+    var top = isLive() && lead.top;
+    strip.setAttribute("aria-label", (!top && lead.text ? lead.text + ". " : "") + (isLive() ? "Today" : "Viewed day") + " near " + (place || "map center") + ": " + first.shortForecast + ", wind " + (obsOut.text || fcWindTxt) + ", rain chance " + rainText(today.pop) + (top ? ", " + top.event : "") + ". Show 7 days.");
+    renderPanel(d, ds, place, obs, lead, view);
   }
 
-  function renderPanel(d, ds, place, obs, lead) {
+  function alertSummary(a) {
+    return { event: a.event, level: alertClass(a), ends: a.ends || a.expires || "" };
+  }
+  function renderPanel(d, ds, place, obs, lead, view) {
     var all = ds.map(function (x) { return x.hi; }).concat(ds.map(function (x) { return x.lo; })).filter(function (v) { return v != null; });
     var mn = Math.min.apply(null, all), mx = Math.max.apply(null, all), span = Math.max(1, mx - mn);
     var rows = ds.map(function (x, i) {
@@ -561,18 +592,12 @@
     var headPlace = homeId && place
       ? '<button type="button" class="tap-link" data-tap-station="' + esc(homeId) + '" aria-label="Open ' + esc(place) + ' station card">' + esc(place) + "</button>"
       : esc(place || "map center");
-    var today = ds[0], staleAlerts = degraded || showingSaved || navigator.onLine === false;
-    var normAl = d.alerts == null ? null : normalizeAlerts(d.alerts, VIEW(), isLive());
-    var alertsBit = normAl == null
-      ? ' · <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener noreferrer">Alerts unavailable — check NWS ↗</a>'
-      : (function () {
-          if (normAl.length) return " · " + esc(normAl[0].event) + (normAl.length > 1 ? " +" + (normAl.length - 1) : "") + (staleAlerts && lastReadingAt ? " (as of " + esc(savedClock(lastReadingAt)) + ")" : "");
-          if (staleAlerts) return ' · <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener noreferrer">Alerts unavailable — check NWS ↗</a>';
-          return " · no NWS alerts";
-        })();
+    var today = ds[0];
+    var alertsBit = view.list.length ? " · " + esc(lead.text) :
+      view.clear ? " · no NWS alerts" : "";
     var ans = (today ? esc(dirName(today.wdir) + " " + kt(today.wlo, today.whi)) + " · " + rainText(today.pop) + " rain" : "") + alertsBit;
     var staleBanner = lieFiText() ? '<p class="wx-stale-banner" role="status">' + esc(lieFiText()) + " — showing cached NWS forecast</p>" : "";
-    var leadNote = lead && (lead.kind === "clear" || lead.kind === "unknown") ? '<p class="wxnote">' + esc(lead.text) + "</p>" : "";
+    var leadNote = isLive() && lead && (lead.kind === "clear" || lead.kind === "unknown") ? '<p class="wxnote">' + esc(lead.text) + "</p>" : "";
     // The wind's own words: "Live wind" only while the reading is inside its feed's window; after that the map's wind
     // marker card already calls the same reading "Stale wind reading", so the panel says the same.
     var obsNote = obs ? '<p class="wxnote' + (obs.stale ? ' wx-stale-banner' : '') + '">' + (obs.stale ? "Stale wind reading: " : "Live wind: ") + '<b>' + esc((obs.wind_dir_deg != null ? dirName(obs.wind_dir_deg) + " " : "") + Math.round(obs.wind_kt) + (obs.gust_kt != null && Math.round(obs.gust_kt) > Math.round(obs.wind_kt) ? "/" + Math.round(obs.gust_kt) : "") + " kt") + "</b> · " + esc(obs.name) + " (" + esc(obs.id) + ", " + esc(obs.dist_nm) + " nm) · " + esc(pt(obs.obsMs)) + " (" + esc(formatWindAge(obs.ageMs, obs.stale)) + ') · <a href="https://www.ndbc.noaa.gov/station_page.php?station=' + esc(obs.id.toLowerCase()) + '" target="_blank" rel="noopener noreferrer">NDBC ↗</a></p>' : "";
@@ -580,7 +605,7 @@
       '<div class="wxp-head"><div><small>Forecast near</small><h2>' + headPlace + "</h2></div>" +
       '<button class="wxp-x" type="button" aria-label="Close forecast">×</button></div>' +
       staleBanner + leadNote + obsNote + (ans ? '<p class="answer-first">' + ans + "</p>" : "") +
-      alertsHTML(normAl) +
+      alertsHTML(view) +
       '<ul class="wx7">' + rows + "</ul>" +
       marineHTML(d) +
       '<p class="wxsrc">NWS ' + esc(d.props.gridId) + " gridded forecast" + (upd ? ", updated " + esc(pt(upd, { weekday: "short" })) : "") +
@@ -588,11 +613,16 @@
     panel.querySelector(".wxp-x").addEventListener("click", function () { toggle(false); strip.focus(); });
   }
 
-  function alertsHTML(list) {
-    var stale = degraded || showingSaved || navigator.onLine === false;
-    if (list == null || (stale && !list.length)) return '<p class="wxnote">Alerts unavailable right now' + (stale && lastReadingAt ? " (as of " + esc(savedClock(lastReadingAt)) + ")" : "") + '. Check <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener noreferrer">weather.gov ↗</a> before you go.</p>';
-    if (!list.length) return '<p class="wxnote">No active NWS alerts here.</p>';
-    return list.map(function (a) {
+  function alertsHTML(view) {
+    var list = view.list;
+    if (view.clear) return '<p class="wxnote">No active NWS alerts here.</p>';
+    var note = "";
+    if (!isLive() || !view.checked || !list.length) {
+      var label = !isLive() ? "Alerts for the selected time are unknown." : "Complete alert check unavailable.";
+      if (list.length) label += view.checked ? " Current NWS bulletins checked " + savedClock(view.checked) + "." : " NWS bulletins from the last available reports.";
+      note = '<p class="wxnote">' + esc(label) + ' Check <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener noreferrer">weather.gov ↗</a> before you go.</p>';
+    }
+    return note + list.map(function (a) {
       var when = (a.onset || a.effective) ? pt(a.onset || a.effective, { weekday: "short" }) : "";
       var until = a.ends || a.expires;
       var desc = String(a.description || "").replace(/\n(?!\*)/g, " ").split(/\n+/).map(function (l) { return l.replace(/^\*\s*/, "").trim(); }).filter(Boolean);
@@ -607,7 +637,7 @@
   }
 
   function marineHTML(d) {
-    if (!d.zone) return "";
+    if (!d.zone || !isLive()) return "";
     var ps = d.zoneFc && d.zoneFc.periods;
     if (!ps || !ps.length) return '<div class="wxmarine"><h3>Marine forecast · ' + esc(d.zone) + '</h3><p class="wxnote">Marine forecast unavailable right now.</p></div>';
     return '<div class="wxmarine"><h3>Marine forecast · ' + esc(d.zoneName || d.zone) + ' <span>' + esc(d.zone) + "</span></h3>" +
@@ -642,7 +672,7 @@
     try { window.dispatchEvent(new CustomEvent("salish:weather", { detail: lastDay })); } catch (e) { /* old browser */ }
     var home = window.SalishHome, c = window.SalishMap && window.SalishMap.getCenter ? window.SalishMap.getCenter() : null;
     var uLat = home && isFinite(home.lat) ? home.lat : (c ? c.lat : 47.662), uLon = home && isFinite(home.lon) ? home.lon : (c ? c.lng : -122.435);
-    var uObs = windObsHTML(pickWindObs(windSnap, uLat, uLon, Date.now()));
+    var uObs = isLive() ? windObsHTML(pickWindObs(windSnap, uLat, uLon, Date.now())) : { text: "", html: "" };
     strip.innerHTML = '<span class="wx-warn-off"><span class="wx-warn-full">Marine warnings unavailable</span><span class="wx-warn-short">Warnings n/a</span></span>' + (uObs.html ? '<span class="wx-sep wx-sep-lead" aria-hidden="true"></span>' + uObs.html : "") + '<span class="wx-sep wx-sep-wx" aria-hidden="true"></span><span class="wx-off">Forecast unavailable</span>' + CHEV + lieFiHTML();
     strip.setAttribute("aria-label", "Marine warnings unavailable. " + (uObs.text ? "Wind " + uObs.text + ". " : "") + "Forecast unavailable. " + lieFiText());
     strip.classList.add("liefi");
@@ -699,7 +729,7 @@
       ]).then(function (r) {
         var z = r[1][0];
         return alerts(lat, lon, z).catch(function () { return null; }).then(function (al) {
-          return { props: p, grid: r[0].properties, gridSavedAt: (r[0] && r[0].__savedAt) || 0, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al };
+          return { props: p, grid: r[0].properties, gridSavedAt: (r[0] && r[0].__savedAt) || 0, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsLive: !!(al && al.__live), alertsCheckedAt: al && al.__checkedAt };
         });
       });
     });
@@ -722,7 +752,7 @@
     var t0 = now - 2 * HOUR, t1 = now + 22 * HOUR;
     var x = function (t) { return L + (t - t0) / (t1 - t0) * (W - L - R); };
     var hrs = gridHours(d.grid).filter(function (h) { return h.t >= t0 - HOUR && h.t < t1; });
-    if (hrs.length < 3) return null;
+    if (hrs.length < 3 || (!isLive() && !hrs.some(function (h) { return h.t <= now && now < h.t + HOUR; }))) return null;
     var maxK = Math.max(20, Math.max.apply(null, hrs.map(function (h) { return Math.max(h.kt || 0, h.gust || 0); })));
     var bw = (W - L - R) / 24;
     // Layout: arrows + labels (top), wind bars (middle), rain bars (bottom), hour ticks.
@@ -768,7 +798,7 @@
     }
     var nx = x(now).toFixed(1), past = Math.max(L, x(hrs[0].t));
     var shadePast = past > L + 1 ? '<rect x="' + L + '" y="' + wTop + '" width="' + (past - L).toFixed(1) + '" height="' + (rBot - wTop) + '" class="wpast"/>' : "";
-    var svg = '<svg class="chart wxchart st-chalk-plate" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Hourly wind in knots and rain chance for the next 24 hours">' +
+    var svg = '<svg class="chart wxchart st-chalk-plate" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Hourly wind in knots and rain chance ' + (isLive() ? "for the next 24 hours" : "from the selected time") + '">' +
       shadePast + '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + wBot + '" y2="' + wBot + '" class="zero"/>' +
       '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + rBot + '" y2="' + rBot + '" class="zero"/>' +
       bars + (gpath ? '<path d="' + gpath + '" class="wgust"/>' : "") + rain + arrows + lbl +
@@ -789,14 +819,16 @@
     var stBit = stationName ? "NWS forecast near " + esc(stationName) : "NWS forecast";
     sec.innerHTML = '<h3 class="wxh">' + (isLive() ? "Next 24 hours" : "Next 24 hours from " + esc(pt(VIEW(), { weekday: "short" }))) + "<span>" + stBit + '</span></h3><div class="wxbody"></div>';
     var body = sec.querySelector(".wxbody");
-    loadHourly(lat, lon).then(function (d) {
+    function paintCard(d) {
       sec._wxData = d;
-      var c = hourlyChart(d, VIEW(), body);
-      if (!c && !isLive()) { sec.remove(); return; } // past the NWS forecast: show nothing invented
-      if (!c) throw new Error("no hourly");
+      var view = alertView(d), c = hourlyChart(d, VIEW(), body);
+      if (!c) {
+        body.innerHTML = '<p class="wxnote">' + (isLive() ? "Hourly forecast unavailable." : "No forecast for the selected time.") + "</p>" + alertsHTML(view);
+        return;
+      }
       var n = c.nowH, pk = c.peak;
       var facts = '<div class="wxfacts">' +
-        '<div><small>Now</small><b>' + arrow(n.dir) + esc(dirName(n.dir)) + " " + (n.kt != null ? n.kt + " kt" : "–") + "</b>" + (n.gust != null ? "<span>gusts " + n.gust + " kt</span>" : "") + "</div>" +
+        '<div><small>' + (isLive() ? "Now" : "Selected hour") + '</small><b>' + arrow(n.dir) + esc(dirName(n.dir)) + " " + (n.kt != null ? n.kt + " kt" : "–") + "</b>" + (n.gust != null ? "<span>gusts " + n.gust + " kt</span>" : "") + "</div>" +
         (pk ? '<div><small>Strongest</small><b>' + (pk.kt != null ? pk.kt : "–") + (pk.gust != null ? " / " + pk.gust : "") + " kt</b><span>" + esc(dirName(pk.dir)) + " around " + esc(hourLabel(pk.t)) + "</span></div>" : "") +
         (c.wettest ? '<div><small>Rain chance</small><b>' + c.wettest.pop + "%</b><span>peak at " + esc(hourLabel(c.wettest.t)) + "</span></div>" : "") +
         (c.maxWave ? '<div><small>Waves</small><b>' + (c.maxWave.waveFt < 1 ? "&lt;1" : c.maxWave.waveFt.toFixed(0)) + " ft</b><span>max, around " + esc(hourLabel(c.maxWave.t)) + "</span></div>" : "") +
@@ -806,12 +838,13 @@
       var chartBlock = hasChart
         ? '<details class="wxchart-fold"><summary>Hourly wind &amp; rain chart ▾</summary>' + chartSlot + "</details>"
         : chartSlot;
-      var al = d.alerts == null ? null : normalizeAlerts(d.alerts, VIEW(), isLive());
       body.innerHTML = (lieFiText() ? '<p class="wx-stale-banner" role="status">' + esc(lieFiText()) + "</p>" : "") +
-        alertsHTML(al) + facts + chartBlock + marineHTML(d) +
+        alertsHTML(view) + facts + chartBlock + marineHTML(d) +
         '<p class="src">NWS ' + esc(d.props.gridId) + " gridded forecast" + (d.grid.updateTime ? ", updated " + esc(pt(d.grid.updateTime, { weekday: "short" })) : "") +
         ". Wind and gusts converted from km/h to knots; labels read wind/gusts. Forecasts, not observations.</p>";
-    }).catch(function (err) {
+    }
+    sec._wxPaint = paintCard;
+    loadHourly(lat, lon).then(paintCard).catch(function (err) {
       if (err && err.canada) { body.innerHTML = '<p class="wxnote">This spot is in Canadian waters. NWS forecasts cover U.S. waters only; check ' + EC + ' before you go.</p>'; return; }
       degraded = true;
       body.innerHTML = (lieFiText() ? '<p class="wx-stale-banner" role="status">' + esc(lieFiText()) + "</p>" : "") +
@@ -862,7 +895,7 @@
     window.addEventListener("salish:home", function () { lastKey = ""; update(map); });
     update(map);
     setInterval(function () { if (!document.hidden && navigator.onLine !== false) { current = null; update(map); } }, TTL);
-    window.addEventListener("offline", function () { degraded = true; if (current && current.d) renderStrip(current.d); else unavailable(); });
+    window.addEventListener("offline", function () { degraded = true; if (current && current.d) renderStrip(current.d); else unavailable(); repaintCards(); });
     window.addEventListener("online", function () { if (window.SalishMap) { current = null; update(window.SalishMap); } });
   }
   window.addEventListener("salish:card", onCard);
@@ -873,15 +906,19 @@
   }
   if (window.SalishReady && window.SalishMap) startAfterPaint();
   else window.addEventListener("salish:ready", startAfterPaint);
-  // Time machine: redraw the strip for the viewed day (hidden past the forecast).
+  function repaintCards() {
+    document.querySelectorAll(".wxcard").forEach(function (sec) {
+      var head = sec.querySelector(".wxh"), sn = sec.dataset.stationName || "";
+      if (head) head.innerHTML = (isLive() ? "Next 24 hours" : "Next 24 hours from " + esc(pt(VIEW(), { weekday: "short" }))) + "<span>" + (sn ? "NWS forecast near " + esc(sn) : "NWS forecast") + "</span>";
+      if (sec._wxData && sec._wxPaint) sec._wxPaint(sec._wxData);
+    });
+  }
+  // Repaint the existing card from its own grid without fetching a different place.
   if (window.SalishTime) window.SalishTime.onChange(function () {
     lastDay = null;
     if (strip && current) renderStrip(current.d);
-    var card = document.getElementById("card"), sec = card && card.querySelector(".wxcard"), body = sec && sec.querySelector(".wxh");
-    if (body) {
-      var sn = sec.dataset.stationName || "";
-      body.innerHTML = (isLive() ? "Next 24 hours" : "Next 24 hours from " + esc(pt(VIEW(), { weekday: "short" }))) + "<span>" + (sn ? "NWS forecast near " + esc(sn) : "NWS forecast") + "</span>";
-    }
+    else if (strip && !isLive() && strip.querySelector(".wx-obs")) unavailable();
+    repaintCards();
   });
   // hours(lat, lon): the NWS gridded hourly wind for a spot (app.js chop state & recon.js NOW).
   // Freshness comes from this grid fetch's own __savedAt marker, never the global strip state.

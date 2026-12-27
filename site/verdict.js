@@ -56,8 +56,9 @@
     else {
       var t = Date.parse(s.ev.time_utc), w = win(s.ev), inWin = !!w && now >= w[0] && now <= w[1], lab = s.ev.label || "";
       var when = w ? span(w[0], w[1], now) : stamp(t, now);
-      sk = (inWin ? "Slack now " : "Next slack ") + when;
-      o.when = (inWin ? "Slack now" : "Next slack") + " " + esc(when) + badge("slack");
+      var label = inWin ? (i.live ? "Slack now" : "Slack window") : "Next slack";
+      sk = label + " " + when;
+      o.when = label + " " + esc(when) + badge("slack");
       // The turn is still ahead inside the window; otherwise what the water does at that slack, in NOAA's own words.
       if (inWin && now < t) { o.dir = "the turn " + esc(clock(t)) + badge("the turn"); sk += ", the turn " + clock(t); }
       else if (lab === "before ebb" || lab === "before flood") { o.dir = lab + badge(lab.slice(7)); sk += ", " + lab; }
