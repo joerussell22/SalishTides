@@ -33,13 +33,26 @@
     return { id: r[0], name: r[1], county: r[2], region: r[3] + " Washington", coords: r[4],
       fish: fish, shore: r[6], locality: r[7] || "", url: BASE + r[0], checked: "2026-12-26",
       note: r[8] || "",
-      terms: normalize([r[1], r[2], "County", r[3], "Washington WA lake shore bank fishing", r[7] || "", r[8] ? "triploid rainbow trout" : ""]
-        .concat(fish.map(function (f) { return f + " " + (ALIASES[f] || ""); })).join(" ")).split(" ") };
+      places: normalize([r[1], r[2], "County", r[3], "Washington WA lake shore bank fishing", r[7] || ""].join(" ")).split(" "),
+      species: fish.map(function (f) {
+        var program = r[8] && f === "Rainbow trout" ? " triploid" : "";
+        return normalize(f + " " + (ALIASES[f] || "") + program).split(" ");
+      }) };
   });
   function matches(p, q) {
-    // Match whole words or their typed prefixes, not arbitrary interior substrings.
-    return normalize(q).split(" ").every(function (t) {
-      return p.terms.some(function (word) { return word.indexOf(t) === 0; });
+    var words = normalize(q).split(" ");
+    function hasPrefix(list, t) { return list.some(function (word) { return word.indexOf(t) === 0; }); }
+    var fishWords = words.filter(function (t, i) {
+      // "Green Lake trout" names the water. In "lake trout", lake qualifies the species.
+      if (t === "lake" && words[i + 1] && hasPrefix(["trout", "whitefish"], words[i + 1])) {
+        var names = normalize(p.name + " " + p.locality).split(" ");
+        return !i || !names.some(function (word, j) { return word.indexOf(words[i - 1]) === 0 && names[j + 1] === "lake"; });
+      }
+      return !hasPrefix(p.places, t);
+    });
+    // All fish terms must describe one listing, never a mixture of species.
+    return !fishWords.length || p.species.some(function (terms) {
+      return fishWords.every(function (t) { return hasPrefix(terms, t); });
     });
   }
   function filterMatch(p, ids) {

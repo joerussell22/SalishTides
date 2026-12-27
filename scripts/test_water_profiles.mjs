@@ -43,6 +43,30 @@ test("species and geography use locally sourced matches", () => {
   assert.deepEqual(ids(h, ""), []);
 });
 
+test("fish names cannot borrow words from other species or geography", () => {
+  const h = harness(), provider = h.window.SalishSearchPending[0];
+  for (const q of ["lake trout", "Eastern Washington lake trout", "Lake Dolloff brown trout", "white perch", "Lake Roosevelt triploid sturgeon"]) {
+    assert.deepEqual(ids(h, q), [], q);
+    assert.equal(provider.search(q).length, 0, q);
+  }
+  assert.deepEqual(ids(h, "", ["lake-trout"]), []);
+  assert.deepEqual(ids(h, "brown trout"), ["liberty-lake", "green-lake-king", "franklin-roosevelt-lake"]);
+  assert.deepEqual(ids(h, "lake whitefish"), ["moses-lake", "banks-lake", "franklin-roosevelt-lake"]);
+});
+
+test("water names, partial words and local aliases still narrow a single listing", () => {
+  const h = harness();
+  assert.deepEqual(ids(h, "Green Lake trout"), ["green-lake-king"]);
+  assert.deepEqual(ids(h, "Lake Dolloff trout"), ["lake-dolloff"]);
+  assert.deepEqual(ids(h, "Ang La larg ba"), ["angle-lake"]);
+  assert.deepEqual(ids(h, "Moses Lake chan cat"), ["moses-lake"]);
+  assert.deepEqual(ids(h, "SeaTac panfish"), ["angle-lake"]);
+  assert.deepEqual(ids(h, "Buena Pond bagre de canal"), ["i-82-pond-6"]);
+  assert.deepEqual(ids(h, "Banks Lake lobina boca pequeña"), ["banks-lake"]);
+  assert.deepEqual(ids(h, "Angle Lake lobina boca pequeña"), []);
+  assert.deepEqual(ids(h, "Lake Roosevelt triploid rainbow"), ["franklin-roosevelt-lake"]);
+});
+
 test("global discovery opens the sourced profile, with coverage limits and no marine catch hydration", () => {
   const h = harness(), provider = h.window.SalishSearchPending[0];
   assert.equal(provider.name, "Agency lake profiles");
@@ -100,6 +124,11 @@ test("Rivers & Lakes existing panel lists and opens profiles without fabricating
   input.listeners.input();
   assert.match(list.innerHTML, /Agency lake profiles/);
   assert.doesNotMatch(list.innerHTML, /Example Lake/);
+  for (const q of ["lake trout", "Lake Dolloff brown trout", "white perch"]) {
+    input.value = q;
+    input.listeners.input();
+    assert.doesNotMatch(list.innerHTML, /data-profile=/, q);
+  }
   input.value = "Seattle channel catfish";
   input.listeners.input();
   assert.match(list.innerHTML, /data-profile="green-lake-king"/);
