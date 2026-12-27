@@ -33,9 +33,9 @@ function node() {
   };
 }
 
-async function fixture({ gridDown = false, point = empty, zone = empty, noZone = false, savedPoint = null, lookup = () => empty } = {}) {
+async function fixture({ gridDown = false, point = empty, zone = empty, noZone = false, savedPoint = null, lookup = () => empty, cardLat = 47.6 } = {}) {
   const strip = node(), head = node(), body = node(), listeners = {}, requests = [];
-  let panel, section, change, selected = null, real = NOW;
+  let panel, section, change, timer, move, pan, selected = null, real = NOW;
   const grid = { windSpeed: { uom: "wmoUnit:kn", values: [
     { validTime: "2026-12-26T18:00:00Z/PT24H", value: 12 },
     { validTime: "2026-12-27T18:00:00Z/PT80H", value: 19 }
@@ -51,7 +51,8 @@ async function fixture({ gridDown = false, point = empty, zone = empty, noZone =
   const ctx = {
     document, navigator: { onLine: true }, innerWidth: 390, AbortController,
     Date: class extends Date { static now() { return real; } },
-    setInterval() {}, setTimeout() {}, clearTimeout() {},
+    setInterval(fn, ms) { if (ms === HOUR / 2) timer = fn; },
+    setTimeout(fn, ms) { if (ms === 600) pan = fn; }, clearTimeout() {},
     localStorage: {
       getItem(key) {
         if (!savedPoint || key !== "st-nws-v1") return null;
@@ -64,7 +65,7 @@ async function fixture({ gridDown = false, point = empty, zone = empty, noZone =
     CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init.detail; } },
     dispatchEvent(e) { listeners[e.type]?.(e); },
     addEventListener(k, f) { listeners[k] = f; },
-    SalishMap: { getCenter: () => ({ lat: 47.6, lng: -122.4 }), on() {} }, SalishReady: true,
+    SalishMap: { getCenter: () => ({ lat: 47.6, lng: -122.4 }), on(k, fn) { if (k === "moveend") move = fn; } }, SalishReady: true,
     SalishTime: { now: () => selected ?? real, live: () => selected === null, onChange(f) { change = f; } },
     async fetch(url) {
       requests.push(url);
@@ -72,7 +73,8 @@ async function fixture({ gridDown = false, point = empty, zone = empty, noZone =
       if (url.includes("/points/")) data = { properties: { gridId: "SEW", gridX: 1, gridY: 2,
         forecastGridData: "grid", forecastZone: noZone ? "" : "PZZ100" } };
       else if (url === "grid") data = gridDown ? null : { properties: grid };
-      else if (url.includes("/alerts/active")) data = url.includes("/zone/") ? zone : point;
+      else if (url.includes("/alerts/active")) data = url.includes("/zone/") ? zone :
+        typeof point === "function" ? await point(url) : point;
       else if (url.includes("/zones?")) data = lookup(url);
       else if (url.includes("/zones/forecast/")) data = { properties: { periods: [{ name: "TODAY-ONLY", detailedForecast: "Wind" }] } };
       else if (url.includes("live_obs")) data = { stations: {} };
@@ -88,7 +90,7 @@ async function fixture({ gridDown = false, point = empty, zone = empty, noZone =
   const el = { querySelector: s => s === ".body" ? host : null };
   const create = document.createElement;
   document.createElement = () => ({ ...node(), querySelector: s => s === ".wxbody" ? body : s === ".wxh" ? head : null });
-  listeners["salish:card"]({ detail: { el, lat: 47.6, lon: -122.4 } });
+  listeners["salish:card"]({ detail: { el, lat: cardLat, lon: -122.4 } });
   document.createElement = create;
   await new Promise(resolve => setTimeout(resolve, 0));
   return {
@@ -96,6 +98,9 @@ async function fixture({ gridDown = false, point = empty, zone = empty, noZone =
     row: () => alertRow.hidden ? "" : alertNow.innerHTML,
     select(h) { selected = h === null ? null : NOW + h * HOUR; change(); },
     age(ms) { real += ms; change(); },
+    async tick() { real += HOUR / 2; timer(); await new Promise(resolve => setTimeout(resolve, 0)); },
+    async recoverGrid() { gridDown = false; move(); pan(); await new Promise(resolve => setTimeout(resolve, 0)); },
+    section,
     async refresh() { ctx.SalishWeather.refresh(); await new Promise(resolve => setTimeout(resolve, 0)); },
     offline() { ctx.navigator.onLine = false; listeners.offline(); },
     surfaces: () => [strip.innerHTML, strip.attrs["aria-label"], panel.innerHTML, body.innerHTML]
@@ -126,6 +131,64 @@ test("a checked live result never clears a planned hour, day or missing grid", a
   assert.match(f.body.innerHTML, /<small>Now<\/small>/);
   assert.match(f.body.innerHTML, /TODAY-ONLY/);
   assert.equal(f.requests.length, count);
+});
+
+test("wall-clock refresh finds new warnings on an open station card", async () => {
+  let feed = empty;
+  const f = await fixture({ point: () => feed });
+  assert.match(f.body.innerHTML, clear);
+  feed = gale;
+  await f.tick();
+  for (const html of f.surfaces()) assert.match(html, /Gale Warning/);
+});
+
+test("wall-clock refresh expires the warning even when checking again fails", async () => {
+  let feed = gale;
+  const f = await fixture({ point: () => feed });
+  assert.match(f.body.innerHTML, /Gale Warning/);
+  feed = null;
+  await f.tick();
+  await f.tick();
+  for (const html of f.surfaces()) {
+    assert.doesNotMatch(html, /Gale Warning/);
+    assert.doesNotMatch(html, clear);
+  }
+});
+
+test("the timer never reissues requests for a private or hidden card", async () => {
+  for (const selector of ["[hidden]", "#card"]) {
+    const f = await fixture({ cardLat: 47.7 });
+    f.section.closest = s => s === selector ? { querySelector: k => k === ".wp-top" } : null;
+    const count = () => f.requests.filter(u => u.includes("47.7000")).length;
+    const initial = count();
+    await f.tick();
+    assert.equal(count(), initial);
+  }
+});
+
+test("an open card refreshes its own point and never repaints a detached section", async () => {
+  let feed = empty, resolve;
+  const f = await fixture({ cardLat: 47.7, point: url => url.includes("47.7000") ? feed : empty });
+  feed = new Promise(r => { resolve = r; });
+  await f.tick();
+  assert.match(f.strip.innerHTML, clear);
+  assert.doesNotMatch(f.body.innerHTML, clear);
+  f.section.isConnected = false;
+  f.body.innerHTML = "replacement";
+  resolve(gale);
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(f.body.innerHTML, "replacement");
+  assert.equal(f.requests.filter(u => u.includes("active?point=47.7000")).length, 2);
+});
+
+test("a rejected grid retries on the next same-cell pan without dropping current warnings", async () => {
+  const f = await fixture({ gridDown: true, point: gale });
+  assert.match(f.strip.innerHTML, /Forecast unavailable/i);
+  const count = f.requests.filter(u => u === "grid").length;
+  await f.recoverGrid();
+  assert.equal(f.requests.filter(u => u === "grid").length, count + 1);
+  assert.doesNotMatch(f.strip.innerHTML, /Forecast unavailable/i);
+  assert.match(f.strip.innerHTML, /Gale Warning/);
 });
 
 test("retain the actual warning and issue time after planning beyond its expiry", async () => {

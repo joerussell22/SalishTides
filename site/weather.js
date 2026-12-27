@@ -703,7 +703,7 @@
     var lat0 = nearHome ? home.lat : c.lat, lon0 = nearHome ? home.lon : c.lng;
     // One forecast per ~0.1° cell (about 11 km); keeps requests low while panning.
     var lat = Math.round(lat0 * 10) / 10, lon = Math.round(lon0 * 10) / 10, key = (home && home.id ? home.id + ":" : "") + lat + "," + lon;
-    if (key === lastKey && current && Date.now() - current.t < TTL) return;
+    if (key === lastKey && current && current.d.grid && Date.now() - current.t < TTL) return;
     if (lat < 45.5 || lat > 49.1 || lon < -125.5 || lon > -116.8) return; // keep to WA waters
     lastKey = key;
     var my = ++seq;
@@ -858,12 +858,27 @@
         ". Wind and gusts converted from km/h to knots; labels read wind/gusts. Forecasts, not observations.</p>";
     }
     sec._wxPaint = paintCard;
-    loadHourly(lat, lon).then(paintCard).catch(function (err) {
-      if (err && err.canada) { body.innerHTML = '<p class="wxnote">This spot is in Canadian waters. NWS forecasts cover U.S. waters only; check ' + EC + ' before you go.</p>'; return; }
-      degraded = true;
-      body.innerHTML = (lieFiText() ? '<p class="wx-stale-banner" role="status">' + esc(lieFiText()) + "</p>" : "") +
-        '<p class="wxnote">Forecast unavailable. Check <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener noreferrer">weather.gov/sew ↗</a> or VHF weather radio before you go.</p>';
-    });
+    var generation = 0;
+    function refreshCard() {
+      var ticket = ++generation;
+      function active() { return ticket === generation && cardVisible(sec); }
+      loadHourly(lat, lon).then(function (d) {
+        if (active()) paintCard(d);
+      }).catch(function (err) {
+        if (!active()) return;
+        if (sec._wxData) {
+          sec._wxData.alertsLive = false;
+          paintCard(sec._wxData);
+          return;
+        }
+        if (err && err.canada) { body.innerHTML = '<p class="wxnote">This spot is in Canadian waters. NWS forecasts cover U.S. waters only; check ' + EC + ' before you go.</p>'; return; }
+        degraded = true;
+        body.innerHTML = (lieFiText() ? '<p class="wx-stale-banner" role="status">' + esc(lieFiText()) + "</p>" : "") +
+          '<p class="wxnote">Forecast unavailable. Check <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener noreferrer">weather.gov/sew ↗</a> or VHF weather radio before you go.</p>';
+      });
+    }
+    sec._wxRefresh = refreshCard;
+    refreshCard();
     return sec;
   }
 
@@ -908,9 +923,11 @@
     map.on("moveend", function () { clearTimeout(t); t = setTimeout(function () { update(map); }, 600); });
     window.addEventListener("salish:home", function () { lastKey = ""; update(map); });
     update(map);
-    setInterval(function () { if (!document.hidden && navigator.onLine !== false) { current = null; update(map); } }, TTL);
+    setInterval(function () {
+      if (!document.hidden && navigator.onLine !== false) { current = null; update(map); repaintCards(true); }
+    }, TTL);
     window.addEventListener("offline", function () { degraded = true; if (current && current.d) renderStrip(current.d); else unavailable(); repaintCards(); });
-    window.addEventListener("online", function () { if (window.SalishMap) { current = null; update(window.SalishMap); } });
+    window.addEventListener("online", function () { if (window.SalishMap) { current = null; update(window.SalishMap); repaintCards(true); } });
   }
   window.addEventListener("salish:card", onCard);
   function startAfterPaint() {
@@ -920,11 +937,18 @@
   }
   if (window.SalishReady && window.SalishMap) startAfterPaint();
   else window.addEventListener("salish:ready", startAfterPaint);
-  function repaintCards() {
+  function cardVisible(sec) {
+    return sec.isConnected !== false && !(sec.closest && sec.closest("[hidden]"));
+  }
+  function repaintCards(refresh) {
     document.querySelectorAll(".wxcard").forEach(function (sec) {
+      if (!cardVisible(sec)) return;
       var head = sec.querySelector(".wxh"), sn = sec.dataset.stationName || "";
       if (head) head.innerHTML = (isLive() ? "Next 24 hours" : "Next 24 hours from " + esc(pt(VIEW(), { weekday: "short" }))) + "<span>" + (sn ? "NWS forecast near " + esc(sn) : "NWS forecast") + "</span>";
       if (sec._wxData && sec._wxPaint) sec._wxPaint(sec._wxData);
+      // Expire the old all-clear immediately, then check the card's own place, not map center.
+      var owner = sec.closest && sec.closest("#card");
+      if (refresh && sec._wxRefresh && !(owner && owner.querySelector(".wp-top"))) sec._wxRefresh();
     });
   }
   // Repaint the existing card from its own grid without fetching a different place.
