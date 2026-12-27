@@ -77,13 +77,13 @@ def check(browser, width, theme):
         expect(loc("#tripTitle")).to_contain_text("Steelhead in " + month)
     loc("#planMonth").select_option("mar")
     expect(loc("#tripTiming")).to_contain_text("freshwater")
-    expect(loc("#planBook")).to_have_attribute("href", "./book.html#ch-rivers")
+    expect(loc("#planBook")).to_have_attribute("href", "./book.html?area=alki#ch-rivers")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     for link in loc('a[href*="map"]').all():
         params = urlsplit(link.get_attribute("href")).query
         assert not params or params == "area=alki", params
     hit("#planBook")
-    expect(page).to_have_url(URL + "book.html#ch-rivers")
+    expect(page).to_have_url(URL + "book.html?area=alki#ch-rivers")
     expect(loc("#ch-rivers")).to_be_visible()
     page.go_back()
     expect(loc("#planMonth")).to_have_value("mar")

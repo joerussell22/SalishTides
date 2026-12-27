@@ -64,7 +64,7 @@
     var shell = target === "shellfish" || target === "crab";
     var chapter = fresh ? (target === "steelhead" ? "rivers" : "lakes") : !shell && mode === "boat" ? "rigs" : "salt";
     var names = { rivers: "Rivers", lakes: "Lakes", rigs: "Trolling rigs", salt: "Puget Sound" };
-    book.href = "./book.html#ch-" + chapter;
+    book.href = "./book.html?area=" + encodeURIComponent(area) + "#ch-" + chapter;
     book.textContent = "Field Book · " + names[chapter];
     result.hidden = !open;
     btn.setAttribute("aria-expanded", String(open));

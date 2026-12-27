@@ -234,22 +234,23 @@
     for (var k in sel) sel[k].value = p[k] || (typeof SHOWN[k] === "function" ? SHOWN[k]() : SHOWN[k]);
     pills.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.skill === p.skill ? "true" : "false"); });
   }
-  // Every Live Map action means current conditions. Only the named preview keeps its location.
+  // Every Live Map action means current conditions. Only location carries over.
   // Strip any planning parameters after shared-link rewrites, including header and mobile navigation.
   var root = new URL("./", location.href).pathname;
   function carry() {
     [].slice.call(document.querySelectorAll("a[href]")).forEach(function (a) {
       var u = new URL(a.getAttribute("href"), location.href), page = u.pathname.slice(root.length);
-      if (u.origin !== location.origin || u.pathname.indexOf(root) || !/^map(\.html)?$/.test(page)) return;
+      if (u.origin !== location.origin || u.pathname.indexOf(root) || !(/^map(\.html)?$/.test(page) || a.id === "planBook")) return;
       var preview = ["planMap", "peekMap", "peekLayers"].indexOf(a.id) >= 0;
-      a.setAttribute("href", "./" + page + planQuery(u.search, preview ? { area: value("area") } : {}) + u.hash);
+      a.setAttribute("href", "./" + page + planQuery(u.search, { area: preview || picked.area ? value("area") : "" }) + u.hash);
     });
   }
-  window.addEventListener("salish:plan", carry);
+  if (spine) window.addEventListener("salish:plan", carry);
   var picked = {}; // what the visitor chose, key by key: what the controls merely show is not written until it is chosen
   function commit(k) {
     picked[k] = value(k);
     if (spine) { var change = {}; change[k] = picked[k]; spine.set(change); show(spine.get()); return; } // the spine rewrites the address and every link
+    carry();
     window.dispatchEvent(new CustomEvent("salish:plan", { detail: picked }));
   }
   Object.keys(sel).forEach(function (k) { sel[k].addEventListener("change", function () { commit(k); }); });
@@ -262,7 +263,7 @@
   if (spine) show(spine.get()); else sel.month.value = SHOWN.month();
   carry();
   // Back may restore form values silently. Read the actual controls after restoration, including the month.
-  window.addEventListener("pageshow", function () { setTimeout(function () {
+  function restore() {
     var restored = false;
     Object.keys(sel).forEach(function (k) {
       var fallback = k === "month" ? SHOWN.month() : SHOWN[k];
@@ -270,7 +271,11 @@
     });
     if (restored) window.dispatchEvent(new CustomEvent("salish:plan", { detail: picked }));
     carry();
-  }, 0); });
+  }
+  window.addEventListener("pageshow", function () {
+    restore();
+    if (window.setTimeout) setTimeout(restore, 0);
+  });
 })();
 
 // The hero's chart peek (master design 4.3.2). Its window is cut from the generated chart (make_home_chart.py: 1000 x 2568
