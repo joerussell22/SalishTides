@@ -54,6 +54,37 @@ test("fish names cannot borrow words from other species or geography", () => {
   assert.deepEqual(ids(h, "lake whitefish"), ["moses-lake", "banks-lake", "franklin-roosevelt-lake"]);
 });
 
+test("location names and prefixes do not supply a missing fish modifier", () => {
+  const h = harness(), provider = h.window.SalishSearchPending[0];
+  for (const q of ["green sunfish", "Green Lake green sunfish", "sea trout", "SeaTac sea trout", "green sunf", "SEA-TROUT", "lake trout"]) {
+    assert.deepEqual(ids(h, q), [], q);
+    assert.equal(provider.search(q).length, 0, q);
+  }
+  for (const q of ["Green Lake", "Green Lake trout", "Green Lake pumpkinseed sunfish", "Seattle sunfish"]) {
+    assert.deepEqual(ids(h, q), ["green-lake-king"], q);
+    assert.equal(provider.search(q)[0].title, "Green Lake (King County)", q);
+  }
+  assert.deepEqual(ids(h, "SeaTac trout"), ["angle-lake"]);
+});
+
+test("shared water search requires evidence for the entire species", () => {
+  const { matchesWater } = harness().profiles;
+  const match = (q, fish) => matchesWater(q, ["Baker Lake"], ["lake", "King County"], fish);
+  assert.equal(match("lake trout", ["Rainbow trout"]), false);
+  assert.equal(match("cutthroat trout", ["Trout"]), false);
+  assert.equal(match("smallmouth bass", ["Bass"]), false);
+  assert.equal(match("green sunfish", ["Green sturgeon", "Pumpkinseed sunfish"]), false);
+  assert.equal(matchesWater("white salmon", ["Salmon River"], [], ["White sturgeon"]), false);
+  const drano = "Drano Lake (Little White Salmon mouth)";
+  assert.equal(matchesWater(drano, [drano], ["lake"], ["Chinook"]), true);
+  assert.equal(matchesWater("Drano Lake white salmon", [drano], ["lake"], ["Chinook"]), false);
+  assert.equal(match("Baker Lake trout", ["Rainbow trout"]), true);
+  assert.equal(match("King County trout", ["Rainbow trout"]), true);
+  assert.equal(matchesWater("lake trout", ["Lake Chelan"], ["lake"], ["Lake trout"]), true);
+  assert.equal(matchesWater("green sunfish", ["Green Lake"], [], ["Green sunfish"]), true);
+  assert.equal(matchesWater("", [], [], []), true);
+});
+
 test("water names, partial words and local aliases still narrow a single listing", () => {
   const h = harness();
   assert.deepEqual(ids(h, "Green Lake trout"), ["green-lake-king"]);
@@ -124,10 +155,15 @@ test("Rivers & Lakes existing panel lists and opens profiles without fabricating
   input.listeners.input();
   assert.match(list.innerHTML, /Agency lake profiles/);
   assert.doesNotMatch(list.innerHTML, /Example Lake/);
-  for (const q of ["lake trout", "Lake Dolloff brown trout", "white perch"]) {
+  for (const q of ["green sunfish", "Green Lake green sunfish", "sea trout", "lake trout", "Lake Dolloff brown trout", "white perch"]) {
     input.value = q;
     input.listeners.input();
     assert.doesNotMatch(list.innerHTML, /data-profile=/, q);
+  }
+  for (const q of ["Green Lake", "Green Lake trout", "Green Lake pumpkinseed sunfish"]) {
+    input.value = q;
+    input.listeners.input();
+    assert.match(list.innerHTML, /data-profile="green-lake-king"/, q);
   }
   input.value = "Seattle channel catfish";
   input.listeners.input();
@@ -147,4 +183,41 @@ test("loader registers source profiles ahead of the existing search and water co
   assert.ok(loader.indexOf('"./water-profiles.js"') >= 0);
   assert.ok(loader.indexOf('"./water-profiles.js"') < loader.indexOf('"./waters.js"'));
   assert.ok(loader.indexOf('"./water-profiles.js"') < loader.indexOf('"./discover.js"'));
+});
+
+test("the Rivers & Lakes panel keeps a species query within one calendar run", async () => {
+  const h = harness(), { window, document } = h;
+  let panel;
+  document.body.appendChild = el => { panel = el; };
+  const lake = (id, name, entries) => ({
+    id, name, type: "lake", region: "Washington",
+    species: entries.map(([species]) => species),
+    runs: entries.map(([species, name]) => ({ species, name, months: [] }))
+  });
+  const waters = [
+    lake("baker", "Baker Lake", [["trout", "Rainbow trout"], ["bass", "Largemouth bass"]]),
+    lake("chelan", "Lake Chelan", [["lake-trout", "Mackinaw"], ["trout", "Rainbow & cutthroat"]]),
+    lake("banks", "Banks Lake", [["trout", "Rainbow trout"], ["bass", "Smallmouth bass"]])
+  ];
+  window.fetchOnce = async path => ({ waters: path.includes("stocking") ? [] : waters });
+  evaluate("waters.js", h.env);
+  await window.SalishWaters.ready;
+  window.SalishWaters.open();
+  const input = panel.querySelector("input"), list = panel.querySelector(".wl-list");
+  function calendars(q) {
+    input.value = q;
+    input.listeners.input();
+    return Array.from(list.innerHTML.matchAll(/class="wl-row" data-water="([^"]+)"/g), m => m[1]).sort();
+  }
+  assert.deepEqual(calendars("lake trout"), ["chelan"]);
+  assert.deepEqual(calendars("cutthroat trout"), ["chelan"]);
+  assert.deepEqual(calendars("mackinaw"), ["chelan"]);
+  assert.deepEqual(calendars("Baker Lake trout"), ["baker"]);
+  assert.deepEqual(calendars("Baker Lake lake trout"), []);
+  assert.deepEqual(calendars("smallmouth bass"), ["banks"]);
+  assert.deepEqual(calendars("rainbow bass"), []);
+  assert.deepEqual(calendars("rainbow trout"), ["baker", "banks", "chelan"]);
+  delete window.SalishWaterProfiles;
+  assert.deepEqual(calendars("Baker Lake"), ["baker"]);
+  assert.deepEqual(calendars("lake trout"), ["chelan"]);
 });

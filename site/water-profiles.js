@@ -32,28 +32,59 @@
     var fish = r[5].split("|");
     return { id: r[0], name: r[1], county: r[2], region: r[3] + " Washington", coords: r[4],
       fish: fish, shore: r[6], locality: r[7] || "", url: BASE + r[0], checked: "2026-12-26",
-      note: r[8] || "",
-      places: normalize([r[1], r[2], "County", r[3], "Washington WA lake shore bank fishing", r[7] || ""].join(" ")).split(" "),
-      species: fish.map(function (f) {
-        var program = r[8] && f === "Rainbow trout" ? " triploid" : "";
-        return normalize(f + " " + (ALIASES[f] || "") + program).split(" ");
-      }) };
+      note: r[8] || "" };
   });
-  function matches(p, q) {
-    var words = normalize(q).split(" ");
-    function hasPrefix(list, t) { return list.some(function (word) { return word.indexOf(t) === 0; }); }
-    var fishWords = words.filter(function (t, i) {
-      // "Green Lake trout" names the water. In "lake trout", lake qualifies the species.
-      if (t === "lake" && words[i + 1] && hasPrefix(["trout", "whitefish"], words[i + 1])) {
-        var names = normalize(p.name + " " + p.locality).split(" ");
-        return !i || !names.some(function (word, j) { return word.indexOf(words[i - 1]) === 0 && names[j + 1] === "lake"; });
-      }
-      return !hasPrefix(p.places, t);
+
+  // A place can contain a fish modifier, or even a species name. Bind the modifier
+  // to the fish first, unless it belongs to a named water ("Green Lake trout").
+  var modifiers = new Set(("black blue brown gold golden gray green pink red silver white yellow " +
+    "sea lake mountain coastal channel king rock brook rainbow tiger common bull northern " +
+    "cutthroat largemouth smallmouth pumpkinseed resident triploid").split(" "));
+  var groups = "bass bullhead carp catfish crappie perch salmon sturgeon sunfish trout whitefish muskie".split(" ");
+  function hasPrefix(list, t) {
+    return list.some(function (word) { return word.indexOf(t) === 0; });
+  }
+  // Each species string describes ONE documented listing. Generic Trout or Bass
+  // never expands into a more specific species without evidence in the row.
+  function matchesWater(q, names, places, species) {
+    var query = normalize(q);
+    if (!query) return true;
+    // A complete water name can itself contain fish terms (Little White Salmon).
+    if (names.some(function (name) { return normalize(name) === query; })) return true;
+    var words = query.split(" ");
+    var locations = normalize(names.concat(places).join(" ")).split(" ");
+    var named = new Set();
+    names.forEach(function (name) {
+      var parts = normalize(name).split(" ");
+      // Mark adjacent name tokens by position. A repeated word outside the
+      // name still needs evidence of its own ("Green Lake green sunfish").
+      words.forEach(function (w, i) {
+        if (!i || !/^(lake|river|pond|creek|reservoir|bay|sound)$/.test(w)) return;
+        if (parts.some(function (v, j) { return v === w && j && parts[j - 1].indexOf(words[i - 1]) === 0; })) named.add(i);
+      });
     });
-    // All fish terms must describe one listing, never a mixture of species.
-    return !fishWords.length || p.species.some(function (terms) {
+    var bound = new Set();
+    words.forEach(function (t, i) {
+      if (!named.has(i) && modifiers.has(t) && words[i + 1] && hasPrefix(groups, words[i + 1])) {
+        bound.add(i);
+        bound.add(i + 1);
+      }
+    });
+    var fishWords = words.filter(function (t, i) {
+      return bound.has(i) || !hasPrefix(locations, t);
+    });
+    if (!fishWords.length) return true;
+    return species.some(function (label) {
+      var terms = normalize(label).split(" ");
       return fishWords.every(function (t) { return hasPrefix(terms, t); });
     });
+  }
+  function matches(p, q) {
+    return matchesWater(q, [p.name, p.locality], [p.county, p.region, "County WA lake shore bank fishing"],
+      p.fish.map(function (f) {
+        var program = p.note && f === "Rainbow trout" ? " triploid" : "";
+        return f + " " + (ALIASES[f] || "") + program;
+      }));
   }
   function filterMatch(p, ids) {
     if (!ids || !ids.length) return true;
@@ -110,5 +141,5 @@
   };
   if (window.SalishSearch && window.SalishSearch.register) window.SalishSearch.register(provider);
   else (window.SalishSearchPending = window.SalishSearchPending || []).push(provider);
-  window.SalishWaterProfiles = { search: search, open: open };
+  window.SalishWaterProfiles = { search: search, open: open, matchesWater: matchesWater };
 })();

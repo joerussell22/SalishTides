@@ -250,9 +250,22 @@
   function areaOf(w) { for (var i = 0; i < AREAS.length; i++) if (AREAS[i].re.test(w.region)) return AREAS[i].name; return w.region || "Other"; }
   function matches(w, q) {
     if (!q) return true;
-    var hay = [w.name, w.region, w.type, w.enters || ""].concat(w.species.map(function (s) { return SP[s] ? SP[s].name + (s === "bass" ? "" : " " + SP[s].also) : s; }))
-      .concat(w.runs.map(function (r) { return r.name; })).join(" ").toLowerCase();
-    return q.toLowerCase().split(/\s+/).every(function (t) { return hay.indexOf(t) >= 0; });
+    // A run is evidence for one fish listing. A broad filter's examples
+    // (rainbow / cutthroat, smallmouth / largemouth) are not per-water records.
+    var names = [w.name], places = [w.region, w.type, w.enters || ""];
+    var fish = w.runs.map(function (r) {
+      var sp = SP[r.species];
+      if (!sp) return r.name;
+      var alias = sp.id === "trout" || sp.id === "bass" ? "" : sp.also;
+      return [r.name, sp.name, alias].join(" ");
+    });
+    var profiles = window.SalishWaterProfiles;
+    if (profiles && profiles.matchesWater) return profiles.matchesWater(q, names, places, fish);
+    // If the optional profiles script failed, still allow a plain place or run lookup.
+    var needle = q.toLowerCase().trim();
+    return names.concat(places, fish).some(function (s) {
+      return String(s || "").toLowerCase().indexOf(needle) >= 0;
+    });
   }
   function listHTML() {
     var groups = {}, order = [];
