@@ -82,7 +82,11 @@
   function read(name) {
     return Promise.resolve().then(function () { return window.fetchOnce("./data/" + name); }).catch(function () { return null; });
   }
+  // One listener for the active waypoint. Every card opening retires its predecessor.
+  var recover;
+  window.addEventListener("salish:online", function () { if (recover) recover(); });
   window.addEventListener("salish:card", function (event) {
+    recover = null;
     var d = event.detail || {}, el = d.el, p = [d.lon, d.lat];
     if (!el || !el.querySelector(".wp-top")) return;
     var coords = el.querySelector(".body .wp-coord");
@@ -95,16 +99,22 @@
     host.textContent = "Checking map references…";
     coords.after(host);
     var loaded = [null, null, null];
-    var timer = setTimeout(function () { render(loaded); }, 5000);
+    var files = ["marine_areas.geojson", "places.geojson", "waters.json"];
+    var pending = [], generation = 0, offline = false;
+    var timer;
+    function active() {
+      return recover === retry && !el.hidden && host.isConnected !== false && el.contains(host);
+    }
     function render(data) {
-      if (!el.contains(host) || el.hidden) return;
+      if (!active()) return;
       var area = areaAt(p, data[0], d.accuracy), ref = nearby(p, data[1], data[2]);
       var regional = typeof area === "object";
       var heading = document.createElement("strong"), note = document.createElement("div"), sources = document.createElement("div");
       heading.textContent = regional ? "Marine Area " + area.area + " · " + area.name :
         area === "boundary" ? "Near a mapped edge · verify the area" :
         area === "unavailable" ? "Area lookup unavailable" : ref ? "Nearby · " + ref.name : "Water unverified at this pin";
-      if (window.navigator.onLine === false) heading.append(" · Offline");
+      offline = window.navigator.onLine === false;
+      if (offline) heading.append(" · Offline");
       else if (data.some(function (v) { return v && v.__fromCache; })) heading.append(" · Cached map");
       note.textContent = regional ? "Map reference only. Check local limits." : "Check the exact reach or shoreline.";
       if (ref) {
@@ -126,8 +136,28 @@
         host.replaceChildren(heading, note, sources, credit);
       } else host.replaceChildren(heading, note, sources);
     }
-    Promise.all(["marine_areas.geojson", "places.geojson", "waters.json"].map(function (file, i) {
-      return read(file).then(function (result) { loaded[i] = result; });
-    })).then(function () { clearTimeout(timer); render(loaded); });
+    function load(file, i) {
+      if (loaded[i] || pending[i]) return;
+      var started = generation;
+      if (!pending.some(Boolean)) timer = setTimeout(function () { timer = null; render(loaded); }, 5000);
+      pending[i] = true;
+      read(file).then(function (result) {
+        // A reconnect can precede rejection of the old, shared fetchOnce promise.
+        pending[i] = false;
+        if (!pending.some(Boolean)) { clearTimeout(timer); timer = null; }
+        if (!active()) return;
+        if (!result && started !== generation && window.navigator.onLine !== false) { load(file, i); return; }
+        loaded[i] = result;
+        if (timer === null) render(loaded);
+      });
+    }
+    function retry() {
+      if (!active() || window.navigator.onLine === false) return;
+      generation++;
+      if (offline) render(loaded);
+      files.forEach(load);
+    }
+    recover = retry;
+    files.forEach(load);
   });
 })();

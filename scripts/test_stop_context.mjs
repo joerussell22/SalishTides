@@ -92,3 +92,87 @@ test("source requests use only shared static exports and stale responses cannot 
   const loader = read("loader.js");
   assert.ok(loader.includes('"./stop-context.js"') && loader.indexOf('"./stop-context.js"') < loader.indexOf('"./discover.js"'));
 });
+
+function reconnectFixture() {
+  const window = Object.assign(new EventTarget(), {navigator:{onLine:false}});
+  const calls = [], pending = [];
+  const fetch = url => new Promise((resolve,reject) => {
+    calls.push(url);
+    pending.push({fail:()=>reject(Error("offline")), ok:(data,cached=false)=>resolve({
+      ok:true, headers:{get:()=>cached?"1":"0"}, json:async()=>data
+    })});
+  });
+  const make = () => ({children:[], textContent:"", setAttribute(){}, appendChild(x){this.children.push(x);},
+    append(s){this.textContent+=s;}, replaceChildren(...nodes){this.children=nodes;}, remove(){}});
+  const document = {createElement:make,addEventListener(){}};
+  vm.runInNewContext(read("fetch.js")+"\n"+script,{window,document,fetch,Event,setTimeout,clearTimeout});
+  const open = () => {
+    const el = {contains(node){return node===this.host;},querySelector(s){
+      return s===".wp-top"?{}:s===".body .wp-coord"?{after:node=>{this.host=node;}}:null;
+    }};
+    window.dispatchEvent(Object.assign(new Event("salish:card"), {detail:{el,lon:-123.5,lat:47.5}}));
+    return el;
+  };
+  const online = () => {window.navigator.onLine=true; window.dispatchEvent(new Event("online"));};
+  return {open,online,calls,pending};
+}
+const flushNetwork = () => new Promise(resolve=>setImmediate(resolve));
+const unit = () => set(feature("A",box(-124,47,1)));
+
+test("browser online restores an open pin without reopening it or repeating successful exports", async () => {
+  const {open,online,calls,pending} = reconnectFixture();
+  const {host} = open(); await flushNetwork();
+  pending.forEach(p=>p.fail()); await flushNetwork();
+  assert.match(host.children[0].textContent,/unavailable.*Offline/);
+  online(); online(); await flushNetwork();
+  const urls = ["marine_areas.geojson","places.geojson","waters.json"].map(f=>"./data/"+f);
+  assert.deepEqual(calls,[...urls,...urls]);
+  pending[3].ok(unit()); pending[4].ok({features:[]}); pending[5].ok({waters:[]}); await flushNetwork();
+  assert.equal(host.children[0].textContent,"Marine Area A · Unit A");
+  online(); await flushNetwork();
+  assert.equal(calls.length,6);
+});
+
+test("reconnect during a pending request retries only its failure and retains cache attribution", async () => {
+  const {open,online,calls,pending} = reconnectFixture();
+  const {host} = open(); await flushNetwork();
+  pending[1].ok({features:[]},true); pending[2].ok({waters:[]});
+  online(); await flushNetwork();
+  pending[0].fail(); await flushNetwork();
+  assert.deepEqual(calls.slice(3),["./data/marine_areas.geojson"]);
+  pending[3].ok(unit()); await flushNetwork();
+  assert.match(host.children[0].textContent,/Unit A.*Cached map/);
+  assert.doesNotMatch(host.children[0].textContent,/Offline/);
+});
+
+test("reconnecting with fully cached exports clears Offline without a new request", async () => {
+  const {open,online,calls,pending} = reconnectFixture();
+  const {host} = open(); await flushNetwork();
+  pending[0].ok(unit(),true); pending[1].ok({features:[]},true); pending[2].ok({waters:[]},true);
+  await flushNetwork();
+  assert.match(host.children[0].textContent,/Unit A.*Offline/);
+  online(); await flushNetwork();
+  assert.equal(calls.length,3);
+  assert.match(host.children[0].textContent,/Unit A.*Cached map/);
+  assert.doesNotMatch(host.children[0].textContent,/Offline/);
+});
+
+test("hidden, detached and superseded pins ignore late retries", async () => {
+  for (const action of ["hide","detach","replace"]) {
+    const {open,online,calls,pending} = reconnectFixture();
+    const el = open(); await flushNetwork();
+    pending.forEach(p=>p.fail()); await flushNetwork();
+    online(); await flushNetwork();
+    assert.equal(calls.length,6);
+    const before = el.host.children;
+    if (action==="hide") el.hidden=true;
+    if (action==="detach") el.host.isConnected=false;
+    if (action==="replace") open();
+    pending.slice(3).forEach(p=>p.fail()); await flushNetwork();
+    assert.equal(el.host.children,before,action);
+    if (action!=="replace") {
+      online(); await flushNetwork();
+      assert.equal(calls.length,6,action);
+    }
+  }
+});
