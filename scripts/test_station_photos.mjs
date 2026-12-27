@@ -69,6 +69,54 @@ with sync_playwright() as pw:
                     if (pin && Math.abs(pin.getBoundingClientRect().x + 9 - box.x - box.width/2) > 1) return 'pin moved';
                 }""", [width,theme,index])
                 assert not failure, (viewport, width, theme, index, failure)
+    # app.js sizes the drawer using #phoneDock. nav.css hides that older element
+    # and displays .zdock instead. Check the title against the visible controls.
+    page.evaluate("""() => {
+        document.body.insertAdjacentHTML('beforeend','<nav class="phone-dock" id="phoneDock"><button>Map</button></nav>');
+        document.body.insertAdjacentHTML('beforeend','<nav class="zdock"><button>Map</button></nav>');
+        document.body.classList.add('card-open');
+        document.querySelector('#card').style.width = '';
+    }""")
+    helpers = "\n".join(next(line for line in app.splitlines() if "function " + name + "(" in line)
+                        for name in ("phone", "dockPx"))
+    page.add_script_tag(content="""(() => {
+        const card = document.getElementById('card'), dock = document.getElementById('phoneDock');
+        let cardSnap;
+    """ + helpers + "\n" + function(app, "snapMetrics") + "\n" + function(app, "applyPhoneSnap") +
+                        "\nwindow.snapPhoto = applyPhoneSnap; })();")
+    for width, height, top in [(844,390,56), (844,390,112), (667,375,56), (568,320,96)]:
+        page.set_viewport_size({"width":width, "height":height})
+        for theme in ["light", "dark"]:
+            for snap in ["half", "full"]:
+                failure = page.evaluate("""([theme,top,snap]) => {
+                    document.documentElement.dataset.theme = theme;
+                    document.documentElement.style.setProperty('--below-wx',top+'px');
+                    window.snapPhoto(snap);
+                    const sc = document.querySelector('#card .card-scroll');
+                    const close = document.querySelector('#card .card-ctrls .x').getBoundingClientRect();
+                    const dock = document.querySelector('.zdock').getBoundingClientRect();
+                    if (dock.height < 44 || dock.bottom !== innerHeight) return 'missing phone dock';
+                    for (const [i, html] of samples.entries()) {
+                        sc.innerHTML = html + '<div style="height:600px"></div>';
+                        sc.querySelector('.x').remove();
+                        sc.scrollTop = 0;
+                        const h = sc.querySelector('.hero,.rb-head-hero');
+                        if (i >= 3) {
+                            if (getComputedStyle(h).display === 'grid') return [i,'unrelated header changed'];
+                            continue;
+                        }
+                        const img = h.querySelector('.img').getBoundingClientRect();
+                        const title = h.querySelector('.title,.rb-htitle').getBoundingClientRect();
+                        if (Math.abs(img.width - 2 * img.height) > 1 || img.width < 100) return [i,'photo ratio'];
+                        if (Math.max(img.bottom,title.bottom) > dock.top || Math.min(img.top,title.top) < close.bottom)
+                            return [i,'under dock or controls', img.bottom,title.bottom,dock.top];
+                        if (title.left < img.right || sc.scrollWidth > sc.clientWidth) return [i,'overlap or overflow'];
+                        const pin = h.querySelector('.pin')?.getBoundingClientRect();
+                        if (pin && (Math.abs(pin.x + pin.width/2 - img.x - img.width/2) > 1 ||
+                                    Math.abs(pin.y + pin.height/2 - img.y - img.height/2) > 1)) return [i,'pin moved'];
+                    }
+                }""",[theme,top,snap])
+                assert not failure, (width,height,top,theme,snap,failure)
     browser.close()
 `;
   const run = spawnSync(process.platform === "win32" ? "python" : "python3", ["-c", py], {

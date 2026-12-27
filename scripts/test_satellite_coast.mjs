@@ -37,6 +37,7 @@ test("satellite keeps land and freshwater imagery, marine fill below chart and r
   assert.equal(sea.source, "openmaptiles");
   assert.equal(sea["source-layer"], "water");
   assert.equal(JSON.stringify(sea.filter), '["==",["get","class"],"ocean"]');
+  assert.equal(JSON.stringify(sea.paint["fill-opacity"]), '["interpolate",["linear"],["zoom"],12,1,14,0]');
   sb.syncWaterMask();
   assert.equal(sea.layout.visibility, "visible");
   for (const mode of ["light", "dark"]) {
@@ -158,6 +159,20 @@ with sync_playwright() as pw:
     check("dark", [dark, dark, green, green])
     page.evaluate('async () => { applyMapTheme("light"); await map.once("idle"); }')
     check("light", [light, light, green, green])
+    # Center one z16 photo tile in the western ocean. Its green half is the
+    # stand-in for a pier or marina absent from the coastline vector. Force
+    # the old fill once as a positive control at precisely the same camera.
+    page.evaluate("""async () => {
+      map.jumpTo({center:[-90 + 180/65536, -180/65536], zoom:16});
+      await map.once("idle");
+    }""")
+    check("pier visible", [[255,255,255], [255,255,255], green, green])
+    page.evaluate("""async () => {
+      map.setPaintProperty("sat-sea", "fill-opacity-transition", {duration:0});
+      map.setPaintProperty("sat-sea", "fill-opacity", 1);
+      await map.once("idle");
+    }""")
+    check("old mask hid pier", [light, light, light, light])
     browser.close()
 `;
   const r = spawnSync(process.platform === "win32" ? "python" : "python3", ["-B", "-c", py], {

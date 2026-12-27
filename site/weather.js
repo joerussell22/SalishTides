@@ -138,24 +138,26 @@
 
   // Marine zone (PZZxxx) for a spot. Points on the water name it directly; for
   // a point on land (a launch, a pier) look a few km out in four directions.
-  var zoneMemo = {};
   function marineZone(lat, lon, props) {
     var fz = props && props.forecastZone ? props.forecastZone.split("/").pop() : "";
-    if (/^PZZ/.test(fz)) return Promise.resolve(fz);
-    var key = lat.toFixed(2) + "," + lon.toFixed(2);
-    if (zoneMemo[key]) return zoneMemo[key];
+    if (/^PZZ\d{3}$/.test(fz)) return Promise.resolve({ zone: fz, complete: true });
+    // getJSON already shares lookups for their TTL. Do not memoize a temporary gap as inland.
     var tries = [[0, 0], [0, -0.07], [0, 0.07], [0.05, 0], [-0.05, 0]];
-    var i = 0;
+    var i = 0, complete = true;
     function next() {
-      if (i >= tries.length) return null;
+      if (i >= tries.length) return { zone: null, complete: complete };
       var t = tries[i++];
       return getJSON(API + "/zones?type=marine&point=" + ll(lat + t[0], lon + t[1])).then(function (d) {
-        var f = (d.features || [])[0];
-        return f ? f.properties.id : next();
-      }, function () { return next(); });
+        var rows = d.features;
+        if (d.__savedAt || !Array.isArray(rows)) complete = false;
+        if (!Array.isArray(rows) || !rows.length) return next();
+        var id = rows[0] && rows[0].properties && rows[0].properties.id;
+        if (/^PZZ\d{3}$/.test(id)) return { zone: id, complete: complete };
+        complete = false;
+        return next();
+      }, function () { complete = false; return next(); });
     }
-    zoneMemo[key] = Promise.resolve(next());
-    return zoneMemo[key];
+    return next();
   }
   function zoneName(id) {
     return getJSON(API + "/zones/forecast/" + id).then(function (d) { return d.properties && d.properties.name; }, function () { return null; });
@@ -288,7 +290,7 @@
   // Active bulletins have their own clock. The scrubber selects forecast hours only.
   function alertView(d) {
     var now = Date.now(), checked = d.alertsCheckedAt;
-    var currentCheck = d.zone && d.alertsLive && Array.isArray(d.alerts) && checked > 0 &&
+    var currentCheck = d.alertsLive && Array.isArray(d.alerts) && checked > 0 &&
       checked <= now && now - checked < TTL && !degraded && !showingSaved && navigator.onLine !== false;
     var list = normalizeAlerts(d.alerts, now, true);
     // Expiry can remove a notice. Only an actually empty result can establish a clear check.
@@ -305,6 +307,10 @@
     if (!isLive()) return {
       kind: "unknown", level: "unknown", text: "Alerts for the selected time are unknown", shortText: "Alerts unknown",
       html: '<span class="wx-warn-off"><span class="wx-warn-full">Alerts for the selected time are unknown</span><span class="wx-warn-short">Alerts unknown</span></span>'
+    };
+    if (!zone && failed) return {
+      kind: "unknown", level: "unknown", text: "NWS alerts unavailable", shortText: "Alerts n/a",
+      html: '<span class="wx-warn-off"><span class="wx-warn-full">NWS alerts unavailable</span><span class="wx-warn-short">Alerts n/a</span></span>'
     };
     if (!zone) return { kind: "none", level: "none", text: "", html: "" };
     if (failed || list == null || !checkedMs) {
@@ -449,15 +455,16 @@
       ]).then(function (r) {
         var z = r[1][0];
         return alerts(lat, lon, z).catch(function () { return null; }).then(function (al) {
-          return { lat: lat, lon: lon, props: p, grid: r[0].properties, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsLive: !!(al && al.__live), alertsCheckedAt: al && al.__live ? al.__checkedAt : 0 };
+          return { lat: lat, lon: lon, props: p, grid: r[0].properties, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsLive: !!(r[1][3] && al && al.__live), alertsCheckedAt: al && al.__live ? al.__checkedAt : 0 };
         });
       });
     });
   }
 
   function zoneBundle(lat, lon, p) {
-    return marineZone(lat, lon, p).then(function (z) {
-      return Promise.all([z, z ? getJSON(API + "/zones/forecast/" + z + "/forecast").catch(function () { return null; }) : null, z ? zoneName(z) : null]);
+    return marineZone(lat, lon, p).then(function (coverage) {
+      var z = coverage.zone;
+      return Promise.all([z, z ? getJSON(API + "/zones/forecast/" + z + "/forecast").catch(function () { return null; }) : null, z ? zoneName(z) : null, coverage.complete]);
     });
   }
 
@@ -535,7 +542,7 @@
       strip.setAttribute("aria-label", msg + ". " + lead.text);
       panel.innerHTML = '<div class="wxp-head"><h2>' + msg + '</h2><button class="wxp-x" type="button" aria-label="Close forecast">×</button></div>' + alertsHTML(view);
       panel.querySelector(".wxp-x").addEventListener("click", function () { toggle(false); strip.focus(); });
-      lastDay = { alerts: al.map(alertSummary), alertsFailed: alertsFailed, degraded: true, asOf: "" };
+      lastDay = { alerts: al.map(alertSummary), alertsFailed: alertsFailed, alertsCurrent: !!view.checked, degraded: true, asOf: "" };
       window.dispatchEvent(new CustomEvent("salish:weather", { detail: lastDay }));
       return;
     }
@@ -563,7 +570,7 @@
       place: place, short: first.shortForecast, hi: today.hi, lo: today.lo, wlo: today.wlo, whi: today.whi,
       wdir: dirName(today.wdir), pop: today.pop,
       alerts: al.map(alertSummary),
-      alertsFailed: alertsFailed, t: today.t, degraded: isStale, asOf: asOfTxt, updated: d.grid && d.grid.updateTime // the forecast's issue time, for the verdict line's data age
+      alertsFailed: alertsFailed, alertsCurrent: !!view.checked, t: today.t, degraded: isStale, asOf: asOfTxt, updated: d.grid && d.grid.updateTime // the forecast's issue time, for the verdict line's data age
     };
     try { window.dispatchEvent(new CustomEvent("salish:weather", { detail: lastDay })); } catch (e) { /* old browser */ }
     var top = isLive() && lead.top;
@@ -729,7 +736,7 @@
       ]).then(function (r) {
         var z = r[1][0];
         return alerts(lat, lon, z).catch(function () { return null; }).then(function (al) {
-          return { props: p, grid: r[0].properties, gridSavedAt: (r[0] && r[0].__savedAt) || 0, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsLive: !!(al && al.__live), alertsCheckedAt: al && al.__checkedAt };
+          return { props: p, grid: r[0].properties, gridSavedAt: (r[0] && r[0].__savedAt) || 0, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsLive: !!(r[1][3] && al && al.__live), alertsCheckedAt: al && al.__checkedAt };
         });
       });
     });

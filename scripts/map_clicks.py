@@ -9,7 +9,10 @@ site = Path(__file__).resolve().parents[1] / "site"
 base = "https://salish.test/SalishTides/"
 
 
-def serve(route):
+fixed = datetime(2026, 12, 26, 14, 10, tzinfo=timezone.utc)
+
+
+def serve(route, planned=False):
     url = route.request.url
     cors = {"access-control-allow-origin": "*"}
     if url == "https://tiles.openfreemap.org/planet":
@@ -28,13 +31,16 @@ def serve(route):
     if rel == "data/shellfish_zones.geojson":
         return route.fulfill(json={"type": "FeatureCollection", "features": []})
     if rel == "data/predictions.json":
-        now = datetime.now(timezone.utc)
+        now = fixed if planned else datetime.now(timezone.utc)
         events = []
         for i in range(-4, 13):
             t = now + timedelta(hours=3 * i + 1)
             kind = ("slack", "flood", "slack", "ebb")[i % 4]
             events.append({"type": kind, "time_utc": t.isoformat(), "speed_kt": 0 if kind == "slack" else 2,
                            "label": "before flood" if i % 4 == 0 else "before ebb"})
+            if planned and i == 8:
+                events[-1].update(win_start_utc=(t - timedelta(minutes=29)).isoformat(),
+                                  win_end_utc=(t + timedelta(minutes=29)).isoformat(), weak_min=58)
         station = {"status": "ok", "spot": "West Point", "station_name": "West Point, West of",
                    "lat": 47.6621, "lon": -122.4417, "events": events, "series_kt": []}
         return route.fulfill(json={"currents": {"PUG1515": station}, "tides": {}})
@@ -46,11 +52,11 @@ def serve(route):
     return route.fulfill(path=path)
 
 
-def exercise(browser, width):
+def exercise(browser, width, planned=False):
     phone = width < 640
     ctx = browser.new_context(viewport={"width": width, "height": 900}, has_touch=phone,
                               service_workers="block", reduced_motion="reduce", timezone_id="America/Los_Angeles")
-    ctx.route("**/*", serve)
+    ctx.route("**/*", lambda route: serve(route, planned))
     p = ctx.new_page()
     p.set_default_timeout(3200)
     errors, passed, failed = [], [], []
@@ -181,6 +187,48 @@ def exercise(browser, width):
             p.wait_for_function("z => Math.abs(window.SalishMap.getZoom() - z) < .1", arg=start)
         expect(loc(".maplibregl-canvas")).to_be_visible()
 
+    def clock_labels():
+        failures = []
+
+        def fits(el, label):
+            expect(el).to_contain_text(label)
+            expect(el).to_be_visible()
+            expect(el).to_be_in_viewport(ratio=0.99)
+            dims = el.evaluate("""e => [e.clientWidth, e.scrollWidth, e.clientHeight, e.scrollHeight]""")
+            print("PHONE LABEL", width, label, "client/scroll w,h", dims, flush=True)
+            if dims[1] > dims[0] + 1 or dims[3] > dims[2] + 1:
+                failures.append((label, dims))
+
+        p.clock.set_fixed_time(fixed)
+        go()
+        layers(False)
+        p.wait_for_function("window.SalishHome?.id === 'PUG1515'")
+        hit('#sheetGrip')
+        hit('#sheetGrip')
+        expect(loc('#sheet.open')).to_be_visible()
+        hit('#tmDays [data-i="1"]')
+        expect(loc('#tmDays [data-i="1"]')).to_have_attribute('aria-pressed', 'true')
+        expect(loc('[data-view="seasons"]')).to_have_attribute('aria-checked', 'true')
+        fits(loc('#verdictWhen'), 'Slack window 6:41–7:39 AM')
+        fits(loc('#tmWhen'), 'Viewing Sun, Dec 27, 7:00 AM')
+        expect(loc('#verdict')).to_have_attribute('aria-label', re.compile('Slack window .*At Sun 7:00 AM'))
+        hit('#searchBtn')
+        p.get_by_role('searchbox').fill('West Point')
+        row = loc('.ds-item[data-a]').filter(has_text='West Point').filter(has_text='Current station')
+        row.scroll_into_view_if_needed()
+        fits(row.locator('.ds-tx small'), 'Current station · Estimated weak current · next slack 7:10 AM')
+        hit('.ds-back')
+        hit('[data-view="live"]')
+        expect(loc('html')).not_to_have_class(re.compile('tm-away'))
+        expect(loc('#verdictWhen')).not_to_contain_text('Slack window')
+        assert not failures, failures
+
+    if planned:
+        run("clock labels", clock_labels)
+        print("PHONE CLOCK", width, passed, failed, errors[:4], flush=True)
+        ctx.close()
+        return not failed and not errors
+
     go()
     run("themes", theme)
     for value in ("rivers", "clam", "crab", "shore", "boat"):
@@ -206,5 +254,6 @@ def exercise(browser, width):
 with sync_playwright() as pw:
     browser = pw.chromium.launch(args=["--enable-unsafe-swiftshader"])
     outcomes = [exercise(browser, w) for w in (390, 1440)]
+    outcomes += [exercise(browser, w, planned=True) for w in (345, 390)]
     browser.close()
     assert all(outcomes), "See MAP CLICK REPORT for affected routes"
