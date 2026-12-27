@@ -2111,7 +2111,15 @@
   // The water picked on Home (?area=, home.js planQuery) is where the map opens and what it names: the places.geojson
   // places that carry that name (Point Defiance: Boathouse, Owen Beach, Boat Launch...), centred, with a named pin.
   // The home water (paintHome, on moveend) then follows. A name no place carries moves nothing (fail closed).
-  function areaSlug(search) { var a = new URLSearchParams(search || "").get("area"); return a && /^[a-z0-9-]{2,40}$/.test(a) ? a : null; }
+  // Spelled as plan.js reads it (Point+No+Point, Edmonds); a numbered Marine Area is plan.js's to open.
+  function areaSlug(search) {
+    var a = String(new URLSearchParams(search || "").get("area") || "").trim().toLowerCase().replace(/[\s_]+/g, "-");
+    return a.length > 1 && a.length <= 40 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(a) && !/^\d{1,2}(-\d)?$/.test(a) ? a : null;
+  }
+  function exactView(hash) { // #map=zoom/lat/lon, as the Field Book links: a valid one owns the camera, whichever script or answer comes first
+    var m = /^#map=([\d.]+)\/(-?[\d.]+)\/(-?[\d.]+)$/.exec(hash || "");
+    return m && +m[1] >= 0 && +m[2] >= 45 && +m[2] <= 50 && +m[3] >= -126 && +m[3] <= -116 ? { zoom: Math.min(17, Math.max(6, +m[1])), center: [+m[3], +m[2]] } : null;
+  }
   function areaPlace(slug, gj) {
     var lon = 0, lat = 0, n = 0;
     ((gj && gj.features) || []).forEach(function (f) {
@@ -2120,14 +2128,27 @@
     });
     return n ? { name: slug.split("-").map(function (w) { return w[0].toUpperCase() + w.slice(1); }).join(" "), lon: lon / n, lat: lat / n } : null;
   }
-  window.SalishArea = { slug: areaSlug, place: areaPlace };
+  // A plan link's water arrives after a fetch. It may move the map only while nobody has: not after a pan, zoom, #map= link or search has
+  // changed the view, and not after a tap, wheel or Enter outside the bar and the Layers switches (a new target can still be loading).
+  function openingMove(map) {
+    var c = map.getCenter(), z = map.getZoom(), used = false, evs = ["pointerdown", "wheel", "keydown"];
+    function use(e) { if ((e.type !== "keydown" || e.key === "Enter") && !(e.target.closest && e.target.closest(".stnav,#layers,#stModes"))) { used = true; off(); } }
+    function off() { evs.forEach(function (n) { window.removeEventListener(n, use, true); }); }
+    evs.forEach(function (n) { window.addEventListener(n, use, { capture: true, passive: true }); });
+    return function () { // asked once, when the answer or the error is in: true when the map is still as it opened
+      var n = map.getCenter(); off();
+      return !used && !map.isMoving() && Math.abs(n.lng - c.lng) < 1e-6 && Math.abs(n.lat - c.lat) < 1e-6 && Math.abs(map.getZoom() - z) < 1e-6;
+    };
+  }
+  window.SalishArea = { slug: areaSlug, place: areaPlace, view: exactView, opening: openingMove };
   (function () {
     var slug = areaSlug(location.search);
     if (!slug) return;
-    var moved = false; // a visitor who pans or zooms before the places arrive keeps their view: the pin comes, the jump does not
+    var untouched = openingMove(map), moved = !!exactView(location.hash); // a visitor who pans or zooms before the places arrive keeps their view: the pin comes, the jump does not
     map.on("movestart", function (e) { if (e && e.originalEvent) moved = true; });
     (window.fetchOnce ? window.fetchOnce("./data/places.geojson") : fetch("./data/places.geojson").then(function (r) { return r.json(); })).then(function (gj) {
       var p = areaPlace(slug, gj);
+      moved = !untouched() || moved;
       if (!p) return;
       var el = document.createElement("div");
       el.className = "st-area-pin";
@@ -2135,7 +2156,7 @@
       if (!moved) map.jumpTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 11.5) });
       new maplibregl.Marker({ element: el, anchor: "left" }).setLngLat([p.lon, p.lat]).addTo(map);
       el.setAttribute("aria-label", "Picked on Home: " + p.name); // after addTo: MapLibre labels every marker "Map marker"
-    }).catch(function () { /* no places file: the map stays where it opens */ });
+    }).catch(function () { untouched(); /* no places file: the map stays where it opens */ });
   })();
 
   function currentState(st, now) {
