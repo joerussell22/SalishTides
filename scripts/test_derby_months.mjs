@@ -120,7 +120,9 @@ with sync_playwright() as pw:
             assert ids() == expected_ids
         page.locator("#monthFilter").select_option("7")
         tap('footer a[href="./privacy.html"]')
+        page.wait_for_url(origin + "/privacy.html", wait_until="load")
         tap('footer a[href="./derbies.html"]')
+        page.wait_for_url(origin + "/derbies.html", wait_until="load")
         check_filters("", "", "", (), start)
         page.locator("#monthFilter").select_option("8")
         page.locator("#speciesFilter").select_option("coho")
@@ -137,6 +139,7 @@ with sync_playwright() as pw:
         check_filters("8", "coho", "salt", ("family", "starter", "plan"), ["everett-coho-derby"])
         tap("#resetBtn")
         tap('footer a[href="./privacy.html"]')
+        page.wait_for_url(origin + "/privacy.html", wait_until="load")
         page.go_back()
         check_filters("", "", "", (), start)
         expect(page.locator("#planCount")).to_have_text("1")
