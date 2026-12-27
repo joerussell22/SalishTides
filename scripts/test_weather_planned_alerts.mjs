@@ -33,7 +33,7 @@ function node() {
   };
 }
 
-async function fixture({ point = empty, zone = empty, noZone = false, savedPoint = null, lookup = () => empty } = {}) {
+async function fixture({ gridDown = false, point = empty, zone = empty, noZone = false, savedPoint = null, lookup = () => empty } = {}) {
   const strip = node(), head = node(), body = node(), listeners = {}, requests = [];
   let panel, section, change, selected = null, real = NOW;
   const grid = { windSpeed: { uom: "wmoUnit:kn", values: [
@@ -71,7 +71,7 @@ async function fixture({ point = empty, zone = empty, noZone = false, savedPoint
       let data;
       if (url.includes("/points/")) data = { properties: { gridId: "SEW", gridX: 1, gridY: 2,
         forecastGridData: "grid", forecastZone: noZone ? "" : "PZZ100" } };
-      else if (url === "grid") data = { properties: grid };
+      else if (url === "grid") data = gridDown ? null : { properties: grid };
       else if (url.includes("/alerts/active")) data = url.includes("/zone/") ? zone : point;
       else if (url.includes("/zones?")) data = lookup(url);
       else if (url.includes("/zones/forecast/")) data = { properties: { periods: [{ name: "TODAY-ONLY", detailedForecast: "Wind" }] } };
@@ -92,7 +92,7 @@ async function fixture({ point = empty, zone = empty, noZone = false, savedPoint
   document.createElement = create;
   await new Promise(resolve => setTimeout(resolve, 0));
   return {
-    requests, day: ctx.SalishWeather.day, strip, panel, body, head,
+    requests, hours: ctx.SalishWeather.hours, day: ctx.SalishWeather.day, strip, panel, body, head,
     row: () => alertRow.hidden ? "" : alertNow.innerHTML,
     select(h) { selected = h === null ? null : NOW + h * HOUR; change(); },
     age(ms) { real += ms; change(); },
@@ -245,5 +245,55 @@ test("Today keeps the same live warning beyond the grid and never labels saved w
     }
     f.age(2 * HOUR);
     assert.doesNotMatch(f.row(), /Gale Warning/);
+  }
+});
+
+test("forecast-grid outage retains active warnings on strip, ARIA, panel, card and Today", async () => {
+  for (const feeds of [{ zone: gale }, { point: gale, zone: null }, { zone: gale, point: null }]) {
+    const f = await fixture({ gridDown: true, ...feeds });
+    assert.equal(f.requests.filter(u => u.includes("/alerts/active")).length, 2);
+    for (const h of [null, 72, 240, null]) {
+      f.select(h);
+      for (const out of [...f.surfaces(), f.row()]) {
+        assert.match(out, /Gale Warning/);
+        assert.doesNotMatch(out, clear);
+      }
+      for (const out of f.surfaces()) assert.match(out, /forecast unavailable|no forecast for the selected time/i);
+    }
+    f.age(2 * HOUR);
+    for (const out of [...f.surfaces(), f.row()]) assert.doesNotMatch(out, /Gale Warning|No active NWS/);
+  }
+});
+
+test("forecast-grid outage with incomplete alert coverage stays unknown", async () => {
+  const f = await fixture({ gridDown: true, zone: null });
+  for (const h of [null, 72, 240, null]) {
+    f.select(h);
+    assert.equal(f.day().alertsFailed, true);
+    for (const out of [...f.surfaces(), f.row()]) assert.doesNotMatch(out, clear);
+  }
+});
+
+test("forecast-grid outage with complete empty feeds only clears live and hours still rejects", async () => {
+  const f = await fixture({ gridDown: true });
+  for (const h of [null, 72, 240, null]) {
+    f.select(h);
+    assert.equal(f.day().alertsFailed, h !== null);
+    for (const out of f.surfaces()) h === null ? assert.match(out, clear) : assert.doesNotMatch(out, clear);
+  }
+  await assert.rejects(f.hours(47.6, -122.4));
+  f.age(30 * 60000);
+  for (const out of f.surfaces()) assert.doesNotMatch(out, clear);
+});
+
+test("forecast-grid outage and saved point bulletin retain warning without a current label", async () => {
+  const f = await fixture({ gridDown: true, point: null, savedPoint: gale });
+  for (const h of [null, 72, 240]) {
+    f.select(h);
+    for (const out of [...f.surfaces(), f.row()]) {
+      assert.match(out, /Gale Warning/);
+      assert.doesNotMatch(out, /Current NWS/);
+      assert.doesNotMatch(out, clear);
+    }
   }
 });

@@ -445,17 +445,23 @@
     } else panel.classList.remove("show");
   }
 
+  // A grid outage must not suppress the separate point and marine warnings.
+  function optionalGrid(p) {
+    if (!p.forecastGridData) return Promise.resolve(null);
+    return getJSON(p.forecastGridData).catch(function () { return null; });
+  }
+
   function loadDaily(lat, lon) {
     return points(lat, lon).then(function (p) {
       return Promise.all([
         // The raw grid, not /forecast: open-water cells answer /forecast with 404
         // "Marine Forecast Not Supported", but the grid has every number we need.
-        getJSON(p.forecastGridData),
+        optionalGrid(p),
         zoneBundle(lat, lon, p)
       ]).then(function (r) {
         var z = r[1][0];
         return alerts(lat, lon, z).catch(function () { return null; }).then(function (al) {
-          return { lat: lat, lon: lon, props: p, grid: r[0].properties, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsLive: !!(r[1][3] && al && al.__live), alertsCheckedAt: al && al.__live ? al.__checkedAt : 0 };
+          return { lat: lat, lon: lon, props: p, grid: r[0] && r[0].properties, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsLive: !!(r[1][3] && al && al.__live), alertsCheckedAt: al && al.__live ? al.__checkedAt : 0 };
         });
       });
     });
@@ -526,9 +532,9 @@
   function rainText(p) { return p == null ? "–" : p + "%"; }
 
   function renderStrip(d) {
-    var ds = daysFromGrid(d.grid);
+    var ds = d.grid ? daysFromGrid(d.grid) : [];
     strip.hidden = false;
-    var at = VIEW(), nowH = gridHours(d.grid).filter(function (h) { return h.t <= at; }).slice(-1)[0];
+    var at = VIEW(), nowH = d.grid && gridHours(d.grid).filter(function (h) { return h.t <= at; }).slice(-1)[0];
     var view = alertView(d), al = view.list, alertsFailed = !al.length && !view.clear;
     var lead = formatMarineLead(al, alertsFailed, d.zone, view.checked);
     strip.classList.toggle("alert", !!al.length);
@@ -719,7 +725,7 @@
       if (!degraded) {
         showingSaved = false;
         lastReadingAt = Date.now();
-        writeLast(key, d, lastReadingAt);
+        if (d.grid) writeLast(key, d, lastReadingAt);
       }
       renderStrip(d);
     }).catch(function (err) { if (my === seq) unavailable(err && err.canada); })
@@ -731,12 +737,12 @@
     return points(lat, lon).then(function (p) {
       return Promise.all([
         // The raw grid has every hour (wind, gusts, rain chance, waves) on the water and on land.
-        getJSON(p.forecastGridData),
+        optionalGrid(p),
         zoneBundle(lat, lon, p)
       ]).then(function (r) {
         var z = r[1][0];
         return alerts(lat, lon, z).catch(function () { return null; }).then(function (al) {
-          return { props: p, grid: r[0].properties, gridSavedAt: (r[0] && r[0].__savedAt) || 0, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsLive: !!(r[1][3] && al && al.__live), alertsCheckedAt: al && al.__checkedAt };
+          return { props: p, grid: r[0] && r[0].properties, gridSavedAt: (r[0] && r[0].__savedAt) || 0, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsLive: !!(r[1][3] && al && al.__live), alertsCheckedAt: al && al.__checkedAt };
         });
       });
     });
@@ -755,6 +761,7 @@
   }
 
   function hourlyChart(d, now, host) {
+    if (!d.grid) return null;
     var W = wxChartWidth(host), H = 152, L = 18, R = 18;
     var t0 = now - 2 * HOUR, t1 = now + 22 * HOUR;
     var x = function (t) { return L + (t - t0) / (t1 - t0) * (W - L - R); };
@@ -931,6 +938,7 @@
   // Freshness comes from this grid fetch's own __savedAt marker, never the global strip state.
   function hoursAt(lat, lon) {
     return loadHourly(lat, lon).then(function (d) {
+      if (!d.grid) throw new Error("Forecast grid unavailable");
       var savedAt = d.gridSavedAt || 0;
       return {
         hours: gridHours(d.grid), office: d.props && d.props.gridId, updated: d.grid && d.grid.updateTime,
