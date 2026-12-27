@@ -325,6 +325,12 @@ def run(browser, origin, width):
         expect(loc("#calendarList .empty")).to_be_visible()
         expect(loc("#planCount")).to_have_text("0")
         page.reload()
+        # This history entry keeps the My plan filter even after its last item is removed.
+        expect(loc("#planBtn")).to_have_attribute("aria-pressed", "true")
+        expect(loc("#calendarList .empty")).to_be_visible()
+        expect(loc("#planCount")).to_have_text("0")
+        press("#planBtn")
+        expect(loc("#planBtn")).to_have_attribute("aria-pressed", "false")
         expect(loc(button)).to_have_attribute("aria-pressed", "false")
 
     def calendar():
