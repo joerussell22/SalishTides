@@ -42,6 +42,15 @@ test("inside the slack window it says so, with the turn while it is still ahead"
   assert.equal(V.slackEvent({ events }, at(14, 50)).label, "before ebb", "after the turn, the window's own slack is still the one to name");
   assert.equal(V.slackEvent({ events }, at(16, 5)).label, "before flood", "outside it, NOAA's next one");
 });
+test("a planned slack window uses the selected time in both the visible and spoken line", () => {
+  for (const minute of [10, 50]) {
+    const o = build({ now: at(14, minute), live: false });
+    assert.match(o.when, /^Slack window 1:38–3:38 PM<button/);
+    assert.match(o.text, /^Slack window 1:38–3:38 PM,/);
+    assert.ok(o.text.includes("At 2:" + minute + " PM"));
+    assert.doesNotMatch(o.when + o.text, /Slack now/i);
+  }
+});
 test("the window is the feed's NOAA Table 4 window, not a fixed hour: short where the current runs hard (Tacoma Narrows)", () => {
   const narrows = slack(14, 38, "before ebb", 28);
   assert.equal(text({ slack: { ev: narrows } }), `Next slack 2:24–2:52 PM, before ebb${atJ}${wind}${ages}`);
