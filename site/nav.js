@@ -149,7 +149,7 @@
 // pages cache-first), while the new worker installs and takes control a moment later (skipWaiting + clients.claim). Without
 // this, that first visit shows the previous build until the next load. When control passes from the worker that served this
 // page to a different one within 15 s of navigation, and the visitor hasn't started using or editing the page, load once more.
-// The tab's one reload is spent only when it happens. First-ever visit (no controller) never reloads; sw.js is unchanged.
+// The tab's one reload is spent only when it happens. First-ever visit (no controller) never reloads.
 // Limits: a page whose cached nav.js predates this block has no listener (so this works from the deploy after it lands), and a
 // handover that lands before this deferred script runs is not seen (the controller is already the new one).
 (function () {
@@ -161,7 +161,7 @@
       window.addEventListener(ev, function (e) { if (!edit || editable(e.target)) busy = true; }, { passive: true, capture: true });
     });
   }
-  on(["pointerdown", "keydown", "wheel", "touchstart"], false);
+  on(["pointerdown", "keydown", "wheel", "touchstart", "click"], false);
   on(["input", "compositionstart", "focusin"], true); // dictation and IME edits send no key or pointer event
   sw.addEventListener("controllerchange", function () {
     var c = sw.controller;

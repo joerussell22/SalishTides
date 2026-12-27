@@ -67,6 +67,40 @@ test("map Search (./map#search): discover.js opens and focuses the field; an edi
   assert.deepEqual(tab({ active: SEARCH }, {}), [0, 1], "focused search, no events seen (focus came before nav.js listened)");
   assert.deepEqual(tab({ events: [["focusin", SEARCH], ["input", SEARCH]] }), [0]);
 });
-test("sw.js untouched", () => {
+test("click-only activation of More preserves both the interaction and the next clean reload", () => {
+  assert.deepEqual(tab({ events: [["click", field("BUTTON")]] }, {}), [0, 1]);
+});
+test("the service worker keeps its deploy-time shell stamp", () => {
   assert.ok(readFileSync(new URL("../site/sw.js", import.meta.url), "utf8").includes('const SHELL = "st-shell-__BUILD__";'));
+});
+
+test("a warm HTTP cache cannot seed a new shell with old shared files, including offline", async () => {
+  const origin = "https://site.test", handlers = {}, saved = new Map(), modes = [];
+  const cache = {
+    match: async key => saved.get(key.url || key)?.clone(),
+    put: async (key, response) => saved.set(key.url || key, response)
+  };
+  let offline = false;
+  vm.runInNewContext(readFileSync(new URL("../site/sw.js", import.meta.url), "utf8"), {
+    self: { location: origin + "/sw.js", addEventListener: (name, cb) => { handlers[name] = cb; } },
+    location: { origin }, URL, Response, caches: { open: async () => cache, match: cache.match },
+    fetch: async (req, init) => {
+      if (offline) throw Error("offline");
+      modes.push(init?.cache);
+      return new Response(init?.cache === "reload" ? "new" : "old");
+    }
+  });
+  async function get(path, headers) {
+    let answer;
+    handlers.fetch({ request: new Request(origin + path, { headers }), respondWith: p => { answer = p; } });
+    return (await answer).text();
+  }
+  const files = ["/map?area=edmonds", "/nav.js", "/nav.css", "/book.html"];
+  for (const path of files) assert.equal(await get(path), "new", path);
+  offline = true;
+  for (const path of files) assert.equal(await get(path), "new", path);
+  offline = false;
+  await get("/other.bin");
+  await get("/partial.js", { Range: "bytes=0-12" });
+  assert.deepEqual(modes, ["reload", "reload", "reload", "reload", undefined, undefined]);
 });
