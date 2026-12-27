@@ -6,6 +6,16 @@ import test from "node:test";
 import vm from "node:vm";
 
 const weather = fs.readFileSync(new URL("../site/weather.js", import.meta.url), "utf8");
+const app = fs.readFileSync(new URL("../site/app.js", import.meta.url), "utf8");
+function block(start, end) {
+  const a = app.indexOf(start), b = app.indexOf(end, a);
+  assert.ok(a >= 0 && b > a, start);
+  return app.slice(a, b);
+}
+// Wire the real Today row and its weather listener without booting the map.
+const today = "var predData = null;\n" + block("  function NOW()", "  function short(") +
+  block("  function alertRank(", "  function markFirstPaint(") +
+  block('  window.addEventListener("salish:weather"', '  map.on("load"');
 const HOUR = 3600000, NOW = Date.parse("2026-12-26T18:00:00Z");
 const clear = /no (?:active )?(?:NWS )?(?:marine )?(?:warnings|alerts)/i;
 const empty = { features: [] };
@@ -23,15 +33,17 @@ function node() {
   };
 }
 
-async function fixture({ point = empty, zone = empty, noZone = false, savedPoint = null } = {}) {
+async function fixture({ point = empty, zone = empty, noZone = false, savedPoint = null, lookup = () => empty } = {}) {
   const strip = node(), head = node(), body = node(), listeners = {}, requests = [];
   let panel, section, change, selected = null, real = NOW;
   const grid = { windSpeed: { uom: "wmoUnit:kn", values: [
     { validTime: "2026-12-26T18:00:00Z/PT24H", value: 12 },
     { validTime: "2026-12-27T18:00:00Z/PT80H", value: 19 }
   ] } };
+  const alertRow = { hidden: true };
+  const alertNow = { innerHTML: "", set textContent(value) { this.innerHTML = value; } };
   const document = {
-    getElementById: id => id === "wxStrip" ? strip : null,
+    getElementById: id => ({ wxStrip: strip, alertRow, alertNow })[id] || null,
     createElement: () => node(), addEventListener() {}, querySelector: () => null,
     querySelectorAll: s => s === ".wxcard" && section ? [section] : [],
     head: { appendChild() {} }, body: { appendChild(n) { panel = n; } }
@@ -49,7 +61,9 @@ async function fixture({ point = empty, zone = empty, noZone = false, savedPoint
       },
       setItem() {}
     },
-    CustomEvent: class {}, dispatchEvent() {}, addEventListener(k, f) { listeners[k] = f; },
+    CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init.detail; } },
+    dispatchEvent(e) { listeners[e.type]?.(e); },
+    addEventListener(k, f) { listeners[k] = f; },
     SalishMap: { getCenter: () => ({ lat: 47.6, lng: -122.4 }), on() {} }, SalishReady: true,
     SalishTime: { now: () => selected ?? real, live: () => selected === null, onChange(f) { change = f; } },
     async fetch(url) {
@@ -59,7 +73,7 @@ async function fixture({ point = empty, zone = empty, noZone = false, savedPoint
         forecastGridData: "grid", forecastZone: noZone ? "" : "PZZ100" } };
       else if (url === "grid") data = { properties: grid };
       else if (url.includes("/alerts/active")) data = url.includes("/zone/") ? zone : point;
-      else if (url.includes("/zones?")) data = empty;
+      else if (url.includes("/zones?")) data = lookup(url);
       else if (url.includes("/zones/forecast/")) data = { properties: { periods: [{ name: "TODAY-ONLY", detailedForecast: "Wind" }] } };
       else if (url.includes("live_obs")) data = { stations: {} };
       if (!data) throw new Error("feed offline");
@@ -67,6 +81,7 @@ async function fixture({ point = empty, zone = empty, noZone = false, savedPoint
     }
   };
   ctx.window = ctx;
+  vm.runInNewContext(today, ctx);
   vm.runInNewContext(weather, ctx);
   // Open a station card once. Changes of view must repaint its existing body.
   const host = { querySelector: () => null, appendChild(s) { section = s; } };
@@ -78,6 +93,7 @@ async function fixture({ point = empty, zone = empty, noZone = false, savedPoint
   await new Promise(resolve => setTimeout(resolve, 0));
   return {
     requests, day: ctx.SalishWeather.day, strip, panel, body, head,
+    row: () => alertRow.hidden ? "" : alertNow.innerHTML,
     select(h) { selected = h === null ? null : NOW + h * HOUR; change(); },
     age(ms) { real += ms; change(); },
     async refresh() { ctx.SalishWeather.refresh(); await new Promise(resolve => setTimeout(resolve, 0)); },
@@ -140,7 +156,7 @@ test("a failed peer feed cannot erase a warning from the point or zone", async (
 
 test("incomplete, malformed or uncovered responses cannot claim an all-clear", async () => {
   for (const feeds of [{ zone: null }, { point: null }, { zone: { features: [null] } },
-    { point: { properties: {} } }, { noZone: true }]) {
+    { point: { properties: {} } }, { noZone: true, point: null }]) {
     const f = await fixture(feeds);
     assert.equal(f.day().alertsFailed, true);
     for (const html of f.surfaces()) assert.doesNotMatch(html, clear);
@@ -178,4 +194,56 @@ test("a memory cache hit does not reset the check time", async () => {
   assert.match(f.strip.innerHTML, /checked 10:00/);
   f.age(11 * 60000);
   assert.doesNotMatch(f.strip.innerHTML, clear);
+});
+
+test("inland with five successful empty zone lookups has a complete point check", async () => {
+  const f = await fixture({ noZone: true });
+  assert.equal(f.requests.filter(url => url.includes("/zones?")).length, 5);
+  assert.equal(f.requests.some(url => url.includes("/alerts/active/zone/")), false);
+  for (const h of [null, 72, 240, null]) {
+    f.select(h);
+    assert.equal(f.day().alertsFailed, h !== null);
+    if (h === null) {
+      assert.equal(f.row(), "");
+      assert.doesNotMatch(f.strip.innerHTML + f.strip.attrs["aria-label"], /unavailable|marine warnings/i);
+      for (const el of [f.panel, f.body]) assert.match(el.innerHTML, /No active NWS alerts here/);
+    } else {
+      for (const html of [...f.surfaces(), f.row()]) {
+        assert.match(html, /Alerts for the selected time are unknown/);
+        assert.doesNotMatch(html, clear);
+      }
+    }
+  }
+});
+
+test("one failed or malformed marine lookup leaves a visible gap, not an inland result", async () => {
+  for (const gap of [null, { properties: {} }, { features: [null] }]) {
+    const lookup = url => url.endsWith("-122.4700") ? gap : empty;
+    const f = await fixture({ noZone: true, lookup });
+    assert.equal(f.day().alertsFailed, true);
+    for (const html of [...f.surfaces(), f.row()]) {
+      assert.match(html, /unavailable/i);
+      assert.doesNotMatch(html, clear);
+    }
+    const g = await fixture({ noZone: true, point: gale, lookup });
+    g.select(72);
+    for (const html of [...g.surfaces(), g.row()]) {
+      assert.match(html, /Gale Warning/);
+      assert.doesNotMatch(html, /Current NWS/);
+    }
+  }
+});
+
+test("Today keeps the same live warning beyond the grid and never labels saved warnings current", async () => {
+  for (const feeds of [{ zone: gale }, { noZone: true, point: gale }, { point: null, savedPoint: gale }]) {
+    const f = await fixture(feeds);
+    for (const h of [null, 72, 240, null]) {
+      f.select(h);
+      for (const html of [...f.surfaces(), f.row()]) assert.match(html, /Gale Warning/);
+      assert.match(f.row(), /until Sat 11:00/);
+      if (h !== null) assert.match(f.row(), feeds.savedPoint ? /^NWS bulletin/ : /^Current NWS/);
+    }
+    f.age(2 * HOUR);
+    assert.doesNotMatch(f.row(), /Gale Warning/);
+  }
 });
