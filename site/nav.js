@@ -101,14 +101,14 @@
     '<a href="./"' + cur("/") + ">" + I.home + "<span>Home</span></a>" +
     '<a href="./map"' + cur("/map") + ">" + I.map + "<span>Map</span></a>" +
     (MAP ? '<button type="button" data-z="book" aria-label="Field book: fish and species guide">' : '<a href="./map#fish">') + I.book + "<span>Book</span>" + (MAP ? "</button>" : "</a>") +
-    '<a href="./coming-soon.html"' + cur("/coming-soon.html") + ">" + I.gear + "<span>Gear</span></a>" +
+    '<a href="./gear"' + (cur("/gear") || cur("/gear.html")) + ">" + I.gear + "<span>Gear</span></a>" +
     '<button type="button" data-z="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="zMore">' + I.more + "<span>More</span></button>";
   document.body.appendChild(dock);
   if (!MAP) document.body.classList.add("zdock-body"); // keeps a page's end clear of the dock; the map reserves its own room
   var more = document.createElement("div"); more.id = "zMore"; more.className = "zmore"; more.hidden = true;
   more.setAttribute("role", "dialog"); more.setAttribute("aria-modal", "true"); more.setAttribute("aria-label", "More");
   more.innerHTML = '<div class="zmore-bk" data-z="close"></div><div class="zmore-sh"><h2>More</h2>' +
-    '<a href="./coming-soon.html">' + I.boat + "<span>Charters</span></a>" +
+    '<a href="./charters.html"' + (cur("/charters") || cur("/charters.html")) + ">" + I.boat + "<span>Charters</span></a>" +
     (MAP ? '<button type="button" data-z="water">' : '<a href="./map#water">') + I.drop + "<span>My water</span>" + (MAP ? "</button>" : "</a>") +
     (MAP ? '<button type="button" data-z="runs">' + I.cal + "<span>Run calendar</span></button>" : "") +
     (MAP ? '<button type="button" data-z="layers">' + I.layers + "<span>Layers</span></button>" : "") +

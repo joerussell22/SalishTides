@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, "site", p), "utf8");
-const PAGES = ["index.html", "charters.html", "sponsors.html", "coming-soon.html"];
-const LINKS = [["Home", "./"], ["Live map", "./map"], ["Gear", "./coming-soon.html"], ["Charters", "./coming-soon.html"]];
+const PAGES = ["index.html", "charters.html", "sponsors.html", "coming-soon.html", "gear.html"];
+const LINKS = [["Home", "./"], ["Live map", "./map"], ["Gear", "./gear"], ["Charters", "./charters.html"]];
 
 test("every directory page carries the same bar: wordmark, Home, Live map, Field book, Gear, Charters, My water, Menu (48 px)", () => {
   for (const p of PAGES) {
@@ -95,11 +95,28 @@ test("phones get the dual bar of master design §4.1: a header with Search and t
   assert.match(js, /dock\.className = "zdock"; dock\.setAttribute\("aria-label", "Sections"\)/, "the dock is a landmark");
 });
 
-test("Gear and Charters lead to a plain Coming soon page: no form, products, prices or sponsors", () => {
-  const soon = read("coming-soon.html");
-  assert.match(soon, /<h1>Coming soon<\/h1>/);
-  for (const bad of ["<form", "<input", "mailto:", "$", "price", "sponsor", "affiliate", "paypal"]) assert.equal(soon.toLowerCase().includes(bad), false, `coming-soon.html has no ${bad}`);
-  assert.match(soon, /Planning only — not for navigation\./, "Coming soon keeps the safety line (DESIGN.md §25.11)");
+test("Gear is a Hold #1 page: a Coming Soon badge; no form, products, prices, ordering or sponsors, and neither has the old Coming soon page", () => {
+  assert.ok(read("gear.html").includes('<span class="hold-badge">Coming Soon</span>') && read("gear.html").includes('<a href="./gear" aria-current="page">Gear</a>'));
+  for (const p of ["gear.html", "coming-soon.html"]) {
+    for (const bad of ["<form", "<input", "<select", "<button type=\"submit", "mailto:", "$", "price", "sponsor", "affiliate", "paypal", "checkout", "add to cart", "buy now"]) assert.equal(read(p).toLowerCase().includes(bad), false, `${p} has no ${bad}`);
+    assert.match(read(p), /Planning only( —|,) not (for )?navigation/, `${p} keeps the safety line (DESIGN.md §25.11)`);
+  }
+});
+
+test("the P11 plate stays off until its art is corrected: the manifest alone cannot show it", () => {
+  const gear = read("gear.html"), js = read("plate.js");
+  assert.ok(JSON.parse(read("assets/plates/manifest.json")).plates.P11, "P11 is in the manifest, so the slot would fill by itself");
+  assert.ok(gear.includes('data-plate-held="P11"') && !/<figure[^>]*data-plate="/.test(gear), "gear.html holds the slot");
+  assert.match(js, /querySelectorAll\("figure\[data-plate\]"\)/);
+  assert.match(js, /if \(!figs\.length\) return;/, "a held slot asks for nothing");
+});
+
+test("Charters is the live directory from every bar and the phone sheet, and /guides still redirects to it", () => {
+  const dir = read("charters.html"), js = read("nav.js");
+  for (const id of ["portFilter", "speciesFilter", "guidesList", "guidesCount", "submitGuideBtn"]) assert.ok(dir.includes(`id="${id}"`), id);
+  assert.ok(dir.includes('src="./guides.js"') && dir.includes('href="./charters.html" aria-current="page">Charters<'));
+  assert.ok(js.includes(`'<a href="./gear"'`) && js.includes(`'<a href="./charters.html"'`) && !js.includes("coming-soon"), "the dock and More open the same pages as the bar");
+  assert.match(read("guides.html"), /name="robots" content="noindex"[\s\S]*url=\.\/charters\.html/);
 });
 
 test("Z1a theme default (AO-028.8 §1): if theme.js has not run, the pill and the More sheet fall back to Light, the first visit's default", () => {
