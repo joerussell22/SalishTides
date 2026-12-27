@@ -2120,14 +2120,27 @@
     });
     return n ? { name: slug.split("-").map(function (w) { return w[0].toUpperCase() + w.slice(1); }).join(" "), lon: lon / n, lat: lat / n } : null;
   }
-  window.SalishArea = { slug: areaSlug, place: areaPlace };
+  // A plan link's water arrives after a fetch. It may move the map only while nobody has: not after a pan, zoom, #map= link or search has
+  // changed the view, and not after a tap, wheel or Enter outside the bar and the Layers switches (a new target can still be loading).
+  function openingMove(map) {
+    var c = map.getCenter(), z = map.getZoom(), used = false, evs = ["pointerdown", "wheel", "keydown"];
+    function use(e) { if ((e.type !== "keydown" || e.key === "Enter") && !(e.target.closest && e.target.closest(".stnav,#layers,#stModes"))) { used = true; off(); } }
+    function off() { evs.forEach(function (n) { window.removeEventListener(n, use, true); }); }
+    evs.forEach(function (n) { window.addEventListener(n, use, { capture: true, passive: true }); });
+    return function () { // asked once, when the answer or the error is in: true when the map is still as it opened
+      var n = map.getCenter(); off();
+      return !used && !map.isMoving() && Math.abs(n.lng - c.lng) < 1e-6 && Math.abs(n.lat - c.lat) < 1e-6 && Math.abs(map.getZoom() - z) < 1e-6;
+    };
+  }
+  window.SalishArea = { slug: areaSlug, place: areaPlace, opening: openingMove };
   (function () {
     var slug = areaSlug(location.search);
     if (!slug) return;
-    var moved = false; // a visitor who pans or zooms before the places arrive keeps their view: the pin comes, the jump does not
+    var untouched = openingMove(map), moved = false; // a visitor who pans or zooms before the places arrive keeps their view: the pin comes, the jump does not
     map.on("movestart", function (e) { if (e && e.originalEvent) moved = true; });
     (window.fetchOnce ? window.fetchOnce("./data/places.geojson") : fetch("./data/places.geojson").then(function (r) { return r.json(); })).then(function (gj) {
       var p = areaPlace(slug, gj);
+      moved = !untouched() || moved;
       if (!p) return;
       var el = document.createElement("div");
       el.className = "st-area-pin";
@@ -2135,7 +2148,7 @@
       if (!moved) map.jumpTo({ center: [p.lon, p.lat], zoom: Math.max(map.getZoom(), 11.5) });
       new maplibregl.Marker({ element: el, anchor: "left" }).setLngLat([p.lon, p.lat]).addTo(map);
       el.setAttribute("aria-label", "Picked on Home: " + p.name); // after addTo: MapLibre labels every marker "Map marker"
-    }).catch(function () { /* no places file: the map stays where it opens */ });
+    }).catch(function () { untouched(); /* no places file: the map stays where it opens */ });
   })();
 
   function currentState(st, now) {
