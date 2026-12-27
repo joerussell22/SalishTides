@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -99,13 +100,36 @@ test("Charters goes to the verified directory from every header and the phone Mo
   for (const page of [...PAGES, "map.html", "book.html", "derbies.html", "privacy.html"]) {
     const menu = read(page).match(/id="stnavMenu"[^>]*>([\s\S]*?)<\/ul>/);
     assert.ok(menu, page);
-    assert.match(menu[1], /href="\.\/charters\.html"(?: aria-current="page")?>Charters<\/a>/, page);
+    const current = page === "charters.html" ? ' aria-current="page"' : "";
+    assert.ok(menu[1].includes('<a href="./charters.html"' + current + '>Charters</a>'), page);
+    if (current) assert.equal((menu[1].match(/aria-current="page"/g) || []).length, 1, page);
     assert.match(menu[1], /href="\.\/coming-soon\.html"(?: aria-current="page")?>Gear<\/a>/, page);
   }
   const nav = read("nav.js");
   assert.match(nav, /<a href="\.\/charters\.html".*<span>Charters<\/span>/);
   assert.match(nav, /<a href="\.\/coming-soon\.html".*<span>Gear<\/span>/);
   assert.match(read("charters.html"), /id="directoryHeading">Verified directory<\/h2>/);
+});
+
+test("phone More selects Charters only on the directory page", () => {
+  const nav = read("nav.js");
+  const markup = nav.slice(nav.indexOf("  var MAP = "), nav.indexOf("  var moreBtn = "));
+  for (const page of [...PAGES, "map", "book.html", "derbies.html", "privacy.html"]) {
+    const document = {
+      getElementById: id => id === "map" && page === "map",
+      createElement: () => ({ setAttribute() {} }),
+      body: { appendChild() {}, classList: { add() {} } }, documentElement: { dataset: {} }
+    };
+    const href = "https://example.test/SalishTides/" + page;
+    const ctx = { URL, location: new URL(href), document, SUN: "", MOON: "", syncTheme() {} };
+    vm.runInNewContext(markup, ctx);
+    const current = page === "charters.html" ? ' aria-current="page"' : "";
+    assert.ok(ctx.more.innerHTML.includes('<a href="./charters.html"' + current + '>'), page);
+    if (current) {
+      assert.equal((ctx.more.innerHTML.match(/aria-current="page"/g) || []).length, 1);
+      assert.doesNotMatch(ctx.dock.innerHTML, /aria-current="page"/);
+    }
+  }
 });
 
 test("Gear keeps its Coming soon preview without forms, prices or sponsors", () => {
