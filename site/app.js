@@ -2116,9 +2116,15 @@
     var a = String(new URLSearchParams(search || "").get("area") || "").trim().toLowerCase().replace(/[\s_]+/g, "-");
     return a.length > 1 && a.length <= 40 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(a) && !/^\d{1,2}(-\d)?$/.test(a) ? a : null;
   }
-  function exactView(hash) { // #map=zoom/lat/lon, as the Field Book links: a valid one owns the camera, whichever script or answer comes first
+  function savedPin(hash) { // #wp=<id>, from My Water: one of this device's own pins. The link holds the id, never the place
+    try {
+      var id = decodeURIComponent(/^#wp=(.+)$/.exec(hash)[1]), w = JSON.parse(localStorage.getItem("st-waypoints")).filter(function (x) { return x && x.id === id; })[0];
+      return typeof w.lat === "number" && typeof w.lon === "number" && Math.abs(w.lat) <= 90 && Math.abs(w.lon) <= 180 ? { zoom: 12, center: [w.lon, w.lat], pin: id } : null;
+    } catch (e) { return null; } // no such link, pin or storage
+  }
+  function exactView(hash) { // #map=zoom/lat/lon, as the Field Book links, or a pin's link: a valid one owns the camera, whichever script or answer comes first
     var m = /^#map=([\d.]+)\/(-?[\d.]+)\/(-?[\d.]+)$/.exec(hash || "");
-    return m && +m[1] >= 0 && +m[2] >= 45 && +m[2] <= 50 && +m[3] >= -126 && +m[3] <= -116 ? { zoom: Math.min(17, Math.max(6, +m[1])), center: [+m[3], +m[2]] } : null;
+    return m && +m[1] >= 0 && +m[2] >= 45 && +m[2] <= 50 && +m[3] >= -126 && +m[3] <= -116 ? { zoom: Math.min(17, Math.max(6, +m[1])), center: [+m[3], +m[2]] } : savedPin(hash);
   }
   function areaPlace(slug, gj) {
     var lon = 0, lat = 0, n = 0;

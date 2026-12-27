@@ -1,4 +1,4 @@
-// Global top bar (DESIGN.md §25.2): the Menu button on narrow screens, and on the map the Field book / My water links.
+// Global top bar (DESIGN.md §25.2): the Menu button on narrow screens, and on the map the Field book button and #water links.
 (function () {
   var nav = document.querySelector(".stnav"), menuBtn = document.getElementById("stnavBtn");
   if (!nav || !menuBtn) return;
@@ -50,19 +50,13 @@
   syncTheme(document.documentElement.dataset.theme || "light"); // theme.js sets it before paint; Light is the first visit's default (AO-028.8 §1)
   window.addEventListener("salish:theme", function (e) { if (e && e.detail && e.detail.theme) syncTheme(e.detail.theme); });
 
-  // ---- map page only: My water opens the left "What's hot" drawer, and #fish / #water / #search links from other pages open that panel ----
-  var sheet = document.getElementById("sheet"), water = document.getElementById("navWater"), fish = document.getElementById("fishBtn");
-  if (sheet && water) {
-    water.addEventListener("click", function () { // phone: the What's hot sheet; desktop: the left drawer
+  // ---- map page only: #fish / #water / #search links open the Fish guide, the left "Typical runs" drawer or Search ----
+  var sheet = document.getElementById("sheet"), fish = document.getElementById("fishBtn");
+  if (sheet && fish) {
+    var openWater = function () { // phone: the runs sheet; desktop: the left drawer
       if (window.innerWidth < 900) { if (window.SalishSheet) window.SalishSheet.open("half"); }
       else if (document.getElementById("hotToggle")) document.getElementById("hotToggle").click();
-    });
-    var sync = function () { // the button reads as expanded while the drawer (desktop) or the sheet (phone) is showing
-      water.setAttribute("aria-expanded", String(window.innerWidth < 900 ? sheet.classList.contains("half") || sheet.classList.contains("open") : sheet.classList.contains("desk-open")));
     };
-    new MutationObserver(sync).observe(sheet, { attributes: true, attributeFilter: ["class"] });
-    window.addEventListener("resize", sync);
-    sync();
     // On a phone the Field book button sits inside the closed menu, so when the Fish guide shuts (it removes itself 260 ms later),
     // focus that fell to the page goes to the Menu button; on desktop the guide's own focus return reaches the button.
     new MutationObserver(function () {
@@ -73,7 +67,7 @@
     function deepLink() {
       var h = location.hash;
       if (h !== "#fish" && h !== "#water" && h !== "#search") return;
-      var target = h === "#water" ? water : h === "#search" ? document.getElementById("searchBtn") : fish, tries = 0;
+      var target = h === "#water" ? { click: openWater } : h === "#search" ? document.getElementById("searchBtn") : fish, tries = 0;
       (function go() { if (window.SalishSheet && window.SalishSpecies && target && (h !== "#search" || window.SalishSearch)) target.click(); else if (++tries < 80) setTimeout(go, 100); })();
     }
     if (document.readyState === "complete") deepLink(); else window.addEventListener("load", function () { setTimeout(deepLink, 400); });
@@ -109,7 +103,7 @@
   more.setAttribute("role", "dialog"); more.setAttribute("aria-modal", "true"); more.setAttribute("aria-label", "More");
   more.innerHTML = '<div class="zmore-bk" data-z="close"></div><div class="zmore-sh"><h2>More</h2>' +
     '<a href="./charters.html"' + (cur("/charters") || cur("/charters.html")) + ">" + I.boat + "<span>Charters</span></a>" +
-    (MAP ? '<button type="button" data-z="water">' : '<a href="./map#water">') + I.drop + "<span>My water</span>" + (MAP ? "</button>" : "</a>") +
+    '<a href="./my-water"' + (cur("/my-water") || cur("/my-water.html")) + ">" + I.drop + "<span>My water</span></a>" +
     (MAP ? '<button type="button" data-z="runs">' + I.cal + "<span>Run calendar</span></button>" : "") +
     (MAP ? '<button type="button" data-z="layers">' + I.layers + "<span>Layers</span></button>" : "") +
     "<h2>Theme</h2>" +
@@ -131,7 +125,6 @@
     var t = e.target.closest("[data-z]"); if (!t) return;
     var k = t.getAttribute("data-z");
     if (k === "light" || k === "dark") setTheme(k);
-    else if (k === "water") document.getElementById("navWater").click();
     else if (k === "runs") { var rb = document.querySelector(".rc-btn"); if (rb) rb.click(); }
     else if (k === "layers") document.getElementById("layersBtn").click();
     setMore(false);

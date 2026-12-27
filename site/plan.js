@@ -92,10 +92,20 @@
     fn();
     keys.forEach(function (k, i) { try { if (was[i] == null) localStorage.removeItem(k); else localStorage.setItem(k, was[i]); } catch (e) { /* private mode */ } });
   }
+  function showPin(map, id) { // #wp=<id>: one of this device's own pins, from My Water. The map is already on it (SalishArea.view)
+    var untouched = window.SalishArea.opening(map), tries = 0;
+    (function show() { // its card waits for the add-ons, and stays shut if the visitor has gone elsewhere by then
+      if (!window.SalishWaypoints || !window.SalishReady) { if (++tries < 300) setTimeout(show, 100); else untouched(); return; }
+      var own = window.SalishWaypoints.list().filter(function (x) { return x.id === id; })[0]; // the map's copy: rename and remove act on it
+      if (untouched() && own) window.SalishWaypoints.show(own.lat, own.lon, own);
+    })();
+  }
   function aim(map) { // at once, before any lookup answers, so an exact link always wins
-    var at = window.SalishArea.view(location.hash);
-    if (at) map.jumpTo(at);
+    var at = window.SalishArea.view(location.hash), home = null;
+    try { home = JSON.parse(localStorage.getItem("st_home_water")); } catch (e) { /* private mode */ } // set on My Water
+    if (at) { map.jumpTo({ zoom: at.zoom, center: at.center }); if (at.pin) showPin(map, at.pin); }
     else if (/^\d{1,2}(-\d)?$/.test(plan.area)) goToArea(map);
+    else if (!plan.area && home && typeof home.lat === "number" && typeof home.lon === "number") map.jumpTo({ center: [home.lon, home.lat] });
   }
   function openOnMap() {
     var fish = FISH[plan.target], boxes = BOXES[plan.target] || [], tries = 0;

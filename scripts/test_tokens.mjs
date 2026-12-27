@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, "site", p), "utf8");
-const PAGES = ["index.html", "map.html", "derbies.html", "charters.html", "sponsors.html", "coming-soon.html", "gear.html", "privacy.html"]; // home.html is a redirect stub
+const PAGES = ["index.html", "map.html", "derbies.html", "charters.html", "sponsors.html", "coming-soon.html", "gear.html", "my-water.html", "privacy.html"]; // home.html is a redirect stub
 
 test("S1: tokens.css matches Blueprint §3 Dark & §3B Light palettes, self-hosted fonts, inverted pairs, zero #11161F", () => {
   const css = read("tokens.css");
@@ -21,7 +21,7 @@ test("S1: tokens.css matches Blueprint §3 Dark & §3B Light palettes, self-host
   for (const f of fs.readdirSync(path.join(ROOT, "site")).filter((n) => n.endsWith(".css"))) assert.equal(/11161f/i.test(read(f)), false, f);
 });
 
-test("S1: pre-paint theme.js + tokens.css on all 8 pages; a first visit opens Light and the OS preference is not followed (AO-028.8 §1); try/catch storage; sw.js untouched", () => {
+test("S1: pre-paint theme.js + tokens.css on all 9 pages; a first visit opens Light and the OS preference is not followed (AO-028.8 §1); try/catch storage; sw.js untouched", () => {
   for (const p of PAGES) {
     const h = read(p);
     assert.ok(h.includes('<script src="./theme.js"></script>') && h.includes('href="./tokens.css"') && h.indexOf("./theme.js") < h.indexOf("./tokens.css"), p);
