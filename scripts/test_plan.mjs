@@ -52,6 +52,7 @@ test("every public page loads plan.js and has a full share card whose image exis
     const img = tag("og:image");
     assert.ok(img.startsWith(base) && fs.existsSync(path.join(SITE, img.slice(base.length))), `${p} image exists`);
     const plate = Object.values(JSON.parse(read("assets/plates/manifest.json")).plates).find((x) => img.includes(x.slug));
+    assert.equal(JSON.parse(read("assets/plates/facts.json")).plates[plate.id].status, "CLEAR", `${p} shares only a fact-checked plate`);
     assert.equal(+tag("og:image:height"), plate.editions.dark["1280"].h, `${p} image height`);
     assert.ok(html.includes('<script src="./plan.js" defer></script>'), `${p} loads plan.js`);
   }
