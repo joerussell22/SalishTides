@@ -18,6 +18,13 @@ def function(source, name):
     start = source.index("  function " + name + "(")
     return source[start:source.index("\n  }", start) + 4]
 
+# Pages serves app.css without transpilation. A browser can support :has()
+# but not nesting. Reject nested selectors and nested media rules in this fix.
+css = read("app.css")
+frame = css[css.index("/* The station and beach exports"):css.index("@keyframes zoomin")]
+assert "USGSImageryOnly/" in frame
+assert not re.search(r"\{[^{}]*(?:&\s*>|@media\b)", frame), "nested station photo rule"
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     page = browser.new_page(offline=True)
