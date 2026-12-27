@@ -139,7 +139,7 @@ test("budget and fences: under 15 KB each, no network, no sw.js, focus ring and 
 
 // Exercise the real clock and view switch. A test explicitly delivers each calendar
 // mutation after the action, just as the browser does for aria-expanded changes.
-function clockPage(search = "") {
+function clockPage(search = "", initial = null) {
   const events = {}, writes = [], dialogs = [];
   const node = () => ({ appendChild() {}, setAttribute() {}, getAttribute() {}, addEventListener() {}, querySelector: () => ({}) });
   let expanded = false, changed;
@@ -152,7 +152,8 @@ function clockPage(search = "") {
   const w = {
     URLSearchParams, location, addEventListener: listen, dispatchEvent(e) { events[e.type]?.(e); },
     CustomEvent: class { constructor(type, opts) { this.type = type; this.detail = opts.detail; } },
-    history: { replaceState() {}, pushState(state, _, url) { writes.push(url); location.search = url.slice(location.pathname.length); } },
+    history: { state: initial, replaceState(state) { this.state = state; },
+      pushState(state, _, url) { this.state = state; writes.push(url); location.search = url.slice(location.pathname.length); } },
     document: { addEventListener: listen, body: node(), createElement: node, querySelector: () => null,
       documentElement: { ...node(), classList: { toggle() {} } }, getElementById: id => id === "runsBtn" ? button : null },
     MutationObserver: class { constructor(fn) { this.observe = el => { if (el === button) changed = fn; }; } }
@@ -170,7 +171,9 @@ function clockPage(search = "") {
     },
     dismiss() { w.SalishRuns.close(); changed(); },
     flush() { changed(); },
-    pop(view) { events.popstate({ state: { stModes: { activity: "boat", view } } }); changed(); }
+    entry() { return w.history.state; },
+    restore(state) { w.history.state = state; events.popstate({ state }); changed(); },
+    pop(view) { this.restore({ stModes: { activity: "boat", view } }); }
   };
 }
 
@@ -224,4 +227,47 @@ test("a Seasons link waits for Runs and honors an early Live Now choice", () => 
   cancelled.modes.setView("live");
   cancelled.ready();
   assert.deepEqual(cancelled.dialogs, []);
+});
+
+test("Back restores the chosen month on the map, Forward returns to live, reload preserves the plan", () => {
+  const p = clockPage("?target=coho");
+  p.ready();
+  p.modes.setView("seasons");
+  p.flush();
+  const at = p.clock.fromPT(p.clock.pt(Date.now()).y + 1, 8, 15, 12, 0);
+  p.clock.set(at - 3600000);
+  p.clock.set(at);
+  p.dismiss();
+  const planned = p.entry();
+  p.modes.setView("live");
+  p.flush();
+  const live = p.entry();
+  assert.equal(p.clock.live(), true);
+  p.restore(planned);
+  assert.equal(p.clock.now(), at);
+  assert.equal(p.modes.get().view, "seasons");
+  assert.deepEqual(p.dialogs, ["open", "close"]);
+  p.restore(live);
+  assert.equal(p.clock.live(), true);
+  assert.equal(p.modes.get().view, "live");
+  assert.deepEqual(p.writes, ["/map?target=coho&activity=boat&view=seasons", "/map?target=coho&activity=boat"]);
+  const reload = clockPage("?target=coho&activity=boat&view=seasons", planned);
+  reload.ready();
+  assert.equal(reload.clock.now(), at);
+  assert.deepEqual(reload.dialogs, []);
+});
+
+test("mode updates preserve camera metadata only on its own entry", () => {
+  const p = clockPage("?view=seasons", { stMapCamera: { zoom: 10 } });
+  p.ready();
+  p.clock.set(Date.now() + 86400000);
+  assert.equal(p.entry().stMapCamera?.zoom, 10);
+  p.modes.setView("live");
+  assert.equal(p.entry().stMapCamera, undefined);
+});
+
+test("both Back to now controls have 44px targets", () => {
+  for (const selector of [".tm-pill button{", ".tm-cardbar button{"]) {
+    assert.match(read("today.js").split(selector)[1].split("}")[0], /min-height:44px/);
+  }
 });

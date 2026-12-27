@@ -110,19 +110,20 @@
       flushPending();
     }
 
-    // A planned date survives closing Runs. Only an explicit view change drives the dialog.
-    var queued = false;
+    var queued = false, restoring = false, clock = window.SalishTime;
     function runsBtn() { return document.getElementById("runsBtn"); }
     function runsOpen() { var b = runsBtn(); return !!(b && b.getAttribute("aria-expanded") === "true"); }
-    function syncRuns() {
-      var want = state.view === "seasons", r = window.SalishRuns;
+    function syncRuns(saved) {
+      var want = state.view === "seasons" && !(saved && saved.closed && clock && !clock.live()), r = window.SalishRuns;
       if (r && want !== runsOpen()) { if (want) r.open(); else r.close(); }
       queued = want && !runsOpen();
     }
     document.addEventListener("salishruns:ready", function () { if (queued) syncRuns(); });
     function reflect() {
-      var v = runsOpen() || (window.SalishTime && !window.SalishTime.live()) ? "seasons" : "live";
+      if (restoring) return;
+      var v = runsOpen() || (clock && !clock.live()) ? "seasons" : "live";
       if (v !== state.view) setView(v, "sync");
+      else if (v === "seasons") remember();
     }
     function watchRuns() {
       var b = runsBtn();
@@ -138,9 +139,18 @@
       document.documentElement.setAttribute("data-st-view", state.view);
     }
     function setChecked(b, on) { b.setAttribute("aria-checked", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; }
+    // Scrubbing and closing Runs update this entry, never the shared URL.
+    function snapshot() {
+      return { activity: state.activity, view: state.view, at: clock && !clock.live() ? clock.now() : null, closed: !runsOpen() && !queued };
+    }
+    function remember() {
+      var s = snapshot(), old = history.state && history.state.stModes;
+      if (old && old.activity === s.activity && old.view === s.view && old.at === s.at && old.closed === s.closed) return;
+      try { history.replaceState(Object.assign({}, history.state, { stModes: s }), ""); } catch (e) { /* private mode */ }
+    }
     function pushUrl() {
       var s = writeSearch(location.search, state);
-      if (s !== location.search) history.pushState({ stModes: { activity: state.activity, view: state.view } }, "", location.pathname + s + location.hash);
+      if (s !== location.search) history.pushState({ stModes: snapshot() }, "", location.pathname + s + location.hash);
     }
     function setActivity(a, how) {
       a = normActivity(a);
@@ -153,13 +163,16 @@
       applyLayers(a);
       if (changed || how !== "pop") emit("salish:activity", { activity: a, layers: layersFor(a) });
     }
-    function setView(v, how) {
+    function setView(v, how, saved) {
       v = normView(v);
       if (!v) return;
       state.view = v;
       if (how !== "sync") {
-        syncRuns();
-        if (v === "live" && window.SalishTime) window.SalishTime.set(null);
+        restoring = true;
+        if (clock && v === "live") clock.set(null);
+        else if (clock && saved) clock.set(Number.isFinite(saved.at) ? saved.at : null);
+        restoring = false;
+        syncRuns(saved);
       }
       paint();
       if (how !== "pop") pushUrl();
@@ -259,13 +272,11 @@
     }
     function start() {
       var s = readState(location.search, lsGet());
-      // A reload (or Back into this page) keeps its history entry; then the saved switches, hand changes included, win.
-      var revisit = !!(history.state && history.state.stModes);
+      var revisit = history.state && history.state.stModes;
       state.activity = s.activity; state.view = s.view;
-      try { history.replaceState({ stModes: { activity: state.activity, view: state.view } }, ""); } catch (e) { /* sandboxed */ }
       build();
-      if (s.view === "seasons") syncRuns();
-      emit("salish:view", { view: state.view });
+      setView(s.view, "pop", revisit);
+      remember();
       // A followed link (?activity= or Home's ?mode=) sets the layers; a plain visit keeps the angler's saved switches.
       if (s.fromUrl && !revisit) {
         lsSet(s.activity);
@@ -276,7 +287,7 @@
     window.addEventListener("popstate", function (e) {
       var s = (e.state && e.state.stModes) || readState(location.search, lsGet());
       if (s.activity !== state.activity) setActivity(s.activity, "pop");
-      if (s.view !== state.view) setView(s.view, "pop");
+      setView(s.view, "pop", s);
     });
     api.get = function () { return { activity: state.activity, view: state.view }; };
     api.setActivity = function (a) { setActivity(a, "pick"); };

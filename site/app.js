@@ -735,16 +735,43 @@
       ]
     };
   }
+  // The view belongs to this visit, never to a shared link or a later visit to the same water.
+  function returnCamera() {
+    try {
+      var c = history.state && history.state.stMapCamera;
+      if (c && c.path === location.pathname + location.search &&
+          [c.lon, c.lat, c.zoom, c.bearing, c.pitch].every(Number.isFinite) &&
+          Math.abs(c.lon) <= 180 && Math.abs(c.lat) <= 85.051129 && c.zoom >= 6 && c.zoom <= 17 &&
+          Math.abs(c.bearing) <= 180 && c.pitch >= 0 && c.pitch <= 60) return c;
+    } catch (e) { /* history may be unavailable */ }
+    return null;
+  }
+  var camera = returnCamera();
   var map = new maplibregl.Map({
     container: "map",
     style: buildBaseStyle(theme),
-    center: [-122.48, 47.78],
-    zoom: 9.2,
+    center: camera ? [camera.lon, camera.lat] : [-122.48, 47.78],
+    zoom: camera ? camera.zoom : 9.2,
+    bearing: camera ? camera.bearing : 0,
+    pitch: camera ? camera.pitch : 0,
     minZoom: 6,
     maxZoom: 17,
     fadeDuration: 0,
     attributionControl: { compact: true, customAttribution: "Depth: NOAA OCS BlueTopo · Nautical chart (opt-in): NOAA ENC · Imagery: USGS · Data: NOAA CO-OPS, NDBC" }
   });
+  function keepCamera() {
+    try {
+      var p = map.getCenter().wrap();
+      var view = { path: location.pathname + location.search, lon: p.lng, lat: p.lat,
+        zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() };
+      history.replaceState(Object.assign({}, history.state, { stMapCamera: view }), "");
+    } catch (e) { /* navigation must work even if the browser denies history writes */ }
+  }
+  // Save before following a link, while the map document is still fully active.
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("a[href]")) keepCamera();
+  }, true);
+  window.addEventListener("pagehide", keepCamera);
   var themeBtn = null;
   function syncThemeBtn() {
     if (!themeBtn) return;
@@ -2134,7 +2161,7 @@
   (function () {
     var slug = areaSlug(location.search);
     if (!slug) return;
-    var moved = false; // a visitor who pans or zooms before the places arrive keeps their view: the pin comes, the jump does not
+    var moved = !!camera; // preserve a restored view or a visitor's pan while places load. Still draw the pin.
     map.on("movestart", function (e) { if (e && e.originalEvent) moved = true; });
     (window.fetchOnce ? window.fetchOnce("./data/places.geojson") : fetch("./data/places.geojson").then(function (r) { return r.json(); })).then(function (gj) {
       var p = areaPlace(slug, gj);
