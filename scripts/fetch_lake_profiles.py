@@ -40,7 +40,8 @@ FT = 3.28084
 # https://your.kingcounty.gov/dnrp/library/water-and-land/science/misc/2018-05-29-DeGasperi-QAPP-Major-Lakes-Profiling-Platforms.pdf
 # Local 54 m allowance: Dec 26 2026 published Washington profile, 54 readings through 177.3 ft.
 # https://green2.kingcounty.gov/lake-buoy/CastView.aspx?buoy=Washington
-PROFILE_M = {"Washington": (54, 55), "Sammamish": (25,)}
+# Sammamish county exports: 24 stops in Jun/Aug/Oct and 25 in Dec 2026 (#243, review 8110524002).
+PROFILE_M = {"Washington": (54, 55), "Sammamish": (24, 25)}
 PROFILE_VERSION = 4  # never reuse the old whole-profile threshold bands
 MIN_COOLING = 0.2  # degrees C per metre, positive for cooling with depth
 PST = dt.timezone(dt.timedelta(hours=-8))  # the county stamps casts in Pacific Standard Time all year

@@ -18,9 +18,9 @@ def stamp(t):
     return f"{t.month}/{t.day}/{t.year} {t.hour % 12 or 12}:{t:%M:%S} {'AM' if t.hour < 12 else 'PM'}"
 
 
-def rows(hour, profile, num, day=15):
-    """Rows of one cast started at 8/<day>/2026 <hour> PST; profile is {depth_m: temp_c}."""
-    start = dt.datetime(2026, 8, day, hour, 3, tzinfo=fl.PST)
+def rows(hour, profile, num, day=15, month=8):
+    """Synthetic 2026 cast timestamps in PST. Profile is {depth_m: temp_c}."""
+    start = dt.datetime(2026, month, day, hour, 3, tzinfo=fl.PST)
     return ["\t".join([stamp(start + i * DAY), str(m), str(c), "109", "9", "104", "8.1", "3", "0.5", "0.2", "No",
                        "DO (Good); Temperature (N/A);", "pH;" if m == 20 else "", "William", num])
             for i, (m, c) in enumerate(profile.items())]
@@ -120,7 +120,7 @@ class TestFetchLakeProfiles(unittest.TestCase):
         import json
         import tempfile
         files = {name: file(rows(0, august(m), "1"), rows(8, august(12), "3"))
-                 for name, m in (("Washington", 54), ("Sammamish", 25))}
+                 for name, m in (("Washington", 54), ("Sammamish", 24))}
         calls, saved = [], {k: getattr(fl, k) for k in ("OUT", "latest_cast", "download")}
         with tempfile.TemporaryDirectory() as tmp:
             try:
@@ -162,13 +162,38 @@ class TestFetchLakeProfiles(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no table header"):
             fl.parse_profiles("<html><title>Lake Buoy Error</title></html>")
 
+    def test_sammamish_summer_24_and_winter_25(self):
+        # August endpoints match the county extract in #243 review 8110524002.
+        # Intermediate drift and summer temperatures are synthetic.
+        summer = {m + (0.02 if m % 2 else 0.04): t for m, t in august(24).items()}
+        # Replay rounded depth / temperature pairs from the Dec 26 published profile.
+        ft = [3.4, 6.5, 9.9, 13.1, 16.4, 19.7, 22.9, 26.3, 29.4, 32.8, 35.8, 39.4, 42.6,
+              46.0, 49.2, 52.4, 55.5, 59.0, 62.3, 65.8, 69.0, 72.1, 76.1, 78.5, 81.6]
+        winter = {d / fl.FT: (v - 32) / 1.8 for d, v in zip(ft, [48.1] * 19 + [48.0] * 2 + [47.9] * 4)}
+        now = dt.datetime(2026, 12, 27, tzinfo=fl.PST)
+        for month, profile in ((8, summer), (12, winter)):
+            cast = rows(0, profile, "1", month=month)
+            bad = rows(4, profile, "2", month=month)
+            del bad[10]  # a 25-stop cast with a missing metre still has 24 rows
+            partial = rows(8, profile, "3", month=month)[:23]
+            for incomplete in (bad, partial):
+                with self.assertRaisesRegex(ValueError, "no complete"):
+                    fl.lake_record(file(incomplete), "", "Sammamish", now)
+            record = fl.lake_record(file(cast, bad, partial), "", "Sammamish", now)
+            self.assertEqual(len(record["profile"]), len(profile))
+            self.assertTrue(fl.reusable(dict(record, buoy="Sammamish", checked_utc=now.isoformat()), "Sammamish", now))
+            if month == 8:
+                self.assertEqual(record["layer"]["band_ft"], [30, 43])
+            else:
+                self.assertIsNone(record["layer"])
+
     def test_per_buoy_coverage_and_missing_samples(self):
-        for buoy, count in (("Washington", 54), ("Washington", 55), ("Sammamish", 25)):
+        for buoy, count in (("Washington", 54), ("Washington", 55), ("Sammamish", 24)):
             profile = {m + (0.12 if m % 2 else -0.06): t for m, t in august(count).items()}
             rec = fl.lake_record(file(rows(0, profile, "1")), "", buoy)
             self.assertEqual(len(rec["profile"]), count)
             self.assertIsNotNone(rec["layer"])
-            for bad in (august(1), august(count - 2), august(54 if count == 25 else 25),
+            for bad in (august(1), august(count - 2), august(54 if buoy == "Sammamish" else 25),
                         {m: c for m, c in august(count).items() if m != 11},
                         {m + (0.4 if m == 8 else -0.4): c for m, c in august(count).items()}):
                 with self.subTest(buoy=buoy, n=len(bad)), self.assertRaises(ValueError):

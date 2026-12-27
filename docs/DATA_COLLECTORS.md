@@ -207,8 +207,10 @@ returns **HTTP 403** (Varnish/Fastly bot block) to scripted requests. No data.wa
   stop the deploy.
 - **License/terms:** King County data. The county marks it **provisional** and subject to revision. Cast times are in
   Pacific Standard Time all year; the script writes them in UTC.
-- **Version 4.** Use the latest complete nonfuture cast. Washington requires 54 or 55 stops and Sammamish 25,
+- **Version 4.** Use the latest complete nonfuture cast. Washington requires 54 or 55 stops and Sammamish 24 or 25,
   each within 0.5 m of its nominal metre and spaced 0.5–1.5 m apart. Discard older cache versions.
+  [County export review](https://github.com/joerussell22/SalishTides/pull/243#issuecomment-8110524002) found
+  24 stops in June, August and October 2026 and 25 in December. Stop counts follow the cast, independent of month.
   Each `profile` row gives depth in feet, temperature in °F and optional oxygen in mg/L.
 - **Analysis window.** Rank sampled centres ≥3 m deep by cooling across ±2 m. Interpolate only inside the cast.
   `steepest_ft` and `drop_f_per_ft` describe this peak. `window_ft` pairs with `above_f` and `below_f`.
