@@ -2111,7 +2111,21 @@
   // The water picked on Home (?area=, home.js planQuery) is where the map opens and what it names: the places.geojson
   // places that carry that name (Point Defiance: Boathouse, Owen Beach, Boat Launch...), centred, with a named pin.
   // The home water (paintHome, on moveend) then follows. A name no place carries moves nothing (fail closed).
-  function areaSlug(search) { var a = new URLSearchParams(search || "").get("area"); return a && /^[a-z0-9-]{2,40}$/.test(a) ? a : null; }
+  // Spelled as plan.js reads it (Point+No+Point, Edmonds); a numbered Marine Area is plan.js's to open.
+  function areaSlug(search) {
+    var a = String(new URLSearchParams(search || "").get("area") || "").trim().toLowerCase().replace(/[\s_]+/g, "-");
+    return a.length > 1 && a.length <= 40 && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(a) && !/^\d{1,2}(-\d)?$/.test(a) ? a : null;
+  }
+  function savedPin(hash) { // #wp=<id>, from My Water: one of this device's own pins. The link holds the id, never the place
+    try {
+      var id = decodeURIComponent(/^#wp=(.+)$/.exec(hash)[1]), w = JSON.parse(localStorage.getItem("st-waypoints")).filter(function (x) { return x && x.id === id; })[0];
+      return typeof w.lat === "number" && typeof w.lon === "number" && Math.abs(w.lat) <= 90 && Math.abs(w.lon) <= 180 ? { zoom: 12, center: [w.lon, w.lat], pin: id } : null;
+    } catch (e) { return null; } // no such link, pin or storage
+  }
+  function exactView(hash) { // #map=zoom/lat/lon, as the Field Book links, or a pin's link: a valid one owns the camera, whichever script or answer comes first
+    var m = /^#map=([\d.]+)\/(-?[\d.]+)\/(-?[\d.]+)$/.exec(hash || "");
+    return m && +m[1] >= 0 && +m[2] >= 45 && +m[2] <= 50 && +m[3] >= -126 && +m[3] <= -116 ? { zoom: Math.min(17, Math.max(6, +m[1])), center: [+m[3], +m[2]] } : savedPin(hash);
+  }
   function areaPlace(slug, gj) {
     var lon = 0, lat = 0, n = 0;
     ((gj && gj.features) || []).forEach(function (f) {
@@ -2132,11 +2146,11 @@
       return !used && !map.isMoving() && Math.abs(n.lng - c.lng) < 1e-6 && Math.abs(n.lat - c.lat) < 1e-6 && Math.abs(map.getZoom() - z) < 1e-6;
     };
   }
-  window.SalishArea = { slug: areaSlug, place: areaPlace, opening: openingMove };
+  window.SalishArea = { slug: areaSlug, place: areaPlace, view: exactView, opening: openingMove };
   (function () {
     var slug = areaSlug(location.search);
     if (!slug) return;
-    var untouched = openingMove(map), moved = false; // a visitor who pans or zooms before the places arrive keeps their view: the pin comes, the jump does not
+    var untouched = openingMove(map), moved = !!exactView(location.hash); // a visitor who pans or zooms before the places arrive keeps their view: the pin comes, the jump does not
     map.on("movestart", function (e) { if (e && e.originalEvent) moved = true; });
     (window.fetchOnce ? window.fetchOnce("./data/places.geojson") : fetch("./data/places.geojson").then(function (r) { return r.json(); })).then(function (gj) {
       var p = areaPlace(slug, gj);

@@ -92,28 +92,20 @@
     fn();
     keys.forEach(function (k, i) { try { if (was[i] == null) localStorage.removeItem(k); else localStorage.setItem(k, was[i]); } catch (e) { /* private mode */ } });
   }
-  function saved(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
-  function real(p) { return !!p && typeof p.lat === "number" && typeof p.lon === "number" && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180; }
-  function openWaypoint(map, id) { // #wp=<id>: one of this device's own pins, from My Water. The link holds the id, never the place
-    try { id = decodeURIComponent(id); } catch (e) { return; }
-    var list = saved("st-waypoints"), w = (Array.isArray(list) ? list : []).filter(function (x) { return real(x) && x.id === id; })[0], tries = 0;
-    if (!w) return;
-    map.jumpTo({ center: [w.lon, w.lat], zoom: 12 });
-    var untouched = window.SalishArea.opening(map);
-    function show() { // its card waits for the add-ons, and stays shut if the visitor has gone elsewhere by then
-      if (!window.SalishWaypoints && ++tries < 100) { setTimeout(show, 100); return; }
-      var W = window.SalishWaypoints, own = W && W.list().filter(function (x) { return x.id === id; })[0]; // the map's copy: rename and remove act on it
-      if (untouched() && own) W.show(own.lat, own.lon, own);
-    }
-    if (window.SalishReady) show(); else window.addEventListener("salish:ready", show);
+  function showPin(map, id) { // #wp=<id>: one of this device's own pins, from My Water. The map is already on it (SalishArea.view)
+    var untouched = window.SalishArea.opening(map), tries = 0;
+    (function show() { // its card waits for the add-ons, and stays shut if the visitor has gone elsewhere by then
+      if (!window.SalishWaypoints || !window.SalishReady) { if (++tries < 300) setTimeout(show, 100); else untouched(); return; }
+      var own = window.SalishWaypoints.list().filter(function (x) { return x.id === id; })[0]; // the map's copy: rename and remove act on it
+      if (untouched() && own) window.SalishWaypoints.show(own.lat, own.lon, own);
+    })();
   }
   function aim(map) { // at once, before any lookup answers, so an exact link always wins
-    var at = /^#map=([\d.]+)\/(-?[\d.]+)\/(-?[\d.]+)$/.exec(location.hash); // #map=zoom/lat/lon, as the Field Book links
-    var wp = /^#wp=(.+)$/.exec(location.hash), home = saved("st_home_water"); // both set on My Water
-    if (at && +at[2] >= 45 && +at[2] <= 50 && +at[3] >= -126 && +at[3] <= -116) map.jumpTo({ zoom: Math.min(17, Math.max(6, +at[1])), center: [+at[3], +at[2]] });
-    else if (wp) openWaypoint(map, wp[1]);
+    var at = window.SalishArea.view(location.hash), home = null;
+    try { home = JSON.parse(localStorage.getItem("st_home_water")); } catch (e) { /* private mode */ } // set on My Water
+    if (at) { map.jumpTo({ zoom: at.zoom, center: at.center }); if (at.pin) showPin(map, at.pin); }
     else if (/^\d{1,2}(-\d)?$/.test(plan.area)) goToArea(map);
-    else if (!plan.area && real(home)) map.jumpTo({ center: [home.lon, home.lat] });
+    else if (!plan.area && home && typeof home.lat === "number" && typeof home.lon === "number") map.jumpTo({ center: [home.lon, home.lat] });
   }
   function openOnMap() {
     var fish = FISH[plan.target], boxes = BOXES[plan.target] || [], tries = 0;

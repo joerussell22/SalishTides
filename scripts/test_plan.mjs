@@ -61,11 +61,12 @@ test("every public page loads plan.js and has a full share card whose image exis
 // ---- a late lookup never takes the camera back (#130 review 8103963668). app.js's named-water block and plan.js run as shipped. ----
 const APP = read("app.js").replace(/\r\n/g, "\n");
 const AREA_JS = APP.slice(APP.indexOf("  function areaSlug("), APP.indexOf("  function currentState(")); // helpers, openingMove and the ?area= opener
-async function openMap(url, act, { fail = false, store = {} } = {}) {
+async function openMap(url, act, { fail = false, early = false, store = {} } = {}) {
+  let pins = 0;
   const on = {}, moves = [], answers = [], u = new URL(url, "https://example.test/map");
   const map = { c: { lng: -122.48, lat: 47.78 }, z: 9.2, busy: false, on() {}, getCenter() { return { ...this.c }; }, getZoom() { return this.z; }, isMoving() { return this.busy; },
     jumpTo(o) { moves.push("jumpTo"); this.c = { lng: o.center[0], lat: o.center[1] }; this.z = o.zoom ?? this.z; }, fitBounds() { moves.push("fitBounds"); this.c = { lng: -122.5, lat: 47.9 }; } };
-  class Marker { setLngLat() { return this; } addTo() { return this; } }
+  class Marker { setLngLat() { return this; } addTo() { pins++; return this; } }
   const w = { URL, URLSearchParams, Math, isFinite, setTimeout, map, SalishMap: map, maplibregl: { Marker }, location: { href: u.href, search: u.search, hash: u.hash, origin: u.origin, pathname: u.pathname },
     document: { readyState: "complete", querySelectorAll: () => [], getElementById: (id) => (id === "map" ? {} : null), createElement: () => ({ setAttribute() {} }) },
     addEventListener(n, f) { (on[n] ??= new Set()).add(f); }, removeEventListener(n, f) { on[n]?.delete(f); },
@@ -76,12 +77,15 @@ async function openMap(url, act, { fail = false, store = {} } = {}) {
   w.window = w; w.SalishReady = true;
   const at = (inside = "") => ({ closest: (sel) => (inside && sel.includes(inside) ? {} : null) });
   const fire = (type, more = {}) => [...(on[type] ?? [])].forEach((f) => f({ type, target: at(more.inside), ...more }));
-  vm.runInNewContext(AREA_JS + "\n" + read("plan.js"), w);
+  vm.createContext(w);
+  vm.runInContext(AREA_JS, w);
+  if (early) { answers.splice(0).forEach((f) => f()); await new Promise((r) => setTimeout(r, 5)); } // the places file beats the deferred plan.js
+  vm.runInContext(read("plan.js"), w);
   if (typeof act === "function") act({ map, fire });
   const view = JSON.stringify([map.c, map.z]);
   answers.forEach((f) => f());
   await new Promise((r) => setTimeout(r, 5));
-  if (act === "at") return { at: [map.c.lng, map.c.lat, map.z], moves, shown };
+  if (act === "at") return { at: [map.c.lng, map.c.lat, map.z], moves, pins, shown };
   return { moves, kept: JSON.stringify([map.c, map.z]) === view, lookups: answers.length, listeners: ["pointerdown", "wheel", "keydown"].reduce((n, k) => n + (on[k]?.size ?? 0), 0) };
 }
 const LATE = { "?area=9": "fitBounds", "?area=edmonds": "jumpTo" };
@@ -114,6 +118,25 @@ test("an exact #map= link wins with or without an area, and a failed lookup leav
   }
 });
 
+test("a named area opens however the link spells it, and app.js reads the same area plan.js does", async () => {
+  const want = await openMap("?area=point-no-point", "at");
+  assert.deepEqual([want.moves, want.pins], [["jumpTo"], 1]);
+  for (const q of ["?area=Point+No+Point", "?area=%20Point_No%20%20Point%20", "?area=POINT-NO-POINT"]) assert.deepEqual(await openMap(q, "at"), want, q);
+  assert.deepEqual(await openMap("?area=Edmonds", "at"), await openMap("?area=edmonds", "at"));
+  const w = { URLSearchParams };
+  vm.runInNewContext(AREA_JS.slice(0, AREA_JS.indexOf("  function savedPin(")) + "; this.slug = areaSlug;", w);
+  for (const v of ["Edmonds", "Point No Point", "a__b", "-edmonds", "edmonds-", "a--b", "<script>", "é", "x".repeat(40), "x".repeat(41), ""]) assert.equal(w.slug("?area=" + encodeURIComponent(v)) ?? "", parse("?area=" + encodeURIComponent(v)).area, v);
+  for (const v of ["9", "10", "8-1"]) { assert.equal(w.slug("?area=" + v), null, v); assert.deepEqual((await openMap("?area=" + v, "at")).moves, ["fitBounds"], v); }
+});
+
+test("a valid #map= view owns the camera whether the area answers before or after plan.js starts; the pin still comes", async () => {
+  for (const early of [true, false]) {
+    for (const q of ["?area=edmonds", "?area=Edmonds"]) assert.deepEqual(await openMap(q + "#map=12/47.5/-122.5", "at", { early }), { at: [-122.5, 47.5, 12], moves: ["jumpTo"], pins: 1, shown: [] }, `${q} early=${early}`);
+    assert.deepEqual((await openMap("?area=edmonds#map=9.2/47.78/-122.48", "at", { early })).at, [-122.48, 47.78, 9.2], "even when it names the default view");
+    for (const bad of ["", "#map=12/10/-122.5", "#map=x"]) assert.deepEqual((await openMap("?area=edmonds" + bad, "at", { early })).moves, ["jumpTo"], `no valid view (${bad}): the area opens`);
+  }
+});
+
 test("?mode= has one owner: map-modes.js sets its layers, and plan.js only adds the target's", () => {
   assert.match(read("map-modes.js"), /normActivity\(q\.get\("mode"\)\)/);
   assert.doesNotMatch(read("plan.js"), /BOXES\[plan\.mode\]/);
@@ -122,12 +145,12 @@ test("?mode= has one owner: map-modes.js sets its layers, and plan.js only adds 
 test("My Water: a pin's link opens that pin, and Home Water is only where a plain visit starts", async () => {
   const store = { st_home_water: { id: "X", name: "X", lat: 48.1, lon: -122.7 }, "st-waypoints": [{ id: "launch:a b", name: "A", lat: 47.6, lon: -122.4 }, { id: "bad", lat: null, lon: 1 }] };
   const pin = "#wp=" + encodeURIComponent("launch:a b"), go = (url) => openMap(url, "at", { store });
-  for (const q of ["", "?area=edmonds", "?area=9"]) {
-    const r = await go(q + pin);
+  for (const early of [true, false]) for (const q of ["", "?area=Edmonds", "?area=9"]) {
+    const r = await openMap(q + pin, "at", { store, early });
     assert.deepEqual([r.at, r.moves, r.shown], [[-122.4, 47.6, 12], ["jumpTo"], ["launch:a b"]], `${q || "no plan"}: the pin wins, once`);
   }
   assert.deepEqual((await go("")).at, [-122.7, 48.1, 9.2], "a plain visit opens on Home Water at the usual zoom");
   assert.deepEqual((await go("#map=12/47.5/-122.5")).at, [-122.5, 47.5, 12], "an exact link beats Home Water");
   assert.deepEqual((await go("?area=9")).moves, ["fitBounds"], "a plan's area beats Home Water");
-  for (const bad of ["#wp=bad", "#wp=gone", "#wp=%E0%A4%A"]) assert.deepEqual((await go(bad)).moves, [], bad);
+  for (const bad of ["#wp=bad", "#wp=gone", "#wp=%E0%A4%A"]) assert.deepEqual((await go(bad)).at, [-122.7, 48.1, 9.2], `${bad}: no such pin, so a plain visit`);
 });
