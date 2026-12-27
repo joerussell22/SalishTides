@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, "site", p), "utf8");
 const PAGES = ["index.html", "charters.html", "sponsors.html", "coming-soon.html"];
-const LINKS = [["Home", "./"], ["Live map", "./map"], ["Gear", "./coming-soon.html"], ["Charters", "./coming-soon.html"]];
+const LINKS = [["Home", "./"], ["Live map", "./map"], ["Gear", "./coming-soon.html"], ["Charters", "./charters.html"]];
 
 test("every directory page carries the same bar: wordmark, Home, Live map, Field book, Gear, Charters, My water, Menu (48 px)", () => {
   for (const p of PAGES) {
@@ -95,7 +95,20 @@ test("phones get the dual bar of master design §4.1: a header with Search and t
   assert.match(js, /dock\.className = "zdock"; dock\.setAttribute\("aria-label", "Sections"\)/, "the dock is a landmark");
 });
 
-test("Gear and Charters lead to a plain Coming soon page: no form, products, prices or sponsors", () => {
+test("Charters goes to the verified directory from every header and the phone More sheet (#255)", () => {
+  for (const page of [...PAGES, "map.html", "book.html", "derbies.html", "privacy.html"]) {
+    const menu = read(page).match(/id="stnavMenu"[^>]*>([\s\S]*?)<\/ul>/);
+    assert.ok(menu, page);
+    assert.match(menu[1], /href="\.\/charters\.html"(?: aria-current="page")?>Charters<\/a>/, page);
+    assert.match(menu[1], /href="\.\/coming-soon\.html"(?: aria-current="page")?>Gear<\/a>/, page);
+  }
+  const nav = read("nav.js");
+  assert.match(nav, /<a href="\.\/charters\.html".*<span>Charters<\/span>/);
+  assert.match(nav, /<a href="\.\/coming-soon\.html".*<span>Gear<\/span>/);
+  assert.match(read("charters.html"), /id="directoryHeading">Verified directory<\/h2>/);
+});
+
+test("Gear keeps its Coming soon preview without forms, prices or sponsors", () => {
   const soon = read("coming-soon.html");
   assert.match(soon, /<h1>Coming soon<\/h1>/);
   for (const bad of ["<form", "<input", "mailto:", "$", "price", "sponsor", "affiliate", "paypal"]) assert.equal(soon.toLowerCase().includes(bad), false, `coming-soon.html has no ${bad}`);
