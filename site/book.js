@@ -130,12 +130,14 @@
   // its section is the target, and the TOC marks the chapter that holds it. Old #ch-* links keep working as they are.
   // Plates settle after the browser's first jump to the hash, so the section is brought back into view once they have, unless the
   // reader has scrolled, tapped or pressed a key by then.
-  var userMoved = false;
-  ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (t) { window.addEventListener(t, function () { userMoved = true; }, { once: true, passive: true }); });
+  var userMoved = false, restoring = null;
+  ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (t) { window.addEventListener(t, function () { userMoved = true; restoring = null; }, { passive: true }); });
+  function sectionId() {
+    try { return decodeURIComponent(((window.location && window.location.hash) || "").slice(1)); }
+    catch (e) { return ""; } // A malformed fragment must not disable the book.
+  }
   function openSection() {
-    var id;
-    try { id = decodeURIComponent(((window.location && window.location.hash) || "").slice(1)); }
-    catch (e) { return; } // An invalid fragment must not disable Print, Chapters or the plate viewer.
+    var id = sectionId();
     if (!id) id = "ch-salt";
     if (!/^(sec|ch)-/.test(id)) return;
     var el = document.getElementById(id); if (!el) return;
@@ -144,8 +146,77 @@
       if (d && !d.open) d.open = true;
       el.scrollIntoView();
     }
-    var ch = el.closest(".bk-ch"), links = document.querySelectorAll('.bk-toc-list a[href^="#"]');
+    markChapter(el);
+  }
+  function markChapter(el) {
+    var ch = el && el.closest(".bk-ch"), links = document.querySelectorAll('.bk-toc-list a[href^="#"]');
     if (ch) links.forEach(function (a) { if (a.getAttribute("href") === "#" + ch.id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+  }
+  function initSectionHistory() {
+    var history = window.history;
+    var tables = Array.from(document.querySelectorAll('details.bk-ref[id^="sec-"]'));
+    if (!history || !history.pushState || !tables.length) {
+      window.addEventListener("hashchange", openSection);
+      return;
+    }
+    // A fragment is the shareable destination. Keep the full set of open tables
+    // in this entry only, so Back can undo an opening even after several others.
+    function save(push, hash) {
+      var ids = tables.filter(function (d) { return d.open; }).map(function (d) { return d.id; });
+      var state = Object.assign({}, history.state, {
+        salishBook: { tables: ids, x: window.scrollX, y: window.scrollY }
+      });
+      if (push) history.pushState(state, "", hash);
+      else history.replaceState(state, "", hash || window.location.href);
+    }
+    // Native summary activation covers taps, Enter and Space. A toggle listener
+    // would also catch printing, deep links and restoration of earlier entries.
+    document.addEventListener("click", function (e) {
+      if (printState || e.defaultPrevented || e.button || !e.target.closest) return;
+      var link = e.target.closest('a[href^="#"]');
+      if (link) {
+        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !link.target) save(false);
+        return;
+      }
+      var summary = e.target.closest("summary"), d = summary && summary.parentElement;
+      if (tables.indexOf(d) < 0) return;
+      var chapter = d.closest(".bk-ch");
+      if (!chapter || !chapter.id) return;
+      e.preventDefault();
+      var current = sectionId() === d.id;
+      if (!d.open) save(false);
+      d.open = !d.open;
+      if (d.open) save(!current, "#" + d.id);
+      else save(false, current ? "#" + chapter.id : null);
+      markChapter(d);
+    });
+    // Restore layout on popstate, including for same-URL entries. Recheck once
+    // after native scroll restoration and the Resume link's layout have settled.
+    window.addEventListener("popstate", function (e) {
+      var saved = restoring = e.state && e.state.salishBook;
+      if (!saved || !Array.isArray(saved.tables)) return;
+      tables.forEach(function (d) { d.open = saved.tables.indexOf(d.id) >= 0; });
+      markChapter(document.getElementById(sectionId() || "ch-salt"));
+      function position() {
+        if (restoring === saved) window.scrollTo({ left: saved.x, top: saved.y, behavior: "instant" });
+      }
+      position();
+      window.requestAnimationFrame(function () {
+        position();
+        window.requestAnimationFrame(function () {
+          position();
+          if (restoring === saved) restoring = null;
+        });
+      });
+    });
+    window.addEventListener("hashchange", function () {
+      if (!history.state || !history.state.salishBook) openSection();
+    });
+    // Keep the last reading position if the reader scrolls before leaving.
+    window.addEventListener("scrollend", function () {
+      var saved = history.state && history.state.salishBook;
+      if (!printState && !restoring && saved && (saved.x !== window.scrollX || saved.y !== window.scrollY)) save(false);
+    });
   }
   function initMapReturn() {
     if (!window.location || !/[?&]from_map=1(&|$)/.test(window.location.search)) return;
@@ -179,7 +250,7 @@
   function init() {
     initMapReturn();
     openSection();
-    window.addEventListener("hashchange", openSection);
+    initSectionHistory();
     var settle = function () { if (!userMoved) openSection(); };
     loadManifest().then(function () { setTimeout(settle, 50); });
     if (document.readyState === "complete") setTimeout(settle, 50); else window.addEventListener("load", function () { setTimeout(settle, 50); });

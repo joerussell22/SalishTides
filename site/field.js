@@ -57,7 +57,12 @@
     const target = byId(location.hash.slice(1));
     const ch = target && target.closest(".bk-ch");
     if (ch) bookmark(ch.id);
-    if (target === byId("contents")) { term.value = ""; showMatches(); }
+    // Back to a saved results list keeps the reader's search. A new Contents
+    // link still starts with the full chapter list.
+    if (target === byId("contents") && !window.history?.state?.salishBook) {
+      term.value = "";
+      showMatches();
+    }
   }
   visit();
   window.addEventListener("hashchange", visit);
