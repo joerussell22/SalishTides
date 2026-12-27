@@ -61,11 +61,12 @@ test("every public page loads plan.js and has a full share card whose image exis
 // ---- a late lookup never takes the camera back (#130 review 8103963668). app.js's named-water block and plan.js run as shipped. ----
 const APP = read("app.js").replace(/\r\n/g, "\n");
 const AREA_JS = APP.slice(APP.indexOf("  function areaSlug("), APP.indexOf("  function currentState(")); // helpers, openingMove and the ?area= opener
-async function openMap(url, act, { fail = false } = {}) {
+async function openMap(url, act, { fail = false, early = false } = {}) {
+  let pins = 0;
   const on = {}, moves = [], answers = [], u = new URL(url, "https://example.test/map");
   const map = { c: { lng: -122.48, lat: 47.78 }, z: 9.2, busy: false, on() {}, getCenter() { return { ...this.c }; }, getZoom() { return this.z; }, isMoving() { return this.busy; },
     jumpTo(o) { moves.push("jumpTo"); this.c = { lng: o.center[0], lat: o.center[1] }; this.z = o.zoom ?? this.z; }, fitBounds() { moves.push("fitBounds"); this.c = { lng: -122.5, lat: 47.9 }; } };
-  class Marker { setLngLat() { return this; } addTo() { return this; } }
+  class Marker { setLngLat() { return this; } addTo() { pins++; return this; } }
   const w = { URL, URLSearchParams, Math, isFinite, setTimeout, map, SalishMap: map, maplibregl: { Marker }, location: { href: u.href, search: u.search, hash: u.hash, origin: u.origin, pathname: u.pathname },
     document: { readyState: "complete", querySelectorAll: () => [], getElementById: (id) => (id === "map" ? {} : null), createElement: () => ({ setAttribute() {} }) },
     addEventListener(n, f) { (on[n] ??= new Set()).add(f); }, removeEventListener(n, f) { on[n]?.delete(f); },
@@ -73,11 +74,15 @@ async function openMap(url, act, { fail = false } = {}) {
   w.window = w; w.SalishReady = true;
   const at = (inside = "") => ({ closest: (sel) => (inside && sel.includes(inside) ? {} : null) });
   const fire = (type, more = {}) => [...(on[type] ?? [])].forEach((f) => f({ type, target: at(more.inside), ...more }));
-  vm.runInNewContext(AREA_JS + "\n" + read("plan.js"), w);
-  act?.({ map, fire });
+  vm.createContext(w);
+  vm.runInContext(AREA_JS, w);
+  if (early) { answers.splice(0).forEach((f) => f()); await new Promise((r) => setTimeout(r, 5)); } // the places file beats the deferred plan.js
+  vm.runInContext(read("plan.js"), w);
+  if (typeof act === "function") act({ map, fire });
   const view = JSON.stringify([map.c, map.z]);
   answers.forEach((f) => f());
   await new Promise((r) => setTimeout(r, 5));
+  if (act === "at") return { at: [map.c.lng, map.c.lat, map.z], moves, pins };
   return { moves, kept: JSON.stringify([map.c, map.z]) === view, lookups: answers.length, listeners: ["pointerdown", "wheel", "keydown"].reduce((n, k) => n + (on[k]?.size ?? 0), 0) };
 }
 const LATE = { "?area=9": "fitBounds", "?area=edmonds": "jumpTo" };
@@ -107,6 +112,25 @@ test("an exact #map= link wins with or without an area, and a failed lookup leav
     const both = await openMap(q + "#map=12/47.5/-122.5"), off = await openMap(q, null, { fail: true });
     assert.deepEqual([both.moves, both.kept, both.listeners], [["jumpTo"], true, 0], q);
     assert.deepEqual([off.moves, off.listeners], [[], 0], q);
+  }
+});
+
+test("a named area opens however the link spells it, and app.js reads the same area plan.js does", async () => {
+  const want = await openMap("?area=point-no-point", "at");
+  assert.deepEqual([want.moves, want.pins], [["jumpTo"], 1]);
+  for (const q of ["?area=Point+No+Point", "?area=%20Point_No%20%20Point%20", "?area=POINT-NO-POINT"]) assert.deepEqual(await openMap(q, "at"), want, q);
+  assert.deepEqual(await openMap("?area=Edmonds", "at"), await openMap("?area=edmonds", "at"));
+  const w = { URLSearchParams };
+  vm.runInNewContext(AREA_JS.slice(0, AREA_JS.indexOf("  function exactView(")) + "; this.slug = areaSlug;", w);
+  for (const v of ["Edmonds", "Point No Point", "a__b", "-edmonds", "edmonds-", "a--b", "<script>", "é", "x".repeat(40), "x".repeat(41), ""]) assert.equal(w.slug("?area=" + encodeURIComponent(v)) ?? "", parse("?area=" + encodeURIComponent(v)).area, v);
+  for (const v of ["9", "10", "8-1"]) { assert.equal(w.slug("?area=" + v), null, v); assert.deepEqual((await openMap("?area=" + v, "at")).moves, ["fitBounds"], v); }
+});
+
+test("a valid #map= view owns the camera whether the area answers before or after plan.js starts; the pin still comes", async () => {
+  for (const early of [true, false]) {
+    for (const q of ["?area=edmonds", "?area=Edmonds"]) assert.deepEqual(await openMap(q + "#map=12/47.5/-122.5", "at", { early }), { at: [-122.5, 47.5, 12], moves: ["jumpTo"], pins: 1 }, `${q} early=${early}`);
+    assert.deepEqual((await openMap("?area=edmonds#map=9.2/47.78/-122.48", "at", { early })).at, [-122.48, 47.78, 9.2], "even when it names the default view");
+    for (const bad of ["", "#map=12/10/-122.5", "#map=x"]) assert.deepEqual((await openMap("?area=edmonds" + bad, "at", { early })).moves, ["jumpTo"], `no valid view (${bad}): the area opens`);
   }
 });
 

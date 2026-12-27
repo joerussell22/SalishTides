@@ -93,8 +93,8 @@
     keys.forEach(function (k, i) { try { if (was[i] == null) localStorage.removeItem(k); else localStorage.setItem(k, was[i]); } catch (e) { /* private mode */ } });
   }
   function aim(map) { // at once, before any lookup answers, so an exact link always wins
-    var at = /^#map=([\d.]+)\/(-?[\d.]+)\/(-?[\d.]+)$/.exec(location.hash); // #map=zoom/lat/lon, as the Field Book links
-    if (at && +at[2] >= 45 && +at[2] <= 50 && +at[3] >= -126 && +at[3] <= -116) map.jumpTo({ zoom: Math.min(17, Math.max(6, +at[1])), center: [+at[3], +at[2]] });
+    var at = window.SalishArea.view(location.hash);
+    if (at) map.jumpTo(at);
     else if (/^\d{1,2}(-\d)?$/.test(plan.area)) goToArea(map);
   }
   function openOnMap() {
