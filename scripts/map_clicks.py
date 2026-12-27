@@ -79,6 +79,8 @@ def exercise(browser, width):
         except Exception as e:
             failed.append(name)
             print("MAP FAIL", width, name, str(e)[:460], flush=True)
+            if name == "west point":
+                print("STATION DEBUG", p.evaluate("!!window.SalishPredictions"), loc(".ds-body").all_inner_texts()[:1], flush=True)
 
     def layers(opened):
         if loc("#layers").is_visible() != opened:
