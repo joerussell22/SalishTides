@@ -16,7 +16,7 @@ html[data-theme="light"] .bk-stage{--leaf:#fcf8ee;--ink:#102f2d;--quiet:#4e6158;
 .bk-stage .bk-toc-list a{color:var(--st-ink-chalk);border-radius:6px}
 .bk-stage .bk-toc-list a:is(:hover,[aria-current]){background:var(--leaf);color:var(--sea);border-color:var(--sea)}
 .bk-stage .bk-spread{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(32px,5vw,64px)}
-.fb-opening,.bk-stage .bk-ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--rule);padding:0;background:var(--leaf);color:var(--ink);border-radius:6px 12px 12px 6px;box-shadow:0 2px 0 var(--leaf),0 3px 0 var(--rule),0 5px 0 var(--leaf),0 6px 0 var(--rule),0 17px 36px var(--cast);scroll-margin-top:72px}
+.fb-opening,.bk-stage .bk-ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--rule);padding:0;background:var(--leaf);color:var(--ink);border-radius:6px 12px 12px 6px;box-shadow:0 2px 0 var(--leaf),0 3px 0 var(--rule),0 5px 0 var(--leaf),0 6px 0 var(--rule),0 17px 36px var(--cast);scroll-margin-top:16px}
 .fb-opening{max-width:1020px;width:100%;margin:auto;grid-template-columns:46fr 54fr}
 .fb-hardback{display:grid;background:#07382b;align-items:center;border-radius:6px 2px 2px 6px;overflow:hidden}
 .fb-hardback img{width:100%;height:auto;display:block}
@@ -69,11 +69,11 @@ html[data-theme="light"] .bk-stage{--leaf:#fcf8ee;--ink:#102f2d;--quiet:#4e6158;
 .fb-turn a{padding-inline:4px}
 .bk-stage .bk-side{display:grid;gap:14px;background:var(--st-board-elevated);color:var(--st-ink-chalk)}
 .bk-stage .bk-side .bk-eyebrow,.bk-stage .bk-side .bk-age,.bk-stage .bk-side .bk-foot{color:var(--st-ink-muted)}
-.bk-stage .bk-side a:not(.bk-cta){color:var(--st-signal-active)}
+.bk-stage .bk-side a:not(.bk-cta):not(.bk-out){color:var(--st-signal-active)}
 .bk-side .bk-side-grp{display:flex;align-items:baseline;flex-flow:row wrap;gap:6px 22px;margin:0}
 .bk-side .bk-side-grp p{flex-basis:100%;margin:0}
 .bk-stage :is(a,button,input,summary):focus-visible{outline:3px solid var(--sea);outline-offset:3px}
-.bk-stage [id^="sec-"]{scroll-margin-top:72px}
+.bk-stage [id^="sec-"]{scroll-margin-top:16px}
 .bk-stage .bk-ch:target{outline:none}
 @media (prefers-reduced-motion:no-preference){
   .bk-ch:target .fb-right{animation:fb-unfold .32s ease-out;transform-origin:0 50%}
@@ -82,7 +82,8 @@ html[data-theme="light"] .bk-stage{--leaf:#fcf8ee;--ink:#102f2d;--quiet:#4e6158;
 @media(min-width:1081px){
  .bk-stage .bk-toc{position:sticky;top:48px;z-index:6;background:var(--st-canvas-obsidian);box-shadow:0 2px 8px var(--cast)}
  .bk-stage .bk-toc.is-open{max-height:calc(100vh - 94px);overflow:auto}
- .bk-stage .bk-ch,.bk-stage .fb-opening,.bk-stage [id^="sec-"]{scroll-margin-top:112px}
+ /* nav.css reserves the site header. Also clear the 52px sticky chapter bar and leave 16px. */
+ .bk-stage .bk-ch,.bk-stage .fb-opening,.bk-stage [id^="sec-"]{scroll-margin-top:68px}
 }
 @media(max-width:880px){
  .fb-opening,.bk-stage .bk-ch{grid-template-columns:minmax(0,1fr)}
