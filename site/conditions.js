@@ -307,7 +307,8 @@
     if (!validCast(L) || (L.layer !== null && !validLayer(L.layer, L)) ||
         (lay && !validZone(lay, L.profile))) return unavailable;
     var first = L.profile[0][0], last = L.profile[L.profile.length - 1][0];
-    var now = supported ? "No clear break at buoy" : "Buoy cooling estimate unavailable";
+    // A sharp drop can lack two supported edges. A null layer gives no range or reason.
+    var now = supported ? "No depth range estimated" : "Buoy cooling estimate unavailable";
     var aria = "Measured at one King County buoy. " + L.surface_f + " degrees Fahrenheit at " + first +
       " feet and " + L.bottom_f + " degrees Fahrenheit at " + last + " feet. ";
     var facts = "<p>Measured " + L.surface_f + " °F (" + L.surface_c.toFixed(1) + " °C) at " + first +
@@ -327,10 +328,11 @@
           (history[0] === history[1] ? "was " + history[0] : "ranged from " + history[0] + " to " + history[1]) + " ft.</p>";
       }
     } else {
-      aria += supported ? "No clear temperature break detected in this cast." : "Cooling estimate unavailable.";
+      aria += supported ? "No depth range could be estimated for a cooling zone in this cast." : "Cooling estimate unavailable.";
       now += " · " + L.surface_f + "°F at " + first + "ft";
     }
-    return open + '<p class="lk-now">' + now + " · cast " + esc(castTime(L.observed_utc)) + "</p>" +
+    var castLabel = supported && !lay ? " · buoy cast " : " · cast ";
+    return open + '<p class="lk-now">' + now + castLabel + esc(castTime(L.observed_utc)) + "</p>" +
       '<details class="lk-fold"><summary class="lk-more">Temperature by depth</summary>' +
       profileSVG(L, lay, aria) + '<p class="lk-cap">Temperature (°F) across · depth (ft) down · one cast at this buoy</p><div class="lk-facts">' + facts + "</div>" +
       '<p class="cx-f">King County buoy · provisional observations</p>' + link + "</details></div>";

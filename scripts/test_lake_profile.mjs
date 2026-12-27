@@ -103,19 +103,32 @@ test("older profiles retain measurements but never shade or announce the obsolet
     assert.match(html, /estimate unavailable/);
     assert.match(html, /<svg.*Measured at one King County buoy/);
     assert.match(html, /Measured 73.4 °F/);
-    assert.doesNotMatch(html, /lk-line|<rect|33–151|peak cooling|No clear|24 hours/);
+    assert.doesNotMatch(html, /lk-line|<rect|33–151|peak cooling|No depth range|24 hours/);
     assert.ok(tier1Words(html) <= BUDGET);
   }
 });
 
-test("a valid cast with no clear break still shows the profile without claiming the whole lake is mixed", async () => {
+test("a nearly uniform cast keeps its observations without claiming the whole lake is mixed", async () => {
   const html = (await ok({ "lake-washington": mixed() })).waterHTML("lake-washington");
-  assert.ok(html.includes('<p class="lk-now">No clear break at buoy · 49.3°F at 3.3ft · cast ') && castClock.test(html) && !html.includes("mixed"));
+  assert.match(html, /<p class="lk-now">No depth range estimated · 49.3°F at 3.3ft · buoy cast \d{1,2}:\d{2} [AP]M<\/p>/);
   assert.ok(html.includes('<summary class="lk-more">Temperature by depth</summary>'));
   assert.ok(html.includes("49.3 °F (9.6 °C) at 3.3 ft and 48.5 °F at 177.4 ft"));
-  assert.match(html, /No clear temperature break detected in this cast/);
-  assert.doesNotMatch(html, /lk-line|<rect|24 hours|unavailable/);
+  assert.match(html, /aria-label="[^"]*No depth range could be estimated for a cooling zone in this cast\."/);
+  assert.doesNotMatch(html, /lk-line|<rect|24 hours|unavailable|mixed|no clear/i);
   assert.ok(html.includes("<svg") && html.includes(CREDIT));
+  assert.ok(tier1Words(html) <= BUDGET, `Tier 1 is ${tier1Words(html)} words`);
+});
+
+test("a sharp one-metre drop without a bounded zone never reads as an absent break", async () => {
+  // Synthetic cast with the review's 15.16 to 11.97 °C step between 16 and 17 m.
+  const lake = { ...august(22), layer: null, surface_f: 59.3, surface_c: 15.2, bottom_f: 53.5,
+    profile: Array.from({ length: 54 }, (_, i) => [Number(((i + 1) * 3.28084).toFixed(1)), i < 16 ? 59.3 : 53.5]) };
+  const html = (await ok({ lake })).waterHTML("lake");
+  assert.match(html, /<p class="lk-now">No depth range estimated · 59.3°F at 3.3ft · buoy cast [A-Z][a-z]{2} /);
+  assert.match(html, /role="img" aria-label="[^"]*No depth range could be estimated for a cooling zone in this cast\."/);
+  assert.match(html, /<path class="chalk-ink"/);
+  assert.match(html, /Measured 59.3 °F .* at 3.3 ft and 53.5 °F at 177.2 ft/);
+  assert.doesNotMatch(html, /lk-line|<rect|24 hours|peak cooling|unavailable|mixed|no clear|no break|no drop/i);
   assert.ok(tier1Words(html) <= BUDGET, `Tier 1 is ${tier1Words(html)} words`);
 });
 
@@ -154,7 +167,7 @@ test("no buoy record, an unavailable buoy or a broken layer never draws a line",
 async function checkBad(patch) {
   const html = (await ok({ "lake-sammamish": { ...august(), ...patch } })).waterHTML("lake-sammamish");
   assert.match(html, /no estimate shown/i);
-  assert.doesNotMatch(html, /<svg|mixed|lk-line|NaN|clear break/);
+  assert.doesNotMatch(html, /<svg|mixed|lk-line|NaN|No depth range/);
   assert.ok(html.includes("King County buoy") && tier1Words(html) <= BUDGET);
 }
 
@@ -169,7 +182,7 @@ test("short, nonfinite, duplicate-depth and malformed casts never draw a profile
   for (const bad of [{bottom_ft: 9999}, {surface_f: null}, {surface_c: NaN}, {surface_f: 69}, {bottom_f: 100}]) await checkBad(bad);
 });
 
-test("only an explicit null layer can mean no line was detected", async () => {
+test("only an explicit null layer qualifies for the no-estimate message on a valid v4 cast", async () => {
   for (const band_ft of [[95,36],[33,33],[null,93],[20,35],[36,200],[36],[36,95,96]])
     await checkBad({ layer: { ...august().layer, band_ft } });
   for (const key of ["above_f","below_f","steepest_ft","drop_f_per_ft","window_ft","band_f"])
