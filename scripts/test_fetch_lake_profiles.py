@@ -47,6 +47,19 @@ class TestFetchLakeProfiles(unittest.TestCase):
         self.assertEqual(line["window_ft"], [29.5, 42.7])
         self.assertEqual((line["above_f"], line["below_f"]), (73.4, 57.2))
 
+    def test_gentle_shoulders_do_not_turn_a_local_break_into_a_lake_deep_band(self):
+        z = list(range(1, 55))
+        for rate in (0.19, 0.20, 0.21, 0.25, 0.5):
+            for top, bottom in ((9, 46), (2, 13), (2, 46), (1, 54)):
+                with self.subTest(rate=rate, top=top, bottom=bottom):
+                    t = [23 - 2.25 * min(max(d - 9, 0), 4)
+                         + rate * max(9 - max(d, top), 0)
+                         - rate * max(min(d, bottom) - 13, 0) for d in z]
+                    line = fl.thermal(z, t)
+                    self.assertEqual(line["band_ft"], [30, 43])
+                    self.assertEqual(line["steepest_ft"], 36.1)
+                    self.assertEqual(line["band_f"], [73.4, 57.2])
+
     def test_analysis_window_and_sampled_endpoints_differ(self):
         z = list(range(1, 55))
         t = [23 - 1.25 * min(max(d - 6, 0), 8) for d in z]
@@ -82,10 +95,14 @@ class TestFetchLakeProfiles(unittest.TestCase):
 
     def test_real_spacing_changes_which_edge_qualifies(self):
         z = [1, 2, 3, 4, 5, 6, 7, 8, 8.8, 9.8, 11, 12.2, 13.2, 14, 15]
+        # Four-metre peak is 1.9 C/m. A 0.17 C step exceeds the absolute
+        # floor over 0.8 m but is too weak relative to this peak.
         t = [20] * 8 + [19.83, 18.83, 15.83, 12.83, 11.83, 11.83, 11.83]
-        self.assertEqual(fl.thermal(z, t)["band_ft"], [26, 43])  # 0.17 C / 0.8 m
+        self.assertEqual(fl.thermal(z, t)["band_ft"], [29, 43])
+        t = [20] * 8 + [19.2, 18.2, 15.2, 12.2, 11.2, 11.2, 11.2]
+        self.assertEqual(fl.thermal(z, t)["band_ft"], [26, 43])  # 0.8 C / 0.8 m
         z[7] = 7.6
-        self.assertEqual(fl.thermal(z, t)["band_ft"], [29, 43])  # 0.17 C / 1.2 m
+        self.assertEqual(fl.thermal(z, t)["band_ft"], [29, 43])  # 0.8 C / 1.2 m
         del z[10], t[10]
         self.assertIsNone(fl.thermal(z, t))
 
@@ -238,6 +255,10 @@ class TestFetchLakeProfiles(unittest.TestCase):
         cached = {**rec, "buoy": "Washington", "checked_utc": now.isoformat()}
         self.assertEqual(rec["profile_version"], 4)
         self.assertTrue(fl.reusable(cached, "Washington", now))
+        prior = cached.copy()
+        del prior["interval_method"]
+        self.assertFalse(fl.reusable(prior, "Washington", now))
+        self.assertFalse(fl.reusable(dict(cached, interval_method="other"), "Washington", now))
         self.assertFalse(fl.reusable({**cached, "layer": {**rec["layer"], "band_ft": [30, 177]}}, "Washington", now))
         for change in ({"observed_utc": "2999-01-01T00:00:00Z"}, {"profile_version": 1}, {"profile_version": 2},
                        {"profile_version": 3}, {"profile": rec["profile"][:1]}, {"checked_utc": "invalid"},

@@ -214,8 +214,11 @@ returns **HTTP 403** (Varnish/Fastly bot block) to scripted requests. No data.wa
   Each `profile` row gives depth in feet, temperature in °F and optional oxygen in mg/L.
 - **Analysis window.** Rank sampled centres ≥3 m deep by cooling across ±2 m. Interpolate only inside the cast.
   `steepest_ft` and `drop_f_per_ft` describe this peak. `window_ft` pairs with `above_f` and `below_f`.
-- **Local interval.** Require ≥0.2 °C/m across the window and each consecutive pair around the peak using actual
-  spacing. Require a gentler, level or warming pair outside each edge. Never extend to the first or last reading.
+- **Local interval.** Require a four-metre peak of at least 0.2 °C/m. Starting at its centre, include only
+  consecutive pairs cooling at least half as fast as that peak and at least 0.2 °C/m, using measured spacing.
+  Each edge needs a pair below that cutoff beyond it. Never extend to the first or last reading.
+  The half-peak rule estimates the core of the drop at one buoy. It has no field-calibrated error bound.
+  It can exclude gradual shoulders. Cache reuse requires `interval_method: half-peak-v1` as well as version 4.
   Require ≥1 °C cooling on each side of the centre within the run and relative to the outermost readings.
   For tied peaks prefer the sample nearest its run midpoint, then shallower. Display `band_ft` (whole feet)
   with `band_f` (measured endpoint °F to tenths), shallower first. Unsupported peaks return `layer: null`.

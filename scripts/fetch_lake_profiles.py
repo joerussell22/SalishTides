@@ -43,6 +43,7 @@ FT = 3.28084
 # Sammamish county exports: 24 stops in Jun/Aug/Oct and 25 in Dec 2026 (#243, review 8110524002).
 PROFILE_M = {"Washington": (54, 55), "Sammamish": (24, 25)}
 PROFILE_VERSION = 4  # never reuse the old whole-profile threshold bands
+INTERVAL_METHOD = "half-peak-v1"  # invalidate earlier fixed-cutoff estimates in restored files
 MIN_COOLING = 0.2  # degrees C per metre, positive for cooling with depth
 PST = dt.timezone(dt.timedelta(hours=-8))  # the county stamps casts in Pacific Standard Time all year
 OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
@@ -167,8 +168,10 @@ def thermal(z, t):
     peak = max(g for _, g in windows)
     if peak < MIN_COOLING - 1e-10:
         return None
-    # Use measured spacing. Even one flat, warming or weak segment ends a band.
-    steep = [(t[i] - t[i + 1]) / (z[i + 1] - z[i]) >= MIN_COOLING - 1e-10
+    # Limit the interval to the core of this cast's strongest four-metre drop.
+    # The absolute floor alone can absorb a long, much gentler cooling tail.
+    edge = max(MIN_COOLING, peak / 2)
+    steep = [(t[i] - t[i + 1]) / (z[i + 1] - z[i]) >= edge - 1e-10
              for i in range(n - 1)]
     candidates = []
     for i, g in windows:
@@ -221,6 +224,7 @@ def lake_record(text, label, buoy="Washington", now=None):
     if named > now:
         raise ValueError("county profile time is in the future")
     rec = {"status": "ok", "profile_version": PROFILE_VERSION, "cast_label": label,
+           "interval_method": INTERVAL_METHOD,
            "observed_utc": zulu(cast["start"].astimezone(dt.timezone.utc)),
            "behind": named > cast["start"] + dt.timedelta(minutes=5),
            "bottom_ft": round(z[-1] * FT), "surface_f": to_f(t[0]), "surface_c": round(t[0], 1), "bottom_f": to_f(t[-1]),
@@ -238,7 +242,7 @@ def reusable(old, buoy, now):
     """Reject older collector formats and damaged or future-dated cache records."""
     try:
         if (old.get("profile_version") != PROFILE_VERSION or old.get("status") != "ok"
-                or old.get("buoy") != buoy):
+                or old.get("interval_method") != INTERVAL_METHOD or old.get("buoy") != buoy):
             return False
         json.dumps(old, allow_nan=False)
         if not complete([row[0] / FT for row in old["profile"]], buoy):
