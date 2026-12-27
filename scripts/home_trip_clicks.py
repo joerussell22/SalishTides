@@ -37,6 +37,7 @@ def check(browser, width, theme):
         else:
             el.click()
 
+    expect(loc("#planBook")).to_have_attribute("href", "./book.html?area=edmonds#ch-salt")
     if page.get_by_role("button", name=theme + " theme").is_visible():
         page.get_by_role("button", name=theme + " theme").click()
     else:
@@ -75,6 +76,8 @@ def check(browser, width, theme):
     for month in loc("#planMonth option").all_text_contents():
         loc("#planMonth").select_option(label=month)
         expect(loc("#tripTitle")).to_contain_text("Steelhead in " + month)
+    loc("#planMode").select_option("pier")
+    hit('[data-skill="pro"]')
     loc("#planMonth").select_option("mar")
     expect(loc("#tripTiming")).to_contain_text("freshwater")
     expect(loc("#planBook")).to_have_attribute("href", "./book.html?area=alki#ch-rivers")
@@ -86,12 +89,21 @@ def check(browser, width, theme):
     expect(page).to_have_url(URL + "book.html?area=alki#ch-rivers")
     expect(loc("#ch-rivers")).to_be_visible()
     page.go_back()
-    expect(loc("#planMonth")).to_have_value("mar")
+    expect(loc('[data-skill="pro"]')).to_have_attribute("aria-pressed", "true")
+    page.go_forward()
+    expect(page).to_have_url(URL + "book.html?area=alki#ch-rivers")
+    page.go_back()
+    page.reload()  # Exercise a fresh Home document, even if Back used the in-memory page.
+    for field, value in [("Mode", "pier"), ("Target", "steelhead"), ("Month", "mar"), ("Area", "alki")]:
+        expect(loc("#plan" + field)).to_have_value(value)
+    expect(loc('.plan-skill [aria-pressed="true"]')).to_have_attribute("data-skill", "pro")
+    expect(loc("#tripNote")).to_contain_text("Regional timing only")
     expect(loc("#tripTitle")).to_have_text("Steelhead in March · Alki")
+    expect(loc("#planBook")).to_have_attribute("href", "./book.html?area=alki#ch-rivers")
     hit("#planMap")
     expect(page).to_have_url(URL + "map?area=alki")
     assert not errors, errors
-    print(f"HOME PASS {width}px {theme} | 8 targets, 12 months, 4 modes × 4 skills, Book → Back → live location URL")
+    print(f"HOME PASS {width}px {theme} | 8 targets, 12 months, 4 modes × 4 skills, Book → Back/Forward → reload → live location URL")
     ctx.close()
 
 

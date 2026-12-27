@@ -241,7 +241,7 @@
     [].slice.call(document.querySelectorAll("a[href]")).forEach(function (a) {
       var u = new URL(a.getAttribute("href"), location.href), page = u.pathname.slice(root.length);
       if (u.origin !== location.origin || u.pathname.indexOf(root) || !(/^map(\.html)?$/.test(page) || a.id === "planBook")) return;
-      var preview = ["planMap", "peekMap", "peekLayers"].indexOf(a.id) >= 0;
+      var preview = ["planMap", "peekMap", "peekLayers", "planBook"].indexOf(a.id) >= 0;
       a.setAttribute("href", "./" + page + planQuery(u.search, { area: preview || picked.area ? value("area") : "" }) + u.hash);
     });
   }
@@ -250,6 +250,11 @@
   function commit(k) {
     picked[k] = value(k);
     if (spine) { var change = {}; change[k] = picked[k]; spine.set(change); show(spine.get()); return; } // the spine rewrites the address and every link
+    // Keep the five controls with this Home entry, including the skill buttons that browsers do not restore.
+    // No extra Back step, shared storage or planning filters on the Live Map.
+    var snapshot = {};
+    KEYS.forEach(function (key) { snapshot[key] = value(key); });
+    try { history.replaceState(Object.assign({}, history.state, { salishHome: snapshot }), ""); } catch (e) { /* native form restoration still works */ }
     carry();
     window.dispatchEvent(new CustomEvent("salish:plan", { detail: picked }));
   }
@@ -265,8 +270,13 @@
   // Back may restore form values silently. Read the actual controls after restoration, including the month.
   function restore() {
     var restored = false;
-    Object.keys(sel).forEach(function (k) {
-      var fallback = k === "month" ? SHOWN.month() : SHOWN[k];
+    var saved = !spine && window.history && history.state && history.state.salishHome;
+    if (saved && KEYS.some(function (k) { return value(k) !== saved[k]; })) {
+      show(saved);
+      restored = true;
+    }
+    KEYS.forEach(function (k) {
+      var fallback = k === "skill" ? DEFAULT_SKILL : k === "month" ? SHOWN.month() : SHOWN[k];
       if (value(k) !== (picked[k] || fallback)) { picked[k] = value(k); restored = true; }
     });
     if (restored) window.dispatchEvent(new CustomEvent("salish:plan", { detail: picked }));
