@@ -172,18 +172,12 @@
     var wrap = document.createElement("div");
     wrap.className = "st-group";
     wrap.innerHTML =
-      '<label class="ly-row"><span class="ly-tx"><b>Stocked lakes</b><small>120 days · 14d glow · WDFW</small></span><input type="checkbox" id="stLayer" class="ly-sw"></label>' +
+      '<label class="ly-row"><span class="ly-tx"><b>Stocked lakes</b><small>120 days · 14d glow · WDFW</small></span><input type="checkbox" id="stLayer" class="ly-sw" checked></label>' +
       '<button type="button" id="stListBtn" class="st-listbtn">Stocked this week <span class="st-count">Open ▸</span></button>';
-    var target = panel.querySelector('[data-group="places"] .ly-list') || panel.querySelector('[data-group="fish"] .ly-list');
-    if (target) target.appendChild(wrap);
-    else panel.appendChild(wrap);
+    if (!window.SalishLayers || !window.SalishLayers.mount("places", wrap)) panel.appendChild(wrap);
     document.getElementById("stLayer").addEventListener("change", function (e) {
-      var on = e.target.checked;
-      if (window.SalishFetch) window.SalishFetch.needDetails();
-      loaded.then(function (d) {
-        if (on && d && window.SalishMap) addLayer(window.SalishMap);
-        setVisible(on);
-      });
+      if (!e.target.checked) { setVisible(false); return; }
+      if (window.SalishReady) start();
     });
     document.getElementById("stListBtn").addEventListener("click", function () {
       if (window.SalishFetch) window.SalishFetch.needDetails();
@@ -279,7 +273,10 @@
   addPanel();
   var loadedResolve;
   var loaded = new Promise(function (resolve) { loadedResolve = resolve; });
+  var loading = false;
   function loadStocking() {
+    if (loading) return;
+    loading = true;
     var req = window.fetchOnce ? window.fetchOnce(DATA) : fetch(DATA, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
     req.then(function (d) {
       if (!d || d.status !== "ok" || !Array.isArray(d.waters)) throw new Error("stocking unavailable");
@@ -293,18 +290,25 @@
       var b = document.getElementById("stListBtn");
       if (b) { b.disabled = true; b.querySelector(".st-count").textContent = "Unavailable"; }
       var c = document.getElementById("stLayer");
-      if (c) c.disabled = true;
+      if (c) { c.checked = false; c.disabled = true; }
       loadedResolve(null);
     });
   }
   if (window.SalishFetch) window.SalishFetch.whenDetails(loadStocking);
   else loadStocking();
-  // Lazy: never call map.addSource("st-lakes") until "Recently stocked lakes" is toggled ON.
+  // Only the marker feed, after first paint. Recheck in case a preset changed during the fetch.
   function start() {
     var box = document.getElementById("stLayer");
-    if (box && box.checked) loaded.then(function (d) { if (d && window.SalishMap) addLayer(window.SalishMap); });
+    if (!box || !box.checked || box.disabled) return;
+    loadStocking();
+    loaded.then(function (d) {
+      if (!d || !box.checked || !window.SalishMap) return;
+      addLayer(window.SalishMap);
+      setVisible(true);
+    });
   }
-  if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
+  if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(start);
+  else if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
   // Time machine: "days ago" and the 14-day glow follow the viewed day.
   if (window.SalishTime) window.SalishTime.onChange(function () {
     var map = window.SalishMap, src = map && data && map.getSource("st-lakes");

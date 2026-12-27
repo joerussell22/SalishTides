@@ -6,7 +6,7 @@
 //  - a searchable list grouped by area, with an "In now" summary per water
 //  - one calendar sheet per water: lanes, per-run notes and sources, the WDFW
 //    note, and "Recently stocked" when WDFW planted fish there (stocking.json)
-//  - map pills (Layers: "Rivers & lakes", off by default) for waters with an
+//  - map pills (Layers: "Rivers & lakes", on by default) for waters with an
 //    official position (WDFW lake points / USGS GNIS river mouths); tapping
 //    one opens the shared spot card with the calendar inside
 //  - follows the app-wide species picks ('salish:species' {ids}): calendars
@@ -617,18 +617,12 @@
     var wrap = document.createElement("div");
     wrap.className = "w-group";
     // The count is the feed's, written in when waters.json loads (a number kept here would be a copy that drifts).
-    wrap.innerHTML = '<label class="ly-row"><span class="ly-tx"><b>Rivers &amp; lakes</b><small id="wSub">WA waters · WDFW · USGS</small></span><input type="checkbox" id="wLayer" class="ly-sw"></label>' +
+    wrap.innerHTML = '<label class="ly-row"><span class="ly-tx"><b>Rivers &amp; lakes</b><small id="wSub">WA waters · WDFW · USGS</small></span><input type="checkbox" id="wLayer" class="ly-sw" checked></label>' +
       '<button type="button" id="wListBtn" class="w-listbtn">River &amp; lake runs <span class="w-count">Open ▸</span></button>';
-    var waterList = lp.querySelector('[data-group="water"] .ly-list');
-    if (waterList) waterList.appendChild(wrap);
-    else lp.appendChild(wrap);
+    if (!window.SalishLayers || !window.SalishLayers.mount("water", wrap)) lp.appendChild(wrap);
     document.getElementById("wLayer").addEventListener("change", function (e) {
-      var on = e.target.checked;
-      if (window.SalishFetch) window.SalishFetch.needDetails();
-      ready.then(function () {
-        if (window.SalishMap) addMarkers(window.SalishMap);
-        setLayer(on);
-      });
+      if (!e.target.checked) { setLayer(false); return; }
+      if (window.SalishReady) start();
     });
     document.getElementById("wListBtn").addEventListener("click", function () {
       var lb = document.getElementById("layersBtn");
@@ -693,7 +687,10 @@
   addPanelEntry();
   var readyResolve;
   var ready = new Promise(function (resolve) { readyResolve = resolve; });
+  var loading = false;
   function loadWaters() {
+    if (loading) return;
+    loading = true;
     var req = window.fetchOnce ? window.fetchOnce(DATA) : fetch(DATA, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
     req.then(function (d) {
       if (!d || !Array.isArray(d.waters)) throw new Error("bad waters.json");
@@ -712,18 +709,31 @@
     }).catch(function () {
       var lb = document.getElementById("wListBtn"), c = document.getElementById("wLayer");
       if (lb) { lb.disabled = true; lb.querySelector(".w-count").textContent = "Unavailable"; }
-      if (c) c.disabled = true;
+      if (c) { c.checked = false; c.disabled = true; }
       readyResolve(null);
     });
+  }
+  function loadDetails() {
+    loadWaters();
     var stockReq = window.fetchOnce ? window.fetchOnce(STOCK).catch(function () { return null; }) : fetch(STOCK, { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; });
     stockReq.then(function (d) {
       if (d && d.status === "ok" && Array.isArray(d.waters)) stock = d;
     }).catch(function () { /* stocking strip just stays off */ });
   }
-  if (window.SalishFetch) window.SalishFetch.whenDetails(loadWaters);
-  else loadWaters();
-  function start() { ready.then(function (d) { if (d && window.SalishMap) addMarkers(window.SalishMap); }); }
-  if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
+  if (window.SalishFetch) window.SalishFetch.whenDetails(loadDetails);
+  else loadDetails();
+  function start() {
+    var box = document.getElementById("wLayer");
+    if (!box || !box.checked || box.disabled) return;
+    loadWaters();
+    ready.then(function (d) {
+      if (!d || !box.checked || !window.SalishMap) return;
+      addMarkers(window.SalishMap);
+      setLayer(true);
+    });
+  }
+  if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(start);
+  else if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
 
   window.SalishWaters = {
     ready: ready, open: open, close: close,
@@ -732,7 +742,7 @@
     show: function (on) {
       if (window.SalishFetch) window.SalishFetch.needDetails();
       ready.then(function () {
-        if (window.SalishMap) addMarkers(window.SalishMap);
+        if (data && window.SalishMap) addMarkers(window.SalishMap);
         setLayer(on);
       });
     },

@@ -120,6 +120,17 @@
     ".rb-pill{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--st-chalk-guide);background:transparent;color:var(--st-chalk-primary);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}",
     ".rb-pill.now{border-color:var(--st-signal-active);color:var(--st-signal-active)}",
     ".rb-pill.static{cursor:default}",
+    ".rb-card .rb-kind{max-width:100%;flex-wrap:wrap}",
+    ".rb-card[data-recon-brief=hole] .rb-head-hero{height:auto;min-height:104px;display:flex;align-items:flex-end}",
+    ".rb-card[data-recon-brief=hole] .rb-head-hero .rb-htitle{position:relative;inset:auto;padding:10px 64px 10px 16px;overflow-wrap:anywhere}",
+    "@media(max-width:899px){.card-scroll .rb-card[data-recon-brief=hole] .rb-head-hero .rb-htitle{padding-right:16px}.card-scroll .rb-card[data-recon-brief=hole] .rb-head-hero{min-height:84px}.rb-card[data-recon-brief=hole] .rb-meta{margin-top:0}}",
+    ".rb-card .rb-quick{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:4px 8px;margin:6px 0 0}",
+    ".rb-quick .rb-tag{margin:0;line-height:1.35}",
+    ".rb-quick .rb-pill{max-width:100%;padding:5px 10px;line-height:1.25;text-align:left;overflow-wrap:anywhere;white-space:normal}",
+    ".rb-quick .rb-unknown,.rb-station{color:var(--st-chalk-muted);font:500 14px/1.35 Inter,system-ui,sans-serif}",
+    ".rb-station{margin:0;overflow-wrap:anywhere}.rb-station .tap-link{background:transparent;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-width:44px;min-height:44px;max-width:100%;white-space:normal;color:var(--st-signal-active);font-size:14px}",
+    ".rb-card .rb-rig-pick{background:var(--st-cta-bg);color:var(--st-cta-ink);border-color:transparent}",
+    ".rb-card .rb-fish-front{margin-top:6px;padding-top:6px}",
     ".rb-plate{display:block;width:100%;height:auto;margin:0 0 8px;border:1px solid var(--st-chalk-line);border-radius:12px;background:var(--st-board-elevated)}",
     ".rb-plate text{font:600 12px/1 Inter,system-ui,sans-serif;fill:#F1F5F9;font-variant-numeric:tabular-nums}",
     ".rb-plate .pmuted{fill:#94A3B8}",
@@ -376,6 +387,53 @@
     }).join("") + "</ul>";
   }
 
+  // The map's clock is the only time control. NOAA current events are separate
+  // from tide heights. A distant station must never stand in for local slack.
+  function slackAnswer(st) {
+    var unknown = "Slack current unknown here";
+    if (!st || !st.id || !(st.spot || st.name)) return unknown;
+    // Same >5 nautical mile "far from the hole" cutoff used in hotspots.js.
+    if (st.note || !Number.isFinite(st.distance_nm) || st.distance_nm < 0 || st.distance_nm > 5) return unknown;
+    var pred = window.SalishPredictions;
+    var feed = pred && pred.currents && pred.currents[st.id];
+    if (!feed || feed.status !== "ok" || !Array.isArray(feed.events) || !feed.events.length ||
+        pred.__fromCache || !window.SalishCurrentState) return unknown;
+    var now = window.SalishTime ? window.SalishTime.now() : Date.now();
+    var state;
+    try { state = window.SalishCurrentState(st.id, now); } catch (e) { return unknown; }
+    var event = state && state.nextSlack;
+    if (!event || !/^(flood|ebb|slack)$/.test(state.phase) || event.type !== "slack" ||
+        !/(Z|[+-]00:00)$/i.test(event.time_utc || "")) return unknown;
+    var t = Date.parse(event.time_utc);
+    if (!(t > now) || !feed.events.some(function (e) {
+      return e && e.type === "slack" && e.time_utc === event.time_utc;
+    })) return unknown;
+    var date = function (ms) { return new Date(ms).toLocaleDateString("en-US", {
+      timeZone: "America/Los_Angeles", month: "short", day: "numeric"
+    }); };
+    var day = date(t) === date(now) ? "" : date(t) + " · ";
+    return "Next slack current · " + day + ptTime(t) + " PT · prediction";
+  }
+  function refreshCurrent(cardEl) {
+    var root = cardEl && cardEl.querySelector('[data-recon-brief="hole"]');
+    var line = root && root.querySelector("[data-rb-answer]");
+    if (!line || !root._rbCurrentStation) return;
+    var next = slackAnswer(root._rbCurrentStation);
+    if (line.textContent !== next) line.textContent = next;
+  }
+  function stationLine(st) {
+    if (!st || !st.id || !(st.spot || st.name)) return "";
+    var name = st.spot || st.name;
+    var dist = Number.isFinite(st.distance_nm) && st.distance_nm >= 0.05 ? " · " + st.distance_nm.toFixed(1) + " nm away" : "";
+    return '<p class="rb-station">NOAA · <button type="button" class="tap-link" data-tap-station="' +
+      esc(st.id) + '" aria-label="Open NOAA current station ' + esc(name) + '">' + esc(name) + "</button>" + dist + "</p>";
+  }
+  function rigButton(id, primary) {
+    var label = id.replace(/-/g, " ").replace(/^./, function (c) { return c.toUpperCase(); });
+    return '<button type="button" class="rb-pill' + (primary ? ' rb-rig-pick' : '') + '" data-rb-rig="' +
+      esc(id) + '" aria-label="Open rig ' + esc(label) + '">' + esc(label) + "</button>";
+  }
+
   // ---- Main 7-slot renderer ----
   function render(spec) {
     var kind = spec.kind || "place";
@@ -387,7 +445,7 @@
     var heroBg = spec.heroUrl ? "background-image:url('" + esc(spec.heroUrl) + "')" : "";
     var header = '<div class="rb-head-hero"><div class="img" style="' + heroBg + '">' + (spec.heroSvg || "") + '</div><div class="shade"></div>' +
       '<button type="button" class="x" aria-label="Close">×</button>' +
-      '<div class="rb-htitle"><span class="rb-kind ' + esc(kind) + '">' + esc(kindLabel) + "</span><h3>" + esc(spec.name) + "</h3></div></div>";
+      '<div class="rb-htitle"><span class="rb-kind ' + esc(kind) + '">' + "Recon Card · " + esc(kindLabel) + "</span><h3>" + esc(spec.name) + "</h3></div></div>";
 
     var dirUrl = window.SalishTap && window.SalishTap.directionsUrl
       ? window.SalishTap.directionsUrl(+spec.lat, +spec.lon)
@@ -396,11 +454,13 @@
       ? '<a class="rb-btn go" href="' + esc(dirUrl) + '" target="_blank" rel="noopener noreferrer">Directions ↗</a>'
       : "";
     var metaHtml = renderMetaHTML(spec);
-    var answer = firstTimerAnswer(spec);
+    var answer = kind === "hole" ? slackAnswer(spec.currentStation) : firstTimerAnswer(spec);
     var tier1 = '<div class="rb-tier1" data-recon-tier1>' +
       (metaHtml ? '<p class="rb-meta">' + metaHtml + "</p>" : "") +
       ((answer || kind === "hole") ? '<p class="rb-answer' + (spec.answerTone ? " " + esc(spec.answerTone) : "") + '" data-rb-answer>' + esc(answer) + "</p>" : "") +
-      '<div class="rb-acts">' +
+      (kind === "hole" ? stationLine(spec.currentStation) : "") +
+      "</div>";
+    var actions = '<div class="rb-acts">' +
         '<button type="button" class="rb-btn' + (hasWp ? " on" : "") + '" data-rb-wp="1" aria-pressed="' + hasWp + '">' + (hasWp ? "✓ Waypoint" : "+ Waypoint") + "</button>" +
         (ddm ? '<button type="button" class="rb-btn" data-rb-ddm="' + esc(ddm) + '" aria-label="Copy coordinates ' + esc(ddm) + '">Copy location</button>' : "") +
         dirBtn +
@@ -412,13 +472,20 @@
     var slotNow = '<section class="rb-slot" data-slot="now"' + (nowLines.length ? "" : " hidden") + ">" +
       '<p class="rb-tag">NOW</p>' +
       '<ul class="rb-now" data-rb-now>' + nowLines.map(renderNowItem).join("") + "</ul></section>";
-    tier1 += slotNow + "</div>";
 
     // Slot 3: FISH & USE (species pills, one sourced line each in Tier 2, shore-first on piers/beaches)
-    var fish = spec.fish || null;
-    var slotFish = "";
-    if (fish && ((fish.species && fish.species.length) || (fish.lines && fish.lines.length) || (fish.rigs && fish.rigs.length))) {
-      var shoreTag = (kind === "pier" || kind === "beach") ? "<span>Shore-first</span>" : "";
+    var fish = spec.fish || {};
+    var marine = kind === "pier" || kind === "beach" || kind === "launch";
+    var rigs = (fish.rigs || []).filter(function (r, i, a) {
+      return typeof r === "string" && /^[a-z0-9-]+$/.test(r) && a.indexOf(r) === i;
+    });
+    var missing = '<span class="rb-unknown">Unknown here</span>';
+    var hasFish = (fish.species && fish.species.length) || (fish.lines && fish.lines.length) || rigs.length;
+    var slotFish = '<div class="rb-slot rb-fish-front"' + (hasFish ? ' data-slot="fish"' : "") + '>';
+    if (!hasFish) {
+      slotFish += '<span class="rb-unknown">Unknown here · ' + (marine ? 'slack current, fish and suggested rig' : 'fish and suggested rig') + '</span></div>';
+    } else {
+      if (marine) slotFish += '<div class="rb-quick"><span class="rb-tag">Slack current</span>' + missing + '</div>';
       var pillsHtml = fish.species && fish.species.length
         ? '<div class="rb-pills">' + fish.species.slice(0, 8).map(function (sp) {
           var sid = speciesIdFromLabel(sp.label);
@@ -432,19 +499,14 @@
             ">" + esc(sp.label) + "</button>";
         }).join("") + "</div>"
         : "";
-      var fishDetails = "";
-      if (fish.lines && fish.lines.length) fishDetails += renderList(fish.lines);
-      if (fish.rigs && fish.rigs.length) {
-        fishDetails += '<div class="rb-pills" style="margin:6px 0 8px">' + fish.rigs.map(function (r) {
-          var lbl = r.replace(/-/g, " ");
-          return '<button type="button" class="rb-pill" data-rb-rig="' + esc(r) + '" aria-label="Open rig ' + esc(lbl) + '">' + esc(lbl) + "</button>";
-        }).join("") + "</div>";
+      var fishDetails = fish.lines && fish.lines.length ? renderList(fish.lines) : "";
+      if (rigs.length > 1) {
+        fishDetails += '<div class="rb-pills">' + rigs.slice(1).map(function (r) { return rigButton(r, false); }).join("") + "</div>";
       }
-      slotFish = '<section class="rb-slot" data-slot="fish">' +
-        '<p class="rb-tag">FISH &amp; USE' + shoreTag + "</p>" +
-        pillsHtml +
-        (fishDetails ? renderFold(fish.foldLabel ? String(fish.foldLabel).replace(/^Species & rigs/i, "How to fish it") : "How to fish it", fishDetails, false) : "") +
-        "</section>";
+      slotFish += '<div class="rb-quick"><span class="rb-tag">Fish</span>' + (pillsHtml || missing) +
+        '<span class="rb-tag">Suggested rig</span>' + (rigs.length ? '<div class="rb-pills">' + rigButton(rigs[0], true) + '</div>' : missing) + '</div>';
+      if (fishDetails) slotFish += renderFold(fish.foldLabel && !/^Species & rigs/i.test(fish.foldLabel) ? fish.foldLabel : "How to fish it", fishDetails, false);
+      slotFish += "</div>";
     }
 
     // Slot 4: RECON (Blackboard cross-section/ramp/contour plate + <= 3 sourced facts + optional photo/playbook in Tier 2)
@@ -533,7 +595,7 @@
 
     var placeId = spec.id || (kind + ":" + spec.name);
     return '<div class="rb-card" data-recon-brief="' + esc(kind) + '" data-rb-place-id="' + esc(placeId) + '">' + header +
-      '<div class="rb-body">' + tier1 + slotFish + slotRecon + slotStocked + slotWhen + slotSources + safety + "</div></div>";
+      '<div class="rb-body">' + tier1 + slotFish + actions + slotNow + slotRecon + slotStocked + slotWhen + slotSources + safety + "</div></div>";
   }
 
   // ---- Hydrate SalishTap Marine Area tag, live NWS wind (Slot 2 NOW), & WDFW creel (Slot 5 + Sources) ----
@@ -625,6 +687,7 @@
     var root = cardEl.querySelector("[data-recon-brief]");
     if (!root || root._rbWired) return;
     root._rbWired = true;
+    if (spec.kind === "hole") root._rbCurrentStation = spec.currentStation;
     var placeId = String(spec.id || ((spec.kind || "place") + ":" + (spec.name || "")));
     var token = String(++HYDRATE_SEQ);
     root.setAttribute("data-rb-place-id", placeId);
@@ -718,6 +781,7 @@
 
   window.SalishRecon = {
     render: render,
+    refreshCurrent: refreshCurrent,
     open: open,
     wire: wire,
     sourceTag: sourceTag,
