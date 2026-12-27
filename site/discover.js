@@ -218,7 +218,7 @@
     var list = Object.keys(cur).filter(function (id) { return cur[id].status === "ok" && cur[id].lat != null; }).map(function (id) { var s = cur[id]; s.__id = id; return s; });
     return top(list, q, function (s) { return s.spot; }, function (s) { return s.station_name + " current slack tide"; }, 8).map(function (s) {
       var st = window.SalishCurrentState && window.SalishCurrentState(s.__id), sub = "Current station · NOAA predictions";
-      if (st && st.phase !== "none") sub = "Current station · " + (st.phase === "slack" ? "Slack now" : st.phase === "flood" ? "Flooding" : "Ebbing") + (st.nextSlack ? " · next slack " + pt(st.nextSlack.time_utc) : "");
+      if (st && st.phase !== "none") sub = "Current station · " + (st.phase === "slack" ? "Estimated weak current" : st.phase === "flood" ? "Flooding" : "Ebbing") + (st.nextSlack ? " · next slack " + pt(st.nextSlack.time_utc) : "");
       return { title: s.spot, sub: sub, icon: "current", action: function () { window.SalishOpenCurrent && window.SalishOpenCurrent(s.__id); } };
     });
   } });
@@ -1081,7 +1081,12 @@
     m.on("idle", emptySoon);
     document.addEventListener("change", function (e) { if (e.target && e.target.closest && e.target.closest("#layers")) emptySoon(); });
     window.addEventListener("salish:species", emptySoon);
-    window.addEventListener("salish:predictions", emptySoon);
+    window.addEventListener("salish:predictions", function () {
+      emptySoon();
+      // The sheet can open before the deferred station feed arrives. Refresh
+      // the current query without keeping a keyboard index into the old list.
+      if (ui && ui.input.value.trim()) { ui.kb = -1; render(); }
+    });
     if (!lsGet(WELCOME_KEY)) showWelcomePill();
   }
   function wire() { wireBrand(); wirePanel(); }
