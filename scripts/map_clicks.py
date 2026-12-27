@@ -194,7 +194,15 @@ def exercise(browser, width, planned=False):
             expect(el).to_contain_text(label)
             expect(el).to_be_visible()
             expect(el).to_be_in_viewport(ratio=0.99)
-            dims = el.evaluate("""e => [e.clientWidth, e.scrollWidth, e.clientHeight, e.scrollHeight]""")
+            # Check the visible text, excluding the glossary button's intentionally larger hit target.
+            dims = el.evaluate("""e => {
+                if (e.id !== 'verdictWhen') return [e.clientWidth, e.scrollWidth, e.clientHeight, e.scrollHeight];
+                const r = document.createRange(), box = e.getBoundingClientRect();
+                r.selectNodeContents(e.firstChild);
+                const ink = r.getBoundingClientRect();
+                return [Math.min(innerWidth,box.right)-box.left, ink.right-box.left,
+                        box.height, ink.bottom-box.top];
+            }""")
             print("PHONE LABEL", width, label, "client/scroll w,h", dims, flush=True)
             if dims[1] > dims[0] + 1 or dims[3] > dims[2] + 1:
                 failures.append((label, dims))
@@ -215,7 +223,8 @@ def exercise(browser, width, planned=False):
         hit('#searchBtn')
         p.get_by_role('searchbox').fill('West Point')
         row = loc('.ds-item[data-a]').filter(has_text='West Point').filter(has_text='Current station')
-        row.scroll_into_view_if_needed()
+        expect(row).to_be_visible()
+        row.evaluate("e=>e.scrollIntoView({block:'center',behavior:'instant'})")
         fits(row.locator('.ds-tx small'), 'Current station · Estimated weak current · next slack 7:10 AM')
         hit('.ds-back')
         hit('[data-view="live"]')
