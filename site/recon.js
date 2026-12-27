@@ -89,6 +89,35 @@
     ".rb-card{background:var(--st-board-elevated,#0F1622);color:var(--st-chalk-primary,#F1F5F9)}",
     ".rb-head-hero{position:relative;height:140px;overflow:hidden;background:var(--st-board-bg,#0B0E13)}",
     ".rb-head-hero .img{position:absolute;inset:0;background-size:cover;background-position:center}",
+    ".rb-head-hero .rb-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}",
+    ".rb-head-hero.profile-hero{height:auto;background:var(--st-board-elevated,#0F1622);padding:12px 16px 8px}",
+    ".rb-head-hero.profile-hero .rb-htitle{position:static;margin:0 52px 8px 0}",
+    ".rb-head-hero.profile-hero .shade{display:none}",
+    ".rb-head-hero.profile-hero .rb-plate{margin:0}",
+    ".rb-facts{margin:0;display:grid;gap:4px;font:400 14px/1.4 Inter,system-ui,sans-serif;color:var(--st-chalk-primary);font-variant-numeric:tabular-nums}",
+    ".rb-facts b{font-weight:650}",
+    ".rb-facts small{font-size:12px;color:var(--st-chalk-muted)}",
+    ".rb-subnote{margin:0;font:400 14px/1.4 Inter,system-ui,sans-serif;color:var(--st-chalk-muted)}",
+    ".rb-go-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}",
+    ":root[data-theme='light'] .rb-card,:root[data-theme='light'] .rb-body{background:#F8FAFC;color:#0F172A}",
+    ":root[data-theme='light'] .rb-head-hero .shade{background:linear-gradient(180deg,rgba(15,23,42,.15) 0%,rgba(15,23,42,.86) 100%)}",
+    ":root[data-theme='light'] .rb-head-hero .rb-htitle h3{color:#F8FAFC}",
+    ":root[data-theme='light'] .rb-head-hero.profile-hero{background:#F8FAFC}",
+    ":root[data-theme='light'] .rb-head-hero.profile-hero .rb-htitle h3{color:#0F172A}",
+    ":root[data-theme='light'] .rb-head-hero .x{background:rgba(248,250,252,.9);color:#0F172A;border-color:rgba(15,23,42,.24)}",
+    ":root[data-theme='light'] .rb-meta,:root[data-theme='light'] .rb-tag,:root[data-theme='light'] .rb-subnote,:root[data-theme='light'] .rb-safe,:root[data-theme='light'] .rb-list small,:root[data-theme='light'] .rb-play b{color:#334155}",
+    ":root[data-theme='light'] .rb-answer,:root[data-theme='light'] .rb-now li,:root[data-theme='light'] .rb-facts,:root[data-theme='light'] .rb-list li,:root[data-theme='light'] .rb-fold>summary,:root[data-theme='light'] .rb-btn,:root[data-theme='light'] .rb-pill,:root[data-theme='light'] .rb-creel,:root[data-theme='light'] .rb-banner{color:#0F172A}",
+    ":root[data-theme='light'] .rb-answer.active,:root[data-theme='light'] .rb-now li.active,:root[data-theme='light'] .rb-link,:root[data-theme='light'] .rb-list a,:root[data-theme='light'] .rb-safe a,:root[data-theme='light'] .rb-btn.on,:root[data-theme='light'] .rb-pill.now,:root[data-theme='light'] .rb-fb,:root[data-theme='light'] .rb-tag span,:root[data-theme='light'] .rb-play div.now b,:root[data-theme='light'] .rb-now .tap-link{color:#0E7490}",
+    ":root[data-theme='light'] .rb-btn,:root[data-theme='light'] .rb-pill,:root[data-theme='light'] .rb-link{border-color:rgba(15,23,42,.28)}",
+    ":root[data-theme='light'] .rb-btn.go{background:#0E7490;border-color:#0E7490;color:#FFFFFF}",
+    ":root[data-theme='light'] .rb-slot,:root[data-theme='light'] .rb-fold>summary,:root[data-theme='light'] .rb-play div,:root[data-theme='light'] .rb-safe{border-color:rgba(15,23,42,.14)}",
+    ":root[data-theme='light'] .rb-plate{background:#FFFFFF;border-color:rgba(15,23,42,.2)}",
+    ":root[data-theme='light'] .rb-plate text{fill:#0F172A}",
+    ":root[data-theme='light'] .rb-plate .pmuted{fill:#475569}",
+    ":root[data-theme='light'] .rb-plate .psig{fill:#0E7490}",
+    ":root[data-theme='light'] .rb-plate .p-ink{stroke:#0F172A}",
+    ":root[data-theme='light'] .rb-plate .p-fill{fill:rgba(14,116,144,.12)}",
+    ":root[data-theme='light'] .rb-plate .p-band{fill:rgba(14,116,144,.16);stroke:#0E7490}",
     ".rb-head-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,14,19,.18) 0%,rgba(15,22,34,.94) 100%)}",
     ".rb-head-hero .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:1px solid var(--st-chalk-guide);background:rgba(11,14,19,.78);color:var(--st-chalk-primary);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}",
     ".rb-head-hero .x:focus-visible,.rb-btn:focus-visible,.rb-pill:focus-visible,.rb-fold>summary:focus-visible,.rb-link:focus-visible{outline:2px solid var(--st-signal-active);outline-offset:2px}",
@@ -169,6 +198,50 @@
   function depthPlateSVG(opts) {
     if (!opts) return "";
     var W = 320, H = 104;
+    if (opts.mode === "bluetopo" && opts.profile && Array.isArray(opts.profile.samples_ft)) {
+      var pr = opts.profile, s = pr.samples_ft, n = s.length;
+      var valid = s.filter(function (v) { return typeof v === "number" && isFinite(v) && v >= 0; });
+      if (valid.length >= 2) {
+        var b = opts.band && opts.band.length === 2 ? [+opts.band[0], +opts.band[1]] : null;
+        var maxV = Math.max.apply(null, valid.concat(b ? [b[1]] : [60]));
+        var maxD = Math.max(30, Math.ceil(maxV * 1.12 / 10) * 10);
+        var xL = 16, xR = 304, yT = 26, yB = 88, H2 = 124;
+        var xOf = function (i) { return xL + (n > 1 ? i / (n - 1) : 0) * (xR - xL); };
+        var yOf = function (ft) { return yT + Math.max(0, Math.min(ft, maxD)) / maxD * (yB - yT); };
+        var segs = [], curSeg = [];
+        for (var i = 0; i < n; i++) {
+          var v = s[i];
+          if (typeof v === "number" && isFinite(v) && v >= 0) curSeg.push([xOf(i), yOf(v)]);
+          else if (curSeg.length) { segs.push(curSeg); curSeg = []; }
+        }
+        if (curSeg.length) segs.push(curSeg);
+        var lineD = segs.map(function (g) {
+          return "M" + g.map(function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("L");
+        }).join(" ");
+        var fillD = segs.map(function (g) {
+          if (g.length < 2) return "";
+          return "M" + g[0][0].toFixed(1) + " " + yB + "L" + g.map(function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("L") + "L" + g[g.length - 1][0].toFixed(1) + " " + yB + "Z";
+        }).join(" ");
+        var bandRect = "";
+        if (b) {
+          var y0 = yOf(b[0]), y1 = yOf(b[1]);
+          bandRect = '<rect class="p-band" x="' + xL + '" y="' + y0.toFixed(1) + '" width="' + (xR - xL) + '" height="' + Math.max(6, y1 - y0).toFixed(1) + '" fill="rgba(34,211,238,.14)" stroke="#22D3EE" stroke-width="1" stroke-dasharray="3 3"/>';
+        }
+        var dirTxt = pr.from_dir && pr.to_dir ? pr.from_dir + "→" + pr.to_dir : "";
+        var rngTxt = Math.round(pr.min_ft) + "–" + Math.round(pr.max_ft) + " ft";
+        var lineRngTxt = rngTxt + (pr.span_nm ? " along this " + pr.span_nm + " nm line" : "");
+        return '<svg class="rb-plate" data-bluetopo-profile="1" viewBox="0 0 ' + W + " " + H2 + '" role="img" aria-label="NOAA BlueTopo depth cross-section ' + esc(lineRngTxt + ", below MLLW") + '">' +
+          '<line class="p-ink" x1="' + xL + '" x2="' + xR + '" y1="' + yT + '" y2="' + yT + '" stroke="#F1F5F9" stroke-width="1" stroke-dasharray="4 3"/>' +
+          '<text x="' + xL + '" y="16" class="pmuted">0 ft MLLW</text>' +
+          '<text x="' + xR + '" y="16" text-anchor="end" class="psig">' + esc(b ? b[0] + "–" + b[1] + " ft target" : rngTxt) + "</text>" +
+          bandRect +
+          (fillD ? '<path class="p-fill" d="' + fillD + '" fill="rgba(34,211,238,.10)"/>' : "") +
+          '<path class="p-ink" d="' + lineD + '" fill="none" stroke="#F1F5F9" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/>' +
+          '<text x="' + xL + '" y="103" class="pmuted">' + esc(lineRngTxt) + "</text>" +
+          (dirTxt ? '<text x="' + xR + '" y="103" text-anchor="end" class="pmuted">' + esc(dirTxt) + "</text>" : "") +
+          '<text x="' + xL + '" y="118" class="pmuted">NOAA BlueTopo, ft below MLLW</text></svg>';
+      }
+    }
     if (opts.mode === "band" && opts.band && opts.band.length === 2) {
       var lo = +opts.band[0], hi = +opts.band[1], maxD = Math.max(hi + 40, 120);
       var yOf = function (ft) { return 24 + Math.min(ft, maxD) / maxD * 64; };
@@ -376,8 +449,137 @@
     }).join("") + "</ul>";
   }
 
+  // ---- Dedicated 10-section Spot (Hole/Bank) Card (Lane R3-B) ----
+  function renderSpotCard(spec) {
+    var sc = spec.spotCard, kind = "hole", hasWp = hasWaypoint(spec.id || ("hole:" + spec.name));
+    var ddm = formatDDM(+spec.lat, +spec.lon);
+    var plateSvg = sc.profile ? depthPlateSVG({ mode: "bluetopo", profile: sc.profile, band: sc.band }) : "";
+    var useProfileHero = !spec.heroUrl && !!plateSvg;
+    var heroInner = useProfileHero
+      ? '<div class="rb-htitle"><span class="rb-kind hole">' + esc(spec.kindLabel || "HOLE") + "</span><h3>" + esc(spec.name) + "</h3></div>" +
+        '<button type="button" class="x" aria-label="Close">×</button>' + plateSvg
+      : '<div class="img">' +
+          (spec.heroUrl ? '<img class="rb-hero-img" src="' + esc(spec.heroUrl) + '" alt="" decoding="async">' : "") +
+          (spec.heroSvg || "") +
+        '</div><div class="shade"></div>' +
+        '<button type="button" class="x" aria-label="Close">×</button>' +
+        '<div class="rb-htitle"><span class="rb-kind hole">' + esc(spec.kindLabel || "HOLE") + "</span><h3>" + esc(spec.name) + "</h3></div>";
+    var header = '<div class="rb-head-hero' + (useProfileHero ? " profile-hero" : "") + '" data-spot-hero="1">' + heroInner + "</div>";
+
+    var metaHtml = renderMetaHTML(spec);
+    var answer = firstTimerAnswer(spec);
+    var tier1 = '<div class="rb-tier1" data-recon-tier1>' +
+      (metaHtml ? '<p class="rb-meta">' + metaHtml + "</p>" : "") +
+      '<p class="rb-answer' + (spec.answerTone ? " " + esc(spec.answerTone) : "") + '" data-rb-answer>' + esc(answer) + "</p>" +
+      '<div class="rb-acts">' +
+        '<button type="button" class="rb-btn' + (hasWp ? " on" : "") + '" data-rb-wp="1" aria-pressed="' + hasWp + '">' + (hasWp ? "✓ Waypoint" : "+ Waypoint") + "</button>" +
+        (ddm ? '<button type="button" class="rb-btn" data-rb-ddm="' + esc(ddm) + '" aria-label="Copy coordinates ' + esc(ddm) + '">Copy location</button>' : "") +
+      '</div><p class="rb-fb" data-rb-fb role="status" hidden></p></div>';
+
+    // 2. The spot itself
+    var spotFacts = [];
+    if (sc.depthRange) spotFacts.push("<div><b>Depth range:</b> " + esc(sc.depthRange) + "</div>");
+    if (sc.sizeText) spotFacts.push("<div><b>Size:</b> " + esc(sc.sizeText) + "</div>");
+    if (sc.outlineMethod) spotFacts.push("<div><b>Outline:</b> " + esc(sc.outlineMethod) + "</div>");
+    var secSpot = '<section class="rb-slot" data-slot="spot"><p class="rb-tag">THE SPOT ITSELF</p><div class="rb-facts">' + spotFacts.join("") + "</div></section>";
+
+    // 3. Where on it (sub_holes as pins)
+    var pins = (sc.subHoles || []).map(function (sh) {
+      return '<button type="button" class="rb-pill" data-rb-hole="' + esc(sh.id) + '" aria-label="Open ' + esc(sh.name) + ' pin">📍 ' + esc(sh.name) + "</button>";
+    });
+    if (sc.parentHole) {
+      pins.unshift('<button type="button" class="rb-pill" data-rb-hole="' + esc(sc.parentHole.id) + '" aria-label="Open ' + esc(sc.parentHole.name) + '">📍 Whole area: ' + esc(sc.parentHole.name) + "</button>");
+    }
+    var secWhere = '<section class="rb-slot" data-slot="where"><p class="rb-tag">WHERE ON IT</p>' +
+      (pins.length ? '<div class="rb-pills">' + pins.join("") + "</div>" : '<p class="rb-subnote">Single feature — no named sub-holes.</p>') + "</section>";
+
+    // 4. Bottom (NOAA ENC SBDARE when present, else 'Not published')
+    var botHtml = sc.bottomText
+      ? '<div class="rb-facts"><div>' + esc(sc.bottomText) + (sc.bottomSource ? ' <small>(' + esc(sc.bottomSource) + ")</small>" : "") + "</div></div>"
+      : '<p class="rb-subnote">Not published</p>';
+    var secBottom = '<section class="rb-slot" data-slot="bottom"><p class="rb-tag">BOTTOM</p>' + botHtml + "</section>";
+
+    // 5. Best tide (live next slack + ebb/flood/slack plan)
+    var nowLines = (spec.nowLines || []).filter(Boolean).slice(0, 2);
+    var secTide = '<section class="rb-slot" data-slot="now"><p class="rb-tag">BEST TIDE</p>' +
+      '<ul class="rb-now" data-rb-now>' + nowLines.map(renderNowItem).join("") + "</ul>" +
+      (sc.playbookHtml ? '<div class="rb-play" style="margin-top:8px">' + sc.playbookHtml + "</div>" : '<p class="rb-subnote" style="margin-top:6px">No cited ebb/flood/slack plan yet.</p>') +
+      "</section>";
+
+    // 6. Troll-line button
+    var trollLabel = sc.band ? "Show " + sc.band[0] + "–" + sc.band[1] + " ft troll line" : "Show troll line";
+    var secTroll = '<section class="rb-slot" data-slot="troll"><p class="rb-tag">TROLL LINE</p><div class="rb-acts" style="margin-top:0">' +
+      (sc.band ? '<button type="button" class="rb-btn go" data-rb-band="' + esc(sc.band[0] + "," + sc.band[1]) + '">' + esc(trollLabel) + "</button>" : "") +
+      '<button type="button" class="rb-btn" data-rb-gpx="1">Send to my boat (GPX)</button>' +
+      "</div></section>";
+
+    // 7. Real BlueTopo depth cross-section
+    var secProfile = '<section class="rb-slot" data-slot="recon"><p class="rb-tag">DEPTH CROSS-SECTION</p>' +
+      (plateSvg || '<p class="rb-subnote">No NOAA BlueTopo coverage here (outside US survey grid).</p>') + "</section>";
+
+    // 8. Getting there (nearest launch + distance, nearest shore access)
+    var gtRows = [];
+    if (sc.nearestLaunch) {
+      var nl = sc.nearestLaunch;
+      var lDir = isFinite(+nl.lat) && isFinite(+nl.lon)
+        ? '<a class="rb-link" href="https://www.google.com/maps/dir/?api=1&destination=' + (+nl.lat).toFixed(6) + "," + (+nl.lon).toFixed(6) + '" target="_blank" rel="noopener" aria-label="Directions to ' + esc(nl.name) + '">Directions ↗</a>'
+        : "";
+      gtRows.push('<div class="rb-go-row"><span><b>Nearest launch:</b> ' + esc(nl.name) + (nl.nm != null ? " · " + nl.nm.toFixed(1) + " nm" + (nl.dir ? " " + nl.dir : "") : "") + "</span>" + lDir + "</div>");
+    }
+    if (sc.nearestShore) {
+      var ns = sc.nearestShore;
+      var sDir = isFinite(+ns.lat) && isFinite(+ns.lon)
+        ? '<a class="rb-link" href="https://www.google.com/maps/dir/?api=1&destination=' + (+ns.lat).toFixed(6) + "," + (+ns.lon).toFixed(6) + '" target="_blank" rel="noopener" aria-label="Directions to ' + esc(ns.name) + '">Directions ↗</a>'
+        : "";
+      gtRows.push('<div class="rb-go-row"><span><b>Nearest shore access:</b> ' + esc(ns.name) + (ns.kind ? " (" + esc(ns.kind) + ")" : "") + (ns.nm != null ? " · " + ns.nm.toFixed(1) + " nm" : "") + "</span>" + sDir + "</div>");
+    }
+    if (sc.shoreNote) gtRows.push('<div class="rb-subnote">' + esc(sc.shoreNote) + "</div>");
+    var secGetting = '<section class="rb-slot" data-slot="getting-there"><p class="rb-tag">GETTING THERE</p><div class="rb-facts">' +
+      (gtRows.length ? gtRows.join("") : '<p class="rb-subnote">Not published</p>') + "</div></section>";
+
+    // 9. Rules
+    var when = spec.when || {};
+    var links = wdfwLinksFor(spec.marineArea, kind, when.links);
+    var bannerHtml = when.banner ? '<div class="rb-banner' + (when.banner.closed ? " closed" : "") + '" role="status"><b>' + esc(when.banner.title) + "</b>" + esc(when.banner.text) + "</div>" : "";
+    var linksHtml = '<div class="rb-links">' + links.map(function (l) {
+      return '<a class="rb-link" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + " ↗</a>";
+    }).join("") + "</div>";
+    var ruleFolds = "";
+    if (when.hazards && when.hazards.length) ruleFolds += renderFold("Hazards (" + when.hazards.length + ")", renderList(when.hazards), false);
+    if (when.calendarHtml) ruleFolds += renderFold("Species & run months", when.calendarHtml, false);
+    var secRules = '<section class="rb-slot" data-slot="when"><p class="rb-tag">RULES' + (when.passBadge ? "<span>" + esc(when.passBadge) + "</span>" : "") + "</p>" +
+      bannerHtml + linksHtml + ruleFolds + "</section>";
+
+    // Hidden stocked/creel slot (hydrates live WDFW creel if available)
+    var slotStocked = '<section class="rb-slot" data-slot="stocked" hidden><p class="rb-tag">STOCKED / CREEL</p><p class="rb-creel" data-rb-creel></p></section>';
+
+    // 10. Sources
+    var seenSrc = {};
+    var srcs = (spec.sources || []).filter(function (s) {
+      if (!s || !(s.title || s.url)) return false;
+      var u = safeURL(s.url);
+      if (u) { if (seenSrc[u]) return false; seenSrc[u] = 1; }
+      return true;
+    });
+    var srcListHtml = '<ul class="rb-list" data-rb-src-list>' + srcs.map(function (s) {
+      var u = safeURL(s.url);
+      var lbl = u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(s.title || u) + " ↗</a>" : esc(s.title || "");
+      var meta = [sourceTag(s), s.as_of ? "read " + s.as_of : ""].filter(Boolean).join(" · ");
+      return "<li>" + lbl + (meta ? " <small>(" + esc(meta) + ")</small>" : "") + "</li>";
+    }).join("") + "</ul>";
+    var secSources = '<section class="rb-slot" data-slot="sources"' + (srcs.length ? "" : " hidden") + ">" +
+      renderFold("Sources (" + srcs.length + ")", srcListHtml, false, 'data-sources="1"') + "</section>";
+
+    var safety = '<p class="rb-safe">Planning only — not for navigation. <a href="' + WDFW_REGS + '" target="_blank" rel="noopener">Check WDFW rules and seasons before you go ↗</a></p>' +
+      '<div class="sp" hidden></div><div class="wxcard" hidden></div><div class="cr-strip" hidden></div>';
+    var placeId = spec.id || ("hole:" + spec.name);
+    return '<div class="rb-card" data-recon-brief="hole" data-rb-place-id="' + esc(placeId) + '">' + header +
+      '<div class="rb-body">' + tier1 + secSpot + secWhere + secBottom + secTide + secTroll + secProfile + secGetting + secRules + slotStocked + secSources + safety + "</div></div>";
+  }
+
   // ---- Main 7-slot renderer ----
   function render(spec) {
+    if (spec && spec.spotCard) return renderSpotCard(spec);
     var kind = spec.kind || "place";
     var kindLabel = spec.kindLabel || ({ launch: "Launch", pier: "Pier", beach: "Beach", hole: "Hole", lake: "Lake", river: "River" }[kind] || "Place");
     var hasWp = hasWaypoint(spec.id || (kind + ":" + spec.name));
@@ -699,6 +901,31 @@
       }
     });
     hydrateLive(cardEl, root, spec, placeId, token);
+    // Sharp hero DPR guard: never upscale; fall back to BlueTopo profile if image fails or is under-res for DPR
+    var heroBox = root.querySelector("[data-spot-hero]");
+    var heroImg = heroBox && heroBox.querySelector("img.rb-hero-img");
+    if (heroImg && spec.spotCard) {
+      var swapToProfile = function () {
+        if (!heroBox.isConnected || heroBox.classList.contains("profile-hero")) return;
+        var svg = spec.spotCard.profile ? depthPlateSVG({ mode: "bluetopo", profile: spec.spotCard.profile, band: spec.spotCard.band }) : "";
+        if (!svg) { heroImg.style.display = "none"; return; }
+        heroBox.classList.add("profile-hero");
+        var imgWrap = heroBox.querySelector(".img");
+        if (imgWrap) imgWrap.remove();
+        var shade = heroBox.querySelector(".shade");
+        if (shade) shade.remove();
+        heroBox.insertAdjacentHTML("beforeend", svg);
+      };
+      var checkSharp = function () {
+        var dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+        var needW = Math.floor((heroBox.clientWidth || 360) * dpr * 0.95);
+        var needH = Math.floor((heroBox.clientHeight || 140) * dpr * 0.95);
+        if (!heroImg.naturalWidth || heroImg.naturalWidth < needW || heroImg.naturalHeight < needH) swapToProfile();
+      };
+      heroImg.addEventListener("error", swapToProfile);
+      heroImg.addEventListener("load", checkSharp);
+      if (heroImg.complete) checkSharp();
+    }
     if (typeof spec.onWire === "function") spec.onWire(cardEl);
   }
 
