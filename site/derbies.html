@@ -137,7 +137,7 @@ summary.bar-sum::-webkit-details-marker{display:none}
     <div class="notice ftc"><p><strong>Northwest Salmon Derby Series ended in 2021:</strong> The Northwest Marine Trade Association discontinued the series after 18 years, so there is no current grand-prize boat drawing across member derbies (<a href="https://nwsalmonderbyseries.com/" target="_blank" rel="noopener noreferrer">nwsalmonderbyseries.com ↗</a>).</p></div>
   </section>
   <section class="sec" aria-labelledby="calHeading">
-    <div class="sec-head"><h2 id="calHeading">Month-by-month derby calendar</h2><p class="sec-sub nums" id="derbyCount">Loading derbies…</p></div>
+    <div class="sec-head"><h2 id="calHeading">Derby calendar · Confirmed &amp; awaiting dates</h2><p class="sec-sub nums" id="derbyCount">Loading derbies…</p></div>
     <p class="meta" style="margin:0 0 var(--s2)">Winners as published by each derby. <a class="corr-link" href="https://github.com/joerussell22/SalishTides/issues/new?title=Derby%20winner%20correction" target="_blank" rel="noopener noreferrer">Contact us ↗</a> (public GitHub issue) to correct or remove a listing.</p>
     <div class="filters" role="search" aria-label="Filter derbies">
       <label>Species<select id="speciesFilter"><option value="">All species</option><option value="chinook">Chinook / King</option><option value="coho">Coho</option><option value="salmon">Salmon (all)</option><option value="trout">Trout</option><option value="kokanee">Kokanee</option><option value="halibut">Halibut</option><option value="bass">Bass</option><option value="tuna">Albacore tuna</option><option value="walleye">Walleye</option></select></label>
@@ -161,8 +161,8 @@ summary.bar-sum::-webkit-details-marker{display:none}
     <p class="meta" style="margin-bottom:var(--s3)"><strong>In-season 2026 &amp; 2025–26 estimates vs. guideline/quota:</strong> WDFW seasonal Puget Sound salmon guidelines page (encounters = legal-size kept + released; harvest = kept), shown with each WDFW estimate date.</p>
     <div class="tbl-wrap"><table class="tbl" aria-label="WDFW in-season Chinook estimates vs guideline or quota"><thead><tr><th>Marine Area</th><th>Season</th><th>Metric</th><th>Estimate / Quota</th><th>% used</th><th>Estimate date</th><th>Source</th></tr></thead><tbody id="quotaBody"></tbody></table></div>
   </section>
-  <section class="sec" aria-label="Past or unconfirmed derbies">
-    <details class="fold" id="pastFold"><summary class="bar-sum"><span id="pastSummary">Past or discontinued derbies ▾</span></summary><div class="fold-body"><p class="meta" style="margin:var(--s3) 0">Historic, cancelled, or older derbies with no 2026 or 2027 dates found.</p><div id="pastList" class="grid"></div></div></details>
+  <section class="sec" aria-label="Archive">
+    <details class="fold" id="pastFold"><summary class="bar-sum"><span id="pastSummary">Archive · past or discontinued derbies ▾</span></summary><div class="fold-body"><p class="meta" style="margin:var(--s3) 0">Historic, cancelled, or older derbies with no 2026 or 2027 dates found.</p><div id="pastList" class="grid"></div></div></details>
   </section>
   <section class="sec" aria-label="WDFW permitted contests">
     <details class="fold" id="wdfwFold"><summary class="bar-sum"><span id="wdfwSummary">WDFW permitted contests ▾</span></summary><div class="fold-body"><p class="meta" style="margin-top:var(--s3)"><strong>From WDFW's contest calendar, verify on WDFW.</strong> Many entries are club bass tournaments — confirm public entry with the organizer. <a href="https://wdfw.wa.gov/fishing/contests/calendar" target="_blank" rel="noopener noreferrer">WDFW contest calendar ↗</a></p><ul id="wdfwList" class="wdfw-list"></ul></div></details>
@@ -182,6 +182,7 @@ summary.bar-sum::-webkit-details-marker{display:none}
     <div class="foot-links"><a href="./map">Live map</a><a href="./derbies.html">Derbies</a><a href="./charters.html">Local guides &amp; charters</a><a href="./sponsors.html">Sponsors</a><a href="./privacy.html">Privacy</a></div>
   </footer>
 </main>
+<script src="./search-match.js"></script>
 <script src="./derbies.js"></script>
 <script defer src="./config.js"></script>
 <script defer src="./analytics.js"></script>

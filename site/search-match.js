@@ -39,5 +39,36 @@
     if (allWordStarts(mw, words)) return 40;
     return 0;
   }
-  root.SalishSearchMatch = { norm: norm, tokens: tokens, score: score };
+  // AO-035 P1: Search shows its results under four headings, in this order. Lessons = Field Book chapters,
+  // rigs and knots; Species = fish guide, salmon runs and WDFW species rule pages; Events = derbies;
+  // every other provider (places, waters, stations, areas, holes, waypoints) is a map place.
+  var GROUPS = ["Places", "Lessons", "Species", "Events"];
+  var GROUP_OF = { "Field Book": "Lessons", "Rigs & knots": "Lessons", "Fish": "Species", "Run calendar": "Species", "WDFW rules": "Species", "Derbies": "Events" };
+  function group(name) { return GROUP_OF[name] || "Places"; }
+  // The one derby classifier (derbies.html calendar and the Search "Events" group): reads only each derby's own
+  // status and year. Confirmed = a confirmed season this Pacific year or later; Archive = past, or a confirmed
+  // season that has gone by; Awaiting dates = everything else.
+  function ptYear() { return +new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles", year: "numeric" }); }
+  function derbySection(d, year) {
+    var y = year || ptYear();
+    if (d.status === "past") return "archive";
+    if (/\bconfirmed$/i.test(String(d.status || ""))) return +d.year >= y ? "confirmed" : "archive";
+    return "awaiting";
+  }
+  // providers: [{name, search(q)}] in rank order. Returns the non-empty groups in GROUPS order, each with its
+  // providers' usable results ({title, action}) kept in rank order. key = the provider's index (for "Show all").
+  function groupResults(providers, q) {
+    return GROUPS.map(function (g) {
+      var lists = [];
+      (providers || []).forEach(function (p, pi) {
+        if (group(p.name) !== g) return;
+        var res = [];
+        try { res = p.search(q) || []; } catch (e) { res = []; }
+        res = res.filter(function (r) { return r && r.title && typeof r.action === "function"; });
+        if (res.length) lists.push({ key: String(pi), name: p.name, res: res });
+      });
+      return { group: g, lists: lists };
+    }).filter(function (x) { return x.lists.length; });
+  }
+  root.SalishSearchMatch = { norm: norm, tokens: tokens, score: score, GROUPS: GROUPS, group: group, groupResults: groupResults, derbySection: derbySection, ptYear: ptYear };
 })(typeof window !== "undefined" ? window : globalThis);
