@@ -735,16 +735,64 @@
       ]
     };
   }
+  // The view belongs to this visit, never to a shared link or a later visit to the same water.
+  function returnCamera() {
+    try {
+      var c = history.state && history.state.stMapCamera;
+      if (c && c.path === location.pathname + location.search &&
+          [c.lon, c.lat, c.zoom, c.bearing, c.pitch].every(Number.isFinite) &&
+          Math.abs(c.lon) <= 180 && Math.abs(c.lat) <= 85.051129 && c.zoom >= 6 && c.zoom <= 17 &&
+          Math.abs(c.bearing) <= 180 && c.pitch >= 0 && c.pitch <= 60) return c;
+    } catch (e) { /* history may be unavailable */ }
+    return null;
+  }
+  // The fragment contains just a local waypoint ID. A history return or an
+  // explicit destination takes precedence over the optional Home Water.
+  function savedWaterView() {
+    try {
+      var link = /^#wp=(.+)$/.exec(location.hash || ""), id, point;
+      if (link) {
+        id = decodeURIComponent(link[1]);
+        var points = JSON.parse(localStorage.getItem("st-waypoints") || "[]");
+        if (Array.isArray(points)) point = points.find(function (p) { return p && p.id === id; });
+      } else if (!/^#map=/.test(location.hash || "") && !new URLSearchParams(location.search).has("area")) {
+        point = JSON.parse(localStorage.getItem("st_home_water"));
+      }
+      if (point && Number.isFinite(point.lon) && Number.isFinite(point.lat) &&
+          Math.abs(point.lon) <= 180 && Math.abs(point.lat) <= 85.051129)
+        return { center: [point.lon, point.lat], zoom: link ? 12 : 9.2, pin: id };
+    } catch (e) { /* Storage may be disabled, or a private link may be stale. */ }
+    return null;
+  }
+  var camera = returnCamera(), savedView = camera ? null : savedWaterView();
+  if (savedView && savedView.pin) window.SalishOpeningWaypoint = savedView.pin;
+  var startView = camera ? { center: [camera.lon, camera.lat], zoom: camera.zoom } :
+    savedView || { center: [-122.48, 47.78], zoom: 9.2 };
   var map = new maplibregl.Map({
     container: "map",
     style: buildBaseStyle(theme),
-    center: [-122.48, 47.78],
-    zoom: 9.2,
+    center: startView.center,
+    zoom: startView.zoom,
+    bearing: camera ? camera.bearing : 0,
+    pitch: camera ? camera.pitch : 0,
     minZoom: 6,
     maxZoom: 17,
     fadeDuration: 0,
     attributionControl: { compact: true, customAttribution: "Depth: NOAA OCS BlueTopo · Nautical chart (opt-in): NOAA ENC · Imagery: USGS · Data: NOAA CO-OPS, NDBC" }
   });
+  function keepCamera() {
+    try {
+      var p = map.getCenter().wrap();
+      var view = { path: location.pathname + location.search, lon: p.lng, lat: p.lat,
+        zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() };
+      history.replaceState(Object.assign({}, history.state, { stMapCamera: view }), "");
+    } catch (e) { /* navigation must work even if the browser denies history writes */ }
+  }
+  // Save before following a link, while the map document is still fully active.
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("a[href]")) keepCamera();
+  }, true);
+  window.addEventListener("pagehide", keepCamera);
   var themeBtn = null;
   function syncThemeBtn() {
     if (!themeBtn) return;
@@ -1587,7 +1635,7 @@
     dock.id = "phoneDock"; dock.className = "phone-dock"; dock.setAttribute("aria-label", "Quick actions");
     dock.innerHTML =
       '<button type="button" data-dock="search" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search</span></button>' +
-      '<button type="button" data-dock="fish" aria-label="Field book: fish and species guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5 6 12l-3 3.5M6 12c2.5-4 6.5-5.5 10.5-4.5 2 .5 3.5 2 4.5 4.5-1 2.5-2.5 4-4.5 4.5-4 1-8-.5-10.5-4.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16.5" cy="11" r="1.2" fill="currentColor"/></svg><span>Field book</span></button>' +
+      '<button type="button" data-dock="fish" aria-label="Fish and species guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5 6 12l-3 3.5M6 12c2.5-4 6.5-5.5 10.5-4.5 2 .5 3.5 2 4.5 4.5-1 2.5-2.5 4-4.5 4.5-4 1-8-.5-10.5-4.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16.5" cy="11" r="1.2" fill="currentColor"/></svg><span>Fish guide</span></button>' +
       '<button type="button" data-dock="runs" aria-label="Run calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 3v4M8 3v4M3 10h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Runs</span></button>' +
       '<button type="button" data-dock="layers" aria-label="Layers" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z" fill="currentColor" opacity=".9"/><path d="m3 12.5 9 5 9-5M3 16.5l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Layers</span></button>';
     dock.addEventListener("click", function (e) {
@@ -2134,7 +2182,7 @@
   (function () {
     var slug = areaSlug(location.search);
     if (!slug) return;
-    var moved = false; // a visitor who pans or zooms before the places arrive keeps their view: the pin comes, the jump does not
+    var moved = !!camera || !!window.SalishOpeningWaypoint; // preserve history, a saved waypoint or a visitor's pan.
     map.on("movestart", function (e) { if (e && e.originalEvent) moved = true; });
     (window.fetchOnce ? window.fetchOnce("./data/places.geojson") : fetch("./data/places.geojson").then(function (r) { return r.json(); })).then(function (gj) {
       var p = areaPlace(slug, gj);

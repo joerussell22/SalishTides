@@ -7,8 +7,8 @@
 //                            dam counts (hidden when stale or unavailable).
 //  - ./data/water_temp.json  NOAA NDBC / CO-OPS sea temperature → one line in salt-water
 //                            spot cards when a station is within ~20 km.
-//  - ./data/lake_profiles.json  King County profiling lake buoy → one thermal-line reading in NOW and
-//                            the temperature-by-depth plate behind a fold, in lake cards (Lake Washington, Lake Sammamish)
+//  - ./data/lake_profiles.json  King County profiling buoy → one cooling-zone estimate in NOW and
+//                            the temperature-by-depth plate behind a fold, in configured lake cards
 // Fail-closed: a missing file, a non-ok status or an old reading shows its age or
 // nothing; no value is ever guessed.
 // API: window.SalishConditions.{ready, waterHTML(id), hatcheryHot(days), seaTempNear(lat, lon)}
@@ -204,14 +204,11 @@
       }).join("") + '</ul><p class="cx-f">Columbia River DART / USACE adult ladder counts, preliminary. <a href="' + esc(src) + '" target="_blank" rel="noopener noreferrer">DART ↗</a></p></div>';
   }
 
-  // ---- Thermal line: today's measured temperature by depth (King County profiling buoy) ----
-  // lakes.<water id> in ./data/lake_profiles.json: the latest full-depth cast as profile
-  // [[ft, °F, DO mg/L], …] and either layer {steepest_ft, drop_f_per_ft, band_ft: [top, bottom],
-  // above_f, below_f} or null when the lake is mixed. Shown only inside LAKE_STALE_H, the
-  // county's own "latest profile collected in the last 24-hours" window: an old or missing
-  // cast draws no line. NOW (Tier 1, DESIGN 25.4) gets one measured line, 12 to 14 words so the
-  // whole lake card stays under the 45-word cap once its wind line lands; the plate and the facts
-  // sit behind a Tier 2 fold (25.3). The plate uses the shared chalk classes (25.7).
+  // ---- Temperature by depth at one King County buoy ----
+  // The cast contains [ft, °F, DO mg/L] samples. In v4 band_f is measured at the
+  // ends of the cooling zone. The separate 4 m gradient window may use interpolation.
+  // The 24 h range describes peak depths across casts, never a zone within one cast.
+  // Keep the NOW line and summary within the card's word budget (DESIGN 25.3).
   var LAKE_STALE_H = 24;
   function profileSVG(L, lay, label) {
     var W = 260, H = 150, LEFT = 40, RIGHT = W - 6, TOP = 6, BOTTOM = H - 18, pw = RIGHT - LEFT, ph = BOTTOM - TOP;
@@ -246,37 +243,120 @@
     if (age <= 7 * 24 * HOUR) return new Date(t).toLocaleString("en-US", { timeZone: Z, weekday: "short" }) + " " + clock;
     return new Date(t).toLocaleString("en-US", { timeZone: Z, month: "short", day: "numeric" }) + ", " + clock;
   }
+  // Validate shape again before drawing cached data. The collector checks depth coverage.
+  function validCast(L) {
+    var p = L.profile;
+    if (!Array.isArray(p) || p.length < 5 || !Number.isFinite(L.bottom_ft) ||
+        !Number.isFinite(L.surface_c) || L.surface_c < -5 || L.surface_c > 50 || !validTemp(L.surface_f) || !validTemp(L.bottom_f)) return false;
+    if (!p.every(function (v, i) {
+      return Array.isArray(v) && Number.isFinite(v[0]) && v[0] >= 0 && validTemp(v[1]) &&
+        (!i || v[0] > p[i - 1][0]);
+    })) return false;
+    return p[0][1] === L.surface_f && p[p.length - 1][1] === L.bottom_f &&
+      L.bottom_ft > 0 && L.bottom_ft <= 328 && Math.abs(L.bottom_ft - p[p.length - 1][0]) < 1;
+  }
+  // King County profiling platform QAPP, Table 3. Sensor limits 100 m (~328 ft) and -5 to 50 °C.
+  function validTemp(f) { return Number.isFinite(f) && f >= 23 && f <= 122; }
+  function depthRange(pair, deepest) {
+    return Array.isArray(pair) && pair.length === 2 && pair.every(Number.isFinite) &&
+      pair[0] >= 0 && pair[0] <= pair[1] && pair[1] <= deepest;
+  }
+  function validLayer(line, L) {
+    if (!line || !depthRange(line.band_ft, L.bottom_ft) || line.band_ft[0] === line.band_ft[1]) return false;
+    var d = line.steepest_ft;
+    // Band edges are rounded to whole feet, whereas the derived depth has one decimal.
+    return Number.isFinite(d) && d > L.profile[0][0] && d < L.bottom_ft &&
+      line.band_ft[0] - 0.5 <= d && d <= line.band_ft[1] + 0.5 &&
+      Number.isFinite(line.drop_f_per_ft) && line.drop_f_per_ft > 0 &&
+      validTemp(line.above_f) && validTemp(line.below_f) && line.above_f > line.below_f;
+  }
+  function validZone(line, samples) {
+    var edges = line.band_f, win = line.window_ft, d = line.steepest_ft;
+    // ±2 m about one measured depth. Each depth is rounded to tenths of a foot.
+    if (!depthRange(win, samples[samples.length - 1][0]) || win[0] < samples[0][0] ||
+        Math.abs(d - win[0] - 6.56) > 0.11 || Math.abs(win[1] - d - 6.56) > 0.11 ||
+        Math.abs(line.drop_f_per_ft - (line.above_f - line.below_f) / 13.12) > 0.02 ||
+        !samples.some(function (p) { return p[0] === d; })) return false;
+    // The collector needs a measurement beyond each edge to bound the zone.
+    return Array.isArray(edges) && edges.length === 2 && edges.every(validTemp) && edges[0] > edges[1] &&
+      line.band_ft.every(function (ft, i) {
+        return Number.isInteger(ft) && samples.some(function (p, j) {
+          return j > 0 && j < samples.length - 1 && (i ? p[0] > d : p[0] < d) &&
+            Math.abs(p[0] - ft) <= 0.5 && p[1] === edges[i];
+        });
+      });
+  }
   function lakeHTML(id) {
     var L = lakes && lakes.status === "ok" && lakes.lakes ? lakes.lakes[id] : null;
     if (!L) return "";
     var link = '<a class="lk-src" href="' + esc(safeURL(L.page_url) || "https://green2.kingcounty.gov/lake-buoy/") + '" target="_blank" rel="noopener noreferrer">King County buoy ↗</a>';
     var open = '<div class="cx-lake">';
     if (L.status !== "ok" || !Array.isArray(L.profile) || !L.profile.length) {
-      return open + '<p class="lk-now">No King County buoy profile right now, so no line is shown.</p>' + link + "</div>";
+      return open + '<p class="lk-now">Buoy profile unavailable · no estimate shown</p>' + link + "</div>";
     }
-    if (ageH(L.observed_utc) > LAKE_STALE_H) {
-      return open + '<p class="lk-now">No fresh profile since <span class="cx-old">' + esc(castTime(L.observed_utc)) + "</span> · no line shown</p>" + link + "</div>";
+    var unavailable = open + '<p class="lk-now">Buoy profile unverified · no estimate shown</p>' + link + "</div>";
+    var iso = L.observed_utc, age = typeof iso === "string" ? ageH(iso) : NaN;
+    if (typeof iso !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(iso) ||
+        !Number.isFinite(age) || age < 0 || new Date(iso).toISOString().slice(0, 19) !== iso.slice(0, 19)) return unavailable;
+    if (age >= LAKE_STALE_H) {
+      return open + '<p class="lk-now">No fresh profile since <span class="cx-old">' + esc(castTime(L.observed_utc)) + "</span> · no estimate shown</p>" + link + "</div>";
     }
-    var lay = L.layer;
-    if (!lay || !isFinite(lay.steepest_ft) || !isFinite(lay.drop_f_per_ft) || !isFinite(lay.above_f) || !isFinite(lay.below_f) || !Array.isArray(lay.band_ft)) lay = null;
-    var sf = Math.round(L.surface_f), bf = Math.round(L.bottom_f), line = lay ? Math.round(lay.steepest_ft) : 0, cast = esc(castTime(L.observed_utc));
-    var above = lay ? Math.round(lay.above_f) : 0, below = lay ? Math.round(lay.below_f) : 0;
-    var now = lay
-      ? "Thermal line <b>" + line + " ft</b> · " + above + " to " + below + " °F · cast " + cast
-      : "No thermal line today · mixed, " + sf + " °F · cast " + cast;
-    var aria = "Temperature by depth, measured at the King County buoy: " + sf + " degrees F at the surface" +
-      (lay ? ", steepest drop at " + line + " feet" : ", no thermal line") + ", " + bf + " degrees F at " + L.bottom_ft + " feet";
-    var facts = lay
-      ? "<p>" + above + " °F just above the line, " + below + " °F below · steepest drop " + lay.drop_f_per_ft.toFixed(1) + " °F per foot · runs " + lay.band_ft[0] + "–" + lay.band_ft[1] + " ft" +
-        (Array.isArray(L.range_24h_ft) ? " · moved " + Math.round(L.range_24h_ft[0]) + "–" + Math.round(L.range_24h_ft[1]) + " ft in 24 h" : "") + "</p>"
-      : "";
-    facts += "<p>" + (sf === bf ? sf + " °F (" + Number(L.surface_c).toFixed(1) + " °C) top to bottom, " + L.bottom_ft + " ft deep"
-      : sf + " °F (" + Number(L.surface_c).toFixed(1) + " °C) at the surface · " + bf + " °F at " + L.bottom_ft + " ft") + "</p>";
-    return open + '<p class="lk-now">' + now + "</p>" +
-      '<details class="lk-fold"><summary class="lk-more">' + (lay ? "Thermal line" : "Temperature by depth") + "</summary>" +
-      profileSVG(L, lay, aria) + '<p class="lk-cap">Temperature (°F) across · depth (ft) down · one cast, measured at the buoy</p><div class="lk-facts">' + facts + "</div>" +
-      '<p class="cx-f">measured · King County · provisional' + (lay ? " · The layer moves within a day and around the lake" : "") + "</p>" + link + "</details></div>";
+    // Early v4 records used a much wider fixed cutoff. Retain their observations
+    // without drawing an obsolete estimate or implying a negative detection.
+    var supported = L.profile_version === 4 && L.interval_method === "half-peak-v1";
+    var lay = supported ? L.layer : null;
+    if (!validCast(L) || (L.layer !== null && !validLayer(L.layer, L)) ||
+        (lay && !validZone(lay, L.profile))) return unavailable;
+    var first = L.profile[0][0], last = L.profile[L.profile.length - 1][0];
+    // A sharp drop can lack two supported edges. A null layer gives no range or reason.
+    var now = supported ? "No depth range estimated" : "Buoy cooling estimate unavailable";
+    var aria = "Measured at one King County buoy. " + L.surface_f + " degrees Fahrenheit at " + first +
+      " feet and " + L.bottom_f + " degrees Fahrenheit at " + last + " feet. ";
+    var facts = "<p>Measured " + L.surface_f + " °F (" + L.surface_c.toFixed(1) + " °C) at " + first +
+      " ft and " + L.bottom_f + " °F at " + last + " ft.</p>";
+    if (lay) {
+      var band = lay.band_ft, peak = Math.round(lay.steepest_ft), history = L.range_24h_ft;
+      now = "Estimated cooling zone at buoy <b>" + band[0] + "–" + band[1] + " ft</b>";
+      aria += "The shaded cooling zone extends from about " + band[0] + " to " + band[1] +
+        " feet. The dashed line marks the steepest estimated temperature drop near " + peak + " feet.";
+      facts += "<p>At the edges of the shaded zone, the buoy measured " + lay.band_f[0] + " °F near " +
+        band[0] + " ft and " + lay.band_f[1] + " °F near " + band[1] + " ft.</p>" +
+        "<p>The dashed line marks the steepest estimated drop near " + peak + " ft, averaging " +
+        lay.drop_f_per_ft + " °F per foot from " + lay.window_ft[0] + " to " + lay.window_ft[1] + " ft.</p>";
+      if (depthRange(history, L.bottom_ft) && history[0] > first &&
+          history[0] <= lay.steepest_ft && lay.steepest_ft <= history[1]) {
+        facts += "<p>Across casts in the 24 hours ending with this one, the estimated depth of peak cooling " +
+          (history[0] === history[1] ? "was " + history[0] : "ranged from " + history[0] + " to " + history[1]) + " ft.</p>";
+      }
+    } else {
+      aria += supported ? "No depth range could be estimated for a cooling zone in this cast." : "Cooling estimate unavailable.";
+      now += " · " + L.surface_f + "°F at " + first + "ft";
+    }
+    var castLabel = supported && !lay ? " · buoy cast " : " · cast ";
+    return open + '<p class="lk-now">' + now + castLabel + esc(castTime(L.observed_utc)) + "</p>" +
+      '<details class="lk-fold"><summary class="lk-more">Temperature by depth</summary>' +
+      profileSVG(L, lay, aria) + '<p class="lk-cap">Temperature (°F) across · depth (ft) down · one cast at this buoy</p><div class="lk-facts">' + facts + "</div>" +
+      '<p class="cx-f">King County buoy · provisional observations</p>' + link + "</details></div>";
   }
+
+  // One deadline across all casts. Only replace an expired plate, leaving other folds alone.
+  var lakeTimer;
+  function expireLakes() {
+    if (!lakes || !lakes.lakes || !window.setTimeout) return;
+    if (lakeTimer) window.clearTimeout(lakeTimer);
+    var now = Date.now(), delay = Infinity;
+    Object.keys(lakes.lakes).forEach(function (id) {
+      var lake = lakes.lakes[id], left = Date.parse(lake && lake.observed_utc) + LAKE_STALE_H * HOUR - now;
+      if (left > 0 && left <= LAKE_STALE_H * HOUR) delay = Math.min(delay, left);
+    });
+    document.querySelectorAll(".cx-slot .cx-lake").forEach(function (plate) {
+      var id = plate.closest(".cx-slot").getAttribute("data-cx"), lake = lakes.lakes[id];
+      var age = ageH(lake && lake.observed_utc);
+      if (age >= LAKE_STALE_H || age < 0) plate.outerHTML = lakeHTML(id);
+    });
+    if (isFinite(delay)) lakeTimer = window.setTimeout(expireLakes, delay);
+  }
+  ["pageshow", "visibilitychange"].forEach(function (event) { window.addEventListener(event, expireLakes); });
 
   function waterInner(id) { return riverHTML(id) + hatcheryHTML(id) + ballardHTML(id) + dartHTML(id) + lakeHTML(id); }
   // waters.js calls this while building a card/sheet; before the data arrive it
@@ -357,6 +437,7 @@
       getJSON("./data/lake_profiles.json").then(function (d) { lakes = d; }).catch(function () { lakes = null; })
     ]).then(function () {
       fillSlots();
+      expireLakes();
       try { window.dispatchEvent(new Event("salish:conditions")); } catch (e) { /* old browser */ }
       readyResolve();
     });
