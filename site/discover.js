@@ -140,7 +140,7 @@
     }
   }
 
-  var KIND = { launch: ["Boat launch", "launch"], pier: ["Fishing pier", "pier"], beach: ["Public beach", "beach"] };
+  var KIND = { launch: ["Boat launch", "launch"], pier: ["Fishing pier", "pier"], beach: ["Beach", "beach"] };
   // WDFW's own Marine Area names, letter for letter: the name on the WDFW page that data/marine_areas.csv cites (the same
   // spelling the What's hot cards and the rules show). scripts/check_mirrors.py fails the build if this table drifts from it.
   var AREA = { "5": "Sekiu and Pillar Point", "6": "East Juan de Fuca Strait", "7": "San Juan Islands", "8-1": "Deception Pass, Hope Island, and Skagit Bay", "8-2": "Ports Susan and Gardner", "9": "Admiralty Inlet", "10": "Seattle-Bremerton Area", "11": "Tacoma-Vashon Island", "12": "Hood Canal", "13": "South Puget Sound" };
@@ -171,23 +171,35 @@
     var m = map(), c = f.geometry.coordinates, kind = f.properties.kind;
     if (!m) return;
     setBox('input[data-place="' + kind + '"]', true);
-    m.flyTo({ center: c, zoom: 14, offset: [0, phone() ? -140 : 0], duration: 900 });
+    var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var opened = false, fallbackTimer = null;
+    function openFallback() {
+      if (opened) return;
+      opened = true;
+      clearTimeout(fallbackTimer);
+      if (window.SalishPlaces && window.SalishPlaces.openFeature) window.SalishPlaces.openFeature(f);
+    }
     m.once("moveend", function () {
-      var tries = 0;
-      (function tap() {
+      if (opened) return;
+      clearTimeout(fallbackTimer);
+      try {
         var p = m.project(c), layer = "pl-" + kind + "-hit";
         var hit = m.getLayer(layer) && m.queryRenderedFeatures([[p.x - 4, p.y - 4], [p.x + 4, p.y + 4]], { layers: [layer] }).filter(function (x) { return x.properties.name === f.properties.name; })[0];
-        if (hit && maplibregl.MapMouseEvent) {
+        if (hit && window.maplibregl && maplibregl.MapMouseEvent) {
           var r = m.getCanvas().getBoundingClientRect();
           m.fire(new maplibregl.MapMouseEvent("click", m, new MouseEvent("click", { clientX: r.left + p.x, clientY: r.top + p.y })));
-        } else if (++tries < 12) setTimeout(tap, 250);
-      })();
+          opened = true;
+          return;
+        }
+      } catch (e) { /* fall back to direct feature open below */ }
+      openFallback();
     });
+    fallbackTimer = setTimeout(openFallback, reduced ? 300 : 1200);
+    m.flyTo({ center: c, zoom: 14, offset: [0, phone() ? -140 : 0], duration: 900 });
   }
 
   function placeWhy(p) {
     if (p.squid) return "WDFW squid pier";
-    if (p.kind === "launch" && /^no$/i.test(p.fee || "")) return "Free launch";
     var perks = [/^yes$/i.test(p.parking || "") && "Parking", /^yes$/i.test(p.restrooms || "") && "Restrooms"].filter(Boolean);
     return perks.length ? perks.join(" · ") : (p.owner && norm(p.owner) !== norm(p.name) ? p.owner : "");
   }

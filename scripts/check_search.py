@@ -24,7 +24,7 @@ ALIASES = os.path.join(ROOT, "data", "place_aliases.csv")
 KIND = {
     "launch": "Boat launch launch",
     "pier": "Fishing pier pier",
-    "beach": "Public beach beach",
+    "beach": "Beach beach",
 }
 # The same table discover.js builds its search text from: WDFW's own Marine Area names, as the WDFW pages that
 # data/marine_areas.csv cites print them. scripts/check_mirrors.py fails the build if this copy or discover.js's drifts.

@@ -87,12 +87,12 @@
   // ---- Blackboard Blueprint styles (DESIGN.md §25.1: 5-size scale 12/14/16/20/28, no cards inside cards) ----
   var css = [
     ".rb-card{background:var(--st-board-elevated,#0F1622);color:var(--st-chalk-primary,#F1F5F9)}",
-    ".rb-head-hero{position:relative;height:140px;overflow:hidden;background:var(--st-board-bg,#0B0E13)}",
+    ".rb-head-hero{position:relative;height:auto;min-height:104px;display:flex;align-items:flex-end;overflow:hidden;background:var(--st-board-bg,#0B0E13)}",
     ".rb-head-hero .img{position:absolute;inset:0;background-size:cover;background-position:center}",
     ".rb-head-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,14,19,.18) 0%,rgba(15,22,34,.94) 100%)}",
-    ".rb-head-hero .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:1px solid var(--st-chalk-guide);background:rgba(11,14,19,.78);color:var(--st-chalk-primary);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}",
-    ".rb-head-hero .x:focus-visible,.rb-btn:focus-visible,.rb-pill:focus-visible,.rb-fold>summary:focus-visible,.rb-link:focus-visible{outline:2px solid var(--st-signal-active);outline-offset:2px}",
-    ".rb-head-hero .rb-htitle{position:absolute;left:16px;right:64px;bottom:10px;color:var(--st-on-canvas)}",
+    ".rb-head-hero .x{position:absolute;top:10px;right:10px;z-index:1;width:44px;height:44px;border-radius:50%;border:1px solid var(--st-chalk-guide);background:rgba(11,14,19,.78);color:var(--st-chalk-primary);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}",
+    ".rb-head-hero .x:focus-visible,.rb-btn:focus-visible,.rb-pill:focus-visible,.rb-fold>summary:focus-visible,.rb-link:focus-visible,.rb-access-note a:focus-visible,.rb-station .tap-link:focus-visible{outline:2px solid var(--st-signal-active);outline-offset:2px}",
+    ".rb-head-hero .rb-htitle{position:relative;inset:auto;padding:10px 64px 10px 16px;overflow-wrap:anywhere;color:var(--st-on-canvas)}",
     ".rb-kind{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:999px;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--st-cta-ink);background:var(--st-cta-bg)}",
     ".rb-kind.launch{background:#FBBF24}.rb-kind.pier{background:#38BDF8}.rb-kind.beach{background:#FB7185}.rb-kind.hole{background:#A3E635}.rb-kind.lake{background:var(--st-cta-bg)}.rb-kind.river{background:#60A5FA}",
     ".rb-htitle h3{margin:6px 0 0;font:700 20px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.01em;color:var(--st-on-canvas)}",
@@ -103,6 +103,11 @@
     ".rb-answer{margin:8px 0 0;font:650 16px/1.3 Inter,system-ui,sans-serif;color:var(--st-chalk-primary);font-variant-numeric:tabular-nums}",
     ".rb-answer:empty{display:none}",
     ".rb-answer.active{color:var(--st-signal-active)}.rb-answer.warn{color:var(--st-signal-warn)}.rb-answer.closed{color:var(--st-signal-closed)}",
+    ".rb-access-note{margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--st-signal-warn);border-radius:0 8px 8px 0;background:rgba(245,158,11,.12);font:400 14px/1.35 inherit;color:var(--st-chalk-primary)}",
+    ".rb-access-note b{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--st-signal-warn);margin-bottom:2px}",
+    ".rb-access-note p{margin:0}",
+    ".rb-access-note a{display:inline-flex;align-items:center;min-height:44px;white-space:normal;color:var(--st-signal-active);font-size:12px;font-weight:650;text-decoration:underline;text-underline-offset:2px}",
+    ".rb-access-note .rb-access-src{display:block;margin-top:4px;font-size:12px;color:var(--st-chalk-muted)}",
     ".rb-acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}",
     ".rb-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--st-chalk-guide);background:transparent;color:var(--st-chalk-primary);font:600 14px/1 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}",
     ".rb-btn:hover{background:rgba(241,245,249,.08)}",
@@ -121,20 +126,28 @@
     ".rb-pill.now{border-color:var(--st-signal-active);color:var(--st-signal-active)}",
     ".rb-pill.static{cursor:default}",
     ".rb-card .rb-kind{max-width:100%;flex-wrap:wrap}",
-    ".rb-card[data-recon-brief=hole] .rb-head-hero{height:auto;min-height:104px;display:flex;align-items:flex-end}",
-    ".rb-card[data-recon-brief=hole] .rb-head-hero .rb-htitle{position:relative;inset:auto;padding:10px 64px 10px 16px;overflow-wrap:anywhere}",
-    "@media(max-width:899px){.card-scroll .rb-card[data-recon-brief=hole] .rb-head-hero .rb-htitle{padding-right:16px}.card-scroll .rb-card[data-recon-brief=hole] .rb-head-hero{min-height:84px}.rb-card[data-recon-brief=hole] .rb-meta{margin-top:0}}",
+    "@media(max-width:899px){.card-scroll .rb-card .rb-head-hero .rb-htitle{padding-right:16px}.card-scroll .rb-card .rb-head-hero{min-height:84px}.rb-card[data-recon-brief=hole] .rb-meta{margin-top:0}}",
     ".rb-card .rb-quick{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:4px 8px;margin:6px 0 0}",
     ".rb-quick .rb-tag{margin:0;line-height:1.35}",
     ".rb-quick .rb-pill{max-width:100%;padding:5px 10px;line-height:1.25;text-align:left;overflow-wrap:anywhere;white-space:normal}",
     ".rb-quick .rb-unknown,.rb-station{color:var(--st-chalk-muted);font:500 14px/1.35 Inter,system-ui,sans-serif}",
-    ".rb-station{margin:0;overflow-wrap:anywhere}.rb-station .tap-link{background:transparent;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-width:44px;min-height:44px;max-width:100%;white-space:normal;color:var(--st-signal-active);font-size:14px}",
+    ".rb-station{margin:0;overflow-wrap:anywhere}.rb-station .tap-link{background:transparent;border:0;padding:0 2px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-width:44px;min-height:44px;max-width:100%;white-space:normal;color:var(--st-signal-active);font-size:14px}",
     ".rb-card .rb-rig-pick{background:var(--st-cta-bg);color:var(--st-cta-ink);border-color:transparent}",
+    "html[data-theme=\"light\"] .rb-card .rb-rig-pick{border-color:var(--st-signal-active,#14595C)}",
     ".rb-card .rb-fish-front{margin-top:6px;padding-top:6px}",
     ".rb-plate{display:block;width:100%;height:auto;margin:0 0 8px;border:1px solid var(--st-chalk-line);border-radius:12px;background:var(--st-board-elevated)}",
     ".rb-plate text{font:600 12px/1 Inter,system-ui,sans-serif;fill:#F1F5F9;font-variant-numeric:tabular-nums}",
     ".rb-plate .pmuted{fill:#94A3B8}",
     ".rb-plate .psig{fill:#22D3EE}.rb-plate .pwarn{fill:#F59E0B}",
+    "html[data-theme=\"light\"] .rb-plate{background:#EFEAD8;border-color:rgba(26,43,42,.42)}",
+    "html[data-theme=\"light\"] .rb-plate text{fill:#1A2B2A}",
+    "html[data-theme=\"light\"] .rb-plate .pmuted{fill:#475A56}",
+    "html[data-theme=\"light\"] .rb-plate .psig{fill:#0F5149}",
+    "html[data-theme=\"light\"] .rb-plate .pwarn{fill:#92400E}",
+    "html[data-theme=\"light\"] .rb-plate [stroke=\"#F1F5F9\"]{stroke:#1A2B2A}",
+    "html[data-theme=\"light\"] .rb-plate [stroke=\"#22D3EE\"]{stroke:#0F5149}",
+    "html[data-theme=\"light\"] .rb-plate [stroke=\"#F59E0B\"]{stroke:#92400E}",
+    "html[data-theme=\"light\"] .rb-plate [fill=\"rgba(34,211,238,.14)\"]{fill:rgba(20,89,92,.14)}",
     ".rb-banner{margin:0 0 8px;padding:8px 12px;border-left:3px solid var(--st-signal-warn);background:rgba(245,158,11,.08);font:600 14px/1.35 Inter,system-ui,sans-serif;color:var(--st-chalk-primary)}",
     ".rb-banner.closed{border-left-color:var(--st-signal-closed);background:rgba(239,68,68,.12);color:var(--st-chalk-primary)}",
     ".rb-banner b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--st-signal-warn);margin-bottom:2px}",
@@ -271,7 +284,7 @@
     return String(rest || "").split(/\s*·\s*/).filter(function (p) {
       p = String(p || "").trim();
       if (!p) return false;
-      if (p.length > 42) return false;
+      if (p.length > 42 && !/^Listed jurisdiction:/i.test(p)) return false;
       if (/jointly owned|managing entity/i.test(p)) return false;
       return true;
     }).join(" · ");
@@ -450,9 +463,27 @@
     var dirUrl = window.SalishTap && window.SalishTap.directionsUrl
       ? window.SalishTap.directionsUrl(+spec.lat, +spec.lon)
       : "https://www.google.com/maps/dir/?api=1&destination=" + (+spec.lat).toFixed(6) + "," + (+spec.lon).toFixed(6);
-    var dirBtn = (kind === "launch" || kind === "pier" || kind === "beach" || kind === "lake") && isFinite(+spec.lat) && isFinite(+spec.lon)
-      ? '<a class="rb-btn go" href="' + esc(dirUrl) + '" target="_blank" rel="noopener noreferrer">Directions ↗</a>'
+    var accessUnknown = !!spec.accessUnknown || (kind === "beach" && (spec.answerTone === "warn" || spec.tone === "warn"));
+    var demoteDir = accessUnknown || !!spec.demoteDirections || spec.answerTone === "closed" || !!(spec.when && spec.when.banner && spec.when.banner.closed) || kind === "river";
+    var dirBtn = (kind === "launch" || kind === "pier" || kind === "beach" || kind === "lake" || kind === "river") && isFinite(+spec.lat) && isFinite(+spec.lon)
+      ? '<a class="rb-btn' + (demoteDir ? "" : " go") + '" href="' + esc(dirUrl) + '" target="_blank" rel="noopener noreferrer">Directions ↗</a>'
       : "";
+    var access = spec.accessSource || (accessUnknown && Array.isArray(spec.sources) && spec.sources[0] ? spec.sources[0] : null);
+    var accessNoteHtml = "";
+    if (kind === "beach" || access || accessUnknown) {
+      var aUrl = access ? safeURL(access.url) : "";
+      var aLabel = access && (access.title || access.label) ? (access.title || access.label) : "Site record";
+      var aDate = access ? (access.as_of || access.readDate || "") : "";
+      var aBody = access && access.regional
+        ? "This link covers the broader area, not this parcel."
+        : "Entry rights are not confirmed in this record.";
+      var aSrcHtml = aUrl
+        ? '<a data-access-source href="' + esc(aUrl) + '" target="_blank" rel="noopener noreferrer">Source: ' +
+          esc(aLabel) + (aDate ? " · read " + esc(aDate) : "") + " ↗</a>"
+        : '<span class="rb-access-src">Source: No site record listed</span>';
+      accessNoteHtml = '<div class="rb-access-note" role="note"><b>Verify public access before visiting</b><p>' +
+        esc(aBody) + "</p>" + aSrcHtml + "</div>";
+    }
     var metaHtml = renderMetaHTML(spec);
     var prediction = kind === "hole" ? slackAnswer(spec.currentStation) : null;
     var answer = kind === "hole" ? prediction || SLACK_UNKNOWN : firstTimerAnswer(spec);
@@ -460,6 +491,7 @@
       (metaHtml ? '<p class="rb-meta">' + metaHtml + "</p>" : "") +
       ((answer || kind === "hole") ? '<p class="rb-answer' + (spec.answerTone ? " " + esc(spec.answerTone) : "") + '" data-rb-answer>' + esc(answer) + "</p>" : "") +
       (kind === "hole" ? '<div data-rb-station>' + (prediction ? stationLine(spec.currentStation) : "") + '</div>' : "") +
+      accessNoteHtml +
       "</div>";
     var actions = '<div class="rb-acts">' +
         '<button type="button" class="rb-btn' + (hasWp ? " on" : "") + '" data-rb-wp="1" aria-pressed="' + hasWp + '">' + (hasWp ? "✓ Waypoint" : "+ Waypoint") + "</button>" +
@@ -641,14 +673,14 @@
         var dir = hr.dir != null ? dirs[Math.round(hr.dir / 22.5) % 16] + " " : "";
         var li = document.createElement("li");
         li.setAttribute("data-rb-wind", "1");
-        li.textContent = "Wind " + dir + hr.kt + " kt" + (hr.gust != null ? ", gusts " + hr.gust + " kt" : "") + " · " + ptTime(hr.t) + (r && r.degraded && r.asOf ? " (saved " + r.asOf + ")" : "");
+        li.textContent = "Wind " + dir + hr.kt + " kt (NWS fcst)" + (hr.gust != null ? ", gusts " + hr.gust + " kt" : "") + " · " + ptTime(hr.t) + (r && r.degraded && r.asOf ? " (saved " + r.asOf + ")" : "");
         ul.appendChild(li);
         sec.hidden = false;
         appendSource(root, "NWS point wind forecast", "https://forecast.weather.gov/MapClick.php?lat=" + lat.toFixed(4) + "&lon=" + lon.toFixed(4));
       }).catch(function () {});
     }
     // Live WDFW creel (within 12 months) -> Slot 5 STOCKED / CREEL; drop stale response if open card changed
-    if (window.SalishReports && window.SalishReports.ready && !spec.stockedCreel) {
+    if (window.SalishReports && window.SalishReports.ready && !spec.stockedCreel && spec.kind !== "lake" && spec.kind !== "river") {
       Promise.resolve(window.SalishReports.ready).then(function () {
         if (!isStillCurrent()) return;
         var rows = window.SalishReports.rows ? window.SalishReports.rows() : [];
