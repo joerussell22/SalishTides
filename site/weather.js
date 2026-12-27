@@ -490,7 +490,7 @@
     var hrs = gridHours(g), now = VIEW(), out = [], byKey = {};
     var maxT = hourlySeries(g.maxTemperature), minT = hourlySeries(g.minTemperature);
     hrs.forEach(function (h) {
-      if (h.t < now - HOUR || (h.t < now && !isLive() && dayKey(h.t) !== dayKey(now))) return;
+      if (h.t < now - HOUR || (h.t < now && dayKey(h.t) !== dayKey(now))) return;
       var k = dayKey(h.t), d = byKey[k];
       if (!d) { d = byKey[k] = { key: k, t: h.t, hours: [] }; out.push(d); }
       d.hours.push(h);
@@ -566,7 +566,8 @@
       alertsFailed: alertsFailed, t: today.t, degraded: isStale, asOf: asOfTxt, updated: d.grid && d.grid.updateTime // the forecast's issue time, for the verdict line's data age
     };
     try { window.dispatchEvent(new CustomEvent("salish:weather", { detail: lastDay })); } catch (e) { /* old browser */ }
-    strip.setAttribute("aria-label", (lead.text ? lead.text + ". " : "") + (isLive() ? "Today" : "Viewed day") + " near " + (place || "map center") + ": " + first.shortForecast + ", wind " + (obsOut.text || fcWindTxt) + ", rain chance " + rainText(today.pop) + ". Show 7 days.");
+    var top = isLive() && lead.top;
+    strip.setAttribute("aria-label", (!top && lead.text ? lead.text + ". " : "") + (isLive() ? "Today" : "Viewed day") + " near " + (place || "map center") + ": " + first.shortForecast + ", wind " + (obsOut.text || fcWindTxt) + ", rain chance " + rainText(today.pop) + (top ? ", " + top.event : "") + ". Show 7 days.");
     renderPanel(d, ds, place, obs, lead, view);
   }
 
