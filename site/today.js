@@ -82,7 +82,7 @@
     ".hot-runs-btn:hover{text-decoration:underline}.hot-runs-btn:focus-visible{outline:2px solid var(--st-signal-active,var(--teal));outline-offset:2px;border-radius:6px}",
     ".tm-away .hot-runs-btn{display:none}",
     ".tm-pill{display:none;align-items:center;gap:0;max-width:100%;border-radius:999px;background:linear-gradient(180deg,#F2C46B,#E0A84F);color:#0F141A;font:700 14px/1 Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(224,168,79,.25)}",
-    ".tm-pill span{padding:9px 4px 9px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".tm-pill span{min-width:0;padding:4px 4px 4px 12px;line-height:18px;text-wrap:balance}",
     ".tm-pill button{flex:none;min-height:34px;padding:0 12px;border:0;border-left:1px solid rgba(15,20,26,.25);background:transparent;color:#0F141A;font:800 14px/1 Inter,system-ui,sans-serif;cursor:pointer;border-radius:0 999px 999px 0}",
     ".tm-pill button:focus-visible{outline:2px solid #fff;outline-offset:2px}",
     ".tm-away .tm-pill{display:inline-flex}.tm-away .tm-top h2{display:none}",

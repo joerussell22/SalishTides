@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import vm from "node:vm";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
@@ -134,4 +135,93 @@ test("budget and fences: under 15 KB each, no network, no sw.js, focus ring and 
   assert.match(css, /min-height:44px/); assert.match(css, /min-width:44px/);
   assert.match(css, /--st-panel-moss,#3A4C46/); assert.match(css, /--st-board-elevated,#0F1622/);
   assert.match(js, /"radiogroup"/); assert.match(js, /aria-checked/); assert.match(js, /ArrowRight/);
+});
+
+// Exercise the real clock and view switch. A test explicitly delivers each calendar
+// mutation after the action, just as the browser does for aria-expanded changes.
+function clockPage(search = "") {
+  const events = {}, writes = [], dialogs = [];
+  const node = () => ({ appendChild() {}, setAttribute() {}, getAttribute() {}, addEventListener() {}, querySelector: () => ({}) });
+  let expanded = false, changed;
+  const button = {
+    getAttribute: key => key === "aria-expanded" ? String(expanded) : null,
+    click() { if (expanded) w.SalishRuns.close(); else w.SalishRuns.open(); }
+  };
+  const listen = (key, fn) => { events[key] = fn; };
+  const location = { search, pathname: "/map", hash: "" };
+  const w = {
+    URLSearchParams, location, addEventListener: listen, dispatchEvent(e) { events[e.type]?.(e); },
+    CustomEvent: class { constructor(type, opts) { this.type = type; this.detail = opts.detail; } },
+    history: { replaceState() {}, pushState(state, _, url) { writes.push(url); location.search = url.slice(location.pathname.length); } },
+    document: { addEventListener: listen, body: node(), createElement: node, querySelector: () => null,
+      documentElement: { ...node(), classList: { toggle() {} } }, getElementById: id => id === "runsBtn" ? button : null },
+    MutationObserver: class { constructor(fn) { this.observe = el => { if (el === button) changed = fn; }; } }
+  };
+  w.self = w.window = w;
+  vm.runInNewContext(read("time.js") + "\n" + read("map-modes.js"), w);
+  return {
+    clock: w.SalishTime, modes: w.SalishModes, writes, dialogs,
+    ready() {
+      w.SalishRuns = {
+        open() { dialogs.push("open"); expanded = true; },
+        close() { dialogs.push("close"); expanded = false; }
+      };
+      events["salishruns:ready"]();
+    },
+    dismiss() { w.SalishRuns.close(); changed(); },
+    flush() { changed(); },
+    pop(view) { events.popstate({ state: { stModes: { activity: "boat", view } } }); changed(); }
+  };
+}
+
+test("a planned month survives See on map, can reopen and returns to now in one action", () => {
+  const p = clockPage("?target=coho");
+  p.ready();
+  p.modes.setView("seasons");
+  p.flush();
+  const date = p.clock.fromPT(p.clock.pt(Date.now()).y + 1, 8, 15, 12, 0);
+  p.clock.set(date);
+  p.dismiss();
+  assert.equal(p.modes.get().view, "seasons");
+  assert.equal(p.clock.now(), date);
+  assert.deepEqual(p.dialogs, ["open", "close"]);
+  p.modes.setView("seasons");
+  p.flush();
+  assert.deepEqual(p.dialogs, ["open", "close", "open"]);
+  p.modes.setView("live");
+  p.flush();
+  assert.equal(p.clock.live(), true);
+  assert.equal(p.modes.get().view, "live");
+  assert.deepEqual(p.dialogs, ["open", "close", "open", "close"]);
+  assert.equal(p.writes.length, 2);
+  assert.ok(p.writes.every(url => url.includes("target=coho")));
+});
+
+test("scrubbing never opens Runs, and Back and Forward never write new history", () => {
+  const p = clockPage();
+  p.clock.set(Date.now() + 86400000);
+  p.clock.set(Date.now() + 90000000);
+  p.ready();
+  assert.deepEqual(p.dialogs, []);
+  assert.equal(p.modes.get().view, "seasons");
+  assert.equal(p.writes.length, 1);
+  p.pop("live");
+  assert.equal(p.clock.live(), true);
+  p.pop("seasons");
+  p.pop("live");
+  assert.deepEqual(p.dialogs, ["open", "close"]);
+  assert.equal(p.writes.length, 1);
+});
+
+test("a Seasons link waits for Runs and honors an early Live Now choice", () => {
+  const link = clockPage("?view=seasons");
+  link.ready();
+  link.flush();
+  assert.deepEqual(link.dialogs, ["open"]);
+  link.dismiss();
+  assert.equal(link.modes.get().view, "live");
+  const cancelled = clockPage("?view=seasons");
+  cancelled.modes.setView("live");
+  cancelled.ready();
+  assert.deepEqual(cancelled.dialogs, []);
 });
