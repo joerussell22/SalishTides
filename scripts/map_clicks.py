@@ -210,7 +210,7 @@ def exercise(browser, width, planned=False):
         p.clock.set_fixed_time(fixed)
         go()
         layers(False)
-        p.wait_for_function("window.SalishHome?.id === 'PUG1515'")
+        expect(loc('#verdictStation [data-tap-station="PUG1515"]')).to_be_attached()
         hit('#sheetGrip')
         hit('#sheetGrip')
         expect(loc('#sheet.open')).to_be_visible()
