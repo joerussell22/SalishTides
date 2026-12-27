@@ -243,7 +243,7 @@
   }
   // Slack windows: the weak-current window the feed gives each NOAA slack (win_start_utc / win_end_utc,
   // scripts/slack_window.py from NOAA Table 4 "Duration of slack", 0.5 kt column). A slack without one gets
-  // no band and is never "slack now" (fail closed). Two slacks whose in-between peak stays under 0.5 kt (NOAA
+  // no band. The instant still stands. Two slacks whose in-between peak stays under 0.5 kt (NOAA
   // event speed and the 30-min series) merge into one "long slack" window: the current never really gets going.
   var WEAK_KT = 0.5;
   function slackWin(e) {
@@ -2177,8 +2177,11 @@
       if (next.type === "slack") phase = next.label === "before ebb" ? "flood" : "ebb";
       else phase = next.type;
     }
-    // Slack = inside a slack's NOAA Table 4 weak-current window (the same window every page shows).
-    var activeSlack = inSlackWin(nextSlack, now) ? nextSlack : prev && prev.type === "slack" && inSlackWin(prev, now) ? prev : null;
+    // The NOAA turn takes precedence over interpolation at that exact instant, even without a Table 4 window.
+    var atTurn = prev && prev.type === "slack" && Date.parse(prev.time_utc) === now;
+    if (atTurn) speed = prev.speed_kt;
+    var activeSlack = atTurn ? prev : inSlackWin(nextSlack, now) ? nextSlack :
+      prev && prev.type === "slack" && inSlackWin(prev, now) ? prev : null;
     if (activeSlack) phase = "slack";
     else if (phase === "slack") phase = speed != null && speed < 0 ? "ebb" : "flood";
     return { phase: phase, nextSlack: nextSlack, nextPeak: nextPeak, speed: speed, activeSlack: activeSlack,
@@ -2225,7 +2228,7 @@
       line = "Slack water" + (away ? "" : " now") + " · " + spanPT(w.a, w.b, now) + paren;
       sub = ["Exact turn " + turnAt + (lab ? " before " + lab : ""), src].join(" · ");
     } else {
-      line = "Next slack " + turnAt + (w ? " · Window " + spanPT(w.a, w.b, now) + paren : "");
+      line = (s.activeSlack ? "Predicted slack " : "Next slack ") + turnAt + (w ? " · Window " + spanPT(w.a, w.b, now) + paren : "");
       var flowNow = s.phase === "flood" || s.phase === "ebb"
         ? (away ? "" : "Now ") + (s.phase === "flood" ? (away ? "Flooding" : "flooding") : (away ? "Ebbing" : "ebbing")) + (dir != null ? " " + compass(dir) : "") + (kt != null ? " " + kt.toFixed(1) + " kt" : "") : "";
       sub = [lab ? "Turns to " + lab : "", flowNow, src].filter(Boolean).join(" · ");
@@ -2253,14 +2256,14 @@
         safetyHTML([{ href: noUrl, label: "NOAA current predictions" }, { href: "https://wdfw.wa.gov/fishing/regulations", label: "WDFW fishing regulations" }]) + "</div>";
     }
     var dir = s.phase === "flood" ? st.flood_dir_deg : s.phase === "ebb" ? st.ebb_dir_deg : null;
-    var speed = s.speed != null ? s.speed : (covers(st.series_kt, now, now) ? valueAt(st.series_kt, now) : valueAt(currentFromEvents(st.events, now - HOUR, now + HOUR), now));
+    var speed = s.speed;
     var kt = speed != null && isFinite(speed) ? Math.abs(speed) : null;
     var away = window.SalishTime && !window.SalishTime.live();
     var headParts = [], chip = s.phase, chipText = s.phase.toUpperCase();
     var flowWord = s.phase === "flood" ? "↗ Flooding" : "↘ Ebbing";
     var dirTxt = dir != null ? " toward " + compass(dir) + " (" + Math.round(dir) + "°)" : "";
     if (s.phase === "slack") {
-      headParts.push("Slack current" + (away ? "" : " now"));
+      headParts.push("Slack current" + (away || !slackWin(s.activeSlack) ? "" : " now"));
       if (kt != null) headParts.push(kt.toFixed(1) + " kt");
     } else if (kt != null && kt < WEAK_KT) {
       chip = "slack"; chipText = "NEAR SLACK";
@@ -2413,7 +2416,7 @@
       else if (angDiff((h.dir + 180) % 360, cdir) <= 60) verdict = "Wind with tide: flatter than the wind alone suggests";
       else verdict = "Cross wind: wind and current not opposed";
       var wl = "Wind from " + compass(h.dir) + " (" + Math.round(h.dir) + "°) " + h.kt + " kt" + (h.gust != null ? ", gusts " + h.gust + " kt" : "") + " · NWS " + esc(r.office || "") + " hourly for " + esc(pt(h.t)) + " PT" + (r.degraded && r.asOf ? " (saved " + esc(r.asOf) + ")" : r.updated ? " (updated " + esc(pt(r.updated, true)) + ")" : "");
-      var slackAt = inSlackWin(s.nextSlack, t) ? s.nextSlack : (st.events || []).filter(function (e) { return e.type === "slack" && inSlackWin(e, t); })[0];
+      var slackAt = s.activeSlack || (st.events || []).filter(function (e) { return e.type === "slack" && inSlackWin(e, t); })[0];
       var cl = s.phase === "slack" || cdir == null ? "Current: slack" + (slackAt ? " at " + esc(pt(slackAt.time_utc)) + (slackAt.label ? ", " + slackAt.label : "") : " now") + " · NOAA current station" : "Current: " + (s.phase === "flood" ? "flooding" : "ebbing") + " toward " + compass(cdir) + " (" + Math.round(cdir) + "°)" + (kt != null ? " " + kt.toFixed(1) + " kt" : "") + " at " + esc(pt(t)) + " · NOAA prediction";
       box.className = "chop " + cls;
       v.innerHTML = "<b>" + esc(verdict) + "</b><small>" + wl + "</small><small>" + cl + "</small><small>\"Against\" = the wind comes from within ±60° of the way the current runs.</small>";

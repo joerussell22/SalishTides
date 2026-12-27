@@ -33,13 +33,14 @@
     var a = Date.parse(e && e.win_start_utc), b = Date.parse(e && e.win_end_utc);
     return isFinite(a) && isFinite(b) ? [a, b] : null;
   }
-  // The slack the line is about: the one whose window holds "now", else NOAA's next one.
+  // Prefer the turn at this exact instant, then the active window, then NOAA's next turn.
   function slackEvent(st, now) {
     var next = null, best = null;
     (st.events || []).forEach(function (e) {
       if (e.type !== "slack") return;
       var t = Date.parse(e.time_utc), w = win(e);
-      if (!next && t > now) next = e; if (w && now >= w[0] && now <= w[1] && !best) best = e;
+      if (!next && t > now) next = e;
+      if (t === now || (!best && w && now >= w[0] && now <= w[1])) best = e;
     });
     return best || next;
   }
