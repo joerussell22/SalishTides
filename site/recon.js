@@ -612,6 +612,7 @@
         li.setAttribute("data-rb-wind", "1");
         li.textContent = "Wind " + dir + hr.kt + " kt" + (hr.gust != null ? ", gusts " + hr.gust + " kt" : "") + " · " + ptTime(hr.t) + (r && r.degraded && r.asOf ? " (saved " + r.asOf + ")" : "");
         ul.appendChild(li);
+        ul.hidden = false;
         sec.hidden = false;
         appendSource(root, "NWS point wind forecast", "https://forecast.weather.gov/MapClick.php?lat=" + lat.toFixed(4) + "&lon=" + lon.toFixed(4));
       }).catch(function () {});
