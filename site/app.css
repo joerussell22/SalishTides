@@ -218,6 +218,7 @@ button,input,select,textarea{font-family:inherit;font-size:var(--st-t14)}
 .sheet-links a:hover,.sheet-support a:hover{text-decoration:underline}
 .mk{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--st-marker-ink);color:var(--st-marker-ink);box-shadow:0 2px 6px rgba(0,0,0,.45);cursor:pointer}
 .mk svg{width:22px;height:22px}
+.st-area-pin{padding:2px 8px 2px 14px;font-size:13px;font-weight:700;color:var(--st-marker-ink);text-shadow:0 1px 3px rgba(0,0,0,.9);background:radial-gradient(circle at 5px 50%,var(--st-accent-cyan) 4px,transparent 5px);pointer-events:none}
 .mk.flood{background:var(--flood);color:var(--st-accent-cyan,#22D3EE)}.mk.ebb{background:var(--ebb);color:var(--st-status-biotoxin,#F59E0B)}.mk.slack{background:#334155;color:var(--st-marker-ink)}.mk.wind{background:#2E3A46;width:36px;height:36px}
 .x-unused-popup{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;max-width:280px}
 .maplibregl-popup-tip{border-top-color:var(--card)!important;border-bottom-color:var(--card)!important}

@@ -60,7 +60,8 @@ test("Print / Save as PDF button exists, is labelled, 44 px, and calls window.pr
 test("print cover: title, brand, edition date, chapter list matches the TOC, disclaimer", () => {
   const cover = (html.match(/<section class="bk-cover"[\s\S]*?<\/section>/) || [""])[0];
   assert.ok(cover, "cover section exists");
-  assert.match(cover, /Washington Field Book/);
+  assert.match(cover, /<p class="bk-cover-title">SalishTides Field Book<\/p>/);
+  assert.match(cover, /<p class="bk-cover-sub">Illustrated Reference Manual · Sections §1\.0–§6\.2<\/p>/);
   assert.match(cover, /SalishTides/);
   assert.match(cover, /Edition: <span id="bkEdition"><\/span>/);
   assert.match(cover, /Planning only, not navigation\./);

@@ -1,4 +1,4 @@
-// Global top bar (DESIGN.md §25.2): the Menu button on narrow screens, and on the map the Field book / My water links.
+// Global top bar (DESIGN.md §25.2): the Menu button on narrow screens, and on the map the Field Book / My water links.
 (function () {
   var nav = document.querySelector(".stnav"), menuBtn = document.getElementById("stnavBtn");
   if (!nav || !menuBtn) return;
@@ -50,7 +50,7 @@
   syncTheme(document.documentElement.dataset.theme || "light"); // theme.js sets it before paint; Light is the first visit's default (AO-028.8 §1)
   window.addEventListener("salish:theme", function (e) { if (e && e.detail && e.detail.theme) syncTheme(e.detail.theme); });
 
-  // ---- map page only: My water opens the left "What's hot" drawer, and #fish / #water / #search links from other pages open that panel ----
+  // Map-only shortcuts for existing #fish, #water (typical runs) and #search links.
   var sheet = document.getElementById("sheet"), water = document.getElementById("navWater"), fish = document.getElementById("fishBtn");
   if (sheet && water) {
     water.addEventListener("click", function () { // phone: the What's hot sheet; desktop: the left drawer
@@ -63,10 +63,10 @@
     new MutationObserver(sync).observe(sheet, { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("resize", sync);
     sync();
-    // On a phone the Field book button sits inside the closed menu, so when the Fish guide shuts (it removes itself 260 ms later),
-    // focus that fell to the page goes to the Menu button; on desktop the guide's own focus return reaches the button.
+    // Deep links have no visible opener. Once the guide has faded out, restore
+    // keyboard focus to Search only if the reader did not choose another control.
     new MutationObserver(function () {
-      if (fish.getAttribute("aria-expanded") === "false") setTimeout(function () { if (document.activeElement === document.body) menuBtn.focus(); }, 300);
+      if (fish.getAttribute("aria-expanded") === "false") setTimeout(function () { if (document.activeElement === document.body && searchBtn) searchBtn.focus(); }, 300);
     }).observe(fish, { attributes: true, attributeFilter: ["aria-expanded"] });
     // #fish / #water / #search links from other pages: the map opens its default Layers panel at `load` and its 60% map rule would fold a drawer
     // opened before that, so wait for startup to settle, then give the add-ons up to 8 s. Back and Forward (hashchange) run at once.
@@ -80,7 +80,7 @@
     window.addEventListener("hashchange", deepLink);
   }
   // ---- phones, under 900 px (master design §4.1): the five-icon dock and its More sheet. The six tabs live here, so the Menu
-  // button and its list step aside (CSS). On the map, Book is the Field book, and More also holds My water, the Run calendar and
+  // button and its list step aside (CSS). On the map, Book is the Field Book, and More also holds My water, the Run calendar and
   // Layers (under 353 px the header has no room for its Layers button). ----
   var MAP = !!document.getElementById("map"), root = new URL("./", location.href).pathname, here = location.pathname.replace(root, "/");
   if (here === "/index.html") here = "/";
@@ -100,7 +100,7 @@
   dock.innerHTML =
     '<a href="./"' + cur("/") + ">" + I.home + "<span>Home</span></a>" +
     '<a href="./map"' + cur("/map") + ">" + I.map + "<span>Map</span></a>" +
-    (MAP ? '<button type="button" data-z="book" aria-label="Field book: fish and species guide">' : '<a href="./map#fish">') + I.book + "<span>Book</span>" + (MAP ? "</button>" : "</a>") +
+    '<a href="./book.html' + (MAP ? "?from_map=1" : "") + '"' + (cur("/book.html") || cur("/book")) + ">" + I.book + "<span>Book</span></a>" +
     '<a href="./coming-soon.html"' + cur("/coming-soon.html") + ">" + I.gear + "<span>Gear</span></a>" +
     '<button type="button" data-z="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="zMore">' + I.more + "<span>More</span></button>";
   document.body.appendChild(dock);
@@ -108,8 +108,8 @@
   var more = document.createElement("div"); more.id = "zMore"; more.className = "zmore"; more.hidden = true;
   more.setAttribute("role", "dialog"); more.setAttribute("aria-modal", "true"); more.setAttribute("aria-label", "More");
   more.innerHTML = '<div class="zmore-bk" data-z="close"></div><div class="zmore-sh"><h2>More</h2>' +
-    '<a href="./coming-soon.html">' + I.boat + "<span>Charters</span></a>" +
-    (MAP ? '<button type="button" data-z="water">' : '<a href="./map#water">') + I.drop + "<span>My water</span>" + (MAP ? "</button>" : "</a>") +
+    '<a href="./charters.html"' + cur("/charters.html") + ">" + I.boat + "<span>Charters</span></a>" +
+    '<a href="./my-water"' + (cur("/my-water") || cur("/my-water.html")) + ">" + I.drop + "<span>My water</span></a>" +
     (MAP ? '<button type="button" data-z="runs">' + I.cal + "<span>Run calendar</span></button>" : "") +
     (MAP ? '<button type="button" data-z="layers">' + I.layers + "<span>Layers</span></button>" : "") +
     "<h2>Theme</h2>" +
@@ -125,13 +125,12 @@
   }
   dock.addEventListener("click", function (e) {
     var b = e.target.closest("[data-z]"); if (!b) return;
-    if (b.getAttribute("data-z") === "book") document.getElementById("fishBtn").click(); else setMore(more.hidden);
+    setMore(more.hidden);
   });
   more.addEventListener("click", function (e) {
     var t = e.target.closest("[data-z]"); if (!t) return;
     var k = t.getAttribute("data-z");
     if (k === "light" || k === "dark") setTheme(k);
-    else if (k === "water") document.getElementById("navWater").click();
     else if (k === "runs") { var rb = document.querySelector(".rc-btn"); if (rb) rb.click(); }
     else if (k === "layers") document.getElementById("layersBtn").click();
     setMore(false);
@@ -142,5 +141,31 @@
     var f = more.querySelectorAll(".zmore-sh a, .zmore-sh button"), first = f[0], last = f[f.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+})();
+
+// SW-FRESH-01: a returning visitor's first page after a deploy comes from the OLD service worker's cache (sw.js serves
+// pages cache-first), while the new worker installs and takes control a moment later (skipWaiting + clients.claim). Without
+// this, that first visit shows the previous build until the next load. When control passes from the worker that served this
+// page to a different one within 15 s of navigation, and the visitor hasn't started using or editing the page, load once more.
+// The tab's one reload is spent only when it happens. First-ever visit (no controller) never reloads.
+// Limits: a page whose cached nav.js predates this block has no listener (so this works from the deploy after it lands), and a
+// handover that lands before this deferred script runs is not seen (the controller is already the new one).
+(function () {
+  var sw = navigator.serviceWorker, c0 = sw && sw.controller, busy = false, KEY = "st-sw-fresh";
+  if (!c0) return;
+  function editable(el) { return !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || !!el.isContentEditable); }
+  function on(evs, edit) {
+    evs.forEach(function (ev) {
+      window.addEventListener(ev, function (e) { if (!edit || editable(e.target)) busy = true; }, { passive: true, capture: true });
+    });
+  }
+  on(["pointerdown", "keydown", "wheel", "touchstart", "click"], false);
+  on(["input", "compositionstart", "focusin"], true); // dictation and IME edits send no key or pointer event
+  sw.addEventListener("controllerchange", function () {
+    var c = sw.controller;
+    if (!c || c === c0 || busy || editable(document.activeElement) || performance.now() > 15000) return;
+    try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, "1"); } catch (e) { return; }
+    location.reload();
   });
 })();

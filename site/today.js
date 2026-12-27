@@ -1,4 +1,4 @@
-// SalishTides home: "What's hot today" + the date/time scrubber.
+// SalishTides home: "Typical [Month] runs & patterns" (was "What's hot today", AO-035) + the date/time scrubber.
 //
 // Top of the bottom sheet:
 //  - a slim scrubber: 14 day chips (today ... +13 days) and an hour slider
@@ -82,8 +82,8 @@
     ".hot-runs-btn:hover{text-decoration:underline}.hot-runs-btn:focus-visible{outline:2px solid var(--st-signal-active,var(--teal));outline-offset:2px;border-radius:6px}",
     ".tm-away .hot-runs-btn{display:none}",
     ".tm-pill{display:none;align-items:center;gap:0;max-width:100%;border-radius:999px;background:linear-gradient(180deg,#F2C46B,#E0A84F);color:#0F141A;font:700 14px/1 Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(224,168,79,.25)}",
-    ".tm-pill span{padding:9px 4px 9px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
-    ".tm-pill button{flex:none;min-height:34px;padding:0 12px;border:0;border-left:1px solid rgba(15,20,26,.25);background:transparent;color:#0F141A;font:800 14px/1 Inter,system-ui,sans-serif;cursor:pointer;border-radius:0 999px 999px 0}",
+    ".tm-pill span{min-width:0;padding:4px 4px 4px 12px;line-height:18px;text-wrap:balance}",
+    ".tm-pill button{flex:none;min-height:44px;padding:0 12px;border:0;border-left:1px solid rgba(15,20,26,.25);background:transparent;color:#0F141A;font:800 14px/1 Inter,system-ui,sans-serif;cursor:pointer;border-radius:0 999px 999px 0}",
     ".tm-pill button:focus-visible{outline:2px solid #fff;outline-offset:2px}",
     ".tm-away .tm-pill{display:inline-flex}.tm-away .tm-top h2{display:none}",
     ".tm-days{display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:8px -16px 0;padding:0 16px 2px}",
@@ -132,7 +132,7 @@
     ".approx{margin:4px 0 0;font-size:12px;color:var(--muted)}",
     ".tm-away .mk.wind{opacity:.35}",
     ".tm-cardbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:8px 8px 8px 12px;border-radius:12px;background:rgba(224,168,79,.14);border:1px solid rgba(224,168,79,.4);font-size:14px;font-weight:600}",
-    ".tm-cardbar button{min-height:32px;padding:0 12px;border-radius:999px;border:0;background:#E0A84F;color:#0F141A;font:800 12px/1 Inter,system-ui,sans-serif;cursor:pointer}",
+    ".tm-cardbar button{min-height:44px;padding:0 12px;border-radius:999px;border:0;background:#E0A84F;color:#0F141A;font:800 12px/1 Inter,system-ui,sans-serif;cursor:pointer}",
     "@media (prefers-reduced-motion:reduce){.hot-cards,.tm-days{scroll-behavior:auto}}"
   ].join("\n");
   var st = document.createElement("style");
@@ -147,7 +147,7 @@
   var box = document.createElement("div");
   box.innerHTML =
     '<div class="tm" role="group" aria-label="Pick a day and hour">' +
-      '<div class="tm-top"><h2 id="hotTitle">What\'s hot today</h2>' +
+      '<div class="tm-top"><h2 id="hotTitle"></h2>' +
       '<button type="button" class="hot-runs-btn" id="hotRunsBtn">Run calendar ▸</button>' +
       '<div class="tm-pill" role="status"><span id="tmWhen"></span><button type="button" id="tmLive">Back to now</button></div></div>' +
       '<div class="tm-days" id="tmDays"></div>' +
@@ -211,7 +211,11 @@
     if (i < 0) i = 0;
     go(i, +hourEl.value);
   });
-  document.getElementById("tmLive").addEventListener("click", function () { T.set(null); });
+  function backToNow() {
+    if (window.SalishModes && window.SalishModes.setView) window.SalishModes.setView("live");
+    else T.set(null);
+  }
+  document.getElementById("tmLive").addEventListener("click", backToNow);
   var hotRunsBtn = document.getElementById("hotRunsBtn");
   if (hotRunsBtn) hotRunsBtn.addEventListener("click", function () { if (window.SalishRuns && window.SalishRuns.open) window.SalishRuns.open(); });
 
@@ -500,10 +504,10 @@
     h += "<span>" + SUN_I + esc(clock(s.rise)) + " – " + esc(clock(s.set)) + "</span>";
     h += "<span>" + MOON_I + esc(m.name) + (m.big ? " · bigger swings" : "") + "</span>";
     var windTxt = w && W && W.formatWind ? W.formatWind(w) : (w && w.wlo != null && (!w.degraded || w.asOf) ? (w.wdir ? w.wdir + " " : "") + (w.wlo === w.whi ? w.wlo : w.wlo + "–" + w.whi) + " kt" + (w.degraded && w.asOf ? " (saved " + w.asOf + ")" : "") : "");
-    if (windTxt) h += "<span>" + WIND_I + esc(windTxt) + "</span>";
+    if (windTxt) h += "<span>" + WIND_I + "NWS forecast " + esc(windTxt) + "</span>"; // a forecast: never shown as an observation
     // Advisories live in one place only: the weather strip at the top (design audit R4).
     condEl.innerHTML = h;
-    condEl.setAttribute("aria-label", "Daylight " + clock(s.rise) + " to " + clock(s.set) + ", " + m.name + (windTxt ? ", wind " + windTxt : "") + (w && w.alerts && w.alerts.length ? ", " + w.alerts[0].event : "") + ". Show forecast.");
+    condEl.setAttribute("aria-label", "Daylight " + clock(s.rise) + " to " + clock(s.set) + ", " + m.name + (windTxt ? ", NWS forecast wind " + windTxt : "") + (w && w.alerts && w.alerts.length ? ", " + w.alerts[0].event : "") + ". Show forecast.");
   }
   condEl.addEventListener("click", function () { var s = document.getElementById("wxStrip"); if (s && !s.hidden) s.click(); });
 
@@ -514,15 +518,17 @@
     var bar = document.createElement("div");
     bar.className = "tm-cardbar";
     bar.innerHTML = "<span>Viewing " + esc(longWhen(T.now())) + '</span><button type="button">Back to now</button>';
-    bar.querySelector("button").addEventListener("click", function () { T.set(null); });
+    bar.querySelector("button").addEventListener("click", backToNow);
     body.insertBefore(bar, body.firstChild);
   });
 
   // ---- wire ----
+  function hotTitle(t) { return "Typical " + new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "long" }) + " runs & patterns"; }
   function all() {
     var live = T.live();
     if (oldH) oldH.textContent = live ? "Right now" : "At that time";
-    document.getElementById("hotTitle").innerHTML = "What's hot today";
+    // The month the cards are worked out for (the viewed day, Pacific): typical runs and patterns, not today's catch.
+    document.getElementById("hotTitle").textContent = hotTitle(T.now());
     paintDays(); paintHour(); compute();
     var bar = document.querySelector("#card .tm-cardbar");
     if (bar) { if (live) bar.remove(); else bar.querySelector("span").textContent = "Viewing " + longWhen(T.now()); }
@@ -543,6 +549,6 @@
     paintCond(T.now());
     if (++polls > 20 || (window.SalishWeather && window.SalishWeather.day && window.SalishWeather.day())) { clearInterval(poll); compute(); }
   }, 3000);
-  window.SalishToday = { areasText: areasText, bestSlackFor: bestSlackFor, cardSource: cardSource };
+  window.SalishToday = { hotTitle: hotTitle, areasText: areasText, bestSlackFor: bestSlackFor, cardSource: cardSource };
   setInterval(function () { if (T.live() && !document.hidden) { paintDays(); paintHour(); compute(); } }, 60000);
 })();

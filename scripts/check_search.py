@@ -8,7 +8,9 @@ Run: python3 scripts/check_search.py
 """
 import csv
 import json
+import math
 import os
+import shutil
 import subprocess
 import sys
 import unicodedata
@@ -85,14 +87,8 @@ def py_score(q, title, more="", aliases=None):
 
 
 def load_js_score():
-    node = None
-    for cand in ("node", "nodejs"):
-        try:
-            subprocess.run([cand, "-e", "process.exit(0)"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            node = cand
-            break
-        except (OSError, subprocess.CalledProcessError):
-            continue
+    # Only a missing runtime permits the Python mirror. A broken Node must fail CI.
+    node = shutil.which("node") or shutil.which("nodejs")
     if not node:
         return None
     helper = r"""
@@ -101,15 +97,25 @@ const vm = require('vm');
 const ctx = { console };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(process.argv[1], 'utf8'), ctx);
-const q = JSON.parse(fs.readFileSync(0, 'utf8'));
-const s = ctx.SalishSearchMatch.score(q.q, q.title, q.more, q.aliases);
-process.stdout.write(String(s));
+const rows = JSON.parse(fs.readFileSync(0, 'utf8'));
+const scores = rows.map(row => ctx.SalishSearchMatch.score(...row));
+process.stdout.write(JSON.stringify(scores));
 """
-    def score(q, title, more="", aliases=None):
-        payload = json.dumps({"q": q, "title": title, "more": more, "aliases": aliases or []})
-        out = subprocess.check_output([node, "-e", helper, MATCH_JS], input=payload.encode(), cwd=ROOT)
-        return float(out.decode())
+
+    def score(rows):
+        # One subprocess per query. Keep duplicate rows and their input order.
+        out = subprocess.check_output([node, "-e", helper, MATCH_JS], input=json.dumps(rows).encode(), cwd=ROOT)
+        scores = json.loads(out, parse_int=float)
+        if (not isinstance(scores, list) or len(scores) != len(rows)
+                or any(type(s) is not float or not math.isfinite(s) for s in scores)):
+            raise ValueError(f"Expected {len(rows)} finite search scores, got {out[:120]!r}")
+        return scores
+
     return score
+
+
+def py_scores(rows):
+    return [py_score(*row) for row in rows]
 
 
 def place_more(props):
@@ -125,9 +131,9 @@ def place_more(props):
 
 def hits_for(score, feats, q, limit=30):
     ranked = []
-    for f in feats:
-        p = f["properties"]
-        s = score(q, p.get("name"), place_more(p), p.get("aliases") or [])
+    props = [f["properties"] for f in feats]
+    rows = [(q, p.get("name"), place_more(p), p.get("aliases") or []) for p in props]
+    for p, s in zip(props, score(rows)):
         if s > 0:
             ranked.append((s, p.get("name"), p.get("kind")))
     ranked.sort(key=lambda x: (-x[0], x[1]))
@@ -137,9 +143,9 @@ def hits_for(score, feats, q, limit=30):
 def link_hits(score, links, q):
     words = py_norm(q).split(" ")
     out = []
-    for link in links:
-        more = " ".join(link.get("queries") or [])
-        s = score(q, link.get("title"), more, link.get("queries") or [])
+    rows = [(q, link.get("title"), " ".join(link.get("queries") or []), link.get("queries") or [])
+            for link in links]
+    for link, s in zip(links, score(rows)):
         if s > 0:
             title = " " + py_norm(link.get("title"))
             title_hit = 1 if words and all((" " + w) in title for w in words) else 0
@@ -151,7 +157,7 @@ def link_hits(score, links, q):
 def main():
     problems = []
     js_score = load_js_score()
-    score = js_score or py_score
+    score = js_score or py_scores
     engine = "node+search-match.js" if js_score else "python-mirror"
     if not os.path.exists(PLACES) or not os.path.exists(SEARCH):
         print("check_search: FAIL")

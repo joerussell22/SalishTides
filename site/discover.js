@@ -218,7 +218,7 @@
     var list = Object.keys(cur).filter(function (id) { return cur[id].status === "ok" && cur[id].lat != null; }).map(function (id) { var s = cur[id]; s.__id = id; return s; });
     return top(list, q, function (s) { return s.spot; }, function (s) { return s.station_name + " current slack tide"; }, 8).map(function (s) {
       var st = window.SalishCurrentState && window.SalishCurrentState(s.__id), sub = "Current station · NOAA predictions";
-      if (st && st.phase !== "none") sub = "Current station · " + (st.phase === "slack" ? "Slack now" : st.phase === "flood" ? "Flooding" : "Ebbing") + (st.nextSlack ? " · next slack " + pt(st.nextSlack.time_utc) : "");
+      if (st && st.phase !== "none") sub = "Current station · " + (st.phase === "slack" ? "Estimated weak current" : st.phase === "flood" ? "Flooding" : "Ebbing") + (st.nextSlack ? " · next slack " + pt(st.nextSlack.time_utc) : "");
       return { title: s.spot, sub: sub, icon: "current", action: function () { window.SalishOpenCurrent && window.SalishOpenCurrent(s.__id); } };
     });
   } });
@@ -787,9 +787,19 @@
   }
 
   // ---------- private waypoints ----------
-  var wps = (function () { try { var a = JSON.parse(lsGet(WP_KEY) || "[]"); return Array.isArray(a) ? a.filter(function (w) { return w && isFinite(w.lat) && isFinite(w.lon); }) : []; } catch (e) { return []; } })();
+  function readWps() { try { var a = JSON.parse(lsGet(WP_KEY) || "[]"); return Array.isArray(a) ? a.filter(function (w) { return w && isFinite(w.lat) && isFinite(w.lon); }) : []; } catch (e) { return []; } }
+  var wps = readWps();
   var pins = {}, tempPin = null, pinsOn = true;
   function saveWps() { lsSet(WP_KEY, JSON.stringify(wps)); countWp(); }
+  // Spot cards (recon.js) and My Water write the same list. Take their change at once, or the next save here would erase it.
+  function syncWps() {
+    var had = wps;
+    wps = readWps().map(function (w) { return Object.assign(had.filter(function (x) { return x.id === w.id; })[0] || {}, w); });
+    Object.keys(pins).forEach(function (id) { if (!wps.some(function (w) { return w.id === id; })) { pins[id].remove(); delete pins[id]; } });
+    wps.forEach(addPin); countWp();
+  }
+  window.addEventListener("salish:waypoints", syncWps);
+  window.addEventListener("storage", function (e) { if (e.key === WP_KEY || e.key === null) syncWps(); });
   function countWp() { var n = document.querySelector("#layers .wp-n"); if (n) n.textContent = wps.length ? "(" + wps.length + ")" : ""; }
   function ddm1(v, pos, neg) {
     var a = Math.abs(v), d = Math.floor(a), m = (a - d) * 60;
@@ -1081,7 +1091,22 @@
     m.on("idle", emptySoon);
     document.addEventListener("change", function (e) { if (e.target && e.target.closest && e.target.closest("#layers")) emptySoon(); });
     window.addEventListener("salish:species", emptySoon);
-    window.addEventListener("salish:predictions", emptySoon);
+    window.addEventListener("salish:predictions", function () {
+      emptySoon();
+      // The sheet can open before the deferred station feed arrives. Refresh
+      // the current query without keeping a keyboard index into the old list.
+      if (ui && ui.input.value.trim()) { ui.kb = -1; render(); }
+    });
+    // Show the local pin only if the visitor has stayed on its opening view.
+    var id = window.SalishOpeningWaypoint;
+    if (id) {
+      var w = wps.find(function (p) { return p.id === id; }), center = m.getCenter();
+      if (w && !m.isMoving() && Math.abs(center.lng - w.lon) < 0.00001 &&
+          Math.abs(center.lat - w.lat) < 0.00001 && m.getZoom() === 12) {
+        showWaypoint(w.lat, w.lon, w);
+        return;
+      }
+    }
     if (!lsGet(WELCOME_KEY)) showWelcomePill();
   }
   function wire() { wireBrand(); wirePanel(); }
