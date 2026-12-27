@@ -14,6 +14,23 @@ requestAnimationFrame(function () {
     if (src === "./vendor/pmtiles.js") {
       s.onload = function () { try { window.dispatchEvent(new Event("salish:pmtiles")); } catch (e) {} };
     }
+    if (src === "./discover.js") {
+      // The native popover holds a single tap while scripts are still loading.
+      // Escape and outside taps dismiss it, so a canceled search stays closed.
+      s.onload = s.onerror = function () {
+        var btn = document.getElementById("searchBtn"), wait = document.getElementById("searchWait");
+        if (!btn || !wait) return;
+        if (!window.SalishSearch || !window.SalishSearch.open) {
+          wait.textContent = "Search unavailable. Reload to retry.";
+          return;
+        }
+        var pending = !!wait.hidePopover && wait.matches(":popover-open");
+        if (pending) wait.hidePopover();
+        btn.removeAttribute("popovertarget");
+        btn.removeAttribute("popovertargetaction");
+        if (pending) window.SalishSearch.open();
+      };
+    }
     document.body.appendChild(s);
   });
 });
