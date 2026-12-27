@@ -250,7 +250,7 @@ test("the bar names the station that measured the current, from 1001 px up (issu
   assert.match(read("site/home.js"), /function station\(\) \{[\s\S]*?text\(r, pulse\.current\.spot\);/, "the current's station, from the feed's own name");
   assert.match(read("site/home.css"), /@media \(max-width: 1000px\) \{\s*\.pulse-station \{ display: none; \}/, "under 1001 px it stays in the tooltip: no room in the bar");
 });
-test("the page: three chapter cards under the hero, each a preview of its plate in both editions (§4.3)", () => {
+test("the page: three chapter cards under the hero, each a text-free vignette across both themes (§4.3)", () => {
   const html = read("site/index.html"), css = read("site/home.css");
   assert.match(html, /<\/section>\s*<section class="chapters" aria-label="Field Book sections">[\s\S]*<\/section>\s*<section class="hold"/);
   const sec = html.match(/<section class="chapters"[^>]*>([\s\S]*?)<\/section>/)[1];
@@ -274,37 +274,19 @@ test("the page: three chapter cards under the hero, each a preview of its plate 
   assert.deepEqual(cards.map((m) => m[2]), cards.map((m) => m[1]), "data-book-href is the section the card opens");
   for (const m of cards) assert.ok(fs.existsSync(path.join(ROOT, "site", m[1].slice(2).split("#")[0])), m[1] + " is a page on disk");
   assert.ok(cards.every((m) => m[6].replace(/&amp;/g, "&").includes(`<h2>${m[4]}</h2>`) && !/chapter-no|Chapter \d/.test(m[0])), "AO-035 §1: the card names its chapter, no digits");
-  const manifest = JSON.parse(read("site/assets/plates/manifest.json")).plates, shown = [];
-  const pic = /<picture class="plate (is-dark|is-light)"><source type="image\/avif" sizes="[^"]+" srcset="([^"]+)"><source type="image\/webp" sizes="[^"]+" srcset="([^"]+)"><img src="([^"]+)" width="1280" height="800" loading="lazy" decoding="async" alt=""><\/picture>/g;
-  for (const m of cards) {
-    const pics = [...m[6].matchAll(pic)], slugs = [...new Set(pics.map((x) => x[2].match(/\/(p\d\d-[a-z-]+)-640/)[1]))];
-    shown.push(slugs.join("+"));
-    assert.deepEqual(pics.map((x) => x[1]), slugs.flatMap(() => ["is-dark", "is-light"]), "both editions of each plate");
-    for (const [, ed, avif, webp, fallback] of pics) {
-      const dir = ed === "is-dark" ? "dark" : "light", slug = avif.match(/\/(p\d\d-[a-z-]+)-640/)[1];
-      for (const list of [avif, webp]) {
-        const [files, sizes] = [0, 1].map((i) => list.split(", ").map((f) => f.split(" ")[i])); // the file, then its width
-        assert.deepEqual(sizes, ["640w", "960w", "1280w"]);
-        for (const f of files) assert.ok(fs.existsSync(path.join(ROOT, "site", f.slice(2))), f);
-        assert.ok(files.every((f) => f.startsWith(`./assets/plates/${dir}/${slug}-`)), `${ed} ${slug}`);
-      }
-      assert.equal(fallback, `./assets/plates/${dir}/${slug}-960.webp`);
-    }
-    for (const slug of slugs) {
-      const entry = Object.values(manifest).find((p) => p.slug === slug);
-      assert.ok(entry && entry.editions.dark["640"] && entry.editions.light["1280"], slug + " is in the plate manifest in both editions");
-    }
+  // Artwork is a text-free preview. The catalog diagrams keep their own independent fact gate.
+  const scenes = ["pier", "seam", "swivel"];
+  for (const [i, m] of cards.entries()) {
+    const img = [...m[6].matchAll(/<img class="field-preview" width="832" height="466" loading="lazy" decoding="async" alt="" src="([^"]+)">/g)];
+    assert.equal(img.length, 1, "one small subject per card shared across themes");
+    const file = img[0][1];
+    assert.equal(file, "./assets/field/" + scenes[i] + ".webp");
+    const bytes = fs.readFileSync(path.join(ROOT, "site", file.slice(2)));
+    assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+    assert.ok(bytes.length < 155000, "mobile transfer budget per illustration");
+    assert.doesNotMatch(m[6], /assets\/plates\//, "no technical or pending plates on Home");
   }
-  // Master design §4.3 plans P01/P05, P07, P02. Until P01, P02 and P05 are redrawn without unsourced painted numbers (#199,
-  // site/assets/plates/facts.json), Home shows CLEAR stand-ins: P10 (catch & release) on 01, P09 (knots) on 03. Joe, 3:51 PM: "you choose".
-  assert.deepEqual(shown, ["p10-catch-release", "p07-river-seam-float-rig", "p09-knots-line-match"], "§4.3 slots with CLEAR stand-ins (#199)");
-  const facts = JSON.parse(read("site/assets/plates/facts.json")).plates;
-  for (const slug of shown.join("+").split("+")) {
-    const id = Object.keys(manifest).find((k) => manifest[k].slug === slug);
-    assert.equal(facts[id].status, "CLEAR", slug + " shows on Home, so its painted text must be CLEAR");
-  }
-  assert.match(css, /\.plate \{[^}]*mask-image: linear-gradient\(90deg, transparent, black 9%, black 91%, transparent\)[^}]*mask-composite: intersect;/, "the edges feather into the card, with keywords for the mask colours");
-  assert.match(css, /html:not\(\[data-theme="light"\]\) \.plate\.is-light, html\[data-theme="light"\] \.plate\.is-dark \{ display: none; \}/, "only the theme's edition is laid out, so the other is never fetched");
+  assert.match(css, /\.chapter-art \{[^}]*aspect-ratio:3\/1/);
   assert.match(css, /@media \(max-width: 900px\) \{\s*\.chapters \{ grid-template-columns: minmax\(0, 1fr\); \}/, "one column on a phone");
   assert.doesNotMatch(sec, /<svg/, "no code-drawn art: the plates are pictures");
 });
