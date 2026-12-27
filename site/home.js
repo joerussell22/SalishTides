@@ -223,7 +223,9 @@
   // What the controls show when nothing says otherwise: the plates' choices, and the current month.
   var SHOWN = { mode: "shore", target: "coho", month: function () { return PACIFIC.format(new Date()).toLowerCase(); }, area: "edmonds" };
   function value(k) {
-    return k === "skill" ? (pills.filter(function (b) { return b.getAttribute("aria-pressed") === "true"; })[0] || {}).dataset.skill : sel[k].value;
+    if (k !== "skill") return sel[k].value;
+    var active = pills.find(function (b) { return b.getAttribute("aria-pressed") === "true"; });
+    return active ? active.dataset.skill : DEFAULT_SKILL;
   }
   function show(p) { // the spine's plan onto the controls
     // A place from a shared link that this list does not offer is kept and shown by its name, not swapped for one of ours.
