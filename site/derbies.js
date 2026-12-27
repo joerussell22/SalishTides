@@ -1,7 +1,11 @@
 (function () {
   "use strict";
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  var M_RE = [/\bjan/i, /\bfeb/i, /\bmar/i, /\bapr/i, /\bmay\b/i, /\bjun/i, /\bjul/i, /\baug/i, /\bsep/i, /\boct/i, /\bnov/i, /\bdec/i];
+  var MONTH_NUM = Object.create(null);
+  MONTHS.forEach(function (name, i) {
+    MONTH_NUM[name.toLowerCase()] = MONTH_NUM[name.slice(0, 3).toLowerCase()] = i;
+  });
+  MONTH_NUM.sept = 8;
   var STARTERS = { "wdfw-trout-derby": 1, "edmonds-coho-derby": 1, "everett-coho-derby": 1 };
   var WDFW_URL = "https://wdfw.wa.gov/fishing/contests/calendar";
   var WDFW_RULES = "https://wdfw.wa.gov/fishing/regulations";
@@ -33,9 +37,27 @@
     if (d.wdfw_marine_area || /puget sound|strait|pacific ocean|bellingham bay|westport|buoy 10|san juan|lapush|halibut|tuna/.test(txt)) return "salt";
     return /lake|river|pond|reservoir|trout|kokanee|bass|walleye|ice/.test(txt) ? "fresh" : "unknown";
   }
+  // Dates are published text. Parentheses carry notes (e.g. July fishing, awards Aug 8).
+  // Expand only an explicit range. A list of separate contests leaves gaps between its dates.
+  function derbyMonths(d) {
+    var dates = String(d.dates || "").toLowerCase().replace(/\([^)]*\)/g, " ");
+    var words = /\b[a-z]+\b/g, found = new Set(), prev, end, word;
+    while ((word = words.exec(dates))) {
+      var month = MONTH_NUM[word[0]];
+      if (month == null) continue;
+      if (prev != null && /^\.?\s*(?:\d{1,2}(?:,\s*\d{4})?\s*)?(?:[-–—]|to|through)\s*$/.test(dates.slice(end, word.index))) {
+        var span = (month - prev + 12) % 12;
+        for (var i = 1; i < span; i++) found.add((prev + i) % 12);
+      }
+      found.add(month);
+      prev = month;
+      end = words.lastIndex;
+    }
+    return Array.from(found);
+  }
   function firstMonth(d) {
-    for (var i = 0; i < 12; i++) if (M_RE[i].test(String(d.dates || ""))) return i;
-    return 12;
+    var months = derbyMonths(d);
+    return months.length ? months[0] : 12;
   }
   function fishSvg(species) {
     var s = String(species || "").toLowerCase(), body;
@@ -168,7 +190,7 @@
     if (state.plan && !planIds[d.id]) return false;
     if (state.water && waterType(d) !== state.water) return false;
     if (state.family && !/^yes\b/i.test(String(d.youth_or_family_division || ""))) return false;
-    if (state.month !== "" && String(firstMonth(d)) !== state.month) return false;
+    if (state.month !== "" && derbyMonths(d).indexOf(+state.month) < 0) return false;
     if (state.species) {
       var sp = String(d.target_species || "").toLowerCase();
       if (state.species === "chinook" ? !/chinook|king|blackmouth/.test(sp) : sp.indexOf(state.species) < 0) return false;
@@ -180,14 +202,14 @@
     $("derbyCount").textContent = up.length + " derbies shown";
     if (!up.length) { $("calendarList").innerHTML = '<div class="empty"><h3>No derbies match these filters</h3><p>Clear one or more filters to view the full calendar.</p></div>'; return; }
     var grp = {};
-    up.forEach(function (d) { var m = firstMonth(d); (grp[m] = grp[m] || []).push(d); });
+    up.forEach(function (d) { var m = state.month === "" ? firstMonth(d) : +state.month; (grp[m] = grp[m] || []).push(d); });
     $("calendarList").innerHTML = Object.keys(grp).map(Number).sort(function (a, b) { return a - b; }).map(function (m) {
       return '<div class="month-grp"><h3><span>' + (m < 12 ? MONTHS[m] : "Season-long / multi-month") + '</span><span class="sec-sub nums">' +
         grp[m].length + '</span></h3><div class="grid">' + grp[m].map(cardHtml).join("") + "</div></div>";
     }).join("");
   }
   if (typeof window !== "undefined") {
-    window.SalishDerbies = { matchExactRecords: matchExactRecords, recordNoteHtml: recordNoteHtml, isNonWaWater: isNonWaWater };
+    window.SalishDerbies = { derbyMonths: derbyMonths, matchExactRecords: matchExactRecords, recordNoteHtml: recordNoteHtml, isNonWaWater: isNonWaWater };
   }
   // Must stay at end of <body>: returns early when #monthFilter is absent (e.g. in unit tests).
   if (typeof document === "undefined" || !$("monthFilter")) return;
