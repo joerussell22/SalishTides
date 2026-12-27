@@ -50,7 +50,7 @@
   syncTheme(document.documentElement.dataset.theme || "light"); // theme.js sets it before paint; Light is the first visit's default (AO-028.8 §1)
   window.addEventListener("salish:theme", function (e) { if (e && e.detail && e.detail.theme) syncTheme(e.detail.theme); });
 
-  // Map-only shortcuts for existing #fish, #water (typical runs) and #search links.
+  // Map-only shortcuts for existing #fish, #rigs, #water (typical runs) and #search links.
   var sheet = document.getElementById("sheet"), water = document.getElementById("navWater"), fish = document.getElementById("fishBtn");
   if (sheet && water) {
     water.addEventListener("click", function () { // phone: the What's hot sheet; desktop: the left drawer
@@ -68,13 +68,21 @@
     new MutationObserver(function () {
       if (fish.getAttribute("aria-expanded") === "false") setTimeout(function () { if (document.activeElement === document.body && searchBtn) searchBtn.focus(); }, 300);
     }).observe(fish, { attributes: true, attributeFilter: ["aria-expanded"] });
-    // #fish / #water / #search links from other pages: the map opens its default Layers panel at `load` and its 60% map rule would fold a drawer
+    // #fish / #rigs / #water / #search links from other pages: the map opens its default Layers panel at `load` and its 60% map rule would fold a drawer
     // opened before that, so wait for startup to settle, then give the add-ons up to 8 s. Back and Forward (hashchange) run at once.
     function deepLink() {
       var h = location.hash;
-      if (h !== "#fish" && h !== "#water" && h !== "#search") return;
+      if (h !== "#fish" && h !== "#rigs" && h !== "#water" && h !== "#search") return;
       var target = h === "#water" ? water : h === "#search" ? document.getElementById("searchBtn") : fish, tries = 0;
-      (function go() { if (window.SalishSheet && window.SalishSpecies && target && (h !== "#search" || window.SalishSearch)) target.click(); else if (++tries < 80) setTimeout(go, 100); })();
+      (function go() {
+        if (location.hash !== h) return;
+        if (h === "#rigs") {
+          if (window.SalishRigs && window.SalishRigs.open) return window.SalishRigs.open();
+        } else if (window.SalishSheet && window.SalishSpecies && target && (h !== "#search" || window.SalishSearch)) {
+          return target.click();
+        }
+        if (++tries < 80) setTimeout(go, 100);
+      })();
     }
     if (document.readyState === "complete") deepLink(); else window.addEventListener("load", function () { setTimeout(deepLink, 400); });
     window.addEventListener("hashchange", deepLink);
