@@ -929,6 +929,7 @@
     set("landuse_residential", "fill-color", L ? "#BEBFA9" : "#10151C");
     set("landuse_residential", "fill-opacity", L ? 0.55 : 0.45);
     set("water", "fill-color", L ? "#3E6B76" : "#112233");
+    set("sat-sea", "fill-color", L ? "#3E6B76" : "#112233");
     set("waterway", "line-color", L ? "#345B65" : "#183047");
     set("railway", "line-color", L ? "#8A907F" : "#232E3A");
     set("ferry", "line-color", satOn ? "#BAE6FD" : (L ? "#DCE6E4" : "#5B7B8C"));
@@ -1142,6 +1143,8 @@
         if (r.status === 204 || r.status === 404) return { data: new ArrayBuffer(0) }; // fail open: never hide water
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.arrayBuffer().then(function (buf) {
+          // sw.js can return a zero-byte 200 on a cache miss offline. This is not a land polygon.
+          if (!buf.byteLength) return { data: buf };
           return renderLandTile(buf, mode).then(function (png) { return { data: png }; });
         });
       });
@@ -1169,6 +1172,7 @@
   function syncWaterMask() {
     if (!map || !map.getStyle()) return;
     var satOn = isSatOn();
+    if (map.getLayer("sat-sea")) map.setLayoutProperty("sat-sea", "visibility", satOn ? "visible" : "none");
     var chartOn = map.getLayer("chart") && map.getLayoutProperty("chart", "visibility") !== "none";
     var depthOn = (map.getLayer("bands") && map.getLayoutProperty("bands", "visibility") !== "none") ||
       (map.getLayer("contours") && map.getLayoutProperty("contours", "visibility") !== "none");
@@ -1220,6 +1224,12 @@
       : (map.getLayer("bands") ? "bands" : undefined))));
     map.addSource("sat", { type: "raster", tiles: [SAT], tileSize: 256, maxzoom: 16, attribution: "USGS The National Map" });
     map.addLayer({ id: "sat", type: "raster", source: "sat", layout: { visibility: "visible" } }, before);
+    // Imagery near Neah Bay has opaque white steps offshore, even on successful requests.
+    // Use the existing coastline, never pixel color. Keep lakes, rivers, roads and chart detail.
+    map.addLayer({ id: "sat-sea", type: "fill", source: "openmaptiles", "source-layer": "water",
+      filter: ["==", ["get", "class"], "ocean"],
+      paint: { "fill-color": map.getPaintProperty("water", "fill-color"), "fill-antialias": false }
+    }, before);
   }
   function ensureChart() {
     if (!mapBooted || map.getSource("chart")) return;
