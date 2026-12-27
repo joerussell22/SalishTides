@@ -4,16 +4,17 @@
 //    (scripts/fetch_shellfish.py). Closed zones get a muted red fill; open zones
 //    get no fill, only a faint edge. Tapping a zone opens a sheet with its DOH
 //    status, the species affected, the DOH update time and the DOH link, always
-//    with "Check the DOH map before harvesting". If the data are more than 48 h
-//    old (or not ok) nothing is called open or closed: every zone reads
-//    "status unknown" and the map draws no fills.
+//    with "Check the DOH map before harvesting". If the data are more than 24 h
+//    old, of unknown age, not ok, or the app is offline, nothing is called open or
+//    closed: every zone reads "Status unknown · Check WA DOH today" and the map draws
+//    no fills. shellState() decides this on load, on tap, on resume and on/offline.
 //  - "Marine area lines": ./data/marine_areas.geojson (scripts/fetch_marine_areas.py)
 //    as thin quiet lines. Tapping inside an area opens its name and WDFW rules link.
 // Files load only when a toggle is first switched on.
 // API: window.SalishOverlays.{setShellfish(on), setMarine(on)}
 (function () {
   "use strict";
-  var HOUR = 3600000, STALE_H = 48;
+  var HOUR = 3600000, STALE_H = 24;
   var DOH_MAP = "https://fortress.wa.gov/doh/biotoxin/biotoxin.html";
   var SH_LAYERS = ["sh-fill", "sh-edge", "sh-hit"], MA_LAYERS = ["ma-line-casing", "ma-line", "ma-hit"];
   var shell = null, shellMeta = null, marine = null, marineLines = null, shLoad = null, maLoad = null, want = { sh: false, ma: true };
@@ -39,12 +40,45 @@
     return day + " " + clock + " PT";
   }
   function ageH(iso) { var t = Date.parse(iso); return isNaN(t) ? Infinity : (Date.now() - t) / HOUR; }
-  // Fresh = we read DOH's layer within 48 h and the collector said ok.
+  // Fresh = the polygons we draw were read from DOH within 24 h, their collector said ok,
+  // the summary (if any) is the same read, and we're online. Unknown or future
+  // (> 1 h clock skew) read time fails closed.
   function shellFresh() {
-    if (navigator.onLine === false) return false;
-    if (shellMeta && shellMeta.__fromCache) return false;
-    if (shell && shell.__fromCache) return false;
-    return !!(shellMeta && shellMeta.status === "ok" && ageH(shellMeta.generated_utc) <= STALE_H);
+    if (navigator.onLine === false || !shell || shell.__fromCache || shell.status !== "ok") return false;
+    if (shellMeta && shellMeta !== shell && (shellMeta.__fromCache || shellMeta.status !== shell.status || shellMeta.generated_utc !== shell.generated_utc)) return false;
+    var a = ageH(shell.generated_utc);
+    return a >= -1 && a <= STALE_H;
+  }
+  // The one place a zone's status, badge and headline are decided.
+  function shellState(p) {
+    var fresh = shellFresh();
+    var state = !fresh ? "unknown" : p.biotoxin_closure === true ? "closed" : p.biotoxin_closure === false ? "open" : "unknown";
+    var label = state === "closed" ? "Biotoxin closure" : state === "open" ? "No biotoxin closure listed" : "Status unknown · Check WA DOH today";
+    return { fresh: fresh, state: state, label: label };
+  }
+  // Re-decide every zone and repaint the map (load, tap, resume, online/offline).
+  var expT = null;
+  function restate() {
+    if (!shell) return;
+    // One timer re-decides everything when the data cross 24 h, even with nothing tapped.
+    if (expT) clearTimeout(expT);
+    expT = shellFresh() ? setTimeout(restate, Math.max(0, (STALE_H - ageH(shell.generated_utc)) * HOUR) + 1000) : null;
+    (shell.features || []).forEach(function (f, i) {
+      var p = f.properties || (f.properties = {});
+      p._i = i;
+      p._state = shellState(p).state;
+    });
+    var map = window.SalishMap, src = map && map.getSource && map.getSource("shellfish");
+    if (src && src.setData) src.setData(shell);
+    // An open shellfish sheet is rebuilt in place so its badge can't outlive the data.
+    var c = document.getElementById("card"), o = c && !c.hidden && c.querySelector("[data-sh-zone]");
+    var f = o && shell.features[+o.getAttribute("data-sh-zone")];
+    if (f) {
+      var sc = c.querySelector(".card-scroll") || c, top = sc.scrollTop;
+      sc.innerHTML = shellSheet(f.properties);
+      if (sc !== c) sc.querySelectorAll(".x").forEach(function (x) { x.remove(); });
+      sc.scrollTop = top;
+    }
   }
 
   var css = document.createElement("style");
@@ -76,12 +110,7 @@
       shell = r[0];
       shellMeta = r[1] || shell;
       // The map paints a fill only while the data are fresh; stale → every zone unknown.
-      var fresh = shellFresh();
-      (shell.features || []).forEach(function (f, i) {
-        var p = f.properties || (f.properties = {});
-        p._i = i;
-        p._state = !fresh ? "unknown" : p.biotoxin_closure === true ? "closed" : p.biotoxin_closure === false ? "open" : "unknown";
-      });
+      restate();
     }).catch(function () { shLoad = null; shell = null; throw new Error("shellfish unavailable"); });
     return shLoad;
   }
@@ -179,12 +208,11 @@
 
   // ---- sheets ----
   function shellSheet(p) {
-    var fresh = shellFresh(), state = p._state || "unknown";
-    var label = state === "closed" ? "Biotoxin closure" : state === "open" ? "No biotoxin closure listed" : "Status unknown";
+    var s = shellState(p), fresh = s.fresh, state = s.state, label = s.label;
     var species = state === "closed" ? (p.closed_species || p.doh_text || "Not stated") : state === "open" ? "None listed by DOH" : "—";
     var meta = shellMeta || {};
     var link = safeURL(meta.source_url) || DOH_MAP;
-    return '<div class="ov-head"><button class="x" aria-label="Close">×</button><p class="ov-kick">Shellfish · WA DOH biotoxin zone' + (p.zone_id ? " " + esc(p.zone_id) : "") + "</p>" +
+    return '<div class="ov-head" data-sh-zone="' + esc(p._i) + '"><button class="x" aria-label="Close">×</button><p class="ov-kick">Shellfish · WA DOH biotoxin zone' + (p.zone_id ? " " + esc(p.zone_id) : "") + "</p>" +
       "<h3>" + esc(p.name || "Shellfish zone") + "</h3>" +
       '<span class="ov-stat ' + state + '"><i></i>' + esc(label) + "</span></div>" +
       '<div class="body" style="padding-top:0">' +
@@ -193,7 +221,7 @@
         '<div class="ov-row"><span>DOH updated</span>' + esc(when(meta.layer_last_edit_utc)) + "</div>" +
         '<div class="ov-row"><span>Read by app</span>' + esc(when(meta.generated_utc)) + "</div>" +
       "</div>" +
-      (!fresh ? '<p class="ov-note">This copy of the DOH data is more than 48 hours old or could not be checked, so the app won\'t say whether this beach is open or closed.</p>' : "") +
+      (!fresh ? '<p class="ov-note">This copy of the DOH data is more than 24 hours old, the app is offline, or its age could not be checked, so the app won\'t say whether this beach is open or closed.</p>' : "") +
       (state === "open" ? '<p class="ov-note">No biotoxin closure doesn\'t mean safe or open: beaches can still be closed for pollution, by season or by WDFW rules.</p>' : "") +
       '<p class="ov-warn"><b>Check the DOH map before harvesting.</b> <a href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">DOH Shellfish Safety Map ↗</a></p>' +
       '<p class="ov-link"><a href="https://wdfw.wa.gov/fishing/shellfishing-regulations" target="_blank" rel="noopener noreferrer">WDFW shellfish seasons and rules ↗</a></p>' +
@@ -277,7 +305,7 @@
     if (!on.length) return;
     var hits = map.queryRenderedFeatures(e.point, { layers: on });
     var sh = hits.filter(function (f) { return f.layer.id === "sh-hit"; })[0], ma = hits.filter(function (f) { return f.layer.id === "ma-hit"; })[0];
-    if (sh && shell) openSheet(shellSheet(shell.features[sh.properties._i].properties));
+    if (sh && shell) { restate(); openSheet(shellSheet(shell.features[sh.properties._i].properties)); }
     else if (ma && marine) openSheet(marineSheet(marine.features[ma.properties._i].properties));
   }
 
@@ -320,6 +348,9 @@
   }
   if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
   window.addEventListener("salish:theme", applyTheme);
+  window.addEventListener("online", restate);
+  window.addEventListener("offline", restate);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState !== "hidden") restate(); });
 
   window.SalishOverlays = { setShellfish: setShellfish, setMarine: setMarine, openMarine: openMarine };
 })();
