@@ -1,4 +1,4 @@
-// SalishTides home: "What's hot today" + the date/time scrubber.
+// SalishTides home: "Typical [Month] runs & patterns" (was "What's hot today", AO-035) + the date/time scrubber.
 //
 // Top of the bottom sheet:
 //  - a slim scrubber: 14 day chips (today ... +13 days) and an hour slider
@@ -147,7 +147,7 @@
   var box = document.createElement("div");
   box.innerHTML =
     '<div class="tm" role="group" aria-label="Pick a day and hour">' +
-      '<div class="tm-top"><h2 id="hotTitle">What\'s hot today</h2>' +
+      '<div class="tm-top"><h2 id="hotTitle"></h2>' +
       '<button type="button" class="hot-runs-btn" id="hotRunsBtn">Run calendar ▸</button>' +
       '<div class="tm-pill" role="status"><span id="tmWhen"></span><button type="button" id="tmLive">Back to now</button></div></div>' +
       '<div class="tm-days" id="tmDays"></div>' +
@@ -500,10 +500,10 @@
     h += "<span>" + SUN_I + esc(clock(s.rise)) + " – " + esc(clock(s.set)) + "</span>";
     h += "<span>" + MOON_I + esc(m.name) + (m.big ? " · bigger swings" : "") + "</span>";
     var windTxt = w && W && W.formatWind ? W.formatWind(w) : (w && w.wlo != null && (!w.degraded || w.asOf) ? (w.wdir ? w.wdir + " " : "") + (w.wlo === w.whi ? w.wlo : w.wlo + "–" + w.whi) + " kt" + (w.degraded && w.asOf ? " (saved " + w.asOf + ")" : "") : "");
-    if (windTxt) h += "<span>" + WIND_I + esc(windTxt) + "</span>";
+    if (windTxt) h += "<span>" + WIND_I + "NWS forecast " + esc(windTxt) + "</span>"; // a forecast: never shown as an observation
     // Advisories live in one place only: the weather strip at the top (design audit R4).
     condEl.innerHTML = h;
-    condEl.setAttribute("aria-label", "Daylight " + clock(s.rise) + " to " + clock(s.set) + ", " + m.name + (windTxt ? ", wind " + windTxt : "") + (w && w.alerts && w.alerts.length ? ", " + w.alerts[0].event : "") + ". Show forecast.");
+    condEl.setAttribute("aria-label", "Daylight " + clock(s.rise) + " to " + clock(s.set) + ", " + m.name + (windTxt ? ", NWS forecast wind " + windTxt : "") + (w && w.alerts && w.alerts.length ? ", " + w.alerts[0].event : "") + ". Show forecast.");
   }
   condEl.addEventListener("click", function () { var s = document.getElementById("wxStrip"); if (s && !s.hidden) s.click(); });
 
@@ -519,10 +519,12 @@
   });
 
   // ---- wire ----
+  function hotTitle(t) { return "Typical " + new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "long" }) + " runs & patterns"; }
   function all() {
     var live = T.live();
     if (oldH) oldH.textContent = live ? "Right now" : "At that time";
-    document.getElementById("hotTitle").innerHTML = "What's hot today";
+    // The month the cards are worked out for (the viewed day, Pacific): typical runs and patterns, not today's catch.
+    document.getElementById("hotTitle").textContent = hotTitle(T.now());
     paintDays(); paintHour(); compute();
     var bar = document.querySelector("#card .tm-cardbar");
     if (bar) { if (live) bar.remove(); else bar.querySelector("span").textContent = "Viewing " + longWhen(T.now()); }
@@ -543,6 +545,6 @@
     paintCond(T.now());
     if (++polls > 20 || (window.SalishWeather && window.SalishWeather.day && window.SalishWeather.day())) { clearInterval(poll); compute(); }
   }, 3000);
-  window.SalishToday = { areasText: areasText, bestSlackFor: bestSlackFor, cardSource: cardSource };
+  window.SalishToday = { hotTitle: hotTitle, areasText: areasText, bestSlackFor: bestSlackFor, cardSource: cardSource };
   setInterval(function () { if (T.live() && !document.hidden) { paintDays(); paintHour(); compute(); } }, 60000);
 })();
