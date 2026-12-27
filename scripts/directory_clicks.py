@@ -148,9 +148,6 @@ def run(browser, origin, width):
         go("/")
         nav("Charters")
         expect(page).not_to_have_url(origin + "/")
-        if page.url == origin + "/coming-soon.html":
-            arrived("/coming-soon.html", "#kits", "What to pack")
-            raise Finding("Charters opens the Gear preview /coming-soon.html instead of /charters.html")
         arrived("/charters.html", "#directoryHeading", "Verified directory")
 
     def route_book():
@@ -346,7 +343,7 @@ def run(browser, origin, width):
         assert "resurrection-derby" in ids() and "edmonds-coho-derby" not in ids(), ids()
         missing = sorted(rows.keys() - ids())
         if missing:
-            raise Finding("August filter dropped " + ", ".join(k + " " + rows[k] for k in missing))
+            raise AssertionError("August filter dropped " + ", ".join(k + " " + rows[k] for k in missing))
 
     def records():
         derbies()
