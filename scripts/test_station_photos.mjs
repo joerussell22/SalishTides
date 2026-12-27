@@ -69,9 +69,11 @@ with sync_playwright() as pw:
                     if (pin && Math.abs(pin.getBoundingClientRect().x + 9 - box.x - box.width/2) > 1) return 'pin moved';
                 }""", [width,theme,index])
                 assert not failure, (viewport, width, theme, index, failure)
-    # Use the actual drawer transitions. A title inside its own hero can still be below the dock.
+    # app.js sizes the drawer using #phoneDock. nav.css hides that older element
+    # and displays .zdock instead. Check the title against the visible controls.
     page.evaluate("""() => {
         document.body.insertAdjacentHTML('beforeend','<nav class="phone-dock" id="phoneDock"><button>Map</button></nav>');
+        document.body.insertAdjacentHTML('beforeend','<nav class="zdock"><button>Map</button></nav>');
         document.body.classList.add('card-open');
         document.querySelector('#card').style.width = '';
     }""")
@@ -92,7 +94,8 @@ with sync_playwright() as pw:
                     window.snapPhoto(snap);
                     const sc = document.querySelector('#card .card-scroll');
                     const close = document.querySelector('#card .card-ctrls .x').getBoundingClientRect();
-                    const dock = document.querySelector('#phoneDock').getBoundingClientRect();
+                    const dock = document.querySelector('.zdock').getBoundingClientRect();
+                    if (dock.height < 44 || dock.bottom !== innerHeight) return 'missing phone dock';
                     for (const [i, html] of samples.entries()) {
                         sc.innerHTML = html + '<div style="height:600px"></div>';
                         sc.querySelector('.x').remove();
