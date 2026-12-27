@@ -27,10 +27,11 @@ function loadWeatherAPI() {
   return sb.SalishWeather;
 }
 
-test("pickWindObs selects nearest ok NDBC station, computes age & >2h stale, and fails closed", () => {
+test("pickWindObs selects nearest ok NDBC station, computes age, and is stale past the window its feed states", () => {
   const W = loadWeatherAPI();
   const now = Date.parse("2026-12-24T23:00:00Z");
   const snap = {
+    stale_after_h: 2, // fetch_live_obs.py writes the window into the file; no reader keeps a number of its own
     stations: {
       WPOW1: { name: "West Point", lat: 47.662, lon: -122.435, status: "ok", observed_utc: "2026-12-24T22:40:00Z", wind_dir_deg: 230, wind_kt: 5.1, gust_kt: 6.0 },
       TCMW1: { name: "Tacoma Met", lat: 47.276, lon: -122.418, status: "ok", observed_utc: "2026-12-24T20:30:00Z", wind_dir_deg: 160, wind_kt: 2.9, gust_kt: 4.1 },
@@ -46,6 +47,17 @@ test("pickWindObs selects nearest ok NDBC station, computes age & >2h stale, and
   assert.equal(staleObs.id, "TCMW1");
   assert.equal(staleObs.stale, true);
   assert.match(W.formatWindAge(staleObs.ageMs, staleObs.stale), /stale/);
+
+  // The window is the feed's: one minute inside it is fresh, one minute past is stale, and a feed that states 3 h keeps a 2.5 h reading fresh.
+  const edge = (observed, feed) => W.pickWindObs(Object.assign({ stale_after_h: 2 }, feed, { stations: { S1: { name: "One", lat: 47.66, lon: -122.44, status: "ok", observed_utc: observed, wind_dir_deg: 180, wind_kt: 12 } } }), 47.66, -122.44, now);
+  assert.equal(edge("2026-12-24T21:01:00Z").stale, false, "1 h 59 min old");
+  assert.equal(edge("2026-12-24T20:59:00Z").stale, true, "2 h 01 min old");
+  assert.equal(edge("2026-12-24T20:30:00Z", { stale_after_h: 3 }).stale, false, "the same 2.5 h reading is fresh when its feed says 3 h");
+  assert.equal(edge("2026-12-24T22:59:00Z", { stale_after_h: undefined }).stale, true, "a feed that states no window is not trusted, even for a reading a minute old");
+  assert.equal(edge("2026-12-24T22:59:00Z", { stale_after_h: 0 }).stale, true);
+  assert.equal(W.windStaleMs({ stale_after_h: 2 }), 2 * 3600000);
+  assert.equal(W.windStaleMs({}), 0);
+  assert.equal(W.windStaleMs(null), 0);
 
   // 15 nm distance cap: <=15 nm control matches, ~55 nm (Westport) and ~95 nm (Lake Chelan) return null
   const within15 = W.pickWindObs(snap, 47.76, -122.44, now); // ~6 nm from WPOW1

@@ -13,8 +13,8 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="SalishTides">
 <meta property="og:title" content="SalishTides · Puget Sound tides, slack and fishing map"><meta property="og:url" content="https://joerussell22.github.io/SalishTides/">
 <meta property="og:description" content="Where, when and how to fish Puget Sound: official NOAA chart depths, slack tides, currents and live wind. Open the live map. Planning only, not navigation.">
-<meta property="og:image" content="https://joerussell22.github.io/SalishTides/assets/plates/dark/p05-shore-pier-jigging-1280.webp"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">
-<meta property="og:image:alt" content="Puget Sound gravel beach and pier pilings cross-section showing cast-sink-jerk-flutter retrieve trajectory for a sliding casting jig with bumper bead and single barbless siwash hook swap inset.">
+<meta property="og:image" content="https://joerussell22.github.io/SalishTides/assets/plates/dark/p10-catch-release-1280.webp"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Four steps to release a salmon: keep it in the water in the net, slip the barbless hook with wet hands, cradle the belly and support the tail, and face it into the current.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <script src="./theme.js"></script>
@@ -22,41 +22,110 @@
 <link rel="stylesheet" href="./tokens.css">
 <link rel="stylesheet" href="./directory.css">
 <link rel="stylesheet" href="./nav.css">
+<link rel="stylesheet" href="./home.css">
 <script src="./nav.js" defer></script>
 <script src="./plan.js" defer></script>
 </head>
 <body>
 <header class="stnav">
-  <a class="stnav-brand" href="./"><img src="./icon.svg" alt="" width="24" height="24"><span>SalishTides</span><span class="pill">Beta</span></a>
+  <a class="stnav-brand" href="./"><img src="./icon.svg" alt="" width="24" height="24"><span>SalishTides</span></a>
   <button class="stnav-menu" id="stnavBtn" type="button" aria-expanded="false" aria-controls="stnavMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <nav aria-label="Site"><ul class="stnav-list" id="stnavMenu">
     <li><a href="./" aria-current="page">Home</a></li><li><a href="./map">Live map</a></li><li><a href="./map#fish">Field book</a></li>
-    <li><a href="./gear">Gear</a></li><li><a href="./charters">Charters</a></li><li><a href="./my-water">My water</a></li>
+    <li><a href="./gear">Gear</a></li><li><a href="./charters.html">Charters</a></li><li><a href="./my-water">My water</a></li>
   </ul></nav>
 </header>
 
-<main class="wrap">
+<main class="wrap home">
+  <section class="pulse" aria-label="Puget Sound right now">
+    <svg class="pulse-spark" viewBox="0 0 160 24" aria-hidden="true" hidden><path d=""/><circle r="2.5"/></svg>
+    <span class="pulse-live"><i aria-hidden="true"></i><span></span></span>
+    <span class="pulse-fact pulse-tide"></span>
+    <span class="pulse-fact pulse-flow"></span>
+    <span class="pulse-fact pulse-wind"></span>
+  </section>
+
   <section class="hero">
-    <p class="eyebrow">Puget Sound fishing planning</p>
-    <h1>SalishTides</h1>
-    <p>Where, when and how to fish Puget Sound: official NOAA chart depths, slack tides, currents and live wind.</p>
-    <div class="hero-actions">
-      <a class="cta" href="./map">Open the live map</a>
-      <a class="cta-sec" href="./derbies.html">Fishing derbies</a>
+    <div class="plan">
+      <p class="plan-eyebrow"><i aria-hidden="true"></i>Free-first WA fishing &amp; tides</p>
+      <h1>Washington Waters,<br>Mapped Clean.</h1>
+      <p class="plan-line">
+        <span class="plan-slot"><span>I am fishing from</span> <span class="plan-chip"><select id="planMode" aria-label="Fishing from"><option value="shore" selected>Shore</option><option value="pier">Pier</option><option value="boat">Boat</option><option value="clam-beach">Clam Beach</option></select></span></span>
+        <span class="plan-slot"><span>for</span> <span class="plan-chip"><select id="planTarget" aria-label="Fishing for"><option value="salmon">Salmon</option><option value="coho" selected>Coho</option><option value="chinook">Chinook</option><option value="shellfish">Shellfish</option><option value="crab">Crab</option><option value="steelhead">Steelhead</option><option value="lake-trout">Lake Trout</option><option value="walleye">Walleye</option></select></span></span>
+        <span class="plan-slot"><span>in</span> <span class="plan-chip"><select id="planMonth" aria-label="Month"><option value="jan">Jan</option><option value="feb">Feb</option><option value="mar">Mar</option><option value="apr">Apr</option><option value="may">May</option><option value="jun">Jun</option><option value="jul">Jul</option><option value="aug">Aug</option><option value="sep" selected>Sep</option><option value="oct">Oct</option><option value="nov">Nov</option><option value="dec">Dec</option></select></span></span>
+        <span class="plan-slot"><span>near</span> <span class="plan-chip"><select id="planArea" aria-label="Near"><option value="edmonds" data-lon="-122.389" data-lat="47.811" selected>Edmonds</option><option value="kingston" data-lon="-122.496" data-lat="47.796">Kingston</option><option value="poulsbo" data-lon="-122.646" data-lat="47.733">Poulsbo</option><option value="golden-gardens" data-lon="-122.406" data-lat="47.693">Golden Gardens</option><option value="ballard" data-lon="-122.408" data-lat="47.675">Ballard</option><option value="silverdale" data-lon="-122.695" data-lat="47.644">Silverdale</option><option value="alki" data-lon="-122.387" data-lat="47.595">Alki</option><option value="bremerton" data-lon="-122.624" data-lat="47.563">Bremerton</option><option value="des-moines" data-lon="-122.331" data-lat="47.402">Des Moines</option><option value="vashon" data-lon="-122.478" data-lat="47.386">Vashon</option><option value="dash-point" data-lon="-122.427" data-lat="47.319">Dash Point</option><option value="point-defiance" data-lon="-122.517" data-lat="47.307">Point Defiance</option></select></span></span>
+      </p>
+      <div class="plan-skill" role="group" aria-label="Skill level">
+        <button type="button" data-skill="first-day" aria-pressed="false">First Day Out</button>
+        <button type="button" data-skill="weekend" aria-pressed="true">Weekend Warrior</button>
+        <button type="button" data-skill="seasoned" aria-pressed="false">Seasoned</button>
+        <button type="button" data-skill="pro" aria-pressed="false">Pro/Guide</button>
+      </div>
+      <div class="plan-cta">
+        <a class="cta" id="planMap" href="./map">Open Live Map</a>
+        <a class="cta-sec" id="planBook" href="./map#fish">Read Field Book</a>
+      </div>
     </div>
+    <div class="peek">
+      <a class="peek-map" id="peekMap" href="./map" aria-label="Open the live map near Edmonds">
+        <svg class="peek-svg" id="peekSvg" viewBox="230.5 928.4 760 429" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          <mask id="peekShore" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="2568"><image href="./assets/home-shore.png" x="0" y="0" width="1000" height="2568"/></mask>
+          <rect class="peek-land" width="1000" height="2568"/><rect class="peek-water" width="1000" height="2568" mask="url(#peekShore)"/>
+          <use href="./assets/home-chart.svg#sound"/>
+          <g id="peekFlow" class="peek-flow" hidden><title></title><path vector-effect="non-scaling-stroke" d="M0 10V-10M-5-5l5-5 5 5"/></g>
+          <g id="peekPing" transform="translate(747.3 1057.1)"><circle class="peek-ring" r="12"/><circle class="peek-dot" r="3"/></g>
+          <text class="peek-name" id="peekName" x="766.3" y="1062.1">Edmonds</text>
+        </svg>
+      </a>
+      <svg class="peek-rose" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/><path d="M12 6v12M6 12h12"/></svg>
+      <div class="peek-tools">
+        <button class="peek-tool" id="peekIn" type="button" aria-label="Zoom the chart in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="peek-tool" id="peekOut" type="button" aria-label="Zoom the chart out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <a class="peek-tool" id="peekLayers" href="./map" aria-label="Open the layers on the live map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/></svg></a>
+      </div>
+      <p class="peek-status" id="peekStatus"></p>
+    </div>
+  </section>
+  <section class="chapters" aria-label="Field book chapters">
+    <a class="chapter" href="./map.html#fish" data-book-href="./book/shellfish" aria-label="Chapter 01, Puget Sound Salt: shellfish, and fishing from the shore and pier">
+      <h2><span class="chapter-no" aria-hidden="true">01</span>Puget Sound Salt</h2>
+      <div class="chapter-art">
+          <picture class="plate is-dark"><source type="image/avif" sizes="(max-width: 900px) 42vw, (max-width: 1200px) 13vw, 186px" srcset="./assets/plates/dark/p10-catch-release-640.avif 640w, ./assets/plates/dark/p10-catch-release-960.avif 960w, ./assets/plates/dark/p10-catch-release-1280.avif 1280w"><source type="image/webp" sizes="(max-width: 900px) 42vw, (max-width: 1200px) 13vw, 186px" srcset="./assets/plates/dark/p10-catch-release-640.webp 640w, ./assets/plates/dark/p10-catch-release-960.webp 960w, ./assets/plates/dark/p10-catch-release-1280.webp 1280w"><img src="./assets/plates/dark/p10-catch-release-960.webp" width="1280" height="800" loading="lazy" decoding="async" alt=""></picture>
+          <picture class="plate is-light"><source type="image/avif" sizes="(max-width: 900px) 42vw, (max-width: 1200px) 13vw, 186px" srcset="./assets/plates/light/p10-catch-release-640.avif 640w, ./assets/plates/light/p10-catch-release-960.avif 960w, ./assets/plates/light/p10-catch-release-1280.avif 1280w"><source type="image/webp" sizes="(max-width: 900px) 42vw, (max-width: 1200px) 13vw, 186px" srcset="./assets/plates/light/p10-catch-release-640.webp 640w, ./assets/plates/light/p10-catch-release-960.webp 960w, ./assets/plates/light/p10-catch-release-1280.webp 1280w"><img src="./assets/plates/light/p10-catch-release-960.webp" width="1280" height="800" loading="lazy" decoding="async" alt=""></picture>
+      </div>
+    </a>
+    <a class="chapter" href="./map.html#water" data-book-href="./book/rivers" aria-label="Chapter 02, Rivers & Lakes: rivers and lakes">
+      <h2><span class="chapter-no" aria-hidden="true">02</span>Rivers &amp; Lakes</h2>
+      <div class="chapter-art">
+          <picture class="plate is-dark"><source type="image/avif" sizes="(max-width: 900px) 86vw, (max-width: 1200px) 28vw, 380px" srcset="./assets/plates/dark/p07-river-seam-float-rig-640.avif 640w, ./assets/plates/dark/p07-river-seam-float-rig-960.avif 960w, ./assets/plates/dark/p07-river-seam-float-rig-1280.avif 1280w"><source type="image/webp" sizes="(max-width: 900px) 86vw, (max-width: 1200px) 28vw, 380px" srcset="./assets/plates/dark/p07-river-seam-float-rig-640.webp 640w, ./assets/plates/dark/p07-river-seam-float-rig-960.webp 960w, ./assets/plates/dark/p07-river-seam-float-rig-1280.webp 1280w"><img src="./assets/plates/dark/p07-river-seam-float-rig-960.webp" width="1280" height="800" loading="lazy" decoding="async" alt=""></picture>
+          <picture class="plate is-light"><source type="image/avif" sizes="(max-width: 900px) 86vw, (max-width: 1200px) 28vw, 380px" srcset="./assets/plates/light/p07-river-seam-float-rig-640.avif 640w, ./assets/plates/light/p07-river-seam-float-rig-960.avif 960w, ./assets/plates/light/p07-river-seam-float-rig-1280.avif 1280w"><source type="image/webp" sizes="(max-width: 900px) 86vw, (max-width: 1200px) 28vw, 380px" srcset="./assets/plates/light/p07-river-seam-float-rig-640.webp 640w, ./assets/plates/light/p07-river-seam-float-rig-960.webp 960w, ./assets/plates/light/p07-river-seam-float-rig-1280.webp 1280w"><img src="./assets/plates/light/p07-river-seam-float-rig-960.webp" width="1280" height="800" loading="lazy" decoding="async" alt=""></picture>
+      </div>
+    </a>
+    <a class="chapter" href="./map.html#fish" data-book-href="./book/saltwater-rigs" aria-label="Chapter 03, Rigs & Knots: Puget Sound trolling setups, shore jigs, river float rigs, and barbless knots.">
+      <h2><span class="chapter-no" aria-hidden="true">03</span>Rigs &amp; Knots</h2>
+      <p class="chapter-sub">Puget Sound trolling setups, shore jigs, river float rigs, and barbless knots.</p>
+      <div class="chapter-art">
+          <picture class="plate is-dark"><source type="image/avif" sizes="(max-width: 900px) 86vw, (max-width: 1200px) 28vw, 380px" srcset="./assets/plates/dark/p09-knots-line-match-640.avif 640w, ./assets/plates/dark/p09-knots-line-match-960.avif 960w, ./assets/plates/dark/p09-knots-line-match-1280.avif 1280w"><source type="image/webp" sizes="(max-width: 900px) 86vw, (max-width: 1200px) 28vw, 380px" srcset="./assets/plates/dark/p09-knots-line-match-640.webp 640w, ./assets/plates/dark/p09-knots-line-match-960.webp 960w, ./assets/plates/dark/p09-knots-line-match-1280.webp 1280w"><img src="./assets/plates/dark/p09-knots-line-match-960.webp" width="1280" height="800" loading="lazy" decoding="async" alt=""></picture>
+          <picture class="plate is-light"><source type="image/avif" sizes="(max-width: 900px) 86vw, (max-width: 1200px) 28vw, 380px" srcset="./assets/plates/light/p09-knots-line-match-640.avif 640w, ./assets/plates/light/p09-knots-line-match-960.avif 960w, ./assets/plates/light/p09-knots-line-match-1280.avif 1280w"><source type="image/webp" sizes="(max-width: 900px) 86vw, (max-width: 1200px) 28vw, 380px" srcset="./assets/plates/light/p09-knots-line-match-640.webp 640w, ./assets/plates/light/p09-knots-line-match-960.webp 960w, ./assets/plates/light/p09-knots-line-match-1280.webp 1280w"><img src="./assets/plates/light/p09-knots-line-match-960.webp" width="1280" height="800" loading="lazy" decoding="async" alt=""></picture>
+      </div>
+    </a>
+  </section>
+
+  <section class="hold" aria-label="Coming soon">
+    <p class="hold-label"><b>Gear &amp; charters</b><span class="hold-sep" aria-hidden="true"> · </span>Educational blueprints</p>
+    <span class="hold-pill">Coming Soon</span>
   </section>
 
   <footer class="site-foot">
-    <p>Planning only — not for navigation. Check <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW rules ↗</a> before every trip.</p>
+    <p class="foot-safety">Planning only · Not for navigation · Verify <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW rules ↗</a></p>
     <div class="foot-links">
       <a href="./derbies.html">Derbies</a>
-      <a href="./guides.html">Local guides &amp; charters</a>
-      <a href="./sponsors.html">Sponsors</a>
       <a href="./privacy.html">Privacy</a>
     </div>
   </footer>
 </main>
 <script defer src="./config.js"></script>
 <script defer src="./analytics.js"></script>
+<script defer src="./home.js"></script>
 </body>
 </html>

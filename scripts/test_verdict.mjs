@@ -16,7 +16,9 @@ vm.runInNewContext(read("site/time.js"), sb);
 vm.runInNewContext(read("site/verdict.js"), sb, { filename: "site/verdict.js" });
 const V = sb.SalishVerdict, T = sb.SalishTime, HOUR = 3600000;
 const p = T.pt(Date.now()), at = (h, mi) => T.fromPT(p.y, p.m, p.d, h, mi);
-const slack = (h, mi, label) => ({ type: "slack", time_utc: new Date(at(h, mi)).toISOString(), label });
+// Each slack carries the weak-current window the feed writes (scripts/slack_window.py, NOAA Table 4): 120 min is the 1.0 kt row.
+const slack = (h, mi, label, weak = 120) => ({ type: "slack", time_utc: new Date(at(h, mi)).toISOString(), label, weak_min: weak,
+  win_start_utc: new Date(at(h, mi) - weak / 2 * 60000).toISOString(), win_end_utc: new Date(at(h, mi) + weak / 2 * 60000).toISOString() });
 const base = { now: at(9, 0), live: true, home: { id: "PUG1509", name: "Jefferson Head" }, link: true, slack: { ev: slack(14, 38, "before ebb") },
   windState: "ready", windText: "S 10–15 kt", windDegraded: false, windAsOf: "", windUpdated: at(10, 26), predAt: at(8, 46), predStale: false };
 const build = (o) => V.build(Object.assign({}, base, o));
@@ -39,6 +41,18 @@ test("inside the slack window it says so, with the turn while it is still ahead"
   const events = [{ type: "ebb", time_utc: new Date(at(13, 0)).toISOString() }, slack(14, 38, "before ebb"), slack(20, 5, "before flood")];
   assert.equal(V.slackEvent({ events }, at(14, 50)).label, "before ebb", "after the turn, the window's own slack is still the one to name");
   assert.equal(V.slackEvent({ events }, at(16, 5)).label, "before flood", "outside it, NOAA's next one");
+});
+test("the window is the feed's NOAA Table 4 window, not a fixed hour: short where the current runs hard (Tacoma Narrows)", () => {
+  const narrows = slack(14, 38, "before ebb", 28);
+  assert.equal(text({ slack: { ev: narrows } }), `Next slack 2:24–2:52 PM, before ebb${atJ}${wind}${ages}`);
+  assert.equal(text({ slack: { ev: narrows }, now: at(14, 10) }), `Next slack 2:24–2:52 PM, before ebb${atJ}${wind}${ages}`,
+    "28 min before the turn at a 6 kt station the current still runs: not slack");
+  assert.equal(text({ slack: { ev: narrows }, now: at(14, 30) }), `Slack now 2:24–2:52 PM, the turn 2:38 PM${atJ}${wind}${ages}`);
+  const bare = { type: "slack", time_utc: new Date(at(14, 38)).toISOString(), label: "before ebb" };
+  assert.equal(text({ slack: { ev: bare }, now: at(14, 38) }), `Next slack 2:38 PM, before ebb${atJ}${wind}${ages}`,
+    "a slack with no window from the feed is only an instant: never 'Slack now' (fail closed)");
+  assert.equal(V.slackEvent({ events: [narrows] }, at(14, 10)).label, "before ebb", "outside every window: NOAA's next slack");
+  assert.doesNotMatch(read("site/verdict.js"), /\\u00b11 h|±1 h/, "the glossary no longer says the window is a fixed hour");
 });
 test("a missing or stale input is named, never guessed", () => {
   assert.equal(text({ slack: "loading", predAt: NaN }), `Loading next slack${atJ}${wind} · NWS 10:26 AM`);

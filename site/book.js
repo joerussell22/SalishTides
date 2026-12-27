@@ -1,0 +1,157 @@
+// SalishTides Field Book (/book.html) — manifest-gated dual-theme native plate loader, mobile TOC & lightbox.
+(function () {
+  "use strict";
+  var manifestP = null, SIZES = "(max-width: 1080px) 94vw, 796px";
+  function getJSON(url) {
+    return fetch(url, { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .catch(function () { return {}; });
+  }
+  // Fact gate (site/assets/plates/facts.json, enforced for static pages by
+  // scripts/check_plates.py): a plate shows only when its painted text is
+  // CLEAR. Missing or unreadable facts fail closed to "coming soon".
+  function loadManifest() {
+    if (!manifestP) {
+      manifestP = Promise.all([getJSON("./assets/plates/manifest.json"), getJSON("./assets/plates/facts.json")])
+        .then(function (r) {
+          var plates = (r[0] && r[0].plates) || {}, facts = (r[1] && r[1].plates) || {}, ok = {};
+          Object.keys(plates).forEach(function (id) {
+            if (facts[id] && facts[id].status === "CLEAR") ok[id] = plates[id];
+          });
+          return { plates: ok };
+        });
+    }
+    return manifestP;
+  }
+  function buildSrcset(ed, fmt) {
+    return Object.keys(ed).map(Number).sort(function (a, b) { return a - b; })
+      .filter(function (k) { return ed[k] && ed[k][fmt]; })
+      .map(function (k) { return "./" + ed[k][fmt] + " " + (ed[k].w || k) + "w"; }).join(", ");
+  }
+  function syncPlates() {
+    var theme = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    loadManifest().then(function (m) {
+      var plates = (m && m.plates) || {};
+      document.querySelectorAll(".bk-plate[data-plate]").forEach(function (fig) {
+        var id = fig.getAttribute("data-plate"), img = fig.querySelector("img");
+        var avif = fig.querySelector('source[type="image/avif"]'), webp = fig.querySelector('source[type="image/webp"]');
+        var entry = plates[id], ed = entry && entry.editions && entry.editions[theme];
+        if (!img) return;
+        if (!ed || !Object.keys(ed).length) {
+          fig.classList.add("is-pending");
+          if (avif) avif.srcset = "";
+          if (webp) webp.srcset = "";
+          img.removeAttribute("src");
+          return;
+        }
+        var fallback = ed["1280"] || ed["960"] || ed["640"] || ed[Object.keys(ed)[0]];
+        fig.classList.remove("is-pending");
+        if (avif) { avif.srcset = buildSrcset(ed, "avif"); avif.sizes = SIZES; }
+        if (webp) { webp.srcset = buildSrcset(ed, "webp"); webp.sizes = SIZES; }
+        if (entry.alt) img.alt = entry.alt;
+        img.onerror = function () { fig.classList.add("is-pending"); };
+        img.onload = function () { fig.classList.remove("is-pending"); };
+        img.src = "./" + (fallback.webp || fallback.avif);
+      });
+    });
+  }
+  // ---- Print edition (book-print.css): Light/parchment, every <details> open, cover edition date. Restored after printing.
+  var printState = null;
+  function editionDate() {
+    var el = document.getElementById("bkEdition");
+    if (el) el.textContent = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  }
+  function enterPrint() {
+    if (printState) return;
+    var root = document.documentElement, opened = [];
+    printState = { theme: root.getAttribute("data-theme"), opened: opened };
+    editionDate();
+    document.querySelectorAll("details:not([open])").forEach(function (d) { d.open = true; opened.push(d); });
+    // Sources carry every URL a chapter cites, once: list there any link the chapter cites elsewhere (pills, tables, specs).
+    var added = [], unlinked = [], recount = [];
+    printState.added = added; printState.unlinked = unlinked; printState.recount = recount;
+    document.querySelectorAll(".bk-ch").forEach(function (ch) {
+      var ul = ch.querySelector(".bk-src ul"); if (!ul) return;
+      var seen = {};
+      ul.querySelectorAll('a[href^="http"]').forEach(function (a) { seen[a.getAttribute("href")] = 1; });
+      ch.querySelectorAll('a[href^="http"]').forEach(function (a) {
+        var href = a.getAttribute("href");
+        if (seen[href] || a.closest(".bk-src")) return;
+        seen[href] = 1;
+        var li = document.createElement("li"), link = document.createElement("a");
+        link.href = href; link.textContent = a.textContent.replace(/[\s↗▸]+$/, "");
+        li.setAttribute("data-print-added", ""); li.appendChild(link); ul.appendChild(li); added.push(li);
+      });
+      // The summary's "Sources (N)" must count what prints, including the URLs just listed; exitPrint() puts the text back.
+      var sum = ch.querySelector(".bk-src > summary"), tn = sum && sum.firstChild;
+      if (tn && tn.nodeType === 3 && /Sources \(\d+\)/.test(tn.nodeValue)) {
+        var n = ul.querySelectorAll("li").length;
+        recount.push([tn, tn.nodeValue]);
+        tn.nodeValue = tn.nodeValue.replace(/Sources \(\d+\)/, "Sources (" + n + ")");
+      }
+    });
+    // Relative links (./map, ./derbies.html) mean nothing on paper; drop their href so the PDF holds no host-relative link.
+    document.querySelectorAll('.bk-spread a[href]:not([href^="http"])').forEach(function (a) {
+      unlinked.push([a, a.getAttribute("href")]); a.removeAttribute("href");
+    });
+    if (printState.theme !== "light") root.setAttribute("data-theme", "light");
+  }
+  function exitPrint() {
+    if (!printState) return;
+    var st = printState; printState = null;
+    st.opened.forEach(function (d) { d.open = false; });
+    (st.added || []).forEach(function (li) { li.remove(); });
+    (st.recount || []).forEach(function (p) { p[0].nodeValue = p[1]; });
+    (st.unlinked || []).forEach(function (p) { p[0].setAttribute("href", p[1]); });
+    if (st.theme && st.theme !== "light") document.documentElement.setAttribute("data-theme", st.theme);
+  }
+  // Light plates for paper: the button switches first and waits (max 4 s) for plate images before opening the print dialog.
+  function printBook() {
+    enterPrint();
+    syncPlates();
+    loadManifest().then(function () {
+      var imgs = Array.prototype.filter.call(document.querySelectorAll(".bk-plate:not(.is-pending) img"), function (i) { return i.getAttribute("src") && !i.complete; });
+      var waits = imgs.map(function (i) { return new Promise(function (ok) { i.addEventListener("load", ok, { once: true }); i.addEventListener("error", ok, { once: true }); }); });
+      return Promise.race([Promise.all(waits), new Promise(function (ok) { setTimeout(ok, 4000); })]);
+    }).then(function () { window.print(); });
+  }
+  function initPrint() {
+    editionDate();
+    window.addEventListener("beforeprint", enterPrint);
+    window.addEventListener("afterprint", exitPrint);
+    if (window.matchMedia) {
+      var mq = window.matchMedia("print"), on = function (e) { if (e.matches) enterPrint(); else exitPrint(); };
+      if (mq.addEventListener) mq.addEventListener("change", on); else if (mq.addListener) mq.addListener(on);
+    }
+    var pb = document.getElementById("bkPrintBtn");
+    if (pb) pb.addEventListener("click", printBook);
+  }
+  function init() {
+    syncPlates();
+    initPrint();
+    window.addEventListener("salish:theme", syncPlates);
+    new MutationObserver(syncPlates).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    var toc = document.querySelector(".bk-toc"), btn = document.getElementById("bkTocBtn"), links = document.querySelectorAll('.bk-toc-list a[href^="#"]');
+    if (btn && toc) btn.addEventListener("click", function () { btn.setAttribute("aria-expanded", String(toc.classList.toggle("is-open"))); });
+    links.forEach(function (a) {
+      a.addEventListener("click", function () {
+        links.forEach(function (x) { x.removeAttribute("aria-current"); });
+        a.setAttribute("aria-current", "true");
+        if (toc && btn) { toc.classList.remove("is-open"); btn.setAttribute("aria-expanded", "false"); }
+      });
+    });
+    var dlg = document.getElementById("bkZoom"), img = document.getElementById("bkZoomImg"), cap = document.getElementById("bkZoomCap"), x = document.getElementById("bkZoomX");
+    if (dlg && img && x) {
+      document.addEventListener("click", function (e) {
+        var b = e.target.closest && e.target.closest(".bk-plate-btn"), fig = b && b.closest(".bk-plate"), src = fig && fig.querySelector("img");
+        if (!fig || fig.classList.contains("is-pending") || !src) return;
+        img.src = src.currentSrc || src.src; img.alt = src.alt;
+        if (cap) cap.textContent = fig.getAttribute("data-title") || "";
+        if (dlg.showModal) dlg.showModal();
+      });
+      x.addEventListener("click", function () { dlg.close(); });
+      dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();

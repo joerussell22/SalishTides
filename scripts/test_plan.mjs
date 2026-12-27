@@ -40,7 +40,7 @@ test("the plan keeps nothing: it saves no plan, and restores the picks and layer
 
 test("every public page loads plan.js and has a full share card whose image exists at the size it states", () => {
   const pages = fs.readdirSync(SITE).filter((f) => f.endsWith(".html") && f !== "book.html" && !/name="robots" content="noindex"/.test(read(f)));
-  // book.html arrives in #126; its share card and plan.js line follow once both are on main.
+  // book.html is in the Field Book lane (#234); its share card and plan.js line are a follow-up there.
   assert.ok(pages.includes("index.html") && pages.includes("map.html"));
   const base = "https://joerussell22.github.io/SalishTides/";
   for (const p of pages) {
@@ -48,11 +48,86 @@ test("every public page loads plan.js and has a full share card whose image exis
     for (const k of ["og:title", "og:description", "og:type", "og:image:alt"]) assert.ok(tag(k), `${p} ${k}`);
     assert.equal(tag("twitter:card"), "summary_large_image", p);
     assert.match(tag("og:description"), /Planning only, not navigation\.$/, p);
-    assert.equal(tag("og:url"), base + ({ "index.html": "", "map.html": "map", "gear.html": "gear", "charters.html": "charters", "my-water.html": "my-water" }[p] ?? p), p);
+    assert.equal(tag("og:url"), base + ({ "index.html": "", "map.html": "map", "gear.html": "gear", "my-water.html": "my-water" }[p] ?? p), p);
     const img = tag("og:image");
     assert.ok(img.startsWith(base) && fs.existsSync(path.join(SITE, img.slice(base.length))), `${p} image exists`);
     const plate = Object.values(JSON.parse(read("assets/plates/manifest.json")).plates).find((x) => img.includes(x.slug));
+    assert.equal(JSON.parse(read("assets/plates/facts.json")).plates[plate.id].status, "CLEAR", `${p} shares only a fact-checked plate`);
     assert.equal(+tag("og:image:height"), plate.editions.dark["1280"].h, `${p} image height`);
     assert.ok(html.includes('<script src="./plan.js" defer></script>'), `${p} loads plan.js`);
   }
+});
+
+// ---- a late lookup never takes the camera back (#130 review 8103963668). app.js's named-water block and plan.js run as shipped. ----
+const APP = read("app.js").replace(/\r\n/g, "\n");
+const AREA_JS = APP.slice(APP.indexOf("  function areaSlug("), APP.indexOf("  function currentState(")); // helpers, openingMove and the ?area= opener
+async function openMap(url, act, { fail = false, store = {} } = {}) {
+  const on = {}, moves = [], answers = [], u = new URL(url, "https://example.test/map");
+  const map = { c: { lng: -122.48, lat: 47.78 }, z: 9.2, busy: false, on() {}, getCenter() { return { ...this.c }; }, getZoom() { return this.z; }, isMoving() { return this.busy; },
+    jumpTo(o) { moves.push("jumpTo"); this.c = { lng: o.center[0], lat: o.center[1] }; this.z = o.zoom ?? this.z; }, fitBounds() { moves.push("fitBounds"); this.c = { lng: -122.5, lat: 47.9 }; } };
+  class Marker { setLngLat() { return this; } addTo() { return this; } }
+  const w = { URL, URLSearchParams, Math, isFinite, setTimeout, map, SalishMap: map, maplibregl: { Marker }, location: { href: u.href, search: u.search, hash: u.hash, origin: u.origin, pathname: u.pathname },
+    document: { readyState: "complete", querySelectorAll: () => [], getElementById: (id) => (id === "map" ? {} : null), createElement: () => ({ setAttribute() {} }) },
+    addEventListener(n, f) { (on[n] ??= new Set()).add(f); }, removeEventListener(n, f) { on[n]?.delete(f); },
+    fetchOnce: (f) => new Promise((ok, no) => answers.push(() => (fail ? no(new Error("offline")) : ok(JSON.parse(read(f)))))) };
+  w.localStorage = { getItem: (k) => (k in store ? JSON.stringify(store[k]) : null) };
+  const shown = [];
+  w.SalishWaypoints = { list: () => store["st-waypoints"] ?? [], show: (lat, lon, own) => shown.push(own.id) };
+  w.window = w; w.SalishReady = true;
+  const at = (inside = "") => ({ closest: (sel) => (inside && sel.includes(inside) ? {} : null) });
+  const fire = (type, more = {}) => [...(on[type] ?? [])].forEach((f) => f({ type, target: at(more.inside), ...more }));
+  vm.runInNewContext(AREA_JS + "\n" + read("plan.js"), w);
+  if (typeof act === "function") act({ map, fire });
+  const view = JSON.stringify([map.c, map.z]);
+  answers.forEach((f) => f());
+  await new Promise((r) => setTimeout(r, 5));
+  if (act === "at") return { at: [map.c.lng, map.c.lat, map.z], moves, shown };
+  return { moves, kept: JSON.stringify([map.c, map.z]) === view, lookups: answers.length, listeners: ["pointerdown", "wheel", "keydown"].reduce((n, k) => n + (on[k]?.size ?? 0), 0) };
+}
+const LATE = { "?area=9": "fitBounds", "?area=edmonds": "jumpTo" };
+
+test("an untouched map opens on the link's water, moved once by one owner; a tap on the bar or a Layers switch does not cancel that", async () => {
+  for (const [q, how] of Object.entries(LATE)) for (const act of [null, ({ fire }) => { fire("pointerdown", { inside: "#layers" }); fire("pointerdown", { inside: ".stnav" }); fire("keydown", { key: "Tab" }); }]) {
+    const r = await openMap(q, act);
+    assert.deepEqual([r.moves, r.lookups, r.listeners], [[how], 1, 0], q);
+  }
+});
+
+test("a pan, wheel, touch, key or newer target before the answer keeps the visitor's view, for a numbered area and a named place", async () => {
+  const acts = {
+    pan: ({ map }) => { map.c = { lng: -122.7, lat: 48.1 }; }, "zoom keys": ({ map }) => { map.z = 10.2; }, "mid-flight": ({ map }) => { map.busy = true; },
+    wheel: ({ fire }) => fire("wheel"), "touch or click on a marker": ({ fire }) => fire("pointerdown"), "Enter on a search result": ({ fire }) => fire("keydown", { key: "Enter" }),
+    "searched place": ({ map }) => { map.c = { lng: -123.1, lat: 48.2 }; map.z = 14; }
+  };
+  for (const q of Object.keys(LATE)) for (const [name, act] of Object.entries(acts)) {
+    const r = await openMap(q, act);
+    assert.deepEqual([r.moves, r.kept, r.listeners], [[], true, 0], `${q} after ${name}`);
+  }
+});
+
+test("an exact #map= link wins with or without an area, and a failed lookup leaves the map alone and cleans up", async () => {
+  assert.deepEqual(await openMap("#map=12/47.5/-122.5"), { moves: ["jumpTo"], kept: true, lookups: 0, listeners: 0 });
+  for (const q of Object.keys(LATE)) {
+    const both = await openMap(q + "#map=12/47.5/-122.5"), off = await openMap(q, null, { fail: true });
+    assert.deepEqual([both.moves, both.kept, both.listeners], [["jumpTo"], true, 0], q);
+    assert.deepEqual([off.moves, off.listeners], [[], 0], q);
+  }
+});
+
+test("?mode= has one owner: map-modes.js sets its layers, and plan.js only adds the target's", () => {
+  assert.match(read("map-modes.js"), /normActivity\(q\.get\("mode"\)\)/);
+  assert.doesNotMatch(read("plan.js"), /BOXES\[plan\.mode\]/);
+});
+
+test("My Water: a pin's link opens that pin, and Home Water is only where a plain visit starts", async () => {
+  const store = { st_home_water: { id: "X", name: "X", lat: 48.1, lon: -122.7 }, "st-waypoints": [{ id: "launch:a b", name: "A", lat: 47.6, lon: -122.4 }, { id: "bad", lat: null, lon: 1 }] };
+  const pin = "#wp=" + encodeURIComponent("launch:a b"), go = (url) => openMap(url, "at", { store });
+  for (const q of ["", "?area=edmonds", "?area=9"]) {
+    const r = await go(q + pin);
+    assert.deepEqual([r.at, r.moves, r.shown], [[-122.4, 47.6, 12], ["jumpTo"], ["launch:a b"]], `${q || "no plan"}: the pin wins, once`);
+  }
+  assert.deepEqual((await go("")).at, [-122.7, 48.1, 9.2], "a plain visit opens on Home Water at the usual zoom");
+  assert.deepEqual((await go("#map=12/47.5/-122.5")).at, [-122.5, 47.5, 12], "an exact link beats Home Water");
+  assert.deepEqual((await go("?area=9")).moves, ["fitBounds"], "a plan's area beats Home Water");
+  for (const bad of ["#wp=bad", "#wp=gone", "#wp=%E0%A4%A"]) assert.deepEqual((await go(bad)).moves, [], bad);
 });

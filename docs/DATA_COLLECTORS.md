@@ -3,7 +3,11 @@
 Every collector is a single Python script in `scripts/`, standard library only, keyless, and
 **fail-closed**: if a source can't be read, the output says `"status": "unavailable"` with the
 error, and no value is ever filled in or guessed. Every output carries `generated_utc`,
-`source_url`, a `license` note and `status`.
+`source_url`, a `license` note and `status`. A reading dated after the clock that read it is not a
+reading: `fetch_live_obs.py`, `fetch_water_temp.py` and `fetch_rivers.py` pass it over for the next
+one, and the page's wind readers (the weather strip, the map's wind markers, Home) hold a reading
+to the build time of the file that carries it. A reader asks only whether a reading is too old, so
+without this a station whose clock ran ahead read as brand new until the real clock caught up.
 
 Scheduled collectors run in `.github/workflows/pages.yml` on every push and about every 20 minutes.
 Their outputs are generated in CI and are git-ignored. `marine_areas.geojson` is the exception:
@@ -13,7 +17,7 @@ Last checked: 2026-12-23. Each endpoint was tested with curl before its collecto
 
 | Collector | Output | Source | Refresh | Status |
 |---|---|---|---|---|
-| `fetch_live_obs.py` | `site/data/live_obs.json` | NOAA NDBC realtime2 | every run | working (existing) |
+| `fetch_live_obs.py` | `site/data/live_obs.json` | NOAA NDBC realtime2 (the stations of `data/live_stations.csv`) | every run | **working**: 12/12 stations |
 | `fetch_predictions.py` | `site/data/predictions.json` | NOAA CO-OPS predictions | every run | working, now has 12 current stations and 5 tide stations |
 | `fetch_boot.py` | `site/data/boot.json` | NOAA CO-OPS + NWS alerts PZZ130–135 + moon fact | every run, after predictions | working: first-paint file, under 15 KB |
 | `fetch_stocking.py` | `site/data/stocking.json` | WDFW Fish Plants (data.wa.gov) | every run | working (existing) |
@@ -25,6 +29,7 @@ Last checked: 2026-12-23. Each endpoint was tested with curl before its collecto
 | `fetch_shellfish.py` | `site/data/shellfish.json`, `site/data/shellfish_zones.geojson` | WA DOH Biotoxin Closure Zones (ArcGIS) | every run | **working** |
 | `fetch_marine_areas.py` | `site/data/marine_areas.geojson` (committed) | WDFW Marine_Areas MapServer | by hand | **working** (one-time) |
 | `fetch_shore_access.py` | `data/shore/*.json` and county shards (committed) | WDFW, WA DNR, WA State Parks, Seattle SDOT (ArcGIS REST) | by hand | **working** (8 sources; Ecology omitted) |
+| `build_live_stations.py` | `data/live_stations.csv` (committed) | NOAA NDBC station list and real-time files | by hand | **working**: 12 stations, within 15 nm of 505 of the 530 places |
 | emergency rules | — | WDFW | — | **skipped**: no reachable feed |
 | Ballard Locks sockeye | — | WDFW | — | **skipped**: no machine-readable source |
 
@@ -44,10 +49,14 @@ Last checked: 2026-12-23. Each endpoint was tested with curl before its collecto
   (plus `water_temp_c.value_f`); `trend_24h` and `trend_7d` = `{direction: rising|falling|steady, change_pct, from}`;
   `flow_7d.{min,max,first_utc}`; `series_flow_cfs_hourly` = `[[utc, cfs], …]`.
   `waters.<water_id>` = `{gauges: [...], primary}`.
-- **Trend rule:** the latest flow is compared with the reading nearest 24 h earlier (only if one exists
-  within 2 h of that time), and with the first reading of the 7-day window. A change of more than 5 % is
-  rising or falling. Anything less is steady. Stage-only gauges (tidal: Stillaguamish near Stanwood,
-  Snohomish at Snohomish) get no trend.
+- **Trend rule:** "now" is the mean of the three hours of readings ending at the latest reading; it is compared
+  with the same three hours 24 h earlier (`trend_24h`) and with the first three hours of the 7-day window
+  (`trend_7d`). A change of more than 5 % is rising or falling; anything less is steady. A window needs three
+  readings. A negative discharge is not a reading (none of these gauges is tidal). A gauge whose lowest reading
+  of the window is under 5 % of its median has reported the river all but stopping, and states no trend: it gets
+  `trend_note` instead (Columbia at Vancouver **14144700** plunges below zero for about two hours every
+  afternoon in a river near 150,000 cfs; its latest reading against one of those printed "rising 3664 %" on
+  2026-12-26). Stage-only gauges (tidal: Stillaguamish near Stanwood, Snohomish at Snohomish) get no trend.
 - **Gaps:** these waters have no active USGS discharge gauge, so they have no row: **Sol Duc, Kalama,
   Dosewallips, Hamma Hamma, Chico Creek, Kennedy Creek, Finch Creek**, and all lakes.
   **Wind River near Carson (14128500)** is listed, but USGS is serving it as no-data with the `Dis`
@@ -55,6 +64,27 @@ Last checked: 2026-12-23. Each endpoint was tested with curl before its collecto
 - **Run time:** about 60–70 s, because USGS answers slowly.
 - **Note:** USGS is moving to new Water Data APIs (`api.waterdata.usgs.gov`). If `waterservices` is retired,
   this script will fail closed, and its `fetch()` will need to move to the new API.
+
+## fetch_creel.py: WDFW Puget Sound creel
+
+- **Endpoint:** `https://data.wa.gov/resource/baxp-it9f.json` (Socrata SODA, keyless; posted nightly), every row
+  with `sample_date` in the last 60 days. These are the rows WDFW's own page
+  `https://wdfw.wa.gov/fishing/reports/creel/puget` prints.
+- **What a row is:** one sample day × ramp or shore site × catch area: anglers sampled, the interview count and
+  fish counted per species. WDFW samples a subset of anglers, so it is a sample, not total catch.
+- **The interview count:** the dataset's column is `boats` ("Boats Sampled"), but it counts interviews, boat or
+  shore. WDFW's page prints it as "# interviews (Boat or Shore)" (checked 2026-12-26 on all 94 rows of the
+  previous 60 days: equal on every row). The feed keeps the page's name, `interviews`. A shore site has
+  interviews and no boats (Hoodsport Shore, 2026-11-01: 12 anglers in 6 interviews), so no figure may be
+  printed "per boat" from it.
+- **Links to places:** a ramp is tied to a place in `places.geojson` only through the hand-checked `SITE_PLACES`
+  table in the script (WDFW site code → exact place name), and only when exactly one place has that name.
+- **License:** no license is set on the dataset; data.wa.gov terms of use apply. WDFW calls it raw data that may
+  change after QA/QC.
+- **Output fields:** `status, days, since, source_url, dataset_url, api_url, license, note, species, fields, row_count`;
+  `sites.<code>` = `{name, places: [{name, kind, lon, lat}]}`; `rows[]` = `{date, site, area, catch_area,
+  interviews, anglers, catch}`; `latest_date`. If the feed can't be read: `status: "unavailable"` with the
+  error and no rows.
 
 ## fetch_counts.py: fish counts
 
@@ -99,10 +129,48 @@ returns **HTTP 403** (Varnish/Fastly bot block) to scripted requests. No data.wa
   Tacoma Narrows **PUG1527** (0.3 mi N of the bridge), Admiralty Inlet off Bush Point **PUG1616**,
   Marrowstone Point **PUG1619**, Hood Canal Bridge **PUG1603**, and in the Strait (US stations only) New Dungeness
   **PUG1635**, Angeles Point / Port Angeles **PUG1639** and Pillar Point **PUG1641**.
-- **Added tide stations:** new `data/tide_stations.csv`: Seattle 9447130 (still the default, and the app
-  reads it), Port Townsend 9444900, Tacoma 9446484, Everett 9447659 and Neah Bay 9443090. `tides.<id>` now
-  carries `name, lat, lon`. If the CSV is missing, the script falls back to Seattle only.
+- **Tide stations:** `data/tide_stations.csv`: Seattle 9447130, Port Townsend 9444900, Tacoma 9446484, Everett
+  9447659 and Neah Bay 9443090. `tides.<id>` carries `name, lat, lon, events, series_ft`. If the CSV is missing,
+  the script falls back to Seattle only. The app shows a place the tide of the nearest station that is readable
+  (app.js `nearestTide`, `tideAt`); boot.json's tide is the station nearest the home water's current station
+  (`fetch_boot.py`, the map's own rule), and the map's row names whichever station that is.
+- **What NOAA publishes differs by station class.** Every station's high and low times and heights (`events`) are
+  read. The 30-minute heights (`series_ft`) exist for a harmonic station only; a subordinate one (Edmonds, Union,
+  Olympia) is not asked for them and carries `[]`. A row's `station_type` says which it is (R, S); a row without
+  it is asked anyway, and NOAA's "no predictions" answer to that request is written as `series_ft: []`. Where
+  there is no series the page prints no height "now": it says what the tide is doing between NOAA's extremes
+  ("Rising to higher high 12.5 ft at 3:22 PM").
+- **One request at a time.** NOAA answers HTTP 403 to a client that asks too fast (measured 2026-12-26: about
+  480 requests in two minutes from one address; six threads hit it on every request). The stations are read one
+  after another with a pause between requests, and a 403 is waited out (30 s, then 60 s), never hammered.
 - **License:** NOAA CO-OPS, U.S. Government public domain. These are predictions, not observations.
+
+## fetch_live_obs.py: wind observations
+- **Endpoint:** `https://www.ndbc.noaa.gov/data/realtime2/<ID>.txt` (NDBC realtime2 standard meteorological feed; newest row first).
+  Station list: `data/live_stations.csv` (`station_id, source, name, lat, lon, source_url, as_of`).
+- **Station table (one rule):** a place takes its wind from the nearest station of this table within 15 nm (`weather.js`
+  `WIND_MAX_NM`), so the table decides whether a place has a wind reading. `scripts/build_live_stations.py` writes it
+  from NDBC's own station list: every station within 15 nm of a place in `places.geojson` whose real-time file reports
+  wind, plus every station the table already had (the map marks each). `check_mirrors.py` keeps the builder's 15 nm equal
+  to the page's. Written by hand, the table held ten stations and lacked Twanoh (46123, Hood Canal) and Bremerton
+  (BMTW1), which report every 6 to 10 minutes and are the nearest for 154 places: 97 places had no station in range.
+  With twelve, 505 of the 530 places do. The 25 without are in south Puget Sound around Olympia (their nearest is 15.0 to
+  20.2 nm away), where NDBC has no wind station, so the page shows them no wind reading. Re-run by hand when NDBC
+  changes its list or places are added far from the present ones: `python3 scripts/build_live_stations.py`
+  (`--check` exits 1 if NDBC's list would change the table). Ids are capitals: NDBC stores a lettered station's file
+  under that name (`BMTW1.txt`; `bmtw1.txt` is a 404). Checked 2026-12-26.
+- **Output fields:** top level `generated_utc`, `stale_after_h`; `stations.<id>`: `name, lat, lon, status, observed_utc,
+  wind_dir_deg, wind_kt, gust_kt, pressure_hpa, water_temp_c, source_url` (`status: unavailable` with `error` instead, for a station
+  that cannot be read). `WSPD` and `GST` arrive in m/s and are written in knots to one decimal.
+- **A reading keeps its own time.** The newest row with a wind speed is the station's reading, written with that row's
+  `observed_utc`, however old. The collector never stamps "now" on it and never drops it for being old.
+- **`stale_after_h` is the one freshness window (2 h: NDBC reports hourly or oftener, so two missed reports).** Home
+  (`fetch_boot.py` copies it into `boot.json`), the weather strip (`weather.js`) and the map's wind markers (`app.js`) all read it.
+  No reader keeps a number of its own, so one reading is fresh or stale everywhere; a feed that states no window is not trusted.
+  Checked 2026-12-26 on 48 h of each station's file: every station reports every 6 to 10 minutes; one gap over 2 h at
+  Point Wells (46120, 270 min) and two at Neah Bay (46087). A station that stops reads stale, labelled so: Neah Bay had
+  been silent since 2026-12-24 18:00Z and Twanoh (46123) since 2026-12-26 01:20Z when this was written.
+- **License:** NOAA NDBC data are U.S. Government public domain. Real-time readings are not fully quality-controlled.
 
 ## fetch_water_temp.py: sea water temperature
 - **Station list:** `data/water_temp_stations.csv` (`station_id, source, name, lat, lon, source_url, as_of`).
