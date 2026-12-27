@@ -1,4 +1,4 @@
-/* SalishTides Field Book (/book.html) — Master Design §4.5 & §6 (tokens.css only). */
+/* SalishTides Reference Manual (/book.html) — Master Design §4.5 & §6 (tokens.css only). */
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;min-height:100%;background:var(--st-canvas-obsidian);color:var(--st-ink-chalk);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 a{color:var(--st-signal-active);text-decoration:none}a:hover{text-decoration:underline}
@@ -80,3 +80,27 @@ html[data-theme="light"] .bk-rail .bk-foot a{color:var(--st-on-canvas-accent)}
 .bk-print-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:12px;padding:0 14px;border-radius:var(--st-radius-pill);border:1px solid var(--st-border-interactive);background:var(--st-board-pill);color:var(--st-ink-chalk);font:600 14px/1 inherit;cursor:pointer}
 .bk-print-btn:hover{border-color:var(--st-signal-active);color:var(--st-signal-active)}
 html[data-theme="light"] .bk-print-btn{border-color:var(--st-border-interactive-pine);background:var(--st-canvas-obsidian);color:var(--st-ink-on-pine)}
+/* Reference Manual title and § section numbers (AO-034 §1). Section ids (#sec-1-0 … #sec-6-2, #sec-a-0) land 16 px under the 48 px bar (its scroll-padding). */
+.bk-title{padding:4px 4px 0}
+.bk-title h1{margin:0;font-family:var(--st-font-display);font-size:32px;line-height:1.1;letter-spacing:-.02em;color:var(--st-on-canvas)} /* on the canvas, not a card */
+.bk-subtitle{margin:6px 0 0;font-family:var(--st-font-mono);font-size:13px;line-height:1.4;color:var(--st-on-canvas-muted)}
+.bk-sec{font-family:var(--st-font-mono);font-weight:700;color:var(--st-signal-active)}
+.bk-ref summary .bk-sec{margin-right:8px}
+html[data-theme="light"] .bk-rail .bk-sec,html[data-theme="light"] .bk-rail .bk-age a{color:var(--st-on-canvas-accent)}
+[id^="sec-"]{scroll-margin-top:16px}
+.bk-back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--st-on-canvas-accent)}
+.bk-back{flex:none;white-space:nowrap;font-size:var(--st-t14,14px)}
+.stnav>.bk-back{padding:0 var(--s2,8px);margin-left:auto;border-radius:var(--st-radius-pill);color:var(--st-nav-accent)}
+.stnav>.bk-back:hover{background:var(--st-nav-hover)}
+html[data-theme="light"] .bk-toc .bk-back{color:var(--st-ink-on-pine)}
+/* Keep the return in the existing header. The More sheet also has both themes. */
+@media (max-width:540px){.bk-back~.stnav-tools .stnav-theme button span{display:none}}
+@media (max-width:460px){html body .bk-back~.stnav-tools .stnav-theme button[aria-pressed="true"]{display:none}}
+@media (max-width:410px){
+  .stnav:has(>.bk-back) .stnav-brand{font-size:var(--st-t14,14px);padding-right:0;gap:var(--s1,4px)}
+  .stnav>.bk-back{padding:0}
+}
+@media (max-width:369px){
+  .stnav:has(>.bk-back) .stnav-brand{width:44px;justify-content:center;padding:0}
+  .stnav:has(>.bk-back) .stnav-brand span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}

@@ -24,10 +24,6 @@ class Site(SimpleHTTPRequestHandler):
         pass
 
 
-class Finding(Exception):
-    """A reproduced #255 mismatch. Other exceptions always fail the case."""
-
-
 def run(browser, origin, width):
     phone, menu = width < 900, 900 <= width < 1100
     ctx = browser.new_context(viewport={"width": width, "height": 844 if phone else 960},
@@ -57,8 +53,6 @@ def run(browser, origin, width):
         status, detail = "pass", ""
         try:
             fn()
-        except Finding as gap:
-            status, detail = "finding", str(gap)
         except Exception as exc:
             status, detail = "fail", f"{type(exc).__name__} {exc}"[:800]
         if errors:
@@ -152,23 +146,72 @@ def run(browser, origin, width):
 
     def route_book():
         go("/")
-        nav("Book" if phone else "Field book")
+        nav("Book" if phone else "Field Book")
         expect(page).not_to_have_url(origin + "/")
-        if page.url == origin + "/map#fish":
-            arrived("/map#fish", "#map")
-            expect(loc("#fishBtn")).to_have_attribute("aria-expanded", "true", timeout=10000)
-            raise Finding("Field book opens the map fish guide /map#fish instead of the chapter book")
         arrived("/book" if page.url == origin + "/book" else "/book.html", "#h-salt", "Puget Sound Salt")
+
+    def planner_book():
+        go("/")
+        select("#planMode", "boat")
+        select("#planTarget", "coho")
+        select("#planArea", "point-defiance")
+        for _ in range(2):
+            if not loc("#planBook").is_visible():
+                press("#showPlan")
+            press("#planBook")
+            arrived("/book.html?area=point-defiance#ch-rigs", "#h-rigs")
+            page.go_back()
+            expect(loc("#planArea")).to_have_value("point-defiance")
+            expect(loc("#planMode")).to_have_value("boat")
+            expect(loc("#planMap")).to_have_attribute("href", re.compile(r"^\./map\?.*area=point-defiance"))
+
+    def map_book():
+        path = "/map?area=point-defiance#wp=private-test"
+        go(path)
+        nav("Book" if phone else "Field Book")
+        arrived("/book.html?from_map=1", ".bk-back", "Back to Map")
+        expect(loc(".bk-back")).to_have_attribute("href", "./map")
+        chapter_menu()
+        press('#bkTocList a[href="#ch-rigs"]')
+        arrived("/book.html?from_map=1#ch-rigs", "#h-rigs")
+        expect(loc(".bk-back")).to_have_count(1)
+        expect(loc(".bk-back")).to_be_in_viewport(ratio=1)
+        assert loc(".bk-back").bounding_box()["height"] >= 44
+        expect(loc("#h-rigs")).to_be_in_viewport()
+        assert loc("#h-rigs").bounding_box()["y"] >= loc(".stnav").bounding_box()["height"]
+        expect(loc('#bkTocList a[href="#ch-rigs"]')).to_have_attribute("aria-current", "true")
+        page.go_back()
+        expect(loc('#bkTocList a[href="#ch-salt"]')).to_have_attribute("aria-current", "true")
+        page.go_forward()
+        expect(loc('#bkTocList a[href="#ch-rigs"]')).to_have_attribute("aria-current", "true")
+        press(".bk-back")
+        arrived(path, "#map")
+        page.go_forward()
+        arrived("/book.html?from_map=1", "#h-salt")
+
+    def fragments():
+        go("/book.html#sec-%")
+        chapter_menu()
+        press('#bkTocList a[href="#ch-rigs"]')
+        arrived("/book.html#ch-rigs", "#h-rigs")
+        for invalid, chapter, name in (("#sec-%E0%A4%A", "5", "species"), ("#%", "1", "salt")):
+            page.evaluate("h => location.hash = h", invalid)
+            expect(page).to_have_url(origin + "/book.html" + invalid)
+            page.evaluate("h => location.hash = h", "#sec-" + chapter + "-%32")
+            expect(loc("#sec-" + chapter + "-2")).to_have_js_property("open", True)
+            expect(loc(f'#bkTocList a[href="#ch-{name}"]')).to_have_attribute("aria-current", "true")
+
+    def fish_guide():
+        go("/map#fish")
+        expect(loc(".spf-x")).to_be_visible(timeout=10000)
+        page.keyboard.press("Escape")
+        expect(loc(".spf")).to_have_count(0)
+        expect(loc("#searchBtn")).to_be_focused()
 
     def route_water():
         go("/")
         nav("My water")
         expect(page).not_to_have_url(origin + "/")
-        if page.url == origin + "/map#water":
-            arrived("/map#water", "#map")
-            expect(loc("#navWater")).to_have_attribute("aria-expanded", "true", timeout=10000)
-            expect(loc("#sheet")).to_have_attribute("aria-label", "Typical runs & patterns")
-            raise Finding("My water opened the typical runs sheet /map#water instead of saved water")
         arrived("/my-water", "#mwTitle", "My Water")
         expect(loc("#mwEmpty")).to_contain_text("No waypoints")
 
@@ -366,7 +409,11 @@ def run(browser, origin, width):
     case("Charters entry", route_charters)
     case("Field Book entry", route_book)
     case("My water entry", route_water)
+    case("Map to Book, chapter, Back to Map and Forward", map_book)
+    case("Fish guide restores keyboard focus", fish_guide)
+    case("Invalid links and encoded Field Book sections", fragments)
     case("Live map destination", route_map)
+    case("Selected trip opens its chapter, including after Back", planner_book)
     case("Search from Privacy", route_search)
     if not menu:
         case("Charter deep link and filter reset", guides)
@@ -382,8 +429,7 @@ def run(browser, origin, width):
     rows = CASES[first:]
     PROFILES.append(dict(width=width, cases=len(rows), actions=actions, pointer=clicks, selects=actions - clicks, blocked=blocked,
                          passed=sum(x["status"] == "pass" for x in rows),
-                         failed=sum(x["status"] == "fail" for x in rows),
-                         findings=sum(x["status"] == "finding" for x in rows)))
+                         failed=sum(x["status"] == "fail" for x in rows)))
 
 
 if __name__ == "__main__":
