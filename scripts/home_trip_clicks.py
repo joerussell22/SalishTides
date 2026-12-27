@@ -1,0 +1,102 @@
+"""Click Home on the checked-out site in disposable browser contexts. No external traffic."""
+from pathlib import Path
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright, expect
+
+SITE = Path(__file__).resolve().parents[1] / "site"
+URL = "https://salish.test/SalishTides/"
+
+
+def serve(route):
+    url = route.request.url
+    if not url.startswith(URL):
+        return route.abort()
+    rel = urlsplit(url).path[len("/SalishTides/"):] or "index.html"
+    if rel == "map":
+        return route.fulfill(content_type="text/html", body="<title>Map route probe</title>")
+    path = (SITE / rel).resolve()
+    if not path.is_relative_to(SITE) or not path.is_file():
+        return route.fulfill(status=404, body="")
+    return route.fulfill(path=path)
+
+
+def check(browser, width, theme):
+    ctx = browser.new_context(viewport={"width": width, "height": 870}, has_touch=width < 640,
+                              service_workers="block", reduced_motion="reduce")
+    ctx.route("**/*", serve)
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.set_default_timeout(4000)
+    page.goto(URL)
+    loc = page.locator
+    def hit(selector):
+        el = loc(selector)
+        if width < 640:
+            el.tap()
+        else:
+            el.click()
+
+    if page.get_by_role("button", name=theme + " theme").is_visible():
+        page.get_by_role("button", name=theme + " theme").click()
+    else:
+        page.get_by_role("button", name="Menu", exact=True).click()
+        page.get_by_role("button", name=theme + " theme").click()
+        page.keyboard.press("Escape")
+    expect(loc("html")).to_have_attribute("data-theme", theme.lower())
+    hit("#showPlan")
+    expect(loc("#tripTitle")).to_contain_text("Coho in")
+    hit("#showPlan")
+    expect(loc("#tripResult")).to_be_hidden()
+    loc("#planTarget").select_option("chinook")
+    loc("#planMonth").select_option("aug")
+    expect(loc("#tripTitle")).to_have_text("Chinook in August · Edmonds")
+    expect(loc("#tripTiming")).to_contain_text("Summer kings")
+    expect(loc("#tripTiming")).to_contain_text("Marine Area 9")
+    loc("#planMonth").select_option("may")
+    expect(loc("#tripTiming")).to_contain_text("Try June")
+    loc("#planTarget").select_option("coho")
+    loc("#planMonth").select_option("sep")
+    expect(loc("#tripTiming")).to_contain_text("Ocean coho (typical peak)")
+    loc("#planMonth").select_option("dec")
+    expect(loc("#tripTiming")).to_contain_text("No run listed")
+    loc("#planArea").select_option("alki")
+    expect(loc("#tripTiming")).to_contain_text("Resident coho")
+    for mode in ["pier", "boat", "clam-beach", "shore"]:
+        loc("#planMode").select_option(mode)
+        for skill in ["seasoned", "pro", "first-day", "weekend"]:
+            hit('[data-skill="' + skill + '"]')
+            expect(loc('[data-skill="' + skill + '"]')).to_have_attribute("aria-pressed", "true")
+    for target, match in [("salmon", "Marine Area 10"), ("shellfish", "beach"), ("crab", "crab area"),
+                          ("walleye", "Banks Lake"), ("lake-trout", "Lake Chelan"), ("steelhead", "steelhead")]:
+        loc("#planTarget").select_option(target)
+        expect(loc("#tripTiming")).to_contain_text(match)
+        assert loc("#tripHealth").is_visible() == (target == "shellfish")
+    for month in loc("#planMonth option").all_text_contents():
+        loc("#planMonth").select_option(label=month)
+        expect(loc("#tripTitle")).to_contain_text("Steelhead in " + month)
+    loc("#planMonth").select_option("mar")
+    expect(loc("#tripTiming")).to_contain_text("freshwater")
+    expect(loc("#planBook")).to_have_attribute("href", "./book.html#ch-rivers")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    for link in loc('a[href*="map"]').all():
+        params = urlsplit(link.get_attribute("href")).query
+        assert not params or params == "area=alki", params
+    hit("#planBook")
+    expect(page).to_have_url(URL + "book.html#ch-rivers")
+    expect(loc("#ch-rivers")).to_be_visible()
+    page.go_back()
+    expect(loc("#planMonth")).to_have_value("mar")
+    expect(loc("#tripTitle")).to_have_text("Steelhead in March · Alki")
+    hit("#planMap")
+    expect(page).to_have_url(URL + "map?area=alki")
+    assert not errors, errors
+    print(f"HOME PASS {width}px {theme} | 8 targets, 12 months, 4 modes × 4 skills, Book → Back → live location URL")
+    ctx.close()
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    for width, theme in [(390, "Light"), (1440, "Dark"), (390, "Dark"), (1440, "Light")]:
+        check(browser, width, theme)
+    browser.close()
