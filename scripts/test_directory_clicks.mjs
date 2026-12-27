@@ -1,5 +1,4 @@
 // Run through the same Chromium + Python Playwright installation as the phone tests.
-// Set DIRECTORY_STRICT=1 to make the named #255 gaps block CI as well.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -16,13 +15,6 @@ for (const summary of profiles) console.log("DIRECTORY " + JSON.stringify(summar
 assert.deepEqual(profiles.map(p => p.width), [390, 980, 1440]);
 for (const row of cases) {
   const label = "Directory " + row.width + "px / " + row.name + " / " + row.destination;
-  if (row.status === "finding") {
-    console.log("FINDING #255 " + label + " / " + row.detail);
-    if (process.env.DIRECTORY_STRICT !== "1") {
-      test.todo(label + " / #255 " + row.detail);
-      continue;
-    }
-  }
   test(label, () => assert.equal(row.status, "pass", row.detail));
 }
 test("Directory ran the full phone, compact-menu and desktop journeys", () => {

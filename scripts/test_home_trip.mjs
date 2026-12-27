@@ -22,7 +22,7 @@ test("each regional reference agrees with the unique area on named, tagged place
 });
 
 test("real Home clicks keep the selected trip separate from current conditions", () => {
-  const run = spawnSync("python3", ["scripts/home_trip_clicks.py"], {cwd:root, encoding:"utf8", timeout:100000});
+  const run = spawnSync(process.platform === "win32" ? "python" : "python3", ["scripts/home_trip_clicks.py"], {cwd:root, encoding:"utf8", timeout:100000});
   if (run.stdout) console.log(run.stdout.trim());
   assert.equal(run.status, 0, run.stderr || String(run.error));
 });
