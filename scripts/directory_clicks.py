@@ -15,8 +15,9 @@ CASES, PROFILES = [], []
 
 class Site(SimpleHTTPRequestHandler):
     def do_GET(self):
-        if urlsplit(self.path).path == "/map":
-            self.path = "/map.html"  # GitHub Pages clean route
+        path = urlsplit(self.path).path
+        if path in ("/map", "/book", "/my-water", "/gear"):
+            self.path = path + ".html"  # GitHub Pages clean routes
         super().do_GET()
 
     def log_message(self, *args):
@@ -32,7 +33,7 @@ def run(browser, origin, width):
     ctx = browser.new_context(viewport={"width": width, "height": 844 if phone else 960},
                               is_mobile=phone, has_touch=phone, service_workers="block",
                               reduced_motion="reduce", timezone_id="America/Los_Angeles")
-    actions = blocked = 0
+    actions = blocked = clicks = 0
     errors = []
     first = len(CASES)
 
@@ -70,11 +71,12 @@ def run(browser, origin, width):
         assert response and response.ok, f"GET {path} returned {response and response.status}"
 
     def press(item):
-        nonlocal actions
+        nonlocal actions, clicks
         target = loc(item) if isinstance(item, str) else item
         # Use the pointer. No forced clicks or dispatchEvent bypass of overlays.
         (target.tap if phone else target.click)()
         actions += 1
+        clicks += 1
 
     def select(selector, value):
         nonlocal actions
@@ -159,7 +161,26 @@ def run(browser, origin, width):
             arrived("/map#fish", "#map")
             expect(loc("#fishBtn")).to_have_attribute("aria-expanded", "true", timeout=10000)
             raise Finding("Field book opens the map fish guide /map#fish instead of the chapter book")
-        arrived("/book.html", "#h-salt", "Puget Sound Salt")
+        arrived("/book" if page.url == origin + "/book" else "/book.html", "#h-salt", "Puget Sound Salt")
+
+    def route_water():
+        go("/")
+        nav("My water")
+        expect(page).not_to_have_url(origin + "/")
+        if page.url == origin + "/map#water":
+            arrived("/map#water", "#map")
+            expect(loc("#navWater")).to_have_attribute("aria-expanded", "true", timeout=10000)
+            expect(loc("#sheet")).to_have_attribute("aria-label", "Typical runs & patterns")
+            raise Finding("My water opened the typical runs sheet /map#water instead of saved water")
+        arrived("/my-water", "#mwTitle", "My Water")
+        expect(loc("#mwEmpty")).to_contain_text("No waypoints")
+
+    def route_search():
+        go("/privacy.html")
+        press(".stnav-search")
+        arrived("/map#search", "#map")
+        expect(loc("#searchBtn")).to_have_attribute("aria-expanded", "true", timeout=10000)
+        expect(loc('.ds[role="dialog"] input[type="search"]')).to_be_visible()
 
     def route_map():
         go("/")
@@ -311,6 +332,9 @@ def run(browser, origin, width):
         rows = {"baker-lake-sockeye-derby": "July 12 - August 31, 2026",
                 "brewster-king-salmon-derby": "July 30 - August 1, 2027",
                 "wdfw-trout-derby": "April 25 - October 31, 2026"}
+        data = json.loads((SITE / "data/derbies/derbies.json").read_text(encoding="utf8"))
+        current = {r["id"]: r["dates"] for r in data if r["id"] in rows}
+        assert rows == current, f"Recheck the August date fixtures: {current}"
         assert rows.keys() <= ids(), "multi-month fixtures missing"
         select("#monthFilter", "7")
         assert "resurrection-derby" in ids() and "edmonds-coho-derby" not in ids(), ids()
@@ -320,7 +344,12 @@ def run(browser, origin, width):
 
     def records():
         derbies()
-        expect(loc("#recordsBody tr").first.locator("td").first).to_be_visible()
+        expect(loc("#recordsBody tr").first.locator("td strong").first).to_be_visible()
+        winners = loc('#calendarList [data-derby-id="resurrection-derby"] .fb-tally')
+        press(winners.locator("summary"))
+        expect(winners.locator(".fb-tally-list li").first).to_be_visible()
+        press(winners.locator("summary"))
+        expect(winners.locator(".fb-tally-list")).to_be_hidden()
         for fold, item in (("#pastFold", "#pastList .fb-card"), ("#wdfwFold", "#wdfwList li strong"),
                            ("details:has(.glos)", ".glos")):
             press(fold + " > summary")
@@ -333,7 +362,9 @@ def run(browser, origin, width):
     case("Gear preview, Field Book rigs, Back and directory", gear)
     case("Charters entry", route_charters)
     case("Field Book entry", route_book)
+    case("My water entry", route_water)
     case("Live map destination", route_map)
+    case("Search from Privacy", route_search)
     if not menu:
         case("Charter deep link and filter reset", guides)
         case("Verified directory failure and retry", retry_directory)
@@ -346,7 +377,7 @@ def run(browser, origin, width):
         case("Derby records and three disclosure controls", records)
     ctx.close()
     rows = CASES[first:]
-    PROFILES.append(dict(width=width, cases=len(rows), actions=actions, blocked=blocked,
+    PROFILES.append(dict(width=width, cases=len(rows), actions=actions, pointer=clicks, selects=actions - clicks, blocked=blocked,
                          passed=sum(x["status"] == "pass" for x in rows),
                          failed=sum(x["status"] == "fail" for x in rows),
                          findings=sum(x["status"] == "finding" for x in rows)))
