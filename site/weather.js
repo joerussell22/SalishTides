@@ -19,7 +19,7 @@
   var MPH_KT = 0.868976, KMH_KT = 0.539957;
   var cache = {};
   var windSnap = null, windSnapAt = 0, windSnapDone = false;
-  var TIMEOUT = 3000, STORE = "st-nws-v1", LAST = "st-wx-last-v1", MAX_AGE = 6 * 3600000;
+  var TIMEOUT = 3000, STORE = "st-nws-v1", LAST = "st-wx-last-v2", MAX_AGE = 6 * 3600000;
   var degraded = false, lastReadingAt = 0, refreshing = false, showingSaved = false;
   // The viewed moment (time.js scrubber); network caching below stays on real time.
   function VIEW() { return window.SalishTime ? window.SalishTime.now() : Date.now(); }
@@ -61,14 +61,30 @@
       localStorage.setItem(STORE, JSON.stringify(s));
     } catch (e) { /* quota: keep going with the in-memory copy */ }
   }
-  function readLast() {
-    try {
-      var last = JSON.parse(localStorage.getItem(LAST) || "null");
-      return last && last.d && freshEnough(last.t) ? last : null;
-    } catch (e) { return null; }
+  // Saved strip readings are keyed by the NWS place they came from (office, grid cell, marine zone), with the map cells
+  // that resolved to it. A place only ever gets back its own saved reading, never the last one shown somewhere else.
+  function wxId(d) { var p = d && d.props; return p && p.gridId ? p.gridId + "/" + p.gridX + "," + p.gridY + "|" + (d.zone || "") : ""; }
+  function readLastAll() { try { var s = JSON.parse(localStorage.getItem(LAST) || "{}"); return s && typeof s === "object" ? s : {}; } catch (e) { return {}; } }
+  function readLast(key) {
+    var s = readLastAll(), id;
+    for (id in s) {
+      var e = s[id];
+      if (e && e.d && freshEnough(e.t) && (e.cells || []).indexOf(key) >= 0 && wxId(e.d) === id) return e;
+    }
+    return null;
   }
   function writeLast(key, d, t) {
-    try { localStorage.setItem(LAST, JSON.stringify({ key: key, t: t || Date.now(), d: d })); } catch (e) { /* quota */ }
+    var id = wxId(d);
+    if (!id || !key) return;
+    try {
+      var s = readLastAll(), k;
+      for (k in s) if (k !== id && s[k] && s[k].cells) s[k].cells = s[k].cells.filter(function (c) { return c !== key; });
+      var cells = ((s[id] && s[id].cells) || []).filter(function (c) { return c !== key; }).concat(key).slice(-8);
+      s[id] = { t: t || Date.now(), d: d, cells: cells };
+      var ids = Object.keys(s).sort(function (a, b) { return (s[a].t || 0) - (s[b].t || 0); });
+      ids.slice(0, Math.max(0, ids.length - 8)).forEach(function (x) { delete s[x]; });
+      localStorage.setItem(LAST, JSON.stringify(s));
+    } catch (e) { /* quota */ }
   }
   function savedClock(t) {
     var clock = pt(t);
@@ -86,10 +102,13 @@
   }
 
   // ---- fetch: 3 s abort, last cached body on timeout / network / non-OK ----
-  function getJSON(url) {
+  function getJSON(url, sig) {
     var hit = cache[url], now = Date.now();
-    if (hit && now - hit.t < TTL) return hit.p;
+    // A shared request that a place change aborted is re-asked for any caller still wanting it.
+    if (hit && now - hit.t < TTL) return hit.p.catch(function (e) { if (e && e.placeAbort && !(sig && sig.aborted)) return getJSON(url, sig); throw e; });
+    if (sig && sig.aborted) return Promise.reject(abortErr());
     var ctl = new AbortController();
+    if (sig) sig.addEventListener("abort", function () { ctl.abort(); });
     var timer = setTimeout(function () { ctl.abort(); }, TIMEOUT);
     var p = fetch(url, { headers: { Accept: "application/geo+json" }, cache: "no-store", signal: ctl.signal })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
@@ -101,6 +120,7 @@
         return body;
       })
       .catch(function (err) {
+        if (sig && sig.aborted) throw abortErr(); // left this place: no fallback, no degraded flag
         var stored = readJSONStore()[url];
         if (stored && stored.body && freshEnough(stored.t)) {
           degraded = true;
@@ -115,6 +135,7 @@
     p.catch(function () { if (cache[url] && cache[url].p === p) delete cache[url]; });
     return p;
   }
+  function abortErr() { var e = new Error("place changed"); e.placeAbort = true; return e; }
   function ll(lat, lon) { return (+lat).toFixed(4) + "," + (+lon).toFixed(4); }
 
   // NWS covers U.S. points only. Canadian waters = the Canadian side of the
@@ -130,15 +151,15 @@
     return inside;
   }
   var EC = '<a href="https://weather.gc.ca/marine/" target="_blank" rel="noopener noreferrer">Environment Canada marine forecasts ↗</a>';
-  function points(lat, lon) {
+  function points(lat, lon, sig) {
     if (inCanada(+lat, +lon)) { var e = new Error("canada"); e.canada = true; return Promise.reject(e); }
-    return getJSON(API + "/points/" + ll(lat, lon)).then(function (d) { return d.properties; });
+    return getJSON(API + "/points/" + ll(lat, lon), sig).then(function (d) { return d.properties; });
   }
 
   // Marine zone (PZZxxx) for a spot. Points on the water name it directly; for
   // a point on land (a launch, a pier) look a few km out in four directions.
   var zoneMemo = {};
-  function marineZone(lat, lon, props) {
+  function marineZone(lat, lon, props, sig) {
     var fz = props && props.forecastZone ? props.forecastZone.split("/").pop() : "";
     if (/^PZZ/.test(fz)) return Promise.resolve(fz);
     var key = lat.toFixed(2) + "," + lon.toFixed(2);
@@ -148,16 +169,17 @@
     function next() {
       if (i >= tries.length) return null;
       var t = tries[i++];
-      return getJSON(API + "/zones?type=marine&point=" + ll(lat + t[0], lon + t[1])).then(function (d) {
+      return getJSON(API + "/zones?type=marine&point=" + ll(lat + t[0], lon + t[1]), sig).then(function (d) {
         var f = (d.features || [])[0];
         return f ? f.properties.id : next();
-      }, function () { return next(); });
+      }, function (e) { if (e && e.placeAbort) throw e; return next(); });
     }
-    zoneMemo[key] = Promise.resolve(next());
-    return zoneMemo[key];
+    var memo = zoneMemo[key] = Promise.resolve(next());
+    memo.catch(function () { if (zoneMemo[key] === memo) delete zoneMemo[key]; });
+    return memo;
   }
-  function zoneName(id) {
-    return getJSON(API + "/zones/forecast/" + id).then(function (d) { return d.properties && d.properties.name; }, function () { return null; });
+  function zoneName(id, sig) {
+    return getJSON(API + "/zones/forecast/" + id, sig).then(function (d) { return d.properties && d.properties.name; }, function () { return null; });
   }
 
   // Canonical alert normalization: filter expired/non-Actual, sort by severity
@@ -195,9 +217,9 @@
   }
 
   // Active alerts for the spot itself plus its marine zone, de-duplicated.
-  function alerts(lat, lon, zone) {
-    var reqs = [getJSON(API + "/alerts/active?point=" + ll(lat, lon))];
-    if (zone) reqs.push(getJSON(API + "/alerts/active/zone/" + zone));
+  function alerts(lat, lon, zone, sig) {
+    var reqs = [getJSON(API + "/alerts/active?point=" + ll(lat, lon), sig)];
+    if (zone) reqs.push(getJSON(API + "/alerts/active/zone/" + zone, sig));
     return Promise.all(reqs).then(function (rs) {
       var raw = [], live = rs.every(function (r) { return r && !r.__savedAt; });
       // Zone (marine) bulletins go in first so normalizeAlerts() keeps the marine copy of a duplicate.
@@ -371,7 +393,11 @@
   var CHEV = '<svg class="wchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 
   // ---- daily strip (map center) ----
-  var strip, panel, lastKey = "", seq = 0, current = null, lastDay = null;
+  var strip, panel, lastKey = "", seq = 0, current = null, lastDay = null, placeCtl = null, placeKey = "";
+  // Where update() resolved the forecast and wind for (home station when near it, else map centre): the name and the
+  // wind-distance check both follow it, so a far-off centre never carries the home station's name or reading.
+  var wxOrigin = null;
+  function originName() { return (!wxOrigin || wxOrigin.home) && window.SalishHome && window.SalishHome.name || ""; }
 
   function buildStrip() {
     var existing = document.getElementById("wxStrip");
@@ -419,25 +445,25 @@
     } else panel.classList.remove("show");
   }
 
-  function loadDaily(lat, lon) {
-    return points(lat, lon).then(function (p) {
+  function loadDaily(lat, lon, sig) {
+    return points(lat, lon, sig).then(function (p) {
       return Promise.all([
         // The raw grid, not /forecast: open-water cells answer /forecast with 404
         // "Marine Forecast Not Supported", but the grid has every number we need.
-        getJSON(p.forecastGridData),
-        zoneBundle(lat, lon, p)
+        getJSON(p.forecastGridData, sig),
+        zoneBundle(lat, lon, p, sig)
       ]).then(function (r) {
         var z = r[1][0];
-        return alerts(lat, lon, z).catch(function () { return null; }).then(function (al) {
+        return alerts(lat, lon, z, sig).catch(function () { return null; }).then(function (al) {
           return { lat: lat, lon: lon, props: p, grid: r[0].properties, zone: z, zoneFc: r[1][1] && r[1][1].properties, zoneName: r[1][2], alerts: al, alertsLive: !!(al && al.__live), alertsCheckedAt: al && al.__live ? (al.__checkedAt || Date.now()) : 0 };
         });
       });
     });
   }
 
-  function zoneBundle(lat, lon, p) {
-    return marineZone(lat, lon, p).then(function (z) {
-      return Promise.all([z, z ? getJSON(API + "/zones/forecast/" + z + "/forecast").catch(function () { return null; }) : null, z ? zoneName(z) : null]);
+  function zoneBundle(lat, lon, p, sig) {
+    return marineZone(lat, lon, p, sig).then(function (z) {
+      return Promise.all([z, z ? getJSON(API + "/zones/forecast/" + z + "/forecast", sig).catch(function () { return null; }) : null, z ? zoneName(z, sig) : null]);
     });
   }
 
@@ -505,7 +531,7 @@
     if (!ds.length || (!isLive() && dayKey(ds[0].t) !== dayKey(VIEW()))) { if (!isLive()) { strip.hidden = true; toggle(false); return; } return unavailable(); }
     var today = ds[0], nowH = gridHours(d.grid).filter(function (h) { return h.t <= VIEW(); }).slice(-1)[0];
     var nh = nowH ? localHour(nowH.t) : 12, first = nowH ? { shortForecast: gridWords(nowH, nh >= 7 && nh < 17), isDaytime: nh >= 7 && nh < 17 } : today.main;
-    var place = (window.SalishHome && window.SalishHome.name) || (d.props.relativeLocation && d.props.relativeLocation.properties ? d.props.relativeLocation.properties.city : "");
+    var place = originName() || (d.props.relativeLocation && d.props.relativeLocation.properties ? d.props.relativeLocation.properties.city : "");
     var al = normalizeAlerts(d.alerts, VIEW(), isLive());
     var isStale = degraded || showingSaved || navigator.onLine === false;
     var asOfTxt = isStale && lastReadingAt ? savedClock(lastReadingAt) : "";
@@ -619,16 +645,17 @@
     return esc(s).replace(/(\b[NSEW]{1,3} wind \d+(?: to \d+)? kt|[Gg]usts (?:up )?to \d+ kt|[Ww]aves (?:around )?[\d to]+ ft(?: or less)?|\b\w+ (?:wind )?\d+ to \d+ kt)/g, "<b>$1</b>");
   }
 
-  function unavailable(canada) {
+  function unavailable(canada, outside) {
     if (canada) {
       strip.innerHTML = '<span class="wx-off">Canadian waters · no NWS forecast</span>' + CHEV;
-      strip.classList.remove("alert");
+      strip.setAttribute("aria-label", "Canadian waters · no NWS forecast");
+      strip.classList.remove("alert", "alert-red", "alert-amber", "has-lead", "liefi");
       panel.innerHTML = '<div class="wxp-head"><div><small>Weather</small><h2>Canadian waters</h2></div><button class="wxp-x" type="button" aria-label="Close forecast">×</button></div>' +
         '<p class="wxnote">The map is centred on Canadian waters. NWS forecasts cover U.S. waters only; check ' + EC + ' or VHF weather radio before you go.</p>';
       panel.querySelector(".wxp-x").addEventListener("click", function () { toggle(false); });
       return;
     }
-    var last = readLast();
+    var last = readLast(lastKey);
     if (last && last.d) {
       degraded = true;
       showingSaved = true;
@@ -637,11 +664,11 @@
       renderStrip(last.d);
       return;
     }
-    degraded = true;
-    lastDay = { place: (window.SalishHome && window.SalishHome.name) || "", alerts: [], alertsFailed: true, degraded: true, asOf: "" };
+    degraded = !outside || navigator.onLine === false; // out of coverage while online is not "Offline"
+    lastDay = { place: originName(), alerts: [], alertsFailed: true, degraded: true, asOf: "" };
     try { window.dispatchEvent(new CustomEvent("salish:weather", { detail: lastDay })); } catch (e) { /* old browser */ }
     var home = window.SalishHome, c = window.SalishMap && window.SalishMap.getCenter ? window.SalishMap.getCenter() : null;
-    var uLat = home && isFinite(home.lat) ? home.lat : (c ? c.lat : 47.662), uLon = home && isFinite(home.lon) ? home.lon : (c ? c.lng : -122.435);
+    var uLat = wxOrigin ? wxOrigin.lat : home && isFinite(home.lat) ? home.lat : (c ? c.lat : 47.662), uLon = wxOrigin ? wxOrigin.lon : home && isFinite(home.lon) ? home.lon : (c ? c.lng : -122.435);
     var uObs = windObsHTML(pickWindObs(windSnap, uLat, uLon, Date.now()));
     strip.innerHTML = '<span class="wx-warn-off"><span class="wx-warn-full">Marine warnings unavailable</span><span class="wx-warn-short">Warnings n/a</span></span>' + (uObs.html ? '<span class="wx-sep wx-sep-lead" aria-hidden="true"></span>' + uObs.html : "") + '<span class="wx-sep wx-sep-wx" aria-hidden="true"></span><span class="wx-off">Forecast unavailable</span>' + CHEV + lieFiHTML();
     strip.setAttribute("aria-label", "Marine warnings unavailable. " + (uObs.text ? "Wind " + uObs.text + ". " : "") + "Forecast unavailable. " + lieFiText());
@@ -658,13 +685,30 @@
     // when panned far (e.g. outer coast PZZ251), follow map center so each place gets its own marine zone.
     var nearHome = home && isFinite(home.lat) && isFinite(home.lon) && Math.hypot(home.lat - c.lat, home.lon - c.lng) <= 0.45;
     var lat0 = nearHome ? home.lat : c.lat, lon0 = nearHome ? home.lon : c.lng;
+    wxOrigin = { lat: lat0, lon: lon0, home: !!nearHome };
     // One forecast per ~0.1° cell (about 11 km); keeps requests low while panning.
     var lat = Math.round(lat0 * 10) / 10, lon = Math.round(lon0 * 10) / 10, key = (home && home.id ? home.id + ":" : "") + lat + "," + lon;
     if (key === lastKey && current && Date.now() - current.t < TTL) return;
-    if (lat < 45.5 || lat > 49.1 || lon < -125.5 || lon > -116.8) return; // keep to WA waters
+    var outside = lat < 45.5 || lat > 49.1 || lon < -125.5 || lon > -116.8; // keep to WA waters
+    if (key !== placeKey) {
+      // New place: drop the old place's reading and requests before anything else is shown under the new label.
+      if (placeCtl) placeCtl.abort();
+      placeCtl = new AbortController();
+      current = null; lastDay = null; showingSaved = false; lastReadingAt = 0;
+      if (placeKey) {
+        toggle(false);
+        panel.innerHTML = "";
+        strip.innerHTML = '<span class="st-skel st-skel-wx" aria-hidden="true"></span>';
+        strip.setAttribute("aria-label", "Checking weather and marine warnings for this location");
+        strip.classList.remove("alert", "alert-red", "alert-amber", "has-lead", "liefi");
+      }
+      placeKey = key;
+    }
     lastKey = key;
-    var my = ++seq;
-    var last = readLast();
+    var my = ++seq, sig = placeCtl && placeCtl.signal;
+    // Outside NWS coverage: the old place's reading and requests are already gone; say the forecast is unverified here.
+    if (outside) { refreshing = false; unavailable(false, true); return; }
+    var last = readLast(key);
     if (last && last.d) {
       lastReadingAt = last.t || lastReadingAt;
       degraded = navigator.onLine === false;
@@ -675,7 +719,7 @@
     refreshing = true;
     degraded = navigator.onLine === false;
     loadWindSnap().then(function () { if (my === seq && current && current.d) renderStrip(current.d); });
-    loadDaily(lat, lon).then(function (d) {
+    loadDaily(lat, lon, sig).then(function (d) {
       if (my !== seq) return;
       d.obsLat = lat0; d.obsLon = lon0;
       current = { t: Date.now(), d: d };
@@ -839,6 +883,7 @@
   function onCard(e) {
     var dt = e.detail || {}, el = dt.el, lat = +dt.lat, lon = +dt.lon;
     if (!el || !isFinite(lat) || !isFinite(lon)) return;
+    if (el.querySelector(".wp-top")) return; // dropped / saved pins: never send a private spot's exact coordinates to NWS
     var body = el.querySelector(".body");
     if (!body || body.querySelector(".wxcard")) return;
     var hasChart = !!body.querySelector("svg.chart");
