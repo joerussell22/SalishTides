@@ -20,7 +20,13 @@ test("GPX 1.1: every pin once, in schema order, escaped, with the planning line;
   assert.equal(out.match(/<wpt /g).length, 2);
 });
 
-test("nothing leaves the device: the page's only request is the NOAA station list", () => {
+test("this page sends nothing: its only request is the NOAA station list", () => {
   assert.deepEqual(js.match(/fetch\([^)]*\)/g), ['fetch("./data/predictions.json")']);
   assert.equal(/sendBeacon|XMLHttpRequest|<form/.test(js), false);
+});
+
+test("the page says what is true today: saved on this device (AO-035), never only on it while the map's pin card asks NWS for weather (#236)", () => {
+  const html = fs.readFileSync(new URL("../site/my-water.html", import.meta.url), "utf8");
+  assert.ok(html.includes(">Saved on this device<"));
+  assert.doesNotMatch(html, /only on this device|never leaves/i);
 });
