@@ -41,7 +41,8 @@ FT = 3.28084
 # Local 54 m allowance: Dec 26 2026 published Washington profile, 54 readings through 177.3 ft.
 # https://green2.kingcounty.gov/lake-buoy/CastView.aspx?buoy=Washington
 PROFILE_M = {"Washington": (54, 55), "Sammamish": (25,)}
-PROFILE_VERSION = 3  # invalidate cached records selected by maximum stop count
+PROFILE_VERSION = 4  # never reuse the old whole-profile threshold bands
+MIN_COOLING = 0.2  # degrees C per metre, positive for cooling with depth
 PST = dt.timezone(dt.timedelta(hours=-8))  # the county stamps casts in Pacific Standard Time all year
 OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
@@ -153,34 +154,46 @@ def temp_at(z, t, depth):
 
 
 def thermal(z, t):
-    """The thermal line in one cast, or None when no defensible band is resolved.
-
-    steepest_ft is the depth of the steepest temperature drop (gradient over +/-2 m on the 1 m
-    samples, top 3 m ignored). A layer counts only when the surface is at least 1 C warmer than
-    the bottom and that gradient is at least 0.2 C per m. band_ft runs from the first depth more
-    than 1 C cooler than the surface to the last depth more than 1 C warmer than the bottom.
-    above_f and below_f are the temperatures 2 m either side of the line."""
+    """Rank four-metre cooling windows and require a bounded local interval."""
     n = len(z)
     if (n < 5 or n != len(t) or not all(math.isfinite(v) for v in (*z, *t))
             or any(not 0.5 <= b - a <= 1.5 for a, b in zip(z, z[1:]))):
         return None
-    best = None
-    for d in z:
-        # Evaluate a real 4 m window, never two array indices either side.
-        if d < 3 or d - 2 < z[0] or d + 2 > z[-1]:
-            continue
-        g = (temp_at(z, t, d + 2) - temp_at(z, t, d - 2)) / 4
-        if best is None or g < best[1]:
-            best = (d, g)
-    if best is None or t[0] - t[-1] < 1.0 or best[1] > -0.2:
+    windows = [(i, (temp_at(z, t, d - 2) - temp_at(z, t, d + 2)) / 4)
+               for i, d in enumerate(z) if d >= 3 and d - 2 >= z[0] and d + 2 <= z[-1]]
+    if not windows or t[0] - t[-1] < 1.0:
         return None
-    top = next((z[i] for i in range(n) if z[i] > 2 and t[i] <= t[0] - 1.0), None)
-    bot = next((z[i] for i in range(n - 1, -1, -1) if t[i] >= t[-1] + 1.0), None)
-    d = best[0]
-    if top is None or bot is None or not top <= d <= bot or top >= bot:
-        return None  # the 1 C thresholds cannot support an ordered band around the drop
-    return {"steepest_ft": round(d * FT, 1), "drop_f_per_ft": round(-best[1] * 1.8 / FT, 2),
-            "band_ft": [round(top * FT), round(bot * FT)],
+    peak = max(g for _, g in windows)
+    if peak < MIN_COOLING - 1e-10:
+        return None
+    # Use measured spacing. Even one flat, warming or weak segment ends a band.
+    steep = [(t[i] - t[i + 1]) / (z[i + 1] - z[i]) >= MIN_COOLING - 1e-10
+             for i in range(n - 1)]
+    candidates = []
+    for i, g in windows:
+        if not math.isclose(g, peak, rel_tol=0, abs_tol=1e-10):
+            continue
+        lo = hi = i
+        while lo > 0 and steep[lo - 1]:
+            lo -= 1
+        while hi < n - 1 and steep[hi]:
+            hi += 1
+        # Each edge needs an observed sub-threshold segment beyond it.
+        if lo == 0 or hi == n - 1:
+            continue
+        # A single step cannot support a degree of cooling on both sides.
+        if min(t[0] - t[i], t[i] - t[-1], t[lo] - t[i], t[i] - t[hi]) < 1.0:
+            continue
+        candidates.append((abs(z[i] - (z[lo] + z[hi]) / 2), i, lo, hi))
+    if not candidates:
+        return None
+    # On a tied peak prefer the sample nearest its run midpoint, then shallower.
+    _, i, lo, hi = min(candidates)
+    d = z[i]
+    return {"steepest_ft": round(d * FT, 1), "drop_f_per_ft": round(peak * 1.8 / FT, 2),
+            "band_ft": [round(z[lo] * FT), round(z[hi] * FT)],
+            "band_f": [to_f(t[lo]), to_f(t[hi])],
+            "window_ft": [round((d - 2) * FT, 1), round((d + 2) * FT, 1)],
             "above_f": to_f(temp_at(z, t, d - 2)), "below_f": to_f(temp_at(z, t, d + 2))}
 
 
@@ -229,6 +242,10 @@ def reusable(old, buoy, now):
         json.dumps(old, allow_nan=False)
         if not complete([row[0] / FT for row in old["profile"]], buoy):
             return False
+        if old["layer"] is not None:
+            a, b = old["layer"]["band_ft"]
+            if not old["profile"][0][0] + 0.5 < a < b < old["profile"][-1][0] - 0.5:
+                return False
         return (dt.datetime.fromisoformat(old["observed_utc"]) <=
                 dt.datetime.fromisoformat(old["checked_utc"]) <= now)
     except (AttributeError, KeyError, IndexError, TypeError, ValueError, OverflowError):
@@ -249,7 +266,7 @@ def main():
         except (OSError, ValueError):
             prev = {}
     out = {"generated_utc": zulu(now), "status": "ok", "source_url": BASE, "license": LICENSE,
-           "note": "Measured by one profiling buoy per lake. The layer moves several feet within a day and elsewhere in the lake.",
+           "note": "One provisional buoy cast per lake. Cooling intervals are local estimates. A null layer means no supported interval.",
            "lakes": {}}
     for r in rows:
         wid, buoy = r["water_id"].strip(), r["buoy"].strip()

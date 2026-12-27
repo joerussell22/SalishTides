@@ -144,3 +144,29 @@
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
 })();
+
+// SW-FRESH-01: a returning visitor's first page after a deploy comes from the OLD service worker's cache (sw.js serves
+// pages cache-first), while the new worker installs and takes control a moment later (skipWaiting + clients.claim). Without
+// this, that first visit shows the previous build until the next load. When control passes from the worker that served this
+// page to a different one within 15 s of navigation, and the visitor hasn't started using or editing the page, load once more.
+// The tab's one reload is spent only when it happens. First-ever visit (no controller) never reloads.
+// Limits: a page whose cached nav.js predates this block has no listener (so this works from the deploy after it lands), and a
+// handover that lands before this deferred script runs is not seen (the controller is already the new one).
+(function () {
+  var sw = navigator.serviceWorker, c0 = sw && sw.controller, busy = false, KEY = "st-sw-fresh";
+  if (!c0) return;
+  function editable(el) { return !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || !!el.isContentEditable); }
+  function on(evs, edit) {
+    evs.forEach(function (ev) {
+      window.addEventListener(ev, function (e) { if (!edit || editable(e.target)) busy = true; }, { passive: true, capture: true });
+    });
+  }
+  on(["pointerdown", "keydown", "wheel", "touchstart", "click"], false);
+  on(["input", "compositionstart", "focusin"], true); // dictation and IME edits send no key or pointer event
+  sw.addEventListener("controllerchange", function () {
+    var c = sw.controller;
+    if (!c || c === c0 || busy || editable(document.activeElement) || performance.now() > 15000) return;
+    try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, "1"); } catch (e) { return; }
+    location.reload();
+  });
+})();

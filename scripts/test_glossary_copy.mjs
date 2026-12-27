@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const designMd = fs.readFileSync(path.join(ROOT, "DESIGN.md"), "utf8");
 const conditionsJs = fs.readFileSync(path.join(ROOT, "site", "conditions.js"), "utf8");
-const guidesHtml = fs.readFileSync(path.join(ROOT, "site", "guides.html"), "utf8");
+const guidesHtml = fs.readFileSync(path.join(ROOT, "site", "charters.html"), "utf8");
 const sponsorsHtml = fs.readFileSync(path.join(ROOT, "site", "sponsors.html"), "utf8");
 const supportJs = fs.readFileSync(path.join(ROOT, "site", "support.js"), "utf8");
 const affiliateJs = fs.readFileSync(path.join(ROOT, "site", "affiliate.js"), "utf8");

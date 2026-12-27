@@ -42,8 +42,52 @@ class TestFetchLakeProfiles(unittest.TestCase):
         line = fl.thermal(z, [august()[m] for m in z])
         self.assertEqual(line["steepest_ft"], 36.1)      # 11 m
         self.assertEqual(line["drop_f_per_ft"], 1.23)    # 2.25 °C per m
-        self.assertEqual(line["band_ft"], [33, 151])     # 10 m to 46 m
+        self.assertEqual(line["band_ft"], [30, 43])      # 9–13 m, excluding the weak cooling tail
+        self.assertEqual(line["band_f"], [73.4, 57.2])
+        self.assertEqual(line["window_ft"], [29.5, 42.7])
         self.assertEqual((line["above_f"], line["below_f"]), (73.4, 57.2))
+
+    def test_analysis_window_and_sampled_endpoints_differ(self):
+        z = list(range(1, 55))
+        t = [23 - 1.25 * min(max(d - 6, 0), 8) for d in z]
+        line = fl.thermal(z, t)
+        self.assertEqual(line["steepest_ft"], 32.8)  # midpoint of tied peaks
+        self.assertEqual(line["window_ft"], [26.2, 39.4])
+        self.assertEqual((line["above_f"], line["below_f"]), (68.9, 59.9))
+        self.assertEqual(line["band_ft"], [20, 46])
+        self.assertEqual(line["band_f"], [73.4, 55.4])
+
+    def test_two_cooling_runs_do_not_join_across_flat_water(self):
+        z = list(range(1, 55))
+        for a, b, expected in ((1.75, 1.25, [26, 39]), (1.25, 1.75, [95, 108]),
+                               (1.25, 1.25, [26, 39])):
+            t = [22 - a * min(max(d - 8, 0), 4) - b * min(max(d - 29, 0), 4) for d in z]
+            self.assertEqual(fl.thermal(z, t)["band_ft"], expected)
+
+    def test_no_band_for_one_step_or_weak_cooling(self):
+        z = list(range(1, 26))
+        self.assertIsNone(fl.thermal(z, [20] * 10 + [10] * 15))
+        self.assertIsNone(fl.thermal(z, [20 - d * 0.19 for d in z]))
+        self.assertIsNone(fl.thermal(z, [10 - 0.4 * min(max(d - 9, 0), 4) for d in z]))
+        # The only drop sits above every usable window. Never extrapolate a centre.
+        self.assertIsNone(fl.thermal(z, [22, 19] + [16] * 23))
+
+    def test_cooling_must_ease_above_and_below_the_run(self):
+        z = list(range(1, 26))
+        def run(a, b):
+            return fl.thermal(z, [22 - 0.25 * min(max(d - a, 0), b - a) for d in z])
+        for start, end in ((1, 25), (1, 11), (15, 25)):
+            self.assertIsNone(run(start, end), (start, end))
+        self.assertEqual(run(2, 24)["band_ft"], [7, 79])  # one flat pair on each side
+
+    def test_real_spacing_changes_which_edge_qualifies(self):
+        z = [1, 2, 3, 4, 5, 6, 7, 8, 8.8, 9.8, 11, 12.2, 13.2, 14, 15]
+        t = [20] * 8 + [19.83, 18.83, 15.83, 12.83, 11.83, 11.83, 11.83]
+        self.assertEqual(fl.thermal(z, t)["band_ft"], [26, 43])  # 0.17 C / 0.8 m
+        z[7] = 7.6
+        self.assertEqual(fl.thermal(z, t)["band_ft"], [29, 43])  # 0.17 C / 1.2 m
+        del z[10], t[10]
+        self.assertIsNone(fl.thermal(z, t))
 
     def test_mixed_lake_and_short_cast_have_no_line(self):
         z = list(august())
@@ -154,6 +198,9 @@ class TestFetchLakeProfiles(unittest.TestCase):
         line = fl.thermal(z, t)
         self.assertEqual(line["steepest_ft"], 36.1)
         self.assertEqual(line["drop_f_per_ft"], round(1.9 * 1.8 / fl.FT, 2))
+        self.assertEqual(line["band_ft"], [29, 43])
+        self.assertEqual(line["band_f"], [68.0, 53.6])
+        self.assertEqual((line["above_f"], line["below_f"]), (67.6, 54.0))
 
     def test_future_cast_and_cache_never_win(self):
         now = dt.datetime(2026, 8, 15, 4, 30, tzinfo=fl.PST)
@@ -164,9 +211,11 @@ class TestFetchLakeProfiles(unittest.TestCase):
         with self.assertRaises(ValueError):
             fl.lake_record(text, "8/15/2026 8:03:00 AM", now=now)
         cached = {**rec, "buoy": "Washington", "checked_utc": now.isoformat()}
+        self.assertEqual(rec["profile_version"], 4)
         self.assertTrue(fl.reusable(cached, "Washington", now))
+        self.assertFalse(fl.reusable({**cached, "layer": {**rec["layer"], "band_ft": [30, 177]}}, "Washington", now))
         for change in ({"observed_utc": "2999-01-01T00:00:00Z"}, {"profile_version": 1}, {"profile_version": 2},
-                       {"profile": rec["profile"][:1]}, {"checked_utc": "invalid"},
+                       {"profile_version": 3}, {"profile": rec["profile"][:1]}, {"checked_utc": "invalid"},
                        {"surface_f": float("nan")}):
             self.assertFalse(fl.reusable({**cached, **change}, "Washington", now))
 
