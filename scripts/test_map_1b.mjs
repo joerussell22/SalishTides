@@ -73,6 +73,7 @@ function makeEnv(opts = {}) {
       return domMarkers[sel] || [];
     }
   };
+  const mapListeners = {};
   const mapObj = {
     getSource(id) { return sources[id] || null; },
     getLayer(id) { return layers[id] || null; },
@@ -82,8 +83,11 @@ function makeEnv(opts = {}) {
     },
     getZoom() { return zoom; },
     setZoom(z) { zoom = z; },
-    on() {}
+    on(ev, fn) { (mapListeners[ev] = mapListeners[ev] || []).push(fn); },
+    emit(ev, payload) { (mapListeners[ev] || []).forEach((fn) => fn(payload)); }
   };
+  if (typeof opts.isSourceLoaded === "function") mapObj.isSourceLoaded = opts.isSourceLoaded;
+  if (typeof opts.queryRenderedFeatures === "function") mapObj.queryRenderedFeatures = opts.queryRenderedFeatures;
 
   const elementsById = {
     "map-legend": null,
@@ -247,6 +251,74 @@ test("MAP-1b: every legend entry names a real data source and real site/ source 
     assert.ok(e.id && e.label && e.source, `entry ${e.id} must have id, label, and data source`);
     if (e.src && !e.src.startsWith("pl-")) {
       assert.ok(allSiteJs.includes(`"${e.src}"`), `source "${e.src}" for ${e.id} must exist in site/*.js`);
+    }
+  }
+});
+
+test("MAP-1b depth lifecycle (Light & Dark at z11): pending -> ready -> no pan flicker -> uncovered viewport -> failed -> recovered", () => {
+  for (const theme of ["light", "dark"]) {
+    let sourceLoaded = false;
+    let renderedContours = [];
+    const queriedOpts = [];
+    const boxes = { 'input[data-layer="depth"]': { checked: true, disabled: false } };
+    const sources = { depth: { type: "vector" } };
+    const layers = {
+      contours: { visibility: "visible" },
+      "contours-minor": { visibility: "visible" }
+    };
+    const env = makeEnv({
+      theme,
+      zoom: 11,
+      boxes,
+      sources,
+      layers,
+      isSourceLoaded: (id) => id === "depth" && sourceLoaded,
+      queryRenderedFeatures: (opts) => {
+        queriedOpts.push(opts);
+        return renderedContours;
+      }
+    });
+
+    // 1. Pending: registered, source not loaded, no rendered depth features -> hidden
+    assert.deepEqual([...env.api.visibleIds()], [], `${theme}: hidden while depth source pending`);
+    assert.equal(env.rootEl.hidden, true);
+
+    // 2. Ready: source loaded + 1 rendered 120 ft contour -> visible with theme swatch
+    sourceLoaded = true;
+    renderedContours = [{ properties: { depth_ft: 120 } }];
+    env.mapObj.emit("sourcedata", { sourceId: "depth", isSourceLoaded: true });
+    assert.deepEqual([...env.api.visibleIds()], ["depth"], `${theme}: visible when depth ready and rendered`);
+    assert.equal(env.rootEl.hidden, false);
+    assert.match(env.listEl.innerHTML, theme === "light" ? /#DCE6E4/ : /#B8DDF0/, `${theme}: theme-matched depth swatch`);
+
+    // 3. Normal pan/zoom: isSourceLoaded briefly dips false while contours remain rendered -> no flicker
+    sourceLoaded = false;
+    env.mapObj.emit("sourcedata", { sourceId: "depth", isSourceLoaded: false });
+    assert.deepEqual([...env.api.visibleIds()], ["depth"], `${theme}: no flicker during normal pan/zoom`);
+
+    // 4. Viewport without depth coverage (loaded, 0 rendered contours) -> hidden
+    sourceLoaded = true;
+    renderedContours = [];
+    env.mapObj.emit("moveend", {});
+    assert.deepEqual([...env.api.visibleIds()], [], `${theme}: hidden when viewport has no depth contours`);
+
+    // 5. Error on depth source -> hidden
+    sourceLoaded = false;
+    renderedContours = [];
+    env.mapObj.emit("error", { sourceId: "depth" });
+    assert.deepEqual([...env.api.visibleIds()], [], `${theme}: hidden after depth source error`);
+
+    // 6. Recovery: subsequent successful sourcedata + contour rendered again -> visible again
+    sourceLoaded = true;
+    renderedContours = [{ properties: { depth_ft: 120 } }];
+    env.mapObj.emit("sourcedata", { sourceId: "depth", isSourceLoaded: true });
+    assert.deepEqual([...env.api.visibleIds()], ["depth"], `${theme}: recovers after subsequent successful sourcedata`);
+    assert.equal(env.rootEl.hidden, false);
+
+    // Verify every queryRenderedFeatures call was strictly bounded to contour layers
+    assert.ok(queriedOpts.length > 0, `${theme}: queryRenderedFeatures was invoked`);
+    for (const o of queriedOpts) {
+      assert.deepEqual([...o.layers], ["contours", "contours-minor"], `${theme}: query bounded strictly to depth contour layers`);
     }
   }
 });
