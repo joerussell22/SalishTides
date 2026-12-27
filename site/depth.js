@@ -121,8 +121,27 @@
   }
   function clear() { state.min = DEF[0]; state.max = DEF[1]; state.ranges = null; apply(); }
 
-  function setVisible(on) { state.visible = !!on; show(); }
-  function setDepth(on) { state.depth = !!on; show(); }
+  function syncDepthBox(on) {
+    var dbox = document.querySelector && document.querySelector('input[data-layer="depth"]');
+    if (!dbox || dbox.checked === !!on) return;
+    dbox.checked = !!on;
+    if (typeof dbox.dispatchEvent === "function") {
+      try { dbox.dispatchEvent(new Event("change", { bubbles: true })); } catch (e) {}
+    }
+  }
+  function setVisible(on) {
+    state.visible = !!on;
+    if (state.visible) state.depth = true;
+    show();
+    if (state.visible) syncDepthBox(true);
+    if (window.SalishLegend && typeof window.SalishLegend.refresh === "function") window.SalishLegend.refresh();
+  }
+  function setDepth(on) {
+    state.depth = !!on;
+    if (!state.depth) { state.visible = false; state.ranges = null; }
+    show();
+    if (window.SalishLegend && typeof window.SalishLegend.refresh === "function") window.SalishLegend.refresh();
+  }
 
   window.addEventListener("salish:theme", apply);
   window.addEventListener("salish:pmtiles", function () { if (state.map && (state.visible || state.depth) && !state.added) show(); });

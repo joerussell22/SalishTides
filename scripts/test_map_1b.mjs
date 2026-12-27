@@ -322,3 +322,161 @@ test("MAP-1b depth lifecycle (Light & Dark at z11): pending -> ready -> no pan f
     }
   }
 });
+
+test("MAP-1b + depth.js + recon.js integration (z14, Light & Dark): off -> Show depth on map (60-120 ft) -> on -> off syncs checkbox, highlight, contours, and legend", () => {
+  const depthJs = read("site/depth.js");
+  const reconJs = read("site/recon.js");
+  for (const theme of ["light", "dark"]) {
+    const paint = {};
+    const layout = {};
+    const sources = {};
+    const layers = {};
+    const mapListeners = {};
+    let sourceLoaded = true;
+    let renderedContours = [{ properties: { depth_ft: 120 } }];
+
+    const dboxListeners = [];
+    const dbox = {
+      checked: true,
+      disabled: false,
+      addEventListener(ev, fn) { if (ev === "change") dboxListeners.push(fn); },
+      dispatchEvent(ev) { if (ev && ev.type === "change") dboxListeners.forEach((fn) => fn(ev)); }
+    };
+    const layersPanelListeners = [];
+    const layersPanel = {
+      addEventListener(ev, fn) { if (ev === "change") layersPanelListeners.push(fn); }
+    };
+    dbox.addEventListener("change", () => {
+      ctx.SalishDepth.setDepth(dbox.checked);
+      layersPanelListeners.forEach((fn) => fn({ type: "change", target: dbox }));
+    });
+
+    const listEl = { innerHTML: "", children: [], addEventListener() {} };
+    const titleEl = { textContent: "" };
+    const chevEl = { textContent: "" };
+    const toggleEl = {
+      attrs: {},
+      setAttribute(k, v) { this.attrs[k] = v; },
+      getAttribute(k) { return this.attrs[k]; },
+      querySelector(s) { return s === ".ml-title" ? titleEl : s === ".ml-chev" ? chevEl : null; },
+      addEventListener() {}
+    };
+    const classes = new Set();
+    const rootEl = {
+      id: "map-legend",
+      hidden: true,
+      attrs: {},
+      classList: {
+        toggle(c, on) { if (on) classes.add(c); else classes.delete(c); },
+        contains(c) { return classes.has(c); }
+      },
+      setAttribute(k, v) { this.attrs[k] = v; },
+      get innerHTML() { return ""; },
+      set innerHTML(_v) {}
+    };
+    const mapObj = {
+      getStyle() { return { layers: [{ id: "chart" }] }; },
+      addSource(id, def) { sources[id] = def; },
+      getSource(id) { return sources[id] || null; },
+      addLayer(def) { layers[def.id] = def; layout[def.id] = { visibility: "visible" }; paint[def.id] = { ...(def.paint || {}) }; },
+      getLayer(id) { return layers[id] || null; },
+      setLayoutProperty(id, prop, val) { (layout[id] = layout[id] || {})[prop] = val; },
+      getLayoutProperty(id, prop) { return layout[id] ? layout[id][prop] : undefined; },
+      setPaintProperty(id, prop, val) { (paint[id] = paint[id] || {})[prop] = val; },
+      getZoom() { return 14; },
+      isSourceLoaded(id) { return id === "depth" && sourceLoaded; },
+      queryRenderedFeatures() { return layout.contours && layout.contours.visibility === "visible" ? renderedContours : []; },
+      on(ev, fn) { (mapListeners[ev] = mapListeners[ev] || []).push(fn); }
+    };
+    const byId = { "map-legend": null, "map-legend-toggle": toggleEl, "map-legend-list": listEl, map: { querySelectorAll: () => [] }, layers: layersPanel };
+    const ctx = {
+      console, Date, Math, Object, Array, String, Number, RegExp, Set, isFinite,
+      Event: class Event { constructor(t) { this.type = t; } },
+      setTimeout(fn) { fn(); return 1; },
+      requestAnimationFrame(fn) { fn(); return 1; },
+      localStorage: { _m: {}, getItem(k) { return this._m[k] || null; }, setItem(k, v) { this._m[k] = String(v); } },
+      pmtiles: { Protocol: class Protocol { tile() {} } },
+      maplibregl: { addProtocol() {} },
+      SalishReady: true,
+      SalishMap: mapObj,
+      document: {
+        readyState: "complete",
+        documentElement: { dataset: { theme } },
+        head: { appendChild() {} },
+        body: { appendChild(el) { byId["map-legend"] = el; } },
+        createElement() { return rootEl; },
+        getElementById(id) { return byId[id] || null; },
+        querySelector(sel) { return sel === 'input[data-layer="depth"]' ? dbox : null; },
+        addEventListener() {}
+      },
+      addEventListener() {}
+    };
+    ctx.window = ctx;
+    vm.runInNewContext(depthJs, ctx);
+    vm.runInNewContext(legendJs, ctx);
+    vm.runInNewContext(reconJs, ctx);
+    ctx.SalishDepth.add(mapObj);
+    ctx.SalishLegend.refresh();
+
+    // Start: depth ON, contours visible, legend shows depth
+    assert.equal(dbox.checked, true);
+    assert.equal(layout.contours.visibility, "visible");
+    assert.deepEqual([...ctx.SalishLegend.visibleIds()], ["depth"]);
+
+    // 1. User unchecks Depth contours -> contours hidden, legend hides depth
+    dbox.checked = false;
+    dbox.dispatchEvent(new ctx.Event("change"));
+    assert.equal(layout.contours.visibility, "none", `${theme}: contours hidden when Depth unchecked`);
+    assert.equal(layout["contours-minor"].visibility, "none");
+    assert.deepEqual([...ctx.SalishLegend.visibleIds()], [], `${theme}: depth legend hidden when Depth unchecked`);
+
+    // 2. Actual recon.js card click on "Show depth on map" (60-120 ft)
+    let cardClick = null;
+    const bandBtn = {
+      textContent: "Show depth on map",
+      getAttribute(k) { return k === "data-rb-band" ? "60,120" : null; },
+      closest(sel) { return sel === "[data-rb-band]" ? this : null; }
+    };
+    const fakeCard = {
+      isConnected: true,
+      contains() { return true; },
+      setAttribute() {},
+      getAttribute() { return null; },
+      querySelector(sel) { return sel === "[data-recon-brief]" ? fakeCard : null; },
+      querySelectorAll() { return []; },
+      addEventListener(ev, fn) { if (ev === "click") cardClick = fn; }
+    };
+    ctx.SalishRecon.wire(fakeCard, { id: "hole:test", kind: "hole", name: "Test", recon: { band: [60, 120] } });
+    assert.ok(cardClick, `${theme}: recon.js wired click handler`);
+    cardClick({ target: bandBtn });
+
+    assert.equal(dbox.checked, true, `${theme}: card Show depth checks the actual Depth control`);
+    assert.equal(layout.contours.visibility, "visible", `${theme}: contours visible after card request`);
+    assert.equal(layout["contours-minor"].visibility, "visible");
+    assert.ok(Array.isArray(paint.contours["line-color"]) && paint.contours["line-color"][0] === "case", `${theme}: 60-120 ft highlight applied`);
+    assert.deepEqual([...ctx.SalishLegend.visibleIds()], ["depth"], `${theme}: depth legend visible when covered`);
+
+    // 3. User turns Depth OFF -> highlight cleared, all contours hidden, legend hidden
+    dbox.checked = false;
+    dbox.dispatchEvent(new ctx.Event("change"));
+    assert.equal(dbox.checked, false);
+    assert.equal(layout.contours.visibility, "none", `${theme}: turning Depth off hides contours`);
+    assert.equal(layout["contours-minor"].visibility, "none");
+    assert.equal(layout["contours-label"].visibility, "none");
+    assert.equal(typeof paint.contours["line-color"], "string", `${theme}: highlight cleared when Depth turned off`);
+    assert.deepEqual([...ctx.SalishLegend.visibleIds()], [], `${theme}: depth legend hidden when Depth turned off`);
+
+    // 4. User toggles Depth ON -> plain contours visible (no stuck highlight), legend visible
+    dbox.checked = true;
+    dbox.dispatchEvent(new ctx.Event("change"));
+    assert.equal(layout.contours.visibility, "visible");
+    assert.equal(typeof paint.contours["line-color"], "string", `${theme}: no stuck highlight on subsequent Depth ON`);
+    assert.deepEqual([...ctx.SalishLegend.visibleIds()], ["depth"]);
+
+    // 5. User toggles Depth OFF again -> contours hidden, legend hidden
+    dbox.checked = false;
+    dbox.dispatchEvent(new ctx.Event("change"));
+    assert.equal(layout.contours.visibility, "none", `${theme}: contours stay hidden on second Depth OFF`);
+    assert.deepEqual([...ctx.SalishLegend.visibleIds()], []);
+  }
+});
