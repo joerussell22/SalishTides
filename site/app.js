@@ -1225,10 +1225,12 @@
     map.addSource("sat", { type: "raster", tiles: [SAT], tileSize: 256, maxzoom: 16, attribution: "USGS The National Map" });
     map.addLayer({ id: "sat", type: "raster", source: "sat", layout: { visibility: "visible" } }, before);
     // Imagery near Neah Bay has opaque white steps offshore, even on successful requests.
-    // Use the existing coastline, never pixel color. Keep lakes, rivers, roads and chart detail.
+    // Use the existing coastline at regional scales. It excludes narrow piers
+    // and docks, so restore the original photo as anglers zoom to shore.
     map.addLayer({ id: "sat-sea", type: "fill", source: "openmaptiles", "source-layer": "water",
       filter: ["==", ["get", "class"], "ocean"],
-      paint: { "fill-color": map.getPaintProperty("water", "fill-color"), "fill-antialias": false }
+      paint: { "fill-color": map.getPaintProperty("water", "fill-color"), "fill-antialias": false,
+        "fill-opacity": ["interpolate", ["linear"], ["zoom"], 12, 1, 14, 0] }
     }, before);
   }
   function ensureChart() {
