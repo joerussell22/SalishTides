@@ -264,6 +264,26 @@ button,input,select,textarea{font-family:inherit;font-size:var(--st-t14)}
   margin-inline:auto;
   & > .img { animation:none; transform:none; background-position:center; background-size:contain; background-repeat:no-repeat; }
   & > :is(.title,.rb-htitle) { left:var(--s4); right:var(--s4); bottom:var(--s3); }
+  /* On a landscape phone, leave the 46px handle and borders clear. Keep the
+     heading beside the photo so both fit above the dock at the half snap. */
+  @media (max-width:899px) and (orientation:landscape) {
+    display:grid;
+    grid-template-columns:min(42%,max(108px,calc((var(--card-vis,160px) - 52px) * 2))) minmax(0,1fr);
+    align-items:center;
+    gap:var(--s3);
+    aspect-ratio:auto;
+    background:var(--st-board-elevated);
+    & > .img, & > .pin { position:static; grid-area:1 / 1; }
+    & > .img { width:100%; aspect-ratio:2 / 1; }
+    & > .pin { margin:0; justify-self:center; }
+    & > .shade { display:none; }
+    & > :is(.title,.rb-htitle) {
+      position:static; grid-area:1 / 2; padding-right:var(--s3);
+      display:flex; flex-direction:column; align-items:flex-start; gap:var(--s1);
+      & > .chip { font-size:12px; line-height:1.2; padding-block:2px; }
+      & > h3 { margin:0; color:var(--st-chalk-primary); font-size:16px; line-height:1.15; overflow-wrap:anywhere; }
+    }
+  }
 }
 @keyframes zoomin{from{transform:scale(2.4);filter:blur(6px)}to{transform:scale(1.15);filter:none}}
 @keyframes drift{to{transform:scale(1.3)}}
