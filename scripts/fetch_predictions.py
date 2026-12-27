@@ -8,8 +8,9 @@
   data/tide_stations.csv (Seattle 9447130 only if that file is missing). The
   table's station_type column says which stations NOAA publishes 30-minute
   heights for (R, harmonic; S, subordinate: asked for events only).
-- Each slack carries weak_min / win_start_utc / win_end_utc: the time NOAA's Table 4
-  (Duration of slack) gives for the current to stay under 0.5 kt (scripts/slack_window.py).
+- Slack times stand alone unless both adjacent peak speeds are in NOAA Table 4's range.
+  Only then do weak_min / win_start_utc / win_end_utc estimate time at or below 0.5 kt
+  (scripts/slack_window.py).
 - 30-minute series (current speed, tide height) cover only the next 36 h;
   the app draws later days from the event times (and says the shape between
   NOAA times is approximate).

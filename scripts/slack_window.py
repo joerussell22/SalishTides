@@ -6,9 +6,8 @@ the instant of zero speed, which is only momentary." The time on either side whe
 enough to ignore comes from the same publication, Table 4 (Duration of slack), and it depends on how hard
 the current runs: about 2 h where the maximum is 1 kt, under 20 min where it is 6 kt (Tacoma Narrows).
 
-This module writes that window onto every slack event once, in the feeds (predictions.json via
-fetch_predictions.py, and boot.json via fetch_boot.py), so every page reads the same window instead of
-each one inventing its own (it was a fixed +-1 h in four readers and 20 min in two others).
+The feeds (predictions.json via fetch_predictions.py and boot.json via fetch_boot.py) share this
+estimate. The NOAA turn and its label stand on their own when the table cannot supply a duration.
 
 Rule, word for word from NOAA where quoted:
 - Weak current = "weak currents not exceeding 0.1 to 0.5 knot"; we use the 0.5 knot column (WEAK_KT).
@@ -20,9 +19,8 @@ Rule, word for word from NOAA where quoted:
   the weak current."
 - The row used is the one whose maximum current most nearly agrees with NOAA's predicted maximum (NOAA's
   wording for Table 3). A tie takes the faster row, which gives the shorter window.
-- Below 1.0 kt the table prints no row. The 1.0 kt row (120 min) is used: a weaker current stays under
-  0.5 kt at least that long, so the window shown is never longer than the weak current.
-- Above the last printed row (10.0 kt) there is no window (fail closed). No station here runs that hard.
+- Both adjacent maxima must fall within the printed range of the selected table. Neither table has a
+  row below 1.0 kt. In that case we keep the turn alone, even if the other maximum is in range.
 """
 
 import datetime as dt
@@ -49,13 +47,11 @@ def table_for(station_name):
 
 
 def weak_minutes(max_kt, table=TABLE_A):
-    """Minutes the current stays at or under WEAK_KT around a slack next to a maximum of max_kt; None past the table."""
+    """Estimated minutes at or under WEAK_KT, or None outside the printed range of peak speeds."""
     if max_kt is None:
         return None
     v = abs(float(max_kt))
-    if v <= table[0][0]:
-        return table[0][1]
-    if v > table[-1][0]:
+    if not table[0][0] <= v <= table[-1][0]:
         return None
     best = None
     for kt, mins in table:
@@ -75,8 +71,7 @@ def _iso(t):
 
 def annotate(events, station_name=""):
     """Add weak_min, win_start_utc and win_end_utc to every slack event that has a NOAA maximum on both sides
-    (NOAA averages the two). A slack at either end of the list, or next to a maximum beyond the table, gets no
-    window (fail closed). Returns events."""
+    and both speeds in the table's range. Otherwise keep the predicted turn without a window. Returns events."""
     table = table_for(station_name)
     for i, ev in enumerate(events):
         if ev.get("type") != "slack":
@@ -101,5 +96,7 @@ def annotate(events, station_name=""):
 
 def feed_rule():
     """What the feed says about its windows, so a reader can show where the number comes from."""
-    return {"weak_kt": WEAK_KT, "rule": "NOAA Table 4 (Duration of slack), Table A, 0.5 knot column; half before and half after the slack",
+    return {"weak_kt": WEAK_KT,
+            "rule": "NOAA Table 4 (Duration of slack), 0.5 knot column. Estimate half before and half after "
+                    "the turn only when both adjacent peak speeds are within the selected table's range.",
             "source": SOURCE}

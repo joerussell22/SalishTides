@@ -4,6 +4,7 @@
 Run: python3 -m unittest scripts/test_slack_window.py
 """
 import datetime as dt
+import json
 import os
 import sys
 import unittest
@@ -33,7 +34,12 @@ class TableA(unittest.TestCase):
         self.assertEqual(sw.weak_minutes(6.37), 19)   # Tacoma Narrows max flood 6.37 kt, 2026-12-25
         self.assertEqual(sw.weak_minutes(3.04), 38)
         self.assertEqual(sw.weak_minutes(1.25), 78, "a tie takes the faster row: the shorter window")
-        self.assertEqual(sw.weak_minutes(0.4), 120, "under the first row: the 1.0 kt row, never a longer window")
+        self.assertEqual(sw.weak_minutes(1.0), 120)
+        self.assertEqual(sw.weak_minutes(1.0, sw.TABLE_B), 89)
+        for table in (sw.TABLE_A, sw.TABLE_B):
+            for peak in (0, 0.4, -0.99, 0.999, float("nan")):
+                self.assertIsNone(sw.weak_minutes(peak, table), peak)
+            self.assertEqual(sw.weak_minutes(table[-1][0], table), table[-1][1])
         self.assertIsNone(sw.weak_minutes(10.6), "past the table: no window (fail closed)")
         self.assertIsNone(sw.weak_minutes(None))
 
@@ -63,9 +69,18 @@ class Annotate(unittest.TestCase):
         self.assertNotIn("win_start_utc", evs[0])
         self.assertNotIn("win_start_utc", evs[2])
 
-    def test_weak_station_gets_the_two_hour_row(self):
-        evs = sw.annotate([ev("ebb", "10:00", 0.9), ev("slack", "13:23"), ev("flood", "16:00", 1.0)])
+    def test_first_printed_row_still_gives_two_hours(self):
+        evs = sw.annotate([ev("ebb", "10:00", 1.0), ev("slack", "13:23"), ev("flood", "16:00", 1.0)])
         self.assertEqual((evs[1]["win_start_utc"], evs[1]["win_end_utc"]), ("2026-12-25T12:23:00Z", "2026-12-25T14:23:00Z"))
+
+    def test_below_range_on_either_side_removes_only_the_estimate(self):
+        turn = dict(ev("slack", "13:23"), label="before flood")
+        for before, after in ((0.9, 1.0), (2.0, 0.99), (0.41, 0.36)):
+            with self.subTest(before=before, after=after):
+                events = sw.annotate([ev("ebb", "10:00", 1.0), turn.copy(), ev("flood", "16:00", 1.0)])
+                self.assertEqual(events[1]["weak_min"], 120)
+                events[0]["speed_kt"], events[2]["speed_kt"] = before, after
+                self.assertEqual(sw.annotate(events)[1], turn, "remove stale bounds, keep time and label")
 
     def test_rule_names_its_source(self):
         r = sw.feed_rule()
@@ -83,6 +98,34 @@ class Feeds(unittest.TestCase):
             st = fp.currents("PUG1509", "20261225 01:00", "20261224 16:00", "Point Jefferson, East of")
         s = st["events"][1]
         self.assertEqual((s["weak_min"], s["win_start_utc"], s["win_end_utc"]), (58, "2026-12-25T11:31:00Z", "2026-12-25T12:29:00Z"))
+
+    def test_both_collectors_preserve_the_turn_when_a_peak_is_below_range(self):
+        rows = [{"Type": kind, "Time": f"2026-12-25 {time}", "Velocity_Major": speed}
+                for kind, time, speed in (("ebb", "10:00", -0.9), ("slack", "12:00", 0), ("flood", "14:00", 2.0))]
+        station = {"station_id": "PUG1515", "station_name": "West Point, West of", "spot": "West Point"}
+        with mock.patch.object(fp, "get_rows", return_value=(rows, "url")), mock.patch.object(fp, "current_series", return_value=[]):
+            pred = fp.currents("PUG1515", "20261225 01:00", "20261224 16:00", station["station_name"])
+        self.assertEqual(pred["events"][1], dict(ev("slack", "12:00"), label="before flood"))
+        now = dt.datetime(2026, 12, 25, 11, 0, tzinfo=dt.timezone.utc)
+        with mock.patch.object(fb, "read_table", return_value=[station]), \
+                mock.patch.object(fb, "noaa", return_value=({"current_predictions": {"cp": rows}}, "url")):
+            nxt = fb.slack_from_noaa(now)
+        self.assertEqual((nxt["time_utc"], nxt["label"]), ("2026-12-25T12:00:00Z", "before flood"))
+        self.assertTrue({"weak_min", "win_start_utc", "win_end_utc"}.isdisjoint(nxt))
+
+    def test_west_point_turn_without_a_window_reaches_boot_and_pulse(self):
+        with open(os.path.join(ROOT, "scripts", "fixtures", "ao0291_predictions.json"), encoding="utf-8") as fh:
+            station = json.load(fh)["currents"]["PUG1515"]
+        now = dt.datetime(2026, 12, 24, 3, 30, tzinfo=dt.timezone.utc)
+        expected = {"time_utc": "2026-12-24T03:46:00Z", "label": "before flood"}
+        # West Point's 0.60 kt ebb and 1.46 kt flood previously produced a 99-minute window.
+        sw.annotate(station["events"], station["station_name"])
+        currents = {"PUG1515": station}
+        nxt = fb.next_slack_from_currents(currents, now)
+        pulse = fb.pulse_facts({"currents": currents}, {}, now)
+        for row in (nxt, nxt["upcoming"][0], pulse["current"]["slacks"][0]):
+            self.assertEqual({k: row[k] for k in expected}, expected)
+            self.assertTrue({"weak_min", "win_start_utc", "win_end_utc"}.isdisjoint(row))
 
     def test_boot_feed_copies_the_window(self):
         now = dt.datetime(2026, 12, 25, 11, 0, tzinfo=dt.timezone.utc)

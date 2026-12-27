@@ -1,5 +1,5 @@
 // LOOP R1: one slack window for the whole site. NOAA's slack time is an instant; how long the current stays weak around it
-// comes from NOAA Table 4 (Duration of slack) and is written onto each slack by the feeds (scripts/slack_window.py).
+// is estimated from NOAA Table 4 (Duration of slack) when both adjacent peaks are in range (scripts/slack_window.py).
 // Every reader must use that window, never a fixed hour or 20 minutes of its own. Run: node --test scripts/test_slack_window.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -28,6 +28,10 @@ test("both feeds write the window, from one module", () => {
   assert.match(read("scripts/fetch_predictions.py"), /"slack_window": slack_window\.feed_rule\(\)/);
   assert.match(read("scripts/fetch_boot.py"), /slack_window\.annotate\(events, r\["station_name"\]\)/, "the NOAA fallback path too");
   assert.match(read("scripts/fetch_boot.py"), /\*\*window_of\(ev\)\}/, "Home's pulse slacks carry it");
+});
+
+test("the Python window and feed tests run in the PR checks, including unsupported peaks at West Point", () => {
+  execFileSync("python3", ["-I", "-B", "scripts/test_slack_window.py"], { cwd: ROOT });
 });
 
 test("the window is NOAA Table 4's: about 2 h at a 1 kt station, under half an hour in the Narrows", () => {
