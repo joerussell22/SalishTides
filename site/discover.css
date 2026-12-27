@@ -10,9 +10,16 @@
 .mk.wind{width:26px;height:26px;background:var(--st-board-elevated);border-color:var(--st-chalk-guide)}
 .mk.wind svg{width:14px;height:14px}
 body.st-nowind .mk.wind{display:none!important}
-/* compass only when the map is turned or tilted; pinch zoom replaces +/- on touch screens */
+/* Keep single-tap zoom on touchscreens. Show the compass only when turned or tilted. */
 .st-north .maplibregl-ctrl-compass{display:none}
-@media (pointer:coarse){.maplibregl-ctrl-zoom-in,.maplibregl-ctrl-zoom-out{display:none!important}}
+/* Short phones need room between the weather strip and the collapsed sheet.
+   The landscape layout below 501px already uses a horizontal control bar. */
+@media (pointer:coarse) and (min-height:501px) and (max-height:699px) and (max-width:899px){
+  html body .maplibregl-ctrl-bottom-right{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:flex-end;width:190px;gap:6px;margin-bottom:8px;padding-right:8px}
+  html body .maplibregl-ctrl-bottom-right .maplibregl-ctrl{margin:0}
+  html body .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group{display:flex}
+  html body .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group button+button{border-top:0;border-left:1px solid var(--st-chalk-line,rgba(241,245,249,.14))}
+}
 
 /* An early tap can land before the map scripts arrive. Hide on older browsers. */
 #searchWait{display:none}

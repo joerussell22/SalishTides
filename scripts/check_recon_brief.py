@@ -322,8 +322,11 @@ def main() -> int:
                     if name == "hotspot":
                         if not r["hasBlackboardPlate"]:
                             failures.append(f"{tag}: hotspot missing Blackboard depth plate")
-                        if not r["hasStationTap"]:
-                            failures.append(f"{tag}: hotspot missing #57 station tap link ([data-tap-station])")
+                        has_prediction = r["answer"].startswith("Next slack current")
+                        if not has_prediction and r["answer"] != "Slack current unknown here":
+                            failures.append(f"{tag}: missing prediction or explicit unknown for slack current")
+                        if r["hasStationTap"] != has_prediction:
+                            failures.append(f"{tag}: station tap must match a usable slack prediction")
                         if not r["hasNoaaSource"]:
                             failures.append(f"{tag}: hotspot missing NOAA current station in Sources (N)")
                         if not any("Point Jefferson, East of" in t for t in r["srcTitles"]):

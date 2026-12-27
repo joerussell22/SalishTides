@@ -308,18 +308,7 @@
   function renderNowItem(ln) {
     var txt = typeof ln === "string" ? ln : (ln && ln.text) || "";
     var cls = typeof ln === "object" && ln && ln.tone ? ' class="' + esc(ln.tone) + '"' : "";
-    if (typeof ln === "object" && ln && ln.stationId && ln.stationName) {
-      var btn = '<button type="button" class="tap-link" data-tap-station="' + esc(ln.stationId) +
-        '" aria-label="Open ' + esc(ln.stationName) + ' current station">' + esc(ln.stationName) + "</button>";
-      var idx = txt.indexOf(ln.stationName);
-      if (idx >= 0) {
-        var before = txt.slice(0, idx);
-        var after = txt.slice(idx + ln.stationName.length);
-        var html = (!before.trim() && !after.trim()) ? (btn + " current station") : (esc(before) + btn + esc(after));
-        return "<li" + cls + ">" + html + "</li>";
-      }
-      return "<li" + cls + ">" + (txt ? esc(txt) + " · " : "") + btn + " current station</li>";
-    }
+    // Generic weather and tide rows cannot establish a local current station.
     return "<li" + cls + ">" + esc(txt) + "</li>";
   }
   function sourceTag(s) {
@@ -389,25 +378,25 @@
 
   // The map's clock is the only time control. NOAA current events are separate
   // from tide heights. A distant station must never stand in for local slack.
+  var SLACK_UNKNOWN = "Slack current unknown here";
   function slackAnswer(st) {
-    var unknown = "Slack current unknown here";
-    if (!st || !st.id || !(st.spot || st.name)) return unknown;
+    if (!st || !st.id || !(st.spot || st.name)) return null;
     // Same >5 nautical mile "far from the hole" cutoff used in hotspots.js.
-    if (st.note || !Number.isFinite(st.distance_nm) || st.distance_nm < 0 || st.distance_nm > 5) return unknown;
+    if (st.note || !Number.isFinite(st.distance_nm) || st.distance_nm < 0 || st.distance_nm > 5) return null;
     var pred = window.SalishPredictions;
     var feed = pred && pred.currents && pred.currents[st.id];
     if (!feed || feed.status !== "ok" || !Array.isArray(feed.events) || !feed.events.length ||
-        pred.__fromCache || !window.SalishCurrentState) return unknown;
+        pred.__fromCache || !window.SalishCurrentState) return null;
     var now = window.SalishTime ? window.SalishTime.now() : Date.now();
     var state;
-    try { state = window.SalishCurrentState(st.id, now); } catch (e) { return unknown; }
+    try { state = window.SalishCurrentState(st.id, now); } catch (e) { return null; }
     var event = state && state.nextSlack;
     if (!event || !/^(flood|ebb|slack)$/.test(state.phase) || event.type !== "slack" ||
-        !/(Z|[+-]00:00)$/i.test(event.time_utc || "")) return unknown;
+        !/(Z|[+-]00:00)$/i.test(event.time_utc || "")) return null;
     var t = Date.parse(event.time_utc);
     if (!(t > now) || !feed.events.some(function (e) {
       return e && e.type === "slack" && e.time_utc === event.time_utc;
-    })) return unknown;
+    })) return null;
     var date = function (ms) { return new Date(ms).toLocaleDateString("en-US", {
       timeZone: "America/Los_Angeles", month: "short", day: "numeric"
     }); };
@@ -417,9 +406,20 @@
   function refreshCurrent(cardEl) {
     var root = cardEl && cardEl.querySelector('[data-recon-brief="hole"]');
     var line = root && root.querySelector("[data-rb-answer]");
-    if (!line || !root._rbCurrentStation) return;
-    var next = slackAnswer(root._rbCurrentStation);
+    if (!line) return;
+    var prediction = slackAnswer(root._rbCurrentStation);
+    var next = prediction || SLACK_UNKNOWN;
     if (line.textContent !== next) line.textContent = next;
+    // Update both pieces together on late data, map-time changes and expiry.
+    // Preserve keyboard focus when a valid prediction changes at the same station.
+    var host = root.querySelector("[data-rb-station]");
+    if (!host) return;
+    var button = host.querySelector("[data-tap-station]");
+    if (!prediction) {
+      if (button) host.textContent = "";
+    } else if (!button || button.getAttribute("data-tap-station") !== String(root._rbCurrentStation.id)) {
+      host.innerHTML = stationLine(root._rbCurrentStation);
+    }
   }
   function stationLine(st) {
     if (!st || !st.id || !(st.spot || st.name)) return "";
@@ -454,11 +454,12 @@
       ? '<a class="rb-btn go" href="' + esc(dirUrl) + '" target="_blank" rel="noopener noreferrer">Directions ↗</a>'
       : "";
     var metaHtml = renderMetaHTML(spec);
-    var answer = kind === "hole" ? slackAnswer(spec.currentStation) : firstTimerAnswer(spec);
+    var prediction = kind === "hole" ? slackAnswer(spec.currentStation) : null;
+    var answer = kind === "hole" ? prediction || SLACK_UNKNOWN : firstTimerAnswer(spec);
     var tier1 = '<div class="rb-tier1" data-recon-tier1>' +
       (metaHtml ? '<p class="rb-meta">' + metaHtml + "</p>" : "") +
       ((answer || kind === "hole") ? '<p class="rb-answer' + (spec.answerTone ? " " + esc(spec.answerTone) : "") + '" data-rb-answer>' + esc(answer) + "</p>" : "") +
-      (kind === "hole" ? stationLine(spec.currentStation) : "") +
+      (kind === "hole" ? '<div data-rb-station>' + (prediction ? stationLine(spec.currentStation) : "") + '</div>' : "") +
       "</div>";
     var actions = '<div class="rb-acts">' +
         '<button type="button" class="rb-btn' + (hasWp ? " on" : "") + '" data-rb-wp="1" aria-pressed="' + hasWp + '">' + (hasWp ? "✓ Waypoint" : "+ Waypoint") + "</button>" +
@@ -480,10 +481,12 @@
       return typeof r === "string" && /^[a-z0-9-]+$/.test(r) && a.indexOf(r) === i;
     });
     var missing = '<span class="rb-unknown">Unknown here</span>';
-    var hasFish = (fish.species && fish.species.length) || (fish.lines && fish.lines.length) || rigs.length;
+    var hasPrimary = (fish.species && fish.species.length) || rigs.length;
+    var fishDetails = fish.lines && fish.lines.length ? renderList(fish.lines) : "";
+    var hasFish = hasPrimary || fishDetails;
     var slotFish = '<div class="rb-slot rb-fish-front"' + (hasFish ? ' data-slot="fish"' : "") + '>';
-    if (!hasFish) {
-      slotFish += '<span class="rb-unknown">Unknown here · ' + (marine ? 'slack current, fish and suggested rig' : 'fish and suggested rig') + '</span></div>';
+    if (!hasPrimary) {
+      slotFish += '<span class="rb-unknown">Unknown here · ' + (marine ? 'slack current, fish and suggested rig' : 'fish and suggested rig') + '</span>';
     } else {
       if (marine) slotFish += '<div class="rb-quick"><span class="rb-tag">Slack current</span>' + missing + '</div>';
       var pillsHtml = fish.species && fish.species.length
@@ -499,15 +502,14 @@
             ">" + esc(sp.label) + "</button>";
         }).join("") + "</div>"
         : "";
-      var fishDetails = fish.lines && fish.lines.length ? renderList(fish.lines) : "";
       if (rigs.length > 1) {
         fishDetails += '<div class="rb-pills">' + rigs.slice(1).map(function (r) { return rigButton(r, false); }).join("") + "</div>";
       }
       slotFish += '<div class="rb-quick"><span class="rb-tag">Fish</span>' + (pillsHtml || missing) +
         '<span class="rb-tag">Suggested rig</span>' + (rigs.length ? '<div class="rb-pills">' + rigButton(rigs[0], true) + '</div>' : missing) + '</div>';
-      if (fishDetails) slotFish += renderFold(fish.foldLabel && !/^Species & rigs/i.test(fish.foldLabel) ? fish.foldLabel : "How to fish it", fishDetails, false);
-      slotFish += "</div>";
     }
+    if (fishDetails) slotFish += renderFold(fish.foldLabel && !/^Species & rigs/i.test(fish.foldLabel) ? fish.foldLabel : "How to fish it", fishDetails, false);
+    slotFish += "</div>";
 
     // Slot 4: RECON (Blackboard cross-section/ramp/contour plate + <= 3 sourced facts + optional photo/playbook in Tier 2)
     var recon = spec.recon || null;
@@ -703,6 +705,13 @@
       fb._t = setTimeout(function () { fb.hidden = true; }, 2600);
     }
     root.addEventListener("click", function (e) {
+      var station = e.target.closest("[data-rb-station] [data-tap-station]");
+      if (station) {
+        // A prediction may expire between the minute tick and a station tap.
+        refreshCurrent(cardEl);
+        if (!root.contains(station)) { e.preventDefault(); e.stopPropagation(); }
+        return;
+      }
       var maTap = e.target.closest("[data-rb-ma] [data-tap-place]");
       if (maTap && window.SalishTap && window.SalishTap.goPlace) {
         e.preventDefault();
