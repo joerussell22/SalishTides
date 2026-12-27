@@ -39,7 +39,8 @@
   function formatDDM(lat, lon) {
     if (!isFinite(lat) || !isFinite(lon)) return "";
     function part(v, pos, neg) {
-      var dir = v >= 0 ? pos : neg, a = Math.abs(v), d = Math.floor(a), m = (a - d) * 60;
+      var dir = v >= 0 ? pos : neg, total = Math.round(Math.abs(v) * 60000);
+      var d = Math.floor(total / 60000), m = (total % 60000) / 1000;
       return d + "° " + m.toFixed(3) + "' " + dir;
     }
     return part(lat, "N", "S") + ", " + part(lon, "E", "W");
@@ -114,6 +115,14 @@
     ".rb-tag span{font-weight:600;letter-spacing:0;text-transform:none;color:var(--st-signal-active)}",
     ".rb-now{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}",
     ".rb-now li{font:500 14px/1.35 Inter,system-ui,sans-serif;color:var(--st-chalk-primary);font-variant-numeric:tabular-nums}",
+    ".rb-specs{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:4px}",
+    ".rb-specs li{font:500 14px/1.35 Inter,system-ui,sans-serif;color:var(--st-chalk-primary);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".rb-thumb{max-height:112px;object-fit:contain}",
+    ".rb-manual{margin-top:6px}",
+    ".st-area-pill{position:fixed;top:calc(var(--wx-top,48px) + 50px);left:50%;transform:translateX(-50%);z-index:8;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:9999px;border:1px solid var(--st-border-interactive);background:var(--st-board-elevated);color:var(--st-chalk-primary);font:600 14px/1 Inter,system-ui,sans-serif;box-shadow:var(--lift);cursor:pointer;max-width:min(360px,calc(100vw - 24px))}",
+    ".st-area-pill .st-area-lbl{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+    "@media (max-width:899px){.st-area-pill{top:auto;bottom:calc(var(--peek,88px) + 56px)}}",
+    ".st-area-pill:hover{border-color:var(--st-signal-active);color:var(--st-signal-active)}",
     ".rb-now li.warn{color:var(--st-signal-warn)}.rb-now li.active{color:var(--st-signal-active)}",
     ".rb-now .tap-link{font-size:14px;color:var(--st-signal-active)}",
     ".rb-pills{display:flex;flex-wrap:wrap;gap:6px;margin:0}",
@@ -407,11 +416,55 @@
       "</div>" +
       '<p class="rb-fb" data-rb-fb role="status" hidden></p>';
 
-    // Slot 2: NOW (<= 2 lines of live measured data, hidden if none)
+    // Slot 2: SPOT SPECS (AO-036 §2(1): entry-mode row order, <= 6 single-line rows, <= 55 words, 1 schematic thumbnail, Field Book §X.Y link)
     var nowLines = (spec.nowLines || []).filter(Boolean).slice(0, 2);
-    var slotNow = '<section class="rb-slot" data-slot="now"' + (nowLines.length ? "" : " hidden") + ">" +
-      '<p class="rb-tag">NOW</p>' +
-      '<ul class="rb-now" data-rb-now>' + nowLines.map(renderNowItem).join("") + "</ul></section>";
+    var recon = spec.recon || null;
+    var plateSvg = recon && recon.plate ? depthPlateSVG(recon.plate).replace('class="rb-plate"', 'class="rb-plate rb-thumb"') : "";
+    var isSeasons = document.documentElement.getAttribute("data-st-view") === "seasons" || /[?&]view=seasons\b/.test(location.search);
+    var isCoast = /^[1-7]\b/.test(String(spec.marineArea || "").trim());
+    var manualRef = kind === "river"
+      ? { sec: "§3.0", href: "./book.html?from_map=1#ch-rivers" }
+      : kind === "lake"
+        ? { sec: "§4.0", href: "./book.html?from_map=1#ch-lakes" }
+        : isCoast
+          ? { sec: "§2.0", href: "./book.html?from_map=1#ch-coast" }
+          : { sec: "§1.0", href: "./book.html?from_map=1#ch-salt" };
+    var firstNow = nowLines.length ? (typeof nowLines[0] === "string" ? nowLines[0] : String(nowLines[0].text || nowLines[0].label || "")) : "";
+    var rRule = spec.marineArea ? { text: "Rules: Marine Area " + String(spec.marineArea) + " (check WDFW)" } : null;
+    var rWater = firstNow ? { text: "Water: " + firstNow } : null;
+    var rWind = spec.windSummary
+      ? { text: "Wind: " + String(spec.windSummary), isWind: true }
+      : (isFinite(+spec.lat) && isFinite(+spec.lon) ? { windSlot: true } : null);
+    var rStruct = recon && recon.band ? { text: "Run & structure: " + recon.band[0] + "–" + recon.band[1] + " ft MLLW" } : null;
+    var rSetup = spec.fish && spec.fish.rigs && spec.fish.rigs.length ? { text: "Setup: " + String(spec.fish.rigs[0]).replace(/-/g, " ") } : null;
+    var accParts = [spec.when && spec.when.passBadge ? String(spec.when.passBadge) : "", spec.stockedCreel && spec.stockedCreel.summary ? String(spec.stockedCreel.summary) : ""].filter(Boolean);
+    var rAccess = accParts.length ? { text: "Access & survey: " + accParts.join(" · ") } : null;
+    var specRows = (isSeasons ? [rRule, rStruct, rSetup, rWater, rWind, rAccess] : [rRule, rWater, rWind, rStruct, rSetup, rAccess]).filter(Boolean);
+    if (!specRows.length && answer) specRows.push({ text: answer });
+    var wordsLeft = 55, cappedRows = [];
+    specRows.slice(0, 6).forEach(function (row) {
+      if (row.windSlot) { cappedRows.push(row); return; }
+      if (wordsLeft <= 0) return;
+      var ws = String(row.text).trim().split(/\s+/).filter(Boolean);
+      if (!ws.length) return;
+      var take = ws.slice(0, wordsLeft);
+      wordsLeft -= take.length;
+      cappedRows.push({ text: take.join(" ") + (take.length < ws.length ? "…" : ""), isWind: !!row.isWind });
+    });
+    var hasVisibleSpec = cappedRows.some(function (r) { return !r.windSlot; });
+    var specsHtml = cappedRows.length
+      ? '<ul class="rb-specs" data-spot-specs data-entry-mode="' + (isSeasons ? "seasons" : "live") + '" data-rb-words-left="' + wordsLeft + '"' + (hasVisibleSpec ? "" : " hidden") + '>' +
+        cappedRows.map(function (r) {
+          if (r.windSlot) return "<li data-rb-wind-slot hidden></li>";
+          return '<li' + (r.isWind ? ' data-rb-wind="1"' : "") + ">" + esc(r.text) + "</li>";
+        }).join("") + "</ul>"
+      : "";
+    var manualHtml = '<div class="rb-links"><a class="rb-link rb-manual" href="' + manualRef.href + '">Field Book ' + manualRef.sec + " ▸</a></div>";
+    var extraNow = nowLines.slice(1);
+    var slotNow = '<section class="rb-slot" data-slot="now" data-spot-specs-slot>' +
+      '<p class="rb-tag">SPOT SPECS</p>' +
+      specsHtml + plateSvg + manualHtml +
+      '<ul class="rb-now" data-rb-now' + (extraNow.length ? "" : " hidden") + '>' + extraNow.map(renderNowItem).join("") + "</ul></section>";
     tier1 += slotNow + "</div>";
 
     // Slot 3: FISH & USE (species pills, one sourced line each in Tier 2, shore-first on piers/beaches)
@@ -447,11 +500,9 @@
         "</section>";
     }
 
-    // Slot 4: RECON (Blackboard cross-section/ramp/contour plate + <= 3 sourced facts + optional photo/playbook in Tier 2)
-    var recon = spec.recon || null;
+    // Slot 4: SPOT DETAILS (<= 3 sourced facts + optional photo/playbook in Tier 2; schematic thumbnail lives in Spot Specs)
     var slotRecon = "";
-    if (recon && (recon.plate || (recon.facts && recon.facts.length) || recon.playbookHtml || recon.photo || (recon.subHoles && recon.subHoles.length))) {
-      var plateSvg = recon.plate ? depthPlateSVG(recon.plate) : "";
+    if (recon && ((recon.facts && recon.facts.length) || recon.playbookHtml || recon.photo || (recon.subHoles && recon.subHoles.length))) {
       var reconFolds = "";
       if (recon.facts && recon.facts.length) {
         reconFolds += renderFold("Place notes (" + Math.min(recon.facts.length, 3) + ")", renderList(recon.facts.slice(0, 3)), false);
@@ -473,7 +524,7 @@
           "<figcaption>" + (ph.caption ? esc(ph.caption) + " · " : "") + esc(ph.author || "") + (ph.license ? " (" + esc(ph.license) + ")" : "") + "</figcaption></figure>", false);
       }
       slotRecon = '<section class="rb-slot" data-slot="recon">' +
-        '<p class="rb-tag">RECON</p>' + plateSvg + reconFolds + "</section>";
+        '<p class="rb-tag">NOTES</p>' + reconFolds + "</section>";
     }
 
     // Slot 5: STOCKED / CREEL (latest plant, trap, or creel with n; hidden if none in 12 months)
@@ -532,7 +583,7 @@
       '<div class="sp" hidden></div><div class="wxcard" hidden></div><div class="cr-strip" hidden></div>';
 
     var placeId = spec.id || (kind + ":" + spec.name);
-    return '<div class="rb-card" data-recon-brief="' + esc(kind) + '" data-rb-place-id="' + esc(placeId) + '">' + header +
+    return '<div class="rb-card" aria-label="Spot Specs" data-recon-brief="' + esc(kind) + '" data-rb-place-id="' + esc(placeId) + '">' + header +
       '<div class="rb-body">' + tier1 + slotFish + slotRecon + slotStocked + slotWhen + slotSources + safety + "</div></div>";
   }
 
@@ -571,15 +622,31 @@
         if (!hr || hr.kt == null) return;
         if (r && r.degraded && !r.asOf) return;
         var ul = root.querySelector("[data-rb-now]"), sec = root.querySelector('[data-slot="now"]');
-        if (!ul || !sec || ul.querySelector("[data-rb-wind]")) return;
-        if (ul.children.length >= 2) return;
+        if (!sec || root.querySelector("[data-rb-wind]")) return;
         var dirs = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
         var dir = hr.dir != null ? dirs[Math.round(hr.dir / 22.5) % 16] + " " : "";
-        var li = document.createElement("li");
-        li.setAttribute("data-rb-wind", "1");
-        li.textContent = "Wind " + dir + hr.kt + " kt" + (hr.gust != null ? ", gusts " + hr.gust + " kt" : "") + " · " + ptTime(hr.t) + (r && r.degraded && r.asOf ? " (saved " + r.asOf + ")" : "");
-        ul.appendChild(li);
-        sec.hidden = false;
+        var windBody = dir + hr.kt + " kt" + (hr.gust != null ? ", gusts " + hr.gust + " kt" : "") + " · " + ptTime(hr.t) + (r && r.degraded && r.asOf ? " (saved " + r.asOf + ")" : "");
+        var windSlot = root.querySelector("[data-rb-wind-slot]");
+        var specsUl = root.querySelector("[data-spot-specs]");
+        if (windSlot) {
+          var budget = specsUl && specsUl.getAttribute("data-rb-words-left") != null ? +specsUl.getAttribute("data-rb-words-left") : 55;
+          if (budget <= 0) return;
+          var ws = ("Wind: " + windBody).trim().split(/\s+/).filter(Boolean);
+          var take = ws.slice(0, budget);
+          windSlot.textContent = take.join(" ") + (take.length < ws.length ? "…" : "");
+          windSlot.setAttribute("data-rb-wind", "1");
+          windSlot.hidden = false;
+          if (specsUl) specsUl.hidden = false;
+          sec.hidden = false;
+        } else {
+          if (!ul || ul.children.length >= 2) return;
+          var li = document.createElement("li");
+          li.setAttribute("data-rb-wind", "1");
+          li.textContent = "Wind " + windBody;
+          ul.appendChild(li);
+          ul.hidden = false;
+          sec.hidden = false;
+        }
         appendSource(root, "NWS point wind forecast", "https://forecast.weather.gov/MapClick.php?lat=" + lat.toFixed(4) + "&lon=" + lon.toFixed(4));
       }).catch(function () {});
     }
@@ -702,8 +769,50 @@
     if (typeof spec.onWire === "function") spec.onWire(cardEl);
   }
 
+  var lastOpenPos = null, lastOpenSpotId = "", areaPill = null, areaTarget = null;
+  function haversineKm(a, b) {
+    var R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLon = (b.lon - a.lon) * Math.PI / 180;
+    var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+  }
+  function updateAreaPill(map) {
+    if (!map || !areaPill) return;
+    if (map.getZoom() < 10.5) { areaPill.hidden = true; return; }
+    var card = document.getElementById("card"), isOpen = !!(card && !card.hidden);
+    if (isOpen && (!card.querySelector("[data-recon-brief]") || !lastOpenPos)) { areaPill.hidden = true; return; }
+    var list = window.SalishHotspots && typeof window.SalishHotspots.list === "function" ? window.SalishHotspots.list() : [];
+    var c = map.getCenter(), best = null, bestKm = 25; // Master Design <=25 km station/spot cap
+    for (var i = 0; i < list.length; i++) {
+      var s = list[i]; if (!s || !s.spot_id || !isFinite(+s.lat) || !isFinite(+s.lon)) continue;
+      if (isOpen && String(s.spot_id) === lastOpenSpotId) continue;
+      var d = haversineKm({ lat: c.lat, lon: c.lng }, { lat: +s.lat, lon: +s.lon });
+      if (d < bestKm) { bestKm = d; best = s; }
+    }
+    if (!best) { areaPill.hidden = true; return; }
+    if (isOpen && haversineKm({ lat: c.lat, lon: c.lng }, lastOpenPos) <= 3) { areaPill.hidden = true; return; }
+    areaTarget = best;
+    var suffix = best.marine_area ? " · MA " + String(best.marine_area).replace(/^MA\s*/i, "") : "";
+    areaPill.innerHTML = '<span class="st-area-lbl">' + esc((isOpen ? "Use this area: " : "Inspect ") + best.name + suffix + " ▸") + "</span>";
+    areaPill.hidden = false;
+  }
+  function mountAreaPill() {
+    if (areaPill || !window.SalishMap) return;
+    areaPill = document.createElement("button");
+    areaPill.id = "stAreaPill"; areaPill.type = "button"; areaPill.className = "st-area-pill"; areaPill.hidden = true;
+    areaPill.addEventListener("click", function () {
+      if (areaTarget && areaTarget.spot_id && window.SalishHotspots && window.SalishHotspots.open) window.SalishHotspots.open(areaTarget.spot_id);
+      areaPill.hidden = true;
+    });
+    document.body.appendChild(areaPill);
+    window.SalishMap.on("moveend", function () { updateAreaPill(window.SalishMap); });
+  }
+  if (window.SalishReady) mountAreaPill(); else if (typeof window.addEventListener === "function") window.addEventListener("salish:ready", mountAreaPill);
+
   function open(spec, lngLat) {
     if (!window.SalishOpenCard) return;
+    lastOpenPos = isFinite(+spec.lat) && isFinite(+spec.lon) ? { lat: +spec.lat, lon: +spec.lon } : null;
+    lastOpenSpotId = String(spec.id || "").replace(/^hole:/, "");
+    if (areaPill) areaPill.hidden = true;
     window.SalishOpenCard(render(spec), lngLat);
     var cardEl = document.getElementById("card");
     if (cardEl) wire(cardEl, spec);

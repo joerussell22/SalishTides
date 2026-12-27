@@ -50,7 +50,8 @@
   function build(i) {
     var o = { when: "", dir: "", station: "", wind: "", age: "", text: "" }, s = i.slack, now = i.now, sk, age = [];
     if (s === "loading") { o.when = '<span class="st-skel st-skel-v" aria-hidden="true"></span><span class="vh">Loading next slack</span>'; sk = "Loading next slack"; }
-    else if (s === "failed") sk = o.when = "Slack unavailable";
+    // O-1b (AO-035): no predictions for the view. Unpinned, it asks for a place; with a place picked it says none is near.
+    else if (s === "failed") sk = o.when = i.picked ? "No nearby current prediction" : "Select a place for tide & current";
     else if (!s) sk = o.when = "No current station in view";
     else if (!s.ev) sk = o.when = "No slack in loaded predictions";
     else {
@@ -94,7 +95,8 @@
     var strip = document.getElementById("wxStrip"), noForecast = strip && (strip.hidden || strip.querySelector(".wx-off"));
     var st = pred && home && home.id ? pred.currents && pred.currents[home.id] : null;
     var state = st && window.SalishCurrentState ? window.SalishCurrentState(home.id, now) : null;
-    var i = { now: now, live: !T || T.live(), home: home || null, link: !!pred, slack: null, windState: "ready", windText: "",
+    var card = document.getElementById("card");
+    var i = { now: now, live: !T || T.live(), home: home || null, link: !!pred, slack: null, picked: !!(card && !card.hidden), windState: "ready", windText: "",
       windDegraded: false, windAsOf: "", windUpdated: NaN, predAt: NaN, predStale: false };
     if (!pred) i.slack = window.SalishPredictionsFailed ? "failed" : "loading";
     else if (home && home.id) i.slack = { ev: !state || state.phase === "none" ? null : slackEvent(st, now) };
@@ -172,6 +174,8 @@
   ["salish:predictions", "salish:predictions-failed", "salish:home", "salish:weather", "salish:time", "salish:online", "offline"].forEach(function (n) { window.addEventListener(n, paint); });
   var strip = document.getElementById("wxStrip"); // the weather strip repainting without an event (another day viewed, no forecast)
   if (window.MutationObserver && strip) new MutationObserver(paint).observe(strip, { childList: true, attributes: true, attributeFilter: ["hidden"] });
+  var pickCard = document.getElementById("card"); // O-1b: a place picked or let go changes the no-prediction wording
+  if (window.MutationObserver && pickCard) new MutationObserver(paint).observe(pickCard, { attributes: true, attributeFilter: ["hidden"] });
   if (typeof setInterval === "function") setInterval(paint, 60000); // "Slack now" starts and ends with the clock, with no event to listen for
   paint();
   window.SalishVerdict = { build: build, paint: paint, badge: badge, TERM: TERM, span: span, slackEvent: slackEvent };
