@@ -2,6 +2,7 @@
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
+from datetime import datetime, timedelta, timezone
 import re
 
 site = Path(__file__).resolve().parents[1] / "site"
@@ -21,6 +22,22 @@ def serve(route):
     if not url.startswith(base):
         return route.fulfill(status=503, body="", headers=cors)
     rel = urlsplit(url).path[len("/SalishTides/"):] or "index.html"
+    # Deploy-time files are not in git. Keep fixtures local to this intercepted test origin.
+    if rel == "data/stocking.json":
+        return route.fulfill(json={"status": "ok", "waters": []})
+    if rel == "data/shellfish_zones.geojson":
+        return route.fulfill(json={"type": "FeatureCollection", "features": []})
+    if rel == "data/predictions.json":
+        now = datetime.now(timezone.utc)
+        events = []
+        for i in range(-4, 13):
+            t = now + timedelta(hours=3 * i + 1)
+            kind = ("slack", "flood", "slack", "ebb")[i % 4]
+            events.append({"type": kind, "time_utc": t.isoformat(), "speed_kt": 0 if kind == "slack" else 2,
+                           "label": "before flood" if i % 4 == 0 else "before ebb"})
+        station = {"status": "ok", "spot": "West Point", "station_name": "West Point, West of",
+                   "lat": 47.6621, "lon": -122.4417, "events": events, "series_kt": []}
+        return route.fulfill(json={"currents": {"PUG1515": station}, "tides": {}})
     path = (site / rel).resolve()
     if not path.suffix:
         path = path.with_suffix(".html")
@@ -116,7 +133,7 @@ def exercise(browser, width):
         layers(False)
         hit("#searchBtn")
         p.get_by_role("searchbox").fill("West Point")
-        hit(p.get_by_role("button", name=re.compile("^West Point Current station", re.I)))
+        hit(loc(".ds-item[data-a]").filter(has_text="West Point").filter(has_text="Current station"))
         expect(loc("#card .title h3")).to_have_text("West Point")
         if not phone:
             hit("#card .card-max")
@@ -147,8 +164,19 @@ def exercise(browser, width):
 
     def zoom():
         layers(False)
-        for label in ("Zoom in", "Zoom out"):
-            hit(p.get_by_role("button", name=label, exact=True))
+        start = p.evaluate("window.SalishMap.getZoom()")
+        if phone:
+            # discover.css deliberately hides +/- on coarse pointers. Use MapLibre's double-tap.
+            expect(loc(".maplibregl-ctrl-zoom-in")).to_be_hidden()
+            p.touchscreen.tap(192, 360)
+            p.touchscreen.tap(192, 360)
+        else:
+            hit(p.get_by_role("button", name="Zoom in", exact=True))
+        p.wait_for_function("z => window.SalishMap.getZoom() > z + .25", arg=start)
+        if not phone:
+            p.wait_for_function("() => !window.SalishMap.isMoving()")
+            hit(p.get_by_role("button", name="Zoom out", exact=True))
+            p.wait_for_function("z => Math.abs(window.SalishMap.getZoom() - z) < .1", arg=start)
         expect(loc(".maplibregl-canvas")).to_be_visible()
 
     go()
@@ -162,6 +190,7 @@ def exercise(browser, width):
     keys = boxes.evaluate_all("els=>els.map(e=>e.id ? '#'+e.id : e.dataset.layer ? '[data-layer='+e.dataset.layer+']' : '[data-place='+e.dataset.place+']')")
     for key in keys:
         run("toggle " + key, lambda: switch(loc("#layers " + key)))
+    go()
     run("zoom", zoom)
     for name, fn in [("west point", find_station), ("guide", guide), ("calendar", calendar)]:
         go()
