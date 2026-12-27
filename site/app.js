@@ -747,11 +747,13 @@
     return null;
   }
   var camera = returnCamera();
+  var startView = camera ? { center: [camera.lon, camera.lat], zoom: camera.zoom } :
+    { center: [-122.48, 47.78], zoom: 9.2 };
   var map = new maplibregl.Map({
     container: "map",
     style: buildBaseStyle(theme),
-    center: camera ? [camera.lon, camera.lat] : [-122.48, 47.78],
-    zoom: camera ? camera.zoom : 9.2,
+    center: startView.center,
+    zoom: startView.zoom,
     bearing: camera ? camera.bearing : 0,
     pitch: camera ? camera.pitch : 0,
     minZoom: 6,
