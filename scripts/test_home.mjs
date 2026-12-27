@@ -183,13 +183,17 @@ test("the page: the split hero is the planner beside the chart peek, with 44 px 
   const html = read("site/index.html"), css = read("site/home.css");
   assert.match(html, /<section class="hero">\s*<div class="plan">[\s\S]*<h1>Washington Waters,<br>Mapped Clean\.<\/h1>/);
   const options = (id) => [...html.match(new RegExp(`<select id="${id}"[^>]*>([\\s\\S]*?)</select>`))[1].matchAll(/<option value="([a-z-]+)"/g)].map((m) => m[1]);
-  // The values are the live map's plan vocabulary (lane C1's plan.js), so the planner's link opens the map already set.
+  // Keep the shared planning vocabulary, independent of the Live Map action.
   assert.deepEqual(options("planMode"), ["shore", "pier", "boat", "clam-beach"]);
   assert.deepEqual(options("planTarget"), ["salmon", "coho", "chinook", "shellfish", "crab", "steelhead", "lake-trout", "walleye"]);
   assert.deepEqual(options("planMonth"), ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]);
   const pressed = [...html.matchAll(/data-skill="([a-z-]+)" aria-pressed="true"/g)].map((m) => m[1]);
   assert.deepEqual(pressed, ["weekend"], "Weekend Warrior is the product default");
-  assert.match(html, /<a class="cta" id="planMap" href="\.\/map">Open Live Map<\/a>\s*<a class="cta-sec" id="planBook" href="\.\/map#fish">Read Field Book<\/a>/);
+  const [planner, chart] = html.split('<div class="peek"');
+  assert.match(planner, /<button [^>]*id="showPlan"[^>]*aria-controls="tripResult"/);
+  assert.match(planner, /<a id="planBook" href="\.\/book\.html">Read Field Book<\/a>/);
+  assert.doesNotMatch(planner, /id="planMap"/);
+  assert.match(chart, /<a class="cta" id="planMap" href="\.\/map">Open Live Map<\/a>/);
   assert.match(html, /<use href="\.\/assets\/home-chart\.svg#sound"\/>/);
   for (const rule of [".plan-chip select", ".plan-skill button"]) assert.match(css, new RegExp(`${rule.replaceAll(".", "\\.")} \\{[^}]*min-height: 44px`), rule);
   assert.match(css, /\.peek-tool \{[^}]*width: 44px;[^}]*height: 44px/, "the chart's zoom and layers buttons");

@@ -200,10 +200,7 @@
   document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
 })();
 
-// The planner (master design 4.3.2, 7.2): the link is the plan. The four choices and the skill are ?mode=&target=&month=&area=&skill=,
-// the live map's shared query spine (lane C1's site/plan.js, PR #130). Where that script is on the page it is used as is: it owns the
-// address, rewrites every link and says what a shared link holds. Until it merges, one small function below writes the same five
-// parameters from the controls into the map links, and nothing here reads them back.
+// The trip planner answers on Home. A shared plan can restore choices, but never sets the live map's clock.
 (function () {
   "use strict";
   var KEYS = ["mode", "target", "month", "area", "skill"], DEFAULT_SKILL = "weekend";
@@ -226,7 +223,9 @@
   // What the controls show when nothing says otherwise: the plates' choices, and the current month.
   var SHOWN = { mode: "shore", target: "coho", month: function () { return PACIFIC.format(new Date()).toLowerCase(); }, area: "edmonds" };
   function value(k) {
-    return k === "skill" ? (pills.filter(function (b) { return b.getAttribute("aria-pressed") === "true"; })[0] || {}).dataset.skill : sel[k].value;
+    if (k !== "skill") return sel[k].value;
+    var active = pills.find(function (b) { return b.getAttribute("aria-pressed") === "true"; });
+    return active ? active.dataset.skill : DEFAULT_SKILL;
   }
   function show(p) { // the spine's plan onto the controls
     // A place from a shared link that this list does not offer is kept and shown by its name, not swapped for one of ours.
@@ -237,19 +236,27 @@
     for (var k in sel) sel[k].value = p[k] || (typeof SHOWN[k] === "function" ? SHOWN[k]() : SHOWN[k]);
     pills.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.skill === p.skill ? "true" : "false"); });
   }
-  // Every map link on the page (planner, peek, header, phone nav) and the Field Book CTA carry the plan; each keeps its own page and hash.
+  // Every Live Map action means current conditions. Only location carries over.
+  // Strip any planning parameters after shared-link rewrites, including header and mobile navigation.
   var root = new URL("./", location.href).pathname;
   function carry() {
     [].slice.call(document.querySelectorAll("a[href]")).forEach(function (a) {
       var u = new URL(a.getAttribute("href"), location.href), page = u.pathname.slice(root.length);
       if (u.origin !== location.origin || u.pathname.indexOf(root) || !(/^map(\.html)?$/.test(page) || a.id === "planBook")) return;
-      a.setAttribute("href", "./" + page + planQuery(u.search, picked) + u.hash);
+      var preview = ["planMap", "peekMap", "peekLayers", "planBook"].indexOf(a.id) >= 0;
+      a.setAttribute("href", "./" + page + planQuery(u.search, { area: preview || picked.area ? value("area") : "" }) + u.hash);
     });
   }
+  if (spine) window.addEventListener("salish:plan", carry);
   var picked = {}; // what the visitor chose, key by key: what the controls merely show is not written until it is chosen
   function commit(k) {
     picked[k] = value(k);
     if (spine) { var change = {}; change[k] = picked[k]; spine.set(change); show(spine.get()); return; } // the spine rewrites the address and every link
+    // Keep the five controls with this Home entry, including the skill buttons that browsers do not restore.
+    // No extra Back step, shared storage or planning filters on the Live Map.
+    var snapshot = {};
+    KEYS.forEach(function (key) { snapshot[key] = value(key); });
+    try { history.replaceState(Object.assign({}, history.state, { salishHome: snapshot }), ""); } catch (e) { /* native form restoration still works */ }
     carry();
     window.dispatchEvent(new CustomEvent("salish:plan", { detail: picked }));
   }
@@ -261,11 +268,25 @@
     });
   });
   if (spine) show(spine.get()); else sel.month.value = SHOWN.month();
-  // A browser that restores the form (Back, a reload) sets the controls without a change event: what they hold is committed,
-  // so the links and the peek name the water the visitor sees chosen, not Edmonds.
+  carry();
+  // Back may restore form values silently. Read the actual controls after restoration, including the month.
+  function restore() {
+    var restored = false;
+    var saved = !spine && window.history && history.state && history.state.salishHome;
+    if (saved && KEYS.some(function (k) { return value(k) !== saved[k]; })) {
+      show(saved);
+      restored = true;
+    }
+    KEYS.forEach(function (k) {
+      var fallback = k === "skill" ? DEFAULT_SKILL : k === "month" ? SHOWN.month() : SHOWN[k];
+      if (value(k) !== (picked[k] || fallback)) { picked[k] = value(k); restored = true; }
+    });
+    if (restored) window.dispatchEvent(new CustomEvent("salish:plan", { detail: picked }));
+    carry();
+  }
   window.addEventListener("pageshow", function () {
-    ["mode", "target", "area"].forEach(function (k) { var o = sel[k].selectedOptions && sel[k].selectedOptions[0]; if (o && !o.defaultSelected && picked[k] !== o.value) commit(k); });
-    if (!spine) carry(); // links a script drew after the last pick (the phone nav) carry it too
+    restore();
+    if (window.setTimeout) setTimeout(restore, 0);
   });
 })();
 

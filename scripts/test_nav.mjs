@@ -3,12 +3,13 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, "site", p), "utf8");
 const PAGES = ["index.html", "charters.html", "sponsors.html", "coming-soon.html"];
-const LINKS = [["Home", "./"], ["Live map", "./map"], ["Gear", "./coming-soon.html"], ["Charters", "./coming-soon.html"]];
+const LINKS = [["Home", "./"], ["Live map", "./map"], ["Gear", "./coming-soon.html"], ["Charters", "./charters.html"]];
 
 test("every directory page carries the same bar: wordmark, Home, Live map, Field book, Gear, Charters, My water, Menu (48 px)", () => {
   for (const p of PAGES) {
@@ -95,7 +96,43 @@ test("phones get the dual bar of master design §4.1: a header with Search and t
   assert.match(js, /dock\.className = "zdock"; dock\.setAttribute\("aria-label", "Sections"\)/, "the dock is a landmark");
 });
 
-test("Gear and Charters lead to a plain Coming soon page: no form, products, prices or sponsors", () => {
+test("Charters goes to the verified directory from every header and the phone More sheet (#255)", () => {
+  for (const page of [...PAGES, "map.html", "book.html", "derbies.html", "privacy.html"]) {
+    const menu = read(page).match(/id="stnavMenu"[^>]*>([\s\S]*?)<\/ul>/);
+    assert.ok(menu, page);
+    const current = page === "charters.html" ? ' aria-current="page"' : "";
+    assert.ok(menu[1].includes('<a href="./charters.html"' + current + '>Charters</a>'), page);
+    if (current) assert.equal((menu[1].match(/aria-current="page"/g) || []).length, 1, page);
+    assert.match(menu[1], /href="\.\/coming-soon\.html"(?: aria-current="page")?>Gear<\/a>/, page);
+  }
+  const nav = read("nav.js");
+  assert.match(nav, /<a href="\.\/charters\.html".*<span>Charters<\/span>/);
+  assert.match(nav, /<a href="\.\/coming-soon\.html".*<span>Gear<\/span>/);
+  assert.match(read("charters.html"), /id="directoryHeading">Verified directory<\/h2>/);
+});
+
+test("phone More selects Charters only on the directory page", () => {
+  const nav = read("nav.js");
+  const markup = nav.slice(nav.indexOf("  var MAP = "), nav.indexOf("  var moreBtn = "));
+  for (const page of [...PAGES, "map", "book.html", "derbies.html", "privacy.html"]) {
+    const document = {
+      getElementById: id => id === "map" && page === "map",
+      createElement: () => ({ setAttribute() {} }),
+      body: { appendChild() {}, classList: { add() {} } }, documentElement: { dataset: {} }
+    };
+    const href = "https://example.test/SalishTides/" + page;
+    const ctx = { URL, location: new URL(href), document, SUN: "", MOON: "", syncTheme() {} };
+    vm.runInNewContext(markup, ctx);
+    const current = page === "charters.html" ? ' aria-current="page"' : "";
+    assert.ok(ctx.more.innerHTML.includes('<a href="./charters.html"' + current + '>'), page);
+    if (current) {
+      assert.equal((ctx.more.innerHTML.match(/aria-current="page"/g) || []).length, 1);
+      assert.doesNotMatch(ctx.dock.innerHTML, /aria-current="page"/);
+    }
+  }
+});
+
+test("Gear keeps its Coming soon preview without forms, prices or sponsors", () => {
   const soon = read("coming-soon.html");
   assert.match(soon, /<h1>Coming soon<\/h1>/);
   for (const bad of ["<form", "<input", "mailto:", "$", "price", "sponsor", "affiliate", "paypal"]) assert.equal(soon.toLowerCase().includes(bad), false, `coming-soon.html has no ${bad}`);
