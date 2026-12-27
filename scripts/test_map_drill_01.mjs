@@ -70,8 +70,8 @@ test("MAP-DRILL-01 behavioral: Spot Specs renders AO-036 §2(1) row order in Liv
   const liveEnv = makeReconEnv("live");
   const liveHtml = liveEnv.window.SalishRecon.render(spec);
   const liveItems = [...liveHtml.matchAll(/<ul class="rb-specs"[^>]*>([\s\S]*?)<\/ul>/g)][0][1]
-    .match(/<li>([^<]+)<\/li>/g)
-    .map((s) => s.replace(/<\/?li>/g, ""));
+    .match(/<li[^>]*>([^<]+)<\/li>/g)
+    .map((s) => s.replace(/<\/?li[^>]*>/g, ""));
   assert.match(liveHtml, /data-entry-mode="live"/);
   assert.equal(liveItems.length, 6);
   assert.match(liveItems[0], /^Rules:/);
@@ -86,8 +86,8 @@ test("MAP-DRILL-01 behavioral: Spot Specs renders AO-036 §2(1) row order in Liv
   const seasonsEnv = makeReconEnv("seasons");
   const seasonsHtml = seasonsEnv.window.SalishRecon.render(spec);
   const seasonsItems = [...seasonsHtml.matchAll(/<ul class="rb-specs"[^>]*>([\s\S]*?)<\/ul>/g)][0][1]
-    .match(/<li>([^<]+)<\/li>/g)
-    .map((s) => s.replace(/<\/?li>/g, ""));
+    .match(/<li[^>]*>([^<]+)<\/li>/g)
+    .map((s) => s.replace(/<\/?li[^>]*>/g, ""));
   assert.match(seasonsHtml, /data-entry-mode="seasons"/);
   assert.equal(seasonsItems.length, 6);
   assert.match(seasonsItems[0], /^Rules:/);
@@ -161,4 +161,143 @@ test("MAP-DRILL-01 structural: places.js splits activity clusters with real 'riv
   assert.match(places, /function restoreKindData\(kind\)/, "manual layer override restores filtered source data");
   assert.match(places, /\(box && box\.checked\)/, "checked manual layer checkbox is preserved across activity switches");
   assert.ok(read("site/sw.js").includes('const SHELL = "st-shell-__BUILD__";'), "site/sw.js untouched");
+});
+
+test("MAP-DRILL-01 behavioral: all 28 real hotspots x Live & Seasons (56/56) show delayed NWS wind once in AO-036 order without windSummary; guards switched spots & degraded-without-asOf; formatDDM rounds before split", async () => {
+  const hotspots = JSON.parse(read("site/data/hotspots.json")).spots;
+  assert.equal(hotspots.length, 28, "expected 28 real hotspots");
+  const nowMs = Date.UTC(2026, 11, 26, 20, 0, 0);
+
+  const makeEl = (tag, hidden = false, attrs = {}, text = "") => {
+    const a = { ...attrs };
+    const children = [];
+    return {
+      tagName: tag.toUpperCase(),
+      hidden,
+      textContent: text,
+      children,
+      isConnected: true,
+      contains(node) { return node === this || children.includes(node); },
+      setAttribute(k, v) { a[k] = String(v); },
+      getAttribute(k) { return k in a ? a[k] : null; },
+      appendChild(c) { children.push(c); return c; },
+      querySelector(sel) {
+        if (sel === "[data-rb-wind]") return children.find((c) => c.getAttribute("data-rb-wind")) || null;
+        if (sel === "[data-rb-wind-slot]") return children.find((c) => c.getAttribute("data-rb-wind-slot") !== null) || null;
+        return null;
+      },
+      querySelectorAll() { return []; },
+      addEventListener() {},
+    };
+  };
+
+  function buildRenderedCard(html) {
+    const ulMatch = html.match(/<ul class="rb-specs"([^>]*)>([\s\S]*?)<\/ul>/);
+    assert.ok(ulMatch, "rendered ul.rb-specs");
+    const wordsLeftM = ulMatch[1].match(/data-rb-words-left="(\d+)"/);
+    const specsUl = makeEl("ul", /\bhidden\b/.test(ulMatch[1]), { "data-rb-words-left": wordsLeftM ? wordsLeftM[1] : "55" });
+    const liMatches = [...ulMatch[2].matchAll(/<li([^>]*)>([\s\S]*?)<\/li>/g)];
+    for (const m of liMatches) {
+      const liAttrs = {};
+      if (/data-rb-wind-slot/.test(m[1])) liAttrs["data-rb-wind-slot"] = "";
+      if (/data-rb-wind="1"/.test(m[1])) liAttrs["data-rb-wind"] = "1";
+      specsUl.appendChild(makeEl("li", /\bhidden\b/.test(m[1]), liAttrs, m[2]));
+    }
+    const nowUl = makeEl("ul", /<ul class="rb-now" data-rb-now hidden>/.test(html));
+    const sec = makeEl("section", false);
+    const srcList = makeEl("ul", false);
+    const root = Object.assign(makeEl("div", false), {
+      querySelector(sel) {
+        if (sel === "[data-recon-brief]") return root;
+        if (sel === "[data-spot-specs]") return specsUl;
+        if (sel === "[data-rb-wind-slot]") return specsUl.querySelector("[data-rb-wind-slot]");
+        if (sel === "[data-rb-wind]") return specsUl.querySelector("[data-rb-wind]") || nowUl.querySelector("[data-rb-wind]");
+        if (sel === "[data-rb-now]") return nowUl;
+        if (sel === '[data-slot="now"]') return sec;
+        if (sel === "[data-rb-sources]") return srcList;
+        return null;
+      },
+    });
+    return { root, specsUl, nowUl, sec, srcList };
+  }
+
+  let visibleCount = 0;
+  for (const mode of ["live", "seasons"]) {
+    let pendingResolve = null;
+    const env = makeReconEnv(mode);
+    env.window.SalishTime = { now: () => nowMs };
+    env.window.SalishWeather = {
+      hours: () => new Promise((res) => { pendingResolve = res; }),
+    };
+    for (const spot of hotspots) {
+      const spec = {
+        id: "hole:" + spot.spot_id,
+        kind: "hole",
+        name: spot.name,
+        marineArea: spot.marine_area || "",
+        lat: spot.lat,
+        lon: spot.lon,
+        nowLines: ["Flooding · nearest station"],
+        recon: spot.prime_depth_band_ft_mllw ? { band: spot.prime_depth_band_ft_mllw } : null,
+        fish: spot.rigs && spot.rigs.length ? { rigs: spot.rigs } : null,
+      };
+      const html = env.window.SalishRecon.render(spec);
+      const card = buildRenderedCard(html);
+      env.window.SalishRecon.wire(card.root, spec);
+      pendingResolve({ hours: [{ t: nowMs, kt: 14, dir: 270 }] });
+      await new Promise((r) => setImmediate(r));
+
+      const visibleRows = card.specsUl.children.filter((li) => !li.hidden);
+      const windRows = visibleRows.filter((li) => li.getAttribute("data-rb-wind") === "1");
+      assert.equal(card.specsUl.hidden, false, `${mode}/${spot.spot_id}: specsUl visible`);
+      assert.equal(card.sec.hidden, false, `${mode}/${spot.spot_id}: section visible`);
+      assert.equal(windRows.length, 1, `${mode}/${spot.spot_id}: exactly 1 visible wind row`);
+      assert.equal(card.nowUl.children.length, 0, `${mode}/${spot.spot_id}: wind not duplicated in nowUl`);
+      assert.match(windRows[0].textContent, /^Wind: W 14 kt/);
+
+      // Check AO-036 §2(1) ordering
+      const idxWater = visibleRows.findIndex((li) => /^Water:/.test(li.textContent));
+      const idxWind = visibleRows.findIndex((li) => /^Wind:/.test(li.textContent));
+      const idxStruct = visibleRows.findIndex((li) => /^Run &amp; structure:|^Run & structure:/.test(li.textContent));
+      assert.equal(idxWind, idxWater + 1, `${mode}/${spot.spot_id}: Wind immediately follows Water`);
+      if (idxStruct >= 0) {
+        if (mode === "live") assert.ok(idxWind < idxStruct, `live/${spot.spot_id}: Wind before Run & structure`);
+        else assert.ok(idxStruct < idxWater && idxWater < idxWind, `seasons/${spot.spot_id}: Run & structure before Water/Wind`);
+      }
+      const totalWords = visibleRows.map((li) => li.textContent).join(" ").trim().split(/\s+/).length;
+      assert.ok(visibleRows.length <= 6 && totalWords <= 55, `${mode}/${spot.spot_id}: <=6 rows & <=55 words`);
+      visibleCount++;
+    }
+  }
+  assert.equal(visibleCount, 56, "56/56 hotspot x Live/Seasons cases rendered visible ordered wind");
+
+  // Switched-spot stale forecast & degraded-without-asOf guards
+  let pendingResolve = null;
+  const guardEnv = makeReconEnv("live");
+  guardEnv.window.SalishTime = { now: () => nowMs };
+  guardEnv.window.SalishWeather = { hours: () => new Promise((res) => { pendingResolve = res; }) };
+  const sA = { id: "hole:a", kind: "hole", name: "Spot A", marineArea: "9", lat: 48.14, lon: -122.64, nowLines: ["Water A"] };
+  const sB = { id: "hole:b", kind: "hole", name: "Spot B", marineArea: "9", lat: 48.20, lon: -122.70, nowLines: ["Water B"] };
+  const cA = buildRenderedCard(guardEnv.window.SalishRecon.render(sA));
+  const cB = buildRenderedCard(guardEnv.window.SalishRecon.render(sB));
+  const sharedCard = Object.assign(makeEl("div", false), {
+    _cur: cA.root,
+    contains(n) { return n === this || n === this._cur; },
+    querySelector(sel) { return sel === "[data-recon-brief]" ? this._cur : null; },
+  });
+  guardEnv.window.SalishRecon.wire(sharedCard, sA);
+  const staleRes = pendingResolve;
+  cA.root.isConnected = false;
+  sharedCard._cur = cB.root;
+  guardEnv.window.SalishRecon.wire(sharedCard, sB);
+  const bRes = pendingResolve;
+  staleRes({ hours: [{ t: nowMs, kt: 22, dir: 180 }] });
+  bRes({ degraded: true, hours: [{ t: nowMs, kt: 10, dir: 90 }] }); // degraded without asOf -> ignored
+  await new Promise((r) => setImmediate(r));
+  assert.equal(cA.specsUl.children.filter((li) => !li.hidden && li.getAttribute("data-rb-wind")).length, 0, "stale forecast ignored on switched spot");
+  assert.equal(cB.specsUl.children.filter((li) => !li.hidden && li.getAttribute("data-rb-wind")).length, 0, "degraded without asOf ignored");
+
+  // formatDDM boundary rounding (round-before-split, never 60.000')
+  const ddmHtml = guardEnv.window.SalishRecon.render({ id: "hole:edge", kind: "hole", name: "Edge", lat: 46.999999, lon: -122.9999995 });
+  assert.match(ddmHtml, /data-rb-ddm="47° 0\.000&#39; N, 123° 0\.000&#39; W"/, "formatDDM rounds before splitting degrees/minutes");
 });

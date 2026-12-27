@@ -39,7 +39,8 @@
   function formatDDM(lat, lon) {
     if (!isFinite(lat) || !isFinite(lon)) return "";
     function part(v, pos, neg) {
-      var dir = v >= 0 ? pos : neg, a = Math.abs(v), d = Math.floor(a), m = (a - d) * 60;
+      var dir = v >= 0 ? pos : neg, total = Math.round(Math.abs(v) * 60000);
+      var d = Math.floor(total / 60000), m = (total % 60000) / 1000;
       return d + "° " + m.toFixed(3) + "' " + dir;
     }
     return part(lat, "N", "S") + ", " + part(lon, "E", "W");
@@ -429,26 +430,34 @@
           ? { sec: "§2.0", href: "./book.html?from_map=1#ch-coast" }
           : { sec: "§1.0", href: "./book.html?from_map=1#ch-salt" };
     var firstNow = nowLines.length ? (typeof nowLines[0] === "string" ? nowLines[0] : String(nowLines[0].text || nowLines[0].label || "")) : "";
-    var rRule = spec.marineArea ? "Rules: Marine Area " + String(spec.marineArea) + " (check WDFW)" : "";
-    var rWater = firstNow ? "Water: " + firstNow : "";
-    var rWind = spec.windSummary ? "Wind: " + String(spec.windSummary) : "";
-    var rStruct = recon && recon.band ? "Run & structure: " + recon.band[0] + "–" + recon.band[1] + " ft MLLW" : "";
-    var rSetup = spec.fish && spec.fish.rigs && spec.fish.rigs.length ? "Setup: " + String(spec.fish.rigs[0]).replace(/-/g, " ") : "";
+    var rRule = spec.marineArea ? { text: "Rules: Marine Area " + String(spec.marineArea) + " (check WDFW)" } : null;
+    var rWater = firstNow ? { text: "Water: " + firstNow } : null;
+    var rWind = spec.windSummary
+      ? { text: "Wind: " + String(spec.windSummary), isWind: true }
+      : (isFinite(+spec.lat) && isFinite(+spec.lon) ? { windSlot: true } : null);
+    var rStruct = recon && recon.band ? { text: "Run & structure: " + recon.band[0] + "–" + recon.band[1] + " ft MLLW" } : null;
+    var rSetup = spec.fish && spec.fish.rigs && spec.fish.rigs.length ? { text: "Setup: " + String(spec.fish.rigs[0]).replace(/-/g, " ") } : null;
     var accParts = [spec.when && spec.when.passBadge ? String(spec.when.passBadge) : "", spec.stockedCreel && spec.stockedCreel.summary ? String(spec.stockedCreel.summary) : ""].filter(Boolean);
-    var rAccess = accParts.length ? "Access & survey: " + accParts.join(" · ") : "";
+    var rAccess = accParts.length ? { text: "Access & survey: " + accParts.join(" · ") } : null;
     var specRows = (isSeasons ? [rRule, rStruct, rSetup, rWater, rWind, rAccess] : [rRule, rWater, rWind, rStruct, rSetup, rAccess]).filter(Boolean);
-    if (!specRows.length && answer) specRows.push(answer);
+    if (!specRows.length && answer) specRows.push({ text: answer });
     var wordsLeft = 55, cappedRows = [];
     specRows.slice(0, 6).forEach(function (row) {
+      if (row.windSlot) { cappedRows.push(row); return; }
       if (wordsLeft <= 0) return;
-      var ws = String(row).trim().split(/\s+/).filter(Boolean);
+      var ws = String(row.text).trim().split(/\s+/).filter(Boolean);
       if (!ws.length) return;
       var take = ws.slice(0, wordsLeft);
       wordsLeft -= take.length;
-      cappedRows.push(take.join(" ") + (take.length < ws.length ? "…" : ""));
+      cappedRows.push({ text: take.join(" ") + (take.length < ws.length ? "…" : ""), isWind: !!row.isWind });
     });
+    var hasVisibleSpec = cappedRows.some(function (r) { return !r.windSlot; });
     var specsHtml = cappedRows.length
-      ? '<ul class="rb-specs" data-spot-specs data-entry-mode="' + (isSeasons ? "seasons" : "live") + '">' + cappedRows.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>"
+      ? '<ul class="rb-specs" data-spot-specs data-entry-mode="' + (isSeasons ? "seasons" : "live") + '" data-rb-words-left="' + wordsLeft + '"' + (hasVisibleSpec ? "" : " hidden") + '>' +
+        cappedRows.map(function (r) {
+          if (r.windSlot) return "<li data-rb-wind-slot hidden></li>";
+          return '<li' + (r.isWind ? ' data-rb-wind="1"' : "") + ">" + esc(r.text) + "</li>";
+        }).join("") + "</ul>"
       : "";
     var manualHtml = '<div class="rb-links"><a class="rb-link rb-manual" href="' + manualRef.href + '">Field Book ' + manualRef.sec + " ▸</a></div>";
     var extraNow = nowLines.slice(1);
@@ -613,15 +622,31 @@
         if (!hr || hr.kt == null) return;
         if (r && r.degraded && !r.asOf) return;
         var ul = root.querySelector("[data-rb-now]"), sec = root.querySelector('[data-slot="now"]');
-        if (!ul || !sec || ul.querySelector("[data-rb-wind]")) return;
-        if (ul.children.length >= 2) return;
+        if (!sec || root.querySelector("[data-rb-wind]")) return;
         var dirs = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
         var dir = hr.dir != null ? dirs[Math.round(hr.dir / 22.5) % 16] + " " : "";
-        var li = document.createElement("li");
-        li.setAttribute("data-rb-wind", "1");
-        li.textContent = "Wind " + dir + hr.kt + " kt" + (hr.gust != null ? ", gusts " + hr.gust + " kt" : "") + " · " + ptTime(hr.t) + (r && r.degraded && r.asOf ? " (saved " + r.asOf + ")" : "");
-        ul.appendChild(li);
-        sec.hidden = false;
+        var windBody = dir + hr.kt + " kt" + (hr.gust != null ? ", gusts " + hr.gust + " kt" : "") + " · " + ptTime(hr.t) + (r && r.degraded && r.asOf ? " (saved " + r.asOf + ")" : "");
+        var windSlot = root.querySelector("[data-rb-wind-slot]");
+        var specsUl = root.querySelector("[data-spot-specs]");
+        if (windSlot) {
+          var budget = specsUl && specsUl.getAttribute("data-rb-words-left") != null ? +specsUl.getAttribute("data-rb-words-left") : 55;
+          if (budget <= 0) return;
+          var ws = ("Wind: " + windBody).trim().split(/\s+/).filter(Boolean);
+          var take = ws.slice(0, budget);
+          windSlot.textContent = take.join(" ") + (take.length < ws.length ? "…" : "");
+          windSlot.setAttribute("data-rb-wind", "1");
+          windSlot.hidden = false;
+          if (specsUl) specsUl.hidden = false;
+          sec.hidden = false;
+        } else {
+          if (!ul || ul.children.length >= 2) return;
+          var li = document.createElement("li");
+          li.setAttribute("data-rb-wind", "1");
+          li.textContent = "Wind " + windBody;
+          ul.appendChild(li);
+          ul.hidden = false;
+          sec.hidden = false;
+        }
         appendSource(root, "NWS point wind forecast", "https://forecast.weather.gov/MapClick.php?lat=" + lat.toFixed(4) + "&lon=" + lon.toFixed(4));
       }).catch(function () {});
     }
