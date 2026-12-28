@@ -35,7 +35,7 @@ test("the book is titled SalishTides Field Book on screen, in the tab and in pri
   assert.match(html, /<p class="bk-cover-title">SalishTides Field Book<\/p>/);
   assert.match(read("site/book-print.css"), /@bottom-left\{content:"SalishTides Field Book · /);
   assert.match(read("site/index.html"), /<a id="planBook" href="\.\/book\.html">Read Field Book<\/a>/);
-  assert.match(read("site/book.js"), /from_map=1[\s\S]{0,400}"← Back to Map"/, "?from_map=1 shows ← Back to Map");
+  assert.match(read("site/book.js"), /from_map=1[\s\S]+?bk\.textContent = "← Back to Map"/, "?from_map=1 shows ← Back to Map");
 });
 
 const SECS = [1, 2, 3, 4, 5, 6].flatMap((n) => [0, 1, 2].map((k) => `sec-${n}-${k}`)).concat("sec-a-0");

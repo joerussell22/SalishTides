@@ -96,6 +96,7 @@ html[data-theme="light"] .stnav{--nav-pill:var(--st-accent-seaglass);--nav-pill-
 @media (max-width:352px){ /* on the map, Layers sits in the More sheet here: with it in the header, the bar's fixed content needs 353 px, and past that edge nothing can scroll it back */
   .stnav.is-fixed #layersBtn{display:none}
 }
+#wdfwLookupLink,.filters button,footer a[href*="privacy"]{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
 .zdock{position:fixed;left:0;right:0;bottom:0;z-index:9;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;
   padding:4px max(8px,var(--safe-r,env(safe-area-inset-right,0px))) calc(var(--safe-b,env(safe-area-inset-bottom,0px)) + 4px) max(8px,var(--safe-l,env(safe-area-inset-left,0px)));
   background:var(--st-nav-bg,var(--st-canvas-obsidian));border-top:1px solid var(--st-nav-line,var(--st-divider-passive));box-shadow:0 -4px 20px rgba(0,0,0,.42)}
