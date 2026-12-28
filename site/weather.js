@@ -41,7 +41,7 @@
   function dayName(t) { return new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", weekday: "short" }); }
   function dayKey(t) { return new Date(t).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles" }); }
 
-  function freshEnough(t) { return t && Date.now() - t <= MAX_AGE; }
+  function freshEnough(t) { return Number.isFinite(t) && t > 0 && t <= Date.now() && Date.now() - t <= MAX_AGE; }
   function readJSONStore() {
     try {
       var s = JSON.parse(localStorage.getItem(STORE) || "{}"), out = {}, k;
@@ -61,15 +61,20 @@
       localStorage.setItem(STORE, JSON.stringify(s));
     } catch (e) { /* quota: keep going with the in-memory copy */ }
   }
-  // Saved strip readings are keyed by the NWS place they came from (office, grid cell, marine zone), with the map cells
-  // that resolved to it. A place only ever gets back its own saved reading, never the last one shown somewhere else.
-  function wxId(d, key) { var p = d && d.props; return p && p.gridId && p.gridX != null && p.gridY != null && key ? key + "|" + p.gridId + "/" + p.gridX + "," + p.gridY + "|" + (d.zone || "") : ""; }
+  // Match both the request (station ID + actual NWS point) and resolved grid/zone.
+  // Old rounded-cell records intentionally cannot match the new point keys.
+  function wxId(d, key) {
+    var p = d && d.props;
+    if (!key || !p || !p.gridId || p.gridX == null || p.gridY == null ||
+        !Number.isFinite(d.lat) || !Number.isFinite(d.lon) || !key.endsWith("@" + ll(d.lat, d.lon))) return "";
+    return key + "|" + p.gridId + "/" + p.gridX + "," + p.gridY + "|" + (d.zone || "");
+  }
   function readLastAll() { try { var s = JSON.parse(localStorage.getItem(LAST) || "{}"); return s && typeof s === "object" ? s : {}; } catch (e) { return {}; } }
   function readLast(key) {
     var s = readLastAll(), id;
     for (id in s) {
       var e = s[id];
-      if (e && e.d && freshEnough(e.t) && (e.cells || []).indexOf(key) >= 0 && wxId(e.d, key) === id) return e;
+      if (e && e.d && freshEnough(e.t) && Array.isArray(e.cells) && e.cells.includes(key) && wxId(e.d, key) === id) return e;
     }
     return null;
   }
@@ -113,6 +118,7 @@
     var p = fetch(url, { headers: { Accept: "application/geo+json" }, cache: "no-store", signal: ctl.signal })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (body) {
+        if (sig && sig.aborted) throw abortErr();
         if (!body || (body.properties == null && body.features == null && body.zones == null)) throw new Error("empty");
         body.__savedAt = 0;
         writeJSONStore(url, body);
@@ -124,6 +130,8 @@
         if (sig && sig.aborted) throw abortErr(); // left this place: no fallback, no degraded flag
         var stored = readJSONStore()[url];
         if (stored && stored.body && freshEnough(stored.t)) {
+          // A backup is never a fresh hit on the next online retry.
+          if (cache[url] && cache[url].p === p) delete cache[url];
           degraded = true;
           lastReadingAt = lastReadingAt ? Math.min(lastReadingAt, stored.t) : stored.t;
           stored.body.__savedAt = stored.t || Date.now();
@@ -419,9 +427,8 @@
 
   // ---- daily strip (map center) ----
   var strip, panel, lastKey = "", seq = 0, current = null, lastDay = null, placeCtl = null, placeKey = "";
-  // Where update() resolved the forecast and wind for (home station when near it, else map centre): the name and the
-  // wind-distance check both follow it, so a far-off centre never carries the home station's name or reading.
-  var wxOrigin = null;
+  // Name a station only when its NWS point is actually the one being viewed.
+  var wxOrigin = null, privatePoint = "";
   function originName() { return (!wxOrigin || wxOrigin.home) && window.SalishHome && window.SalishHome.name || ""; }
 
   function buildStrip() {
@@ -569,7 +576,7 @@
     strip.classList.toggle("alert-amber", lead.level === "amber");
     strip.classList.toggle("has-lead", !!lead.html);
     // Outside the grid the forecast is missing, but the active bulletin may still matter.
-    if (!ds.length || ds[0].key !== viewKey || (!isLive() && !nowH)) {
+    if (!ds.length || ds[0].key !== viewKey || !nowH) {
       var msg = isLive() ? "Current forecast unavailable" : "No forecast for the selected time";
       strip.innerHTML = lead.html + '<span class="wx-off">' + msg + "</span>" + CHEV;
       strip.setAttribute("aria-label", msg + ". " + lead.text);
@@ -628,7 +635,7 @@
         '<span class="tt"><span class="lo">' + (x.lo != null ? x.lo + "°" : "") + '</span><span class="tbar">' + (lo == null ? "" : '<i style="left:' + a.toFixed(0) + "%;right:" + (100 - b).toFixed(0) + '%"></i>') + '</span><b>' + (x.hi != null ? x.hi + "°" : "") + "</b></span></li>";
     }).join("");
     var upd = d.grid.updateTime;
-    var homeId = window.SalishHome && window.SalishHome.id;
+    var homeId = wxOrigin && wxOrigin.home && window.SalishHome && window.SalishHome.id;
     var headPlace = homeId && place
       ? '<button type="button" class="tap-link" data-tap-station="' + esc(homeId) + '" aria-label="Open ' + esc(place) + ' station card">' + esc(place) + "</button>"
       : esc(place || "map center");
@@ -699,6 +706,15 @@
       panel.querySelector(".wxp-x").addEventListener("click", function () { toggle(false); });
       return;
     }
+    if (lastKey === "private") {
+      lastDay = { place: "", alerts: [], alertsFailed: true, degraded: true, asOf: "" };
+      window.dispatchEvent(new CustomEvent("salish:weather", { detail: lastDay }));
+      var note = "Forecast and warnings unavailable for private locations";
+      strip.innerHTML = '<span class="wx-off">' + note + '</span>' + CHEV;
+      strip.setAttribute("aria-label", note);
+      panel.innerHTML = '<p class="wxnote">' + note + '. Select a public spot to check its conditions.</p>';
+      return;
+    }
     var last = readLast(lastKey);
     if (last && last.d) {
       degraded = true;
@@ -725,16 +741,20 @@
 
   function update(map, invalidateOnly) {
     var home = window.SalishHome, c = map.getCenter();
-    // Home water (nearest current station to the map centre) drives the strip when nearby;
-    // when panned far (e.g. outer coast PZZ251), follow map center so each place gets its own marine zone.
-    var nearHome = home && isFinite(home.lat) && isFinite(home.lon) && Math.hypot(home.lat - c.lat, home.lon - c.lng) <= 0.45;
-    var lat0 = nearHome ? home.lat : c.lat, lon0 = nearHome ? home.lon : c.lng;
-    wxOrigin = { lat: lat0, lon: lon0, home: !!nearHome };
-    // One forecast per ~0.1° cell (about 11 km); keeps requests low while panning.
-    var lat = Math.round(lat0 * 10) / 10, lon = Math.round(lon0 * 10) / 10, key = (home && home.id ? home.id + ":" : "") + lat + "," + lon;
+    // Use the same precision as /points and /alerts. A single 0.1° cell can
+    // straddle a marine boundary, even when the nearest station never changes.
+    var lat = c.lat, lon = c.lng, point = ll(lat, lon);
+    var gps = window.SalishGPS && window.SalishGPS.active && window.SalishGPS.active();
+    var card = document.getElementById("card");
+    if (gps || (card && !card.hidden && card.querySelector(".wp-top"))) privatePoint = point;
+    var restricted = point === privatePoint;
+    var atHome = home && Number.isFinite(home.lat) && Number.isFinite(home.lon) && ll(home.lat, home.lon) === point;
+    wxOrigin = { lat: lat, lon: lon, home: !restricted && !!atHome };
+    var key = restricted ? "private" : (home && home.id || "") + "@" + point;
     if (invalidateOnly && key === placeKey) return;
     if (key === lastKey && current && current.d.grid && Date.now() - current.t < TTL) return;
-    var outside = lat < 45.5 || lat > 49.1 || lon < -125.5 || lon > -116.8; // keep to WA waters
+    var outside = restricted || !Number.isFinite(lat) || !Number.isFinite(lon) ||
+      lat < 45.5 || lat > 49.1 || lon < -125.5 || lon > -116.8; // keep to WA waters
     if (key !== placeKey) {
       // New place: drop the old place's reading and requests before anything else is shown under the new label.
       if (placeCtl) placeCtl.abort();
@@ -774,7 +794,7 @@
     loadWindSnap().then(function () { if (my === seq && current && current.d) renderStrip(current.d); });
     loadDaily(lat, lon, sig).then(function (d) {
       if (my !== seq) return;
-      d.obsLat = lat0; d.obsLon = lon0;
+      d.obsLat = lat; d.obsLon = lon;
       current = { t: Date.now(), d: d };
       if (!degraded) {
         showingSaved = false;
@@ -955,7 +975,8 @@
   function onCard(e) {
     var dt = e.detail || {}, el = dt.el, lat = +dt.lat, lon = +dt.lon;
     if (!el || !isFinite(lat) || !isFinite(lon)) return;
-    if (el.querySelector(".wp-top")) return; // dropped / saved pins: never send a private spot's exact coordinates to NWS
+    // Map easing can center the strip on this waypoint after the card opens.
+    if (el.querySelector(".wp-top")) { privatePoint = ll(lat, lon); return; }
     var body = el.querySelector(".body");
     if (!body || body.querySelector(".wxcard")) return;
     var hasChart = !!body.querySelector("svg.chart");
@@ -995,7 +1016,7 @@
     var t = null;
     map.on("move", function () {
       clearTimeout(t);
-      // Hide old warnings on the first frame outside their forecast cell.
+      // Hide old warnings on the first frame outside their forecast point.
       if (current || refreshing) update(map, true);
     });
     map.on("moveend", function () {
