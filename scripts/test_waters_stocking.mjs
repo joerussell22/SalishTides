@@ -39,7 +39,8 @@ test("conditions.js renders secondary USGS river reach gauges with freshness/sta
   const src = read("site/conditions.js");
   assert.match(src, /function reachGaugeHTML\(/, "must render secondary reach gauges when a river has multiple USGS gauges");
   assert.match(src, /Other reach gauge/, "must label secondary river reach gauges clearly");
-  assert.match(src, /· unavailable/, "secondary reach gauges must fail closed when not reporting");
+  assert.match(src, /Latest USGS readings unavailable in SalishTides/);
+  assert.match(src, /cx-reach.*USGS_GAP/, "secondary reach gauges must fail closed when not reporting");
   assert.match(src, /var old = ageH\(latest\.observed_utc\) > STALE_H;/, "secondary reach gauges must check STALE_H freshness window");
   assert.match(src, /stale · last reading /, "stale secondary reach gauges must be marked stale with last reading time");
   assert.match(src, /"as of " \+ esc\(when\(latest\.observed_utc\)\)/, "fresh secondary reach gauges must show 'as of <time>'");

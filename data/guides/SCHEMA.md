@@ -1,10 +1,10 @@
 # `data/guides/listings.json` Schema
 
-Directory data for **Local Guides & Charters** rendered on `site/guides.html` (validated and copied to `site/data/guides.json` by `scripts/check_guides.py`).
+Directory data for **Local Guides & Charters** rendered on `site/charters.html` (validated and projected to `site/data/guides.json` by `scripts/check_guides.py`).
 
 > **Hard rules:**
 > - **Ships empty until human-verified submissions arrive.** Never invent fake guide services, charter boats, or license numbers.
-> - **Unverified listings never show.** Both `scripts/check_guides.py` and `site/guides.js` enforce that only listings with `verification.status === "verified"`, a valid `YYYY-MM-DD` `checked_on` date, an official `https://` `license_lookup_url`, and at least one verified license identifier (`wdfw_guide_license` or `uscg_captain_license`) are displayed.
+> - **Unverified listings never show.** A human checks WDFW licensing for each listing and USCG captain credentials for marine trips and charters. Only check dates and results are public. Keep credential numbers outside source control, links, public forms and site data.
 > - **Sponsored transparency (FTC 16 CFR Part 255).** Any paid or sponsored listing must set `"sponsored": true`, which renders an explicit `"Sponsored"` label and `rel="sponsored noopener noreferrer"` link attribute.
 > - **Zero payment code (`$0`).** Submissions arrive via the GitHub Issue Form (`.github/ISSUE_TEMPLATE/guide-listing.yml`) and are reviewed by a human before being added to `data/guides/listings.json`.
 
@@ -16,7 +16,7 @@ Directory data for **Local Guides & Charters** rendered on `site/guides.html` (v
 {
   "schema": "salishtides.guides.v1",
   "as_of": "2026-12-23",
-  "verification_policy": "Only listings with verification.status === 'verified' and a human-checked WDFW guide license or USCG captain credential are shown. Unverified submissions are never displayed.",
+  "verification_policy": "A human checks WDFW licensing for each listing and USCG captain credentials for marine trips and charters. Only check dates and results are public.",
   "ftc_disclosure": "Listings labeled 'Sponsored' are paid placements in accordance with FTC disclosure guidelines (16 CFR Part 255). Sponsorship never affects WDFW/DFO regulations, safety notices, or open/closed status.",
   "wdfw_license_lookup_url": "https://wdfw.wa.gov/fishing/commercial/charters-guides",
   "submission_url": "https://github.com/joerussell22/SalishTides/issues/new?template=guide-listing.yml",
@@ -33,6 +33,7 @@ Directory data for **Local Guides & Charters** rendered on `site/guides.html` (v
 | `id` | `string` | Yes | Unique lowercase slug (`^[a-z0-9][a-z0-9-]*$`). Never reuse or rename after publishing. |
 | `business_name` | `string` | Yes | Official business or vessel/guide name. |
 | `service_type` | `"guide" \| "charter" \| "both"` | Yes | Whether the operator runs river/lake guide trips, saltwater charter boat trips, or both. |
+| `water_type` | `"freshwater"\|"marine"\|"both"` | Yes | Human-reviewed scope of service. |
 | `port` | `string` | Yes | Primary home port or launch town (e.g. `"Westport"`, `"Neah Bay"`, `"Edmonds"`, `"Seattle (Shilshole)"`). Used for `?port=` directory filtering from place cards. |
 | `home_waters` | `string[]` | Yes | Non-empty list of human-readable waters/Marine Areas served (e.g. `["Marine Area 2 · Westport", "Marine Area 9 · Admiralty Inlet"]`). |
 | `units` | `string[]` | Optional | Normalized RFC #11 unit IDs from `data/units/units.json` (e.g. `["ma:2"]`, `["water:skagit-river"]`). When present, every ID must exist in `data/units/units.json`. |
@@ -42,97 +43,17 @@ Directory data for **Local Guides & Charters** rendered on `site/guides.html` (v
 | `sponsored` | `boolean` | Yes | `true` for paid/sponsored placements (always renders `"Sponsored"` badge); `false` for standard listings. |
 | `verification` | `object` | Yes | Human-checked licensing record (see below). |
 
-### `verification` Object
+### Verification
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `status` | `"verified" \| "pending" \| "suspended"` | Yes | **Only `"verified"` listings render on `site/guides.html`.** Any other status is hidden fail-closed. |
-| `wdfw_guide_license` | `string \| null` | Conditional | WDFW Food Fish Guide or Game Fish Guide license number. At least one of `wdfw_guide_license` or `uscg_captain_license` is required when `status === "verified"`. |
-| `uscg_captain_license` | `string \| null` | Conditional | USCG Merchant Mariner Credential / OUPV / Master license reference (e.g. `"USCG OUPV #..."`). Required for inspected/uninspected saltwater passenger charters if WDFW guide license is not the primary credential. |
-| `license_lookup_url` | `string` | Yes | Official verified `https://` lookup URL used during verification (e.g. WDFW charters/guides licensing). Never link retired portals such as `homeport.uscg.mil`. |
-| `checked_on` | `string` | Yes | ISO date (`YYYY-MM-DD`) when a human last verified the license. |
-| `checked_by` | `string` | Yes | Handle or name of the reviewer who verified the license. |
+Record the outcome of a human check. Keep identifying documents, credential references and numbers outside the repository and the public issue form.
 
----
+| Field | Source | Public output |
+|---|---|---|
+| `status` | verified, pending or suspended | Only verified entries |
+| `wdfw_verified` | Boolean. Required true for every verified operator | Boolean |
+| `uscg_verified` | Boolean. Required true for marine trips, charter boats, mixed or uncertain scopes | Boolean |
+| `checked_on` | Real review date in YYYY-MM-DD | Date |
+| `license_lookup_url` | https://wdfw.wa.gov/fishing/commercial/charters-guides | Generic WDFW link |
+| `checked_by` | Reviewer handle | Omitted |
 
-## Illustrative Examples (Documentation Only — Not Live Data)
-
-The examples below illustrate the required JSON shape. **They are synthetic placeholders for schema documentation and do not exist in `data/guides/listings.json`.**
-
-```json
-{
-  "listings": [
-    {
-      "id": "example-olympic-river-guide",
-      "business_name": "Example Olympic River Guide Service",
-      "service_type": "guide",
-      "port": "Forks",
-      "home_waters": [
-        "Hoh River",
-        "Sol Duc River"
-      ],
-      "units": [
-        "water:hoh-river",
-        "water:sol-duc-river"
-      ],
-      "species": [
-        "steelhead",
-        "chinook",
-        "coho"
-      ],
-      "contact_url": "https://example.com/olympic-river-guide",
-      "summary": "Drift-boat salmon and steelhead trips on Olympic Peninsula rivers.",
-      "sponsored": false,
-      "verification": {
-        "status": "verified",
-        "wdfw_guide_license": "WDFW-EXAMPLE-0000",
-        "uscg_captain_license": null,
-        "license_lookup_url": "https://wdfw.wa.gov/fishing/commercial/charters-guides",
-        "checked_on": "2026-12-23",
-        "checked_by": "human-reviewer"
-      }
-    },
-    {
-      "id": "example-westport-charter",
-      "business_name": "Example Westport Charter Boat",
-      "service_type": "charter",
-      "port": "Westport",
-      "home_waters": [
-        "Marine Area 2 · Westport-Ocean Shores"
-      ],
-      "units": [
-        "ma:2"
-      ],
-      "species": [
-        "chinook",
-        "coho",
-        "halibut",
-        "lingcod",
-        "rockfish"
-      ],
-      "contact_url": "https://example.com/westport-charter",
-      "summary": "Full-day ocean bottomfish, halibut, and salmon charters departing Westport Marina.",
-      "sponsored": true,
-      "verification": {
-        "status": "verified",
-        "wdfw_guide_license": "WDFW-EXAMPLE-1111",
-        "uscg_captain_license": "USCG-MMC-EXAMPLE-2222",
-        "license_lookup_url": "https://wdfw.wa.gov/fishing/commercial/charters-guides",
-        "checked_on": "2026-12-23",
-        "checked_by": "human-reviewer"
-      }
-    }
-  ]
-}
-```
-
----
-
-## Validation
-
-Run locally or via `scripts/check_repo.py`:
-
-```bash
-python3 scripts/check_guides.py
-python3 scripts/check_repo.py
-```
+The WDFW-only exception applies to a freshwater guide with explicit inland `water:` units and no conflicting marine evidence. A reviewer must confirm the scope and ensure all free text and public links are free of credential details. These are SalishTides directory checks. The application does not query an agency or issue licenses.

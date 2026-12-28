@@ -217,7 +217,17 @@
   }
   document.getElementById("tmLive").addEventListener("click", backToNow);
   var hotRunsBtn = document.getElementById("hotRunsBtn");
-  if (hotRunsBtn) hotRunsBtn.addEventListener("click", function () { if (window.SalishRuns && window.SalishRuns.open) window.SalishRuns.open(); });
+  function activity() {
+    var state = window.SalishModes && window.SalishModes.get && window.SalishModes.get();
+    return state && state.activity || "all";
+  }
+  function openCalendar() {
+    var mode = activity();
+    if (mode === "clam" || mode === "crab") return;
+    var target = mode === "rivers" ? window.SalishWaters : window.SalishRuns;
+    if (target && target.open) target.open();
+  }
+  if (hotRunsBtn) hotRunsBtn.addEventListener("click", openCalendar);
 
   // ---- hot list ----
   function stations() {
@@ -256,15 +266,39 @@
     return Object.keys(sl).filter(function (id) { return areas.indexOf(STATION_AREA[id]) >= 0; }).map(function (id) { return sl[id]; })
       .sort(function (a, b) { return a.t - b.t; })[0] || null;
   }
-  function runCards(view, sl) {
+  // In freshwater mode, use the inland calendar's Pacific date and parity.
+  // Avoid suggesting a fishery on a reach with an access or closure caveat.
+  function inlandRuns() {
+    var W = window.SalishWaters, out = [];
+    if (!W || !W.waters || !W.inNow || !W.caveatBanner) return out;
+    W.waters().forEach(function (w) {
+      var caution = W.caveatBanner(w);
+      if (caution && (caution.closed || caution.demoteDirections)) return;
+      var run = W.inNow(w.id).find(function (r) { return picked(r.species); });
+      if (!run) return;
+      var full = (w.runs || []).find(function (r) { return r.id === run.id; });
+      if (!full) return;
+      out.push({ kind: "run", run: run, strength: run.strength, waterId: w.id,
+        units: [], where: [w.name], months: full.months, sources: full.sources });
+    });
+    return out.sort(function (a, b) { return b.strength - a.strength; });
+  }
+  function runCards(view, sl, mode) {
+    if (mode === "rivers") return inlandRuns();
+    if (mode === "clam" || mode === "crab") return [];
     var R = window.SalishRuns;
     if (!R || !R.activeNow) return [];
     var all = {}; (R.runs() || []).forEach(function (r) { all[r.id] = r; });
     var seen = {}, out = [];
     R.activeNow(new Date(view)).forEach(function (r) { // already strongest first
+      var full = all[r.id] || {}, units = full.units || [];
+      if (mode === "shore" || mode === "boat") {
+        units = units.filter(function (u) { return /^ma:/.test(u); });
+        if (!units.length) return;
+      }
       if (seen[r.species]) return;
       seen[r.species] = 1;
-      var full = all[r.id] || {}, units = full.units || [], slack = bestSlackFor(units, sl);
+      var slack = bestSlackFor(units, sl);
       out.push({ kind: "run", strength: r.strength, slack: slack, run: r, units: units, where: full.where || [], months: full.months || [], sources: full.sources || [] });
     });
     out.sort(function (a, b) { return b.strength - a.strength || (a.slack ? 0 : 1) - (b.slack ? 0 : 1) || (a.slack && b.slack ? a.slack.t - b.slack.t : 0); });
@@ -368,25 +402,38 @@
   function anyPicks() { var S = window.SalishSpecies; return !!(S && S.selectedList && S.selectedList().length); }
   function showNow() { var S = window.SalishSpecies; return !S || !S.showNow || S.showNow(); }
 
-  var seqN = 0, items = [];
+  var seqN = 0, items = [], paintedActivity = "";
   function compute() {
-    var my = ++seqN, view = T.now(), sl = slacks(view);
-    reportCards().then(function (reps) {
+    var my = ++seqN, view = T.now(), mode = activity();
+    var shell = mode === "clam" || mode === "crab", inland = mode === "rivers";
+    var marine = !shell && !inland, allowInland = mode === "all" || inland;
+    var sl = marine || mode === "crab" ? slacks(view) : {};
+    if (mode !== paintedActivity) {
+      items = []; cardsEl.innerHTML = ""; reportNote = "";
+      document.getElementById("hotNote").hidden = true;
+      paintedActivity = mode;
+    }
+    document.getElementById("hotTitle").textContent = shell ? (mode === "clam" ? "Shellfish checks" : "Crab checks") : hotTitle(view);
+    if (hotRunsBtn) {
+      hotRunsBtn.hidden = shell;
+      hotRunsBtn.textContent = inland ? "Rivers & lakes ▸" : "Run calendar ▸";
+    }
+    (marine ? reportCards() : Promise.resolve([])).then(function (reps) {
       if (my !== seqN) return;
       var picks = anyPicks(), now = showNow();
       reps = reps.filter(function (r) { return picked(r.species); });
-      var runs = runCards(view, sl).filter(function (r) { return picked(r.run.species) && (now || (picks && picked(r.run.species))); }), list = [];
+      var runs = runCards(view, sl, mode).filter(function (r) { return picked(r.run.species) && (now || (picks && picked(r.run.species))); }), list = [];
       // Fresh catch reports (14-day window) lead; older ones go after the runs
       // so a weeks-old sample never outranks what is running today.
       var fresh = reps.filter(function (r) { return r.days <= 14; }), stale = reps.filter(function (r) { return r.days > 14; });
       fresh.forEach(function (r) { list.push(r); });
       runs.filter(function (r) { return r.strength >= 3; }).forEach(function (r) { list.push(r); });
       // WDFW hatchery trap returns in the last 7 days (conditions.js), after peak runs.
-      var C = window.SalishConditions, hatch = C && C.hatcheryHot ? C.hatcheryHot() : [];
+      var C = window.SalishConditions, hatch = allowInland && C && C.hatcheryHot ? C.hatcheryHot() : [];
       hatch.filter(function (h) { return picked(h.species); }).slice(0, 2).forEach(function (h) { list.push({ kind: "hatch", h: h }); });
       runs.filter(function (r) { return r.strength === 2; }).forEach(function (r) { list.push(r); });
       stale.forEach(function (r) { list.push(r); });
-      var S = window.SalishStocking, lake = S && S.recent ? S.recent(7).filter(function (w) { return w.lat != null; })[0] : null;
+      var S = window.SalishStocking, lake = allowInland && S && S.recent ? S.recent(7).filter(function (w) { return w.lat != null; })[0] : null;
       if (lake && !picks) list.push({ kind: "lake", lake: lake });
       runs.filter(function (r) { return r.strength < 2; }).forEach(function (r) { list.push(r); });
       list = list.slice(0, MAX);
@@ -398,7 +445,7 @@
       items = list;
       paintCards(view);
       document.getElementById("hotNote").textContent = reportNote;
-      document.getElementById("hotNote").hidden = !reportNote;
+      document.getElementById("hotNote").hidden = !marine || !reportNote;
     });
     paintCond(view);
   }
@@ -430,6 +477,13 @@
   }
 
   function paintCards(view) {
+    var mode = activity();
+    if (mode === "clam" || mode === "crab") {
+      cardsEl.innerHTML = mode === "clam"
+        ? '<div class="hot-empty"><p>Select a beach. Check both the season and health status before harvesting.</p><a class="hot-src-link" href="https://wdfw.wa.gov/places-to-go/shellfish-beaches" target="_blank" rel="noopener noreferrer">WDFW beach seasons ↗</a> · <a class="hot-src-link" href="https://doh.wa.gov/community-and-environment/shellfish/beach-closures" target="_blank" rel="noopener noreferrer">WA DOH closures ↗</a></div>'
+        : '<div class="hot-empty"><p>Verify the season and area before setting a pot.</p><a class="hot-src-link" href="https://wdfw.wa.gov/fishing/shellfishing-regulations/crab" target="_blank" rel="noopener noreferrer">WDFW crab areas ↗</a></div>';
+      return;
+    }
     if (!items.length) {
       cardsEl.innerHTML = '<div class="hot-empty"><p>Nothing stands out in the app\'s data for this time. Try another day or open the full calendar.</p>' +
         '<button type="button" class="hot-empty-btn" data-open-runs="1">Open run calendar ▸</button></div>';
@@ -448,6 +502,10 @@
         b = esc(c.run.name);
         var mt = monthsText(c.months), at = areasText(c.units, c.where);
         s = esc(at) + (mt ? " · " + esc(mt) : "") + (c.slack ? "<br>" + cap(slackText(c.slack, view)) : "");
+        if (c.waterId) {
+          k = esc(cap(c.run.species)) + " <em>· seasonal pattern</em>";
+          s += " · Verify WDFW rules for this water.";
+        }
       } else if (c.kind === "hatch") {
         color = COLORS[c.h.species] || COLORS.report;
         k = esc(cap(c.h.species === "trout" ? "trout" : c.h.species)) + " <em>· hatchery trap</em>";
@@ -471,7 +529,7 @@
   }
   cardsEl.addEventListener("click", function (e) {
     if (e.target.closest("[data-open-runs]")) {
-      if (window.SalishRuns && window.SalishRuns.open) window.SalishRuns.open();
+      openCalendar();
       return;
     }
     var el = e.target.closest(".hot-main"), c = el && items[+el.dataset.i];
@@ -482,6 +540,10 @@
       point(c.species);
       if (window.SalishReports && typeof window.SalishReports.open === "function") { try { window.SalishReports.open(); } catch (err) { /* optional */ } }
     } else if (c.kind === "run") {
+      if (c.waterId) {
+        if (window.SalishWaters && window.SalishWaters.openWater) window.SalishWaters.openWater(c.waterId);
+        return;
+      }
       point(c.run.species);
       if (window.SalishRuns && window.SalishRuns.openRun) window.SalishRuns.openRun(c.run.id);
       else if (c.slack && window.SalishOpenCurrent) window.SalishOpenCurrent(c.slack.id);
@@ -542,6 +604,7 @@
   if (window.SalishWaters && window.SalishWaters.ready) window.SalishWaters.ready.then(compute);
   window.addEventListener("salish:reports", compute); // reports.js may announce itself
   window.addEventListener("salish:species", compute);
+  window.addEventListener("salish:activity", compute);
   window.addEventListener("salish:innow", compute);
   window.addEventListener("salish:weather", function () { paintCond(T.now()); });
   // Weather and reports arrive on their own; refresh the line and, when live, the clock.

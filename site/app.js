@@ -77,9 +77,9 @@
     if (!alertRow || !alertEl) return;
     opts = opts || {};
     var norm = window.SalishWeather && window.SalishWeather.normalizeAlerts
-      ? window.SalishWeather.normalizeAlerts(list, NOW(), !window.SalishTime || window.SalishTime.live())
+      ? window.SalishWeather.normalizeAlerts(list, Date.now(), true)
       : (function () {
-          var seen = {}, now = NOW();
+          var seen = {}, now = Date.now();
           return (list || []).filter(function (a) {
             if (!a || !a.event) return false;
             var end = a.ends || a.expires || "";
@@ -91,15 +91,18 @@
             if (seen[k]) return false; seen[k] = 1; return true;
           });
         })();
-    if (opts.failed) {
+    var planned = window.SalishTime && !window.SalishTime.live();
+    if (!norm.length && (opts.failed || planned)) {
       alertRow.hidden = false;
-      alertEl.innerHTML = 'Alerts unavailable — <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener noreferrer">check NWS ↗</a>';
+      var message = planned ? "Alerts for the selected time are unknown" : "Alerts unavailable";
+      alertEl.innerHTML = message + ' — <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener noreferrer">check NWS ↗</a>';
       return;
     }
     if (!norm.length) { alertRow.hidden = true; alertEl.textContent = ""; return; }
     alertRow.hidden = false;
     var suffix = opts.degraded && opts.asOf ? " (as of " + opts.asOf + ")" : "";
-    alertEl.textContent = norm.map(function (a) {
+    var label = planned ? (opts.current ? "Current NWS · " : "NWS bulletin · ") : "";
+    alertEl.textContent = label + norm.map(function (a) {
       var end = a.ends || a.expires;
       return a.event + (end ? " until " + pt(end, true) : " until further notice");
     }).join(" · ") + suffix;
@@ -2346,6 +2349,9 @@
     var pop = w ? "Fishable slack window" + (thr ? " (" + thr + ")" : "") + " calculated from predicted peak current velocity per NOAA Tidal Current Tables Table 4; exact 0.0 kt turn is " + turnAt + "." : "";
     return { line: line, sub: sub, pop: pop };
   }
+  function predictionDepth(st) {
+    return typeof st.depth_ft === "number" && isFinite(st.depth_ft) ? " at " + st.depth_ft + " ft" : " · depth unavailable";
+  }
   function currentCard(id, st) {
     var now = NOW(), s = currentState(st, now);
     if (s.phase === "none") {
@@ -2404,7 +2410,7 @@
     }
     var peak = s.nextPeak ? "Strongest next · " + s.nextPeak.speed_kt.toFixed(1) + " kt " + s.nextPeak.type + " at " + pt(s.nextPeak.time_utc) : "";
     return hero(st.lat, st.lon, chip, chipText, st.spot) +
-      '<div class="body rb-body"><div class="rb-tier1"><h4 class="rb-tag">Now<span>NOAA CO-OPS</span></h4>' +
+      '<div class="body rb-body"><div class="rb-tier1"><h4 class="rb-tag">Predicted current<span>NOAA CO-OPS' + esc(predictionDepth(st)) + '</span></h4>' +
       '<div class="big">' + headHTML + "</div>" +
       (sc ? '<ul class="rb-now slk"><li><span class="slk-l">' + esc(sc.line) + "</span>" +
         (sc.pop ? '<details class="tkey slk-q"><summary aria-label="Where the slack window comes from">(?)</summary><p>' + esc(sc.pop) + "</p></details>" : "") +
@@ -2437,7 +2443,7 @@
     // classList, not className: MapLibre's own marker classes must survive (painted after addTo).
     el.classList.remove("flood", "ebb", "slack", "none");
     el.classList.add("mk", s.phase);
-    el.setAttribute("aria-label", st.spot + " current station, " + (s.phase === "none" ? "no prediction loaded" : s.phase));
+    el.setAttribute("aria-label", st.spot + " current station, " + (s.phase === "none" ? "no prediction loaded" : "predicted " + s.phase + predictionDepth(st)));
     el.innerHTML = dir == null ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/></svg>' : arrow(dir);
   }
   function stationBtn(id, label) {
@@ -2814,7 +2820,7 @@
   });
   window.addEventListener("salish:weather", function (e) {
     var d = (e && e.detail) || (window.SalishWeather && window.SalishWeather.day ? window.SalishWeather.day() : null);
-    if (d) renderAlertsRow(d.alerts || [], { failed: !!d.alertsFailed, degraded: !!d.degraded, asOf: d.asOf || "" });
+    if (d) renderAlertsRow(d.alerts || [], { failed: !!d.alertsFailed, current: !!d.alertsCurrent, degraded: !!d.degraded, asOf: d.asOf || "" });
     if (!predData) return;
     var c = map.getCenter(), near = nearestCurrent(c.lat, c.lng);
     if (near) paintTideAnswer(nearestTide(near.st.lat, near.st.lon), NOW());

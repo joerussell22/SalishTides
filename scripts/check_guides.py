@@ -4,13 +4,14 @@ publish verified entries to site/data/guides.json and site/data/sponsors.json.
 
 Fail-closed rules:
   - Unverified guide/charter listings (verification.status != 'verified' or
-    missing WDFW/USCG license + https lookup + checked_on date) are NEVER
+    missing human checks, official lookup or review date) are NEVER
     published to site/data/guides.json.
   - Optional listing units[] are verified against data/units/units.json.
   - Sponsors require https:// url and FTC disclosure mentioning 'Sponsored'.
 
 Usage: python3 scripts/check_guides.py [--no-copy]
 """
+from datetime import date, datetime, timezone
 import json
 import os
 import re
@@ -31,6 +32,37 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MAILTO_RE = re.compile(r"^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$", re.I)
 SERVICE_TYPES = {"guide", "charter", "both"}
 VER_STATUSES = {"verified", "pending", "suspended"}
+
+
+WDFW_LOOKUP = "https://wdfw.wa.gov/fishing/commercial/charters-guides"
+PUBLIC_META = ("schema", "as_of", "verification_policy", "ftc_disclosure", "wdfw_license_lookup_url", "submission_url")
+PUBLIC_FIELDS = ["id","business_name","port","contact_url","service_type","water_type","home_waters","species","units","sponsored","summary"]
+CHECK_FIELDS = ["status","checked_on","wdfw_verified","uscg_verified","license_lookup_url"]
+CREDENTIAL = re.compile(r"(?:wdfw|uscg|oupv|mmc|licen[cs]e|credential)(?:[\s#:_./-]+(?:guide|captain|number|no|id|mmc|license|credential))*[\s#:_./-]*[a-z-]*\d", re.I)
+MARINE = re.compile(r"\b(marine|ocean|saltwater|salt water|sound|strait|coast|bay|offshore|tidal|ma\s*\d)\b", re.I)
+
+
+def is_inland_guide(item):
+    units = item.get("units")
+    waters = item.get("home_waters")
+    return (item.get("service_type") == "guide" and item.get("water_type") == "freshwater"
+            and isinstance(units, list) and bool(units)
+            and all(isinstance(u, str) and re.fullmatch(r"water:[a-z0-9/-]+", u) for u in units)
+            and isinstance(waters, list) and not MARINE.search(" ".join(map(str, waters))))
+
+
+def public_directory(doc):
+    """Project reviewed public fields only. Validation runs before any site write."""
+    public = {key: doc[key] for key in PUBLIC_META if key in doc}
+    public["listings"] = []
+    for item in doc["listings"]:
+        v = item["verification"]
+        if v["status"] != "verified":
+            continue
+        safe = {key: item[key] for key in PUBLIC_FIELDS if key in item}
+        safe["verification"] = {key: v[key] for key in CHECK_FIELDS}
+        public["listings"].append(safe)
+    return public
 
 
 def is_https(val):
@@ -64,6 +96,10 @@ def check_guides_doc(doc, valid_units=None):
             p.append(f"data/guides/listings.json: {url_field} must be https://")
     if "homeport.uscg.mil" in json.dumps(doc).lower():
         p.append("data/guides/listings.json: retired homeport.uscg.mil URL is not allowed")
+    if doc.get("wdfw_license_lookup_url") != WDFW_LOOKUP:
+        p.append("data/guides/listings.json: use the public WDFW lookup without identifiers")
+    if set(doc) - set(PUBLIC_META) - {"listings"} or CREDENTIAL.search(json.dumps(doc)):
+        p.append("data/guides/listings.json: remove private fields and credential references")
     listings = doc.get("listings")
     if not isinstance(listings, list):
         return p + ["data/guides/listings.json: listings must be a list"]
@@ -97,31 +133,41 @@ def check_guides_doc(doc, valid_units=None):
         if not isinstance(item.get("sponsored"), bool):
             p.append(f"{label}: sponsored must be boolean true/false")
         if "units" in item and item["units"] is not None:
-            if not isinstance(item["units"], list) or not all(isinstance(u, str) and u for u in item["units"]):
+            if not isinstance(item["units"], list) or not item["units"] or not all(isinstance(u, str) and u for u in item["units"]):
                 p.append(f"{label}: units must be a list of unit id strings")
             elif valid_units is not None:
                 for u in item["units"]:
                     if u not in valid_units:
                         p.append(f"{label}: unit {u!r} not found in data/units/units.json")
 
+        if set(item) - set(PUBLIC_FIELDS) - {"verification"}:
+            p.append(f"{label}: remove non-public listing fields")
+        if item.get("summary") is not None and not isinstance(item["summary"], str):
+            p.append(f"{label}: summary must be text")
+        if item.get("water_type") not in ("freshwater", "marine", "both"):
+            p.append(f"{label}: water_type must be freshwater, marine or both")
         ver = item.get("verification")
         if not isinstance(ver, dict):
             p.append(f"{label}: missing verification object")
             continue
+        if set(ver) - set(CHECK_FIELDS) - {"checked_by"}:
+            p.append(f"{label}: remove raw credentials and unknown verification fields")
         status = ver.get("status")
         if status not in VER_STATUSES:
             p.append(f"{label}: verification.status must be one of {sorted(VER_STATUSES)}")
         if status == "verified":
-            wdfw = ver.get("wdfw_guide_license")
-            uscg = ver.get("uscg_captain_license")
-            has_wdfw = isinstance(wdfw, str) and bool(wdfw.strip())
-            has_uscg = isinstance(uscg, str) and bool(uscg.strip())
-            if not (has_wdfw or has_uscg):
-                p.append(f"{label}: verified listing needs wdfw_guide_license and/or uscg_captain_license")
-            if not is_https(ver.get("license_lookup_url")):
-                p.append(f"{label}: verification.license_lookup_url must be https://")
-            if not DATE_RE.match(str(ver.get("checked_on") or "")):
-                p.append(f"{label}: verification.checked_on must be YYYY-MM-DD")
+            if ver.get("wdfw_verified") is not True:
+                p.append(f"{label}: requires human WDFW verification")
+            if not isinstance(ver.get("uscg_verified"), bool) or (not is_inland_guide(item) and ver["uscg_verified"] is not True):
+                p.append(f"{label}: marine trips and charters require both WDFW and USCG verification")
+            if ver.get("license_lookup_url") != WDFW_LOOKUP:
+                p.append(f"{label}: use the public WDFW license lookup")
+            stamp = ver.get("checked_on")
+            try:
+                if not isinstance(stamp, str) or not DATE_RE.fullmatch(stamp) or date.fromisoformat(stamp) > datetime.now(timezone.utc).date():
+                    raise ValueError
+            except ValueError:
+                p.append(f"{label}: verification.checked_on must be a valid nonfuture date")
             if not isinstance(ver.get("checked_by"), str) or not ver["checked_by"].strip():
                 p.append(f"{label}: verification.checked_by must be a non-empty string")
     return p
@@ -241,12 +287,7 @@ def main():
         return rc
     if "--no-copy" not in sys.argv:
         # Fail-closed publish: only verified listings ever reach site/data/guides.json
-        pub_guides = dict(guides_doc)
-        pub_guides["listings"] = [
-            x for x in guides_doc["listings"]
-            if isinstance(x.get("verification"), dict) and x["verification"].get("status") == "verified"
-        ]
-        publish_json(GUIDES_OUT, pub_guides)
+        publish_json(GUIDES_OUT, public_directory(guides_doc))
         publish_json(SPONSORS_OUT, sponsors_doc)
     return 0
 

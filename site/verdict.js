@@ -57,12 +57,17 @@
       var t = Date.parse(s.ev.time_utc), w = win(s.ev), inWin = !!w && now >= w[0] && now <= w[1], lab = s.ev.label || "";
       var when = w ? span(w[0], w[1], now) : stamp(t, now);
       var label = inWin ? (i.live ? "Slack now" : "Slack window") : "Next slack";
+      if (i.prediction) label = "Predicted " + label.toLowerCase();
       sk = label + " " + when;
       o.when = label + " " + esc(when) + badge("slack");
       // The turn is still ahead inside the window; otherwise what the water does at that slack, in NOAA's own words.
       if (inWin && now < t) { o.dir = "the turn " + esc(clock(t)) + badge("the turn"); sk += ", the turn " + clock(t); }
       else if (lab === "before ebb" || lab === "before flood") { o.dir = lab + badge(lab.slice(7)); sk += ", " + lab; }
       else if (lab && lab !== "slack") { o.dir = esc(lab); sk += ", " + lab; }
+    }
+    if (i.prediction && s && s.ev) {
+      var depth = typeof i.depth === "number" && isFinite(i.depth) ? " at " + i.depth + " ft" : " · depth unavailable";
+      sk += depth; o.when += esc(depth);
     }
     if (i.home && i.home.name) {
       sk += " at " + i.home.name;
@@ -95,7 +100,7 @@
     var strip = document.getElementById("wxStrip"), noForecast = strip && (strip.hidden || strip.querySelector(".wx-off"));
     var st = pred && home && home.id ? pred.currents && pred.currents[home.id] : null;
     var state = st && window.SalishCurrentState ? window.SalishCurrentState(home.id, now) : null;
-    var i = { now: now, live: !T || T.live(), home: home || null, link: !!pred, slack: null, windState: "ready", windText: "",
+    var i = { now: now, prediction: !!st, depth: st && st.depth_ft, live: !T || T.live(), home: home || null, link: !!pred, slack: null, windState: "ready", windText: "",
       windDegraded: false, windAsOf: "", windUpdated: NaN, predAt: NaN, predStale: false };
     if (!pred) i.slack = window.SalishPredictionsFailed ? "failed" : "loading";
     else if (home && home.id) i.slack = { ev: !state || state.phase === "none" ? null : slackEvent(st, now) };

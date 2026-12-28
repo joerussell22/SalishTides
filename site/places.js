@@ -191,6 +191,51 @@
     return p.owner ? "Listed jurisdiction: " + p.owner : "Jurisdiction unknown";
   }
 
+  // A park point does not identify a harvest parcel or a DOH closure zone.
+  // Use the park's own record, never a nearby point or a substring match.
+  var DOSE_PARK = "https://parks.wa.gov/find-parks/state-parks/dosewallips-state-park";
+  var WDFW_BEACH = "https://wdfw.wa.gov/places-to-go/shellfish-beaches";
+  var DOH_BEACH = "https://doh.wa.gov/community-and-environment/shellfish/beach-closures";
+  function dosewallips(p) {
+    return p.kind === "beach" && p.name === "Dosewallips State Park" && p.source_url === DOSE_PARK;
+  }
+  // Show only contiguous, below-zero NOAA samples, never inferred crossing times.
+  function minusTide(info, t) {
+    var rows = info && !info.stale && info.st && info.st.status === "ok" && info.st.series_ft;
+    var times = [];
+    if (Array.isArray(rows)) {
+      for (var i = 0; i < rows.length; i++) {
+        var row = rows[i], ms = Date.parse(row && row[0]);
+        if (ms < t) continue;
+        if (!Number.isFinite(ms) || ms > t + 24 * 3600000) break;
+        if (!Number.isFinite(row[1]) || row[1] >= 0) {
+          if (times.length) break;
+          continue;
+        }
+        var prev = times[times.length - 1];
+        if (prev && (ms <= prev || ms - prev > 30 * 60000)) break;
+        times.push(ms);
+      }
+    }
+    if (!times.length) return "Minus tide unverified. Check local NOAA predictions.";
+    function stamp(ms) {
+      return new Date(ms).toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    }
+    return info.name + " · NOAA samples below 0 ft MLLW · " + stamp(times[0]) +
+      (times.length > 1 ? " – " + stamp(times[times.length - 1]) : "") + " PT";
+  }
+  function beachChecks(p, tide, t) {
+    var dose = dosewallips(p);
+    var season = dose ? link(WDFW_BEACH + "/270200", "WDFW beach 270200") +
+      " · No clam or mussel harvest in 2027. South of the marked boundary, shellfish harvest is closed year-round." :
+      link(WDFW_BEACH, "Find this beach at WDFW") + " · Check the species and season.";
+    var park = dose ? '<p>' + link(DOSE_PARK, "State Parks") +
+      " · Winter hours 8 am–5 pm. The 2026–27 winter notice closes the day-use area and part of the campground. Check access before travel.</p>" : "";
+    return '<div class="rb-slot rb-beach-checks"><p>' + season + '</p><p>' + link(DOH_BEACH, "WA DOH") +
+      ' · <span data-rb-biotoxin>Biotoxin status unknown. Check WA DOH today.</span></p>' +
+      park + '<p>' + esc(minusTide(tide, t)) + '</p></div>';
+  }
+
   function placeReconSpec(p, lng, lat) {
     var det = p.kind === "launch" ? detailFor(p.name, lat, lng) : null;
     if (det) return launchReconSpec(p, det, lng, lat);
@@ -208,7 +253,9 @@
     var meta = [area, (beach || pierUncertain) ? beachMeta(p) : p.owner || (!area ? k.noun : "")].filter(Boolean).join(" · ");
     var T = window.SalishTime, nowMs = T ? T.now() : Date.now();
     var nowLines = [];
-    var tInfo = nearestLocalTide(lat, lng, p.marine_area, nowMs);
+    // Hood Canal is outside the current tide station coverage, even when
+    // Ecology supplies no marine area. Never borrow a Puget Sound station.
+    var tInfo = dosewallips(p) ? null : nearestLocalTide(lat, lng, p.marine_area, nowMs);
     var tLine = localTideLine(tInfo);
     if (tLine) nowLines.push(tLine);
     var answer, tone = "";
@@ -234,8 +281,6 @@
     var banner = null;
     if (p.kind === "launch") {
       banner = { title: "Check before you go", text: "Verify current launch status before you go." };
-    } else if (p.kind === "beach") {
-      banner = { title: "Check WDFW & WA DOH", text: "Verify shellfish & season status before harvest." };
     }
     var srcs = [];
     if (beach) {
@@ -248,7 +293,7 @@
     var tSrc = noaaTideSource(tInfo);
     if (tSrc) srcs.push(tSrc);
     // FISH & USE: only show sourced per-place species data; hide slot if none (never invent generic tips).
-    var fishSpec = Array.isArray(p.species) && p.species.length
+    var fishSpec = !beach && Array.isArray(p.species) && p.species.length
       ? { species: p.species.map(function (sp) { return typeof sp === "string" ? { label: sp } : sp; }) }
       : null;
     return {
@@ -257,6 +302,7 @@
       accessUnknown: beach || pierUncertain,
       demoteDirections: p.kind === "launch", // No matching launch record yet. Never suggest going.
       kind: p.kind,
+      beachChecks: beach ? beachChecks(p, tInfo, nowMs) : "",
       kindLabel: k.chip,
       name: p.name,
       lat: lat,
@@ -473,7 +519,7 @@
       (p.kind === "launch" ? fact("owner", "Run by", p.owner) : "") + fact("ada", "Accessible", p.ada);
     var src = safeURL(p.source_url), info = safeURL(p.info_url);
     var wdfw = /wdfw\.wa\.gov/.test(src);
-    var maRules = p.marine_area && window.SalishTap && window.SalishTap.wdfwRuleUrl ? window.SalishTap.wdfwRuleUrl(p.marine_area) : "";
+    var maRules = !beach && p.marine_area && window.SalishTap && window.SalishTap.wdfwRuleUrl ? window.SalishTap.wdfwRuleUrl(p.marine_area) : "";
     var demoteDir = beach || pierUncertain;
     var links = '<a' + (demoteDir ? "" : ' class="go"') + ' href="https://www.google.com/maps/dir/?api=1&destination=' + lat.toFixed(6) + "," + lng.toFixed(6) + '" target="_blank" rel="noopener noreferrer">Directions ↗</a>' +
       (maRules ? '<a href="' + esc(maRules) + '" target="_blank" rel="noopener noreferrer">WDFW MA ' + esc(p.marine_area) + " rules ↗</a>" : "") +
@@ -486,7 +532,7 @@
       : "";
     return hero(lat, lng, p.kind, p.name) +
       '<div class="body"><div class="big">' + esc(big) + "</div>" + (subHtml ? '<div class="sub">' + subHtml + "</div>" : "") +
-      beachSafe +
+      beachSafe + (beach ? beachChecks(p, null, Date.now()) + '<div class="sp" hidden></div><div class="cr-strip" hidden></div>' : "") +
       '<div class="pl-facts">' + facts + "</div>" + '<div class="pl-links">' + links + "</div>" +
       '<p class="src">' + (beach ? (record ? esc(record.title) : "Beach record") : wdfw ? "WDFW Water Access Sites" : "Washington State Department of Ecology, Coastal Atlas public access inventory") +
       (p.as_of ? ", read " + esc(p.as_of) : "") + ". Check posted rules and hours on site. Picture: USGS imagery." +
@@ -815,6 +861,10 @@
     openFeature: function (f) { return openFound(f); },
     classifyLaunchFee: classifyLaunchFee
   };
-  if (window.SalishReady) start();
-  else window.addEventListener("salish:ready", start);
+  function afterMapPaint() {
+    if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(start);
+    else start();
+  }
+  if (window.SalishReady) afterMapPaint();
+  else window.addEventListener("salish:ready", afterMapPaint, { once: true });
 })();
