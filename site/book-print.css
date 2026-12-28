@@ -1,4 +1,4 @@
-/* SalishTides Field Book — print edition (linked with media="print" from book.html).
+/* SalishTides Reference Manual — print edition (linked with media="print" from book.html).
    A faithful print of the book in the Light / parchment tokens (tokens.css); no new look. book.js switches the page to
    Light and opens every <details> on beforeprint, then restores both on afterprint. */
 @page{size:Letter;margin:0.6in 0.6in 0.75in;
@@ -23,6 +23,8 @@
   .bk-cover-hero figcaption{font-size:9pt}
   .bk-cover-brand{margin:0 0 6px;font-size:12pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--st-signal-active)}
   .bk-cover-title{margin:0;font-family:var(--st-font-display);font-size:36pt;line-height:1.05;letter-spacing:-.02em;color:var(--st-ink-display)}
+  .bk-cover-sub{margin:8px 0 0;font-family:var(--st-font-mono);font-size:11pt;line-height:1.35;color:var(--st-ink-muted)}
+  .bk-title{display:none} /* the cover carries the title on paper */
   .bk-cover-ed{margin:8px 0 14px;font-family:var(--st-font-mono);font-size:10pt;color:var(--st-ink-muted)}
   .bk-cover-toc{list-style:none;margin:0 0 16px;padding:12px 0 0;border-top:1px solid var(--st-divider-passive);display:flex;flex-direction:column;gap:4px;font-size:13pt;font-weight:600}
   .bk-cover-toc .bk-num{color:var(--st-signal-active)}

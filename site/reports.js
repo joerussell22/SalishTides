@@ -37,6 +37,10 @@
     var p = iso.split("-");
     return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
   }
+  // The button names WDFW's latest survey day and its age, from the data's own date: no weekly sample count (AO-035).
+  function surveyLine(latest, days) {
+    return latest ? "Latest WDFW survey " + niceDate(latest) + " · " + agoText(daysAgo(latest)).toLowerCase() : "No WDFW surveys in " + days + " days";
+  }
   function rate(fish, n) { if (!n) return "–"; var r = fish / n; return r === 0 ? "0" : r < 0.1 ? r.toFixed(2) : r.toFixed(r < 10 ? 1 : 0); }
   // The two counts a row carries, named as WDFW's creel page names them ("Anglers", "# interviews (Boat or Shore)").
   // WDFW prints the dataset's "boats" column as interviews, boat or shore: Hoodsport Shore, 2026-11-01, 6 interviews and
@@ -296,8 +300,8 @@
     var p = req.then(function (d) {
       if (!d || d.status !== "ok" || !Array.isArray(d.rows) || !d.sites) throw new Error("creel unavailable");
       data = d;
-      var wk = inRange(7).length, latest = d.latest_date;
-      setButton(latest ? (wk ? wk + " samples this week · latest " : "Latest sample ") + niceDate(latest) : "No samples in " + d.days + " days", !!d.rows.length);
+      var latest = d.latest_date;
+      setButton(surveyLine(latest, d.days), !!d.rows.length);
       try { window.dispatchEvent(new CustomEvent("salish:reports", { detail: { latest_date: latest || null, rows: d.rows.length } })); } catch (e) { /* old browser */ }
       loadedResolve(true);
       return true;
@@ -314,6 +318,6 @@
   window.addEventListener("salish:online", function () { if (loadFailed && !data) loadCreel(); });
   if (window.SalishFetch) window.SalishFetch.whenDetails(loadCreel);
   else loadCreel();
-  window.SalishReports = { open: openList, close: closeList, hot: hot, ready: loaded, areaLabel: areaLabel,
+  window.SalishReports = { surveyLine: surveyLine, open: openList, close: closeList, hot: hot, ready: loaded, areaLabel: areaLabel,
     rows: function () { return data ? data.rows.slice() : []; }, site: function (code) { return data && data.sites[code] || null; } };
 })();

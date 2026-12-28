@@ -96,6 +96,7 @@ html[data-theme="light"] .plan-eyebrow { background: color-mix(in srgb, var(--st
 html[data-theme="light"] .plan-eyebrow i { background: var(--st-accent-seaglass); }
 .plan h1 { margin: 0 0 18px; font-size: clamp(32px, 4vw, 40px); line-height: 1.12; color: var(--st-ink-display); }
 html[data-theme="light"] .plan h1 { color: var(--st-ink-on-pine); font-weight: 500; }
+.hero .plan-welcome { margin: -6px 0 12px; max-width: 46ch; color: var(--st-on-canvas); line-height: 1.45; text-wrap: pretty; }
 .hero .plan-line { max-width: none; margin: 0 0 16px; color: var(--st-on-canvas); font: 400 16px/2.9 var(--st-font-sans); }
 .plan-slot { white-space: nowrap; }
 /* A native select is as wide as its longest option; this sizes it to the chosen one (where unsupported, the longest). */
@@ -139,9 +140,18 @@ html[data-theme="light"] .plan-chip select { background: var(--st-control-ivory)
 }
 .plan-skill button:hover { border-color: var(--st-chalk-guide); }
 .plan-skill button[aria-pressed="true"] { background: var(--st-cta-bg); border-color: transparent; color: var(--st-cta-ink); }
-.plan-cta { display: flex; flex-wrap: wrap; gap: 12px; }
-.hero .plan-cta .cta, .hero .plan-cta .cta-sec { padding: 0 24px; border-radius: var(--st-radius-pill); font-size: 15px; } /* the pill token itself, 9999 px (AO-028.3, item 7) */
-html[data-theme="light"] .plan .cta-sec { background: transparent; border-color: var(--st-border-interactive-pine); color: var(--st-on-canvas); }
+.plan-result { color: var(--st-on-canvas); overflow-wrap: anywhere; }
+.hero .plan-result [hidden] { display: none; }
+.hero .cta { padding: 0 20px; border-radius: var(--st-radius-pill); font: 700 15px/1.25 var(--st-font-sans); }
+.plan-result a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+#showPlan { margin-right: 16px; }
+#showPlan[aria-expanded="true"] { background: transparent; color: inherit; border-color: currentColor; }
+#tripResult { margin-top: 14px; padding-left: 14px; border-left: 3px solid var(--st-cta-bg); }
+#tripResult h2 { margin: 0; color: inherit; font: 700 19px/1.3 var(--st-font-sans); }
+#tripResult p { margin-top: 6px; color: inherit; font: 400 15px/1.45 var(--st-font-sans); }
+#tripResult #tripNote { color: var(--st-on-canvas-muted); font-size: 14px; }
+.trip-links { display: flex; flex-wrap: wrap; gap: 0 16px; }
+#planMap { position: absolute; top: 14px; left: 14px; box-shadow: var(--lift); }
 /* The chart peek: the generated lines and shore mask (make_home_chart.py), themed here, with the ping, its place
    name and the current arrow in the chart's own coordinates, so they sit on the place at every panel size. */
 .peek {
@@ -212,8 +222,9 @@ html[data-theme="light"] .peek-rose { stroke: var(--st-ink-on-parchment); }
   .plan { padding: 22px 16px 24px; }
   .plan h1 { letter-spacing: -.035em; } /* keeps "Washington Waters," on one line down to 360 px */
   .plan-skill button { padding: 0 12px; font-size: 12px; }
-  .plan-cta { flex-direction: column; }
-  .plan-cta .cta, .plan-cta .cta-sec { width: 100%; }
+  #showPlan { width: 100%; margin: 0; }
+  #planBook { display: flex; justify-content: center; }
+  #planMap { top: auto; bottom: 12px; left: 12px; }
   /* Plate 16: on a phone the peek keeps the ping and its name only. */
   .hero .peek-tools, .hero .peek-rose, .hero .peek-status, .peek-flow { display: none; }
 }

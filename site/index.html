@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B0E13">
 <title>SalishTides · Puget Sound tides, slack and fishing map</title>
-<meta name="description" content="Where, when and how to fish Puget Sound: official NOAA chart depths, slack tides, currents and live wind. Open the live map.">
+<meta name="description" content="Scout Washington waters with a free fishing map and Field Book. Check Puget Sound tides and currents, learn to tie a rig and make your own plan. No sign-up needed.">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <script src="./theme.js"></script>
 <link rel="preload" href="./fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -24,8 +24,8 @@
   <a class="stnav-brand" href="./"><img src="./icon.svg" alt="" width="24" height="24"><span>SalishTides</span></a>
   <button class="stnav-menu" id="stnavBtn" type="button" aria-expanded="false" aria-controls="stnavMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <nav aria-label="Site"><ul class="stnav-list" id="stnavMenu">
-    <li><a href="./" aria-current="page">Home</a></li><li><a href="./map">Live map</a></li><li><a href="./map#fish">Field book</a></li>
-    <li><a href="./coming-soon.html">Gear</a></li><li><a href="./coming-soon.html">Charters</a></li><li><a href="./map#water">My water</a></li>
+    <li><a href="./" aria-current="page">Home</a></li><li><a href="./map">Live map</a></li><li><a href="./book.html">Field Book</a></li>
+    <li><a href="./coming-soon.html">Gear</a></li><li><a href="./charters.html">Charters</a></li><li><a href="./my-water">My water</a></li>
   </ul></nav>
 </header>
 
@@ -40,8 +40,9 @@
 
   <section class="hero">
     <div class="plan">
-      <p class="plan-eyebrow"><i aria-hidden="true"></i>Free-first WA fishing &amp; tides</p>
+      <p class="plan-eyebrow"><i aria-hidden="true"></i>Free map &amp; Field Book</p>
       <h1>Washington Waters,<br>Mapped Clean.</h1>
+      <p class="plan-welcome">Ever cross a bridge and wonder what’s biting down there? We built this for you.</p>
       <p class="plan-line">
         <span class="plan-slot"><span>I am fishing from</span> <span class="plan-chip"><select id="planMode" aria-label="Fishing from"><option value="shore" selected>Shore</option><option value="pier">Pier</option><option value="boat">Boat</option><option value="clam-beach">Clam Beach</option></select></span></span>
         <span class="plan-slot"><span>for</span> <span class="plan-chip"><select id="planTarget" aria-label="Fishing for"><option value="salmon">Salmon</option><option value="coho" selected>Coho</option><option value="chinook">Chinook</option><option value="shellfish">Shellfish</option><option value="crab">Crab</option><option value="steelhead">Steelhead</option><option value="lake-trout">Lake Trout</option><option value="walleye">Walleye</option></select></span></span>
@@ -54,12 +55,23 @@
         <button type="button" data-skill="seasoned" aria-pressed="false">Seasoned</button>
         <button type="button" data-skill="pro" aria-pressed="false">Pro/Guide</button>
       </div>
-      <div class="plan-cta">
-        <a class="cta" id="planMap" href="./map">Open Live Map</a>
-        <a class="cta-sec" id="planBook" href="./map#fish">Read Field Book</a>
+      <div class="plan-result">
+        <button type="button" class="cta" id="showPlan" aria-expanded="false" aria-controls="tripResult" hidden>Show my trip plan</button>
+        <div id="tripResult" hidden>
+          <div role="status" aria-atomic="true">
+            <h2 id="tripTitle"></h2>
+            <p id="tripTiming"></p>
+          </div>
+          <p id="tripNote"></p>
+          <div class="trip-links">
+            <a id="tripRules" href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Check WDFW rules ↗</a>
+            <a id="tripHealth" href="https://doh.wa.gov/shellfishsafety" target="_blank" rel="noopener noreferrer" hidden>WA DOH beach safety ↗</a>
+          </div>
+        </div>
+        <a id="planBook" href="./book.html">Read Field Book</a>
       </div>
     </div>
-    <div class="peek">
+    <div class="peek" role="region" aria-label="Current conditions">
       <a class="peek-map" id="peekMap" href="./map" aria-label="Open the live map near Edmonds">
         <svg class="peek-svg" id="peekSvg" viewBox="230.5 928.4 760 429" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
           <mask id="peekShore" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="2568"><image href="./assets/home-shore.png" x="0" y="0" width="1000" height="2568"/></mask>
@@ -70,6 +82,7 @@
           <text class="peek-name" id="peekName" x="766.3" y="1062.1">Edmonds</text>
         </svg>
       </a>
+      <a class="cta" id="planMap" href="./map">Open Live Map</a>
       <svg class="peek-rose" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/><path d="M12 6v12M6 12h12"/></svg>
       <div class="peek-tools">
         <button class="peek-tool" id="peekIn" type="button" aria-label="Zoom the chart in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -79,23 +92,23 @@
       <p class="peek-status" id="peekStatus"></p>
     </div>
   </section>
-  <section class="chapters" aria-label="Field book chapters">
-    <a class="chapter" href="./map.html#fish" data-book-href="./book/shellfish" aria-label="Chapter 01, Puget Sound Salt: shellfish, and fishing from the shore and pier">
-      <h2><span class="chapter-no" aria-hidden="true">01</span>Puget Sound Salt</h2>
+  <section class="chapters" aria-label="Field Book sections">
+    <a class="chapter" href="./book.html#sec-1-0" data-book-href="./book.html#sec-1-0" aria-label="Puget Sound Salt: shellfish, and fishing from the shore and pier">
+      <h2>Puget Sound Salt</h2>
       <div class="chapter-art">
           <picture class="plate is-dark"><source type="image/avif" sizes="(max-width: 900px) 42vw, (max-width: 1200px) 13vw, 186px" srcset="./assets/plates/dark/p10-catch-release-640.avif 640w, ./assets/plates/dark/p10-catch-release-960.avif 960w, ./assets/plates/dark/p10-catch-release-1280.avif 1280w"><source type="image/webp" sizes="(max-width: 900px) 42vw, (max-width: 1200px) 13vw, 186px" srcset="./assets/plates/dark/p10-catch-release-640.webp 640w, ./assets/plates/dark/p10-catch-release-960.webp 960w, ./assets/plates/dark/p10-catch-release-1280.webp 1280w"><img src="./assets/plates/dark/p10-catch-release-960.webp" width="1280" height="800" loading="lazy" decoding="async" alt=""></picture>
           <picture class="plate is-light"><source type="image/avif" sizes="(max-width: 900px) 42vw, (max-width: 1200px) 13vw, 186px" srcset="./assets/plates/light/p10-catch-release-640.avif 640w, ./assets/plates/light/p10-catch-release-960.avif 960w, ./assets/plates/light/p10-catch-release-1280.avif 1280w"><source type="image/webp" sizes="(max-width: 900px) 42vw, (max-width: 1200px) 13vw, 186px" srcset="./assets/plates/light/p10-catch-release-640.webp 640w, ./assets/plates/light/p10-catch-release-960.webp 960w, ./assets/plates/light/p10-catch-release-1280.webp 1280w"><img src="./assets/plates/light/p10-catch-release-960.webp" width="1280" height="800" loading="lazy" decoding="async" alt=""></picture>
       </div>
     </a>
-    <a class="chapter" href="./map.html#water" data-book-href="./book/rivers" aria-label="Chapter 02, Rivers & Lakes: rivers and lakes">
-      <h2><span class="chapter-no" aria-hidden="true">02</span>Rivers &amp; Lakes</h2>
+    <a class="chapter" href="./book.html#sec-3-0" data-book-href="./book.html#sec-3-0" aria-label="Rivers & Lakes: rivers and lakes">
+      <h2>Rivers &amp; Lakes</h2>
       <div class="chapter-art">
           <picture class="plate is-dark"><source type="image/avif" sizes="(max-width: 900px) 86vw, (max-width: 1200px) 28vw, 380px" srcset="./assets/plates/dark/p07-river-seam-float-rig-640.avif 640w, ./assets/plates/dark/p07-river-seam-float-rig-960.avif 960w, ./assets/plates/dark/p07-river-seam-float-rig-1280.avif 1280w"><source type="image/webp" sizes="(max-width: 900px) 86vw, (max-width: 1200px) 28vw, 380px" srcset="./assets/plates/dark/p07-river-seam-float-rig-640.webp 640w, ./assets/plates/dark/p07-river-seam-float-rig-960.webp 960w, ./assets/plates/dark/p07-river-seam-float-rig-1280.webp 1280w"><img src="./assets/plates/dark/p07-river-seam-float-rig-960.webp" width="1280" height="800" loading="lazy" decoding="async" alt=""></picture>
           <picture class="plate is-light"><source type="image/avif" sizes="(max-width: 900px) 86vw, (max-width: 1200px) 28vw, 380px" srcset="./assets/plates/light/p07-river-seam-float-rig-640.avif 640w, ./assets/plates/light/p07-river-seam-float-rig-960.avif 960w, ./assets/plates/light/p07-river-seam-float-rig-1280.avif 1280w"><source type="image/webp" sizes="(max-width: 900px) 86vw, (max-width: 1200px) 28vw, 380px" srcset="./assets/plates/light/p07-river-seam-float-rig-640.webp 640w, ./assets/plates/light/p07-river-seam-float-rig-960.webp 960w, ./assets/plates/light/p07-river-seam-float-rig-1280.webp 1280w"><img src="./assets/plates/light/p07-river-seam-float-rig-960.webp" width="1280" height="800" loading="lazy" decoding="async" alt=""></picture>
       </div>
     </a>
-    <a class="chapter" href="./map.html#fish" data-book-href="./book/saltwater-rigs" aria-label="Chapter 03, Rigs & Knots: Puget Sound trolling setups, shore jigs, river float rigs, and barbless knots.">
-      <h2><span class="chapter-no" aria-hidden="true">03</span>Rigs &amp; Knots</h2>
+    <a class="chapter" href="./book.html#sec-6-0" data-book-href="./book.html#sec-6-0" aria-label="Rigs & Knots: Puget Sound trolling setups, shore jigs, river float rigs, and barbless knots.">
+      <h2>Rigs &amp; Knots</h2>
       <p class="chapter-sub">Puget Sound trolling setups, shore jigs, river float rigs, and barbless knots.</p>
       <div class="chapter-art">
           <picture class="plate is-dark"><source type="image/avif" sizes="(max-width: 900px) 86vw, (max-width: 1200px) 28vw, 380px" srcset="./assets/plates/dark/p09-knots-line-match-640.avif 640w, ./assets/plates/dark/p09-knots-line-match-960.avif 960w, ./assets/plates/dark/p09-knots-line-match-1280.avif 1280w"><source type="image/webp" sizes="(max-width: 900px) 86vw, (max-width: 1200px) 28vw, 380px" srcset="./assets/plates/dark/p09-knots-line-match-640.webp 640w, ./assets/plates/dark/p09-knots-line-match-960.webp 960w, ./assets/plates/dark/p09-knots-line-match-1280.webp 1280w"><img src="./assets/plates/dark/p09-knots-line-match-960.webp" width="1280" height="800" loading="lazy" decoding="async" alt=""></picture>
@@ -110,6 +123,7 @@
   </section>
 
   <footer class="site-foot">
+    <p>Built by a Washington angler with help from AI.</p>
     <p class="foot-safety">Planning only · Not for navigation · Verify <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW rules ↗</a></p>
     <div class="foot-links">
       <a href="./derbies.html">Derbies</a>
@@ -120,5 +134,6 @@
 <script defer src="./config.js"></script>
 <script defer src="./analytics.js"></script>
 <script defer src="./home.js"></script>
+<script defer src="./home-trip.js"></script>
 </body>
 </html>

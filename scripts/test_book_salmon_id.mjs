@@ -62,3 +62,16 @@ test("no Field Book page equates an intact adipose fin with a wild fish", () => 
   const coho = idTable(read("site/book.html")).find((r) => /coho/i.test(r.name));
   assert.equal(coho.check, "Healed fin-clip scar = marked hatchery; intact adipose = unmarked (verify WDFW mark-selective rules ↗).");
 });
+
+// AO-034 §1: "White gums, dark tongue" printed a tongue colour no source gives. The ID table may name a tongue only where
+// the species' own sourced id_tips (data/species/<sp>.json, cited to the WDFW salmon ID card) mention the tongue.
+test("P06 prints no unsourced tongue colour", () => {
+  const rows = idTable(read("site/book.html"));
+  for (const sp of SPECIES) {
+    const row = rows.find((r) => r.name.toLowerCase().includes(sp));
+    const tips = JSON.parse(read(`data/species/${sp}.json`)).id_tips.map((t) => t.text).join(" ");
+    if (!/tongue/i.test(tips)) assert.doesNotMatch(row.gums + " " + row.tail + " " + row.check, /tongue/i, `${row.name}: "tongue" is not in data/species/${sp}.json id_tips`);
+  }
+  const coho = rows.find((r) => /coho/i.test(r.name));
+  assert.equal(coho.gums, "White mouth, white gums", "coho: white mouth with a white gum line (id_tips, source 8)");
+});
