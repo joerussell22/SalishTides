@@ -311,9 +311,11 @@ def main() -> int:
                         failures.append(f"{tag}: NOW line must hide (0.0 nm): {r['nowLines']}")
                     if not r["hasMaTap"] and name not in ("lake", "river", "stocked_lake"):
                         failures.append(f"{tag}: missing #57 Marine Area tap link ([data-tap-place])")
-                    if name in ("launch", "launch_hood_canal", "pier", "beach", "lake", "river", "stocked_lake") and not r["hasDirections"]:
+                    if name in ("lake", "river", "stocked_lake") and r["hasDirections"]:
+                        failures.append(f"{tag}: water marker must not be a road destination")
+                    if name in ("launch", "launch_hood_canal", "pier", "beach") and not r["hasDirections"]:
                         failures.append(f"{tag}: missing Directions ↗ link")
-                    if name in ("beach", "launch_hood_canal", "river") and r["hasPrimaryDirections"]:
+                    if name in ("beach", "launch_hood_canal") and r["hasPrimaryDirections"]:
                         failures.append(f"{tag}: Directions ↗ must be demoted (no .go class) on {name}")
                     if not r["answer"]:
                         failures.append(f"{tag}: missing answer line")

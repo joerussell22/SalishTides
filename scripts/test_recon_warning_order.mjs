@@ -15,7 +15,8 @@ const card = (fields = {}) => window.SalishRecon.render({
 for (const kind of ['river', 'lake', 'beach', 'launch','pier']) {
   test(kind + ' places each safety message exactly once before the route', () => {
     const text = 'Restrictions & details';
-    const html = card({kind, answer:'Check before heading out', when:{banner:{title:'Check area',text}}});
+    const accessPoint={lat:47.1,lon:-122.1,source:{url:'https://example.org/entry',title:'Public landing'}};
+    const html = card({kind, accessPoint, answer:'Check before heading out', when:{banner:{title:'Check area',text}}});
     const at = html.indexOf('Restrictions &amp; details');
     assert.ok(at > 0 && at < html.indexOf('>Directions'));
     assert.equal(at, html.lastIndexOf('Restrictions &amp; details'));

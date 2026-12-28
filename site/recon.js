@@ -55,13 +55,18 @@
     lsSet(WP_KEY, JSON.stringify(list));
     try { window.dispatchEvent(new CustomEvent("salish:waypoints", { detail: { waypoints: list.slice() } })); } catch (e) { /* ignore */ }
   }
-  function hasWaypoint(id) {
-    return loadWaypoints().some(function (w) { return w && w.id === id; });
+  function sameWaypoint(w, spec) {
+    if (!w) return false;
+    if (w.id === (spec.id || ((spec.kind || "place") + ":" + spec.name))) return true;
+    // Launch details replace "launch:<name>" with "launch:<inventory id>".
+    // Recognize both saved forms without conflating a dropped pin or another ramp.
+    return spec.kind === "launch" && w.kind === "launch" && /^launch:/.test(w.id) &&
+      w.name === spec.name && w.lat === +spec.lat && w.lon === +spec.lon;
   }
   function toggleWaypoint(spec) {
     var list = loadWaypoints(), id = spec.id || (spec.kind + ":" + spec.name);
     var idx = -1;
-    for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) { idx = i; break; }
+    for (var i = 0; i < list.length; i++) if (sameWaypoint(list[i], spec)) { idx = i; break; }
     if (idx >= 0) {
       list.splice(idx, 1);
       saveWaypoints(list);
@@ -452,7 +457,7 @@
   function render(spec) {
     var kind = spec.kind || "place";
     var kindLabel = spec.kindLabel || ({ launch: "Launch", pier: "Pier", beach: "Beach", hole: "Hole", lake: "Lake", river: "River" }[kind] || "Place");
-    var hasWp = hasWaypoint(spec.id || (kind + ":" + spec.name));
+    var hasWp = loadWaypoints().some(function (w) { return sameWaypoint(w, spec); });
     var ddm = formatDDM(+spec.lat, +spec.lon);
 
     // Slot 1: Header (name, area · depth/acres · access, answer-first line, + Waypoint, Copy DDM)
@@ -461,12 +466,23 @@
       '<button type="button" class="x" aria-label="Close">×</button>' +
       '<div class="rb-htitle"><span class="rb-kind ' + esc(kind) + '">' + "Recon Card · " + esc(kindLabel) + "</span><h3>" + esc(spec.name) + "</h3></div></div>";
 
-    var dirUrl = window.SalishTap && window.SalishTap.directionsUrl
-      ? window.SalishTap.directionsUrl(+spec.lat, +spec.lon)
-      : "https://www.google.com/maps/dir/?api=1&destination=" + (+spec.lat).toFixed(6) + "," + (+spec.lon).toFixed(6);
+    // A lake label, mouth or stocking marker is not a road destination.
+    // A separately sourced access point never changes the water's pin or copy coordinates.
+    var inland = kind === "lake" || kind === "river";
+    var mapped = spec.lat != null && spec.lon != null && isFinite(+spec.lat) && isFinite(+spec.lon);
+    var route = inland ? spec.accessPoint : spec;
+    if (inland && !(route && Number.isFinite(route.lat) && Number.isFinite(route.lon) &&
+        Math.abs(route.lat) <= 90 && Math.abs(route.lon) <= 180 &&
+        route.source && route.source.title && /^https:\/\/[^/\s]+/i.test(route.source.url || ""))) route = null;
+    var dirUrl = "";
+    if (mapped && route && (inland || kind === "launch" || kind === "pier" || kind === "beach")) {
+      dirUrl = window.SalishTap && window.SalishTap.directionsUrl
+        ? window.SalishTap.directionsUrl(+route.lat, +route.lon)
+        : "https://www.google.com/maps/dir/?api=1&destination=" + (+route.lat).toFixed(6) + "," + (+route.lon).toFixed(6);
+    }
     var accessUnknown = !!spec.accessUnknown || (kind === "beach" && (spec.answerTone === "warn" || spec.tone === "warn"));
     var demoteDir = accessUnknown || !!spec.demoteDirections || spec.answerTone === "closed" || !!(spec.when && spec.when.banner && spec.when.banner.closed) || kind === "river";
-    var dirBtn = (kind === "launch" || kind === "pier" || kind === "beach" || kind === "lake" || kind === "river") && isFinite(+spec.lat) && isFinite(+spec.lon)
+    var dirBtn = dirUrl
       ? '<a class="rb-btn' + (demoteDir ? "" : " go") + '" href="' + esc(dirUrl) + '" target="_blank" rel="noopener noreferrer">Directions ↗</a>'
       : "";
     var access = spec.accessSource || (accessUnknown && Array.isArray(spec.sources) && spec.sources[0] ? spec.sources[0] : null);
@@ -601,13 +617,19 @@
       ? '<div class="rb-banner' + (banner.closed ? " closed" : "") + '" role="status"><b>' + esc(banner.title) + "</b>" + esc(banner.text) + "</div>"
       : "";
     // Keep the same visible DOM order for sighted and screen-reader users.
-    // Without a route, leave the notice in its original slot.
-    if (dirBtn) {
+    // Keep water warnings ahead of the map, pin and copy controls even without a route.
+    if (dirBtn || (inland && mapped)) {
+      var markerNote = "";
+      if (inland) {
+        markerNote = '<p class="rb-meta" role="note">' + (dirBtn
+          ? 'Access point <a class="rb-link" href="' + esc(route.source.url) + '" target="_blank" rel="noopener noreferrer">' + esc(route.source.title) + '</a>. Waypoints use the water marker.'
+          : 'The map marker locates the water. No public access point is verified here.') + '</p>';
+      }
       var cautionHtml = cautions.map(function (text) {
         return (bannerHtml && banner.text === text) ? "" :
           '<div class="rb-banner" role="note"><b>Caution</b>' + esc(text) + '</div>';
       }).join("");
-      actions = bannerHtml + cautionHtml + actions;
+      actions = bannerHtml + cautionHtml + markerNote + actions;
       bannerHtml = "";
     }
     var whenFolds = "";

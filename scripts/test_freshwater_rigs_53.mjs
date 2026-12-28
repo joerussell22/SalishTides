@@ -874,12 +874,9 @@ test("5. Honesty & isolation across all 53 waters + 6 closure/viewing/tribal wat
           if (w.lat != null) {
             const dirs = getDirLinks(v.html);
             const bannerPos = v.html.indexOf('class="rb-banner');
-            const routePos = v.html.indexOf('google.com/maps/dir');
-            if (dirs.length !== 1 || bannerPos < 0 || bannerPos >= routePos || bannerPos !== v.html.lastIndexOf('class="rb-banner')) {
-              failures.push(w.id + " " + v.mode + " must show one restriction before one Directions link");
-            }
-            if (dirs.some((d) => d.isPrimary)) {
-              failures.push(`[${label}] ${w.id} (${v.mode}): restricted water Directions CTA must be demoted (no .go)`);
+            const actionPos = v.html.indexOf('data-rb-wp=');
+            if (dirs.length || bannerPos < 0 || bannerPos >= actionPos || bannerPos !== v.html.lastIndexOf('class="rb-banner')) {
+              failures.push(w.id + " " + v.mode + " must show one restriction before the waypoint, without a route to the water marker");
             }
           }
         }

@@ -282,7 +282,7 @@
     var lanes = d.lanes != null ? String(d.lanes) : p.ramp_lanes || "";
     var area = d.marine_area || p.marine_area || "";
     var meta = [area ? "MA " + area : "", d.hand_carry_only ? "Hand-carry" : (lanes ? lanes + (lanes === "1" ? " lane" : " lanes") : "Boat launch"), d.operator || p.owner || ""].filter(Boolean).join(" · ");
-    var stale = DETAILS_META.stale || DETAILS_META.missing;
+    var stale = detailsAreStale();
     var age = dataAgeText(d.as_of || DETAILS_META.generated_utc);
     var T = window.SalishTime, nowMs = T ? T.now() : Date.now();
     var lim = typeof d.low_tide_limit_ft === "number" ? d.low_tide_limit_ft : null;
@@ -303,7 +303,7 @@
     } else if (restricted) {
       answer = "Access restricted or unverified — verify entry before launching.";
       tone = "warn";
-    } else if (lim != null && tInfo) {
+    } else if (!stale && lim != null && tInfo) {
       answer = (tInfo.h >= lim ? "Above " : "Below ") + ft(lim) + " low-tide limit";
       tone = tInfo.h >= lim ? "active" : "warn";
     } else if (d.status === "caution" || stale) {
@@ -395,12 +395,17 @@
   // Search can know a feature before the launch inventory is ready. Update
   // only that instance of the brief. Opening the card again would reset its
   // camera, scroll and focus and could override a newer selection.
+  var launchExpiry;
   function updateLaunchWhenReady(p, lng, lat) {
     var card = document.getElementById("card");
     var shown = card && card.querySelector('[data-recon-brief="launch"]');
     if (!shown) return;
-    loadPlaces().then(function (fc) {
-      if (!fc || !detailFor(p.name, lat, lng) || !shown.isConnected || card.hidden ||
+    function scheduleExpiry() {
+      if (launchExpiry) window.clearTimeout(launchExpiry);
+      if (!detailsAreStale()) launchExpiry = window.setTimeout(refresh, Math.min(STALE_MS, DETAILS_META.expires - Date.now()));
+    }
+    function refresh() {
+      if (!detailFor(p.name, lat, lng) || !shown.isConnected || card.hidden ||
           !document.body.classList.contains("card-open") || card.querySelector("[data-recon-brief]") !== shown) return;
       var spec = placeReconSpec(p, lng, lat);
       var active = shown.contains(document.activeElement) ? document.activeElement : null;
@@ -409,20 +414,32 @@
       var next = template.content.firstElementChild;
       // mountCardChrome keeps one wired Close control outside the brief.
       next.querySelectorAll(".x").forEach(function (el) { el.remove(); });
+      var scroll = card.querySelector(".card-scroll"), top = scroll && scroll.scrollTop;
+      var expanded = Array.from(shown.querySelectorAll("details[open] > summary"), function (el) { return el.textContent; });
+      next.querySelectorAll("details > summary").forEach(function (el) {
+        if (expanded.indexOf(el.textContent) !== -1) el.parentNode.open = true;
+      });
       shown.replaceWith(next);
+      shown = next;
       window.SalishRecon.wire(card, spec);
       if (active) {
-        var same = active.href && Array.from(next.querySelectorAll("a")).find(function (a) { return a.href === active.href; });
+        var same = Array.from(next.querySelectorAll("a,button,summary")).find(function (el) {
+          return active.href ? el.href === active.href : el.tagName === active.tagName && el.textContent === active.textContent;
+        });
         var focus = same || card.querySelector(".x");
         if (focus) focus.focus({ preventScroll: true });
       }
-    });
+      if (scroll) scroll.scrollTop = top;
+      scheduleExpiry();
+    }
+    if (!placesFC || DETAILS_META.missing) loadPlaces().then(refresh);
+    else if (detailFor(p.name, lat, lng)) scheduleExpiry();
   }
   function openPlace(p, lng, lat, openCard) {
     cancelLookup();
     if (window.SalishRecon) {
       window.SalishRecon.open(placeReconSpec(p, lng, lat), [lng, lat]);
-      if (p.kind === "launch" && !placesFC) updateLaunchWhenReady(p, lng, lat);
+      if (p.kind === "launch") updateLaunchWhenReady(p, lng, lat);
     } else {
       openCard(placeCard(p, lng, lat), [lng, lat]);
     }
@@ -478,13 +495,12 @@
 
   // ---- Launch details (site/data/launch_details.json, scripts/build_launch_details.py) ----
   var DETAILS = {}; // name -> [record]
-  var DETAILS_META = { generated_utc: "", stale: false, missing: true };
+  var DETAILS_META = { generated_utc: "", expires: NaN, missing: true };
   var STALE_MS = 36 * 3600000;
-  function detailsAreStale(doc) {
-    if (!doc || !doc.launches) return true;
-    if (navigator.onLine === false || DETAILS_META.fromCache) return true;
-    var t = Date.parse(doc.generated_utc || "");
-    return !isFinite(t) || (Date.now() - t > STALE_MS);
+  function detailsAreStale() {
+    // A tab can outlive a feed. The trip planner's date never changes its lifetime.
+    return DETAILS_META.missing || navigator.onLine === false || DETAILS_META.fromCache ||
+      !isFinite(DETAILS_META.expires) || Date.now() >= DETAILS_META.expires;
   }
   function dataAgeText(iso) {
     if (!iso) return "";
@@ -499,7 +515,7 @@
     DETAILS = {};
     DETAILS_META.generated_utc = (doc && doc.generated_utc) || "";
     DETAILS_META.missing = !(doc && doc.launches);
-    DETAILS_META.stale = detailsAreStale(doc);
+    DETAILS_META.expires = Date.parse(DETAILS_META.generated_utc) + STALE_MS;
     var L = (doc && doc.launches) || {};
     Object.keys(L).forEach(function (id) { var d = L[id]; d.id = id; (DETAILS[d.name] = DETAILS[d.name] || []).push(d); });
   }
@@ -553,7 +569,7 @@
         : esc("Marine Area " + area + (AREA[area] ? ", " + AREA[area] : "")))
       : ""; // operator is in the facts list
     var h = "";
-    var stale = DETAILS_META.stale || DETAILS_META.missing;
+    var stale = detailsAreStale();
     var age = dataAgeText(d.as_of || DETAILS_META.generated_utc);
     // Fail closed: a cached "open" never renders as open. Closures stay closed.
     if (d.status === "closed") {
@@ -590,7 +606,7 @@
     }
     var off = safeURL(d.official_url);
     var maRulesL = area && window.SalishTap && window.SalishTap.wdfwRuleUrl ? window.SalishTap.wdfwRuleUrl(area) : "";
-    var demoteDirL = d.status === "closed" || isLaunchRestricted(p, d) || (d.status === "caution" && /road.*closed|launch.*closed/i.test(d.say || ""));
+    var demoteDirL = stale || d.status === "closed" || isLaunchRestricted(p, d) || (d.status === "caution" && /road.*closed|launch.*closed/i.test(d.say || ""));
     h += '<div class="pl-links"><a' + (demoteDirL ? "" : ' class="go"') + ' href="https://www.google.com/maps/dir/?api=1&destination=' + lat.toFixed(6) + "," + lng.toFixed(6) + '" target="_blank" rel="noopener noreferrer">Directions ↗</a>' +
       (maRulesL ? '<a href="' + esc(maRulesL) + '" target="_blank" rel="noopener noreferrer">WDFW MA ' + esc(area) + " rules ↗</a>" : "") +
       (off ? '<a href="' + esc(off) + '" target="_blank" rel="noopener noreferrer">Official page ↗</a>' : "") + guidesLinkHTML(p, d) + "</div>";
@@ -641,12 +657,12 @@
     return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
   }
   function loadPlaces() {
-    if (placesFC) return Promise.resolve(placesFC);
+    if (placesFC && !DETAILS_META.missing) return Promise.resolve(placesFC);
     if (placesP) return placesP;
     var details = getJSON("./data/launch_details.json")
       .then(function (d) { DETAILS_META.fromCache = !!(d && d.__fromCache); return d; })
       .catch(function () { return null; });
-    placesP = Promise.all([getJSON("./data/places.geojson"), details])
+    placesP = Promise.all([placesFC || getJSON("./data/places.geojson"), details])
       .then(function (res) {
         var fc = res[0];
         allFeatures = (fc && fc.features) || [];
@@ -655,6 +671,13 @@
           var c = f.geometry.coordinates, d = f.properties.kind === "launch" ? detailFor(f.properties.name, c[1], c[0]) : null;
           if (d && d.status === "closed") f.properties.closed = true;
         });
+        // Retain the place inventory across an outage. Retry only the failed
+        // details on a later pick, sharing the request across rapid selections.
+        if (DETAILS_META.missing) placesP = null;
+        else if (placesFC && mounted.launch) {
+          var source = window.SalishMap.getSource("pl-launch");
+          if (source) source.setData({ type: "FeatureCollection", features: allFeatures.filter(function (f) { return f.properties.kind === "launch"; }) });
+        }
         placesFC = fc;
         return fc;
       })

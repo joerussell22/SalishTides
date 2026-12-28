@@ -432,10 +432,11 @@ test("All 53 waters (17 lakes + 36 rivers) enforce freshwater isolation, river/t
 
     const dirs = getDirLinks(lastHtml);
     if (w.lat != null) {
-      assert.equal(dirs.length, 1, `${w.id}: exactly 1 Directions link`);
-      if (w.type === "river") {
-        assert.equal(dirs[0].isPrimary, false, `${w.id}: river Directions must be demoted`);
-      }
+      assert.equal(dirs.length, 0, `${w.id}: a water marker cannot provide road access`);
+      assert.match(lastHtml, /data-rb-wp=/);
+      assert.match(lastHtml, /data-rb-ddm=/);
+      assert.match(lastHtml, /No public access point is verified/);
+      if (w.note) assert.equal(lastSpec.when.banner.text, w.note.trim(), w.id + ": preserve full water note");
     } else {
       assert.equal(dirs.length, 0, `${w.id}: unmapped water must have 0 Directions links`);
       assert.equal(wpRemoved, true, `${w.id}: unmapped water removes waypoint button`);
@@ -446,7 +447,7 @@ test("All 53 waters (17 lakes + 36 rivers) enforce freshwater isolation, river/t
     if (w.id === "quinault-river") {
       assert.equal(lastSpec.when.banner?.title, "Tribal & access note");
       assert.equal(lastSpec.demoteDirections, true);
-      assert.equal(dirs[0].isPrimary, false);
+      assert.ok(lastHtml.indexOf("Tribal &amp; access note") < lastHtml.indexOf("data-rb-wp="));
     }
     if (w.id === "deschutes-river" || w.id === "elwha-river" || w.id === "nisqually-river") {
       assert.equal(lastSpec.when.banner?.title, "Closure & access note");
@@ -458,9 +459,7 @@ test("All 53 waters (17 lakes + 36 rivers) enforce freshwater isolation, river/t
       assert.equal(lastSpec.when.banner?.title, "Closure & access note");
       assert.equal(lastSpec.demoteDirections, true);
     }
-    if (w.id === "lake-washington") {
-      assert.equal(dirs[0].isPrimary, true, "Lake Washington stays primary Directions");
-    }
+    if (w.id === "green-river") assert.match(stripTags(lastHtml), /A run being present doesn.*mean fishing is open.*Green River chinook seasons/i);
   }
   assert.equal(checkedWaters, 53, "must test all 53 waters (47 mapped + 6 unmapped)");
 
@@ -706,7 +705,7 @@ test("stocking.js matched waters.json parity (conditions NOW, caveat banner, ded
   assert.equal(new Set(urls).size, urls.length, "run sources must be deduplicated");
   assert.ok(lastSpec.sources.length > 3, "matched lake appends run sources from waters.json");
   const sammDirs = getDirLinks(lastHtml);
-  assert.equal(sammDirs.length, 1, "exactly 1 Directions link on stocked lake");
+  assert.equal(sammDirs.length, 0, "a stocking point is not road access");
 
   // Verify onWire injects SalishConditions.waterHTML(matchedWater.id) into Slot 2 NOW
   let injectedHtml = "";
@@ -726,14 +725,13 @@ test("stocking.js matched waters.json parity (conditions NOW, caveat banner, ded
   assert.match(injectedHtml, /Live gauge for lake-sammamish/, "matched stocked lake surfaces SalishConditions.waterHTML in Slot 2 NOW");
   assert.equal(nowSec.hidden, false, "Slot 2 NOW unhidden when conditions present");
 
-  // 2. Matched stocked river (Quinault River) — tribal banner + demoted Directions
+  // 2. Matched stocked river (Quinault River) - tribal banner without a road destination
   win.SalishStocking.openWater("stock-quinault");
   assert.equal(lastSpec.kind, "river");
   assert.equal(lastSpec.when.banner?.title, "Tribal & access note");
   assert.equal(lastSpec.demoteDirections, true);
   const qDirs = getDirLinks(lastHtml);
-  assert.equal(qDirs.length, 1);
-  assert.equal(qDirs[0].isPrimary, false, "stocked river Directions must be demoted");
+  assert.equal(qDirs.length, 0, "stocked river must not route to its mouth");
 
   // 3. Unmapped stocked river (lat == null) says "WDFW river point" (not "lake point") and omits Directions
   win.SalishStocking.openWater("stock-river-nopos");

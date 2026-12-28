@@ -399,13 +399,8 @@
     return out;
   }
   function waterCaveat(w) {
-    var note = String((w && w.note) || "").trim();
-    if (!note) return "";
-    var stripped = note
-      .replace(/A run or bite being listed doesn't mean fishing is open\.\s*Lake rules and salmon openings change often:\s*check WDFW\.\s*/i, "")
-      .replace(/A run being present doesn't mean fishing is open\.\s*River rules change often:\s*check WDFW\.\s*/i, "")
-      .trim();
-    return stripped;
+    // Retain the legal-opening caveat alongside each water's specific notes.
+    return String((w && w.note) || "").trim();
   }
   function waterCaveatBanner(w) {
     var caveat = waterCaveat(w);
@@ -567,6 +562,7 @@
     if (w.type === "river" && w.coords && w.coords.point) reconFacts.push({ k: "Map point", v: w.coords.point + " (USGS GNIS)" });
     return {
       id: "water:" + w.id,
+      accessPoint: w.accessPoint || null,
       kind: w.type === "lake" ? "lake" : "river",
       kindLabel: w.type === "lake" ? "LAKE" : "RIVER",
       demoteDirections: !!(bannerInfo && bannerInfo.demoteDirections),
