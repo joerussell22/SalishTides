@@ -93,13 +93,17 @@
     falling: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20l7-8h-4.5V4h-5v8H5z" fill="currentColor"/></svg>',
     steady: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h11V5l7 7-7 7v-4.5H4z" fill="currentColor"/></svg>'
   };
+  var USGS_GAP = "Latest USGS readings unavailable in SalishTides";
+  function reading(x) {
+    return x && Number.isFinite(x.value) && Number.isFinite(Date.parse(x.observed_utc)) ? x : null;
+  }
   function reachGaugeHTML(g) {
     if (!g) return "";
     var page = safeURL(g.page_url) || "https://waterdata.usgs.gov/";
-    var rd = g.readings || {}, f = rd.flow_cfs, s = rd.stage_ft, t = rd.water_temp_c;
+    var rd = g.readings || {}, f = reading(rd.flow_cfs), s = reading(rd.stage_ft), t = reading(rd.water_temp_c);
     var latest = [f, s, t].filter(function (x) { return x && x.value != null && x.observed_utc; }).sort(function (a, b) { return Date.parse(b.observed_utc) - Date.parse(a.observed_utc); })[0];
     if (g.status !== "ok" || !latest) {
-      return '<div class="cx-reach"><span>' + esc(gaugeName(g.name)) + ' · unavailable</span><a href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">USGS gauge ↗</a></div>';
+      return '<div class="cx-reach"><span>' + esc(gaugeName(g.name)) + ' · ' + USGS_GAP + '</span><a href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">USGS gauge ↗</a></div>';
     }
     var old = ageH(latest.observed_utc) > STALE_H;
     var parts = [];
@@ -112,17 +116,21 @@
     return '<div class="cx-reach"><span>' + esc(gaugeName(g.name)) + ": " + parts.join(" · ") + '</span><a href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">USGS gauge ↗</a></div>';
   }
   function riverHTML(id) {
-    if (!rivers || rivers.status !== "ok" || !rivers.waters || !rivers.waters[id]) return "";
-    var wEntry = rivers.waters[id], primaryId = wEntry.primary, g = rivers.gauges[primaryId];
-    if (!g) return "";
+    if (!rivers) return ""; // Loading. No error until the request settles.
+    var wEntry = rivers.waters && rivers.waters[id], W = window.SalishWaters;
+    if (!wEntry && !(W && typeof W.waters === "function" && W.waters().some(function (w) {
+      return w.id === id && w.type === "river";
+    }))) return "";
+    wEntry = wEntry || {};
+    var primaryId = wEntry.primary, gauges = rivers.gauges || {}, g = gauges[primaryId] || {};
     var page = safeURL(g.page_url) || "https://waterdata.usgs.gov/";
     var head = '<p class="cx-k">River now<span>' + esc(gaugeName(g.name)) + "</span></p>";
-    var extras = (wEntry.gauges || []).filter(function (sid) { return sid !== primaryId && rivers.gauges[sid]; }).map(function (sid) { return reachGaugeHTML(rivers.gauges[sid]); }).join("");
+    var extras = (Array.isArray(wEntry.gauges) ? wEntry.gauges : []).filter(function (sid) { return sid !== primaryId && gauges[sid]; }).map(function (sid) { return reachGaugeHTML(gauges[sid]); }).join("");
     var extraBlock = extras ? '<div class="cx-reaches"><p class="cx-k">Other reach gauge</p>' + extras + "</div>" : "";
-    var rd = g.readings || {}, f = rd.flow_cfs, s = rd.stage_ft, t = rd.water_temp_c;
+    var rd = g.readings || {}, f = reading(rd.flow_cfs), s = reading(rd.stage_ft), t = reading(rd.water_temp_c);
     var latest = [f, s, t].filter(function (x) { return x && x.value != null && x.observed_utc; }).sort(function (a, b) { return Date.parse(b.observed_utc) - Date.parse(a.observed_utc); })[0];
-    if (g.status !== "ok" || !latest) {
-      return '<div class="cx cx-river">' + head + '<p class="cx-f">This USGS gauge isn\'t reporting right now. <a href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">USGS gauge ↗</a></p>' + extraBlock + "</div>";
+    if (rivers.status !== "ok" || g.status !== "ok" || !latest) {
+      return '<div class="cx cx-river">' + head + '<p class="cx-f">' + USGS_GAP + '. <a href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">USGS gauge ↗</a></p>' + extraBlock + "</div>";
     }
     var old = ageH(latest.observed_utc) > STALE_H, v = [];
     if (f && f.value != null) v.push('<span class="cx-m"><b>' + num(Math.round(f.value)) + "</b> <small>cfs</small></span>");
@@ -431,7 +439,7 @@
   var ready = new Promise(function (resolve) { readyResolve = resolve; });
   function loadConditions() {
     Promise.all([
-      getJSON("./data/rivers.json").then(function (d) { rivers = d; }).catch(function () { rivers = null; }),
+      getJSON("./data/rivers.json").then(function (d) { rivers = d || {}; }).catch(function () { rivers = {}; }),
       getJSON("./data/counts.json").then(function (d) { counts = d; }).catch(function () { counts = null; }),
       getJSON("./data/water_temp.json").then(function (d) { temps = d; }).catch(function () { temps = null; }),
       getJSON("./data/lake_profiles.json").then(function (d) { lakes = d; }).catch(function () { lakes = null; })

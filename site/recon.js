@@ -22,6 +22,7 @@
   var WDFW_EMERG = "https://wdfw.wa.gov/fishing/regulations/emergency-rules";
   var WDFW_ACCESS = "https://wdfw.wa.gov/places-to-go/water-access-sites";
   var DOH_SHELL = "https://fortress.wa.gov/doh/biotoxin/biotoxin.html";
+  var DOH_FISH = "https://doh.wa.gov/data-and-statistical-reports/washington-tracking-network-wtn/fish-advisories/fish-consumption-advisories-washington-state";
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -182,6 +183,9 @@
     ".rb-cal td{height:16px;padding:1px}.rb-cal td i{display:block;height:12px;border-radius:2px;background:rgba(241,245,249,.08)}",
     ".rb-cal td.on i{background:var(--st-signal-active)}.rb-cal td.cur i{outline:1px solid var(--st-chalk-primary)}",
     ".rb-creel{margin:0;font:500 14px/1.35 Inter,system-ui,sans-serif;color:var(--st-chalk-primary);font-variant-numeric:tabular-nums}",
+    ".rb-beach-checks{font:500 14px/1.45 Inter,system-ui,sans-serif;color:var(--st-ink-chalk)}",
+    ".rb-beach-checks p{margin:0;padding:8px 0;border-top:1px solid var(--st-divider-passive)}",
+    ".rb-beach-checks a{color:var(--st-signal-active);font-weight:700;text-decoration:underline}",
     ".rb-safe{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--st-chalk-line);font:400 12px/1.4 Inter,system-ui,sans-serif;color:var(--st-chalk-muted)}",
     ".rb-safe a{color:var(--st-signal-active);padding:14px 0;margin:-14px 0;display:inline-block}",
     ".rb-play{display:flex;flex-direction:column;gap:8px;margin:4px 0 8px}",
@@ -257,6 +261,7 @@
     if (area) push("WDFW MA " + area + " rules", maRuleUrl);
     else push("WDFW rules", WDFW_REGS);
     push("Emergency rules", WDFW_EMERG);
+    if (isInland(kind)) push("WA DOH fish advisories", DOH_FISH);
     if (kind === "beach") push("WA DOH shellfish", DOH_SHELL);
     if (kind === "launch" || kind === "pier") push("WDFW access", WDFW_ACCESS);
     (extra || []).forEach(function (l) {
@@ -454,6 +459,12 @@
   }
 
   // ---- Main 7-slot renderer ----
+  function isInland(kind) {
+    return kind === "lake" || kind === "river" || kind === "reservoir";
+  }
+  function saltRow(line) {
+    return /\b(MLLW|tides?|tidal|slack|ebb|flood current|current vectors?|marine area|MA\s*\d+)\b/i.test(line || "");
+  }
   function render(spec) {
     var kind = spec.kind || "place";
     var kindLabel = spec.kindLabel || ({ launch: "Launch", pier: "Pier", beach: "Beach", hole: "Hole", lake: "Lake", river: "River" }[kind] || "Place");
@@ -468,7 +479,17 @@
 
     // A lake label, mouth or stocking marker is not a road destination.
     // A separately sourced access point never changes the water's pin or copy coordinates.
-    var inland = kind === "lake" || kind === "river";
+    var inland = isInland(kind), beach = kind === "beach";
+    // Do not mutate a shared or frozen provider record. The same guard applies
+    // in water sheets, stocked-water cards and legacy card callers.
+    if (inland) {
+      spec = Object.assign({}, spec, {
+        marineArea: "", currentStation: null,
+        meta: String(spec.meta || "").split("·").filter(function (s) { return !saltRow(s); }).join("·").trim(),
+        nowLines: (spec.nowLines || []).filter(function (ln) { return !saltRow(typeof ln === "string" ? ln : ln && ln.text); }),
+        recon: spec.recon ? { facts: spec.recon.facts, photo: spec.recon.photo } : null
+      });
+    }
     var mapped = spec.lat != null && spec.lon != null && isFinite(+spec.lat) && isFinite(+spec.lon);
     var route = inland ? spec.accessPoint : spec;
     if (inland && !(route && Number.isFinite(route.lat) && Number.isFinite(route.lon) &&
@@ -504,9 +525,13 @@
     var metaHtml = renderMetaHTML(spec);
     var prediction = kind === "hole" ? slackAnswer(spec.currentStation) : null;
     var answer = kind === "hole" ? prediction || SLACK_UNKNOWN : firstTimerAnswer(spec);
+    var restricted = inland && (spec.answerTone === "closed" || (spec.when && spec.when.banner && spec.when.banner.closed));
+    if (inland && (saltRow(answer) || /^in now\b/i.test(answer) || restricted)) {
+      answer = restricted ? "Restriction noted. Verify this reach with WDFW." : "Check local WDFW rules before fishing.";
+    }
     var tier1 = '<div class="rb-tier1" data-recon-tier1>' +
       (metaHtml ? '<p class="rb-meta">' + metaHtml + "</p>" : "") +
-      ((answer || kind === "hole") ? '<p class="rb-answer' + (spec.answerTone ? " " + esc(spec.answerTone) : "") + '" data-rb-answer>' + esc(answer) + "</p>" : "") +
+      ((answer || kind === "hole") ? '<p class="rb-answer' + (restricted ? " closed" : inland && spec.answerTone === "active" ? "" : spec.answerTone ? " " + esc(spec.answerTone) : "") + '" data-rb-answer>' + esc(answer) + "</p>" : "") +
       (kind === "hole" ? '<div data-rb-station>' + (prediction ? stationLine(spec.currentStation) : "") + '</div>' : "") +
       accessNoteHtml +
       "</div>";
@@ -524,8 +549,8 @@
       '<ul class="rb-now" data-rb-now>' + nowLines.map(renderNowItem).join("") + "</ul></section>";
 
     // Slot 3: FISH & USE (species pills, one sourced line each in Tier 2, shore-first on piers/beaches)
-    var fish = spec.fish || {};
-    var marine = kind === "pier" || kind === "beach" || kind === "launch";
+    var fish = beach ? {} : spec.fish || {};
+    var marine = kind === "pier" || kind === "launch";
     var rigs = (fish.rigs || []).filter(function (r, i, a) {
       return typeof r === "string" && /^[a-z0-9-]+$/.test(r) && a.indexOf(r) === i;
     });
@@ -540,9 +565,9 @@
       if (marine) slotFish += '<div class="rb-quick"><span class="rb-tag">Slack current</span>' + missing + '</div>';
       var pillsHtml = fish.species && fish.species.length
         ? '<div class="rb-pills">' + fish.species.slice(0, 8).map(function (sp) {
-          var sid = speciesIdFromLabel(sp.label);
+          var sid = inland ? "" : speciesIdFromLabel(sp.label);
           var interactive = !!(sid || sp.rigId || sp.runId || sp.waterSp);
-          var cls = "rb-pill" + (sp.inSeason ? " now" : "") + (interactive ? "" : " static");
+          var cls = "rb-pill" + (!inland && sp.inSeason ? " now" : "") + (interactive ? "" : " static");
           if (!interactive) return '<span class="' + cls + '">' + esc(sp.label) + "</span>";
           return '<button type="button" class="' + cls + '" aria-label="' + esc(sid ? "Open " + sp.label + " Fish guide" : sp.label) + '"' +
             (sid ? ' data-tap-species="' + esc(sid) + '"' : "") +
@@ -559,6 +584,7 @@
     }
     if (fishDetails) slotFish += renderFold(fish.foldLabel && !/^Species & rigs/i.test(fish.foldLabel) ? fish.foldLabel : "How to fish it", fishDetails, false);
     slotFish += "</div>";
+    if (beach || (inland && !hasFish)) slotFish = "";
 
     // Slot 4: RECON (Blackboard cross-section/ramp/contour plate + <= 3 sourced facts + optional photo/playbook in Tier 2)
     var recon = spec.recon || null;
@@ -567,6 +593,7 @@
     // fold when there is a route to offer. Never mutate the provider's record.
     var cautions = [];
     var facts = (recon && recon.facts || []).slice(0, 3).filter(function (fact) {
+      if (inland && fact && saltRow(fact.k + " " + fact.v)) return false;
       if (!dirBtn || !fact || fact.k !== "Caution" || !fact.v) return true;
       if (cautions.indexOf(fact.v) < 0) cautions.push(fact.v);
       return false;
@@ -593,21 +620,26 @@
           '<figure class="rb-photo"><img class="ld-img" src="' + esc(ph.url) + '" alt="' + esc(ph.alt || "Photo of " + spec.name) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">' +
           "<figcaption>" + (ph.caption ? esc(ph.caption) + " · " : "") + esc(ph.author || "") + (ph.license ? " (" + esc(ph.license) + ")" : "") + "</figcaption></figure>", false);
       }
-      slotRecon = '<section class="rb-slot" data-slot="recon">' +
+      // Water providers linkify the first "recon" fact as the marine outlet
+      // on wire. Keep freshwater notes independent of that callback.
+      slotRecon = '<section class="rb-slot" data-slot="' + (inland ? "water-notes" : "recon") + '">' +
         '<p class="rb-tag">RECON</p>' + plateSvg + reconFolds + "</section>";
     }
 
     // Slot 5: STOCKED / CREEL (latest plant, trap, or creel with n; hidden if none in 12 months)
-    var stCr = spec.stockedCreel || null;
+    var stCr = beach ? null : spec.stockedCreel || null;
+    if (inland && stCr && /\b(creel|fish per angler|marine area)\b/i.test(stCr.summary)) stCr = null;
     var slotStocked = '<section class="rb-slot" data-slot="stocked"' + (stCr && stCr.summary ? "" : " hidden") + ">" +
-      '<p class="rb-tag">STOCKED / CREEL</p>' +
+      '<p class="rb-tag">' + (inland ? "STOCKING" : "STOCKED / CREEL") + '</p>' +
       '<p class="rb-creel" data-rb-creel>' + (stCr && stCr.summary ? esc(stCr.summary) : "") + "</p>" +
       (stCr && stCr.detailsHtml ? renderFold(stCr.foldLabel || "Recent samples", stCr.detailsHtml, false) : "") +
       "</section>";
+    if (beach) slotStocked = "";
 
     // Slot 6: WHEN & GO (sourced run months, pass badge, closure banner, WDFW links only)
     var when = spec.when || {};
-    var links = wdfwLinksFor(spec.marineArea, kind, when.links);
+    var links = beach && spec.beachChecks ? [{ label: "Emergency rules", url: WDFW_EMERG }] :
+      wdfwLinksFor(spec.marineArea, kind, when.links);
     var banner = when.banner;
     // A generic check reminder must not hide a specific restriction simply
     // because its heading also contains "Check".
@@ -633,7 +665,7 @@
       bannerHtml = "";
     }
     var whenFolds = "";
-    if (when.calendarHtml) whenFolds += renderFold("Run months", when.calendarHtml, false);
+    if (!beach && when.calendarHtml) whenFolds += renderFold("Run months", when.calendarHtml, false);
     if (when.facilities && when.facilities.length) whenFolds += renderFold("Parking & facilities", renderList(when.facilities), false);
     if (when.hazards && when.hazards.length) whenFolds += renderFold("Hazards (" + when.hazards.length + ")", renderList(when.hazards), false);
     var linksHtml = links.length
@@ -641,6 +673,8 @@
         return '<a class="rb-link" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + " ↗</a>";
       }).join("") + "</div>"
       : "";
+    var checks = beach ? spec.beachChecks || "" : inland ? linksHtml : "";
+    if (inland) linksHtml = "";
     var slotWhen = (bannerHtml || whenFolds || linksHtml)
       ? '<section class="rb-slot" data-slot="when"><p class="rb-tag">WHEN &amp; GO' + (when.passBadge ? "<span>" + esc(when.passBadge) + "</span>" : "") + "</p>" +
         bannerHtml + linksHtml + whenFolds + "</section>"
@@ -672,8 +706,11 @@
       '<div class="sp" hidden></div><div class="wxcard" hidden></div><div class="cr-strip" hidden></div>';
 
     var placeId = spec.id || (kind + ":" + spec.name);
+    var body = inland
+      ? checks + (bannerHtml ? slotWhen : "") + actions + slotNow + tier1 + slotRecon + slotStocked + slotFish + (bannerHtml ? "" : slotWhen)
+      : tier1 + slotFish + checks + actions + slotNow + slotRecon + slotStocked + slotWhen;
     return '<div class="rb-card" data-recon-brief="' + esc(kind) + '" data-rb-place-id="' + esc(placeId) + '">' + header +
-      '<div class="rb-body">' + tier1 + slotFish + actions + slotNow + slotRecon + slotStocked + slotWhen + slotSources + safety + "</div></div>";
+      '<div class="rb-body">' + body + slotSources + safety + "</div></div>";
   }
 
   // ---- Hydrate SalishTap Marine Area tag, live NWS wind (Slot 2 NOW), & WDFW creel (Slot 5 + Sources) ----
@@ -701,6 +738,19 @@
     }
     var lat = +spec.lat, lon = +spec.lon;
     if (!isFinite(lat) || !isFinite(lon)) return;
+    // A regional file timestamp is useful provenance, never proof that this
+    // parcel is covered by the zone or that any species is safe to collect.
+    if (spec.kind === "beach" && window.fetchOnce) {
+      var status = root.querySelector("[data-rb-biotoxin]");
+      if (status) window.fetchOnce("./data/shellfish.json").then(function (feed) {
+        if (!isStillCurrent() || !feed || feed.status !== "ok") return;
+        var time = Date.parse(feed.generated_utc);
+        if (!Number.isFinite(time) || time > Date.now()) return;
+        status.textContent = "Biotoxin status unknown. Check WA DOH today. Regional data read " +
+          new Date(time).toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric",
+            year: "numeric", hour: "numeric", minute: "2-digit" }) + " PT.";
+      }).catch(function () {});
+    }
     // Live NWS wind -> Slot 2 NOW (keep <= 2 lines total); drop stale response if open card changed
     if (window.SalishWeather && window.SalishWeather.hours) {
       window.SalishWeather.hours(lat, lon).then(function (r) {
@@ -724,7 +774,7 @@
       }).catch(function () {});
     }
     // Live WDFW creel (within 12 months) -> Slot 5 STOCKED / CREEL; drop stale response if open card changed
-    if (window.SalishReports && window.SalishReports.ready && !spec.stockedCreel && spec.kind !== "lake" && spec.kind !== "river") {
+    if (spec.kind !== "beach" && !isInland(spec.kind) && window.SalishReports && window.SalishReports.ready && !spec.stockedCreel) {
       Promise.resolve(window.SalishReports.ready).then(function () {
         if (!isStillCurrent()) return;
         var rows = window.SalishReports.rows ? window.SalishReports.rows() : [];
