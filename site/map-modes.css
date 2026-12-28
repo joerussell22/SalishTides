@@ -126,7 +126,7 @@ html body .stnav.is-fixed #layersBtn>span{display:inline;color:inherit;font-size
   html body .stnav.is-fixed .stnav-theme button span{display:none}
 }
 @media (max-width:360px){
-  html body .stm-bar{padding-inline:4px;gap:1px}
+  html body .stm-bar{padding-inline:clamp(4px,50vw - 164px,9px);gap:1px}
   .stnav.is-fixed .stnav-brand{font-size:13px}
 }
 @media (max-width:640px){
