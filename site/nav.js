@@ -84,7 +84,25 @@
         if (++tries < 80) setTimeout(go, 100);
       })();
     }
-    if (document.readyState === "complete") deepLink(); else window.addEventListener("load", function () { setTimeout(deepLink, 400); });
+    // The native search field is usable before the map engine and add-ons arrive.
+    // A canceled initial #search must stay closed when window.load finally fires.
+    var wait = document.getElementById("searchWait");
+    var early = wait && wait.showPopover && wait.querySelector("input");
+    if (early && searchBtn) {
+      searchBtn.addEventListener("click", function () {
+        if (early.isConnected && wait.matches(":popover-open")) early.focus();
+      });
+      if (wait.matches(":popover-open")) early.focus();
+      wait.addEventListener("beforetoggle", function (e) {
+        searchBtn.setAttribute("aria-expanded", String(e.newState === "open"));
+        if (e.newState === "closed") early.value = "";
+      });
+      early.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !e.isComposing) { e.preventDefault(); wait.hidePopover(); searchBtn.focus(); }
+      });
+    }
+    if (early && searchBtn && location.hash === "#search") wait.showPopover();
+    else if (document.readyState === "complete") deepLink(); else window.addEventListener("load", function () { setTimeout(deepLink, 400); });
     window.addEventListener("hashchange", deepLink);
   }
   // ---- phones, under 900 px (master design §4.1): the five-icon dock and its More sheet. The six tabs live here, so the Menu

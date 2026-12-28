@@ -200,3 +200,9 @@ html[data-theme="light"] .gps-bar .gps-pill:not(.gps-link){background:var(--st-b
 .wp-depth{margin:var(--s3) 0 0;padding:10px 12px;border-radius:var(--r1);background:var(--st-board-elevated,#0F1622);border:1px solid var(--st-chalk-line,rgba(241,245,249,.12));border-left:3px solid var(--st-signal-active,#22D3EE);font-size:14px;line-height:1.35}
 .wp-depth small{display:block;color:var(--st-chalk-muted,#94A3B8);font-size:12px;margin-top:2px}
 .wp-depth button{margin-top:var(--s2);min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--st-signal-active,#22D3EE);background:var(--st-board-pill,#162030);color:var(--st-signal-active,#22D3EE);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
+
+/* Leave the trigger clear for a second tap while the map providers load. */
+#searchWait:popover-open:has(input){inset:calc(env(safe-area-inset-top,0px) + 60px) 0 auto;width:min(640px,100%);box-sizing:border-box;margin:0 auto;max-width:100%;border:0;border-radius:0 0 16px 16px;padding:0;background:var(--st-board-bg);color:var(--st-chalk-primary)}
+#searchWait .ds-field{min-width:0}
+#searchWait::backdrop{background:rgba(0,0,0,.36)}
+#searchStatus{margin:6px 16px 18px}

@@ -21,14 +21,21 @@ requestAnimationFrame(function () {
         var btn = document.getElementById("searchBtn"), wait = document.getElementById("searchWait");
         if (!btn || !wait) return;
         if (!window.SalishSearch || !window.SalishSearch.open) {
+          wait.setAttribute("role", "status");
+          wait.removeAttribute("aria-label");
           wait.textContent = "Search unavailable. Reload to retry.";
           return;
         }
         var pending = !!wait.hidePopover && wait.matches(":popover-open");
+        var field = wait.querySelector("input");
+        var query = pending && field ? field.value : "";
         if (pending) wait.hidePopover();
+        wait.textContent = "";
+        wait.setAttribute("role", "status");
+        wait.removeAttribute("aria-label");
         btn.removeAttribute("popovertarget");
         btn.removeAttribute("popovertargetaction");
-        if (pending) window.SalishSearch.open();
+        if (pending) window.SalishSearch.open(query);
       };
     }
     document.body.appendChild(s);

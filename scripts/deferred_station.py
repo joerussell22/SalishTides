@@ -102,7 +102,7 @@ def exercise(browser, width):
 
 def startup(browser, width, mode):
     # Pause parsing before MapLibre or pause the existing ordered add-on loader.
-    src = "vendor/maplibre-gl.js" if mode == "early" else "discover.js"
+    src = "vendor/maplibre-gl.js" if mode in ("early", "link", "canceled-link") else "discover.js"
     queue = []
     ctx = browser.new_context(viewport={"width": width, "height": 844}, has_touch=width < 640,
                               service_workers="block", reduced_motion="reduce")
@@ -113,16 +113,22 @@ def startup(browser, width, mode):
         p = ctx.new_page()
         p.set_default_timeout(9000)
         with p.expect_request(base + src):
-            p.goto(base + "map", wait_until="commit")
+            p.goto(base + ("map#search" if mode.endswith("link") else "map"), wait_until="commit")
         button = p.locator("#searchBtn")
-        if width < 640:
+        if mode.endswith("link"):
+            pass  # The link itself opens the search field before the engine loads.
+        elif width < 640:
             button.tap()
             button.tap()
         else:
             button.press("Enter")
         waiting = p.locator("#searchWait")
         expect(waiting).to_be_visible()
-        if mode == "cancel":
+        pending = waiting.get_by_role("searchbox")
+        expect(pending).to_be_focused()
+        pending.fill("West Point")
+        assert "West" not in p.url
+        if mode in ("cancel", "canceled-link"):
             p.keyboard.press("Escape")
             expect(waiting).to_be_hidden()
         assert len(queue) == 1, len(queue)
@@ -135,12 +141,20 @@ def startup(browser, width, mode):
         queue.pop().fulfill(path=site / src)
         expect(p.locator("#searchBtn[popovertarget]")).to_have_count(0, timeout=10000)
         box = p.get_by_role("searchbox")
-        if mode == "cancel":
+        if mode in ("cancel", "canceled-link"):
             expect(box).to_have_count(0)
+            if mode == "canceled-link":
+                p.wait_for_load_state("load")
+                p.wait_for_timeout(600)  # The normal 400 ms deep-link fallback must not reopen it.
+                expect(box).to_have_count(0)
             button.click()
+            expect(box).to_have_value("")
+        else:
+            expect(box).to_have_value("West Point")
         expect(box).to_have_count(1)
         expect(box).to_be_focused()
         expect(waiting).to_be_hidden()
+        box.fill("")
         p.keyboard.press("Escape")
         expect(box).to_have_count(0)
         button.click()
@@ -153,7 +167,7 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(args=["--enable-unsafe-swiftshader"])
     for width in (390, 1440):
         exercise(browser, width)
-    for width, mode in ((390, "early"), (390, "delayed"), (1440, "cancel"), (345, "failure")):
+    for width, mode in ((390, "early"), (390, "delayed"), (1440, "cancel"), (345, "failure"), (390, "link"), (1440, "canceled-link")):
         startup(browser, width, mode)
         print("FIRST SEARCH PASS", width, mode, flush=True)
     browser.close()

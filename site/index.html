@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org https://basemap.nationalmap.gov https://gis.charttools.noaa.gov https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org; connect-src 'self' https://api.weather.gov https://tiles.openfreemap.org https://basemap.nationalmap.gov https://gis.charttools.noaa.gov https://cloudflareinsights.com; font-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preload" href="./redirect.js" as="script">
+<link rel="preload" href="./theme.js" as="script">
+<link rel="preload" href="./tokens.css" as="style">
+<link rel="preload" href="./nav.css" as="style">
+<link rel="preload" href="./home.css" as="style">
+<link rel="preload" href="./directory.css" as="style">
+<link rel="preload" href="./nav.js" as="script">
+<link rel="preload" href="./home.js" as="script">
+<link rel="preload" href="./home-trip.js" as="script">
+<link rel="preload" href="./config.js" as="script">
+<link rel="preload" href="./analytics.js" as="script">
 <script src="./frame-bust.js"></script>
 <script src="./redirect.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,7 +23,6 @@
 <meta name="description" content="Scout Washington waters with a free fishing map and Field Book. Check Puget Sound tides and currents, learn to tie a rig and make your own plan. No sign-up needed.">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <script src="./theme.js"></script>
-<link rel="preload" href="./fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./tokens.css">
 <link rel="stylesheet" href="./directory.css">
 <link rel="stylesheet" href="./nav.css">

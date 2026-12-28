@@ -723,7 +723,7 @@
     panel.querySelector(".wxp-x").addEventListener("click", function () { toggle(false); });
   }
 
-  function update(map) {
+  function update(map, invalidateOnly) {
     var home = window.SalishHome, c = map.getCenter();
     // Home water (nearest current station to the map centre) drives the strip when nearby;
     // when panned far (e.g. outer coast PZZ251), follow map center so each place gets its own marine zone.
@@ -732,6 +732,7 @@
     wxOrigin = { lat: lat0, lon: lon0, home: !!nearHome };
     // One forecast per ~0.1° cell (about 11 km); keeps requests low while panning.
     var lat = Math.round(lat0 * 10) / 10, lon = Math.round(lon0 * 10) / 10, key = (home && home.id ? home.id + ":" : "") + lat + "," + lon;
+    if (invalidateOnly && key === placeKey) return;
     if (key === lastKey && current && current.d.grid && Date.now() - current.t < TTL) return;
     var outside = lat < 45.5 || lat > 49.1 || lon < -125.5 || lon > -116.8; // keep to WA waters
     if (key !== placeKey) {
@@ -745,6 +746,10 @@
         strip.innerHTML = '<span class="st-skel st-skel-wx" aria-hidden="true"></span>';
         strip.setAttribute("aria-label", "Checking weather and marine warnings for this location");
         strip.classList.remove("alert", "alert-red", "alert-amber", "has-lead", "liefi");
+        // A null detail leaves the separate alerts row showing the last place.
+        window.dispatchEvent(new CustomEvent("salish:weather", { detail: {
+          place: originName(), alerts: [], alertsFailed: true, degraded: true, asOf: ""
+        } }));
       }
       placeKey = key;
     }
@@ -752,6 +757,10 @@
     var my = ++seq, sig = placeCtl && placeCtl.signal;
     // Outside NWS coverage: the old place's reading and requests are already gone; say the forecast is unverified here.
     if (outside) { refreshing = false; unavailable(false, true); return; }
+    if (invalidateOnly) {
+      refreshing = false;
+      return;
+    }
     var last = readLast(key);
     if (last && last.d) {
       lastReadingAt = last.t || lastReadingAt;
@@ -774,7 +783,7 @@
       }
       renderStrip(d);
     }).catch(function (err) { if (my === seq) unavailable(err && err.canada); })
-      .then(function () { refreshing = false; });
+      .then(function () { if (my === seq) refreshing = false; });
   }
 
   // ---- spot card: next 24 hours ----
@@ -984,7 +993,18 @@
     });
     followDate();
     var t = null;
-    map.on("moveend", function () { clearTimeout(t); t = setTimeout(function () { update(map); }, 600); });
+    map.on("move", function () {
+      clearTimeout(t);
+      // Hide old warnings on the first frame outside their forecast cell.
+      if (current || refreshing) update(map, true);
+    });
+    map.on("moveend", function () {
+      clearTimeout(t);
+      // Drop the previous zone now, even if missing predictions prevent a home event.
+      // Debounce only the new network request.
+      update(map, true);
+      t = setTimeout(function () { update(map); }, 600);
+    });
     window.addEventListener("salish:home", function () { lastKey = ""; update(map); });
     update(map);
     setInterval(function () {
