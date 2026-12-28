@@ -44,8 +44,16 @@
           img.removeAttribute("src");
           return;
         }
-        var fallback = ed["1280"] || ed["960"] || ed["640"] || ed[Object.keys(ed)[0]];
+        var fallback = ed["1344"] || ed["960"] || ed["640"] || ed[Object.keys(ed)[0]];
         fig.classList.remove("is-pending");
+        if (printState && entry.print_src) {
+          if (avif) avif.removeAttribute("srcset");
+          if (webp) webp.removeAttribute("srcset");
+          img.loading = "eager";
+          img.src = "./" + entry.print_src;
+          return;
+        }
+        img.loading = "lazy";
         if (avif) { avif.srcset = buildSrcset(ed, "avif"); avif.sizes = SIZES; }
         if (webp) { webp.srcset = buildSrcset(ed, "webp"); webp.sizes = SIZES; }
         if (entry.alt) img.alt = entry.alt;
@@ -69,6 +77,7 @@
     var view = printMedia && printMedia.matches && lastScreen || window;
     printState = { theme: root.getAttribute("data-theme"), opened: opened, x: view.scrollX, y: view.scrollY };
     restoring = printState;
+    if (typeof syncPlates === "function") syncPlates();
     editionDate();
     document.querySelectorAll("details:not([open])").forEach(function (d) { d.open = true; opened.push(d); });
     // Sources carry every URL a chapter cites, once: list there any link the chapter cites elsewhere (pills, tables, specs).
@@ -103,6 +112,7 @@
   function exitPrint() {
     if (!printState) return;
     var st = printState; printState = null;
+    if (typeof syncPlates === "function") syncPlates();
     st.opened.forEach(function (d) { d.open = false; });
     (st.added || []).forEach(function (li) { li.remove(); });
     (st.recount || []).forEach(function (p) { p[0].nodeValue = p[1]; });

@@ -344,11 +344,13 @@ def run(browser, origin, width):
         for mode in ("light", "dark"):
             if loc("html").get_attribute("data-theme") != mode:
                 press(f'.stnav-theme button[data-theme="{mode}"]')
-            btn = '#ch-rivers [data-plate="P07"] .bk-plate-btn'
-            expect(loc(btn + " img")).to_have_attribute("src", re.compile("/" + mode + "/"))
+            btn = '#ch-rivers .fb-enlarge:has(img[src*="p07-v2"])'
+            expect(loc("html")).to_have_attribute("data-theme", mode)
+            expect(loc(btn + " img")).to_have_attribute("src", re.compile("/v2/p07-v2-640.webp$"))
             press(btn)
             expect(loc("#bkZoom")).to_be_visible()
-            expect(loc("#bkZoomCap")).to_contain_text("P07")
+            expect(loc("#bkZoomCap")).to_contain_text("Reading a river seam")
+            expect(loc("#bkZoomImg")).to_have_attribute("src", re.compile(r"/v2/p07-v2-(640|960|1344)\.(avif|webp)$"))
             page.wait_for_function("document.querySelector('#bkZoomImg').naturalWidth > 0")
             press("#bkZoomX")
             expect(loc("#bkZoom")).to_be_hidden()

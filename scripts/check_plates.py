@@ -41,6 +41,12 @@ def main() -> int:
             errors.append(f"{pid}: status {f.get('status')!r} is not one of {sorted(STATUSES)}")
         if f.get("status") != "CLEAR" and not f.get("problems"):
             errors.append(f"{pid}: status {f.get('status')} must list its problems")
+        if entry.get("drop") == "V2":
+            if not (SITE / entry["print_src"]).is_file():
+                errors.append(f"{pid}: missing print asset")
+            for key in ("source_sha256", "web_widths", "native_px", "print_px", "print_provenance"):
+                if not entry.get(key) or entry[key] != f.get(key):
+                    errors.append(f"{pid}: missing or mismatched {key}")
         for theme, sizes in entry.get("editions", {}).items():
             for w, files in sizes.items():
                 for kind in ("avif", "webp"):
@@ -48,7 +54,7 @@ def main() -> int:
                     if not path.is_file():
                         errors.append(f"{pid}: missing {files[kind]}")
 
-    pat = re.compile(r"assets/plates/(?:dark|light)/(" + "|".join(map(re.escape, slug_to_id)) + r")-")
+    pat = re.compile(r"assets/plates/(?:dark|light|v2|print)/(" + "|".join(map(re.escape, slug_to_id)) + r")-")
     for page in sorted(list(SITE.rglob("*.html")) + list(SITE.rglob("*.js"))):
         if "assets" in page.relative_to(SITE).parts[:1]:
             continue

@@ -275,16 +275,17 @@ test("the page: three chapter cards under the hero, each a text-free vignette ac
   for (const m of cards) assert.ok(fs.existsSync(path.join(ROOT, "site", m[1].slice(2).split("#")[0])), m[1] + " is a page on disk");
   assert.ok(cards.every((m) => m[6].replace(/&amp;/g, "&").includes(`<h2>${m[4]}</h2>`) && !/chapter-no|Chapter \d/.test(m[0])), "AO-035 §1: the card names its chapter, no digits");
   // Artwork is a text-free preview. The catalog diagrams keep their own independent fact gate.
-  const scenes = ["pier", "seam", "swivel"];
+  const scenes = ["p01", "p07", "p02"];
   for (const [i, m] of cards.entries()) {
-    const img = [...m[6].matchAll(/<img class="field-preview" width="832" height="466" loading="lazy" decoding="async" alt="" src="([^"]+)">/g)];
+    const img = [...m[6].matchAll(/<img class="field-preview" width="1344" height="756" loading="lazy" decoding="async" alt="[^"]+" src="([^"]+)">/g)];
     assert.equal(img.length, 1, "one small subject per card shared across themes");
     const file = img[0][1];
-    assert.equal(file, "./assets/field/" + scenes[i] + ".webp");
+    assert.equal(file, "./assets/plates/v2/" + scenes[i] + "-v2-640.webp");
     const bytes = fs.readFileSync(path.join(ROOT, "site", file.slice(2)));
     assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
     assert.ok(bytes.length < 155000, "mobile transfer budget per illustration");
-    assert.doesNotMatch(m[6], /assets\/plates\//, "no technical or pending plates on Home");
+    assert.equal(JSON.parse(read("site/assets/plates/facts.json")).plates[scenes[i].toUpperCase()].status, "CLEAR");
+    assert.match(m[6], /image\/avif.*640w.*960w.*1344w/);
   }
   assert.match(css, /\.chapter-art \{[^}]*aspect-ratio:3\/1/);
   assert.match(css, /@media \(max-width: 900px\) \{\s*\.chapters \{ grid-template-columns: minmax\(0, 1fr\); \}/, "one column on a phone");

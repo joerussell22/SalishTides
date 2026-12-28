@@ -97,3 +97,9 @@ html[data-theme] body button.sp-tab[data-id]:is([aria-pressed=true],[aria-select
   color:var(--st-chip-active-ink);background:var(--st-chip-active-bg);border:2px solid currentColor;
 }
 html[data-theme] body button:is(.sp-tab,.rg-fish):is([aria-pressed=true],[aria-selected=true]) i{background:currentColor;opacity:1}
+
+/* Full-bleed V2 plates use the same source in both themes. */
+.st-v2,.st-plate-frame{display:block;box-sizing:border-box;max-width:100%;overflow:hidden;border:1px solid rgba(241,245,249,.14);border-radius:8px}
+html[data-theme="light"] .st-v2,html[data-theme="light"] .st-plate-frame{border-color:rgba(26,43,42,.14);border-radius:14px}
+html[data-theme="light"] .st-v2:has(.field-banner){border-radius:16px}
+.sp-depth-photo{margin:10px 0;max-width:100%;font-size:14px;line-height:1.5}.sp-depth-photo img{display:block;width:100%;height:auto}.sp-depth-photo figcaption{margin-top:6px}.sp-depth-photo a{color:inherit;text-decoration:underline}

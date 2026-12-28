@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Encode SalishTides Master Plates (P01–P12) into responsive Dark + Light AVIF & WebP sets.
+"""Encode SalishTides Master Plates (P01-P12) into responsive Dark + Light AVIF & WebP sets.
 
 Follows MASTER DESIGN Section 6:
   - Dark editions:  site/assets/plates/dark/<slug>-<w>.{avif,webp}
@@ -12,7 +12,7 @@ import argparse
 import json
 import os
 import pathlib
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, ImageFilter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PLATES_DIR = ROOT / "site" / "assets" / "plates"
@@ -136,11 +136,98 @@ def encode_one(src_path: pathlib.Path, out_dir: pathlib.Path, slug: str, ratio: 
     return outputs
 
 
+def encode_v2(folder, print_dir):
+    """Encode one shared photographic source for both themes. Never clip the frame."""
+    import hashlib
+    import subprocess
+    import shutil
+    from concurrent.futures import ThreadPoolExecutor
+    if not shutil.which("ffmpeg"):
+        raise SystemExit("ffmpeg with libaom-av1 is required for V2")
+    shots = [
+        ("P03A", "Trolling from the stern", "Two anglers trolling from a welded aluminum boat."),
+        ("P03", "Downrigger depth example", "A boat above a salmon, flasher and weight, with an illustrative depth scale."),
+        ("P01", "Reading a shellfish beach", "A cutaway shows shells at different positions in the gravel and sand."),
+        ("P05", "Jigging at a pier", "An angler over a suspended jig beside pier pilings."),
+        ("P07", "Reading a river seam", "A float and jig drift through moving water near a steelhead."),
+        ("P08", "Trolling a lake", "A trolling boat, submerged cover and a school of fish."),
+        ("P06", "Pacific salmon", "Five salmon in profile for comparison."),
+        ("P02", "Flasher and squid skirt", "A reflective flasher, green squid skirt and single hook underwater."),
+        ("P10", "Releasing a salmon", "An angler supports a salmon at the waterline and uses forceps by its mouth."),
+        ("P11", "Tackle and tools", "Hooks, swivels, line, spoons, a trowel and mesh bag arranged on planks."),
+        ("P12", "Charter boat", "Pilothouse fishing boat with outboards, downriggers and a life ring."),
+        ("P04", "Diver and spoon", "A diving device and metal spoon trailing underwater near a salmon."),
+        ("P09", "Knots and connections", "Close views of a line join, snap swivel and hook connection."),
+    ]
+    out = PLATES_DIR / "v2"
+    out.mkdir(parents=True, exist_ok=True)
+    print_dir.mkdir(parents=True, exist_ok=True)
+
+    def convert(item):
+        i, (pid, title, alt) = item
+        names = list(folder.glob(f"V2_{i:02d}_{'P03B' if pid == 'P03' else pid}_*.jpg"))
+        if len(names) != 1:
+            raise ValueError(f"Need one source for {pid}")
+        src = names[0]
+        slug = pid.lower() + "-v2"
+        with Image.open(src) as source:
+            im = ImageOps.exif_transpose(source).convert("RGB")
+        if im.width * 9 != im.height * 16:
+            raise ValueError(f"{pid}: expected uncropped 16:9 source")
+        files = {}
+        if im.size != (1344, 756):
+            raise ValueError("Unexpected V2 native pixel dimensions")
+        for w in (640, 960, 1344):
+            h = w * 9 // 16
+            frame = im.resize((w, h), Image.Resampling.LANCZOS)
+            entry = {"w": w, "h": h, "resampled_up": im.width < w}
+            for kind in ("webp", "avif"):
+                dst = out / f"{slug}-{w}.{kind}"
+                for q in range(0, 30, 4):
+                    if kind == "webp":
+                        frame.save(dst, "WEBP", quality=(79 if w <= 960 else 84) - q, method=5)
+                    else:
+                        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo",
+                            "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-i", "pipe:0", "-frames:v", "1",
+                            "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p10le",
+                            "-color_primaries", "bt709", "-color_trc", "iec61966-2-1", "-colorspace", "bt709",
+                            "-c:v", "libaom-av1", "-still-picture", "1", "-cpu-used", "7", "-threads", "2",
+                            "-crf", str(29 + q), str(dst)], input=frame.tobytes(), check=True)
+                    if w > 640 or dst.stat().st_size <= 120000:
+                        break
+                else:
+                    raise ValueError(f"{dst.name} over budget")
+                entry[kind] = f"assets/plates/v2/{dst.name}"
+                entry[kind + "_kb"] = round(dst.stat().st_size / 1024, 1)
+            files[str(w)] = entry
+        print_frame = im.resize((2688, 1512), Image.Resampling.LANCZOS)
+        print_frame = print_frame.filter(ImageFilter.UnsharpMask(radius=0.8, percent=60, threshold=3))
+        print_name = slug + "-300ppi.jpg"
+        print_frame.save(print_dir / print_name, "JPEG", dpi=(300, 300), quality=94, subsampling=0, optimize=True)
+        print(pid, im.size, files["640"]["avif_kb"], flush=True)
+        return pid, {"id": pid, "slug": slug, "title": title, "alt": alt, "aspect": "16:9",
+            "drop": "V2", "native_px": list(im.size), "web_widths": [640, 960, 1344],
+            "print_px": [2688, 1512], "print_provenance": "resampled_2x_lanczos_from_1344x756_native",
+            "print_src": "assets/plates/print/" + print_name, "source_sha256": hashlib.sha256(src.read_bytes()).hexdigest(),
+            "editions": {"light": files, "dark": files}}
+
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        entries = dict(executor.map(convert, enumerate(shots)))
+    (PLATES_DIR / "manifest.json").write_text(
+        json.dumps({"plates": dict(sorted(entries.items()))}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src-map", required=True, help="JSON file mapping p01_dark etc. to source image paths")
+    ap.add_argument("--v2", type=pathlib.Path, help="Folder with V2_00 through V2_12 originals")
+    ap.add_argument("--print-dir", type=pathlib.Path, help="Output directory for print derivatives, site/assets/plates/print by default")
+    ap.add_argument("--src-map", help="JSON file mapping p01_dark etc. to source image paths")
     ap.add_argument("--drop", choices=sorted(DROPS), default="A", help="which drop to encode")
     args = ap.parse_args()
+    if args.v2:
+        return encode_v2(args.v2, args.print_dir or PLATES_DIR / "print")
+    if not args.src_map:
+        ap.error("--src-map is required for the original drops")
     src_map = json.loads(pathlib.Path(args.src_map).read_text(encoding="utf-8"))
 
     # Merge into the existing manifest. Encoding one drop must never drop
