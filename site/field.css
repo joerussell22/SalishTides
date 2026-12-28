@@ -54,7 +54,7 @@ html[data-theme="light"] .bk-stage{--leaf:#fcf8ee;--ink:#102f2d;--quiet:#4e6158;
 .fb-enlarge{padding:0;border:none;background:transparent;display:block;width:100%;cursor:zoom-in}
 .fb-enlarge img{display:block;width:100%;height:auto;border-radius:4px}
 .fb-study figcaption{margin-top:7px;color:var(--quiet);font:italic 16px/1.35 var(--text)}
-.fb-study figcaption::after{content:" ＋";color:var(--sea);font:600 16px Inter,sans-serif}
+.fb-study figcaption::after{content:"\00a0+";white-space:nowrap;color:var(--sea);font:600 16px Inter,sans-serif}
 .fb-notes,.fb-turn{grid-column:1/-1;padding:0 clamp(20px,3vw,42px) 18px}
 .fb-notes .bk-specs{grid-template-columns:repeat(4,minmax(0,1fr))}
 .fb-notes .bk-specs dd,.fb-notes .bk-specs dt{overflow-wrap:anywhere}
@@ -124,3 +124,15 @@ html[data-theme="light"] .bk-stage{--leaf:#fcf8ee;--ink:#102f2d;--quiet:#4e6158;
 .bk-plate-source{display:inline-block;max-width:100%;padding:5px 10px;border:1px solid currentColor;border-radius:16px;font:600 14px/1.4 system-ui,sans-serif;overflow-wrap:anywhere;margin:5px 2px 0 0}
 .bk-depth-key{display:block;margin:.55em 0;line-height:1.5}
 @media screen{.fb-guides .bk-plate .bk-plate-btn{display:none}.fb-guides .bk-plate figcaption{font-size:15px;line-height:1.5}.fb-hardback .st-v2 img{width:100%;height:auto;max-height:none}.fb-hardback{padding:0;background:none;align-self:center}}
+/* The source plate is a texture study. Keep the existing knot paths legible
+   on their chalk background on screen and use the paper SVGs in print. */
+.fb-stay{white-space:nowrap}
+.fb-knot{margin:12px 0 20px;break-inside:avoid;scroll-margin-top:96px}
+.fb-knot figcaption{line-height:1.45;margin-bottom:10px}
+.fb-knot-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:780px}
+.fb-knot-steps img{width:100%;height:auto;display:block}
+@media screen{
+  .fb-print-caption{display:none}
+  .fb-knot-steps picture{background:#0F1622;border-radius:6px}
+}
+@media screen and (max-width:720px){.fb-knot-steps{grid-template-columns:minmax(0,1fr)}}

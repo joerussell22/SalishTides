@@ -15,7 +15,7 @@ function block(start, end) {
 // Wire the real Today row and its weather listener without booting the map.
 const today = "var predData = null;\n" + block("  function NOW()", "  function short(") +
   block("  function alertRank(", "  function markFirstPaint(") +
-  block('  window.addEventListener("salish:weather"', '  map.on("load"');
+  block('  window.addEventListener("salish:weather"', '  window.addEventListener("salish:engine"');
 const HOUR = 3600000, NOW = Date.parse("2026-12-26T18:00:00Z");
 const clear = /no (?:active )?(?:NWS )?(?:marine )?(?:warnings|alerts)/i;
 const empty = { features: [] };
@@ -33,7 +33,7 @@ function node() {
   };
 }
 
-async function fixture({ at = NOW, customGrid, gridDown = false, point = empty, zone = empty, noZone = false, savedPoint = null, lookup = () => empty, cardLat = 47.6 } = {}) {
+async function fixture({ at = NOW, customGrid, gridDown = false, point = empty, zone = empty, noZone = false, zoneId = "PZZ100", savedPoint = null, lookup = () => empty, cardLat = 47.6 } = {}) {
   const strip = node(), head = node(), body = node(), listeners = {}, requests = [];
   let panel, section, change, timer, move, pan, selected = null, real = at, boundary;
   const grid = customGrid || { windSpeed: { uom: "wmoUnit:kn", values: [
@@ -71,7 +71,7 @@ async function fixture({ at = NOW, customGrid, gridDown = false, point = empty, 
       requests.push(url);
       let data;
       if (url.includes("/points/")) data = { properties: { gridId: "SEW", gridX: 1, gridY: 2,
-        forecastGridData: "grid", forecastZone: noZone ? "" : "PZZ100" } };
+        forecastGridData: "grid", forecastZone: noZone ? "" : zoneId } };
       else if (url === "grid") data = gridDown ? null : { properties: grid };
       else if (url.includes("/alerts/active")) data = url.includes("/zone/") ? zone :
         typeof point === "function" ? await point(url) : point;
@@ -107,6 +107,53 @@ async function fixture({ at = NOW, customGrid, gridDown = false, point = empty, 
     surfaces: () => [strip.innerHTML, strip.attrs["aria-label"], panel.innerHTML, body.innerHTML]
   };
 }
+
+test("PZZ CAP bulletins survive a zero-hour forecast and an unavailable point feed", async () => {
+  for (const n of [110,130,131,132,133,134,135,150,153,156,170,173,176]) {
+    const zoneId = "PZZ" + n;
+    const f = await fixture({ zoneId, customGrid:{}, point:null, zone:gale });
+    assert.ok(f.requests.some(url=>url.endsWith("/alerts/active/zone/" + zoneId)), zoneId);
+    for (const h of [null,0,24]) {
+      f.select(h);
+      assert.equal(f.day().whi,undefined);
+      for (const out of [...f.surfaces(),f.row()]) {
+        assert.match(out,/Gale Warning/,zoneId);
+        assert.doesNotMatch(out,clear);
+      }
+    }
+  }
+});
+
+test("failed or cached boot cannot overwrite a newer point warning or report unverified silence", () => {
+  const els = {};
+  const ctx = {
+    Date: class extends Date { static now() { return NOW; } },
+    document:{getElementById:id=>els[id] ||= { hidden:true, innerHTML:"", set textContent(v){this.innerHTML=v;} }},
+    pt:iso=>new Date(iso).toISOString(), markFirstPaint(){}, HOUR
+  };
+  ctx.window = ctx;
+  vm.runInNewContext(block("  var bootData =", "  function markFirstPaint(") +
+    block("  function paintBoot(boot)", "  function valueAt("), ctx);
+  const stamp = new Date(NOW-30000).toISOString();
+  const feed = {generated_utc:stamp,alerts:{status:"ok",alerts:[]}};
+  for(const b of [null,{generated_utc:stamp},{...feed,__fromCache:true},
+      {...feed,alerts:{status:"ok",alerts:[],partial_errors:["PZZ135"]}}]) {
+    ctx.paintBoot(b);
+    assert.equal(els.alertRow.hidden,false);
+    assert.match(els.alertNow.innerHTML,/Alerts unavailable/);
+  }
+  ctx.paintBoot({...feed,__fromCache:true,alerts:{status:"ok",alerts:[gale.features[0].properties]}});
+  assert.match(els.bootAsOf.innerHTML,/Stale snapshot/);
+  assert.match(els.alertNow.innerHTML,/Gale Warning.*as of/);
+  ctx.renderAlertsRow([], {failed:true});
+  assert.match(els.alertNow.innerHTML,/Gale Warning.*as of/);
+  ctx.renderAlertsRow([{event:"Storm Warning",status:"Actual"}],{current:true});
+  ctx.paintBoot(null);
+  ctx.paintBoot(feed);
+  assert.match(els.alertNow.innerHTML,/Storm Warning/);
+  ctx.renderAlertsRow([],{current:true});
+  assert.equal(els.alertRow.hidden,true);
+});
 
 test("a checked live result never clears a planned hour, day or missing grid", async () => {
   const f = await fixture(), count = f.requests.length;

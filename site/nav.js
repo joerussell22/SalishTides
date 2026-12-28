@@ -68,17 +68,16 @@
     new MutationObserver(function () {
       if (fish.getAttribute("aria-expanded") === "false") setTimeout(function () { if (document.activeElement === document.body && searchBtn) searchBtn.focus(); }, 300);
     }).observe(fish, { attributes: true, attributeFilter: ["aria-expanded"] });
-    // #fish / #rigs / #water / #search links from other pages: the map opens its default Layers panel at `load` and its 60% map rule would fold a drawer
-    // opened before that, so wait for startup to settle, then give the add-ons up to 8 s. Back and Forward (hashchange) run at once.
+    // Wait only for the requested provider. A new hash or gesture cancels an older pending open.
     function deepLink() {
-      var h = location.hash;
+      var h = location.hash, visit = deepLink.pending = {};
       if (h !== "#fish" && h !== "#water" && h !== "#search" && h !== "#rigs") return;
       var target = h === "#water" ? water : h === "#search" ? document.getElementById("searchBtn") : fish, tries = 0;
       (function go() {
-        if (location.hash !== h) return;
+        if (location.hash !== h || visit !== deepLink.pending) return;
         if (h === "#rigs") {
           if (window.SalishRigs && window.SalishRigs.open) return window.SalishRigs.open();
-        } else if (window.SalishSheet && window.SalishSpecies && target && (h !== "#search" || window.SalishSearch)) {
+        } else if (target && (h === "#search" ? window.SalishSearch : h === "#water" ? window.SalishSheet : window.SalishSpecies)) {
           return target.click();
         }
         if (++tries < 80) setTimeout(go, 100);
@@ -100,9 +99,26 @@
       early.addEventListener("keydown", function (e) {
         if (e.key === "Escape" && !e.isComposing) { e.preventDefault(); wait.hidePopover(); searchBtn.focus(); }
       });
+      // Start the existing public inventories once the visitor types. Never transmit a search term.
+      early.addEventListener("input", function prime() {
+        if (early.value.trim().length < 2 || !window.fetchOnce) return;
+        early.removeEventListener("input", prime);
+        ["./data/waters.json", "./data/places.geojson"].forEach(function (url) {
+          window.fetchOnce(url).catch(function () { /* The provider retries on open. */ });
+        });
+      });
     }
-    if (early && searchBtn && location.hash === "#search") wait.showPopover();
-    else if (document.readyState === "complete") deepLink(); else window.addEventListener("load", function () { setTimeout(deepLink, 400); });
+    if (early && searchBtn && location.hash === "#search" && !window.SalishStart) wait.showPopover();
+    else if (document.readyState === "loading") {
+      var initial = deepLink.pending = {};
+      document.addEventListener("DOMContentLoaded", function () {
+        if (deepLink.pending === initial) deepLink();
+      }, { once:true });
+    }
+    else deepLink();
+    ["pointerdown", "keydown", "pagehide", "salish:activity"].forEach(function (name) {
+      window.addEventListener(name, function () { deepLink.pending = null; }, true);
+    });
     window.addEventListener("hashchange", deepLink);
   }
   // ---- phones, under 900 px (master design §4.1): the five-icon dock and its More sheet. The six tabs live here, so the Menu
@@ -224,6 +240,7 @@
     if (a === "shore" && plan.mode !== "pier") plan.mode = "shore";
     if (a === "boat") plan.mode = "boat";
     if (a === "clam") plan.mode = "clam-beach";
+    if (a === "rivers" || a === "crab" || a === "all") delete plan.mode;
   }
   keys.forEach(function (k) { if (opts[k].includes(query.get(k))) plan[k] = query.get(k); });
   if (home) {

@@ -77,33 +77,124 @@ test("the service worker keeps its deploy-time shell stamp", () => {
   assert.ok(readFileSync(new URL("../site/sw.js", import.meta.url), "utf8").includes('const SHELL = "st-shell-__BUILD__";'));
 });
 
-test("a warm HTTP cache cannot seed a new shell with old shared files, including offline", async () => {
-  const origin = "https://site.test", handlers = {}, saved = new Map(), modes = [];
-  const cache = {
-    match: async key => saved.get(key.url || key)?.clone(),
-    put: async (key, response) => saved.set(key.url || key, response)
+const worker = readFileSync(new URL("../site/sw.js", import.meta.url), "utf8");
+function workerFixture(base = "https://site.test/SalishTides/") {
+  const location=new URL("sw.js",base), handlers={}, stores=new Map(), calls=[];
+  const key=k=>new URL(k.url || k, location).href;
+  let network=()=>new Response("new");
+  const caches={
+    keys: async ()=>Array.from(stores.keys()),
+    delete: async k=>stores.delete(k),
+    open: async name=>{
+      if (!stores.has(name)) stores.set(name,new Map());
+      const m=stores.get(name);
+      return { match:async k=>m.get(key(k))?.clone(), put:async(k,v)=>m.set(key(k),v.clone()),delete:async k=>m.delete(key(k)) };
+    }
   };
-  let offline = false;
-  vm.runInNewContext(readFileSync(new URL("../site/sw.js", import.meta.url), "utf8"), {
-    self: { location: origin + "/sw.js", addEventListener: (name, cb) => { handlers[name] = cb; } },
-    location: { origin }, URL, Response, caches: { open: async () => cache, match: cache.match },
-    fetch: async (req, init) => {
-      if (offline) throw Error("offline");
-      modes.push(init?.cache);
-      return new Response(init?.cache === "reload" ? "new" : "old");
+  const self={location,addEventListener:(name,fn)=>{handlers[name]=fn;},skipWaiting(){},clients:{claim(){}}};
+  async function fetch(req,init) {
+    calls.push([key(req),init?.cache]);
+    return network(req,init);
+  }
+  vm.runInNewContext(worker,{self,location,URL,caches,fetch,Request,Response,Headers,AbortController,setTimeout,clearTimeout});
+  async function event(name,request){
+    let response;
+    const jobs=[];
+    handlers[name]({request,respondWith(p){response=p;},waitUntil(p){jobs.push(p);}});
+    const result=await response;
+    await Promise.all(jobs);
+    return result;
+  }
+  const get=(path,opts)=>event("fetch",new Request(key(path),opts));
+  return {calls,stores,caches,get,event,respond(fn){network=fn;},offline(){network=()=>{throw Error("offline");};}};
+}
+
+test("install reloads five shell files and activation removes only this app's stale scope",async()=>{
+  const f=workerFixture();
+  await f.event("install");
+  assert.equal(f.calls.length,5);
+  assert.ok(f.calls.every(([url,mode])=>mode==="reload" && !url.includes("/data/")));
+  const current=Array.from(f.stores.keys())[0];
+  const old=current.replace("__BUILD__","abc123");
+  for(const n of [old,"other-app","st-shell-current","st-shell-previous:%2Fneighbor%2F"]) await f.caches.open(n);
+  await f.event("activate");
+  assert.deepEqual(Array.from(f.stores.keys()),[current,"other-app","st-shell-current","st-shell-previous:%2Fneighbor%2F"]);
+  f.offline();
+  for(const page of ["./","./map?area=edmonds","./index.html","./map.html"]){
+    const reply=await f.get(page);
+    assert.equal(await reply.text(),"new");
+    assert.equal(reply.headers.get("x-st-from-cache"),"1");
+  }
+});
+
+test("warm shell and public data use fresh network first, with an explicitly marked last good copy offline",async()=>{
+  const f=workerFixture();
+  const files=["./map?area=edmonds","./nav.js","./nav.css","./book.html","./data/predictions.json","./data/places.geojson"];
+  for(const path of files) assert.equal(await (await f.get(path)).text(),"new");
+  f.respond(()=>new Response("updated",{headers:{"Content-Type":"application/json","ETag":"old-time"}}));
+  for(const path of files) {
+    const r=await f.get(path);
+    assert.equal(r.headers.has("x-st-from-cache"),false);
+    assert.equal(await r.text(),"updated");
+  }
+  assert.equal(f.calls.length,2*files.length);
+  assert.ok(f.calls.every(([,mode])=>mode==="reload"));
+  f.offline();
+  for(const path of files){
+    const r=await f.get(path);
+    assert.equal(r.headers.get("x-st-from-cache"),"1");
+    assert.equal(r.headers.get("etag"),"old-time");
+    assert.equal(r.headers.get("content-type"),"application/json");
+    assert.equal(await r.text(),"updated");
+  }
+  const neighbor=await f.caches.open("another-app");
+  await neighbor.put("./data/missing.json",new Response("not ours"));
+  assert.equal((await f.get("./data/missing.json")).status,503);
+});
+
+test("bypassed transactions never call respondWith, network, or cache from the worker",async()=>{
+  const f=workerFixture();
+  for(const [path,opts] of [
+    ["./app.js",{headers:{Range:"bytes=0-12"}}],["./tiles/archive.pmtiles"],["./data/feed.json",{cache:"no-store"}],
+    ["./data/feed.json",{headers:{"Cache-Control":"private"}}],["./book.html",{headers:{Authorization:"Bearer fixture"}}],
+    ["/other-app/site.js"],["https://api.weather.gov/alerts.json"],["https://tiles.openfreemap.org/styles/v1.json"],
+    ["./submit.json",{method:"POST"}],["./other.bin"]
+  ]) assert.equal(await f.get(path,opts),undefined,path);
+  assert.equal(f.calls.length,0);
+  assert.equal(f.stores.size,0);
+});
+
+test("private, redirected, partial, and non-success responses cannot enter or poison the public cache",async()=>{
+  for(const [status,headers,redirected] of [
+    [206,{}],[200,{"Content-Range":"bytes 1-4/8"}],[200,{"Cache-Control":"max-age=120, NO-STORE"}],
+    [200,{"Cache-Control":'private="Set-Cookie"'}],[200,{},true],[200,{"Vary":"Cookie"}],[404,{}]
+  ]) {
+    const f=workerFixture(), path="./data/boot.json";
+    await f.get(path);
+    f.respond(()=>{
+      const response=new Response("network-only",{status,headers});
+      if(redirected) Object.defineProperty(response,"redirected",{value:true});
+      return response;
+    });
+    assert.equal((await f.get(path)).status,status);
+    f.offline();
+    assert.equal((await f.get(path)).status,503);
+  }
+});
+
+test("the public data helper passes through worker provenance without extending it to emergency checks",async()=>{
+  const calls=[],window={addEventListener(){}};
+  const document={addEventListener(){},getElementById:()=>null};
+  vm.runInNewContext(readFileSync(new URL("../site/fetch.js",import.meta.url),"utf8"),{
+    window,document,URL,location:new URL("https://site.test/SalishTides/map"),
+    fetch:async (url,opts)=>{
+      calls.push(opts.cache);
+      return new Response("{}",{headers:opts.cache==="no-cache"?{"x-st-from-cache":"1"}:{}});
     }
   });
-  async function get(path, headers) {
-    let answer;
-    handlers.fetch({ request: new Request(origin + path, { headers }), respondWith: p => { answer = p; } });
-    return (await answer).text();
+  assert.equal((await window.fetchOnce("./data/boot.json")).__fromCache,true);
+  for(const path of ["./data/emergency.json","./data/shellfish.json","https://other.test/data/waters.json"]){
+    assert.equal((await window.fetchOnce(path)).__fromCache,false);
   }
-  const files = ["/map?area=edmonds", "/nav.js", "/nav.css", "/book.html"];
-  for (const path of files) assert.equal(await get(path), "new", path);
-  offline = true;
-  for (const path of files) assert.equal(await get(path), "new", path);
-  offline = false;
-  await get("/other.bin");
-  await get("/partial.js", { Range: "bytes=0-12" });
-  assert.deepEqual(modes, ["reload", "reload", "reload", "reload", undefined, undefined]);
+  assert.deepEqual(calls,["no-cache","no-store","no-store","no-store"]);
 });

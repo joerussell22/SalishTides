@@ -5,12 +5,9 @@ Contains the home water's next high and next low, the next slack (station +
 time), the moon phase as an astronomical fact, and active NWS alerts for
 marine zones PZZ130-PZZ135. Target size is a few KB (hard cap 15 KB).
 
-The tide is picked by the map's own rule (app.js showTide), not named here:
-the tide station nearest the current station nearest the map's opening
-centre, i.e. the tide the live map then shows under the same name. It was
-Seattle's by constant while the map opened on Port Jefferson's water, a tide
-10 nm away (2026-12-26, NOAA predictions for the 14 days loaded: Seattle's
-highs ran a median 0.56 ft above Port Jefferson's).
+Use the same WDFW basin and 25 km radius as the map, measured from the
+original opening point separately for tides and currents. Include the public
+search preview and the final inventory of generated feeds.
 
 `pulse` holds what Home's live bar needs for "right now" (master design 4.2):
 a few hours of a tide curve and of the home water's current curve, the home
@@ -35,6 +32,7 @@ import urllib.request
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from basin import distance  # noqa: E402
 import slack_window  # noqa: E402  NOAA Table 4: the weak-current window around each slack
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -141,11 +139,10 @@ def upcoming_tides(events, now, limit=4):
     return out
 
 
-def nm_sq(lat, lon, lat0, lon0):
-    """Squared nautical miles between two points, as the map measures (app.js nearestCurrent, nearestTide)."""
-    dy = lat - lat0
-    dx = (lon - lon0) * math.cos(math.radians(lat0))
-    return dx * dx + dy * dy
+def available_feeds(directory):
+    """Final deployed feed inventory, excluding the manifest itself."""
+    return sorted(f.name for f in os.scandir(directory)
+                  if f.is_file() and f.name != 'boot.json' and f.name.endswith(('.json', '.geojson')))
 
 
 def read_table(path):
@@ -154,17 +151,16 @@ def read_table(path):
 
 
 def home_anchor(currents):
-    """Where the home water's tide is read from: the current station nearest the map's opening centre, or the centre
-    itself when none is ok. app.js showTide does the same with the live map's centre."""
-    near = nearest(currents, *HOME_CENTRE)
-    return (near[1]["lat"], near[1]["lon"]) if near else HOME_CENTRE
+    """Use the same original point for all services, even if the nearest current is miles away."""
+    return HOME_CENTRE
 
 
 def tide_stations(tides, lat, lon):
     """(id, block) of every readable tide station, nearest first (app.js nearestTide)."""
     ok = [(sid, st) for sid, st in (tides or {}).items()
           if st and st.get("status") == "ok" and st.get("events") and st.get("lat") is not None and st.get("lon") is not None]
-    return sorted(ok, key=lambda row: nm_sq(row[1]["lat"], row[1]["lon"], lat, lon))
+    return sorted((row for row in ok if math.isfinite(distance(row[1], lat, lon))),
+                  key=lambda row: distance(row[1], lat, lon))
 
 
 def tide_fact(sid, name, events, now, url):
@@ -190,21 +186,14 @@ def tide_from_pred(pred, now):
 def tide_from_noaa(now):
     """tide_from_pred without predictions.json: the tide stations nearest the home water (the tables' positions) are
     asked in turn, nearest first, until one answers, which is the nearest that is ok."""
-    try:
-        currents = read_table(STATIONS)
-    except OSError:
-        currents = []
-    if currents:
-        r = min(currents, key=lambda r: nm_sq(float(r["lat"]), float(r["lon"]), *HOME_CENTRE))
-        anchor = (float(r["lat"]), float(r["lon"]))
-    else:
-        anchor = HOME_CENTRE
+    anchor = HOME_CENTRE
     try:
         stations = read_table(TIDE_STATIONS)
     except OSError:
         stations = []
     tried = []
-    for r in sorted(stations, key=lambda r: nm_sq(float(r["lat"]), float(r["lon"]), *anchor))[:NOAA_TRIES]:
+    eligible = [r for r in stations if math.isfinite(distance(r, *anchor))]
+    for r in sorted(eligible, key=lambda r: distance(r, *anchor))[:NOAA_TRIES]:
         sid, name = r["station_id"].strip(), r["name"]
         begin = (now - dt.timedelta(hours=3)).strftime("%Y%m%d %H:%M")
         try:
@@ -225,6 +214,8 @@ def window_of(ev):
 def upcoming_slacks(currents, now, limit=3):
     found = []
     for sid, st in (currents or {}).items():
+        if not st or not math.isfinite(distance(st, *HOME_CENTRE)):
+            continue
         if not st or st.get("status") != "ok":
             continue
         for ev in st.get("events") or []:
@@ -269,6 +260,8 @@ def slack_from_noaa(now):
     begin = (now - dt.timedelta(hours=3)).strftime("%Y%m%d %H:%M")
     currents = {}
     for r in read_table(STATIONS):
+        if not math.isfinite(distance(r, *HOME_CENTRE)):
+            continue
         sid = r["station_id"].strip()
         try:
             data, url = noaa({
@@ -285,7 +278,7 @@ def slack_from_noaa(now):
                     ev["label"] = {"flood": "before flood", "ebb": "before ebb"}.get(nxt, "slack")
                 events.append(ev)
             slack_window.annotate(events, r["station_name"])
-            currents[sid] = {"status": "ok", "spot": r["spot"], "station_name": r["station_name"],
+            currents[sid] = {"lat": float(r["lat"]), "lon": float(r["lon"]), "status": "ok", "spot": r["spot"], "station_name": r["station_name"],
                              "events": events, "source_url": url}
         except Exception as exc:
             currents[sid] = {"status": "unavailable", "error": f"{type(exc).__name__}: {exc}"[:200]}
@@ -348,7 +341,9 @@ def nearest(rows, lat, lon):
     for sid, st in rows.items():
         if not st or st.get("status") != "ok" or st.get("lat") is None:
             continue
-        d = nm_sq(st["lat"], st["lon"], lat, lon)
+        d = distance(st, lat, lon)
+        if not math.isfinite(d):
+            continue
         if best is None or d < best[0]:
             best = (d, sid, st)
     return None if best is None else best[1:]
@@ -368,7 +363,7 @@ def curve(series, now, before, after):
 def pulse_facts(pred, obs, now):
     out = {"tide": {"status": "unavailable"}, "current": {"status": "unavailable"}, "wind": {"status": "unavailable"}}
     near = nearest((pred or {}).get("currents") or {}, *HOME_CENTRE)
-    anchor = near[1] if near else {"lat": HOME_CENTRE[0], "lon": HOME_CENTRE[1]}
+    anchor = {"lat": HOME_CENTRE[0], "lon": HOME_CENTRE[1]}
     # The bar's tide is the nearest station to the home water whose NOAA 30-minute heights cover the bar's window:
     # the curve is what it reads (the sparkline, the slope), and a subordinate station has none. The station's name
     # goes with it (issue #136: never a silent mismatch).
@@ -388,7 +383,7 @@ def pulse_facts(pred, obs, now):
             out["current"] = {"status": "ok", "station_id": sid, "spot": st.get("spot") or sid, "lat": st.get("lat"), "lon": st.get("lon"),
                               "flood_dir_deg": st.get("flood_dir_deg"), "ebb_dir_deg": st.get("ebb_dir_deg"),
                               "series": series, "slacks": slacks}
-    anchor = near[1] if near else {"lat": HOME_CENTRE[0], "lon": HOME_CENTRE[1]}
+    anchor = {"lat": HOME_CENTRE[0], "lon": HOME_CENTRE[1]}
     wind = nearest((obs or {}).get("stations") or {}, anchor["lat"], anchor["lon"])
     if wind:
         sid, st = wind
@@ -444,6 +439,9 @@ def main():
         except Exception as exc2:
             out["slack"] = {"status": "unavailable", "error": f"{type(exc2).__name__}: {exc2}"[:200]}
             out["status"] = "degraded"
+    out["available_feeds"] = available_feeds(os.path.dirname(OUT))
+    from map_start import search_rows
+    out["search"] = search_rows()
     out["moon"] = moon_fact(now)
     try:
         out["alerts"] = nws_alerts(now)

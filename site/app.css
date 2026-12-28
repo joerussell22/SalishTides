@@ -462,6 +462,8 @@ svg.st-chalk-plate .chalk-fish{stroke:var(--st-pencil-fish);fill:rgba(148,168,15
 @keyframes rcstep{from{opacity:0;transform:translateX(-8px)}}
 .rs-move{margin:0;font-size:14px}
 .rs-where{display:flex;flex-wrap:wrap;gap:6px}
+.rs-target{display:grid;gap:6px;margin:12px 0;overflow-wrap:anywhere}
+.rs-target .rc-act{justify-self:start;max-width:100%;white-space:normal;text-align:left;line-height:1.35;padding-block:8px}
 .rs-where span{font-size:12px;padding:5px 10px;border-radius:999px;background:var(--st-board-pill);border:1px solid var(--st-chalk-line)}
 .rs-warn{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.35);font-size:14px}
 .rs-srcbox{margin:12px 0 0;border-top:1px solid var(--st-chalk-line);padding-top:10px}
@@ -763,9 +765,10 @@ html body .wc .rc-name{min-height:44px;font-size:12px}
 .wpill.lake i{background:#5ED6C0;border-radius:3px}
 .wpill.now i{box-shadow:0 0 0 3px rgba(255,255,255,.18),0 0 8px #62C6EA}
 .wpill.lake.now i{box-shadow:0 0 0 3px rgba(255,255,255,.18),0 0 8px #5ED6C0}
-.wpill.dot{width:16px;height:16px;padding:0;justify-content:center}
-.wpill.dot span{display:none}
-.wpill.dot i{width:8px;height:8px}
+.wpill.dot,.wpill.hud-dot{width:16px;height:16px;padding:0;justify-content:center}
+.wpill.dot span,.wpill.hud-dot span{display:none}
+.wpill.dot i,.wpill.hud-dot i{width:8px;height:8px}
+.wpill.hud-hide{visibility:hidden;pointer-events:none}
 .wpill.faded{opacity:.35}
 @media (min-width:600px){.wc-in .rc-cal{--gut:110px}}
 @media (prefers-reduced-motion:reduce){.wr.flash{animation:none}}
@@ -1429,11 +1432,14 @@ html[data-theme="light"] body .rc-oddnote b{color:var(--st-status-closed)}
 html[data-theme="light"] body .rc-oddnote a{color:var(--teal)}
 html[data-theme="light"] body .rc-sheet{background:var(--glass);box-shadow:var(--lift-lg)}
 html[data-theme="light"] body .dw-dots i{background:var(--st-border-interactive)}
-/* Map markers: Master Design §4.4 light sea-glass #98E4E6 (4.08:1 on water) w/ #1A2B2A ink casing (10.24:1) */
+/* Light flood markers use sea glass #98E4E6 with ink #1A2B2A. */
 html[data-theme="light"] body .mk{box-shadow:0 0 0 1.25px rgba(26,43,42,.85),0 2px 6px rgba(26,43,42,.38)}
 html[data-theme="light"] body .mk.flood{background:#98E4E6;color:var(--st-ink-on-parchment,#1A2B2A);border-color:var(--st-ink-on-parchment,#1A2B2A)}
 html[data-theme="light"] body .mk.ebb{background:#E9B96E;color:var(--st-ink-on-parchment,#1A2B2A);border-color:var(--st-ink-on-parchment,#1A2B2A)}
 html[data-theme="light"] body .mk.slack{background:var(--st-board-elevated,#F3EFE4);color:var(--st-ink-on-parchment,#1A2B2A);border-color:var(--st-ink-on-parchment,#1A2B2A)}
+/* Retain the dot for unavailable readings, but distinguish it from slack
+   water with a dashed outline and keep both inks opaque. */
+html[data-theme] body .mk.none{background:var(--st-board-elevated);color:var(--st-marker-ink);border-color:var(--st-marker-ink);border-style:dashed;opacity:1}
 html[data-theme="light"] body .mk.cl{background:var(--st-board-elevated,#F3EFE4);color:var(--st-ink-on-parchment,#1A2B2A)}
 /* species pill row: fade the clipped edge so off-screen fish stay discoverable */
 .spm{position:relative}

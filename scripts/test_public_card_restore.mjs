@@ -41,7 +41,7 @@ function delayed(features = places) {
     fetchOnce: url => url.endsWith("geojson") ? Promise.resolve({features}) : details
   };
   const document = {head:{appendChild(){}},createElement(){return {}},addEventListener(){},getElementById(){return null}};
-  const context = vm.createContext({window, document, navigator:{onLine:true}, URL, camera:{},
+  const context = vm.createContext({window, document, navigator:{onLine:true}, URL, camera:{}, opening:null,
     history:{state}, returnCamera:()=>true, card:{hidden:true}});
   const end = app.indexOf("var cardTrigger", a);
   assert.ok(end > b);
@@ -49,6 +49,7 @@ function delayed(features = places) {
   const emit = type => (events[type] || []).forEach(fn => fn({key:"Escape"}));
   // Register before the map loads without starting the renderer or any extra network calls.
   vm.runInContext(read("places.js").replace('else window.addEventListener("salish:ready", start);',''), context);
+  emit("salish:engine");
   emit("salish:ready");
   return { opens, emit, P:window.SalishPlaces, complete:async () => {
     release({launches:{}, generated_utc:new Date().toISOString()});
