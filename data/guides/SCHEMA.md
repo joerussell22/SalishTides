@@ -33,7 +33,8 @@ Directory data for **Local Guides & Charters** rendered on `site/guides.html` (v
 | `id` | `string` | Yes | Unique lowercase slug (`^[a-z0-9][a-z0-9-]*$`). Never reuse or rename after publishing. |
 | `business_name` | `string` | Yes | Official business or vessel/guide name. |
 | `service_type` | `"guide" \| "charter" \| "both"` | Yes | Whether the operator runs river/lake guide trips, saltwater charter boat trips, or both. |
-| `port` | `string` | Yes | Primary home port or launch town (e.g. `"Westport"`, `"Neah Bay"`, `"Edmonds"`, `"Seattle (Shilshole)"`). Used for `?port=` directory filtering from place cards. |
+| `port` | `string` | Yes | Public base town for a bank or visiting guide, or home port or launch town (e.g. `"Westport"`, `"Neah Bay"`, `"Edmonds"`, `"Seattle (Shilshole)"`). Used for `?port=` directory filtering from place cards. |
+| `trip_styles` | `string[]` | Optional | List only formats the operator explicitly confirms during human review. Use `bank` for fishing on foot, `angler_boat` when the guide joins the customer on their boat, or `guide_boat` when the operator provides the boat. Multiple distinct values are allowed. Omit if unknown. Never infer from credentials, home port or service type. This describes the service, not trip availability or legal clearance for a specific outing. |
 | `home_waters` | `string[]` | Yes | Non-empty list of human-readable waters/Marine Areas served (e.g. `["Marine Area 2 · Westport", "Marine Area 9 · Admiralty Inlet"]`). |
 | `units` | `string[]` | Optional | Normalized RFC #11 unit IDs from `data/units/units.json` (e.g. `["ma:2"]`, `["water:skagit-river"]`). When present, every ID must exist in `data/units/units.json`. |
 | `species` | `string[]` | Yes | Non-empty list of target species (e.g. `["chinook", "coho", "halibut", "lingcod"]`). |

@@ -42,7 +42,13 @@ test("site/conditions.js follows §25.1 12px floor, §25.9 external ↗, and nau
 test("directory pages use canonical safety line, honest empty state, and remove placeholder jargon", () => {
   assert.ok(guidesHtml.includes("Planning only — not for navigation."));
   assert.ok(guidesHtml.includes("Guide &amp; charter directory"), "guides eyebrow does not imply listings exist");
-  assert.ok(guidesHtml.includes("SalishTides ships this directory empty until"), "guides empty state stays explicit");
+  const guidesJs = fs.readFileSync(path.join(ROOT, "site", "guides.js"), "utf8");
+  for (const src of [guidesHtml, guidesJs]) {
+    assert.ok(src.includes("No verified guides or charters listed yet"), "the empty directory never implies an available trip");
+    assert.ok(src.includes("Standard listings are free, and we check each operator’s credentials"), "free listings still require review");
+  }
+  assert.match(guidesHtml, /from the bank[\s\S]*own boat[\s\S]*local guide aboard/);
+  assert.ok(guidesHtml.includes('href="https://wdfw.wa.gov/licenses/commercial/fishing-charter-guide-requirements"'), "prospective guides can check Washington requirements");
   assert.ok(sponsorsHtml.includes("Planning only — not for navigation."));
   assert.equal(sponsorsHtml.includes("Sponsor tiers (placeholder)"), false, "no placeholder jargon in heading");
   assert.equal(sponsorsHtml.includes(">Placeholder<"), false, "no Placeholder badge text");
