@@ -77,9 +77,9 @@
     if (!alertRow || !alertEl) return;
     opts = opts || {};
     var norm = window.SalishWeather && window.SalishWeather.normalizeAlerts
-      ? window.SalishWeather.normalizeAlerts(list, NOW(), !window.SalishTime || window.SalishTime.live())
+      ? window.SalishWeather.normalizeAlerts(list, Date.now(), true)
       : (function () {
-          var seen = {}, now = NOW();
+          var seen = {}, now = Date.now();
           return (list || []).filter(function (a) {
             if (!a || !a.event) return false;
             var end = a.ends || a.expires || "";
@@ -91,15 +91,18 @@
             if (seen[k]) return false; seen[k] = 1; return true;
           });
         })();
-    if (opts.failed) {
+    var planned = window.SalishTime && !window.SalishTime.live();
+    if (!norm.length && (opts.failed || planned)) {
       alertRow.hidden = false;
-      alertEl.innerHTML = 'Alerts unavailable — <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener noreferrer">check NWS ↗</a>';
+      var message = planned ? "Alerts for the selected time are unknown" : "Alerts unavailable";
+      alertEl.innerHTML = message + ' — <a href="https://www.weather.gov/sew/" target="_blank" rel="noopener noreferrer">check NWS ↗</a>';
       return;
     }
     if (!norm.length) { alertRow.hidden = true; alertEl.textContent = ""; return; }
     alertRow.hidden = false;
     var suffix = opts.degraded && opts.asOf ? " (as of " + opts.asOf + ")" : "";
-    alertEl.textContent = norm.map(function (a) {
+    var label = planned ? (opts.current ? "Current NWS · " : "NWS bulletin · ") : "";
+    alertEl.textContent = label + norm.map(function (a) {
       var end = a.ends || a.expires;
       return a.event + (end ? " until " + pt(end, true) : " until further notice");
     }).join(" · ") + suffix;
@@ -2814,7 +2817,7 @@
   });
   window.addEventListener("salish:weather", function (e) {
     var d = (e && e.detail) || (window.SalishWeather && window.SalishWeather.day ? window.SalishWeather.day() : null);
-    if (d) renderAlertsRow(d.alerts || [], { failed: !!d.alertsFailed, degraded: !!d.degraded, asOf: d.asOf || "" });
+    if (d) renderAlertsRow(d.alerts || [], { failed: !!d.alertsFailed, current: !!d.alertsCurrent, degraded: !!d.degraded, asOf: d.asOf || "" });
     if (!predData) return;
     var c = map.getCenter(), near = nearestCurrent(c.lat, c.lng);
     if (near) paintTideAnswer(nearestTide(near.st.lat, near.st.lon), NOW());
