@@ -187,20 +187,34 @@
     if (map.getSource("st-lakes")) return;
     var box = document.getElementById("stLayer"), vis = box && box.checked ? "visible" : "none";
     map.addImage("st-fish", drawFish(), { pixelRatio: 2 });
-    map.addSource("st-lakes", { type: "geojson", data: { type: "FeatureCollection", features: features() }, attribution: "Stocking: WDFW via data.wa.gov" });
-    map.addLayer({ id: "st-glow", type: "circle", source: "st-lakes", filter: ["<=", ["get", "ago"], GLOW_DAYS], layout: { visibility: vis },
+    map.addSource("st-lakes", { type: "geojson", cluster: true, clusterRadius: 40, clusterMaxZoom: 10,
+      data: { type: "FeatureCollection", features: features() }, attribution: "Stocking: WDFW via data.wa.gov" });
+    var group = ["has", "point_count"], recent = ["all", ["!", group], ["<=", ["get", "ago"], GLOW_DAYS]];
+    map.addLayer({ id: "st-cluster", type: "circle", source: "st-lakes", filter: group, layout: { visibility: vis },
+      paint: { "circle-color": "#3FBF8A", "circle-radius": 13, "circle-stroke-width": 2, "circle-stroke-color": "#fff" } });
+    map.addLayer({ id: "st-count", type: "symbol", source: "st-lakes", filter: group,
+      layout: { visibility: vis, "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"],
+        "text-size": 12, "text-allow-overlap": true }, paint: { "text-color": "#0F141A" } });
+    map.addLayer({ id: "st-glow", type: "circle", source: "st-lakes", filter: recent, layout: { visibility: vis },
       paint: { "circle-color": "#7CFFB2", "circle-opacity": 0.75, "circle-blur": 0.7,
         "circle-radius": ["interpolate", ["linear"], ["ln", ["max", ["get", "fish"], 1]], 4, 24, 9, 40] } });
-    map.addLayer({ id: "st-ring", type: "circle", source: "st-lakes", filter: ["<=", ["get", "ago"], GLOW_DAYS], layout: { visibility: vis },
+    map.addLayer({ id: "st-ring", type: "circle", source: "st-lakes", filter: recent, layout: { visibility: vis },
       paint: { "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": "#7CFFB2", "circle-stroke-width": 2, "circle-stroke-opacity": 0.9,
         "circle-radius": ["interpolate", ["linear"], ["ln", ["max", ["get", "fish"], 1]], 4, 15, 9, 24] } });
     map.addLayer({ id: "st-hit", type: "circle", source: "st-lakes", layout: { visibility: vis }, paint: { "circle-radius": 22, "circle-color": "#000", "circle-opacity": 0.01 } });
-    map.addLayer({ id: "st-pt", type: "symbol", source: "st-lakes", layout: { visibility: vis, "icon-image": "st-fish", "icon-allow-overlap": true, "icon-ignore-placement": true,
+    map.addLayer({ id: "st-pt", type: "symbol", source: "st-lakes", filter: ["!", group], layout: { visibility: vis, "icon-image": "st-fish", "icon-allow-overlap": true, "icon-ignore-placement": true,
       "icon-size": ["interpolate", ["linear"], ["ln", ["max", ["get", "fish"], 1]], 4, 0.7, 9, 1.25],
       "symbol-sort-key": ["-", 0, ["get", "ago"]] } });
     tapLayers.push("st-hit");
     map.on("click", "st-hit", function (e) {
       var fs = (e.features || []).slice().sort(function (a, b) { return a.properties.ago - b.properties.ago; }); // freshest wins
+      if (fs[0] && fs[0].properties.cluster) {
+        var f = fs[0], source = map.getSource("st-lakes");
+        source.getClusterExpansionZoom(f.properties.cluster_id).then(function (z) {
+          if (box.checked && !map.isMoving()) map.easeTo({ center: f.geometry.coordinates, zoom: z });
+        }).catch(function () { /* A date change can replace this cluster. */ });
+        return;
+      }
       var w = fs[0] && byId(fs[0].properties.id);
       if (w) openWater(w);
     });
@@ -210,7 +224,7 @@
   function setVisible(on) {
     var map = window.SalishMap;
     if (!map) return;
-    ["st-glow", "st-ring", "st-hit", "st-pt"].forEach(function (l) { if (map.getLayer(l)) map.setLayoutProperty(l, "visibility", on ? "visible" : "none"); });
+    ["st-cluster", "st-count", "st-glow", "st-ring", "st-hit", "st-pt"].forEach(function (l) { if (map.getLayer(l)) map.setLayoutProperty(l, "visibility", on ? "visible" : "none"); });
   }
   function byId(id) { for (var i = 0; i < data.waters.length; i++) if (data.waters[i].id === id) return data.waters[i]; return null; }
 

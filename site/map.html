@@ -23,6 +23,13 @@
 <link rel="stylesheet" href="./polish.css">
 <link rel="stylesheet" href="./gps.css">
 <link rel="stylesheet" href="./map-modes.css">
+<!-- Fetch the map dependencies in parallel, keeping their execution order below. -->
+<link rel="preload" as="script" href="./vendor/maplibre-gl.js">
+<link rel="preload" as="script" href="./fetch.js">
+<link rel="preload" as="script" href="./time.js">
+<link rel="preload" as="script" href="./depth.js">
+<link rel="preload" as="script" href="./soundings.js">
+<link rel="preload" as="script" href="./app.js">
 </head>
 <body>
 <div id="map" aria-label="Fishing map of Puget Sound"></div>

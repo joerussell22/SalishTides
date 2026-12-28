@@ -52,7 +52,9 @@ html body #stModes .wxstrip{position:relative;top:auto;left:auto;right:auto;z-in
 html body #stModes .wxstrip::before{content:"";position:absolute;z-index:-1;inset:5px 0;border-radius:var(--st-radius-pill,9999px);
   background:var(--st-pill-subtle,rgba(255,255,255,.06));box-shadow:inset 0 0 0 1px var(--st-divider-passive,rgba(241,245,249,.16))}
 html[data-theme="light"] body #stModes .wxstrip::before{background:rgba(245,242,232,.10);box-shadow:inset 0 0 0 1px rgba(245,242,232,.28)}
-html body #stModes .wxstrip.alert::before,html body #stModes .wxstrip.alert-amber::before,html body #stModes .wxstrip.liefi::before{box-shadow:inset 0 0 0 1.5px var(--st-signal-warn,#F59E0B)}
+html body #stModes .wxstrip:is(.alert,.alert-amber,.liefi):not(.alert-red)::before{background:var(--st-warn-pill-bg);border:var(--st-warn-pill-border);box-shadow:none}
+html body #stModes .wxstrip:is(.alert,.alert-amber,.liefi):not(.alert-red),
+html body #stModes .wxstrip:is(.alert,.alert-amber,.liefi):not(.alert-red) .wx-advt{color:var(--st-warn-pill-ink)}
 html body #stModes .wxstrip.alert-red::before{box-shadow:inset 0 0 0 1.5px var(--st-signal-closed,#EF4444)}
 html body #stModes .wxstrip > *{flex:none}
 html body #stModes .wxstrip .wx-advt,html body #stModes .wxstrip .wx-place{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -108,3 +110,73 @@ html body #runs.rc{top:calc(var(--safe-t,0px) + 92px)}
 }
 @media (prefers-reduced-motion:reduce){.stm-pill::before,.stm-help::before{transition:none}}
 @media print{.stm-bar{display:none}}
+
+/* AO-037 keeps the map visible and the active layer count readable. */
+html body .stnav.is-fixed #layersBtn{display:inline-flex;flex-direction:row;gap:3px;align-items:center;
+  padding:0 10px;height:44px;background:var(--st-nav-line);color:var(--st-nav-ink)}
+html body .stnav.is-fixed #layersBtn>span{display:inline;color:inherit;font-size:13px}
+#layersBtn #layersCount{position:static;background:none;color:inherit;min-width:0;height:auto;
+  padding:0;margin:0;box-shadow:none;font:inherit;font-size:13px;font-variant-numeric:tabular-nums}
+@media (max-width:1099px){#layersBtn svg{display:none}}
+@media (max-width:500px){
+  html body .stnav.is-fixed #layersBtn{padding:0 6px}
+  .stnav.is-fixed .stnav-brand{font-size:14px;gap:4px}
+  .stnav.is-fixed .stnav-theme button{justify-content:center}
+  html body .stnav.is-fixed .stnav-theme button[aria-pressed="true"]{display:none}
+  html body .stnav.is-fixed .stnav-theme button span{display:none}
+}
+@media (max-width:360px){
+  html body .stm-bar{padding-inline:clamp(4px,50vw - 164px,9px);gap:1px}
+  .stnav.is-fixed .stnav-brand{font-size:13px}
+}
+@media (max-width:640px){
+  .stm-views .stm-pill .stm-glyph{display:none}
+  .stm-views .stm-pill[aria-checked] .stm-s{display:inline}
+  .stm-views .stm-pill[aria-checked]{font-size:12px;padding:0 5px}
+  .stm-sel{max-width:min(30vw,122px);font-size:12px;padding:0 18px 0 6px;background-position:right 3px center}
+}
+@media (min-width:2200px){
+  html:root{--safe-l:calc((100vw - 2160px) / 2);--safe-r:var(--safe-l)}
+  .stnav.is-fixed{padding-left:var(--safe-l);padding-right:var(--safe-r)}
+  /* Align native controls to the same rails. Open Layers and Runs have their
+     own more specific panel offsets in polish.css. Keep the map full bleed. */
+  html body .maplibregl-ctrl-bottom-left{left:calc(var(--safe-l) + var(--s2,8px))}
+  html body .maplibregl-ctrl-bottom-right{right:var(--safe-r)}
+  html body.card-open .maplibregl-ctrl-bottom-right{right:calc(var(--safe-r) + var(--card-w,var(--layers-w)) + 16px)}
+}
+.wpill.water-grouped{display:none}
+/* On the smallest screens the sheet starts as one labeled grip. Its half and
+   full positions still expose all readings, links and the run calendar. */
+@media (max-width:500px) and (min-height:501px){
+  html body #sheet:not(.half):not(.open){max-width:104px;padding-inline:8px}
+  html body #sheet:is(.half,.open) #sheetGrip{width:100%;margin-inline:0}
+  html body #sheet:not(.half):not(.open) .sheet-head{margin:0;padding:0}
+  html body #sheet:not(.half):not(.open) .sheet-head>:not(#sheetGrip),
+  html body #sheet:not(.half):not(.open)>:not(.sheet-head){display:none}
+  html body #sheet:not(.half):not(.open) #sheetGrip{width:100%;margin:0;color:var(--st-chalk-primary);font:700 13px/1.2 var(--st-font-sans)}
+  html body #sheet:not(.half):not(.open) #sheetGrip::before{top:4px;height:3px;background:currentColor;opacity:.55}
+  html body #sheet:not(.half):not(.open) #sheetGrip::after{content:attr(aria-label)}
+}
+@media (max-width:500px){
+  html body #stModes .wxstrip{padding-inline:3px;gap:2px}
+  html body #stModes .wxstrip .st-skel-wx{min-width:0;max-width:100%;flex:0 1 auto}
+  html body #stModes .wxstrip .wx-warn-short{display:block;white-space:normal;line-height:1.1;font-size:12px}
+  html body #stModes .wxstrip :is(.wx-warn-off,.wx-warn-ok){min-width:0;flex:0 1 auto}
+  /* The offline warning and last wind observation can arrive together. */
+  html body #stModes .wxstrip:has(.wx-warn-off):has(.wx-obs,.wx-w){flex-direction:column;justify-content:center;gap:0}
+  html body #stModes .wxstrip:has(.wx-warn-off)>:is(.wx-warn-off,.wx-obs,.wx-w){max-width:100%;font-size:12px;line-height:1.1}
+}
+#card .rb-beach-checks a,#runs a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+#runs [data-mon]{min-height:44px;min-width:44px}
+.wpill[data-count]:not(.water-grouped){width:28px;height:28px;padding:0;justify-content:center;
+  background:var(--st-nav-bg);color:var(--st-nav-ink);border-color:var(--st-nav-accent)}
+.wpill[data-count]>*{display:none}
+.wpill[data-count]::after{content:attr(data-count);font:700 13px/1 var(--st-font-sans)}
+[data-ma-spots] button,#stAreaPill{border:1px solid var(--st-border-interactive);border-radius:var(--st-radius-pill);
+  min-height:44px;padding:8px 13px;font:600 13px/1.35 var(--st-font-sans);cursor:pointer}
+[data-ma-spots] button{background:var(--st-board-pill);color:inherit;margin:2px 4px 2px 0;text-align:left;max-width:100%}
+#stAreaPill{position:fixed;left:50%;transform:translateX(-50%);top:var(--below-wx,100px);z-index:3;
+  max-width:min(440px,calc(100vw - 28px));background:var(--st-cta-bg);color:var(--st-cta-ink);
+  width:max-content;text-wrap:balance;overflow-wrap:anywhere}
+body.layers-open #stAreaPill,body:has(#runs.open,.ds.show,#wxPanel:not([hidden])) #stAreaPill{display:none}
+@media (min-width:900px) and (max-width:1220px){#stAreaPill{max-width:calc(100vw - 740px)}}

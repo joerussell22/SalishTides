@@ -64,7 +64,8 @@
     var shell = target === "shellfish" || target === "crab";
     var chapter = fresh ? (target === "steelhead" ? "rivers" : "lakes") : !shell && mode === "boat" ? "rigs" : "salt";
     var names = { rivers: "Rivers", lakes: "Lakes", rigs: "Trolling rigs", salt: "Puget Sound" };
-    book.href = "./book.html?area=" + encodeURIComponent(area) + "#ch-" + chapter;
+    book.href = window.SalishPlan && window.SalishPlan.url ? window.SalishPlan.url("./book.html#ch-" + chapter) :
+      "./book.html?area=" + encodeURIComponent(area) + "#ch-" + chapter;
     book.textContent = "Field Book · " + names[chapter];
     result.hidden = !open;
     btn.setAttribute("aria-expanded", String(open));
@@ -97,8 +98,31 @@
       if (seq === generation) output.textContent = "Calendar unavailable. Reopen the plan to retry.";
     });
   }
+  // Put the preview before optional details on small screens, in actual tab order.
+  var skill = document.querySelector(".plan-skill"), preview = document.querySelector(".hero .peek");
+  if (skill && preview && window.matchMedia) {
+    var narrow = window.matchMedia("(max-width: 640px)");
+    var group = skill.parentNode, hero = preview.parentNode;
+    var disclosure = document.createElement("details"), title = document.createElement("summary");
+    disclosure.className = "plan-adjust";
+    title.textContent = "Adjust my plan";
+    disclosure.appendChild(title);
+    function adapt() {
+      if (narrow.matches && !disclosure.isConnected) {
+        group.insertBefore(disclosure, skill);
+        disclosure.appendChild(skill);
+        group.insertBefore(preview, disclosure);
+      } else if (!narrow.matches && disclosure.isConnected) {
+        group.insertBefore(skill, disclosure);
+        disclosure.remove();
+        hero.appendChild(preview);
+      }
+    }
+    narrow.addEventListener("change", adapt);
+    adapt();
+  }
   btn.hidden = false;
   btn.addEventListener("click", function () { paint(result.hidden); });
   window.addEventListener("salish:plan", function () { paint(true); });
-  paint(!!(window.SalishPlan && (window.SalishPlan.get().target || window.SalishPlan.get().month)));
+  paint(!!(window.SalishPlan && (/[?&](target|month)=/.test(location.search) || (history.state && history.state.salishHome))));
 })();

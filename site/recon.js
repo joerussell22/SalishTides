@@ -900,9 +900,9 @@
     if (typeof spec.onWire === "function") spec.onWire(cardEl);
   }
 
-  function open(spec, lngLat) {
+  function open(spec, lngLat, opts) {
     if (!window.SalishOpenCard) return;
-    window.SalishOpenCard(render(spec), lngLat);
+    window.SalishOpenCard(render(spec), lngLat, opts);
     var cardEl = document.getElementById("card");
     if (cardEl) wire(cardEl, spec);
   }

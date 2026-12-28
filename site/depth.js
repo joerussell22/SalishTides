@@ -105,7 +105,7 @@
     map.addLayer({ id: "contours-minor", type: "line", source: SRC, "source-layer": "contours", minzoom: 11, filter: MINOR_DEPTHS,
       paint: { "line-color": "#B8DDF0", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.5, 14, 0.9], "line-opacity": 0.24 } }, before);
     map.addLayer({ id: "contours", type: "line", source: SRC, "source-layer": "contours", minzoom: 8, filter: MAJOR_DEPTHS,
-      paint: { "line-color": "#B8DDF0", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.0, 11, 1.1, 14, 1.4], "line-opacity": 0.6 } }, before);
+      paint: { "line-color": "#B8DDF0", "line-width": 1, "line-opacity": 0.6 } }, before);
     map.addLayer({ id: "contours-label", type: "symbol", source: SRC, "source-layer": "contours", minzoom: 9, filter: MAJOR_DEPTHS,
       layout: {
         "symbol-placement": "line", "symbol-spacing": 220,

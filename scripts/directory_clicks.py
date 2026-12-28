@@ -5,7 +5,7 @@ import json
 import re
 from pathlib import Path
 from threading import Thread
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -84,6 +84,18 @@ def run(browser, origin, width):
         if text:
             expect(loc(selector)).to_contain_text(text)
 
+    def public_trip(url, path, params, fragment=""):
+        # No extra fields, duplicate keys, waypoint fragments or camera data.
+        parts = urlsplit(urljoin(origin + "/", url))
+        assert parts.scheme + "://" + parts.netloc == origin, url
+        assert parts.path == path and parts.fragment == fragment, url
+        assert sorted(parse_qsl(parts.query, keep_blank_values=True, strict_parsing=True)) == sorted(params.items()), url
+
+    def home_trip():
+        month = loc("#planMonth").input_value()
+        assert month in "jan feb mar apr may jun jul aug sep oct nov dec".split()
+        return dict(mode="shore", target="coho", month=month, area="edmonds", skill="weekend", activity="shore")
+
     def open_menu():
         if phone:
             press('.zdock [data-z="more"]')
@@ -146,34 +158,51 @@ def run(browser, origin, width):
 
     def route_book():
         go("/")
+        plan = home_trip()
         nav("Book" if phone else "Field Book")
         expect(page).not_to_have_url(origin + "/")
-        arrived("/book" if page.url == origin + "/book" else "/book.html", "#h-salt", "Puget Sound Salt")
+        expect(loc("#h-salt")).to_contain_text("Puget Sound Salt")
+        expect(loc("#h-salt")).to_be_visible()
+        public_trip(page.url, "/book.html", plan)
 
     def planner_book():
         go("/")
         select("#planMode", "boat")
         select("#planTarget", "coho")
         select("#planArea", "point-defiance")
+        select("#planMonth", "mar")
+        plan = dict(mode="boat", target="coho", month="mar", area="point-defiance", skill="weekend", activity="boat")
         for _ in range(2):
             if not loc("#planBook").is_visible():
                 press("#showPlan")
+            expect(loc("#planBook")).to_have_attribute("href", re.compile(r"#ch-rigs$"))
+            public_trip(loc("#planBook").get_attribute("href"), "/book.html", plan, "ch-rigs")
             press("#planBook")
-            arrived("/book.html?area=point-defiance#ch-rigs", "#h-rigs")
+            expect(loc("#h-rigs")).to_be_visible()
+            public_trip(page.url, "/book.html", plan, "ch-rigs")
             page.go_back()
             expect(loc("#planArea")).to_have_value("point-defiance")
             expect(loc("#planMode")).to_have_value("boat")
+            expect(loc("#planMonth")).to_have_value("mar")
+            # Native form restoration can precede deferred planner scripts.
             expect(loc("#planMap")).to_have_attribute("href", re.compile(r"^\./map\?.*area=point-defiance"))
+            public_trip(loc("#planMap").get_attribute("href"), "/map", plan)
 
     def map_book():
-        path = "/map?area=point-defiance#wp=private-test"
+        plan = dict(mode="shore", target="coho", month="mar", area="point-defiance", skill="seasoned", activity="shore")
+        path = "/map?" + urlencode(plan) + "&lat=47.12345&lon=-122.98765#wp=private-test"
         go(path)
         nav("Book" if phone else "Field Book")
-        arrived("/book.html?from_map=1", ".bk-back", "Back to Map")
-        expect(loc(".bk-back")).to_have_attribute("href", "./map")
+        expected = dict(from_map="1", **plan)
+        expect(loc(".bk-back")).to_be_visible()
+        expect(loc(".bk-back")).to_contain_text("Back to Map")
+        public_trip(page.url, "/book.html", expected)
+        public_trip(loc(".bk-back").get_attribute("href"), "/map", plan)
         chapter_menu()
         press('#bkTocList a[href="#ch-rigs"]')
-        arrived("/book.html?from_map=1#ch-rigs", "#h-rigs")
+        expect(page).to_have_url(re.compile(r"#ch-rigs$"))
+        public_trip(page.url, "/book.html", expected, "ch-rigs")
+        expect(loc("#h-rigs")).to_be_visible()
         expect(loc(".bk-back")).to_have_count(1)
         expect(loc(".bk-back")).to_be_in_viewport(ratio=1)
         assert loc(".bk-back").bounding_box()["height"] >= 44
@@ -187,7 +216,8 @@ def run(browser, origin, width):
         press(".bk-back")
         arrived(path, "#map")
         page.go_forward()
-        arrived("/book.html?from_map=1", "#h-salt")
+        expect(loc("#h-salt")).to_be_visible()
+        public_trip(page.url, "/book.html", expected)
 
     def fragments():
         go("/book.html#sec-%")
@@ -224,8 +254,11 @@ def run(browser, origin, width):
 
     def route_map():
         go("/")
+        plan = home_trip()
         nav("Map" if phone else "Live map")
-        arrived("/map", "#map")
+        expect(loc("#map")).to_be_visible()
+        public_trip(page.url, "/map", plan)
+        expect(loc("html")).to_have_attribute("data-st-activity", "shore")
         expect(loc("#searchBtn")).to_be_visible()
 
     def home():

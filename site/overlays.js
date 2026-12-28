@@ -250,6 +250,85 @@
     return '<div class="rb-slot"><h4 class="rb-tag">Salmon runs · 12-month<span>' + list.length + ' sourced</span></h4>' +
       '<table class="rb-cal" aria-label="12-month salmon runs in Marine Area ' + esc(area) + '">' + head + rows + "</table></div>";
   }
+  // Match published area IDs exactly. A regional season never implies a local opening.
+  function areaSpots(area) {
+    var api = window.SalishHotspots;
+    return (api && api.list ? api.list() : []).filter(function (s) {
+      return s && s.spot_id && s.name && Number.isFinite(s.lat) && Number.isFinite(s.lon) &&
+        String(s.marine_area || "").replace(/^MA\s*/i, "") === String(area);
+    });
+  }
+  function chooseSpot(s) {
+    if (window.SalishRuns && document.querySelector("#runs.open")) window.SalishRuns.close();
+    window.SalishHotspots.open(s.spot_id).then(function () {
+      var card = document.querySelector('#card [data-recon-brief="hole"]');
+      if (card && card.getAttribute("data-rb-place-id") === "hole:" + s.spot_id) {
+        window.SalishMap.easeTo({ center: [s.lon, s.lat], zoom: 12,
+          duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 500 });
+      }
+    });
+  }
+  function addSpotChips(container) {
+    var api = window.SalishHotspots;
+    if (!container || !api || !api.load) return;
+    api.load().then(function () {
+      if (!container.isConnected) return;
+      areaSpots(container.dataset.maSpots).forEach(function (spot) {
+        var button = document.createElement("button");
+        button.type = "button"; button.dataset.maSpot = spot.spot_id;
+        button.textContent = spot.name;
+        button.addEventListener("click", function () { chooseSpot(spot); });
+        container.appendChild(button);
+        container.hidden = false;
+      });
+    }).catch(function () { /* Rules and official sources remain available. */ });
+  }
+  function mountAreaPill(map) {
+    var card = document.getElementById("card"), selected = null, target = null;
+    if (!card || !map.getCenter || document.getElementById("stAreaPill")) return;
+    var pill = document.createElement("button");
+    pill.id = "stAreaPill"; pill.type = "button"; pill.hidden = true;
+    document.body.appendChild(pill);
+    function hide() { pill.hidden = true; target = null; }
+    function marineAt(ll) {
+      if (!map.getLayer("ma-hit") || !want.ma) return null;
+      var areas = map.queryRenderedFeatures(map.project(ll), { layers: ["ma-hit"] });
+      return areas.length && areas[0].properties.area || null;
+    }
+    function offer() {
+      hide();
+      var holes = document.getElementById("hsLayer");
+      if (map.getZoom() < 10.5 || map.isMoving() || (holes && !holes.checked)) return;
+      var center = map.getCenter(), area = marineAt(center);
+      if (!area) return;
+      if (!card.hidden) {
+        if (!selected || !card.querySelector("[data-recon-brief]")) return;
+        if (center.distanceTo(selected.ll) <= 3000 && (!selected.area || selected.area === area)) return;
+      }
+      var nearest = 25000;
+      areaSpots(area).forEach(function (s) {
+        var dist = center.distanceTo({ lng: s.lon, lat: s.lat });
+        if (dist < nearest && (card.hidden || card.getAttribute("data-rb-place-id") !== "hole:" + s.spot_id)) {
+          target = s; nearest = dist;
+        }
+      });
+      if (!target) return;
+      pill.textContent = (card.hidden ? "Inspect " : "Use this area · ") + target.name + " · MA " + area + " ▸";
+      pill.title = pill.textContent;
+      pill.hidden = false;
+    }
+    window.addEventListener("salish:card", function (e) {
+      hide();
+      var ll = { lng: e.detail.lon, lat: e.detail.lat };
+      selected = { ll: ll, area: marineAt(ll) };
+    });
+    pill.addEventListener("click", function () { var s = target; hide(); if (s) chooseSpot(s); });
+    map.on("movestart", hide);
+    map.on("moveend", offer);
+    map.on("idle", offer);
+    if (window.MutationObserver) new MutationObserver(offer).observe(card, { attributes: true, attributeFilter: ["hidden"] });
+    document.getElementById("layers").addEventListener("change", offer);
+  }
   function marineSheet(p) {
     var url = safeURL(p.wdfw_url) || "https://wdfw.wa.gov/fishing/regulations";
     // The card names a WAC only when the file carries one the collector saw served as a current section (fetch_marine_areas.py).
@@ -261,6 +340,7 @@
       '<div class="rb-tier1"><span class="rb-kind">Marine Area</span>' +
       '<h3 class="ov-title">' + title + "</h3>" +
       '<p class="rb-meta">WDFW' + esc(wac) + "</p></div>" +
+      '<div class="rb-slot" data-ma-spots="' + esc(p.area) + '" hidden><h4 class="rb-tag">Named spots here</h4></div>' +
       maRunsHTML(p.area) +
       '<div class="rb-slot"><h4 class="rb-tag">When &amp; go</h4>' +
       '<div class="rb-banner"><b>Check WDFW before you fish</b>Seasons and limits change mid-season.</div>' +
@@ -281,6 +361,7 @@
     var c = document.getElementById("card");
     if (c) {
       c.scrollTop = 0;
+      addSpotChips(c.querySelector("[data-ma-spots]"));
       c.querySelectorAll("[data-ma-run]").forEach(function (b) {
         b.addEventListener("click", function () {
           if (window.SalishRuns && window.SalishRuns.openRun) window.SalishRuns.openRun(b.getAttribute("data-ma-run"));
@@ -336,6 +417,7 @@
     var map = window.SalishMap;
     if (!map) return;
     map.on("click", onClick);
+    mountAreaPill(map);
     var bootMarine = function () {
       var box = document.getElementById("maLayer");
       want.ma = box ? box.checked : want.ma;

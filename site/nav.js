@@ -15,7 +15,7 @@
   var tools = nav.querySelector(".stnav-tools");
   if (!tools) { tools = document.createElement("div"); tools.className = "stnav-tools"; nav.appendChild(tools); }
   var searchBtn = document.getElementById("searchBtn");
-  function openSearch() { if (searchBtn) searchBtn.click(); else location.href = "./map#search"; } // Ctrl+K: the map opens its search, any other page goes to the map with it open
+  function openSearch() { if (searchBtn) searchBtn.click(); else location.href = window.SalishPlan ? window.SalishPlan.url("./map#search") : "./map#search"; } // Ctrl+K: the map opens its search, any other page goes to the map with it open
   if (!searchBtn) { // a page without the map: Search is a plain link to the map with its search open
     var sLink = document.createElement("a"); sLink.className = "stnav-search"; sLink.href = "./map#search";
     sLink.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search</span>';
@@ -176,4 +176,102 @@
     try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, "1"); } catch (e) { return; }
     location.reload();
   });
+})();
+
+// Shared trip context. Only public planner choices travel in links. The map
+// clock, chart camera, waypoints, My Water and the browser's location stay out.
+(function () {
+  "use strict";
+  if (!document.querySelector(".plan, #map, #bookSpread") || window.SalishPlan) return;
+  var opts = {
+    mode: ["shore", "pier", "boat", "clam-beach"],
+    target: ["salmon", "coho", "chinook", "shellfish", "crab", "steelhead", "lake-trout", "walleye"],
+    month: "jan feb mar apr may jun jul aug sep oct nov dec".split(" "),
+    area: "edmonds kingston poulsbo golden-gardens ballard silverdale alki bremerton des-moines vashon dash-point point-defiance".split(" "),
+    skill: ["first-day", "weekend", "seasoned", "pro"],
+    activity: ["all", "shore", "boat", "rivers", "crab", "clam"]
+  };
+  var home = !!document.getElementById("planArea"), map = !!document.getElementById("map");
+  var root = new URL("./", location.href), keys = Object.keys(opts);
+  var query = new URLSearchParams(location.search), plan = {};
+  function filter(raw) {
+    var clean = {};
+    keys.forEach(function (k) { if (raw && opts[k].indexOf(raw[k]) >= 0) clean[k] = raw[k]; });
+    return clean;
+  }
+  function activity(mode) { return mode === "pier" ? "shore" : mode === "clam-beach" ? "clam" : mode; }
+  function applyActivity(a) {
+    if (opts.activity.indexOf(a) < 0) return;
+    plan.activity = a;
+    if (a === "shore" && plan.mode !== "pier") plan.mode = "shore";
+    if (a === "boat") plan.mode = "boat";
+    if (a === "clam") plan.mode = "clam-beach";
+  }
+  keys.forEach(function (k) { if (opts[k].includes(query.get(k))) plan[k] = query.get(k); });
+  if (home) {
+    var month = new Intl.DateTimeFormat("en-US", { timeZone:"America/Los_Angeles", month:"short" }).format(new Date()).toLowerCase();
+    plan = Object.assign({ mode:"shore", target:"coho", month:month, skill:"weekend", area:"edmonds" },
+      plan, filter(history.state && history.state.salishHome));
+  }
+  applyActivity(plan.activity || activity(plan.mode));
+  function url(to) {
+    var u;
+    try { u = new URL(to, root); } catch (e) { return ""; }
+    if (u.origin !== root.origin || !u.pathname.startsWith(root.pathname)) return "";
+    var page = u.pathname.slice(root.pathname.length);
+    if (!/^(?:index\.html|map(?:\.html)?|book(?:\.html)?)?$/.test(page)) return "";
+    var out = new URLSearchParams();
+    if (page.startsWith("book") && u.searchParams.get("from_map") === "1") out.set("from_map", "1");
+    keys.forEach(function (k) { if (plan[k]) out.set(k, plan[k]); });
+    var hash = /^#(?:search|water|fish|rigs|ch-(?:salt|coast|rivers|lakes|species|rigs)|sec-[1-6]-[0-9])$/.test(u.hash) ? u.hash : "";
+    return "./" + page + (out.toString() ? "?" + out : "") + hash;
+  }
+  function sync() {
+    if (!Object.keys(plan).length) return;
+    document.querySelectorAll(".stnav a[href], .zdock a[href], footer a[href], .chapter[href], .bk-pill[href], .bk-back, #planBook, #planMap, #peekMap, #peekLayers").forEach(function (a) {
+      var to = a.getAttribute("href");
+      // Leave hand-authored book camera links, in-page anchors and unrelated pages alone.
+      if (!to || to[0] === "#" || /^\.\/map#map=/.test(to)) return;
+      var next = url(to);
+      if (next && next !== to) a.setAttribute("href", next);
+    });
+  }
+  function set(changes) {
+    var delta = filter(changes);
+    Object.assign(plan, delta);
+    if (delta.mode) plan.activity = activity(delta.mode);
+    else if (delta.activity) applyActivity(delta.activity);
+    if (home) {
+      try { history.replaceState(Object.assign({}, history.state, {salishHome: filter(plan)}), ""); } catch (e) { /* links still work */ }
+    }
+    sync();
+    window.dispatchEvent(new CustomEvent("salish:plan", {detail:filter(plan)}));
+  }
+  window.SalishPlan = { get:function () { return filter(plan); }, set:set, url:url, sync:sync };
+  if (map) window.addEventListener("salish:activity", function (e) {
+    if (e.detail) { applyActivity(e.detail.activity); sync(); }
+  });
+  if (!home && !map && plan.month) {
+    var heading = document.querySelector("#bookSpread .bk-title");
+    if (heading) {
+      var tag = document.createElement("p");
+      tag.className = "bk-subtitle";
+      var words = [plan.mode, plan.target, plan.month, plan.area, plan.skill];
+      tag.textContent = "Trip plan · " + words.filter(Boolean).map(function (v) {
+        return v.replace(/-/g," ").replace(/\b[a-z]/g,function (c) { return c.toUpperCase(); });
+      }).join(" · ");
+      heading.appendChild(tag);
+    }
+  }
+  window.addEventListener("pageshow", sync);
+  window.addEventListener("load", sync);
+  // book.js inserts Back to Map after this deferred script. Keep its native
+  // history traversal intact and update just the fallback destination.
+  if (!home && !map && query.get("from_map") === "1") {
+    var observer = new MutationObserver(function () {
+      if (document.querySelector(".bk-back")) { observer.disconnect(); sync(); }
+    });
+    observer.observe(document.body, {childList:true, subtree:true});
+  }
+  sync();
 })();
