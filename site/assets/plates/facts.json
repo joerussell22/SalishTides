@@ -7,151 +7,295 @@
   },
   "plates": {
     "P01": {
-      "status": "HOLD",
-      "painted": [
-        "Native littleneck (4-10 in)",
-        "Manila clam (2-4 in)",
-        "Nuttall's cockle (1-2 in)",
-        "Varnish clam (1-2 in)",
-        "Butter clam (12-18 in)",
-        "Horse clam (12-24 in)",
-        "Pacific geoduck (24-36 in)",
-        "+7 to -3 ft MLLW scale"
+      "status": "CLEAR",
+      "native_px": [
+        1344,
+        756
       ],
-      "problems": [
-        "Native littleneck painted 4-10 in; WA DOH Identifying Bivalve Shellfish prints 'Depth: 6-10 inches'",
-        "Numbers are dig depths but read as clam sizes (no 'dig depth' label)"
+      "web_widths": [
+        640,
+        960,
+        1344
       ],
-      "history": [
-        "2026-12-25: taken off Home (cards 01, 03) until redrawn; see #199"
+      "print_px": [
+        2688,
+        1512
+      ],
+      "print_provenance": "resampled_2x_lanczos_from_1344x756_native",
+      "source_sha256": "e6138a580ff8ffc2e9ecbcbea5bdbb10420cc75bf5b6ee31d69d4be8bdcd266c",
+      "painted": [],
+      "sources": [
+        "https://wdfw.wa.gov/fishing/shellfishing-regulations",
+        "https://doh.wa.gov/shellfishsafety"
       ]
     },
     "P02": {
-      "status": "HOLD",
-      "painted": [
-        "#3-#4 ball-bearing swivel (100-150 lb)",
-        "~1 roll/sec",
-        "11 in flasher",
-        "40-60 lb leader, 36-50 in Chinook / 26-40 in coho",
-        "4.25 in squid hoochie",
-        "3/0-5/0 tandem hooks"
+      "status": "CLEAR",
+      "native_px": [
+        1344,
+        756
       ],
-      "problems": [
-        "No source quote on record for any painted spec"
+      "web_widths": [
+        640,
+        960,
+        1344
       ],
-      "history": [
-        "2026-12-25: taken off Home (cards 01, 03) until redrawn; see #199"
+      "print_px": [
+        2688,
+        1512
+      ],
+      "print_provenance": "resampled_2x_lanczos_from_1344x756_native",
+      "source_sha256": "a19174a9bd50bdfe60544b4f28bc437bb40d0b59313a954ad4536c2350303614",
+      "painted": [],
+      "sources": [
+        "https://wdfw.wa.gov/fishing/regulations"
       ]
     },
     "P03": {
-      "status": "HOLD",
-      "painted": [
-        "100 ft wire = 86.6 ft at 30 deg",
-        "70.7 ft at 45 deg",
-        "10-15 lb cannonball",
-        "target foraging depth band 80-120 ft",
-        "150 lb stainless wire",
-        "40-60 lb leader (36-48 in)",
-        "8-20 ft setback",
-        "22 ft vessel",
-        "PLATE VII",
-        "FIELD SURVEY DATA - PUGET SOUND"
+      "status": "CLEAR",
+      "native_px": [
+        1344,
+        756
       ],
-      "problems": [
-        "Straight-cable depth math (ruled out, AO-028.4 Q4 / AO-029)",
-        "Unsourced ball weight",
-        "Footer claims field survey data that does not exist",
-        "Header says PLATE VII on P03"
+      "web_widths": [
+        640,
+        960,
+        1344
+      ],
+      "print_px": [
+        2688,
+        1512
+      ],
+      "print_provenance": "resampled_2x_lanczos_from_1344x756_native",
+      "source_sha256": "42005efc3f38416cd219193912ef97bc23d03526cd37492a985ee83426c14f16",
+      "painted": [
+        "Illustrative axis only: 30 / 60 / 90 / 120 FT"
+      ],
+      "sources": [
+        "https://tidesandcurrents.noaa.gov/datums.html?id=9447130"
+      ],
+      "depth_kind": "schematic_illustration_not_chart_datum",
+      "caption": "Schematic cutaway — verify MLLW chart contours and live tide"
+    },
+    "P03A": {
+      "status": "CLEAR",
+      "native_px": [
+        1344,
+        756
+      ],
+      "web_widths": [
+        640,
+        960,
+        1344
+      ],
+      "print_px": [
+        2688,
+        1512
+      ],
+      "print_provenance": "resampled_2x_lanczos_from_1344x756_native",
+      "source_sha256": "237fc708e0703280f4a760afae16eb48fdd96bae56d223b804f8a55bc62bc6bd",
+      "painted": [],
+      "sources": [
+        "https://wdfw.wa.gov/fishing/regulations"
       ]
     },
     "P04": {
-      "status": "HOLD",
-      "painted": [
-        "Diver settings small 0 = 30 ft, large 1 = 50 ft, jumbo 3 = 100 ft",
-        "30-40 lb braid",
-        "6-12 in snubber",
-        "4-6 ft leader",
-        "8-11 in flasher",
-        "18-50 in (40-60 lb) lure leader",
-        "3 in spoon"
+      "status": "CLEAR",
+      "native_px": [
+        1344,
+        756
       ],
-      "problems": [
-        "Diver depth-per-setting numbers have no source"
+      "web_widths": [
+        640,
+        960,
+        1344
+      ],
+      "print_px": [
+        2688,
+        1512
+      ],
+      "print_provenance": "resampled_2x_lanczos_from_1344x756_native",
+      "source_sha256": "8eeeb6aae7e0251e1bb5bfed8b32aa6597beabd9f229222e48d63d90315748a8",
+      "painted": [],
+      "sources": [
+        "https://wdfw.wa.gov/fishing/regulations"
       ]
     },
     "P05": {
-      "status": "REVIEW",
-      "painted": [
-        "Sliding casting jig (2-3 in)"
+      "status": "CLEAR",
+      "native_px": [
+        1344,
+        756
       ],
-      "problems": [
-        "Jig size has no source quote"
+      "web_widths": [
+        640,
+        960,
+        1344
       ],
-      "history": [
-        "2026-12-25: taken off Home (cards 01, 03) until redrawn; see #199"
+      "print_px": [
+        2688,
+        1512
+      ],
+      "print_provenance": "resampled_2x_lanczos_from_1344x756_native",
+      "source_sha256": "b1ec66c5824d233b355fe2ec76f32a675f0901b255a22c1c177dfe15741dcfc7",
+      "painted": [],
+      "sources": [
+        "https://wdfw.wa.gov/fishing/regulations"
       ]
     },
     "P06": {
-      "status": "REVIEW",
-      "painted": [
-        "Chinook black gums, spots both tail lobes",
-        "Coho white gums, spots upper lobe only",
-        "Pink large oval tail spots",
-        "Chum calico bars, no tail spots",
-        "Sockeye no tail spots",
-        "Intact adipose = WILD"
+      "status": "CLEAR",
+      "native_px": [
+        1344,
+        756
       ],
-      "problems": [
-        "ID marks need a WDFW source quote each",
-        "'Intact adipose fin = wild' overclaims: an unclipped fish is treated as wild for retention, it is not proof the fish is wild"
+      "web_widths": [
+        640,
+        960,
+        1344
+      ],
+      "print_px": [
+        2688,
+        1512
+      ],
+      "print_provenance": "resampled_2x_lanczos_from_1344x756_native",
+      "source_sha256": "f1b0b43c701d9120f3c5546b909be71a518112088d1520f4f848d325d9627c87",
+      "painted": [],
+      "sources": [
+        "https://wdfw.wa.gov/sites/default/files/2024-08/pacific-salmon-id-card-2024-4.pdf"
       ]
     },
     "P07": {
       "status": "CLEAR",
+      "native_px": [
+        1344,
+        756
+      ],
+      "web_widths": [
+        640,
+        960,
+        1344
+      ],
+      "print_px": [
+        2688,
+        1512
+      ],
+      "print_provenance": "resampled_2x_lanczos_from_1344x756_native",
+      "source_sha256": "a0bdd906ba63bb4a8f6422c2813df4d426ecc26e8598179a5df83f6ba5d3b093",
       "painted": [],
-      "problems": []
+      "sources": [
+        "https://waterdata.usgs.gov/wa/nwis/rt"
+      ]
     },
     "P08": {
-      "status": "HOLD",
-      "painted": [
-        "Epilimnion 0-33 ft",
-        "Thermocline 33-66 ft",
-        "Hypolimnion >66 ft",
-        "120 ft scale",
-        "'King County buoy profile' temperature curve 45-70 F"
+      "status": "CLEAR",
+      "native_px": [
+        1344,
+        756
       ],
-      "problems": [
-        "Drawn temperature curve is labeled as King County buoy data but is not real buoy data",
-        "Layer depths have no source"
+      "web_widths": [
+        640,
+        960,
+        1344
+      ],
+      "print_px": [
+        2688,
+        1512
+      ],
+      "print_provenance": "resampled_2x_lanczos_from_1344x756_native",
+      "source_sha256": "a349d4cab76f0e2b939c4708bc56a377ab5c31480d71fd2e0a349b7b12549228",
+      "painted": [],
+      "sources": [
+        "https://wdfw.wa.gov/fishing/reports/stocking/trout-plants"
       ]
     },
     "P09": {
       "status": "CLEAR",
+      "native_px": [
+        1344,
+        756
+      ],
+      "web_widths": [
+        640,
+        960,
+        1344
+      ],
+      "print_px": [
+        2688,
+        1512
+      ],
+      "print_provenance": "resampled_2x_lanczos_from_1344x756_native",
+      "source_sha256": "329fed245a907180369ee1fad35dab4307cd0b786b4e18e4096784c255501841",
       "painted": [],
-      "problems": []
+      "sources": [
+        "https://wdfw.wa.gov/fishing/regulations"
+      ]
     },
     "P10": {
       "status": "CLEAR",
+      "native_px": [
+        1344,
+        756
+      ],
+      "web_widths": [
+        640,
+        960,
+        1344
+      ],
+      "print_px": [
+        2688,
+        1512
+      ],
+      "print_provenance": "resampled_2x_lanczos_from_1344x756_native",
+      "source_sha256": "fafb427ea32ec492011c187143c9b412417276111b6e0840612207cb99cb088f",
       "painted": [],
-      "problems": []
+      "sources": [
+        "https://wdfw.wa.gov/fishing/regulations"
+      ]
     },
     "P11": {
-      "status": "HOLD",
-      "painted": [
-        "11 in holographic flasher",
-        "4.25 in squid hoochie",
-        "3 in trolling spoon"
+      "status": "CLEAR",
+      "native_px": [
+        1344,
+        756
       ],
-      "problems": [
-        "Product sizes have no source quote"
+      "web_widths": [
+        640,
+        960,
+        1344
+      ],
+      "print_px": [
+        2688,
+        1512
+      ],
+      "print_provenance": "resampled_2x_lanczos_from_1344x756_native",
+      "source_sha256": "555136108964ed93f411d5b1f0dee5489a5ca6637f0f5f60225c0e474e5532c4",
+      "painted": [],
+      "sources": [
+        "https://wdfw.wa.gov/fishing/shellfishing-regulations"
       ]
     },
     "P12": {
       "status": "CLEAR",
-      "painted": [
-        "Verify USCG credential, WDFW charter license, safety brief"
+      "native_px": [
+        1344,
+        756
       ],
-      "problems": []
+      "web_widths": [
+        640,
+        960,
+        1344
+      ],
+      "print_px": [
+        2688,
+        1512
+      ],
+      "print_provenance": "resampled_2x_lanczos_from_1344x756_native",
+      "source_sha256": "76ca179b6084e8d7991298fb9a53b4fe2e7a42891241b216ee107e59449e1d8b",
+      "painted": [],
+      "sources": [
+        "https://wdfw.wa.gov/fishing/regulations"
+      ]
     }
   }
 }

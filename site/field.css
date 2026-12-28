@@ -118,3 +118,9 @@ html[data-theme="light"] .bk-stage{--leaf:#fcf8ee;--ink:#102f2d;--quiet:#4e6158;
  .fb-opening,.fb-turn,.fb-page,.fb-leaf .fb-run,.fb-study,.fb-copy a{display:none!important}
  .fb-copy h3,.fb-copy p{margin:6px 0;font-family:Georgia,serif;break-after:avoid}
 }
+
+.st-v2{display:block;max-width:100%;overflow:hidden}
+.st-v2 img{display:block;max-width:100%;height:auto}
+.bk-plate-source{display:inline-block;max-width:100%;padding:5px 10px;border:1px solid currentColor;border-radius:16px;font:600 14px/1.4 system-ui,sans-serif;overflow-wrap:anywhere;margin:5px 2px 0 0}
+.bk-depth-key{display:block;margin:.55em 0;line-height:1.5}
+@media screen{.fb-guides .bk-plate .bk-plate-btn{display:none}.fb-guides .bk-plate figcaption{font-size:15px;line-height:1.5}.fb-hardback .st-v2 img{width:100%;height:auto;max-height:none}.fb-hardback{padding:0;background:none;align-self:center}}

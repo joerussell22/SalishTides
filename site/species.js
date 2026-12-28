@@ -491,7 +491,8 @@
         var r = rangeText(d);
         return "<li><b>" + esc(d.label || r) + (d.label && r ? ' <span style="color:var(--st-chalk-muted,#94A3B8);font-weight:600">' + esc(r) + "</span>" : "") + ":</b> " + esc(d.text) + cite(d) + "</li>";
       }).join("") + "</ul></details>" : "";
-      h += section(dSum ? "Depth · " + dSum : "Depth", depthChart(g.depth, width) + tags + why);
+      var setup = /^(chinook|coho|sockeye|chum|pink)$/.test(tab.id) ? "<details class=\"sp-why\"><summary>See the downrigger setup</summary><figure class=\"sp-depth-photo\"><picture class=\"st-v2\"><source type=\"image/avif\" sizes=\"(max-width: 640px) 88vw, 600px\" srcset=\"./assets/plates/v2/p03-v2-640.avif 640w, ./assets/plates/v2/p03-v2-960.avif 960w, ./assets/plates/v2/p03-v2-1344.avif 1344w\"><source type=\"image/webp\" sizes=\"(max-width: 640px) 88vw, 600px\" srcset=\"./assets/plates/v2/p03-v2-640.webp 640w, ./assets/plates/v2/p03-v2-960.webp 960w, ./assets/plates/v2/p03-v2-1344.webp 1344w\"><img width=\"1344\" height=\"756\" loading=\"lazy\" decoding=\"async\" alt=\"A boat above a salmon, flasher and weight, with an illustrative depth scale.\" src=\"./assets/plates/v2/p03-v2-640.webp\"></picture><figcaption>Schematic cutaway — verify MLLW chart contours and live tide. <a class=\"bk-plate-source\" href=\"https://tidesandcurrents.noaa.gov/datums.html?id=9447130\" target=\"_blank\" rel=\"noopener noreferrer\">NOAA tide datums ↗</a> <a href=\"./book.html#sec-2-1\">How to read depth</a></figcaption></figure></details>" : "";
+      h += section(dSum ? "Depth · " + dSum : "Depth", depthChart(g.depth, width) + tags + why + setup);
     }
     h += section("When", simpleList(g.when));
     if (g.methods && g.methods.length) {
