@@ -56,7 +56,7 @@
     });
   }
   // ---- Print edition (book-print.css): Light/parchment, every <details> open, cover edition date. Restored after printing.
-  var printState = null;
+  var printState = null, printMedia = null, lastScreen = null;
   function editionDate() {
     var el = document.getElementById("bkEdition");
     if (el) el.textContent = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
@@ -66,7 +66,8 @@
     var root = document.documentElement, opened = [];
     // Capture the screen position once, before a print button or the browser
     // expands the reference tables. Subsequent beforeprint events share it.
-    printState = { theme: root.getAttribute("data-theme"), opened: opened, x: window.scrollX, y: window.scrollY };
+    var view = printMedia && printMedia.matches && lastScreen || window;
+    printState = { theme: root.getAttribute("data-theme"), opened: opened, x: view.scrollX, y: view.scrollY };
     restoring = printState;
     editionDate();
     document.querySelectorAll("details:not([open])").forEach(function (d) { d.open = true; opened.push(d); });
@@ -125,6 +126,12 @@
     window.addEventListener("afterprint", exitPrint);
     if (window.matchMedia) {
       var mq = window.matchMedia("print"), on = function (e) { if (e.matches) enterPrint(); else exitPrint(); };
+      printMedia = mq;
+      // A media-only change can arrive after the shorter paper layout has
+      // already clamped scrollY. Retain the last screen coordinates for it.
+      window.addEventListener("scroll", function () {
+        if (!printState && !mq.matches) lastScreen = { scrollX: window.scrollX, scrollY: window.scrollY };
+      }, { passive: true });
       if (mq.addEventListener) mq.addEventListener("change", on); else if (mq.addListener) mq.addListener(on);
     }
     var pb = document.getElementById("bkPrintBtn");
