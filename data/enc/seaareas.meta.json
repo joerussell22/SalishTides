@@ -1,0 +1,1596 @@
+{
+ "generated": "2026-12-25T03:58:51Z",
+ "source": "https://charts.noaa.gov/ENCs/WA_ENCs.zip",
+ "license": "NOAA ENC data, US government, public domain",
+ "feature_count": 486,
+ "rule": "inside one scale band every polygon of a name is unioned (pieces under about 20 m apart are joined); the feature takes the largest scale band whose outline shows no cell limit (an exact meridian or parallel of 100 m or more with the coastal chart's polygon beyond it); simplified to 0.0001 degree",
+ "categories": {
+  "3": "bank",
+  "5": "bay",
+  "7": "basin",
+  "8": "mud flats",
+  "9": "reef",
+  "10": "ledge",
+  "11": "canyon",
+  "12": "narrows",
+  "13": "shoal",
+  "14": "knoll",
+  "15": "ridge",
+  "16": "seamount",
+  "22": "trough",
+  "30": "escarpment",
+  "31": "fan",
+  "32": "fracture zone",
+  "44": "sea channel",
+  "48": "slope",
+  "50": "valley",
+  "51": "canal",
+  "52": "lake",
+  "53": "river",
+  "54": "reach"
+ },
+ "names_without_polygon": [
+  {
+   "name": "Arachne Reef",
+   "why": "label point: the chart names it but draws no line",
+   "cells": [
+    "US3WA1EF"
+   ]
+  },
+  {
+   "name": "Axial Seamount",
+   "why": "label point: the chart names it but draws no line",
+   "cells": [
+    "US1GLBDD"
+   ]
+  },
+  {
+   "name": "Baynes Channel",
+   "why": "label point: the chart names it but draws no line",
+   "cells": [
+    "US3WA1EF"
+   ]
+  },
+  {
+   "name": "Becher Bay",
+   "why": "label point: the chart names it but draws no line",
+   "cells": [
+    "US3WA1EE"
+   ]
+  },
+  {
+   "name": "Boundary Bay",
+   "why": "its polygon does not reach the area",
+   "cells": [
+    "US5WA1NO"
+   ]
+  },
+  {
+   "name": "Butler Cove",
+   "why": "its polygon does not reach the area",
+   "cells": [
+    "US4WA1EI",
+    "US5OLMBC"
+   ]
+  },
+  {
+   "name": "Cadboro Bay",
+   "why": "label point: the chart names it but draws no line",
+   "cells": [
+    "US3WA1EF"
+   ]
+  },
+  {
+   "name": "Cascadia Slope",
+   "why": "its polygon does not reach the area",
+   "cells": [
+    "US3WA1ED",
+    "US4WA1IA"
+   ]
+  },
+  {
+   "name": "Commencement Bay",
+   "why": "OGR builds no feature for its record",
+   "cells": [
+    "US5SEABL"
+   ]
+  },
+  {
+   "name": "Constance Bank",
+   "why": "label point: the chart names it but draws no line",
+   "cells": [
+    "US3WA1EF"
+   ]
+  },
+  {
+   "name": "East Bay",
+   "why": "its polygon does not reach the area",
+   "cells": [
+    "US4WA1EI",
+    "US5OLMBD"
+   ]
+  },
+  {
+   "name": "Eemdyk Passage",
+   "why": "label point: the chart names it but draws no line",
+   "cells": [
+    "US3WA1EF"
+   ]
+  },
+  {
+   "name": "Eld Inlet",
+   "why": "its polygon does not reach the area",
+   "cells": [
+    "US4WA1EI",
+    "US5OLMBC"
+   ]
+  },
+  {
+   "name": "Ellis Creek",
+   "why": "its polygon does not reach the area",
+   "cells": [
+    "US4WA1EI",
+    "US5OLMBD"
+   ]
+  },
+  {
+   "name": "Enterprise Channel",
+   "why": "label point: the chart names it but draws no line",
+   "cells": [
+    "US3WA1EF"
+   ]
+  },
+  {
+   "name": "Gorda Ridge",
+   "why": "label point: the chart names it but draws no line",
+   "cells": [
+    "US1GLBDD"
+   ]
+  },
+  {
+   "name": "Hecate Passage",
+   "why": "label point: the chart names it but draws no line",
+   "cells": [
+    "US3WA1EF"
+   ]
+  },
+  {
+   "name": "Juan de Fuca Strait",
+   "why": "label point: the chart names it but draws no line",
+   "cells": [
+    "US3WA1EF"
+   ]
+  },
+  {
+   "name": "McAllister Creek",
+   "why": "its polygon does not reach the area",
+   "cells": [
+    "US4WA1EI"
+   ]
+  },
+  {
+   "name": "McNeill Bay",
+   "why": "label point: the chart names it but draws no line",
+   "cells": [
+    "US3WA1EF"
+   ]
+  },
+  {
+   "name": "Nisqually Flats",
+   "why": "its polygon does not reach the area",
+   "cells": [
+    "US4WA1EI"
+   ]
+  },
+  {
+   "name": "Nisqually River",
+   "why": "its polygon does not reach the area",
+   "cells": [
+    "US4WA1EI",
+    "US4WA1EJ"
+   ]
+  },
+  {
+   "name": "Olympia Shoal",
+   "why": "its polygon does not reach the area",
+   "cells": [
+    "US4WA1EI",
+    "US5OLMBD"
+   ]
+  },
+  {
+   "name": "Plumper Passage",
+   "why": "label point: the chart names it but draws no line",
+   "cells": [
+    "US3WA1EF"
+   ]
+  },
+  {
+   "name": "Portage Inlet",
+   "why": "label point: the chart names it but draws no line",
+   "cells": [
+    "US3WA1EF"
+   ]
+  },
+  {
+   "name": "Puget Sound",
+   "why": "its polygon does not reach the area",
+   "cells": [
+    "US4WA1EI",
+    "US5OLMBC"
+   ]
+  },
+  {
+   "name": "Race Passage",
+   "why": "label point: the chart names it but draws no line",
+   "cells": [
+    "US3WA1EF"
+   ]
+  },
+  {
+   "name": "Rosedale Rock",
+   "why": "label point: the chart names it but draws no line",
+   "cells": [
+    "US3WA1EF"
+   ]
+  },
+  {
+   "name": "Royal Roads",
+   "why": "label point: the chart names it but draws no line",
+   "cells": [
+    "US3WA1EF"
+   ]
+  },
+  {
+   "name": "Rudlin Bay",
+   "why": "label point: the chart names it but draws no line",
+   "cells": [
+    "US3WA1EF"
+   ]
+  },
+  {
+   "name": "Salish Sea",
+   "why": "its polygon does not reach the area",
+   "cells": [
+    "US4WA1EI",
+    "US5OLMBC"
+   ]
+  },
+  {
+   "name": "West Bay",
+   "why": "its polygon does not reach the area",
+   "cells": [
+    "US4WA1EI",
+    "US5OLMBD"
+   ]
+  }
+ ],
+ "cells": [
+  {
+   "cell": "US1GLBDD",
+   "edition": "2",
+   "update": "0",
+   "applied": "20261021"
+  },
+  {
+   "cell": "US1PO02M",
+   "edition": "0",
+   "update": "2",
+   "applied": "20250919"
+  },
+  {
+   "cell": "US1WC01M",
+   "edition": "0",
+   "update": "4",
+   "applied": "20250922"
+  },
+  {
+   "cell": "US1WC07M",
+   "edition": "0",
+   "update": "1",
+   "applied": "20250922"
+  },
+  {
+   "cell": "US2PACWX",
+   "edition": "1",
+   "update": "2",
+   "applied": "20251126"
+  },
+  {
+   "cell": "US2PACWY",
+   "edition": "1",
+   "update": "6",
+   "applied": "20251124"
+  },
+  {
+   "cell": "US2WC03M",
+   "edition": "0",
+   "update": "1",
+   "applied": "20251126"
+  },
+  {
+   "cell": "US3WA1DD",
+   "edition": "1",
+   "update": "2",
+   "applied": "20260209"
+  },
+  {
+   "cell": "US3WA1DE",
+   "edition": "1",
+   "update": "6",
+   "applied": "20260209"
+  },
+  {
+   "cell": "US3WA1DF",
+   "edition": "1",
+   "update": "2",
+   "applied": "20260209"
+  },
+  {
+   "cell": "US3WA1DG",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260209"
+  },
+  {
+   "cell": "US3WA1ED",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260209"
+  },
+  {
+   "cell": "US3WA1EE",
+   "edition": "1",
+   "update": "2",
+   "applied": "20260209"
+  },
+  {
+   "cell": "US3WA1EF",
+   "edition": "1",
+   "update": "5",
+   "applied": "20260209"
+  },
+  {
+   "cell": "US3WA1EG",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260209"
+  },
+  {
+   "cell": "US4WA1ED",
+   "edition": "1",
+   "update": "4",
+   "applied": "20250912"
+  },
+  {
+   "cell": "US4WA1EE",
+   "edition": "2",
+   "update": "2",
+   "applied": "20260423"
+  },
+  {
+   "cell": "US4WA1EF",
+   "edition": "2",
+   "update": "1",
+   "applied": "20260423"
+  },
+  {
+   "cell": "US4WA1EG",
+   "edition": "1",
+   "update": "0",
+   "applied": "20250912"
+  },
+  {
+   "cell": "US4WA1EI",
+   "edition": "1",
+   "update": "0",
+   "applied": "20250609"
+  },
+  {
+   "cell": "US4WA1EJ",
+   "edition": "1",
+   "update": "0",
+   "applied": "20250609"
+  },
+  {
+   "cell": "US4WA1FD",
+   "edition": "1",
+   "update": "1",
+   "applied": "20250912"
+  },
+  {
+   "cell": "US4WA1FH",
+   "edition": "1",
+   "update": "1",
+   "applied": "20250609"
+  },
+  {
+   "cell": "US4WA1FI",
+   "edition": "1",
+   "update": "0",
+   "applied": "20250609"
+  },
+  {
+   "cell": "US4WA1FJ",
+   "edition": "1",
+   "update": "2",
+   "applied": "20250609"
+  },
+  {
+   "cell": "US4WA1FK",
+   "edition": "1",
+   "update": "1",
+   "applied": "20250609"
+  },
+  {
+   "cell": "US4WA1GC",
+   "edition": "1",
+   "update": "0",
+   "applied": "20250912"
+  },
+  {
+   "cell": "US4WA1GD",
+   "edition": "1",
+   "update": "0",
+   "applied": "20250912"
+  },
+  {
+   "cell": "US4WA1GH",
+   "edition": "1",
+   "update": "0",
+   "applied": "20250609"
+  },
+  {
+   "cell": "US4WA1GI",
+   "edition": "1",
+   "update": "2",
+   "applied": "20250609"
+  },
+  {
+   "cell": "US4WA1GJ",
+   "edition": "1",
+   "update": "3",
+   "applied": "20250609"
+  },
+  {
+   "cell": "US4WA1GK",
+   "edition": "3",
+   "update": "0",
+   "applied": "20260527"
+  },
+  {
+   "cell": "US4WA1HC",
+   "edition": "1",
+   "update": "2",
+   "applied": "20250912"
+  },
+  {
+   "cell": "US4WA1HD",
+   "edition": "1",
+   "update": "0",
+   "applied": "20250912"
+  },
+  {
+   "cell": "US4WA1HI",
+   "edition": "1",
+   "update": "1",
+   "applied": "20250430"
+  },
+  {
+   "cell": "US4WA1HJ",
+   "edition": "1",
+   "update": "7",
+   "applied": "20250430"
+  },
+  {
+   "cell": "US4WA1HK",
+   "edition": "1",
+   "update": "3",
+   "applied": "20250506"
+  },
+  {
+   "cell": "US4WA1IA",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260205"
+  },
+  {
+   "cell": "US4WA1IB",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260205"
+  },
+  {
+   "cell": "US4WA1IC",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260205"
+  },
+  {
+   "cell": "US4WA1ID",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260205"
+  },
+  {
+   "cell": "US4WA1IE",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260205"
+  },
+  {
+   "cell": "US4WA1IF",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260205"
+  },
+  {
+   "cell": "US4WA1IG",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260205"
+  },
+  {
+   "cell": "US4WA1IH",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260205"
+  },
+  {
+   "cell": "US4WA1II",
+   "edition": "1",
+   "update": "1",
+   "applied": "20250506"
+  },
+  {
+   "cell": "US4WA1IJ",
+   "edition": "1",
+   "update": "0",
+   "applied": "20250430"
+  },
+  {
+   "cell": "US4WA1IK",
+   "edition": "1",
+   "update": "0",
+   "applied": "20250506"
+  },
+  {
+   "cell": "US4WA1JA",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260205"
+  },
+  {
+   "cell": "US4WA1JB",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260206"
+  },
+  {
+   "cell": "US4WA1JC",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260206"
+  },
+  {
+   "cell": "US4WA1JD",
+   "edition": "2",
+   "update": "0",
+   "applied": "20260930"
+  },
+  {
+   "cell": "US4WA1JE",
+   "edition": "2",
+   "update": "0",
+   "applied": "20260930"
+  },
+  {
+   "cell": "US4WA1JH",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260210"
+  },
+  {
+   "cell": "US4WA1JI",
+   "edition": "1",
+   "update": "4",
+   "applied": "20250430"
+  },
+  {
+   "cell": "US4WA1JJ",
+   "edition": "2",
+   "update": "0",
+   "applied": "20250925"
+  },
+  {
+   "cell": "US4WA1KH",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260205"
+  },
+  {
+   "cell": "US4WA1KI",
+   "edition": "2",
+   "update": "0",
+   "applied": "20260206"
+  },
+  {
+   "cell": "US4WA1KJ",
+   "edition": "1",
+   "update": "0",
+   "applied": "20250506"
+  },
+  {
+   "cell": "US4WA1LI",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260205"
+  },
+  {
+   "cell": "US5OLMBC",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260218"
+  },
+  {
+   "cell": "US5OLMBD",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260218"
+  },
+  {
+   "cell": "US5OLMCB",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260218"
+  },
+  {
+   "cell": "US5OLMCC",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260218"
+  },
+  {
+   "cell": "US5OLMCD",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260218"
+  },
+  {
+   "cell": "US5OLMCE",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260324"
+  },
+  {
+   "cell": "US5OLMCF",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260324"
+  },
+  {
+   "cell": "US5OLMCG",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260324"
+  },
+  {
+   "cell": "US5OLMDA",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260218"
+  },
+  {
+   "cell": "US5OLMDB",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260218"
+  },
+  {
+   "cell": "US5OLMDC",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260218"
+  },
+  {
+   "cell": "US5OLMDD",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260324"
+  },
+  {
+   "cell": "US5OLMDE",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260324"
+  },
+  {
+   "cell": "US5OLMDF",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260121"
+  },
+  {
+   "cell": "US5OLMDG",
+   "edition": "2",
+   "update": "0",
+   "applied": "20260406"
+  },
+  {
+   "cell": "US5OLMDH",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260324"
+  },
+  {
+   "cell": "US5SEAAK",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260120"
+  },
+  {
+   "cell": "US5SEABI",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260324"
+  },
+  {
+   "cell": "US5SEABJ",
+   "edition": "3",
+   "update": "0",
+   "applied": "20261014"
+  },
+  {
+   "cell": "US5SEABK",
+   "edition": "3",
+   "update": "0",
+   "applied": "20261014"
+  },
+  {
+   "cell": "US5SEABL",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260121"
+  },
+  {
+   "cell": "US5SEACI",
+   "edition": "2",
+   "update": "0",
+   "applied": "20260406"
+  },
+  {
+   "cell": "US5SEACJ",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260406"
+  },
+  {
+   "cell": "US5SEACK",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260406"
+  },
+  {
+   "cell": "US5SEACL",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260406"
+  },
+  {
+   "cell": "US5SEADJ",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260406"
+  },
+  {
+   "cell": "US5SEADK",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260406"
+  },
+  {
+   "cell": "US5SEADL",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260406"
+  },
+  {
+   "cell": "US5SEAEH",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260130"
+  },
+  {
+   "cell": "US5SEAEI",
+   "edition": "2",
+   "update": "0",
+   "applied": "20260908"
+  },
+  {
+   "cell": "US5SEAEJ",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260130"
+  },
+  {
+   "cell": "US5SEAEK",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260130"
+  },
+  {
+   "cell": "US5SEAEL",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260518"
+  },
+  {
+   "cell": "US5SEAEM",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260518"
+  },
+  {
+   "cell": "US5SEAEN",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260518"
+  },
+  {
+   "cell": "US5SEAFG",
+   "edition": "1",
+   "update": "0",
+   "applied": "20250922"
+  },
+  {
+   "cell": "US5SEAFH",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260203"
+  },
+  {
+   "cell": "US5SEAFI",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260130"
+  },
+  {
+   "cell": "US5SEAFJ",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260130"
+  },
+  {
+   "cell": "US5SEAFK",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260130"
+  },
+  {
+   "cell": "US5SEAFL",
+   "edition": "2",
+   "update": "1",
+   "applied": "20260630"
+  },
+  {
+   "cell": "US5SEAFM",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260518"
+  },
+  {
+   "cell": "US5SEAFN",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260518"
+  },
+  {
+   "cell": "US5SEAGE",
+   "edition": "1",
+   "update": "1",
+   "applied": "20250919"
+  },
+  {
+   "cell": "US5SEAGF",
+   "edition": "1",
+   "update": "1",
+   "applied": "20250919"
+  },
+  {
+   "cell": "US5SEAGG",
+   "edition": "1",
+   "update": "0",
+   "applied": "20250922"
+  },
+  {
+   "cell": "US5SEAGH",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260130"
+  },
+  {
+   "cell": "US5SEAGI",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260211"
+  },
+  {
+   "cell": "US5SEAGJ",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260130"
+  },
+  {
+   "cell": "US5SEAGK",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260130"
+  },
+  {
+   "cell": "US5SEAGL",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260518"
+  },
+  {
+   "cell": "US5SEAGM",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260518"
+  },
+  {
+   "cell": "US5SEAGN",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260518"
+  },
+  {
+   "cell": "US5SEAHE",
+   "edition": "1",
+   "update": "0",
+   "applied": "20250919"
+  },
+  {
+   "cell": "US5SEAHF",
+   "edition": "1",
+   "update": "0",
+   "applied": "20250919"
+  },
+  {
+   "cell": "US5SEAHG",
+   "edition": "2",
+   "update": "0",
+   "applied": "20260922"
+  },
+  {
+   "cell": "US5SEAHH",
+   "edition": "1",
+   "update": "2",
+   "applied": "20260318"
+  },
+  {
+   "cell": "US5SEAHI",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260403"
+  },
+  {
+   "cell": "US5SEAHJ",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260403"
+  },
+  {
+   "cell": "US5SEAHK",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260318"
+  },
+  {
+   "cell": "US5SEAHL",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260318"
+  },
+  {
+   "cell": "US5SEAHM",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260518"
+  },
+  {
+   "cell": "US5SEAHN",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260518"
+  },
+  {
+   "cell": "US5SEAIE",
+   "edition": "1",
+   "update": "0",
+   "applied": "20250919"
+  },
+  {
+   "cell": "US5SEAIF",
+   "edition": "1",
+   "update": "0",
+   "applied": "20250919"
+  },
+  {
+   "cell": "US5SEAIG",
+   "edition": "1",
+   "update": "0",
+   "applied": "20251204"
+  },
+  {
+   "cell": "US5SEAIH",
+   "edition": "1",
+   "update": "0",
+   "applied": "20251204"
+  },
+  {
+   "cell": "US5SEAII",
+   "edition": "1",
+   "update": "0",
+   "applied": "20251204"
+  },
+  {
+   "cell": "US5SEAIJ",
+   "edition": "1",
+   "update": "0",
+   "applied": "20251204"
+  },
+  {
+   "cell": "US5SEAIK",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260318"
+  },
+  {
+   "cell": "US5SEAIL",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260318"
+  },
+  {
+   "cell": "US5SEAJH",
+   "edition": "1",
+   "update": "2",
+   "applied": "20251204"
+  },
+  {
+   "cell": "US5SEAJI",
+   "edition": "1",
+   "update": "1",
+   "applied": "20251204"
+  },
+  {
+   "cell": "US5SEAJJ",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260402"
+  },
+  {
+   "cell": "US5SEAJK",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260402"
+  },
+  {
+   "cell": "US5SEAJL",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260402"
+  },
+  {
+   "cell": "US5SEAKG",
+   "edition": "1",
+   "update": "0",
+   "applied": "20251204"
+  },
+  {
+   "cell": "US5SEAKH",
+   "edition": "1",
+   "update": "0",
+   "applied": "20251204"
+  },
+  {
+   "cell": "US5SEAKI",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260403"
+  },
+  {
+   "cell": "US5SEAKJ",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260402"
+  },
+  {
+   "cell": "US5SEAKK",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260402"
+  },
+  {
+   "cell": "US5SEAKL",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260402"
+  },
+  {
+   "cell": "US5SEAKM",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260402"
+  },
+  {
+   "cell": "US5SEAKN",
+   "edition": "1",
+   "update": "1",
+   "applied": "20251120"
+  },
+  {
+   "cell": "US5SEAKO",
+   "edition": "1",
+   "update": "0",
+   "applied": "20251120"
+  },
+  {
+   "cell": "US5SEALF",
+   "edition": "1",
+   "update": "0",
+   "applied": "20251205"
+  },
+  {
+   "cell": "US5SEALG",
+   "edition": "1",
+   "update": "0",
+   "applied": "20251204"
+  },
+  {
+   "cell": "US5SEALH",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260402"
+  },
+  {
+   "cell": "US5SEALI",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260402"
+  },
+  {
+   "cell": "US5SEALJ",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260402"
+  },
+  {
+   "cell": "US5SEALK",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260402"
+  },
+  {
+   "cell": "US5SEALL",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260402"
+  },
+  {
+   "cell": "US5SEALN",
+   "edition": "1",
+   "update": "0",
+   "applied": "20251120"
+  },
+  {
+   "cell": "US5SEAMF",
+   "edition": "1",
+   "update": "0",
+   "applied": "20251204"
+  },
+  {
+   "cell": "US5SEAMG",
+   "edition": "1",
+   "update": "0",
+   "applied": "20251205"
+  },
+  {
+   "cell": "US5SEAMH",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260327"
+  },
+  {
+   "cell": "US5SEAMI",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260327"
+  },
+  {
+   "cell": "US5SEAMJ",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260327"
+  },
+  {
+   "cell": "US5SEAMK",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260327"
+  },
+  {
+   "cell": "US5SEANF",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260327"
+  },
+  {
+   "cell": "US5SEANG",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260327"
+  },
+  {
+   "cell": "US5SEANH",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260327"
+  },
+  {
+   "cell": "US5SEANI",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260327"
+  },
+  {
+   "cell": "US5SEANJ",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260327"
+  },
+  {
+   "cell": "US5SEAOF",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260430"
+  },
+  {
+   "cell": "US5SEAOG",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260430"
+  },
+  {
+   "cell": "US5SEAOH",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260317"
+  },
+  {
+   "cell": "US5SEAOI",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260317"
+  },
+  {
+   "cell": "US5SEAOJ",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260317"
+  },
+  {
+   "cell": "US5SEAPI",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260317"
+  },
+  {
+   "cell": "US5SEAPJ",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260317"
+  },
+  {
+   "cell": "US5SEAQH",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260317"
+  },
+  {
+   "cell": "US5SEAQI",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260317"
+  },
+  {
+   "cell": "US5SEAQJ",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260317"
+  },
+  {
+   "cell": "US5SEARH",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260430"
+  },
+  {
+   "cell": "US5SEARI",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260317"
+  },
+  {
+   "cell": "US5SEARJ",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260317"
+  },
+  {
+   "cell": "US5SEASH",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260414"
+  },
+  {
+   "cell": "US5SEASI",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260316"
+  },
+  {
+   "cell": "US5WA1BE",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260304"
+  },
+  {
+   "cell": "US5WA1BF",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260304"
+  },
+  {
+   "cell": "US5WA1BG",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260320"
+  },
+  {
+   "cell": "US5WA1EN",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260430"
+  },
+  {
+   "cell": "US5WA1EO",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260430"
+  },
+  {
+   "cell": "US5WA1EP",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260430"
+  },
+  {
+   "cell": "US5WA1FL",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260325"
+  },
+  {
+   "cell": "US5WA1FN",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260430"
+  },
+  {
+   "cell": "US5WA1FO",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260430"
+  },
+  {
+   "cell": "US5WA1GL",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260325"
+  },
+  {
+   "cell": "US5WA1GN",
+   "edition": "1",
+   "update": "0",
+   "applied": "20250707"
+  },
+  {
+   "cell": "US5WA1GO",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260430"
+  },
+  {
+   "cell": "US5WA1HI",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260413"
+  },
+  {
+   "cell": "US5WA1HK",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260409"
+  },
+  {
+   "cell": "US5WA1HL",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260325"
+  },
+  {
+   "cell": "US5WA1HM",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260325"
+  },
+  {
+   "cell": "US5WA1HN",
+   "edition": "1",
+   "update": "0",
+   "applied": "20250707"
+  },
+  {
+   "cell": "US5WA1HO",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260414"
+  },
+  {
+   "cell": "US5WA1II",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260413"
+  },
+  {
+   "cell": "US5WA1IJ",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260325"
+  },
+  {
+   "cell": "US5WA1IK",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260325"
+  },
+  {
+   "cell": "US5WA1IL",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260325"
+  },
+  {
+   "cell": "US5WA1IN",
+   "edition": "1",
+   "update": "0",
+   "applied": "20250707"
+  },
+  {
+   "cell": "US5WA1IO",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260415"
+  },
+  {
+   "cell": "US5WA1IP",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260414"
+  },
+  {
+   "cell": "US5WA1IQ",
+   "edition": "1",
+   "update": "1",
+   "applied": "20260417"
+  },
+  {
+   "cell": "US5WA1JN",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260415"
+  },
+  {
+   "cell": "US5WA1JO",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260415"
+  },
+  {
+   "cell": "US5WA1JP",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260414"
+  },
+  {
+   "cell": "US5WA1JQ",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260414"
+  },
+  {
+   "cell": "US5WA1JR",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260414"
+  },
+  {
+   "cell": "US5WA1KM",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260415"
+  },
+  {
+   "cell": "US5WA1KN",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260415"
+  },
+  {
+   "cell": "US5WA1KO",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260414"
+  },
+  {
+   "cell": "US5WA1KR",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260414"
+  },
+  {
+   "cell": "US5WA1LO",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260417"
+  },
+  {
+   "cell": "US5WA1NN",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260414"
+  },
+  {
+   "cell": "US5WA1NO",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260414"
+  },
+  {
+   "cell": "US5WA2RC",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260326"
+  },
+  {
+   "cell": "US5WA2XC",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260304"
+  },
+  {
+   "cell": "US5WA2YA",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260304"
+  },
+  {
+   "cell": "US5WA2YC",
+   "edition": "1",
+   "update": "0",
+   "applied": "20260306"
+  }
+ ]
+}
