@@ -481,13 +481,18 @@
     if (!placesFC || DETAILS_META.missing) loadPlaces().then(refresh);
     else if (detailFor(p.name, lat, lng)) scheduleExpiry();
   }
-  function openPlace(p, lng, lat, openCard) {
+  function placePublicId(p) {
+    return p.kind + ":" + p.name;
+  }
+  function openPlace(p, lng, lat, openCard, preserveCamera) {
     cancelLookup();
+    // Use the place inventory key, not the detail feed's coordinate-based ID.
+    var opts = { ref: { kind: "place", id: placePublicId(p) }, preserveCamera: preserveCamera === true };
     if (window.SalishRecon) {
-      window.SalishRecon.open(placeReconSpec(p, lng, lat), [lng, lat]);
+      window.SalishRecon.open(placeReconSpec(p, lng, lat), [lng, lat], opts);
       if (p.kind === "launch") updateLaunchWhenReady(p, lng, lat);
     } else {
-      openCard(placeCard(p, lng, lat), [lng, lat]);
+      openCard(placeCard(p, lng, lat), [lng, lat], opts);
     }
   }
   function placeCard(p, lng, lat) {
@@ -832,10 +837,15 @@
     var q = String(sub || "").toLowerCase();
     return allFeatures.filter(function (x) { return x && x.properties && String(x.properties.name || "").toLowerCase().indexOf(q) >= 0; })[0] || null;
   }
-  function openFound(f) {
+  function findById(id) {
+    var matches = allFeatures.filter(function (f) { return f && f.properties && placePublicId(f.properties) === id; });
+    return matches.length === 1 ? matches[0] : null;
+  }
+  function openFound(f, wanted) {
+    if (wanted && !wanted()) return null;
     if (!f || !window.SalishOpenCard) return null;
     var c = f.geometry.coordinates;
-    openPlace(f.properties, c[0], c[1], window.SalishOpenCard);
+    openPlace(f.properties, c[0], c[1], window.SalishOpenCard, !!wanted);
     return f.properties.name;
   }
   // A lookup can be waiting on the same inventory. A new
@@ -846,16 +856,17 @@
   window.addEventListener("pagehide", cancelLookup);
   window.addEventListener("pointerdown", cancelLookup, true);
   window.addEventListener("keydown", function (e) { if (e.key === "Escape") cancelLookup(); }, true);
-  function lookup(find, key) {
-    if (allFeatures.length) return openFound(find(key));
+  function lookup(find, key, wanted) {
+    if (allFeatures.length) return openFound(find(key), wanted);
     var request = pendingLookup = {};
     return loadPlaces().then(function () {
       if (pendingLookup !== request) return null;
       cancelLookup();
-      return openFound(find(key));
+      return openFound(find(key), wanted);
     });
   }
   window.SalishPlaces = {
+    openById: function (id) { return lookup(findById, id); },
     openFirst: function (kind) { return lookup(findFirst, kind); },
     openByName: function (sub) { return lookup(findByName, sub); },
     openFeature: function (f) { return openFound(f); },
@@ -867,4 +878,7 @@
   }
   if (window.SalishReady) afterMapPaint();
   else window.addEventListener("salish:ready", afterMapPaint, { once: true });
+  if (window.SalishCardState) window.SalishCardState.restore("place", function (id, wanted) {
+    lookup(findById, id, wanted);
+  });
 })();

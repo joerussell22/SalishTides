@@ -735,14 +735,15 @@
     return "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=" +
       [X - hw, Y - hh, X + hw, Y + hh].map(Math.round).join(",") + "&bboxSR=3857&imageSR=3857&size=800,400&format=jpg&f=image";
   }
-  function openCard(w) {
-    if (w.lat == null) return;
+  function openCard(w, preserveCamera) {
+    if (w.lat == null || w.lon == null) return;
+    var opts = { ref: { kind: "water", id: w.id }, preserveCamera: preserveCamera === true };
     if (window.SalishRecon) {
-      window.SalishRecon.open(waterReconSpec(w), [w.lon, w.lat]);
+      window.SalishRecon.open(waterReconSpec(w), [w.lon, w.lat], opts);
       return;
     }
     if (!window.SalishOpenCard) return;
-    window.SalishOpenCard('<div class="body"><h3>' + esc(w.name) + "</h3>" + calendarHTML(w, { compact: true }) + "</div>", [w.lon, w.lat]);
+    window.SalishOpenCard('<div class="body"><h3>' + esc(w.name) + "</h3>" + calendarHTML(w, { compact: true }) + "</div>", [w.lon, w.lat], opts);
   }
   function showOnMap(id) {
     var w = byId(id);
@@ -792,6 +793,7 @@
   }
   function syncPillClearance() {
     if (!markers.length) return;
+    groupWaters(window.SalishMap);
     var huds = hudRects();
     var vw = typeof window.innerWidth === "number" ? window.innerWidth : 0;
     for (var i = 0; i < markers.length; i++) {
@@ -809,6 +811,31 @@
         }
       }
     }
+  }
+  // Preserve the existing keyboard-accessible buttons. At overview zooms combine
+  // nearby projected points on one actual marker, then split as the map zooms.
+  function groupWaters(map) {
+    if (!map || !map.project || !map.getZoom) return;
+    var groups = [], overview = map.getZoom() < 10.5;
+    markers.forEach(function (marker) {
+      var el = marker.getElement();
+      if (!marker.getLngLat || el.style.display === "none") return;
+      var p = map.project(marker.getLngLat());
+      var near = overview && groups.find(function (g) { return Math.hypot(g.x - p.x, g.y - p.y) < 44; });
+      el.classList.toggle("water-grouped", !!near);
+      if (near) { near.n++; return; }
+      groups.push({ el: el, x: p.x, y: p.y, n: 1 });
+    });
+    groups.forEach(function (g) {
+      var el = g.el;
+      if (g.n > 1) {
+        el.setAttribute("data-count", g.n);
+        el.setAttribute("aria-label", "Zoom to " + g.n + " rivers and lakes");
+      } else if (el.hasAttribute("data-count")) {
+        el.removeAttribute("data-count");
+        el.setAttribute("aria-label", el.getAttribute("data-label"));
+      }
+    });
   }
   function schedulePillClearance() {
     if (clearanceRaf) return;
@@ -850,8 +877,13 @@
       el.className = "wpill " + w.type;
       el.setAttribute("data-water", w.id);
       el.setAttribute("aria-label", w.name + (w.type === "lake" ? " (lake)" : " (river)") + " run calendar");
+      el.setAttribute("data-label", el.getAttribute("aria-label"));
       el.innerHTML = '<i aria-hidden="true"></i><span>' + esc(w.name) + "</span>";
-      el.addEventListener("click", function (ev) { ev.stopPropagation(); openCard(w); });
+      el.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        if (el.hasAttribute("data-count")) map.easeTo({ center: [w.lon, w.lat], zoom: Math.min(11, map.getZoom() + 1.5) });
+        else openCard(w);
+      });
       var m = new maplibregl.Marker({ element: el, anchor: "left", offset: [-8, (stack - 1) * 24] }).setLngLat([w.lon, w.lat]).addTo(map);
       markers.push(m);
     });
@@ -1023,4 +1055,11 @@
     rigsFor: function (id) { var w = byId(id); return w ? matchRigsForWater(w, inNow(w)).rigs : []; },
     forLake: forLake, appendTo: appendTo, colors: COLOR
   };
+  if (window.SalishCardState) window.SalishCardState.restore("water", function (id, wanted) {
+    loadWaters();
+    ready.then(function () {
+      var w = byId(id);
+      if (w && wanted()) openCard(w, true);
+    });
+  });
 })();

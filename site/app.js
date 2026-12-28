@@ -819,12 +819,18 @@
     fadeDuration: 0,
     attributionControl: { compact: true, customAttribution: "Depth: NOAA OCS BlueTopo · Nautical chart (opt-in): NOAA ENC · Imagery: USGS · Data: NOAA CO-OPS, NDBC" }
   });
+  var activeCardRef = null;
   function keepCamera() {
     try {
+      if (history.state && history.state.stBookMap) return; // Already leaving for the Book.
       var p = map.getCenter().wrap();
       var view = { path: location.pathname + location.search, lon: p.lng, lat: p.lat,
         zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() };
-      history.replaceState(Object.assign({}, history.state, { stMapCamera: view }), "");
+      // A mode change can create a fresh history entry while a card stays open.
+      var state = Object.assign({}, history.state, { stMapCamera: view });
+      if (activeCardRef) state.stMapCard = activeCardRef;
+      else delete state.stMapCard;
+      history.replaceState(state, "");
     } catch (e) { /* navigation must work even if the browser denies history writes */ }
   }
   // Save before following a link, while the map document is still fully active.
@@ -867,7 +873,10 @@
   };
   map.addControl(new maplibregl.NavigationControl({ showCompass: true }), "bottom-right");
   map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true }), "bottom-right");
-  map.addControl(new ThemeControl(), "bottom-right");
+  // Keep a working fallback if the shared navigation did not mount.
+  document.addEventListener("DOMContentLoaded", function () {
+    if (!document.querySelector(".stnav-theme")) map.addControl(new ThemeControl(), "bottom-right");
+  });
   map.addControl(new maplibregl.ScaleControl({ unit: "nautical" }), "bottom-left");
   // Fold compact attribution and hide north-up compass synchronously on
   // construction so bottom-right controls paint in their resting geometry.
@@ -1444,14 +1453,13 @@
     if (!panel || !layersCountEl) return;
     var n = 0;
     panel.querySelectorAll('input[type="checkbox"]').forEach(function (c) {
-      var key = layerKeyOf(c);
-      if (c.checked && !DEFAULT_ON[key]) n++;
+      if (c.checked && !c.disabled) n++;
     });
     var sat = panel.querySelector('input[name="base"][value="sat"]');
     if (sat && sat.checked) n++;
-    layersCountEl.hidden = !n;
-    layersCountEl.textContent = n ? String(n) : "";
-    btn.setAttribute("aria-label", n ? "Map layers, " + n + " optional active" : "Map layers");
+    layersCountEl.hidden = false;
+    layersCountEl.textContent = "(" + n + ")";
+    btn.setAttribute("aria-label", "Map layers, " + n + " active");
   }
   btn.addEventListener("click", function () { setLayersOpen(panel.hidden, true); });
   if (layersClose) layersClose.addEventListener("click", function () { setLayersOpen(false, true); btn.focus({ preventScroll: true }); });
@@ -1475,13 +1483,11 @@
   window.addEventListener("load", function () {
     restoreLayerToggles();
     updateLayersBadge();
-    // DESIGN.md §25.2 & Joe 12:59 PM: desktop starts with Layers OPEN (unless user closed it in st_layers_v2); phone starts closed.
-    if (!phone()) {
-      var pref = lsGetSafe(LAYERS_OPEN_KEY);
-      if (pref !== "0" && (!card || card.hidden)) setLayersOpen(true, false);
-    }
+    // Keep the map clear on entry. A visitor may have opened Layers during boot.
   });
-  setTimeout(updateLayersBadge, 400);
+  if (window.MutationObserver) new MutationObserver(updateLayersBadge).observe(panel,
+    { childList: true, subtree: true, attributes: true, attributeFilter: ["disabled"] });
+  updateLayersBadge();
   document.querySelectorAll('input[name="base"]').forEach(function (r) {
     r.addEventListener("change", function () {
       satOn = r.value === "sat" && r.checked;
@@ -2171,8 +2177,79 @@
     redrawTideCharts();
   });
 
+  // Remember only a public catalogue key in this visit. Rebuild the card
+  // from current records, never from cached HTML, directions or a private pin.
+  var VALID_CARD_KINDS = { place: 1, hole: 1, water: 1, station: 1 };
+  function cleanCardRef(ref) {
+    if (!ref || typeof ref.kind !== "string" || typeof ref.id !== "string") return null;
+    var kind = ref.kind, id = ref.id;
+    if (!Object.prototype.hasOwnProperty.call(VALID_CARD_KINDS, kind)) return null;
+    if (!id || id.length > 120 || id !== id.trim()) return null;
+    if (kind === "place") {
+      if (!/^(?:launch|pier|beach):[\p{L}\p{M}0-9:_./ ()\[\]'\u2019,&#-]+$/u.test(id)) return null;
+    } else if (!/^[A-Za-z0-9][A-Za-z0-9:_./ -]*$/.test(id)) return null;
+    if (/(waypoint|\bwp\b|^wp[:_/\s-]|[:_/\s-]wp[:_/\s-])/i.test(id)) return null;
+    if (/[+-]?\d+\.\d+\s*[,/ ]\s*[+-]?\d+\.\d+/.test(id)) return null;
+    return { kind: kind, id: id };
+  }
+  function writeCardState(ref) {
+    pendingCard = null;
+    activeCardRef = cleanCardRef(ref);
+    try {
+      if (history.state && history.state.stMapCard) {
+        var state = Object.assign({}, history.state);
+        delete state.stMapCard;
+        history.replaceState(state, "");
+      }
+    } catch (e) { /* browsing with history disabled */ }
+    return activeCardRef;
+  }
+  var pendingCard = null;
+  try { if (camera) pendingCard = cleanCardRef(history.state.stMapCard); } catch (e) {}
+  function cancelReturn() { pendingCard = null; }
+  if (pendingCard) {
+    ["pointerdown", "wheel", "keydown", "pagehide", "hashchange", "popstate"].forEach(function (event) {
+      window.addEventListener(event, cancelReturn, { capture: true, passive: true, once: true });
+    });
+  }
+  // The map and its add-ons may finish loading in either order. A delayed
+  // lookup must yield to input, Close, a newer selection or another visit.
+  function restorePublicCard(kind, resolve) {
+    var ref = pendingCard;
+    if (!ref || ref.kind !== kind) return;
+    function wanted() { return pendingCard === ref && card.hidden && !!returnCamera(); }
+    function start() {
+      if (wanted()) resolve(ref.id, wanted);
+    }
+    if (window.SalishReady) start();
+    else window.addEventListener("salish:ready", start, { once: true });
+  }
+  window.SalishCardState = { restore: restorePublicCard };
+  // Without Navigation API, only a plain same-tab Book click with a public
+  // card can carry a return entry. Keep the camera in history, never the URL.
+  window.addEventListener("click", function (e) {
+    var nav = window.navigation;
+    if (!activeCardRef || (nav && nav.currentEntry && nav.entries && nav.traverseTo) ||
+        e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var link = e.target.closest && e.target.closest("a[href]");
+    // Compare with the planner's allowlisted destination, never copy the
+    // current map's query or hash into the Book address.
+    var book = "./book.html?from_map=1";
+    if (window.SalishPlan && window.SalishPlan.url) book = window.SalishPlan.url(book);
+    if (!link || link.target || link.hasAttribute("download") || location.hash ||
+        !book || link.href !== new URL(book, location.href).href) return;
+    try {
+      var view = returnCamera();
+      if (!view || !history.pushState) return;
+      var entry = { stMapCamera: view, stMapCard: activeCardRef, stModes: history.state.stModes };
+      history.pushState({ stBookMap: entry }, "", link.href);
+      e.preventDefault();
+      location.reload();
+    } catch (err) { /* Keep the native link if the browser refused the entry. */ }
+  });
   var cardTrigger = null;
-  function openCard(html, lngLat) {
+  function openCard(html, lngLat, opts) {
+    writeCardState(opts && opts.ref);
     if (card.hidden && document.activeElement && document.activeElement !== document.body && !card.contains(document.activeElement)) {
       cardTrigger = document.activeElement;
     }
@@ -2199,11 +2276,15 @@
     if (sc) sc.scrollTop = 0;
     if (window.SalishSpecies) window.SalishSpecies.render(card); // species.js: "How to fish here" tabs
     if (cardLngLat) { try { window.dispatchEvent(new CustomEvent("salish:card", { detail: { lat: cardLngLat.lat, lon: cardLngLat.lng, el: card } })); } catch (e) { /* old browser */ } } // weather.js
-    if (cardLngLat) map.easeTo({ center: cardLngLat, zoom: Math.max(map.getZoom(), 10.5), padding: cardMapPadding(), duration: animMs(650) });
+    // Restore the usable viewport too. An unpadded center sits under the
+    // half-height card on phones. Leave the visitor's pan and zoom intact.
+    if (cardLngLat && opts && opts.preserveCamera) map.setPadding(cardMapPadding());
+    else if (cardLngLat) map.easeTo({ center: cardLngLat, zoom: Math.max(map.getZoom(), 10.5), padding: cardMapPadding(), duration: animMs(650) });
     var closeBtn = card.querySelector(".x");
     if (closeBtn && closeBtn.focus && !card.contains(document.activeElement)) closeBtn.focus({ preventScroll: true });
   }
   function closeCard() {
+    writeCardState(null);
     var ret = cardTrigger;
     cardTrigger = null;
     openCurrent = null;
@@ -2500,13 +2581,24 @@
     window.SalishHome = { id: near.id, name: near.st.spot, lat: near.st.lat, lon: near.st.lon, tide: tide && tide.name };
     try { window.dispatchEvent(new CustomEvent("salish:home", { detail: window.SalishHome })); } catch (e) { /* old browser */ }
   }
-  function showCurrent(id) {
-    var st = predData && predData.currents[id];
+  function showCurrent(id, preserveCamera) {
+    var st = predData && predData.currents && predData.currents[id];
     if (!st || st.status !== "ok") return;
-    openCard(currentCard(id, st), [st.lon, st.lat]);
+    openCard(currentCard(id, st), [st.lon, st.lat], {
+      ref: { kind: "station", id: id }, preserveCamera: preserveCamera === true
+    });
     openCurrent = id;
     wireCurrent(id);
   }
+  restorePublicCard("station", function (id, wanted) {
+    function reopen() {
+      if (wanted() && predData && predData.currents && Object.prototype.hasOwnProperty.call(predData.currents, id)) {
+        showCurrent(id, true);
+      }
+    }
+    if (predData) reopen();
+    else window.addEventListener("salish:predictions", reopen, { once: true });
+  });
 
   // ---- spot card extras: chop state and "Send to my boat" ----
   function angDiff(a, b) { return Math.abs(((a - b) % 360 + 540) % 360 - 180); }

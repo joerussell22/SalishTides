@@ -204,13 +204,16 @@
 (function () {
   "use strict";
   var KEYS = ["mode", "target", "month", "area", "skill"], DEFAULT_SKILL = "weekend";
-  // The plan as a query string, written over `search`: other parameters stay; an empty choice and the default skill are left out.
-  // Only what was chosen goes in.
+  // Older cached nav files use this fallback. Never copy waypoint data or a
+  // private camera from the current address. The main serializer is nav.js.
   function planQuery(search, choice) {
-    var q = new URLSearchParams(search || "");
+    var q = new URLSearchParams(), source = new URLSearchParams(search || "");
+    var tags = source.get("utm");
+    if (tags && /^[a-z-]{1,30}$/i.test(tags)) q.set("utm", tags);
+    if (source.get("from_map") === "1") q.set("from_map", "1");
     KEYS.forEach(function (k) {
       var v = choice && choice[k];
-      if (v && !(k === "skill" && v === DEFAULT_SKILL)) q.set(k, v); else q.delete(k);
+      if (typeof v === "string" && /^[a-z]+(?:-[a-z]+)*$/.test(v) && !(k === "skill" && v === DEFAULT_SKILL)) q.set(k, v);
     });
     return q.toString() ? "?" + q.toString() : "";
   }
@@ -236,10 +239,10 @@
     for (var k in sel) sel[k].value = p[k] || (typeof SHOWN[k] === "function" ? SHOWN[k]() : SHOWN[k]);
     pills.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.skill === p.skill ? "true" : "false"); });
   }
-  // Every Live Map action means current conditions. Only location carries over.
-  // Strip any planning parameters after shared-link rewrites, including header and mobile navigation.
+  // A cached nav.js may lack the trip helper. Keep the area-only fallback for that case.
   var root = new URL("./", location.href).pathname;
   function carry() {
+    if (spine && spine.sync) { spine.sync(); return; }
     [].slice.call(document.querySelectorAll("a[href]")).forEach(function (a) {
       var u = new URL(a.getAttribute("href"), location.href), page = u.pathname.slice(root.length);
       if (u.origin !== location.origin || u.pathname.indexOf(root) || !(/^map(\.html)?$/.test(page) || a.id === "planBook")) return;
@@ -271,6 +274,15 @@
   carry();
   // Back may restore form values silently. Read the actual controls after restoration, including the month.
   function restore() {
+    if (spine && spine.sync) {
+      var plan = spine.get();
+      if (KEYS.some(function (k) { return value(k) !== plan[k]; })) {
+        show(plan);
+        window.dispatchEvent(new CustomEvent("salish:plan", {detail:plan}));
+      }
+      carry();
+      return;
+    }
     var restored = false;
     var saved = !spine && window.history && history.state && history.state.salishHome;
     if (saved && KEYS.some(function (k) { return value(k) !== saved[k]; })) {

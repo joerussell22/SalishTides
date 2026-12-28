@@ -27,7 +27,6 @@
   var HIT = ["hs-cl", "hs-hit", "hs-sub-hit"];
   var NM = 1852, HOUR = 3600000, SLACK_SOON = 45 * 60000;
   var data = null, loading = null, byId = {}, openId = null, map = null, layersAdded = false;
-  var MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
   var MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var SPECIES = { chinook: "Chinook", coho: "Coho", pink: "Pink", chum: "Chum", sockeye: "Sockeye", halibut: "Halibut", lingcod: "Lingcod", rockfish: "Rockfish", flatfish: "Flatfish", squid: "Squid" };
   var STRUCT = { bank: "Bank", shelf: "Shelf", headland_eddy: "Point and back eddy", gravel_bar: "Gravel bar", drop_off: "Drop-off", reef: "Reef", corridor: "Corridor", ridge: "Ridge", rock_pile: "Rock pile" };
@@ -71,11 +70,9 @@
     ".hs-play div.now{border-color:var(--teal);background:rgba(95,179,163,.10)}",
     ".hs-play b{display:block;font-size:14px;margin-bottom:2px}",
     ".hs-play .f b{color:var(--flood)}.hs-play .e b{color:var(--ebb)}.hs-play .s b{color:var(--text)}",
-    ".hs-cal{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}",
-    ".hs-cal th{font-weight:600;color:var(--muted);padding:2px 0;text-align:center}",
-    ".hs-cal th.hs-spn{text-align:left;width:74px;color:var(--text)}",
-    ".hs-cal td{height:16px;padding:1px}.hs-cal td i{display:block;height:12px;border-radius:3px;background:rgba(255,255,255,.06)}",
-    ".hs-cal td.on i{background:var(--teal)}.hs-cal td.now i{outline:1px solid var(--text)}",
+    ".hs-months{margin:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}",
+    ".hs-months dt{margin:8px 0 2px;font-weight:700}.hs-months dd{margin:0}",
+    ".hs-months .tap-link{min-height:44px}.hs-months [aria-current]{text-decoration:underline;text-underline-offset:3px}",
     ".hs-chips{display:flex;flex-wrap:wrap;gap:6px}",
     ".hs-chips button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:transparent;color:var(--text);font:500 14px/1 inherit;cursor:pointer}",
     ".hs-src{font-size:12px;color:var(--muted)}.hs-src a{color:var(--muted)}",
@@ -249,23 +246,32 @@
     var isNow = (k === "flood_plan" && nowPhase === "flood") || (k === "ebb_plan" && nowPhase === "ebb") || (k === "slack_plan" && nowPhase === "slack");
     return '<div class="' + cls + (isNow ? " now" : "") + '"><b>' + label + (isNow ? " · now" : "") + "</b>" + esc(x.text) + refs(x.src) + "</div>";
   }
+  // Both the compact Recon Card and the legacy dossier use the same local months.
+  function speciesMonths(list, interactive) {
+    if (!list || !list.length) return "";
+    var now = new Date(NOW());
+    var pt = window.SalishTime ? window.SalishTime.pt(+now) : { m: now.getMonth() + 1, y: now.getFullYear() };
+    var rows = list.map(function (c) {
+      var label = esc(SPECIES[c.species] || c.species);
+      var species = interactive ? '<button type="button" class="tap-link" data-tap-species="' + esc(c.species) + '" aria-label="Open ' + label + ' Fish guide">' + label + "</button>" : label;
+      var odd = /^pink-/.test(c.run || "") || /odd years/i.test(c.note || "");
+      var months = MONTH_NAMES.map(function (name, i) {
+        if (c.months.indexOf(i + 1) < 0) return "";
+        var current = pt.m === i + 1 && !(odd && pt.y % 2 === 0);
+        return current ? '<strong aria-current="true">' + name + "</strong>" : name;
+      }).filter(Boolean);
+      return "<dt>" + species + (odd ? " (odd years)" : "") + "</dt><dd>" + (months.join(", ") || "No months listed") + "</dd>";
+    }).join("");
+    return '<dl class="hs-months" aria-label="Typical months by species">' + rows + "</dl>";
+  }
   function calendar(list) {
     if (!list || !list.length) return "";
-    var m = window.SalishTime ? window.SalishTime.pt(NOW()).m : new Date().getMonth() + 1;
-    var head = '<tr><th class="hs-spn"></th>' + MONTHS.map(function (x, i) { return '<th title="' + MONTH_NAMES[i] + '">' + x + "</th>"; }).join("") + "</tr>";
-    var rows = list.map(function (c) {
-      var spLabel = SPECIES[c.species] || c.species;
-      return '<tr><th class="hs-spn"><button type="button" class="tap-link" data-tap-species="' + esc(c.species) + '" aria-label="Open ' + esc(spLabel) + ' Fish guide">' + esc(spLabel) + "</button></th>" + MONTHS.map(function (x, i) {
-        var on = c.months.indexOf(i + 1) >= 0;
-        return '<td class="' + (on ? "on" : "") + (i + 1 === m ? " now" : "") + '"><i title="' + MONTH_NAMES[i] + (on ? ": yes" : "") + '"></i></td>';
-      }).join("") + "</tr>";
-    }).join("");
     var notes = list.map(function (c) {
       var spLabel = SPECIES[c.species] || c.species;
       return '<li><button type="button" class="tap-link" data-tap-species="' + esc(c.species) + '" aria-label="Open ' + esc(spLabel) + ' Fish guide">' + esc(spLabel) + ":</button> " + esc(c.note || "") + refs(c.src) +
         (c.run && window.SalishRuns ? ' <button type="button" class="hs-run" data-run="' + esc(c.run) + '" style="background:none;border:0;color:var(--teal);font:inherit;cursor:pointer;padding:0">Run calendar</button>' : "") + "</li>";
     }).join("");
-    return '<table class="hs-cal" aria-label="Months by species">' + head + rows + "</table><ul>" + notes + "</ul>";
+    return speciesMonths(list, true) + "<ul>" + notes + "</ul>";
   }
   function compass8(lat1, lon1, lat2, lon2) {
     var y = (lat2 - lat1), x = (lon2 - lon1) * Math.cos(lat1 * Math.PI / 180);
@@ -440,14 +446,7 @@
       return "<div><b>" + row[1] + "</b>" + esc(x.text) + "</div>";
     }).filter(Boolean).join("");
     var subs = h.__parent ? [] : (p.sub_holes || []).map(function (x) { return { id: x.spot_id, name: x.name }; });
-    var calHtml = cal.length ? '<table class="rb-cal" aria-label="Months by species"><tr><th class="spn"></th>' +
-      MONTHS.map(function (x, i) { return '<th title="' + MONTH_NAMES[i] + '">' + x + "</th>"; }).join("") + "</tr>" +
-      cal.map(function (c) {
-        return '<tr><th class="spn">' + esc(SPECIES[c.species] || c.species) + "</th>" + MONTHS.map(function (x, i) {
-          var on = c.months.indexOf(i + 1) >= 0;
-          return '<td class="' + (on ? "on" : "") + (i + 1 === curM ? " cur" : "") + '"><i></i></td>';
-        }).join("") + "</tr>";
-      }).join("") + "</table>" : "";
+    var calHtml = speciesMonths(cal, false);
     var hz = (val(h, "hazards") || []).map(function (x) { return x.text; }).filter(Boolean);
     var vc = val(h, "vessel_class");
     var ah = areaHero(h);
@@ -495,20 +494,21 @@
     };
   }
 
-  function open(id) {
+  function open(id, wanted) {
     return load().then(function () {
-      var h = byId[id];
-      if (!h || !window.SalishOpenCard) return;
+      var h = Object.prototype.hasOwnProperty.call(byId, id) && byId[id];
+      if (!h || !window.SalishOpenCard || (wanted && !wanted())) return;
+      var opts = { ref: { kind: "hole", id: h.spot_id }, preserveCamera: !!wanted };
       if (window.SalishRecon) {
-        window.SalishRecon.open(reconSpec(h), [h.lon, h.lat]);
+        window.SalishRecon.open(reconSpec(h), [h.lon, h.lat], opts);
       } else {
-        window.SalishOpenCard(card(h), [h.lon, h.lat]);
+        window.SalishOpenCard(card(h), [h.lon, h.lat], opts);
         var el = document.getElementById("card");
         if (el) wire(el, h);
       }
       openId = id;
       select(h);
-      fit(h);
+      if (!wanted) fit(h);
     }).catch(function () {});
   }
 
@@ -786,4 +786,5 @@
   else window.addEventListener("salish:ready", start);
 
   window.SalishHotspots = { open: open, list: function () { return data ? data.spots : []; }, setVisible: setVisible, load: load };
+  if (window.SalishCardState) window.SalishCardState.restore("hole", open);
 })();

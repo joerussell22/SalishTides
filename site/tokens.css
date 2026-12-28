@@ -11,6 +11,7 @@
   --st-accent-cyan: #22D3EE; --st-divider-passive: rgba(241, 245, 249, 0.12); --st-border-interactive: rgba(241, 245, 249, 0.38);
   --st-status-biotoxin: #F59E0B; --st-status-biotoxin-deep: #F59E0B; --st-status-closed: #F87171;
   --st-amber-ink: var(--st-status-biotoxin); --st-amber-tint: rgba(245, 158, 11, 0.16);
+  --st-warn-pill-bg: #451A03; --st-warn-pill-ink: #FDE68A; --st-warn-pill-border: 1px solid #F59E0B;
   --st-pigment-seafoam: #7ED4C1; --st-pigment-coral: #E58D7A; --st-pigment-ochre: #D4AF6A; --st-pigment-emerald: #6BB388; --st-pigment-sand: #C9B79C;
   --st-radius-panel: 8px; --st-radius-card: 8px; --st-radius-control: 8px; --st-radius-pill: 9999px;
   --st-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -50,6 +51,7 @@ html[data-theme="light"] {
   /* Amber text/badge ink on parchment & ivory (AO-029.1 §4.6): #92400E = 6.17:1 on #F3EFE4, 5.91:1 on #EFEAD8, 7.1:1 on #FFF.
      The ONE source for light amber ink: app.css, species.js and print read var(--st-amber-ink); no literal copies. */
   --st-amber-ink: #92400E; --st-amber-tint: rgba(146, 64, 14, 0.16);
+  --st-warn-pill-bg: #FEF3C7; --st-warn-pill-ink: #78350F; --st-warn-pill-border: 1.5px solid #B45309;
   --st-pigment-teal: #5A8790; --st-pigment-sage: #7A947E; --st-pigment-coral: #C9705F; --st-pigment-ochre: #C2A064; --st-pigment-slate: #8DA1A6;
   --st-map-water: #3E6B76; --st-map-land: #C7C8B3; --st-map-shore: #2C4447; --st-map-road: #9FA492;
   --st-board-bg: var(--st-canvas-obsidian); --st-board-pill: var(--st-control-ivory);
