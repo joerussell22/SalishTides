@@ -9,6 +9,7 @@
   "use strict";
   var ACT_KEY = "st_activity";
   var ACTIVITIES = [
+    { id: "all", label: "All" },
     { id: "shore", label: "Shore" },
     { id: "boat", label: "Boat" },
     { id: "rivers", label: "Rivers & Lakes" },
@@ -19,14 +20,15 @@
     { id: "live", label: "Live Now", glyph: "●", short: "Live" },
     { id: "seasons", label: "Species & Seasons", glyph: "◈", short: "Seasons" }
   ];
-  var DEFAULT_ACTIVITY = "boat", DEFAULT_VIEW = "live";
-  // Home's planner writes ?mode= (shore | pier | boat | clam-beach); other spellings people type are accepted too.
+  var DEFAULT_ACTIVITY = "all", DEFAULT_VIEW = "live";
+  // Legacy activity links.
   var ALIASES = { pier: "shore", "clam-beach": "clam", clams: "clam", shellfish: "clam", oyster: "clam", "rivers-lakes": "rivers",
     river: "rivers", lakes: "rivers", lake: "rivers", freshwater: "rivers", crabbing: "crab" };
 
-  // Activity -> Layers-panel switches (app.js layerKeyOf keys; true = on). A layer not named here is never touched:
-  // it stays the angler's choice. scripts/test_map_1a.mjs checks every key against the site.
+  // Presets change only the named layer switches.
   var LAYERS = {
+    all: { launch: true, pier: true, beach: true, hsLayer: true, wLayer: true, stLayer: true,
+      wind: true, currents: true, depth: true, maLayer: true, shLayer: false },
     shore: { pier: true, beach: true, maLayer: true, currents: true, depth: true,
       launch: false, hsLayer: false, shLayer: false, stLayer: false, wLayer: false },
     boat: { hsLayer: true, launch: true, currents: true, depth: true, maLayer: true,
@@ -55,7 +57,7 @@
   function params(search) {
     return new URLSearchParams(String(search || "").replace(/^\?/, ""));
   }
-  // Pure: ?activity= wins, then Home's ?mode=, then localStorage, then Boat. ?view= is live unless it says seasons.
+
   function readState(search, stored) {
     var q = params(search);
     var fromUrl = normActivity(q.get("activity")) || normActivity(q.get("mode"));
@@ -65,7 +67,7 @@
       fromUrl: !!fromUrl
     };
   }
-  // Pure: `search` with activity and view written in; every other parameter is kept as it was.
+
   function writeSearch(search, state) {
     var q = params(search);
     var a = normActivity(state && state.activity), v = normView(state && state.view);
@@ -74,7 +76,7 @@
     var s = q.toString();
     return s ? "?" + s : "";
   }
-  // Pure: which switches an activity sets, as a fresh copy.
+
   function layersFor(activity) {
     var t = LAYERS[normActivity(activity) || DEFAULT_ACTIVITY], out = {};
     for (var k in t) out[k] = t[k];
@@ -89,11 +91,12 @@
     if (typeof document === "undefined" || document.getElementById("stModes")) return;
     var state = { activity: DEFAULT_ACTIVITY, view: DEFAULT_VIEW }, pending = {}, bar, sel, actBtns = [], viewBtns = [];
     function lsGet() { try { return localStorage.getItem(ACT_KEY); } catch (e) { return null; } }
+    function hasLayers() { try { return !!localStorage.getItem("st-layers-v1"); } catch (e) { return false; } }
     function lsSet(v) { try { localStorage.setItem(ACT_KEY, v); } catch (e) { /* private mode */ } }
     function emit(name, detail) { try { window.dispatchEvent(new CustomEvent(name, { detail: detail })); } catch (e) { /* old browser */ } }
     function keyOf(el) { return el.id || el.getAttribute("data-layer") || el.getAttribute("data-place") || ""; }
 
-    // Flip the Layers panel's switches; one whose add-on row has not mounted yet stays pending until it does.
+    // Apply delayed switches as each add-on mounts.
     function flushPending() {
       var panel = document.getElementById("layers");
       if (!panel) return;
@@ -190,7 +193,7 @@
         b.className = "stm-pill";
         b.setAttribute("role", "radio");
         b.setAttribute(attr, it.id);
-        // Narrow screens: the short word on the chosen view, the glyph alone on the other; the name stays the full label.
+
         b.innerHTML = (it.glyph ? '<span class="stm-glyph" aria-hidden="true">' + it.glyph + "</span>" : "") + '<span class="stm-l"></span>' +
           (it.short ? '<span class="stm-s" aria-hidden="true"></span>' : "");
         b.querySelector(".stm-l").textContent = it.label;
@@ -214,7 +217,6 @@
       return { el: g, btns: btns };
     }
 
-    // The wind pill is weather.js's own #wxStrip, made here inside the strip (it fills it and opens its panel as before).
     function helpDot() {
       var d = bar && bar.querySelector(".stm-help-dot");
       if (d) d.hidden = !document.getElementById("welcomePill"); // the pill exists until the tour is seen
@@ -238,6 +240,8 @@
       sel.setAttribute("aria-label", "What are you doing?");
       ACTIVITIES.forEach(function (it) { var o = document.createElement("option"); o.value = it.id; o.textContent = it.label; sel.appendChild(o); });
       sel.addEventListener("change", function () { setActivity(sel.value, "pick"); });
+      var reset = document.getElementById("layersClear");
+      if (reset) reset.addEventListener("click", function () { setActivity(DEFAULT_ACTIVITY, "pick"); });
       bar.appendChild(sel);
       bar.appendChild(a.el);
       var sep = document.createElement("span"); sep.className = "stm-sep"; sep.setAttribute("aria-hidden", "true");
@@ -277,8 +281,8 @@
       build();
       setView(s.view, "pop", revisit);
       remember();
-      // A followed link (?activity= or Home's ?mode=) sets the layers; a plain visit keeps the angler's saved switches.
-      if (s.fromUrl && !revisit) {
+      // Only explicit links override saved layers.
+      if (!revisit && (s.fromUrl || (normActivity(lsGet()) && !hasLayers()))) {
         lsSet(s.activity);
         if (document.readyState === "complete") applyLayers(s.activity);
         else window.addEventListener("load", function () { applyLayers(s.activity); }); // after app.js restores saved switches

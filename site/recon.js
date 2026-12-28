@@ -4,12 +4,12 @@
 //
 // Slots (empty slots are completely hidden, never "N/A" or "Not listed"):
 //   1. Header       name, area · depth/acres · access, answer-first line,
-//                   optional credited photo, + Waypoint, Copy DDM
+//                   optional credited photo, access warnings before Directions, + Waypoint, Copy DDM
 //   2. NOW          <= 2 lines of live measured data (NOAA tide/current, NWS wind)
 //   3. FISH & USE   species pills, one sourced line each (shore-first on piers/beaches)
 //   4. RECON        Blackboard Blueprint cross-section / ramp / contour plate + <= 3 facts
 //   5. STOCKED/CREEL latest WDFW plant, trap, or creel with n (hidden if none in 12 mo)
-//   6. WHEN & GO    sourced run months, pass badge, closure banner, official WDFW links only
+//   6. WHEN & GO    sourced run months, pass badge, remaining notices, official WDFW links only
 //   7. Sources (N)  collapsed <details> listing every cited source + photo credit
 //
 // Exports window.SalishRecon = { render, open, wire, formatDDM, depthPlateSVG, tier1WordCount, waypoints }
@@ -39,8 +39,9 @@
   function formatDDM(lat, lon) {
     if (!isFinite(lat) || !isFinite(lon)) return "";
     function part(v, pos, neg) {
-      var dir = v >= 0 ? pos : neg, a = Math.abs(v), d = Math.floor(a), m = (a - d) * 60;
-      return d + "° " + m.toFixed(3) + "' " + dir;
+      // Round whole thousandths first, so 59.9996 minutes carries into the next degree.
+      var n = Math.round(Math.abs(v) * 60000), d = Math.floor(n / 60000);
+      return d + "° " + ((n - d * 60000) / 1000).toFixed(3).padStart(6, "0") + "' " + (v < 0 ? neg : pos);
     }
     return part(lat, "N", "S") + ", " + part(lon, "E", "W");
   }
@@ -54,13 +55,18 @@
     lsSet(WP_KEY, JSON.stringify(list));
     try { window.dispatchEvent(new CustomEvent("salish:waypoints", { detail: { waypoints: list.slice() } })); } catch (e) { /* ignore */ }
   }
-  function hasWaypoint(id) {
-    return loadWaypoints().some(function (w) { return w && w.id === id; });
+  function sameWaypoint(w, spec) {
+    if (!w) return false;
+    if (w.id === (spec.id || ((spec.kind || "place") + ":" + spec.name))) return true;
+    // Launch details replace "launch:<name>" with "launch:<inventory id>".
+    // Recognize both saved forms without conflating a dropped pin or another ramp.
+    return spec.kind === "launch" && w.kind === "launch" && /^launch:/.test(w.id) &&
+      w.name === spec.name && w.lat === +spec.lat && w.lon === +spec.lon;
   }
   function toggleWaypoint(spec) {
     var list = loadWaypoints(), id = spec.id || (spec.kind + ":" + spec.name);
     var idx = -1;
-    for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) { idx = i; break; }
+    for (var i = 0; i < list.length; i++) if (sameWaypoint(list[i], spec)) { idx = i; break; }
     if (idx >= 0) {
       list.splice(idx, 1);
       saveWaypoints(list);
@@ -87,12 +93,12 @@
   // ---- Blackboard Blueprint styles (DESIGN.md §25.1: 5-size scale 12/14/16/20/28, no cards inside cards) ----
   var css = [
     ".rb-card{background:var(--st-board-elevated,#0F1622);color:var(--st-chalk-primary,#F1F5F9)}",
-    ".rb-head-hero{position:relative;height:140px;overflow:hidden;background:var(--st-board-bg,#0B0E13)}",
+    ".rb-head-hero{position:relative;height:auto;min-height:104px;display:flex;align-items:flex-end;overflow:hidden;background:var(--st-board-bg,#0B0E13)}",
     ".rb-head-hero .img{position:absolute;inset:0;background-size:cover;background-position:center}",
     ".rb-head-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,14,19,.18) 0%,rgba(15,22,34,.94) 100%)}",
-    ".rb-head-hero .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:1px solid var(--st-chalk-guide);background:rgba(11,14,19,.78);color:var(--st-chalk-primary);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}",
-    ".rb-head-hero .x:focus-visible,.rb-btn:focus-visible,.rb-pill:focus-visible,.rb-fold>summary:focus-visible,.rb-link:focus-visible{outline:2px solid var(--st-signal-active);outline-offset:2px}",
-    ".rb-head-hero .rb-htitle{position:absolute;left:16px;right:64px;bottom:10px;color:var(--st-on-canvas)}",
+    ".rb-head-hero .x{position:absolute;top:10px;right:10px;z-index:1;width:44px;height:44px;border-radius:50%;border:1px solid var(--st-chalk-guide);background:rgba(11,14,19,.78);color:var(--st-on-canvas,#F1F5F9);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}",
+    ".rb-head-hero .x:focus-visible,.rb-btn:focus-visible,.rb-pill:focus-visible,.rb-fold>summary:focus-visible,.rb-link:focus-visible,.rb-access-note a:focus-visible,.rb-station .tap-link:focus-visible{outline:2px solid var(--st-signal-active);outline-offset:2px}",
+    ".rb-head-hero .rb-htitle{position:relative;inset:auto;padding:10px 64px 10px 16px;overflow-wrap:anywhere;color:var(--st-on-canvas)}",
     ".rb-kind{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:999px;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--st-cta-ink);background:var(--st-cta-bg)}",
     ".rb-kind.launch{background:#FBBF24}.rb-kind.pier{background:#38BDF8}.rb-kind.beach{background:#FB7185}.rb-kind.hole{background:#A3E635}.rb-kind.lake{background:var(--st-cta-bg)}.rb-kind.river{background:#60A5FA}",
     ".rb-htitle h3{margin:6px 0 0;font:700 20px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.01em;color:var(--st-on-canvas)}",
@@ -103,6 +109,11 @@
     ".rb-answer{margin:8px 0 0;font:650 16px/1.3 Inter,system-ui,sans-serif;color:var(--st-chalk-primary);font-variant-numeric:tabular-nums}",
     ".rb-answer:empty{display:none}",
     ".rb-answer.active{color:var(--st-signal-active)}.rb-answer.warn{color:var(--st-signal-warn)}.rb-answer.closed{color:var(--st-signal-closed)}",
+    ".rb-access-note{margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--st-signal-warn);border-radius:0 8px 8px 0;background:rgba(245,158,11,.12);font:400 14px/1.35 inherit;color:var(--st-chalk-primary)}",
+    ".rb-access-note b{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--st-signal-warn);margin-bottom:2px}",
+    ".rb-access-note p{margin:0}",
+    ".rb-access-note a{display:inline-flex;align-items:center;min-height:44px;white-space:normal;color:var(--st-signal-active);font-size:12px;font-weight:650;text-decoration:underline;text-underline-offset:2px}",
+    ".rb-access-note .rb-access-src{display:block;margin-top:4px;font-size:12px;color:var(--st-chalk-muted)}",
     ".rb-acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}",
     ".rb-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--st-chalk-guide);background:transparent;color:var(--st-chalk-primary);font:600 14px/1 Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}",
     ".rb-btn:hover{background:rgba(241,245,249,.08)}",
@@ -120,10 +131,29 @@
     ".rb-pill{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--st-chalk-guide);background:transparent;color:var(--st-chalk-primary);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}",
     ".rb-pill.now{border-color:var(--st-signal-active);color:var(--st-signal-active)}",
     ".rb-pill.static{cursor:default}",
+    ".rb-card .rb-kind{max-width:100%;flex-wrap:wrap}",
+    "@media(max-width:899px){.card-scroll .rb-card .rb-head-hero .rb-htitle{padding-right:16px}.card-scroll .rb-card .rb-head-hero{min-height:84px}.rb-card[data-recon-brief=hole] .rb-meta{margin-top:0}}",
+    ".rb-card .rb-quick{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:4px 8px;margin:6px 0 0}",
+    ".rb-quick .rb-tag{margin:0;line-height:1.35}",
+    ".rb-quick .rb-pill{max-width:100%;padding:5px 10px;line-height:1.25;text-align:left;overflow-wrap:anywhere;white-space:normal}",
+    ".rb-quick .rb-unknown,.rb-station{color:var(--st-chalk-muted);font:500 14px/1.35 Inter,system-ui,sans-serif}",
+    ".rb-station{margin:0;overflow-wrap:anywhere}.rb-station .tap-link{background:transparent;border:0;padding:0 2px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-width:44px;min-height:44px;max-width:100%;white-space:normal;color:var(--st-signal-active);font-size:14px}",
+    ".rb-card .rb-rig-pick{background:var(--st-cta-bg);color:var(--st-cta-ink);border-color:transparent}",
+    "html[data-theme=\"light\"] .rb-card .rb-rig-pick{border-color:var(--st-signal-active,#14595C)}",
+    ".rb-card .rb-fish-front{margin-top:6px;padding-top:6px}",
     ".rb-plate{display:block;width:100%;height:auto;margin:0 0 8px;border:1px solid var(--st-chalk-line);border-radius:12px;background:var(--st-board-elevated)}",
     ".rb-plate text{font:600 12px/1 Inter,system-ui,sans-serif;fill:#F1F5F9;font-variant-numeric:tabular-nums}",
     ".rb-plate .pmuted{fill:#94A3B8}",
     ".rb-plate .psig{fill:#22D3EE}.rb-plate .pwarn{fill:#F59E0B}",
+    "html[data-theme=\"light\"] .rb-plate{background:#EFEAD8;border-color:rgba(26,43,42,.42)}",
+    "html[data-theme=\"light\"] .rb-plate text{fill:#1A2B2A}",
+    "html[data-theme=\"light\"] .rb-plate .pmuted{fill:#475A56}",
+    "html[data-theme=\"light\"] .rb-plate .psig{fill:#0F5149}",
+    "html[data-theme=\"light\"] .rb-plate .pwarn{fill:#92400E}",
+    "html[data-theme=\"light\"] .rb-plate [stroke=\"#F1F5F9\"]{stroke:#1A2B2A}",
+    "html[data-theme=\"light\"] .rb-plate [stroke=\"#22D3EE\"]{stroke:#0F5149}",
+    "html[data-theme=\"light\"] .rb-plate [stroke=\"#F59E0B\"]{stroke:#92400E}",
+    "html[data-theme=\"light\"] .rb-plate [fill=\"rgba(34,211,238,.14)\"]{fill:rgba(20,89,92,.14)}",
     ".rb-banner{margin:0 0 8px;padding:8px 12px;border-left:3px solid var(--st-signal-warn);background:rgba(245,158,11,.08);font:600 14px/1.35 Inter,system-ui,sans-serif;color:var(--st-chalk-primary)}",
     ".rb-banner.closed{border-left-color:var(--st-signal-closed);background:rgba(239,68,68,.12);color:var(--st-chalk-primary)}",
     ".rb-banner b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--st-signal-warn);margin-bottom:2px}",
@@ -260,7 +290,7 @@
     return String(rest || "").split(/\s*·\s*/).filter(function (p) {
       p = String(p || "").trim();
       if (!p) return false;
-      if (p.length > 42) return false;
+      if (p.length > 42 && !/^Listed jurisdiction:/i.test(p)) return false;
       if (/jointly owned|managing entity/i.test(p)) return false;
       return true;
     }).join(" · ");
@@ -297,18 +327,7 @@
   function renderNowItem(ln) {
     var txt = typeof ln === "string" ? ln : (ln && ln.text) || "";
     var cls = typeof ln === "object" && ln && ln.tone ? ' class="' + esc(ln.tone) + '"' : "";
-    if (typeof ln === "object" && ln && ln.stationId && ln.stationName) {
-      var btn = '<button type="button" class="tap-link" data-tap-station="' + esc(ln.stationId) +
-        '" aria-label="Open ' + esc(ln.stationName) + ' current station">' + esc(ln.stationName) + "</button>";
-      var idx = txt.indexOf(ln.stationName);
-      if (idx >= 0) {
-        var before = txt.slice(0, idx);
-        var after = txt.slice(idx + ln.stationName.length);
-        var html = (!before.trim() && !after.trim()) ? (btn + " current station") : (esc(before) + btn + esc(after));
-        return "<li" + cls + ">" + html + "</li>";
-      }
-      return "<li" + cls + ">" + (txt ? esc(txt) + " · " : "") + btn + " current station</li>";
-    }
+    // Generic weather and tide rows cannot establish a local current station.
     return "<li" + cls + ">" + esc(txt) + "</li>";
   }
   function sourceTag(s) {
@@ -376,31 +395,122 @@
     }).join("") + "</ul>";
   }
 
+  // The map's clock is the only time control. NOAA current events are separate
+  // from tide heights. A distant station must never stand in for local slack.
+  var SLACK_UNKNOWN = "Slack current unknown here";
+  function slackAnswer(st) {
+    if (!st || !st.id || !(st.spot || st.name)) return null;
+    // Same >5 nautical mile "far from the hole" cutoff used in hotspots.js.
+    if (st.note || !Number.isFinite(st.distance_nm) || st.distance_nm < 0 || st.distance_nm > 5) return null;
+    var pred = window.SalishPredictions;
+    var feed = pred && pred.currents && pred.currents[st.id];
+    if (!feed || feed.status !== "ok" || !Array.isArray(feed.events) || !feed.events.length ||
+        pred.__fromCache || !window.SalishCurrentState) return null;
+    var now = window.SalishTime ? window.SalishTime.now() : Date.now();
+    var state;
+    try { state = window.SalishCurrentState(st.id, now); } catch (e) { return null; }
+    var event = state && state.nextSlack;
+    if (!event || !/^(flood|ebb|slack)$/.test(state.phase) || event.type !== "slack" ||
+        !/(Z|[+-]00:00)$/i.test(event.time_utc || "")) return null;
+    var t = Date.parse(event.time_utc);
+    if (!(t > now) || !feed.events.some(function (e) {
+      return e && e.type === "slack" && e.time_utc === event.time_utc;
+    })) return null;
+    var date = function (ms) { return new Date(ms).toLocaleDateString("en-US", {
+      timeZone: "America/Los_Angeles", month: "short", day: "numeric"
+    }); };
+    var day = date(t) === date(now) ? "" : date(t) + " · ";
+    return "Next slack current · " + day + ptTime(t) + " PT · prediction";
+  }
+  function refreshCurrent(cardEl) {
+    var root = cardEl && cardEl.querySelector('[data-recon-brief="hole"]');
+    var line = root && root.querySelector("[data-rb-answer]");
+    if (!line) return;
+    var prediction = slackAnswer(root._rbCurrentStation);
+    var next = prediction || SLACK_UNKNOWN;
+    if (line.textContent !== next) line.textContent = next;
+    // Update both pieces together on late data, map-time changes and expiry.
+    // Preserve keyboard focus when a valid prediction changes at the same station.
+    var host = root.querySelector("[data-rb-station]");
+    if (!host) return;
+    var button = host.querySelector("[data-tap-station]");
+    if (!prediction) {
+      if (button) host.textContent = "";
+    } else if (!button || button.getAttribute("data-tap-station") !== String(root._rbCurrentStation.id)) {
+      host.innerHTML = stationLine(root._rbCurrentStation);
+    }
+  }
+  function stationLine(st) {
+    if (!st || !st.id || !(st.spot || st.name)) return "";
+    var name = st.spot || st.name;
+    var dist = Number.isFinite(st.distance_nm) && st.distance_nm >= 0.05 ? " · " + st.distance_nm.toFixed(1) + " nm away" : "";
+    return '<p class="rb-station">NOAA · <button type="button" class="tap-link" data-tap-station="' +
+      esc(st.id) + '" aria-label="Open NOAA current station ' + esc(name) + '">' + esc(name) + "</button>" + dist + "</p>";
+  }
+  function rigButton(id, primary) {
+    var label = id.replace(/-/g, " ").replace(/^./, function (c) { return c.toUpperCase(); });
+    return '<button type="button" class="rb-pill' + (primary ? ' rb-rig-pick' : '') + '" data-rb-rig="' +
+      esc(id) + '" aria-label="Open rig ' + esc(label) + '">' + esc(label) + "</button>";
+  }
+
   // ---- Main 7-slot renderer ----
   function render(spec) {
     var kind = spec.kind || "place";
     var kindLabel = spec.kindLabel || ({ launch: "Launch", pier: "Pier", beach: "Beach", hole: "Hole", lake: "Lake", river: "River" }[kind] || "Place");
-    var hasWp = hasWaypoint(spec.id || (kind + ":" + spec.name));
+    var hasWp = loadWaypoints().some(function (w) { return sameWaypoint(w, spec); });
     var ddm = formatDDM(+spec.lat, +spec.lon);
 
     // Slot 1: Header (name, area · depth/acres · access, answer-first line, + Waypoint, Copy DDM)
     var heroBg = spec.heroUrl ? "background-image:url('" + esc(spec.heroUrl) + "')" : "";
     var header = '<div class="rb-head-hero"><div class="img" style="' + heroBg + '">' + (spec.heroSvg || "") + '</div><div class="shade"></div>' +
       '<button type="button" class="x" aria-label="Close">×</button>' +
-      '<div class="rb-htitle"><span class="rb-kind ' + esc(kind) + '">' + esc(kindLabel) + "</span><h3>" + esc(spec.name) + "</h3></div></div>";
+      '<div class="rb-htitle"><span class="rb-kind ' + esc(kind) + '">' + "Recon Card · " + esc(kindLabel) + "</span><h3>" + esc(spec.name) + "</h3></div></div>";
 
-    var dirUrl = window.SalishTap && window.SalishTap.directionsUrl
-      ? window.SalishTap.directionsUrl(+spec.lat, +spec.lon)
-      : "https://www.google.com/maps/dir/?api=1&destination=" + (+spec.lat).toFixed(6) + "," + (+spec.lon).toFixed(6);
-    var dirBtn = (kind === "launch" || kind === "pier" || kind === "beach" || kind === "lake") && isFinite(+spec.lat) && isFinite(+spec.lon)
-      ? '<a class="rb-btn go" href="' + esc(dirUrl) + '" target="_blank" rel="noopener noreferrer">Directions ↗</a>'
+    // A lake label, mouth or stocking marker is not a road destination.
+    // A separately sourced access point never changes the water's pin or copy coordinates.
+    var inland = kind === "lake" || kind === "river";
+    var mapped = spec.lat != null && spec.lon != null && isFinite(+spec.lat) && isFinite(+spec.lon);
+    var route = inland ? spec.accessPoint : spec;
+    if (inland && !(route && Number.isFinite(route.lat) && Number.isFinite(route.lon) &&
+        Math.abs(route.lat) <= 90 && Math.abs(route.lon) <= 180 &&
+        route.source && route.source.title && /^https:\/\/[^/\s]+/i.test(route.source.url || ""))) route = null;
+    var dirUrl = "";
+    if (mapped && route && (inland || kind === "launch" || kind === "pier" || kind === "beach")) {
+      dirUrl = window.SalishTap && window.SalishTap.directionsUrl
+        ? window.SalishTap.directionsUrl(+route.lat, +route.lon)
+        : "https://www.google.com/maps/dir/?api=1&destination=" + (+route.lat).toFixed(6) + "," + (+route.lon).toFixed(6);
+    }
+    var accessUnknown = !!spec.accessUnknown || (kind === "beach" && (spec.answerTone === "warn" || spec.tone === "warn"));
+    var demoteDir = accessUnknown || !!spec.demoteDirections || spec.answerTone === "closed" || !!(spec.when && spec.when.banner && spec.when.banner.closed) || kind === "river";
+    var dirBtn = dirUrl
+      ? '<a class="rb-btn' + (demoteDir ? "" : " go") + '" href="' + esc(dirUrl) + '" target="_blank" rel="noopener noreferrer">Directions ↗</a>'
       : "";
+    var access = spec.accessSource || (accessUnknown && Array.isArray(spec.sources) && spec.sources[0] ? spec.sources[0] : null);
+    var accessNoteHtml = "";
+    if (kind === "beach" || access || accessUnknown) {
+      var aUrl = access ? safeURL(access.url) : "";
+      var aLabel = access && (access.title || access.label) ? (access.title || access.label) : "Site record";
+      var aDate = access ? (access.as_of || access.readDate || "") : "";
+      var aBody = access && access.regional
+        ? "This link covers the broader area, not this parcel."
+        : "Entry rights are not confirmed in this record.";
+      var aSrcHtml = aUrl
+        ? '<a data-access-source href="' + esc(aUrl) + '" target="_blank" rel="noopener noreferrer">Source: ' +
+          esc(aLabel) + (aDate ? " · read " + esc(aDate) : "") + " ↗</a>"
+        : '<span class="rb-access-src">Source: No site record listed</span>';
+      accessNoteHtml = '<div class="rb-access-note" role="note"><b>Verify public access before visiting</b><p>' +
+        esc(aBody) + "</p>" + aSrcHtml + "</div>";
+    }
     var metaHtml = renderMetaHTML(spec);
-    var answer = firstTimerAnswer(spec);
+    var prediction = kind === "hole" ? slackAnswer(spec.currentStation) : null;
+    var answer = kind === "hole" ? prediction || SLACK_UNKNOWN : firstTimerAnswer(spec);
     var tier1 = '<div class="rb-tier1" data-recon-tier1>' +
       (metaHtml ? '<p class="rb-meta">' + metaHtml + "</p>" : "") +
       ((answer || kind === "hole") ? '<p class="rb-answer' + (spec.answerTone ? " " + esc(spec.answerTone) : "") + '" data-rb-answer>' + esc(answer) + "</p>" : "") +
-      '<div class="rb-acts">' +
+      (kind === "hole" ? '<div data-rb-station>' + (prediction ? stationLine(spec.currentStation) : "") + '</div>' : "") +
+      accessNoteHtml +
+      "</div>";
+    var actions = '<div class="rb-acts">' +
         '<button type="button" class="rb-btn' + (hasWp ? " on" : "") + '" data-rb-wp="1" aria-pressed="' + hasWp + '">' + (hasWp ? "✓ Waypoint" : "+ Waypoint") + "</button>" +
         (ddm ? '<button type="button" class="rb-btn" data-rb-ddm="' + esc(ddm) + '" aria-label="Copy coordinates ' + esc(ddm) + '">Copy location</button>' : "") +
         dirBtn +
@@ -412,13 +522,22 @@
     var slotNow = '<section class="rb-slot" data-slot="now"' + (nowLines.length ? "" : " hidden") + ">" +
       '<p class="rb-tag">NOW</p>' +
       '<ul class="rb-now" data-rb-now>' + nowLines.map(renderNowItem).join("") + "</ul></section>";
-    tier1 += slotNow + "</div>";
 
     // Slot 3: FISH & USE (species pills, one sourced line each in Tier 2, shore-first on piers/beaches)
-    var fish = spec.fish || null;
-    var slotFish = "";
-    if (fish && ((fish.species && fish.species.length) || (fish.lines && fish.lines.length) || (fish.rigs && fish.rigs.length))) {
-      var shoreTag = (kind === "pier" || kind === "beach") ? "<span>Shore-first</span>" : "";
+    var fish = spec.fish || {};
+    var marine = kind === "pier" || kind === "beach" || kind === "launch";
+    var rigs = (fish.rigs || []).filter(function (r, i, a) {
+      return typeof r === "string" && /^[a-z0-9-]+$/.test(r) && a.indexOf(r) === i;
+    });
+    var missing = '<span class="rb-unknown">Unknown here</span>';
+    var hasPrimary = (fish.species && fish.species.length) || rigs.length;
+    var fishDetails = fish.lines && fish.lines.length ? renderList(fish.lines) : "";
+    var hasFish = hasPrimary || fishDetails;
+    var slotFish = '<div class="rb-slot rb-fish-front"' + (hasFish ? ' data-slot="fish"' : "") + '>';
+    if (!hasPrimary) {
+      slotFish += '<span class="rb-unknown">Unknown here · ' + (marine ? 'slack current, fish and suggested rig' : 'fish and suggested rig') + '</span>';
+    } else {
+      if (marine) slotFish += '<div class="rb-quick"><span class="rb-tag">Slack current</span>' + missing + '</div>';
       var pillsHtml = fish.species && fish.species.length
         ? '<div class="rb-pills">' + fish.species.slice(0, 8).map(function (sp) {
           var sid = speciesIdFromLabel(sp.label);
@@ -432,29 +551,31 @@
             ">" + esc(sp.label) + "</button>";
         }).join("") + "</div>"
         : "";
-      var fishDetails = "";
-      if (fish.lines && fish.lines.length) fishDetails += renderList(fish.lines);
-      if (fish.rigs && fish.rigs.length) {
-        fishDetails += '<div class="rb-pills" style="margin:6px 0 8px">' + fish.rigs.map(function (r) {
-          var lbl = r.replace(/-/g, " ");
-          return '<button type="button" class="rb-pill" data-rb-rig="' + esc(r) + '" aria-label="Open rig ' + esc(lbl) + '">' + esc(lbl) + "</button>";
-        }).join("") + "</div>";
+      if (rigs.length > 1) {
+        fishDetails += '<div class="rb-pills">' + rigs.slice(1).map(function (r) { return rigButton(r, false); }).join("") + "</div>";
       }
-      slotFish = '<section class="rb-slot" data-slot="fish">' +
-        '<p class="rb-tag">FISH &amp; USE' + shoreTag + "</p>" +
-        pillsHtml +
-        (fishDetails ? renderFold(fish.foldLabel ? String(fish.foldLabel).replace(/^Species & rigs/i, "How to fish it") : "How to fish it", fishDetails, false) : "") +
-        "</section>";
+      slotFish += '<div class="rb-quick"><span class="rb-tag">Fish</span>' + (pillsHtml || missing) +
+        '<span class="rb-tag">Suggested rig</span>' + (rigs.length ? '<div class="rb-pills">' + rigButton(rigs[0], true) + '</div>' : missing) + '</div>';
     }
+    if (fishDetails) slotFish += renderFold(fish.foldLabel && !/^Species & rigs/i.test(fish.foldLabel) ? fish.foldLabel : "How to fish it", fishDetails, false);
+    slotFish += "</div>";
 
     // Slot 4: RECON (Blackboard cross-section/ramp/contour plate + <= 3 sourced facts + optional photo/playbook in Tier 2)
     var recon = spec.recon || null;
     var slotRecon = "";
-    if (recon && (recon.plate || (recon.facts && recon.facts.length) || recon.playbookHtml || recon.photo || (recon.subHoles && recon.subHoles.length))) {
+    // Launch cautions are supplied as place facts. Pull them out of the closed
+    // fold when there is a route to offer. Never mutate the provider's record.
+    var cautions = [];
+    var facts = (recon && recon.facts || []).slice(0, 3).filter(function (fact) {
+      if (!dirBtn || !fact || fact.k !== "Caution" || !fact.v) return true;
+      if (cautions.indexOf(fact.v) < 0) cautions.push(fact.v);
+      return false;
+    });
+    if (recon && (recon.plate || facts.length || recon.playbookHtml || recon.photo || (recon.subHoles && recon.subHoles.length))) {
       var plateSvg = recon.plate ? depthPlateSVG(recon.plate) : "";
       var reconFolds = "";
-      if (recon.facts && recon.facts.length) {
-        reconFolds += renderFold("Place notes (" + Math.min(recon.facts.length, 3) + ")", renderList(recon.facts.slice(0, 3)), false);
+      if (facts.length) {
+        reconFolds += renderFold("Place notes (" + facts.length + ")", renderList(facts), false);
       }
       if (recon.playbookHtml) reconFolds += renderFold("Tide playbook", recon.playbookHtml, false);
       if (recon.band && window.SalishDepth) {
@@ -488,10 +609,29 @@
     var when = spec.when || {};
     var links = wdfwLinksFor(spec.marineArea, kind, when.links);
     var banner = when.banner;
-    var bannerRepeatsCheck = !!(banner && !banner.closed && answer && /check/i.test(answer) && /check|verify/i.test((banner.title || "") + " " + (banner.text || "")));
+    // A generic check reminder must not hide a specific restriction simply
+    // because its heading also contains "Check".
+    var bannerRepeatsCheck = !!(banner && !banner.closed && answer && /check/i.test(answer) &&
+      (banner.text === answer || /^(check|verify) current launch status( before you go)?[.]?$/i.test(banner.text || "")));
     var bannerHtml = banner && !bannerRepeatsCheck
       ? '<div class="rb-banner' + (banner.closed ? " closed" : "") + '" role="status"><b>' + esc(banner.title) + "</b>" + esc(banner.text) + "</div>"
       : "";
+    // Keep the same visible DOM order for sighted and screen-reader users.
+    // Keep water warnings ahead of the map, pin and copy controls even without a route.
+    if (dirBtn || (inland && mapped)) {
+      var markerNote = "";
+      if (inland) {
+        markerNote = '<p class="rb-meta" role="note">' + (dirBtn
+          ? 'Access point <a class="rb-link" href="' + esc(route.source.url) + '" target="_blank" rel="noopener noreferrer">' + esc(route.source.title) + '</a>. Waypoints use the water marker.'
+          : 'The map marker locates the water. No public access point is verified here.') + '</p>';
+      }
+      var cautionHtml = cautions.map(function (text) {
+        return (bannerHtml && banner.text === text) ? "" :
+          '<div class="rb-banner" role="note"><b>Caution</b>' + esc(text) + '</div>';
+      }).join("");
+      actions = bannerHtml + cautionHtml + markerNote + actions;
+      bannerHtml = "";
+    }
     var whenFolds = "";
     if (when.calendarHtml) whenFolds += renderFold("Run months", when.calendarHtml, false);
     if (when.facilities && when.facilities.length) whenFolds += renderFold("Parking & facilities", renderList(when.facilities), false);
@@ -533,7 +673,7 @@
 
     var placeId = spec.id || (kind + ":" + spec.name);
     return '<div class="rb-card" data-recon-brief="' + esc(kind) + '" data-rb-place-id="' + esc(placeId) + '">' + header +
-      '<div class="rb-body">' + tier1 + slotFish + slotRecon + slotStocked + slotWhen + slotSources + safety + "</div></div>";
+      '<div class="rb-body">' + tier1 + slotFish + actions + slotNow + slotRecon + slotStocked + slotWhen + slotSources + safety + "</div></div>";
   }
 
   // ---- Hydrate SalishTap Marine Area tag, live NWS wind (Slot 2 NOW), & WDFW creel (Slot 5 + Sources) ----
@@ -577,14 +717,14 @@
         var dir = hr.dir != null ? dirs[Math.round(hr.dir / 22.5) % 16] + " " : "";
         var li = document.createElement("li");
         li.setAttribute("data-rb-wind", "1");
-        li.textContent = "Wind " + dir + hr.kt + " kt" + (hr.gust != null ? ", gusts " + hr.gust + " kt" : "") + " · " + ptTime(hr.t) + (r && r.degraded && r.asOf ? " (saved " + r.asOf + ")" : "");
+        li.textContent = "Wind " + dir + hr.kt + " kt (NWS fcst)" + (hr.gust != null ? ", gusts " + hr.gust + " kt" : "") + " · " + ptTime(hr.t) + (r && r.degraded && r.asOf ? " (saved " + r.asOf + ")" : "");
         ul.appendChild(li);
         sec.hidden = false;
         appendSource(root, "NWS point wind forecast", "https://forecast.weather.gov/MapClick.php?lat=" + lat.toFixed(4) + "&lon=" + lon.toFixed(4));
       }).catch(function () {});
     }
     // Live WDFW creel (within 12 months) -> Slot 5 STOCKED / CREEL; drop stale response if open card changed
-    if (window.SalishReports && window.SalishReports.ready && !spec.stockedCreel) {
+    if (window.SalishReports && window.SalishReports.ready && !spec.stockedCreel && spec.kind !== "lake" && spec.kind !== "river") {
       Promise.resolve(window.SalishReports.ready).then(function () {
         if (!isStillCurrent()) return;
         var rows = window.SalishReports.rows ? window.SalishReports.rows() : [];
@@ -625,6 +765,7 @@
     var root = cardEl.querySelector("[data-recon-brief]");
     if (!root || root._rbWired) return;
     root._rbWired = true;
+    if (spec.kind === "hole") root._rbCurrentStation = spec.currentStation;
     var placeId = String(spec.id || ((spec.kind || "place") + ":" + (spec.name || "")));
     var token = String(++HYDRATE_SEQ);
     root.setAttribute("data-rb-place-id", placeId);
@@ -640,6 +781,13 @@
       fb._t = setTimeout(function () { fb.hidden = true; }, 2600);
     }
     root.addEventListener("click", function (e) {
+      var station = e.target.closest("[data-rb-station] [data-tap-station]");
+      if (station) {
+        // A prediction may expire between the minute tick and a station tap.
+        refreshCurrent(cardEl);
+        if (!root.contains(station)) { e.preventDefault(); e.stopPropagation(); }
+        return;
+      }
       var maTap = e.target.closest("[data-rb-ma] [data-tap-place]");
       if (maTap && window.SalishTap && window.SalishTap.goPlace) {
         e.preventDefault();
@@ -718,6 +866,7 @@
 
   window.SalishRecon = {
     render: render,
+    refreshCurrent: refreshCurrent,
     open: open,
     wire: wire,
     sourceTag: sourceTag,

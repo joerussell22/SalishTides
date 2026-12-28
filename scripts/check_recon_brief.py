@@ -193,7 +193,8 @@ def audit_recon(page):
       const nowLines = Array.from(rb.querySelectorAll('[data-rb-now] li')).map(li => li.textContent.trim());
       const answer = rb.querySelector('[data-rb-answer]')?.textContent?.trim() || '';
       const fullText = rb.innerText || '';
-      const dirEl = rb.querySelector('a.rb-btn.go');
+      const dirEl = rb.querySelector('a.rb-btn[href*="google.com/maps/dir"]');
+      const primaryDirEl = rb.querySelector('a.rb-btn.go[href*="google.com/maps/dir"]');
       return {
         present: true,
         kind: rb.getAttribute('data-recon-brief'),
@@ -212,6 +213,7 @@ def audit_recon(page):
         hasMaTap: !!rb.querySelector('[data-tap-place]'),
         hasStationTap: !!rb.querySelector('[data-tap-station]'),
         hasDirections: !!(dirEl && dirEl.textContent.includes('Directions')),
+        hasPrimaryDirections: !!(primaryDirEl && primaryDirEl.textContent.includes('Directions')),
         hasZeroNm: nowLines.some(ln => /\\b0\\.0\\s*nm\\b/i.test(ln)),
         hasPlaceholderNA: /\\bN\\/A\\b|Not listed/i.test(fullText),
         hasInventedRule: /barbless|Buzz Bomb|metal jigs/i.test(fullText),
@@ -230,7 +232,7 @@ def main() -> int:
     port = srv.server_port
     th = threading.Thread(target=srv.serve_forever, daemon=True)
     th.start()
-    url = f"http://127.0.0.1:{port}/"
+    url = f"http://127.0.0.1:{port}/map.html"
     # Pre-warm remote data cache so local proxy serves predictions within milliseconds (no SW 3s timeout).
     for rel in ("/data/predictions.json", "/data/live_obs.json", "/data/boot.json", "/data/reports.json"):
         try:
@@ -252,7 +254,10 @@ def main() -> int:
                 page.on("console", lambda m: console_errs.append(m.text) if m.type == "error" else None)
                 page.on("pageerror", lambda e: page_errs.append(str(e)))
                 page.goto(url, wait_until="networkidle", timeout=45000)
-                page.wait_for_timeout(1600)
+                page.wait_for_function(
+                    "() => !!(window.SalishPlaces && window.SalishHotspots && window.SalishOpenCard && window.SalishRecon)",
+                    timeout=20000,
+                )
                 got_it = page.locator("button", has_text="Got it")
                 if got_it.count() > 0 and got_it.first.is_visible():
                     got_it.first.click()
@@ -268,17 +273,17 @@ def main() -> int:
                         failures.append(f"{label}: Layers {k} pill showed ambiguous '{v}' instead of clear action label")
 
                 cases = [
-                    ("launch", "window.SalishPlaces.openFirst('launch')"),
-                    ("launch_boston", "window.SalishPlaces.openByName('Boston Harbor Boat Ramp')"),
-                    ("launch_hood_canal", "window.SalishPlaces.openByName('Summer Tide')"),
-                    ("pier", "window.SalishPlaces.openFirst('pier')"),
-                    ("beach", "window.SalishPlaces.openFirst('beach')"),
-                    ("hotspot", "window.SalishHotspots.open('jefferson-head')"),
-                    ("lake", "(async () => { window.SalishFetch?.needDetails(); await window.SalishWaters.ready; window.SalishWaters.openCard('lake-washington'); })()"),
-                    ("river", "(async () => { window.SalishFetch?.needDetails(); await window.SalishWaters.ready; window.SalishWaters.openCard('green-duwamish'); })()"),
-                    ("stocked_lake", "(async () => { window.SalishFetch?.needDetails(); const d = await window.SalishStocking.ready; const w = (d?.waters || []).find(x => x.kind === 'lake' && x.lat != null); if (!w) return 'SKIP'; window.SalishStocking.openWater(w.id); return 'OK'; })()"),
+                    ("launch", "launch", "window.SalishPlaces.openFirst('launch')"),
+                    ("launch_boston", "launch", "window.SalishPlaces.openByName('Boston Harbor Boat Ramp')"),
+                    ("launch_hood_canal", "launch", "window.SalishPlaces.openByName('Summer Tide')"),
+                    ("pier", "pier", "window.SalishPlaces.openFirst('pier')"),
+                    ("beach", "beach", "window.SalishPlaces.openFirst('beach')"),
+                    ("hotspot", "hole", "window.SalishHotspots.open('jefferson-head')"),
+                    ("lake", "lake", "(async () => { window.SalishFetch?.needDetails(); await window.SalishWaters.ready; window.SalishWaters.openCard('lake-washington'); })()"),
+                    ("river", "river", "(async () => { window.SalishFetch?.needDetails(); await window.SalishWaters.ready; window.SalishWaters.openCard('green-river'); })()"),
+                    ("stocked_lake", "lake", "(async () => { window.SalishFetch?.needDetails(); const d = await window.SalishStocking.ready; const w = (d?.waters || []).find(x => x.kind === 'lake' && x.lat != null); if (!w) return 'SKIP'; window.SalishStocking.openWater(w.id); return 'OK'; })()"),
                 ]
-                for name, expr in cases:
+                for name, expected_kind, expr in cases:
                     res = page.evaluate(f"() => {expr}")
                     if res == "SKIP":
                         print(f"SKIP {label}:{name}: no stocked lake available (stocking.json absent)")
@@ -289,6 +294,8 @@ def main() -> int:
                     if not r.get("present"):
                         failures.append(f"{tag}: recon brief missing")
                         continue
+                    if r["kind"] != expected_kind:
+                        failures.append(f"{tag}: expected kind={expected_kind!r}, got {r['kind']!r}")
                     if r["tier1Words"] > 45:
                         failures.append(f"{tag}: Tier 1 word count {r['tier1Words']} > 45")
                     if not r["sourcesCollapsed"]:
@@ -304,8 +311,12 @@ def main() -> int:
                         failures.append(f"{tag}: NOW line must hide (0.0 nm): {r['nowLines']}")
                     if not r["hasMaTap"] and name not in ("lake", "river", "stocked_lake"):
                         failures.append(f"{tag}: missing #57 Marine Area tap link ([data-tap-place])")
-                    if name in ("launch", "launch_hood_canal", "pier", "beach", "lake", "river", "stocked_lake") and not r["hasDirections"]:
+                    if name in ("lake", "river", "stocked_lake") and r["hasDirections"]:
+                        failures.append(f"{tag}: water marker must not be a road destination")
+                    if name in ("launch", "launch_hood_canal", "pier", "beach") and not r["hasDirections"]:
                         failures.append(f"{tag}: missing Directions ↗ link")
+                    if name in ("beach", "launch_hood_canal") and r["hasPrimaryDirections"]:
+                        failures.append(f"{tag}: Directions ↗ must be demoted (no .go class) on {name}")
                     if not r["answer"]:
                         failures.append(f"{tag}: missing answer line")
                     if any(ln.startswith("Tide · ") for ln in r["nowLines"]) and not r["hasNoaaSource"]:
@@ -322,8 +333,11 @@ def main() -> int:
                     if name == "hotspot":
                         if not r["hasBlackboardPlate"]:
                             failures.append(f"{tag}: hotspot missing Blackboard depth plate")
-                        if not r["hasStationTap"]:
-                            failures.append(f"{tag}: hotspot missing #57 station tap link ([data-tap-station])")
+                        has_prediction = r["answer"].startswith("Next slack current")
+                        if not has_prediction and r["answer"] != "Slack current unknown here":
+                            failures.append(f"{tag}: missing prediction or explicit unknown for slack current")
+                        if r["hasStationTap"] != has_prediction:
+                            failures.append(f"{tag}: station tap must match a usable slack prediction")
                         if not r["hasNoaaSource"]:
                             failures.append(f"{tag}: hotspot missing NOAA current station in Sources (N)")
                         if not any("Point Jefferson, East of" in t for t in r["srcTitles"]):

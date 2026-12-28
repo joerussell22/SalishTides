@@ -10,9 +10,55 @@
 .mk.wind{width:26px;height:26px;background:var(--st-board-elevated);border-color:var(--st-chalk-guide)}
 .mk.wind svg{width:14px;height:14px}
 body.st-nowind .mk.wind{display:none!important}
-/* compass only when the map is turned or tilted; pinch zoom replaces +/- on touch screens */
+/* Keep single-tap zoom on touchscreens. Show the compass only when turned or tilted. */
 .st-north .maplibregl-ctrl-compass{display:none}
-@media (pointer:coarse){.maplibregl-ctrl-zoom-in,.maplibregl-ctrl-zoom-out{display:none!important}}
+/* A half-height card or sheet also leaves a short map on tall phones.
+   Keep the existing lift. Two rows fit all controls, including the rotated
+   compass, without taking space from the scale bar or the selected pin. */
+@media (min-height:501px) and (max-width:899px){
+  @media (max-height:699px){
+    html body .maplibregl-ctrl-bottom-right{--ctrl-flow:row;--ctrl-top:0;--ctrl-left:1px}
+  }
+  html body[data-card-snap="half"] .maplibregl-ctrl-bottom-right,
+  html body:has(#sheet.half) .maplibregl-ctrl-bottom-right{--ctrl-flow:row;--ctrl-top:0;--ctrl-left:1px}
+  html body .maplibregl-ctrl-bottom-right{display:flex;flex-direction:var(--ctrl-flow,column);flex-wrap:wrap;justify-content:flex-end;align-items:flex-end;max-width:min(204px,calc(100vw - 112px));gap:6px;margin-bottom:8px;padding-right:8px}
+  html body .maplibregl-ctrl-bottom-right .maplibregl-ctrl{margin:0}
+  html body .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group{display:flex;flex-direction:var(--ctrl-flow,column)}
+  html body .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group button+button{border-top:var(--ctrl-top,1px) solid var(--st-chalk-line,rgba(241,245,249,.14));border-left:var(--ctrl-left,0) solid var(--st-chalk-line,rgba(241,245,249,.14))}
+}
+
+/* GPS shares the map's measured lift. Keep the exit and warning outside
+   the station strip, whose horizontal scroll is preserved by gps.js. */
+html[data-theme="light"] .gps-bar .gps-pill:not(.gps-link){background:var(--st-board-pill);border-color:var(--st-border-interactive-light)}
+@media (max-width:899px) and (max-height:699px){
+  html body .gps-bar{right:max(8px,env(safe-area-inset-right,0px));bottom:calc(var(--peek) + 114px)}
+  html body .gps-bar .gps-track{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scroll-snap-type:x proximity}
+  html body .gps-bar .gps-pill{flex:none;scroll-snap-align:start;overflow-wrap:anywhere}
+  html body .gps-track :focus-visible{outline-offset:-3px}
+}
+/* Narrow and short phones also need two rows to preserve the scale. */
+@media (max-width:479px) and (min-height:445px) and (max-height:500px){
+  html body #map .maplibregl-ctrl-bottom-right{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:min(204px,calc(100vw - 112px));margin-bottom:8px;padding-right:8px}
+}
+@media (max-width:899px) and (max-height:500px){
+  html body .gps-bar{left:max(8px,env(safe-area-inset-left,0px));padding:0 4px}
+  html body .gps-bar .gps-pill{max-width:none;white-space:nowrap}
+}
+@media (max-width:899px) and (max-height:500px) and (min-width:480px), (max-width:479px) and (max-height:444px){
+  html body .gps-bar{bottom:calc(var(--peek) + 52px)}
+}
+@media (min-width:480px) and (max-width:899px) and (max-height:400px){
+  html body .gps-bar{padding-right:210px}
+  html body .gps-bar .gps-fine{position:absolute;top:50%;right:4px;transform:translateY(-50%);width:200px;margin:0;line-height:1.2}
+}
+/* At 320px high the strip and controls must fit side by side. */
+@media (min-width:568px) and (max-width:899px) and (max-height:344px){
+  html body .gps-bar{right:calc(334px + var(--safe-r));bottom:calc(var(--peek) - 2px);padding-right:4px}
+  html body .gps-bar .gps-fine{position:static;transform:none;width:auto;line-height:1.15;max-height:2.3em;overflow:auto}
+  html body:has(.gps-bar:not([hidden])) #map .maplibregl-ctrl-bottom-left{left:auto;right:8px;bottom:40px}
+  html body:has(.gps-bar:not([hidden])) #map .maplibregl-ctrl-bottom-right{gap:0}
+  html body:has(.gps-bar:not([hidden])) .gps-ctrl-btn{padding:0 4px!important}
+}
 
 /* An early tap can land before the map scripts arrive. Hide on older browsers. */
 #searchWait{display:none}

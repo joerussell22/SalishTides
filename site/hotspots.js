@@ -402,45 +402,14 @@
     var area = val(h, "marine_area") || "";
     var struct = STRUCT[val(h, "structure_type")] || "";
     var meta = [area ? "MA " + area : "", b ? bandText(b) + " MLLW" : "", struct].filter(Boolean).join(" · ");
-    var st = status(h), season = inSeason(h);
-    var shortAns = (st.text || "")
-      .replace(/ · best on the (flood|ebb), which starts in ([^(]+)\(([^)]+)\)/i, " · $1 $3 ($2)")
-      .replace(/ · (flood|ebb) is this hole's tide/i, " · $1 tide")
-      .replace(/ · the tide is turning/i, "")
-      .replace(/\s+\)/g, ")")
-      .trim();
-    var ans = shortAns || (b ? bandText(b) + " · " + (area ? "MA " + area : "Puget Sound") : h.name);
-    var tone = st.cls === "in" ? "active" : st.cls === "soon" ? "warn" : "";
-    if (season === false) {
-      ans = ans.replace("In phase now", "Tide fits");
-      tone = "";
-    }
-    var nowLines = [];
-    var stNear = val(h, "nearest_current_station");
-    var sNow = stNear && window.SalishCurrentState ? window.SalishCurrentState(stNear.id, NOW()) : null;
-    if (stNear && sNow && sNow.phase && sNow.phase !== "none") {
-      var phWord = sNow.phase === "flood" ? "Flooding" : sNow.phase === "ebb" ? "Ebbing" : "Slack";
-      var stLabel = stNear.spot || stNear.name;
-      var distTxt = stNear.distance_nm >= 0.05 ? " (" + stNear.distance_nm.toFixed(1) + " nm)" : "";
-      nowLines.push({
-        text: phWord + " · " + stLabel + distTxt,
-        tone: tone,
-        stationId: stNear.id || "",
-        stationName: stLabel || ""
-      });
-    } else if (st.why) {
-      nowLines.push({
-        text: st.why.replace(/\.$/, ""),
-        tone: tone,
-        stationId: stNear && stNear.id ? stNear.id : "",
-        stationName: stNear ? (stNear.spot || stNear.name || "") : ""
-      });
-    }
+    // Only a station explicitly mapped to this site can supply a current prediction.
+    // Do not apply a parent hole's station or distance to a different sub-hole.
+    var stNear = h.nearest_current_station;
     var cal = h.species_calendar && h.species_calendar.length ? h.species_calendar : h.__parent ? [] : (p.species_calendar || []);
     var curM = window.SalishTime ? window.SalishTime.pt(NOW()).m : new Date().getMonth() + 1;
     var curY = window.SalishTime ? window.SalishTime.pt(NOW()).y : new Date().getFullYear();
     var fishSpec = null;
-    var rigs = val(h, "rigs") || [];
+    var rigs = h.rigs || [];
     if (cal.length || rigs.length) {
       var spPills = cal.map(function (c) {
         var odd = /^pink-/.test(c.run || "") || /odd years/i.test(c.note || "");
@@ -461,8 +430,6 @@
     if (fd) reconFacts.push(fd);
     var bot = val(h, "bottom_composition");
     if (bot) reconFacts.push({ k: "Bottom", v: bot });
-    var sCur = window.SalishCurrentState && val(h, "nearest_current_station") ? window.SalishCurrentState(val(h, "nearest_current_station").id, NOW()) : null;
-    var nowPhase = sCur ? sCur.phase : null;
     var plays = [
       ["flood_plan", "Flood (incoming)", "flood"],
       ["ebb_plan", "Ebb (outgoing)", "ebb"],
@@ -470,8 +437,7 @@
     ].map(function (row) {
       var x = val(h, row[0]);
       if (!x || !x.text) return "";
-      var isNow = nowPhase === row[2];
-      return '<div class="' + (isNow ? "now" : "") + '"><b>' + row[1] + (isNow ? " · now" : "") + "</b>" + esc(x.text) + "</div>";
+      return "<div><b>" + row[1] + "</b>" + esc(x.text) + "</div>";
     }).filter(Boolean).join("");
     var subs = h.__parent ? [] : (p.sub_holes || []).map(function (x) { return { id: x.spot_id, name: x.name }; });
     var calHtml = cal.length ? '<table class="rb-cal" aria-label="Months by species"><tr><th class="spn"></th>' +
@@ -496,9 +462,7 @@
       heroUrl: ah ? ah.url : heroURL(h.lat, h.lon),
       heroSvg: ah ? ah.svg : "",
       meta: meta,
-      answer: ans,
-      answerTone: tone,
-      nowLines: nowLines,
+      currentStation: stNear || null,
       fish: fishSpec,
       recon: {
         plate: b ? { mode: "band", band: b, structure: val(h, "structure_type"), label: struct || "Depth profile" } : null,
@@ -806,11 +770,9 @@
       if (!h) return;
       var live = cardEl.querySelector(".hs-live");
       if (live) { live.innerHTML = statusHTML(h); return; }
-      var ansEl = cardEl.querySelector("[data-rb-answer]");
-      if (ansEl) {
-        var st = status(h);
-        ansEl.textContent = st.text || ansEl.textContent;
-      }
+      // The open card tracks the selected map time, including late predictions.
+      // Never overwrite a different place or replace the answer with a tide heuristic.
+      if (window.SalishRecon && window.SalishRecon.refreshCurrent) window.SalishRecon.refreshCurrent(cardEl);
     };
     if (window.SalishTime) window.SalishTime.onChange(refresh);
     window.addEventListener("salish:predictions", refresh);

@@ -31,9 +31,9 @@ function siteLayerKeys() {
   return keys;
 }
 
-test("five activities in the spec's order, Boat by default; two views, Live by default", () => {
-  assert.deepEqual(M.ACTIVITIES.map((a) => a.label), ["Shore", "Boat", "Rivers & Lakes", "Crab", "Clam"]);
-  assert.equal(M.DEFAULT_ACTIVITY, "boat");
+test("All by default and five specific activities; two views, Live by default", () => {
+  assert.deepEqual(M.ACTIVITIES.map((a) => a.label), ["All", "Shore", "Boat", "Rivers & Lakes", "Crab", "Clam"]);
+  assert.equal(M.DEFAULT_ACTIVITY, "all");
   assert.deepEqual(M.VIEWS.map((v) => v.id), ["live", "seasons"]);
   assert.deepEqual(M.VIEWS.map((v) => v.label), ["Live Now", "Species & Seasons"]);
   assert.equal(M.DEFAULT_VIEW, "live");
@@ -59,7 +59,12 @@ test("activity table follows the spec where the layer exists", () => {
   // Rivers & Lakes hard-turns OFF saltwater lines, ocean currents and shellfish; never saltwater marks on fresh water.
   for (const k of ["maLayer", "currents", "shLayer", "depth", "launch", "pier", "beach"]) assert.equal(L.rivers[k], false, `rivers.${k}`);
   assert.equal(L.rivers.wLayer, true); assert.equal(L.rivers.stLayer, true);
-  // Freshwater layers only show for Rivers & Lakes.
+  // Freshwater appears in All and Rivers & Lakes.
+  for (const k of ["launch", "pier", "beach", "hsLayer", "stLayer", "wLayer", "currents", "wind"]) {
+    assert.equal(L.all[k], true, "all." + k);
+  }
+  assert.equal(L.all.shLayer, false);
+  for (const [id, preset] of Object.entries(L)) if (id !== "all") assert.ok(!("wind" in preset), id);
   for (const a of ["shore", "boat", "crab", "clam"]) { assert.equal(L[a].wLayer, false); assert.equal(L[a].stLayer, false); }
   // Shore: piers + beach access + Marine Areas; hides boat launches.
   assert.equal(L.shore.pier, true); assert.equal(L.shore.beach, true); assert.equal(L.shore.maLayer, true); assert.equal(L.shore.launch, false);
@@ -71,25 +76,25 @@ test("activity table follows the spec where the layer exists", () => {
   // Clam: public beaches + WA DOH shellfish closures.
   assert.equal(L.clam.beach, true); assert.equal(L.clam.shLayer, true);
   // The angler's own choices are never touched.
-  for (const t of Object.values(L)) for (const k of ["roads", "wind", "wpLayer", "bdLayer", "sndLayer", "bands", "chart", "spNow"]) assert.ok(!(k in t), k);
+  for (const t of Object.values(L)) for (const k of ["roads", "wpLayer", "bdLayer", "sndLayer", "bands", "chart", "spNow"]) assert.ok(!(k in t), k);
 });
 
-test("layersFor returns a copy, and unknown activities fall back to Boat", () => {
+test("layersFor returns a copy, and unknown activities fall back to All", () => {
   const a = M.layersFor("crab");
   a.pier = false;
   assert.equal(M.LAYERS.crab.pier, true);
-  assert.deepEqual(M.layersFor("nonsense"), M.layersFor("boat"));
+  assert.deepEqual(M.layersFor("nonsense"), M.layersFor("all"));
 });
 
-test("readState: ?activity= wins, then Home's ?mode=, then localStorage, then Boat", () => {
-  assert.deepEqual(M.readState("", null), { activity: "boat", view: "live", fromUrl: false });
+test("readState: ?activity= wins, then Home's ?mode=, then localStorage, then All", () => {
+  assert.deepEqual(M.readState("", null), { activity: "all", view: "live", fromUrl: false });
   assert.deepEqual(M.readState("?activity=crab", "clam"), { activity: "crab", view: "live", fromUrl: true });
   assert.deepEqual(M.readState("?mode=clam-beach", null), { activity: "clam", view: "live", fromUrl: true });
   assert.equal(M.readState("?mode=pier", null).activity, "shore");
   assert.equal(M.readState("?mode=boat&activity=rivers", null).activity, "rivers");
   assert.deepEqual(M.readState("", "rivers"), { activity: "rivers", view: "live", fromUrl: false });
   assert.equal(M.readState("?activity=bogus", "crab").activity, "crab");
-  assert.equal(M.readState("?activity=bogus", "bogus").activity, "boat");
+  assert.equal(M.readState("?activity=bogus", "bogus").activity, "all");
   assert.equal(M.readState("?activity=RIVERS-LAKES").activity, "rivers");
 });
 
@@ -250,8 +255,8 @@ test("Back restores the chosen month on the map, Forward returns to live, reload
   p.restore(live);
   assert.equal(p.clock.live(), true);
   assert.equal(p.modes.get().view, "live");
-  assert.deepEqual(p.writes, ["/map?target=coho&activity=boat&view=seasons", "/map?target=coho&activity=boat"]);
-  const reload = clockPage("?target=coho&activity=boat&view=seasons", planned);
+  assert.deepEqual(p.writes, ["/map?target=coho&activity=all&view=seasons", "/map?target=coho&activity=all"]);
+  const reload = clockPage("?target=coho&activity=all&view=seasons", planned);
   reload.ready();
   assert.equal(reload.clock.now(), at);
   assert.deepEqual(reload.dialogs, []);

@@ -674,6 +674,32 @@
   var OPENMAPTILES_URL = "https://tiles.openfreemap.org/planet";
   var OFM_SPRITE = "https://tiles.openfreemap.org/sprites/ofm_f384/ofm";
   var PLACE_TEXT = ["coalesce", ["get", "name_en"], ["get", "name"]];
+  // A failed font range cancels the entire MapLibre tile, including non-text
+  // place icons. An empty protobuf has no glyphs and still lets icons render.
+  var glyphHost = "https://tiles.openfreemap.org/fonts/";
+  var glyphTemplate = "{fontstack}/{range}.pbf";
+  var glyphs = glyphHost + glyphTemplate;
+  if (window.maplibregl && typeof maplibregl.addProtocol === "function") {
+    var glyphPrefix = "st-glyph://fonts/";
+    maplibregl.addProtocol("st-glyph", function (params, controller) {
+      var suffix = params.url.slice(glyphPrefix.length);
+      if (!params.url.startsWith(glyphPrefix) || !/^[A-Za-z0-9% ,_-]+\/\d+-\d+\.pbf$/.test(suffix)) {
+        return Promise.resolve({ data: new ArrayBuffer(0) });
+      }
+      var signal = controller && controller.signal;
+      return fetch(glyphHost + suffix, { signal: signal }).then(function (response) {
+        if (!response.ok) throw new Error("Font unavailable");
+        return response.arrayBuffer();
+      }).then(function (bytes) {
+        // A glyph protobuf begins with field 1, wire type 2. Reject HTML portal pages.
+        return { data: new Uint8Array(bytes)[0] === 10 ? bytes : new ArrayBuffer(0) };
+      }).catch(function (err) {
+        if (signal && signal.aborted) throw err;
+        return { data: new ArrayBuffer(0) };
+      });
+    });
+    glyphs = glyphPrefix + glyphTemplate;
+  }
   function buildBaseStyle(mode) {
     var L = mode === "light";
     return {
@@ -686,7 +712,7 @@
           attribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
         }
       },
-      glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+      glyphs: glyphs,
       layers: [
         { id: "background", type: "background", paint: { "background-color": L ? "#C7C8B3" : "#0B0E13" } },
         { id: "park", type: "fill", source: "openmaptiles", "source-layer": "park",
@@ -1323,29 +1349,33 @@
   var layersClose = document.getElementById("layersClose"), layersClear = document.getElementById("layersClear"), lyWxBtn = document.getElementById("lyWxBtn");
   var layersCountEl = document.getElementById("layersCount");
   var LAYERS_OPEN_KEY = "st_layers_v2", LAYERS_STATE_KEY = "st-layers-v1";
-  var DEFAULT_ON = { depth: 1, currents: 1, roads: 1, maLayer: 1, hsLayer: 1, wpLayer: 1, spNow: 1 };
+  var DEFAULT_ON = { depth: 1, currents: 1, roads: 1, maLayer: 1, hsLayer: 1, launch: 1, pier: 1, beach: 1, wLayer: 1, stLayer: 1, wind: 1, wpLayer: 1, spNow: 1 };
   var layersReturnAfterCard = false, restoringLayers = false;
   function lsGetSafe(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSetSafe(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
   function layerKeyOf(el) { return el.id || el.getAttribute("data-layer") || el.getAttribute("data-place") || ""; }
   function saveLayerToggles() {
     if (restoringLayers || !panel) return;
-    var state = {};
+    // Keep preferences for add-ons whose switches have not mounted yet.
+    var state = savedLayers() || {};
     panel.querySelectorAll('input[type="checkbox"]').forEach(function (c) {
       var k = layerKeyOf(c);
-      if (k) state[k] = !!c.checked;
+      if (k && !c.disabled) state[k] = !!c.checked;
     });
     var sat = panel.querySelector('input[name="base"][value="sat"]');
     state._base = sat && sat.checked ? "sat" : "map";
     lsSetSafe(LAYERS_STATE_KEY, JSON.stringify(state));
   }
+  function savedLayers() {
+    try {
+      var s = JSON.parse(lsGetSafe(LAYERS_STATE_KEY));
+      return s && typeof s === "object" && !Array.isArray(s) ? s : null;
+    } catch (e) { return null; }
+  }
   function restoreLayerToggles() {
     if (!panel) return;
-    var raw = lsGetSafe(LAYERS_STATE_KEY);
-    if (!raw) return;
-    var state;
-    try { state = JSON.parse(raw); } catch (e) { return; }
-    if (!state || typeof state !== "object") return;
+    var state = savedLayers();
+    if (!state) return;
     restoringLayers = true;
     try {
       if (state._base === "sat" || state._base === "map") {
@@ -1977,6 +2007,26 @@
       var vis = !card.hidden ? snapHeight(cardSnap) : peekPx();
       var topPad = H <= 500 ? 56 : 108;
       var bot = Math.max(48, Math.min(vis + 18, Math.max(48, H - topPad - 80)));
+      // A short map may put the selected pin underneath the two control rows.
+      // Use the settled lift, not a bounding box mid-transition. The pin sits
+      // at (H + topPad - bot) / 2. Keep at least 22px above the controls.
+      if (!card.hidden && cardSnap === "half") {
+        var controls = document.querySelector(".maplibregl-ctrl-bottom-right");
+        if (controls && H <= 500) {
+          // In landscape the one-row controls and the scale flank the pin.
+          // Reserve the compass slot even before the first map rotation.
+          var scale = document.querySelector(".maplibregl-ctrl-bottom-left");
+          var compass = controls.querySelector(".maplibregl-ctrl-compass");
+          var l = (scale ? scale.offsetWidth : 24) + 8;
+          var r = W - controls.offsetLeft + (compass && !compass.offsetWidth ? 44 : 0) + 8;
+          if (W - l - r >= 48) return { top: topPad, bottom: bot, left: l, right: r };
+        } else if (controls && controls.offsetHeight && controls.offsetLeft < W / 2 + 60) {
+          var gap = parseFloat(getComputedStyle(controls).marginBottom) || 0;
+          var controlsTop = H - vis - dockPx() - 6 - controls.offsetHeight - gap;
+          var pinLimit = Math.max(topPad + 8, controlsTop - 22);
+          bot = Math.max(bot, H + topPad - 2 * pinLimit);
+        }
+      }
       return { top: topPad, bottom: bot, left: 24, right: 24 };
     }
     var sheetOpen = !!(sheet && sheet.classList.contains("desk-open"));
@@ -2503,7 +2553,7 @@
   }
 
   // ---- markers: small, monochrome, clustered when they would touch on screen ----
-  // groups.currents is on by default; wind markers are only mounted while Live wind is on.
+  // Currents and wind stations follow their switches and require their own feeds.
   var groups = { currents: { on: true, items: [], cl: [] }, wind: { on: false, items: [], cl: [], obs: null } };
   var CL_PX = 52;
   function recluster() {

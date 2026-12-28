@@ -45,6 +45,24 @@
     return "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=" +
       [X - hw, Y - hh, X + hw, Y + hh].map(Math.round).join(",") + "&bboxSR=3857&imageSR=3857&size=800,400&format=jpg&f=image";
   }
+  function matchedCaveatBanner(mw) {
+    if (!mw) return null;
+    if (window.SalishWaters && window.SalishWaters.caveatBanner) return window.SalishWaters.caveatBanner(mw);
+    var note = String(mw.note || "").trim()
+      .replace(/A run or bite being listed doesn't mean fishing is open\.\s*Lake rules and salmon openings change often:\s*check WDFW\.\s*/i, "")
+      .replace(/A run being present doesn't mean fishing is open\.\s*River rules change often:\s*check WDFW\.\s*/i, "")
+      .trim();
+    if (!note) return null;
+    if (/tribal|indian nation/i.test(note)) return { title: "Tribal & access note", text: note, closed: false, demoteDirections: true };
+    if (/closed|closure|viewing/i.test(note)) return { title: "Closure & access note", text: note, closed: /closed to fishing|river is closed/i.test(note), demoteDirections: true };
+    return { title: "Water note", text: note, closed: false, demoteDirections: false };
+  }
+  window.addEventListener("salish:conditions", function () {
+    document.querySelectorAll('[data-slot="now"] .cx-slot').forEach(function (slot) {
+      var nowSec = slot.closest('[data-slot="now"]');
+      if (nowSec && slot.children.length) nowSec.hidden = false;
+    });
+  });
   function stockReconSpec(w) {
     var d = daysAgo(w.last_date), fresh = d <= GLOW_DAYS, p0 = w.plants[0];
     var total = w.plants.reduce(function (a, p) { return a + p.count; }, 0);
@@ -66,12 +84,30 @@
     if (report) srcs.push({ title: "WDFW weekly stocking report", url: report });
     if (w.coords_from) srcs.push({ title: "Position: " + w.coords_from, url: "" });
     if (w.lat != null) srcs.push({ title: "USGS The National Map imagery", url: "https://apps.nationalmap.gov/" });
-    var matchedWater = window.SalishWaters && window.SalishWaters.forLake ? window.SalishWaters.forLake(w.name, w.county) : null;
-    var calHtml = matchedWater && window.SalishWaters.calendarHTML ? window.SalishWaters.calendarHTML(matchedWater.id, { embedded: true, noStock: true }) : "";
+    var SW = window.SalishWaters;
+    var matchedWater = SW
+      ? ((w.water_id && SW.byId ? SW.byId(w.water_id) : null) || (w.kind !== "river" && SW.forLake ? SW.forLake(w.name, w.county) : null))
+      : null;
+    if (matchedWater && Array.isArray(matchedWater.runs)) {
+      var seenSrc = {};
+      srcs.forEach(function (s) { if (s && s.url) seenSrc[s.url] = 1; else if (s && s.title) seenSrc[s.title] = 1; });
+      matchedWater.runs.forEach(function (r) {
+        (r && r.sources || []).forEach(function (s) {
+          var u = safeURL(s && s.url);
+          var key = u || (s && s.title);
+          if (!key || seenSrc[key]) return;
+          seenSrc[key] = 1;
+          srcs.push({ title: s.title, url: u, kind: s.kind });
+        });
+      });
+    }
+    var bannerInfo = matchedCaveatBanner(matchedWater);
+    var calHtml = matchedWater && SW && SW.calendarHTML ? SW.calendarHTML(matchedWater.id, { embedded: true, noStock: true }) : "";
     return {
       id: "stocking:" + w.id,
       kind: w.kind === "lake" ? "lake" : "river",
       kindLabel: w.kind === "lake" ? "LAKE" : "RIVER",
+      demoteDirections: !!(bannerInfo && bannerInfo.demoteDirections),
       name: w.name,
       lat: w.lat != null ? w.lat : NaN,
       lon: w.lon != null ? w.lon : NaN,
@@ -86,11 +122,24 @@
         detailsHtml: '<ol class="st-tl">' + rows + '</ol><p class="ws-fine">Since ' + esc(niceDate(data.since)) + " (preliminary WDFW data).</p>"
       },
       when: {
+        banner: bannerInfo ? { title: bannerInfo.title, text: bannerInfo.text, closed: bannerInfo.closed } : null,
         calendarHtml: calHtml,
         links: report ? [{ label: "WDFW stocking report", url: report }] : []
       },
       sources: srcs,
       onWire: function (cardEl) {
+        if (matchedWater && window.SalishConditions && window.SalishConditions.waterHTML) {
+          var nowSec = cardEl.querySelector('[data-slot="now"]');
+          if (nowSec && !nowSec.querySelector(".cx-slot")) {
+            var wrap = document.createElement("div");
+            wrap.innerHTML = window.SalishConditions.waterHTML(matchedWater.id);
+            var slot = wrap.firstChild;
+            if (slot) {
+              nowSec.appendChild(slot);
+              if (slot.children.length) nowSec.hidden = false;
+            }
+          }
+        }
         if (w.lat == null) {
           var wpBtn = cardEl.querySelector("[data-rb-wp]");
           if (wpBtn) wpBtn.remove();
@@ -100,7 +149,7 @@
           if (metaEl) {
             var np = document.createElement("p");
             np.className = "st-note";
-            np.textContent = "No map position: not matched to a WDFW lake point, listed only.";
+            np.textContent = "No map position: not matched to a WDFW " + (w.kind === "river" ? "river" : "lake") + " point, listed only.";
             metaEl.insertAdjacentElement("afterend", np);
           }
         }
@@ -172,18 +221,12 @@
     var wrap = document.createElement("div");
     wrap.className = "st-group";
     wrap.innerHTML =
-      '<label class="ly-row"><span class="ly-tx"><b>Stocked lakes</b><small>120 days · 14d glow · WDFW</small></span><input type="checkbox" id="stLayer" class="ly-sw"></label>' +
+      '<label class="ly-row"><span class="ly-tx"><b>Stocked lakes</b><small>120 days · 14d glow · WDFW</small></span><input type="checkbox" id="stLayer" class="ly-sw" checked></label>' +
       '<button type="button" id="stListBtn" class="st-listbtn">Stocked this week <span class="st-count">Open ▸</span></button>';
-    var target = panel.querySelector('[data-group="places"] .ly-list') || panel.querySelector('[data-group="fish"] .ly-list');
-    if (target) target.appendChild(wrap);
-    else panel.appendChild(wrap);
+    if (!window.SalishLayers || !window.SalishLayers.mount("places", wrap)) panel.appendChild(wrap);
     document.getElementById("stLayer").addEventListener("change", function (e) {
-      var on = e.target.checked;
-      if (window.SalishFetch) window.SalishFetch.needDetails();
-      loaded.then(function (d) {
-        if (on && d && window.SalishMap) addLayer(window.SalishMap);
-        setVisible(on);
-      });
+      if (!e.target.checked) { setVisible(false); return; }
+      if (window.SalishReady) start();
     });
     document.getElementById("stListBtn").addEventListener("click", function () {
       if (window.SalishFetch) window.SalishFetch.needDetails();
@@ -279,7 +322,10 @@
   addPanel();
   var loadedResolve;
   var loaded = new Promise(function (resolve) { loadedResolve = resolve; });
+  var loading = false;
   function loadStocking() {
+    if (loading) return;
+    loading = true;
     var req = window.fetchOnce ? window.fetchOnce(DATA) : fetch(DATA, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
     req.then(function (d) {
       if (!d || d.status !== "ok" || !Array.isArray(d.waters)) throw new Error("stocking unavailable");
@@ -293,18 +339,25 @@
       var b = document.getElementById("stListBtn");
       if (b) { b.disabled = true; b.querySelector(".st-count").textContent = "Unavailable"; }
       var c = document.getElementById("stLayer");
-      if (c) c.disabled = true;
+      if (c) { c.checked = false; c.disabled = true; }
       loadedResolve(null);
     });
   }
   if (window.SalishFetch) window.SalishFetch.whenDetails(loadStocking);
   else loadStocking();
-  // Lazy: never call map.addSource("st-lakes") until "Recently stocked lakes" is toggled ON.
+  // Only the marker feed, after first paint. Recheck in case a preset changed during the fetch.
   function start() {
     var box = document.getElementById("stLayer");
-    if (box && box.checked) loaded.then(function (d) { if (d && window.SalishMap) addLayer(window.SalishMap); });
+    if (!box || !box.checked || box.disabled) return;
+    loadStocking();
+    loaded.then(function (d) {
+      if (!d || !box.checked || !window.SalishMap) return;
+      addLayer(window.SalishMap);
+      setVisible(true);
+    });
   }
-  if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
+  if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(start);
+  else if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
   // Time machine: "days ago" and the 14-day glow follow the viewed day.
   if (window.SalishTime) window.SalishTime.onChange(function () {
     var map = window.SalishMap, src = map && data && map.getSource("st-lakes");

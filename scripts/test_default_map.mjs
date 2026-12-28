@@ -46,6 +46,21 @@ test("Default map layers: simple contours, WDFW Marine Areas, live currents, sou
   assert.match(app, /DEFAULT_ON\s*=\s*\{[^}]*\bdepth:\s*1[^}]*\bcurrents:\s*1[^}]*\broads:\s*1[^}]*\bmaLayer:\s*1[^}]*\bhsLayer:\s*1/, "DEFAULT_ON includes all default-on layers");
 });
 
+test("Every public marker switch starts on and resets on, without raster or closure overlays", () => {
+  const html = read("site/map.html"), app = read("site/app.js");
+  const reset = app.match(/var DEFAULT_ON = \{([^}]+)\}/)[1];
+  const keys = [...reset.matchAll(/(\w+): 1/g)].map(m => m[1]);
+  for (const k of ["launch", "pier", "beach", "wLayer", "stLayer", "wind", "hsLayer", "currents"]) {
+    assert.ok(keys.includes(k), k + " must reset on");
+  }
+  for (const k of ["chart", "bands", "sndLayer", "shLayer"]) assert.ok(!keys.includes(k));
+  for (const k of ["launch", "pier", "beach", "wind", "currents"]) {
+    assert.match(html, new RegExp('data-(?:place|layer)="' + k + '"[^>]*checked'));
+  }
+  assert.match(read("site/waters.js"), /id="wLayer"[^>]*checked/);
+  assert.match(read("site/stocking.js"), /id="stLayer"[^>]*checked/);
+});
+
 test("Roads muted to 40-50% opacity on dark map base so water is the star", () => {
   const app = read("site/app.js");
   const m = app.match(/var\s+darkOp\s*=\s*([0-9.]+)\s*;/);
