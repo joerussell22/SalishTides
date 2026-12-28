@@ -18,7 +18,7 @@ html[data-theme="light"] .bk-toc-btn{border-color:var(--st-border-interactive-pi
 html[data-theme="light"] .bk-toc-list a{color:var(--st-ink-muted-pine)}
 html[data-theme="light"] .bk-toc-list a:hover{background:var(--st-nav-hover);color:var(--st-ink-on-pine)}
 html[data-theme="light"] .bk-toc-list a[aria-current="true"]{background:var(--st-cta-bg);border-color:var(--st-cta-bg);color:var(--st-cta-ink)}
-.bk-num{font-family:var(--st-font-mono);font-size:12px;font-variant-numeric:tabular-nums;opacity:.8}
+.bk-num{font-family:var(--st-font-mono);font-size:12px;font-variant-numeric:tabular-nums}
 .bk-div{border:0;border-top:1px solid var(--st-divider-passive);margin:8px 0}
 html[data-theme="light"] .bk-rail .bk-div{border-top-color:var(--st-nav-line)}
 .bk-spread{display:flex;flex-direction:column;gap:20px;min-width:0}
