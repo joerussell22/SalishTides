@@ -71,6 +71,9 @@ test("current: at or near the turn it says slack, names the turn, and the flow t
   const noWindow = pulseAt(NOW, { turn: 5 / 60 });
   noWindow.current.slacks = noWindow.current.slacks.map((s) => ({ time_utc: s.time_utc, label: s.label }));
   assert.equal(flowAt(noWindow, NOW).word, "Flooding", "an old boot.json slack without a window is only an instant");
+  const at = NOW + 5 * MIN;
+  assert.deepEqual(flowAt(noWindow, at), { arrow: "→", word: "Slack", at: "7:05 AM", then: { word: "Ebbing", dir: "SW", deg: 225 } });
+  for (const t of [at - 1, at + 1]) assert.notEqual(flowAt(noWindow, t).word, "Slack");
 });
 
 test("current: slack lasts as long as NOAA's Table 4 window, not a fixed 20 minutes (one rule with the map)", () => {

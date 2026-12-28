@@ -60,6 +60,9 @@ test("the window is the feed's NOAA Table 4 window, not a fixed hour: short wher
   const bare = { type: "slack", time_utc: new Date(at(14, 38)).toISOString(), label: "before ebb" };
   assert.equal(text({ slack: { ev: bare }, now: at(14, 38) }), `Next slack 2:38 PM, before ebb${atJ}${wind}${ages}`,
     "a slack with no window from the feed is only an instant: never 'Slack now' (fail closed)");
+  const later = slack(20, 5, "before flood"), station = { events: [bare, later] };
+  assert.equal(V.slackEvent(station, at(14, 38)), bare, "do not skip the predicted turn at its exact timestamp");
+  assert.equal(V.slackEvent(station, at(14, 38) + 1), later, "the time-only turn has no trailing window");
   assert.equal(V.slackEvent({ events: [narrows] }, at(14, 10)).label, "before ebb", "outside every window: NOAA's next slack");
   assert.doesNotMatch(read("site/verdict.js"), /\\u00b11 h|±1 h/, "the glossary no longer says the window is a fixed hour");
 });

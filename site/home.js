@@ -34,7 +34,7 @@
   }
   // Horizontal current state: compass arrow + flow word + direction + bearing + knots, and the next slack alongside.
   // At slack (now inside a slack's weak-current window from the feed, NOAA Table 4 via scripts/slack_window.py: the live map's own
-  // test, app.js currentState) it names the turn. A slack without a window is never "Slack" here (fail closed).
+  // test, app.js currentState) it names the turn. A time-only event applies at its exact timestamp.
   function current(pulse, now) {
     var cur = pulse && pulse.current;
     if (!cur || cur.status !== "ok") return null;
@@ -45,7 +45,7 @@
     var next = slacks.filter(function (s) { return at(s) > now; })[0] || null;
     var last = slacks.filter(function (s) { return at(s) <= now; }).pop() || null;
     var inWin = function (s) { var a = Date.parse(s && s.win_start_utc), b = Date.parse(s && s.win_end_utc); return isFinite(a) && isFinite(b) && now >= a && now <= b; };
-    var turn = inWin(next) ? next : inWin(last) ? last : null;
+    var turn = last && at(last) === now ? last : inWin(next) ? next : inWin(last) ? last : null;
     if (turn) {
       var then = turn && (turn.label === "before flood" ? flow(cur, "flood", v) : turn.label === "before ebb" ? flow(cur, "ebb", v) : null);
       return { arrow: "→", word: "Slack", at: turn ? clock(at(turn)) : "", then: then ? { word: then.word, dir: then.dir, deg: then.deg } : null };

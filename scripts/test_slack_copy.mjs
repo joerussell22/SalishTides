@@ -72,3 +72,23 @@ test("the card renders the copy, the (?) source and the sub-line; threshold come
   assert.ok(app.includes('<details class="tkey slk-q"><summary aria-label="Where the slack window comes from">(?)</summary>'));
   assert.equal(/Slack window now \(|Next slack window /.test(app), false, "old card copy gone");
 });
+
+test("West Point: a time-only NOAA turn takes precedence over the half-hour series at its exact instant", () => {
+  const st = JSON.parse(fs.readFileSync(path.join(ROOT, "scripts/fixtures/ao0291_predictions.json"), "utf8")).currents.PUG1515;
+  const now = Date.parse("2026-12-24T03:46:00Z"); // The interpolated sample still has a slight ebb.
+  const sb = { HOUR: 3600000 };
+  vm.runInNewContext(["covers", "valueAt", "cosSeries", "currentFromEvents", "inRange", "slackWin", "inSlackWin", "currentState"].map(fn).join("\n"), sb);
+  assert.ok(sb.valueAt(st.series_kt, now) < 0);
+  const state = sb.currentState(st, now);
+  assert.equal(state.phase, "slack");
+  assert.equal(state.speed, 0);
+  assert.equal(state.activeSlack.time_utc, "2026-12-24T03:46:00Z");
+  assert.equal(state.nextSlack.time_utc, "2026-12-24T12:27:00Z");
+  for (const live of [true, false]) {
+    const c = load(live)(st, state, now, null, state.speed, 0.5);
+    assert.equal(c.line, "Predicted slack 7:46 PM");
+    assert.equal(c.sub, "Turns to flood · West Point (NOAA)");
+    assert.equal(c.pop, "");
+  }
+  for (const t of [now - 1, now + 1]) assert.equal(sb.currentState(st, t).activeSlack, null);
+});
