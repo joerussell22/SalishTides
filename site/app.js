@@ -746,6 +746,15 @@
     } catch (e) { /* history may be unavailable */ }
     return null;
   }
+  // Public Book -> Map camera links (#map=z/lat/lon). Read-only; never written back into the URL.
+  function parseMapHash(hash) {
+    var m = /^#map=(\d+(?:\.\d+)?)\/([+-]?\d+(?:\.\d+)?)\/([+-]?\d+(?:\.\d+)?)$/.exec(String(hash || ""));
+    if (!m) return null;
+    var z = Number(m[1]), lat = Number(m[2]), lon = Number(m[3]);
+    if (!Number.isFinite(z) || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+    if (z < 6 || z > 17 || lat < 45.5 || lat > 49.1 || lon < -125.5 || lon > -116.8) return null;
+    return { center: [lon, lat], zoom: z };
+  }
   // The fragment contains just a local waypoint ID. A history return or an
   // explicit destination takes precedence over the optional Home Water.
   function savedWaterView() {
@@ -764,10 +773,11 @@
     } catch (e) { /* Storage may be disabled, or a private link may be stale. */ }
     return null;
   }
-  var camera = returnCamera(), savedView = camera ? null : savedWaterView();
+  var camera = returnCamera(), hashView = camera ? null : parseMapHash(location.hash);
+  var savedView = (camera || hashView) ? null : savedWaterView();
   if (savedView && savedView.pin) window.SalishOpeningWaypoint = savedView.pin;
   var startView = camera ? { center: [camera.lon, camera.lat], zoom: camera.zoom } :
-    savedView || { center: [-122.48, 47.78], zoom: 9.2 };
+    hashView || savedView || { center: [-122.48, 47.78], zoom: 9.2 };
   var map = new maplibregl.Map({
     container: "map",
     style: buildBaseStyle(theme),
@@ -793,6 +803,11 @@
     if (e.target.closest && e.target.closest("a[href]")) keepCamera();
   }, true);
   window.addEventListener("pagehide", keepCamera);
+  window.addEventListener("hashchange", function () {
+    if (returnCamera()) return;
+    var hv = parseMapHash(location.hash);
+    if (hv) map.jumpTo({ center: hv.center, zoom: hv.zoom });
+  });
   var themeBtn = null;
   function syncThemeBtn() {
     if (!themeBtn) return;
@@ -2182,7 +2197,7 @@
   (function () {
     var slug = areaSlug(location.search);
     if (!slug) return;
-    var moved = !!camera || !!window.SalishOpeningWaypoint; // preserve history, a saved waypoint or a visitor's pan.
+    var moved = !!camera || !!hashView || !!window.SalishOpeningWaypoint; // preserve history, a #map= view, a saved waypoint or a visitor's pan.
     map.on("movestart", function (e) { if (e && e.originalEvent) moved = true; });
     (window.fetchOnce ? window.fetchOnce("./data/places.geojson") : fetch("./data/places.geojson").then(function (r) { return r.json(); })).then(function (gj) {
       var p = areaPlace(slug, gj);

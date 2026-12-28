@@ -56,7 +56,7 @@
     });
   }
   // ---- Print edition (book-print.css): Light/parchment, every <details> open, cover edition date. Restored after printing.
-  var printState = null;
+  var printState = null, printMedia = null, lastScreen = null;
   function editionDate() {
     var el = document.getElementById("bkEdition");
     if (el) el.textContent = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
@@ -64,7 +64,11 @@
   function enterPrint() {
     if (printState) return;
     var root = document.documentElement, opened = [];
-    printState = { theme: root.getAttribute("data-theme"), opened: opened };
+    // Capture the screen position once, before a print button or the browser
+    // expands the reference tables. Subsequent beforeprint events share it.
+    var view = printMedia && printMedia.matches && lastScreen || window;
+    printState = { theme: root.getAttribute("data-theme"), opened: opened, x: view.scrollX, y: view.scrollY };
+    restoring = printState;
     editionDate();
     document.querySelectorAll("details:not([open])").forEach(function (d) { d.open = true; opened.push(d); });
     // Sources carry every URL a chapter cites, once: list there any link the chapter cites elsewhere (pills, tables, specs).
@@ -104,6 +108,7 @@
     (st.recount || []).forEach(function (p) { p[0].nodeValue = p[1]; });
     (st.unlinked || []).forEach(function (p) { p[0].setAttribute("href", p[1]); });
     if (st.theme && st.theme !== "light") document.documentElement.setAttribute("data-theme", st.theme);
+    restorePosition(st);
   }
   // Light plates for paper: the button switches first and waits (max 4 s) for plate images before opening the print dialog.
   function printBook() {
@@ -121,6 +126,12 @@
     window.addEventListener("afterprint", exitPrint);
     if (window.matchMedia) {
       var mq = window.matchMedia("print"), on = function (e) { if (e.matches) enterPrint(); else exitPrint(); };
+      printMedia = mq;
+      // A media-only change can arrive after the shorter paper layout has
+      // already clamped scrollY. Retain the last screen coordinates for it.
+      window.addEventListener("scroll", function () {
+        if (!printState && !mq.matches) lastScreen = { scrollX: window.scrollX, scrollY: window.scrollY };
+      }, { passive: true });
       if (mq.addEventListener) mq.addEventListener("change", on); else if (mq.addListener) mq.addListener(on);
     }
     var pb = document.getElementById("bkPrintBtn");
@@ -130,12 +141,29 @@
   // its section is the target, and the TOC marks the chapter that holds it. Old #ch-* links keep working as they are.
   // Plates settle after the browser's first jump to the hash, so the section is brought back into view once they have, unless the
   // reader has scrolled, tapped or pressed a key by then.
-  var userMoved = false;
-  ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (t) { window.addEventListener(t, function () { userMoved = true; }, { once: true, passive: true }); });
+  var userMoved = false, restoring = null;
+  ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (t) { window.addEventListener(t, function () { userMoved = true; restoring = null; }, { passive: true }); });
+  // The browser may adjust scroll after switching back to the screen layout.
+  // A gesture, a new print cycle or another history entry takes precedence.
+  function restorePosition(saved) {
+    function position() {
+      if (restoring === saved) window.scrollTo({ left: saved.x, top: saved.y, behavior: "instant" });
+    }
+    position();
+    window.requestAnimationFrame(function () {
+      position();
+      window.requestAnimationFrame(function () {
+        position();
+        if (restoring === saved) restoring = null;
+      });
+    });
+  }
+  function sectionId() {
+    try { return decodeURIComponent(((window.location && window.location.hash) || "").slice(1)); }
+    catch (e) { return ""; } // A malformed fragment must not disable the book.
+  }
   function openSection() {
-    var id;
-    try { id = decodeURIComponent(((window.location && window.location.hash) || "").slice(1)); }
-    catch (e) { return; } // An invalid fragment must not disable Print, Chapters or the plate viewer.
+    var id = sectionId();
     if (!id) id = "ch-salt";
     if (!/^(sec|ch)-/.test(id)) return;
     var el = document.getElementById(id); if (!el) return;
@@ -144,8 +172,85 @@
       if (d && !d.open) d.open = true;
       el.scrollIntoView();
     }
-    var ch = el.closest(".bk-ch"), links = document.querySelectorAll('.bk-toc-list a[href^="#"]');
+    markChapter(el);
+  }
+  function markChapter(el) {
+    var ch = el && el.closest(".bk-ch"), links = document.querySelectorAll('.bk-toc-list a[href^="#"]');
     if (ch) links.forEach(function (a) { if (a.getAttribute("href") === "#" + ch.id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+  }
+  function initSectionHistory() {
+    var history = window.history;
+    var tables = Array.from(document.querySelectorAll('details.bk-ref[id^="sec-"]'));
+    if (!history || !history.pushState || !tables.length) {
+      window.addEventListener("hashchange", openSection);
+      return;
+    }
+    // A fragment is the shareable destination. Keep the full set of open tables
+    // in this entry only, so Back can undo an opening even after several others.
+    function save(push, hash) {
+      var ids = tables.filter(function (d) { return d.open; }).map(function (d) { return d.id; });
+      var state = Object.assign({}, history.state, {
+        salishBook: { tables: ids, x: window.scrollX, y: window.scrollY }
+      });
+      if (push) history.pushState(state, "", hash);
+      else history.replaceState(state, "", hash || window.location.href);
+    }
+    // Native summary activation covers taps, Enter and Space. A toggle listener
+    // would also catch printing, deep links and restoration of earlier entries.
+    document.addEventListener("click", function (e) {
+      if (printState || e.defaultPrevented || e.button || !e.target.closest) return;
+      var link = e.target.closest('a[href]');
+      if (link) {
+        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !link.target) save(false);
+        return;
+      }
+      var summary = e.target.closest("summary"), d = summary && summary.parentElement;
+      if (tables.indexOf(d) < 0) return;
+      var chapter = d.closest(".bk-ch");
+      if (!chapter || !chapter.id) return;
+      e.preventDefault();
+      var current = sectionId() === d.id;
+      if (!d.open) save(false);
+      d.open = !d.open;
+      if (d.open) save(!current, "#" + d.id);
+      else save(false, current ? "#" + chapter.id : null);
+      markChapter(d);
+    });
+    // Restore layout on popstate, including for same-URL entries. Recheck once
+    // after native scroll restoration and the Resume link's layout have settled.
+    function restore(saved) {
+      if (!saved || !Array.isArray(saved.tables)) return;
+      restoring = saved;
+      tables.forEach(function (d) { d.open = saved.tables.indexOf(d.id) >= 0; });
+      markChapter(document.getElementById(sectionId() || "ch-salt"));
+      restorePosition(saved);
+    }
+    window.addEventListener("popstate", function (e) {
+      restoring = null;
+      restore(e.state && e.state.salishBook);
+    });
+    window.addEventListener("hashchange", function () {
+      if (!history.state || !history.state.salishBook) openSection();
+    });
+    // Save this visit even when no table was opened or the reader leaves
+    // through browser controls. A new document may have no popstate event.
+    window.addEventListener("pagehide", function () {
+      if (!printState && !restoring) save(false);
+    });
+    var entry = history.state && history.state.salishBook;
+    if (entry) restore(entry);
+    // Keep the last reading position if the reader scrolls before leaving.
+    window.addEventListener("scrollend", function () {
+      var saved = history.state && history.state.salishBook;
+      if (!printState && !restoring && saved && (saved.x !== window.scrollX || saved.y !== window.scrollY)) save(false);
+    });
+    // Reapply the original entry after the plate manifest and fonts settle.
+    // An explicit new gesture or history destination always takes precedence.
+    return function () {
+      if (userMoved) return;
+      if (entry && history.state && history.state.salishBook) restore(entry);
+      else openSection();
+    };
   }
   function initMapReturn() {
     if (!window.location || !/[?&]from_map=1(&|$)/.test(window.location.search)) return;
@@ -179,8 +284,8 @@
   function init() {
     initMapReturn();
     openSection();
-    window.addEventListener("hashchange", openSection);
-    var settle = function () { if (!userMoved) openSection(); };
+    var settle = initSectionHistory() || function () { if (!userMoved) openSection(); };
+    if (document.fonts) document.fonts.ready.then(settle);
     loadManifest().then(function () { setTimeout(settle, 50); });
     if (document.readyState === "complete") setTimeout(settle, 50); else window.addEventListener("load", function () { setTimeout(settle, 50); });
     syncPlates();
@@ -188,22 +293,55 @@
     window.addEventListener("salish:theme", syncPlates);
     new MutationObserver(syncPlates).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     var toc = document.querySelector(".bk-toc"), btn = document.getElementById("bkTocBtn"), links = document.querySelectorAll('.bk-toc-list a[href^="#"]');
-    if (btn && toc) btn.addEventListener("click", function () { btn.setAttribute("aria-expanded", String(toc.classList.toggle("is-open"))); });
+    function closeChapters(restore) {
+      toc.classList.remove("is-open");
+      btn.setAttribute("aria-expanded", "false");
+      if (restore) btn.focus({ preventScroll: true });
+    }
+    if (btn && toc) {
+      btn.addEventListener("click", function () {
+        if (toc.classList.contains("is-open")) return closeChapters(true);
+        toc.classList.add("is-open");
+        btn.setAttribute("aria-expanded", "true");
+        btn.focus({ preventScroll: true });
+      });
+      toc.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape" || e.defaultPrevented || !toc.classList.contains("is-open")) return;
+        e.preventDefault();
+        e.stopPropagation();
+        closeChapters(true);
+      });
+    }
     links.forEach(function (a) {
       a.addEventListener("click", function () {
         links.forEach(function (x) { x.removeAttribute("aria-current"); });
         a.setAttribute("aria-current", "true");
-        if (toc && btn) { toc.classList.remove("is-open"); btn.setAttribute("aria-expanded", "false"); }
+        if (toc && btn) closeChapters(false);
       });
     });
     var dlg = document.getElementById("bkZoom"), img = document.getElementById("bkZoomImg"), cap = document.getElementById("bkZoomCap"), x = document.getElementById("bkZoomX");
     if (dlg && img && x) {
+      // Both illustration types share this dialog. A touch or assisted click
+      // need not focus the opener, so native dialog restoration alone can miss it.
+      var opener = null;
       document.addEventListener("click", function (e) {
-        var b = e.target.closest && e.target.closest(".bk-plate-btn"), fig = b && b.closest(".bk-plate"), src = fig && fig.querySelector("img");
+        var b = e.target.closest && e.target.closest(".bk-plate-btn, .fb-enlarge");
+        if (!b || dlg.open) return;
+        var study = b.classList.contains("fb-enlarge");
+        var fig = b.closest("figure"), src = b.querySelector("img");
         if (!fig || fig.classList.contains("is-pending") || !src) return;
+        if (!dlg.showModal) { if (study) location.href = src.src; return; }
         img.src = src.currentSrc || src.src; img.alt = src.alt;
-        if (cap) cap.textContent = fig.getAttribute("data-title") || "";
-        if (dlg.showModal) dlg.showModal();
+        var caption = study && fig.querySelector("figcaption");
+        if (cap) cap.textContent = caption ? caption.textContent.trim().replace(/\s+/g, " ") : fig.getAttribute("data-title") || "";
+        opener = b;
+        b.focus({ preventScroll: true });
+        dlg.showModal();
+      });
+      dlg.addEventListener("close", function () {
+        if (dlg.open) return;
+        if (opener && opener.isConnected && document.activeElement === document.body) opener.focus({ preventScroll: true });
+        opener = null;
       });
       x.addEventListener("click", function () { dlg.close(); });
       dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });

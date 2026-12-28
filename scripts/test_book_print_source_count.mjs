@@ -56,7 +56,11 @@ test("print Sources (N) counts the URLs enterPrint() lists, and afterprint resto
   const doc = { documentElement: root, readyState: "complete", addEventListener() {},
     querySelectorAll: (s) => root.querySelectorAll(s), querySelector: (s) => root.querySelector(s),
     getElementById: () => null, createElement: (t) => el(t) };
-  const win = { addEventListener: (k, fn) => { (listeners[k] = listeners[k] || []).push(fn); } };
+  const frames = [];
+  const win = { scrollX: 0, scrollY: 10509,
+    scrollTo({ left, top }) { this.scrollX = left; this.scrollY = top; },
+    requestAnimationFrame(fn) { frames.push(fn); },
+    addEventListener: (k, fn) => { (listeners[k] = listeners[k] || []).push(fn); } };
   vm.runInNewContext(js, { window: win, document: doc, fetch: () => Promise.resolve({ ok: false }), Promise, setTimeout,
     MutationObserver: class { observe() {} }, console });
   assert.equal(sum.firstChild.nodeValue, "Sources (2) ");
@@ -64,7 +68,11 @@ test("print Sources (N) counts the URLs enterPrint() lists, and afterprint resto
   assert.equal(ul.querySelectorAll("li").length, 3, "the pill URL is listed once; the duplicate is not");
   assert.equal(sum.firstChild.nodeValue, "Sources (3) ", "printed count matches the printed list");
   assert.equal(sum.kids.length, 2, "the caret span is kept");
+  win.scrollY = 11140; // The print layout moved the reader.
   listeners.afterprint.forEach((f) => f());
+  win.scrollY = 11000; // One more shift as screen layout returns.
+  while (frames.length) frames.shift()();
+  assert.equal(win.scrollY, 10509, "printing keeps the reader on the same line");
   assert.equal(ul.querySelectorAll("li").length, 2);
   assert.equal(sum.firstChild.nodeValue, "Sources (2) ", "screen count restored");
 });

@@ -75,7 +75,7 @@
             "w": 1344,
             "h": 840,
             "avif": "assets/plates/light/p01-intertidal-shellfish-1920.avif",
-            "avif_kb": 80.0,
+            "avif_kb": 80,
             "webp": "assets/plates/light/p01-intertidal-shellfish-1920.webp",
             "webp_kb": 110.8
           }
@@ -150,7 +150,7 @@
             "w": 1280,
             "h": 720,
             "avif": "assets/plates/light/p02-flasher-hoochie-rig-1280.avif",
-            "avif_kb": 46.0,
+            "avif_kb": 46,
             "webp": "assets/plates/light/p02-flasher-hoochie-rig-1280.webp",
             "webp_kb": 61.8
           },
@@ -182,7 +182,7 @@
             "w": 640,
             "h": 360,
             "avif": "assets/plates/dark/p03-downrigger-blowback-640.avif",
-            "avif_kb": 14.0,
+            "avif_kb": 14,
             "webp": "assets/plates/dark/p03-downrigger-blowback-640.webp",
             "webp_kb": 18.1
           },
@@ -192,7 +192,7 @@
             "avif": "assets/plates/dark/p03-downrigger-blowback-960.avif",
             "avif_kb": 25.6,
             "webp": "assets/plates/dark/p03-downrigger-blowback-960.webp",
-            "webp_kb": 33.0
+            "webp_kb": 33
           },
           "1280": {
             "w": 1280,
@@ -279,7 +279,7 @@
             "w": 1280,
             "h": 720,
             "avif": "assets/plates/dark/p04-spoon-diver-spread-1280.avif",
-            "avif_kb": 35.0,
+            "avif_kb": 35,
             "webp": "assets/plates/dark/p04-spoon-diver-spread-1280.webp",
             "webp_kb": 46.5
           },
@@ -477,7 +477,7 @@
             "w": 1280,
             "h": 720,
             "avif": "assets/plates/light/p06-salmon-5-species-id-1280.avif",
-            "avif_kb": 62.0,
+            "avif_kb": 62,
             "webp": "assets/plates/light/p06-salmon-5-species-id-1280.webp",
             "webp_kb": 83.9
           },
@@ -551,7 +551,7 @@
             "w": 960,
             "h": 540,
             "avif": "assets/plates/light/p07-river-seam-float-rig-960.avif",
-            "avif_kb": 36.0,
+            "avif_kb": 36,
             "webp": "assets/plates/light/p07-river-seam-float-rig-960.webp",
             "webp_kb": 48.1
           },
@@ -593,7 +593,7 @@
             "avif": "assets/plates/dark/p08-lake-wa-stratification-640.avif",
             "avif_kb": 14.9,
             "webp": "assets/plates/dark/p08-lake-wa-stratification-640.webp",
-            "webp_kb": 19.0
+            "webp_kb": 19
           },
           "960": {
             "w": 960,
@@ -607,7 +607,7 @@
             "w": 1280,
             "h": 720,
             "avif": "assets/plates/dark/p08-lake-wa-stratification-1280.avif",
-            "avif_kb": 55.0,
+            "avif_kb": 55,
             "webp": "assets/plates/dark/p08-lake-wa-stratification-1280.webp",
             "webp_kb": 71.4
           },
@@ -651,7 +651,7 @@
             "avif": "assets/plates/light/p08-lake-wa-stratification-1920.avif",
             "avif_kb": 60.5,
             "webp": "assets/plates/light/p08-lake-wa-stratification-1920.webp",
-            "webp_kb": 77.0
+            "webp_kb": 77
           }
         }
       }
@@ -722,7 +722,7 @@
             "w": 1280,
             "h": 720,
             "avif": "assets/plates/light/p09-knots-line-match-1280.avif",
-            "avif_kb": 43.0,
+            "avif_kb": 43,
             "webp": "assets/plates/light/p09-knots-line-match-1280.webp",
             "webp_kb": 60.5
           },
@@ -745,7 +745,7 @@
       "slots": [
         "/book/stewardship"
       ],
-      "alt": "Four steps to release a salmon: keep it in the water in the net, slip the barbless hook with wet hands, cradle the belly and support the tail, and face it into the current.",
+      "alt": "A submerged salmon in a net, a brown hand using forceps on a single hook with line attached, wet hands supporting the fish, and the fish swimming free.",
       "drop": "B",
       "editions": {
         "dark": {
@@ -753,33 +753,33 @@
             "w": 640,
             "h": 360,
             "avif": "assets/plates/dark/p10-catch-release-640.avif",
-            "avif_kb": 12.5,
+            "avif_kb": 58.6,
             "webp": "assets/plates/dark/p10-catch-release-640.webp",
-            "webp_kb": 16.3
+            "webp_kb": 96.1
           },
           "960": {
             "w": 960,
             "h": 540,
             "avif": "assets/plates/dark/p10-catch-release-960.avif",
-            "avif_kb": 24.5,
+            "avif_kb": 118.1,
             "webp": "assets/plates/dark/p10-catch-release-960.webp",
-            "webp_kb": 30.2
+            "webp_kb": 202.8
           },
           "1280": {
             "w": 1280,
             "h": 720,
             "avif": "assets/plates/dark/p10-catch-release-1280.avif",
-            "avif_kb": 43.7,
+            "avif_kb": 170.5,
             "webp": "assets/plates/dark/p10-catch-release-1280.webp",
-            "webp_kb": 56.6
+            "webp_kb": 305.3
           },
           "1920": {
             "w": 1344,
             "h": 756,
             "avif": "assets/plates/dark/p10-catch-release-1920.avif",
-            "avif_kb": 49.2,
+            "avif_kb": 250.8,
             "webp": "assets/plates/dark/p10-catch-release-1920.webp",
-            "webp_kb": 62.4
+            "webp_kb": 503.1
           }
         },
         "light": {
@@ -787,33 +787,33 @@
             "w": 640,
             "h": 360,
             "avif": "assets/plates/light/p10-catch-release-640.avif",
-            "avif_kb": 19.7,
+            "avif_kb": 58.6,
             "webp": "assets/plates/light/p10-catch-release-640.webp",
-            "webp_kb": 27.0
+            "webp_kb": 96.1
           },
           "960": {
             "w": 960,
             "h": 540,
             "avif": "assets/plates/light/p10-catch-release-960.avif",
-            "avif_kb": 39.0,
+            "avif_kb": 118.1,
             "webp": "assets/plates/light/p10-catch-release-960.webp",
-            "webp_kb": 52.5
+            "webp_kb": 202.8
           },
           "1280": {
             "w": 1280,
             "h": 720,
             "avif": "assets/plates/light/p10-catch-release-1280.avif",
-            "avif_kb": 69.5,
+            "avif_kb": 170.5,
             "webp": "assets/plates/light/p10-catch-release-1280.webp",
-            "webp_kb": 92.9
+            "webp_kb": 305.3
           },
           "1920": {
             "w": 1344,
             "h": 756,
             "avif": "assets/plates/light/p10-catch-release-1920.avif",
-            "avif_kb": 77.1,
+            "avif_kb": 250.8,
             "webp": "assets/plates/light/p10-catch-release-1920.webp",
-            "webp_kb": 102.9
+            "webp_kb": 503.1
           }
         }
       }
@@ -860,7 +860,7 @@
             "avif": "assets/plates/dark/p11-tackle-foraging-kit-1920.avif",
             "avif_kb": 67.7,
             "webp": "assets/plates/dark/p11-tackle-foraging-kit-1920.webp",
-            "webp_kb": 93.0
+            "webp_kb": 93
           }
         },
         "light": {
@@ -959,7 +959,7 @@
             "avif": "assets/plates/light/p12-charter-vetting-960.avif",
             "avif_kb": 28.9,
             "webp": "assets/plates/light/p12-charter-vetting-960.webp",
-            "webp_kb": 41.0
+            "webp_kb": 41
           },
           "1280": {
             "w": 1280,
