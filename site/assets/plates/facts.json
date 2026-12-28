@@ -75,7 +75,7 @@
         "https://tidesandcurrents.noaa.gov/datums.html?id=9447130"
       ],
       "depth_kind": "schematic_illustration_not_chart_datum",
-      "caption": "Schematic cutaway — verify MLLW chart contours and live tide"
+      "caption": "Illustrative schematic (not to scale): ~12 in green shock snubber clips to cannonball eye; release clip jaws pinch main line; set actual setback and leader per species table; depth ticks (30–120 ft) are schematic—always check live MLLW chart + current tide height."
     },
     "P03A": {
       "status": "CLEAR",
