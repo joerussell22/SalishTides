@@ -33,10 +33,10 @@ function node() {
   };
 }
 
-async function fixture({ gridDown = false, point = empty, zone = empty, noZone = false, savedPoint = null, lookup = () => empty, cardLat = 47.6 } = {}) {
+async function fixture({ at = NOW, customGrid, gridDown = false, point = empty, zone = empty, noZone = false, savedPoint = null, lookup = () => empty, cardLat = 47.6 } = {}) {
   const strip = node(), head = node(), body = node(), listeners = {}, requests = [];
-  let panel, section, change, timer, move, pan, selected = null, real = NOW;
-  const grid = { windSpeed: { uom: "wmoUnit:kn", values: [
+  let panel, section, change, timer, move, pan, selected = null, real = at, boundary;
+  const grid = customGrid || { windSpeed: { uom: "wmoUnit:kn", values: [
     { validTime: "2026-12-26T18:00:00Z/PT24H", value: 12 },
     { validTime: "2026-12-27T18:00:00Z/PT80H", value: 19 }
   ] } };
@@ -52,7 +52,7 @@ async function fixture({ gridDown = false, point = empty, zone = empty, noZone =
     document, navigator: { onLine: true }, innerWidth: 390, AbortController,
     Date: class extends Date { static now() { return real; } },
     setInterval(fn, ms) { if (ms === HOUR / 2) timer = fn; },
-    setTimeout(fn, ms) { if (ms === 600) pan = fn; }, clearTimeout() {},
+    setTimeout(fn, ms) { if (ms === 600) pan = fn; if (ms === 5 * 60000) boundary = fn; }, clearTimeout() {},
     localStorage: {
       getItem(key) {
         if (!savedPoint || key !== "st-nws-v1") return null;
@@ -98,6 +98,7 @@ async function fixture({ gridDown = false, point = empty, zone = empty, noZone =
     row: () => alertRow.hidden ? "" : alertNow.innerHTML,
     select(h) { selected = h === null ? null : NOW + h * HOUR; change(); },
     age(ms) { real += ms; change(); },
+    midnight() { real += 5 * 60000; boundary(); },
     async tick() { real += HOUR / 2; timer(); await new Promise(resolve => setTimeout(resolve, 0)); },
     async recoverGrid() { gridDown = false; move(); pan(); await new Promise(resolve => setTimeout(resolve, 0)); },
     section,
@@ -359,4 +360,65 @@ test("forecast-grid outage and saved point bulletin retain warning without a cur
       assert.doesNotMatch(out, clear);
     }
   }
+});
+
+const key = t => new Date(t).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles" });
+function twoDays(at, futureOnly = false) {
+  const start = Math.floor(at / HOUR) * HOUR - HOUR;
+  const times = Array.from({ length: 56 }, (_, i) => start + i * HOUR)
+    .filter(t => !futureOnly || (t > at && key(t) !== key(at)));
+  const series = (a, b) => ({ values: times.map(t => ({
+    validTime: new Date(t).toISOString() + "/PT1H", value: key(t) === key(at) ? a : b
+  })) });
+  return { windSpeed: { ...series(7, 31), uom: "wmoUnit:kn" }, windDirection: series(90, 270),
+    probabilityOfPrecipitation: series(11, 98), skyCover: series(5, 95) };
+}
+for (const iso of ["2026-12-27T22:47:00-08:00", "2026-12-27T23:55:00-08:00", "2026-07-11T23:15:00-07:00",
+                   "2026-12-28T00:00:00-08:00", "2026-03-08T01:30:00-08:00", "2026-03-08T03:00:00-07:00",
+                   "2026-11-01T01:30:00-07:00", "2026-11-01T01:30:00-08:00"]) {
+  test("Pacific day controls the forecast, first row and shared wind at " + iso, async () => {
+    const at = Date.parse(iso);
+    const f = await fixture({ at, customGrid: twoDays(at) });
+    assert.equal(key(f.day().t), key(at));
+    assert.equal(f.day().whi, 7);
+    assert.equal(f.day().pop, 11);
+    assert.match(f.strip.attrs["aria-label"], /7 kt.*11%/);
+    assert.doesNotMatch(f.strip.innerHTML, /31 kt|98%/);
+    assert.match(f.panel.innerHTML.split("</li>")[0], /Today.*11%.*7 kt/);
+    assert.doesNotMatch(f.panel.innerHTML, /NaN|Infinity/);
+  });
+}
+test("tomorrow-only data does not become today's wind or suppress an active warning", async () => {
+  const f = await fixture({ customGrid: twoDays(NOW, true), zone: gale });
+  for (const offline of [false, true]) {
+    if (offline) f.offline();
+    assert.equal(f.day().whi, undefined);
+    assert.equal(f.day().pop, undefined);
+    assert.match(f.strip.innerHTML, /Forecast unavailable/);
+    assert.doesNotMatch(f.strip.innerHTML + f.strip.attrs["aria-label"], /31 kt|98%/);
+    assert.match(f.panel.innerHTML, /Gale Warning/);
+    assert.match(f.row(), /Gale Warning/);
+  }
+});
+test("planned last hour uses its own day and never crosses a gap", async () => {
+  const f = await fixture({ customGrid: twoDays(NOW) });
+  f.select(13.5);
+  assert.equal(f.day().whi, 7);
+  f.select(14);
+  assert.equal(f.day().whi, 31);
+  f.select(99);
+  assert.equal(f.day().whi, undefined);
+  f.select(null);
+  assert.equal(f.day().whi, 7);
+});
+test("an open offline view updates at Pacific midnight without another request", async () => {
+  const at = Date.parse("2026-12-27T23:55:00-08:00");
+  const f = await fixture({ at, customGrid: twoDays(at) });
+  f.offline();
+  const calls = f.requests.length;
+  assert.equal(f.day().whi, 7);
+  f.midnight();
+  assert.equal(f.day().whi, 31);
+  assert.match(f.strip.attrs["aria-label"], /31 kt.*98%/);
+  assert.equal(f.requests.length, calls);
 });

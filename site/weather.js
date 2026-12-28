@@ -499,11 +499,11 @@
     return s > 87 ? "Cloudy" : s > 62 ? "Mostly cloudy" : s > 37 ? "Partly " + (isDay ? "sunny" : "cloudy") : s > 12 ? (isDay ? "Mostly sunny" : "Mostly clear") : (isDay ? "Sunny" : "Clear");
   }
   function localHour(t) { return +new Date(t).toLocaleString("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", hour12: false }) % 24; }
-  function daysFromGrid(g) {
-    var hrs = gridHours(g), now = VIEW(), out = [], byKey = {};
+  function daysFromGrid(g, now, viewKey) {
+    var hrs = gridHours(g), out = [], byKey = {};
     var maxT = hourlySeries(g.maxTemperature), minT = hourlySeries(g.minTemperature);
     hrs.forEach(function (h) {
-      if (h.t < now - HOUR || (h.t < now && dayKey(h.t) !== dayKey(now))) return;
+      if (h.t + HOUR <= now) return;
       var k = dayKey(h.t), d = byKey[k];
       if (!d) { d = byKey[k] = { key: k, t: h.t, hours: [] }; out.push(d); }
       d.hours.push(h);
@@ -523,7 +523,9 @@
       var ps = hs.map(function (h) { return h.pop; }).filter(function (v) { return v != null; });
       d.pop = ps.length ? Math.max.apply(null, ps) : null;
     });
-    return out.filter(function (d) { return d.hours.length >= 3; }).slice(0, 7);
+    // Keep the last one or two hours of the requested Pacific day.
+    // The three-hour minimum only applies to subsequent partial days.
+    return out.filter(function (d) { return d.key === viewKey || d.hours.length >= 3; }).slice(0, 7);
   }
 
   function kt(lo, hi) { return lo == null ? "–" : lo === hi ? lo + " kt" : lo + "–" + hi + " kt"; }
@@ -532,9 +534,9 @@
   function rainText(p) { return p == null ? "–" : p + "%"; }
 
   function renderStrip(d) {
-    var ds = d.grid ? daysFromGrid(d.grid) : [];
+    var at = VIEW(), viewKey = dayKey(at), ds = d.grid ? daysFromGrid(d.grid, at, viewKey) : [];
     strip.hidden = false;
-    var at = VIEW(), nowH = d.grid && gridHours(d.grid).filter(function (h) { return h.t <= at; }).slice(-1)[0];
+    var nowH = ds.length && ds[0].hours.find(function (h) { return h.t <= at && at < h.t + HOUR; });
     var view = alertView(d), al = view.list, alertsFailed = !al.length && !view.clear;
     var lead = formatMarineLead(al, alertsFailed, d.zone, view.checked);
     strip.classList.toggle("alert", !!al.length);
@@ -542,7 +544,7 @@
     strip.classList.toggle("alert-amber", lead.level === "amber");
     strip.classList.toggle("has-lead", !!lead.html);
     // Outside the grid the forecast is missing, but the active bulletin may still matter.
-    if (!ds.length || (!isLive() && (!nowH || at >= nowH.t + HOUR))) {
+    if (!ds.length || ds[0].key !== viewKey || (!isLive() && !nowH)) {
       var msg = isLive() ? "Forecast unavailable" : "No forecast for the selected time";
       strip.innerHTML = lead.html + '<span class="wx-off">' + msg + "</span>" + CHEV;
       strip.setAttribute("aria-label", msg + ". " + lead.text);
@@ -598,7 +600,7 @@
         '<span class="s">' + esc(x.main.shortForecast) + "</span>" +
         '<span class="r">' + DROP + rainText(x.pop) + "</span>" +
         '<span class="w">' + arrow(x.wdir) + esc(kt(x.wlo, x.whi)) + "</span>" +
-        '<span class="tt"><span class="lo">' + (x.lo != null ? x.lo + "°" : "") + '</span><span class="tbar"><i style="left:' + a.toFixed(0) + "%;right:" + (100 - b).toFixed(0) + '%"></i></span><b>' + (x.hi != null ? x.hi + "°" : "") + "</b></span></li>";
+        '<span class="tt"><span class="lo">' + (x.lo != null ? x.lo + "°" : "") + '</span><span class="tbar">' + (lo == null ? "" : '<i style="left:' + a.toFixed(0) + "%;right:" + (100 - b).toFixed(0) + '%"></i>') + '</span><b>' + (x.hi != null ? x.hi + "°" : "") + "</b></span></li>";
     }).join("");
     var upd = d.grid.updateTime;
     var homeId = window.SalishHome && window.SalishHome.id;
@@ -919,6 +921,24 @@
     var map = window.SalishMap;
     if (!map || strip) return;
     buildStrip();
+    // An open tab can cross midnight between network refreshes. Repaint from
+    // the existing grid at the boundary, even offline. No extra fetch.
+    var boundary;
+    function followDate() {
+      clearTimeout(boundary);
+      if (document.hidden) return;
+      var now = Date.now(), end = (Math.floor(now / HOUR) + 1) * HOUR;
+      while (dayKey(end) === dayKey(now)) end += HOUR;
+      boundary = setTimeout(function () {
+        if (!document.hidden && isLive() && current && current.d) renderStrip(current.d);
+        followDate();
+      }, end - now);
+    }
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && isLive() && current && current.d) renderStrip(current.d);
+      followDate();
+    });
+    followDate();
     var t = null;
     map.on("moveend", function () { clearTimeout(t); t = setTimeout(function () { update(map); }, 600); });
     window.addEventListener("salish:home", function () { lastKey = ""; update(map); });
