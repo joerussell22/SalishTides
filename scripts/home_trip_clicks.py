@@ -39,7 +39,7 @@ def check(browser, width, theme):
 
     initial = urlsplit(loc("#planBook").get_attribute("href"))
     assert initial.path == "./book.html" and initial.fragment == "ch-salt"
-    assert parse_qs(initial.query)["area"] == ["edmonds"]
+    assert not initial.query, initial  # Home's preview must not override saved Home Water via Book.
     if width <= 640:
         expect(loc(".plan-skill")).to_be_hidden()
         hit(".plan-adjust summary")

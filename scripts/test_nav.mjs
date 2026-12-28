@@ -11,6 +11,41 @@ const read = (p) => fs.readFileSync(path.join(ROOT, "site", p), "utf8");
 const PAGES = ["index.html", "charters.html", "sponsors.html", "coming-soon.html", "book.html", "my-water.html", "derbies.html", "privacy.html"];
 const LINKS = [["Home", "./"], ["Live map", "./map"], ["Gear", "./coming-soon.html"], ["Charters", "./charters.html"], ["Field Book", "./book.html"], ["My water", "./my-water"]];
 
+test("only chosen trip fields leave Home or return through Book, even after history restoration", () => {
+  const nav = read("nav.js"), source = nav.slice(nav.indexOf("// Shared trip context."));
+  function open(path, state = {}) {
+    const location = new URL(path, "https://example.test/SalishTides/");
+    const home = location.pathname.endsWith("/");
+    const history = {state, replaceState(next) { this.state = next; }};
+    const window = {addEventListener() {}, dispatchEvent() {}};
+    const document = {
+      querySelector: q => q === ".plan, #map, #bookSpread",
+      getElementById: id => home && id === "planArea",
+      querySelectorAll: () => []
+    };
+    vm.runInNewContext(source, {window, document, location, history, URL, URLSearchParams, CustomEvent:class {}});
+    return {plan:window.SalishPlan, history};
+  }
+  const {plan,history} = open("./?area=private-point&lat=47&lon=-122#wp=private", {keep:true});
+  assert.equal(plan.get().area, "edmonds");
+  assert.equal(plan.get().mode, "shore");
+  assert.equal(plan.get().skill, "weekend");
+  assert.equal(plan.url("./map"), "./map");
+  assert.equal(plan.url("./map#search"), "./map#search");
+  assert.equal(plan.url("./book.html#ch-salt"), "./book.html#ch-salt");
+  plan.set({month:"mar"});
+  assert.equal(plan.url("./map"), "./map?month=mar");
+  assert.deepEqual({...history.state.salishHome}, {month:"mar"});
+  assert.equal(history.state.keep,true);
+  const restored = open("./",history.state).plan;
+  assert.equal(restored.url("./map"), "./map?month=mar");
+  assert.equal(open(restored.url("./book.html")).plan.url("./map"), "./map?month=mar");
+  restored.set({mode:"shore", area:"edmonds"});
+  assert.equal(restored.url("./map"), "./map?mode=shore&month=mar&area=edmonds&activity=shore");
+  const shared = open("./?area=kingston&skill=seasoned&lat=47&lon=-122").plan;
+  assert.equal(shared.url("./map"), "./map?area=kingston&skill=seasoned");
+});
+
 test("every directory page carries the same bar: wordmark, Home, Live map, Field Book, Gear, Charters, My water, Menu (48 px)", () => {
   for (const p of PAGES) {
     const html = read(p);

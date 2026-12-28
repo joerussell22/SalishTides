@@ -193,7 +193,7 @@
   };
   var home = !!document.getElementById("planArea"), map = !!document.getElementById("map");
   var root = new URL("./", location.href), keys = Object.keys(opts);
-  var query = new URLSearchParams(location.search), plan = {};
+  var query = new URLSearchParams(location.search), plan = {}, shown = {};
   function filter(raw) {
     var clean = {};
     keys.forEach(function (k) { if (raw && opts[k].indexOf(raw[k]) >= 0) clean[k] = raw[k]; });
@@ -210,8 +210,10 @@
   keys.forEach(function (k) { if (opts[k].includes(query.get(k))) plan[k] = query.get(k); });
   if (home) {
     var month = new Intl.DateTimeFormat("en-US", { timeZone:"America/Los_Angeles", month:"short" }).format(new Date()).toLowerCase();
-    plan = Object.assign({ mode:"shore", target:"coho", month:month, skill:"weekend", area:"edmonds" },
-      plan, filter(history.state && history.state.salishHome));
+    // Examples on Home are display values only. Serializing them would force
+    // Shore layers and override the visitor's saved Home Water with Edmonds.
+    shown = { mode:"shore", target:"coho", month:month, skill:"weekend", area:"edmonds" };
+    Object.assign(plan, filter(history.state && history.state.salishHome));
   }
   applyActivity(plan.activity || activity(plan.mode));
   function url(to) {
@@ -247,7 +249,7 @@
     sync();
     window.dispatchEvent(new CustomEvent("salish:plan", {detail:filter(plan)}));
   }
-  window.SalishPlan = { get:function () { return filter(plan); }, set:set, url:url, sync:sync };
+  window.SalishPlan = { get:function () { return Object.assign({}, shown, filter(plan)); }, set:set, url:url, sync:sync };
   if (map) window.addEventListener("salish:activity", function (e) {
     if (e.detail) { applyActivity(e.detail.activity); sync(); }
   });
