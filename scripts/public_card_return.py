@@ -22,6 +22,10 @@ def serve(route):
     if not url.startswith(BASE) or route.request.method != "GET":
         return route.fulfill(status=204, body=b"", headers=cors)
     rel = urlsplit(url).path[len("/SalishTides/"):] or "index.html"
+    if rel == "data/boot.json":
+        payload = json.loads((SITE / rel).read_text(encoding="utf-8"))
+        payload["available_feeds"] = ["predictions.json"]
+        return route.fulfill(json=payload)
     if rel == "data/predictions.json":
         return route.fulfill(json={"currents": {}, "tides": {}})
     path = (SITE / rel).resolve()

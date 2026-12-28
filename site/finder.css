@@ -1,0 +1,20 @@
+#legalFinder{min-width:0;max-width:100%;margin-block:10px;color:var(--st-ink-display);font:500 14px/1.45 var(--st-font-sans);text-align:left}
+#legalFinder .lf{background:var(--st-board-elevated);border:1px solid var(--st-border-interactive);border-radius:var(--st-radius-panel);padding:0 12px;overflow-wrap:anywhere}
+#legalFinder summary{cursor:pointer;padding:11px 0;min-height:44px;box-sizing:border-box;font-weight:700;color:var(--st-accent-cyan)}
+#legalFinder form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;align-items:end}
+#legalFinder label{font:600 13px/1.5 var(--st-font-sans);min-width:0}
+#legalFinder .lf-origin{grid-column:1/-1}
+#legalFinder .lf-origin span{display:flex;gap:6px}
+#legalFinder :is(input,select,button),.slack-picks button{min-height:44px;min-width:0;max-width:100%;box-sizing:border-box;border:1px solid var(--st-border-interactive);border-radius:var(--st-radius-control);background:var(--st-board-pill);color:var(--st-ink-chalk);font:500 14px/1.25 var(--st-font-sans);padding:6px 8px}
+#legalFinder :is(select,input){display:block;width:100%;font-size:16px}
+#legalFinder button,.slack-picks button{font-weight:700;cursor:pointer;flex:none}
+#legalFinder button[type=submit]{background:var(--st-accent-cyan);color:var(--st-board-elevated)}
+#legalFinder :focus-visible{outline:2px solid var(--st-accent-cyan);outline-offset:1px}
+#legalFinder .lf-note,#legalFinder small{font:400 13px/1.45 var(--st-font-sans);display:block;color:var(--st-ink-secondary);margin:8px 0}
+#legalFinder [role=status]:not(:empty){margin-block:12px;padding:8px;border-radius:var(--st-radius-control);background:var(--st-warn-pill-bg);color:var(--st-warn-pill-ink)}
+#legalFinder .lf-links{display:flex;gap:0 14px;flex-wrap:wrap;margin:6px 0}
+#legalFinder a{display:flex;align-items:center;min-height:44px;color:var(--st-accent-cyan);text-decoration:underline;text-underline-offset:3px}
+#legalFinder .lf-results details>div{padding:6px 0;border-block-start:1px solid var(--st-border-interactive)}
+#legalFinder .lf-results details>div>a:first-child{font-weight:700;font-size:16px}
+#legalFinder [hidden]{display:none}
+.slack-picks{display:flex;flex-wrap:wrap;gap:6px}

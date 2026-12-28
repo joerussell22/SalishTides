@@ -4,16 +4,20 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org https://basemap.nationalmap.gov https://gis.charttools.noaa.gov https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org; connect-src 'self' https://api.weather.gov https://tiles.openfreemap.org https://basemap.nationalmap.gov https://gis.charttools.noaa.gov https://cloudflareinsights.com; font-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preload" href="./frame-bust.js" as="script">
 <link rel="preload" href="./theme.js" as="script">
+<link rel="preload" href="./app.css" as="style">
+<link rel="preload" href="./map-preview.js" as="script" fetchpriority="high">
+<link rel="preload" href="./towns.js" as="script">
+<link rel="preload" href="./map-start.js" as="script" fetchpriority="high">
+<link rel="preload" href="./fetch.js" as="script">
+<link rel="preload" href="./map-intent.js" as="script">
 <link rel="preload" href="./tokens.css" as="style">
 <link rel="preload" href="./nav.css" as="style">
 <link rel="preload" href="./discover.css" as="style">
-<link rel="preload" href="./app.css" as="style">
-<link rel="preload" href="./polish.css" as="style">
-<link rel="preload" href="./map-modes.css" as="style">
-<link rel="preload" href="./nav.js" as="script">
 <link rel="preload" href="./vendor/maplibre-gl.css" as="style">
-<link rel="preload" href="./gps.css" as="style">
+<link rel="preload" href="./polish.css" as="style">
+<link rel="preload" href="./nav.js" as="script">
 <script src="./frame-bust.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B0E13">
@@ -28,12 +32,9 @@
 <link rel="stylesheet" href="./vendor/maplibre-gl.css">
 <link rel="stylesheet" href="./app.css">
 <link rel="stylesheet" href="./discover.css">
-<link rel="stylesheet" href="./polish.css">
-<link rel="stylesheet" href="./gps.css">
-<link rel="stylesheet" href="./map-modes.css">
 <!-- Fetch the map dependencies in parallel, keeping their execution order below. -->
 <link rel="preload" as="script" href="./vendor/maplibre-gl.js">
-<link rel="preload" as="script" href="./fetch.js">
+<link rel="preload" as="script" href="./station-affinity.js">
 <link rel="preload" as="script" href="./time.js">
 <link rel="preload" as="script" href="./depth.js">
 <link rel="preload" as="script" href="./soundings.js">
@@ -63,6 +64,16 @@
   <p id="searchStatus" role="status">Loading search results…</p>
 </div>
 
+<!-- Public search and the regional overview do not depend on the rest of the map UI. -->
+<script src="./fetch.js"></script>
+<script src="./map-intent.js"></script>
+<script src="./map-preview.js"></script>
+<script src="./towns.js"></script>
+<script src="./map-start.js"></script>
+<link rel="stylesheet" href="./polish.css">
+<link rel="stylesheet" href="./gps.css">
+<link rel="stylesheet" href="./map-modes.css">
+<link rel="stylesheet" href="./finder.css">
 <aside id="layers" class="panel" hidden aria-labelledby="layersTitle">
   <div class="ly-head">
     <h2 id="layersTitle">Layers</h2>
@@ -87,7 +98,7 @@
       <h3 id="lyGrpDepth" class="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18M5 12h14M8 17h8"/></svg>Depth</h3>
       <div class="ly-list">
         <label class="ly-row"><i class="ly-key ly-depth" aria-hidden="true"></i><span class="ly-tx"><b>Depth contours</b><small>60/120/300 ft · 30 ft close · NOAA</small></span><input type="checkbox" data-layer="depth" class="ly-sw" checked></label>
-        <label class="ly-row"><i class="ly-key ly-bands" aria-hidden="true"></i><span class="ly-tx"><b>Depth bands</b><small>Follows fish · NOAA</small></span><input type="checkbox" data-layer="bands" class="ly-sw"></label>
+        <label class="ly-row"><i class="ly-key ly-bands" aria-hidden="true"></i><span class="ly-tx"><b>Highlight target depth contours</b><small>Follows fish · NOAA</small></span><input type="checkbox" data-layer="bands" class="ly-sw"></label>
         <label class="ly-row"><i class="ly-key ly-chart" aria-hidden="true"></i><span class="ly-tx"><b>Nautical chart</b><small>NOAA ENC</small></span><input type="checkbox" data-layer="chart" class="ly-sw"></label>
       </div>
     </section>
@@ -139,6 +150,7 @@
       <div class="v-when" id="verdictWhen"><span class="st-skel st-skel-v" aria-hidden="true"></span><span class="vh">Loading next slack</span></div><div class="v-station" id="verdictStation" hidden></div><div class="v-dir" id="verdictDir" hidden></div><div class="v-wind" id="verdictWind">Wind loading</div><div class="v-age" id="verdictAge" hidden></div>
     </div>
   </div>
+  <div id="legalFinder"></div>
   <h2>Right now</h2>
   <p class="home-water" id="homeWater">Home water</p>
   <p class="answer-first st-salt" id="tideAnswer" hidden></p>
@@ -167,13 +179,16 @@
 </section>
 
 <script src="./nav.js"></script>
+<script src="./station-affinity.js"></script>
 <script src="./vendor/maplibre-gl.js"></script>
-<script src="./fetch.js"></script>
 <script src="./time.js"></script>
 <script src="./depth.js"></script>
-<script src="./soundings.js"></script>
 <script src="./app.js"></script>
+<script src="./soundings.js"></script>
 <script src="./map-modes.js" defer></script>
+<script src="./drive-screen.js" defer></script>
+<script src="./finder-rules.js" defer></script>
+<script src="./finder.js" defer></script>
 <script src="./loader.js"></script>
 </body>
 </html>

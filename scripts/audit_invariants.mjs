@@ -2,6 +2,7 @@
 // Offline AO-037 browser audit. No writes except the requested report. Fail closed.
 // node scripts/audit_invariants.mjs --root . --report audit.json
 // --fallback <repo> can be repeated in precedence order for a sparse root.
+// --no-fixtures replays only the checkout and its unmodified feed inventory.
 // --project-checks runs the checkout's two Python gates. Use only on a trusted full checkout.
 // The two map modes give 80 states. Another 40 exercise Layers and a real spot card.
 // There are also 48 route checks. Field and release gates are tracked separately.
@@ -11,7 +12,7 @@ import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {parseArgs} from 'node:util';
-const {values:o}=parseArgs({options:{root:{type:'string',default:'.'},fallback:{type:'string',multiple:true,default:[]},report:{type:'string'},width:{type:'string'},theme:{type:'string'},jobs:{type:'string',default:'2'},'project-checks':{type:'boolean'}}});
+const {values:o}=parseArgs({options:{root:{type:'string',default:'.'},fallback:{type:'string',multiple:true,default:[]},report:{type:'string'},width:{type:'string'},theme:{type:'string'},jobs:{type:'string',default:'2'},'project-checks':{type:'boolean'},'no-fixtures':{type:'boolean'}}});
 if(!o.report)throw Error('Supply --report FILE.json');
 const require=createRequire(import.meta.url);
 let chromium;
@@ -41,6 +42,30 @@ function fetchLocal(rel){
 }
 for(const dir of roots)for(const name of fs.readdirSync(dir))if(/\.(css|js|html)$/.test(name))fetchLocal(name);
 const book=fetchLocal('book.html').toString();
+const boot=JSON.parse(fetchLocal('data/boot.json'));
+const inventory=Array.isArray(boot.available_feeds)?boot.available_feeds:[];
+const validInventory=Array.isArray(boot.available_feeds)&&inventory.every(name=>typeof name==='string'&&/^[\w.-]+\.(?:geo)?json$/.test(name));
+// This allowlist matches the generated optional feeds in site/fetch.js. No observations,
+// predictions or harvest permissions are invented. Shellfish freshness stays unknown.
+const offlineFeeds={
+ 'predictions.json':{currents:{},tides:{}},
+ 'stocking.json':{status:'ok',waters:[]},
+ 'creel.json':{status:'ok',rows:[],sites:{}},
+ 'live_obs.json':{status:'unavailable',stations:{}},
+ 'rivers.json':{status:'unavailable',gauges:{},waters:{}},
+ 'counts.json':{status:'unavailable'},
+ 'water_temp.json':{status:'unavailable',stations:{}},
+ 'lake_profiles.json':{status:'unavailable',lakes:{}},
+ 'shellfish.json':{status:'unavailable',zones:[]},
+ 'shellfish_zones.geojson':{type:'FeatureCollection',status:'unavailable',features:[]}
+};
+// Never replace an advertised but missing file, even if the route is not visited.
+// Read real files through fetchLocal so their original hashes stay in the audit.
+const missingPublishedFeeds=validInventory?inventory.filter(name=>!fetchLocal('data/'+name)):[];
+const fixtureFeeds=!o['no-fixtures']&&validInventory?Object.keys(offlineFeeds).filter(name=>
+ !inventory.includes(name)&&!fetchLocal('data/'+name)).sort():[];
+const fixtureHeaders={'x-salish-audit':'OFFLINE fixture'};
+const offlineBoot=fixtureFeeds.length?{...boot,available_feeds:[...inventory,...fixtureFeeds].sort()}:null;
 // Static clues and independently executable checks. The presence of a source line
 // is not a behavioral pass. Registry paths are taken from the AO-034 gate.
 function sourceGates(){
@@ -63,13 +88,12 @@ function sourceGates(){
  const registry=['data/species.json','data/rigs.json','data/shellfish_doh.json','data/units/units.json'];
  return {
   I5:{pyGates,rigFiles:rigs.size,rigLiterals,stationCapSource:/PAIR_KM\s*=\s*25\b/.test(app)&&/<=\s*PAIR_KM/.test(app),pointInPolygon:'unverified'},
-  I7:{availableFeeds:Object.hasOwn(JSON.parse(fetchLocal('data/boot.json')),'available_feeds')},
+  I7:{availableFeeds:validInventory,missingPublishedFeeds,fixtureFeeds,fixtureMode:o['no-fixtures']?'none':'OFFLINE',publishedFeeds:inventory},
   I9:{provenance:'unverified',registryAtDocumentedPath:o.fallback.length?null:Object.fromEntries(registry.map(f=>[f,fs.existsSync(path.join(repo,f))]))},
   I10:{scriptPresent:fs.existsSync(path.join(repo,'scripts/check_org_invariants.mjs')),referencedInChecks:actions.includes('check_org_invariants.mjs'),branchProtection:'unverified',singleWriter:'unverified'}
  };
 }
 const diagnostics=sourceGates();
-const fixtures={'data/predictions.json':{currents:{},tides:{}},'data/stocking.json':{status:'ok',waters:[]}};
 const fixtureUse=new Set(), blocked=new Set();
 async function serve(r,errors){
  const url=r.request().url();
@@ -82,6 +106,7 @@ async function serve(r,errors){
  let rel=decodeURIComponent(new URL(url).pathname.slice('/SalishTides/'.length))||'index.html';
  if(!path.extname(rel))rel+='.html';
  const body=fetchLocal(rel);
+ if(offlineBoot&&rel==='data/boot.json')return r.fulfill({headers:fixtureHeaders,json:offlineBoot});
  const range=r.request().headers().range?.match(/^bytes=(\d+)-(\d*)$/);
  if(body&&range){
   const first=+range[1], last=Math.min(body.length-1,range[2]?+range[2]:body.length-1);
@@ -89,7 +114,10 @@ async function serve(r,errors){
   return r.fulfill({status:206,headers:{'content-range':'bytes '+first+'-'+last+'/'+body.length,'accept-ranges':'bytes'},body:body.subarray(first,last+1)});
  }
  if(body)return r.fulfill({body,contentType:types[path.extname(rel).slice(1)]||'application/octet-stream'});
- if(Object.hasOwn(fixtures,rel)){fixtureUse.add(rel);return r.fulfill({json:fixtures[rel]})}
+ if(rel.startsWith('data/')&&fixtureFeeds.includes(rel.slice(5))){
+  fixtureUse.add(rel);
+  return r.fulfill({headers:fixtureHeaders,json:offlineFeeds[rel.slice(5)]});
+ }
  errors.push('404 '+rel);
  return r.fulfill({status:404,body:''});
 }
@@ -312,12 +340,13 @@ const paint=states.filter(s=>s.route==='map').map(s=>s.timings?.['salish:firstpa
 diagnostics.I8={firstPaintMs:paint,over300ms:paint.filter(ms=>ms>300).length,desktopTTI:'unverified',throttledTTI:'unverified'};
 summary.releaseCertification='unverified';
 const limitations=[
+ ...(offlineBoot?['OFFLINE test responses extend available_feeds only for absent, unpublished optional collectors. Empty fixtures test UI wiring, never live readings or shellfish status.']:[]),
  'Offline Chromium. Fresh contexts. External tiles and feeds intercepted. No live, cached upgrade, throttled network or outage certification.',
  'Gear is the actual navigation target coming-soon.html. A /gear store is not assumed.',
  'I1-I4 and I6-I7 sample rendered controls, glance sections, card links and route errors. Not all icon, contrast, generated-anchor or cartographic facts are proven.',
  'I5 requires the separate data, plate, station cap and polygon checks. I8 event timings are local diagnostics, not TTI. I9 compiler provenance and I10 CI and writer locks require independent review.',
  'Angle Lake and the offline station transition require separate evidence. The four-step activity switch is recorded outside the 120 map states. No visual grade or release certification.'
 ];
-fs.writeFileSync(o.report,JSON.stringify({version,roots,summary,diagnostics,limitations,fixtures:[...fixtureUse],externalOriginsBlocked:[...blocked],problems,states,field,served},null,2)+'\n');
+fs.writeFileSync(o.report,JSON.stringify({version,roots,summary,diagnostics,limitations,fixtures:[...fixtureUse].sort(),externalOriginsBlocked:[...blocked],problems,states,field,served},null,2)+'\n');
 console.log(JSON.stringify(summary));
-if(summary.statesWithFindings||problems.length||changed.length||states.length!==envs.length*21||field.some(f=>f.exception||f.errors.length||f.steps.some(s=>s.issues.length))||Object.values(diagnostics.I5.pyGates).some(g=>g.status==='fail')||diagnostics.I5.rigLiterals.length||!diagnostics.I7.availableFeeds||!diagnostics.I10.scriptPresent||!diagnostics.I10.referencedInChecks)process.exitCode=1;
+if(summary.statesWithFindings||problems.length||changed.length||states.length!==envs.length*21||field.some(f=>f.exception||f.errors.length||f.steps.some(s=>s.issues.length))||Object.values(diagnostics.I5.pyGates).some(g=>g.status==='fail')||diagnostics.I5.rigLiterals.length||!diagnostics.I7.availableFeeds||missingPublishedFeeds.length||!diagnostics.I10.scriptPresent||!diagnostics.I10.referencedInChecks)process.exitCode=1;

@@ -1,13 +1,14 @@
-// Load secondary add-on scripts in order right after the base map paints its first frame
-// so MapLibre boot never competes with 20 add-ons on slow mobile links.
+// Preserve provider order. Search and warnings must work even if a tile server never responds.
 requestAnimationFrame(function () {
   var list = [
-    "./verdict.js", "./vendor/pmtiles.js", "./tap.js", "./recon.js", "./species.js", "./rigs.js", "./places.js", "./runs.js",
-    "./weather.js", "./stocking.js", "./waters.js", "./reports.js", "./today.js",
-    "./search-match.js", "./discover.js", "./border.js", "./hotspots.js", "./conditions.js",
-    "./overlays.js", "./affiliate.js", "./support.js", "./gps.js", "./config.js", "./analytics.js"
+    "./verdict.js", "./tap.js", "./recon.js", "./species.js", "./rigs.js", "./gps.js", "./places.js",
+    "./weather.js", "./stocking.js", "./waters.js", "./reports.js", "./search-match.js", "./discover.js"
   ];
-  list.forEach(function (src) {
+  var later = [
+    "./vendor/pmtiles.js", "./runs.js", "./today.js", "./border.js", "./hotspots.js", "./conditions.js",
+    "./overlays.js", "./affiliate.js", "./support.js", "./config.js", "./analytics.js"
+  ];
+  function add(src) {
     var s = document.createElement("script");
     s.src = src;
     s.async = false; // preserve exact execution order
@@ -39,5 +40,22 @@ requestAnimationFrame(function () {
       };
     }
     document.body.appendChild(s);
-  });
+  }
+  list.forEach(add);
+  var started = false, map = window.SalishMap;
+  function startLater() {
+    if (started) return;
+    started = true;
+    clearTimeout(deadline);
+    if (map && map.off) map.off("idle", schedule);
+    later.forEach(add);
+  }
+  function schedule() {
+    if (window.requestIdleCallback) window.requestIdleCallback(startLater, { timeout: 400 });
+    else setTimeout(startLater, 0);
+  }
+  // MapLibre may have already reached idle, or may never reach it when tiles fail.
+  var deadline = setTimeout(startLater, 1000);
+  if (!map || !map.once || (map.loaded && map.loaded())) schedule();
+  else map.once("idle", schedule);
 });

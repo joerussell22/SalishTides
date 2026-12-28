@@ -5,6 +5,8 @@
 @font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500 700; font-display: swap; src: url("./fonts/jetbrains-mono-var.woff2") format("woff2"); }
 
 :root, html[data-theme="dark"] {
+  --st-map-water: #070D14; --st-map-land: #121A24; --st-map-shore: #26384D;
+  --st-closure-edge: #FDA4AF; --st-closure-case: #070D14;
   color-scheme: dark;
   --st-canvas-obsidian: #0B0E13; --st-board-elevated: #0F1622; --st-board-bg: var(--st-canvas-obsidian); --st-canvas-water: #070B11; --st-board-pill: #162030;
   --st-ink-display: #E2E8F0; --st-ink-chalk: #F1F5F9; --st-ink-secondary: #CBD5E1; --st-ink-muted: #B0BFCF; --st-ink-tertiary: #94A3B8;
@@ -53,7 +55,8 @@ html[data-theme="light"] {
   --st-amber-ink: #92400E; --st-amber-tint: rgba(146, 64, 14, 0.16);
   --st-warn-pill-bg: #FEF3C7; --st-warn-pill-ink: #78350F; --st-warn-pill-border: 1.5px solid #B45309;
   --st-pigment-teal: #5A8790; --st-pigment-sage: #7A947E; --st-pigment-coral: #C9705F; --st-pigment-ochre: #C2A064; --st-pigment-slate: #8DA1A6;
-  --st-map-water: #3E6B76; --st-map-land: #C7C8B3; --st-map-shore: #2C4447; --st-map-road: #9FA492;
+  --st-map-water: #35636E; --st-map-land: #CECBB8; --st-map-shore: #223F44; --st-map-road: #989C8A;
+  --st-closure-edge: #881337; --st-closure-case: #FFFBEB;
   --st-board-bg: var(--st-canvas-obsidian); --st-board-pill: var(--st-control-ivory);
   --st-ink-display: var(--st-ink-on-parchment); --st-ink-chalk: var(--st-ink-on-parchment); --st-ink-secondary: var(--st-ink-secondary-light);
   --st-ink-muted: var(--st-ink-secondary-light); --st-ink-tertiary: var(--st-ink-secondary-light); --st-accent-cyan: var(--st-accent-seaglass-ink);

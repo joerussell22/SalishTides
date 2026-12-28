@@ -21,8 +21,23 @@
   function fetchOnce(url, opts) {
     var key = normalize(url);
     if (cache[key]) return cache[key];
-    var init = opts || { cache: "no-store" };
-    var p = fetch(url, init).then(function (r) {
+    // Only named public inventories may use the worker's labelled offline copy.
+    // Emergency checks and unrecognized URLs keep their no-store default.
+    var file = /^\.?\/?data\/([a-z_]+\.(?:geo)?json)$/i.exec(String(url));
+    var offlineCopy = file && key === normalize("./data/" + file[1]) &&
+      /^(?:boot|predictions|live_obs|waters|places|marine_areas|marine_area_lines|runs|stocking|rivers|counts|water_temp|lake_profiles|creel|species|rigs|hotspots|launch_details)\./.test(file[1]);
+    var init = opts || { cache: offlineCopy ? "no-cache" : "no-store" };
+    var managed = /^\.?\/?data\/((?:live_obs|predictions|rivers|counts|water_temp|lake_profiles|shellfish|creel|stocking)\.json|shellfish_zones\.geojson)(?:[?#]|$)/.exec(String(url));
+    // A cached or older boot cannot veto a retry. Never intercept external URLs.
+    var request = managed && key.split("?")[0] === normalize("./data/" + managed[1]) && mapPage
+      ? fetchOnce("./data/boot.json").catch(function () { return null; }).then(function (boot) {
+          if (boot && !boot.__fromCache && Array.isArray(boot.available_feeds) &&
+              boot.available_feeds.indexOf(managed[1]) === -1) {
+            throw new Error("Feed not published: " + managed[1]);
+          }
+          return fetch(url, init);
+        }) : fetch(url, init);
+    var p = request.then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       var fromCache = r.headers.get("x-st-from-cache") === "1";
       return r.json().then(function (d) {
@@ -101,6 +116,8 @@
     else window.addEventListener("resize", set);
   }
 
+  var mapPage = !!(document.getElementById && document.getElementById("map"));
+  if (mapPage) fetchOnce("./data/boot.json").catch(function () {});
   window.fetchOnce = fetchOnce;
   window.SalishFetch = {
     pinBelow: pinBelow,

@@ -72,16 +72,29 @@
     if (/Watch/.test(e)) return 2;
     return 1;
   }
+  var weatherSeen = false, savedBootAlerts = null;
   function renderAlertsRow(list, opts) {
     var alertRow = document.getElementById("alertRow"), alertEl = document.getElementById("alertNow");
     if (!alertRow || !alertEl) return;
     opts = opts || {};
+    // An older first-paint response must never replace the live point/zone check.
+    if (opts.boot) {
+      if (weatherSeen) return;
+      if (list.length) savedBootAlerts = { list:list, asOf:opts.asOf };
+    } else {
+      weatherSeen = true;
+      if (!opts.failed && !opts.degraded) savedBootAlerts = null;
+      if (opts.failed && !list.length && savedBootAlerts) {
+        list = savedBootAlerts.list;
+        opts = { failed:true, degraded:true, asOf:savedBootAlerts.asOf };
+      }
+    }
     var norm = window.SalishWeather && window.SalishWeather.normalizeAlerts
       ? window.SalishWeather.normalizeAlerts(list, Date.now(), true)
       : (function () {
           var seen = {}, now = Date.now();
           return (list || []).filter(function (a) {
-            if (!a || !a.event) return false;
+            if (!a || !a.event || (a.status && a.status !== "Actual")) return false;
             var end = a.ends || a.expires || "";
             return !end || Date.parse(end) >= now;
           }).sort(function (a, b) {
@@ -114,15 +127,23 @@
   }
   function paintBoot(boot) {
     bootData = boot;
-    bootStale = bootAgeMs(boot) > BOOT_MAX_AGE;
+    var age = bootAgeMs(boot);
+    bootStale = !!(boot && boot.__fromCache) || !Number.isFinite(age) || age < 0 || age > BOOT_MAX_AGE;
     var asOfRow = document.getElementById("bootAsOfRow"), asOfEl = document.getElementById("bootAsOf");
     var bootIso = boot && (boot.as_of_iso || boot.as_of_utc || boot.generated_utc);
     var stamp = bootIso ? pt(bootIso, true) : (boot && boot.as_of) || "unknown";
+    var feed = boot && boot.alerts, bootAlerts = feed && Array.isArray(feed.alerts) ? feed.alerts : [];
+    var incomplete = !feed || feed.status !== "ok" || !Array.isArray(feed.alerts) ||
+      !!(feed.partial_errors && feed.partial_errors.length) || bootAlerts.some(function (a) { return !a || !a.event; });
+    renderAlertsRow(bootAlerts, { boot:true, failed:bootStale || incomplete, degraded:bootStale || incomplete, asOf:stamp });
     if (bootStale && asOfRow && asOfEl) {
       asOfRow.hidden = false;
       asOfEl.textContent = "Stale snapshot · " + stamp;
     } else if (asOfRow) asOfRow.hidden = true;
     var tide = boot && boot.tide, slack = boot && boot.slack, moon = boot && boot.moon;
+    // The tiny snapshot describes just the opening home point.
+    if (typeof map !== "undefined" && map && (activeCardRef || (opening && opening.source !== "none") ||
+        kmBetween(waterPoint(), {lat:47.78,lon:-122.48}) > 0.05)) tide = slack = null;
     var tideEl = document.getElementById("tideNow"), slackEl = document.getElementById("slackNow"), moonEl = document.getElementById("moonNow");
     // The row names the station its tide is from. boot.json's is the home water's nearest (fetch_boot.py), whatever NOAA calls it today;
     // until that loads, and while it is stale, the row says only "Tide" (it said "Tide · Seattle" whatever the numbers were).
@@ -160,8 +181,6 @@
     if (moonEl && moon && moon.status === "ok") {
       moonEl.textContent = moon.phase + (moon.illumination_pct != null ? " · " + moon.illumination_pct + "% illuminated" : "");
     }
-    var bootAlerts = (!bootStale && boot && boot.alerts && boot.alerts.status === "ok" && boot.alerts.alerts) ? boot.alerts.alerts : [];
-    renderAlertsRow(bootAlerts, { failed: false });
     markFirstPaint();
   }
   function valueAt(series, t) {
@@ -302,14 +321,17 @@
     "The biggest swing is usually HH→LL or LL→HH. Heights in ft above MLLW (mean lower low water).</p>" +
     "</details>";
   // Nearest NOAA tide station to a current station (the overlay and the slack-vs-tide line).
+  var stationLookup, placeArea = null;
+  function waterPoint() {
+    var p = activeCardRef && cardLngLat || map.getCenter();
+    return {lat:p.lat, lon:p.lng, kind:activeCardRef && activeCardRef.kind, marine_area:placeArea};
+  }
+  function stationPair(point) {
+    return stationLookup ? stationLookup(point) : {current:null, tide:null};
+  }
   function nearestTide(lat, lon) {
-    var best = null, ts = (predData && predData.tides) || {};
-    Object.keys(ts).forEach(function (k) {
-      var t = ts[k]; if (!t || t.status !== "ok" || !t.events || t.lat == null || t.lon == null) return;
-      var dy = t.lat - lat, dx = (t.lon - lon) * Math.cos(lat * Math.PI / 180), d = dx * dx + dy * dy;
-      if (!best || d < best.d) best = { d: d, id: k, t: t };
-    });
-    return best && best.t;
+    var near = stationPair({lat:lat,lon:lon}).tide;
+    return near && near.st;
   }
 
   // ---- the spot card / sheet chart: a fisherman's TIDE chart ----
@@ -455,6 +477,13 @@
     var head = '<p class="chart-h"><b>Tide · ft MLLW</b><span class="tk">' + esc(name) + "</span></p>";
     var legend = '<p class="tlegend' + (curSl.length ? " has-slack" : "") + '">' + (curSl.length ? '<i aria-hidden="true"></i>' : "") + "<span>" +
       (curSl.length ? "Current slack (" + esc(curName) + ") · " : "") + "Dots = NOAA high / low · ↑↓ swing (<b class=\"lg-s\">small</b> · <b class=\"lg-b\">big</b>).</span></p>";
+    // Separate controls keep time selection accessible outside the SVG image.
+    if (curSl.length) legend += '<div class="slack-picks" role="group" aria-label="View predicted slack times at ' + esc(curName) + '">' +
+      curSl.map(function (ev) {
+        var ms = Date.parse(ev.time_utc);
+        var span = ev.win_start_utc && ev.win_end_utc ? " · " + pt(ev.win_start_utc) + " to " + pt(ev.win_end_utc) : "";
+        return '<button type="button" data-view-slack="' + ms + '">Slack ' + esc(pt(ev.time_utc,true) + span) + '</button>';
+      }).join("") + "</div>";
     // Soft cyan colored-pencil water wash + diagonal pencil-grain hatch beneath the tide height curve (§25.10)
     var area = line + "L" + xy[xy.length - 1][0].toFixed(1) + " " + pb + "L" + xy[0][0].toFixed(1) + " " + pb + "Z";
     var defs = '<defs><pattern id="st-pt-water" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">' +
@@ -671,7 +700,7 @@
   // ---- map ----
   // Minimal inline OpenFreeMap dark/light vector style: eliminates the extra remote
   // style JSON round-trip, unused ne2_shaded source, and boot-time sprite fetch.
-  // Optional sources (Satellite, Nautical chart, Depth bands, Launches, Piers,
+  // Optional sources (Satellite, Nautical chart, Depth contours, Launches, Piers,
   // Beaches, Border, Stocked lakes) mount lazily; Roads stay ON by default on the
   // existing openmaptiles source (0 extra sources) and draw above Satellite per DESIGN.md §25.1.
   var OPENMAPTILES_URL = "https://tiles.openfreemap.org/planet";
@@ -717,19 +746,28 @@
       },
       glyphs: glyphs,
       layers: [
-        { id: "background", type: "background", paint: { "background-color": L ? "#C7C8B3" : "#0B0E13" } },
+        { id: "background", type: "background", paint: { "background-color": L ? "#CECBB8" : "#121A24" } },
         { id: "park", type: "fill", source: "openmaptiles", "source-layer": "park",
-          paint: { "fill-color": L ? "#B6BC9F" : "#0F1617" } },
+          paint: { "fill-color": L ? "#BCC4AE" : "#0F1617" } },
         // Keep water directly above background/park and strictly BELOW landuse_residential
-        // (landMaskAnchor) so chart, depth bands, contours, and st-land-* render over water
+        // (landMaskAnchor) so chart, contours and st-land-* render over water
         // and clip cleanly at the shoreline (#66).
         { id: "water", type: "fill", source: "openmaptiles", "source-layer": "water",
-          paint: { "fill-color": L ? "#3E6B76" : "#112233", "fill-antialias": false } },
-        { id: "waterway", type: "line", source: "openmaptiles", "source-layer": "waterway",
-          paint: { "line-color": L ? "#345B65" : "#183047" } },
+          paint: { "fill-color": L ? "#35636E" : "#070D14", "fill-antialias": false } },
         { id: "landuse_residential", type: "fill", source: "openmaptiles", "source-layer": "landuse",
           filter: ["==", ["get", "class"], "residential"],
           paint: { "fill-color": L ? "#BEBFA9" : "#10151C", "fill-opacity": L ? 0.55 : 0.45 } },
+        // Above land tint and land masks: narrow waterways lack polygon cutouts.
+        { id: "st-shoreline", type: "line", source: "openmaptiles", "source-layer": "water",
+          paint: { "line-color": L ? "#223F44" : "#26384D", "line-width": 1.25 } },
+        { id: "waterway-casing", type: "line", source: "openmaptiles", "source-layer": "waterway",
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: { "line-color": L ? "#ECE8DA" : "#070D14",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 10.5, 4, 14, 5.8] } },
+        { id: "waterway", type: "line", source: "openmaptiles", "source-layer": "waterway",
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: { "line-color": L ? "#285964" : "#38BDF8",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 10.5, 2, 14, 3.8] } },
         { id: "railway", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 10,
           filter: ["all", ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false], ["==", ["get", "class"], "rail"]],
           paint: { "line-color": L ? "#8A907F" : "#232E3A", "line-width": 1, "line-opacity": 0.55 } },
@@ -743,7 +781,7 @@
           filter: ["all", ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false], ["==", ["get", "class"], "ferry"]],
           paint: { "line-color": L ? "#DCE6E4" : "#5B7B8C", "line-width": 1.1, "line-dasharray": [4, 4], "line-opacity": L ? 0.65 : 0.55 } },
         { id: "water_name", type: "symbol", source: "openmaptiles", "source-layer": "water_name", minzoom: 7,
-          layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Italic"], "text-size": ["interpolate", ["linear"], ["zoom"], 7, 12, 10, 13, 13, 15], "text-letter-spacing": 0.08, "text-max-width": 8, "text-padding": 6 },
+          layout: { "text-field": PLACE_TEXT, "text-font": ["Noto Sans Italic"], "text-size": ["interpolate", ["linear"], ["zoom"], 7, 12, 10, 13, 13, 15], "text-letter-spacing": 0.08, "text-max-width": 8, "text-allow-overlap": false, "text-padding": 6 },
           paint: { "text-color": L ? "rgba(243,239,228,.94)" : "rgba(194,226,245,.92)", "text-halo-color": L ? "rgba(28,52,58,.92)" : "rgba(11,24,38,.92)", "text-halo-width": 1.8 } },
         { id: "label_village", type: "symbol", source: "openmaptiles", "source-layer": "place", minzoom: 11,
           filter: ["==", ["get", "class"], "village"],
@@ -803,7 +841,8 @@
     return null;
   }
   var camera = returnCamera(), hashView = camera ? null : parseMapHash(location.hash);
-  var savedView = (camera || hashView) ? null : savedWaterView();
+  var intent = window.SalishIntent, opening = intent && intent.read();
+  var savedView = (camera || hashView || (opening && opening.request)) ? null : savedWaterView();
   if (savedView && savedView.pin) window.SalishOpeningWaypoint = savedView.pin;
   var startView = camera ? { center: [camera.lon, camera.lat], zoom: camera.zoom } :
     hashView || savedView || { center: [-122.48, 47.78], zoom: 9.2 };
@@ -893,21 +932,15 @@
   // Road network & theme styling (DESIGN.md §25.1):
   //  - Water side stays clean (zero water labels in any mode).
   //  - Roads stay ON by default (remembered in localStorage) and draw ABOVE satellite:
-  //    1 px at zoom <= 9, 1.5 px at zoom 10-12, 60% opacity on dark base, full opacity
+  //    1 px at zoom <= 9, 1.5 px at zoom 10-12, 45% opacity on dark, 55% on light regional roads, full opacity
   //    (warm white #F8FAFC with dark #020617 casing) on satellite.
   var ROADS_KEY = "st-roads-v1";
   var roadsOn = (function () {
     try { return localStorage.getItem(ROADS_KEY) !== "0"; } catch (e) { return true; }
   })();
   var satOn = false;
-  // Boot gate for every opt-in source/sprite this file mounts (Satellite, Nautical chart, road
-  // sprite). MapLibre fires "load" only when Map#loaded() is true, and that requires every source
-  // already in the style to have finished every tile (Style#loaded -> each SourceCache#loaded) plus
-  // the sprite. Everything else on this page waits for that "load" (salish:ready: land mask, depth,
-  // hotspots, weather, wind, rivers, soundings). Layer toggles restored from st-layers-v1 on window
-  // "load" can fire first; if they mounted the NOAA chart export or USGS imagery then, the whole boot
-  // waited on a slow third-party raster (about 25 s at 2560 px wide with the chart on). So before
-  // boot a toggle only records its state, and the map "load" handler mounts from the checkboxes.
+  // Mount from the locally parsed style. Waiting for MapLibre "load" here
+  // deadlocks public pins, cards and NOAA when the remote TileJSON stalls.
   var mapBooted = false;
   var LINE_GEOM = ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false];
   var ROAD_LAYER_IDS = [
@@ -928,7 +961,7 @@
     var roadBefore = map.getLayer("water_name") ? "water_name" : (map.getLayer("label_village") ? "label_village" : (map.getLayer("label_town") ? "label_town" : undefined));
     var labelBefore = roadBefore;
     var add = function (spec, before) { if (!map.getLayer(spec.id)) map.addLayer(spec, before); };
-    // DESIGN.md §25.1: roads stay ON by default, draw above satellite, 1 px <= z9, 1.5 px z10-12, 60% dark / 100% satellite.
+    // DESIGN.md §25.1: roads stay ON by default, draw above satellite, 1 px <= z9, 1.5 px z10-12, 45% dark / 55% light / 100% satellite.
     add({ id: "st-road-service", type: "line", source: "openmaptiles", "source-layer": "transportation", minzoom: 13,
       filter: ["all", LINE_GEOM, ["match", ["get", "class"], ["service", "track"], true, false]],
       layout: { "line-cap": "round", "line-join": "round" },
@@ -1025,18 +1058,20 @@
     var L = mode === "light";
     var set = function (id, k, v) { if (map.getLayer(id)) { try { map.setPaintProperty(id, k, v); } catch (e) { /* skip */ } } };
     // Land, parks, water, boundaries (Blueprint §3B: hand-tinted parchment/pine light chart)
-    set("background", "background-color", L ? "#C7C8B3" : "#0B0E13");
-    set("park", "fill-color", L ? "#B6BC9F" : "#0F1617");
+    set("background", "background-color", L ? "#CECBB8" : "#121A24");
+    set("park", "fill-color", L ? "#BCC4AE" : "#0F1617");
     set("landuse_residential", "fill-color", L ? "#BEBFA9" : "#10151C");
     set("landuse_residential", "fill-opacity", L ? 0.55 : 0.45);
-    set("water", "fill-color", L ? "#3E6B76" : "#112233");
-    set("waterway", "line-color", L ? "#345B65" : "#183047");
+    set("water", "fill-color", L ? "#35636E" : "#070D14");
+    set("st-shoreline", "line-color", L ? "#223F44" : "#26384D");
+    set("waterway-casing", "line-color", L ? "#ECE8DA" : "#070D14");
+    set("waterway", "line-color", L ? "#285964" : "#38BDF8");
     set("railway", "line-color", L ? "#8A907F" : "#232E3A");
     set("ferry", "line-color", satOn ? "#BAE6FD" : (L ? "#DCE6E4" : "#5B7B8C"));
     set("ferry", "line-opacity", satOn ? 0.8 : (L ? 0.65 : 0.55));
     ["boundary_3", "boundary_2"].forEach(function (id) { set(id, "line-color", L ? "#6B7568" : "#2D3B48"); });
     // Driving road network: warm white #F8FAFC + dark #020617 casing at 100% opacity on Satellite;
-    // 60% opacity on dark base (DESIGN.md §25.1); clear contrast on light base.
+    // 45% opacity on dark, 55% on light regional roads (DESIGN.md §25.1); clear contrast on light base.
     if (roadsAdded) {
       if (satOn) {
         set("st-road-service", "line-color", "#E2E8F0");
@@ -1068,22 +1103,22 @@
         set("st-road-name-major", "text-opacity", 1);
       } else {
         var darkOp = 0.45;
-        var lightOp = 0.6;
+        var lightOp = 0.55;
         set("st-road-service", "line-color", L ? "#8E978C" : "#283644");
         set("st-road-service", "line-opacity", L ? 0.48 : 0.34);
         set("st-road-minor", "line-color", L ? "#7D887E" : "#3B4D5E");
         set("st-road-minor", "line-opacity", L ? 0.54 : 0.4);
         set("st-road-arterial-casing", "line-color", L ? "#D6D6C4" : "#020617");
         set("st-road-arterial-casing", "line-opacity", L ? 0.55 : 0.4);
-        set("st-road-arterial", "line-color", L ? "#68756C" : "#44596D");
+        set("st-road-arterial", "line-color", L ? "#989C8A" : "#44596D");
         set("st-road-arterial", "line-opacity", L ? lightOp : darkOp);
         set("st-road-highway-casing", "line-color", L ? "#D6D6C4" : "#020617");
-        set("st-road-highway-casing", "line-opacity", L ? 0.6 : 0.4);
-        set("st-road-highway", "line-color", L ? "#59665E" : "#52697F");
+        set("st-road-highway-casing", "line-opacity", L ? lightOp : 0.4);
+        set("st-road-highway", "line-color", L ? "#989C8A" : "#52697F");
         set("st-road-highway", "line-opacity", L ? lightOp : darkOp);
         set("st-road-motorway-casing", "line-color", L ? "#D6D6C4" : "#020617");
-        set("st-road-motorway-casing", "line-opacity", L ? 0.62 : 0.4);
-        set("st-road-motorway", "line-color", L ? "#4A5852" : "#647B91");
+        set("st-road-motorway-casing", "line-opacity", L ? lightOp : 0.4);
+        set("st-road-motorway", "line-color", L ? "#989C8A" : "#647B91");
         set("st-road-motorway", "line-opacity", L ? lightOp : darkOp);
         set("st-road-name-access", "text-color", L ? "#3B4B47" : "#8FA0B0");
         set("st-road-name-access", "text-halo-color", L ? "rgba(243,239,228,.9)" : "rgba(11,14,19,.92)");
@@ -1128,8 +1163,8 @@
   // coarse US3 overview cell overlaps Whidbey at z<=9 or ENC/OSM shorelines differ).
   // Fetches the exact same cached OpenFreeMap .pbf tiles; zero extra repo files.
   var landTileTpl = null, landThemeLoaded = {};
-  var LAND_BG = { dark: "#0B0E13", light: "#C7C8B3" };
-  var PARK_BG = { dark: "#0F1617", light: "#B6BC9F" };
+  var LAND_BG = { dark: "#121A24", light: "#CECBB8" };
+  var PARK_BG = { dark: "#0F1617", light: "#BCC4AE" };
   function mvtVarint(b, s) {
     var r = 0, sh = 0, c;
     do { c = b[s.p++]; r |= (c & 127) << sh; sh += 7; } while (c & 128);
@@ -1271,30 +1306,28 @@
     if (!map || !map.getStyle()) return;
     var satOn = isSatOn();
     var chartOn = map.getLayer("chart") && map.getLayoutProperty("chart", "visibility") !== "none";
-    var depthOn = (map.getLayer("bands") && map.getLayoutProperty("bands", "visibility") !== "none") ||
-      (map.getLayer("contours") && map.getLayoutProperty("contours", "visibility") !== "none");
+    var depthOn = map.getLayer("contours") && map.getLayoutProperty("contours", "visibility") !== "none";
     var needMask = !satOn && (chartOn || depthOn);
     if (needMask) ensureLandMaskLayer(theme);
     ["dark", "light"].forEach(function (m) {
       var lid = "st-land-" + m;
       if (map.getLayer(lid)) map.setLayoutProperty(lid, "visibility", (needMask && theme === m) ? "visible" : "none");
     });
-    // Preserve Satellite-mode stacking: in Map mode, chart + depth bands + land mask sit
-    // below landuse/buildings/roads/labels; in Satellite mode, chart + depth bands sit
-    // right above `sat` and strictly below roads/labels.
+    // Survey strokes sit below the land masks on Map and above imagery on
+    // Satellite. Keep rivers on top of the mask and residential tint in both.
     var anchor = landMaskAnchor();
-    if (satOn) {
-      var satBefore = map.getLayer("boundary_3") ? "boundary_3"
-        : (map.getLayer("st-road-service") ? "st-road-service"
-        : (map.getLayer("label_town") ? "label_town" : undefined));
-      ["chart", "bands", "contours-minor", "contours"].forEach(function (id) {
-        if (map.getLayer(id)) { try { map.moveLayer(id, satBefore); } catch (e) { /* ignore */ } }
-      });
-    } else if (anchor) {
-      ["chart", "bands", "contours-minor", "contours", "st-land-dark", "st-land-light"].forEach(function (id) {
-        if (map.getLayer(id)) { try { map.moveLayer(id, anchor); } catch (e) { /* ignore */ } }
-      });
-    }
+    var satBefore = map.getLayer("boundary_3") ? "boundary_3"
+      : (map.getLayer("st-road-service") ? "st-road-service"
+      : (map.getLayer("label_town") ? "label_town" : undefined));
+    var survey = ["chart", "contours-minor-case", "contours-minor", "contours-case", "contours"];
+    if (!satOn) survey.push("st-land-dark", "st-land-light");
+    survey.forEach(function (id) {
+      if (map.getLayer(id)) map.moveLayer(id, satOn ? satBefore : anchor);
+    });
+    var riverBefore = !satOn && map.getLayer("railway") ? "railway" : satBefore;
+    ["st-shoreline", "waterway-casing", "waterway"].forEach(function (id) {
+      if (map.getLayer(id)) map.moveLayer(id, riverBefore);
+    });
   }
   window.SalishSyncWaterMask = syncWaterMask;
 
@@ -1318,13 +1351,13 @@
       : (map.getLayer("st-road-service") ? "st-road-service"
       : (map.getLayer("label_town") ? "label_town"
       : (map.getLayer("chart") ? "chart"
-      : (map.getLayer("bands") ? "bands" : undefined))));
+      : (map.getLayer("contours-minor-case") ? "contours-minor-case" : undefined))));
     map.addSource("sat", { type: "raster", tiles: [SAT], tileSize: 256, maxzoom: 16, attribution: "USGS The National Map" });
     map.addLayer({ id: "sat", type: "raster", source: "sat", layout: { visibility: "visible" } }, before);
   }
   function ensureChart() {
     if (!mapBooted || map.getSource("chart")) return;
-    var before = map.getLayer("bands") ? "bands" : (map.getLayer("contours") ? "contours" : landMaskAnchor());
+    var before = map.getLayer("contours-minor-case") ? "contours-minor-case" : (map.getLayer("contours") ? "contours" : landMaskAnchor());
     map.addSource("chart", { type: "raster", tiles: [CHART], tileSize: 512, attribution: "NOAA Office of Coast Survey" });
     map.addLayer({ id: "chart", type: "raster", source: "chart", paint: theme === "light" ? CHART_PAINT_LIGHT : CHART_PAINT, layout: { visibility: "visible" } }, before);
   }
@@ -1335,8 +1368,9 @@
   });
   var roadsBoxInit = document.querySelector('input[data-layer="roads"]');
   if (roadsBoxInit) roadsBoxInit.checked = roadsOn;
-  map.on("load", function () {
-    mapBooted = true; // first "load" listener: the opt-in mounts below read the restored checkboxes
+  function mountMap() {
+    if (mapBooted) return;
+    mapBooted = true;
     var omt = map.getSource("openmaptiles");
     if (omt && omt.tiles && omt.tiles.length) landTileTpl = omt.tiles[0];
     // Only mount opt-in raster sources if already checked; default boot stays minimal & fast.
@@ -1354,7 +1388,32 @@
     }
     if (window.SalishDepth) window.SalishDepth.add(map); // registers lazily; never calls addSource until active/idle
     syncWaterMask();
+    window.SalishEngineReady = true;
+    var state = window.SalishStart && window.SalishStart.engine(map);
+    if (state) {
+      var deadline = setTimeout(function () { if (!tilesSeen) state(true); }, 1200);
+      function working() { clearTimeout(deadline); tilesSeen = true; state(false); }
+      map.on("sourcedata", function (e) {
+        if (e.sourceId !== "openmaptiles") return;
+        var source = map.getSource("openmaptiles");
+        if (source && source.tiles && source.tiles.length) landTileTpl = source.tiles[0];
+        if (e.tile && e.tile.state === "loaded") working();
+      });
+      if (tilesSeen) working();
+      else if (tileFailure) state(true);
+    }
+    if (!window.SalishReady) {
+      window.SalishReady = true;
+      window.dispatchEvent(new Event("salish:ready"));
+    }
+    window.dispatchEvent(new Event("salish:engine"));
+  }
+  var tileFailure = false, tilesSeen = false;
+  map.on("error", function (e) {
+    if (e.sourceId === "openmaptiles") tileFailure = true;
   });
+  map.once("style.load", mountMap);
+  map.once("load", mountMap);
 
   // ---- layers panel (DESIGN.md §25.2: desktop open by default with all groups expanded; phone closed; remembered state; Clear all) ----
   var btn = document.getElementById("layersBtn"), panel = document.getElementById("layers");
@@ -1726,7 +1785,7 @@
   function defaultCardW() {
     return Math.round(Math.max(360, Math.min(480, window.innerWidth * 0.24)));
   }
-  function panelMaxW() { return Math.max(PANEL_MIN_W, Math.floor(window.innerWidth * 0.5) - 16); }
+  function panelMaxW() { return Math.max(PANEL_MIN_W, Math.floor(Math.min(window.innerWidth, 2160) * 0.5) - 16); }
   function readPanelWidths() {
     try {
       var o = JSON.parse(localStorage.getItem(PANEL_W_KEY) || "{}");
@@ -2205,8 +2264,12 @@
     } catch (e) { /* browsing with history disabled */ }
     return activeCardRef;
   }
+  var publicLookup;
   var pendingCard = null;
   try { if (camera) pendingCard = cleanCardRef(history.state.stMapCard); } catch (e) {}
+  if (!pendingCard && opening && opening.request) {
+    pendingCard = opening.request.kind ? cleanCardRef(opening.request) : opening.request;
+  }
   function cancelReturn() { pendingCard = null; }
   if (pendingCard) {
     ["pointerdown", "wheel", "keydown", "pagehide", "hashchange", "popstate"].forEach(function (event) {
@@ -2217,13 +2280,28 @@
   // lookup must yield to input, Close, a newer selection or another visit.
   function restorePublicCard(kind, resolve) {
     var ref = pendingCard;
-    if (!ref || ref.kind !== kind) return;
-    function wanted() { return pendingCard === ref && card.hidden && !!returnCamera(); }
-    function start() {
-      if (wanted()) resolve(ref.id, wanted);
+    if (!ref || (ref.kind && ref.kind !== kind)) return;
+    function wanted() {
+      if (pendingCard !== ref || !card.hidden || (opening && !intent.current(opening))) return false;
+      return !!returnCamera() || !!(opening && opening.source === "spot");
     }
-    if (window.SalishReady) start();
-    else window.addEventListener("salish:ready", start, { once: true });
+    function start() {
+      if (!wanted()) return;
+      if (ref.kind) { resolve(ref.id, wanted); return; }
+      // Untyped deep links must identify a single public record. Fail closed if
+      // an inventory could not load. Normal map loads never pay for this scan.
+      if (!publicLookup) publicLookup = Promise.all(["waters.json","hotspots.json","predictions.json"].map(function (file) {
+        return getJSON("./data/" + file);
+      })).then(function (items) {
+        var refs = items[0].waters.map(function (w) { return {kind:"water",id:w.id}; })
+          .concat(items[1].spots.map(function (h) { return {kind:"hole",id:h.spot_id}; }))
+          .concat(Object.keys(items[2].currents).map(function (id) { return {kind:"station",id:id}; }));
+        return wanted() && intent.resolve(opening, refs);
+      }).catch(function () { return null; });
+      publicLookup.then(function (found) { if (found && found.kind === kind && wanted()) resolve(found.id, wanted); });
+    }
+    if (window.SalishEngineReady) start();
+    else window.addEventListener("salish:engine", start, { once: true });
   }
   window.SalishCardState = { restore: restorePublicCard };
   // Without Navigation API, only a plain same-tab Book click with a public
@@ -2250,6 +2328,8 @@
   });
   var cardTrigger = null;
   function openCard(html, lngLat, opts) {
+    if (pendingCard && opening && opening.source === "spot" && opts && opts.ref &&
+        opts.ref.id === pendingCard.id) opts = Object.assign({},opts,{preserveCamera:false});
     writeCardState(opts && opts.ref);
     if (card.hidden && document.activeElement && document.activeElement !== document.body && !card.contains(document.activeElement)) {
       cardTrigger = document.activeElement;
@@ -2267,6 +2347,20 @@
     syncBelowWx();
     if (phone()) setSheet(false); // one bottom sheet at a time on phone
     cardLngLat = lngLat ? maplibregl.LngLat.convert(lngLat) : null;
+    placeArea = null;
+    if (cardLngLat && activeCardRef && activeCardRef.kind === "place") {
+      var selected = activeCardRef, pin = cardLngLat;
+      getJSON("./data/places.geojson").then(function (catalog) {
+        if (activeCardRef !== selected) return;
+        var hit = catalog.features.find(function (f) {
+          var p = f.properties, xy = f.geometry.coordinates;
+          return p.kind + ":" + p.name === selected.id && Math.abs(pin.lng-xy[0]) < 1e-5 && Math.abs(pin.lat-xy[1]) < 1e-5;
+        });
+        placeArea = hit && hit.properties.marine_area;
+        paintHome();
+      }).catch(function () {});
+    }
+    if (cardLngLat && activeCardRef) paintHome();
     cardSnap = "half";
     mountCardChrome(html);
     card.hidden = false;
@@ -2290,6 +2384,8 @@
     cardTrigger = null;
     openCurrent = null;
     cardLngLat = null;
+    placeArea = null;
+    paintHome();
     card.classList.remove("open");
     document.body.classList.remove("card-open", "card-resizing");
     document.body.removeAttribute("data-card-snap");
@@ -2315,7 +2411,6 @@
     if (phone()) document.querySelectorAll(".maplibregl-compact-show").forEach(function (el) { el.classList.remove("maplibregl-compact-show"); el.removeAttribute("open"); });
     document.querySelectorAll(".maplibregl-ctrl-attrib a").forEach(function (a) { a.rel = "noopener noreferrer"; });
   });
-  map.on("load", function () { window.SalishReady = true; window.dispatchEvent(new Event("salish:ready")); });
   // The water picked on Home (?area=, home.js planQuery) is where the map opens and what it names: the places.geojson
   // places that carry that name (Point Defiance: Boathouse, Owen Beach, Boat Launch...), centred, with a named pin.
   // The home water (paintHome, on moveend) then follows. A name no place carries moves nothing (fail closed).
@@ -2335,6 +2430,7 @@
     var moved = !!camera || !!hashView || !!window.SalishOpeningWaypoint; // preserve history, a #map= view, a saved waypoint or a visitor's pan.
     map.on("movestart", function (e) { if (e && e.originalEvent) moved = true; });
     (window.fetchOnce ? window.fetchOnce("./data/places.geojson") : fetch("./data/places.geojson").then(function (r) { return r.json(); })).then(function (gj) {
+      if (activeCardRef || (opening && (!intent.current(opening) || opening.request))) return;
       var p = areaPlace(slug, gj);
       if (!p) return;
       var el = document.createElement("div");
@@ -2560,26 +2656,25 @@
     el.innerHTML = stationBtn(id, st.spot) + ": " + esc(s.phase === "none" ? "no prediction loaded" : s.nextSlack ? pt(s.nextSlack.time_utc) + " (" + s.nextSlack.label + ")" : "none soon");
   }
   function nearestCurrent(lat, lon) {
-    var best = null, cs = (predData && predData.currents) || {};
-    Object.keys(cs).forEach(function (id) {
-      var st = cs[id];
-      if (!st || st.status !== "ok" || st.lat == null) return;
-      var dy = st.lat - lat, dx = (st.lon - lon) * Math.cos(lat * Math.PI / 180), d = dx * dx + dy * dy;
-      if (!best || d < best.d) best = { d: d, id: id, st: st };
-    });
-    return best;
+    return stationPair({lat:lat,lon:lon}).current;
   }
   function paintHome() {
-    if (!predData) return;
-    var c = map.getCenter(), near = nearestCurrent(c.lat, c.lng);
-    if (!near) return;
+    if (!predData && !activeCardRef) return;
+    var point = waterPoint(), pair = stationPair(point), near = pair.current;
     var homeEl = document.getElementById("homeWater");
-    if (homeEl) homeEl.innerHTML = stationBtn(near.id, near.st.spot);
-    slackRow(near.id);
-    showTide(predData, near.st);
+    if (homeEl) homeEl.textContent = point.kind === "water" ? "Freshwater" : "No local current station";
+    if (near) {
+      if (homeEl) homeEl.innerHTML = stationBtn(near.id, near.st.spot);
+      slackRow(near.id);
+    } else {
+      lastSlackId = null;
+      var slack = document.getElementById("slackNow");
+      if (slack) slack.textContent = point.kind === "water" ? "Not applicable" : "Unavailable right now";
+    }
+    showTide(predData, pair);
     showMoon();
-    var tide = nearestTide(near.st.lat, near.st.lon);
-    window.SalishHome = { id: near.id, name: near.st.spot, lat: near.st.lat, lon: near.st.lon, tide: tide && tide.name };
+    window.SalishHome = { id: near && near.id, name: near && near.st.spot, lat: point.lat, lon: point.lon,
+      tide: pair.tide && pair.tide.st.name };
     try { window.dispatchEvent(new CustomEvent("salish:home", { detail: window.SalishHome })); } catch (e) { /* old browser */ }
   }
   function showCurrent(id, preserveCamera) {
@@ -2788,10 +2883,9 @@
   window.SalishTide = { at: tideAt, formatNow: formatTideNow, formatCompact: formatTideCompact, turn: tideTurn };
 
   function showTide(pred, homeSt) {
-    var c = map.getCenter();
-    var st = homeSt || (nearestCurrent(c.lat, c.lng) || {}).st;
-    // With no readable current station the tide is the one nearest the map's centre itself (Seattle's used to stand in, whatever the centre).
-    var t = st ? nearestTide(st.lat, st.lon) : nearestTide(c.lat, c.lng), out = document.getElementById("tideNow");
+    var pair = homeSt || stationPair(waterPoint());
+    var st = pair.current && pair.current.st;
+    var t = pair.tide && pair.tide.st, out = document.getElementById("tideNow");
     var lab = document.getElementById("tideLab"), asOfRow = document.getElementById("bootAsOfRow"), asOfEl = document.getElementById("bootAsOf");
     if (lab) lab.textContent = t && t.name ? "Tide · " + t.name : "Tide";
     var predGen = pred && pred.generated_utc ? Date.parse(pred.generated_utc) : NaN;
@@ -2801,7 +2895,7 @@
       asOfRow.hidden = !predStale;
       if (predStale) asOfEl.textContent = "Stale predictions · " + pt(predGen, true);
     }
-    if (!t || t.status !== "ok") { out.textContent = "Unavailable right now"; paintTideAnswer(null, NOW()); return; }
+    if (!t || t.status !== "ok") { document.getElementById("tideChart").innerHTML = ""; out.textContent = "Unavailable right now"; paintTideAnswer(null, NOW()); return; }
     var now = NOW();
     if (!inRange(t.events, now, t.series_ft)) { out.textContent = "No prediction loaded for this day"; document.getElementById("tideChart").innerHTML = ""; paintTideAnswer(null, now); return; }
     var info = tideInfoFor(t.id || "", t, 0, now);
@@ -2884,13 +2978,18 @@
 
   // First paint: tiny boot.json only. No live NWS, no large catalogs.
   getJSON("./data/boot.json").then(paintBoot).catch(function () {
+    renderAlertsRow([], { boot:true, failed:true });
     markFirstPaint();
   });
 
   // ---- load data (after first paint so the Right now sheet is not blocked) ----
   function loadMapData() {
     getJSON("./data/live_obs.json").then(addWind).catch(function () {});
-    getJSON("./data/predictions.json").then(function (pred) {
+    Promise.all([getJSON("./data/predictions.json"),getJSON("./data/marine_areas.geojson").catch(function () {
+      return null;
+    })]).then(function (data) {
+      var pred = data[0];
+      stationLookup = window.SalishStationAffinity.build(data[1],pred);
       addCurrents(pred); paintHome();
       window.SalishPredictions = pred;
       try { window.dispatchEvent(new CustomEvent("salish:predictions", { detail: pred })); } catch (e) { /* old browser */ }
@@ -2911,14 +3010,21 @@
     var btn = e.target && e.target.closest && e.target.closest("[data-st-nodata] [data-st-retry]");
     if (btn && window.SalishTime && !window.SalishTime.live() && window.SalishTime.set) window.SalishTime.set(null);
   });
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest && event.target.closest("[data-view-slack]");
+    if (button && window.SalishTime && window.SalishTime.set) {
+      var ms = Number(button.getAttribute("data-view-slack"));
+      if (Number.isFinite(ms)) window.SalishTime.set(new Date(ms));
+    }
+  });
   window.addEventListener("salish:weather", function (e) {
     var d = (e && e.detail) || (window.SalishWeather && window.SalishWeather.day ? window.SalishWeather.day() : null);
     if (d) renderAlertsRow(d.alerts || [], { failed: !!d.alertsFailed, current: !!d.alertsCurrent, degraded: !!d.degraded, asOf: d.asOf || "" });
     if (!predData) return;
-    var c = map.getCenter(), near = nearestCurrent(c.lat, c.lng);
-    if (near) paintTideAnswer(nearestTide(near.st.lat, near.st.lon), NOW());
+    var tide = stationPair(waterPoint()).tide;
+    paintTideAnswer(tide && tide.st, NOW());
   });
-  map.on("load", function () {
+  window.addEventListener("salish:engine", function () {
     var start = function () { loadMapData(); };
     if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(start);
     else start();

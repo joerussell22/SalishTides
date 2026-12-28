@@ -1,4 +1,5 @@
 """Drive actual site controls in isolated Chromium. No account, geolocation or live external feeds."""
+import json
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
@@ -23,6 +24,10 @@ def serve(route):
         return route.fulfill(status=503, body="", headers=cors)
     rel = urlsplit(url).path[len("/SalishTides/"):] or "index.html"
     # Deploy-time files are not in git. Keep fixtures local to this intercepted test origin.
+    if rel == "data/boot.json":
+        payload = json.loads((site / rel).read_text(encoding="utf-8"))
+        payload["available_feeds"] = ["predictions.json", "stocking.json", "shellfish_zones.geojson"]
+        return route.fulfill(json=payload)
     if rel == "data/stocking.json":
         return route.fulfill(json={"status": "ok", "waters": []})
     if rel == "data/shellfish_zones.geojson":

@@ -117,7 +117,7 @@ html body .stnav.is-fixed #layersBtn{display:inline-flex;flex-direction:row;gap:
 html body .stnav.is-fixed #layersBtn>span{display:inline;color:inherit;font-size:13px}
 #layersBtn #layersCount{position:static;background:none;color:inherit;min-width:0;height:auto;
   padding:0;margin:0;box-shadow:none;font:inherit;font-size:13px;font-variant-numeric:tabular-nums}
-@media (max-width:1299px){#layersBtn svg{display:none}}
+@media (max-width:1099px){#layersBtn svg{display:none}}
 @media (max-width:500px){
   html body .stnav.is-fixed #layersBtn{padding:0 6px}
   .stnav.is-fixed .stnav-brand{font-size:14px;gap:4px}
@@ -126,7 +126,7 @@ html body .stnav.is-fixed #layersBtn>span{display:inline;color:inherit;font-size
   html body .stnav.is-fixed .stnav-theme button span{display:none}
 }
 @media (max-width:360px){
-  html body .stm-bar{padding-inline:9px}
+  html body .stm-bar{padding-inline:clamp(4px,50vw - 164px,9px);gap:1px}
   .stnav.is-fixed .stnav-brand{font-size:13px}
 }
 @media (max-width:640px){
@@ -135,9 +135,11 @@ html body .stnav.is-fixed #layersBtn>span{display:inline;color:inherit;font-size
   .stm-views .stm-pill[aria-checked]{font-size:12px;padding:0 5px}
   .stm-sel{max-width:min(30vw,122px);font-size:12px;padding:0 18px 0 6px;background-position:right 3px center}
 }
-@media (min-width:2200px){
+@media (min-width:2161px){
   html:root{--safe-l:calc((100vw - 2160px) / 2);--safe-r:var(--safe-l)}
-  .stnav.is-fixed{padding-left:var(--safe-l);padding-right:var(--safe-r)}
+  html body .stnav.is-fixed,html body .stm-bar{
+    max-width:2160px;overflow-x:clip;margin-inline:auto;box-sizing:border-box;padding-inline:8px
+  }
   /* Align native controls to the same rails. Open Layers and Runs have their
      own more specific panel offsets in polish.css. Keep the map full bleed. */
   html body .maplibregl-ctrl-bottom-left{left:calc(var(--safe-l) + var(--s2,8px))}
@@ -156,10 +158,15 @@ html body .stnav.is-fixed #layersBtn>span{display:inline;color:inherit;font-size
   html body #sheet:not(.half):not(.open) #sheetGrip{width:100%;margin:0;color:var(--st-chalk-primary);font:700 13px/1.2 var(--st-font-sans)}
   html body #sheet:not(.half):not(.open) #sheetGrip::before{top:4px;height:3px;background:currentColor;opacity:.55}
   html body #sheet:not(.half):not(.open) #sheetGrip::after{content:attr(aria-label)}
+}
+@media (max-width:500px){
   html body #stModes .wxstrip{padding-inline:3px;gap:2px}
   html body #stModes .wxstrip .st-skel-wx{min-width:0;max-width:100%;flex:0 1 auto}
-  html body #stModes .wxstrip .wx-warn-short{white-space:normal;line-height:1.1;font-size:12px}
+  html body #stModes .wxstrip .wx-warn-short{display:block;white-space:normal;line-height:1.1;font-size:12px}
   html body #stModes .wxstrip :is(.wx-warn-off,.wx-warn-ok){min-width:0;flex:0 1 auto}
+  /* The offline warning and last wind observation can arrive together. */
+  html body #stModes .wxstrip:has(.wx-warn-off):has(.wx-obs,.wx-w){flex-direction:column;justify-content:center;gap:0}
+  html body #stModes .wxstrip:has(.wx-warn-off)>:is(.wx-warn-off,.wx-obs,.wx-w){max-width:100%;font-size:12px;line-height:1.1}
 }
 #card .rb-beach-checks a,#runs a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 #runs [data-mon]{min-height:44px;min-width:44px}

@@ -494,10 +494,40 @@
     };
   }
 
-  function open(id, wanted) {
+  // Require an explicit, sourced species + run + marine area join. Do not
+  // infer a local recommendation from a regional or freshwater run alone.
+  function runTarget(h, run) {
+    var D = window.SalishDepth;
+    if (!h || !run || !D || !D.targetRangeFtMLLW || !Array.isArray(run.units) ||
+        !run.id || !run.species || !h.spot_id || !h.name || !h.depth_source ||
+        !Number.isFinite(h.lon) || !Number.isFinite(h.lat) ||
+        Math.abs(h.lon) > 180 || Math.abs(h.lat) > 90) return null;
+    var intent = window.SalishIntent, plan = intent && intent.read && intent.read().plan;
+    if (plan && (/^(clam|crab|rivers)$/.test(plan.activity) ||
+        (plan.activity === "shore" && h.vessel_class !== "shore"))) return null;
+    var area = String(h.marine_area || "").replace(/^MA\s*/i, "");
+    if (!/^(?:[1-7]|8-[12]|9|1[0-3])$/.test(area) || run.units.indexOf("ma:" + area) < 0 ||
+        !Array.isArray(h.species_calendar) || !h.species_calendar.some(function (c) {
+          return c && c.run === run.id && c.species === run.species;
+        })) return null;
+    var range = D.targetRangeFtMLLW(h.prime_depth_band_ft_mllw);
+    return range && { id: h.spot_id, name: h.name, area: area, range: range };
+  }
+  function runTargets(run) {
+    return (data && data.spots || []).map(function (h) { return runTarget(h, run); }).filter(Boolean);
+  }
+  var selectionGeneration = 0;
+  function open(id, wanted, run) {
+    var generation = ++selectionGeneration;
     return load().then(function () {
+      if (generation !== selectionGeneration) return false;
       var h = Object.prototype.hasOwnProperty.call(byId, id) && byId[id];
       if (!h || !window.SalishOpenCard || (wanted && !wanted())) return;
+      if (run) {
+        var target = runTarget(h, run);
+        if (!target || !map || !window.SalishDepth.showTargetFtMLLW ||
+            !window.SalishDepth.showTargetFtMLLW(target.range)) return false;
+      }
       var opts = { ref: { kind: "hole", id: h.spot_id }, preserveCamera: !!wanted };
       if (window.SalishRecon) {
         window.SalishRecon.open(reconSpec(h), [h.lon, h.lat], opts);
@@ -508,7 +538,12 @@
       }
       openId = id;
       select(h);
-      if (!wanted) fit(h);
+      if (run) {
+        // Minor lines are visible at z11+. Stop the preceding camera animation.
+        if (map.stop) map.stop();
+        map.easeTo({ center: [h.lon, h.lat], zoom: 12, duration: 0 });
+      } else if (!wanted) fit(h);
+      return true;
     }).catch(function () {});
   }
 
@@ -551,22 +586,43 @@
     try { m.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: pad, maxZoom: 14, duration: 700 }); } catch (e) { /* bad bounds */ }
   }
   function fpKind(x) { return x.footprint_method === "approximate" ? "afp" : "fp"; }
-  function selFeatures(h) {
-    var p = top(h), feats = [];
-    var list = [p].concat(p.sub_holes || []);
-    list.forEach(function (x) {
-      var on = x === h;
-      if (x.footprint && x.footprint.coordinates) feats.push({ type: "Feature", properties: { kind: fpKind(x), on: on ? 1 : 0 }, geometry: x.footprint });
-      else if (x.approx_radius_nm) feats.push({ type: "Feature", properties: { kind: "approx", on: on ? 1 : 0 }, geometry: { type: "LineString", coordinates: circle(x.lon, x.lat, x.approx_radius_nm, 48) } });
+  // Stable geometry is assembled once. Selection changes only the previous
+  // and next IDs and, for a complex, one aggregate outline of its members.
+  var selectedKeys = [];
+  function selectionFC() {
+    var features = [];
+    (data.spots || []).forEach(function (parent) {
+      var polygons = [];
+      [parent].concat(parent.sub_holes || []).forEach(function (h) {
+        var geom = h.footprint, kind = fpKind(h);
+        if (geom && geom.coordinates) {
+          if (parent.sub_holes && parent.sub_holes.length) {
+            polygons = polygons.concat(geom.type === "MultiPolygon" ? geom.coordinates : [geom.coordinates]);
+          }
+        } else if (h.approx_radius_nm) {
+          kind = "approx";
+          geom = { type: "LineString", coordinates: circle(h.lon, h.lat, h.approx_radius_nm, 48) };
+        } else return;
+        features.push({ type: "Feature", properties: { spot_id: h.spot_id, kind: kind }, geometry: geom });
+      });
+      if (polygons.length) features.push({ type: "Feature", properties: { spot_id: "group:" + parent.spot_id, kind: "fp" },
+        geometry: { type: "MultiPolygon", coordinates: polygons } });
     });
-    return { type: "FeatureCollection", features: feats };
+    return { type: "FeatureCollection", features: features };
   }
   function select(h) {
     var m = map;
-    if (!m) return;
+    if (!m || !m.setFeatureState || !data) return;
     ensureSel(m);
-    var s = m.getSource(SEL);
-    if (s) s.setData(h ? selFeatures(h) : { type: "FeatureCollection", features: [] });
+    var next = h ? [h.spot_id] : [];
+    if (h && top(h).sub_holes && top(h).sub_holes.length) next.push("group:" + top(h).spot_id);
+    selectedKeys.forEach(function (id) {
+      if (next.indexOf(id) < 0) m.setFeatureState({ source: SEL, id: id }, { emphasis: 0 });
+    });
+    next.forEach(function (id, i) {
+      if (selectedKeys.indexOf(id) < 0) m.setFeatureState({ source: SEL, id: id }, { emphasis: i ? 1 : 2 });
+    });
+    selectedKeys = next;
   }
   function isLight() { return document.documentElement.dataset.theme === "light"; }
   function applyTheme() {
@@ -584,16 +640,19 @@
   function ensureSel(m) {
     if (m.getSource(SEL)) return;
     var light = isLight(), line = light ? "#147566" : "#2E9C8A";
-    m.addSource(SEL, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+    selectedKeys = [];
+    m.addSource(SEL, { type: "geojson", promoteId: "spot_id", data: selectionFC() });
+    var emphasis = ["coalesce", ["feature-state", "emphasis"], 0];
+    function selected(on, context) { return ["match", emphasis, 2, on, 1, context, 0]; }
     // App teal reads on both the light NOAA chart and the dark basemap; the selected area is stronger, the other parts of the complex stay faint.
     m.addLayer({ id: "hs-sel-fill", type: "fill", source: SEL, filter: ["in", ["get", "kind"], ["literal", ["fp", "afp"]]],
-      paint: { "fill-color": light ? "#1D7F70" : "#5FB3A3", "fill-opacity": ["case", ["==", ["get", "on"], 1], 0.18, 0.07] } });
+      paint: { "fill-color": light ? "#1D7F70" : "#5FB3A3", "fill-opacity": selected(0.18, 0) } });
     m.addLayer({ id: "hs-sel-line", type: "line", source: SEL, filter: ["==", ["get", "kind"], "fp"],
-      paint: { "line-color": line, "line-width": ["case", ["==", ["get", "on"], 1], 1.8, 1], "line-opacity": ["case", ["==", ["get", "on"], 1], 0.9, 0.5] } });
+      paint: { "line-color": line, "line-width": selected(1.8, 1), "line-opacity": selected(0.9, 0.5) } });
     m.addLayer({ id: "hs-sel-afp", type: "line", source: SEL, filter: ["==", ["get", "kind"], "afp"],
-      paint: { "line-color": line, "line-width": ["case", ["==", ["get", "on"], 1], 1.8, 1], "line-opacity": ["case", ["==", ["get", "on"], 1], 0.9, 0.5], "line-dasharray": [2, 2] } });
+      paint: { "line-color": line, "line-width": selected(1.8, 1), "line-opacity": selected(0.9, 0.5), "line-dasharray": [2, 2] } });
     m.addLayer({ id: "hs-sel-approx", type: "line", source: SEL, filter: ["==", ["get", "kind"], "approx"],
-      paint: { "line-color": line, "line-width": ["case", ["==", ["get", "on"], 1], 1.8, 1.1], "line-opacity": ["case", ["==", ["get", "on"], 1], 0.9, 0.45], "line-dasharray": [2, 2] } });
+      paint: { "line-color": line, "line-width": selected(1.8, 1.1), "line-opacity": selected(0.9, 0.45), "line-dasharray": [2, 2] } });
   }
   // Every hole's area, for the faint outline layer (Hotspots on, zoom >= 11).
   function areasFC() {
@@ -617,6 +676,7 @@
     if (layersAdded || !data) return;
     layersAdded = true;
     var fc = pointsFC();
+    if (m.setFeatureState) ensureSel(m);
     m.addSource(SRC, { type: "geojson", data: fc[0], cluster: true, clusterRadius: 36, clusterMaxZoom: 8, attribution: "Holes: NOAA ENC, NOAA OCS BlueTopo, WDFW; tactics cited in each card" });
     m.addSource(SUB, { type: "geojson", data: fc[1] });
     m.addSource(AREA, { type: "geojson", data: areasFC() });
@@ -785,6 +845,7 @@
   if (window.SalishReady) start();
   else window.addEventListener("salish:ready", start);
 
-  window.SalishHotspots = { open: open, list: function () { return data ? data.spots : []; }, setVisible: setVisible, load: load };
+  window.SalishHotspots = { runTargets: runTargets, open: open, list: function () { return data ? data.spots : []; }, setVisible: setVisible, load: load };
+  window.dispatchEvent(new Event("salish:hotspots-ready"));
   if (window.SalishCardState) window.SalishCardState.restore("hole", open);
 })();

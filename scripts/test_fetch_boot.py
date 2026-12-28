@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Unit tests for scripts/fetch_boot.py. The tide of boot.json is picked by the map's own rule, never named in the file
-(tide_from_pred, tide_from_noaa, pulse_facts): the tide station nearest the home water's current station. The wind
+(tide_from_pred, tide_from_noaa, pulse_facts): the nearest verified same-basin tide station to the original home point. The wind
 reading of the pulse block is written only inside the freshness window its feed states, and that window is passed on
 to the page. No network."""
 import csv
@@ -125,26 +125,25 @@ class WindWindow(unittest.TestCase):
 
 
 class TideByRule(unittest.TestCase):
-    """boot.json's tide follows the map (app.js showTide): the tide station nearest the current station nearest the map's
-    opening centre. It was Seattle's by constant while the map opened 10 nm from Seattle, on Port Jefferson's water."""
+    """A current outage must not move the origin for the independent tide lookup."""
 
-    def test_it_is_the_station_nearest_the_home_water_s_current_station(self):
+    def test_nearest_home_tide_is_selected_from_the_original_point(self):
         t = fb.tide_from_pred(pred(), NOW)
-        self.assertEqual((t["status"], t["station_id"], t["name"], t["datum"]), ("ok", "9445683", "Port Jefferson", "MLLW"))
-        self.assertEqual(t["source_url"], "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=9445683")
+        self.assertEqual((t["status"], t["station_id"], t["name"], t["datum"]), ("ok", "9445639", "Kingston, Appletree Cove", "MLLW"))
+        self.assertEqual(t["source_url"], "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=9445639")
         self.assertEqual((t["next_high"]["time_utc"], t["next_high"]["height_ft_mllw"]), (iso(NOW + dt.timedelta(hours=4.5)), 11.0))
         self.assertEqual((t["next_low"]["time_utc"], t["next_low"]["height_ft_mllw"]), (iso(NOW + dt.timedelta(hours=1.5)), 2.0))
         self.assertEqual([(e["type"], e["time_utc"]) for e in t["upcoming"]], [("low", iso(NOW + dt.timedelta(hours=1.5))), ("high", iso(NOW + dt.timedelta(hours=4.5))),
                                                                              ("low", iso(NOW + dt.timedelta(hours=7.5)))])
 
     def test_a_station_noaa_could_not_read_is_skipped_for_the_next_nearest(self):
-        t = fb.tide_from_pred(pred(tides=unreadable(HOME_TIDES, "9445683")), NOW)
-        self.assertEqual((t["station_id"], t["name"]), ("9445639", "Kingston, Appletree Cove"), "Seattle is further than Kingston")
+        t = fb.tide_from_pred(pred(tides=unreadable(HOME_TIDES, "9445639")), NOW)
+        self.assertEqual((t["station_id"], t["name"]), ("9447130", "Seattle"), "Reject Bangor across the peninsula and unclassified shoreline points")
 
-    def test_the_home_water_is_the_current_station_noaa_answers_for(self):
+    def test_fallback_current_does_not_shift_the_home_tide(self):
         near_west = (tide_block("9440001", (WEST_POINT[0] + 0.02, WEST_POINT[1]), "Near West Point"),)
         t = fb.tide_from_pred(pred(tides=near_west + HOME_TIDES, currents=unreadable(HOME_CURRENTS, "PUG1509")), NOW)
-        self.assertEqual((t["station_id"], t["name"]), ("9440001", "Near West Point"), "with Jefferson Head unreadable, West Point's water is the home water")
+        self.assertEqual((t["station_id"], t["name"]), ("9445639", "Kingston, Appletree Cove"), "Current failure cannot move the selected water")
 
     def test_with_no_readable_current_station_the_centre_itself_anchors(self):
         at_centre = (tide_block("9440002", (fb.HOME_CENTRE[0] + 0.01, fb.HOME_CENTRE[1]), "At the centre"),)
@@ -158,13 +157,13 @@ class TideByRule(unittest.TestCase):
                 fb.tide_from_pred(pred(tides=tides), NOW)
         with self.assertRaisesRegex(ValueError, "no readable tide station"):
             fb.tide_from_pred(None, NOW)
-        yesterday = (tide_block("9445683", PORT_JEFFERSON, "Port Jefferson", events=tide_events(NOW - dt.timedelta(days=1))),)
-        with self.assertRaisesRegex(ValueError, "no upcoming high/low in station 9445683"):
+        yesterday = (tide_block("9445639", KINGSTON, "Kingston, Appletree Cove", events=tide_events(NOW - dt.timedelta(days=1))),)
+        with self.assertRaisesRegex(ValueError, "no upcoming high/low in station 9445639"):
             fb.tide_from_pred(pred(tides=yesterday), NOW)
 
     def test_a_station_without_a_position_is_never_the_nearest(self):
         nowhere = ("9440003", {**HOME_TIDES[0][1], "lat": None, "lon": None})
-        self.assertEqual([sid for sid, _ in fb.tide_stations(dict((nowhere,) + HOME_TIDES), *JEFFERSON_HEAD)], ["9445683", "9445639", "9447130", "9445133"])
+        self.assertEqual([sid for sid, _ in fb.tide_stations(dict((nowhere,) + HOME_TIDES), *JEFFERSON_HEAD)], ["9445639", "9447130"])
         self.assertEqual(fb.tide_stations(dict((nowhere,)), *JEFFERSON_HEAD), [])
 
     def test_no_station_is_named_in_the_file(self):
@@ -173,6 +172,19 @@ class TideByRule(unittest.TestCase):
             source = fh.read()
         self.assertNotIn("9447130", source)
         self.assertIn('out["tide"] = tide_from_pred(pred, now) if pred else tide_from_noaa(now)', source)
+
+
+    def test_peninsula_and_freshwater_boundaries(self):
+        from basin import distance
+        import math
+        park = (47.738286, -122.649351)
+        hood = {"lat": 47.854740, "lon": -122.629417}
+        head = {"lat": 47.744469, "lon": -122.468018}
+        self.assertAlmostEqual(distance(head, *park, marine_area="10"), 13.58, places=1)
+        self.assertTrue(math.isinf(distance(hood, *park, marine_area="10")))
+        self.assertTrue(math.isinf(distance(head, *park, marine_area="10", water_type="lake")))
+        self.assertTrue(math.isinf(distance(head, 47.62, -122.25)))
+        self.assertTrue(math.isinf(distance(head, 48.5, -122.48, marine_area="10")))
 
 
 class PulseTideByRule(unittest.TestCase):
@@ -238,22 +250,22 @@ class TideWithoutPredictions(unittest.TestCase):
         self.tables(self.TIDE_ROWS, currents)
 
         def noaa(params):
-            if params["station"] == "9445683":
+            if params["station"] == "9445639":
                 raise ValueError("NOAA error")
             return self.noaa_answer(params["station"])
         with mock.patch.object(fb, "noaa", side_effect=noaa) as asked:
             t = fb.tide_from_noaa(NOW)
-        self.assertEqual([c.args[0]["station"] for c in asked.call_args_list], ["9445683", "9445639"], "0.4 nm, then 3.3 nm from Jefferson Head")
-        self.assertEqual((t["station_id"], t["name"], t["next_high"]["height_ft_mllw"]), ("9445639", "Kingston, Appletree Cove", 12.0))
-        self.assertEqual(t["source_url"], "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=9445639")
+        self.assertEqual([c.args[0]["station"] for c in asked.call_args_list], ["9445639", "9447130"], "Both in the opening basin and within 25 km of the original point")
+        self.assertEqual((t["station_id"], t["name"], t["next_high"]["height_ft_mllw"]), ("9447130", "Seattle", 12.0))
+        self.assertEqual(t["source_url"], "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=9447130")
         self.assertEqual(asked.call_args_list[0].args[0]["interval"], "hilo")
 
     def test_no_more_than_three_are_asked_and_none_answering_raises_naming_them(self):
         self.tables(self.TIDE_ROWS, ())
         with mock.patch.object(fb, "noaa", side_effect=ValueError("No Predictions data was found")) as asked:
-            with self.assertRaisesRegex(ValueError, "9445639.*9445683.*9445133"):
+            with self.assertRaisesRegex(ValueError, "9445639.*9447130"):
                 fb.tide_from_noaa(NOW)
-        self.assertEqual([c.args[0]["station"] for c in asked.call_args_list], ["9445639", "9445683", "9445133"], "from the centre itself with no current-station table")
+        self.assertEqual([c.args[0]["station"] for c in asked.call_args_list], ["9445639", "9447130"], "from the centre itself with no current-station table")
 
     def test_no_table_at_all_is_a_failure_not_a_guess(self):
         nowhere = os.path.join(self.tmp.name, "none.csv")

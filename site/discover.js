@@ -170,6 +170,7 @@
   // different place in the same 40 px target or trigger two layer handlers.
   window.addEventListener("pagehide", cancelPendingPlace);
   window.addEventListener("popstate", cancelPendingPlace);
+  window.addEventListener("salish:activity", cancelPendingPlace);
   window.addEventListener("salish:card", cancelPendingPlace);
   window.addEventListener("keydown", function (e) { if (e.key === "Escape") cancelPendingPlace(); }, true);
   // A new gesture can stop flyTo and synchronously emit moveend. Cancel
@@ -265,6 +266,13 @@
       return { title: s.spot, sub: sub, icon: "current", action: function () { window.SalishOpenCurrent && window.SalishOpenCurrent(s.__id); } };
     });
   } });
+  register({ name: "Washington towns", rank: 19, search: function (q) {
+    var start = window.SalishStart;
+    if (!start || !start.openTown) return [];
+    return start.search(q).filter(function (r) { return r[2] === "town"; }).map(function (r) {
+      return { title:r[1], sub:"Washington · Town center", icon:"dot", action:function () { start.openTown(r[1]); } };
+    });
+  } });
   register({ name: "Places", rank: 20, search: function (q) {
     return top(lists.places || [], q, function (f) { return f.properties.name; }, placeMore, 30, function (f) { return f.properties.aliases || []; }).map(function (f) {
       var p = f.properties, k = KIND[p.kind] || ["Place", "dot"];
@@ -277,6 +285,12 @@
   } });
   register({ name: "Rivers & lakes", rank: 30, search: function (q) {
     var W = window.SalishWaters, list = W && W.waters ? W.waters() : [];
+    if (!list.length && window.SalishStart) {
+      return window.SalishStart.search(q).filter(function (r) { return r[2] === "water"; }).map(function (r) {
+        return { title:r[1], sub:r[4] === "lake" ? "Lake" : "River", icon:r[4],
+          action:function () { window.SalishStart.open(r); } };
+      });
+    }
     return top(list, q, function (w) { return w.name; }, function (w) { return w.type + " " + (w.region || "") + " " + (w.species || []).join(" "); }, 20).map(function (w) {
       var sp = (w.species || []).slice(0, 3).map(capWord).join(", ");
       var parts = [w.type === "lake" ? "Lake" : "River"];

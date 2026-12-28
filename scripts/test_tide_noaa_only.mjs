@@ -125,8 +125,9 @@ test("a launch card says above or below its limit only from NOAA's own height", 
 test("the page hands nobody a tide by a station's own number", () => {
   assert.doesNotMatch(appJs, /9447130/, "no station is wired into the page");
   const show = between(appJs, "  function showTide(pred, homeSt) {", "  function showDefaultSlack(pred) {");
-  assert.match(show, /var t = st \? nearestTide\(st\.lat, st\.lon\) : nearestTide\(c\.lat, c\.lng\), out = document\.getElementById\("tideNow"\);/,
-    "with no readable current station the tide is the one nearest the map's centre itself (Seattle's used to stand in)");
+  assert.match(show, /homeSt \|\| stationPair\(waterPoint\(\)\)/);
+  assert.match(show, /var t = pair\.tide && pair\.tide\.st/, "Tide selection stays tied to the original water");
+  assert.doesNotMatch(show, /nearestTide\(st\.lat/, "No current-to-tide station chaining");
 });
 
 test("the current card's tide box prints a height only from NOAA's series, and Rising or Falling from the type the feed writes", () => {

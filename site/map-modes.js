@@ -86,10 +86,10 @@
   var api = { ACTIVITIES: ACTIVITIES, VIEWS: VIEWS, LAYERS: LAYERS, DEFAULT_ACTIVITY: DEFAULT_ACTIVITY, DEFAULT_VIEW: DEFAULT_VIEW,
     ACT_KEY: ACT_KEY, normActivity: normActivity, normView: normView, readState: readState, writeSearch: writeSearch, layersFor: layersFor };
 
-  // ---------------- browser only below ----------------
   api.boot = function () {
     if (typeof document === "undefined" || document.getElementById("stModes")) return;
     var state = { activity: DEFAULT_ACTIVITY, view: DEFAULT_VIEW }, pending = {}, bar, sel, actBtns = [], viewBtns = [];
+    var intent = window.SalishIntent;
     function lsGet() { try { return localStorage.getItem(ACT_KEY); } catch (e) { return null; } }
     function hasLayers() { try { return !!localStorage.getItem("st-layers-v1"); } catch (e) { return false; } }
     function lsSet(v) { try { localStorage.setItem(ACT_KEY, v); } catch (e) { /* private mode */ } }
@@ -105,11 +105,12 @@
         if (!Object.prototype.hasOwnProperty.call(pending, k)) return;
         var want = pending[k];
         delete pending[k];
-        if (c.checked !== want) { c.checked = want; c.dispatchEvent(new Event("change", { bubbles: true })); }
+        if (!c.disabled && c.checked !== want) { c.checked = want; c.dispatchEvent(new Event("change", { bubbles: true })); }
       });
     }
     function applyLayers(activity) {
       pending = layersFor(activity);
+      if (!pending.depth) pending.bands = false;
       flushPending();
     }
 
@@ -152,13 +153,15 @@
       try { history.replaceState(Object.assign({}, history.state, { stModes: s }), ""); } catch (e) { /* private mode */ }
     }
     function pushUrl() {
-      var s = writeSearch(location.search, state);
-      if (s !== location.search) history.pushState({ stModes: snapshot() }, "", location.pathname + s + location.hash);
+      var s = writeSearch(intent ? intent.query() : location.search, state);
+      var hash = /^#(search|fish|water|rigs)$/.test(location.hash) ? location.hash : "";
+      if (s !== location.search) history.pushState({ stModes: snapshot() }, "", location.pathname + s + hash);
     }
     function setActivity(a, how) {
       a = normActivity(a);
       if (!a) return;
       var changed = a !== state.activity;
+      if (intent && how !== "pop") intent.activity(a);
       state.activity = a;
       lsSet(a);
       paint();
@@ -281,11 +284,15 @@
       build();
       setView(s.view, "pop", revisit);
       remember();
-      // Only explicit links override saved layers.
       if (!revisit && (s.fromUrl || (normActivity(lsGet()) && !hasLayers()))) {
         lsSet(s.activity);
-        if (document.readyState === "complete") applyLayers(s.activity);
-        else window.addEventListener("load", function () { applyLayers(s.activity); }); // after app.js restores saved switches
+        applyLayers(s.activity);
+        // A preset, Clear or explicit switch supersedes the original URL, even before load.
+        var first = pending, panel = document.getElementById("layers");
+        if (panel) panel.addEventListener("change", function (e) { if (e.isTrusted) first = null; });
+        if (document.readyState !== "complete") window.addEventListener("load", function () {
+          if (pending === first) applyLayers(state.activity);
+        });
       }
     }
     window.addEventListener("popstate", function (e) {

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
@@ -10,14 +11,10 @@ function rgb(hex) {
   const h = hex.replace("#", "");
   return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
 }
-function blend(fg, bg, a) {
-  const f = rgb(fg), b = rgb(bg);
-  return f.map((v, i) => v * a + b[i] * (1 - a));
-}
 function lum(c) {
   const [r, g, b] = c.map((v) => {
     const s = v / 255;
-    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
@@ -29,29 +26,77 @@ function contrast(c1, c2) {
 test("Z2: light basemap uses parchment/pine palette (no old pale blue #C6DCE9 or #EFF1ED)", () => {
   const app = read("site/app.js");
   assert.doesNotMatch(app, /#C6DCE9|#EFF1ED/, "old pale-blue light basemap removed");
-  assert.match(app, /"water",\s*"fill-color",\s*L \? "#3E6B76" : "#112233"/, "light water #3E6B76");
-  assert.match(app, /"background",\s*"background-color",\s*L \? "#C7C8B3" : "#0B0E13"/, "light land #C7C8B3");
-  assert.match(app, /LAND_BG\s*=\s*\{\s*dark:\s*"#0B0E13",\s*light:\s*"#C7C8B3"\s*\}/, "land mask matches light parchment");
-  assert.match(app, /lightOp\s*=\s*0\.6/, "light roads muted to 60%");
+  assert.match(app, /"water",\s*"fill-color",\s*L \? "#35636E" : "#070D14"/);
+  assert.match(app, /"background",\s*"background-color",\s*L \? "#CECBB8" : "#121A24"/);
+  assert.match(app, /LAND_BG\s*=\s*\{\s*dark:\s*"#121A24",\s*light:\s*"#CECBB8"\s*\}/);
+  assert.match(app, /PARK_BG\s*=\s*\{\s*dark:\s*"#0F1617",\s*light:\s*"#BCC4AE"\s*\}/);
+  assert.match(app, /lightOp\s*=\s*0\.55;/, "regional roads 55%");
+  assert.match(app, /"st-road-highway", "line-color", L \? "#989C8A"/);
 });
 
-test("Z2: Master Design §§4.4/5.2 — 30 ft contours >=3:1, MA dashed [6,4] #67E8F9 + #1A2B2A casing, #98E4E6 light currents, 2100px ultrawide safe-zone", () => {
+test("AO-038.6: land masks and imagery never bury the shoreline or the river casing", () => {
+  const app = read("site/app.js");
+  const fn = name => app.match(new RegExp("  function " + name + "\\([^]*?" + (name === "panelMaxW" ? "; }" : "\\n  }")))[0];
+  const code = ["buildBaseStyle", "landMaskAnchor", "syncWaterMask", "panelMaxW"].map(fn).join("\n");
+  for (const theme of ["light", "dark"]) {
+    let sat = false;
+    const layout = {}, order = [];
+    const map = {
+      getStyle: () => ({}),
+      getLayer: id => order.includes(id),
+      getLayoutProperty: id => layout[id],
+      setLayoutProperty: (id, k, value) => layout[id] = value,
+      moveLayer(id, before) {
+        assert.ok(order.includes(id) && order.includes(before));
+        order.splice(order.indexOf(id),1);
+        order.splice(order.indexOf(before),0,id);
+      }
+    };
+    const env = { map, theme, isSatOn: () => sat, ensureLandMaskLayer() {}, PLACE_TEXT: [], glyphs: "", OPENMAPTILES_URL: "", window: { innerWidth: 5120 }, PANEL_MIN_W: 320 };
+    vm.runInNewContext(code, env);
+    const style = env.buildBaseStyle(theme);
+    order.push(...style.layers.map(l => l.id));
+    const paint = id => style.layers.find(l => l.id === id).paint;
+    assert.equal(paint("st-shoreline")["line-width"], 1.25);
+    assert.equal(paint("waterway")["line-color"], theme === "light" ? "#285964" : "#38BDF8");
+    assert.equal(paint("waterway-casing")["line-color"], theme === "light" ? "#ECE8DA" : "#070D14");
+    assert.equal(paint("waterway")["line-width"][4], 2);
+    assert.equal(paint("waterway-casing")["line-width"][4], 4);
+    const waterLabel = style.layers.find(l => l.id === "water_name").layout;
+    assert.equal(waterLabel["text-allow-overlap"], false);
+    assert.equal(waterLabel["text-padding"], 6);
+    assert.equal(env.panelMaxW(), 1064);
+    order.splice(order.indexOf("boundary_3"),0,"sat");
+    const survey = ["chart", "contours-minor-case", "contours-minor", "contours-case", "contours"];
+    order.push("st-land-dark", "st-land-light", ...survey);
+    for (sat of [false, true, false]) {
+      env.syncWaterMask();
+      const expected = [...(sat ? ["sat"] : []), ...survey, ...(sat ? [] : ["st-land-"+theme, "landuse_residential"]), "st-shoreline", "waterway-casing", "waterway", "boundary_3"];
+      assert.deepEqual(order.filter(id => expected.includes(id)), expected);
+      assert.equal(layout["st-land-"+theme], sat ? "none" : "visible");
+    }
+  }
+});
+
+test("AO-038.6: opaque contours, cased targets and boundaries, themed currents and 2160px HUD", () => {
   const depth = read("site/depth.js");
   const overlays = read("site/overlays.js");
   const css = read("site/app.css");
   const polish = read("site/polish.css");
-  assert.match(depth, /lineColor\s*=\s*light \? "#DCE6E4" : "#B8DDF0"/, "Master Design §4.4 contour colors");
-  assert.ok(contrast(blend("#DCE6E4", "#3E6B76", 0.8), rgb("#3E6B76")) >= 3.5, "light contour #DCE6E4@80% = 3.58:1 on #3E6B76");
-  assert.ok(contrast(blend("#B8DDF0", "#112233", 0.62), rgb("#112233")) >= 4.6, "dark contour >= 4.6:1 at z10");
+  assert.match(depth, /lineColor\s*=\s*light \? "#E2ECEA" : "#6B8BA4"/);
+  assert.ok(contrast(rgb("#E2ECEA"), rgb("#35636E")) >= 5.5);
+  assert.ok(contrast(rgb("#6B8BA4"), rgb("#070D14")) >= 5.4);
+  assert.ok(contrast(rgb("#1A2B2A"), rgb("#67E8F9")) >= 10);
+  assert.ok(contrast(rgb("#67E8F9"), rgb("#070D14")) >= 13);
   assert.match(overlays, /id:\s*"ma-line-casing"/, "Marine Area casing layer present");
-  assert.match(overlays, /isLight\(\) \? "#1A2B2A" : "#020617"/, "Master Design §5.2 MA casing colors");
-  assert.match(overlays, /isLight\(\) \? "#67E8F9" : "#22D3EE"/, "Master Design §5.2 MA line colors");
-  assert.match(overlays, /"line-dasharray":\s*\[6,\s*4\]/, "Master Design §5.2 MA [6,4] dash");
-  assert.ok(contrast(rgb("#67E8F9"), rgb("#3E6B76")) >= 4.0, "light MA #67E8F9 = 4.06:1 on #3E6B76");
+  assert.match(overlays, /isLight\(\) \? "#1A2B2A" : "#020617"/, "MA casing colors");
+  assert.match(overlays, /isLight\(\) \? "#67E8F9" : "#22D3EE"/, "MA line colors");
+  assert.match(overlays, /"line-dasharray":\s*\[6,\s*4\]/, "MA [6,4] dash");
+  assert.ok(contrast(rgb("#67E8F9"), rgb("#35636E")) >= 4.5, "light MA #67E8F9 = 4.58:1 on #35636E");
   assert.match(css, /\.mk\.flood\{[^}]*color:var\(--st-accent-cyan/, "dark flood arrow cyan ink on dark glass");
-  assert.match(css, /html\[data-theme="light"\] body \.mk\.flood\{[^}]*#98E4E6/, "Master Design §4.4 light flood #98E4E6");
-  assert.ok(contrast(rgb("#98E4E6"), rgb("#3E6B76")) >= 4.0, "light current #98E4E6 = 4.08:1 on #3E6B76");
+  assert.match(css, /html\[data-theme="light"\] body \.mk\.flood\{[^}]*#98E4E6/, "light flood #98E4E6");
+  assert.ok(contrast(rgb("#98E4E6"), rgb("#35636E")) >= 4.5, "light current #98E4E6 = 4.61:1 on #35636E");
   assert.ok(contrast(rgb("#1A2B2A"), rgb("#98E4E6")) >= 10.0, "light current ink #1A2B2A on #98E4E6 = 10.24:1");
-  assert.match(polish, /100vw - 2100px/, "Master Design §4.4/§9.1 2100px ultrawide HUD safe-zone");
+  assert.match(polish, /100vw - 2160px/, "2160px ultrawide HUD safe-zone");
   assert.ok(read("site/sw.js").includes('const SHELL = "st-shell-__BUILD__";'), "sw.js untouched");
 });

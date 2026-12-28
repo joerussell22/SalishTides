@@ -796,21 +796,34 @@
     groupWaters(window.SalishMap);
     var huds = hudRects();
     var vw = typeof window.innerWidth === "number" ? window.innerWidth : 0;
-    for (var i = 0; i < markers.length; i++) {
-      var el = markers[i].getElement();
-      if (!el || (el.style && el.style.display === "none") || typeof el.getBoundingClientRect !== "function") continue;
+    // Water labels are left-anchored DOM buttons, outside MapLibre's collision
+    // index. Measure them together and reserve a 6px gap from right to left.
+    // When labels collide keep the real tap target and its accessible name.
+    var pills = [], occupied = [], compact = [], pad = 6;
+    markers.forEach(function (marker) {
+      var el = marker.getElement();
+      if (!el || (el.style && el.style.display === "none") || typeof el.getBoundingClientRect !== "function") return;
       el.classList.remove("hud-dot", "hud-hide");
-      var r = el.getBoundingClientRect();
-      if (!r || r.width <= 0 || r.height <= 0) continue;
-      var clipsEdge = vw > 0 && (r.left < 6 || r.right > vw - 6);
-      if (hitsAnyHud(r, huds) || clipsEdge) {
-        el.classList.add("hud-dot");
-        var r2 = el.getBoundingClientRect();
-        if (r2 && r2.width > 0 && r2.height > 0 && hitsAnyHud(r2, huds)) {
-          el.classList.add("hud-hide");
-        }
+      pills.push({ el: el });
+    });
+    pills.forEach(function (p) { p.rect = p.el.getBoundingClientRect(); });
+    pills.filter(function (p) {
+      return p.rect && p.rect.width > 0 && p.rect.height > 0;
+    }).sort(function (a, b) { return b.rect.left - a.rect.left; }).forEach(function (p) {
+      var r = p.rect;
+      var clipsEdge = vw > 0 && (r.left < pad || r.right > vw - pad);
+      var shrink = hitsAnyHud(r, huds) || clipsEdge || hitsAnyHud(r, occupied);
+      if (shrink) {
+        p.el.classList.add("hud-dot");
+        compact.push(p.el);
       }
-    }
+      occupied.push({ left: r.left - pad, top: r.top - pad, right: r.right + pad, bottom: r.bottom + pad });
+    });
+    var hidden = compact.filter(function (el) {
+      var r = el.getBoundingClientRect();
+      return r && r.width > 0 && r.height > 0 && hitsAnyHud(r, huds);
+    });
+    hidden.forEach(function (el) { el.classList.add("hud-hide"); });
   }
   // Preserve the existing keyboard-accessible buttons. At overview zooms combine
   // nearby projected points on one actual marker, then split as the map zooms.

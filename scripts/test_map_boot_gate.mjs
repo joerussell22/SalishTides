@@ -70,11 +70,11 @@ test("after map boot the same calls mount the opt-in sources", () => {
   assert.ok(ctx.map.calls.includes("setSprite"));
 });
 
-test("the first map 'load' listener opens the gate, then mounts from the restored checkboxes", () => {
-  const first = appJs.indexOf('map.on("load"');
-  assert.ok(first > 0);
-  assert.equal(appJs.indexOf("mapBooted = true"), appJs.indexOf("mapBooted = true", first), "mapBooted is set inside the first load listener");
-  const body = appJs.slice(first, appJs.indexOf("\n  });", first));
+test("the first local style opens the gate, then mounts from the restored checkboxes", () => {
+  const body = extractFn(appJs, "mountMap");
+  assert.match(appJs, /map\.once\("style\.load", mountMap\);/);
+  assert.match(appJs, /map\.once\("load", mountMap\);/);
+  assert.match(body, /if \(mapBooted\) return;/);
   const gate = body.indexOf("mapBooted = true");
   assert.ok(gate > 0 && gate < body.indexOf("ensureSat()") && gate < body.indexOf("ensureChart()"), "gate opens before the opt-in mounts");
   assert.match(body, /chartBox && chartBox\.checked\) ensureChart\(\)/, "chart mounts from the restored checkbox");
@@ -84,6 +84,10 @@ test("the first map 'load' listener opens the gate, then mounts from the restore
   assert.equal(appJs.replace("var mapBooted = false;", "").includes("mapBooted = false"), false);
 });
 
-test("salish:ready still fires from map load (add-ons keep their contract)", () => {
-  assert.match(appJs, /map\.on\("load", function \(\) \{ window\.SalishReady = true; window\.dispatchEvent\(new Event\("salish:ready"\)\); \}\);/);
+test("interactive readiness fires once, engine readiness survives a stalled TileJSON", () => {
+  const body = extractFn(appJs, "mountMap");
+  assert.match(body, /if \(!window\.SalishReady\) \{\s*window\.SalishReady = true;\s*window\.dispatchEvent\(new Event\("salish:ready"\)\);/);
+  assert.match(body, /window\.SalishEngineReady = true;/);
+  assert.match(body, /window\.dispatchEvent\(new Event\("salish:engine"\)\)/);
+  assert.match(appJs, /window\.addEventListener\("salish:engine", function \(\) \{\s*var start = function \(\) \{ loadMapData\(\)/);
 });
