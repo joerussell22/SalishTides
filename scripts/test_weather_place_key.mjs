@@ -54,7 +54,7 @@ function load(obs) {
   sb.SalishHome = A;
   sb.obs = obs; // synthetic live_obs.json
   sb.center = null; // map centre; defaults to the home station
-  sb.SalishMap = { on() {}, getCenter: () => sb.center || ({ lat: sb.SalishHome.lat, lng: sb.SalishHome.lon }) };
+  sb.SalishMap = { on(name, fn) { sb.listeners[name] = fn; }, getCenter: () => sb.center || ({ lat: sb.SalishHome.lat, lng: sb.SalishHome.lon }) };
   sb.SalishReady = true;
   // Online answers only for Place A; offline (or `hang`) as the test says.
   sb.mode = "online";
@@ -225,4 +225,45 @@ test("waypoint cards (dropped or saved pins) send no coordinates to NWS; station
   sb.listeners["salish:card"]({ detail: { el: card(false), lat: 47.2, lon: -122.5 } });
   await settle();
   assert.ok(pts("47.2000") > 0, "a public station card still gets its NWS forecast");
+});
+
+test("moveend without station data immediately drops the previous zone before the debounce", async () => {
+  const { sb, strip, requests, W } = load();
+  await settle();
+  assert.match(strip.innerHTML, /Alpha Point/);
+  sb.SalishHome = null;
+  sb.center = { lat: 46.85, lng: -124.55 };
+  const n = requests.length;
+  sb.listeners.moveend();
+  assert.equal(requests.length, n, "no immediate fetch on pan");
+  assert.doesNotMatch(strip.innerHTML, /Alpha Point|PZZ135|77°/);
+  assert.equal(W.day(), null);
+  sb.center = { lat: 46.813, lng: -126.512 };
+  sb.listeners.moveend();
+  assert.match(strip.innerHTML, /Marine warnings unavailable/);
+  assert.doesNotMatch(strip.innerHTML, /Alpha Point|PZZ135|77°/);
+  assert.equal(requests.length, n);
+});
+
+test("animated movement invalidates on the first new cell, without a fetch per frame", async () => {
+  const { sb, strip, requests, W } = load();
+  await settle();
+  let notice;
+  sb.dispatchEvent = (e) => { if (e.type === "salish:weather") notice = e.detail; };
+  const n = requests.length;
+  sb.listeners.move();
+  assert.match(strip.innerHTML, /Alpha Point/);
+  assert.equal(notice, undefined);
+  sb.SalishHome = null;
+  for (const lng of [-124.55, -125.25, -126.512]) {
+    sb.center = { lat: 46.813, lng };
+    sb.listeners.move();
+    assert.doesNotMatch(strip.innerHTML, /Alpha Point|PZZ135|77°/);
+    assert.equal(W.day(), null);
+    assert.equal(notice.alertsFailed, true, "alerts row must also drop its previous reading");
+    assert.equal(notice.alerts.length, 0);
+  }
+  sb.listeners.moveend();
+  assert.match(strip.innerHTML, /Marine warnings unavailable/);
+  assert.equal(requests.length, n);
 });
