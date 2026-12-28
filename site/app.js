@@ -1620,7 +1620,8 @@
     var hint = head && head.nextElementSibling && head.nextElementSibling.classList.contains("de") && !head.nextElementSibling.hidden ? head.nextElementSibling : null;
     var want = head ? (hint || head).getBoundingClientRect().bottom - r.top + sheet.scrollTop + 4 : 88;
     var cap = window.innerHeight <= 500 ? window.innerHeight * 0.30 : Math.max(window.innerHeight * 0.24, Math.min(want, 160));
-    var px = Math.round(Math.max(72, Math.min(cap, want)));
+    var compact = matchMedia("(max-width:500px) and (min-height:501px)").matches;
+    var px = compact ? 45 : Math.round(Math.max(72, Math.min(cap, want)));
     document.documentElement.style.setProperty("--sheet-peek", px + "px");
     syncPhonePeek();
   }
