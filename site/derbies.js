@@ -1,13 +1,18 @@
 (function () {
   "use strict";
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  var M_RE = [/\bjan/i, /\bfeb/i, /\bmar/i, /\bapr/i, /\bmay\b/i, /\bjun/i, /\bjul/i, /\baug/i, /\bsep/i, /\boct/i, /\bnov/i, /\bdec/i];
+  var MONTH_NUM = Object.create(null);
+  MONTHS.forEach(function (name, i) {
+    MONTH_NUM[name.toLowerCase()] = MONTH_NUM[name.slice(0, 3).toLowerCase()] = i;
+  });
+  MONTH_NUM.sept = 8;
   var STARTERS = { "wdfw-trout-derby": 1, "edmonds-coho-derby": 1, "everett-coho-derby": 1 };
   var WDFW_URL = "https://wdfw.wa.gov/fishing/contests/calendar";
   var WDFW_RULES = "https://wdfw.wa.gov/fishing/regulations";
   var CORR_URL = "https://github.com/joerussell22/SalishTides/issues/new?title=Derby%20winner%20correction";
   var PLAN_KEY = "st-derby-plan";
-  var state = { species: "", month: "", water: "", family: false, starter: false, plan: false };
+  function defaults() { return { species: "", month: "", water: "", family: false, starter: false, plan: false }; }
+  var state = defaults();
   var derbies = [], winnersByDerby = {}, stateRecords = [], planIds = {};
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
@@ -33,9 +38,27 @@
     if (d.wdfw_marine_area || /puget sound|strait|pacific ocean|bellingham bay|westport|buoy 10|san juan|lapush|halibut|tuna/.test(txt)) return "salt";
     return /lake|river|pond|reservoir|trout|kokanee|bass|walleye|ice/.test(txt) ? "fresh" : "unknown";
   }
+  // Dates are published text. Parentheses carry notes (e.g. July fishing, awards Aug 8).
+  // Expand only an explicit range. A list of separate contests leaves gaps between its dates.
+  function derbyMonths(d) {
+    var dates = String(d.dates || "").toLowerCase().replace(/\([^)]*\)/g, " ");
+    var words = /\b[a-z]+\b/g, found = new Set(), prev, end, word;
+    while ((word = words.exec(dates))) {
+      var month = MONTH_NUM[word[0]];
+      if (month == null) continue;
+      if (prev != null && /^\.?\s*(?:\d{1,2}(?:,\s*\d{4})?\s*)?(?:[-–—]|to|through)\s*$/.test(dates.slice(end, word.index))) {
+        var span = (month - prev + 12) % 12;
+        for (var i = 1; i < span; i++) found.add((prev + i) % 12);
+      }
+      found.add(month);
+      prev = month;
+      end = words.lastIndex;
+    }
+    return Array.from(found);
+  }
   function firstMonth(d) {
-    for (var i = 0; i < 12; i++) if (M_RE[i].test(String(d.dates || ""))) return i;
-    return 12;
+    var months = derbyMonths(d);
+    return months.length ? months[0] : 12;
   }
   function fishSvg(species) {
     var s = String(species || "").toLowerCase(), body;
@@ -168,7 +191,7 @@
     if (state.plan && !planIds[d.id]) return false;
     if (state.water && waterType(d) !== state.water) return false;
     if (state.family && !/^yes\b/i.test(String(d.youth_or_family_division || ""))) return false;
-    if (state.month !== "" && String(firstMonth(d)) !== state.month) return false;
+    if (state.month !== "" && derbyMonths(d).indexOf(+state.month) < 0) return false;
     if (state.species) {
       var sp = String(d.target_species || "").toLowerCase();
       if (state.species === "chinook" ? !/chinook|king|blackmouth/.test(sp) : sp.indexOf(state.species) < 0) return false;
@@ -180,14 +203,14 @@
     $("derbyCount").textContent = up.length + " derbies shown";
     if (!up.length) { $("calendarList").innerHTML = '<div class="empty"><h3>No derbies match these filters</h3><p>Clear one or more filters to view the full calendar.</p></div>'; return; }
     var grp = {};
-    up.forEach(function (d) { var m = firstMonth(d); (grp[m] = grp[m] || []).push(d); });
+    up.forEach(function (d) { var m = state.month === "" ? firstMonth(d) : +state.month; (grp[m] = grp[m] || []).push(d); });
     $("calendarList").innerHTML = Object.keys(grp).map(Number).sort(function (a, b) { return a - b; }).map(function (m) {
       return '<div class="month-grp"><h3><span>' + (m < 12 ? MONTHS[m] : "Season-long / multi-month") + '</span><span class="sec-sub nums">' +
         grp[m].length + '</span></h3><div class="grid">' + grp[m].map(cardHtml).join("") + "</div></div>";
     }).join("");
   }
   if (typeof window !== "undefined") {
-    window.SalishDerbies = { matchExactRecords: matchExactRecords, recordNoteHtml: recordNoteHtml, isNonWaWater: isNonWaWater };
+    window.SalishDerbies = { derbyMonths: derbyMonths, matchExactRecords: matchExactRecords, recordNoteHtml: recordNoteHtml, isNonWaWater: isNonWaWater };
   }
   // Must stay at end of <body>: returns early when #monthFilter is absent (e.g. in unit tests).
   if (typeof document === "undefined" || !$("monthFilter")) return;
@@ -205,21 +228,50 @@
     });
   });
   MONTHS.forEach(function (m, i) { var o = document.createElement("option"); o.value = String(i); o.textContent = m; $("monthFilter").appendChild(o); });
-  $("speciesFilter").onchange = function (e) { state.species = e.target.value; render(); };
-  $("monthFilter").onchange = function (e) { state.month = e.target.value; render(); };
-  document.querySelectorAll(".seg button").forEach(function (b) {
-    b.onclick = function () { state.water = b.dataset.water; document.querySelectorAll(".seg button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); render(); };
-  });
-  [["familyBtn", "family"], ["starterBtn", "starter"], ["planBtn", "plan"]].forEach(function (pair) {
-    $(pair[0]).onclick = function (e) { state[pair[1]] = !state[pair[1]]; e.currentTarget.setAttribute("aria-pressed", String(state[pair[1]])); render(); };
-  });
-  $("resetBtn").onclick = function () {
-    state = { species: "", month: "", water: "", family: false, starter: false, plan: false };
-    $("speciesFilter").value = ""; $("monthFilter").value = "";
-    document.querySelectorAll(".seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.water === "")); });
-    ["familyBtn", "starterBtn", "planBtn"].forEach(function (id) { $(id).setAttribute("aria-pressed", "false"); });
+  var toggles = [["familyBtn", "family"], ["starterBtn", "starter"], ["planBtn", "plan"]];
+  var waters = document.querySelectorAll(".seg button");
+  function syncFilters() {
+    $("speciesFilter").value = state.species;
+    $("monthFilter").value = state.month;
+    waters.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.water === state.water)); });
+    toggles.forEach(function (pair) { $(pair[0]).setAttribute("aria-pressed", String(state[pair[1]])); });
+  }
+  // Keep filters on this history entry only. Saved derby IDs still belong to My plan.
+  function applyFilters() {
+    try { history.replaceState(Object.assign({}, history.state, { stDerbyFilters: state }), ""); } catch (e) { /* history unavailable */ }
+    syncFilters();
     render();
-  };
+  }
+  function restoreFilters() {
+    var saved;
+    try { saved = history.state && history.state.stDerbyFilters; } catch (e) { /* use native form restoration */ }
+    var next = Object.assign({}, state);
+    if (saved) {
+      $("speciesFilter").value = saved.species;
+      $("monthFilter").value = saved.month;
+      next.water = saved.water === "salt" || saved.water === "fresh" ? saved.water : "";
+      toggles.forEach(function (pair) { next[pair[1]] = saved[pair[1]] === true; });
+    }
+    next.species = $("speciesFilter").value || "";
+    next.month = $("monthFilter").value || "";
+    var changed = Object.keys(state).some(function (key) { return state[key] !== next[key]; });
+    state = next;
+    syncFilters();
+    if (changed && derbies.length) render();
+  }
+  // Restore before the data renders, then after the browser restores form values without firing change.
+  restoreFilters();
+  window.addEventListener("pageshow", function () { setTimeout(restoreFilters, 0); });
+  window.addEventListener("popstate", function () { setTimeout(restoreFilters, 0); });
+  $("speciesFilter").onchange = function (e) { state.species = e.target.value; applyFilters(); };
+  $("monthFilter").onchange = function (e) { state.month = e.target.value; applyFilters(); };
+  waters.forEach(function (b) {
+    b.onclick = function () { state.water = b.dataset.water; applyFilters(); };
+  });
+  toggles.forEach(function (pair) {
+    $(pair[0]).onclick = function () { state[pair[1]] = !state[pair[1]]; applyFilters(); };
+  });
+  $("resetBtn").onclick = function () { state = defaults(); applyFilters(); };
   savePlan();
   var load = function (p) { return fetch(p).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
   Promise.all([

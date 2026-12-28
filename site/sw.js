@@ -96,11 +96,12 @@ self.addEventListener("activate", (e) => {
   );
 });
 
-async function cacheFirst(request, key) {
+async function cacheFirst(request, key, refreshShell) {
   const cache = await caches.open(SHELL);
   const hit = await cache.match(key || request);
   if (hit) return hit;
-  const resp = await fetch(request);
+  // A new build must not seed its shell with the previous build's still-fresh HTTP response.
+  const resp = await (refreshShell && !request.headers.has("Range") ? fetch(request, { cache: "reload" }) : fetch(request));
   await putOk(cache, key || request, resp);
   return resp;
 }
@@ -250,7 +251,7 @@ self.addEventListener("fetch", (e) => {
   const root = new URL("./", self.location).pathname, clean = url.pathname.replace(/\.html$/, "");
   const page = clean === root ? "./index.html" : clean === root + "map" ? "./map.html" : "";
   if (page) {
-    e.respondWith(cacheFirst(request, page).catch(() => caches.match(page)));
+    e.respondWith(cacheFirst(request, page, true).catch(() => caches.match(page)));
     return;
   }
   if (isPmtiles(url)) {
@@ -262,7 +263,7 @@ self.addEventListener("fetch", (e) => {
     return;
   }
   if (isRigSvg(url) || isShellPath(url)) {
-    e.respondWith(cacheFirst(request).catch(() => caches.match(request).then((hit) => {
+    e.respondWith(cacheFirst(request, null, true).catch(() => caches.match(request).then((hit) => {
       if (hit) return hit;
       if (request.mode === "navigate") return caches.match("./index.html");
       return new Response("", { status: 503, statusText: "Offline" });

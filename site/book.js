@@ -1,4 +1,4 @@
-// SalishTides Field Book (/book.html) — manifest-gated dual-theme native plate loader, mobile TOC & lightbox.
+// SalishTides Reference Manual (/book.html) — manifest-gated dual-theme native plate loader, mobile TOC & lightbox.
 (function () {
   "use strict";
   var manifestP = null, SIZES = "(max-width: 1080px) 94vw, 796px";
@@ -126,7 +126,63 @@
     var pb = document.getElementById("bkPrintBtn");
     if (pb) pb.addEventListener("click", printBook);
   }
+  // ---- § section links (#sec-1-0 … #sec-6-2, #sec-a-0; Home's chapter cards link here): a closed reference table opens when
+  // its section is the target, and the TOC marks the chapter that holds it. Old #ch-* links keep working as they are.
+  // Plates settle after the browser's first jump to the hash, so the section is brought back into view once they have, unless the
+  // reader has scrolled, tapped or pressed a key by then.
+  var userMoved = false;
+  ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (t) { window.addEventListener(t, function () { userMoved = true; }, { once: true, passive: true }); });
+  function openSection() {
+    var id;
+    try { id = decodeURIComponent(((window.location && window.location.hash) || "").slice(1)); }
+    catch (e) { return; } // An invalid fragment must not disable Print, Chapters or the plate viewer.
+    if (!id) id = "ch-salt";
+    if (!/^(sec|ch)-/.test(id)) return;
+    var el = document.getElementById(id); if (!el) return;
+    if (/^sec-/.test(id)) {
+      var d = el.tagName === "DETAILS" ? el : el.closest("details");
+      if (d && !d.open) d.open = true;
+      el.scrollIntoView();
+    }
+    var ch = el.closest(".bk-ch"), links = document.querySelectorAll('.bk-toc-list a[href^="#"]');
+    if (ch) links.forEach(function (a) { if (a.getAttribute("href") === "#" + ch.id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+  }
+  function initMapReturn() {
+    if (!window.location || !/[?&]from_map=1(&|$)/.test(window.location.search)) return;
+    var bk = document.createElement("a");
+    bk.className = "bk-back";
+    bk.href = "./map";
+    bk.textContent = "← Back to Map";
+    var compact = window.matchMedia("(max-width:1080px)");
+    function placeReturn() {
+      if (compact.matches) document.querySelector(".stnav").insertBefore(bk, document.getElementById("stnavBtn"));
+      else document.querySelector(".bk-toc-head").appendChild(bk);
+    }
+    placeReturn();
+    compact.addEventListener("change", placeReturn);
+    // Return to the original visit, including its camera, across chapter jumps.
+    // Never put private waypoint IDs, coordinates or stale session data in the link.
+    bk.addEventListener("click", function (e) {
+      var nav = window.navigation;
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ||
+          !nav || !nav.currentEntry || !nav.entries || !nav.traverseTo) return;
+      var entries = nav.entries(), i = nav.currentEntry.index - 1;
+      while (i >= 0 && entries[i].sameDocument) i--;
+      if (i < 0 || !entries[i].url) return;
+      var prev = new URL(entries[i].url), map = new URL("./map", window.location.href);
+      if (prev.origin !== map.origin || (prev.pathname !== map.pathname && prev.pathname !== map.pathname + ".html")) return;
+      var back = nav.traverseTo(entries[i].key);
+      e.preventDefault();
+      back.committed.catch(function (err) { if (err.name !== "AbortError") window.location.assign(bk.href); });
+    });
+  }
   function init() {
+    initMapReturn();
+    openSection();
+    window.addEventListener("hashchange", openSection);
+    var settle = function () { if (!userMoved) openSection(); };
+    loadManifest().then(function () { setTimeout(settle, 50); });
+    if (document.readyState === "complete") setTimeout(settle, 50); else window.addEventListener("load", function () { setTimeout(settle, 50); });
     syncPlates();
     initPrint();
     window.addEventListener("salish:theme", syncPlates);
