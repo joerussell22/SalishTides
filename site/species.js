@@ -183,6 +183,28 @@
 
   // ---- styles ----
   var css = [
+    ".st-coho-depth{border:1px solid var(--st-border-interactive);border-radius:16px;overflow:hidden;font:500 14px/1.5 Inter,system-ui,sans-serif;color:var(--st-ink-chalk)}",
+    ".st-coho-depth .cd-head,.st-coho-depth .cd-bar,.st-coho-depth label{display:flex;align-items:center;gap:8px}",
+    ".st-coho-depth .cd-head{padding:8px;background:var(--st-board-pill)}",
+    ".st-coho-depth button,.st-coho-depth select{min-height:44px;border:1px solid var(--st-border-interactive);border-radius:12px;background:var(--st-board-elevated);color:inherit;font:650 14px/1.25 Inter,system-ui,sans-serif;cursor:pointer}",
+    ".st-coho-depth [data-coho-step]{width:44px;flex:none;font-size:28px}",
+    ".st-coho-depth select{min-width:0;flex:1;padding:0 8px;text-align:center;text-overflow:ellipsis}",
+    ".st-coho-depth .cd-window{overflow:auto;background:#061726}",
+    ".st-coho-depth canvas{display:block;width:100%;height:auto;max-width:none}",
+    ".st-coho-depth .large canvas{width:1254px}",
+    ".st-coho-depth .cd-bar{padding:8px 12px 0;flex-wrap:wrap}",
+    ".st-coho-depth .cd-zoom{margin-left:auto;padding:0 12px}",
+    ".st-coho-depth .st-coho-range{font-size:20px;color:var(--st-signal-active);white-space:nowrap}",
+    ".st-coho-depth .cd-note{padding:4px 12px 12px;min-height:44px}",
+    ".st-coho-depth details{border-top:1px solid var(--st-divider-passive);padding:0 12px}",
+    ".st-coho-depth summary{cursor:pointer;line-height:1.4;min-height:44px;box-sizing:border-box;padding:12px 0;font-weight:700}",
+    ".st-coho-depth a{color:var(--st-signal-active)}",
+    ".st-coho-depth label{min-height:44px;cursor:pointer}",
+    ".st-coho-depth input{accent-color:var(--st-signal-active)}",
+    ".st-coho-depth [type=range]{flex:1;min-width:0;height:44px}",
+    ".st-coho-depth [type=checkbox]{width:20px;height:20px;flex:none}",
+    ".st-coho-depth :focus-visible{outline:2px solid var(--st-signal-active);outline-offset:-2px}",
+    ".st-coho-depth .st-coho-compare[open]{padding-bottom:12px}",
     ".sp{margin:18px -16px 0;padding:16px 16px 4px;border-top:1px solid var(--st-divider-passive)}",
     ".sp-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 10px}",
     ".sp-h h4{margin:0;font-family:var(--st-font-display);font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--st-ink-display)}",
@@ -445,6 +467,148 @@
   var SPEED_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg>';
   var SOON_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-4 7-6 11-6 3.5 0 6 2.5 7 6-1 3.5-3.5 6-7 6-4 0-8-2-11-6z"/><path d="M3 12 1 8M3 12l-2 4"/><circle cx="16" cy="11" r=".9" fill="currentColor"/></svg>';
 
+  // The artwork is a teaching example. Keep other species, bottom datums,
+  // missing or open-ended ranges and future deeper records on the generic chart.
+  function useCohoArt(rows) {
+    return rows.length && rows.every(function(d) {
+      return !d.near_bottom && isNum(d.min_ft) && isNum(d.max_ft) &&
+        d.min_ft >= 0 && d.max_ft >= d.min_ft && d.max_ft <= 100;
+    });
+  }
+  function cohoPlate(g,comparison) {
+    var options = g.depth.map(function(b,i) {
+      return '<option value="' + i + '"' + (b.label === "First light" ? " selected" : "") + '>' + esc(b.label) + '</option>';
+    }).join("");
+    var gear = (g.gear || []).find(function(d) {return d.item === "Flasher + spoon";});
+    return '<div class="st-coho-depth"><div class="cd-head">' +
+      '<button type="button" aria-label="Previous coho example" data-coho-step="-1">‹</button>' +
+      '<select class="st-coho-picker" aria-label="Coho fishing conditions">' + options + '</select>' +
+      '<button type="button" aria-label="Next coho example" data-coho-step="1">›</button></div>' +
+      '<div class="cd-window"><canvas width="1672" height="1276" role="img" class="cd-art"></canvas></div>' +
+      '<div class="cd-bar"><b class="st-coho-range"></b><span class="cd-kind"></span>' +
+      '<button type="button" class="cd-zoom" aria-pressed="false">Enlarge</button></div>' +
+      '<div class="cd-note" aria-live="polite"></div>' +
+      '<details class="st-coho-gear"><summary>Adjust the rig</summary>' +
+      '<label class="cd-slider">Leader<input type="range" aria-label="Leader length in inches" min="30" max="40" value="36" step="1"><output>36 in</output></label>' +
+      '<label class="cd-full"><input type="checkbox">Show the full 20 ft setback example</label>' +
+      '<p>Measure from the rear swivel of the 11 in flasher to the spoon. Try 30–40 in for this example.' + (gear ? cite(gear) : "") +
+      ' The double slash shortens the setback from the clip. The separate 18 in tether connects the release to the weight. The green snubber sits between cable and weight.</p>' +
+      '<p><a href="https://scotty.com/product/1170-power-grip-plus/" target="_blank" rel="noopener noreferrer">Scotty 1170 release ↗</a> · ' +
+      '<a href="https://seattlefishingco.com/blogs/rigging-how-to-gear-guide/flasher-spoon-setup-trolling-for-chinook-and-coho-salmon" target="_blank" rel="noopener noreferrer">Flasher and spoon setup ↗</a></p></details>' +
+      '<details class="st-coho-compare"><summary>Compare all ' + g.depth.length + ' examples</summary><p>Guide values include reported settings at West Point and Sekiu. Actual lure depth varies with current, line angle and lure action.</p>' + comparison + '</details></div>';
+  }
+  function bindCoho(host,list) {
+    var find = function(s){ return host.querySelector(s); };
+    var canvas=find("canvas"), picker=find("select"), resources={}, ready=false, failed=false;
+    function paintRig() {
+      var i=picker.selectedIndex, rec=list[i], setting=rec.source===11 || rec.source===13;
+      var leader=Number(find("input[type=range]").value), full=find("input[type=checkbox]").checked;
+      var txt=rangeText(rec).replace("-", "–");
+      var kind=setting?"reported setting":"below surface";
+      var supplement=setting ? " Lure depth was not measured." : rec.label === "Ocean" ? " Search shallower too, especially around surface bait." : rec.label === "Later morning" ? " Treat the clock as a rough guide. Follow bait even when it is deep early." : "";
+      find(".st-coho-range").textContent=txt;
+      find(".cd-kind").textContent=kind;
+      find(".cd-note").innerHTML="<b>"+esc(rec.label)+"</b> · "+esc(rec.text)+cite(rec)+esc(supplement);
+      canvas.setAttribute("aria-label","Coho · "+rec.label+", "+txt+" "+kind+". Illustration with a release clip, 11 inch flasher, "+leader+" inch leader and spoon. Separate cable to snubber and ball.");
+      find("output").textContent=leader+" in";
+      if(ready && !failed)renderChart(canvas,i,leader,full);
+    }
+    function fallback() {
+      failed=true;
+      find(".cd-window").hidden=true;
+      find(".cd-zoom").hidden=true;
+      find(".st-coho-gear").hidden=true;
+      find(".st-coho-compare").open=true;
+    }
+    host.addEventListener("click",function(e){
+      var btn=e.target.closest("[data-coho-step]");
+      if(btn){
+        picker.selectedIndex=(picker.selectedIndex+Number(btn.dataset.cohoStep)+list.length)%list.length;
+        paintRig();
+      }
+      if(e.target.closest(".cd-zoom")){
+        var on=find(".cd-window").classList.toggle("large");
+        find(".cd-zoom").setAttribute("aria-pressed",String(on));
+        find(".cd-zoom").textContent=on?"Fit":"Enlarge";
+        find(".cd-window").scrollLeft=0;
+      }
+    });
+    host.addEventListener("input",paintRig);
+    paintRig();
+    Promise.all(["water","terminal","detail"].map(function(name) {
+      var art=new Image();
+      resources[name]=art;
+      art.src="./assets/depth/coho-"+name+".webp";
+      return art.decode();
+    })).then(function(){ready=true;paintRig();}).catch(fallback);
+    function renderChart(canvas,ix=1,leader=36,full=false){
+    const d=list[ix], range=d.min_ft===d.max_ft?d.min_ft+' ft':d.min_ft+'–'+d.max_ft+' ft';
+    const setting=d.source===11||d.source===13;
+    const c=canvas.getContext('2d'), w=1672,h=1276;c.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
+    const ink='#f4faf7',dim='#afcbd5',aqua='#77ede2',gold='#ffda70';
+    function stroke(pts,tint,size=1,ds=[]){c.beginPath();for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.setLineDash(ds);c.strokeStyle=tint;c.lineWidth=size;c.stroke();c.setLineDash([])}
+    function txt(text,x,y,size=22,color=ink,weight=600,align='left',font='Arial'){c.font=weight+' '+size+'px '+font;c.textAlign=align;c.fillStyle=color;c.fillText(text,x,y)}
+    function rect(x,y,ww,hh,fill,r=0){c.fillStyle=fill;c.beginPath();c.roundRect(x,y,ww,hh,r);c.fill()}
+    function sprite(id,x,y,sx,sy,b,k){
+    let [l,t,ww,hh]=b;c.drawImage(resources[id],l,t,ww,hh,x+(l-sx)*k,y+(t-sy)*k,ww*k,hh*k)}
+    function cable(x,y,ex,ey,color,width){stroke([x,y,ex,ey],'rgba(0,13,21,.52)',width+2);stroke([x,y,ex,ey],color,width)}
+    function fishGear(front,y,k,fish){
+     const f=11*k/795, spoon=3.5*k/557,rear=front-922*f,eye=rear-leader*k;
+     cable(eye,y,rear,y,'#e3f5ed',2.2);
+     sprite('detail',front,y,2131,230,[1184,60,980,275],f);
+     sprite('detail',eye,y,2034,546,[1231,458,845,165],spoon);
+     if(fish)sprite('detail',eye-6.65*k,y,1203,415,[5,122,1204,496],Math.min(26*k/1185,(y-281)/293));
+     return [eye,rear]
+    }
+    function hardware(cx,y,k){
+     // A release and clear mono tether are separate from the snubber.
+     const rear=cx+3.1*k, snap=rear+18*k, scale=12*k/835;
+     stroke([rear,y,snap,y],'#d8e7ee',2);
+     sprite('terminal',cx,y,31,1067,[10,1001,241,102],3.1*k/200);
+     sprite('terminal',snap,y,532,1063,[517,8,735,1246],scale);
+    }
+    rect(0,0,w,h,'#061726');c.drawImage(resources.water,0,0,1672,941);
+    const yAt=f=>277+6.08*f,lo=yAt(d.min_ft),hi=yAt(d.max_ft),mid=(lo+hi)/2;
+    let edge=c.createLinearGradient(1270,0,1672,0);edge.addColorStop(0,'rgba(0,14,30,0)');edge.addColorStop(1,'rgba(0,13,29,.77)');rect(1270,277,404,664,edge);
+    if(!setting) {
+    let wash=c.createLinearGradient(0,0,1550,0);wash.addColorStop(0,'rgba(40,230,202,.05)');wash.addColorStop(.65,'rgba(40,230,202,.12)');wash.addColorStop(1,'rgba(40,230,202,.27)');rect(0,lo,1530,hi-lo,wash);
+    for(let ft=0;ft<=100;ft+=5){let y=yAt(ft);if(ft%20===0){stroke([0,y,1530,y],'#def3f82e',1.4,[6,11]);txt(ft+(ft===0?' ft':''),1640,y+9,27,ink,650,'right')}stroke([ft%20?1519:1506,y,1542,y],'#def2f8aa',ft%20?1.6:2.6)}
+    stroke([1530,277,1530,885],'#c5e2eb99',1.2);
+    for(const yy of new Set([lo,hi])){stroke([0,yy,1530,yy],'#7bf4e399',1.8);stroke([1500,yy,1532,yy],aqua,4)}
+    stroke([1530,lo,1530,hi],aqua,5);
+    }
+    const size=Math.min(7.8,(mid-282)/15.2),ey=mid-1005*(12*size/835),ex=991-(ey-180)*.215;
+    const clip=ex-((1194-532)*12/835+18+3.1)*size;
+    const set=full?240:18,k=(clip-32)/(set+11*922/795+40+6.65+26);
+    const front=clip-set*k;
+    cable(902,131,clip,mid,gold,2.3);cable(991,180,ex,ey,'#e7f6fd',3.2);
+    if(full)cable(clip,mid,front,mid,gold,2.2);
+    else{const x=(clip+front)/2;cable(clip,mid,x+14,mid,gold,2.2);cable(x-14,mid,front,mid,gold,2.2);for(let q of [-7,7])stroke([x+q-6,mid+12,x+q+6,mid-12],gold,3)}
+    fishGear(front,mid,k,true);hardware(clip,mid,size);
+    const badgeW=range.length>7?235:208,bx=1480-badgeW;
+    rect(bx,mid-32,badgeW,64,'rgba(3,31,44,.91)',32);txt(range,bx+badgeW/2,mid+12,35,aqua,720,'center');
+    if(!setting)stroke([1480,mid,1532,mid],aqua,2);
+    else txt('Reported setting',bx+badgeW/2,mid+70,22,ink,700,'center');
+    let shore=c.createLinearGradient(0,748,0,942);shore.addColorStop(0,'rgba(5,23,39,0)');shore.addColorStop(.65,'rgba(5,23,39,.38)');shore.addColorStop(1,'rgba(5,23,39,1)');rect(0,748,1672,194,shore);
+    txt('COHO SALMON     /     '+d.label.toUpperCase(),42,842,d.label.length>23?20:23,aqua,700);
+    txt(setting?'Reported setting · '+range:range+' below the surface',40,903,52,ink,500,'left','Georgia');
+    stroke([42,941,1630,941],'#356170',1.5);
+    txt('SPOON & FLASHER',42,988,22,aqua,700);
+    txt('3½ in spoon',44,1216,23,ink);txt('11 in flasher',978,1216,23,ink,600,'right');
+    let [a,b]=fishGear(971,1121,15.3,false);
+    stroke([a,1090,a,1044,b,1044,b,1090],'#a9d1da',1.7);
+    rect((a+b)/2-106,1019,212,44,'#061726');txt(leader+' in leader',(a+b)/2,1053,27,gold,650,'center');
+    stroke([1043,972,1043,1233],'#355768',1.5);
+    txt('DOWNRIGGER',1082,988,22,aqua,700);
+    hardware(1085,1192,14.5);
+    txt('Green snubber',1084,1053,24,ink);txt('About 12 in',1084,1086,23,dim,500);
+    stroke([1287,1046,1447,1046,1491,1059],'#9dcac8',1.4);
+    txt('Release clip',1085,1158,22,ink);txt('18 in tether',1266,1232,21,dim,500,'center');
+    txt('SALISHTIDES    /    PACIFIC NORTHWEST',43,1255,18,dim);
+    txt(full?'20 ft setback example  ·  tackle enlarged':'//  Setback shortened  ·  tackle enlarged',980,1255,18,dim,500,'right');
+    }
+  }
+
   function pane(g, tab, spot, width, isFull) {
     if (!g) return '<div class="sp-soon">' + SOON_ICON + '<div><b style="color:var(--text)">' + esc(tab.label) + "</b><br>No verified guide for " + esc(tab.label) + " yet.</div></div>";
     var h = "";
@@ -491,7 +655,9 @@
         var r = rangeText(d);
         return "<li><b>" + esc(d.label || r) + (d.label && r ? ' <span style="color:var(--st-chalk-muted,#94A3B8);font-weight:600">' + esc(r) + "</span>" : "") + ":</b> " + esc(d.text) + cite(d) + "</li>";
       }).join("") + "</ul></details>" : "";
-      h += section(dSum ? "Depth · " + dSum : "Depth", depthChart(g.depth, width) + tags + why);
+      var comparison = depthChart(g.depth, width) + tags + why;
+      var illustrated = tab.id === "coho" && useCohoArt(g.depth);
+      h += section(dSum ? "Depth · " + dSum : "Depth", illustrated ? cohoPlate(g, comparison) : comparison);
     }
     h += section("When", simpleList(g.when));
     if (g.methods && g.methods.length) {
@@ -580,6 +746,8 @@
         return;
       }
       paneEl.innerHTML = pane((data.species || {})[id], tabById(id), spot, paneEl.clientWidth, every);
+      var cohoHost = paneEl.querySelector(".st-coho-depth");
+      if (cohoHost) bindCoho(cohoHost, data.species[id].depth);
       if (window.SalishRigs) window.SalishRigs.linkify(paneEl);
       paneEl.style.animation = "none"; void paneEl.offsetWidth; paneEl.style.animation = "";
     }
