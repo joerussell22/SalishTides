@@ -4,12 +4,12 @@
 //
 // Slots (empty slots are completely hidden, never "N/A" or "Not listed"):
 //   1. Header       name, area · depth/acres · access, answer-first line,
-//                   optional credited photo, + Waypoint, Copy DDM
+//                   optional credited photo, access warnings before Directions, + Waypoint, Copy DDM
 //   2. NOW          <= 2 lines of live measured data (NOAA tide/current, NWS wind)
 //   3. FISH & USE   species pills, one sourced line each (shore-first on piers/beaches)
 //   4. RECON        Blackboard Blueprint cross-section / ramp / contour plate + <= 3 facts
 //   5. STOCKED/CREEL latest WDFW plant, trap, or creel with n (hidden if none in 12 mo)
-//   6. WHEN & GO    sourced run months, pass badge, closure banner, official WDFW links only
+//   6. WHEN & GO    sourced run months, pass badge, remaining notices, official WDFW links only
 //   7. Sources (N)  collapsed <details> listing every cited source + photo credit
 //
 // Exports window.SalishRecon = { render, open, wire, formatDDM, depthPlateSVG, tier1WordCount, waypoints }
@@ -39,8 +39,9 @@
   function formatDDM(lat, lon) {
     if (!isFinite(lat) || !isFinite(lon)) return "";
     function part(v, pos, neg) {
-      var dir = v >= 0 ? pos : neg, a = Math.abs(v), d = Math.floor(a), m = (a - d) * 60;
-      return d + "° " + m.toFixed(3) + "' " + dir;
+      // Round whole thousandths first, so 59.9996 minutes carries into the next degree.
+      var n = Math.round(Math.abs(v) * 60000), d = Math.floor(n / 60000);
+      return d + "° " + ((n - d * 60000) / 1000).toFixed(3).padStart(6, "0") + "' " + (v < 0 ? neg : pos);
     }
     return part(lat, "N", "S") + ", " + part(lon, "E", "W");
   }
@@ -90,7 +91,7 @@
     ".rb-head-hero{position:relative;height:auto;min-height:104px;display:flex;align-items:flex-end;overflow:hidden;background:var(--st-board-bg,#0B0E13)}",
     ".rb-head-hero .img{position:absolute;inset:0;background-size:cover;background-position:center}",
     ".rb-head-hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,14,19,.18) 0%,rgba(15,22,34,.94) 100%)}",
-    ".rb-head-hero .x{position:absolute;top:10px;right:10px;z-index:1;width:44px;height:44px;border-radius:50%;border:1px solid var(--st-chalk-guide);background:rgba(11,14,19,.78);color:var(--st-chalk-primary);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}",
+    ".rb-head-hero .x{position:absolute;top:10px;right:10px;z-index:1;width:44px;height:44px;border-radius:50%;border:1px solid var(--st-chalk-guide);background:rgba(11,14,19,.78);color:var(--st-on-canvas,#F1F5F9);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}",
     ".rb-head-hero .x:focus-visible,.rb-btn:focus-visible,.rb-pill:focus-visible,.rb-fold>summary:focus-visible,.rb-link:focus-visible,.rb-access-note a:focus-visible,.rb-station .tap-link:focus-visible{outline:2px solid var(--st-signal-active);outline-offset:2px}",
     ".rb-head-hero .rb-htitle{position:relative;inset:auto;padding:10px 64px 10px 16px;overflow-wrap:anywhere;color:var(--st-on-canvas)}",
     ".rb-kind{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:999px;font:700 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--st-cta-ink);background:var(--st-cta-bg)}",
@@ -546,11 +547,19 @@
     // Slot 4: RECON (Blackboard cross-section/ramp/contour plate + <= 3 sourced facts + optional photo/playbook in Tier 2)
     var recon = spec.recon || null;
     var slotRecon = "";
-    if (recon && (recon.plate || (recon.facts && recon.facts.length) || recon.playbookHtml || recon.photo || (recon.subHoles && recon.subHoles.length))) {
+    // Launch cautions are supplied as place facts. Pull them out of the closed
+    // fold when there is a route to offer. Never mutate the provider's record.
+    var cautions = [];
+    var facts = (recon && recon.facts || []).slice(0, 3).filter(function (fact) {
+      if (!dirBtn || !fact || fact.k !== "Caution" || !fact.v) return true;
+      if (cautions.indexOf(fact.v) < 0) cautions.push(fact.v);
+      return false;
+    });
+    if (recon && (recon.plate || facts.length || recon.playbookHtml || recon.photo || (recon.subHoles && recon.subHoles.length))) {
       var plateSvg = recon.plate ? depthPlateSVG(recon.plate) : "";
       var reconFolds = "";
-      if (recon.facts && recon.facts.length) {
-        reconFolds += renderFold("Place notes (" + Math.min(recon.facts.length, 3) + ")", renderList(recon.facts.slice(0, 3)), false);
+      if (facts.length) {
+        reconFolds += renderFold("Place notes (" + facts.length + ")", renderList(facts), false);
       }
       if (recon.playbookHtml) reconFolds += renderFold("Tide playbook", recon.playbookHtml, false);
       if (recon.band && window.SalishDepth) {
@@ -584,10 +593,23 @@
     var when = spec.when || {};
     var links = wdfwLinksFor(spec.marineArea, kind, when.links);
     var banner = when.banner;
-    var bannerRepeatsCheck = !!(banner && !banner.closed && answer && /check/i.test(answer) && /check|verify/i.test((banner.title || "") + " " + (banner.text || "")));
+    // A generic check reminder must not hide a specific restriction simply
+    // because its heading also contains "Check".
+    var bannerRepeatsCheck = !!(banner && !banner.closed && answer && /check/i.test(answer) &&
+      (banner.text === answer || /^(check|verify) current launch status( before you go)?[.]?$/i.test(banner.text || "")));
     var bannerHtml = banner && !bannerRepeatsCheck
       ? '<div class="rb-banner' + (banner.closed ? " closed" : "") + '" role="status"><b>' + esc(banner.title) + "</b>" + esc(banner.text) + "</div>"
       : "";
+    // Keep the same visible DOM order for sighted and screen-reader users.
+    // Without a route, leave the notice in its original slot.
+    if (dirBtn) {
+      var cautionHtml = cautions.map(function (text) {
+        return (bannerHtml && banner.text === text) ? "" :
+          '<div class="rb-banner" role="note"><b>Caution</b>' + esc(text) + '</div>';
+      }).join("");
+      actions = bannerHtml + cautionHtml + actions;
+      bannerHtml = "";
+    }
     var whenFolds = "";
     if (when.calendarHtml) whenFolds += renderFold("Run months", when.calendarHtml, false);
     if (when.facilities && when.facilities.length) whenFolds += renderFold("Parking & facilities", renderList(when.facilities), false);

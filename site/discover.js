@@ -166,37 +166,68 @@
     var b = document.querySelector(sel);
     if (b && b.checked !== on) { b.checked = on; b.dispatchEvent(new Event("change", { bubbles: true })); }
   }
-  // Fly to a place, switch its kind on in Layers, and tap its icon so places.js opens its own card.
+  // Search already owns an exact feature. A synthetic map tap can hit a
+  // different place in the same 40 px target or trigger two layer handlers.
+  window.addEventListener("pagehide", cancelPendingPlace);
+  window.addEventListener("popstate", cancelPendingPlace);
+  window.addEventListener("salish:card", cancelPendingPlace);
+  window.addEventListener("keydown", function (e) { if (e.key === "Escape") cancelPendingPlace(); }, true);
+  // A new gesture can stop flyTo and synchronously emit moveend. Cancel
+  // before the map handles it, including during the outgoing Search fade.
+  window.addEventListener("pointerdown", cancelPendingPlace, true);
+  document.addEventListener("focusin", function (e) {
+    if (pendingPlace && e.target.closest && e.target.closest('dialog[open], [aria-modal="true"]:not(.ds)')) cancelPendingPlace();
+  }, true);
   function openPlace(f) {
+    cancelPendingPlace();
     var m = map(), c = f.geometry.coordinates, kind = f.properties.kind;
     if (!m) return;
     setBox('input[data-place="' + kind + '"]', true);
+    // Stop a previous flight before listening for this one. Its moveend can
+    // fire synchronously from flyTo, as can ours with reduced motion enabled.
+    if (m.isMoving && m.isMoving() && m.stop) m.stop();
     var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    var opened = false, fallbackTimer = null;
-    function openFallback() {
-      if (opened) return;
-      opened = true;
-      clearTimeout(fallbackTimer);
-      if (window.SalishPlaces && window.SalishPlaces.openFeature) window.SalishPlaces.openFeature(f);
+    var timer, retries = 0;
+    function cancel() {
+      if (pendingPlace !== cancel) return;
+      pendingPlace = null;
+      clearTimeout(timer);
+      if (m.off) m.off("moveend", show);
     }
-    m.once("moveend", function () {
-      if (opened) return;
-      clearTimeout(fallbackTimer);
-      try {
-        var p = m.project(c), layer = "pl-" + kind + "-hit";
-        var hit = m.getLayer(layer) && m.queryRenderedFeatures([[p.x - 4, p.y - 4], [p.x + 4, p.y + 4]], { layers: [layer] }).filter(function (x) { return x.properties.name === f.properties.name; })[0];
-        if (hit && window.maplibregl && maplibregl.MapMouseEvent) {
-          var r = m.getCanvas().getBoundingClientRect();
-          m.fire(new maplibregl.MapMouseEvent("click", m, new MouseEvent("click", { clientX: r.left + p.x, clientY: r.top + p.y })));
-          opened = true;
-          return;
+    function show() {
+      if (pendingPlace !== cancel) return;
+      clearTimeout(timer);
+      if (dialogOpen()) return cancel();
+      if (window.SalishPlaces && window.SalishPlaces.openFeature) {
+        cancel();
+        window.SalishPlaces.openFeature(f);
+      } else if (retries++ < 20) {
+        timer = setTimeout(show, 100);
+      } else {
+        cancel();
+        var notice = document.getElementById("searchWait");
+        if (notice && notice.showPopover) {
+          notice.textContent = "Place details unavailable. Reload to retry.";
+          notice.showPopover();
         }
-      } catch (e) { /* fall back to direct feature open below */ }
-      openFallback();
-    });
-    fallbackTimer = setTimeout(openFallback, reduced ? 300 : 1200);
+      }
+    }
+    pendingPlace = cancel;
+    m.once("moveend", show);
+    timer = setTimeout(show, reduced ? 300 : 1200);
     m.flyTo({ center: c, zoom: 14, offset: [0, phone() ? -140 : 0], duration: 900 });
   }
+  var pendingPlace = null;
+  function dialogOpen() {
+    if (typeof document === "undefined" || !document.querySelectorAll) return false;
+    return Array.from(document.querySelectorAll('dialog[open], [aria-modal="true"]')).some(function (d) {
+      if (d.hidden || (d.classList && d.classList.contains("ds"))) return false; // Search itself fades out after selection.
+      if (d.checkVisibility) return d.checkVisibility({ visibilityProperty: true });
+      var cs = window.getComputedStyle ? window.getComputedStyle(d) : null;
+      return !cs || (cs.display !== "none" && cs.visibility !== "hidden");
+    });
+  }
+  function cancelPendingPlace() { if (pendingPlace) pendingPlace(); }
 
   function placeWhy(p) {
     if (p.squid) return "WDFW squid pier";
@@ -335,6 +366,7 @@
     if (ui && ui.clear) ui.clear.hidden = !ui.input.value;
   }
   function openSearch(q) {
+    cancelPendingPlace();
     if (window.SalishFetch) window.SalishFetch.needDetails();
     if (ui) { if (q != null) { ui.input.value = q; syncClear(); render(); } ui.input.focus(); return; }
     loadLists();
@@ -814,8 +846,9 @@
   window.addEventListener("storage", function (e) { if (e.key === WP_KEY || e.key === null) syncWps(); });
   function countWp() { var n = document.querySelector("#layers .wp-n"); if (n) n.textContent = wps.length ? "(" + wps.length + ")" : ""; }
   function ddm1(v, pos, neg) {
-    var a = Math.abs(v), d = Math.floor(a), m = (a - d) * 60;
-    return d + "° " + m.toFixed(3) + "′ " + (v >= 0 ? pos : neg);
+    // Round to the printed 0.001′ first, so 46° 59.9996′ reads 47° 00.000′, never "46° 60.000′".
+    var t = Math.round(Math.abs(v) * 60000), d = Math.floor(t / 60000), m = (t - d * 60000) / 1000;
+    return d + "° " + (m < 10 ? "0" : "") + m.toFixed(3) + "′ " + (v >= 0 ? pos : neg);
   }
   function ddm(lat, lon) { return ddm1(lat, "N", "S") + " · " + ddm1(lon, "E", "W"); }
   function nm(lat1, lon1, lat2, lon2) {

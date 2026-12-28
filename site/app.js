@@ -1992,6 +1992,26 @@
       var vis = !card.hidden ? snapHeight(cardSnap) : peekPx();
       var topPad = H <= 500 ? 56 : 108;
       var bot = Math.max(48, Math.min(vis + 18, Math.max(48, H - topPad - 80)));
+      // A short map may put the selected pin underneath the two control rows.
+      // Use the settled lift, not a bounding box mid-transition. The pin sits
+      // at (H + topPad - bot) / 2. Keep at least 22px above the controls.
+      if (!card.hidden && cardSnap === "half") {
+        var controls = document.querySelector(".maplibregl-ctrl-bottom-right");
+        if (controls && H <= 500) {
+          // In landscape the one-row controls and the scale flank the pin.
+          // Reserve the compass slot even before the first map rotation.
+          var scale = document.querySelector(".maplibregl-ctrl-bottom-left");
+          var compass = controls.querySelector(".maplibregl-ctrl-compass");
+          var l = (scale ? scale.offsetWidth : 24) + 8;
+          var r = W - controls.offsetLeft + (compass && !compass.offsetWidth ? 44 : 0) + 8;
+          if (W - l - r >= 48) return { top: topPad, bottom: bot, left: l, right: r };
+        } else if (controls && controls.offsetHeight && controls.offsetLeft < W / 2 + 60) {
+          var gap = parseFloat(getComputedStyle(controls).marginBottom) || 0;
+          var controlsTop = H - vis - dockPx() - 6 - controls.offsetHeight - gap;
+          var pinLimit = Math.max(topPad + 8, controlsTop - 22);
+          bot = Math.max(bot, H + topPad - 2 * pinLimit);
+        }
+      }
       return { top: topPad, bottom: bot, left: 24, right: 24 };
     }
     var sheetOpen = !!(sheet && sheet.classList.contains("desk-open"));

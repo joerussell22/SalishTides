@@ -227,7 +227,7 @@
     }
     var facilities = [];
     if (p.owner) facilities.push({ k: (beach || pierUncertain) ? "Listed jurisdiction" : "Operator", v: p.owner });
-    if (beach || p.fee) facilities.push({ k: (beach || pierUncertain) ? "Recorded fee" : "Fee", v: p.fee || "Unknown" });
+    if (p.kind !== "launch" && (beach || p.fee)) facilities.push({ k: (beach || pierUncertain) ? "Recorded fee" : "Fee", v: p.fee || "Unknown" });
     if (p.parking) facilities.push({ k: "Parking", v: p.parking });
     if (p.restrooms) facilities.push({ k: "Restrooms", v: p.restrooms });
     if (p.ada) facilities.push({ k: "Accessible", v: p.ada });
@@ -255,6 +255,7 @@
       id: p.kind + ":" + p.name,
       accessSource: record,
       accessUnknown: beach || pierUncertain,
+      demoteDirections: p.kind === "launch", // No matching launch record yet. Never suggest going.
       kind: p.kind,
       kindLabel: k.chip,
       name: p.name,
@@ -269,7 +270,7 @@
       fish: fishSpec,
       recon: null,
       when: {
-        passBadge: (beach || p.kind === "pier") ? "" : (p.fee && p.fee !== "No" && p.fee !== "Yes" ? p.fee : ""),
+        passBadge: "",
         banner: banner,
         facilities: facilities
       },
@@ -357,7 +358,7 @@
       srcs.push(tSrcL);
     }
     var accessUnknown = !!(restricted && d.status !== "closed");
-    var demoteDirections = !!(d.status === "caution" && /road.*closed|launch.*closed/i.test(d.say || ""));
+    var demoteDirections = stale || !!(d.status === "caution" && /road.*closed|launch.*closed/i.test(d.say || ""));
     return {
       id: "launch:" + (d.id || p.name),
       accessSource: accessUnknown ? launchAccessSource(p, srcs) : null,
@@ -391,9 +392,37 @@
     };
   }
 
+  // Search can know a feature before the launch inventory is ready. Update
+  // only that instance of the brief. Opening the card again would reset its
+  // camera, scroll and focus and could override a newer selection.
+  function updateLaunchWhenReady(p, lng, lat) {
+    var card = document.getElementById("card");
+    var shown = card && card.querySelector('[data-recon-brief="launch"]');
+    if (!shown) return;
+    loadPlaces().then(function (fc) {
+      if (!fc || !detailFor(p.name, lat, lng) || !shown.isConnected || card.hidden ||
+          !document.body.classList.contains("card-open") || card.querySelector("[data-recon-brief]") !== shown) return;
+      var spec = placeReconSpec(p, lng, lat);
+      var active = shown.contains(document.activeElement) ? document.activeElement : null;
+      var template = document.createElement("template");
+      template.innerHTML = window.SalishRecon.render(spec);
+      var next = template.content.firstElementChild;
+      // mountCardChrome keeps one wired Close control outside the brief.
+      next.querySelectorAll(".x").forEach(function (el) { el.remove(); });
+      shown.replaceWith(next);
+      window.SalishRecon.wire(card, spec);
+      if (active) {
+        var same = active.href && Array.from(next.querySelectorAll("a")).find(function (a) { return a.href === active.href; });
+        var focus = same || card.querySelector(".x");
+        if (focus) focus.focus({ preventScroll: true });
+      }
+    });
+  }
   function openPlace(p, lng, lat, openCard) {
+    cancelLookup();
     if (window.SalishRecon) {
       window.SalishRecon.open(placeReconSpec(p, lng, lat), [lng, lat]);
+      if (p.kind === "launch" && !placesFC) updateLaunchWhenReady(p, lng, lat);
     } else {
       openCard(placeCard(p, lng, lat), [lng, lat]);
     }
@@ -740,15 +769,26 @@
     openPlace(f.properties, c[0], c[1], window.SalishOpenCard);
     return f.properties.name;
   }
+  // A lookup can be waiting on the same inventory. A new
+  // lookup, manual pick, or unrelated card supersedes that request.
+  var pendingLookup = null;
+  function cancelLookup() { pendingLookup = null; }
+  window.addEventListener("salish:card", cancelLookup);
+  window.addEventListener("pagehide", cancelLookup);
+  window.addEventListener("pointerdown", cancelLookup, true);
+  window.addEventListener("keydown", function (e) { if (e.key === "Escape") cancelLookup(); }, true);
+  function lookup(find, key) {
+    if (allFeatures.length) return openFound(find(key));
+    var request = pendingLookup = {};
+    return loadPlaces().then(function () {
+      if (pendingLookup !== request) return null;
+      cancelLookup();
+      return openFound(find(key));
+    });
+  }
   window.SalishPlaces = {
-    openFirst: function (kind) {
-      if (allFeatures.length) return openFound(findFirst(kind));
-      return loadPlaces().then(function () { return openFound(findFirst(kind)); });
-    },
-    openByName: function (sub) {
-      if (allFeatures.length) return openFound(findByName(sub));
-      return loadPlaces().then(function () { return openFound(findByName(sub)); });
-    },
+    openFirst: function (kind) { return lookup(findFirst, kind); },
+    openByName: function (sub) { return lookup(findByName, sub); },
     openFeature: function (f) { return openFound(f); },
     classifyLaunchFee: classifyLaunchFee
   };
