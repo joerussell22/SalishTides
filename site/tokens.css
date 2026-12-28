@@ -87,3 +87,13 @@ html[data-theme="light"] {
 html[data-theme="light"] body { background-image: var(--st-paper-grain); }
 /* Print is always ink on white, whatever the screen theme: the light amber ink. */
 @media print { html, html[data-theme="dark"], html[data-theme="light"] { --st-amber-ink: #92400E; --st-amber-tint: rgba(146, 64, 14, 0.16); } }
+
+/* Selected species and rig filters retain a non-colour indicator. */
+html[data-theme="light"]{--st-chip-active-bg:#6EC2C4;--st-chip-active-ink:#1A2B2A}
+html[data-theme="dark"]{--st-chip-active-bg:#22D3EE;--st-chip-active-ink:#0B0E13}
+html[data-theme] body :is(#sheet,.spm,.sp-guide) .sp-tab:is([aria-pressed=true],[aria-selected=true]),
+html[data-theme] body button.rg-fish[data-fish][aria-pressed=true],
+html[data-theme] body button.sp-tab[data-id]:is([aria-pressed=true],[aria-selected=true]){
+  color:var(--st-chip-active-ink);background:var(--st-chip-active-bg);border:2px solid currentColor;
+}
+html[data-theme] body button:is(.sp-tab,.rg-fish):is([aria-pressed=true],[aria-selected=true]) i{background:currentColor;opacity:1}

@@ -175,6 +175,7 @@ def run(browser, origin, width):
         for _ in range(2):
             if not loc("#planBook").is_visible():
                 press("#showPlan")
+            expect(loc("#planBook")).to_have_attribute("href", re.compile(r"#ch-rigs$"))
             public_trip(loc("#planBook").get_attribute("href"), "/book.html", plan, "ch-rigs")
             press("#planBook")
             expect(loc("#h-rigs")).to_be_visible()
@@ -183,6 +184,8 @@ def run(browser, origin, width):
             expect(loc("#planArea")).to_have_value("point-defiance")
             expect(loc("#planMode")).to_have_value("boat")
             expect(loc("#planMonth")).to_have_value("mar")
+            # Native form restoration can precede deferred planner scripts.
+            expect(loc("#planMap")).to_have_attribute("href", re.compile(r"^\./map\?.*area=point-defiance"))
             public_trip(loc("#planMap").get_attribute("href"), "/map", plan)
 
     def map_book():
