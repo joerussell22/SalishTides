@@ -353,7 +353,8 @@
     name.setAttribute("text-anchor", right ? "start" : "end");
     name.setAttribute("x", (p[0] + (right ? 16 * u : -16 * u)).toFixed(1));
     name.setAttribute("y", (p[1] + 4 * u).toFixed(1));
-    link.setAttribute("aria-label", "Open the live map near " + o.textContent);
+    var destination = new URL(link.getAttribute("href"), location.href);
+    link.setAttribute("aria-label", "Open the live map" + (destination.searchParams.get("area") === o.value ? " near " + o.textContent : ""));
     // The current arrow stands where the current was measured, while that station is in view and the reading is fresh.
     var cur = pulse && pulse.current, f = cur && window.SalishPulse.current(pulse, Date.now()), s = cur && at(cur.lon, cur.lat);
     var show = !!f && f.deg != null && s[0] > c[0] && s[0] < c[0] + w && s[1] > c[1] && s[1] < c[1] + h;

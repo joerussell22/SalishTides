@@ -13,6 +13,12 @@ SITE = Path(__file__).resolve().parents[1] / "site"
 CASES, PROFILES = [], []
 
 
+class LocalServer(ThreadingHTTPServer):
+    # A map visit requests its scripts and feeds in parallel. Keep a following
+    # navigation from being refused while the previous page is unloading.
+    request_queue_size = 64
+
+
 class Site(SimpleHTTPRequestHandler):
     def do_GET(self):
         path = urlsplit(self.path).path
@@ -91,11 +97,6 @@ def run(browser, origin, width):
         assert parts.path == path and parts.fragment == fragment, url
         assert sorted(parse_qsl(parts.query, keep_blank_values=True, strict_parsing=True)) == sorted(params.items()), url
 
-    def home_trip():
-        month = loc("#planMonth").input_value()
-        assert month in "jan feb mar apr may jun jul aug sep oct nov dec".split()
-        return dict(mode="shore", target="coho", month=month, area="edmonds", skill="weekend", activity="shore")
-
     def open_menu():
         if phone:
             press('.zdock [data-z="more"]')
@@ -158,12 +159,14 @@ def run(browser, origin, width):
 
     def route_book():
         go("/")
-        plan = home_trip()
         nav("Book" if phone else "Field Book")
         expect(page).not_to_have_url(origin + "/")
         expect(loc("#h-salt")).to_contain_text("Puget Sound Salt")
         expect(loc("#h-salt")).to_be_visible()
-        public_trip(page.url, "/book.html", plan)
+        public_trip(page.url, "/book.html", {})
+        nav("Map" if phone else "Live map")
+        arrived("/map", "#map")
+        expect(loc("html")).to_have_attribute("data-st-activity", "all")
 
     def planner_book():
         go("/")
@@ -171,7 +174,7 @@ def run(browser, origin, width):
         select("#planTarget", "coho")
         select("#planArea", "point-defiance")
         select("#planMonth", "mar")
-        plan = dict(mode="boat", target="coho", month="mar", area="point-defiance", skill="weekend", activity="boat")
+        plan = dict(mode="boat", target="coho", month="mar", area="point-defiance", activity="boat")
         for _ in range(2):
             if not loc("#planBook").is_visible():
                 press("#showPlan")
@@ -254,12 +257,45 @@ def run(browser, origin, width):
 
     def route_map():
         go("/")
-        plan = home_trip()
+        expect(loc("#planArea")).to_have_value("edmonds")
+        expect(loc("#planMode")).to_have_value("shore")
+        expect(loc("#peekMap")).to_have_attribute("aria-label", "Open the live map")
+        for selector in ("#planMap", "#peekMap", "#peekLayers"):
+            public_trip(loc(selector).get_attribute("href"), "/map", {})
         nav("Map" if phone else "Live map")
-        expect(loc("#map")).to_be_visible()
-        public_trip(page.url, "/map", plan)
-        expect(loc("html")).to_have_attribute("data-st-activity", "shore")
+        arrived("/map", "#map")
+        expect(loc("html")).to_have_attribute("data-st-activity", "all")
+        expect(loc("#layers [data-place=launch]")).to_be_checked()
+        expect(loc("#wLayer")).to_be_checked()
+        expect(loc("#stLayer")).to_be_checked()
+        assert page.evaluate("SalishMap.getCenter().toArray()") == [-122.48, 47.78]
         expect(loc("#searchBtn")).to_be_visible()
+
+    def saved_water():
+        go("/")
+        page.evaluate("localStorage.setItem('st_home_water', JSON.stringify({lat:47.04,lon:-122.9}))")
+        try:
+            nav("Map" if phone else "Live map")
+            arrived("/map", "#map")
+            expect(loc("html")).to_have_attribute("data-st-activity", "all")
+            assert page.evaluate("SalishMap.getCenter().toArray()") == [-122.9, 47.04]
+            page.go_back()
+            select("#planMonth", "mar")
+            public_trip(loc("#planMap").get_attribute("href"), "/map", {"month":"mar"})
+            expect(loc("#peekMap")).to_have_attribute("aria-label", "Open the live map")
+            select("#planArea", "kingston")
+            expect(loc("#peekMap")).to_have_attribute("aria-label", "Open the live map near Kingston")
+            plan = {"month":"mar", "area":"kingston"}
+            nav("Map" if phone else "Live map")
+            expect(loc(".st-area-pin")).to_have_text("Kingston")
+            public_trip(page.url, "/map", plan)
+            expect(loc("html")).to_have_attribute("data-st-activity", "all")
+            page.go_back()
+            expect(loc("#planArea")).to_have_value("kingston")
+            expect(loc("#planMap")).to_have_attribute("href", re.compile(r"area=kingston"))
+            public_trip(loc("#planMap").get_attribute("href"), "/map", plan)
+        finally:
+            page.evaluate("localStorage.removeItem('st_home_water')")
 
     def home():
         go("/privacy.html")
@@ -440,12 +476,14 @@ def run(browser, origin, width):
     case("Home and Privacy round trip", home)
     case("Gear preview, Field Book rigs, Back and directory", gear)
     case("Charters entry", route_charters)
+    # Exercise fresh profiles before the explicit Shore trip persists st_activity.
     case("Field Book entry", route_book)
+    case("Live map destination", route_map)
+    case("Saved Home Water, explicit location and Back", saved_water)
     case("My water entry", route_water)
     case("Map to Book, chapter, Back to Map and Forward", map_book)
     case("Fish guide restores keyboard focus", fish_guide)
     case("Invalid links and encoded Field Book sections", fragments)
-    case("Live map destination", route_map)
     case("Selected trip opens its chapter, including after Back", planner_book)
     case("Search from Privacy", route_search)
     if not menu:
@@ -467,7 +505,7 @@ def run(browser, origin, width):
 
 if __name__ == "__main__":
     expect.set_options(timeout=4000)
-    with ThreadingHTTPServer(("127.0.0.1", 0), partial(Site, directory=str(SITE))) as server:
+    with LocalServer(("127.0.0.1", 0), partial(Site, directory=str(SITE))) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as pw:

@@ -40,6 +40,7 @@ def go(browser,width):
         assert all(t not in link for t in ["48.1234","-123.456","PRIVATE","SECRET"]),link
     loc=page.locator
     loc("#planMode").select_option("shore")
+    loc("#planTarget").select_option("coho")
     loc("#planMonth").select_option("mar")
     loc("#planArea").select_option("kingston")
     if width<640:
