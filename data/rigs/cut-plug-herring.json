@@ -14,23 +14,23 @@
   "parts": [
     {
       "name": "Angled cut",
-      "note": "Head removed behind the gills with one cut that slants both down-and-back and side-to-side."
+      "note": "Head removed behind the gills on a 5–6 in green-label herring: 45° side-to-side for coho (faster spin), 60° for Chinook (slower roll)."
     },
     {
       "name": "Cleaned cavity",
-      "note": "Guts removed; the thin belly skin left whole."
+      "note": "Guts removed from the 5–6 in herring; the thin belly skin left whole."
     },
     {
       "name": "Front hook",
-      "note": "Goes in through the cut face and out the side near the backbone. It controls the roll."
+      "note": "4/0 barbless octopus hook (for 5–6 in herring); goes in through the cut face and out near the backbone."
     },
     {
       "name": "Trailing hook",
-      "note": "Buried in the side farther back. It usually hooks the fish."
+      "note": "3/0 barbless octopus hook, buried in the side ~3 in farther back. It usually hooks the fish."
     },
     {
       "name": "Leader",
-      "note": "The mooching leader enters the cut face."
+      "note": "20–30 lb mono mooching leader (4–8 ft) enters the cut face."
     }
   ],
   "diagram": "rigs/cut-plug-herring.svg",

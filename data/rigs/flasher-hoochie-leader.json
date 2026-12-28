@@ -15,19 +15,19 @@
   "parts": [
     {
       "name": "Swivel",
-      "note": "Front of the flasher, to the downrigger release or diver."
+      "note": "#3–#4 ball-bearing swivel (100–150 lb) on the front of the flasher, to the downrigger release or diver."
     },
     {
       "name": "Flasher",
-      "note": "8 in or 11 in. It rolls and flashes; the leader whips the hoochie behind it."
+      "note": "8 in (<60 ft) or 11 in (>60 ft). It rolls ~1 turn/sec; the leader whips the hoochie behind it."
     },
     {
       "name": "Leader",
-      "note": "40–60 lb mono or fluorocarbon. Length from the chart."
+      "note": "40–60 lb mono or 30–40 lb fluorocarbon. Length by species from the WDFW chart (18–50 in)."
     },
     {
       "name": "Hoochie",
-      "note": "Plastic squid skirt with tandem hooks inside."
+      "note": "Plastic squid skirt: 4.25 in standard (Chinook/coho), 2.5 in small (pink); tandem 3/0–5/0 barbless octopus hooks."
     }
   ],
   "diagram": "rigs/flasher-hoochie-leader.svg",
@@ -68,6 +68,10 @@
     {
       "text": "Pinks: a small pink hoochie 16–24 in behind a white flasher, trolled so slowly there is barely an angle in the downrigger wire.",
       "source": 4
+    },
+    {
+      "text": "Tackle specs: 30–40 lb leader and 3/0–5/0 barbless octopus hooks (Seattle Fishing Co); 4.25 in standard octopus squid hoochie (Gold Star/Yamashita) or 2.5 in small squid (P-Line Sunrise); #3 (100 lb) or #4 (150 lb) ball-bearing swivel (SPRO/FishUSA).",
+      "source": [5, 6, 7, 8]
     }
   ],
   "knots": [
@@ -103,6 +107,34 @@
       "url": "https://northwestfishingreports.com/Articles/Details/226",
       "kind": "guide",
       "as_of": "2026-12-23"
+    },
+    {
+      "n": 5,
+      "title": "Seattle Fishing Co: Flasher & Hoochie Setup — Trolling for Chinook and Coho Salmon (30–40 lb leader, 3/0–5/0 hooks)",
+      "url": "https://seattlefishingco.com/blogs/rigging-how-to-gear-guide/flasher-hoochie-setup-trolling-for-chinook-and-coho-salmon",
+      "kind": "guide",
+      "as_of": "2026-12-24"
+    },
+    {
+      "n": 6,
+      "title": "Seattle Fishing Co: Gold Star Yamashita Octopus Squid (4.25 in)",
+      "url": "https://seattlefishingco.com/products/gold-star-yamashita-octopus-squid",
+      "kind": "maker",
+      "as_of": "2026-12-25"
+    },
+    {
+      "n": 7,
+      "title": "Seattle Fishing Co: P-Line Sunrise Squid 2.5 in",
+      "url": "https://seattlefishingco.com/products/p-line-sunrise-squid-2-5",
+      "kind": "maker",
+      "as_of": "2026-12-25"
+    },
+    {
+      "n": 8,
+      "title": "FishUSA: SPRO Ball Bearing Swivels With Welded Rings (Size 3 = 100 lb, Size 4 = 150 lb)",
+      "url": "https://www.fishusa.com/SPRO-Ball-Bearing-Swivels-wWelded-Rings/",
+      "kind": "maker",
+      "as_of": "2026-12-25"
     }
   ]
 }

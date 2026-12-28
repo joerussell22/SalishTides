@@ -13,35 +13,35 @@
   "parts": [
     {
       "name": "Mainline",
-      "note": "From the rod to the weight or downrigger."
+      "note": "8–12 lb monofilament (NWFR) to cushion soft kokanee mouths."
     },
     {
       "name": "Inline weight",
-      "note": "Or a downrigger, to reach the fish's depth."
+      "note": "Inline weight or lake downrigger to reach fish depth (weight size unsourced)."
     },
     {
       "name": "Bead-chain swivel",
-      "note": "Stops line twist."
+      "note": "4-ball, 35 lb bead-chain swivel (FishUSA) to stop line twist."
     },
     {
       "name": "Dodger 4–6 in",
-      "note": "Swings side to side to attract and give the lure action."
+      "note": "4–6 in kokanee dodger (4 in clear/shallow, 6 in cloudy/deep); swings side to side."
     },
     {
       "name": "Leader",
-      "note": "Short: about 2–2½ times the dodger length for lures with no action of their own."
+      "note": "Short: 2–2½× dodger length (8–15 in behind a 4–6 in dodger; leader lb test unsourced)."
     },
     {
       "name": "Hoochie",
-      "note": "A small generic squid skirt or spinner on two hooks."
+      "note": "1.5 in micro kokanee squid/hoochie (Silver Horde / Mack's Cha Cha 1.5) on tandem #2–#4 hooks (two #4 factory on Cha Cha 1.5)."
     },
     {
       "name": "White corn or maggots",
-      "note": "One kernel or two small maggots per hook."
+      "note": "1 corn or 2 maggots per hook."
     },
     {
       "name": "Shrimp scent",
-      "note": "A dab of shrimp scent gel or a bit of cured shrimp."
+      "note": "A dab of shrimp or krill scent gel, or cured shrimp."
     }
   ],
   "diagram": "rigs/kokanee-dodger.svg",
@@ -82,7 +82,7 @@
       "source": 1
     },
     {
-      "text": "Troll 0.8–1.8 mph for kokanee, slower than for trout. Use one kernel of corn or two small maggots per hook.",
+      "text": "Use one kernel of corn or two small maggots per hook (1 corn or 2 maggots per hook).",
       "source": 1
     },
     {
@@ -100,6 +100,10 @@
     {
       "text": "Bait and scent rules differ by lake. Check WDFW rules.",
       "source": 3
+    },
+    {
+      "text": "Kokanee-specific small tackle: 1.5 in micro squid/hoochie (Silver Horde Micro Squid / Mack's Cha Cha 1.5), #2–#4 tandem hooks (two #4 hooks on Cha Cha 1.5), 4-ball 35 lb bead-chain swivel (FishUSA), 4–6 in dodger with 2–2½× leader (8–15 in), and 8–12 lb mono mainline (NWFR). Inline weight oz and leader lb test are unsourced on these pages.",
+      "source": [1, 2, 4, 5, 6, 7]
     }
   ],
   "knots": [
@@ -127,6 +131,34 @@
       "url": "https://wdfw.wa.gov/fishing/regulations",
       "kind": "agency",
       "as_of": "2026-12-23"
+    },
+    {
+      "n": 4,
+      "title": "Seattle Fishing Co: Silver Horde Gold Star Micro Squid Packs (Length: 1.5 in)",
+      "url": "https://seattlefishingco.com/products/silver-horde-gold-star-micro-squid-packs",
+      "kind": "maker",
+      "as_of": "2026-12-25"
+    },
+    {
+      "n": 5,
+      "title": "FishUSA: Mack's Cha Cha 1.5 Kokanee Squidder (1.5 in, two size 4 hooks)",
+      "url": "https://www.fishusa.com/Macks-Cha-Cha-Kokanee-Squid/",
+      "kind": "maker",
+      "as_of": "2026-12-25"
+    },
+    {
+      "n": 6,
+      "title": "High Class Tackle Co: Kokanee Hook Sizes (#2–#4 for trolling)",
+      "url": "https://www.highclasstackleco.com/blogs/news/kokanee-hook-sizes",
+      "kind": "guide",
+      "as_of": "2026-12-25"
+    },
+    {
+      "n": 7,
+      "title": "FishUSA: Bead Tackle Chain Swivels (35 lb; 4 Ball)",
+      "url": "https://www.fishusa.com/Bead-Tackle-Chain-Swivels/",
+      "kind": "maker",
+      "as_of": "2026-12-25"
     }
   ]
 }
