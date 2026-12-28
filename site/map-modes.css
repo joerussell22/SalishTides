@@ -148,14 +148,14 @@ html body .stnav.is-fixed #layersBtn>span{display:inline;color:inherit;font-size
 /* On the smallest screens the sheet starts as one labeled grip. Its half and
    full positions still expose all readings, links and the run calendar. */
 @media (max-width:500px) and (min-height:501px){
-  html body #sheet:not(.half):not(.open){max-width:96px;padding-inline:8px}
+  html body #sheet:not(.half):not(.open){max-width:104px;padding-inline:8px}
   html body #sheet:is(.half,.open) #sheetGrip{width:100%;margin-inline:0}
   html body #sheet:not(.half):not(.open) .sheet-head{margin:0;padding:0}
   html body #sheet:not(.half):not(.open) .sheet-head>:not(#sheetGrip),
   html body #sheet:not(.half):not(.open)>:not(.sheet-head){display:none}
   html body #sheet:not(.half):not(.open) #sheetGrip{width:100%;margin:0;color:var(--st-chalk-primary);font:700 13px/1.2 var(--st-font-sans)}
   html body #sheet:not(.half):not(.open) #sheetGrip::before{top:4px;height:3px;background:currentColor;opacity:.55}
-  html body #sheet:not(.half):not(.open) #sheetGrip::after{content:"Details ↑"}
+  html body #sheet:not(.half):not(.open) #sheetGrip::after{content:attr(aria-label)}
   html body #stModes .wxstrip{padding-inline:3px;gap:2px}
   html body #stModes .wxstrip .st-skel-wx{min-width:0;max-width:100%;flex:0 1 auto}
   html body #stModes .wxstrip .wx-warn-short{white-space:normal;line-height:1.1;font-size:12px}
