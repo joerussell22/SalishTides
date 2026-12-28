@@ -64,7 +64,10 @@
   function enterPrint() {
     if (printState) return;
     var root = document.documentElement, opened = [];
-    printState = { theme: root.getAttribute("data-theme"), opened: opened };
+    // Capture the screen position once, before a print button or the browser
+    // expands the reference tables. Subsequent beforeprint events share it.
+    printState = { theme: root.getAttribute("data-theme"), opened: opened, x: window.scrollX, y: window.scrollY };
+    restoring = printState;
     editionDate();
     document.querySelectorAll("details:not([open])").forEach(function (d) { d.open = true; opened.push(d); });
     // Sources carry every URL a chapter cites, once: list there any link the chapter cites elsewhere (pills, tables, specs).
@@ -104,6 +107,7 @@
     (st.recount || []).forEach(function (p) { p[0].nodeValue = p[1]; });
     (st.unlinked || []).forEach(function (p) { p[0].setAttribute("href", p[1]); });
     if (st.theme && st.theme !== "light") document.documentElement.setAttribute("data-theme", st.theme);
+    restorePosition(st);
   }
   // Light plates for paper: the button switches first and waits (max 4 s) for plate images before opening the print dialog.
   function printBook() {
@@ -132,6 +136,21 @@
   // reader has scrolled, tapped or pressed a key by then.
   var userMoved = false, restoring = null;
   ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (t) { window.addEventListener(t, function () { userMoved = true; restoring = null; }, { passive: true }); });
+  // The browser may adjust scroll after switching back to the screen layout.
+  // A gesture, a new print cycle or another history entry takes precedence.
+  function restorePosition(saved) {
+    function position() {
+      if (restoring === saved) window.scrollTo({ left: saved.x, top: saved.y, behavior: "instant" });
+    }
+    position();
+    window.requestAnimationFrame(function () {
+      position();
+      window.requestAnimationFrame(function () {
+        position();
+        if (restoring === saved) restoring = null;
+      });
+    });
+  }
   function sectionId() {
     try { return decodeURIComponent(((window.location && window.location.hash) || "").slice(1)); }
     catch (e) { return ""; } // A malformed fragment must not disable the book.
@@ -197,17 +216,7 @@
       restoring = saved;
       tables.forEach(function (d) { d.open = saved.tables.indexOf(d.id) >= 0; });
       markChapter(document.getElementById(sectionId() || "ch-salt"));
-      function position() {
-        if (restoring === saved) window.scrollTo({ left: saved.x, top: saved.y, behavior: "instant" });
-      }
-      position();
-      window.requestAnimationFrame(function () {
-        position();
-        window.requestAnimationFrame(function () {
-          position();
-          if (restoring === saved) restoring = null;
-        });
-      });
+      restorePosition(saved);
     }
     window.addEventListener("popstate", function (e) {
       restoring = null;
