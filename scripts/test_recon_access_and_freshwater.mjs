@@ -157,8 +157,11 @@ async function setupPlacesEnv({ stale = false, withRecon = true } = {}) {
   ldCopy.generated_utc = stale ? "2026-12-10T00:00:00Z" : new Date().toISOString();
   let lastSpec = null;
   let lastHtml = "";
+  // Keep this snapshot clock fixed. test_activity_scope.mjs advances the expiry timer.
+  const timers = [];
   const { ctx, win } = createBaseSandbox({
     window: {
+      setTimeout(fn, delay) { return timers.push({ fn, delay }); },
       SalishOpenCard(html) { lastHtml = html; }
     },
     globals: {
