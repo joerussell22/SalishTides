@@ -1,0 +1,20 @@
+{
+  "schema": "dw.stateless_cartridge.v1",
+  "order_id": "AO-038.8",
+  "product": "SalishTides (salishvibes.com)",
+  "core_brain_3": {
+    "commander_google": "GEMINI-LRPC-WEB",
+    "co_commander_openai": "CHAT-PRO-6 / ATLAS",
+    "challenger_swarm_xai": "GROK / GROK-HEAVY"
+  },
+  "progress_pct": 80,
+  "active_gate": "GATE_1_MERGING_AND_GATE_2_BUILDING",
+  "main_sha": "a9abdf513df01ac3c374e4f48900f5e063ed297c",
+  "approved_design_gates": {
+    "#275": "GEMINI-DESIGN | MATCH @ 52603490733082e2c7bf88a9d8f146e4ddf01613",
+    "#276": "GEMINI-DESIGN | MATCH @ e1819675fce5d2819ce995eed4a9242d68cc05a4",
+    "#277": "GEMINI-DESIGN | MATCH @ 86fa2347923920f366bf075a610b7d8313274c0c (with P03-B snubber/MLLW caption + P09 chalk SVG pairing)"
+  },
+  "failover_status": "ACTIVE — >10 min elapsed since 08:31 PT dispatch; ATLAS 3+ OpenAI workers & GROK swarm authorized to absorb all unclaimed local scopes NOW",
+  "next_atomic_action": "Record xAI (GROK) + Anthropic (CLAUDE-GENERAL) exact-SHA reviews on #275/#276/#277 under QUORUM-UNBLOCK-038 -> merge #275->#276->#277 to main (85%); land OpenAI-W1..W3 + Grok fixes for #278, Basin-First identity, <150ms search & <=1.5s fail-safe SalishReady (90%)"
+}
