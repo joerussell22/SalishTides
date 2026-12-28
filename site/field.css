@@ -69,10 +69,12 @@ html[data-theme="light"] .bk-stage{--leaf:#fcf8ee;--ink:#102f2d;--quiet:#4e6158;
 .fb-turn a{padding-inline:4px}
 .bk-stage .bk-side{display:grid;gap:14px;background:var(--st-board-elevated);color:var(--st-ink-chalk)}
 .bk-stage .bk-side .bk-eyebrow,.bk-stage .bk-side .bk-age,.bk-stage .bk-side .bk-foot{color:var(--st-ink-muted)}
-.bk-stage .bk-side a:not(.bk-cta):not(.bk-out){color:var(--st-signal-active)}
+/* In both themes the rail stays dark, even when chapter pages are light. */
+.bk-stage .bk-rail.bk-side :is(a:not(.bk-cta),.bk-sec){color:var(--st-on-canvas)}
 .bk-side .bk-side-grp{display:flex;align-items:baseline;flex-flow:row wrap;gap:6px 22px;margin:0}
 .bk-side .bk-side-grp p{flex-basis:100%;margin:0}
 .bk-stage :is(a,button,input,summary):focus-visible{outline:3px solid var(--sea);outline-offset:3px}
+.bk-stage .bk-rail :is(a,button,input,summary):focus-visible{outline-color:var(--st-on-canvas)}
 .bk-stage [id^="sec-"]{scroll-margin-top:16px}
 .bk-stage .bk-ch:target{outline:none}
 @media (prefers-reduced-motion:no-preference){

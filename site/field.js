@@ -72,15 +72,5 @@
     }, { rootMargin: "-15% 0px -75% 0px" });
     for (const ch of chapters) observer.observe(ch);
   }
-  const zoom = byId("bkZoom");
-  document.querySelectorAll(".fb-enlarge").forEach(button => {
-    button.addEventListener("click", () => {
-      const image = button.querySelector("img");
-      if (!zoom.showModal) { location.href = image.src; return; }
-      byId("bkZoomImg").src = image.src;
-      byId("bkZoomImg").alt = image.alt;
-      byId("bkZoomCap").textContent = plain(button.parentElement.querySelector("figcaption"));
-      zoom.showModal();
-    });
-  });
+  // book.js owns the shared plate and field illustration dialog.
 })();

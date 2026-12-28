@@ -173,7 +173,7 @@
     // would also catch printing, deep links and restoration of earlier entries.
     document.addEventListener("click", function (e) {
       if (printState || e.defaultPrevented || e.button || !e.target.closest) return;
-      var link = e.target.closest('a[href^="#"]');
+      var link = e.target.closest('a[href]');
       if (link) {
         if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !link.target) save(false);
         return;
@@ -192,9 +192,9 @@
     });
     // Restore layout on popstate, including for same-URL entries. Recheck once
     // after native scroll restoration and the Resume link's layout have settled.
-    window.addEventListener("popstate", function (e) {
-      var saved = restoring = e.state && e.state.salishBook;
+    function restore(saved) {
       if (!saved || !Array.isArray(saved.tables)) return;
+      restoring = saved;
       tables.forEach(function (d) { d.open = saved.tables.indexOf(d.id) >= 0; });
       markChapter(document.getElementById(sectionId() || "ch-salt"));
       function position() {
@@ -208,15 +208,33 @@
           if (restoring === saved) restoring = null;
         });
       });
+    }
+    window.addEventListener("popstate", function (e) {
+      restoring = null;
+      restore(e.state && e.state.salishBook);
     });
     window.addEventListener("hashchange", function () {
       if (!history.state || !history.state.salishBook) openSection();
     });
+    // Save this visit even when no table was opened or the reader leaves
+    // through browser controls. A new document may have no popstate event.
+    window.addEventListener("pagehide", function () {
+      if (!printState && !restoring) save(false);
+    });
+    var entry = history.state && history.state.salishBook;
+    if (entry) restore(entry);
     // Keep the last reading position if the reader scrolls before leaving.
     window.addEventListener("scrollend", function () {
       var saved = history.state && history.state.salishBook;
       if (!printState && !restoring && saved && (saved.x !== window.scrollX || saved.y !== window.scrollY)) save(false);
     });
+    // Reapply the original entry after the plate manifest and fonts settle.
+    // An explicit new gesture or history destination always takes precedence.
+    return function () {
+      if (userMoved) return;
+      if (entry && history.state && history.state.salishBook) restore(entry);
+      else openSection();
+    };
   }
   function initMapReturn() {
     if (!window.location || !/[?&]from_map=1(&|$)/.test(window.location.search)) return;
@@ -250,8 +268,8 @@
   function init() {
     initMapReturn();
     openSection();
-    initSectionHistory();
-    var settle = function () { if (!userMoved) openSection(); };
+    var settle = initSectionHistory() || function () { if (!userMoved) openSection(); };
+    if (document.fonts) document.fonts.ready.then(settle);
     loadManifest().then(function () { setTimeout(settle, 50); });
     if (document.readyState === "complete") setTimeout(settle, 50); else window.addEventListener("load", function () { setTimeout(settle, 50); });
     syncPlates();
@@ -259,22 +277,55 @@
     window.addEventListener("salish:theme", syncPlates);
     new MutationObserver(syncPlates).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     var toc = document.querySelector(".bk-toc"), btn = document.getElementById("bkTocBtn"), links = document.querySelectorAll('.bk-toc-list a[href^="#"]');
-    if (btn && toc) btn.addEventListener("click", function () { btn.setAttribute("aria-expanded", String(toc.classList.toggle("is-open"))); });
+    function closeChapters(restore) {
+      toc.classList.remove("is-open");
+      btn.setAttribute("aria-expanded", "false");
+      if (restore) btn.focus({ preventScroll: true });
+    }
+    if (btn && toc) {
+      btn.addEventListener("click", function () {
+        if (toc.classList.contains("is-open")) return closeChapters(true);
+        toc.classList.add("is-open");
+        btn.setAttribute("aria-expanded", "true");
+        btn.focus({ preventScroll: true });
+      });
+      toc.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape" || e.defaultPrevented || !toc.classList.contains("is-open")) return;
+        e.preventDefault();
+        e.stopPropagation();
+        closeChapters(true);
+      });
+    }
     links.forEach(function (a) {
       a.addEventListener("click", function () {
         links.forEach(function (x) { x.removeAttribute("aria-current"); });
         a.setAttribute("aria-current", "true");
-        if (toc && btn) { toc.classList.remove("is-open"); btn.setAttribute("aria-expanded", "false"); }
+        if (toc && btn) closeChapters(false);
       });
     });
     var dlg = document.getElementById("bkZoom"), img = document.getElementById("bkZoomImg"), cap = document.getElementById("bkZoomCap"), x = document.getElementById("bkZoomX");
     if (dlg && img && x) {
+      // Both illustration types share this dialog. A touch or assisted click
+      // need not focus the opener, so native dialog restoration alone can miss it.
+      var opener = null;
       document.addEventListener("click", function (e) {
-        var b = e.target.closest && e.target.closest(".bk-plate-btn"), fig = b && b.closest(".bk-plate"), src = fig && fig.querySelector("img");
+        var b = e.target.closest && e.target.closest(".bk-plate-btn, .fb-enlarge");
+        if (!b || dlg.open) return;
+        var study = b.classList.contains("fb-enlarge");
+        var fig = b.closest("figure"), src = b.querySelector("img");
         if (!fig || fig.classList.contains("is-pending") || !src) return;
+        if (!dlg.showModal) { if (study) location.href = src.src; return; }
         img.src = src.currentSrc || src.src; img.alt = src.alt;
-        if (cap) cap.textContent = fig.getAttribute("data-title") || "";
-        if (dlg.showModal) dlg.showModal();
+        var caption = study && fig.querySelector("figcaption");
+        if (cap) cap.textContent = caption ? caption.textContent.trim().replace(/\s+/g, " ") : fig.getAttribute("data-title") || "";
+        opener = b;
+        b.focus({ preventScroll: true });
+        dlg.showModal();
+      });
+      dlg.addEventListener("close", function () {
+        if (dlg.open) return;
+        if (opener && opener.isConnected && document.activeElement === document.body) opener.focus({ preventScroll: true });
+        opener = null;
       });
       x.addEventListener("click", function () { dlg.close(); });
       dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
