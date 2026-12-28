@@ -25,13 +25,14 @@ test("every directory page carries the same bar: wordmark, Home, Live map, Field
   assert.match(read("nav.js"), /menuBtn\.focus\(\)/, "Esc hands focus back to the Menu button");
 });
 
-test("no page carries a Beta pill, and the map's Runs and Layers stay icons at every desktop width (AO-028.3, fix 6)", () => {
+test("no page carries a Beta pill, Runs is icon-only and Layers keeps its label at desktop widths", () => {
   for (const p of [...PAGES, "map.html", "derbies.html", "privacy.html"]) {
     assert.equal(read(p).includes(">Beta<"), false, `${p} drops the Beta pill`);
     assert.match(read(p), /<span>SalishTides<\/span><\/a>/, `${p} wordmark`);
   }
   assert.doesNotMatch(read("nav.css"), /\.stnav-brand \.pill/, "no rule left for the pill");
-  assert.match(read("nav.css"), /@media \(min-width:1100px\)\{\.stnav\.is-fixed \.btn:not\(#searchBtn\)>span\{display:none\}\}/, "Runs and Layers fold from 1100 px up with no upper bound: an ultrawide shows the bar of 1440");
+  assert.match(read("nav.css"), /@media \(min-width:1100px\)\{\.stnav\.is-fixed \.btn:not\(#searchBtn\):not\(#layersBtn\)>span\{display:none\}\}/, "Only Runs folds across all desktop widths");
+  assert.match(read("map-modes.css"), /#layersBtn>span\{display:inline/);
   // Both stay in the bar as controls, exactly as at 1440: nothing is lost.
   assert.match(read("map.html"), /<button id="runsBtn"[^>]*aria-label="Run calendar"/);
   assert.match(read("map.html"), /<button id="layersBtn"[^>]*aria-label="Map layers"/);
@@ -40,9 +41,10 @@ test("no page carries a Beta pill, and the map's Runs and Layers stay icons at e
 test("on the narrowest phones the pill is its icons until it fits beside the wordmark and Search (under 360 px)", () => {
   const css = read("nav.css");
   // Measured 2026-12-25: wordmark 157 px + Search 44 px + the labelled pill 132 px + the bar's padding and gaps fit from 349 px (from 340 the labels used to come back and the header overflowed by up to 9 px);
-  // on the map, wordmark 149 px + Search + Layers + the icon pill need 353 px, and its bar is fixed, so past that edge the pill was cut off.
+  // On the narrowest map headers, tighten the gaps to retain Layers and the theme pill.
   assert.match(css, /@media \(max-width:359px\)\{[^}]*\.stnav-theme button span\{display:none\}/);
-  assert.match(css, /@media \(max-width:352px\)\{[^}]*\.stnav\.is-fixed #layersBtn\{display:none\}/, "on the map Layers leaves the header under 353 px: with it there the fixed bar needs 353 px");
+  assert.match(css, /@media \(max-width:352px\)\{[^}]*\.stnav\.is-fixed\{padding-inline:4px;gap:0\}/);
+  assert.doesNotMatch(css, /#layersBtn\{display:none\}/);
 });
 
 test("the map page carries the same bar, with Search and Layers at the right", () => {
