@@ -42,3 +42,22 @@ test("Keep the schematic axis distinct from actual salmon depths and reference d
   assert.doesNotMatch(book,/assets\/field\//);
   assert.ok(text("book.js").includes("entry.print_src"));
 });
+
+test("P03-B caption and P09 Palomar diagrams remain paired on screen and paper",()=>{
+  const caption=facts.P03.caption;
+  assert.match(caption,/^Illustrative schematic \(not to scale\): ~12 in green shock snubber clips to cannonball eye/);
+  assert.match(caption,/release clip jaws pinch main line.*depth ticks \(30[-–]120 ft\).*MLLW chart \+ current tide height\.$/);
+  const captions=[...book.matchAll(/<figcaption>([\s\S]*?)<\/figcaption>/g)].map(m=>m[1].replace(/<[^>]*>/g,"").replaceAll("&nbsp;"," "));
+  assert.equal(captions.filter(c=>c.includes(caption)).length,2);
+  assert.match(text("field.css"),/figcaption::after\{content:"\\00a0\+";white-space:nowrap/);
+  assert.match(text("field.css"),/\.fb-knot-steps picture\{background:#0F1622/);
+  const pairing=book.slice(book.indexOf('data-plate="P09"'),book.indexOf('id="sec-6-2"'));
+  for(let n=1;n<=4;n++)for(const edition of ["","print/"]){
+    const file="rigs/"+edition+"palomar-"+n+".svg";
+    assert.ok(pairing.includes("./"+file));
+    assert.ok(statSync(asset(file)).size>0);
+  }
+});
+test("Downrigger graphics avoid a universal fixed weight on screen and paper",()=>{
+  for(const edition of ["","print/"])assert.doesNotMatch(text("rigs/"+edition+"downrigger-trolling.svg"),/\b10\s*[-–—]\s*15\s*lb\b/i);
+});

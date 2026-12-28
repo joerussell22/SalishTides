@@ -11,15 +11,15 @@
     "salt"
   ],
   "level": "beginner",
-  "one_line": "A heavy ball on a wire takes your lure to an exact depth, and a clip lets go when a fish bites.",
+  "one_line": "A heavy ball on a cable takes your lure down, and a clip lets go when a fish bites.",
   "parts": [
     {
       "name": "Downrigger + wire cable",
-      "note": "Holds the cannonball at a set depth; read the depth on its line counter."
+      "note": "The counter measures cable out. Check ball depth on the sounder."
     },
     {
       "name": "Cannonball",
-      "note": "10–15 lb; heavier balls blow back less."
+      "note": "Match the weight to the current and the downrigger rating."
     },
     {
       "name": "Release clip",
@@ -56,7 +56,7 @@
     },
     {
       "n": 3,
-      "text": "Lower the ball to the depth you want on the line counter. Put the rod in the holder and reel up slack so the line is tight to the clip.",
+      "text": "Lower the ball and check its depth on the sounder. Put the rod in the holder and reel up slack so the line is tight to the clip.",
       "svg": "rigs/downrigger-trolling-3.svg"
     },
     {
@@ -87,7 +87,7 @@
       "source": 3
     },
     {
-      "text": "Keep two downriggers at least 5 ft apart, and fit a propeller guard on the kicker. A snagged 10–15 lb ball on 150 lb wire can be dangerous.",
+      "text": "Keep two downriggers at least 5 ft apart, and fit a propeller guard on the kicker. A snagged ball on a downrigger cable can be dangerous.",
       "source": 2
     },
     {
