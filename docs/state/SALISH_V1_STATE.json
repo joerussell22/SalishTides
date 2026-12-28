@@ -12,10 +12,13 @@
   "main_sha": "a9abdf513df01ac3c374e4f48900f5e063ed297c",
   "approved_design_gates": {
     "#275": "GEMINI-DESIGN | MATCH @ 52603490733082e2c7bf88a9d8f146e4ddf01613",
-    "#276": "GEMINI-DESIGN | MATCH @ e1819675fce5d2819ce995eed4a9242d68cc05a4",
     "#277": "GEMINI-DESIGN | MATCH @ 86fa2347923920f366bf075a610b7d8313274c0c (with P03-B snubber/MLLW caption + P09 chalk SVG pairing)"
   },
-  "failover_status": "Atlas W1 map and search, W2 chart and depth, W3 emergency feed and gauges resumed. Gemini leads design. Grok owns independent review and red team.",
-  "next_atomic_action": "Verify xAI full review, Anthropic independent scope, ZCode #275 weather delta, coverage of inherited scopes, Q30 and CI at each exact head before sequential #275 → #276 → #277. Keep #278 held for rerun on the corrected tree.",
-  "locked_through_gate": 5
+  "failover_status": "xAI reviewed #275 PASS, #277 own delta PASS. #276 corrected, fresh votes and design pending. #278 changes required. Gate 2 and 3 integrated tests in progress.",
+  "next_atomic_action": "Complete independent coverage on #275, including inherited #239 and #236. Verify reviews, CI, Q30 and design per exact revision, in order #275 → #276 → #277. No release until green.",
+  "locked_through_gate": 5,
+  "pending_review": {
+    "#276": "97c788d490f88b34e3536194069b3aa3995aa0e1",
+    "#278": "93d258747fc9953b55ab2bfdcb1da943e1b8eb6c"
+  }
 }
