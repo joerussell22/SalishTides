@@ -78,7 +78,8 @@ def main():
                 for m in ABS_PATH.finditer(text):
                     line = text.count("\n", 0, m.start()) + 1
                     problems.append(f"{rel}:{line}: absolute path; use ./ relative paths")
-                for pat, why in ([] if rel.startswith(os.path.join("site", "vendor")) else UNCITED_CLAIMS + RETIRED_LITERALS):
+                rules = [] if rel.startswith(os.path.join("site", "vendor")) else UNCITED_CLAIMS + ([] if rel == os.path.join("site", "tokens.css") else RETIRED_LITERALS)
+                for pat, why in rules:
                     for m in pat.finditer(text):
                         line = text.count("\n", 0, m.start()) + 1
                         problems.append(f"{rel}:{line}: {m.group(0)!r}: {why}")

@@ -43,6 +43,10 @@ test("S1: pre-paint theme.js + tokens.css on all 7 pages; a first visit opens Li
 });
 
 test("S1b: light-theme drawer tokens defined in both themes and wired in app.css/species.js", () => {
+  const css = read("tokens.css");
+  for (const t of ["--st-warn-pill-bg: #FEF3C7", "--st-warn-pill-ink: #78350F", "--st-warn-pill-border: 1.5px solid #B45309", "--st-warn-pill-bg: #451A03", "--st-warn-pill-ink: #FDE68A", "--st-warn-pill-border: 1px solid #F59E0B"]) {
+    assert.ok(css.includes(t), `AO-036 §1 SCA token ${t}`);
+  }
   const [dark, light] = read("tokens.css").split('html[data-theme="light"]');
   for (const tok of ["--st-sp-ink-mix", "--st-rig-ink", "--st-riglink-ink", "--st-live-ink", "--st-fresh-ink", "--st-lv-beg-ink", "--st-lv-pro-ink", "--st-chip-on-ink"]) {
     assert.ok(dark.includes(tok), "dark " + tok);
