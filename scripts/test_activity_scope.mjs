@@ -8,8 +8,9 @@ const read = file => readFileSync(new URL("../site/" + file, import.meta.url), "
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const at = Date.parse("2026-12-28T17:00:00Z");
 const dose = JSON.parse(read("data/places.geojson")).features.find(f => f.properties.kind === "beach" && f.properties.name === "Dosewallips State Park");
-function fixture() {
+function fixture(view=at,wall=at) {
   const els = {}, events = {};
+  const listeners = [];
   function el() {
     const attrs = {};
     return {
@@ -20,9 +21,10 @@ function fixture() {
     };
   }
   const byId=id=>els[id] ||= el();
-  const doc={head:el(),body:el(),createElement:el,getElementById:id=>id==='card'?null:byId(id),addEventListener(){},querySelector:()=>null};
-  const c = {document:doc, URL, Intl, Date, navigator:{onLine:true}, setInterval:()=>1,clearInterval(){},
-    SalishTime:{now:()=>at,live:()=>true,onChange(){},pt:t=>{const d=new Date(t);return {y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),h:d.getUTCHours()};},fromPT: (y,m,d,h)=>Date.UTC(y,m-1,d,h)},
+  const doc={head:el(),body:el(),createElement:el,getElementById:id=>id==='card'?null:byId(id),addEventListener(){},querySelector:()=>null,querySelectorAll:()=>[]};
+  const c = {document:doc, URL, Intl, Date:class extends Date{static now(){return wall;}}, navigator:{onLine:true}, setInterval:()=>1,clearInterval(){},
+    setTimeout(fn,delay){events.timeout={fn,delay};return 1;},
+    SalishTime:{now:()=>view,live:()=>view===wall,onChange(fn){listeners.push(fn);},set(t){view=t;listeners.forEach(fn=>fn());},pt:t=>{const d=new Date(t);return {y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),h:d.getUTCHours()};},fromPT: (y,m,d,h)=>Date.UTC(y,m-1,d,h)},
     addEventListener(k,f){events[k]=f;}, SalishOpenCard(html){c.html=html;}
   };
   c.window=c;
@@ -42,14 +44,65 @@ test("Dosewallips carries the exact park, species and year restrictions before t
     const top=c.html.split(">Directions")[0];
     assert.ok(top.length < c.html.length);
     assert.match(top,/shellfish-beaches\/270200/);
+    assert.match(top,/Checked Dec 28, 2026/);
     assert.match(top,/clam or mussel harvest in 2027/);
     assert.match(top,/South of the marked boundary.*closed year-round/);
+    assert.match(top,/Elsewhere, oyster season runs year-round.*Check emergency rules and WA DOH/);
     assert.match(top,/parks\.wa\.gov.*dosewallips-state-park/);
-    assert.match(top,/Winter hours.*day-use area and part of the campground/);
+    assert.match(top,/parks\.wa\.gov\/find-activities\/winter-schedule/);
+    assert.match(top,/Winter hours.*Day-use area closed through Feb 28, 2027.*campsites closed through Mar 31, 2027.*notice ends June 1, 2027/);
     assert.match(top,/WA DOH.*status unknown/);
     assert.match(top,/Minus tide unverified/);
     assert.doesNotMatch(c.html,/fish per angler|creel|slack current|suggested rig|data-tap-species/i);
   }
+});
+
+test("Dosewallips expires each claim at Pacific midnight on the planning or actual clock",()=>{
+  const cutoffs = [
+    ["2027-03-01T08:00:00Z",/Winter hours|Day-use area closed/],
+    ["2027-04-01T07:00:00Z",/campsites closed/],
+    ["2027-06-01T07:00:00Z",/notice ends June/],
+    ["2028-01-01T08:00:00Z",/harvest in 2027|closed year-round|oyster season runs/]
+  ];
+  function render(recon,view,wall) {
+    const {c,load}=fixture(view,wall);
+    if(recon) load("recon");
+    load("places");
+    c.SalishPlaces.openFeature(dose);
+    const top=c.html.split(">Directions")[0];
+    assert.match(top,/270200.*WA DOH.*status unknown.*State Parks/);
+    assert.doesNotMatch(top,/safe to harvest|harvest is open|day-use area open/i);
+    return top;
+  }
+  for (const recon of [false,true]) {
+    for (const [iso,claim] of cutoffs) {
+      const t=Date.parse(iso);
+      assert.match(render(recon,t-1,at),claim);
+      assert.doesNotMatch(render(recon,t,at),claim);
+      assert.doesNotMatch(render(recon,at,t),claim);
+    }
+    for(const t of [NaN,Date.parse("2026-12-28T07:59:59Z")]){
+      assert.doesNotMatch(render(recon,t,at),/Checked Dec 28|closed year-round|Winter hours/);
+    }
+  }
+});
+
+test("An open Dosewallips card follows the trip planner and expires on its own at Pacific midnight",()=>{
+  const end=Date.parse("2028-01-01T08:00:00Z");
+  const {c,load,el,events}=fixture(at,end-1);
+  load("places");
+  c.SalishPlaces.openFeature(dose);
+  const season=el(),park=el();
+  season.setAttribute("data-dose-note","season");
+  park.setAttribute("data-dose-note","park");
+  c.document.querySelectorAll=q=>q==="[data-dose-note]"?[season,park]:[];
+  c.SalishTime.set(Date.parse("2027-06-01T07:00:00Z"));
+  assert.match(season.textContent,/harvest in 2027/);
+  assert.doesNotMatch(park.textContent,/Winter|closed/);
+  assert.equal(events.timeout.delay,1);
+  c.Date.now=()=>end;
+  events.timeout.fn();
+  assert.match(season.textContent,/Verify current species/);
 });
 
 test("A different beach has no borrowed closure or unverified tide interval",()=>{
@@ -75,7 +128,7 @@ test("A shellfish zone file cannot establish beach safety, and late updates cann
   host.contains=n=>n===root;
   host.querySelector=()=>root;
   root.querySelector=q=>q==="[data-rb-biotoxin]"?status:null;
-  const data={status:"ok",generated_utc:new Date(Date.now()-25*3600000).toISOString(),zones:[{biotoxin_closure:false}]};
+  const data={status:"ok",generated_utc:new Date(at-25*3600000).toISOString(),zones:[{biotoxin_closure:false}]};
   c.fetchOnce=async()=>data;
   const spec={kind:"beach",name:"Beach",lat:47,lon:-122};
   c.SalishRecon.wire(host,spec);

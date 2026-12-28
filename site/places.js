@@ -199,6 +199,54 @@
   function dosewallips(p) {
     return p.kind === "beach" && p.name === "Dosewallips State Park" && p.source_url === DOSE_PARK;
   }
+  // Dec 28 snapshot of WDFW beach 270200 and both Parks pages linked below.
+  // Pacific midnight cutoffs. A planning date cannot revive an expired notice.
+  var DOSE_CHECKED = Date.parse("2026-12-28T00:00:00-08:00");
+  var DOSE_DAY_USE = Date.parse("2027-03-01T00:00:00-08:00");
+  var DOSE_CAMP = Date.parse("2027-04-01T00:00:00-07:00");
+  var DOSE_NOTICE = Date.parse("2027-06-01T00:00:00-07:00");
+  var DOSE_SEASON = Date.parse("2028-01-01T00:00:00-08:00");
+  function doseNotes(t) {
+    var now = Date.now();
+    function valid(until) {
+      return now >= DOSE_CHECKED && now < until && Number.isFinite(t) && t >= DOSE_CHECKED && t < until;
+    }
+    var checked = "Checked Dec 28, 2026. ";
+    return {
+      season: valid(DOSE_SEASON) ? checked + "No clam or mussel harvest in 2027. South of the marked boundary, shellfish harvest is closed year-round. Elsewhere, oyster season runs year-round. Check emergency rules and WA DOH before harvest." :
+        "Verify current species rules, southern boundary and health closures before harvest.",
+      park: (valid(DOSE_NOTICE) ? checked +
+        (valid(DOSE_DAY_USE) ? "Winter hours 8 am–5 pm. Day-use area closed through Feb 28, 2027. " : "") +
+        (valid(DOSE_CAMP) ? "Some campsites closed through Mar 31, 2027. " : "") +
+        "Winter notice ends June 1, 2027. " : "") + "Check hours and access before travel."
+    };
+  }
+  function viewedTime() { return window.SalishTime ? window.SalishTime.now() : Date.now(); }
+  // An open card can span midnight without a planner event. Cap the timeout
+  // below the browser's signed 32-bit limit, and stop once the card is gone.
+  var doseTimer;
+  function watchDose() {
+    if (doseTimer != null) return;
+    var now = Date.now();
+    var next = [DOSE_DAY_USE, DOSE_CAMP, DOSE_NOTICE, DOSE_SEASON].find(function (t) { return t > now; });
+    if (next) doseTimer = window.setTimeout(function () {
+      doseTimer = null;
+      refreshDose();
+    }, Math.min(next - now, 24 * 86400000));
+  }
+  function refreshDose() {
+    var els = document.querySelectorAll("[data-dose-note]");
+    if (!els.length) return;
+    var notes = doseNotes(viewedTime());
+    watchDose();
+    els.forEach(function (el) {
+      var text = notes[el.getAttribute("data-dose-note")];
+      if (el.textContent !== text) el.textContent = text;
+    });
+  }
+  window.addEventListener("pageshow", refreshDose);
+  document.addEventListener("visibilitychange", refreshDose);
+  if (window.SalishTime) window.SalishTime.onChange(refreshDose);
   // Show only contiguous, below-zero NOAA samples, never inferred crossing times.
   function minusTide(info, t) {
     var rows = info && !info.stale && info.st && info.st.status === "ok" && info.st.series_ft;
@@ -225,12 +273,14 @@
       (times.length > 1 ? " – " + stamp(times[times.length - 1]) : "") + " PT";
   }
   function beachChecks(p, tide, t) {
-    var dose = dosewallips(p);
-    var season = dose ? link(WDFW_BEACH + "/270200", "WDFW beach 270200") +
-      " · No clam or mussel harvest in 2027. South of the marked boundary, shellfish harvest is closed year-round." :
+    var notes = dosewallips(p) ? doseNotes(t) : null;
+    if (notes) watchDose();
+    var season = notes ? link(WDFW_BEACH + "/270200", "WDFW beach 270200") +
+      ' · <span data-dose-note="season">' + esc(notes.season) + '</span>' :
       link(WDFW_BEACH, "Find this beach at WDFW") + " · Check the species and season.";
-    var park = dose ? '<p>' + link(DOSE_PARK, "State Parks") +
-      " · Winter hours 8 am–5 pm. The 2026–27 winter notice closes the day-use area and part of the campground. Check access before travel.</p>" : "";
+    var park = notes ? '<p>' + link(DOSE_PARK, "State Parks") + " · " +
+      link("https://parks.wa.gov/find-activities/winter-schedule", "Winter schedule") +
+      ' · <span data-dose-note="park">' + esc(notes.park) + '</span></p>' : "";
     return '<div class="rb-slot rb-beach-checks"><p>' + season + '</p><p>' + link(DOH_BEACH, "WA DOH") +
       ' · <span data-rb-biotoxin>Biotoxin status unknown. Check WA DOH today.</span></p>' +
       park + '<p>' + esc(minusTide(tide, t)) + '</p></div>';
@@ -532,7 +582,7 @@
       : "";
     return hero(lat, lng, p.kind, p.name) +
       '<div class="body"><div class="big">' + esc(big) + "</div>" + (subHtml ? '<div class="sub">' + subHtml + "</div>" : "") +
-      beachSafe + (beach ? beachChecks(p, null, Date.now()) + '<div class="sp" hidden></div><div class="cr-strip" hidden></div>' : "") +
+      beachSafe + (beach ? beachChecks(p, null, viewedTime()) + '<div class="sp" hidden></div><div class="cr-strip" hidden></div>' : "") +
       '<div class="pl-facts">' + facts + "</div>" + '<div class="pl-links">' + links + "</div>" +
       '<p class="src">' + (beach ? (record ? esc(record.title) : "Beach record") : wdfw ? "WDFW Water Access Sites" : "Washington State Department of Ecology, Coastal Atlas public access inventory") +
       (p.as_of ? ", read " + esc(p.as_of) : "") + ". Check posted rules and hours on site. Picture: USGS imagery." +
