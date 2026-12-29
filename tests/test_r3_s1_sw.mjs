@@ -23,7 +23,10 @@ const ESSENTIAL_MY_WATER_ASSETS = [
   "./fonts/inter-var.woff2",
   "./fonts/fraunces-700.woff2",
   "./fonts/jetbrains-mono-var.woff2",
-  "./assets/field/net.webp"
+  "./assets/field/net.webp",
+  "./community.html",
+  "./community.css",
+  "./community.js"
 ];
 
 function createSwHarness(base = "https://site.test/", opts = {}) {

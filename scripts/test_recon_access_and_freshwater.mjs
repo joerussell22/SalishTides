@@ -893,5 +893,5 @@ test("recon.js extends auto-height hero/title wrapping to all Recon Cards and ra
   assert.match(injectedCss, /\.rb-head-hero\{position:relative;height:auto;min-height:104px;display:flex;align-items:flex-end;/);
   assert.match(injectedCss, /\.rb-head-hero \.rb-htitle\{position:relative;inset:auto;padding:10px 64px 10px 16px;overflow-wrap:anywhere;/);
   assert.match(injectedCss, /@media\(max-width:899px\)\{\.card-scroll \.rb-card \.rb-head-hero \.rb-htitle\{padding-right:16px\}\.card-scroll \.rb-card \.rb-head-hero\{min-height:84px\}/);
-  assert.match(injectedCss, /html\[data-theme="light"\] \.rb-plate\{background:#EFEAD8;border-color:rgba\(26,43,42,\.42\)\}/);
+  assert.match(injectedCss, /html\[data-theme="light"\] \.rb-plate\{background:var\(--st-board-pill,#EFE6D0\);border-color:rgba\(27,43,39,\.42\)\}/);
 });

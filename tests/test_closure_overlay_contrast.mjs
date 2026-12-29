@@ -416,10 +416,12 @@ test("AO-038.12 R2-T1: Dual-theme >=3:1 contrast across ALL 4 backdrops (water, 
   assert.match(overlaysSrc, /"line-dasharray":\s*\[6,\s*4\]/, "Marine Areas [6,4] dash unchanged");
   assert.match(appSrc, /\["st-shoreline", "waterway-casing", "waterway"\][\s\S]*?moveLayer\(id, riverBefore\)/, "rivers above land");
   assert.match(appCss, /html\[data-theme\] body \.mk\.none\{background:var\(--st-board-elevated\);color:var\(--st-marker-ink\);border-color:var\(--st-marker-ink\);border-style:dashed;opacity:1\}/);
-  assert.match(tokensCss, /--st-board-elevated:\s*#F3EFE4/);
-  assert.match(tokensCss, /--st-ink-on-parchment:\s*#1A2B2A/);
-  assert.ok(contrast("#1A2B2A", "#F3EFE4") >= 4.5, "Light missing current ? ink on badge >= 4.5:1 (12.85:1)");
-  assert.ok(contrast("#F3EFE4", "#35636E") >= 4.5, "Light missing current ? badge on water >= 4.5:1 (5.78:1)");
+  assert.match(tokensCss, /--page:\s*#F8F3E6/);
+  assert.match(tokensCss, /--ink:\s*#1B2B27/);
+  assert.match(tokensCss, /--st-board-elevated:\s*var\(--page\)/);
+  assert.match(tokensCss, /--st-ink-on-parchment:\s*var\(--ink\)/);
+  assert.ok(contrast("#1B2B27", "#F8F3E6") >= 4.5, "Light missing current ? ink on Paper badge >= 4.5:1");
+  assert.ok(contrast("#F8F3E6", "#35636E") >= 4.5, "Light missing current ? badge on deep water >= 4.5:1");
 });
 
 test("AO-038.12 R2-T1: Repeated Clam/MA/Depth/theme toggles preserve closure > MA > depth hierarchy across every cycle", async () => {

@@ -368,9 +368,9 @@ test("App wind markers, aria-label/title, and already-open wind card refresh on 
   // Load app.js wind + alert/timer/offline + loadMapData/online blocks
   const appCode =
     block("  function getJSON(", "  var bootData =") +
-    "function refreshAlertsRow() {}\nfunction invalidateMovedAlerts() {}\nfunction paintBoot() {}\nfunction renderAlertsRow() {}\nfunction addCurrents() {}\nfunction refreshCurrentCard() {}\n" +
+    "var isDragging = false;\nfunction refreshAlertsRow() {}\nfunction invalidateMovedAlerts() {}\nfunction paintBoot() {}\nfunction renderAlertsRow() {}\nfunction addCurrents() {}\nfunction refreshCurrentCard() {}\n" +
     block("  // ---- wind (markers mount only while Layers > Live wind is on) ----", "  // ---- moon (approximate") +
-    block('  map.on("move", invalidateMovedAlerts);', "  // First paint: tiny boot.json") +
+    block('  map.on("move", function () { if (!isDragging) invalidateMovedAlerts(); });', "  // First paint: tiny boot.json") +
     block("  // First paint: tiny boot.json", '  card.addEventListener("click"');
 
   vm.runInContext(appCode, ctx, { filename: "site/app.js" });
@@ -877,9 +877,9 @@ test("Atlas recheck #2: App second reconnect while first is in-flight issues fre
   vm.runInContext(read("site/weather.js"), ctx, { filename: "site/weather.js" });
   const appCode =
     block("  function getJSON(", "  var bootData =") +
-    "function refreshAlertsRow() {}\nfunction invalidateMovedAlerts() {}\nfunction paintBoot() {}\nfunction renderAlertsRow() {}\nfunction addCurrents() {}\nfunction refreshCurrentCard() {}\n" +
+    "var isDragging = false;\nfunction refreshAlertsRow() {}\nfunction invalidateMovedAlerts() {}\nfunction paintBoot() {}\nfunction renderAlertsRow() {}\nfunction addCurrents() {}\nfunction refreshCurrentCard() {}\n" +
     block("  // ---- wind (markers mount only while Layers > Live wind is on) ----", "  // ---- moon (approximate") +
-    block('  map.on("move", invalidateMovedAlerts);', "  // First paint: tiny boot.json") +
+    block('  map.on("move", function () { if (!isDragging) invalidateMovedAlerts(); });', "  // First paint: tiny boot.json") +
     block("  // First paint: tiny boot.json", '  card.addEventListener("click"');
   vm.runInContext(appCode, ctx, { filename: "site/app.js" });
 

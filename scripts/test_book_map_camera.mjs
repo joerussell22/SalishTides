@@ -13,7 +13,7 @@ const init = new vm.Script(app.slice(start, end), { filename: "site/app.js" });
 const links = [...read("book.html").matchAll(/href="\.\/map(#map=[^"]+)"/g)].map(m => m[1]);
 const home = { lat: 47.51, lon: -122.34 };
 const pin = { id: "private point", lat: 47.73, lon: -122.24, notes: "private" };
-const fallback = [9.2, 47.78, -122.48];
+const fallback = [8, 47.925, -122.655];
 
 function openMap(hash, { search = "", saved = home, camera } = {}) {
   let options;
@@ -51,8 +51,8 @@ test("malformed or out-of-range public links cannot silently substitute Home Wat
   }
 });
 test("ordinary visits, named areas and local waypoint IDs retain their own routes", () => {
-  // A plain visit with no saved water frames Washington at the default 1280 × 800 viewport.
-  assert.deepEqual(openMap("", { saved: null }), [6.36, 47.2983, -120.88]);
+  // A plain visit with no saved water frames core Puget Sound holes (zoom in [8.0, 9.5]).
+  assert.deepEqual(openMap("", { saved: null }), fallback);
   assert.deepEqual(openMap(""), [9.2, home.lat, home.lon]);
   assert.deepEqual(openMap("", { search: "?area=edmonds" }), fallback, "leave named area resolution to places.geojson");
   assert.deepEqual(openMap("#wp=private%20point"), [12, pin.lat, pin.lon]);

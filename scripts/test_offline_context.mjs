@@ -59,7 +59,8 @@ function fixture(fetch, online = true) {
         block("  var bootData =", "  function markFirstPaint(") +
         block("  function paintBoot(boot)", "  function valueAt(") +
         block("  function kmBetween(", "\n  }") + "\n  }\n" +
-        block('  map.on("move", invalidateMovedAlerts)', "  // First paint: tiny boot.json") +
+        "var isDragging = false;\n" +
+        block('  map.on("move", function () { if (!isDragging) invalidateMovedAlerts(); });', "  // First paint: tiny boot.json") +
         block('  window.addEventListener("salish:weather"', '  window.addEventListener("salish:engine"'));
   }
   function data() {

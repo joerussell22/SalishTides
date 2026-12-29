@@ -26,7 +26,7 @@ const SITE_DIR = process.env.WA_ALERTS_SITE_DIR
 
 const TIME_SRC = fs.readFileSync(path.join(SITE_DIR, "time.js"), "utf8");
 const WEATHER_SRC = fs.readFileSync(path.join(SITE_DIR, "weather.js"), "utf8");
-const APP_SRC = fs.readFileSync(path.join(SITE_DIR, "app.js"), "utf8");
+const APP_SRC = fs.readFileSync(path.join(SITE_DIR, "app.js"), "utf8").replace(/\r\n/g, "\n");
 
 const HOUR = 3600000;
 const NOW = Date.parse("2026-12-28T18:00:00Z"); // Mon Dec 28 2026, 10:00 AM PST

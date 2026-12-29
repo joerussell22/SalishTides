@@ -218,9 +218,9 @@ function makeAppHarness(fetchImpl, nowVal = T0) {
   const appCode =
     block("  function compass(", "  function inWords(") +
     block("  function getJSON(", "  var bootData =") +
-    "function refreshAlertsRow() {}\nfunction invalidateMovedAlerts() {}\nfunction paintBoot() {}\nfunction renderAlertsRow() {}\nfunction addCurrents() {}\nfunction refreshCurrentCard() {}\n" +
+    "var isDragging = false;\nfunction refreshAlertsRow() {}\nfunction invalidateMovedAlerts() {}\nfunction paintBoot() {}\nfunction renderAlertsRow() {}\nfunction addCurrents() {}\nfunction refreshCurrentCard() {}\n" +
     block("  // ---- wind (markers mount only while Layers > Live wind is on) ----", "  // ---- moon (approximate") +
-    block('  map.on("move", invalidateMovedAlerts);', "  // First paint: tiny boot.json") +
+    block('  map.on("move", function () { if (!isDragging) invalidateMovedAlerts(); });', "  // First paint: tiny boot.json") +
     block("  // First paint: tiny boot.json", '  card.addEventListener("click"') +
     "\nthis.getWindDegraded = () => windDegraded;";
   vm.runInContext(appCode, ctx, { filename: "site/app.js" });

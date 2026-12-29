@@ -11,7 +11,8 @@ const INTENT_SRC = fs.readFileSync(path.join(ROOT, "site", "map-intent.js"), "ut
 
 const LAYER_KEYS = [
   "launch", "pier", "beach", "hsLayer", "wLayer", "stLayer",
-  "wind", "currents", "depth", "maLayer", "shLayer", "bands"
+  "wind", "currents", "depth", "maLayer", "shLayer", "bands",
+  "shoreAccess", "placeNames"
 ];
 
 class FakeEvent {

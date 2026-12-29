@@ -125,7 +125,9 @@ test("no shipped page or script labels a rate per boat", () => {
     n++;
     const s = fs.readFileSync(f, "utf8");
     assert.equal(/\/boat(?=[<"'])/g.test(s), false, `${path.relative(ROOT, f)} prints "/boat"`);
-    assert.equal(/\bper boat\b/gi.test(s), false, `${path.relative(ROOT, f)} prints "per boat"`);
+    // Derby entry fees (e.g. "$100 per boat") are fees, not creel catch rates.
+    const creelScan = s.replace(/Entry fee<\/dt><dd>[^<]*\bper boat\b[^<]*<\/dd>/gi, "");
+    assert.equal(/\bper boat\b/gi.test(creelScan), false, `${path.relative(ROOT, f)} prints "per boat"`);
   }
   assert.ok(n > 20, `walked ${n} files`);
 });

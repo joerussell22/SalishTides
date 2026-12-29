@@ -5,7 +5,8 @@ const OPTIONAL_SHELL = [
   "./my-water.html", "./frame-bust.js", "./theme.js", "./tokens.css", "./directory.css",
   "./nav.css", "./my-water.css", "./field-banner.css", "./nav.js", "./my-water.js",
   "./icon.svg", "./fonts/inter-var.woff2", "./fonts/fraunces-700.woff2",
-  "./fonts/jetbrains-mono-var.woff2", "./assets/field/net.webp"
+  "./fonts/jetbrains-mono-var.woff2", "./assets/field/net.webp",
+  "./community.html", "./community.css", "./community.js"
 ];
 const WARM_TIMEOUT_MS = 1500;
 const root = new URL("./", self.location).pathname, scope = root === "/" ? "" : ":" + encodeURIComponent(root);
