@@ -19,7 +19,9 @@ function loadChart() {
   assert.ok(cut > 0, "map constructor marker found");
   const code = src.slice(0, cut) + "\nglobalThis.__T = { tideHeroChart: tideHeroChart, nextTurn: nextTurn, pairedCurrent: pairedCurrent, kmBetween: kmBetween, PAIR_KM: PAIR_KM };\n})();";
   const el = () => ({ style: {}, classList: { add: noop, remove: noop, toggle: noop, contains: () => false }, setAttribute: noop, addEventListener: noop, appendChild: noop, querySelector: () => null, querySelectorAll: () => [] });
-  const sb = { console, setTimeout, clearTimeout, innerWidth: 1440, innerHeight: 900, addEventListener: noop,
+  const sb = { console, URLSearchParams, setTimeout, clearTimeout, innerWidth: 1440, innerHeight: 900, addEventListener: noop,
+    // The real feed binding is declared below the map constructor. Keep freshness checks on fixture time.
+    predData: PRED, Date: class extends Date { static now() { return NOW; } },
     document: { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], createElement: el, documentElement: { dataset: {}, classList: { toggle: noop, contains: () => false } }, addEventListener: noop, body: el(), head: el() },
     matchMedia: () => ({ matches: false, addEventListener: noop }), localStorage: { getItem: () => null, setItem: noop }, location: { search: "", href: "https://example.test/" }, navigator: {} };
   sb.window = sb;

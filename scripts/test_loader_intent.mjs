@@ -102,10 +102,16 @@ def check(browser,mode):
         assert p.evaluate("!SalishMap.getLayer('contours')||SalishMap.getLayoutProperty('contours','visibility')==='none'")
         p.wait_for_function("()=>!!document.getElementById('shLayer')")
         p.evaluate("SalishModes.setActivity('clam')")
-        p.wait_for_function("()=>document.getElementById('shLayer').disabled")
+        # The mock has no closure feed. Wait for the failure to settle, then
+        # require an unchecked, retryable layer on both visits to Clam.
+        retryable="""()=>{const b=document.getElementById('shLayer');
+            return !b.disabled && !b.checked &&
+                /Shellfish data unavailable.*retry/i.test(b.parentElement.title)}"""
+        p.wait_for_function(retryable)
         p.evaluate("SalishModes.setActivity('boat');SalishModes.setActivity('clam')")
+        p.wait_for_function(retryable)
         assert p.evaluate("""()=>document.documentElement.dataset.stActivity==='clam' &&
-            document.querySelector('[data-place=beach]').checked && document.getElementById('shLayer').disabled &&
+            document.querySelector('[data-place=beach]').checked && !document.getElementById('shLayer').disabled &&
             !document.getElementById('shLayer').checked""")
 
 def check_towns(browser):
