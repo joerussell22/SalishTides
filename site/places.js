@@ -191,6 +191,129 @@
     return p.owner ? "Listed jurisdiction: " + p.owner : "Jurisdiction unknown";
   }
 
+  // A park point does not identify a harvest parcel or a DOH closure zone.
+  // Use the park's own record, never a nearby point or a substring match.
+  var DOSE_PARK = "https://parks.wa.gov/find-parks/state-parks/dosewallips-state-park";
+  var WDFW_BEACH = "https://wdfw.wa.gov/places-to-go/shellfish-beaches";
+  var DOH_BEACH = "https://doh.wa.gov/community-and-environment/shellfish/beach-closures";
+  function dosewallips(p) {
+    return p.kind === "beach" && p.name === "Dosewallips State Park" && p.source_url === DOSE_PARK;
+  }
+  // Dec 28 snapshot of WDFW beach 270200 and both Parks pages linked below.
+  // Pacific midnight cutoffs. A planning date cannot revive an expired notice.
+  var DOSE_CHECKED = Date.parse("2026-12-28T00:00:00-08:00");
+  var DOSE_DAY_USE = Date.parse("2027-03-01T00:00:00-08:00");
+  var DOSE_CAMP = Date.parse("2027-04-01T00:00:00-07:00");
+  var DOSE_NOTICE = Date.parse("2027-06-01T00:00:00-07:00");
+  var DOSE_SEASON = Date.parse("2028-01-01T00:00:00-08:00");
+  function doseNotes(t) {
+    var now = Date.now();
+    function valid(until) {
+      return now >= DOSE_CHECKED && now < until && Number.isFinite(t) && t >= DOSE_CHECKED && t < until;
+    }
+    var checked = "Checked Dec 28, 2026. ";
+    return {
+      season: valid(DOSE_SEASON) ? checked + "No clam or mussel harvest in 2027. South of the marked boundary, shellfish harvest is closed year-round. Elsewhere, oyster season runs year-round. Check emergency rules and WA DOH before harvest." :
+        "Verify current species rules, southern boundary and health closures before harvest.",
+      park: (valid(DOSE_NOTICE) ? checked +
+        (valid(DOSE_DAY_USE) ? "Winter hours 8 am–5 pm. Day-use area closed through Feb 28, 2027. " : "") +
+        (valid(DOSE_CAMP) ? "Some campsites closed through Mar 31, 2027. " : "") +
+        "Winter notice ends June 1, 2027. " : "") + "Check hours and access before travel."
+    };
+  }
+  function viewedTime() { return window.SalishTime ? window.SalishTime.now() : Date.now(); }
+  // An open card can span midnight without a planner event. Cap the timeout
+  // below the browser's signed 32-bit limit, and stop once the card is gone.
+  var doseTimer;
+  function watchDose() {
+    if (doseTimer != null) return;
+    var now = Date.now();
+    var next = [DOSE_DAY_USE, DOSE_CAMP, DOSE_NOTICE, DOSE_SEASON].find(function (t) { return t > now; });
+    if (next && typeof window.setTimeout === "function") doseTimer = window.setTimeout(function () {
+      doseTimer = null;
+      refreshDose();
+    }, Math.min(next - now, 24 * 86400000));
+  }
+  function refreshDose() {
+    var els = document.querySelectorAll("[data-dose-note]");
+    if (!els.length) return;
+    var notes = doseNotes(viewedTime());
+    watchDose();
+    els.forEach(function (el) {
+      var text = notes[el.getAttribute("data-dose-note")];
+      if (el.textContent !== text) el.textContent = text;
+    });
+  }
+  window.addEventListener("pageshow", refreshDose);
+  document.addEventListener("visibilitychange", refreshDose);
+  if (window.SalishTime) window.SalishTime.onChange(refreshDose);
+  // Show only contiguous, below-zero NOAA samples, never inferred crossing times.
+  function minusTide(info, t) {
+    var rows = info && !info.stale && info.st && info.st.status === "ok" && info.st.series_ft;
+    var times = [];
+    if (Array.isArray(rows)) {
+      for (var i = 0; i < rows.length; i++) {
+        var row = rows[i], ms = Date.parse(row && row[0]);
+        if (ms < t) continue;
+        if (!Number.isFinite(ms) || ms > t + 24 * 3600000) break;
+        if (!Number.isFinite(row[1]) || row[1] >= 0) {
+          if (times.length) break;
+          continue;
+        }
+        var prev = times[times.length - 1];
+        if (prev && (ms <= prev || ms - prev > 30 * 60000)) break;
+        times.push(ms);
+      }
+    }
+    if (!times.length) return "Minus tide unverified. Check local NOAA predictions.";
+    function stamp(ms) {
+      return new Date(ms).toLocaleString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    }
+    return info.name + " · NOAA samples below 0 ft MLLW · " + stamp(times[0]) +
+      (times.length > 1 ? " – " + stamp(times[times.length - 1]) : "") + " PT";
+  }
+  var WAC_PRESERVE = "https://app.leg.wa.gov/WAC/default.aspx?cite=220-305-080";
+  var WAC_CLAM = "https://app.leg.wa.gov/WAC/default.aspx?cite=220-330-110";
+  function seattlePreserve(p) {
+    var name = String((p && p.name) || "");
+    if (/^Golden Gardens\b/i.test(name) || /\(Golden Gardens\)/i.test(name)) {
+      return {
+        title: "Marine preserve",
+        text: "Golden Gardens is a Seattle Marine Preserve (WAC 220-305-080): closed to removing any intertidal organisms (hook-and-line finfish only per WDFW rules); public tidelands closed year-round to clam and mussel harvest (WAC 220-330-110).",
+        sources: [
+          { title: "WAC 220-305-080 (Seattle Marine Preserves)", url: WAC_PRESERVE },
+          { title: "WAC 220-330-110 (Clams & mussels closed areas)", url: WAC_CLAM }
+        ]
+      };
+    }
+    if (/^Alki Beach\b/i.test(name)) {
+      return {
+        title: "Intertidal & shellfish closure",
+        text: "Alki public tidelands are closed year-round to clam and mussel harvest (WAC 220-330-110); nearby Seattle Marine Preserves (WAC 220-305-080) close intertidal areas to removing any organisms (hook-and-line finfish only per WDFW rules).",
+        sources: [
+          { title: "WAC 220-330-110 (Clams & mussels closed areas)", url: WAC_CLAM },
+          { title: "WAC 220-305-080 (Seattle Marine Preserves)", url: WAC_PRESERVE }
+        ]
+      };
+    }
+    return null;
+  }
+  function beachChecks(p, tide, t) {
+    var notes = dosewallips(p) ? doseNotes(t) : null;
+    if (notes) watchDose();
+    var preserve = seattlePreserve(p);
+    var preserveHtml = preserve ? '<p>' + link(preserve.sources[0].url, preserve.title) + " · " + esc(preserve.text) + "</p>" : "";
+    var season = notes ? link(WDFW_BEACH + "/270200", "WDFW beach 270200") +
+      ' · <span data-dose-note="season">' + esc(notes.season) + '</span>' :
+      link(WDFW_BEACH, "Find this beach at WDFW") + " · Check the species and season.";
+    var park = notes ? '<p>' + link(DOSE_PARK, "State Parks") + " · " +
+      link("https://parks.wa.gov/find-activities/winter-schedule", "Winter schedule") +
+      ' · <span data-dose-note="park">' + esc(notes.park) + '</span></p>' : "";
+    return '<div class="rb-slot rb-beach-checks">' + preserveHtml + '<p>' + season + '</p><p>' + link(DOH_BEACH, "WA DOH") +
+      ' · <span data-rb-biotoxin>Biotoxin status unknown. Check WA DOH today.</span></p>' +
+      park + '<p>' + esc(minusTide(tide, t)) + '</p></div>';
+  }
+
   function placeReconSpec(p, lng, lat) {
     var det = p.kind === "launch" ? detailFor(p.name, lat, lng) : null;
     if (det) return launchReconSpec(p, det, lng, lat);
@@ -208,7 +331,9 @@
     var meta = [area, (beach || pierUncertain) ? beachMeta(p) : p.owner || (!area ? k.noun : "")].filter(Boolean).join(" · ");
     var T = window.SalishTime, nowMs = T ? T.now() : Date.now();
     var nowLines = [];
-    var tInfo = nearestLocalTide(lat, lng, p.marine_area, nowMs);
+    // Hood Canal is outside the current tide station coverage, even when
+    // Ecology supplies no marine area. Never borrow a Puget Sound station.
+    var tInfo = dosewallips(p) ? null : nearestLocalTide(lat, lng, p.marine_area, nowMs);
     var tLine = localTideLine(tInfo);
     if (tLine) nowLines.push(tLine);
     var answer, tone = "";
@@ -231,11 +356,12 @@
     if (p.parking) facilities.push({ k: "Parking", v: p.parking });
     if (p.restrooms) facilities.push({ k: "Restrooms", v: p.restrooms });
     if (p.ada) facilities.push({ k: "Accessible", v: p.ada });
+    var preserve = seattlePreserve(p);
     var banner = null;
     if (p.kind === "launch") {
-      banner = { title: "Check before you go", text: "Verify current launch status before you go." };
-    } else if (p.kind === "beach") {
-      banner = { title: "Check WDFW & WA DOH", text: "Verify shellfish & season status before harvest." };
+      banner = preserve ? { title: preserve.title, text: preserve.text } : { title: "Check before you go", text: "Verify current launch status before you go." };
+    } else if (!beach && preserve) {
+      banner = { title: preserve.title, text: preserve.text };
     }
     var srcs = [];
     if (beach) {
@@ -245,10 +371,15 @@
       srcs.push({ title: wdfw ? "WDFW Water Access Sites" : "WA Ecology Coastal Atlas public access inventory", url: srcUrl || (wdfw ? WDFW_PAGE : ECY_PAGE), as_of: p.as_of || "" });
       if (infoUrl && infoUrl !== srcUrl) srcs.push({ title: "Site operator page", url: infoUrl });
     }
+    if (preserve) {
+      preserve.sources.forEach(function (ps) {
+        if (!srcs.some(function (s) { return s && safeURL(s.url) === ps.url; })) srcs.push(ps);
+      });
+    }
     var tSrc = noaaTideSource(tInfo);
     if (tSrc) srcs.push(tSrc);
     // FISH & USE: only show sourced per-place species data; hide slot if none (never invent generic tips).
-    var fishSpec = Array.isArray(p.species) && p.species.length
+    var fishSpec = !beach && Array.isArray(p.species) && p.species.length
       ? { species: p.species.map(function (sp) { return typeof sp === "string" ? { label: sp } : sp; }) }
       : null;
     return {
@@ -257,6 +388,7 @@
       accessUnknown: beach || pierUncertain,
       demoteDirections: p.kind === "launch", // No matching launch record yet. Never suggest going.
       kind: p.kind,
+      beachChecks: beach ? beachChecks(p, tInfo, nowMs) : "",
       kindLabel: k.chip,
       name: p.name,
       lat: lat,
@@ -324,9 +456,14 @@
     } else if (stale) {
       banner = { title: "Check before you go", text: "Verify current launch status before you go" + (age ? " (" + age + ")" : "") + "." };
     }
+    var preserveL = seattlePreserve(p);
     var reconFacts = [];
     if (d.low_tide) reconFacts.push({ k: "Low tide", v: d.low_tide });
     if (d.hazards) reconFacts.push({ k: "Caution", v: d.hazards });
+    if (preserveL) {
+      if (!banner) banner = { title: preserveL.title, text: preserveL.text };
+      else reconFacts.push({ k: "Caution", v: preserveL.text });
+    }
     if (d.boarding_float) reconFacts.push({ k: "Float", v: d.boarding_float });
     var facilities = [
       ["Operator", d.operator || p.owner],
@@ -356,6 +493,11 @@
     var tSrcL = noaaTideSource(tInfo);
     if (tSrcL && !srcs.some(function (s) { return s && safeURL(s.url) === safeURL(tSrcL.url); })) {
       srcs.push(tSrcL);
+    }
+    if (preserveL) {
+      preserveL.sources.forEach(function (ps) {
+        if (!srcs.some(function (s) { return s && safeURL(s.url) === ps.url; })) srcs.push(ps);
+      });
     }
     var accessUnknown = !!(restricted && d.status !== "closed");
     var demoteDirections = stale || !!(d.status === "caution" && /road.*closed|launch.*closed/i.test(d.say || ""));
@@ -396,6 +538,69 @@
   // only that instance of the brief. Opening the card again would reset its
   // camera, scroll and focus and could override a newer selection.
   var launchExpiry;
+  var activeLaunchRefresh = null;
+  var detailsReload = null;
+  var detailsReconnectPending = false;
+  function reloadLaunchDetails() {
+    if (typeof navigator !== "undefined" && navigator && navigator.onLine === false) {
+      if (typeof activeLaunchRefresh === "function") activeLaunchRefresh();
+      return Promise.resolve(null);
+    }
+    if (!activeLaunchRefresh && DETAILS_META.missing) return Promise.resolve(null);
+    if (detailsReload) return detailsReload;
+    var req = typeof fetch === "function"
+      ? fetch("./data/launch_details.json", { cache: "no-store" }).then(function (r) {
+          if (!r || !r.ok || r.redirected) throw new Error("HTTP " + (r ? r.status : 0));
+          if (r.headers && r.headers.get && r.headers.get("x-st-from-cache") === "1") throw new Error("cached");
+          return r.json();
+        })
+      : getJSON("./data/launch_details.json");
+    detailsReload = req.then(function (doc) {
+      DETAILS_META.fromCache = !!(doc && doc.__fromCache);
+      indexDetails(doc);
+      if (placesFC && allFeatures.length) {
+        allFeatures.forEach(function (f) {
+          if (f && f.properties && f.properties.kind === "launch" && f.geometry && f.geometry.coordinates) {
+            var c = f.geometry.coordinates, d = detailFor(f.properties.name, c[1], c[0]);
+            f.properties.closed = !!(d && d.status === "closed");
+          }
+        });
+        if (mounted.launch && window.SalishMap && window.SalishMap.getSource) {
+          var source = window.SalishMap.getSource("pl-launch");
+          if (source) source.setData({ type: "FeatureCollection", features: allFeatures.filter(function (f) { return f.properties.kind === "launch"; }) });
+        }
+      }
+      detailsReload = null;
+      if (typeof activeLaunchRefresh === "function") activeLaunchRefresh();
+      return doc;
+    }).catch(function () {
+      DETAILS_META.fromCache = true;
+      detailsReload = null;
+      if (typeof activeLaunchRefresh === "function") activeLaunchRefresh();
+      return null;
+    });
+    return detailsReload;
+  }
+  function onLaunchReconnect() {
+    if (detailsReconnectPending) return;
+    detailsReconnectPending = true;
+    Promise.resolve().then(function () { detailsReconnectPending = false; });
+    if (typeof navigator !== "undefined" && navigator && navigator.onLine === false) {
+      if (typeof activeLaunchRefresh === "function") activeLaunchRefresh();
+      return;
+    }
+    if (activeLaunchRefresh || !DETAILS_META.missing) reloadLaunchDetails();
+  }
+  window.addEventListener("online", onLaunchReconnect);
+  window.addEventListener("salish:online", onLaunchReconnect);
+  window.addEventListener("pageshow", onLaunchReconnect);
+  window.addEventListener("offline", function () {
+    if (typeof activeLaunchRefresh === "function") activeLaunchRefresh();
+  });
+  document.addEventListener("visibilitychange", function () {
+    var visible = document.visibilityState ? document.visibilityState === "visible" : !document.hidden;
+    if (visible) onLaunchReconnect();
+  });
   function updateLaunchWhenReady(p, lng, lat) {
     var card = document.getElementById("card");
     var shown = card && card.querySelector('[data-recon-brief="launch"]');
@@ -405,8 +610,12 @@
       if (!detailsAreStale()) launchExpiry = window.setTimeout(refresh, Math.min(STALE_MS, DETAILS_META.expires - Date.now()));
     }
     function refresh() {
-      if (!detailFor(p.name, lat, lng) || !shown.isConnected || card.hidden ||
-          !document.body.classList.contains("card-open") || card.querySelector("[data-recon-brief]") !== shown) return;
+      if (!shown.isConnected || card.hidden ||
+          !document.body.classList.contains("card-open") || card.querySelector("[data-recon-brief]") !== shown) {
+        if (activeLaunchRefresh === refresh) activeLaunchRefresh = null;
+        return;
+      }
+      if (!detailFor(p.name, lat, lng)) return;
       var spec = placeReconSpec(p, lng, lat);
       var active = shown.contains(document.activeElement) ? document.activeElement : null;
       var template = document.createElement("template");
@@ -432,16 +641,22 @@
       if (scroll) scroll.scrollTop = top;
       scheduleExpiry();
     }
+    activeLaunchRefresh = refresh;
     if (!placesFC || DETAILS_META.missing) loadPlaces().then(refresh);
     else if (detailFor(p.name, lat, lng)) scheduleExpiry();
   }
-  function openPlace(p, lng, lat, openCard) {
+  function placePublicId(p) {
+    return p.kind + ":" + p.name;
+  }
+  function openPlace(p, lng, lat, openCard, preserveCamera) {
     cancelLookup();
+    // Use the place inventory key, not the detail feed's coordinate-based ID.
+    var opts = { ref: { kind: "place", id: placePublicId(p) }, preserveCamera: preserveCamera === true };
     if (window.SalishRecon) {
-      window.SalishRecon.open(placeReconSpec(p, lng, lat), [lng, lat]);
+      window.SalishRecon.open(placeReconSpec(p, lng, lat), [lng, lat], opts);
       if (p.kind === "launch") updateLaunchWhenReady(p, lng, lat);
     } else {
-      openCard(placeCard(p, lng, lat), [lng, lat]);
+      openCard(placeCard(p, lng, lat), [lng, lat], opts);
     }
   }
   function placeCard(p, lng, lat) {
@@ -449,10 +664,12 @@
     if (p.kind === "launch") {
       var k0 = KINDS.launch;
       var age0 = dataAgeText(DETAILS_META.generated_utc || p.as_of);
+      var preserveL0 = seattlePreserve(p);
       return hero(lat, lng, "launch", p.name) +
         '<div class="body"><div class="big">Boat launch</div>' +
         '<div class="ld-status caution" role="status"><b>CHECK BEFORE YOU GO</b>Launch status is unavailable from this copy, so it is not shown as open.' +
         (age0 ? "<small>Data age: " + esc(age0) + "</small>" : "") + "</div>" +
+        (preserveL0 ? '<div class="ld-status caution" role="status"><b>' + esc(preserveL0.title) + "</b>" + esc(preserveL0.text) + "</div>" : "") +
         '<p class="ld-age">Check WDFW and WA DOH before you leave.</p>' +
         '<div class="pl-links"><a href="https://www.google.com/maps/dir/?api=1&destination=' + lat.toFixed(6) + "," + lng.toFixed(6) + '" target="_blank" rel="noopener noreferrer">Directions ↗</a>' + guidesLinkHTML(p, null) + '</div>' +
         '<p class="src">' + esc(k0.noun) + (p.as_of ? ", inventory read " + esc(p.as_of) : "") + ".</p></div>";
@@ -473,7 +690,7 @@
       (p.kind === "launch" ? fact("owner", "Run by", p.owner) : "") + fact("ada", "Accessible", p.ada);
     var src = safeURL(p.source_url), info = safeURL(p.info_url);
     var wdfw = /wdfw\.wa\.gov/.test(src);
-    var maRules = p.marine_area && window.SalishTap && window.SalishTap.wdfwRuleUrl ? window.SalishTap.wdfwRuleUrl(p.marine_area) : "";
+    var maRules = !beach && p.marine_area && window.SalishTap && window.SalishTap.wdfwRuleUrl ? window.SalishTap.wdfwRuleUrl(p.marine_area) : "";
     var demoteDir = beach || pierUncertain;
     var links = '<a' + (demoteDir ? "" : ' class="go"') + ' href="https://www.google.com/maps/dir/?api=1&destination=' + lat.toFixed(6) + "," + lng.toFixed(6) + '" target="_blank" rel="noopener noreferrer">Directions ↗</a>' +
       (maRules ? '<a href="' + esc(maRules) + '" target="_blank" rel="noopener noreferrer">WDFW MA ' + esc(p.marine_area) + " rules ↗</a>" : "") +
@@ -484,9 +701,13 @@
       ? '<p class="ld-age" role="status">Harvest status is not shown from this copy' + (p.as_of ? " (read " + esc(p.as_of) + ")" : "") +
         ". Check WDFW and WA DOH before you leave.</p>"
       : "";
+    var preserveCard = !beach && seattlePreserve(p);
+    var preserveBanner = preserveCard
+      ? '<div class="ld-status caution" role="status"><b>' + esc(preserveCard.title) + "</b>" + esc(preserveCard.text) + "</div>"
+      : "";
     return hero(lat, lng, p.kind, p.name) +
       '<div class="body"><div class="big">' + esc(big) + "</div>" + (subHtml ? '<div class="sub">' + subHtml + "</div>" : "") +
-      beachSafe +
+      beachSafe + preserveBanner + (beach ? beachChecks(p, null, viewedTime()) + '<div class="sp" hidden></div><div class="cr-strip" hidden></div>' : "") +
       '<div class="pl-facts">' + facts + "</div>" + '<div class="pl-links">' + links + "</div>" +
       '<p class="src">' + (beach ? (record ? esc(record.title) : "Beach record") : wdfw ? "WDFW Water Access Sites" : "Washington State Department of Ecology, Coastal Atlas public access inventory") +
       (p.as_of ? ", read " + esc(p.as_of) : "") + ". Check posted rules and hours on site. Picture: USGS imagery." +
@@ -586,6 +807,8 @@
     }
     if (age) h += '<p class="ld-age">Launch notes as of ' + esc(age) + ". Check WDFW and WA DOH before you leave.</p>";
     else h += '<p class="ld-age">Check WDFW and WA DOH before you leave.</p>';
+    var preserveLC = seattlePreserve(p);
+    if (preserveLC) h += '<div class="ld-status caution" role="status"><b>' + esc(preserveLC.title) + "</b>" + esc(preserveLC.text) + "</div>";
     if (d.hand_carry_only) h += '<div class="ld-chips"><span class="ld-chip">Hand-carry only</span></div>';
     if (d.low_tide) {
       var lim = typeof d.low_tide_limit_ft === "number" ? d.low_tide_limit_ft : null, now = lim != null ? tideNowHTML(lim, lat, lng, area) : "";
@@ -786,10 +1009,15 @@
     var q = String(sub || "").toLowerCase();
     return allFeatures.filter(function (x) { return x && x.properties && String(x.properties.name || "").toLowerCase().indexOf(q) >= 0; })[0] || null;
   }
-  function openFound(f) {
+  function findById(id) {
+    var matches = allFeatures.filter(function (f) { return f && f.properties && placePublicId(f.properties) === id; });
+    return matches.length === 1 ? matches[0] : null;
+  }
+  function openFound(f, wanted) {
+    if (wanted && !wanted()) return null;
     if (!f || !window.SalishOpenCard) return null;
     var c = f.geometry.coordinates;
-    openPlace(f.properties, c[0], c[1], window.SalishOpenCard);
+    openPlace(f.properties, c[0], c[1], window.SalishOpenCard, !!wanted);
     return f.properties.name;
   }
   // A lookup can be waiting on the same inventory. A new
@@ -800,21 +1028,29 @@
   window.addEventListener("pagehide", cancelLookup);
   window.addEventListener("pointerdown", cancelLookup, true);
   window.addEventListener("keydown", function (e) { if (e.key === "Escape") cancelLookup(); }, true);
-  function lookup(find, key) {
-    if (allFeatures.length) return openFound(find(key));
+  function lookup(find, key, wanted) {
+    if (allFeatures.length) return openFound(find(key), wanted);
     var request = pendingLookup = {};
     return loadPlaces().then(function () {
       if (pendingLookup !== request) return null;
       cancelLookup();
-      return openFound(find(key));
+      return openFound(find(key), wanted);
     });
   }
   window.SalishPlaces = {
+    openById: function (id) { return lookup(findById, id); },
     openFirst: function (kind) { return lookup(findFirst, kind); },
     openByName: function (sub) { return lookup(findByName, sub); },
     openFeature: function (f) { return openFound(f); },
     classifyLaunchFee: classifyLaunchFee
   };
-  if (window.SalishReady) start();
-  else window.addEventListener("salish:ready", start);
+  function afterMapPaint() {
+    if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(start);
+    else start();
+  }
+  if (window.SalishReady) afterMapPaint();
+  else window.addEventListener("salish:ready", afterMapPaint, { once: true });
+  if (window.SalishCardState) window.SalishCardState.restore("place", function (id, wanted) {
+    lookup(findById, id, wanted);
+  });
 })();

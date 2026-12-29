@@ -39,15 +39,64 @@ test("SalishWeather.formatWind formats identically and fails closed when degrade
   assert.equal(W.formatWind(null), "");
 });
 
-test("app.js, places.js, today.js, and recon.js share SalishTide & SalishWeather wind SSOT", () => {
+test("app.js, places.js, and today.js share tide and wind data with per-fetch freshness", () => {
   assert.ok(appJs.includes("window.SalishTide = { at: tideAt, formatNow: formatTideNow, formatCompact: formatTideCompact, turn: tideTurn }"));
   assert.ok(placesJs.includes("window.SalishTide.at("));
   assert.equal(placesJs.includes("function tideHeightAt("), false);
   assert.equal(placesJs.includes("function seattleTide("), false);
   assert.ok(todayJs.includes("W.formatWind(w)"));
   assert.ok(todayJs.includes('addEventListener("salish:weather"'));
-  assert.ok(reconJs.includes("if (r && r.degraded && !r.asOf) return;"));
-  assert.ok(reconJs.includes('", gusts " + hr.gust + " kt"'));
   assert.ok(weatherJs.includes("gridSavedAt: (r[0] && r[0].__savedAt) || 0"), "hoursAt tracks per-fetch gridSavedAt");
   assert.ok(weatherJs.includes("var savedAt = d.gridSavedAt || 0;"), "hoursAt uses per-fetch freshness, not global strip state");
+});
+
+test("Recon uses point wind, labels gusts, and withholds saved forecasts without a usable timestamp", async () => {
+  const now = Date.UTC(2026, 11, 23, 20);
+  const spec = { kind: "lake", id: "moses", lat: 47.139, lon: -119.315 };
+  function element(selectors = {}) {
+    const attrs = new Map();
+    return {
+      isConnected: true, children: [], addEventListener() {},
+      querySelector: selector => selectors[selector] || null,
+      setAttribute: (key, value) => attrs.set(key, value),
+      getAttribute: key => attrs.get(key),
+      appendChild(child) { this.children.push(child); }
+    };
+  }
+  async function renderWind(degraded, asOf, gust) {
+    const list = element(), section = { hidden: true };
+    const root = element({ "[data-rb-now]": list, '[data-slot="now"]': section });
+    const card = element({ "[data-recon-brief]": root });
+    card.contains = el => el === root;
+    const calls = [];
+    const window = {
+      SalishTime: { now: () => now },
+      SalishWeather: { hours(lat, lon) {
+        calls.push([lat, lon]);
+        return { degraded, asOf, hours: [{ t: now, dir: 180, kt: 12, gust }] };
+      } }
+    };
+    vm.runInNewContext(reconJs, { window, document: { head: element(), createElement: () => element() } });
+    window.SalishRecon.wire(card, spec);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(calls, [[spec.lat, spec.lon]]);
+    assert.equal(section.hidden, false);
+    assert.equal(list.children.length, 1);
+    const row = list.children[0];
+    return { state: row.getAttribute("data-rb-wind-state"), text: row.textContent };
+  }
+  for (const stamp of [undefined, "", "   "]) {
+    assert.deepEqual(await renderWind(true, stamp, 21), { state: "unavailable", text: "Forecast unavailable" });
+  }
+  const saved = await renderWind(true, "4:10 AM", 21);
+  assert.equal(saved.state, "saved");
+  assert.match(saved.text, /Wind S 12 kt \(NWS fcst\), gusts 21 kt.*\(saved 4:10 AM\)$/);
+  const live = await renderWind(false, "", 0);
+  assert.equal(live.state, "ok");
+  assert.match(live.text, /gusts 0 kt/);
+  assert.doesNotMatch(live.text, /saved/);
+  const invalidGust = await renderWind(false, "", -1);
+  assert.equal(invalidGust.state, "ok");
+  assert.match(invalidGust.text, /Wind S 12 kt/);
+  assert.doesNotMatch(invalidGust.text, /gusts/);
 });

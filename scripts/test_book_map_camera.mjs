@@ -51,7 +51,8 @@ test("malformed or out-of-range public links cannot silently substitute Home Wat
   }
 });
 test("ordinary visits, named areas and local waypoint IDs retain their own routes", () => {
-  assert.deepEqual(openMap("", { saved: null }), fallback);
+  // A plain visit with no saved water frames Washington at the default 1280 × 800 viewport.
+  assert.deepEqual(openMap("", { saved: null }), [6.36, 47.2983, -120.88]);
   assert.deepEqual(openMap(""), [9.2, home.lat, home.lon]);
   assert.deepEqual(openMap("", { search: "?area=edmonds" }), fallback, "leave named area resolution to places.geojson");
   assert.deepEqual(openMap("#wp=private%20point"), [12, pin.lat, pin.lon]);

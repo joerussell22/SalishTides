@@ -19,7 +19,13 @@ jobs:
       # Two of them render CSS in headless Chromium through Python Playwright, so install it first.
       - run: python3 -m pip install --quiet playwright==1.63.0 && python3 -m playwright install --with-deps chromium
       - run: node --version && node --test scripts/test_*.mjs
+      - run: node scripts/check_org_invariants.mjs
       - run: python3 scripts/check_data.py
+      - run: python3 scripts/test_fetch_emergency_rules.py
+      - run: python3 scripts/build_finder.py
+      - run: node --test tests/test_*.mjs
+      - run: python3 tests/test_usgs_ogc_and_thermocline.py
+      - run: python3 scripts/test_fetch_rivers_ogc.py
       - run: python3 scripts/test_check_links.py
       - run: python3 scripts/check_plates.py
       - run: python3 scripts/build_places.py

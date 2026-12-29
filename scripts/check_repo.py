@@ -80,6 +80,12 @@ def main():
                     problems.append(f"{rel}:{line}: absolute path; use ./ relative paths")
                 for pat, why in ([] if rel.startswith(os.path.join("site", "vendor")) else UNCITED_CLAIMS + RETIRED_LITERALS):
                     for m in pat.finditer(text):
+                        # AO-037 permits only this Light advisory border, never general amber text.
+                        if (rel == os.path.join("site", "tokens.css") and m.group(0) == "#B45309"
+                                and text[:m.start()].endswith("--st-warn-pill-border: 1.5px solid ")
+                                and text[m.end():].startswith(";")
+                                and text[:m.start()].rfind('html[data-theme="light"] {') > text[:m.start()].rfind("}")):
+                            continue
                         line = text.count("\n", 0, m.start()) + 1
                         problems.append(f"{rel}:{line}: {m.group(0)!r}: {why}")
     sw_path = os.path.join(ROOT, "site", "sw.js")

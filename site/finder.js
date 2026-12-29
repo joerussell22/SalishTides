@@ -1,0 +1,209 @@
+/* Lazy trip finder. All GPS and origin matching stays in this closure. */
+(function () {
+  "use strict";
+  const box = document.getElementById("legalFinder"), rules = window.SalishFinderRules;
+  if (!box || !rules) return;
+  box.innerHTML = `<details class="lf"><summary>Find fishing near a town or water</summary>
+    <form autocomplete="off">
+      <div class="lf-origin"><label for="lfFrom">From</label><span><input required list="lfPlaces" id="lfFrom" maxlength="120" placeholder="Town, park or water">
+        <button type="button" id="lfGPS" aria-label="Near me, use location on this device">Near me</button></span></div>
+      <datalist id="lfPlaces"></datalist>
+      <label>When<select id="lfWhen"><option value="today">Today</option><option value="weekend">This weekend</option><option value="pick">Pick date</option></select></label>
+      <label hidden>Date in Washington<input disabled type="date" id="lfDate"></label>
+      <label>Within<select id="lfWithin"><option value="30">30 min</option><option value="90">90 min</option><option value="180">3 hr</option></select></label>
+      <label>Mode<select id="lfMode"><option value="all">All Legal Open</option><option value="shore">Shore &amp; pier</option>
+        <option value="boat">Boat launches</option><option value="rivers">Rivers &amp; lakes</option>
+        <option value="clam">Clam beaches</option><option value="crab">Crab</option></select></label>
+      <button type="submit">Check options</button>
+    </form>
+    <p class="lf-note">Travel estimates include winter pass buffers and at least 45 minutes for a ferry trip. Check sailing times, traffic and access before leaving. Your location stays on this device.</p>
+    <div role="status"></div><div class="lf-results"></div>
+    <div class="lf-links"><a href="https://wdfw.wa.gov/fishing/regulations">Statewide rules</a>
+      <a href="https://app.leg.wa.gov/WAC/default.aspx?cite=220-312">Water rules</a>
+      <a href="https://app.leg.wa.gov/WAC/default.aspx?cite=220-311">Marine areas</a>
+      <a href="https://wdfw.wa.gov/fishing/regulations/emergency-rules">Emergency changes</a>
+      <a href="https://doh.wa.gov/community-and-environment/shellfish/beach-closures">DOH shellfish</a>
+      <a href="https://doh.wa.gov/data-and-statistical-reports/washington-tracking-network-wtn/fish-advisories/fish-consumption-advisories-washington-state">DOH fish advisories</a>
+      <a href="https://wsdot.com/Travel/Real-time/Map/">Road conditions</a></div></details>`;
+  const q = s => box.querySelector(s), from = q("#lfFrom"), when = q("#lfWhen"), pick = q("#lfDate"),
+    mode = q("#lfMode"), info = q("[role=status]"), results = q(".lf-results");
+  const towns = (window.SalishTowns || []).map(([name,lat,lon]) => ({name,lat,lon}));
+  let version = 0, gps = null, catalog, expiry, travel;
+  function add(parent, tag, label, href) {
+    const el = document.createElement(tag);
+    el.textContent = label;
+    if (href) el.href = href;
+    parent.append(el);
+    return el;
+  }
+  function reset() {
+    version++;
+    clearTimeout(expiry);
+    results.replaceChildren();
+    info.textContent = "";
+  }
+  function activity(value) {
+    reset();
+    mode.value = Array.from(mode.options).some(o => o.value === value) ? value : "all";
+  }
+  if (window.SalishModes?.get) activity(window.SalishModes.get()?.activity);
+  window.addEventListener("salish:activity", e => activity(e.detail && e.detail.activity));
+  window.addEventListener("salish:town", e => {
+    if (towns.some(t => t.name === e.detail.name)) { reset(); gps = null; from.value = e.detail.name; }
+  });
+  q("form").addEventListener("input", e => {
+    if (e.target === from) gps = null;
+    reset();
+  });
+  when.onchange = () => {
+    pick.min = rules.day(Date.now());
+    pick.required = when.value === "pick";
+    pick.parentElement.hidden = pick.disabled = !pick.required;
+  };
+  window.addEventListener("pagehide", () => { reset(); if (gps) from.value = ""; gps = null; });
+  q("#lfGPS").onclick = () => {
+    reset(); gps = null; from.value = "";
+    const token = version;
+    const fail = () => { if (token === version) info.textContent = "Location unavailable. Choose a town or water instead."; };
+    if (!navigator.geolocation) return fail();
+    info.textContent = "Locating on this device…";
+    navigator.geolocation.getCurrentPosition(({coords}) => {
+      if (token !== version) return;
+      gps = {lon:coords.longitude, lat:coords.latitude};
+      from.value = "Near me"; info.textContent = "Location ready on this device.";
+    }, fail, {timeout:8000, maximumAge:0});
+  };
+  async function get(name, live) {
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 6500);
+    try {
+      const r = await fetch("./data/" + name, {cache:live ? "no-store" : "no-cache", signal:ctrl.signal});
+      if (r.status !== 200 || r.redirected || (live && r.headers.has("x-st-from-cache"))) return null;
+      return await r.json();
+    } catch { return null; } finally { clearTimeout(timer); }
+  }
+  function valid(p) { return p.name && Number.isFinite(p.lat) && Number.isFinite(p.lon); }
+  function choices(places) {
+    const all = towns.concat(places), names = new Map();
+    for (const p of all) {
+      const key = p.name.toLowerCase();
+      names.set(key,(names.get(key) || 0) + 1);
+    }
+    return all.map(p => ({point:p,label:names.get(p.name.toLowerCase()) === 1 ? p.name :
+      p.name + " (" + (p.kind || "town") + ")"}));
+  }
+  function load() {
+    if (catalog) return catalog;
+    catalog = Promise.all([get("places.geojson"),get("waters.json"),get("wa_places_index.json")]).then(([geo, waters, compact]) => {
+      travel = window.SalishTravelBarriers?.createDriveAdapter({placesIndex:compact,allowFerry:true});
+      const candidates = (geo?.features || []).filter(f => f.geometry?.type === "Point").map(f => {
+        const {kind,name,marine_area} = f.properties;
+        const [lon,lat] = f.geometry.coordinates;
+        return {kind,name,lon,lat,spot:"place:" + kind + ":" + name,unit:marine_area ? "ma:" + marine_area : ""};
+      });
+      for (const {id,name,lon,lat} of waters?.waters || [])
+        candidates.push({kind:"water",name,lon,lat,spot:"water:" + id,unit:"water:" + id});
+      // An offline index can supply origins. It cannot certify fishing destinations.
+      if (!waters && travel) {
+        for (const point of travel.listPlaces()) {
+          if (point.kind !== "town" && !towns.some(t => t.name === point.name)) towns.push(point);
+        }
+      }
+      const seen = new Map();
+      for (const p of candidates) seen.set(p.spot,(seen.get(p.spot) || 0) + 1);
+      const places = candidates.filter(p => valid(p) && seen.get(p.spot) === 1);
+      const list = q("#lfPlaces"); list.replaceChildren();
+      for (const {label} of choices(places)) add(list,"option",label).value = label;
+      if (!geo || !waters) catalog = null;
+      return places;
+    });
+    return catalog;
+  }
+  q("details").ontoggle = () => { if (q("details").open) load(); else reset(); };
+  function group(title, list, expanded) {
+    const panel = add(results,"details","");
+    add(panel,"summary",title + " (" + list.length + ")");
+    panel.open = expanded;
+    const rendered = new Set();
+    for (const {dest,route,date,emergency} of list) {
+      if (rendered.has(dest.spot + date)) continue;
+      rendered.add(dest.spot + date);
+      const item = add(panel,"div","");
+      const params = new URLSearchParams({spot:dest.spot,month:"jan feb mar apr may jun jul aug sep oct nov dec".split(" ")[Number(date.slice(5,7))-1]});
+      const skill = window.SalishPlan?.get?.().skill;
+      if (["first-day","weekend","seasoned","pro"].includes(skill)) params.set("skill",skill);
+      params.set("activity",mode.value);
+      add(item,"a",dest.name,"./map.html?" + params);
+      add(item,"small",date + " · ~" + route.minutes + " min · " + route.via);
+      if (emergency?.status === "active_rule" || emergency?.status === "scheduled_change") {
+        const notices = emergency.status === "active_rule" ? emergency.active : emergency.scheduled;
+        for (const n of notices) {
+          const title = (emergency.status === "active_rule" ? "Emergency rule in effect" : "Scheduled rule change") +
+            " · " + n.title;
+          if (rules.trusted(n.link,"wdfw.wa.gov")) add(item,"a",title,n.link);
+          else add(item,"small",title);
+        }
+      }
+      for (const entry of list.filter(x => x.dest === dest && x.date === date)) {
+        const r = entry.row;
+        if (!r) { add(item,"small","No exact schedule. Verify this water and access point."); continue; }
+        const note = r.species.replace(/-/g," ") + " · " + r.unit + " · checked " + r.checked_on;
+        const allowed = ["wdfw.wa.gov","app.leg.wa.gov","lawfilesext.leg.wa.gov","www.eregulations.com"];
+        if (allowed.some(d => rules.trusted(r.source_url,d))) add(item,"a",note,r.source_url);
+        else add(item,"small",note);
+        if (entry.evidence) {
+          add(item,"small",entry.evidence.conditions);
+          for (const key of ["statewide","reach","emergency","health"])
+            add(item,"a",key + " · " + entry.evidence[key].checked_at,entry.evidence[key].source_url);
+        }
+      }
+      if (rendered.size === 8) { add(panel,"small","Showing up to eight nearest places and dates."); break; }
+    }
+  }
+  q("form").onsubmit = async e => {
+    e.preventDefault(); reset();
+    const token = version;
+    info.textContent = "Checking places, dates and notices…";
+    try {
+      const places = await load();
+      if (token !== version) return;
+      const key = from.value.trim().toLowerCase();
+      const matches = choices(places).filter(c => c.label.toLowerCase() === key).map(c => c.point);
+      const origin = gps || (matches.length === 1 && matches[0]) || towns.find(t => t.name.toLowerCase() === key);
+      if (!origin) { info.textContent = "Select one unambiguous town, park or water from the list."; return; }
+      const boot = await get("boot.json",true);
+      if (token !== version) return;
+      const available = name => boot?.available_feeds?.includes(name) ? get(name,true) : null;
+      const [index,feed] = await Promise.all([available("finder.json"),available("emergency_rules.json")]);
+      if (token !== version) return;
+      const now = Date.now(), days = rules.dates(when.value,pick.value,now);
+      if (!days.length) { info.textContent = "Pick today or a future date in Washington."; return; }
+      if (!places.length || !window.SalishDrive || !travel) throw Error();
+      const ready = index?.schema === 1 && Array.isArray(index.rules) && index.rules.length;
+      const report = rules.screen(origin,days,mode.value,+q("#lfWithin").value,places,
+        ready ? index : {rules:[]},feed,now,travel.estimate);
+      info.textContent = (ready ? "" : "Schedule unavailable. ") +
+        (report.open.length ? "Read all conditions before fishing. " : "No opening verified for this trip. ");
+      if (report.unverified)
+        add(info,"a","Emergency rules unverified — check WDFW ↗","https://wdfw.wa.gov/fishing/regulations/emergency-rules");
+      else add(info,"span","Emergency notices checked " + feed.fetched_ok_at + ".");
+      group("Rule-Checked Open",report.open,true);
+      if (days.some(d => d > rules.day(now))) group("Scheduled / Verify Day-of-Trip",report.scheduled,true);
+      add(results,"p","Filtered Out: Closed/Restricted (" + report.excluded + ")");
+      add(results,"small","Counts cover place, species and date combinations. Area schedules do not confirm access, gear, limits or local exceptions.");
+      if (report.verify.length) group("Verify first · other places",report.verify,false);
+      if (!travel.estimate(origin,origin) && !report.verify.length && !report.scheduled.length && !report.open.length)
+        add(results,"p","No road estimates from this origin yet. Choose a nearby town or check the road map below.");
+      else if (!report.verify.length && !report.scheduled.length && !report.open.length)
+        add(results,"p","No matches within this estimate. Try a wider time window or another town.");
+      if (report.unlocated) add(results,"small",report.unlocated + " destinations lack a supported road estimate.");
+      const deadlines = report.open.flatMap(({evidence}) =>
+        [Date.parse(evidence.valid_until), ...["statewide","reach","emergency","health"].map(k =>
+          Date.parse(evidence[k].checked_at) + 86400000)]);
+      if (rules.current(feed,now)) deadlines.push(Date.parse(feed.fetched_ok_at) + 86400000);
+      expiry = setTimeout(() => { reset(); info.textContent = "Check again for current rules."; },
+        Math.max(1,Math.min(300000,...deadlines.map(t => t - now))));
+    } catch {
+      if (token === version) { reset(); info.textContent = "Trip check unavailable. Verify directly with the agencies below."; }
+    }
+  };
+})();

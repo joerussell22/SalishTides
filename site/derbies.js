@@ -13,21 +13,19 @@
   var PLAN_KEY = "st-derby-plan";
   function defaults() { return { species: "", month: "", water: "", family: false, starter: false, plan: false }; }
   var state = defaults();
-  var derbies = [], winnersByDerby = {}, stateRecords = [], planIds = {};
+  var derbies = [], winnersByDerby = {}, stateRecords = [], planIds = Object.create(null), calendarReady = false;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var safeUrl = function (u) { var s = String(u || "").trim(); return /^https:\/\//i.test(s) ? s : ""; };
   var pub = function (v) { return (v == null || String(v).trim() === "" || /^unknown$/i.test(String(v).trim())) ? "not published" : String(v); };
   var num = function (n) { return n == null ? "not published" : Number(n).toLocaleString("en-US"); };
   try {
-    var savedTheme = localStorage.getItem("st-theme");
-    if (savedTheme === "light" || savedTheme === "dark") document.documentElement.dataset.theme = savedTheme;
-    JSON.parse(localStorage.getItem(PLAN_KEY) || "[]").forEach(function (id) { if (id) planIds[id] = 1; });
+    JSON.parse(localStorage.getItem(PLAN_KEY) || "[]").forEach(function (id) { if (typeof id === "string" && id.trim()) planIds[id] = 1; });
   } catch (e) { /* private mode */ }
   function savePlan() {
     var list = Object.keys(planIds);
     try { localStorage.setItem(PLAN_KEY, JSON.stringify(list)); } catch (e) { /* private mode */ }
-    if ($("planCount")) $("planCount").textContent = String(list.length);
+    if (!state.plan) updatePlan();
   }
   function fmtDate(iso) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
@@ -198,23 +196,73 @@
     }
     return true;
   }
+  // #239 classifier for standalone pages without the grouped search module.
+  function ptYear() { return +new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles", year: "numeric" }); }
+  function derbySection(d, year) {
+    var y = year || ptYear();
+    if (d.status === "past") return "archive";
+    if (/\bconfirmed$/i.test(String(d.status || ""))) return +d.year >= y ? "confirmed" : "archive";
+    return "awaiting";
+  }
+  function section(d, year) {
+    var shared = window.SalishSearchMatch;
+    return shared && shared.derbySection ? shared.derbySection(d, year) : derbySection(d, year);
+  }
+  function planSummary(rows, saved, year) {
+    var byId = Object.create(null), counts = { calendar: 0, archive: 0, missing: 0 };
+    rows.forEach(function (d) { byId[d.id] = d; });
+    Object.keys(saved).forEach(function (id) {
+      var d = byId[id];
+      if (!d) counts.missing++;
+      else if (section(d, year) === "archive") counts.archive++;
+      else counts.calendar++;
+    });
+    return counts;
+  }
+  function updatePlan() {
+    if (!calendarReady) return;
+    var n = planSummary(derbies, planIds), note = $("planBreakdown");
+    $("planCount").textContent = String(n.calendar);
+    var archived = derbies.filter(function (d) {
+      return section(d) === "archive" && (state.plan ? planIds[d.id] : d.id !== "nw-salmon-derby-series" || planIds[d.id]);
+    });
+    $("pastSummary").textContent = (state.plan ? "Archive · saved derbies (" : "Archive · past or discontinued derbies (") + archived.length + ") ▾";
+    $("pastList").innerHTML = archived.map(cardHtml).join("");
+    if (!note) return;
+    note.hidden = !(n.calendar || n.archive || n.missing || state.plan);
+    note.innerHTML = "Saved · " + n.calendar + " on calendar · " + n.archive + " archived · " + n.missing + " unavailable" +
+      (n.archive ? ' · <a href="#pastFold" id="showArchive">View archive</a>' : "") +
+      (n.missing ? ". Unavailable events stay saved on this device." : "");
+  }
+  var SECTIONS = [["confirmed", "Confirmed"], ["awaiting", "Awaiting dates"]];
   function render() {
-    var up = derbies.filter(function (d) { return d.status !== "past" && matchDerby(d); });
+    if (!calendarReady) return;
+    updatePlan();
+    var up = derbies.filter(function (d) { return section(d) !== "archive" && matchDerby(d); });
     $("derbyCount").textContent = up.length + " derbies shown";
+    if (!up.length && state.plan && !planSummary(derbies, planIds).calendar) {
+      $("calendarList").innerHTML = '<div class="empty"><h3>No saved derbies on the calendar</h3><p>Turn off My plan to browse and save an event.</p></div>';
+      return;
+    }
     if (!up.length) { $("calendarList").innerHTML = '<div class="empty"><h3>No derbies match these filters</h3><p>Clear one or more filters to view the full calendar.</p></div>'; return; }
-    var grp = {};
-    up.forEach(function (d) { var m = state.month === "" ? firstMonth(d) : +state.month; (grp[m] = grp[m] || []).push(d); });
-    $("calendarList").innerHTML = Object.keys(grp).map(Number).sort(function (a, b) { return a - b; }).map(function (m) {
-      return '<div class="month-grp"><h3><span>' + (m < 12 ? MONTHS[m] : "Season-long / multi-month") + '</span><span class="sec-sub nums">' +
-        grp[m].length + '</span></h3><div class="grid">' + grp[m].map(cardHtml).join("") + "</div></div>";
+    $("calendarList").innerHTML = SECTIONS.map(function (sec) {
+      var list = up.filter(function (d) { return section(d) === sec[0]; }).sort(function (a, b) { return firstMonth(a) - firstMonth(b); });
+      return list.length ? '<div class="month-grp" data-section="' + sec[0] + '"><h3><span>' + sec[1] + '</span><span class="sec-sub nums">' +
+        list.length + '</span></h3><div class="grid">' + list.map(cardHtml).join("") + "</div></div>" : "";
     }).join("");
   }
   if (typeof window !== "undefined") {
-    window.SalishDerbies = { derbyMonths: derbyMonths, matchExactRecords: matchExactRecords, recordNoteHtml: recordNoteHtml, isNonWaWater: isNonWaWater };
+    window.SalishDerbies = { section: section, planSummary: planSummary, derbyMonths: derbyMonths, matchExactRecords: matchExactRecords, recordNoteHtml: recordNoteHtml, isNonWaWater: isNonWaWater };
   }
   // Must stay at end of <body>: returns early when #monthFilter is absent (e.g. in unit tests).
   if (typeof document === "undefined" || !$("monthFilter")) return;
   document.addEventListener("click", function (e) {
+    if (e.target.closest("#showArchive")) {
+      var fold = $("pastFold");
+      fold.open = true;
+      fold.querySelector("summary").focus();
+      return;
+    }
     var btn = e.target.closest("[data-plan-id]");
     if (!btn) return;
     var id = btn.getAttribute("data-plan-id");
@@ -272,7 +320,16 @@
     $(pair[0]).onclick = function () { state[pair[1]] = !state[pair[1]]; applyFilters(); };
   });
   $("resetBtn").onclick = function () { state = defaults(); applyFilters(); };
-  savePlan();
+  // Search opens derbies.html#derby-<id>: show that card, opening the Archive fold when it lives there.
+  function revealHash() {
+    var m = /^#derby-([a-z0-9-]+)$/.exec(location.hash || ""), card = m && document.querySelector('[data-derby-id="' + m[1] + '"]');
+    if (!card) return;
+    if ($("pastFold").contains(card)) $("pastFold").open = true;
+    card.setAttribute("tabindex", "-1");
+    card.scrollIntoView({ block: "start" });
+    card.focus({ preventScroll: true });
+  }
+  window.addEventListener("hashchange", revealHash);
   var load = function (p) { return fetch(p).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
   Promise.all([
     load("./data/derbies/derbies.json"),
@@ -282,11 +339,10 @@
     res[1].forEach(function (w) { (winnersByDerby[w.derby_id] = winnersByDerby[w.derby_id] || []).push(w); });
     var rec = res[2];
     if (rec && rec.state_records) stateRecords = rec.state_records;
-    derbies = res[0].filter(function (d) { return d.id !== "nw-salmon-derby-series"; });
-    var past = derbies.filter(function (d) { return d.status === "past"; });
-    $("pastSummary").textContent = "Past or discontinued derbies (" + past.length + ") ▾";
-    $("pastList").innerHTML = past.map(cardHtml).join("");
+    derbies = res[0];
+    calendarReady = true;
     render();
+    revealHash();
     if (!rec) {
       ["recordsBody", "creelBody", "quotaBody"].forEach(function (id) { $(id).innerHTML = '<tr><td colspan="7" class="meta">Could not load records. Check your connection and reload.</td></tr>'; });
       return;
@@ -309,6 +365,8 @@
         '</td><td><a href="' + esc(safeUrl(q.source_url)) + '" target="_blank" rel="noopener noreferrer">WDFW ↗</a></td></tr>';
     }).join("");
   }).catch(function () {
+    $("derbyCount").textContent = "Calendar unavailable";
+    $("planCount").textContent = "–";
     $("calendarList").innerHTML = '<div class="empty is-error"><h3>Could not load derby data</h3><p>Check your connection and reload the page.</p></div>';
   });
   load("./data/derbies/wdfw_contests.json").then(function (rows) {

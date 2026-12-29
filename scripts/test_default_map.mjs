@@ -18,7 +18,7 @@ test("Default map layers: simple contours, WDFW Marine Areas, live currents, sou
   assert.doesNotMatch(html, /data-layer="bands"[^>]*checked/, "Depth bands default OFF");
   assert.doesNotMatch(html, /data-layer="chart"[^>]*checked/, "Nautical chart default OFF");
   assert.doesNotMatch(html, /name="base"\s+value="sat"[^>]*checked/, "Satellite default OFF");
-  assert.match(depth, /id:\s*"bands"[\s\S]*?visibility:\s*"none"/, "Depth bands hidden unless toggled on");
+  assert.doesNotMatch(depth, /type:\s*"fill"|id:\s*"bands"/, "Depth shading absent even with target highlighting on");
 
   // WDFW Marine Area boundary lines ON (shared-edge LineStrings only, fail closed), Shellfish closures OFF
   assert.match(overlays, /want\s*=\s*\{\s*sh:\s*false,\s*ma:\s*true\s*\}/, "Marine areas default ON, shellfish OFF");
@@ -58,7 +58,10 @@ test("Every public marker switch starts on and resets on, without raster or clos
     assert.match(html, new RegExp('data-(?:place|layer)="' + k + '"[^>]*checked'));
   }
   assert.match(read("site/waters.js"), /id="wLayer"[^>]*checked/);
-  assert.match(read("site/stocking.js"), /id="stLayer"[^>]*checked/);
+  const stockingJs = read("site/stocking.js");
+  assert.match(stockingJs, /id="stLayer"[^>]*disabled/, "stLayer starts fail-closed disabled until stocking feed resolves");
+  assert.match(stockingJs, /var desiredLayer = readSavedLayerIntent\(\);/, "stLayer initializes intent via readSavedLayerIntent()");
+  assert.match(stockingJs, /function readSavedLayerIntent\(\)[\s\S]*?return true;\s*\}/, "stLayer default intent stays ON once stocking feed is available");
 });
 
 test("Roads muted to 40-50% opacity on dark map base so water is the star", () => {

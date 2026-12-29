@@ -16,12 +16,47 @@
   "use strict";
   var HOUR = 3600000, TEMP_KM = 20, STALE_H = 6, COUNTS_STALE_H = 72;
   var rivers = null, counts = null, temps = null, lakes = null;
+  var liveGate = window.SalishLiveGate || (window.SalishLiveGate = {
+    isTrulyLive: function (opts) {
+      if (!opts || typeof opts !== "object") return false;
+      var online = typeof opts.online === "boolean" ? opts.online
+        : typeof opts.offline === "boolean" ? !opts.offline
+        : (typeof navigator === "undefined" || navigator.onLine !== false);
+      var degraded = !!opts.degraded;
+      var showingSaved = !!(opts.showingSaved || opts.cached || opts.fromCache);
+      var fresh = typeof opts.freshWithinWindow === "boolean" ? opts.freshWithinWindow
+        : typeof opts.fresh === "boolean" ? opts.fresh
+        : typeof opts.stale === "boolean" ? !opts.stale
+        : false;
+      return !!(online && !degraded && !showingSaved && fresh);
+    },
+    statusLabel: function (opts) {
+      var o = opts || {};
+      var online = typeof o.online === "boolean" ? o.online
+        : typeof o.offline === "boolean" ? !o.offline
+        : (typeof navigator === "undefined" || navigator.onLine !== false);
+      var degraded = !!o.degraded;
+      var showingSaved = !!(o.showingSaved || o.cached || o.fromCache);
+      var stamp = o.stamp ? String(o.stamp) : "";
+      if (!online || degraded) return stamp ? "Offline · last obs " + stamp : "OFFLINE";
+      if (showingSaved) return stamp ? "Cached · " + stamp : "CACHED";
+      return "LIVE";
+    }
+  });
+  var isTrulyLive = liveGate.isTrulyLive, liveStatusLabel = liveGate.statusLabel;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
   function getJSON(u) {
     if (window.fetchOnce) return window.fetchOnce(u);
-    return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    return fetch(u, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      var fromCache = !!(r.headers && typeof r.headers.get === "function" && r.headers.get("x-st-from-cache") === "1");
+      return r.json().then(function (d) {
+        if (d && typeof d === "object") d.__fromCache = fromCache || !!d.__fromCache;
+        return d;
+      });
+    });
   }
   function num(n) { return Number(n).toLocaleString("en-US"); }
   function when(iso) {
@@ -60,12 +95,12 @@
     ".cx-tr.rising{color:var(--st-signal-active,#22D3EE)}.cx-tr.falling{color:var(--st-signal-warn,#F59E0B)}.cx-tr.steady{color:var(--st-chalk-muted,#94A3B8)}",
     ".cx-tr svg{width:14px;height:14px}",
     ".cx-f{margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--st-chalk-muted,#94A3B8)}",
-    ".cx-f a{color:var(--st-signal-active,#22D3EE)}",
+    ".cx-f a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;white-space:nowrap;color:var(--st-signal-active,#22D3EE)}",
     ".cx-old{color:var(--st-signal-warn,#F59E0B)}",
     ".cx-reaches{margin:10px 0 0;padding:8px 0 0;border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.12))}",
     ".cx-reach{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;padding:4px 0;font-size:12px;color:var(--st-chalk-muted,#94A3B8)}",
     ".cx-reach b{color:var(--st-chalk-primary,#F1F5F9);font-weight:650;font-variant-numeric:tabular-nums}",
-    ".cx-reach a{color:var(--st-signal-active,#22D3EE);white-space:nowrap}",
+    ".cx-reach a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--st-signal-active,#22D3EE);white-space:nowrap}",
     ".cx-list{list-style:none;margin:0;padding:0}",
     ".cx-list li{display:flex;align-items:baseline;gap:8px;padding:3px 0;font-size:14px}",
     ".cx-list li b{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}",
@@ -73,9 +108,10 @@
     ".cx-list li>small{margin-left:auto;text-align:right}",
     ".cx-sea{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-size:14px;line-height:1.35}",
     ".cx-sea svg{flex:none;width:18px;height:18px}",
-    ".cx-sea small{display:block;font-size:12px;color:var(--muted)}.cx-sea a{color:var(--teal)}",
+    ".cx-sea small{display:block;font-size:12px;color:var(--muted)}.cx-sea a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;white-space:nowrap;color:var(--teal)}",
     ".cx-lake .lk-now{margin:0;font:500 14px/1.35 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--st-chalk-primary,#F1F5F9)}.cx-lake .lk-now b{font-weight:700}",
     ".cx-lake details.lk-fold{margin:4px 0 0}",
+    ".cx-lake .lk-date{font-size:12px;color:var(--st-chalk-muted,#94A3B8);font-variant-numeric:tabular-nums}",
     ".cx-lake summary.lk-more{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;font:600 14px/1.2 Inter,system-ui,sans-serif;color:var(--st-chalk-primary,#F1F5F9);border-top:1px solid var(--st-chalk-line,rgba(241,245,249,.14))}",
     ".cx-lake summary.lk-more::-webkit-details-marker{display:none}",
     ".cx-lake summary.lk-more:focus-visible{outline:2px solid var(--st-signal-active,#22D3EE);outline-offset:2px}",
@@ -93,48 +129,89 @@
     falling: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20l7-8h-4.5V4h-5v8H5z" fill="currentColor"/></svg>',
     steady: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h11V5l7 7-7 7v-4.5H4z" fill="currentColor"/></svg>'
   };
-  function reachGaugeHTML(g) {
+  var USGS_GAP = "Latest USGS readings unavailable in SalishTides";
+  function tidalGauge(g, sid) {
+    // Older saved records predate the flag. Suppress their percentages, too.
+    return g.tidal === true || String(sid) === "12113390" || String(sid) === "14144700";
+  }
+  var TIDAL_NOTE = "Tidal reach · flow can reverse";
+  function reading(x) {
+    if (!x || !Number.isFinite(x.value) || (x.status != null && x.status !== "ok")) return null;
+    var iso = x.observed_utc, ms = Date.parse(iso);
+    if (typeof iso !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(iso) ||
+        !Number.isFinite(ms) || ms > Date.now() || new Date(ms).toISOString().slice(0, 19) !== iso.slice(0, 19)) return null;
+    return x;
+  }
+  // Each sensor has its own latest observation. Never use a sibling's clock.
+  function readingTime(latest, secondary) {
+    var old = ageH(latest.observed_utc) > STALE_H;
+    if (old) return secondary
+      ? '<span class="cx-old">stale · last reading ' + esc(when(latest.observed_utc)) + "</span>"
+      : '<span class="cx-old">Last reading ' + esc(when(latest.observed_utc)) + " · stale</span>";
+    var online = typeof navigator === "undefined" || navigator.onLine !== false;
+    var cached = !!(rivers && rivers.__fromCache);
+    if (!isTrulyLive({ online: online, degraded: false, showingSaved: cached, freshWithinWindow: !old })) {
+      return '<span class="cx-old">' + esc(liveStatusLabel({ online: online, degraded: false, showingSaved: cached, stamp: when(latest.observed_utc) })) + "</span>";
+    }
+    return "as of " + esc(when(latest.observed_utc));
+  }
+  function gaugeValues(g, sid, secondary) {
+    if (rivers.status !== "ok" || g.status !== "ok") return [];
+    var rd = g.readings || {}, f = reading(rd.flow_cfs), s = reading(rd.stage_ft), t = reading(rd.water_temp_c);
+    var tidal = tidalGauge(g, sid), values = [];
+    if (!f && !s && !t) return values;
+    function add(x, value) {
+      values.push('<span>' + value + ' <span class="cx-f">' + readingTime(x, secondary) + "</span></span>");
+    }
+    if (f) {
+      var flow = num(Math.round(f.value));
+      add(f, secondary ? "<b>" + flow + " cfs</b>" : "<b>" + flow + "</b> <small>cfs</small>");
+      var tr = g.trend_24h;
+      if (!tidal && ageH(f.observed_utc) <= STALE_H && tr && Object.prototype.hasOwnProperty.call(ARROW, tr.direction)) {
+        var pct = Number.isFinite(tr.change_pct) ? Math.abs(Math.round(tr.change_pct)) + "% " : "";
+        values.push(secondary ? esc(tr.direction) + " in 24h" : '<span class="cx-tr ' + tr.direction + '">' +
+          ARROW[tr.direction] + esc(tr.direction) + (tr.direction === "steady" ? "" : " " + esc(pct)) + " <small>in 24h</small></span>");
+      }
+    } else if (rd.flow_cfs) values.push("Flow unavailable");
+    if (s) add(s, "<b>" + esc(s.value.toFixed(1)) + "</b> <small>ft stage</small>");
+    else if (rd.stage_ft) values.push("Stage unavailable");
+    if (t) add(t, "<b>" + esc(Math.round(t.value * 9 / 5 + 32)) + "°F</b> <small>water</small>");
+    else if (rd.water_temp_c) values.push("Water temperature unavailable");
+    return values;
+  }
+  function reachGaugeHTML(g, sid) {
     if (!g) return "";
     var page = safeURL(g.page_url) || "https://waterdata.usgs.gov/";
-    var rd = g.readings || {}, f = rd.flow_cfs, s = rd.stage_ft, t = rd.water_temp_c;
-    var latest = [f, s, t].filter(function (x) { return x && x.value != null && x.observed_utc; }).sort(function (a, b) { return Date.parse(b.observed_utc) - Date.parse(a.observed_utc); })[0];
-    if (g.status !== "ok" || !latest) {
-      return '<div class="cx-reach"><span>' + esc(gaugeName(g.name)) + ' · unavailable</span><a href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">USGS gauge ↗</a></div>';
+    var parts = gaugeValues(g, sid, true);
+    if (!parts.length) {
+      return '<div class="cx-reach"><span>' + esc(gaugeName(g.name)) + ' · ' + USGS_GAP + '</span><a href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">USGS gauge ↗</a></div>';
     }
-    var old = ageH(latest.observed_utc) > STALE_H;
-    var parts = [];
-    if (f && f.value != null) parts.push("<b>" + num(Math.round(f.value)) + " cfs</b>");
-    if (g.trend_24h && ARROW[g.trend_24h.direction]) parts.push(esc(g.trend_24h.direction));
-    if (s && s.value != null) parts.push("<b>" + esc(s.value.toFixed(1)) + " ft</b>");
-    parts.push(old
-      ? '<span class="cx-old">stale · last reading ' + esc(when(latest.observed_utc)) + "</span>"
-      : "as of " + esc(when(latest.observed_utc)));
+    if (tidalGauge(g, sid)) parts.push(TIDAL_NOTE);
     return '<div class="cx-reach"><span>' + esc(gaugeName(g.name)) + ": " + parts.join(" · ") + '</span><a href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">USGS gauge ↗</a></div>';
   }
   function riverHTML(id) {
-    if (!rivers || rivers.status !== "ok" || !rivers.waters || !rivers.waters[id]) return "";
-    var wEntry = rivers.waters[id], primaryId = wEntry.primary, g = rivers.gauges[primaryId];
-    if (!g) return "";
+    if (!rivers) return ""; // Loading. No error until the request settles.
+    var wEntry = rivers.waters && rivers.waters[id], W = window.SalishWaters;
+    if (!wEntry && !(W && typeof W.waters === "function" && W.waters().some(function (w) {
+      return w.id === id && w.type === "river";
+    }))) return "";
+    wEntry = wEntry || {};
+    var primaryId = wEntry.primary, gauges = rivers.gauges || {}, g = gauges[primaryId] || {};
     var page = safeURL(g.page_url) || "https://waterdata.usgs.gov/";
-    var head = '<p class="cx-k">River now<span>' + esc(gaugeName(g.name)) + "</span></p>";
-    var extras = (wEntry.gauges || []).filter(function (sid) { return sid !== primaryId && rivers.gauges[sid]; }).map(function (sid) { return reachGaugeHTML(rivers.gauges[sid]); }).join("");
+    var riverOnline = typeof navigator === "undefined" || navigator.onLine !== false;
+    var riverCached = !!(rivers && rivers.__fromCache);
+    var riverLive = isTrulyLive({ online: riverOnline, degraded: false, showingSaved: riverCached, freshWithinWindow: true });
+    var riverTitle = riverLive ? "River now" : (!riverOnline ? "River · Offline" : "River · Cached");
+    var head = '<p class="cx-k">' + riverTitle + '<span>' + esc(gaugeName(g.name)) + "</span></p>";
+    var extras = (Array.isArray(wEntry.gauges) ? wEntry.gauges : []).filter(function (sid) { return sid !== primaryId && gauges[sid]; }).map(function (sid) { return reachGaugeHTML(gauges[sid], sid); }).join("");
     var extraBlock = extras ? '<div class="cx-reaches"><p class="cx-k">Other reach gauge</p>' + extras + "</div>" : "";
-    var rd = g.readings || {}, f = rd.flow_cfs, s = rd.stage_ft, t = rd.water_temp_c;
-    var latest = [f, s, t].filter(function (x) { return x && x.value != null && x.observed_utc; }).sort(function (a, b) { return Date.parse(b.observed_utc) - Date.parse(a.observed_utc); })[0];
-    if (g.status !== "ok" || !latest) {
-      return '<div class="cx cx-river">' + head + '<p class="cx-f">This USGS gauge isn\'t reporting right now. <a href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">USGS gauge ↗</a></p>' + extraBlock + "</div>";
+    var v = gaugeValues(g, primaryId, false);
+    if (!v.length) {
+      return '<div class="cx cx-river">' + head + '<p class="cx-f">' + USGS_GAP + '. <a href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">USGS gauge ↗</a></p>' + extraBlock + "</div>";
     }
-    var old = ageH(latest.observed_utc) > STALE_H, v = [];
-    if (f && f.value != null) v.push('<span class="cx-m"><b>' + num(Math.round(f.value)) + "</b> <small>cfs</small></span>");
-    var tr = g.trend_24h;
-    if (f && f.value != null && tr && ARROW[tr.direction]) {
-      var pct = tr.change_pct != null ? Math.abs(Math.round(tr.change_pct)) + "% " : "";
-      v.push('<span class="cx-tr ' + tr.direction + '">' + ARROW[tr.direction] + esc(tr.direction) + (tr.direction === "steady" ? "" : " " + esc(pct)) + " <small>in 24h</small></span>");
-    }
-    if (s && s.value != null) v.push('<span class="cx-m"><b>' + esc(s.value.toFixed(1)) + "</b> <small>ft stage</small></span>");
-    if (t && t.value != null) v.push('<span class="cx-m"><b>' + esc(t.value_f != null ? Math.round(t.value_f) : Math.round(t.value * 9 / 5 + 32)) + "°F</b> <small>water</small></span>");
     return '<div class="cx cx-river">' + head + '<div class="cx-v">' + v.join("") + "</div>" +
-      '<p class="cx-f"><span class="' + (old ? "cx-old" : "") + '">' + (old ? "Last reading " : "USGS reading ") + esc(when(latest.observed_utc)) + "</span> · provisional · " +
+      (tidalGauge(g, primaryId) ? '<p class="cx-f">' + TIDAL_NOTE + "</p>" : "") +
+      '<p class="cx-f">USGS · provisional · ' +
       '<a href="' + esc(page) + '" target="_blank" rel="noopener noreferrer">USGS gauge ↗</a></p>' + extraBlock + "</div>";
   }
 
@@ -232,16 +309,24 @@
     if (lay) s += txt(LEFT + 4, (y(lay.steepest_ft) < 20 ? y(lay.steepest_ft) + 12 : y(lay.steepest_ft) - 5).toFixed(1), Math.round(lay.steepest_ft) + " ft", "chalk-cyan-tx");
     return '<svg class="st-chalk-plate lk-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(label) + '">' + s + "</svg>";
   }
-  // A cast's clock time the way the card's other NOW lines give it: no zone, and the day only
-  // once the cast may be yesterday's. Tier 1 is capped at 45 words (DESIGN 25.3) and the lake
-  // card spends most of them on its county, species, action and wind lines, so this block stays short.
-  function castTime(iso) {
-    var t = Date.parse(iso), age = Date.now() - t, Z = "America/Los_Angeles";
-    if (isNaN(t)) return "at an unknown time";
-    var clock = window.SalishTime && window.SalishTime.clock ? window.SalishTime.clock(t) : new Date(t).toLocaleString("en-US", { timeZone: Z, hour: "numeric", minute: "2-digit" });
-    if (age <= 20 * HOUR) return clock;
-    if (age <= 7 * 24 * HOUR) return new Date(t).toLocaleString("en-US", { timeZone: Z, weekday: "short" }) + " " + clock;
-    return new Date(t).toLocaleString("en-US", { timeZone: Z, month: "short", day: "numeric" }) + ", " + clock;
+  // King County's source clock is fixed PST year-round. Only use the supplied
+  // date when it agrees with the observation. Legacy casts use local Pacific time.
+  function castStamp(iso, observedDate) {
+    var t = Date.parse(iso), county = new Date(t - 8 * HOUR);
+    var verified = observedDate === county.toISOString().slice(0, 10);
+    var local = new Date(t), zone = "America/Los_Angeles";
+    var date = verified ? observedDate : local.toLocaleDateString("sv-SE", { timeZone: zone });
+    var clock;
+    if (verified) {
+      clock = county.toLocaleString("en-US", { timeZone: "UTC", hour: "numeric", minute: "2-digit" }) + " PST";
+    } else {
+      clock = window.SalishTime && window.SalishTime.clock ? window.SalishTime.clock(t) :
+        local.toLocaleString("en-US", { timeZone: zone, hour: "numeric", minute: "2-digit" });
+      var age = Date.now() - t;
+      if (age > 7 * 24 * HOUR) clock = local.toLocaleString("en-US", { timeZone: zone, month: "short", day: "numeric" }) + ", " + clock;
+      else if (age > 20 * HOUR) clock = local.toLocaleString("en-US", { timeZone: zone, weekday: "short" }) + " " + clock;
+    }
+    return { clock:clock, date:'<time class="lk-date" datetime="' + esc(iso) + '">' + esc(date) + "</time>" };
   }
   // Validate shape again before drawing cached data. The collector checks depth coverage.
   function validCast(L) {
@@ -250,6 +335,7 @@
         !Number.isFinite(L.surface_c) || L.surface_c < -5 || L.surface_c > 50 || !validTemp(L.surface_f) || !validTemp(L.bottom_f)) return false;
     if (!p.every(function (v, i) {
       return Array.isArray(v) && Number.isFinite(v[0]) && v[0] >= 0 && validTemp(v[1]) &&
+        (v[2] == null || (typeof v[2] === "number" && Number.isFinite(v[2]) && v[2] >= 0 && v[2] <= 50)) &&
         (!i || v[0] > p[i - 1][0]);
     })) return false;
     return p[0][1] === L.surface_f && p[p.length - 1][1] === L.bottom_f &&
@@ -298,8 +384,9 @@
     var iso = L.observed_utc, age = typeof iso === "string" ? ageH(iso) : NaN;
     if (typeof iso !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(iso) ||
         !Number.isFinite(age) || age < 0 || new Date(iso).toISOString().slice(0, 19) !== iso.slice(0, 19)) return unavailable;
+    var stamp = castStamp(iso, L.observed_date);
     if (age >= LAKE_STALE_H) {
-      return open + '<p class="lk-now">No fresh profile since <span class="cx-old">' + esc(castTime(L.observed_utc)) + "</span> · no estimate shown</p>" + link + "</div>";
+      return open + '<p class="lk-now">No fresh profile since <span class="cx-old">' + esc(stamp.clock) + "</span> · no estimate shown</p>" + stamp.date + " " + link + "</div>";
     }
     // Early v4 records used a much wider fixed cutoff. Retain their observations
     // without drawing an obsolete estimate or implying a negative detection.
@@ -322,7 +409,8 @@
       facts += "<p>At the edges of the shaded zone, the buoy measured " + lay.band_f[0] + " °F near " +
         band[0] + " ft and " + lay.band_f[1] + " °F near " + band[1] + " ft.</p>" +
         "<p>The dashed line marks the steepest estimated drop near " + peak + " ft, averaging " +
-        lay.drop_f_per_ft + " °F per foot from " + lay.window_ft[0] + " to " + lay.window_ft[1] + " ft.</p>";
+          lay.drop_f_per_ft + " °F per foot from " + lay.window_ft[0] + " to " + lay.window_ft[1] + " ft.</p>" +
+          "<p>The thermocline estimate compares temperatures across a ±2 m window around each depth. The shaded band uses measured depths.</p>";
       if (depthRange(history, L.bottom_ft) && history[0] > first &&
           history[0] <= lay.steepest_ft && lay.steepest_ft <= history[1]) {
         facts += "<p>Across casts in the 24 hours ending with this one, the estimated depth of peak cooling " +
@@ -333,7 +421,16 @@
       now += " · " + L.surface_f + "°F at " + first + "ft";
     }
     var castLabel = supported && !lay ? " · buoy cast " : " · cast ";
-    return open + '<p class="lk-now">' + now + castLabel + esc(castTime(L.observed_utc)) + "</p>" +
+    var clock = stamp.clock;
+    // The extra surface measurement and weekday share the compact card's 17-word budget.
+    if (!lay && (age > 20 || / PST$/.test(clock))) clock = clock.replace(/\s+([AP]M)\b/, "$1");
+    var lakeOnline = typeof navigator === "undefined" || navigator.onLine !== false;
+    var lakeCached = !!(lakes && lakes.__fromCache);
+    var lakeLive = isTrulyLive({ online: lakeOnline, degraded: false, showingSaved: lakeCached, freshWithinWindow: age < LAKE_STALE_H });
+    var lakeTail = lakeLive
+      ? castLabel + esc(clock)
+      : ' · <span class="cx-old">' + esc(liveStatusLabel({ online: lakeOnline, degraded: false, showingSaved: lakeCached, stamp: clock })) + "</span>";
+    return open + '<p class="lk-now">' + now + lakeTail + "</p>" + stamp.date +
       '<details class="lk-fold"><summary class="lk-more">Temperature by depth</summary>' +
       profileSVG(L, lay, aria) + '<p class="lk-cap">Temperature (°F) across · depth (ft) down · one cast at this buoy</p><div class="lk-facts">' + facts + "</div>" +
       '<p class="cx-f">King County buoy · provisional observations</p>' + link + "</details></div>";
@@ -413,12 +510,18 @@
       var n = seaTempNear(d.lat, d.lon);
       if (!n) return;
       var s = n.st, f = s.water_temp_f != null ? Math.round(s.water_temp_f) : Math.round(s.water_temp_c * 9 / 5 + 32), old = ageH(s.observed_utc) > STALE_H;
+      var seaOnline = typeof navigator === "undefined" || navigator.onLine !== false;
+      var seaCached = !!(temps && temps.__fromCache);
+      var seaLive = isTrulyLive({ online: seaOnline, degraded: false, showingSaved: seaCached, freshWithinWindow: !old });
+      var seaTimeTxt = old ? "Last reading " + when(s.observed_utc)
+        : !seaLive ? liveStatusLabel({ online: seaOnline, degraded: false, showingSaved: seaCached, stamp: when(s.observed_utc) })
+        : when(s.observed_utc);
       var p = document.createElement("p");
       p.className = "cx-sea";
       var nm = Math.max(0.5, n.km / 1.852);
       var distTxt = nm >= 10 ? Math.round(nm) + " nm" : nm.toFixed(1) + " nm";
       p.innerHTML = THERMO + "<span>Water <b>" + esc(f) + "°F</b> (" + esc(s.water_temp_c.toFixed(1)) + "°C) at " + esc(String(s.name).replace(/\s*\(.*\)$/, "")) + ", " + esc(distTxt) + " away" +
-        '<small><span class="' + (old ? "cx-old" : "") + '">' + (old ? "Last reading " : "") + esc(when(s.observed_utc)) + "</span> · " + (s.source === "coops" ? "NOAA tide station" : "NOAA NDBC buoy") +
+        '<small><span class="' + (old || !seaLive ? "cx-old" : "") + '">' + esc(seaTimeTxt) + "</span> · " + (s.source === "coops" ? "NOAA tide station" : "NOAA NDBC buoy") +
         (safeURL(s.page_url) ? ' · <a href="' + esc(safeURL(s.page_url)) + '" target="_blank" rel="noopener noreferrer">Source ↗</a>' : "") + "</small></span>";
       var anchor = body.querySelector(":scope > .bd-near") || body.querySelector(":scope > .src");
       if (anchor) body.insertBefore(p, anchor); else body.appendChild(p);
@@ -431,7 +534,7 @@
   var ready = new Promise(function (resolve) { readyResolve = resolve; });
   function loadConditions() {
     Promise.all([
-      getJSON("./data/rivers.json").then(function (d) { rivers = d; }).catch(function () { rivers = null; }),
+      getJSON("./data/rivers.json").then(function (d) { rivers = d || {}; }).catch(function () { rivers = {}; }),
       getJSON("./data/counts.json").then(function (d) { counts = d; }).catch(function () { counts = null; }),
       getJSON("./data/water_temp.json").then(function (d) { temps = d; }).catch(function () { temps = null; }),
       getJSON("./data/lake_profiles.json").then(function (d) { lakes = d; }).catch(function () { lakes = null; })
@@ -442,8 +545,20 @@
       readyResolve();
     });
   }
+  function reloadIfCached() {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) { fillSlots(); return; }
+    var jobs = [];
+    if (!rivers || !rivers.status || rivers.__fromCache) jobs.push(getJSON("./data/rivers.json").then(function (d) { rivers = d || {}; }).catch(function () {}));
+    if (!counts || counts.__fromCache) jobs.push(getJSON("./data/counts.json").then(function (d) { counts = d; }).catch(function () {}));
+    if (!temps || temps.__fromCache) jobs.push(getJSON("./data/water_temp.json").then(function (d) { temps = d; }).catch(function () {}));
+    if (!lakes || lakes.__fromCache) jobs.push(getJSON("./data/lake_profiles.json").then(function (d) { lakes = d; }).catch(function () {}));
+    Promise.all(jobs).then(function () { fillSlots(); expireLakes(); });
+  }
+  window.addEventListener("offline", fillSlots);
+  window.addEventListener("online", reloadIfCached);
+  window.addEventListener("salish:online", reloadIfCached);
   if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(loadConditions);
   else loadConditions();
 
-  window.SalishConditions = { ready: ready, waterHTML: waterHTML, hatcheryHot: hatcheryHot, seaTempNear: seaTempNear };
+  window.SalishConditions = { ready: ready, waterHTML: waterHTML, hatcheryHot: hatcheryHot, seaTempNear: seaTempNear, isTrulyLive: isTrulyLive };
 })();

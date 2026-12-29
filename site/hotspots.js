@@ -27,7 +27,6 @@
   var HIT = ["hs-cl", "hs-hit", "hs-sub-hit"];
   var NM = 1852, HOUR = 3600000, SLACK_SOON = 45 * 60000;
   var data = null, loading = null, byId = {}, openId = null, map = null, layersAdded = false;
-  var MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
   var MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var SPECIES = { chinook: "Chinook", coho: "Coho", pink: "Pink", chum: "Chum", sockeye: "Sockeye", halibut: "Halibut", lingcod: "Lingcod", rockfish: "Rockfish", flatfish: "Flatfish", squid: "Squid" };
   var STRUCT = { bank: "Bank", shelf: "Shelf", headland_eddy: "Point and back eddy", gravel_bar: "Gravel bar", drop_off: "Drop-off", reef: "Reef", corridor: "Corridor", ridge: "Ridge", rock_pile: "Rock pile" };
@@ -71,11 +70,9 @@
     ".hs-play div.now{border-color:var(--teal);background:rgba(95,179,163,.10)}",
     ".hs-play b{display:block;font-size:14px;margin-bottom:2px}",
     ".hs-play .f b{color:var(--flood)}.hs-play .e b{color:var(--ebb)}.hs-play .s b{color:var(--text)}",
-    ".hs-cal{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}",
-    ".hs-cal th{font-weight:600;color:var(--muted);padding:2px 0;text-align:center}",
-    ".hs-cal th.hs-spn{text-align:left;width:74px;color:var(--text)}",
-    ".hs-cal td{height:16px;padding:1px}.hs-cal td i{display:block;height:12px;border-radius:3px;background:rgba(255,255,255,.06)}",
-    ".hs-cal td.on i{background:var(--teal)}.hs-cal td.now i{outline:1px solid var(--text)}",
+    ".hs-months{margin:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}",
+    ".hs-months dt{margin:8px 0 2px;font-weight:700}.hs-months dd{margin:0}",
+    ".hs-months .tap-link{min-height:44px}.hs-months [aria-current]{text-decoration:underline;text-underline-offset:3px}",
     ".hs-chips{display:flex;flex-wrap:wrap;gap:6px}",
     ".hs-chips button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:transparent;color:var(--text);font:500 14px/1 inherit;cursor:pointer}",
     ".hs-src{font-size:12px;color:var(--muted)}.hs-src a{color:var(--muted)}",
@@ -249,23 +246,32 @@
     var isNow = (k === "flood_plan" && nowPhase === "flood") || (k === "ebb_plan" && nowPhase === "ebb") || (k === "slack_plan" && nowPhase === "slack");
     return '<div class="' + cls + (isNow ? " now" : "") + '"><b>' + label + (isNow ? " · now" : "") + "</b>" + esc(x.text) + refs(x.src) + "</div>";
   }
+  // Both the compact Recon Card and the legacy dossier use the same local months.
+  function speciesMonths(list, interactive) {
+    if (!list || !list.length) return "";
+    var now = new Date(NOW());
+    var pt = window.SalishTime ? window.SalishTime.pt(+now) : { m: now.getMonth() + 1, y: now.getFullYear() };
+    var rows = list.map(function (c) {
+      var label = esc(SPECIES[c.species] || c.species);
+      var species = interactive ? '<button type="button" class="tap-link" data-tap-species="' + esc(c.species) + '" aria-label="Open ' + label + ' Fish guide">' + label + "</button>" : label;
+      var odd = /^pink-/.test(c.run || "") || /odd years/i.test(c.note || "");
+      var months = MONTH_NAMES.map(function (name, i) {
+        if (c.months.indexOf(i + 1) < 0) return "";
+        var current = pt.m === i + 1 && !(odd && pt.y % 2 === 0);
+        return current ? '<strong aria-current="true">' + name + "</strong>" : name;
+      }).filter(Boolean);
+      return "<dt>" + species + (odd ? " (odd years)" : "") + "</dt><dd>" + (months.join(", ") || "No months listed") + "</dd>";
+    }).join("");
+    return '<dl class="hs-months" aria-label="Typical months by species">' + rows + "</dl>";
+  }
   function calendar(list) {
     if (!list || !list.length) return "";
-    var m = window.SalishTime ? window.SalishTime.pt(NOW()).m : new Date().getMonth() + 1;
-    var head = '<tr><th class="hs-spn"></th>' + MONTHS.map(function (x, i) { return '<th title="' + MONTH_NAMES[i] + '">' + x + "</th>"; }).join("") + "</tr>";
-    var rows = list.map(function (c) {
-      var spLabel = SPECIES[c.species] || c.species;
-      return '<tr><th class="hs-spn"><button type="button" class="tap-link" data-tap-species="' + esc(c.species) + '" aria-label="Open ' + esc(spLabel) + ' Fish guide">' + esc(spLabel) + "</button></th>" + MONTHS.map(function (x, i) {
-        var on = c.months.indexOf(i + 1) >= 0;
-        return '<td class="' + (on ? "on" : "") + (i + 1 === m ? " now" : "") + '"><i title="' + MONTH_NAMES[i] + (on ? ": yes" : "") + '"></i></td>';
-      }).join("") + "</tr>";
-    }).join("");
     var notes = list.map(function (c) {
       var spLabel = SPECIES[c.species] || c.species;
       return '<li><button type="button" class="tap-link" data-tap-species="' + esc(c.species) + '" aria-label="Open ' + esc(spLabel) + ' Fish guide">' + esc(spLabel) + ":</button> " + esc(c.note || "") + refs(c.src) +
         (c.run && window.SalishRuns ? ' <button type="button" class="hs-run" data-run="' + esc(c.run) + '" style="background:none;border:0;color:var(--teal);font:inherit;cursor:pointer;padding:0">Run calendar</button>' : "") + "</li>";
     }).join("");
-    return '<table class="hs-cal" aria-label="Months by species">' + head + rows + "</table><ul>" + notes + "</ul>";
+    return speciesMonths(list, true) + "<ul>" + notes + "</ul>";
   }
   function compass8(lat1, lon1, lat2, lon2) {
     var y = (lat2 - lat1), x = (lon2 - lon1) * Math.cos(lat1 * Math.PI / 180);
@@ -440,14 +446,7 @@
       return "<div><b>" + row[1] + "</b>" + esc(x.text) + "</div>";
     }).filter(Boolean).join("");
     var subs = h.__parent ? [] : (p.sub_holes || []).map(function (x) { return { id: x.spot_id, name: x.name }; });
-    var calHtml = cal.length ? '<table class="rb-cal" aria-label="Months by species"><tr><th class="spn"></th>' +
-      MONTHS.map(function (x, i) { return '<th title="' + MONTH_NAMES[i] + '">' + x + "</th>"; }).join("") + "</tr>" +
-      cal.map(function (c) {
-        return '<tr><th class="spn">' + esc(SPECIES[c.species] || c.species) + "</th>" + MONTHS.map(function (x, i) {
-          var on = c.months.indexOf(i + 1) >= 0;
-          return '<td class="' + (on ? "on" : "") + (i + 1 === curM ? " cur" : "") + '"><i></i></td>';
-        }).join("") + "</tr>";
-      }).join("") + "</table>" : "";
+    var calHtml = speciesMonths(cal, false);
     var hz = (val(h, "hazards") || []).map(function (x) { return x.text; }).filter(Boolean);
     var vc = val(h, "vessel_class");
     var ah = areaHero(h);
@@ -495,20 +494,56 @@
     };
   }
 
-  function open(id) {
+  // Require an explicit, sourced species + run + marine area join. Do not
+  // infer a local recommendation from a regional or freshwater run alone.
+  function runTarget(h, run) {
+    var D = window.SalishDepth;
+    if (!h || !run || !D || !D.targetRangeFtMLLW || !Array.isArray(run.units) ||
+        !run.id || !run.species || !h.spot_id || !h.name || !h.depth_source ||
+        !Number.isFinite(h.lon) || !Number.isFinite(h.lat) ||
+        Math.abs(h.lon) > 180 || Math.abs(h.lat) > 90) return null;
+    var intent = window.SalishIntent, plan = intent && intent.read && intent.read().plan;
+    if (plan && (/^(clam|crab|rivers)$/.test(plan.activity) ||
+        (plan.activity === "shore" && h.vessel_class !== "shore"))) return null;
+    var area = String(h.marine_area || "").replace(/^MA\s*/i, "");
+    if (!/^(?:[1-7]|8-[12]|9|1[0-3])$/.test(area) || run.units.indexOf("ma:" + area) < 0 ||
+        !Array.isArray(h.species_calendar) || !h.species_calendar.some(function (c) {
+          return c && c.run === run.id && c.species === run.species;
+        })) return null;
+    var range = D.targetRangeFtMLLW(h.prime_depth_band_ft_mllw);
+    return range && { id: h.spot_id, name: h.name, area: area, range: range };
+  }
+  function runTargets(run) {
+    return (data && data.spots || []).map(function (h) { return runTarget(h, run); }).filter(Boolean);
+  }
+  var selectionGeneration = 0;
+  function open(id, wanted, run) {
+    var generation = ++selectionGeneration;
     return load().then(function () {
-      var h = byId[id];
-      if (!h || !window.SalishOpenCard) return;
+      if (generation !== selectionGeneration) return false;
+      var h = Object.prototype.hasOwnProperty.call(byId, id) && byId[id];
+      if (!h || !window.SalishOpenCard || (wanted && !wanted())) return;
+      if (run) {
+        var target = runTarget(h, run);
+        if (!target || !map || !window.SalishDepth.showTargetFtMLLW ||
+            !window.SalishDepth.showTargetFtMLLW(target.range)) return false;
+      }
+      var opts = { ref: { kind: "hole", id: h.spot_id }, preserveCamera: !!wanted };
       if (window.SalishRecon) {
-        window.SalishRecon.open(reconSpec(h), [h.lon, h.lat]);
+        window.SalishRecon.open(reconSpec(h), [h.lon, h.lat], opts);
       } else {
-        window.SalishOpenCard(card(h), [h.lon, h.lat]);
+        window.SalishOpenCard(card(h), [h.lon, h.lat], opts);
         var el = document.getElementById("card");
         if (el) wire(el, h);
       }
       openId = id;
       select(h);
-      fit(h);
+      if (run) {
+        // Minor lines are visible at z11+. Stop the preceding camera animation.
+        if (map.stop) map.stop();
+        map.easeTo({ center: [h.lon, h.lat], zoom: 12, duration: 0 });
+      } else if (!wanted) fit(h);
+      return true;
     }).catch(function () {});
   }
 
@@ -551,22 +586,43 @@
     try { m.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: pad, maxZoom: 14, duration: 700 }); } catch (e) { /* bad bounds */ }
   }
   function fpKind(x) { return x.footprint_method === "approximate" ? "afp" : "fp"; }
-  function selFeatures(h) {
-    var p = top(h), feats = [];
-    var list = [p].concat(p.sub_holes || []);
-    list.forEach(function (x) {
-      var on = x === h;
-      if (x.footprint && x.footprint.coordinates) feats.push({ type: "Feature", properties: { kind: fpKind(x), on: on ? 1 : 0 }, geometry: x.footprint });
-      else if (x.approx_radius_nm) feats.push({ type: "Feature", properties: { kind: "approx", on: on ? 1 : 0 }, geometry: { type: "LineString", coordinates: circle(x.lon, x.lat, x.approx_radius_nm, 48) } });
+  // Stable geometry is assembled once. Selection changes only the previous
+  // and next IDs and, for a complex, one aggregate outline of its members.
+  var selectedKeys = [];
+  function selectionFC() {
+    var features = [];
+    (data.spots || []).forEach(function (parent) {
+      var polygons = [];
+      [parent].concat(parent.sub_holes || []).forEach(function (h) {
+        var geom = h.footprint, kind = fpKind(h);
+        if (geom && geom.coordinates) {
+          if (parent.sub_holes && parent.sub_holes.length) {
+            polygons = polygons.concat(geom.type === "MultiPolygon" ? geom.coordinates : [geom.coordinates]);
+          }
+        } else if (h.approx_radius_nm) {
+          kind = "approx";
+          geom = { type: "LineString", coordinates: circle(h.lon, h.lat, h.approx_radius_nm, 48) };
+        } else return;
+        features.push({ type: "Feature", properties: { spot_id: h.spot_id, kind: kind }, geometry: geom });
+      });
+      if (polygons.length) features.push({ type: "Feature", properties: { spot_id: "group:" + parent.spot_id, kind: "fp" },
+        geometry: { type: "MultiPolygon", coordinates: polygons } });
     });
-    return { type: "FeatureCollection", features: feats };
+    return { type: "FeatureCollection", features: features };
   }
   function select(h) {
     var m = map;
-    if (!m) return;
+    if (!m || !m.setFeatureState || !data) return;
     ensureSel(m);
-    var s = m.getSource(SEL);
-    if (s) s.setData(h ? selFeatures(h) : { type: "FeatureCollection", features: [] });
+    var next = h ? [h.spot_id] : [];
+    if (h && top(h).sub_holes && top(h).sub_holes.length) next.push("group:" + top(h).spot_id);
+    selectedKeys.forEach(function (id) {
+      if (next.indexOf(id) < 0) m.setFeatureState({ source: SEL, id: id }, { emphasis: 0 });
+    });
+    next.forEach(function (id, i) {
+      if (selectedKeys.indexOf(id) < 0) m.setFeatureState({ source: SEL, id: id }, { emphasis: i ? 1 : 2 });
+    });
+    selectedKeys = next;
   }
   function isLight() { return document.documentElement.dataset.theme === "light"; }
   function applyTheme() {
@@ -584,16 +640,19 @@
   function ensureSel(m) {
     if (m.getSource(SEL)) return;
     var light = isLight(), line = light ? "#147566" : "#2E9C8A";
-    m.addSource(SEL, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+    selectedKeys = [];
+    m.addSource(SEL, { type: "geojson", promoteId: "spot_id", data: selectionFC() });
+    var emphasis = ["coalesce", ["feature-state", "emphasis"], 0];
+    function selected(on, context) { return ["match", emphasis, 2, on, 1, context, 0]; }
     // App teal reads on both the light NOAA chart and the dark basemap; the selected area is stronger, the other parts of the complex stay faint.
     m.addLayer({ id: "hs-sel-fill", type: "fill", source: SEL, filter: ["in", ["get", "kind"], ["literal", ["fp", "afp"]]],
-      paint: { "fill-color": light ? "#1D7F70" : "#5FB3A3", "fill-opacity": ["case", ["==", ["get", "on"], 1], 0.18, 0.07] } });
+      paint: { "fill-color": light ? "#1D7F70" : "#5FB3A3", "fill-opacity": selected(0.18, 0) } });
     m.addLayer({ id: "hs-sel-line", type: "line", source: SEL, filter: ["==", ["get", "kind"], "fp"],
-      paint: { "line-color": line, "line-width": ["case", ["==", ["get", "on"], 1], 1.8, 1], "line-opacity": ["case", ["==", ["get", "on"], 1], 0.9, 0.5] } });
+      paint: { "line-color": line, "line-width": selected(1.8, 1), "line-opacity": selected(0.9, 0.5) } });
     m.addLayer({ id: "hs-sel-afp", type: "line", source: SEL, filter: ["==", ["get", "kind"], "afp"],
-      paint: { "line-color": line, "line-width": ["case", ["==", ["get", "on"], 1], 1.8, 1], "line-opacity": ["case", ["==", ["get", "on"], 1], 0.9, 0.5], "line-dasharray": [2, 2] } });
+      paint: { "line-color": line, "line-width": selected(1.8, 1), "line-opacity": selected(0.9, 0.5), "line-dasharray": [2, 2] } });
     m.addLayer({ id: "hs-sel-approx", type: "line", source: SEL, filter: ["==", ["get", "kind"], "approx"],
-      paint: { "line-color": line, "line-width": ["case", ["==", ["get", "on"], 1], 1.8, 1.1], "line-opacity": ["case", ["==", ["get", "on"], 1], 0.9, 0.45], "line-dasharray": [2, 2] } });
+      paint: { "line-color": line, "line-width": selected(1.8, 1.1), "line-opacity": selected(0.9, 0.45), "line-dasharray": [2, 2] } });
   }
   // Every hole's area, for the faint outline layer (Hotspots on, zoom >= 11).
   function areasFC() {
@@ -617,6 +676,7 @@
     if (layersAdded || !data) return;
     layersAdded = true;
     var fc = pointsFC();
+    if (m.setFeatureState) ensureSel(m);
     m.addSource(SRC, { type: "geojson", data: fc[0], cluster: true, clusterRadius: 36, clusterMaxZoom: 8, attribution: "Holes: NOAA ENC, NOAA OCS BlueTopo, WDFW; tactics cited in each card" });
     m.addSource(SUB, { type: "geojson", data: fc[1] });
     m.addSource(AREA, { type: "geojson", data: areasFC() });
@@ -785,5 +845,7 @@
   if (window.SalishReady) start();
   else window.addEventListener("salish:ready", start);
 
-  window.SalishHotspots = { open: open, list: function () { return data ? data.spots : []; }, setVisible: setVisible, load: load };
+  window.SalishHotspots = { runTargets: runTargets, open: open, list: function () { return data ? data.spots : []; }, setVisible: setVisible, load: load };
+  window.dispatchEvent(new Event("salish:hotspots-ready"));
+  if (window.SalishCardState) window.SalishCardState.restore("hole", open);
 })();

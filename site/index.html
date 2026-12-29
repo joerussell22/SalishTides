@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org https://basemap.nationalmap.gov https://gis.charttools.noaa.gov https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org; connect-src 'self' https://api.weather.gov https://tiles.openfreemap.org https://basemap.nationalmap.gov https://gis.charttools.noaa.gov https://cloudflareinsights.com; font-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preload" href="./redirect.js" as="script">
+<link rel="preload" href="./theme.js" as="script">
+<link rel="preload" href="./tokens.css" as="style">
+<link rel="preload" href="./nav.css" as="style">
+<link rel="preload" href="./home.css" as="style">
+<link rel="preload" href="./directory.css" as="style">
+<link rel="preload" href="./nav.js" as="script">
+<link rel="preload" href="./home.js" as="script">
+<link rel="preload" href="./home-trip.js" as="script">
+<link rel="preload" href="./config.js" as="script">
+<link rel="preload" href="./analytics.js" as="script">
 <script src="./frame-bust.js"></script>
 <script src="./redirect.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,12 +23,12 @@
 <meta name="description" content="Scout Washington waters with a free fishing map and Field Book. Check Puget Sound tides and currents, learn to tie a rig and make your own plan. No sign-up needed.">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <script src="./theme.js"></script>
-<link rel="preload" href="./fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./tokens.css">
 <link rel="stylesheet" href="./directory.css">
 <link rel="stylesheet" href="./nav.css">
 <link rel="stylesheet" href="./home.css">
 <script src="./nav.js" defer></script>
+<link rel="stylesheet" href="./finder.css">
 </head>
 <body>
 <header class="stnav">
@@ -43,6 +54,7 @@
       <p class="plan-eyebrow"><i aria-hidden="true"></i>Free map &amp; Field Book</p>
       <h1>Washington Waters,<br>Mapped Clean.</h1>
       <p class="plan-welcome">Ever cross a bridge and wonder what’s biting down there? We built this for you.</p>
+      <div id="legalFinder"></div>
       <p class="plan-line">
         <span class="plan-slot"><span>I am fishing from</span> <span class="plan-chip"><select id="planMode" aria-label="Fishing from"><option value="shore" selected>Shore</option><option value="pier">Pier</option><option value="boat">Boat</option><option value="clam-beach">Clam Beach</option></select></span></span>
         <span class="plan-slot"><span>for</span> <span class="plan-chip"><select id="planTarget" aria-label="Fishing for"><option value="salmon">Salmon</option><option value="coho" selected>Coho</option><option value="chinook">Chinook</option><option value="shellfish">Shellfish</option><option value="crab">Crab</option><option value="steelhead">Steelhead</option><option value="lake-trout">Lake Trout</option><option value="walleye">Walleye</option></select></span></span>
@@ -72,7 +84,7 @@
       </div>
     </div>
     <div class="peek" role="region" aria-label="Current conditions">
-      <a class="peek-map" id="peekMap" href="./map" aria-label="Open the live map near Edmonds">
+      <a class="peek-map" id="peekMap" href="./map" aria-label="Open the live map">
         <svg class="peek-svg" id="peekSvg" viewBox="230.5 928.4 760 429" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
           <mask id="peekShore" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="2568"><image href="./assets/home-shore.png" x="0" y="0" width="1000" height="2568"/></mask>
           <rect class="peek-land" width="1000" height="2568"/><rect class="peek-water" width="1000" height="2568" mask="url(#peekShore)"/>
@@ -126,5 +138,11 @@
 <script defer src="./analytics.js"></script>
 <script defer src="./home.js"></script>
 <script defer src="./home-trip.js"></script>
+<script defer src="./towns.js"></script>
+<script defer src="./drive-screen.js"></script>
+<script defer src="./travel_barriers.js"></script>
+<script defer src="./emergency.js"></script>
+<script defer src="./finder-rules.js"></script>
+<script defer src="./finder.js"></script>
 </body>
 </html>

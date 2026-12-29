@@ -40,6 +40,12 @@ const PORT_JEFFERSON = { status: "ok", name: "Port Jefferson", lat: 47.7467, lon
 const SEATTLE = { status: "ok", name: "Seattle", lat: 47.602639, lon: -122.339306, events: EVENTS, series_ft: halfHours(-12, 24) };
 const PRED = { generated_utc: new Date(NOW).toISOString(), tides: { "9445683": PORT_JEFFERSON, "9447130": SEATTLE } };
 
+// Both the first paint and station readers validate NOAA timestamps and coverage.
+const tideTimeHelpers = [
+  between(appJs, "  function clockMs(", "  function short(t)"),
+  between(appJs, "  var TS_MIN_MS =", "  function resolveAlertEnd("),
+].join("\n");
+
 // app.js's own tide readers, run in a context of the test's making: a fixed clock, a predictions.json, nothing else.
 function tideApi(pred, nowMs = NOW) {
   const sb = { window: {}, console, Date: class extends Date { constructor(...args) { super(...(args.length ? args : [nowMs])); } static now() { return nowMs; } } };
@@ -47,11 +53,11 @@ function tideApi(pred, nowMs = NOW) {
   vm.runInNewContext([
     `var HOUR = ${HOUR}; function NOW() { return ${nowMs}; }`,
     `var predData = ${JSON.stringify(pred)};`,
-    between(appJs, "  function clockMs(", "  function short(t)"),
+    tideTimeHelpers,
     between(appJs, "  function valueAt(", "  // Past the 36 h NOAA series"),
     between(appJs, "  function covers(", "  function cosSeries("),
     between(appJs, "  var TIDE_WORD = ", "  // Tap-to-open key"),
-    between(appJs, "  function inRange(", "  var APPROX"),
+    between(appJs, "  function scanEvents(", "  var APPROX"),
     between(appJs, "  function tideInfoFor(", "  function showTide("),
   ].join("\n"), sb);
   return sb.SalishTide;
@@ -81,6 +87,18 @@ test("a harmonic station whose series does not reach the moment is not a reading
   assert.match(T.formatNow(past), /^(Rising|Falling) to (higher|lower) (high|low) -?\d+\.\d ft at /);
   assert.equal(T.formatNow(null), "", "no station, no line");
   assert.equal(T.formatCompact(null), "");
+});
+
+test("a full series cannot supply a height from an invalid or future NOAA feed", () => {
+  for (const generated_utc of ["2026-02-30T12:00:00Z", new Date(NOW + HOUR).toISOString()]) {
+    const T = tideApi({ ...PRED, generated_utc });
+    const city = T.at(47.605, -122.335);
+    assert.equal(city.id, "9447130");
+    assert.equal(city.unknown, true);
+    assert.equal(city.h, null);
+    assert.doesNotMatch(T.formatNow(city), /ft MLLW/);
+    assert.doesNotMatch(T.formatCompact(city), /ft MLLW/);
+  }
 });
 
 test("a line is never stale without saying so", () => {
@@ -125,14 +143,16 @@ test("a launch card says above or below its limit only from NOAA's own height", 
 test("the page hands nobody a tide by a station's own number", () => {
   assert.doesNotMatch(appJs, /9447130/, "no station is wired into the page");
   const show = between(appJs, "  function showTide(pred, homeSt) {", "  function showDefaultSlack(pred) {");
-  assert.match(show, /var t = st \? nearestTide\(st\.lat, st\.lon\) : nearestTide\(c\.lat, c\.lng\), out = document\.getElementById\("tideNow"\);/,
-    "with no readable current station the tide is the one nearest the map's centre itself (Seattle's used to stand in)");
+  assert.match(show, /homeSt \|\| stationPair\(waterPoint\(\)\)/);
+  assert.match(show, /var t = pair\.tide && pair\.tide\.st/, "Tide selection stays tied to the original water");
+  assert.doesNotMatch(show, /nearestTide\(st\.lat/, "No current-to-tide station chaining");
 });
 
 test("the current card's tide box prints a height only from NOAA's series, and Rising or Falling from the type the feed writes", () => {
   const card = between(appJs, "  function currentCard(id, st) {", "  function paintMarker(id) {");
   assert.match(card, /var tideDir = nt\.type === "high" \? "↑ Rising" : "↓ Falling";/, "#198: the feed writes 'high' and 'low', never 'H'");
-  assert.match(card, /var curH = tideNear\.series_ft && covers\(tideNear\.series_ft, now, now\) \? valueAt\(tideNear\.series_ft, now\) : null;/);
+  assert.match(card, /var tideSerBounds = coverageBoundsFor\(tideNear, predData, "series"\);/);
+  assert.match(card, /var curH = tideNear\.series_ft && covers\(tideNear\.series_ft, now, now, tideSerBounds\) \? valueAt\(tideNear\.series_ft, now, tideSerBounds\) : null;/);
   assert.match(card, /curH != null \? " " \+ \(curH >= 0 \? "\+" : ""\) \+ curH\.toFixed\(1\) \+ " ft MLLW · " : " · "/, "with no height the box gives the turn alone");
   assert.doesNotMatch(card, /tideFromEvents/, "no height from a curve");
   assert.doesNotMatch(appJs, /\.type === "[HL]"/);
@@ -150,7 +170,7 @@ test("the map's first-paint tide row names the station boot.json's tide is from,
     const sb = { window: {}, console, HOUR, BOOT_MAX_AGE: HOUR, bootData: null, bootStale: false, bootAgeMs: () => ageMs,
       document: { getElementById: (id) => els[id] || (els[id] = { textContent: "", hidden: false }) }, markFirstPaint: () => {}, renderAlertsRow: () => {} };
     sb.window = sb;
-    vm.runInNewContext([between(appJs, "  function clockMs(", "  function short(t)"), between(appJs, "  function paintBoot(boot) {", "  function valueAt(")].join("\n"), sb);
+    vm.runInNewContext([tideTimeHelpers, between(appJs, "  function paintBoot(boot) {", "  function valueAt(")].join("\n"), sb);
     sb.paintBoot(boot);
     return els;
   };

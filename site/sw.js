@@ -1,274 +1,124 @@
-// Low-signal ("Lie-Fi") service worker.
-// Install precache is the app shell only (5 files: Home, the live map, 3 app files). No /data/* on install.
-// /data/*.json: stale-while-revalidate with a 3 s network race.
-// api.weather.gov is never cached here; weather.js keeps the last reading and its time.
+// Public app files only. The deployment pipeline stamps SHELL with the build SHA.
 const SHELL = "st-shell-__BUILD__";
 const FILES = ["./index.html", "./map.html", "./app.css", "./fetch.js", "./app.js"];
-const MAP_HOSTS = {
-  "cdn.jsdelivr.net": 1,
-  "tiles.openfreemap.org": 1,
-  "gis.charttools.noaa.gov": 1,
-  "basemap.nationalmap.gov": 1
+const OPTIONAL_SHELL = [
+  "./my-water.html", "./frame-bust.js", "./theme.js", "./tokens.css", "./directory.css",
+  "./nav.css", "./my-water.css", "./field-banner.css", "./nav.js", "./my-water.js",
+  "./icon.svg", "./fonts/inter-var.woff2", "./fonts/fraunces-700.woff2",
+  "./fonts/jetbrains-mono-var.woff2", "./assets/field/net.webp"
+];
+const WARM_TIMEOUT_MS = 1500;
+const root = new URL("./", self.location).pathname, scope = root === "/" ? "" : ":" + encodeURIComponent(root);
+const BUCKET = SHELL + scope;
+const restricted = r => /\b(?:no-store|private)\b/i.test(r.headers.get("Cache-Control") || "");
+const badVary = r => /(?:^|[,\s])(?:\*|cookie|authorization)(?:$|[,\s])/i.test(r.headers.get("Vary") || "");
+const nonOpaque = r => !r.type || r.type === "basic" || r.type === "default";
+const sameOriginResp = r => {
+  if (!r.url) return true;
+  try { return new URL(r.url, location).origin === location.origin; } catch { return false; }
 };
-const WX_HOST = "api.weather.gov";
-const NET_TIMEOUT = 3000;
-const MAP_CACHE_CAP = 240;
-const TILE_CACHE_CAP = 160;
-
-function isDataJson(url) {
-  return url.pathname.includes("/data/") && /\.json$/i.test(url.pathname);
-}
-
-function isDataFile(url) {
-  return url.pathname.includes("/data/");
-}
-
-function isRigSvg(url) {
-  return /\/rigs\/.+\.svg$/i.test(url.pathname);
-}
-
-function isPmtiles(url) {
-  return /\/tiles\/.+\.pmtiles$/i.test(url.pathname);
-}
-
-function isShellPath(url) {
-  const p = url.pathname;
-  if (p.endsWith("/") || p.endsWith("/index.html")) return true;
-  return /\.(?:html|css|js|webmanifest|svg)$/i.test(p) && !p.includes("/data/") && !p.includes("/tiles/");
-}
-
-function cacheKey(url) {
-  return url.origin + url.pathname;
-}
-
-function rangeKey(url, range) {
-  return cacheKey(url) + "?st-range=" + encodeURIComponent(range || "full");
-}
-
-async function putOk(cache, key, response) {
-  if (response && response.ok && response.status === 200) {
-    try { await cache.put(key, response.clone()); } catch (err) { /* quota */ }
+const reusable = r => Boolean(
+  r && r.status === 200 && !r.redirected && nonOpaque(r) && sameOriginResp(r) &&
+  !restricted(r) && !badVary(r) && !r.headers.has("Content-Range") && !r.headers.has("Set-Cookie")
+);
+const noCacheFeed = p => /\/data\/(?:(?:emergency(?:[-_]?rules)?|shellfish)\.json|shellfish_zones\.geojson)$/i.test(p);
+const freshFeed = p => /\/data\/stocking\.json$/i.test(p);
+async function readBody(resp, onReader) {
+  if (!resp.body || typeof resp.body.getReader !== "function") return resp.arrayBuffer();
+  const reader = resp.body.getReader();
+  onReader(reader);
+  const chunks = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (value) { chunks.push(value); total += value.byteLength; }
   }
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const c of chunks) { out.set(c, off); off += c.byteLength; }
+  return out.buffer;
 }
-
-function pinnedTileKey(url) {
-  return /st-range=bytes%3D0-/.test(url) || /st-range=full/.test(url);
-}
-
-async function trimPrefixed(cache, pred, cap) {
-  const keys = await cache.keys();
-  const hit = keys.filter((req) => pred(req) && !pinnedTileKey(req.url));
-  if (hit.length <= cap) return;
-  const extra = hit.length - cap;
-  for (let i = 0; i < extra; i++) await cache.delete(hit[i]);
-}
-
-async function trimMapCache(cache) {
-  const keys = await cache.keys();
-  const mapKeys = keys.filter((req) => {
-    try { return MAP_HOSTS[new URL(req.url).hostname]; } catch (err) { return false; }
-  });
-  if (mapKeys.length <= MAP_CACHE_CAP) return;
-  const extra = mapKeys.length - MAP_CACHE_CAP;
-  for (let i = 0; i < extra; i++) await cache.delete(mapKeys[i]);
-}
-
-self.addEventListener("install", (e) => {
-  e.waitUntil((async () => {
-    const cache = await caches.open(SHELL);
-    // cache: "reload" skips the HTTP cache. Pages sends max-age=600, so a returning visitor's copy of a shell file can still be
-    // fresh there after a deploy, and cache.addAll() would then precache the old file as the new one (index.html changed from the
-    // map to Home in the route split).
-    await Promise.all(FILES.map(async (f) => {
-      const resp = await fetch(f, { cache: "reload" });
-      if (!resp.ok) throw new Error(`precache ${f}: ${resp.status}`);
-      await cache.put(f, resp);
-    }));
-    await self.skipWaiting();
-  })());
-});
-
-self.addEventListener("activate", (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-async function cacheFirst(request, key, refreshShell) {
-  const cache = await caches.open(SHELL);
-  const hit = await cache.match(key || request);
-  if (hit) return hit;
-  // A new build must not seed its shell with the previous build's still-fresh HTTP response.
-  const resp = await (refreshShell && !request.headers.has("Range") ? fetch(request, { cache: "reload" }) : fetch(request));
-  await putOk(cache, key || request, resp);
-  return resp;
-}
-
-function cachedFallback(hit) {
-  const headers = new Headers(hit.headers);
-  headers.set("x-st-from-cache", "1");
-  return hit.blob().then((body) => new Response(body, { status: hit.status, statusText: hit.statusText, headers: headers }));
-}
-
-async function raceNetwork(request, ms) {
+async function warmOne(cache, f) {
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), ms);
+  let timer, timedOut = false, reader = null;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      timedOut = true;
+      ctl.abort();
+      if (reader) { try { Promise.resolve(reader.cancel()).catch(() => {}); } catch {} }
+      reject(new Error("Timeout"));
+    }, WARM_TIMEOUT_MS);
+  });
+  const work = (async () => {
+    const resp = await fetch(f, { cache: "reload", credentials: "omit", signal: ctl.signal });
+    if (timedOut || ctl.signal.aborted || !reusable(resp)) return;
+    const body = await readBody(resp, r => { reader = r; });
+    if (timedOut || ctl.signal.aborted) return;
+    await cache.put(f, new Response(body, { status: resp.status, statusText: resp.statusText, headers: new Headers(resp.headers) }));
+  })();
+  work.catch(() => {});
   try {
-    return await fetch(request, { signal: ctl.signal, cache: "no-store" });
-  } finally {
+    await Promise.race([work, timeout]);
+  } catch {} finally {
     clearTimeout(timer);
   }
 }
-
-// Stale-while-revalidate with a 3 s race: a cached copy is served at once while
-// the network updates the cache in the background. A miss waits up to 3 s.
-async function swrRace(event, request) {
-  const cache = await caches.open(SHELL);
-  const hit = await cache.match(request);
-  const fetching = raceNetwork(request, NET_TIMEOUT).then(async (resp) => {
-    if (resp && resp.ok) await putOk(cache, request, resp.clone());
-    return resp;
-  });
-  if (hit) {
-    event.waitUntil(fetching.then(() => {}, () => {}));
-    return cachedFallback(hit);
-  }
-  try {
-    const resp = await fetching;
-    if (resp) return resp;
-  } catch (err) { /* timeout or offline */ }
-  return new Response("", { status: 503, statusText: "Offline" });
+async function warmOptionalShell() {
+  const cache = await caches.open(BUCKET).catch(() => null);
+  if (!cache) return;
+  await Promise.allSettled(OPTIONAL_SHELL.map(f => warmOne(cache, f)));
 }
-
-async function handlePmtiles(request, url) {
-  const cache = await caches.open(SHELL);
-  const range = request.headers.get("Range") || "";
-  const key = rangeKey(url, range);
-  const hit = await cache.match(key);
-  if (hit) {
-    if (pinnedTileKey(key)) {
-      try { await cache.put(key, hit.clone()); } catch (err) { /* keep the header slice warm */ }
-    }
-    if (!range) return hit;
-    const body = await hit.blob();
-    const cr = hit.headers.get("Content-Range") || hit.headers.get("X-ST-Content-Range") || "";
-    return new Response(body, {
-      status: 206,
-      statusText: "Partial Content",
-      headers: {
-        "Content-Type": hit.headers.get("Content-Type") || "application/octet-stream",
-        "Content-Length": String(body.size),
-        "Content-Range": cr,
-        "Accept-Ranges": "bytes"
-      }
-    });
-  }
+self.addEventListener("install", e => e.waitUntil((async () => {
+  const cache = await caches.open(BUCKET);
+  await Promise.all(FILES.map(async f => {
+    const resp = await fetch(f, { cache: "reload" });
+    if (reusable(resp)) await cache.put(f, resp);
+    else throw new Error("Invalid shell response: " + f);
+  }));
+  await self.skipWaiting();
+})()));
+self.addEventListener("activate", e => e.waitUntil((async () => {
+  const old = (await caches.keys()).filter(k => k !== BUCKET && /^st-shell-[^:]+/.test(k) && k.replace(/^st-shell-[^:]+/, "") === scope);
+  await Promise.all(old.map(k => caches.delete(k)));
+  await self.clients.claim();
+  await warmOptionalShell();
+})()));
+async function networkFirst(e, req, key, fetchCache, target, allowCache = true) {
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 3000);
   try {
-    const resp = await fetch(request);
-    if (resp && (resp.status === 200 || resp.status === 206)) {
-      const body = await resp.clone().blob();
-      const headers = new Headers();
-      headers.set("Content-Type", resp.headers.get("Content-Type") || "application/octet-stream");
-      const cr = resp.headers.get("Content-Range");
-      if (cr) {
-        headers.set("Content-Range", cr);
-        headers.set("X-ST-Content-Range", cr);
-      }
-      try {
-        await cache.put(key, new Response(body, { status: 200, headers: headers }));
-        await trimPrefixed(cache, (req) => req.url.includes("st-range="), TILE_CACHE_CAP);
-      } catch (err) { /* quota */ }
+    const init = { cache: fetchCache || "reload", signal: ctl.signal };
+    if (req.credentials === "omit") init.credentials = "omit";
+    const resp = await fetch(target || req, init);
+    if (allowCache) {
+      const copy = reusable(resp) ? resp.clone() : null;
+      e.waitUntil(caches.open(BUCKET).then(c => copy ? c.put(key, copy) : c.delete(key)).catch(() => {}));
     }
     return resp;
   } catch (err) {
-    if (err && err.name === "AbortError") throw err;
-    return new Response("", { status: 503, statusText: "Offline" });
-  }
-}
-
-async function handleWeather(request) {
-  // Pass NWS through. Never store api.weather.gov in Cache Storage.
-  try {
-    return await fetch(request);
-  } catch (err) {
-    return new Response("{}", {
-      status: 200,
-      headers: { "Content-Type": "application/geo+json" }
-    });
-  }
-}
-
-function isLibraryOrStyle(url) {
-  return /maplibre-gl|pmtiles@|\/styles\/|\/fonts\/|\/sprites?\//i.test(url.href) || /\.(?:js|css|json)$/i.test(url.pathname);
-}
-
-async function handleMapAsset(request) {
-  const cache = await caches.open(SHELL);
-  const hit = await cache.match(request);
-  if (hit) return hit;
-  try {
-    const resp = await fetch(request);
-    if (resp && (resp.ok || resp.type === "opaque")) {
-      try {
-        await cache.put(request, resp.clone());
-        await trimMapCache(cache);
-      } catch (err) { /* quota */ }
+    if (req.signal && req.signal.aborted) throw err;
+    if (!allowCache) return new Response("", {status:503, statusText:"Offline"});
+    const cache = await caches.open(BUCKET).catch(() => null);
+    const hit = cache ? await cache.match(key).catch(() => null) : null;
+    if (!reusable(hit)) return new Response("", {status:503, statusText:"Offline"});
+    if (key === "./my-water.html") {
+      const js = await cache.match("./my-water.js").catch(() => null);
+      if (!reusable(js)) return new Response("", {status:503, statusText:"Offline"});
     }
-    return resp;
-  } catch (err) {
-    if (err && err.name === "AbortError") throw err;
-    const fallback = await cache.match(request);
-    if (fallback) return fallback;
-    const url = new URL(request.url);
-    if (isLibraryOrStyle(url)) {
-      return new Response("", { status: 504, statusText: "Offline" });
-    }
-    return new Response(new Uint8Array(), {
-      status: 200,
-      headers: { "Content-Type": "application/octet-stream" }
-    });
-  }
+    const headers = new Headers(hit.headers);
+    headers.set("x-st-from-cache", "1");
+    headers.set("X-Salish-Cached", "1");
+    return new Response(hit.body, {headers});
+  } finally { clearTimeout(timer); }
 }
-
-self.addEventListener("fetch", (e) => {
-  const request = e.request;
-  if (request.method !== "GET") return;
-  const url = new URL(request.url);
-
-  if (url.origin !== location.origin) {
-    // Pass NOAA ENC Direct soundings & datum-area queries straight through so outages fail closed.
-    if (/\/encdirect\//i.test(url.pathname)) return;
-    if (MAP_HOSTS[url.hostname]) e.respondWith(handleMapAsset(request));
-    else if (url.hostname === WX_HOST) e.respondWith(handleWeather(request));
-    return;
-  }
-
-  // Clean URLs (route split, master design 4.1): "/" is Home and "/map" the live map, the offline and PWA start. Each is served
-  // its precached page by name, so an upgrading visitor is never handed the page that URL held before the split, from the HTTP
-  // cache or from an old cache.
-  const root = new URL("./", self.location).pathname, clean = url.pathname.replace(/\.html$/, "");
+self.addEventListener("fetch", e => {
+  const req = e.request, url = new URL(req.url), clean = url.pathname.replace(/\.html$/, "");
+  if (req.method !== "GET" || url.origin !== location.origin || !url.pathname.startsWith(root) ||
+      req.headers.has("Range") || req.headers.has("Authorization") || req.headers.has("Cookie") ||
+      req.cache === "no-store" || restricted(req) || noCacheFeed(url.pathname)) return;
   const page = clean === root ? "./index.html" : clean === root + "map" ? "./map.html" : "";
-  if (page) {
-    e.respondWith(cacheFirst(request, page, true).catch(() => caches.match(page)));
-    return;
-  }
-  if (isPmtiles(url)) {
-    e.respondWith(handlePmtiles(request, url));
-    return;
-  }
-  if (isDataJson(url) || isDataFile(url)) {
-    e.respondWith(swrRace(e, request));
-    return;
-  }
-  if (isRigSvg(url) || isShellPath(url)) {
-    e.respondWith(cacheFirst(request, null, true).catch(() => caches.match(request).then((hit) => {
-      if (hit) return hit;
-      if (request.mode === "navigate") return caches.match("./index.html");
-      return new Response("", { status: 503, statusText: "Offline" });
-    })));
-    return;
-  }
-  e.respondWith(cacheFirst(request).catch(() => caches.match(request)));
+  const shellPage = page || (clean === root + "index" ? "./index.html" : clean === root + "my-water" ? "./my-water.html" : "");
+  if (!shellPage && !/\.(?:html|css|js|webmanifest|svg|woff2?|webp|avif|png|jpe?g|geojson|json)$/i.test(url.pathname)) return;
+  const allowCache = Boolean(shellPage) || !url.search;
+  e.respondWith(networkFirst(e, req, shellPage || req, freshFeed(url.pathname) ? "no-store" : "reload", shellPage || req, allowCache));
 });

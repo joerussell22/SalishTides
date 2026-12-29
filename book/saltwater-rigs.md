@@ -284,21 +284,21 @@ Hook a whole herring with a slight bend so it rolls; it lasts longer than a cut 
 
 ## Trolling: downriggers, divers, flashers and plugs
 
-Trolling covers water and puts your lure at an exact depth. Start with the downrigger page, then the flasher + hoochie chart.
+Trolling covers water and helps control your lure depth. Start with the downrigger page, then the flasher + hoochie chart.
 
 <a id="downrigger-trolling"></a>
 
 ### Downrigger trolling rig (flasher + lure)
 
-A heavy ball on a wire takes your lure to an exact depth, and a clip lets go when a fish bites.  
+A heavy ball on a cable takes your lure down, and a clip lets go when a fish bites.  
 *For: chinook, coho, pink · Level: beginner · Water: salt*
 
 ![Downrigger trolling rig (flasher + lure), labeled](../site/rigs/downrigger-trolling.svg)
 
 **What you need**
 
-- **Downrigger + wire cable**: Holds the cannonball at a set depth; read the depth on its line counter.
-- **Cannonball**: 10–15 lb; heavier balls blow back less.
+- **Downrigger + wire cable**: The counter measures cable out. Check ball depth on the sounder.
+- **Cannonball**: Match the weight to the current and the downrigger rating.
 - **Release clip**: Holds your fishing line just above the ball and pops open when a fish bites.
 - **Rod + mainline**: 8–10 ft rod rated 12–30 lb line, 20–30 lb mainline.
 - **Flasher**: 11 in deeper than about 60 ft, 8 in shallower. Rolls about once a second.
@@ -315,7 +315,7 @@ A heavy ball on a wire takes your lure to an exact depth, and a clip lets go whe
 
    ![Step 2](../site/rigs/downrigger-trolling-2.svg)
 
-3. Lower the ball to the depth you want on the line counter. Put the rod in the holder and reel up slack so the line is tight to the clip.
+3. Lower the ball and check its depth on the sounder. Put the rod in the holder and reel up slack so the line is tight to the clip.
 
    ![Step 3](../site/rigs/downrigger-trolling-3.svg)
 
@@ -330,7 +330,7 @@ A heavy ball on a wire takes your lure to an exact depth, and a clip lets go whe
 - Run an 11 in flasher 8–20 ft behind the ball, or an 8 in flasher 10–20 ft behind. [2]
 - Plugs run on a 4–8 ft leader with no flasher or dodger. [1]
 - Cable drag means your gear runs a few feet above the counter reading. A release made for stacking has two clips so you can fish one bait deep and one shallow. [3]
-- Keep two downriggers at least 5 ft apart, and fit a propeller guard on the kicker. A snagged 10–15 lb ball on 150 lb wire can be dangerous. [2]
+- Keep two downriggers at least 5 ft apart, and fit a propeller guard on the kicker. A snagged ball on a downrigger cable can be dangerous. [2]
 - Troll Chinook under about 2 mph near bottom; troll coho faster, 2–4 mph, near the surface. [2]
 - Hook rules (barbless, number of hooks) differ by marine area. Check the WDFW rules before you go. [4]
 

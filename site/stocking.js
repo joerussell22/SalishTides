@@ -12,8 +12,126 @@
   "use strict";
   var DATA = "./data/stocking.json";
   var GLOW_DAYS = 14;
+  var STALE_DAYS = 30;
+  var CATCHABLE_MAX_FPLB = 3.5;
+  var LAYERS_STATE_KEY = "st-layers-v1";
   var data = null, list = null, range = 7, county = "all", lastFocus = null;
+  var availability = "pending", availabilityReason = "loading";
+  var desiredLayer = readSavedLayerIntent();
+  var explicitIntent = false;
+  var retryRow = null, retryBtn = null, statusEl = null, retrying = false, hadUnavailable = false;
   var tapLayers = window.SalishTapLayers = window.SalishTapLayers || [];
+
+  function isCachedResponse(r) {
+    var h = r && r.headers;
+    if (!h || typeof h.get !== "function") return false;
+    return h.get("x-st-from-cache") === "1" ||
+      h.get("X-ST-From-Cache") === "1" ||
+      h.get("X-Salish-Cached") === "1" ||
+      h.get("x-salish-cached") === "1";
+  }
+
+  function readSavedLayerIntent() {
+    try {
+      if (typeof localStorage === "undefined" || !localStorage) return true;
+      var raw = localStorage.getItem(LAYERS_STATE_KEY);
+      if (!raw) return true;
+      var s = JSON.parse(raw);
+      if (s && typeof s === "object" && !Array.isArray(s) && typeof s.stLayer === "boolean") return s.stLayer;
+    } catch (e) { /* private mode, denied storage, or invalid JSON */ }
+    return true;
+  }
+  function persistLayerIntent(want) {
+    try {
+      if (typeof localStorage === "undefined" || !localStorage) return;
+      var state = {};
+      try {
+        var raw = localStorage.getItem(LAYERS_STATE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) state = parsed;
+        }
+      } catch (e) { state = {}; }
+      state.stLayer = !!want;
+      localStorage.setItem(LAYERS_STATE_KEY, JSON.stringify(state));
+    } catch (e) { /* private mode, quota, or denied localStorage */ }
+  }
+  function plantStockType(p) {
+    if (!p || typeof p !== "object") return "unknown";
+    if (p.stock_type === "catchable" || p.stock_type === "fry") return p.stock_type;
+    var f = typeof p.fish_per_lb === "number" ? p.fish_per_lb : Number(p.fish_per_lb);
+    if (Number.isFinite(f) && f > 0) return f <= CATCHABLE_MAX_FPLB ? "catchable" : "fry";
+    var ls = String(p.lifestage || "");
+    if (/\b(fry|fingerling|smolt|sub-?catchable|juvenile|egg|alevin)\b/i.test(ls)) return "fry";
+    if (/\b(catchable|adult|jumbo|brood|legal)\b/i.test(ls)) return "catchable";
+    return "unknown";
+  }
+  function isValidIsoDate(s) {
+    if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    var p = s.split("-"), y = +p[0], m = +p[1], d = +p[2];
+    if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+    var dt = new Date(Date.UTC(y, m - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+  }
+  function sanitizePlant(p) {
+    if (!p || typeof p !== "object" || Array.isArray(p)) return null;
+    if (!isValidIsoDate(p.date)) return null;
+    var cnt = Number(p.count);
+    if (!Number.isFinite(cnt) || cnt <= 0) return null;
+    return Object.assign({}, p, { count: cnt });
+  }
+  function sanitizeWater(w) {
+    if (!w || typeof w !== "object" || Array.isArray(w)) return null;
+    if (typeof w.id !== "string" || !w.id.trim()) return null;
+    if (typeof w.name !== "string" || !w.name.trim()) return null;
+    if (!Array.isArray(w.plants) || !w.plants.length) return null;
+    var plants = [];
+    for (var i = 0; i < w.plants.length; i++) {
+      var sp = sanitizePlant(w.plants[i]);
+      if (sp) plants.push(sp);
+    }
+    if (!plants.length) return null;
+    var lastDate = isValidIsoDate(w.last_date) ? w.last_date : plants.reduce(function (best, p) { return p.date > best ? p.date : best; }, plants[0].date);
+    var totalFish = Number(w.total_fish);
+    if (!Number.isFinite(totalFish) || totalFish <= 0) {
+      totalFish = plants.reduce(function (a, p) { return a + p.count; }, 0);
+    }
+    var lat = w.lat != null ? Number(w.lat) : null;
+    var lon = w.lon != null ? Number(w.lon) : null;
+    if (lat == null || lon == null || !Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+      lat = null;
+      lon = null;
+    }
+    var county = typeof w.county === "string" ? w.county.trim() : "";
+    return Object.assign({}, w, { county: county, plants: plants, last_date: lastDate, total_fish: totalFish, lat: lat, lon: lon });
+  }
+  function validatePayload(d) {
+    if (!d || typeof d !== "object" || Array.isArray(d)) return { ok: false, reason: "invalid-payload" };
+    if (d.__fromCache === true) return { ok: false, reason: "cached-response" };
+    if (d.status !== "ok" || d.error || d.stale === true) {
+      return { ok: false, reason: d.status === "unavailable" ? "unavailable" : "non-ok" };
+    }
+    if (!Array.isArray(d.waters) || !d.waters.length) return { ok: false, reason: "empty-unavailable" };
+    if (d.generated_utc != null) {
+      var genMs = Date.parse(d.generated_utc);
+      if (!Number.isFinite(genMs)) return { ok: false, reason: "invalid-payload" };
+      var nowMs = window.SalishTime ? window.SalishTime.now() : Date.now();
+      if (nowMs - genMs > STALE_DAYS * 86400000) return { ok: false, reason: "stale-data" };
+    }
+    var waters = [];
+    for (var i = 0; i < d.waters.length; i++) {
+      var sw = sanitizeWater(d.waters[i]);
+      if (sw) waters.push(sw);
+    }
+    if (!waters.length) return { ok: false, reason: "invalid-payload" };
+    var days = Number(d.days);
+    var sanitized = Object.assign({}, d, {
+      waters: waters,
+      days: Number.isFinite(days) && days > 0 ? days : 120,
+      since: isValidIsoDate(d.since) ? d.since : ""
+    });
+    return { ok: true, reason: "ok", data: sanitized };
+  }
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
@@ -32,9 +150,14 @@
   }
   function size(p) {
     var f = p.fish_per_lb;
-    if (!f) return p.lifestage || "";
-    var s = f < 1 ? "about " + (Math.round(10 / f) / 10) + " lb each" : f + " fish/lb";
-    return (p.lifestage ? p.lifestage + " · " : "") + s;
+    var kind = plantStockType(p);
+    var tag = kind === "catchable" ? "Catchable" : kind === "fry" ? "Fry/fingerling" : "";
+    var ls = String(p.lifestage || "").trim();
+    var parts = [];
+    if (tag && (!ls || !new RegExp(kind === "catchable" ? "catchable" : "fry|fingerling", "i").test(ls))) parts.push(tag);
+    if (ls) parts.push(ls);
+    if (f) parts.push(f < 1 ? "about " + (Math.round(10 / f) / 10) + " lb each" : f + " fish/lb");
+    return parts.join(" · ");
   }
   function recentPlants(w, days) { return w.plants.filter(function (p) { return daysAgo(p.date) <= days; }); }
 
@@ -64,7 +187,8 @@
     });
   });
   function stockReconSpec(w) {
-    var d = daysAgo(w.last_date), fresh = d <= GLOW_DAYS, p0 = w.plants[0];
+    if (availability !== "available" || !data || !w || !Array.isArray(w.plants) || !w.plants.length) return null;
+    var d = daysAgo(w.last_date || w.plants[0].date), fresh = d <= GLOW_DAYS, p0 = w.plants[0];
     var total = w.plants.reduce(function (a, p) { return a + p.count; }, 0);
     var rows = w.plants.map(function (p) {
       var pd = daysAgo(p.date);
@@ -119,7 +243,7 @@
       stockedCreel: {
         summary: p0 ? "WDFW stocked " + num(p0.count) + " " + (p0.species || p0.species_type) + " · " + agoText(d) + " (" + niceDate(p0.date) + ")" : "",
         foldLabel: "Recent plants (" + w.plants.length + ")",
-        detailsHtml: '<ol class="st-tl">' + rows + '</ol><p class="ws-fine">Since ' + esc(niceDate(data.since)) + " (preliminary WDFW data).</p>"
+        detailsHtml: '<ol class="st-tl">' + rows + '</ol><p class="ws-fine">' + (data.since ? "Since " + esc(niceDate(data.since)) + " (preliminary WDFW data)." : "Preliminary WDFW data.") + "</p>"
       },
       when: {
         banner: bannerInfo ? { title: bannerInfo.title, text: bannerInfo.text, closed: bannerInfo.closed } : null,
@@ -157,10 +281,15 @@
     };
   }
   function openWater(w) {
+    if (availability !== "available" || !data || !w) return false;
+    var spec = stockReconSpec(w);
+    if (!spec) return false;
     closeList();
     if (window.SalishRecon) {
-      window.SalishRecon.open(stockReconSpec(w), w.lat != null ? [w.lon, w.lat] : null);
+      window.SalishRecon.open(spec, w.lat != null ? [w.lon, w.lat] : null);
+      return true;
     }
+    return false;
   }
 
   // ---- map layer ----
@@ -184,23 +313,37 @@
     });
   }
   function addLayer(map) {
-    if (map.getSource("st-lakes")) return;
-    var box = document.getElementById("stLayer"), vis = box && box.checked ? "visible" : "none";
+    if (availability !== "available" || !data || !map || map.getSource("st-lakes")) return;
+    var box = document.getElementById("stLayer"), vis = (box && box.checked && !box.disabled) ? "visible" : "none";
     map.addImage("st-fish", drawFish(), { pixelRatio: 2 });
-    map.addSource("st-lakes", { type: "geojson", data: { type: "FeatureCollection", features: features() }, attribution: "Stocking: WDFW via data.wa.gov" });
-    map.addLayer({ id: "st-glow", type: "circle", source: "st-lakes", filter: ["<=", ["get", "ago"], GLOW_DAYS], layout: { visibility: vis },
+    map.addSource("st-lakes", { type: "geojson", cluster: true, clusterRadius: 40, clusterMaxZoom: 10,
+      data: { type: "FeatureCollection", features: features() }, attribution: "Stocking: WDFW via data.wa.gov" });
+    var group = ["has", "point_count"], recent = ["all", ["!", group], ["<=", ["get", "ago"], GLOW_DAYS]];
+    map.addLayer({ id: "st-cluster", type: "circle", source: "st-lakes", filter: group, layout: { visibility: vis },
+      paint: { "circle-color": "#3FBF8A", "circle-radius": 13, "circle-stroke-width": 2, "circle-stroke-color": "#fff" } });
+    map.addLayer({ id: "st-count", type: "symbol", source: "st-lakes", filter: group,
+      layout: { visibility: vis, "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"],
+        "text-size": 12, "text-allow-overlap": true }, paint: { "text-color": "#0F141A" } });
+    map.addLayer({ id: "st-glow", type: "circle", source: "st-lakes", filter: recent, layout: { visibility: vis },
       paint: { "circle-color": "#7CFFB2", "circle-opacity": 0.75, "circle-blur": 0.7,
         "circle-radius": ["interpolate", ["linear"], ["ln", ["max", ["get", "fish"], 1]], 4, 24, 9, 40] } });
-    map.addLayer({ id: "st-ring", type: "circle", source: "st-lakes", filter: ["<=", ["get", "ago"], GLOW_DAYS], layout: { visibility: vis },
+    map.addLayer({ id: "st-ring", type: "circle", source: "st-lakes", filter: recent, layout: { visibility: vis },
       paint: { "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": "#7CFFB2", "circle-stroke-width": 2, "circle-stroke-opacity": 0.9,
         "circle-radius": ["interpolate", ["linear"], ["ln", ["max", ["get", "fish"], 1]], 4, 15, 9, 24] } });
     map.addLayer({ id: "st-hit", type: "circle", source: "st-lakes", layout: { visibility: vis }, paint: { "circle-radius": 22, "circle-color": "#000", "circle-opacity": 0.01 } });
-    map.addLayer({ id: "st-pt", type: "symbol", source: "st-lakes", layout: { visibility: vis, "icon-image": "st-fish", "icon-allow-overlap": true, "icon-ignore-placement": true,
+    map.addLayer({ id: "st-pt", type: "symbol", source: "st-lakes", filter: ["!", group], layout: { visibility: vis, "icon-image": "st-fish", "icon-allow-overlap": true, "icon-ignore-placement": true,
       "icon-size": ["interpolate", ["linear"], ["ln", ["max", ["get", "fish"], 1]], 4, 0.7, 9, 1.25],
       "symbol-sort-key": ["-", 0, ["get", "ago"]] } });
     tapLayers.push("st-hit");
     map.on("click", "st-hit", function (e) {
       var fs = (e.features || []).slice().sort(function (a, b) { return a.properties.ago - b.properties.ago; }); // freshest wins
+      if (fs[0] && fs[0].properties.cluster) {
+        var f = fs[0], source = map.getSource("st-lakes");
+        source.getClusterExpansionZoom(f.properties.cluster_id).then(function (z) {
+          if (box.checked && !map.isMoving()) map.easeTo({ center: f.geometry.coordinates, zoom: z });
+        }).catch(function () { /* A date change can replace this cluster. */ });
+        return;
+      }
       var w = fs[0] && byId(fs[0].properties.id);
       if (w) openWater(w);
     });
@@ -210,9 +353,79 @@
   function setVisible(on) {
     var map = window.SalishMap;
     if (!map) return;
-    ["st-glow", "st-ring", "st-hit", "st-pt"].forEach(function (l) { if (map.getLayer(l)) map.setLayoutProperty(l, "visibility", on ? "visible" : "none"); });
+    ["st-cluster", "st-count", "st-glow", "st-ring", "st-hit", "st-pt"].forEach(function (l) { if (map.getLayer(l)) map.setLayoutProperty(l, "visibility", on ? "visible" : "none"); });
   }
   function byId(id) { for (var i = 0; i < data.waters.length; i++) if (data.waters[i].id === id) return data.waters[i]; return null; }
+
+  function syncControl(checkbox) {
+    var box = checkbox || document.getElementById("stLayer");
+    if (!box) return false;
+    var ok = availability === "available" && !!data;
+    box.disabled = !ok;
+    box.checked = ok ? !!desiredLayer : false;
+    if (box.setAttribute) {
+      if (availability === "pending") box.setAttribute("aria-busy", "true");
+      else if (box.removeAttribute) box.removeAttribute("aria-busy");
+    }
+    return box.checked;
+  }
+  function syncListButton() {
+    var btn = document.getElementById("stListBtn");
+    if (!btn) return;
+    var cnt = btn.querySelector ? btn.querySelector(".st-count") : null;
+    if (availability === "available" && data) {
+      btn.disabled = false;
+      if (cnt) {
+        var n = data.waters.filter(function (w) { return recentPlants(w, 7).length; }).length;
+        cnt.textContent = n + " ▸";
+      }
+    } else if (availability === "pending") {
+      btn.disabled = true;
+      if (cnt) cnt.textContent = "Loading…";
+    } else {
+      btn.disabled = true;
+      if (cnt) cnt.textContent = "Unavailable";
+    }
+  }
+  function syncRetryControl() {
+    var unavail = availability === "unavailable";
+    if (unavail) hadUnavailable = true;
+    if (retryRow) {
+      retryRow.hidden = !unavail;
+      if (retryRow.style) retryRow.style.display = unavail ? "flex" : "none";
+    }
+    if (retryBtn) {
+      retryBtn.hidden = !unavail;
+      retryBtn.disabled = !unavail || retrying;
+      retryBtn.textContent = retrying ? "Checking…" : "Retry";
+      if (retryBtn.style) retryBtn.style.display = unavail ? "inline-flex" : "none";
+      if (retryBtn.setAttribute && retryBtn.removeAttribute) {
+        if (retrying) retryBtn.setAttribute("aria-busy", "true");
+        else retryBtn.removeAttribute("aria-busy");
+      }
+    }
+    if (statusEl) {
+      if (unavail) {
+        statusEl.textContent = retrying ? "Checking stocking feed…" : "Stocking feed unavailable.";
+      } else if (availability === "available" && hadUnavailable) {
+        statusEl.textContent = "Stocking feed restored.";
+      } else {
+        statusEl.textContent = "";
+      }
+    }
+  }
+  function syncControls() {
+    var checked = syncControl();
+    syncListButton();
+    syncRetryControl();
+    if (availability !== "available" || !data) {
+      setVisible(false);
+      closeList();
+    } else {
+      if (checked && window.SalishMap) addLayer(window.SalishMap);
+      setVisible(checked);
+    }
+  }
 
   // ---- Layers panel group ----
   function addPanel() {
@@ -221,17 +434,85 @@
     var wrap = document.createElement("div");
     wrap.className = "st-group";
     wrap.innerHTML =
-      '<label class="ly-row"><span class="ly-tx"><b>Stocked lakes</b><small>120 days · 14d glow · WDFW</small></span><input type="checkbox" id="stLayer" class="ly-sw" checked></label>' +
-      '<button type="button" id="stListBtn" class="st-listbtn">Stocked this week <span class="st-count">Open ▸</span></button>';
+      '<label class="ly-row"><span class="ly-tx"><b>Stocked lakes</b><small>120 days · 14d glow · WDFW</small></span><input type="checkbox" id="stLayer" class="ly-sw" disabled></label>' +
+      '<button type="button" id="stListBtn" class="st-listbtn" disabled>Stocked this week <span class="st-count">Loading…</span></button>';
+    statusEl = document.createElement("span");
+    statusEl.id = "stStatus";
+    statusEl.className = "st-status";
+    statusEl.setAttribute("role", "status");
+    statusEl.setAttribute("aria-live", "polite");
+    if (statusEl.style) {
+      statusEl.style.fontSize = "12px";
+      statusEl.style.lineHeight = "1.35";
+    }
+    retryRow = document.createElement("div");
+    retryRow.id = "stRetryRow";
+    retryRow.className = "st-retry-row";
+    retryRow.hidden = true;
+    if (retryRow.style) {
+      retryRow.style.display = "none";
+      retryRow.style.alignItems = "center";
+      retryRow.style.justifyContent = "space-between";
+      retryRow.style.gap = "8px";
+      retryRow.style.marginTop = "4px";
+    }
+    retryBtn = document.createElement("button");
+    retryBtn.type = "button";
+    retryBtn.id = "stRetryBtn";
+    retryBtn.className = "st-state-retry";
+    retryBtn.setAttribute("data-st-retry", "1");
+    retryBtn.setAttribute("aria-label", "Retry loading recently stocked lakes");
+    retryBtn.textContent = "Retry";
+    retryBtn.hidden = true;
+    retryBtn.disabled = true;
+    if (retryBtn.style) {
+      retryBtn.style.minHeight = "44px";
+      retryBtn.style.minWidth = "44px";
+      retryBtn.style.padding = "8px 12px";
+      retryBtn.style.alignItems = "center";
+      retryBtn.style.justifyContent = "center";
+      retryBtn.style.display = "none";
+    }
+    retryBtn.addEventListener("click", function () {
+      retryStocking();
+    });
+    retryRow.appendChild(retryBtn);
+    wrap.appendChild(statusEl);
+    wrap.appendChild(retryRow);
     if (!window.SalishLayers || !window.SalishLayers.mount("places", wrap)) panel.appendChild(wrap);
-    document.getElementById("stLayer").addEventListener("change", function (e) {
-      if (!e.target.checked) { setVisible(false); return; }
-      if (window.SalishReady) start();
-    });
-    document.getElementById("stListBtn").addEventListener("click", function () {
-      if (window.SalishFetch) window.SalishFetch.needDetails();
-      loaded.then(function () { openList(); });
-    });
+    var stLayerEl = document.getElementById("stLayer");
+    if (stLayerEl) {
+      stLayerEl.addEventListener("change", function (e) {
+        var want = !!e.target.checked;
+        if (availability === "available" && data) {
+          explicitIntent = true;
+          desiredLayer = want;
+          persistLayerIntent(desiredLayer);
+          if (!want) { setVisible(false); return; }
+          if (window.SalishMap) addLayer(window.SalishMap);
+          setVisible(true);
+          return;
+        }
+        if (availability === "pending") {
+          explicitIntent = true;
+          desiredLayer = want;
+          persistLayerIntent(desiredLayer);
+        }
+        syncControl(e.target);
+        setVisible(false);
+      });
+    }
+    var stListBtnEl = document.getElementById("stListBtn");
+    if (stListBtnEl) {
+      stListBtnEl.addEventListener("click", function () {
+        if (availability === "available" && data) { openList(); return; }
+        if (availability === "unavailable") { syncControls(); return; }
+        if (window.SalishFetch) window.SalishFetch.needDetails();
+        loadStocking();
+        loaded.then(function (d) { if (availability === "available" && d) openList(); else syncControls(); });
+      });
+    }
+    syncControls();
   }
 
   // ---- "Stocked this week" list ----
@@ -278,7 +559,7 @@
       '<label class="st-sel"><span>County</span><select aria-label="County"><option value="all">All counties</option>' +
       counties().map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + "</option>"; }).join("") + "</select></label></div>" +
       '<p class="st-sum"></p><ol class="st-rows"></ol>' +
-      '<p class="st-fine">WDFW fish plants since ' + esc(shortDate(data.since)) + ", newest first (preliminary; green glow = stocked within " + GLOW_DAYS + " days). Planning only — not for navigation. Check WDFW rules and seasons before you go. " +
+      '<p class="st-fine">WDFW fish plants ' + (data.since ? "since " + esc(shortDate(data.since)) + ", " : "") + "newest first (preliminary; green glow = stocked within " + GLOW_DAYS + " days). Planning only — not for navigation. Check WDFW rules and seasons before you go. " +
       (rep ? '<a href="' + esc(rep) + '" target="_blank" rel="noopener noreferrer">WDFW stocking report ↗</a>' : "") +
       (rep && src ? " · " : "") +
       (src ? '<a href="' + esc(src) + '" target="_blank" rel="noopener noreferrer">WDFW dataset ↗</a>' : "") + "</p>";
@@ -300,7 +581,7 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && list && !list.hidden) closeList(); });
   }
   function openList() {
-    if (!data) return;
+    if (availability !== "available" || !data) return false;
     if (!list) buildList();
     var p = document.getElementById("layers"), lb = document.getElementById("layersBtn");
     if (p && !p.hidden) { p.hidden = true; if (lb) lb.setAttribute("aria-expanded", "false"); }
@@ -310,6 +591,7 @@
     list.hidden = false;
     requestAnimationFrame(function () { requestAnimationFrame(function () { list.classList.add("open"); }); });
     list.querySelector(".st-x").focus({ preventScroll: true });
+    return true;
   }
   function closeList() {
     if (!list || list.hidden) return;
@@ -320,72 +602,215 @@
 
   // ---- start ----
   addPanel();
-  var loadedResolve;
+  var loadedResolve, loadedSettled = false;
   var loaded = new Promise(function (resolve) { loadedResolve = resolve; });
-  var loading = false;
-  function loadStocking() {
-    if (loading) return;
-    loading = true;
-    var req = window.fetchOnce ? window.fetchOnce(DATA) : fetch(DATA, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
-    req.then(function (d) {
-      if (!d || d.status !== "ok" || !Array.isArray(d.waters)) throw new Error("stocking unavailable");
-      data = d;
-      var n = d.waters.filter(function (w) { return recentPlants(w, 7).length; }).length;
-      var cnt = document.querySelector("#stListBtn .st-count");
-      if (cnt) cnt.textContent = n + " ▸";
-      loadedResolve(d);
-      return d;
-    }).catch(function () {
-      var b = document.getElementById("stListBtn");
-      if (b) { b.disabled = true; b.querySelector(".st-count").textContent = "Unavailable"; }
-      var c = document.getElementById("stLayer");
-      if (c) { c.checked = false; c.disabled = true; }
-      loadedResolve(null);
+  function resetLoaded() {
+    loadedSettled = false;
+    loaded = new Promise(function (resolve) { loadedResolve = resolve; });
+  }
+  function settleLoaded(val) {
+    if (!loadedSettled) {
+      loadedSettled = true;
+      loadedResolve(val);
+    } else {
+      loaded = Promise.resolve(val);
+      loadedResolve = function () {};
+    }
+  }
+  function fetchLive() {
+    return fetch(DATA, { cache: "no-store" }).then(function (r) {
+      if (!r || !r.ok) throw new Error("HTTP " + (r ? r.status : 0));
+      var fromCache = isCachedResponse(r);
+      return r.json().then(function (body) {
+        if (fromCache && body && typeof body === "object") body.__fromCache = true;
+        return body;
+      });
     });
   }
+  function emitStockingState() {
+    try {
+      window.dispatchEvent(new CustomEvent("salish:stocking-state", {
+        detail: { available: availability === "available" && !!data, data: availability === "available" ? data : null, reason: availabilityReason }
+      }));
+    } catch (e) { /* old browser */ }
+  }
+  var loading = false, reqGen = 0, onlineCoalesce = false, activeLiveRetry = null;
+  function loadStocking(forceLive) {
+    if (forceLive && activeLiveRetry) return activeLiveRetry;
+    if (loading && !forceLive) return loaded;
+    if (loadedSettled && availability !== "available") resetLoaded();
+    loading = true;
+    var gen = ++reqGen;
+    if (forceLive) {
+      retrying = true;
+      syncRetryControl();
+    }
+    var req;
+    if (forceLive) {
+      req = window.fetchOnce ? window.fetchOnce(DATA, { cache: "no-store" }) : fetchLive();
+    } else if (window.fetchOnce) {
+      req = window.fetchOnce(DATA);
+    } else {
+      req = fetchLive();
+    }
+    var done = req.then(function (d) {
+      if (gen !== reqGen) return null;
+      loading = false;
+      retrying = false;
+      activeLiveRetry = null;
+      var v = validatePayload(d);
+      if (!v.ok) {
+        data = null;
+        availability = "unavailable";
+        availabilityReason = v.reason;
+        syncControls();
+        settleLoaded(null);
+        emitStockingState();
+        return null;
+      }
+      data = v.data;
+      availability = "available";
+      availabilityReason = "ok";
+      syncControls();
+      settleLoaded(v.data);
+      emitStockingState();
+      try {
+        window.dispatchEvent(new CustomEvent("salish:stocking-ready", { detail: { data: v.data } }));
+      } catch (e) { /* old browser */ }
+      return v.data;
+    }).catch(function (err) {
+      if (gen !== reqGen) return null;
+      loading = false;
+      retrying = false;
+      activeLiveRetry = null;
+      data = null;
+      availability = "unavailable";
+      var msg = err && err.message ? String(err.message) : "";
+      if (/HTTP\s+\d+/.test(msg)) availabilityReason = "http-error";
+      else if (err && (err.name === "SyntaxError" || /JSON/i.test(msg))) availabilityReason = "invalid-json";
+      else availabilityReason = "network-error";
+      syncControls();
+      settleLoaded(null);
+      emitStockingState();
+      return null;
+    });
+    if (forceLive) activeLiveRetry = done;
+    return done;
+  }
+  function retryStocking() {
+    if (availability === "available" && data) return loaded;
+    if (activeLiveRetry) return activeLiveRetry;
+    return loadStocking(true);
+  }
+  function onStockingOnline() {
+    if (typeof navigator !== "undefined" && navigator && navigator.onLine === false) return;
+    if (availability === "available" && data) return;
+    if (activeLiveRetry) return;
+    if (onlineCoalesce) return;
+    onlineCoalesce = true;
+    Promise.resolve().then(function () { onlineCoalesce = false; });
+    loadStocking(true);
+  }
+  window.addEventListener("online", onStockingOnline);
+  window.addEventListener("salish:online", onStockingOnline);
   if (window.SalishFetch) window.SalishFetch.whenDetails(loadStocking);
   else loadStocking();
   // Only the marker feed, after first paint. Recheck in case a preset changed during the fetch.
   function start() {
-    var box = document.getElementById("stLayer");
-    if (!box || !box.checked || box.disabled) return;
+    if (availability === "unavailable") { syncControls(); return; }
+    if (availability === "available") { syncControls(); return; }
+    if (!desiredLayer) return;
     loadStocking();
-    loaded.then(function (d) {
-      if (!d || !box.checked || !window.SalishMap) return;
-      addLayer(window.SalishMap);
-      setVisible(true);
-    });
+    loaded.then(function () { syncControls(); });
   }
   if (window.SalishFetch && window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(start);
   else if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
+  window.addEventListener("salish:activity", function (e) {
+    var layers = e && e.detail && e.detail.layers;
+    if (!layers || typeof layers.stLayer !== "boolean") return;
+    stockingApi.setDesired(layers.stLayer);
+  });
   // Time machine: "days ago" and the 14-day glow follow the viewed day.
   if (window.SalishTime) window.SalishTime.onChange(function () {
+    if (availability !== "available" || !data) { syncControls(); return; }
     var map = window.SalishMap, src = map && data && map.getSource("st-lakes");
     if (src) src.setData({ type: "FeatureCollection", features: features() });
-    var cnt = document.querySelector("#stListBtn .st-count");
-    if (cnt && data) cnt.textContent = data.waters.filter(function (w) { return recentPlants(w, 7).length; }).length + " ▸";
+    syncListButton();
     if (list && !list.hidden) paintList();
   });
   // For today.js: waters planted within the last `days` of the viewed day, freshest first.
   function recent(days) {
-    if (!data) return [];
+    if (availability !== "available" || !data) return [];
     return data.waters.map(function (w) { return { w: w, ps: recentPlants(w, days).filter(function (p) { return dayNum(p.date) <= dayNum(todayPT()); }) }; })
       .filter(function (r) { return r.ps.length; })
       .map(function (r) {
         var fish = r.ps.reduce(function (a, p) { return a + p.count; }, 0), sp = {};
         r.ps.forEach(function (p) { sp[p.species || p.species_type] = 1; });
-        return { id: r.w.id, name: r.w.name, county: r.w.county, lat: r.w.lat, lon: r.w.lon, last: r.ps[0].date, ago: daysAgo(r.ps[0].date), fish: fish, species: Object.keys(sp), url: safeURL(data.report_url) || safeURL(data.source_url) || "https://data.wa.gov/d/6fex-3r7d" };
+        var hasCatchable = r.ps.some(function (p) { return plantStockType(p) === "catchable"; });
+        var hasFry = r.ps.some(function (p) { return plantStockType(p) === "fry"; });
+        return { id: r.w.id, name: r.w.name, county: r.w.county, lat: r.w.lat, lon: r.w.lon, last: r.ps[0].date, ago: daysAgo(r.ps[0].date), fish: fish, species: Object.keys(sp), catchable: hasCatchable, fry: hasFry, url: safeURL(data.report_url) || safeURL(data.source_url) || "https://data.wa.gov/d/6fex-3r7d" };
       })
       .sort(function (a, b) { return a.ago - b.ago || b.fish - a.fish; });
   }
-  window.SalishStocking = {
-    ready: loaded, recent: recent, openWater: function (id) { var w = data && byId(id); if (w) openWater(w); }, open: openList, close: closeList, show: function (on) {
+  var stockingApi = {
+    isAvailable: function () { return availability === "available" && !!data; },
+    getData: function () { return availability === "available" && data ? data : null; },
+    getAvailability: function () {
+      return { state: availability, available: availability === "available" && !!data, reason: availabilityReason, desired: desiredLayer };
+    },
+    hasExplicitIntent: function () { return explicitIntent; },
+    setDesired: function (want, opts) {
+      var fromRestore = !!(opts && opts.fromRestore === true);
+      if (fromRestore && explicitIntent) {
+        syncControls();
+        return availability === "available" && !!data && desiredLayer;
+      }
+      desiredLayer = !!want;
+      if (!fromRestore) {
+        explicitIntent = true;
+        persistLayerIntent(desiredLayer);
+      }
+      syncControls();
+      if (desiredLayer && availability === "pending" && !loading) loadStocking();
+      return availability === "available" && !!data && desiredLayer;
+    },
+    retry: retryStocking,
+    syncControl: syncControl,
+    validatePayload: validatePayload,
+    classifyPlant: plantStockType,
+    stockReconSpec: stockReconSpec,
+    recent: recent,
+    openWater: function (id) {
+      if (availability !== "available" || !data) return false;
+      var w = byId(id);
+      return w ? openWater(w) : false;
+    },
+    open: openList,
+    close: closeList,
+    show: function (on) {
       var want = on !== false;
-      var c = document.getElementById("stLayer"); if (c) c.checked = want;
+      explicitIntent = true;
+      desiredLayer = want;
+      persistLayerIntent(desiredLayer);
+      if (availability === "unavailable") {
+        syncControls();
+        return false;
+      }
+      if (availability === "available" && data) {
+        syncControls();
+        return want;
+      }
+      syncControls();
       if (window.SalishFetch) window.SalishFetch.needDetails();
-      loaded.then(function (d) {
-        if (want && d && window.SalishMap) addLayer(window.SalishMap);
-        setVisible(want);
-      });
-    } };
+      loadStocking();
+      loaded.then(function () { syncControls(); });
+      return false;
+    }
+  };
+  Object.defineProperty(stockingApi, "ready", {
+    get: function () { return loaded; },
+    enumerable: true,
+    configurable: true
+  });
+  window.SalishStocking = stockingApi;
 })();

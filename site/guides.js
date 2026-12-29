@@ -31,21 +31,32 @@
     return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   }
 
-  // Fail-closed verification gate: unverified listings NEVER render.
+  // Only pre-reviewed public fields can reach a card. No license identifiers.
+  var PUBLIC_FIELDS = ["id","business_name","port","contact_url","service_type","water_type","home_waters","species","units","sponsored","summary","verification"];
+  var CHECK_FIELDS = ["status","checked_on","wdfw_verified","uscg_verified","license_lookup_url"];
+  var CREDENTIAL = /(?:wdfw|uscg|oupv|mmc|licen[cs]e|credential)(?:[\s#:_./-]+(?:guide|captain|number|no|id|mmc|license|credential))*[\s#:_./-]*[a-z-]*\d/i;
+  function validList(xs) {
+    return Array.isArray(xs) && xs.length > 0 && xs.every(function (s) { return typeof s === "string" && s.trim(); });
+  }
   function isVerifiedListing(item) {
-    if (!item || typeof item !== "object") return false;
-    if (!item.business_name || !String(item.business_name).trim()) return false;
-    if (!item.port || !String(item.port).trim()) return false;
-    if (!safeContact(item.contact_url)) return false;
-    if (!Array.isArray(item.species) || !item.species.length) return false;
+    if (!item || typeof item !== "object" || Object.keys(item).some(function (key) { return PUBLIC_FIELDS.indexOf(key) < 0; })) return false;
+    if (![item.id, item.business_name, item.port, item.contact_url].every(function (s) { return typeof s === "string" && s.trim(); })) return false;
+    if (!safeContact(item.contact_url) || !validList(item.home_waters) || !validList(item.species) || typeof item.sponsored !== "boolean") return false;
+    if (item.summary != null && typeof item.summary !== "string") return false;
+    if (["guide", "charter", "both"].indexOf(item.service_type) < 0 || ["freshwater", "marine", "both"].indexOf(item.water_type) < 0) return false;
+    if (item.units != null && !validList(item.units)) return false;
     var v = item.verification;
-    if (!v || typeof v !== "object") return false;
-    if (v.status !== "verified") return false;
-    if (!DATE_RE.test(String(v.checked_on || ""))) return false;
-    if (!safeHttps(v.license_lookup_url)) return false;
-    var hasWdfw = typeof v.wdfw_guide_license === "string" && v.wdfw_guide_license.trim().length > 0;
-    var hasUscg = typeof v.uscg_captain_license === "string" && v.uscg_captain_license.trim().length > 0;
-    return hasWdfw || hasUscg;
+    if (!v || v.status !== "verified" || v.wdfw_verified !== true || typeof v.uscg_verified !== "boolean") return false;
+    if (Object.keys(v).some(function (key) { return CHECK_FIELDS.indexOf(key) < 0; })) return false;
+    if (v.license_lookup_url !== DEFAULT_WDFW_URL || typeof v.checked_on !== "string" || !DATE_RE.test(v.checked_on)) return false;
+    var checked = Date.parse(v.checked_on + "T00:00:00Z");
+    if (!isFinite(checked) || checked > Date.now() || new Date(checked).toISOString().slice(0, 10) !== v.checked_on) return false;
+    if (CREDENTIAL.test(JSON.stringify(item))) return false;
+    // The freshwater exception requires explicit inland units and cannot override marine evidence.
+    var inland = item.service_type === "guide" && item.water_type === "freshwater" && validList(item.units) &&
+      item.units.every(function (u) { return /^water:[a-z0-9/-]+$/.test(u); }) &&
+      !/\b(marine|ocean|saltwater|salt water|sound|strait|coast|bay|offshore|tidal|ma\s*\d)\b/i.test(item.home_waters.join(" "));
+    return inland || v.uscg_verified;
   }
 
   function serviceLabel(t) {
@@ -99,13 +110,8 @@
     var spHtml = (item.species || []).map(function (sp) {
       return '<span class="chip">' + esc(sp) + "</span>";
     }).join("");
-    var creds = [];
-    if (v.wdfw_guide_license) {
-      creds.push("<div><strong>WDFW guide license:</strong> " + esc(v.wdfw_guide_license) + "</div>");
-    }
-    if (v.uscg_captain_license) {
-      creds.push("<div><strong>USCG captain credential:</strong> " + esc(v.uscg_captain_license) + "</div>");
-    }
+    var creds = ["<div>WDFW license checked</div>"];
+    if (v.uscg_verified) creds.push("<div>USCG captain credential checked</div>");
     creds.push(
       "<div>Checked " + esc(v.checked_on) + ' · <a href="' + esc(safeHttps(v.license_lookup_url)) +
       '" target="_blank" rel="noopener noreferrer">License lookup ↗</a></div>'
@@ -143,7 +149,7 @@
     var listEl = document.getElementById("guidesList");
     var countEl = document.getElementById("guidesCount");
     var activeBar = document.getElementById("activePortBar");
-    var submitUrl = (state.doc && safeHttps(state.doc.submission_url)) || DEFAULT_SUBMIT_URL;
+    var submitUrl = DEFAULT_SUBMIT_URL;
     var allVerified = ((state.doc && state.doc.listings) || []).filter(isVerifiedListing);
     var shown = filterListings(allVerified, state);
 
@@ -190,7 +196,7 @@
           ? "No verified listings match these filters"
           : "No verified guides or charters listed yet";
       var body = allVerified.length === 0
-        ? "SalishTides ships this directory empty until real Washington guides and charter captains submit their licenses for human verification. No invented listings are ever shown."
+        ? "We list operators after human verification. Share only public business details on the listing form. Keep license numbers and credentials private."
         : "Try clearing one of the filters above, or list a verified guide service or charter operating in this area.";
       listEl.innerHTML = '<div class="empty"><h3>' + heading + "</h3><p>" + body + "</p>" +
         '<div class="hero-actions"><a class="cta" href="' + esc(submitUrl) + '" target="_blank" rel="noopener noreferrer">List your guide service / charter ↗</a>' +
@@ -229,9 +235,9 @@
         state.doc = doc;
         state.error = false;
         var subBtn = document.getElementById("submitGuideBtn");
-        if (subBtn && doc && safeHttps(doc.submission_url)) subBtn.href = doc.submission_url;
+        if (subBtn) subBtn.href = DEFAULT_SUBMIT_URL;
         var wdfwA = document.getElementById("wdfwLookupLink");
-        if (wdfwA && doc && safeHttps(doc.wdfw_license_lookup_url)) wdfwA.href = doc.wdfw_license_lookup_url;
+        if (wdfwA) wdfwA.href = DEFAULT_WDFW_URL;
         paint();
       })
       .catch(function () {

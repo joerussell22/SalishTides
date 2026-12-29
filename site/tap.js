@@ -70,13 +70,15 @@
     rigs: []          // [{ id, name, norm }]
   };
 
-  var loadP = null;
   var flashTimer = null;
   var pulseMarker = null;
   var pulseTimer = null;
   var backBtn = null;
   var backRestoreFn = null;
   var prevMarineState = null;
+  var loadedVersion = 0;
+  var lastDispatchedVersion = 0;
+  var onlinePending = false;
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -118,51 +120,89 @@
     return [[b[0], b[1]], [b[2], b[3]]];
   }
 
-  function ingestData(unitsDoc, maDoc, placesDoc, hsDoc, rigsDoc) {
-    store.units = {};
-    ((unitsDoc && unitsDoc.units) || []).forEach(function (u) {
-      if (u && u.id) store.units[u.id] = u;
-    });
+  function isBadDoc(doc) {
+    if (!doc || typeof doc !== "object" || Array.isArray(doc)) return true;
+    if (doc.status === "unavailable" || doc.status === "error" || doc.error) return true;
+    return false;
+  }
 
-    store.maFeatures = {};
-    store.maBbox = {};
-    ((maDoc && maDoc.features) || []).forEach(function (f) {
+  function ingestUnits(unitsDoc) {
+    if (isBadDoc(unitsDoc) || !Array.isArray(unitsDoc.units)) return false;
+    var next = {};
+    var count = 0;
+    unitsDoc.units.forEach(function (u) {
+      if (u && u.id) {
+        next[u.id] = u;
+        count++;
+      }
+    });
+    if (!count) return false;
+    store.units = next;
+    return true;
+  }
+
+  function ingestMa(maDoc) {
+    if (isBadDoc(maDoc) || !Array.isArray(maDoc.features)) return false;
+    var nextFeatures = {};
+    var nextBbox = {};
+    var count = 0;
+    maDoc.features.forEach(function (f) {
       var area = f && f.properties && String(f.properties.area || "").trim();
       if (!area) return;
-      store.maFeatures[area] = f;
       var bb = featureBbox(f);
-      if (bb) store.maBbox[area] = bb;
+      if (!bb) return;
+      nextFeatures[area] = f;
+      nextBbox[area] = bb;
+      count++;
     });
+    if (!count) return false;
+    store.maFeatures = nextFeatures;
+    store.maBbox = nextBbox;
+    return true;
+  }
 
-    store.places = [];
-    ((placesDoc && placesDoc.features) || []).forEach(function (f) {
+  function ingestPlaces(placesDoc) {
+    if (isBadDoc(placesDoc) || !Array.isArray(placesDoc.features)) return false;
+    var next = [];
+    placesDoc.features.forEach(function (f) {
       var p = f && f.properties, c = f && f.geometry && f.geometry.coordinates;
       if (!p || !p.name || !Array.isArray(c) || c.length < 2) return;
-      store.places.push({
+      var lon = +c[0], lat = +c[1];
+      if (!isFinite(lon) || !isFinite(lat)) return;
+      next.push({
         name: p.name,
         norm: norm(p.name),
-        lon: +c[0],
-        lat: +c[1],
+        lon: lon,
+        lat: lat,
         kind: p.kind || "",
         marine_area: p.marine_area ? String(p.marine_area) : ""
       });
     });
+    if (!next.length) return false;
+    store.places = next;
+    return true;
+  }
 
-    store.hotspots = [];
-    var rawSpots = (hsDoc && (hsDoc.spots || hsDoc.hotspots)) || [];
+  function ingestHotspots(hsDoc) {
+    if (isBadDoc(hsDoc)) return false;
+    var rawSpots = Array.isArray(hsDoc.spots) ? hsDoc.spots : (Array.isArray(hsDoc.hotspots) ? hsDoc.hotspots : null);
+    if (!rawSpots) return false;
+    var next = [];
     rawSpots.forEach(function (s) {
       if (!s || !s.name || s.lat == null || s.lon == null) return;
       var addH = function (x) {
         if (!x || !x.name || x.lat == null || x.lon == null) return;
+        var lon = +x.lon, lat = +x.lat;
+        if (!isFinite(lon) || !isFinite(lat)) return;
         var bb = x.footprint && x.footprint.coordinates
           ? featureBbox({ geometry: x.footprint })
           : null;
-        store.hotspots.push({
+        next.push({
           id: x.spot_id || s.spot_id,
           name: x.name,
           norm: norm(x.name),
-          lon: +x.lon,
-          lat: +x.lat,
+          lon: lon,
+          lat: lat,
           footprint: x.footprint || null,
           bbox: bb,
           marine_area: x.marine_area || s.marine_area || ""
@@ -171,75 +211,201 @@
       addH(s);
       (s.sub_holes || []).forEach(addH);
     });
+    if (!next.length) return false;
+    store.hotspots = next;
+    return true;
+  }
 
-    store.rigs = [];
-    ((rigsDoc && rigsDoc.items) || []).forEach(function (it) {
+  function ingestRigs(rigsDoc) {
+    if (isBadDoc(rigsDoc) || !Array.isArray(rigsDoc.items)) return false;
+    var next = [];
+    rigsDoc.items.forEach(function (it) {
       if (!it || !it.id || !it.name) return;
-      store.rigs.push({ id: it.id, name: it.name, norm: norm(it.name), kind: it.kind || "rig" });
+      next.push({ id: it.id, name: it.name, norm: norm(it.name), kind: it.kind || "rig" });
     });
+    if (!next.length) return false;
+    store.rigs = next;
+    return true;
+  }
 
-    store.ready = true;
-    if (typeof window !== "undefined" && typeof Event === "function") {
-      window.dispatchEvent(new Event("salish:tap-ready"));
+  var RES_KEYS = ["units", "ma", "places", "hotspots", "rigs"];
+  var CORE_KEYS = ["units", "ma"];
+  var resources = {
+    units:    { url: "./data/units.json",           loaded: false, needsRevalidate: false, failed: false, attempted: false, gen: 0, inFlight: null, ingest: ingestUnits },
+    ma:       { url: "./data/marine_areas.geojson", loaded: false, needsRevalidate: false, failed: false, attempted: false, gen: 0, inFlight: null, ingest: ingestMa },
+    places:   { url: "./data/places.geojson",       loaded: false, needsRevalidate: false, failed: false, attempted: false, gen: 0, inFlight: null, ingest: ingestPlaces },
+    hotspots: { url: "./data/hotspots.json",        loaded: false, needsRevalidate: false, failed: false, attempted: false, gen: 0, inFlight: null, ingest: ingestHotspots },
+    rigs:     { url: "./data/rigs.json",            loaded: false, needsRevalidate: false, failed: false, attempted: false, gen: 0, inFlight: null, ingest: ingestRigs }
+  };
+
+  function syncReadyFlag() {
+    for (var i = 0; i < RES_KEYS.length; i++) {
+      var res = resources[RES_KEYS[i]];
+      if (!res.loaded || res.needsRevalidate) {
+        store.ready = false;
+        return;
+      }
     }
+    store.ready = true;
+  }
+
+  function maybeDispatchReady() {
+    if (loadedVersion > lastDispatchedVersion) {
+      lastDispatchedVersion = loadedVersion;
+      if (typeof window !== "undefined" && typeof Event === "function" && typeof window.dispatchEvent === "function") {
+        window.dispatchEvent(new Event("salish:tap-ready"));
+      }
+    }
+  }
+
+  function ingestData(unitsDoc, maDoc, placesDoc, hsDoc, rigsDoc) {
+    var pairs = [
+      ["units", unitsDoc, function () { store.units = {}; }],
+      ["ma", maDoc, function () { store.maFeatures = {}; store.maBbox = {}; }],
+      ["places", placesDoc, function () { store.places = []; }],
+      ["hotspots", hsDoc, function () { store.hotspots = []; }],
+      ["rigs", rigsDoc, function () { store.rigs = []; }]
+    ];
+    for (var i = 0; i < pairs.length; i++) {
+      var res = resources[pairs[i][0]];
+      res.gen++;
+      res.inFlight = null;
+      if (res.ingest(pairs[i][1])) {
+        res.loaded = true;
+        res.needsRevalidate = false;
+        res.failed = false;
+      } else {
+        pairs[i][2]();
+        res.loaded = false;
+        res.needsRevalidate = false;
+      }
+    }
+    syncReadyFlag();
+    loadedVersion++;
+    maybeDispatchReady();
     return store;
   }
 
-  var coreP = null;
-  function ingestCore(unitsDoc, maDoc) {
-    if (unitsDoc) {
-      store.units = {};
-      (unitsDoc.units || []).forEach(function (u) {
-        if (u && u.id) store.units[u.id] = u;
-      });
-    }
-    if (maDoc) {
-      store.maFeatures = {};
-      store.maBbox = {};
-      (maDoc.features || []).forEach(function (f) {
-        var area = f && f.properties && String(f.properties.area || "").trim();
-        if (!area) return;
-        store.maFeatures[area] = f;
-        var bb = featureBbox(f);
-        if (bb) store.maBbox[area] = bb;
-      });
-    }
+  function canFetch() {
+    return typeof fetch === "function" || (typeof window !== "undefined" && typeof window.fetchOnce === "function");
   }
-  function fetchJ(u) {
+
+  function hasCachedHeader(r) {
+    if (!r || !r.headers || typeof r.headers.get !== "function") return false;
+    var h1 = r.headers.get("x-st-from-cache") || r.headers.get("X-ST-From-Cache");
+    var h2 = r.headers.get("x-salish-cached") || r.headers.get("X-Salish-Cached");
+    return h1 === "1" || h2 === "1";
+  }
+
+  function isStaleOrCached(doc, fromCacheHeader) {
+    if (fromCacheHeader) return true;
+    if (!doc || typeof doc !== "object") return false;
+    return doc.__fromCache === true || doc.stale === true;
+  }
+
+  function fetchJ(u, forceLive) {
     if (typeof window !== "undefined" && window.fetchOnce) {
-      return window.fetchOnce(u).catch(function () { return null; });
+      return (forceLive ? window.fetchOnce(u, { cache: "no-store" }) : window.fetchOnce(u))
+        .then(function (d) { return { doc: d, cached: isStaleOrCached(d, false) }; })
+        .catch(function () { return { doc: null, cached: false }; });
     }
-    return fetch(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    var req = forceLive ? fetch(u, { cache: "no-store" }) : fetch(u);
+    return req.then(function (r) {
+      if (!r || !r.ok) return { doc: null, cached: false };
+      var hdrCached = hasCachedHeader(r);
+      return r.json().then(function (d) {
+        return { doc: d, cached: isStaleOrCached(d, hdrCached) };
+      });
+    }).catch(function () { return { doc: null, cached: false }; });
   }
-  function loadCore() {
-    if (coreP) return coreP;
-    if (typeof fetch !== "function") return Promise.resolve([null, null]);
-    coreP = Promise.all([
-      fetchJ("./data/units.json"),
-      fetchJ("./data/marine_areas.geojson")
-    ]).then(function (res) {
-      ingestCore(res[0], res[1]);
-      if (typeof window !== "undefined" && typeof Event === "function") {
-        window.dispatchEvent(new Event("salish:tap-ready"));
+
+  function loadOne(key, forceLive) {
+    var res = resources[key];
+    if (!res) return Promise.resolve(false);
+    if (res.loaded && !res.needsRevalidate) return Promise.resolve(true);
+    if (res.loaded && res.needsRevalidate && !forceLive &&
+        typeof navigator !== "undefined" && navigator && navigator.onLine === false) {
+      return Promise.resolve(true);
+    }
+    if (res.inFlight) return res.inFlight;
+    if (!canFetch()) return Promise.resolve(res.loaded);
+    res.attempted = true;
+    var reqGen = ++res.gen;
+    var bypass = !!(forceLive || res.failed || res.needsRevalidate);
+    var req;
+    try {
+      req = fetchJ(res.url, bypass);
+    } catch (e) {
+      req = Promise.resolve({ doc: null, cached: false });
+    }
+    var p = Promise.resolve(req).then(function (out) {
+      if (reqGen !== res.gen || (res.loaded && !res.needsRevalidate)) return res.loaded;
+      var doc = out ? out.doc : null;
+      var cached = !!(out && out.cached);
+      var ok = res.ingest(doc);
+      if (ok) {
+        res.loaded = true;
+        res.needsRevalidate = cached;
+        res.failed = false;
+        loadedVersion++;
+      } else {
+        res.failed = true;
       }
-      return res;
+      if (res.inFlight === p) res.inFlight = null;
+      syncReadyFlag();
+      return res.loaded && !res.needsRevalidate;
+    }, function () {
+      if (reqGen !== res.gen) return res.loaded;
+      res.failed = true;
+      if (res.inFlight === p) res.inFlight = null;
+      syncReadyFlag();
+      return false;
     });
-    return coreP;
+    res.inFlight = p;
+    return p;
+  }
+
+  function loadKeys(keys, forceLive) {
+    if (!canFetch()) return Promise.resolve(store);
+    return Promise.all(keys.map(function (k) { return loadOne(k, forceLive); })).then(function () {
+      syncReadyFlag();
+      maybeDispatchReady();
+      return store;
+    });
+  }
+
+  function loadCore() {
+    return loadKeys(CORE_KEYS, false);
   }
 
   function load() {
-    if (loadP) return loadP;
-    if (typeof fetch !== "function") return Promise.resolve(store);
-    loadP = Promise.all([
-      loadCore(),
-      fetchJ("./data/places.geojson"),
-      fetchJ("./data/hotspots.json"),
-      fetchJ("./data/rigs.json")
-    ]).then(function (res) {
-      var core = res[0] || [null, null];
-      return ingestData(core[0], core[1], res[1], res[2], res[3]);
-    });
-    return loadP;
+    return loadKeys(RES_KEYS, false);
+  }
+
+  function invalidatePending() {
+    for (var i = 0; i < RES_KEYS.length; i++) {
+      var res = resources[RES_KEYS[i]];
+      if ((!res.loaded || res.needsRevalidate) && res.inFlight) {
+        res.gen++;
+        res.inFlight = null;
+      }
+    }
+  }
+
+  function onOnline() {
+    if (onlinePending) return;
+    onlinePending = true;
+    Promise.resolve().then(function () { onlinePending = false; });
+    if (typeof navigator !== "undefined" && navigator && navigator.onLine === false) return;
+    invalidatePending();
+    var toRetry = [];
+    for (var i = 0; i < RES_KEYS.length; i++) {
+      var k = RES_KEYS[i];
+      var res = resources[k];
+      if (res.attempted && (!res.loaded || res.needsRevalidate)) toRetry.push(k);
+    }
+    if (!toRetry.length) return;
+    loadKeys(toRetry, true);
   }
 
   // ---- Fail-closed geometry resolver ----
@@ -930,6 +1096,11 @@
 
   injectStyles();
   wireDelegation();
+  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+    window.addEventListener("offline", invalidatePending);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("salish:online", onOnline);
+  }
   if (typeof window !== "undefined" && window.SalishFetch && window.SalishFetch.whenDetails) {
     if (window.SalishFetch.afterFirstPaint) window.SalishFetch.afterFirstPaint(loadCore);
     else loadCore();

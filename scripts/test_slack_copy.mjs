@@ -18,7 +18,11 @@ function fn(name) {
   return app.slice(i, j + 1);
 }
 function load(live = true) {
+  const start = app.indexOf("  var TS_MIN_MS =");
+  const end = app.indexOf("  function parseTsInterval(", start);
+  assert.ok(start >= 0 && end > start, "include the app's timestamp parser and bounds");
   const code = 'var COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];\n' +
+    app.slice(start, end) +
     ["clockMs", "pt", "compass", "slackWin", "ptDay", "spanPT", "slackCopy"].map(fn).join("\n") + "\nthis.slackCopy = slackCopy;";
   const sb = { window: { SalishTime: { live: () => live } }, Date, Math, isFinite };
   vm.runInNewContext(code, sb);

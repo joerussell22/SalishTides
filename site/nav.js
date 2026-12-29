@@ -15,7 +15,7 @@
   var tools = nav.querySelector(".stnav-tools");
   if (!tools) { tools = document.createElement("div"); tools.className = "stnav-tools"; nav.appendChild(tools); }
   var searchBtn = document.getElementById("searchBtn");
-  function openSearch() { if (searchBtn) searchBtn.click(); else location.href = "./map#search"; } // Ctrl+K: the map opens its search, any other page goes to the map with it open
+  function openSearch() { if (searchBtn) searchBtn.click(); else location.href = window.SalishPlan ? window.SalishPlan.url("./map#search") : "./map#search"; } // Ctrl+K: the map opens its search, any other page goes to the map with it open
   if (!searchBtn) { // a page without the map: Search is a plain link to the map with its search open
     var sLink = document.createElement("a"); sLink.className = "stnav-search"; sLink.href = "./map#search";
     sLink.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search</span>';
@@ -68,23 +68,57 @@
     new MutationObserver(function () {
       if (fish.getAttribute("aria-expanded") === "false") setTimeout(function () { if (document.activeElement === document.body && searchBtn) searchBtn.focus(); }, 300);
     }).observe(fish, { attributes: true, attributeFilter: ["aria-expanded"] });
-    // #fish / #rigs / #water / #search links from other pages: the map opens its default Layers panel at `load` and its 60% map rule would fold a drawer
-    // opened before that, so wait for startup to settle, then give the add-ons up to 8 s. Back and Forward (hashchange) run at once.
+    // Wait only for the requested provider. A new hash or gesture cancels an older pending open.
     function deepLink() {
-      var h = location.hash;
+      var h = location.hash, visit = deepLink.pending = {};
       if (h !== "#fish" && h !== "#water" && h !== "#search" && h !== "#rigs") return;
       var target = h === "#water" ? water : h === "#search" ? document.getElementById("searchBtn") : fish, tries = 0;
       (function go() {
-        if (location.hash !== h) return;
+        if (location.hash !== h || visit !== deepLink.pending) return;
         if (h === "#rigs") {
           if (window.SalishRigs && window.SalishRigs.open) return window.SalishRigs.open();
-        } else if (window.SalishSheet && window.SalishSpecies && target && (h !== "#search" || window.SalishSearch)) {
+        } else if (target && (h === "#search" ? window.SalishSearch : h === "#water" ? window.SalishSheet : window.SalishSpecies)) {
           return target.click();
         }
         if (++tries < 80) setTimeout(go, 100);
       })();
     }
-    if (document.readyState === "complete") deepLink(); else window.addEventListener("load", function () { setTimeout(deepLink, 400); });
+    // The native search field is usable before the map engine and add-ons arrive.
+    // A canceled initial #search must stay closed when window.load finally fires.
+    var wait = document.getElementById("searchWait");
+    var early = wait && wait.showPopover && wait.querySelector("input");
+    if (early && searchBtn) {
+      searchBtn.addEventListener("click", function () {
+        if (early.isConnected && wait.matches(":popover-open")) early.focus();
+      });
+      if (wait.matches(":popover-open")) early.focus();
+      wait.addEventListener("beforetoggle", function (e) {
+        searchBtn.setAttribute("aria-expanded", String(e.newState === "open"));
+        if (e.newState === "closed") early.value = "";
+      });
+      early.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !e.isComposing) { e.preventDefault(); wait.hidePopover(); searchBtn.focus(); }
+      });
+      // Start the existing public inventories once the visitor types. Never transmit a search term.
+      early.addEventListener("input", function prime() {
+        if (early.value.trim().length < 2 || !window.fetchOnce) return;
+        early.removeEventListener("input", prime);
+        ["./data/waters.json", "./data/places.geojson"].forEach(function (url) {
+          window.fetchOnce(url).catch(function () { /* The provider retries on open. */ });
+        });
+      });
+    }
+    if (early && searchBtn && location.hash === "#search" && !window.SalishStart) wait.showPopover();
+    else if (document.readyState === "loading") {
+      var initial = deepLink.pending = {};
+      document.addEventListener("DOMContentLoaded", function () {
+        if (deepLink.pending === initial) deepLink();
+      }, { once:true });
+    }
+    else deepLink();
+    ["pointerdown", "keydown", "pagehide", "salish:activity"].forEach(function (name) {
+      window.addEventListener(name, function () { deepLink.pending = null; }, true);
+    });
     window.addEventListener("hashchange", deepLink);
   }
   // ---- phones, under 900 px (master design §4.1): the five-icon dock and its More sheet. The six tabs live here, so the Menu
@@ -107,7 +141,7 @@
   var dock = document.createElement("nav"); dock.className = "zdock"; dock.setAttribute("aria-label", "Sections");
   dock.innerHTML =
     '<a href="./"' + cur("/") + ">" + I.home + "<span>Home</span></a>" +
-    '<a href="./map"' + cur("/map") + ">" + I.map + "<span>Map</span></a>" +
+    '<a href="./map"' + (cur("/map") || cur("/map.html")) + ">" + I.map + "<span>Map</span></a>" +
     '<a href="./book.html' + (MAP ? "?from_map=1" : "") + '"' + (cur("/book.html") || cur("/book")) + ">" + I.book + "<span>Book</span></a>" +
     '<a href="./coming-soon.html"' + cur("/coming-soon.html") + ">" + I.gear + "<span>Gear</span></a>" +
     '<button type="button" data-z="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="zMore">' + I.more + "<span>More</span></button>";
@@ -145,7 +179,7 @@
   });
   more.addEventListener("keydown", function (e) { // Esc closes; Tab and Shift+Tab stay inside while it is open
     if (e.key === "Escape") { e.stopPropagation(); return setMore(false); }
-    if (e.key !== "Tab") return;
+    if (e.key !== "Tab" || e.defaultPrevented) return;
     var f = more.querySelectorAll(".zmore-sh a, .zmore-sh button"), first = f[0], last = f[f.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
@@ -175,5 +209,296 @@
     if (!c || c === c0 || busy || editable(document.activeElement) || performance.now() > 15000) return;
     try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, "1"); } catch (e) { return; }
     location.reload();
+  });
+})();
+
+// AO-038.13 universal modal dialog focus-trap + Escape focus-return (#wxPanel -> #wxStrip,
+// and Stocking, Creel, Search, Welcome, Waters, Rigs, Runs, Species, More dialogs).
+(function () {
+  "use strict";
+  if (typeof document === "undefined" || typeof window === "undefined" || !document.addEventListener || !window.addEventListener) return;
+  var DIALOG_SEL = 'dialog[open], [role="dialog"], [aria-modal="true"], .modal, .sheet-dialog';
+  var FOCUS_SEL = 'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, iframe, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
+  var lastOutsideFocus = null;
+  var triggerMap = typeof WeakMap === "function" ? new WeakMap() : null;
+  var escPending = null;
+
+  function isStyleVisible(el) {
+    if (!el || !el.isConnected || el.hidden) return false;
+    if (el.getAttribute && el.getAttribute("aria-hidden") === "true") return false;
+    if (el.closest && el.closest('[hidden], [aria-hidden="true"], [inert]')) return false;
+    if (typeof window.getComputedStyle === "function") {
+      try {
+        var cs = window.getComputedStyle(el);
+        if (cs && (cs.display === "none" || cs.visibility === "hidden")) return false;
+      } catch (e) {}
+    }
+    return true;
+  }
+
+  function isDialogOpen(el) {
+    if (!isStyleVisible(el)) return false;
+    if (el.tagName === "DIALOG" && !el.open) return false;
+    if (el.hasAttribute && el.hasAttribute("popover")) {
+      try { if (!el.matches(":popover-open")) return false; } catch (e) { return false; }
+    }
+    var cl = el.classList;
+    if (cl && (cl.contains("st-list") || cl.contains("cr-list") || cl.contains("rc") || cl.contains("rg") || cl.contains("spf"))) {
+      if (!cl.contains("open") && !el.contains(document.activeElement)) return false;
+    } else if (cl && cl.contains("ds")) {
+      if (!cl.contains("show") && !el.contains(document.activeElement)) return false;
+    } else if (cl && cl.contains("dw-in")) {
+      var wrap = el.parentElement;
+      if (wrap && wrap.classList && wrap.classList.contains("dw")) {
+        if (!wrap.classList.contains("show") && !el.contains(document.activeElement)) return false;
+      }
+    }
+    return true;
+  }
+
+  function zRank(el) {
+    if (typeof window.getComputedStyle !== "function") return 0;
+    try {
+      var cur = el, best = 0;
+      while (cur && cur.nodeType === 1) {
+        var z = parseInt(window.getComputedStyle(cur).zIndex, 10);
+        if (!isNaN(z) && z > best) best = z;
+        cur = cur.parentElement;
+      }
+      return best;
+    } catch (e) { return 0; }
+  }
+
+  function getTopDialog() {
+    var nodes = document.querySelectorAll(DIALOG_SEL);
+    var best = null, bestZ = -1;
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (!isDialogOpen(el)) continue;
+      var z = zRank(el);
+      if (!best || z >= bestZ) { best = el; bestZ = z; }
+    }
+    return best;
+  }
+
+  function getFocusables(root) {
+    if (!root || !root.querySelectorAll) return [];
+    var all = root.querySelectorAll(FOCUS_SEL), out = [];
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (!isStyleVisible(el)) continue;
+      if (el.closest) {
+        var closedDet = el.closest("details:not([open])");
+        if (closedDet && !(el.tagName === "SUMMARY" && el.parentElement === closedDet)) continue;
+      }
+      out.push(el);
+    }
+    return out;
+  }
+
+  function safeFocus(el) {
+    if (!el || typeof el.focus !== "function" || !isStyleVisible(el)) return false;
+    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+    return true;
+  }
+
+  function restoreFallbackFocus(trigger) {
+    if (safeFocus(trigger)) return;
+    var fb = document.getElementById("searchBtn") || document.querySelector(".stm-help, .stnav a[href], .stnav button");
+    safeFocus(fb);
+  }
+
+  document.addEventListener("pointerdown", function (e) {
+    var dlg = getTopDialog();
+    if (!dlg && e.target && e.target.closest) {
+      var ctrl = e.target.closest('button, a[href], input, select, textarea, [tabindex]');
+      if (ctrl) lastOutsideFocus = ctrl;
+    }
+  }, true);
+
+  document.addEventListener("focusin", function (e) {
+    var target = e.target;
+    var dlg = getTopDialog();
+    if (!dlg) {
+      if (target && target !== document.body && target !== document.documentElement) lastOutsideFocus = target;
+      return;
+    }
+    if (triggerMap && !triggerMap.has(dlg) && lastOutsideFocus && !dlg.contains(lastOutsideFocus)) {
+      triggerMap.set(dlg, lastOutsideFocus);
+    }
+    if (dlg.getAttribute && dlg.getAttribute("aria-modal") === "true" && target && !dlg.contains(target)) {
+      var f = getFocusables(dlg);
+      if (f.length) safeFocus(f[0]);
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Tab") {
+      var dlg = getTopDialog();
+      if (!dlg) return;
+      var f = getFocusables(dlg);
+      if (!f.length) {
+        e.preventDefault();
+        if (!dlg.hasAttribute("tabindex")) dlg.setAttribute("tabindex", "-1");
+        safeFocus(dlg);
+        return;
+      }
+      var first = f[0], last = f[f.length - 1], active = document.activeElement;
+      if (!dlg.contains(active)) {
+        e.preventDefault();
+        safeFocus(e.shiftKey ? last : first);
+      } else if (e.shiftKey && (active === first || active === dlg)) {
+        e.preventDefault();
+        safeFocus(last);
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        safeFocus(first);
+      }
+      return;
+    }
+    if (e.key === "Escape") {
+      var wxPanel = document.getElementById("wxPanel");
+      var topDlg = getTopDialog();
+      escPending = {
+        wxWasOpen: !!(wxPanel && !wxPanel.hidden),
+        dialog: topDlg,
+        trigger: (topDlg && triggerMap && triggerMap.get(topDlg)) || lastOutsideFocus
+      };
+    }
+  }, true);
+
+  window.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || !escPending) return;
+    var snap = escPending;
+    escPending = null;
+    if (snap.wxWasOpen) {
+      var wxPanel = document.getElementById("wxPanel");
+      var wxStrip = document.getElementById("wxStrip");
+      if (wxPanel && wxPanel.hidden && wxStrip && !wxStrip.hidden) {
+        var act = document.activeElement;
+        if (!act || act === document.body || act === document.documentElement || wxPanel.contains(act)) {
+          safeFocus(wxStrip);
+        }
+      }
+    }
+    if (snap.dialog && !isDialogOpen(snap.dialog)) {
+      var cur = document.activeElement;
+      if (!cur || cur === document.body || cur === document.documentElement || !cur.isConnected || snap.dialog.contains(cur)) {
+        restoreFallbackFocus(snap.trigger);
+      }
+    }
+  });
+
+  window.SalishDialogA11y = { getTopDialog: getTopDialog, getFocusables: getFocusables, isDialogOpen: isDialogOpen };
+})();
+
+// Shared trip context. Only public planner choices travel in links. The map
+// clock, chart camera, waypoints, My Water and the browser's location stay out.
+(function () {
+  "use strict";
+  if (!document.querySelector(".plan, #map, #bookSpread") || window.SalishPlan) return;
+  var opts = {
+    mode: ["shore", "pier", "boat", "clam-beach"],
+    target: ["salmon", "coho", "chinook", "shellfish", "crab", "steelhead", "lake-trout", "walleye"],
+    month: "jan feb mar apr may jun jul aug sep oct nov dec".split(" "),
+    area: "edmonds kingston poulsbo golden-gardens ballard silverdale alki bremerton des-moines vashon dash-point point-defiance".split(" "),
+    skill: ["first-day", "weekend", "seasoned", "pro"],
+    activity: ["all", "shore", "boat", "rivers", "crab", "clam"]
+  };
+  var home = !!document.getElementById("planArea"), map = !!document.getElementById("map");
+  var root = new URL("./", location.href), keys = Object.keys(opts);
+  var query = new URLSearchParams(location.search), plan = {}, shown = {};
+  function filter(raw) {
+    var clean = {};
+    keys.forEach(function (k) { if (raw && opts[k].indexOf(raw[k]) >= 0) clean[k] = raw[k]; });
+    return clean;
+  }
+  function activity(mode) { return mode === "pier" ? "shore" : mode === "clam-beach" ? "clam" : mode; }
+  function applyActivity(a) {
+    if (opts.activity.indexOf(a) < 0) return;
+    plan.activity = a;
+    if (a === "shore" && plan.mode !== "pier") plan.mode = "shore";
+    if (a === "boat") plan.mode = "boat";
+    if (a === "clam") plan.mode = "clam-beach";
+    if (a === "rivers" || a === "crab" || a === "all") delete plan.mode;
+  }
+  keys.forEach(function (k) { if (opts[k].includes(query.get(k))) plan[k] = query.get(k); });
+  if (home) {
+    var month = new Intl.DateTimeFormat("en-US", { timeZone:"America/Los_Angeles", month:"short" }).format(new Date()).toLowerCase();
+    // Examples on Home are display values only. Serializing them would force
+    // Shore layers and override the visitor's saved Home Water with Edmonds.
+    shown = { mode:"shore", target:"coho", month:month, skill:"weekend", area:"edmonds" };
+    Object.assign(plan, filter(history.state && history.state.salishHome));
+  }
+  applyActivity(plan.activity || activity(plan.mode));
+  function url(to) {
+    var u;
+    try { u = new URL(to, root); } catch (e) { return ""; }
+    if (u.origin !== root.origin || !u.pathname.startsWith(root.pathname)) return "";
+    var page = u.pathname.slice(root.pathname.length);
+    if (!/^(?:index\.html|map(?:\.html)?|book(?:\.html)?)?$/.test(page)) return "";
+    var out = new URLSearchParams();
+    if (page.startsWith("book") && u.searchParams.get("from_map") === "1") out.set("from_map", "1");
+    keys.forEach(function (k) { if (plan[k]) out.set(k, plan[k]); });
+    var hash = /^#(?:search|water|fish|rigs|ch-(?:salt|coast|rivers|lakes|species|rigs)|sec-[1-6]-[0-9])$/.test(u.hash) ? u.hash : "";
+    return "./" + page + (out.toString() ? "?" + out : "") + hash;
+  }
+  function sync() {
+    if (!Object.keys(plan).length) return;
+    document.querySelectorAll(".stnav a[href], .zdock a[href], footer a[href], .chapter[href], .bk-pill[href], .bk-back, #planBook, #planMap, #peekMap, #peekLayers").forEach(function (a) {
+      var to = a.getAttribute("href");
+      // Leave hand-authored book camera links, in-page anchors and unrelated pages alone.
+      if (!to || to[0] === "#" || /^\.\/map#map=/.test(to)) return;
+      var next = url(to);
+      if (next && next !== to) a.setAttribute("href", next);
+    });
+  }
+  function set(changes) {
+    var delta = filter(changes);
+    Object.assign(plan, delta);
+    if (delta.mode) plan.activity = activity(delta.mode);
+    else if (delta.activity) applyActivity(delta.activity);
+    if (home) {
+      try { history.replaceState(Object.assign({}, history.state, {salishHome: filter(plan)}), ""); } catch (e) { /* links still work */ }
+    }
+    sync();
+    window.dispatchEvent(new CustomEvent("salish:plan", {detail:filter(plan)}));
+  }
+  window.SalishPlan = { get:function () { return Object.assign({}, shown, filter(plan)); }, set:set, url:url, sync:sync };
+  if (map) window.addEventListener("salish:activity", function (e) {
+    if (e.detail) { applyActivity(e.detail.activity); sync(); }
+  });
+  if (!home && !map && plan.month) {
+    var heading = document.querySelector("#bookSpread .bk-title");
+    if (heading) {
+      var tag = document.createElement("p");
+      tag.className = "bk-subtitle";
+      var words = [plan.mode, plan.target, plan.month, plan.area, plan.skill];
+      tag.textContent = "Trip plan · " + words.filter(Boolean).map(function (v) {
+        return v.replace(/-/g," ").replace(/\b[a-z]/g,function (c) { return c.toUpperCase(); });
+      }).join(" · ");
+      heading.appendChild(tag);
+    }
+  }
+  window.addEventListener("pageshow", sync);
+  window.addEventListener("load", sync);
+  // book.js inserts Back to Map after this deferred script. Keep its native
+  // history traversal intact and update just the fallback destination.
+  if (!home && !map && query.get("from_map") === "1") {
+    var observer = new MutationObserver(function () {
+      if (document.querySelector(".bk-back")) { observer.disconnect(); sync(); }
+    });
+    observer.observe(document.body, {childList:true, subtree:true});
+  }
+  sync();
+})();
+
+// Fallback history return: when window.navigation is absent, pushState + location.reload()
+// shares a document sequence with the previous page so Back/Forward fires a same-document
+// popstate with a different pathname. Reload so the destination document mounts cleanly.
+(function () {
+  var docPath = location.pathname;
+  window.addEventListener("popstate", function () {
+    if (location.pathname !== docPath) location.reload();
   });
 })();

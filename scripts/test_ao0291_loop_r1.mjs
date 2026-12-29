@@ -19,7 +19,9 @@ function loadChart() {
   assert.ok(cut > 0, "map constructor marker found");
   const code = src.slice(0, cut) + "\nglobalThis.__T = { tideHeroChart: tideHeroChart, nextTurn: nextTurn, pairedCurrent: pairedCurrent, kmBetween: kmBetween, PAIR_KM: PAIR_KM };\n})();";
   const el = () => ({ style: {}, classList: { add: noop, remove: noop, toggle: noop, contains: () => false }, setAttribute: noop, addEventListener: noop, appendChild: noop, querySelector: () => null, querySelectorAll: () => [] });
-  const sb = { console, setTimeout, clearTimeout, innerWidth: 1440, innerHeight: 900, addEventListener: noop,
+  const sb = { console, URLSearchParams, setTimeout, clearTimeout, innerWidth: 1440, innerHeight: 900, addEventListener: noop,
+    // The real feed binding is declared below the map constructor. Keep freshness checks on fixture time.
+    predData: PRED, Date: class extends Date { static now() { return NOW; } },
     document: { getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], createElement: el, documentElement: { dataset: {}, classList: { toggle: noop, contains: () => false } }, addEventListener: noop, body: el(), head: el() },
     matchMedia: () => ({ matches: false, addEventListener: noop }), localStorage: { getItem: () => null, setItem: noop }, location: { search: "", href: "https://example.test/" }, navigator: {} };
   sb.window = sb;
@@ -96,7 +98,9 @@ test("§4.6: Light amber ink is ONE token, #92400E, clearing 4.5:1 text and 3:1 
   assert.ok(contrast("#B45309", "#F3EFE4") < 4.5, "why: the old ink failed AA on parchment");
   for (const f of fs.readdirSync(path.join(ROOT, "site")).filter((n) => /\.(js|css|html)$/.test(n))) {
     const s = read("site/" + f);
-    assert.equal(/#B45309|rgba\(180, ?83, ?9/i.test(s), false, f + " has no literal copy of the old amber");
+    // The sole allowed occurrence is a non-text stroke on the Light warning pill.
+    const inks = f === "tokens.css" ? s.replace("--st-warn-pill-border: 1.5px solid #B45309;", "") : s;
+    assert.equal(/#B45309|rgba\(180, ?83, ?9/i.test(inks), false, f + " has no literal copy of the old amber");
   }
   const app = read("site/app.css");
   for (const sel of [".pencil-gold-tx{fill:var(--st-amber-ink)}", ".swlab.big{fill:var(--st-amber-ink)}", ".tlegend .lg-b{color:var(--st-amber-ink)}", ".pencil-gold-line{stroke:var(--st-amber-ink)}"]) assert.ok(app.includes(sel), sel);

@@ -110,6 +110,33 @@
 
   // Loaded on first open; each resolves to a list the providers read.
   var lists = { places: null, rigs: null, species: null, stocking: null, links: null };
+  function syncStockingList(feed) {
+    var S = window.SalishStocking;
+    if (!S || (S.isAvailable && !S.isAvailable()) || !feed || typeof feed !== "object" || Array.isArray(feed) ||
+        feed.__fromCache === true || feed.status !== "ok" || feed.error || feed.stale === true || !Array.isArray(feed.waters)) {
+      lists.stocking = [];
+      render();
+      return;
+    }
+    // recent() drops kind and sorts by recency. Join by feed ID, never by name or row order.
+    var kinds = new Map();
+    feed.waters.forEach(function (w) {
+      if (w && typeof w === "object" && typeof w.id === "string" && w.id) kinds.set(w.id, w.kind);
+    });
+    lists.stocking = (S.recent ? S.recent(120) : []).filter(function (w) {
+      return w && typeof w === "object" && typeof w.id === "string" && w.id && typeof w.name === "string" && w.name && Number.isFinite(w.ago);
+    }).map(function (w) {
+      return Object.assign({}, w, { kind: kinds.get(w.id) || w.kind });
+    });
+    render();
+  }
+  window.addEventListener("salish:stocking-ready", function (e) {
+    syncStockingList(e && e.detail && e.detail.data);
+  });
+  window.addEventListener("salish:stocking-state", function (e) {
+    var det = e && e.detail;
+    syncStockingList(det && det.available ? det.data : null);
+  });
   function loadLists() {
     if (!lists.places) {
       lists.places = [];
@@ -133,10 +160,10 @@
         render();
       }).catch(function () {});
     }
-    if (!lists.stocking) {
-      lists.stocking = [];
+    if (!lists.stocking || !lists.stocking.length) {
+      if (!lists.stocking) lists.stocking = [];
       var S = window.SalishStocking;
-      if (S && S.ready) Promise.resolve(S.ready).then(function () { lists.stocking = S.recent ? S.recent(120) : []; render(); }).catch(function () {});
+      if (S && S.ready) Promise.resolve(S.ready).then(syncStockingList).catch(function () {});
     }
   }
 
@@ -170,6 +197,7 @@
   // different place in the same 40 px target or trigger two layer handlers.
   window.addEventListener("pagehide", cancelPendingPlace);
   window.addEventListener("popstate", cancelPendingPlace);
+  window.addEventListener("salish:activity", cancelPendingPlace);
   window.addEventListener("salish:card", cancelPendingPlace);
   window.addEventListener("keydown", function (e) { if (e.key === "Escape") cancelPendingPlace(); }, true);
   // A new gesture can stop flyTo and synchronously emit moveend. Cancel
@@ -265,6 +293,13 @@
       return { title: s.spot, sub: sub, icon: "current", action: function () { window.SalishOpenCurrent && window.SalishOpenCurrent(s.__id); } };
     });
   } });
+  register({ name: "Washington towns", rank: 19, search: function (q) {
+    var start = window.SalishStart;
+    if (!start || !start.openTown) return [];
+    return start.search(q).filter(function (r) { return r[2] === "town"; }).map(function (r) {
+      return { title:r[1], sub:"Washington · Town center", icon:"dot", action:function () { start.openTown(r[1]); } };
+    });
+  } });
   register({ name: "Places", rank: 20, search: function (q) {
     return top(lists.places || [], q, function (f) { return f.properties.name; }, placeMore, 30, function (f) { return f.properties.aliases || []; }).map(function (f) {
       var p = f.properties, k = KIND[p.kind] || ["Place", "dot"];
@@ -277,6 +312,12 @@
   } });
   register({ name: "Rivers & lakes", rank: 30, search: function (q) {
     var W = window.SalishWaters, list = W && W.waters ? W.waters() : [];
+    if (!list.length && window.SalishStart) {
+      return window.SalishStart.search(q).filter(function (r) { return r[2] === "water"; }).map(function (r) {
+        return { title:r[1], sub:r[4] === "lake" ? "Lake" : "River", icon:r[4],
+          action:function () { window.SalishStart.open(r); } };
+      });
+    }
     return top(list, q, function (w) { return w.name; }, function (w) { return w.type + " " + (w.region || "") + " " + (w.species || []).join(" "); }, 20).map(function (w) {
       var sp = (w.species || []).slice(0, 3).map(capWord).join(", ");
       var parts = [w.type === "lake" ? "Lake" : "River"];
@@ -286,12 +327,17 @@
         action: function () { W.openWater(w.id); } };
     });
   } });
-  register({ name: "Stocked lakes", rank: 35, search: function (q) {
+  register({ name: "Stocked waters", rank: 35, search: function (q) {
     var S = window.SalishStocking;
-    return top(lists.stocking || [], q, function (w) { return w.name; }, function (w) { return "stocked " + (w.species || []).join(" "); }, 20).map(function (w) {
+    if (S && S.isAvailable && !S.isAvailable()) return [];
+    return top(lists.stocking || [], q, function (w) { return w.name; }, function (w) {
+      return "stocked " + (w.species || []).join(" ") + (w.catchable ? " catchable" : "") + (w.fry ? " fry fingerling" : "");
+    }, 20).map(function (w) {
       var when = w.ago === 0 ? "Planted today" : "Planted " + w.ago + (w.ago === 1 ? " day ago" : " days ago");
-      var parts = ["Stocked lake"];
+      var parts = [w.kind === "lake" ? "Stocked lake" : w.kind === "river" ? "Stocked river" : "Stocked water"];
       if (w.county) parts.push(w.county + " County");
+      var stockTag = w.catchable && w.fry ? "Catchable & fry" : w.catchable ? "Catchable" : w.fry ? "Fry/fingerling" : "";
+      if (stockTag) parts.push(stockTag);
       parts.push(when);
       return { title: w.name, sub: parts.join(" · "), icon: "stock",
         action: function () { S.openWater(w.id); } };
@@ -428,7 +474,8 @@
     u.el.classList.remove("show");
     setTimeout(function () { u.el.remove(); }, 220);
     brandState(false);
-    if (!quiet && u.last && u.last.focus) u.last.focus();
+    var ret = (u.last && u.last !== document.body && u.last.isConnected) ? u.last : brand;
+    if (!quiet && ret && ret.focus) ret.focus({ preventScroll: true });
   }
   // Browse shortcuts shown with an empty query: one tap into each big feature.
   var GO = {
@@ -452,7 +499,7 @@
       var go = [
         ["runs", "Run calendar", "Salt-water salmon runs by month", "run", window.SalishRuns],
         ["waters", "Rivers & Lakes", "Freshwater run calendars & river flow", "river", window.SalishWaters],
-        ["stocked", "Stocked this week", "Recent WDFW lake fish plants", "stock", window.SalishStocking],
+        ["stocked", "Stocked this week", "Recent WDFW fish plants", "stock", window.SalishStocking],
         ["reports", "Latest catch reports", "WDFW creel checks at ramps & piers", "fish", window.SalishReports],
         ["rigs", "Rigs & knots", "Blackboard gear & knot drawings", "rig", window.SalishRigs],
         ["welcome", "Why anglers switch", "6 things SalishTides does differently", "hotspot", true]
@@ -512,7 +559,7 @@
       if (e.key !== "/" || ui || e.metaKey || e.ctrlKey || e.altKey) return;
       var t = e.target, tag = t && t.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
-      if (document.querySelector('[aria-modal="true"]')) return;
+      if (dialogOpen()) return;
       e.preventDefault(); openSearch();
     });
   }
@@ -716,7 +763,7 @@
       out.push({ t: "Catch reports from WDFW", p: "WDFW creel checks from the last 60 days: fish per angler by ramp, marine area and species.", pv: previewReports(),
         go: function () { window.SalishReports && window.SalishReports.open(); } });
     }
-    out.push({ t: "Saltwater, rivers, lakes and stocking", p: (nRuns ? countText(nRuns, "saltwater run", "saltwater runs") : "Saltwater runs") + " on the Run Calendar, " + (nWaters ? nWaters + " river and lake calendars" : "river and lake calendars") + ", and WDFW stocked lakes (120 days on map, last 14 days glow).", pv: previewLanes(),
+    out.push({ t: "Saltwater, rivers, lakes and stocking", p: (nRuns ? countText(nRuns, "saltwater run", "saltwater runs") : "Saltwater runs") + " on the Run Calendar, " + (nWaters ? nWaters + " river and lake calendars" : "river and lake calendars") + ", and WDFW fish plants (120 days on map, last 14 days glow).", pv: previewLanes(),
       go: function () { window.SalishRuns && window.SalishRuns.open(); } });
     out.push({ t: "Rigs and knots, drawn step by step", p: (nRigs ? nRigs + " knots and rigs" : "Knots and rigs") + ", each a labeled drawing with a step-by-step carousel and sources.", pv: previewRig(),
       go: function () { window.SalishRigs && window.SalishRigs.open({ tab: "rigs" }); } });

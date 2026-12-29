@@ -34,8 +34,6 @@ jobs:
         run: python3 scripts/fetch_live_obs.py || true
       - name: Refresh NOAA tide and current predictions (fail-closed)
         run: python3 scripts/fetch_predictions.py
-      - name: Write first-paint boot.json (fail-closed)
-        run: python3 scripts/fetch_boot.py
       - name: Build river and lake run calendars (drops bad runs, never blocks)
         run: python3 scripts/build_waters.py
       - name: Refresh WDFW lake stocking (fish plants, fail-closed)
@@ -73,6 +71,12 @@ jobs:
         run: python3 scripts/fetch_lake_profiles.py
       - name: Refresh DOH shellfish biotoxin closures (fail-closed)
         run: python3 scripts/fetch_shellfish.py
+      - name: Build the trip planner schedule and record WDFW feed health
+        run: |
+          python3 scripts/build_finder.py
+          python3 scripts/fetch_emergency_rules.py
+      - name: Write first-paint boot.json (fail-closed)
+        run: python3 scripts/fetch_boot.py
       - name: Stamp service worker cache version (built site/ copy only)
         run: |
           SHORT_SHA="${GITHUB_SHA::8}"

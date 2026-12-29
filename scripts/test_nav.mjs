@@ -11,6 +11,41 @@ const read = (p) => fs.readFileSync(path.join(ROOT, "site", p), "utf8");
 const PAGES = ["index.html", "charters.html", "sponsors.html", "coming-soon.html", "book.html", "my-water.html", "derbies.html", "privacy.html"];
 const LINKS = [["Home", "./"], ["Live map", "./map"], ["Gear", "./coming-soon.html"], ["Charters", "./charters.html"], ["Field Book", "./book.html"], ["My water", "./my-water"]];
 
+test("only chosen trip fields leave Home or return through Book, even after history restoration", () => {
+  const nav = read("nav.js"), source = nav.slice(nav.indexOf("// Shared trip context."));
+  function open(path, state = {}) {
+    const location = new URL(path, "https://example.test/SalishTides/");
+    const home = location.pathname.endsWith("/");
+    const history = {state, replaceState(next) { this.state = next; }};
+    const window = {addEventListener() {}, dispatchEvent() {}};
+    const document = {
+      querySelector: q => q === ".plan, #map, #bookSpread",
+      getElementById: id => home && id === "planArea",
+      querySelectorAll: () => []
+    };
+    vm.runInNewContext(source, {window, document, location, history, URL, URLSearchParams, CustomEvent:class {}});
+    return {plan:window.SalishPlan, history};
+  }
+  const {plan,history} = open("./?area=private-point&lat=47&lon=-122#wp=private", {keep:true});
+  assert.equal(plan.get().area, "edmonds");
+  assert.equal(plan.get().mode, "shore");
+  assert.equal(plan.get().skill, "weekend");
+  assert.equal(plan.url("./map"), "./map");
+  assert.equal(plan.url("./map#search"), "./map#search");
+  assert.equal(plan.url("./book.html#ch-salt"), "./book.html#ch-salt");
+  plan.set({month:"mar"});
+  assert.equal(plan.url("./map"), "./map?month=mar");
+  assert.deepEqual({...history.state.salishHome}, {month:"mar"});
+  assert.equal(history.state.keep,true);
+  const restored = open("./",history.state).plan;
+  assert.equal(restored.url("./map"), "./map?month=mar");
+  assert.equal(open(restored.url("./book.html")).plan.url("./map"), "./map?month=mar");
+  restored.set({mode:"shore", area:"edmonds"});
+  assert.equal(restored.url("./map"), "./map?mode=shore&month=mar&area=edmonds&activity=shore");
+  const shared = open("./?area=kingston&skill=seasoned&lat=47&lon=-122").plan;
+  assert.equal(shared.url("./map"), "./map?area=kingston&skill=seasoned");
+});
+
 test("every directory page carries the same bar: wordmark, Home, Live map, Field Book, Gear, Charters, My water, Menu (48 px)", () => {
   for (const p of PAGES) {
     const html = read(p);
@@ -25,13 +60,14 @@ test("every directory page carries the same bar: wordmark, Home, Live map, Field
   assert.match(read("nav.js"), /menuBtn\.focus\(\)/, "Esc hands focus back to the Menu button");
 });
 
-test("no page carries a Beta pill, and the map's Runs and Layers stay icons at every desktop width (AO-028.3, fix 6)", () => {
+test("no page carries a Beta pill, Runs is icon-only and Layers keeps its label at desktop widths", () => {
   for (const p of [...PAGES, "map.html", "derbies.html", "privacy.html"]) {
     assert.equal(read(p).includes(">Beta<"), false, `${p} drops the Beta pill`);
     assert.match(read(p), /<span>SalishTides<\/span><\/a>/, `${p} wordmark`);
   }
   assert.doesNotMatch(read("nav.css"), /\.stnav-brand \.pill/, "no rule left for the pill");
-  assert.match(read("nav.css"), /@media \(min-width:1100px\)\{\.stnav\.is-fixed \.btn:not\(#searchBtn\)>span\{display:none\}\}/, "Runs and Layers fold from 1100 px up with no upper bound: an ultrawide shows the bar of 1440");
+  assert.match(read("nav.css"), /@media \(min-width:1100px\)\{\.stnav\.is-fixed \.btn:not\(#searchBtn\):not\(#layersBtn\)>span\{display:none\}\}/, "Only Runs folds across all desktop widths");
+  assert.match(read("map-modes.css"), /#layersBtn>span\{display:inline/);
   // Both stay in the bar as controls, exactly as at 1440: nothing is lost.
   assert.match(read("map.html"), /<button id="runsBtn"[^>]*aria-label="Run calendar"/);
   assert.match(read("map.html"), /<button id="layersBtn"[^>]*aria-label="Map layers"/);
@@ -40,9 +76,10 @@ test("no page carries a Beta pill, and the map's Runs and Layers stay icons at e
 test("on the narrowest phones the pill is its icons until it fits beside the wordmark and Search (under 360 px)", () => {
   const css = read("nav.css");
   // Measured 2026-12-25: wordmark 157 px + Search 44 px + the labelled pill 132 px + the bar's padding and gaps fit from 349 px (from 340 the labels used to come back and the header overflowed by up to 9 px);
-  // on the map, wordmark 149 px + Search + Layers + the icon pill need 353 px, and its bar is fixed, so past that edge the pill was cut off.
+  // On the narrowest map headers, tighten the gaps to retain Layers and the theme pill.
   assert.match(css, /@media \(max-width:359px\)\{[^}]*\.stnav-theme button span\{display:none\}/);
-  assert.match(css, /@media \(max-width:352px\)\{[^}]*\.stnav\.is-fixed #layersBtn\{display:none\}/, "on the map Layers leaves the header under 353 px: with it there the fixed bar needs 353 px");
+  assert.match(css, /@media \(max-width:352px\)\{[^}]*\.stnav\.is-fixed\{padding-inline:4px;gap:0\}/);
+  assert.doesNotMatch(css, /#layersBtn\{display:none\}/);
 });
 
 test("the map page carries the same bar, with Search and Layers at the right", () => {
@@ -66,7 +103,7 @@ test("/ is Home, /map is the live map, /home.html is a thin redirect to Home, an
   assert.ok(stub.includes('<script src="./redirect.js" data-to="./"></script>'), "/home.html delegates its redirect to external redirect.js");
   assert.match(read("redirect.js"), /location\.replace\(\(to \|\| "\.\/map"\) \+ location\.search \+ location\.hash\)/, "the hop keeps the query and the hash, to the map unless a page names its target");
   assert.equal(/app\.js|maplibre/.test(stub), false, "the redirect loads no map app or data");
-  assert.ok(map.includes('<div id="map" aria-label="Fishing map of Puget Sound"></div>') && map.includes('src="./app.js"'), "the live map is /map (map.html)");
+  assert.ok(map.includes('<div id="map" aria-label="Fishing map of Washington"></div>') && map.includes('src="./app.js"'), "the live map is /map (map.html)");
   assert.equal(JSON.parse(read("manifest.webmanifest")).start_url, "./map", "the PWA starts on the live map (relative: the site lives under /SalishTides/)");
   const sw = read("sw.js");
   assert.ok(sw.includes('"./index.html", "./map.html", "./app.css"'), "the service worker precaches Home and the live map");

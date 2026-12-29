@@ -27,6 +27,7 @@ OUT = os.path.join(ROOT, "site", "data", "stocking.json")
 WATERS = os.path.join(ROOT, "data", "waters")
 UA = "SalishTides/0.1 (github.com/joerussell22/SalishTides)"
 DAYS = 120
+CATCHABLE_MAX_FPLB = 3.5
 
 SODA = "https://data.wa.gov/resource/6fex-3r7d.json"
 DATASET_PAGE = "https://data.wa.gov/d/6fex-3r7d"
@@ -54,6 +55,18 @@ def num(v, kind=float):
         return kind(float(v)) if v not in (None, "") else None
     except ValueError:
         return None
+
+
+def classify_plant(fish_per_lb, lifestage=""):
+    """SALISH-STOCK-TYPE-01: separate catchable (<= 3.5 fish/lb) from fry/fingerlings."""
+    if fish_per_lb is not None and fish_per_lb > 0:
+        return "catchable" if fish_per_lb <= CATCHABLE_MAX_FPLB else "fry"
+    ls = (lifestage or "").strip()
+    if re.search(r"\b(fry|fingerling|smolt|sub-?catchable|juvenile|egg|alevin)\b", ls, re.I):
+        return "fry"
+    if re.search(r"\b(catchable|adult|jumbo|brood|legal)\b", ls, re.I):
+        return "catchable"
+    return "unknown"
 
 
 def clean_name(raw):
@@ -164,10 +177,12 @@ def main():
         county = (r.get("county") or "").strip()
         g = groups.setdefault((raw, county), {"raw": raw, "county": county, "geo_code": (r.get("geo_code") or "").strip(), "plants": []})
         fpp = num(r.get("number_of_fish_per_pound"))
+        lifestage = (r.get("lifestage") or "").strip()
         g["plants"].append({
             "date": date, "species": (r.get("species") or "").strip(), "species_type": (r.get("species_type") or "").strip(),
             "count": count, "fish_per_lb": fpp, "total_lb": num(r.get("total_pounds")),
-            "lifestage": (r.get("lifestage") or "").strip(), "hatchery": (r.get("facility") or "").strip().title(),
+            "lifestage": lifestage, "stock_type": classify_plant(fpp, lifestage),
+            "hatchery": (r.get("facility") or "").strip().title(),
             "stock": (r.get("stock") or "").strip()})
 
     for i, g in enumerate(groups.values()):
@@ -179,10 +194,15 @@ def main():
             "county": g["county"], "kind": "lake" if is_lake else "river",
             "lat": m["lat"] if m else None, "lon": m["lon"] if m else None, "coords_from": m["from"] if m else None,
             "water_id": (m or {}).get("water_id"),
+            "has_catchable": any(p["stock_type"] == "catchable" for p in g["plants"]),
+            "has_fry": any(p["stock_type"] == "fry" for p in g["plants"]),
             "last_date": g["plants"][0]["date"], "total_fish": sum(p["count"] for p in g["plants"]),
             "plants": g["plants"]})
         out["plant_count"] += len(g["plants"])
     out["waters"].sort(key=lambda w: w["last_date"], reverse=True)
+    if out["status"] == "ok" and not out["waters"]:
+        out["status"] = "unavailable"
+        out["error"] = "no fish plants returned"
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:
