@@ -34,10 +34,10 @@
   var isTrulyLive = liveGate.isTrulyLive, liveStatusLabel = liveGate.statusLabel;
   // Anglers' lingo (DESIGN.md §25.11). Each term in the line carries a `Term ?` badge (§25.9) that opens this one line.
   var TERM = {
-    slack: "Slack: the moment the current stops between ebb and flood (NOAA's slack time). The window is how long NOAA's Table 4 says the current stays under 0.5 kt there: shorter where it runs hard.",
-    "the turn": "The turn: the moment the current reverses, ebb to flood or back. It is NOAA's slack time.",
-    ebb: "Ebb: the tide running out to sea. \u201cBefore ebb\u201d is the slack just before the ebb starts.",
-    flood: "Flood: the tide running in from the sea. \u201cBefore flood\u201d is the slack just before it starts."
+    slack: "At predicted slack the horizontal current is near zero. The slack fishing window runs 30 minutes before and after that time. The estimate for weak current varies with the station and flow. Actual conditions can differ.",
+    "the turn": "The turn is the change between ebb and flood. High and low tide describe water height and can occur at different times.",
+    ebb: "An ebb current flows out toward the sea. Before ebb marks the predicted slack before this current begins.",
+    flood: "A flood current flows in from the sea. Before flood marks the predicted slack before this current begins."
   };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   // Pacific clock text through the shared time machine (time.js); the plain-browser form only if that script failed to load.
@@ -56,18 +56,24 @@
     if (same) return sa.slice(0, -3) + "\u2013" + sb.split(" ").slice(sa.split(" ").length - 2).join(" ");
     return sa + "\u2013" + (sa.slice(-2) === "PM" && sb.slice(-2) === "AM" ? clock(b) : sb);
   }
-  // The weak-current window the feed gives each slack (scripts/slack_window.py, NOAA Table 4), or null: no window, no "Slack now".
-  function win(e) {
-    var a = Date.parse(e && e.win_start_utc), b = Date.parse(e && e.win_end_utc);
-    return isFinite(a) && isFinite(b) ? [a, b] : null;
+  function fishingWindow(e) {
+    var S = window.SalishSlack;
+    return S && typeof S.fishingWindow === "function" ? S.fishingWindow(e) : null;
   }
-  // The slack the line is about: the one whose window holds "now", else NOAA's next one.
+  function turnTime(e) {
+    return e && e.type === "slack" && typeof e.time_utc === "string" ? Date.parse(e.time_utc) : NaN;
+  }
+  // Keep the current fishing window through its end, independent of the
+  // station's variable weak-current estimate. Never select a tide event.
   function slackEvent(st, now) {
     var next = null, best = null;
-    (st.events || []).forEach(function (e) {
-      if (e.type !== "slack") return;
-      var t = Date.parse(e.time_utc), w = win(e);
-      if (!next && t > now) next = e; if (w && now >= w[0] && now <= w[1] && !best) best = e;
+    if (!st || (st.status && st.status !== "ok") || !Array.isArray(st.events)) return null;
+    st.events.forEach(function (e) {
+      var t = turnTime(e);
+      if (!Number.isFinite(t)) return;
+      var w = fishingWindow(e);
+      if (t >= now && (!next || t < turnTime(next))) next = e;
+      if (w && now >= w[0] && now <= w[1] && (!best || Math.abs(t - now) < Math.abs(turnTime(best) - now))) best = e;
     });
     return best || next;
   }
@@ -113,20 +119,25 @@
     if (s === "loading") { o.when = '<span class="st-skel st-skel-v" aria-hidden="true"></span><span class="vh">Loading next slack</span>'; sk = "Loading next slack"; }
     else if (s === "failed") sk = o.when = "Slack unavailable";
     else if (!s) sk = o.when = "No current station in view";
-    else if (!s.ev) sk = o.when = "No slack in loaded predictions";
+    else if (!Number.isFinite(turnTime(s.ev))) sk = o.when = "No slack in loaded predictions";
     else {
-      var t = Date.parse(s.ev.time_utc), w = win(s.ev), inWin = !!w && now >= w[0] && now <= w[1], lab = s.ev.label || "";
-      var when = w ? span(w[0], w[1], now) : stamp(t, now);
-      var label = inWin ? (slackLive ? "Slack now" : "Slack window") : "Next slack";
-      if (i.prediction) label = "Predicted " + label.toLowerCase();
-      sk = label + " " + when;
-      o.when = label + " " + esc(when) + badge("slack");
-      // The turn is still ahead inside the window; otherwise what the water does at that slack, in NOAA's own words.
-      if (inWin && now < t) { o.dir = "the turn " + esc(clock(t)) + badge("the turn"); sk += ", the turn " + clock(t); }
-      else if (lab === "before ebb" || lab === "before flood") { o.dir = lab + badge(lab.slice(7)); sk += ", " + lab; }
-      else if (lab && lab !== "slack") { o.dir = esc(lab); sk += ", " + lab; }
+      var t = turnTime(s.ev), w = fishingWindow(s.ev), lab = s.ev.label;
+      var active = w && now >= w[0] && now <= w[1];
+      var prefix = w ? "Slack fishing window " + span(w[0], w[1], now) + (active && slackLive ? " · now" : "") + " · " : "";
+      sk = prefix + (t > now ? "Next slack " + stamp(t, now) + " predicted" : "Predicted slack " + stamp(t, now));
+      o.when = esc(sk) + badge("slack");
+      if (lab === "before ebb" || lab === "before flood") {
+        o.dir = lab + badge(lab.slice(7));
+        sk += ", " + lab;
+      }
+      var a = Date.parse(s.ev.win_start_utc), b = Date.parse(s.ev.win_end_utc);
+      if (a <= t && t <= b && a < b) {
+        var weak = "Estimated weak current " + span(a, b, now);
+        o.dir += (o.dir ? " · " : "") + esc(weak);
+        sk += " · " + weak;
+      }
     }
-    if (i.prediction && s && s.ev) {
+    if (i.prediction && s && Number.isFinite(turnTime(s.ev))) {
       var depth = typeof i.depth === "number" && isFinite(i.depth) ? " at " + i.depth + " ft" : " · depth unavailable";
       sk += depth; o.when += esc(depth);
     }
@@ -140,7 +151,7 @@
     }
     if (isFinite(i.predAt)) {
       if (i.predStale) age.push("NOAA " + stamp(i.predAt, Date.now()) + " \u00b7 stale");
-      else if (!online || degraded) age.push(liveStatusLabel({ online: online, degraded: degraded, showingSaved: predCached, stamp: stamp(i.predAt, Date.now()) }));
+      else if (!online || degraded) age.push("Offline · NOAA prediction " + stamp(i.predAt, Date.now()));
       else if (predCached) age.push(liveStatusLabel({ online: online, degraded: false, showingSaved: true, stamp: stamp(i.predAt, Date.now()) }));
       else age.push("NOAA " + stamp(i.predAt, Date.now()));
     } else if (!online || degraded) {
@@ -183,7 +194,7 @@
     if (overviewActive) i.slack = "overview";
     else if (freshwater) i.slack = "freshwater";
     else if (!pred) i.slack = window.SalishPredictionsFailed ? "failed" : "loading";
-    else if (home && home.id) i.slack = { ev: !state || state.phase === "none" ? null : slackEvent(st, now) };
+    else if (home && home.id) i.slack = !st || !state || state.phase === "none" || (state.unknown && !Number.isFinite(state.speed)) ? "failed" : { ev: slackEvent(st, now) };
     // The strip is hidden for a viewed day past the NWS grid, and says so itself when there is no forecast here.
     if (!W || (!day && !noForecast)) i.windState = "loading";
     else if (day) {
@@ -259,7 +270,7 @@
   ["salish:predictions", "salish:predictions-failed", "salish:home", "salish:overview", "salish:weather", "salish:time", "salish:timechange", "salish:online", "online", "offline"].forEach(function (n) { window.addEventListener(n, paint); });
   var strip = document.getElementById("wxStrip"); // the weather strip repainting without an event (another day viewed, no forecast)
   if (window.MutationObserver && strip) new MutationObserver(paint).observe(strip, { childList: true, attributes: true, attributeFilter: ["hidden"] });
-  if (typeof setInterval === "function") setInterval(paint, 60000); // "Slack now" starts and ends with the clock, with no event to listen for
+  if (typeof setInterval === "function") setInterval(paint, 60000); // Refresh the fishing interval when the clock crosses its boundary.
   paint();
   window.SalishVerdict = { build: build, paint: paint, badge: badge, TERM: TERM, span: span, slackEvent: slackEvent, isTrulyLive: isTrulyLive };
 })();

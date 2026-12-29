@@ -27,8 +27,10 @@
     return Number.isSafeInteger(ms) && ms >= Date.UTC(2000, 0) && ms < Date.UTC(2100, 0);
   }
   function timing(plan, scrub, clock, now) {
-    const selected = scrub && !scrub.isNow && validTime(scrub.targetMs) ? scrub.targetMs :
-      clock && !clock.live() && validTime(clock.now()) ? clock.now() : null;
+    // The chart clock owns the selection. A cached slider snapshot may predate Back or Live.
+    const target = clock ? (clock.live() ? null : clock.now()) :
+      scrub && !scrub.isNow ? scrub.targetMs : null;
+    const selected = validTime(target) ? target : null;
     const day = validDay(plan.date) ? plan.date : selected ? dayPT(selected) : null;
     // A month-only plan has no chosen calendar day.
     const month = !day && months.includes(plan.month) ? plan.month : null;

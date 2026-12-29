@@ -582,14 +582,15 @@
     var now = nowMs();
     var state;
     try { state = window.SalishCurrentState(st.id, now); } catch (e) { return null; }
-    var event = state && state.nextSlack;
-    if (!event || !/^(flood|ebb|slack)$/.test(state.phase) || event.type !== "slack" ||
+    var event = state && (state.activeFishing || state.nextSlack);
+    if (!event || state.unknown || !/^(flood|ebb|slack)$/.test(state.phase) || event.type !== "slack" ||
         !/(Z|[+-]00:00)$/i.test(event.time_utc || "")) return null;
     var t = Date.parse(event.time_utc);
-    if (!(t > now) || !feed.events.some(function (e) {
+    var span = window.SalishSlack && window.SalishSlack.fishingWindow(event);
+    if (!(t > now || (span && now >= span[0] && now <= span[1])) || !feed.events.some(function (e) {
       return e && e.type === "slack" && e.time_utc === event.time_utc;
     })) return null;
-    return { feed: feed, state: state, event: event, slackMs: t, now: now, pred: pred };
+    return { feed: feed, state: state, event: event, slackMs: t, fishing: span, now: now, pred: pred };
   }
   function slackAnswer(st) {
     var v = validLocalStation(st);
@@ -600,7 +601,13 @@
       });
     };
     var day = date(v.slackMs) === date(v.now) ? "" : date(v.slackMs) + " · ";
-    return "Next slack current · " + day + ptTime(v.slackMs) + " PT · prediction";
+    var answer = (v.slackMs > v.now ? "Next slack current" : "Slack current") + " · " + day + ptTime(v.slackMs) + " PT · prediction";
+    if (!v.fishing) return answer;
+    var a = v.fishing[0], b = v.fishing[1];
+    var cross = date(a) !== date(b);
+    var start = (cross || date(a) !== date(v.now) ? date(a) + " " : "") + ptTime(a);
+    var end = (cross ? date(b) + " " : "") + ptTime(b);
+    return answer + " · Slack fishing window " + start + "–" + end + " PT (planning only)";
   }
   function refreshCurrent(cardEl) {
     var root = cardEl && cardEl.querySelector('[data-recon-brief="hole"]');
@@ -770,14 +777,18 @@
     var xOf = function (t) { return PL + ((t - tMin) / tSpan) * (W - PL - PR); };
     var yOf = function (v) { return PT + (1 - (v - vMin) / (vMax - vMin)) * (H - PT - PB); };
     var d = pts.map(function (p, i) { return (i ? "L" : "M") + xOf(p[0]).toFixed(1) + " " + yOf(p[1]).toFixed(1); }).join(" ");
-    var s = "";
-    // Shaded NOAA Table 4 slack windows only (never fabricated ±1 h).
-    (opts.slackWindows || []).forEach(function (w) {
-      var x1 = Math.max(PL, xOf(w[0])), x2 = Math.min(W - PR, xOf(w[1]));
-      if (x2 > x1) {
-        s += '<rect x="' + x1.toFixed(1) + '" y="' + PT + '" width="' + Math.max(2, x2 - x1).toFixed(1) + '" height="' + (H - PT - PB) + '" fill="rgba(201,164,65,.22)"/>';
-      }
-    });
+    var slack = window.SalishSlack;
+    var day = slack && slack.daylight && opts.station && slack.daylight(opts.station, tMin, tMax);
+    var s = day && slack.backdrop ? slack.backdrop(day, tMin, tMax, PL, W - PR, PT, H - PB) : "";
+    // Both intervals are anchored only to the horizontal current station.
+    function bands(windows, paint) {
+      (windows || []).forEach(function (w) {
+        var x1 = Math.max(PL, xOf(w[0])), x2 = Math.min(W - PR, xOf(w[1]));
+        if (x2 > x1) s += '<rect x="' + x1.toFixed(1) + '" y="' + PT + '" width="' + (x2 - x1).toFixed(1) + '" height="' + (H - PT - PB) + '" ' + paint + '/>';
+      });
+    }
+    bands(opts.fishing, 'fill="var(--st-tide,#1F7F78)" fill-opacity=".24"');
+    bands(opts.weak, 'fill="none" stroke="currentColor" stroke-opacity=".55" stroke-dasharray="3 3"');
     if (opts.zero) {
       var y0 = yOf(0);
       s += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + y0.toFixed(1) + '" y2="' + y0.toFixed(1) + '" stroke="currentColor" stroke-opacity=".28" stroke-width="1" stroke-dasharray="3 3"/>';
@@ -792,7 +803,8 @@
     }
     s += '<text x="' + PL + '" y="' + (H - 5) + '" font-size="9" fill="currentColor" opacity=".7">' + esc(ptTime(tMin)) + "</text>";
     s += '<text x="' + (W - PR) + '" y="' + (H - 5) + '" text-anchor="end" font-size="9" fill="currentColor" opacity=".7">' + esc(ptTime(tMax)) + "</text>";
-    return '<svg class="rb-curve-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(opts.ariaLabel) + '">' + s + "</svg>";
+    return '<svg class="rb-curve-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(opts.ariaLabel + (day && day.label ? ". " + day.label : "")) + '">' + s + "</svg>" +
+      (day && day.label ? '<p class="rb-curve-empty" data-rb-daylight>' + esc(day.label) + "</p>" : "");
   }
 
   function buildCurvesHTML(spec, localValid, tideInfo, tNow) {
@@ -802,7 +814,7 @@
       var tName = tideInfo.st.station_name || tideInfo.st.name || tideInfo.id;
       html += '<div class="rb-curve-box" data-curve="tide">' +
         '<div class="rb-curve-head"><b>Tide height (ft MLLW)</b><span>' + esc(tName) + " · " + tideInfo.sample.value.toFixed(1) + " ft " + (tideInfo.sample.rising ? "rising" : "falling") + "</span></div>" +
-        curveSVG({ pts: tideInfo.sample.pts, zero: false, color: "var(--st-tide,#1F7F78)", targetMs: tNow, ariaLabel: "NOAA predicted tide height in feet MLLW at " + tName }) +
+        curveSVG({ pts: tideInfo.sample.pts, station: tideInfo.st, zero: false, color: "var(--st-tide,#1F7F78)", targetMs: tNow, ariaLabel: "NOAA predicted tide height in feet MLLW at " + tName }) +
         "</div>";
     } else {
       html += '<div class="rb-curve-box" data-curve="tide">' +
@@ -814,21 +826,29 @@
     var curSample = Array.isArray(speedSeries) && speedSeries.length >= 2 ? sampleSeriesAt(speedSeries, tNow) : null;
     if (curSample) {
       var cName = spec.currentStation.spot || spec.currentStation.name || spec.currentStation.id;
-      var wins = (localValid.feed.events || []).filter(function (e) {
-        return e && e.type === "slack" && e.win_start_utc && e.win_end_utc;
-      }).map(function (e) {
-        return [Date.parse(e.win_start_utc), Date.parse(e.win_end_utc)];
-      }).filter(function (w) { return isFinite(w[0]) && isFinite(w[1]) && w[1] > w[0]; });
-      var dirTxt = localValid.state.phase === "slack" ? "near slack" : localValid.state.phase;
+      var weak = [], fishing = [];
+      var first = curSample.pts[0][0], last = curSample.pts[curSample.pts.length - 1][0];
+      (localValid.feed.events || []).forEach(function (e) {
+        if (!e || e.type !== "slack") return;
+        var t = Date.parse(e.time_utc), a = Date.parse(e.win_start_utc), b = Date.parse(e.win_end_utc);
+        if (a < t && t < b && a < last && b > first) weak.push([a, b]);
+        var span = window.SalishSlack && window.SalishSlack.fishingWindow(e);
+        if (span && span[0] < last && span[1] > first) fishing.push(span);
+      });
+      var dirTxt = localValid.state.phase === "slack" ? "estimated weak current" : localValid.state.phase;
+      var legend = [];
+      if (fishing.length) legend.push("Teal marks the slack fishing window, 30 minutes either side of the predicted turn. Flow can still be strong.");
+      if (weak.length) legend.push("Dashed outlines show estimated weak current (NOAA Table 4 slack windows, 0.5 kt column).");
       html += '<div class="rb-curve-box" data-curve="current">' +
         '<div class="rb-curve-head"><b>Current speed &amp; direction (kt)</b><span>' + esc(cName) + " · " + Math.abs(curSample.value).toFixed(1) + " kt " + esc(dirTxt) + "</span></div>" +
-        curveSVG({ pts: curSample.pts, zero: true, color: "var(--st-ebb,#5C7FA3)", slackWindows: wins, targetMs: tNow, ariaLabel: "NOAA predicted current velocity in knots flood and ebb at " + cName + (wins.length ? " with shaded slack windows" : "") }) +
-        (wins.length ? '<p class="rb-curve-empty">Shaded bands mark NOAA Table 4 slack windows (≤0.5 kt).</p>' : "") +
+        curveSVG({ pts: curSample.pts, station: localValid.feed, zero: true, color: "var(--st-ebb,#5C7FA3)", weak: weak, fishing: fishing,
+          targetMs: tNow, ariaLabel: "NOAA predicted current velocity in knots flood and ebb at " + cName + ". " + legend.join(" ") }) +
+        (legend.length ? '<p class="rb-curve-empty">' + esc(legend.join(" ")) + "</p>" : "") +
         "</div>";
     } else if (localValid) {
       html += '<div class="rb-curve-box" data-curve="current">' +
         '<div class="rb-curve-head"><b>Current speed &amp; direction (kt)</b><span>' + esc(spec.currentStation.spot || spec.currentStation.name) + "</span></div>" +
-        '<p class="rb-curve-empty">Next slack prediction loaded (' + esc(ptTime(localValid.slackMs)) + " PT). Full velocity curve unavailable.</p></div>";
+        '<p class="rb-curve-empty">Slack prediction loaded (' + esc(ptTime(localValid.slackMs)) + " PT). Full velocity curve unavailable.</p></div>";
     } else {
       html += '<div class="rb-curve-box" data-curve="current">' +
         '<div class="rb-curve-head"><b>Current speed &amp; direction (kt)</b><span>prediction unavailable</span></div>' +

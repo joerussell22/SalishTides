@@ -948,9 +948,9 @@
   }
   function tideTag(events, e) { return tideTags(events)[e.time_utc] || (e.type === "high" ? "H" : "L"); }
   // Tap-to-open key for the HH/LH/HL/LL tags (spot card and Seattle tide).
-  var TIDE_KEY = '<details class="tkey"><summary>HH · LH · HL · LL?</summary><p>Washington has mixed tides: two highs and two lows a day, unequal in height. ' +
+  var TIDE_KEY = '<details class="tkey"><summary>HH · LH · HL · LL?</summary><p>Mixed tides often have two unequal highs and lows per lunar day. ' +
     "<b>HH</b> higher high · <b>LH</b> lower high · <b>HL</b> higher low · <b>LL</b> lower low (H or L when a day has only one). " +
-    "The biggest swing is usually HH→LL or LL→HH. Heights in ft above MLLW (mean lower low water).</p>" +
+    "Zero feet is the MLLW height reference. A high or low marks a height turn. Slack water means little or no horizontal flow and may happen at another time.</p><p>For fishing, plan 30 minutes either side of the local predicted slack. The current may stay weak for more or less time.</p>" +
     "</details>";
   // Nearest NOAA tide station to a current station (the overlay and the slack-vs-tide line).
   var stationLookup, placeArea = null;
@@ -1056,6 +1056,9 @@
     // NOAA highs and lows (exact instants; no band around them).
     var tv = turns(tide, t0 - 10 * HOUR, t1 + 10 * HOUR);
     // Paired NOAA current station: its slack instants as thin dashed verticals, named once.
+    var solar = window.SalishSlack;
+    var light = solar && solar.daylight(tide,t0,t1);
+    var daylightLayer = light ? solar.backdrop(light,t0,t1,L,W-R,T,pb) : "";
     var curName = curSt ? (curSt.spot || curSt.station_name || "") : "", curBounds = coverageBoundsFor(curSt, predData, "events");
     var curSl = !curSt ? [] : (curSt.events || []).filter(function (e) {
       var t = e ? parseTs(e.time_utc, curBounds) : NaN; return e && e.type === "slack" && Number.isFinite(t) && t > t0 + 5 * 60000 && t < t1 - 5 * 60000;
@@ -1127,20 +1130,32 @@
     var head = '<p class="chart-h"><b>Tide · ft MLLW</b><span class="tk">' + esc(name) + "</span></p>";
     var legend = '<p class="tlegend' + (curSl.length ? " has-slack" : "") + '">' + (curSl.length ? '<i aria-hidden="true"></i>' : "") + "<span>" +
       (curSl.length ? "Current slack (" + esc(curName) + ") · " : "") + "Dots = NOAA high / low · ↑↓ swing (<b class=\"lg-s\">small</b> · <b class=\"lg-b\">big</b>).</span></p>";
+    if (light) legend = '<p class="sun-key">' + esc(light.label) + '</p>' + legend;
+    // Keep the turns distinct when their angling intervals touch.
+    var joined = solar ? solar.groups(curSl).filter(function(g){return g.turns.length>1;}) : [];
+    joined.forEach(function (g) {
+      legend += '<p class="long-plan">Overlapping fishing windows · ' + esc(pt(g.start,true)) +
+        ' – ' + esc(pt(g.end,true)) + '. Check the current between turns.</p>';
+    });
     // Separate controls keep time selection accessible outside the SVG image.
     if (curSl.length) legend += '<div class="slack-picks" role="group" aria-label="View predicted slack times at ' + esc(curName) + '">' +
       curSl.map(function (ev) {
         var ms = parseTs(ev.time_utc, curBounds);
         var sw = slackWin(ev, curBounds);
-        var span = sw ? " · " + pt(sw.a) + " to " + pt(sw.b) : "";
-        return '<button type="button" data-view-slack="' + ms + '">Slack ' + esc(pt(ms, true) + span) + '</button>';
+        var span = sw ? " · Estimated weak current " + pt(sw.a, true) + " to " + pt(sw.b, true) : "";
+        var fishing = solar && solar.fishingWindow(ev);
+        var dayFlag = light ? (light.contains(ms) ? "Daylight" : "Night") : "";
+        var hint = fishing ? "Fish " + pt(fishing[0],true) + " – " + pt(fishing[1],true) : "";
+        return '<button type="button" data-view-slack="' + ms + '"' + (dayFlag ? ' data-sun="' + dayFlag + '"' : "") +
+          '>Slack ' + esc(pt(ms,true)) + (dayFlag ? ' · ' + dayFlag : '') +
+          (hint ? '<small>' + esc(hint) + '</small>' : '') + (span ? '<small>' + esc(span.slice(3)) + '</small>' : '') + '</button>';
       }).join("") + "</div>";
     // Soft cyan colored-pencil water wash + diagonal pencil-grain hatch beneath the tide height curve (§25.10)
     var area = line + "L" + xy[xy.length - 1][0].toFixed(1) + " " + pb + "L" + xy[0][0].toFixed(1) + " " + pb + "Z";
     var defs = '<defs><pattern id="st-pt-water" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">' +
       '<line x1="0" y1="0" x2="0" y2="8" class="pencil-hatch-cyan"/></pattern></defs>';
     return head + '<svg class="chart tchart st-chalk-plate" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(name) + ' tide height in feet above MLLW for the next 24 hours, with each NOAA high and low marked' + (curSl.length ? " and current slack at " + esc(curName) : "") + '">' +
-      defs + '<rect x="0.5" y="0.5" width="' + (W - 1) + '" height="' + (H - 1) + '" rx="8" class="bb-bg"/>' +
+      defs + '<rect x="0.5" y="0.5" width="' + (W - 1) + '" height="' + (H - 1) + '" rx="8" class="bb-bg"/>' + daylightLayer +
       '<path d="' + area + '" class="pencil-water"/><path d="' + area + '" fill="url(#st-pt-water)" opacity="0.55"/>' +
       bands + grid + leaders + '<path d="' + line + '" class="chalk-ink curve tide"/>' + dots +
       '<line x1="' + nx.toFixed(1) + '" x2="' + nx.toFixed(1) + '" y1="' + T + '" y2="' + pb + '" class="chalk-leader nowline"/>' +
@@ -1194,12 +1209,15 @@
     var fDir = compass(st.flood_dir_deg), eDir = compass(st.ebb_dir_deg);
     txt += '<text x="' + (W - R) + '" y="' + (plotT + 2).toFixed(1) + '" class="chalk-unit dirlab">FLOOD' + (fDir ? " · " + fDir : "") + "</text>";
     txt += '<text x="' + (W - R) + '" y="' + (plotB + 10).toFixed(1) + '" class="chalk-unit dirlab">EBB' + (eDir ? " · " + eDir : "") + "</text>";
-    txt += '<text x="' + (W - R) + '" y="' + (mid - 4).toFixed(1) + '" class="chalk-cyan-tx datumlab">SLACK</text>';
+    txt += '<text x="' + (W - R) + '" y="' + (mid - 4).toFixed(1) + '" class="chalk-cyan-tx datumlab">0 kt</text>';
     put.box(W - R - 102, W - R, plotT - 12, plotT + 6);
     put.box(W - R - 102, W - R, plotB - 4, plotB + 14);
     put.box(W - R - 62, W - R, mid - 20, mid + 6);
     // Station slack windows (NOAA Table 4 weak-current window around each slack, or merged long slack < 0.5 kt)
-    var sws = slackWindows(st.events || [], series, t0, t1);
+    var solar = window.SalishSlack;
+    var light = solar && solar.daylight(st,t0,t1);
+    var daylightLayer = light ? solar.backdrop(light,t0,t1,L,W-R,T,pb) : "";
+    var sws = slackWindows(st.events || [], series, t0, t1, evBounds);
     var nextSw = sws.filter(function (w) { return w.b >= now; })[0] || null;
     sws.forEach(function (w) {
       var a = Math.max(x(w.a), L), b = Math.min(x(w.b), W - R);
@@ -1248,13 +1266,18 @@
       if (ph) txt += '<text x="' + ph.x.toFixed(1) + '" y="' + rowTick + '" class="chalk-unit tick" style="text-anchor:' + ph.anc + '">' + hl + "</text>";
     }
     var head = '<p class="chart-h"><b>Current · kt</b><span class="tk">' + esc(st.spot || st.station_name) + " · Flood / Ebb</span></p>";
-    var legend = '<p class="tlegend"><i aria-hidden="true"></i><span>Slack window = current under 0.5 kt (NOAA Table 4) · above 0 = flood, below 0 = ebb.</span></p>';
+    var legend = '<p class="tlegend"><i aria-hidden="true"></i><span>Teal estimates weak current (NOAA Table 4, 0.5 kt). Predicted speeds can differ · above 0 = flood, below 0 = ebb.</span></p>';
+    if (light) legend = '<p class="sun-key">' + esc(light.label) + '</p>' + legend;
+    sws.filter(function(w){return w.long;}).forEach(function(w){
+      legend += '<p class="long-plan">Extended weak current · ' + esc(pt(w.a,true)) +
+        ' – ' + esc(pt(w.b,true)) + ' · estimated across ' + w.n + ' turns</p>';
+    });
     // Soft cyan colored-pencil flood/ebb velocity fill between curve and 0.0 kt baseline (§25.10)
     var area = line + "L" + xy[xy.length - 1][0].toFixed(1) + " " + mid.toFixed(1) + "L" + xy[0][0].toFixed(1) + " " + mid.toFixed(1) + "Z";
     var defs = '<defs><pattern id="st-pc-water" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">' +
       '<line x1="0" y1="0" x2="0" y2="8" class="pencil-hatch-cyan"/></pattern></defs>';
-    return head + '<svg class="chart cchart st-chalk-plate" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(st.spot || st.station_name) + ' flood and ebb current velocity in knots for the next 24 hours, over a 0.0 kt slack baseline">' +
-      defs + '<rect x="0.5" y="0.5" width="' + (W - 1) + '" height="' + (H - 1) + '" rx="8" class="bb-bg"/>' +
+    return head + '<svg class="chart cchart st-chalk-plate" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(st.spot || st.station_name) + ' flood and ebb current velocity in knots for the next 24 hours, over a zero-knot baseline">' +
+      defs + '<rect x="0.5" y="0.5" width="' + (W - 1) + '" height="' + (H - 1) + '" rx="8" class="bb-bg"/>' + daylightLayer +
       '<path d="' + area + '" class="pencil-water"/><path d="' + area + '" fill="url(#st-pc-water)" opacity="0.55"/>' +
       bands + grid + leaders + '<path d="' + line + '" class="chalk-cyan-line curve current"/>' + dots +
       '<line x1="' + nx.toFixed(1) + '" x2="' + nx.toFixed(1) + '" y1="' + T + '" y2="' + pb + '" class="chalk-leader nowline"/>' +
@@ -1266,11 +1289,11 @@
     var ev = (st.events || []).filter(function (e) { var t = e ? parseTs(e.time_utc, bounds) : NaN; return Number.isFinite(t) && t > now && t <= now + 24 * HOUR; }).slice(0, 4);
     if (!ev.length) return "";
     var first = true, parts = ev.map(function (e) {
-      if (e.type === "slack") { var s = "slack <b>" + esc(pt(e.time_utc)) + "</b>" + (first ? " (current stops)" : ""); first = false; return s; }
+      if (e.type === "slack") { var s = "slack <b>" + esc(pt(e.time_utc)) + "</b>" + (first ? " (predicted turn)" : ""); first = false; return s; }
       return "max " + e.type + " " + (typeof e.speed_kt === "number" && Number.isFinite(e.speed_kt) ? e.speed_kt.toFixed(1) : "?") + " kt at <b>" + esc(pt(e.time_utc)) + "</b>";
     });
     var lw = slackWindows(st.events, st.series_kt, now, now + 24 * HOUR).filter(function (w) { return w.long && w.b >= now; })[0];
-    var longNote = lw ? "; long slack " + esc(pt(lw.a)) + " – " + esc(pt(lw.b)) + " (current under " + WEAK_KT + " kt)" : "";
+    var longNote = lw ? "; estimated weak current " + esc(pt(lw.a, true)) + " – " + esc(pt(lw.b, true)) : "";
     return '<p class="slackcmp curline">Current here: ' + parts.join(", ") + longNote + ". NOAA current station " + esc(st.station_name) + ".</p>";
   }
   function tideChart(t, now, st) { return tideHeroChart(t, now, t.name || "Seattle", chartWidthFor("sheet"), pairedCurrent(t, st)); }
@@ -1618,6 +1641,14 @@
     var q = new URLSearchParams(String(search || "").replace(/^\?/, ""));
     return q.get("overview") === "wa";
   }
+  // The Census location is a town reference. It cannot represent a launch,
+  // a fishing ground, an offshore current station or permission to harvest.
+  function coastTown(slug) {
+    if (slug !== "neah-bay" && slug !== "westport") return null;
+    var name = slug === "neah-bay" ? "Neah Bay" : "Westport";
+    var t = (window.SalishTowns || []).find(function (v) { return v[0] === name; });
+    return t ? { name: name, slug: slug, lat:t[1], lon:t[2] } : null;
+  }
   var camera = returnCamera(), hashView = camera ? null : parseMapHash(location.hash);
   var intent = window.SalishIntent, opening = intent && intent.read();
   var hasAreaQuery = new URLSearchParams(String(location.search || "").replace(/^\?/, "")).has("area");
@@ -1629,8 +1660,10 @@
   var initH = typeof window !== "undefined" && Number.isFinite(window.innerHeight) ? window.innerHeight : (typeof innerHeight === "number" ? innerHeight : 800);
   var overviewView = plainOverview ? computeWaOverviewCamera(initW, initH) : null;
   var corePugetView = (!camera && !hashView && !savedView && !overviewView) ? computeCorePugetCamera(initW, initH) : null;
+  var initialPort = !(opening && opening.request) && !window.SalishOpeningWaypoint && coastTown(new URLSearchParams(location.search || "").get("area"));
+  var portView = initialPort && { center:[initialPort.lon,initialPort.lat], zoom:11 };
   var startView = camera ? { center: [camera.lon, camera.lat], zoom: camera.zoom } :
-    hashView || savedView || overviewView || corePugetView || FALLBACK_HOME_VIEW;
+    hashView || savedView || portView || overviewView || corePugetView || FALLBACK_HOME_VIEW;
   var startBearing = camera ? camera.bearing : (savedView && Number.isFinite(savedView.bearing) ? savedView.bearing : 0);
   var startPitch = camera ? camera.pitch : (savedView && Number.isFinite(savedView.pitch) ? savedView.pitch : 0);
   var map = new maplibregl.Map({
@@ -2518,6 +2551,7 @@
   function mountMap() {
     if (mapBooted) return;
     mapBooted = true;
+    addCoastPorts();
     if (window.SalishLand) window.SalishLand.start(map);
     var omt = map.getSource("openmaptiles");
     if (omt && omt.tiles && omt.tiles.length) landTileTpl = omt.tiles[0];
@@ -3769,11 +3803,62 @@
     return n ? { name: slug.split("-").map(function (w) { return w[0].toUpperCase() + w.slice(1); }).join(" "), lon: lon / n, lat: lat / n } : null;
   }
   window.SalishArea = { slug: areaSlug, place: areaPlace };
+  function coastCard(port) {
+    var west = port.slug === "westport";
+    var sid = west ? "9441102" : "9443090";
+    var rules = "https://wdfw.wa.gov/fishing/regulations/halibut/" + (west ? "south-coast" : "north-coast");
+    var tideURL = "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=" + sid;
+    var zone = west ? "Marine Area 2 · South Coast" : "Marine Area 4 · North Coast west of the Bonilla–Tatoosh line";
+    var query = new URLSearchParams(location.search);
+    var date = query.get("date") || "";
+    var planned = /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date+"T12:00:00Z")) &&
+      new Date(date+"T12:00:00Z").toISOString().slice(0,10) === date;
+    var label = planned ? new Date(date+"T12:00:00Z").toLocaleDateString("en-US",
+      {timeZone:"America/Los_Angeles",month:"short",day:"numeric",year:"numeric"}) : "";
+    var url = new URLSearchParams({target:"halibut",mode:"boat",activity:"boat",water:"salt",access:"boat",area:port.slug});
+    if (planned) {url.set("date",date);url.set("month",["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"][Number(date.slice(5,7))-1]);}
+    else if (/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)$/.test(query.get("month"))) url.set("month",query.get("month"));
+    var body = '<section class="coast-plan"><button type="button" class="x" aria-label="Close card">×</button>' +
+      '<p class="coast-kicker">Coastal trip</p><h2>' + esc(port.name) + '</h2><p>Town reference only. Confirm your fishing ground and its area boundary.</p>' +
+      '<details' + (query.get("target")==="halibut" ? " open" : "") + '><summary>Pacific halibut</summary><p>' + zone +
+      '</p><a href="' + rules + '" target="_blank" rel="noopener noreferrer">Check what’s open now at WDFW ↗</a>' +
+      '<p>Check emergency changes and quota before leaving. An opening here is unconfirmed.</p>' +
+      '<a href="./index.html?' + esc(url.toString()) + '">Plan a halibut trip' + (label ? ' · ' + esc(label) : '') + ' →</a>' +
+      '<p>Compare a small tide swing with a long, light current in daylight. Check the current for the fishing ground separately.</p></details>' +
+      '<a href="' + tideURL + '" target="_blank" rel="noopener noreferrer">' + esc(port.name) + ' tide heights · NOAA ' + sid + ' ↗</a>' +
+      '<p>Port tide heights do not give offshore slack times.</p></section>';
+    openCard(body,[port.lon,port.lat],{isMarine:true,preserveCamera:true});
+  }
+  function addCoastPorts() {
+    ["neah-bay","westport"].forEach(function(slug){
+      var p=coastTown(slug);
+      if(!p)return;
+      var button=document.createElement("button");
+      button.type="button"; button.className="coast-pin"; button.textContent=p.name;
+      button.addEventListener("click",function(e){
+        e.stopPropagation();
+        window.dispatchEvent(new CustomEvent("salish:town",{detail:p}));
+      });
+      var marker=new maplibregl.Marker({element:button,anchor:"left"}).setLngLat([p.lon,p.lat]).addTo(map);
+      button.setAttribute("aria-label",p.name+" · coastal fishing and tide data");
+      function show(){button.hidden=map.getZoom()<7;}
+      map.on("zoomend",show);show();
+    });
+  }
+  // Open the local card after listener setup, even if remote tiles never load.
+  function openPortOnEntry(port, skip) {
+    Promise.resolve().then(function () {
+      if (skip() || activeCardRef || (opening && (!intent.current(opening) || opening.request))) return;
+      window.dispatchEvent(new CustomEvent("salish:town",{detail:port}));
+    });
+  }
   (function () {
     var slug = areaSlug(location.search);
     if (!slug) return;
+    var coastal = coastTown(slug);
     var moved = !!camera || !!hashView || !!window.SalishOpeningWaypoint; // preserve history, a #map= view, a saved waypoint or a visitor's pan.
     map.on("movestart", function (e) { if (e && e.originalEvent) moved = true; });
+    if (coastal) return openPortOnEntry(coastal, function () { return moved; });
     (window.fetchOnce ? window.fetchOnce("./data/places.geojson") : fetch("./data/places.geojson").then(function (r) { return r.json(); })).then(function (gj) {
       if (activeCardRef || (opening && (!intent.current(opening) || opening.request))) return;
       var p = areaPlace(slug, gj);
@@ -3811,26 +3896,33 @@
       : (sc.holeAtNow ? null : valueAt(currentFromEvents(ev, now - HOUR, now + HOUR, evBounds), now, evBounds));
     var phase = "unknown";
     if (speed != null && Number.isFinite(speed)) {
-      if (Math.abs(speed) < 0.15) phase = "slack";
-      else phase = speed < 0 ? "ebb" : "flood";
+      if (speed !== 0) phase = speed < 0 ? "ebb" : "flood";
     } else if (!sc.holeAtNow && prev) {
       if (prev.type === "flood" || prev.type === "ebb") phase = prev.type;
       else if (prev.label === "before flood") phase = "flood";
       else if (prev.label === "before ebb") phase = "ebb";
     } else if (!sc.holeAtNow && next) {
-      if (next.type === "slack") phase = next.label === "before ebb" ? "flood" : "ebb";
+      if (next.type === "slack" && next.label === "before ebb") phase = "flood";
+      else if (next.type === "slack" && next.label === "before flood") phase = "ebb";
       else if (next.type === "flood" || next.type === "ebb") phase = next.type;
     }
-    // Slack = inside a slack's NOAA Table 4 weak-current window (the same window every page shows).
-    var activeSlack = !sc.holeAtNow && inSlackWin(nextSlack, now, evBounds) ? nextSlack
-      : !sc.holeAtNow && prev && prev.type === "slack" && inSlackWin(prev, now, evBounds) ? prev : null;
+    // A Table 4 estimate cannot override a stronger speed in the current series.
+    // The angling interval is independent of both the speed and the weak-current estimate.
+    var previous = prev && prev.type === "slack" ? prev : null;
+    var activeSlack = inSlackWin(nextSlack, now, evBounds) ? nextSlack
+      : inSlackWin(previous, now, evBounds) ? previous : null;
+    if (activeSlack && Number.isFinite(speed) && Math.abs(speed) > WEAK_KT) activeSlack = null;
     if (activeSlack) phase = "slack";
-    else if (phase === "slack") phase = speed != null && speed < 0 ? "ebb" : (speed != null && speed > 0 ? "flood" : "unknown");
+    function fishingAt(event) {
+      var span = event && window.SalishSlack && window.SalishSlack.fishingWindow(event);
+      return span && now >= span[0] && now <= span[1] ? event : null;
+    }
+    var activeFishing = fishingAt(previous) || fishingAt(nextSlack);
     var upcoming = [];
     for (var ui = 0; ui < ev.length && upcoming.length < 4; ui++) {
       if (sc.valid[ui] && sc.times[ui] > now && ev[ui].type === "slack") upcoming.push(ev[ui]);
     }
-    return { phase: phase, unknown: sc.holeAtNow || phase === "unknown", nextSlack: nextSlack, nextPeak: nextPeak, speed: speed, activeSlack: activeSlack, upcoming: upcoming };
+    return { phase: phase, unknown: sc.holeAtNow || phase === "unknown", nextSlack: nextSlack, nextPeak: nextPeak, speed: speed, activeSlack: activeSlack, activeFishing: activeFishing, upcoming: upcoming };
   }
 
   function hero(lat, lon, chipClass, chipText, title) {
@@ -3844,45 +3936,34 @@
       return '<span class="big-p">' + esc(p).replace(/(\d(?:\.\d+)?)\s+(kt|ft|mph)\b/gi, "$1&nbsp;$2") + "</span>";
     }).join('<span class="big-sep" aria-hidden="true">·</span>');
   }
-  // Slack copy for the station card (AO-029.1 §4.8, GEMINI-GENERAL), every bracket filled from the feed:
-  //   active   "Slack water now · 11:38 AM–12:06 PM (~28 min ≤0.5 kt)"
-  //            "Exact turn 11:52 AM before ebb · Tacoma Narrows (NOAA)"
-  //   upcoming "Next slack 12:52 PM · Window 12:38–1:06 PM (~28 min ≤0.5 kt)"
-  //            "Turns to flood · Now ebbing NNE 1.4 kt · Tacoma Narrows (NOAA)"
-  // Window = the slack's win_start_utc/win_end_utc, ~N = weak_min, X = predictions.json slack_window.weak_kt
-  // (scripts/slack_window.py, NOAA Table 4). A value the feed does not carry is left out, never filled in.
-  // A slack on another day than the viewed moment carries its weekday. Returns null with no slack ahead.
+  // Prediction times and estimated weak flow come from the current feed.
+  // The fishing window is a planning convention around a predicted turn.
   function ptDay(t) { var ms = clockMs(t); return Number.isFinite(ms) ? new Date(ms).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles" }) : ""; }
   // "12:38–1:06 PM" (one meridiem when both ends share it), "11:38 AM–12:06 PM"; a weekday only when the day changes.
   function spanPT(a, b, now) {
     var ma = clockMs(a), mb = clockMs(b);
     if (!Number.isFinite(ma) || !Number.isFinite(mb)) return "unknown";
-    var da = ptDay(ma) !== ptDay(now), db = ptDay(mb) !== ptDay(ma), sa = pt(ma, da), sb = pt(mb, db);
+    var da = ptDay(ma) !== ptDay(now), db = ptDay(mb) !== ptDay(ma), sa = pt(ma, da || db), sb = pt(mb, db);
     return (!db && sa.slice(-2) === sb.slice(-2) ? sa.slice(0, -3) : sa) + "–" + sb;
   }
   function slackCopy(st, s, now, dir, kt, weakKt) {
-    var ev = s.activeSlack || s.nextSlack;
-    if (!ev) return null;
-    var t = parseTs(ev.time_utc), w = slackWin(ev);
+    var ev = s.activeFishing || s.nextSlack || s.activeSlack;
+    if (!ev || ev.type !== "slack") return null;
+    var t = parseTs(ev.time_utc);
     if (!Number.isFinite(t)) return null;
-    var turnAt = pt(t, ptDay(t) !== ptDay(now)), station = st.spot || st.station_name || "";
-    var mins = ev.weak_min != null && isFinite(ev.weak_min) ? "~" + Math.round(ev.weak_min) + " min" : "";
-    var thr = weakKt != null && isFinite(weakKt) ? "≤" + weakKt + " kt" : "";
-    var paren = mins ? " (" + mins + (thr ? " " + thr : "") + ")" : "";
-    var lab = ev.label === "before ebb" ? "ebb" : ev.label === "before flood" ? "flood" : "";
-    var src = station ? station + " (NOAA)" : "NOAA";
-    var line, sub, away = window.SalishTime && !window.SalishTime.live(); // viewing another moment: no "now"
-    if (s.activeSlack && w) {
-      line = "Slack water" + (away ? "" : " now") + " · " + spanPT(w.a, w.b, now) + paren;
-      sub = ["Exact turn " + turnAt + (lab ? " before " + lab : ""), src].join(" · ");
-    } else {
-      line = "Next slack " + turnAt + (w ? " · Window " + spanPT(w.a, w.b, now) + paren : "");
-      var flowNow = s.phase === "flood" || s.phase === "ebb"
-        ? (away ? "" : "Now ") + (s.phase === "flood" ? (away ? "Flooding" : "flooding") : (away ? "Ebbing" : "ebbing")) + (dir != null ? " " + compass(dir) : "") + (kt != null ? " " + kt.toFixed(1) + " kt" : "") : "";
-      sub = [lab ? "Turns to " + lab : "", flowNow, src].filter(Boolean).join(" · ");
-    }
-    var pop = w ? "Fishable slack window" + (thr ? " (" + thr + ")" : "") + " calculated from predicted peak current velocity per NOAA Tidal Current Tables Table 4; exact 0.0 kt turn is " + turnAt + "." : "";
-    return { line: line, sub: sub, pop: pop };
+    var station = st.spot || st.station_name || "";
+    var turnAt = pt(t, ptDay(t) !== ptDay(now));
+    var label = ev.label === "before ebb" || ev.label === "before flood" ? " " + ev.label : "";
+    var line = (t > now ? "Next slack " : "Predicted slack ") + turnAt + label;
+    var sub = station ? station + " (NOAA)" : "NOAA current prediction";
+    var interval = window.SalishSlack && window.SalishSlack.fishingWindow(ev);
+    var fishing = interval ? "Slack fishing window · " + spanPT(interval[0], interval[1], now) + " PT" : "";
+    var w = slackWin(ev);
+    var weak = w ? "Estimated weak current · " + spanPT(w.a, w.b, now) + " PT" : "";
+    var pop = interval ? "Fishing time runs 30 minutes either side of predicted slack. Current can still be strong." : "";
+    if (w) pop += (pop ? " " : "") + "Weak current is estimated from predicted peaks using NOAA Table 4" +
+      (Number.isFinite(weakKt) ? " (" + weakKt + " kt column)" : "") + ". Check the velocity curve.";
+    return { line: line, sub: sub, pop: pop, fishing: fishing, weak: weak };
   }
   function predictionDepth(st) {
     return typeof st.depth_ft === "number" && isFinite(st.depth_ft) ? " at " + st.depth_ft + " ft" : " · depth unavailable";
@@ -3917,11 +3998,12 @@
       chip = "none"; chipText = "UNKNOWN";
       headParts.push("Current unknown");
     } else if (s.phase === "slack") {
-      headParts.push("Slack current" + (away ? "" : " now"));
+      chipText = "WEAK";
+      headParts.push("Estimated weak current");
       if (kt != null) headParts.push(kt.toFixed(1) + " kt");
     } else if (kt != null && kt < WEAK_KT) {
-      chip = "slack"; chipText = "NEAR SLACK";
-      headParts.push("Near slack");
+      chipText = "WEAK";
+      headParts.push("Weak current");
       headParts.push(flowWord + dirTxt);
       headParts.push(kt.toFixed(1) + " kt");
     } else {
@@ -3954,6 +4036,8 @@
       '<div class="big">' + headHTML + "</div>" +
       (sc ? '<ul class="rb-now slk"><li><span class="slk-l">' + esc(sc.line) + "</span>" +
         (sc.pop ? '<details class="tkey slk-q"><summary aria-label="Where the slack window comes from">(?)</summary><p>' + esc(sc.pop) + "</p></details>" : "") +
+        (sc.fishing ? '<small class="slk-s">' + esc(sc.fishing) + "</small>" : "") +
+        (sc.weak ? '<small class="slk-s">' + esc(sc.weak) + "</small>" : "") +
         (sc.sub ? '<small class="slk-s">' + esc(sc.sub) + "</small>" : "") + "</li></ul>" : "") + win + "</div>" +
       '<div class="rb-slot"><h4 class="rb-tag">Current curve<span>Flood / Ebb</span></h4>' +
       '<div class="card-tchart" data-current-chart>' + currentHeroChart(st, now, chartWidthFor("card")) + "</div></div>" +
@@ -4119,14 +4203,16 @@
       var spd = s.speed;
       var kt = spd == null ? null : Math.abs(spd), verdict, cls = "";
       if (s.phase === "unknown" || s.phase === "none") verdict = "Current unknown for this time";
-      else if (s.phase === "slack" || cdir == null) verdict = "Slack: little current, so little tide chop";
-      else if (kt != null && kt < 0.3) verdict = "Near slack (" + kt.toFixed(1) + " kt): little current, so little tide chop";
+      else if (s.phase === "slack") verdict = "Estimated weak current. Check local chop.";
+      else if (!Number.isFinite(cdir)) verdict = "Current direction unavailable. Wind against current unknown.";
+      else if (kt != null && kt <= WEAK_KT) verdict = "Weak current (" + kt.toFixed(1) + " kt). Check local chop.";
       else if (angDiff(h.dir, cdir) <= 60) { cls = h.kt >= 6 ? "opp" : ""; verdict = h.kt >= 6 ? "Wind against tide: expect steeper, shorter chop" : "Wind against tide, but light (" + h.kt + " kt): little chop"; }
       else if (angDiff((h.dir + 180) % 360, cdir) <= 60) verdict = "Wind with tide: flatter than the wind alone suggests";
       else verdict = "Cross wind: wind and current not opposed";
       var wl = "Wind from " + compass(h.dir) + " (" + Math.round(h.dir) + "°) " + h.kt + " kt" + (h.gust != null ? ", gusts " + h.gust + " kt" : "") + " · NWS " + esc(r.office || "") + " hourly for " + esc(pt(h.t)) + " PT" + (r.degraded && r.asOf ? " (saved " + esc(r.asOf) + ")" : r.updated ? " (updated " + esc(pt(r.updated, true)) + ")" : "");
-      var slackAt = inSlackWin(s.nextSlack, t) ? s.nextSlack : (st.events || []).filter(function (e) { return e.type === "slack" && inSlackWin(e, t); })[0];
-      var cl = s.phase === "slack" || cdir == null ? "Current: slack" + (slackAt ? " at " + esc(pt(slackAt.time_utc)) + (slackAt.label ? ", " + slackAt.label : "") : " now") + " · NOAA current station" : "Current: " + (s.phase === "flood" ? "flooding" : "ebbing") + " toward " + compass(cdir) + " (" + Math.round(cdir) + "°)" + (kt != null ? " " + kt.toFixed(1) + " kt" : "") + " at " + esc(pt(t)) + " · NOAA prediction";
+      var flow = s.phase === "slack" ? "estimated weak current" :
+        s.phase === "ebb" || s.phase === "flood" ? s.phase + (Number.isFinite(cdir) ? " toward " + compass(cdir) : "") : "unknown";
+      var cl = "Current: " + flow + (kt != null ? " · " + kt.toFixed(1) + " kt" : "") + " · NOAA current station";
       box.className = "chop " + cls;
       v.innerHTML = "<b>" + esc(verdict) + "</b><small>" + wl + "</small><small>" + cl + "</small><small>\"Against\" = the wind comes from within ±60° of the way the current runs.</small>";
     }).catch(function () {
@@ -5848,6 +5934,10 @@
       setSelectedOverviewTarget({ lat: d.lat, lon: d.lon, name: d.name || "", kind: "town", is_marine: d.lon <= -122.0 });
     } else {
       clearSelectedOverviewTarget();
+    }
+    if (d && (d.name === "Neah Bay" || d.name === "Westport")) {
+      var port = coastTown(d.name === "Neah Bay" ? "neah-bay" : "westport");
+      if (port) coastCard(port);
     }
   });
   window.addEventListener("resize", function () {

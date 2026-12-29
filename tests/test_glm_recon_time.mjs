@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
+const slackSrc = readFileSync(new URL("../site/slack.js", import.meta.url), "utf8");
 const reconSrc = readFileSync(new URL("../site/recon.js", import.meta.url), "utf8");
 const timeSrc = readFileSync(new URL("../site/time.js", import.meta.url), "utf8");
 const emergencySrc = readFileSync(new URL("../site/emergency.js", import.meta.url), "utf8");
@@ -138,6 +139,7 @@ function makeSandbox({ online = true, withEmergency = false, predictions = null,
   };
   vm.createContext(ctx);
   vm.runInContext(timeSrc, ctx);
+  vm.runInContext(slackSrc, ctx);
   if (withEmergency) vm.runInContext(emergencySrc, ctx);
   vm.runInContext(reconSrc, ctx);
   return { ctx, win, dom, events };
@@ -193,7 +195,7 @@ function samplePredictions() {
     },
     currents: {
       "PUG1618": {
-        status: "ok",
+        status: "ok", lat: 47.92, lon: -122.52,
         events: [
           {
             type: "slack",
@@ -295,14 +297,34 @@ test("Slot 5 Flood / Ebb play toggle switches paragraphs cleanly", () => {
   assert.match(playText.textContent, /north side contour line on the incoming flood/);
 });
 
-test("Slot 8 distinguishes tide height vs current velocity and shades NOAA Table 4 slack window", () => {
-  const { win } = makeSandbox({ predictions: samplePredictions() });
+test("Slot 8 keeps fishing and estimated weak current separate from daylight and tide", () => {
+  const predictions = samplePredictions();
+  const tideStation = predictions.tides["9447130"];
+  Object.assign(tideStation, { station_name: "Local test tide", lat: 47.91, lon: -122.53 });
+  for (const st of [tideStation, predictions.currents.PUG1618]) {
+    st.series.unshift(["2026-12-29T14:00:00Z", 1]);
+    st.series.push(["2026-12-30T02:00:00Z", 1]);
+  }
+  const { win } = makeSandbox({ predictions });
   win.SalishTime.set(Date.parse("2026-12-29T18:00:00Z"));
   const html = win.SalishRecon.render(sampleHoleSpec());
   assert.match(html, /Tide height \(ft MLLW\)/);
   assert.match(html, /Current speed &amp; direction \(kt\)/);
   assert.match(html, /NOAA Table 4 slack windows/);
-  assert.match(html, /<rect [^>]*fill="rgba\(201,164,65,\.22\)"/);
+  const tide = html.split('data-curve="tide"')[1].split('data-curve="current"')[0];
+  const flow = html.split('data-curve="current"')[1];
+  assert.match(flow, /<rect [^>]*stroke-dasharray="3 3"/);
+  assert.match(flow, /<rect [^>]*fill-opacity="\.24"/);
+  assert.match(flow, /estimated weak current/i);
+  assert.match(html, /Slack fishing window 12:00 PM–1:00 PM PT/);
+  assert.doesNotMatch(tide, /slack fishing|estimated weak current|fill-opacity="\.24"/i);
+  for (const section of [tide, flow]) {
+    const label = section.match(/data-rb-daylight>([^<]+)<\/p>/)?.[1];
+    assert.match(label, /Sunrise .*Sunset .* PT/, "visible solar timing");
+    assert.match(section, /class="solar-edge sunrise"/);
+    assert.match(section, /class="solar-edge sunset"/);
+    assert.ok(section.split('aria-label="').some(s => s.split('"')[0].includes(label)), "solar timing announced with the curve");
+  }
 });
 
 test("Strict freshwater guard hides tide, MLLW, and marine current on rivers, lakes, ponds, and reservoirs", () => {

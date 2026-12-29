@@ -284,12 +284,47 @@
         return { title: L.title + " ↗", sub: "Official WDFW · " + (L.sub ? L.sub.replace(/^WDFW\s+/i, "") : "Check current rules"), icon: "fish", action: function () { openOfficial(L.url); } };
       });
   } });
+  // A station's speed, predicted slack and planning interval are separate facts.
+  function currentSummary(st, station) {
+    if (!st || st.phase === "none" || !station || station.status !== "ok") return "Current unavailable";
+    var speed = st.speed, line = "Current unavailable";
+    if (Number.isFinite(speed)) {
+      var kt = Math.abs(speed).toFixed(1);
+      if (kt === "0.0") line = "Predicted current near zero · 0.0 kt";
+      else if (!st.unknown && st.phase === "slack") line = "Estimated weak current · " + kt + " kt predicted";
+      else if (!st.unknown && (st.phase === "flood" || st.phase === "ebb")) line = (speed > 0 ? "Flooding" : "Ebbing") + " · " + kt + " kt predicted";
+    }
+    var now = NOW(), e = currentTurn(station, now, st);
+    if (e) {
+      line += " · Predicted slack " + pt(e.time_utc);
+      var w = fishingWindow(e);
+      if (w) line += " · Slack fishing window " + pt(w[0]) + "–" + pt(w[1]);
+    }
+    return line;
+  }
+  function fishingWindow(e) {
+    var S = window.SalishSlack;
+    return S && typeof S.fishingWindow === "function" ? S.fishingWindow(e) : null;
+  }
+  function currentTurn(station, now, state) {
+    var active = null, next = null;
+    var events = Array.isArray(station.events) ? station.events : [];
+    events.concat(state ? [state.activeSlack, state.nextSlack] : []).forEach(function (e) {
+      if (!e || e.type !== "slack" || typeof e.time_utc !== "string") return;
+      var t = Date.parse(e.time_utc);
+      if (!Number.isFinite(t)) return;
+      var w = fishingWindow(e);
+      if (w && now >= w[0] && now <= w[1] && (!active || Math.abs(t - now) < Math.abs(Date.parse(active.time_utc) - now))) active = e;
+      if (t >= now && (!next || t < Date.parse(next.time_utc))) next = e;
+    });
+    return active || next;
+  }
   register({ name: "Current stations", rank: 10, search: function (q) {
     var P = window.SalishPredictions, cur = (P && P.currents) || {};
-    var list = Object.keys(cur).filter(function (id) { return cur[id].status === "ok" && cur[id].lat != null; }).map(function (id) { var s = cur[id]; s.__id = id; return s; });
+    var list = Object.keys(cur).filter(function (id) { return cur[id] && cur[id].status === "ok" && cur[id].lat != null; }).map(function (id) { var s = cur[id]; s.__id = id; return s; });
     return top(list, q, function (s) { return s.spot; }, function (s) { return s.station_name + " current slack tide"; }, 8).map(function (s) {
-      var st = window.SalishCurrentState && window.SalishCurrentState(s.__id), sub = "Current station · NOAA predictions";
-      if (st && st.phase !== "none") sub = "Current station · " + (st.phase === "slack" ? "Estimated weak current" : st.phase === "flood" ? "Flooding" : "Ebbing") + (st.nextSlack ? " · next slack " + pt(st.nextSlack.time_utc) : "");
+      var st = window.SalishCurrentState && window.SalishCurrentState(s.__id);
+      var sub = "Current station · " + currentSummary(st, s);
       return { title: s.spot, sub: sub, icon: "current", action: function () { window.SalishOpenCurrent && window.SalishOpenCurrent(s.__id); } };
     });
   } });
@@ -593,28 +628,39 @@
     var P = window.SalishPredictions, st = P && P.currents && P.currents.PUG1509, now = NOW();
     var W = 300, H = 132, mid = 68, pts = [];
     if (st && st.status === "ok" && Array.isArray(st.series_kt) && st.series_kt.length > 3) {
-      st.series_kt.forEach(function (p) { var t = Date.parse(p[0]); if (t >= now - 3 * HOUR && t <= now + 12 * HOUR) pts.push([t, p[1]]); });
+      st.series_kt.forEach(function (p) {
+        if (!Array.isArray(p) || !Number.isFinite(p[1])) return;
+        var t = Date.parse(p[0]);
+        if (t >= now - 3 * HOUR && t <= now + 12 * HOUR) pts.push([t, p[1]]);
+      });
     }
     if (pts.length <= 3) return bbEmpty("NO DATA", "NOAA current unavailable");
     var max = Math.max(0.5, Math.max.apply(null, pts.map(function (p) { return Math.abs(p[1]); })));
     var x = function (t) { return 18 + (t - (now - 3 * HOUR)) / (15 * HOUR) * (W - 36); }, y = function (v) { return mid - v / max * 36; };
     var path = pts.map(function (p, i) { return (i ? "L" : "M") + x(p[0]).toFixed(1) + " " + y(p[1]).toFixed(1); }).join("");
-    var nv = null, nowXY = null, slX = null;
+    var start = now - 3 * HOUR, end = now + 12 * HOUR;
+    var S = window.SalishSlack, day = S && typeof S.daylight === "function" ? S.daylight(st, start, end) : null;
+    var bg = day && typeof S.backdrop === "function" ? S.backdrop(day, start, end, 18, W - 18, 26, 110) : "";
+    var turn = currentTurn(st, now), t = turn && Date.parse(turn.time_utc);
+    var slX = turn && t >= pts[0][0] && t <= pts[pts.length - 1][0] ? x(t) : null;
+    var w = turn && fishingWindow(turn), band = "";
+    if (w && slX != null) {
+      var left = x(Math.max(w[0], start)), right = x(Math.min(w[1], end));
+      band = '<rect x="' + left.toFixed(1) + '" y="26" width="' + (right - left).toFixed(1) + '" height="84" rx="2" class="chalk-cyan" stroke-dasharray="4 3"/>';
+    }
+    var nv = null, nowXY = null;
     for (var i = 1; i < pts.length; i++) {
-      if (pts[i - 1][0] <= now && pts[i][0] >= now) nv = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * (now - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]);
-      if (slX == null && pts[i][0] > now && ((pts[i - 1][1] <= 0 && pts[i][1] >= 0) || (pts[i - 1][1] >= 0 && pts[i][1] <= 0))) {
-        var tz = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * Math.abs(pts[i - 1][1]) / (Math.abs(pts[i - 1][1]) + Math.abs(pts[i][1]) || 1);
-        slX = Math.max(58, Math.min(252, x(tz)));
-      }
+      if (pts[i - 1][0] <= now && pts[i][0] >= now && pts[i][0] > pts[i - 1][0]) nv = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * (now - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]);
     }
     if (nv != null) nowXY = [x(now), y(nv)];
     var slLabX = slX != null ? Math.max(124, Math.min(252, slX)) : null;
-    var area = path + "L" + (W - 18) + " " + mid + "L18 " + mid + "Z";
-    return '<svg class="st-chalk-plate" viewBox="0 0 ' + W + " " + H + '" aria-hidden="true">' +
+    var area = path + "L" + x(pts[pts.length - 1][0]).toFixed(1) + " " + mid + "L" + x(pts[0][0]).toFixed(1) + " " + mid + "Z";
+    var description = "Jefferson Head predicted current" + (day && day.label ? " · " + day.label : "");
+    return '<svg class="st-chalk-plate" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(description) + '">' +
       '<defs><pattern id="st-dw-c" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="7" class="pencil-hatch-cyan"/></pattern></defs>' +
-      bbFrame(W, H) +
+      bbFrame(W, H) + bg +
       '<path d="' + area + '" class="pencil-water"/><path d="' + area + '" fill="url(#st-dw-c)" opacity="0.55"/>' +
-      (slX != null ? '<rect x="' + (slX - 20).toFixed(1) + '" y="26" width="40" height="84" rx="4" class="chalk-cyan" stroke-dasharray="4 3"/>' : "") +
+      band +
       '<line x1="18" x2="' + (W - 18) + '" y1="' + mid + '" y2="' + mid + '" class="chalk-leader"/>' +
       '<path d="' + path + '" class="chalk-cyan-line"/>' +
       (slX != null ? '<circle cx="' + slX.toFixed(1) + '" cy="' + mid + '" r="3.5" class="bb-bg" stroke="#22D3EE" stroke-width="1.5"/>' +
@@ -749,14 +795,14 @@
   }
   function countText(n, one, many) { return n + " " + (n === 1 ? one : many); }
   function cards() {
-    var P = window.SalishPredictions, nSt = P && P.currents ? Object.keys(P.currents).filter(function (k) { return P.currents[k].status === "ok"; }).length : 0;
-    var live = "", st = window.SalishCurrentState && window.SalishCurrentState("PUG1509");
-    if (st && st.phase !== "none") live = "Jefferson Head now: <b>" + (st.phase === "slack" ? "slack" : st.phase === "flood" ? "flooding" : "ebbing") + "</b>" + (st.nextSlack ? ' · next slack <span class="dw-time">' + esc(pt(st.nextSlack.time_utc)) + "</span>" : "");
+    var P = window.SalishPredictions, station = P && P.currents && P.currents.PUG1509;
+    var st = window.SalishCurrentState && window.SalishCurrentState("PUG1509");
+    var live = "Jefferson Head · " + esc(currentSummary(st, station));
     var nRuns = window.SalishRuns && window.SalishRuns.runs ? window.SalishRuns.runs().length : 0;
     var nWaters = window.SalishWaters && window.SalishWaters.waters ? window.SalishWaters.waters().length : 0;
     var nRigs = (lists.rigs && lists.rigs.length) || 0;
     var H = window.SalishHotspots, out = [];
-    out.push({ t: "Slack and current, right now", p: "NOAA predictions for " + (nSt || "12") + " current stations: which way it runs, how hard, the next slack and how long the current stays weak around it (NOAA).", live: live, pv: previewCurrent(),
+    out.push({ t: "Slack and current", p: "NOAA predicts when the horizontal current will be near zero. Plan for 30 minutes before and after that time. The estimated weak-current interval varies by station and actual flow can differ.", live: live, pv: previewCurrent(),
       go: function () { window.SalishOpenCurrent && window.SalishOpenCurrent("PUG1509"); } });
     out.push({ t: "Depth contours on NOAA survey data", p: "Simple 30 ft MLLW contour lines from NOAA BlueTopo surveys across Puget Sound, the Strait and the San Juans. Optional depth bands sit in Layers.", pv: previewDepth(),
       go: function () { setBox('input[data-layer="depth"]', true); var m = map(); if (m) m.flyTo({ center: [-122.45, 47.80], zoom: 11, duration: 1000 }); } });
@@ -966,7 +1012,7 @@
     var P = window.SalishPredictions, cur = (P && P.currents) || {}, best = null;
     Object.keys(cur).forEach(function (id) {
       var s = cur[id];
-      if (s.status !== "ok" || s.lat == null) return;
+      if (!s || s.status !== "ok" || !Number.isFinite(s.lat) || !Number.isFinite(s.lon)) return;
       var d = nm(lat, lon, s.lat, s.lon);
       if (!best || d < best.d) best = { id: id, s: s, d: d };
     });
@@ -985,7 +1031,7 @@
     if (near) {
       var st = window.SalishCurrentState && window.SalishCurrentState(near.id);
       cur = '<div class="sub">Nearest current station: <button type="button" class="wp-st" data-st="' + esc(near.id) + '">' + esc(near.s.spot) + " ▸</button> · " + near.d.toFixed(1) + " nm" +
-        (st && st.nextSlack ? " · next slack " + esc(pt(st.nextSlack.time_utc)) + " (" + esc(st.nextSlack.label) + ")" : "") + "</div>";
+        " · " + esc(currentSummary(st, near.s)) + "</div>";
     }
     var name = saved ? saved.name : "Waypoint " + (wps.length + 1);
     return '<div class="wp-top"><button class="x" aria-label="Close">×</button><span class="chip wp">' + (saved ? "MY WAYPOINT" : "DROPPED PIN") + "</span><h3>" + esc(name) + "</h3></div>" +

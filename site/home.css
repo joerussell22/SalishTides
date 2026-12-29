@@ -393,3 +393,36 @@ html[data-theme="dark"] .hold-link { border-color: var(--rule); color: var(--ink
 .home .plan-eyebrow .plan-chip{letter-spacing:normal}
 .home #planWater{min-height:44px;font-size:16px;padding-inline:10px 26px}
 @media(max-width:420px){.home .hero .plan-eyebrow{font-size:12px;letter-spacing:.055em;margin-bottom:4px}.home .plan:has(.plan-adjust){padding-top:12px}}
+
+/* The central Sound inset does not cover either ocean port. */
+.home.is-coastal .pulse, .home.is-coastal #legalFinder, .home.is-coastal .plan-welcome,
+.home.is-coastal .peek > :not(#coastPorts) { display: none; }
+.home.is-coastal .peek, .home.is-coastal .plan .peek {
+  display: grid; align-items: center; background: var(--page-2); color: var(--ink);
+  height: auto; min-height: 0; max-height: none; aspect-ratio: auto;
+}
+.home #coastPorts { padding: clamp(16px, 3.4vw, 40px); }
+.home #coastPorts h2 { margin: 0; font: 600 clamp(24px, 3vw, 34px)/1.15 var(--serif); }
+.home #coastPorts p { margin: 10px 0; color: var(--ink-2); font: 400 15px/1.5 var(--sans); }
+.home #coastPorts a {
+  display: grid; gap: 4px; padding: 14px 0; min-height: 44px; border-block-start: 1px solid var(--rule);
+  text-decoration: none; color: var(--ink); font: 500 14px/1.4 var(--sans);
+}
+.home #coastPorts #coastSearch { color: var(--tide-ink); text-decoration: underline; }
+.home #coastPorts strong { color: var(--tide-ink); font: 650 20px/1.25 var(--sans); }
+.home #coastPorts a:hover strong, .home #coastPorts a:focus-visible strong { text-decoration: underline; }
+.home #coastPlan:not([hidden]) {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 0 0 12px;
+  font: 600 14px/1.4 var(--sans); color: var(--ink);
+}
+.home #coastPlan input {
+  min-height: 44px; width: 100%; min-width: 0; box-sizing: border-box; padding: 0 10px;
+  color: var(--ink); background: var(--page-2); border: 1px solid var(--st-border-interactive);
+  border-radius: var(--st-radius-control); font: 500 16px/1.3 var(--sans);
+}
+.home #coastPlan a { display: inline-flex; align-items: center; min-height: 44px; color: var(--tide-ink); }
+.home #coastPlan span { font-weight: 400; color: var(--ink-2); }
+@media (max-width: 640px) {
+  .home #coastPorts p { font-size: 14px; }
+  .home #coastPorts a { padding-block: 10px; }
+}

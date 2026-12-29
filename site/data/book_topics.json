@@ -8,16 +8,20 @@
       "chapter": "ch-salt",
       "chapter_label": "Puget Sound Salt",
       "title": "How to read a NOAA tide table",
-      "lead": "A tide table lists predicted water heights in feet above or below Mean Lower Low Water — not current speed or direction.",
+      "lead": "Read the local tide table for the time and height of each high and low. Check a current table for slack water.",
       "quick_facts": [
         { "label": "Datum", "value": "MLLW (Mean Lower Low Water)" },
         { "label": "Reference Station", "value": "NOAA CO-OPS (e.g., 9447130 Seattle)" },
-        { "label": "Time Basis", "value": "Local standard or daylight time (verify table header)" }
+        { "label": "Time Basis", "value": "Check the date and time zone in the table header" }
       ],
       "sections": [
         {
-          "heading": "What the numbers measure",
-          "body": "Each entry pairs a clock time with a height in feet relative to MLLW — the average of the lower low water height of each tidal day. Negative numbers (minus tides) fall below that average and expose the lowest intertidal beaches."
+          "heading": "What does 0 ft mean?",
+          "body": "On a table marked MLLW, 0 ft is the long-term average of each tidal day’s lower low. A minus tide falls below that reference. Water can cross 0 ft while rising or falling, and the current can still run strong."
+        },
+        {
+          "heading": "How to compare the highs and lows",
+          "body": "Puget Sound usually has two unequal highs and two unequal lows per tidal day. Compare the two peaks to find the higher high and lower high. Compare the two dips to find the higher low and lower low. A tidal day lasts about 24 hours and 50 minutes, so a calendar date may show fewer than four turns."
         },
         {
           "heading": "Predictions versus observations",
@@ -31,7 +35,9 @@
       ],
       "sources": [
         { "label": "NOAA CO-OPS 9447130 Seattle Datums (MLLW)", "url": "https://tidesandcurrents.noaa.gov/datums.html?id=9447130" },
-        { "label": "NOAA Tides and Currents Education", "url": "https://tidesandcurrents.noaa.gov/education2.html" }
+        { "label": "NOAA Tidal Datums", "url": "https://tidesandcurrents.noaa.gov/datum_options.html" },
+        { "label": "NOAA Types of Tidal Cycles", "url": "https://oceanservice.noaa.gov/education/tutorial_tides/tides07_cycles.html" },
+        { "label": "NOAA The Lunar Day", "url": "https://oceanservice.noaa.gov/education/tutorial_tides/tides05_lunarday.html" }
       ],
       "edition_date": "2026-12-29",
       "keywords": ["tide", "table", "noaa", "mllw", "high", "low", "minus tide", "datum", "height", "prediction"]
@@ -40,31 +46,31 @@
       "id": "tides-vs-currents-50-min-rule",
       "chapter": "ch-salt",
       "chapter_label": "Puget Sound Salt",
-      "title": "Tides vs currents: the 50-minute rule",
-      "lead": "Tide is vertical water height; current is horizontal flow — and the delay between them changes from one station to the next.",
+      "title": "Does slack current come at high or low tide?",
+      "lead": "Slack can come before, at or after a high or low tide. There is no fixed delay.",
       "quick_facts": [
-        { "label": "Key Distinction", "value": "Height (ft MLLW) vs. velocity (kt)" },
-        { "label": "Offset Caveat", "value": "No single universal lag across Puget Sound" },
-        { "label": "Check Instead", "value": "Nearest NOAA tidal current station" }
+        { "label": "Tide", "value": "Water height in feet (ft)" },
+        { "label": "Current", "value": "Direction and speed in knots (kt)" },
+        { "label": "Slack", "value": "Look up the local current station" }
       ],
       "sections": [
         {
-          "heading": "Why the rule of thumb misleads",
-          "body": "Anglers often repeat a rough \"50-minute\" lag between high/low tide and slack current, but Washington's narrows, sills, and basins behave differently. At some stations current reverses near the tide extremum; at others the offset is much shorter or longer."
+          "heading": "Watch the waterline",
+          "body": "At high tide the water changes from rising to falling. At low tide it starts rising again. The 0 ft line on a tide chart is a height reference. Crossing it tells you nothing about the direction of the current."
         },
         {
-          "heading": "Use both curves together",
-          "body": "Read the nearest tide station for launch clearance and beach exposure, and the nearest current station for flood direction, ebb direction, and slack timestamps. Treat any rule of thumb as a reminder to check the actual current table — never as a substitute for it."
+          "heading": "Watch a strand of kelp",
+          "body": "Kelp drifting past a piling shows horizontal motion. Flood carries water in and ebb carries it out. At slack the flow slows to nearly zero between the two. A narrow channel and a nearby bay can have different slack times, so adding 50 minutes to high or low tide is unreliable."
         }
       ],
-      "on_water_note": "On the water, watch buoys, kelp blades, and crab pot floats to confirm when flow actually shifts against the predicted NOAA current curve for your station.",
+      "on_water_note": "Use the tide table to check when a beach may flood. Use the current table for your stretch of water to find predicted slack. Check the station, date and time zone on both.",
       "rules_links": [
         { "label": "NOAA Tidal Current Predictions", "url": "https://tidesandcurrents.noaa.gov/noaacurrents/Predictions" },
         { "label": "WDFW Marine Area Regulations", "url": "https://wdfw.wa.gov/fishing/regulations" }
       ],
       "sources": [
         { "label": "NOAA CO-OPS Tidal Current Predictions", "url": "https://tidesandcurrents.noaa.gov/noaacurrents/Predictions" },
-        { "label": "NOAA Understanding Tides and Currents", "url": "https://tidesandcurrents.noaa.gov/education2.html" }
+        { "label": "NOAA Tides and Tidal Currents", "url": "https://tidesandcurrents.noaa.gov/faq.html" }
       ],
       "edition_date": "2026-12-29",
       "keywords": ["tides", "currents", "50 minute", "offset", "lag", "flood", "ebb", "slack", "knots", "noaa"]
@@ -73,34 +79,40 @@
       "id": "slack-current-why-it-matters",
       "chapter": "ch-salt",
       "chapter_label": "Puget Sound Salt",
-      "title": "Slack current and why it matters",
-      "lead": "Slack is the brief period when horizontal tidal current slows near zero before reversing direction between flood and ebb.",
+      "title": "Slack current and the slack fishing window",
+      "lead": "Predicted slack is the time when horizontal flow at a local station is expected to slow to nearly zero between flood and ebb.",
       "quick_facts": [
-        { "label": "Direction", "value": "Transition between flood and ebb" },
-        { "label": "Boat Control", "value": "Minimal line angle and blowback" },
-        { "label": "Source", "value": "Station-specific NOAA slack prediction" }
+        { "label": "Predicted slack", "value": "Local current table" },
+        { "label": "Slack fishing window", "value": "30 minutes before and 30 minutes after predicted slack" },
+        { "label": "Estimated weak current", "value": "0.5 knot or less, duration varies" }
       ],
       "sections": [
         {
-          "heading": "Gear control and bait positioning",
-          "body": "During strong flood or ebb, moving water bows downrigger wire, pushes lures off structure, and makes holding bottom difficult. Around predicted slack, vertical presentations stay closer to marked bait and anglers can reach deeper structure cleanly."
+          "heading": "When to try a jig",
+          "body": "If your station predicts slack at 8:00 AM, the default slack fishing window runs from 7:30 to 8:30 AM. This hour helps anglers plan. It never guarantees still water, a bite or safe conditions."
         },
         {
-          "heading": "Always check the station prediction",
-          "body": "Slack duration varies sharply with the tidal exchange and bathymetry — a small exchange in a broad basin holds slow water longer than a big exchange through a narrow pass. Check the exact NOAA current station prediction rather than guessing a fixed interval around high or low tide."
+          "heading": "How long might the current stay weak?",
+          "body": "Salish Tides uses the predicted peak speeds before and after slack and NOAA Table 4 to estimate how long the flow may stay at 0.5 knot or less. That period can be shorter or longer than the fishing window."
+        },
+        {
+          "heading": "Planning a halibut drift",
+          "body": "Look for a long, flat stretch near zero on the current graph. Some anglers also look for a small tide swing. Tide height alone cannot tell you current speed. Less current can help keep the rig on bottom, even when the fish won’t bite."
         }
       ],
-      "on_water_note": "Position your drift or tack so you are already over the structure as predicted slack begins, and watch wind-against-tide chop as current rebuilds.",
+      "on_water_note": "Watch how far your line sweeps away from the rod tip. A jig may hang straighter as the flow eases. Check the local current prediction for each slack time. The number can vary from one calendar day to the next.",
       "rules_links": [
         { "label": "NOAA Tidal Current Predictions", "url": "https://tidesandcurrents.noaa.gov/noaacurrents/Predictions" },
         { "label": "NWS Seattle Marine Forecast", "url": "https://www.weather.gov/sew/Marine_SEW" }
       ],
       "sources": [
         { "label": "NOAA CO-OPS Tidal Current Predictions", "url": "https://tidesandcurrents.noaa.gov/noaacurrents/Predictions" },
-        { "label": "WDFW Salmon Fishing in Marine Areas", "url": "https://wdfw.wa.gov/fishing/basics/salmon/marine-areas" }
+        { "label": "NOAA Tides and Tidal Currents", "url": "https://tidesandcurrents.noaa.gov/faq.html" },
+        { "label": "NOAA Tidal Current Tables (2018), Table 4, p. 267 (PDF)", "url": "https://tidesandcurrents.noaa.gov/tidetables/2018/pcct2018FullBook.pdf#page=269" },
+        { "label": "Alaska Fish and Game, halibut technique, p. 17 (PDF)", "url": "https://www.adfg.alaska.gov/static/fishing/pdfs/sport/byarea/southeast/sitka_guide.pdf#page=17" }
       ],
       "edition_date": "2026-12-29",
-      "keywords": ["slack", "current", "flood", "ebb", "reverse", "drift", "trolling", "noaa", "bite", "salmon"]
+      "keywords": ["slack", "current", "slack fishing window", "weak current", "weak flow", "halibut", "bottom", "flood", "ebb", "reverse", "drift", "trolling", "noaa", "bite", "salmon"]
     },
     {
       "id": "marine-areas-catch-record-card",

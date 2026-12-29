@@ -1,8 +1,7 @@
-// One strip. Keep water and access independent, even on a legacy activity URL.
 (function(root) {
 "use strict";
 const planner = root.SalishMapIntent || (typeof require === "function" && require("./map-intent.js"));
-const ACT_KEY = "st_activity", DEFAULT_ACTIVITY = "all", DEFAULT_VIEW = "live";
+const ACT_KEY = "st_activity";
 const ACTIVITIES = [
   {id:"all",label:"All"},{id:"shore",label:"Shore"},{id:"boat",label:"Boat"},
   {id:"rivers",label:"Rivers & Lakes"},{id:"crab",label:"Crab"},{id:"clam",label:"Clam"}
@@ -26,6 +25,7 @@ const item = (list,id) => list.find(x => x.id === id);
 const normActivity = v => item(ACTIVITIES,aliases[norm(v)] || norm(v))?.id || null;
 const normView = v => /^(season|species)$/.test(norm(v)) ? "seasons" : item(VIEWS,norm(v))?.id || null;
 const choice = planner?.filters || ((a,w) => ({activity:w === "fresh" ? "rivers" : normActivity(a) || "all"}));
+const choose = s => choice(s.activity,s.water,s.access);
 const keys = ["activity","water","access"];
 const differs = (a,b) => keys.some(k => a[k] !== b[k]);
 const query = q => String(q) ? "?" + q : "";
@@ -54,7 +54,7 @@ function layersFor(activity,water,access) {
   if (water === "fresh" && access) layers.stLayer = false;
   return layers;
 }
-const api = {ACTIVITIES,VIEWS,LAYERS,DEFAULT_ACTIVITY,DEFAULT_VIEW,ACT_KEY,
+const api = {ACTIVITIES,VIEWS,LAYERS,DEFAULT_ACTIVITY:"all",DEFAULT_VIEW:"live",ACT_KEY,
   normActivity,normView,readState,writeSearch,layersFor,boot};
 if (typeof module === "object" && module.exports) module.exports = api;
 else { root.SalishModes = api; boot(); }
@@ -62,7 +62,7 @@ else { root.SalishModes = api; boot(); }
 function boot() {
   const id = key => document.getElementById(key);
   if (typeof document === "undefined" || id("stModes")) return;
-  const intent = window.SalishIntent, clock = window.SalishTime;
+  const intent = window.SalishIntent, clock = window.SalishTime, scrub = window.SalishTimeScrubber;
   const emit = (name,detail) => { try { window.dispatchEvent(new CustomEvent(name,{detail})); } catch {} };
   let state = {activity:"all",view:"live"}, pending = {}, queued = false, restoring = false;
   const read = key => { try { return localStorage.getItem(key); } catch {} };
@@ -76,7 +76,6 @@ function boot() {
     } catch {}
   }
 
-  // Late providers consume their own switch once it mounts.
   function flush() {
     const stocking = window.SalishStocking;
     if ("stLayer" in pending && stocking?.setDesired) {
@@ -96,8 +95,9 @@ function boot() {
       }
     });
   }
+  const layers = () => layersFor(state.activity,state.water,state.access);
   function apply() {
-    pending = layersFor(state.activity,state.water,state.access);
+    pending = layers();
     if (!pending.depth) pending.bands = false;
     flush();
   }
@@ -117,20 +117,23 @@ function boot() {
     if (v !== state.view) setView(v,"sync");
     else if (v === "seasons") remember();
   }
-  const snapshot = () => ({...state,at:planned() ? clock.now() : null,closed:!runsOpen() && !queued});
+  function snapshot() {
+    const at = planned() ? clock.now() : null;
+    return {...state,at,forecast:!!at && at === scrub?.getState?.().targetMs,closed:!runsOpen() && !queued};
+  }
   const entry = () => { try { return history.state; } catch {} };
   function remember() {
     const stModes = snapshot(), cur = entry(), old = cur?.stModes;
-    if (old && !differs(old,stModes) && old.view === state.view && old.at === stModes.at && old.closed === stModes.closed) return;
+    if (old && [...keys,"view","at","forecast","closed"].every(k => old[k] === stModes[k])) return;
     try { history.replaceState({...cur,stModes},""); } catch {}
   }
   function push(reset) {
-    const q = new URLSearchParams(location.search);
+    const {search,hash="",pathname} = location, q = new URLSearchParams(search);
     if (reset) [...keys,"mode"].forEach(k => q.delete(k));
-    const search = reset ? query(q) : writeSearch(intent ? intent.query() : location.search,state);
-    if (search === location.search) return;
-    const hash = reset || /^#(search|fish|water|rigs)$/.test(location.hash) ? location.hash || "" : "";
-    const url = location.pathname + search + hash, stModes = snapshot();
+    const next = reset ? query(q) : writeSearch(intent?.query() ?? search,state);
+    if (next === search) return;
+    const keep = reset || /^#(search|fish|water|rigs)$/.test(hash);
+    const url = pathname + next + (keep ? hash : ""), stModes = snapshot();
     try {
       if (reset) history.replaceState({...entry(),stModes},"",url);
       else history.pushState({stModes},"",url);
@@ -142,8 +145,11 @@ function boot() {
     state.view = v;
     if (how !== "sync") {
       restoring = true;
-      if (v === "live" || saved) clock?.set(v !== "live" && Number.isFinite(saved?.at) ? saved.at : null);
-      restoring = false;
+      const at = v !== "live" && Number.isFinite(saved?.at) ? saved.at : null;
+      try {
+        if (at && saved.forecast && scrub) scrub.restore(at);
+        else if (v === "live" || saved) clock?.set(at);
+      } finally { restoring = false; }
       syncRuns(saved);
     }
     paint();
@@ -162,7 +168,7 @@ function boot() {
     paint();
     if (how !== "pop") push(how === "reset");
     apply();
-    emit("salish:activity",{...state,layers:layersFor(state.activity,state.water,state.access)});
+    emit("salish:activity",{...state,layers:layers()});
   }
   function pickWater(w) {
     if (item(WATERS,w)) change(choice(w === "fresh" && shellfish(method()) ? "all" : method(),w));
@@ -215,8 +221,7 @@ function boot() {
   function paint() {
     const w = water(), a = method(), root = document.documentElement;
     groups.forEach((update,i) => update([w,a,state.view][i]));
-    const label = item(WATERS,w).label + " · " + item(ACTIVITIES,a).label;
-    summary.textContent = label;
+    const label = summary.textContent = item(WATERS,w).label + " · " + item(ACTIVITIES,a).label;
     summary.hidden = w === "any" || a === "all";
     sel.value = !summary.hidden ? "summary" : w === "any" ? a : w === "fresh" ? "rivers" : "salt";
     sel.setAttribute("aria-label","Water and access. " + label);
@@ -297,8 +302,7 @@ function boot() {
   }
   function start() {
     const s = fromURL(), revisit = entry()?.stModes;
-    const saved = !s.fromUrl && revisit || s;
-    state = choice(saved.activity,saved.water,saved.access);
+    state = choose(!s.fromUrl && revisit || s);
     build();
     setView(s.view,"pop",revisit);
     remember();
@@ -312,7 +316,7 @@ function boot() {
   }
   window.addEventListener("popstate",e => {
     const s = e.state?.stModes || fromURL();
-    change(choice(s.activity,s.water,s.access),"pop");
+    change(choose(s),"pop");
     setView(s.view,"pop",s);
   });
   api.get = () => ({...state});

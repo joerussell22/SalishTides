@@ -126,14 +126,21 @@
     var where = esc(st.spot || st.name) + " current station" + (st.distance_nm >= 0.05 ? ", " + st.distance_nm.toFixed(1) + " nm away" : "");
     if (!s) { out.text = window.SalishPredictions ? "No current prediction for this station" : "Loading the tide…"; out.why = where; return out; }
     if (s.phase === "none") { out.text = "No prediction loaded for this time"; out.why = where; return out; }
+    if (s.unknown || !/^(flood|ebb|slack)$/.test(s.phase)) {
+      out.text = "Current unknown for this time"; out.why = where; return out;
+    }
     var slackIn = s.nextSlack ? Date.parse(s.nextSlack.time_utc) - now : null;
-    var running = s.phase === "flood" ? "flooding" : s.phase === "ebb" ? "ebbing" : "at slack";
+    var running = s.phase === "flood" ? "flooding" : s.phase === "ebb" ? "ebbing" : "in estimated weak current";
     out.why = "Now " + running + " at " + where + (st.distance_nm > 5 ? ". Far from the hole: treat times as a rough guide" : "") + ".";
     if (prime === "slack") {
-      var last = null, ev = stationEvents(st.id) || [];
-      ev.forEach(function (e) { var t = Date.parse(e.time_utc); if (e.type === "slack" && t <= now) last = t; });
-      if ((last && now - last <= HOUR) || (slackIn != null && slackIn <= HOUR)) { out.cls = "in"; out.text = "In phase now · slack window"; }
-      else if (slackIn != null) { out.cls = slackIn <= 2 * HOUR ? "soon" : "off"; out.text = "Off-tide · slack in " + inWords(slackIn) + " (" + pt(Date.parse(s.nextSlack.time_utc)) + ")"; }
+      var turn = s.activeFishing || s.nextSlack;
+      var span = turn && window.SalishSlack && window.SalishSlack.fishingWindow(turn);
+      if (span && now >= span[0] && now <= span[1]) {
+        out.cls = "in"; out.text = "In the slack fishing window · planning only";
+      } else if (slackIn != null) {
+        out.cls = slackIn <= 2 * HOUR ? "soon" : "off";
+        out.text = "Predicted slack in " + inWords(slackIn) + " (" + pt(Date.parse(s.nextSlack.time_utc)) + ")";
+      } else out.text = "No upcoming slack prediction";
       return out;
     }
     if (slackIn != null && slackIn <= SLACK_SOON) {
@@ -143,7 +150,7 @@
     if (!prime) { out.text = "No tide side given for this hole"; return out; }
     if (prime === "either") {
       if (s.phase === "flood" || s.phase === "ebb") { out.cls = "in"; out.text = "In phase now · fishes on both tides"; }
-      else out.text = "Slack now · current near zero";
+      else out.text = "Estimated weak current";
       return out;
     }
     if (s.phase === prime) { out.cls = "in"; out.text = "In phase now · " + (prime === "flood" ? "flood" : "ebb") + " is this hole's tide"; return out; }

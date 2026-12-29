@@ -410,9 +410,9 @@
   if ((!document.querySelector(".plan, #map, #bookSpread") && !reader && !dock) || window.SalishPlan) return;
   var opts = {
     mode: ["shore", "pier", "boat", "clam-beach"],
-    target: ["salmon", "coho", "chinook", "shellfish", "crab", "steelhead", "lake-trout", "walleye"],
+    target: ["salmon", "coho", "chinook", "shellfish", "crab", "steelhead", "lake-trout", "walleye", "halibut"],
     month: "jan feb mar apr may jun jul aug sep oct nov dec".split(" "),
-    area: "edmonds kingston poulsbo golden-gardens ballard silverdale alki bremerton des-moines vashon dash-point point-defiance".split(" "),
+    area: "edmonds kingston poulsbo golden-gardens ballard silverdale alki bremerton des-moines vashon dash-point point-defiance neah-bay westport".split(" "),
     skill: ["first-day", "weekend", "seasoned", "pro"],
     activity: ["all", "shore", "boat", "rivers", "crab", "clam"],
     water: ["fresh", "salt"],
@@ -521,7 +521,7 @@
       delete plan.access;
       applyActivity(activity(changes.mode || plan.mode) || "all");
     }
-    if (delta.month && delta.month !== plan.month) delete plan.date;
+    if (changes.date === "" || (delta.month && delta.month !== plan.month)) delete plan.date;
     Object.assign(plan, delta);
     if (delta.mode || delta.activity) {
       var a = delta.mode ? activity(delta.mode) : delta.activity;

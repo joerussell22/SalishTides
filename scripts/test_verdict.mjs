@@ -18,6 +18,7 @@ class FixedDate extends Date {
 const sb = { document: { getElementById: () => null, addEventListener: noop }, console, Date: FixedDate };
 sb.window = sb; sb.window.addEventListener = noop;
 vm.runInNewContext(read("site/time.js"), sb);
+vm.runInNewContext(read("site/slack.js"), sb, { filename: "site/slack.js" });
 vm.runInNewContext(read("site/verdict.js"), sb, { filename: "site/verdict.js" });
 const V = sb.SalishVerdict, T = sb.SalishTime, HOUR = 3600000;
 const p = T.pt(FixedDate.now()), at = (h, mi) => T.fromPT(p.y, p.m, p.d, h, mi);
@@ -28,45 +29,48 @@ const base = { now: at(9, 0), live: true, home: { id: "PUG1509", name: "Jefferso
   windState: "ready", windText: "S 10–15 kt", windDegraded: false, windAsOf: "", windUpdated: at(10, 26), predAt: at(8, 46), predStale: false };
 const build = (o) => V.build(Object.assign({}, base, o));
 const text = (o) => build(o).text;
-const atJ = " at Jefferson Head", wind = " · NWS daily wind forecast S 10–15 kt", ages = " · NOAA 8:46 AM · NWS 10:26 AM", next = "Next slack 1:38–3:38 PM";
+const atJ = " at Jefferson Head", wind = " · NWS daily wind forecast S 10–15 kt", ages = " · NOAA 8:46 AM · NWS 10:26 AM";
+const next = "Slack fishing window 2:08–3:08 PM · Next slack 2:38 PM predicted";
+const weak = " · Estimated weak current 1:38–3:38 PM";
 
-test("the line says the next slack, where, which way, the wind and each input's age (§25.3)", () => {
-  assert.equal(text({}), `${next}, before ebb${atJ}${wind}${ages}`);
-  assert.equal(text({ slack: { ev: slack(20, 5, "before flood") } }), `Next slack 7:05–9:05 PM, before flood${atJ}${wind}${ages}`);
-  assert.equal(text({ slack: { ev: slack(14, 38, "slack") } }), `${next}${atJ}${wind}${ages}`, "an unlabelled slack adds no direction");
+test("the verdict reports the fishing window, predicted instant, station, flow and separate weak-current interval", () => {
+  assert.equal(text({}), `${next}, before ebb${weak}${atJ}${wind}${ages}`);
+  assert.equal(text({ slack: { ev: slack(20, 5, "before flood") } }),
+    `Slack fishing window 7:35–8:35 PM · Next slack 8:05 PM predicted, before flood · Estimated weak current 7:05–9:05 PM${atJ}${wind}${ages}`);
+  assert.equal(text({ slack: { ev: slack(14, 38, "slack") } }), `${next}${weak}${atJ}${wind}${ages}`, "an unlabelled slack adds no direction");
   const o = build({});
-  assert.match(o.when, /^Next slack 1:38–3:38 PM<button type="button" class="gl" data-term="slack" aria-expanded="false"/);
-  assert.equal(o.dir, 'before ebb<button type="button" class="gl" data-term="ebb" aria-expanded="false" aria-label="What does ebb mean?">?</button>');
+  assert.ok(o.when.startsWith(next + '<button type="button" class="gl" data-term="slack" aria-expanded="false"'));
+  assert.equal(o.dir, 'before ebb<button type="button" class="gl" data-term="ebb" aria-expanded="false" aria-label="What does ebb mean?">?</button>' + weak);
   assert.equal(o.station, '<button type="button" class="tap-link v-link" data-tap-station="PUG1509" aria-label="Open Jefferson Head station card"><span class="v-name">Jefferson Head</span></button>');
 });
-test("inside the slack window it says so, with the turn while it is still ahead", () => {
-  assert.equal(text({ now: at(14, 10) }), `Slack now 1:38–3:38 PM, the turn 2:38 PM${atJ}${wind}${ages}`);
-  assert.equal(text({ now: at(14, 50) }), `Slack now 1:38–3:38 PM, before ebb${atJ}${wind}${ages}`);
-  assert.match(build({ now: at(14, 10) }).dir, /^the turn 2:38 PM<button[^>]*data-term="the turn"/);
-  const events = [{ type: "ebb", time_utc: new Date(at(13, 0)).toISOString() }, slack(14, 38, "before ebb"), slack(20, 5, "before flood")];
-  assert.equal(V.slackEvent({ events }, at(14, 50)).label, "before ebb", "after the turn, the window's own slack is still the one to name");
-  assert.equal(V.slackEvent({ events }, at(16, 5)).label, "before flood", "outside it, NOAA's next one");
+test("only the fishing interval determines the active or next event, including unsorted predictions", () => {
+  assert.equal(text({ now: at(14, 10) }), `Slack fishing window 2:08–3:08 PM · now · Next slack 2:38 PM predicted, before ebb${weak}${atJ}${wind}${ages}`);
+  assert.equal(text({ now: at(14, 50) }), `Slack fishing window 2:08–3:08 PM · now · Predicted slack 2:38 PM, before ebb${weak}${atJ}${wind}${ages}`);
+  const events = [{type: "ebb", time_utc: new Date(at(13, 0)).toISOString()}, slack(20, 5, "before flood"), slack(14, 38, "before ebb")];
+  for (const view of [at(13, 0), at(14, 8), at(14, 50), at(15, 8)]) assert.equal(V.slackEvent({events}, view).label, "before ebb");
+  assert.equal(V.slackEvent({events}, at(15, 8) + 1).label, "before flood");
+  assert.equal(V.slackEvent({events}, at(16, 5)).label, "before flood");
 });
-test("a planned slack window uses the selected time in both the visible and spoken line", () => {
+test("a planned time never implies a live observation", () => {
   for (const minute of [10, 50]) {
     const o = build({ now: at(14, minute), live: false });
-    assert.match(o.when, /^Slack window 1:38–3:38 PM<button/);
-    assert.match(o.text, /^Slack window 1:38–3:38 PM,/);
+    for (const line of [o.when, o.text]) {
+      assert.match(line, /^Slack fishing window 2:08–3:08 PM · /);
+      assert.doesNotMatch(line, /· now|Slack now/i);
+    }
     assert.ok(o.text.includes("At 2:" + minute + " PM"));
-    assert.doesNotMatch(o.when + o.text, /Slack now/i);
   }
 });
-test("the window is the feed's NOAA Table 4 window, not a fixed hour: short where the current runs hard (Tacoma Narrows)", () => {
+test("the fishing interval stays fixed in the Narrows and where no weak-current estimate is supplied", () => {
   const narrows = slack(14, 38, "before ebb", 28);
-  assert.equal(text({ slack: { ev: narrows } }), `Next slack 2:24–2:52 PM, before ebb${atJ}${wind}${ages}`);
-  assert.equal(text({ slack: { ev: narrows }, now: at(14, 10) }), `Next slack 2:24–2:52 PM, before ebb${atJ}${wind}${ages}`,
-    "28 min before the turn at a 6 kt station the current still runs: not slack");
-  assert.equal(text({ slack: { ev: narrows }, now: at(14, 30) }), `Slack now 2:24–2:52 PM, the turn 2:38 PM${atJ}${wind}${ages}`);
-  const bare = { type: "slack", time_utc: new Date(at(14, 38)).toISOString(), label: "before ebb" };
-  assert.equal(text({ slack: { ev: bare }, now: at(14, 38) }), `Next slack 2:38 PM, before ebb${atJ}${wind}${ages}`,
-    "a slack with no window from the feed is only an instant: never 'Slack now' (fail closed)");
-  assert.equal(V.slackEvent({ events: [narrows] }, at(14, 10)).label, "before ebb", "outside every window: NOAA's next slack");
-  assert.doesNotMatch(read("site/verdict.js"), /\\u00b11 h|±1 h/, "the glossary no longer says the window is a fixed hour");
+  assert.equal(text({slack: {ev: narrows}}), `${next}, before ebb · Estimated weak current 2:24–2:52 PM${atJ}${wind}${ages}`);
+  for (const now of [at(14, 10), at(14, 30)]) {
+    assert.match(text({slack: {ev: narrows}, now}), /^Slack fishing window 2:08–3:08 PM · now · Next slack 2:38 PM predicted, before ebb · Estimated weak current 2:24–2:52 PM/);
+  }
+  const bare = {type: "slack", time_utc: new Date(at(14, 38)).toISOString(), label: "before ebb"};
+  assert.equal(text({slack: {ev: bare}, now: at(14, 38)}), `Slack fishing window 2:08–3:08 PM · now · Predicted slack 2:38 PM, before ebb${atJ}${wind}${ages}`);
+  assert.equal(V.slackEvent({events: [narrows]}, at(14, 10)).label, "before ebb");
+  assert.doesNotMatch(read("site/verdict.js"), /\\u00b11 h|±1 h/);
 });
 test("planned marine and freshwater wind use the viewed day's forecast without implying a live observation", () => {
   for (const slack of [base.slack, "freshwater"]) {
@@ -87,10 +91,10 @@ test("a missing or stale input is named, never guessed", () => {
   assert.match(build({ slack: "failed", link: false }).station, /^<span class="v-link">/, "no predictions loaded, so the station is plain text");
   assert.equal(text({ slack: null, home: null }), `No current station in view${wind}${ages}`);
   assert.equal(text({ slack: { ev: null } }), `No slack in loaded predictions${atJ}${wind}${ages}`);
-  assert.equal(text({ windState: "loading" }), `${next}, before ebb${atJ} · Wind loading · NOAA 8:46 AM · NWS 10:26 AM`);
-  assert.equal(text({ windText: "" }), `${next}, before ebb${atJ} · Wind unavailable · NOAA 8:46 AM`);
-  assert.equal(text({ windText: "S 10–15 kt (saved 2:05 PM)", windDegraded: true, windAsOf: "2:05 PM" }), `${next}, before ebb${atJ}${wind} (saved 2:05 PM) · NOAA 8:46 AM`, "saved wind carries its own age");
-  assert.equal(text({ live: false, predAt: at(9, 0) - 25 * HOUR, predStale: true }), `${next}, before ebb${atJ}${wind} · At 9:00 AM · NOAA Mon 8:00 AM · stale · NWS 10:26 AM`);
+  assert.equal(text({ windState: "loading" }), `${next}, before ebb${weak}${atJ} · Wind loading · NOAA 8:46 AM · NWS 10:26 AM`);
+  assert.equal(text({ windText: "" }), `${next}, before ebb${weak}${atJ} · Wind unavailable · NOAA 8:46 AM`);
+  assert.equal(text({ windText: "S 10–15 kt (saved 2:05 PM)", windDegraded: true, windAsOf: "2:05 PM" }), `${next}, before ebb${weak}${atJ}${wind} (saved 2:05 PM) · NOAA 8:46 AM`, "saved wind carries its own age");
+  assert.equal(text({ live: false, predAt: at(9, 0) - 25 * HOUR, predStale: true }), `${next}, before ebb${weak}${atJ}${wind} · At 9:00 AM · NOAA Mon 8:00 AM · stale · NWS 10:26 AM`);
   assert.equal(build({ home: { id: 'a"b', name: "<b>&" } }).station, '<button type="button" class="tap-link v-link" data-tap-station="a&quot;b" aria-label="Open &lt;b&gt;&amp; station card"><span class="v-name">&lt;b&gt;&amp;</span></button>');
 });
 test("the window reads 1:38–3:38 PM, 10:52 PM–12:52 AM across midnight, and carries the day when it is not the viewed day", () => {

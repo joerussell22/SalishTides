@@ -12,6 +12,7 @@ const noop = () => {};
 // The bar's and the planner's pure parts run with no DOM: with no bar or planner on the page the file only exposes them.
 const sb = { document: { querySelector: () => null }, console, URLSearchParams }; // URLSearchParams is a host global, so it goes in by hand
 sb.window = sb; sb.window.addEventListener = noop;
+vm.runInNewContext(read("site/slack.js"), sb, { filename: "site/slack.js" });
 vm.runInNewContext(read("site/home.js"), sb, { filename: "site/home.js" });
 const P = sb.SalishPulse, HOUR = 3600000, MIN = 60000;
 // Objects made inside the sandbox have their own prototypes, so they go through JSON before a deep comparison.
@@ -43,8 +44,8 @@ test("tide: arrow + word + height above MLLW, the word from the slope through no
 });
 
 test("current: compass arrow + flow word + direction + bearing + knots, with the next slack alongside (§4.2)", () => {
-  assert.deepEqual(flowAt(pulseAt(NOW), NOW), { arrow: "↗", word: "Flooding", dir: "NE", deg: 45, kt: "1.2", slack: "10:06 AM" });
-  assert.deepEqual(flowAt(pulseAt(NOW, { turn: -3.105 }), NOW), { arrow: "↙", word: "Ebbing", dir: "SW", deg: 225, kt: "1.2", slack: "10:06 AM" },
+  assert.deepEqual(flowAt(pulseAt(NOW), NOW), { arrow: "↗", word: "Flooding", dir: "NE", deg: 45, kt: "1.2", slack: "10:06 AM", fishing: "9:36 AM–10:36 AM" });
+  assert.deepEqual(flowAt(pulseAt(NOW, { turn: -3.105 }), NOW), { arrow: "↙", word: "Ebbing", dir: "SW", deg: 225, kt: "1.2", slack: "10:06 AM", fishing: "9:36 AM–10:36 AM" },
     "ebbing since the last slack, with the next one alongside; the arrow follows the bearing (225° is south-west, so down-left)");
   const jefferson = flowAt(pulseAt(NOW, { flood: 217, ebb: 31 }), NOW);
   assert.equal(jefferson.arrow + " " + jefferson.word + " toward " + jefferson.dir + " (" + jefferson.deg + "°) " + jefferson.kt + " kt",
@@ -53,31 +54,40 @@ test("current: compass arrow + flow word + direction + bearing + knots, with the
   assert.equal(jeffersonEbb.arrow + " " + jeffersonEbb.dir + " (" + jeffersonEbb.deg + "°)", "↗ NNE (31°)", "and ebbs to the north-north-east");
 });
 
-test("current: at or near the turn it says slack, names the turn, and the flow that follows", () => {
+test("current: the forecast, event time and fishing window remain distinct before and after the turn", () => {
   const soon = flowAt(pulseAt(NOW, { turn: 15 / 60 }), NOW);
-  assert.deepEqual(soon, { arrow: "→", word: "Slack", at: "7:15 AM", then: { word: "Ebbing", dir: "SW", deg: 225 } }, "15 minutes out, the turn named");
-  assert.equal(flowAt(pulseAt(NOW, { turn: 5 / 60 }), NOW).at, "7:05 AM");
-  assert.deepEqual(flowAt(pulseAt(NOW, { turn: -5 / 60 }), NOW), { arrow: "→", word: "Slack", at: "6:55 AM", then: { word: "Ebbing", dir: "SW", deg: 225 } },
-    "after the turn the same slack is named");
-  const beforeFlood = pulseAt(NOW, { turn: -5 / 60 });
-  beforeFlood.current.slacks = [sl(NOW - 5 * MIN, "before flood")];
-  assert.deepEqual(flowAt(beforeFlood, NOW).then, { word: "Flooding", dir: "NE", deg: 45 }, "a slack before flood is followed by the flood");
+  assert.equal(soon.word, "Flooding");
+  assert.equal(soon.slack, "7:15 AM");
+  assert.equal(soon.fishing, "6:45 AM–7:45 AM");
+  assert.equal(soon.weak, true);
+  const after = flowAt(pulseAt(NOW, { turn: -5 / 60 }), NOW);
+  assert.equal(after.word, "Ebbing");
+  assert.equal(after.slack, "6:55 AM");
+  assert.equal(after.fishing, "6:25 AM–7:25 AM");
   const bare = pulseAt(NOW, { turn: -5 / 60 });
   bare.current.slacks = [sl(NOW - 5 * MIN, "slack")];
-  assert.deepEqual(flowAt(bare, NOW), { arrow: "→", word: "Slack", at: "6:55 AM", then: null }, "an unlabelled slack adds no direction");
+  assert.equal(flowAt(bare, NOW).word, "Ebbing", "speed provides direction independent of a turn label");
   const noSlacks = pulseAt(NOW, { turn: 5 / 60 });
   noSlacks.current.slacks = [];
-  assert.equal(flowAt(noSlacks, NOW).word, "Flooding", "no slack window from the feed: never 'Slack' by a guessed speed (fail closed)");
+  assert.equal(flowAt(noSlacks, NOW).word, "Flooding");
+  assert.equal(flowAt(noSlacks, NOW).fishing, undefined);
   const noWindow = pulseAt(NOW, { turn: 5 / 60 });
   noWindow.current.slacks = noWindow.current.slacks.map((s) => ({ time_utc: s.time_utc, label: s.label }));
-  assert.equal(flowAt(noWindow, NOW).word, "Flooding", "an old boot.json slack without a window is only an instant");
+  const unbounded = flowAt(noWindow, NOW);
+  assert.equal(unbounded.word, "Flooding");
+  assert.equal(unbounded.weak, undefined);
+  assert.equal(unbounded.fishing, "6:35 AM–7:35 AM");
 });
 
-test("current: slack lasts as long as NOAA's Table 4 window, not a fixed 20 minutes (one rule with the map)", () => {
-  assert.equal(flowAt(pulseAt(NOW, { turn: 50 / 60 }), NOW).word, "Slack", "1.2 kt maximum: the 120 min window holds 50 min out");
-  assert.equal(flowAt(pulseAt(NOW, { turn: 50 / 60, weak: 28 }), NOW).word, "Flooding", "a 6 kt pass (28 min window): 50 min out it still runs");
-  assert.equal(flowAt(pulseAt(NOW, { turn: 10 / 60, weak: 28 }), NOW).word, "Slack", "and 10 min out it is slack");
-  assert.doesNotMatch(read("site/home.js"), /NEAR_SLACK|SLACK_KT/, "no second slack rule of Home's own");
+test("current: NOAA Table 4 changes the weak interval without moving the fishing window", () => {
+  const wide = flowAt(pulseAt(NOW, { turn: 50 / 60 }), NOW);
+  const narrow = flowAt(pulseAt(NOW, { turn: 50 / 60, weak: 28 }), NOW);
+  assert.equal(wide.weak, true);
+  assert.equal(narrow.weak, undefined);
+  assert.equal(wide.fishing, "7:20 AM–8:20 AM");
+  assert.equal(narrow.fishing, wide.fishing);
+  assert.equal(flowAt(pulseAt(NOW, { turn: 10 / 60, weak: 28 }), NOW).weak, true);
+  assert.doesNotMatch(read("site/home.js"), /NEAR_SLACK|SLACK_KT/);
 });
 
 test("fail closed: no direction from missing, old or bearing-less data (§4.2)", () => {
@@ -185,7 +195,7 @@ test("the page: the split hero is the planner beside the chart peek, with 44 px 
   const options = (id) => [...html.match(new RegExp(`<select id="${id}"[^>]*>([\\s\\S]*?)</select>`))[1].matchAll(/<option value="([a-z-]+)"/g)].map((m) => m[1]);
   // Keep the shared planning vocabulary, independent of the Live Map action.
   assert.deepEqual(options("planMode"), ["shore", "pier", "boat", "clam-beach"]);
-  assert.deepEqual(options("planTarget"), ["salmon", "coho", "chinook", "shellfish", "crab", "steelhead", "lake-trout", "walleye"]);
+  assert.deepEqual(options("planTarget"), ["salmon", "coho", "chinook", "shellfish", "crab", "steelhead", "lake-trout", "walleye", "halibut"]);
   assert.deepEqual(options("planMonth"), ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]);
   const pressed = [...html.matchAll(/data-skill="([a-z-]+)" aria-pressed="true"/g)].map((m) => m[1]);
   assert.deepEqual(pressed, ["weekend"], "Weekend Warrior is the product default");
@@ -217,18 +227,19 @@ test("the peek's pill: the bar's two facts in short, and no arrow without a fres
   const text = (runs) => runs.map((r) => r[0]).join(""), arrows = (runs) => runs.filter((r) => r[1] === "arrow").map((r) => r[0]);
   const fx = pulseAt(NOW), t = plain(P.tide(fx, NOW)), c = plain(P.current(fx, NOW));
   const both = plain(P.peek(t, c));
-  assert.equal(text(both), "↑ Rising +6.0 ft · ↗ Flooding NE (45°) 1.2 kt");
+  assert.equal(text(both), "↑ Rising +6.0 ft · ↗ Flooding NE (45°) 1.2 kt predicted");
   assert.deepEqual(arrows(both), ["↑", "↗"], "both arrows take the accent");
   const tideOnly = plain(P.peek(t, null)), curOnly = plain(P.peek(null, c)), none = plain(P.peek(null, null));
   assert.equal(text(tideOnly), "↑ Rising +6.0 ft · Current unavailable");
   assert.equal(tideOnly.at(-1)[1], "off");
-  assert.equal(text(curOnly), "Tide direction unavailable · ↗ Flooding NE (45°) 1.2 kt");
+  assert.equal(text(curOnly), "Tide direction unavailable · ↗ Flooding NE (45°) 1.2 kt predicted");
   assert.equal(arrows(curOnly).length, 1);
   assert.equal(text(none), "Tide direction unavailable · Current unavailable");
   assert.deepEqual(arrows(none), [], "no arrow at all when nothing is known");
   const turn = pulseAt(NOW, { turn: 0 }); // the current is turning now
   const slack = plain(P.peek(plain(P.tide(turn, NOW)), plain(P.current(turn, NOW))));
-  assert.match(text(slack), /^↑ Rising \+6\.0 ft · → Slack at \d{1,2}:\d\d (AM|PM) · then Ebbing$/, text(slack));
+  assert.equal(text(slack), "↑ Rising +6.0 ft · Current near zero · 0.0 kt predicted");
+  assert.deepEqual(arrows(slack), ["↑"], "no bearing at zero current");
   assert.match(read("site/index.html"), /<g id="peekFlow" class="peek-flow" hidden><title><\/title><path vector-effect="non-scaling-stroke"/, "the arrow waits hidden, with a title for its station");
 });
 
@@ -320,5 +331,22 @@ test("the page: working directory links and the safety footer sell nothing (§4.
   assert.match(css, /html\[data-theme="dark"\] \.hold \{ background: var\(--page\); border-color: var\(--rule\); color: var\(--ink\); \}/);
   assert.match(css, /\.home \.site-foot \{[^}]*align-items: center;[^}]*text-align: center;/, "the safety line is centred");
   assert.match(css, /\.home \.foot-safety \{[^}]*text-transform: uppercase;/);
-  assert.doesNotMatch(read("site/index.html"), /<input|\$[0-9]/, "no email field and no price anywhere on Home");
+  const home = read("site/index.html");
+  assert.deepEqual(home.match(/<input[^>]*>/g), ['<input id="planDate" type="date" min="2000-01-01" max="2099-12-31">'], "only a local trip date input, no email field");
+  assert.doesNotMatch(home, /\$[0-9]/, "no price anywhere on Home");
+});
+
+test("both halibut approaches use known town IDs and preserve a matching date without carrying stale inland settings", () => {
+  const html = read("site/index.html");
+  const ports = Array.from(html.matchAll(/<option value="([^"]+)" data-coast hidden disabled>([^<]+)<\/option>/g), m => [m[1], m[2]]);
+  assert.deepEqual(ports, [["neah-bay", "Neah Bay"], ["westport", "Westport"]]);
+  assert.match(html, /https:\/\/wdfw\.wa\.gov\/fishing\/regulations\/halibut" target="_blank" rel="noopener noreferrer">Check what’s open now/);
+  for (const [area, name] of ports) {
+    assert.ok(read("site/towns.js").includes('["' + name + '",'));
+    const choice = {mode:"shore", target:"halibut", month:"may", area, activity:"rivers", water:"fresh", access:"shore", date:"2027-05-22"};
+    const args = new URLSearchParams(HP.tripQuery(choice));
+    assert.deepEqual(Object.fromEntries(args), {mode:"boat", target:"halibut", month:"may", area, activity:"boat", water:"salt", access:"boat", date:"2027-05-22"});
+    assert.equal(new URLSearchParams(HP.tripQuery({...choice,month:"jun"})).has("date"), false);
+    assert.equal(new URLSearchParams(HP.tripQuery({...choice,area:"edmonds"})).get("area"), "neah-bay");
+  }
 });

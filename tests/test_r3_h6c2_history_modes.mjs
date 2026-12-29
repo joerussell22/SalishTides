@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import trips from "../site/trip-pair.js";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
@@ -152,7 +153,8 @@ function createModesHarness({
   denyStateGetter = false,
   pushErrorFactory = () => new DOMException("The operation is insecure.", "SecurityError"),
   replaceErrorFactory = () => new DOMException("The operation is insecure.", "SecurityError"),
-  withIntent = false
+  withIntent = false,
+  realClockAt = null
 } = {}) {
   const winListeners = new Map();
   const docListeners = new Map();
@@ -364,6 +366,11 @@ function createModesHarness({
     sessionStorage: { getItem: () => null, setItem() {} }
   });
 
+  if (realClockAt != null) {
+    ctx.Date = class extends Date { static now() { return realClockAt; } };
+    docEl.classList = { toggle() {} };
+    vm.runInContext(fs.readFileSync(path.join(ROOT, "site", "time.js"), "utf8"), ctx);
+  }
   if (withIntent) vm.runInContext(INTENT_SRC, ctx);
   vm.runInContext(MODES_SRC, ctx);
 
@@ -439,6 +446,45 @@ function createModesHarness({
 }
 
 function plain(o) { return Object.assign({}, o); }
+
+test("Back restores the original forecast, mounted controls and trip save after a filter change", () => {
+  const hour = 3600000, base = Date.parse("2026-12-30T00:00:00.123Z");
+  const h = createModesHarness({ withIntent: true, realClockAt: base });
+  const { SalishTime: clock, SalishTimeScrubber: slider } = h.win;
+  // Only the native range, Now button and label are needed from the generated markup.
+  const controls = { "[data-scrub-label]": makeFakeElement("span"),
+    "[data-scrub-range]": makeFakeElement("input"), "[data-scrub-now]": makeFakeElement("button") };
+  const create = h.doc.createElement;
+  h.doc.createElement = tag => ({ ...create(tag), querySelector: sel => controls[sel] || null });
+  slider.mount(makeFakeElement("div"));
+  h.doc.createElement = create;
+  slider.setOffset(6);
+  h.clickActivity("boat");
+  slider.setOffset(9);
+  const later = slider.getState();
+  assert.equal(later.targetMs, base + 9 * hour);
+  assert.match(controls["[data-scrub-label]"].textContent, /Wed 1:00 AM \(\+9h\)/);
+  const index = h.stackIndex;
+  h.back();
+  const target = base + 6 * hour;
+  assert.equal(h.stackIndex, index - 1);
+  assert.equal(h.history.state.stModes.at, target);
+  assert.equal(clock.now(), target);
+  assert.equal(slider.getState().targetMs, target);
+  assert.equal(controls["[data-scrub-range]"].value, "6");
+  assert.equal(controls["[data-scrub-label]"].textContent, "10:00 PM (+6h)");
+  assert.equal(controls["[data-scrub-now]"].getAttribute("aria-pressed"), "false");
+  const saved = trips.timing({}, slider.getState(), clock, base);
+  assert.equal(saved.forecast, target);
+  assert.equal(saved.day, "2026-12-29", "Pacific day follows the restored time across midnight");
+  assert.equal(trips.timing({}, later, clock, base).forecast, target, "ignore a stale slider snapshot");
+  h.back();
+  assert.equal(clock.live(), true);
+  assert.equal(slider.getState().isNow, true);
+  assert.equal(controls["[data-scrub-label]"].textContent, "Now");
+  assert.equal(controls["[data-scrub-now]"].getAttribute("aria-pressed"), "true");
+  assert.equal(trips.timing({}, later, clock, base).forecast, null);
+});
 
 test("Fresh + Shore or Boat are independent on the toolbar and survive Back and reload", () => {
   const h = createModesHarness({ withIntent:true, search:"?month=feb&date=2028-02-29" });

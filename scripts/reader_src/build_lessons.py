@@ -166,6 +166,10 @@ def lesson(item, part):
         notes.append(f'<li>{prose(tip["text"])} <sup>[{int(tip["source"])}]</sup></li>')
     if notes:
         body.append("<h3>" + ("Tying tips" if knot else "On the water") + "</h3><ul>" + "".join(notes) + "</ul>")
+    if key == "halibut-spreader-bar":
+        body.append("<p><strong>Picking a time to drift.</strong> For halibut, look for a long, flat stretch near zero on the local current graph and a small swing between high and low tide. With less current pulling on the line, it’s easier to keep your weight on the bottom. Tide height alone can’t tell you current speed, and weak flow never guarantees a bite. "
+                    + link("https://www.adfg.alaska.gov/static/fishing/pdfs/sport/byarea/southeast/sitka_guide.pdf#page=17",
+                           "Alaska Fish and Game on halibut technique (PDF)") + "</p>")
     if knot:
         body.append("<p>Wet the wraps, draw them tight and test the knot with a firm pull before fishing.</p>")
     body.append('<h3>Sources</h3><ol class="lesson-sources">')

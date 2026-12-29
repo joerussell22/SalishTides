@@ -19,7 +19,7 @@ const FILES = [
   "./public-share.js", "./read.html", "./reader.css", "./reader.js",
   "./recon-reader.css", "./recon-reader.js", "./recon.js", "./redirect.js",
   "./reports.js", "./rigs.js", "./runs.js", "./search-match.js",
-  "./soundings.js", "./species.js", "./statewide-places.js", "./station-affinity.js",
+  "./slack.js", "./soundings.js", "./species.js", "./statewide-places.js", "./station-affinity.js",
   "./stocking.js", "./support.js", "./tap.js", "./theme.js",
   "./time.js", "./today.js", "./tokens.css", "./towns.js",
   "./travel_barriers.js", "./trip-pair.css", "./trip-pair.js", "./vendor/maplibre-gl.css",

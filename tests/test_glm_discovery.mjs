@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 
@@ -217,9 +218,26 @@ test("generated HTML never uses absolute / paths or uncited tide-turn window cla
 });
 
 test("build_discovery.py second run skips unchanged files deterministically", () => {
-  const out = execFileSync("python", [path.join(ROOT, "scripts/build_discovery.py")], {
-    cwd: ROOT,
-    encoding: "utf8",
-  });
-  assert.match(out, /written=0 skipped=\d+/, `expected incremental skip on rerun, got:\n${out}`);
+  // A checked-in Pillow manifest is not a first run with the fallback renderer.
+  // Run twice with the same dependencies without rewriting the checkout.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "salish-discovery-"));
+  try {
+    for (const input of ["scripts/build_discovery.py", "data", "site/data", "site/fonts"]) {
+      const target = path.join(dir, input);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.cpSync(path.join(ROOT, input), target, { recursive: true });
+    }
+    const run = () => execFileSync("python", ["scripts/build_discovery.py"], {cwd: dir, encoding: "utf8"});
+    const first = run().match(/written=(\d+) skipped=0\b/);
+    assert.ok(first && Number(first[1]) >= 190, "first build must produce the full discovery set");
+    const manifest = path.join(dir, "site/og/.discovery-manifest.json");
+    const baseline = fs.readFileSync(manifest, "utf8");
+    const second = run().match(/written=(\d+) skipped=(\d+)/);
+    assert.ok(second, "missing incremental build counts");
+    assert.equal(Number(second[1]), 0, "rerun rewrote unchanged output");
+    assert.equal(Number(second[2]), Number(first[1]), "rerun must skip every output");
+    assert.equal(fs.readFileSync(manifest, "utf8"), baseline);
+  } finally {
+    fs.rmSync(dir, {recursive: true, force: true});
+  }
 });

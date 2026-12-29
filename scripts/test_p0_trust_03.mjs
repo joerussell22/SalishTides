@@ -52,7 +52,7 @@ test("Home: tide/current say predicted; wind says observed, with station · km �
   assert.equal(sb.SalishPulse.observed(w, { lon: -122.389, lat: 47.811 }), "Point Wells · 5.6 km · 11:50 AM PT");
   assert.equal(sb.SalishPulse.observed({ name: "X", observed_utc: w.observed_utc }, null), "X · 11:50 AM PT", "no position: no distance made up");
   const home = read("site/home.js");
-  assert.match(home, /" ft predicted"/); assert.match(home, /c\.kt \+ " kt predicted"/); assert.match(home, /if \(c\.at\) text\(r, " " \+ c\.at\);\s*text\(r, " predicted"\);/);
+  assert.match(home, /" ft predicted"/); assert.match(home, /c\.kt \+ " kt predicted"/); assert.match(home, /if \(c\.slack\) text\(flowEl, " · Predicted slack " \+ c\.slack\);/);
   assert.doesNotMatch(home.match(/function station\(\) \{[\s\S]*?\n  \}/)[0], /predicted/, "the qualifier is not only in the run home.css hides under 1001 px"); assert.match(home, /"Observed " \+ w\.text/);
   assert.match(read("scripts/fetch_boot.py"), /"lat": st\.get\("lat"\), "lon": st\.get\("lon"\), "dir_deg"/, "boot.json carries the wind station's position");
 });

@@ -42,9 +42,16 @@
     return COMPASS[Math.round((deg === 0 ? 0 : deg) / 22.5) % 16];
   }
   function valueAt(series, t) {
+    if (!Array.isArray(series)) return null;
     for (var i = 1; i < series.length; i++) {
+      if (!Array.isArray(series[i - 1]) || !Array.isArray(series[i])) continue;
       var a = Date.parse(series[i - 1][0]), b = Date.parse(series[i][0]);
-      if (t >= a && t <= b) return series[i - 1][1] + (series[i][1] - series[i - 1][1]) * (t - a) / (b - a);
+      if (b > a && t >= a && t <= b) {
+        if (!Number.isFinite(series[i - 1][1]) || !Number.isFinite(series[i][1])) return null;
+        if (t === a) return series[i - 1][1];
+        if (t === b) return series[i][1];
+        return series[i - 1][1] + (series[i][1] - series[i - 1][1]) * (t - a) / (b - a);
+      }
     }
     return null;
   }
@@ -60,29 +67,37 @@
   }
   function flow(cur, phase, kt) {
     var deg = phase === "flood" ? cur.flood_dir_deg : cur.ebb_dir_deg;
-    if (deg == null || !isFinite(deg)) return null; // no bearing from NOAA: no arrow either
+    if (!compass(deg)) return null; // no bearing from NOAA: no arrow either
     return { arrow: ARROWS[Math.round(deg / 45) % 8], word: phase === "flood" ? "Flooding" : "Ebbing", dir: compass(deg), deg: Math.round(deg), kt: Math.abs(kt).toFixed(1) };
   }
-  // Horizontal current state: compass arrow + flow word + direction + bearing + knots, and the next slack alongside.
-  // At slack (now inside a slack's weak-current window from the feed, NOAA Table 4 via scripts/slack_window.py: the live map's own
-  // test, app.js currentState) it names the turn. A slack without a window is never "Slack" here (fail closed).
+  // The boot feed omits type on the filtered current.slacks list. A rounded speed
+  // of zero never supplies a turn time or a bearing.
+  function fishingWindow(e) {
+    var S = window.SalishSlack;
+    return S && typeof S.fishingWindow === "function" ? S.fishingWindow(e) : null;
+  }
   function current(pulse, now) {
     var cur = pulse && pulse.current;
     if (!cur || cur.status !== "ok") return null;
     var v = valueAt(cur.series, now);
-    if (v == null) return null;
-    var at = function (s) { return Date.parse(s.time_utc); };
-    var slacks = (cur.slacks || []).filter(function (s) { return isFinite(at(s)); });
-    var next = slacks.filter(function (s) { return at(s) > now; })[0] || null;
-    var last = slacks.filter(function (s) { return at(s) <= now; }).pop() || null;
-    var inWin = function (s) { var a = Date.parse(s && s.win_start_utc), b = Date.parse(s && s.win_end_utc); return isFinite(a) && isFinite(b) && now >= a && now <= b; };
-    var turn = inWin(next) ? next : inWin(last) ? last : null;
-    if (turn) {
-      var then = turn && (turn.label === "before flood" ? flow(cur, "flood", v) : turn.label === "before ebb" ? flow(cur, "ebb", v) : null);
-      return { arrow: "→", word: "Slack", at: turn ? clock(at(turn)) : "", then: then ? { word: then.word, dir: then.dir, deg: then.deg } : null };
-    }
-    var f = flow(cur, v < 0 ? "ebb" : "flood", v);
-    if (f) f.slack = next ? clock(at(next)) : "";
+    if (!Number.isFinite(v)) return null;
+    var f = Math.abs(v).toFixed(1) === "0.0" ? { word: "Current near zero", kt: "0.0" } : flow(cur, v < 0 ? "ebb" : "flood", v);
+    if (!f) return null;
+    var active = null, next = null;
+    (Array.isArray(cur.slacks) ? cur.slacks : []).forEach(function (s) {
+      if (!s || (s.type != null && s.type !== "slack") || typeof s.time_utc !== "string") return;
+      var t = Date.parse(s.time_utc);
+      if (!Number.isFinite(t)) return;
+      var w = fishingWindow(Object.assign({}, s, {type: "slack"}));
+      var a = Date.parse(s.win_start_utc), b = Date.parse(s.win_end_utc);
+      if (Math.abs(v) <= 0.5 && a < b && a <= t && t <= b && a <= now && now <= b) f.weak = true;
+      var e = { t: t, window: w };
+      if (w && now >= w[0] && now <= w[1] && (!active || Math.abs(t - now) < Math.abs(active.t - now))) active = e;
+      if (t >= now && (!next || t < next.t)) next = e;
+    });
+    var turn = active || next;
+    f.slack = turn ? clock(turn.t) : "";
+    if (turn && turn.window) f.fishing = turn.window.map(clock).join("–");
     return f;
   }
   function wind(pulse, now, builtMs) {
@@ -132,8 +147,8 @@
     var r = t ? [[t.arrow, "arrow"], [" " + t.word + " " + t.height + " ft"]] : [["Tide direction unavailable", "off"]];
     r.push([" · ", "sep"]);
     if (!c) r.push(["Current unavailable", "off"]);
-    else if (c.word === "Slack") { r.push([c.arrow, "arrow"], [" Slack" + (c.at ? " at " + c.at : "")]); if (c.then) r.push([" · then ", "sep"], [c.then.word]); }
-    else r.push([c.arrow, "arrow"], [" " + c.word + " " + c.dir + " (" + c.deg + "°) " + c.kt + " kt"]);
+    else if (!c.arrow) r.push([c.word + " · " + c.kt + " kt predicted"]);
+    else r.push([c.arrow, "arrow"], [" " + c.word + " " + c.dir + " (" + c.deg + "°) " + c.kt + " kt predicted"]);
     return r;
   }
 
@@ -187,7 +202,7 @@
     // The bar's wording follows 4.2; where each fact was measured sits in its tooltip.
     var src = [], from = picked(), obs = w ? observed(pulse.wind, from) : "";
     if (t) src.push("tide at " + pulse.tide.name);
-    if (c) src.push("current at " + pulse.current.spot);
+    if (c) src.push("current" + (pulse.current.spot ? " at " + pulse.current.spot : ""));
     bar.title = (src.length ? "NOAA predictions: " + src.join(" · ") : "") + (w ? (src.length ? " | " : "") + "Observed wind (NDBC): " + obs + (from && pulse.wind.lat != null ? " (km from " + from.name + ")" : "") : "");
     tideEl.textContent = ""; flowEl.textContent = ""; windEl.textContent = "";
     if (t) {
@@ -199,24 +214,16 @@
     } else put(tideEl, "off", "Tide direction unavailable");
     if (c) {
       r = run(flowEl);
-      head(r, c);
-      if (c.word === "Slack") {
-        put(r, "at", " at");
-        if (c.at) text(r, " " + c.at);
-        text(r, " predicted"); // the qualifier sits beside the number at every width, never only in the hidden station run
-        if (c.then) {
-          text(flowEl, " ");
-          r = run(flowEl);
-          put(r, "sep", "· then "); put(r, "word", c.then.word); put(r, "toward", " toward");
-          text(r, " " + c.then.dir + " (" + c.then.deg + "°)");
-        }
-        station();
-      } else {
+      if (c.arrow) {
+        head(r, c);
         put(r, "toward", " toward");
-        text(r, " " + c.dir + " (" + c.deg + "°) " + c.kt + " kt predicted");
-        station();
-        if (c.slack) { text(flowEl, " "); r = run(flowEl); put(r, "sep", "· Slack "); put(r, "at", "at "); text(r, c.slack); }
-      }
+        text(r, " " + c.dir + " (" + c.deg + "°)");
+      } else put(r, "word", c.word);
+      text(r, " " + c.kt + " kt predicted");
+      station();
+      if (c.weak) text(flowEl, " · Estimated weak current");
+      if (c.slack) text(flowEl, " · Predicted slack " + c.slack);
+      if (c.fishing) text(flowEl, " · Slack fishing window " + c.fishing);
       if (w) put(flowEl, "gap", " ·");
     } else put(flowEl, "off", "Current unavailable");
     if (w) {
@@ -236,8 +243,24 @@
     window.dispatchEvent(new CustomEvent("salish:pulse", { detail: ok ? pulse : null }));
     // The sparkline is the same tide curve, six hours back and the next two and a half (the dot is now), as a 1.5 px line.
     var s = ok && pulse && pulse.tide && pulse.tide.status === "ok" ? pulse.tide.series : null;
-    if (!s || s.length < 3) { spark.setAttribute("hidden", ""); return; }
+    var prior = spark.querySelector(".pulse-daylight");
+    if (prior) prior.remove();
+    spark.removeAttribute("aria-label");
+    spark.setAttribute("aria-hidden", "true");
+    if (!Array.isArray(s) || s.length < 3 || s.some(function (p) {
+      return !Array.isArray(p) || !Number.isFinite(Date.parse(p[0])) || !Number.isFinite(p[1]);
+    })) { spark.setAttribute("hidden", ""); return; }
     var t0 = Date.parse(s[0][0]), t1 = Date.parse(s[s.length - 1][0]), lo = Infinity, hi = -Infinity, hn = valueAt(s, now);
+    var S = window.SalishSlack, day = S && typeof S.daylight === "function" ? S.daylight(pulse.tide, t0, t1) : null;
+    if (day && typeof S.backdrop === "function" && document.createElementNS) {
+      var layer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      layer.setAttribute("class", "pulse-daylight");
+      spark.insertBefore(layer, line);
+      layer.insertAdjacentHTML("afterbegin", S.backdrop(day, t0, t1, 0, 160, 0, 24));
+      spark.removeAttribute("aria-hidden");
+      spark.setAttribute("role", "img");
+      spark.setAttribute("aria-label", pulse.tide.name + " predicted tide · " + day.label);
+    }
     s.forEach(function (p) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); });
     var x = function (ms) { return (ms - t0) / ((t1 - t0) || 1) * 160; }, y = function (ft) { return 21 - (ft - lo) / ((hi - lo) || 1) * 18; };
     line.setAttribute("d", s.map(function (p, i) { return (i ? "L" : "M") + x(Date.parse(p[0])).toFixed(1) + " " + y(p[1]).toFixed(1); }).join(""));
@@ -348,9 +371,17 @@
     });
     return q.toString() ? "?" + q.toString() : "";
   }
+  // Both ports lie outside the Sound inset. The chart resolves the public
+  // town identifier from its own gazetteer, never a private pin or camera.
+  function oceanPlan(p) {
+    if (!p || p.target !== "halibut") return p;
+    return Object.assign({}, p, {area: p.area === "westport" ? "westport" : "neah-bay",
+      water: "salt", mode: "boat", access: "boat", activity: "boat"});
+  }
   // Explicit trip links carry the displayed choices, including untouched defaults.
   // Global navigation keeps its original behavior of carrying only changed fields.
   function tripQuery(choice) {
+    choice = oceanPlan(choice);
     var q = new URLSearchParams(planQuery("", choice));
     var mode = q.get("mode");
     if (mode) q.set("activity", mode === "clam-beach" ? "clam" : mode === "pier" ? "shore" : mode);
@@ -380,7 +411,25 @@
     var active = pills.find(function (b) { return b.getAttribute("aria-pressed") === "true"; });
     return active ? active.dataset.skill : DEFAULT_SKILL;
   }
+  var oldLocal = null, dateInput = form.querySelector("#planDate");
   function show(p) { // the spine's plan onto the controls
+    p = oceanPlan(p);
+    var ocean = p.target === "halibut";
+    if (dateInput) {
+      var home = document.querySelector(".home"), preview = document.querySelector(".hero .peek");
+      home.classList.toggle("is-coastal", ocean);
+      form.querySelector("#coastPlan").hidden = !ocean;
+      document.querySelector("#coastPorts").hidden = !ocean;
+      form.querySelector("h1 em").textContent = ocean ? "coast." : "Sound.";
+      if (preview) preview.setAttribute("aria-label", ocean ? "Halibut fishing destinations" : "Live chart preview");
+      dateInput.value = p.date || "";
+      sel.mode.disabled = ocean;
+      if (sel.water) sel.water.disabled = ocean;
+      [].forEach.call(sel.area.options, function (option) {
+        var hide = option.hasAttribute("data-coast") !== ocean;
+        option.hidden = option.disabled = hide;
+      });
+    }
     // A place from a shared link that this list does not offer is kept and shown by its name, not swapped for one of ours.
     if (p.area && !sel.area.querySelector('option[value="' + p.area + '"]')) {
       var words = p.area.split("-");
@@ -397,7 +446,19 @@
     if (sel.water) choice.water = sel.water.value;
     if (spine && spine.get) choice.date = spine.get().date;
     var result = form.querySelector("#tripResult");
-    var q = result && !result.hidden ? tripQuery(choice) : "";
+    if (!spine && dateInput && dateInput.value) choice.date = dateInput.value;
+    var ocean = choice.target === "halibut";
+    var q = ocean || (result && !result.hidden) ? tripQuery(choice) : "";
+    [].forEach.call(document.querySelectorAll("#coastPorts a[data-port]"), function (a) {
+      if (ocean) a.setAttribute("href", "./map" + tripQuery(Object.assign({}, choice, {area:a.dataset.port})));
+      else a.removeAttribute("href");
+    });
+    var other = document.querySelector("#coastSearch");
+    if (other && ocean) {
+      var search = new URLSearchParams(q);
+      search.delete("area");
+      other.setAttribute("href", "./map?" + search.toString() + "#search");
+    } else if (other) other.removeAttribute("href");
     // Preview defaults are suggestions. Only a displayed trip should take
     // precedence over the visitor's home water on the chart.
     function destination(page, hash) {
@@ -436,7 +497,20 @@
   var picked = {}; // what the visitor chose, key by key: what the controls merely show is not written until it is chosen
   function commit(k) {
     picked[k] = value(k);
-    if (spine) { var change = {}; change[k] = picked[k];
+    var change = {}; change[k] = picked[k];
+    if (k === "month" && dateInput && dateInput.value && Number(dateInput.value.slice(5,7)) !== sel.month.selectedIndex + 1) dateInput.value = "";
+    if (k === "target" && picked.target === "halibut") {
+      oldLocal = {area:value("area"), mode:value("mode"), water:sel.water ? value("water") : "any"};
+      change = oceanPlan({ target:"halibut", area:value("area"), month:value("month") });
+    } else if (k === "target" && /^(neah-bay|westport)$/.test(value("area"))) {
+      Object.assign(change, oldLocal || {area:SHOWN.area, mode:SHOWN.mode, water:SHOWN.water});
+      oldLocal = null;
+    }
+    if (k === "target" && change.area) {
+      // Update visible controls before set() publishes its synchronous event.
+      show(Object.assign({}, spine ? spine.get() : {month:value("month"), skill:value("skill")}, change));
+    }
+    if (spine) {
       if (k === "water") change.mode = picked[k] === "fresh" && value("mode") === "clam-beach" ? "shore" : value("mode");
       spine.set(change); show(spine.get()); return; } // the spine rewrites the address and every link
     // Keep the five controls with this Home entry, including the skill buttons that browsers do not restore.
@@ -454,7 +528,18 @@
       commit("skill");
     });
   });
-  if (spine) show(spine.get()); else sel.month.value = SHOWN.month();
+  if (dateInput) dateInput.addEventListener("change", function () {
+    if (!dateInput.validity.valid) return;
+    var day = dateInput.value;
+    if (day) sel.month.value = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ")[Number(day.slice(5, 7)) - 1];
+    if (spine) spine.set({month:value("month"), date:day});
+    else window.dispatchEvent(new CustomEvent("salish:plan", {detail:picked}));
+  });
+  if (spine) {
+    var initial = spine.get();
+    if (initial.target === "halibut" && spine.set) spine.set(oceanPlan(initial));
+    show(spine.get());
+  } else sel.month.value = SHOWN.month();
   carry();
   // Back may restore form values silently. Read the actual controls after restoration, including the month.
   function restore() {
@@ -512,7 +597,7 @@
   var level = 0, pulse = null;
   function frame() {
     var o = pick.selectedOptions[0], b = svg.parentElement.getBoundingClientRect();
-    if (!o || !b.width) return;
+    if (!o || !b.width || o.hasAttribute("data-coast")) return;
     if (!o.dataset.lon) { // a place from a shared link with no chart position here: the window stays, the ping and its name go
       ping.setAttribute("hidden", "");
       name.setAttribute("hidden", "");
@@ -547,7 +632,7 @@
     if (show) {
       flow.setAttribute("transform", "translate(" + s[0].toFixed(1) + " " + s[1].toFixed(1) + ") scale(" + u.toFixed(3) + ")");
       arrow.setAttribute("transform", "rotate(" + f.deg + ")");
-      flow.querySelector("title").textContent = "Current at " + cur.spot + ": " + f.word.toLowerCase() + " toward " + f.dir + " (" + f.deg + "°), " + f.kt + " kt";
+      flow.querySelector("title").textContent = "Predicted current at " + cur.spot + ": " + f.word.toLowerCase() + " toward " + f.dir + " (" + f.deg + "°), " + f.kt + " kt";
       flow.removeAttribute("hidden");
     } else flow.setAttribute("hidden", "");
     inBtn.disabled = level === 1;

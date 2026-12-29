@@ -60,12 +60,13 @@
   function paint(open) {
     var seq = ++generation, target = byId("planTarget").value, mode = byId("planMode").value;
     var m = byId("planMonth").selectedIndex + 1, area = byId("planArea").value;
+    var halibut = target === "halibut";
     var fresh = ["steelhead", "lake-trout", "walleye"].includes(target);
     var shell = target === "shellfish" || target === "crab";
     var water = byId("planWater") && byId("planWater").value;
     if (water === "fresh" && !shell) fresh = true;
-    var chapter = fresh ? (target === "steelhead" ? "rivers" : "lakes") : !shell && mode === "boat" ? "rigs" : "salt";
-    var names = { rivers: "Rivers", lakes: "Lakes", rigs: "Trolling rigs", salt: "Puget Sound" };
+    var chapter = halibut ? "coast" : fresh ? (target === "steelhead" ? "rivers" : "lakes") : !shell && mode === "boat" ? "rigs" : "salt";
+    var names = { coast: "Pacific coast", rivers: "Rivers", lakes: "Lakes", rigs: "Trolling rigs", salt: "Puget Sound" };
     book.href = window.SalishPlan && window.SalishPlan.url ? window.SalishPlan.url("./read.html#ch-" + chapter) :
       "./read.html" + (open ? "?area=" + encodeURIComponent(area) : "") + "#ch-" + chapter;
     book.textContent = "Field Book · " + names[chapter];
@@ -76,6 +77,17 @@
     var output = byId("tripTiming"), note = byId("tripNote");
     byId("tripTitle").textContent = label("planTarget") + " in " + months[m - 1] + " · " + label("planArea");
     health.hidden = target !== "shellfish";
+    if (halibut) {
+      var west = area === "westport", day = byId("planDate") && byId("planDate").value;
+      var when = day && Number(day.slice(5,7)) === m ? day : months[m - 1];
+      byId("tripTitle").textContent = "Pacific halibut · " + (west ? "Westport" : "Neah Bay") + " · " + when;
+      output.textContent = west ? "Marine Area 2 · Westport–Ocean Shores" : "Marine Area 4 · west of the Bonilla–Tatoosh line";
+      note.textContent = "Check the season and emergency rules for your fishing date. A port alone doesn’t identify the fishing grounds.";
+      rules.href = "https://wdfw.wa.gov/fishing/regulations/halibut/" + (west ? "south-coast" : "north-coast");
+      rules.textContent = "Check " + (west ? "South" : "North") + " Coast dates at WDFW ↗";
+      return;
+    }
+    rules.textContent = "Check WDFW rules ↗";
     rules.href = "https://wdfw.wa.gov/fishing/" + (shell
       ? "shellfishing-regulations" + (target === "crab" ? "/crab" : "") : "regulations");
     if ((water === "fresh" && shell) || (water === "salt" && ["walleye","lake-trout"].includes(target))) {

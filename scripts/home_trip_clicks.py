@@ -111,8 +111,58 @@ def check(browser, width, theme):
     expect(loc("#planBook")).to_have_attribute("href", "./read.html?" + trip + "#ch-rivers")
     hit("#planMap")
     expect(page).to_have_url(URL + "map?" + trip)
+    # Fish-first after a freshwater plan must replace the Sound preview and
+    # generate explicit saltwater links, with no claim that a season is open.
+    page.go_back()
+    loc("#planWater").select_option("fresh")
+    loc("#planTarget").select_option("halibut")
+    expect(loc("#planArea")).to_have_value("neah-bay")
+    expect(loc("#planWater")).to_have_value("salt")
+    expect(loc("#planMode")).to_have_value("boat")
+    expect(loc("#coastPorts")).to_be_visible()
+    expect(loc(".pulse")).to_be_hidden()
+    expect(loc("#peekSvg")).to_be_hidden()
+    expect(loc("#tripTiming")).to_contain_text("Marine Area 4")
+    expect(loc("#tripTiming")).to_contain_text("Bonilla")
+    expect(loc("#coastPlan a")).to_have_attribute("href", "https://wdfw.wa.gov/fishing/regulations/halibut")
+    expect(loc("#tripRules")).to_have_attribute("href", "https://wdfw.wa.gov/fishing/regulations/halibut/north-coast")
+    expect(loc("#tripNote")).to_contain_text("emergency rules")
+    loc("#planDate").fill("2027-05-22")
+    expect(loc("#planMonth")).to_have_value("may")
+    for port in ["neah-bay", "westport"]:
+        link = loc(f'#coastPorts a[data-port="{port}"]')
+        expect(link).to_be_visible()
+        params = parse_qs(urlsplit(link.get_attribute("href")).query)
+        assert params == dict(mode=["boat"],target=["halibut"],month=["may"],area=[port],skill=["pro"],
+                              water=["salt"],access=["boat"],activity=["boat"],date=["2027-05-22"]), params
+    search = urlsplit(loc("#coastSearch").get_attribute("href"))
+    assert search.fragment == "search" and parse_qs(search.query) == {k:v for k,v in params.items() if k != "area"}
+    loc("#planArea").select_option("westport")
+    expect(loc("#tripTiming")).to_contain_text("Marine Area 2")
+    expect(loc("#tripRules")).to_have_attribute("href", "https://wdfw.wa.gov/fishing/regulations/halibut/south-coast")
+    assert loc("#tripMap").get_attribute("href") == loc('#coastPorts a[data-port="westport"]').get_attribute("href")
+    assert loc("#planBook").get_attribute("href").endswith("#ch-coast")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    expected_url = URL + loc("#tripMap").get_attribute("href")[2:]
+    hit("#tripMap")
+    expect(page).to_have_url(expected_url, timeout=4000)
+    assert parse_qs(urlsplit(page.url).query) == params
+    page.go_back()
+    expect(loc("#planDate")).to_have_value("2027-05-22")
+    expect(loc("#planArea")).to_have_value("westport")
+    loc("#planDate").fill("")
+    assert "date=" not in loc("#tripMap").get_attribute("href")
+    loc("#planDate").fill("2027-05-22")
+    loc("#planMonth").select_option("jun")
+    expect(loc("#planDate")).to_have_value("")
+    assert "date=" not in loc("#tripMap").get_attribute("href")
+    loc("#planTarget").select_option("coho")
+    expect(loc("#coastPorts")).to_be_hidden()
+    expect(loc("#planWater")).to_be_enabled()
+    expect(loc("#planMode")).to_be_enabled()
+    expect(loc("#peekSvg")).to_be_visible()
     assert not errors, errors
-    print(f"HOME PASS {width}px {theme} | 8 targets, 12 months, 4 modes × 4 skills, Book → Back/Forward → reload → live location URL")
+    print(f"HOME PASS {width}px {theme} | 9 targets, 12 months, 4 modes × 4 skills, Book and both coastal routes")
     ctx.close()
 
 

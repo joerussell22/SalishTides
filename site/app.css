@@ -219,7 +219,7 @@ button,input,select,textarea{font-family:inherit;font-size:var(--st-t14)}
 .sheet-links a:hover,.sheet-support a:hover{text-decoration:underline}
 .mk{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2.5px solid var(--st-tide,#1F7F78);color:var(--st-marker-ink);background:var(--st-board-elevated,#0A1A17);box-shadow:0 2px 6px rgba(0,0,0,.38);cursor:pointer}
 .mk svg{width:20px;height:20px}
-.st-area-pin{padding:2px 8px 2px 14px;font-size:13px;font-weight:700;color:var(--st-marker-ink);text-shadow:0 1px 3px rgba(0,0,0,.9);background:radial-gradient(circle at 5px 50%,var(--st-brass,#C9A441) 4px,transparent 5px);pointer-events:none}
+.st-area-pin,.coast-pin{padding:2px 8px 2px 14px;font-size:13px;font-weight:700;color:var(--st-marker-ink);text-shadow:0 1px 3px rgba(0,0,0,.9);background:radial-gradient(circle at 5px 50%,var(--st-brass,#C9A441) 4px,transparent 5px);pointer-events:none}
 .mk.flood{background:var(--st-board-elevated,#0A1A17);border-color:var(--st-accent-cyan,#6CC9BD);color:var(--st-accent-cyan,#6CC9BD)}
 .mk.ebb{background:var(--st-board-elevated,#0A1A17);border-color:var(--st-tide,#6CC9BD);color:var(--st-ebb,#93B0CC)}
 .mk.slack{background:var(--st-board-elevated,#0A1A17);border-color:var(--st-accent-cyan,#6CC9BD);color:var(--st-accent-cyan,#6CC9BD)}
@@ -1554,3 +1554,25 @@ html[data-theme="light"] body .tm-day:hover{border-color:var(--st-border-interac
 
 /* The rig linework is light chalk in both chart themes. */
 html[data-theme="light"] :is(.rg-th,.rg-zoom,.rg-sv){background:#0f171d}
+
+/* Same day/night key for both station plates and the compact chart. */
+.sun-key,.long-plan{font-size:12px;line-height:1.45;font-weight:600;font-variant-numeric:tabular-nums;margin:.45rem 0;color:inherit;overflow-wrap:anywhere}
+.sun-key:not([hidden])::before{content:"";display:inline-block;width:1.35rem;height:.68rem;vertical-align:-.04rem;background:linear-gradient(90deg,#455e9d 47%,#d69532 47% 53%,#edba59 53%);border-radius:3px;margin-right:.38rem}
+.slack-picks [data-view-slack]{font-variant-numeric:tabular-nums;white-space:normal;min-width:0;line-height:1.4}
+.slack-picks [data-view-slack] small{display:block;font:500 12px/1.45 system-ui}
+.slack-picks [data-sun=Daylight]{border-left:4px solid #d69532}
+.slack-picks [data-sun=Night]{border-left:4px solid #778ec9}
+.long-plan{border-left:3px solid var(--teal,#329d95);padding-left:.6rem}
+
+button.coast-pin{pointer-events:auto;cursor:pointer;min-height:44px;padding:6px 13px 6px 20px;border:1px solid var(--line,#397676);border-radius:22px;box-shadow:0 2px 7px #041a2933;background-color:var(--bg,#082e37);color:var(--ink,#fff);text-shadow:none}
+button.coast-pin[hidden]{display:none}
+.coast-plan{position:relative;padding:20px 18px;font:normal 15px/1.45 var(--sans,system-ui);color:var(--ink)}
+.coast-plan h2{font:700 26px/1.1 Georgia,serif;margin:4px 44px 12px 0}
+.coast-plan p{margin:6px 0 10px}
+.coast-plan .coast-kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.coast-plan summary,.coast-plan a{cursor:pointer;display:block;padding:11px 0;min-height:44px;font-weight:700}
+.coast-plan a{color:var(--st-accent-link,var(--teal));text-underline-offset:3px}
+.coast-plan summary::after{content:" ＋";float:right}
+.coast-plan details[open]>summary::after{content:" −"}
+.coast-plan details{border-block:1px solid var(--line,#819ba3);margin-block:10px}
+.coast-plan .x{position:absolute;top:8px;right:8px}

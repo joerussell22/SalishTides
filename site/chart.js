@@ -11,7 +11,7 @@
   title.className='field-window';
   title.innerHTML='<span>Washington waters</span><strong></strong><button type="button" aria-label="Collapse chart summary" title="Collapse chart summary" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></button>';
   body.className='field-curve';body.hidden=true;
-  body.innerHTML='<div class="curve-cap"><span></span><b></b></div><svg viewBox="0 0 300 73" role="img" aria-label="Predicted tide height in feet above or below mean lower low water"><defs><linearGradient id="tideInk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".36"/><stop offset="1" stop-color="currentColor" stop-opacity=".03"/></linearGradient></defs><path class="curve-fill" fill="url(#tideInk)"/><path class="curve-stroke" stroke="currentColor" stroke-width="2" fill="none"/><path class="curve-rule" stroke="currentColor" stroke-dasharray="2 3"/><circle class="curve-mark" r="4.8" stroke="currentColor" stroke-width="2" fill="#f7cc75"/></svg><div class="curve-foot"><span></span><span>ft MLLW</span><span></span></div><div class="curve-controls"><button type="button" title="Return to live time">Now</button><input type="range" min="0" max="36" step="0.5" value="0" aria-label="Explore the next 36 hours"><output>+36h</output></div><div class="curve-forecast" hidden></div>';
+  body.innerHTML='<div class="curve-cap"><span></span><b></b></div><svg viewBox="0 0 300 73" role="img" aria-label="Predicted tide height in feet above or below mean lower low water"><defs><linearGradient id="tideInk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".36"/><stop offset="1" stop-color="currentColor" stop-opacity=".03"/></linearGradient></defs><g class="light-cycle"></g><path class="curve-fill" fill="url(#tideInk)"/><path class="curve-stroke" stroke="currentColor" stroke-width="2" fill="none"/><path class="curve-rule" stroke="currentColor" stroke-dasharray="2 3"/><circle class="curve-mark" r="4.8" stroke="currentColor" stroke-width="2" fill="#f7cc75"/></svg><div class="sun-key" hidden></div><div class="curve-foot"><span></span><span>ft MLLW</span><span></span></div><div class="curve-controls"><button type="button" title="Return to live time">Now</button><input type="range" min="0" max="36" step="0.5" value="0" aria-label="Explore the next 36 hours"><output>+36h</output></div><div class="curve-forecast" hidden></div>';
   head.prepend(title);head.append(body);
   const $=s=>body.querySelector(s),toggle=title.querySelector('button'),input=$('input');
   toggle.onclick=()=>{
@@ -59,6 +59,10 @@
     const x=t=>+(5+290*(t-left)/(right-left)).toFixed(2),y=v=>+(65-56*(v-lo)/(hi-lo)).toFixed(2);
     const j=Math.max(1,pts.findIndex(a=>a[0]>=now)),[tA,a]=pts[j-1],[tB,b]=pts[j];
     const height=a+(b-a)*(now-tA)/(tB-tA);
+    const light=window.SalishSlack?.daylight(station,left,right);
+    $('.light-cycle').innerHTML=light?window.SalishSlack.backdrop(light,left,right,5,295,0,73):'';
+    $('.sun-key').hidden=!light;
+    $('.sun-key').textContent=light?.label||'';
     const path='M'+pts.map(([t,h])=>x(t)+' '+y(h)).join('L');
     $('.curve-stroke').setAttribute('d',path);
     const zero=tide?73:y(0);
@@ -68,6 +72,7 @@
     body.classList.remove('missing');
     $('.curve-cap span').textContent=tide?'Tide  ·  '+h.tide:'Predicted current';
     $('svg').setAttribute('aria-label',tide?'Tide height in feet relative to MLLW':'Current speed in knots, flood positive and ebb negative');
+    if(light) $('svg').setAttribute('aria-label',$('svg').getAttribute('aria-label')+'. '+light.label);
     $('.curve-cap b').textContent=tide?height.toFixed(1)+' ft':Math.abs(height).toFixed(1)+' kt'+(Math.abs(height)<.15?'':height<0?' ebb':' flood');
     $('.curve-foot span:nth-child(2)').textContent=tide?'ft MLLW':'kt · ebb − / flood +';
     $('.curve-foot span').textContent=day.format(left)+' '+clock.format(left);

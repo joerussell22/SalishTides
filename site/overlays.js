@@ -7,7 +7,8 @@
 //    with "Check the DOH map before harvesting". If the data are more than 24 h
 //    old, of unknown age, not ok, or the app is offline, nothing is called open or
 //    closed: every zone reads "Status unknown · Check WA DOH today" and the map draws
-//    no fills. shellState() decides this on load, on tap, on resume and on/offline.
+//    no fills. A dated prior warning for that zone stays separate from current status.
+//    shellState() decides this on load, on tap, on resume and on/offline.
 //  - "Marine area lines": ./data/marine_areas.geojson (scripts/fetch_marine_areas.py)
 //    as thin quiet lines. Tapping inside an area opens its name and WDFW rules link.
 // Files load only when a toggle is first switched on.
@@ -21,6 +22,7 @@
   var shell = null, shellMeta = null, marine = null, marineLines = null, shLoad = null, shReload = null, shReloadAbort = null, maLoad = null, want = { sh: false, ma: true };
   var shellGen = 0, maGen = 0, shReqGen = 0, maReqGen = 0, shReconnectPending = false, shReconnectFailed = false, shRevalidating = false, shNeedLiveRetry = false, shHadLiveFetch = false, maNeedLiveRetry = false;
   var shLastValidGenMs = -Infinity, shClosedAtGen = { genMs: -Infinity, keys: Object.create(null) };
+  var shWarnings = Object.create(null); // In-memory history only. Never a source of current status.
   var openZoneKey = "", openZoneFallback = null, spotChooseGen = 0, spotStatusTimer = null;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -296,9 +298,9 @@
       var attrKey = o.getAttribute ? o.getAttribute("data-sh-zone-key") : "";
       var attrIdx = o.getAttribute ? o.getAttribute("data-sh-zone") : "";
       var key = (attrKey && attrKey !== attrIdx && attrKey.indexOf(":") >= 0) ? attrKey : openZoneKey;
-      var matches = (col.ok && key) ? safeFeats.filter(function (f) { return f && f.properties && f.properties._zoneKey === key; }) : [];
+      var matches = (featCol.ok && key) ? safeFeats.filter(function (f) { return f && f.properties && f.properties._zoneKey === key; }) : [];
       var sc = c.querySelector(".card-scroll") || c, top = sc.scrollTop;
-      var matchedFeature = (col.ok && matches.length === 1) ? matches[0] : null;
+      var matchedFeature = (featCol.ok && matches.length === 1) ? matches[0] : null;
       if (matchedFeature && openZoneFallback) {
         var prevFp = { name: openZoneFallback._zoneName || normZoneName(openZoneFallback.name), geom: openZoneFallback._zoneGeom || "" };
         if (fingerprintsConflict(prevFp, zoneFingerprint(matchedFeature))) matchedFeature = null;
@@ -341,12 +343,37 @@
   document.head.appendChild(css);
 
   // ---- data ----
-  function metaMatchesZones(z, meta) {
+  function metaMatchesZones(z, meta, historical) {
     if (!z || !meta || typeof meta !== "object" || Array.isArray(meta)) return false;
-    if (meta.__fromCache === true || meta.stale === true || !!meta.error) return false;
+    if (meta.error || (!historical && (meta.__fromCache === true || meta.stale === true))) return false;
     if (meta.status !== z.status || meta.generated_utc !== z.generated_utc) return false;
     if (meta.layer_last_edit_utc && z.layer_last_edit_utc && meta.layer_last_edit_utc !== z.layer_last_edit_utc) return false;
     return true;
+  }
+  // Remember only explicit closures. A failed refresh cannot clear them or change their date.
+  // A first cached/stale read may supply history, but never a current badge or map fill.
+  function rememberWarnings(z, meta, col, valid) {
+    if (!valid && shell) return;
+    if (valid) shWarnings = Object.create(null);
+    if (!col.ok || z.status !== "ok" || z.error || typeof z.generated_utc !== "string") return;
+    var t = Date.parse(z.generated_utc);
+    if (!isFinite(t) || t > Date.now()) return;
+    if (meta && !metaMatchesZones(z, meta, true)) return;
+    z.features.forEach(function (f, i) {
+      var p = f.properties;
+      if (p.biotoxin_closure !== true) return;
+      var fp = zoneFingerprint(f);
+      shWarnings[col.keys[i]] = { fp: fp.name + "|" + fp.geom, read: t,
+        species: p.closed_species || p.doh_text || "Species not stated" };
+    });
+  }
+  function historyNote(p) {
+    var prior = shWarnings[p._zoneKey];
+    if (!prior || prior.fp !== p._zoneFp || prior.read > Date.now()) return "";
+    var date = new Date(prior.read).toLocaleString("en-US", { timeZone: "America/Los_Angeles",
+      month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+    return '<p class="ov-warn"><b>Previous biotoxin closure</b> · ' + esc(prior.species) +
+      '<br>WA DOH data read ' + esc(date) + ' PT. Current status unknown. Do not harvest until you check WA DOH today.</p>';
   }
   function hasEqualTsContradiction(genMs, col) {
     if (!col || !col.ok || !isFinite(genMs) || genMs !== shClosedAtGen.genMs) return false;
@@ -375,6 +402,10 @@
     var t = Date.parse(z.generated_utc);
     if (isNaN(t) || t < shLastValidGenMs) return false;
     if (hasEqualTsContradiction(t, col)) return false;
+    // A cached closure may predate the first live read. Only a newer matched pair can clear it.
+    if (Object.keys(shWarnings).some(function (key) {
+      return col.openKeys[key] && (!meta || t <= shWarnings[key].read);
+    })) return false;
     var a = (Date.now() - t) / HOUR;
     return a >= -1 && a < STALE_H;
   }
@@ -436,7 +467,10 @@
       var nextGenMs = Date.parse(nextZones.generated_utc);
       var isRollback = !isNaN(nextGenMs) && nextGenMs < shLastValidGenMs;
       var isContradiction = hasEqualTsContradiction(nextGenMs, col);
-      var safeToDisplayUnknown = featCol.ok && nextZones.__fromCache !== true && nextZones.stale !== true && !nextZones.error && !isRollback && !isContradiction;
+      rememberWarnings(nextZones, nextMeta, featCol, validPayload);
+      var historyOnly = !shell && Object.keys(shWarnings).length > 0;
+      var safeToDisplayUnknown = featCol.ok && (historyOnly || (nextZones.__fromCache !== true && nextZones.stale !== true)) &&
+        !nextZones.error && !isRollback && !isContradiction;
       shRevalidating = false;
       if (validPayload) {
         if (isFinite(nextGenMs) && nextGenMs > shLastValidGenMs) shLastValidGenMs = nextGenMs;
@@ -514,7 +548,10 @@
       var nextGenMs = nextZones && typeof nextZones === "object" ? Date.parse(nextZones.generated_utc) : NaN;
       var isRollback = !isNaN(nextGenMs) && nextGenMs < shLastValidGenMs;
       var isContradiction = hasEqualTsContradiction(nextGenMs, col);
-      var safeToDisplayUnknown = featCol.ok && nextZones.__fromCache !== true && nextZones.stale !== true && !nextZones.error && !isRollback && !isContradiction;
+      rememberWarnings(nextZones, nextMeta, featCol, validPayload);
+      var historyOnly = !shell && Object.keys(shWarnings).length > 0;
+      var safeToDisplayUnknown = featCol.ok && (historyOnly || (nextZones.__fromCache !== true && nextZones.stale !== true)) &&
+        !nextZones.error && !isRollback && !isContradiction;
       if (validPayload) {
         if (isFinite(nextGenMs) && nextGenMs > shLastValidGenMs) shLastValidGenMs = nextGenMs;
         recordValidatedClosures(nextGenMs, col);
@@ -874,12 +911,13 @@
     var s = shellState(p, forceUnknown), fresh = s.fresh, state = s.state, label = s.label;
     var species = state === "closed" ? (p.closed_species || p.doh_text || "Not stated") : state === "open" ? "None listed by DOH" : "—";
     var rawMeta = shellMeta || {};
-    var link = safeURL(rawMeta.source_url) || DOH_MAP;
+    var link = fresh ? safeURL(rawMeta.source_url) || DOH_MAP : DOH_MAP;
     var meta = forceUnknown ? { source_url: link } : rawMeta;
     return '<div class="ov-head" data-sh-zone="' + esc(p._i) + '" data-sh-zone-key="' + esc(p._zoneKey || "") + '"><button class="x" aria-label="Close">×</button><p class="ov-kick">Shellfish · WA DOH biotoxin zone' + (p.zone_id ? " " + esc(p.zone_id) : "") + "</p>" +
       "<h3>" + esc(p.name || "Shellfish zone") + "</h3>" +
       '<span class="ov-stat ' + state + '"><i></i>' + esc(label) + "</span></div>" +
       '<div class="body" style="padding-top:0">' +
+      (!fresh && !forceUnknown ? historyNote(p) : "") +
       '<div class="ov-rows">' +
         '<div class="ov-row"><span>Species</span><b>' + esc(species) + "</b></div>" +
         '<div class="ov-row"><span>DOH updated</span>' + esc(when(meta.layer_last_edit_utc)) + "</div>" +

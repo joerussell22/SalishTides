@@ -370,7 +370,7 @@ def pulse_facts(pred, obs, now):
     for sid, tide in tide_stations((pred or {}).get("tides") or {}, anchor["lat"], anchor["lon"]):
         series = curve(tide.get("series_ft"), now, CURVE_BEFORE, CURVE_AFTER)
         if len(series) > 2:
-            out["tide"] = {"status": "ok", "station_id": sid, "name": tide.get("name") or sid, "series": series}
+            out["tide"] = {"status": "ok", "station_id": sid, "name": tide.get("name") or sid, "lat": tide.get("lat"), "lon": tide.get("lon"), "series": series}
             break
     if near:
         sid, st = near
