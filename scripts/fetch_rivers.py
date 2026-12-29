@@ -12,21 +12,18 @@ from USGS's own readings:
   window, earlier), so that no single reading can swing it. Rising / falling
   when the change is more than 5 %, otherwise steady.
 
-Two things USGS prints are not a river, and give no trend: a negative
-discharge (none of these gauges is on a tidal reach) and a reading under 5 %
-of the window's median. The latest reading against the one 24 h earlier
-printed "rising 3664 %" for the Columbia at Vancouver on 2026-12-26: that
-gauge plunges to below zero for about two hours every afternoon in a river
-near 150,000 cfs. Such a gauge gets `trend_note` instead of a trend, and its
-newest valid reading is still its own, with its own time.
+Tidal reaches can have signed discharge. Keep the observation and its time,
+but withhold simple flow trends there. Elsewhere exclude negative flows and
+withhold trends when any flow falls below 5% of the seven-day median.
 
-Source: USGS Water Services instantaneous values (keyless, provisional
-data). Fail-closed: a gauge with no readings is written with status
+Source: USGS Water Data OGC API v1, continuous observations.
+Fail-closed: a gauge with no readings is written with status
 "unavailable"; values are never filled in. Standard library only.
 """
 import csv
 import datetime as dt
 import json
+import math
 import os
 import statistics
 import sys
@@ -36,7 +33,14 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GAUGES = os.path.join(ROOT, "data", "river_gauges.csv")
 OUT = os.path.join(ROOT, "site", "data", "rivers.json")
-API = "https://waterservices.usgs.gov/nwis/iv/"
+API = "https://api.waterdata.usgs.gov/ogcapi/v1/collections/continuous/items"
+# USGS station notes and site type ST-TS, respectively:
+# https://waterdata.usgs.gov/nwis/uv?legacy=1&site_no=12113390
+# https://waterdata.usgs.gov/monitoring-location/USGS-14144700/
+TIDAL = {"12113390", "14144700"}
+API_KEY_ENV = "USGS_API_KEY"
+API_KEY_HEADER = "X-Api-Key"
+UNAVAILABLE_MESSAGE = "Latest USGS readings unavailable in SalishTides"
 UA = "SalishTides/0.1 (github.com/joerussell22/SalishTides)"
 PARAMS = {"00060": "flow_cfs", "00065": "stage_ft", "00010": "water_temp_c"}
 LICENSE = ("USGS data are U.S. Government public domain. Recent readings are provisional and "
@@ -50,54 +54,103 @@ LOW_SHARE = 0.05
 
 
 def parse_time(s):
-    return dt.datetime.fromisoformat(s).astimezone(dt.timezone.utc)
+    t = dt.datetime.fromisoformat(s)
+    if t.tzinfo is None:
+        raise ValueError("USGS observation has no time zone")
+    return t.astimezone(dt.timezone.utc)
 
 
 def zulu(t):
     return t.isoformat().replace("+00:00", "Z")
 
 
-def fetch(site_ids, now=None):
-    """USGS's readings for the gauges, newest last. A reading dated after the clock that read it is not a reading."""
-    now = now or dt.datetime.now(dt.timezone.utc)
-    q = {"format": "json", "sites": ",".join(site_ids), "parameterCd": ",".join(PARAMS),
-         "period": "P7D", "siteStatus": "all"}
-    url = API + "?" + urllib.parse.urlencode(q)
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    series = {}
-    for ts in data["value"]["timeSeries"]:
-        sid = ts["sourceInfo"]["siteCode"][0]["value"]
+def normalize_site_id(sid):
+    s = str(sid).strip()
+    return s[5:] if s.startswith("USGS-") else s
+
+
+def is_tidal(sid):
+    """Return True for confirmed tidal reaches (Duwamish 12113390, Columbia at Vancouver 14144700)."""
+    return normalize_site_id(sid) in TIDAL
+
+
+def build_api_key(api_key=None):
+    """Read optional build-time USGS API key from argument or env var (never hardcoded or emitted)."""
+    raw = os.environ.get(API_KEY_ENV, "") if api_key is None else api_key
+    return str(raw).strip()
+
+
+def observations(data):
+    """Yield one observation at a time. Old saved WaterML snapshots remain readable offline."""
+    if "features" in data:
+        for feature in data["features"]:
+            p = feature.get("properties") or {}
+            status = {"Approved": "A", "Provisional": "P"}.get(p.get("approval_status"))
+            quals = [v for v in (status, p.get("qualifier")) if v]
+            yield (p.get("monitoring_location_id"), p.get("parameter_code"), p.get("time_series_id"),
+                   p.get("time"), p.get("value"), quals)
+        return
+    for i, ts in enumerate(data["value"]["timeSeries"]):
+        location = "USGS-" + ts["sourceInfo"]["siteCode"][0]["value"]
         code = ts["variable"]["variableCode"][0]["value"]
-        nodata = ts["variable"].get("noDataValue")
-        # A gauge can carry several series per parameter (e.g. two temp probes); use the longest.
-        best = []
-        for block in ts["values"]:
-            pts = []
+        for j, block in enumerate(ts["values"]):
             for v in block["value"]:
-                try:
-                    x = float(v["value"])
-                    when = parse_time(v["dateTime"])
-                except (TypeError, ValueError):
-                    continue
-                if nodata is not None and x == nodata:
-                    continue
-                if when > now:
-                    continue
-                pts.append((when, x, v.get("qualifiers") or []))
-            if len(pts) > len(best):
-                best = pts
-        if code in PARAMS and len(best) > len(series.get((sid, code), [])):
-            series[(sid, code)] = best
+                if str(v.get("value")) != str(ts["variable"].get("noDataValue")):
+                    yield location, code, (i, j), v.get("dateTime"), v.get("value"), v.get("qualifiers") or []
+
+
+def fetch(site_ids, now=None, api_key=None):
+    """Query one batch with a fixed seven-day window across all OGC pages."""
+    now = (now or dt.datetime.now(dt.timezone.utc)).astimezone(dt.timezone.utc)
+    start = now - 7 * DAY
+    locations = {"USGS-" + normalize_site_id(sid): normalize_site_id(sid) for sid in site_ids}
+    # Use USGS's documented CQL2 read query for multiple stations AND parameters.
+    # https://api.waterdata.usgs.gov/docs/ogcapi/complex-queries/
+    query = json.dumps({"op": "and", "args": [
+        {"op": "in", "args": [{"property": "monitoring_location_id"}, list(locations)]},
+        {"op": "in", "args": [{"property": "parameter_code"}, list(PARAMS)]}
+    ]}).encode("utf-8")
+    headers = {"User-Agent": UA, "Accept": "application/geo+json", "Content-Type": "application/query-cql-json"}
+    secret = build_api_key(api_key)
+    interval = zulu(start.replace(microsecond=0)) + "/" + zulu(now.replace(microsecond=0))
+    url = API + "?" + urllib.parse.urlencode({"datetime": interval, "limit": 10000, "f": "json"})
+    page = url
+    seen, probes = set(), {}
+    while page:
+        if page in seen or len(seen) >= 32 or page.split("?", 1)[0] != API:
+            raise ValueError("Invalid USGS continuous pagination")
+        seen.add(page)
+        req = urllib.request.Request(page, data=query, headers=headers)
+        if secret:
+            req.add_unredirected_header(API_KEY_HEADER, secret)
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        for loc, code, probe, stamp, value, quals in observations(data):
+            if loc not in locations or code not in PARAMS or not probe or isinstance(value, bool):
+                continue
+            try:
+                when, x = parse_time(stamp), float(value)
+            except (TypeError, ValueError, OverflowError):
+                continue
+            if not start <= when <= now or not math.isfinite(x) or x == -999999:
+                continue
+            key = (locations[loc], code, probe)
+            probes.setdefault(key, {})[when] = (when, x, quals)
+        page = next((urllib.parse.urljoin(page, link["href"]) for link in data.get("links", [])
+                     if link.get("rel") == "next"), None)
+    # Keep probes separate. A repeated page boundary must not overweight a window.
+    series = {}
+    for (sid, code, _), points in probes.items():
+        pts = sorted(points.values())
+        old = series.get((sid, code))
+        if not old or (len(pts), pts[-1][0]) > (len(old), old[-1][0]):
+            series[(sid, code)] = pts
     return series, url
 
 
-def valid_flow(pts):
-    """USGS's discharge readings that can be a river's. A negative one is the gauge's rating failing, not a river flowing
-    backwards: none of these gauges is on a tidal reach, and 14144700 (Columbia River at Vancouver) printed -810 cfs on
-    2026-12-25 00:05Z, between 2,120 and 6,460, in a river running near 150,000."""
-    return [p for p in pts if p[1] >= 0]
+def valid_flow(pts, tidal=False):
+    """Retain signed discharge only at confirmed tidal reaches."""
+    return [p for p in pts if tidal or p[1] >= 0]
 
 
 def window_mean(pts, end):
@@ -136,21 +189,22 @@ def hourly(pts):
 
 
 def summarize(sid, series, url):
-    rec = {"readings": {}, "api_url": url}
+    sid = normalize_site_id(sid)
+    tidal = is_tidal(sid)
+    rec = {"readings": {}, "api_url": url, "tidal": tidal}
+    flow = valid_flow(series.get((sid, "00060")) or [], tidal)
     for code, field in PARAMS.items():
-        pts = series.get((sid, code))
-        if code == "00060":
-            pts = valid_flow(pts or [])
+        pts = flow if code == "00060" else series.get((sid, code))
         if not pts:
             continue
         # The newest valid reading, with its own time: a bad one is never "now".
         t, v, q = pts[-1]
         rec["readings"][field] = {"value": v, "observed_utc": zulu(t), "qualifiers": q}
-    flow = valid_flow(series.get((sid, "00060")) or [])
     if flow:
         last_t = flow[-1][0]
-        stopped = stopped_reading(flow)
-        if stopped:
+        if tidal:
+            rec["trend_note"] = "Tides can reverse flow here. No river trend is calculated."
+        elif stopped := stopped_reading(flow):
             rec["trend_note"] = (f"No trend is stated for this gauge: it reported {stopped[1]:g} cfs at {zulu(stopped[0])}, under 5% of "
                                  f"its median of the last 7 days ({stopped[2]:g} cfs).")
         else:
@@ -166,40 +220,43 @@ def summarize(sid, series, url):
         temp["value_f"] = round(temp["value"] * 9 / 5 + 32, 1)
     rec["status"] = "ok" if rec["readings"] else "unavailable"
     if not rec["readings"]:
-        rec["error"] = "USGS returned no readings for this gauge in the last 7 days"
+        rec["message"] = UNAVAILABLE_MESSAGE
+        rec["error"] = UNAVAILABLE_MESSAGE
     return rec
 
 
 def main():
     now = dt.datetime.now(dt.timezone.utc)
+    api_key = build_api_key()
     with open(GAUGES, newline="", encoding="utf-8") as fh:
         gauges = list(csv.DictReader(fh))
     out = {"generated_utc": zulu(now.replace(microsecond=0)), "status": "ok",
-           "source_url": "https://waterservices.usgs.gov/docs/instantaneous-values/",
+           "source_url": API.rsplit("/", 1)[0],
            "license": LICENSE,
            "note": "USGS gauge readings (provisional). A trend is the mean of three hours of readings against the same "
                    "three hours a day (7 days: the start of the window) earlier; rising/falling = more than 5% change.",
            "units": {"flow_cfs": "cubic feet per second", "stage_ft": "feet (gauge height, local datum)",
                      "water_temp_c": "degrees C"},
            "gauges": {}, "waters": {}}
-    ids = list(dict.fromkeys(g["site_id"].strip() for g in gauges))
-    series, urls, errors = {}, {}, {}
+    ids = list(dict.fromkeys(normalize_site_id(g["site_id"]) for g in gauges))
+    series, urls, failed = {}, {}, set()
     for i in range(0, len(ids), BATCH):
         chunk = ids[i:i + BATCH]
         try:
-            s, url = fetch(chunk)
+            s, url = fetch(chunk, now, api_key=api_key)
             series.update(s)
             for sid in chunk:
-                urls[sid] = url
-        except Exception as exc:  # fail closed, say why
-            for sid in chunk:
-                errors[sid] = f"{type(exc).__name__}: {exc}"[:200]
+                # The batch constraints live in a POST body. Give each gauge its own browsable source.
+                urls[sid] = url + "&monitoring_location_id=USGS-" + sid
+        except Exception:  # fail closed with fixed public message only (never leak raw exceptions)
+            failed.update(chunk)
     for g in gauges:
-        sid = g["site_id"].strip()
+        sid = normalize_site_id(g["site_id"])
         base = {"name": g["name"], "water_id": g["water_id"], "lat": float(g["lat"]), "lon": float(g["lon"]),
-                "page_url": g["source_url"]}
-        if sid in errors:
-            rec = {**base, "status": "unavailable", "error": errors[sid]}
+                "page_url": g["source_url"], "tidal": is_tidal(sid)}
+        if sid in failed:
+            rec = {**base, "status": "unavailable", "message": UNAVAILABLE_MESSAGE,
+                   "error": UNAVAILABLE_MESSAGE}
         else:
             rec = {**base, **summarize(sid, series, urls[sid])}
         out["gauges"][sid] = rec
@@ -210,7 +267,8 @@ def main():
     ok = sum(1 for v in out["gauges"].values() if v["status"] == "ok")
     if ok == 0:
         out["status"] = "unavailable"
-        out["error"] = "no gauge could be read" + (f" ({next(iter(errors.values()))})" if errors else "")
+        out["message"] = UNAVAILABLE_MESSAGE
+        out["error"] = UNAVAILABLE_MESSAGE
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=1)

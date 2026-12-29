@@ -66,7 +66,7 @@ test("ships empty sponsors/guides, live allowlisted PayPal.Me URL, and no embedd
 test("map.html links sponsors and guides from menu/footer, never on the map", () => {
   assert.ok(mapHtml.includes('href="./charters.html"'), "map.html links to ./charters.html");
   assert.ok(mapHtml.includes('href="./sponsors.html"'), "map.html links to ./sponsors.html");
-  assert.ok(mapHtml.includes('<div id="map" aria-label="Fishing map of Puget Sound"></div>'), "map container stays clean");
+  assert.ok(mapHtml.includes('<div id="map" aria-label="Fishing map of Washington"></div>'), "map container stays clean");
   assert.ok(placesJsSrc.includes("Guides &amp; charters from here"), "port launch cards link to guides directory");
 });
 
@@ -77,18 +77,18 @@ test("guides.js fail-closed gate: unverified listings NEVER show", () => {
     id: "test-guide",
     business_name: "Test Sound Guide",
     service_type: "guide",
+    water_type: "freshwater", units: ["water:lake-washington"],
     port: "Edmonds",
-    home_waters: ["Marine Area 9 · Admiralty Inlet"],
+    home_waters: ["Lake Washington"],
     species: ["chinook", "coho"],
     contact_url: "https://example.com/guide",
     sponsored: false,
     verification: {
       status: "verified",
-      wdfw_guide_license: "WDFW-12345",
-      uscg_captain_license: null,
+      wdfw_verified: true,
+      uscg_verified: false,
       license_lookup_url: "https://wdfw.wa.gov/fishing/commercial/charters-guides",
       checked_on: "2026-12-23",
-      checked_by: "reviewer",
     },
   };
 
@@ -96,6 +96,7 @@ test("guides.js fail-closed gate: unverified listings NEVER show", () => {
     id: "test-charter",
     business_name: "Test Westport Charter",
     service_type: "charter",
+    water_type: "marine",
     port: "Westport",
     home_waters: ["Marine Area 2 · Westport-Ocean Shores"],
     species: ["halibut", "lingcod", "chinook"],
@@ -103,11 +104,10 @@ test("guides.js fail-closed gate: unverified listings NEVER show", () => {
     sponsored: true,
     verification: {
       status: "verified",
-      wdfw_guide_license: null,
-      uscg_captain_license: "USCG-OUPV-99999",
+      wdfw_verified: true,
+      uscg_verified: true,
       license_lookup_url: "https://wdfw.wa.gov/fishing/commercial/charters-guides",
       checked_on: "2026-12-23",
-      checked_by: "reviewer",
     },
   };
 
@@ -117,7 +117,7 @@ test("guides.js fail-closed gate: unverified listings NEVER show", () => {
   });
   const missingLicense = Object.assign({}, verifiedGuide, {
     id: "no-lic",
-    verification: Object.assign({}, verifiedGuide.verification, { wdfw_guide_license: "", uscg_captain_license: null }),
+    verification: Object.assign({}, verifiedGuide.verification, { wdfw_verified: false }),
   });
   const missingDate = Object.assign({}, verifiedGuide, {
     id: "no-date",
@@ -152,12 +152,24 @@ test("guides.js fail-closed gate: unverified listings NEVER show", () => {
   const sponsoredHtml = renderCard(verifiedSponsoredCharter);
   assert.ok(sponsoredHtml.includes(">Sponsored<"), "sponsored listing shows Sponsored label");
   assert.ok(sponsoredHtml.includes('rel="sponsored noopener noreferrer"'), "sponsored link carries rel=sponsored");
-  assert.ok(sponsoredHtml.includes("USCG-OUPV-99999"), "shows verified USCG credential");
+  assert.ok(sponsoredHtml.includes("USCG captain credential checked"));
+  for (const bad of [
+    { wdfw_verified: false }, { uscg_verified: false }, { uscg_verified: "true" },
+    { wdfw_guide_license: "PRIVATE" }, { uscg_captain_license: "PRIVATE" }, { checked_by: "PRIVATE" },
+    { checked_on: "2026-02-30" }, { license_lookup_url: "https://example.com/?credential=PRIVATE" }
+  ]) {
+    assert.equal(renderCard({...verifiedSponsoredCharter, verification:{...verifiedSponsoredCharter.verification, ...bad}}), "");
+  }
+  for (const bad of [
+    { units: ["ma:9"] }, { water_type: "marine" }, { service_type: "both" }, { units: [] },
+    { home_waters: ["Puget Sound"] }, { summary: "MMC #123456" }, { license_number: "PRIVATE" }
+  ]) assert.equal(renderCard({...verifiedGuide,...bad}), "");
   assert.ok(sponsoredHtml.includes("Checked 2026-12-23"), "shows checked_on date");
 
   const standardHtml = renderCard(verifiedGuide);
   assert.equal(standardHtml.includes(">Sponsored<"), false, "non-sponsored listing does not show Sponsored badge");
-  assert.ok(standardHtml.includes("WDFW-12345"), "shows verified WDFW license");
+  assert.ok(standardHtml.includes("WDFW license checked"));
+  assert.equal(standardHtml.includes("USCG captain"), false);
 });
 
 test("sponsors.js labels every rendered sponsor 'Sponsored' and hides mailto until real contact_email is set", () => {

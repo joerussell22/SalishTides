@@ -6,7 +6,25 @@
 // that needs those files.
 (function () {
   "use strict";
-  var cache = {};
+  var cache = {}, pendingOrSaved = {}, forceLive = {}, epochs = {};
+  function isCachedResponse(r) {
+    var h = r && r.headers;
+    if (!h || typeof h.get !== "function") return false;
+    return h.get("x-st-from-cache") === "1" ||
+      h.get("X-ST-From-Cache") === "1" ||
+      h.get("X-Salish-Cached") === "1" ||
+      h.get("x-salish-cached") === "1";
+  }
+  // Do this before consumers handle recovery. A late offline response may
+  // finish after reconnect, but must never displace the new live promise.
+  window.addEventListener("salish:online", function () {
+    Object.keys(pendingOrSaved).forEach(function (key) {
+      epochs[key] = (epochs[key] || 0) + 1;
+      delete cache[key];
+      forceLive[key] = true;
+    });
+    pendingOrSaved = {};
+  });
   var details = false;
 
   function normalize(url) {
@@ -18,21 +36,78 @@
     }
   }
 
+  function checkBootFor(feedName, isRetry) {
+    var bootKey = normalize("./data/boot.json");
+    var bootOpts = isRetry && forceLive[bootKey] ? { cache: "no-store" } : undefined;
+    return fetchOnce("./data/boot.json", bootOpts).catch(function () { return null; }).then(function (boot) {
+      var vetoed = !!(boot && !boot.__fromCache && Array.isArray(boot.available_feeds) &&
+        boot.available_feeds.indexOf(feedName) === -1);
+      if (vetoed && isRetry && !bootOpts) {
+        return fetchOnce("./data/boot.json", { cache: "no-store" }).catch(function () { return null; }).then(function (freshBoot) {
+          if (freshBoot && !freshBoot.__fromCache && Array.isArray(freshBoot.available_feeds) &&
+              freshBoot.available_feeds.indexOf(feedName) === -1) {
+            throw new Error("Feed not published: " + feedName);
+          }
+        });
+      }
+      if (vetoed) throw new Error("Feed not published: " + feedName);
+    });
+  }
+
   function fetchOnce(url, opts) {
     var key = normalize(url);
-    if (cache[key]) return cache[key];
-    var init = opts || { cache: "no-store" };
-    var p = fetch(url, init).then(function (r) {
+    var bypass = !!(opts && (opts.cache === "no-store" || opts.retry === true || opts.forceLive === true));
+    if (!bypass && cache[key]) return cache[key];
+    // Only named public inventories may use the worker's labelled offline copy.
+    // Emergency checks, unrecognized URLs, and post-failure/online retries use no-store.
+    var file = /^\.?\/?data\/([a-z_]+\.(?:geo)?json)$/i.exec(String(url));
+    var offlineCopy = file && key === normalize("./data/" + file[1]) &&
+      /^(?:boot|predictions|live_obs|waters|places|marine_areas|marine_area_lines|runs|stocking|rivers|counts|water_temp|lake_profiles|creel|species|rigs|hotspots|launch_details)\./.test(file[1]);
+    var wantNoStore = bypass || !!forceLive[key];
+    var init = {};
+    if (opts && typeof opts === "object") {
+      Object.keys(opts).forEach(function (k) {
+        if (k !== "retry" && k !== "forceLive") init[k] = opts[k];
+      });
+    }
+    if (wantNoStore) init.cache = "no-store";
+    else if (!init.cache) init.cache = offlineCopy ? "no-cache" : "no-store";
+    var reqEpoch = (epochs[key] = (epochs[key] || 0) + 1);
+    var managed = /^\.?\/?data\/((?:live_obs|predictions|rivers|counts|water_temp|lake_profiles|shellfish|creel|stocking)\.json|shellfish_zones\.geojson)(?:[?#]|$)/.exec(String(url));
+    // A cached or older boot cannot veto a retry. Never intercept external URLs.
+    var request = managed && key.split("?")[0] === normalize("./data/" + managed[1]) && mapPage
+      ? checkBootFor(managed[1], bypass).then(function () { return fetch(url, init); })
+      : fetch(url, init);
+    var p = request.then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
-      var fromCache = r.headers.get("x-st-from-cache") === "1";
+      var fromCache = isCachedResponse(r);
       return r.json().then(function (d) {
-        if (d && typeof d === "object") d.__fromCache = fromCache;
+        var effectiveFromCache = fromCache || !!(d && typeof d === "object" && d.__fromCache === true);
+        if (d && typeof d === "object") d.__fromCache = effectiveFromCache;
+        if (epochs[key] !== reqEpoch || cache[key] !== p) return d;
+        var unavail = !!(d && typeof d === "object" && !Array.isArray(d) &&
+          (d.status === "unavailable" || d.status === "error" || d.stale === true || !!d.error));
+        if (unavail) {
+          delete cache[key];
+          delete pendingOrSaved[key];
+          forceLive[key] = true;
+        } else if (effectiveFromCache) {
+          pendingOrSaved[key] = true;
+          forceLive[key] = true;
+        } else {
+          delete pendingOrSaved[key];
+          delete forceLive[key];
+        }
         return d;
       });
     });
     cache[key] = p;
+    pendingOrSaved[key] = true;
     p.catch(function () {
-      if (cache[key] === p) delete cache[key];
+      if (epochs[key] !== reqEpoch || cache[key] !== p) return;
+      delete cache[key];
+      delete pendingOrSaved[key];
+      forceLive[key] = true;
     });
     return p;
   }
@@ -101,10 +176,15 @@
     else window.addEventListener("resize", set);
   }
 
+  var mapPage = !!(document.getElementById && document.getElementById("map"));
+  if (mapPage) fetchOnce("./data/boot.json").catch(function () {});
   window.fetchOnce = fetchOnce;
   window.SalishFetch = {
     pinBelow: pinBelow,
     once: fetchOnce,
+    retry: function (url, opts) {
+      return fetchOnce(url, Object.assign({}, opts, { cache: "no-store", retry: true }));
+    },
     normalize: normalize,
     needDetails: needDetails,
     whenDetails: whenDetails,
@@ -142,7 +222,40 @@
     return h + "</div>";
   }
 
-  var offBar = null;
+  var offBar = null, retryId = 0;
+  function resetRetryBtn() {
+    var btn = offBar && offBar.querySelector && offBar.querySelector("button");
+    if (!btn) return;
+    btn.disabled = false;
+    btn.textContent = "Retry";
+  }
+  function recovered() {
+    ++retryId;
+    if (offBar) offBar.hidden = true;
+    resetRetryBtn();
+    try { window.dispatchEvent(new Event("salish:online")); } catch (e) {}
+  }
+  function retryConnection() {
+    // navigator.onLine is a hint. Verify a same-origin network response,
+    // never a service worker snapshot or a captive portal's HTML.
+    var btn = offBar.querySelector("button"), id = ++retryId;
+    var ctl = new AbortController();
+    var limit = setTimeout(function () { ctl.abort(); }, 10000);
+    btn.disabled = true;
+    btn.textContent = "Checking…";
+    fetch("./data/boot.json", { cache: "no-store", signal: ctl.signal }).then(function (r) {
+      if (!r.ok || r.redirected || isCachedResponse(r)) throw new Error("Offline");
+      return r.json();
+    }).then(function (boot) {
+      if (!boot || typeof boot !== "object" || Array.isArray(boot) || boot.__fromCache === true) throw new Error("Invalid boot");
+      if (id === retryId) recovered();
+    }).catch(function () {
+      if (id === retryId) offBar.querySelector("span").textContent = "Still offline — live feeds unavailable.";
+    }).finally(function () {
+      clearTimeout(limit);
+      if (id === retryId) resetRetryBtn();
+    });
+  }
   function syncOfflineBar() {
     if (typeof document === "undefined" || !document.body) return;
     var off = isOffline();
@@ -158,22 +271,14 @@
       offBar.setAttribute("aria-live", "polite");
       offBar.innerHTML = '<span>Offline — live weather, alerts, and feeds paused.</span>' +
         '<button type="button" class="st-state-retry" data-st-retry="1">Retry</button>';
-      offBar.querySelector("button").addEventListener("click", function () {
-        if (!isOffline()) {
-          syncOfflineBar();
-          try { window.dispatchEvent(new Event("salish:online")); } catch (e) {}
-        }
-      });
+      offBar.querySelector("button").addEventListener("click", retryConnection);
       document.body.appendChild(offBar);
     }
     offBar.hidden = false;
   }
   if (typeof window !== "undefined") {
-    window.addEventListener("offline", syncOfflineBar);
-    window.addEventListener("online", function () {
-      syncOfflineBar();
-      try { window.dispatchEvent(new Event("salish:online")); } catch (e) {}
-    });
+    window.addEventListener("offline", function () { ++retryId; resetRetryBtn(); syncOfflineBar(); });
+    window.addEventListener("online", recovered);
     if (typeof document !== "undefined") {
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", syncOfflineBar);
       else syncOfflineBar();

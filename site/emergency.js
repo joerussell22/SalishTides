@@ -1,0 +1,1129 @@
+/* Strict canonical WDFW emergency-rule scoping, PT inclusive dates, and fail-closed gating.
+ *
+ * Exports window.SalishEmergency (also attached to globalThis) for:
+ *   - site/recon.js (minimal emergency hook on Recon cards)
+ *   - site/finder.js (Atlas Trip Finder integration via evaluate / canShowOpen / summarizeForFinder)
+ *
+ * Advisory/gating helper only. Absence of a notice never establishes permission to fish.
+ */
+(function (root) {
+  "use strict";
+
+  var FEED_URL = "https://wdfw.wa.gov/fishing/regulations/emergency-rules/rss";
+  var SOURCE_URL = "https://wdfw.wa.gov/fishing/regulations/emergency-rules";
+  var MAX_AGE_MS = 24 * 60 * 60 * 1000; // strictly < 24h required
+  var UNVERIFIED_COPY = "Emergency rules unverified \u2014 check WDFW \u2197";
+  var UNAVAILABLE_COPY = "Emergency status unavailable \u2014 check WDFW Emergency Rules \u2197 now";
+  var ACTIVE_COPY = "Emergency rule active \u2014 check WDFW \u2197";
+  var SCHEDULED_COPY = "Scheduled rule change";
+
+  var MA_ORDER = ["1", "2", "2-1", "2-2", "3", "4", "5", "6", "7", "8-1", "8-2", "9", "10", "11", "12", "13"];
+  var MA_INDEX = Object.create(null);
+  for (var i = 0; i < MA_ORDER.length; i++) MA_INDEX[MA_ORDER[i]] = i;
+
+  var MA_TOKEN_SRC = "(?:(?:2|8)-[12]|1[0-3]|[1-9])";
+  var MA_RANGE_SEP_SRC = "(?:\\bthrough\\b|\\bthru\\b|\\bto\\b|\\u2013|\\u2014)";
+  var MA_PHRASE_RE = new RegExp(
+    "\\b(?:marine areas?|ma)\\s*#?\\s*(?<![\\d-])(" + MA_TOKEN_SRC + "(?![\\d-])(?:\\s*(?:,\\s*and\\b|,|/|&|\\band\\b|" + MA_RANGE_SEP_SRC + ")\\s*(?<![\\d-])" + MA_TOKEN_SRC + "(?![\\d-]))*)",
+    "gi"
+  );
+  var MA_SCAN_RE = new RegExp("(?<![\\d-])(" + MA_TOKEN_SRC + ")(?![\\d-])|(" + MA_RANGE_SEP_SRC + ")", "gi");
+  var WSR_RE = /\bwsr\s*#?\s*(\d{2}-\d{2}-\d{3})\b/gi;
+
+  var PT_FMT = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "America/Los_Angeles",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  });
+
+  var cachedFeed = null;
+  var cachedFeedAt = 0;
+  var inflightFeed = null;
+  var inflightAbort = null;
+  var feedGen = 0;
+  var FEED_TTL_MS = 5 * 60 * 1000;
+  var FEED_TIMEOUT_MS = 10000;
+  var feedInvalidated = false;
+  var reconnectFailed = false;
+  var activeCards = [];
+  var lifecycleWired = false;
+  var timeWired = false;
+  var sweepTimer = null;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function safeWdfwUrl(u) {
+    try {
+      var parsed = new URL(String(u || ""));
+      if (parsed.protocol === "https:" && parsed.hostname === "wdfw.wa.gov" && parsed.pathname !== "/") {
+        return parsed.href;
+      }
+    } catch (e) { /* ignore */ }
+    return SOURCE_URL;
+  }
+
+  function ptDate(nowMs) {
+    var ms = nowMs == null ? Date.now() : (typeof nowMs === "string" ? Date.parse(nowMs) : Number(nowMs));
+    if (!Number.isFinite(ms)) return null;
+    return PT_FMT.format(new Date(ms));
+  }
+
+  function isValidDateString(str) {
+    if (typeof str !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return false;
+    var parts = str.split("-").map(Number);
+    var d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+    return Number.isFinite(+d) && d.toISOString().slice(0, 10) === str;
+  }
+
+  function isFreshTimestamp(iso, nowMs) {
+    if (typeof iso !== "string" || !/Z$/.test(iso)) return false;
+    var t = Date.parse(iso);
+    if (!Number.isFinite(t) || !Number.isFinite(nowMs)) return false;
+    var age = nowMs - t;
+    return age >= 0 && age < MAX_AGE_MS;
+  }
+
+  function normalizeMaCode(raw) {
+    if (raw == null) return null;
+    var s = String(raw).trim().toLowerCase()
+      .replace(/^ma:/, "")
+      .replace(/^(?:marine\s+area|ma)\s*#?\s*/i, "");
+    if (s === "8" || Object.prototype.hasOwnProperty.call(MA_INDEX, s)) return s;
+    return null;
+  }
+
+  function normalizeWaterId(raw) {
+    if (raw == null) return null;
+    var s = String(raw).trim().toLowerCase().replace(/^water:/, "");
+    if (!s || s.indexOf("/") >= 0) return null;
+    if (!/^[a-z0-9-]+$/.test(s)) return null;
+    return s;
+  }
+
+  function normalizeReachId(raw, fallbackWaterId) {
+    if (raw == null) return null;
+    var s = String(raw).trim().toLowerCase();
+    if (!s) return null;
+    if (/^water:[a-z0-9-]+\/[a-z0-9-]+$/.test(s)) return s;
+    if (/^[a-z0-9-]+\/[a-z0-9-]+$/.test(s)) return "water:" + s;
+    if (/^[a-z0-9-]+$/.test(s) && fallbackWaterId) {
+      return "water:" + fallbackWaterId + "/" + s;
+    }
+    return null;
+  }
+
+  function uniqueSorted(arr) {
+    var seen = Object.create(null);
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var v = arr[i];
+      if (v && !seen[v]) {
+        seen[v] = 1;
+        out.push(v);
+      }
+    }
+    return out.sort();
+  }
+
+  function isRangeSep(tok) {
+    return tok === "through" || tok === "thru" || tok === "to" || tok === "\u2013" || tok === "\u2014";
+  }
+
+  function extractMarineAreasFromText(text) {
+    var clean = String(text || "").toLowerCase();
+    var codes = [];
+    var units = [];
+    MA_PHRASE_RE.lastIndex = 0;
+    var m;
+    while ((m = MA_PHRASE_RE.exec(clean)) !== null) {
+      var phrase = m[1];
+      var tokens = [];
+      MA_SCAN_RE.lastIndex = 0;
+      var sm;
+      while ((sm = MA_SCAN_RE.exec(phrase)) !== null) {
+        tokens.push((sm[1] || sm[2]).toLowerCase());
+      }
+      var idx = 0;
+      while (idx < tokens.length) {
+        var tok = tokens[idx];
+        if (isRangeSep(tok)) {
+          idx++;
+          continue;
+        }
+        if (idx + 2 < tokens.length && isRangeSep(tokens[idx + 1])) {
+          var endTok = tokens[idx + 2];
+          var startKey = tok === "8" ? "8-1" : tok;
+          var endKey = endTok === "8" ? "8-2" : (endTok === "2" ? "2-2" : endTok);
+          if (Object.prototype.hasOwnProperty.call(MA_INDEX, startKey) &&
+              Object.prototype.hasOwnProperty.call(MA_INDEX, endKey) &&
+              MA_INDEX[startKey] <= MA_INDEX[endKey]) {
+            for (var k = MA_INDEX[startKey]; k <= MA_INDEX[endKey]; k++) {
+              codes.push(MA_ORDER[k]);
+              units.push("ma:" + MA_ORDER[k]);
+            }
+            idx += 3;
+            continue;
+          }
+        }
+        // Strict MA 8 != 8-1 != 8-2: NEVER silently expand bare MA 8 to 8-1/8-2.
+        if (tok === "8") {
+          codes.push("8");
+          units.push("ma:8");
+        } else if (Object.prototype.hasOwnProperty.call(MA_INDEX, tok)) {
+          codes.push(tok);
+          units.push("ma:" + tok);
+        }
+        idx++;
+      }
+    }
+    return {
+      marine_area_codes: uniqueSorted(codes),
+      unit_ids: uniqueSorted(units)
+    };
+  }
+
+  function asList(val) {
+    if (Array.isArray(val)) return val;
+    if (val != null && val !== "") return [val];
+    return [];
+  }
+
+  function normalizeScope(input) {
+    if (!input || typeof input !== "object") {
+      return {
+        unit_ids: [],
+        water_ids: [],
+        reach_ids: [],
+        sub_area_ids: [],
+        place_unit_ids: [],
+        marine_area_codes: [],
+        wsr_numbers: [],
+        unresolved: false,
+        mapped: false
+      };
+    }
+
+    var src = input.scope && typeof input.scope === "object" ? input.scope : input;
+    var flagsObj = input.flags && typeof input.flags === "object" ? input.flags : null;
+    var unresolved = !!(src.unresolved || input.unresolved || src.scope_level === "unverified");
+
+    var unitIds = [];
+    var waterIds = [];
+    var reachIds = [];
+    var subAreaIds = [];
+    var placeUnitIds = [];
+    var maCodes = [];
+    var wsrNumbers = [];
+
+    var rawWaters = asList(src.water_ids).concat(asList(src.water_id), src === input ? [] : asList(input.water_id), asList(input.waterId));
+    for (var wi = 0; wi < rawWaters.length; wi++) {
+      var wid = normalizeWaterId(rawWaters[wi]);
+      if (wid) {
+        waterIds.push(wid);
+        if (!unresolved) unitIds.push("water:" + wid);
+      }
+    }
+
+    var uniqueWatersSoFar = uniqueSorted(waterIds);
+    var fallbackWater = uniqueWatersSoFar.length === 1 ? uniqueWatersSoFar[0] : null;
+    var rawReaches = asList(src.reach_ids).concat(asList(src.reach_id), src === input ? [] : asList(input.reach_id), asList(input.reachId));
+    for (var ri = 0; ri < rawReaches.length; ri++) {
+      var rid = normalizeReachId(rawReaches[ri], fallbackWater);
+      if (rid) {
+        reachIds.push(rid);
+        unitIds.push(rid);
+        var rw = rid.slice(6, rid.indexOf("/"));
+        if (rw) waterIds.push(rw);
+      }
+    }
+
+    var rawSubAreas = asList(src.sub_area_ids).concat(asList(src.sub_area_id));
+    for (var si = 0; si < rawSubAreas.length; si++) {
+      var sub = String(rawSubAreas[si] || "").trim().toLowerCase();
+      if (/^ma:(?:(?:2|8)-[12]|1[0-3]|[1-9])\/[a-z0-9-]+$/.test(sub)) {
+        subAreaIds.push(sub);
+        unitIds.push(sub);
+      }
+    }
+
+    var rawMas = asList(src.marine_area_codes).concat(
+      asList(src.marine_area_code),
+      src === input ? [] : asList(input.marine_area_code),
+      asList(input.marineArea),
+      asList(input.marine_area)
+    );
+    for (var mi = 0; mi < rawMas.length; mi++) {
+      var mc = normalizeMaCode(rawMas[mi]);
+      if (mc) {
+        maCodes.push(mc);
+        unitIds.push("ma:" + mc);
+      }
+    }
+
+    var rawUnits = asList(src.unit_ids).concat(
+      asList(src.unit_id),
+      src === input ? [] : asList(input.unit_id),
+      asList(input.unitId),
+      asList(input.unit),
+      flagsObj ? asList(flagsObj.units) : []
+    );
+    for (var ui = 0; ui < rawUnits.length; ui++) {
+      var rawU = String(rawUnits[ui] || "").trim().toLowerCase();
+      if (!rawU) continue;
+      if (rawU.indexOf("ma:") === 0) {
+        var rest = rawU.slice(3);
+        var slash = rest.indexOf("/");
+        var codePart = slash >= 0 ? rest.slice(0, slash) : rest;
+        var normMa = normalizeMaCode(codePart);
+        if (normMa) {
+          if (slash >= 0) {
+            // Sub-area (e.g. ma:8-2/tulalip-terminal) is NOT entire ma:8-2!
+            var subUnit = "ma:" + normMa + rest.slice(slash);
+            subAreaIds.push(subUnit);
+            unitIds.push(subUnit);
+          } else {
+            // Strict MA 8 != 8-1 != 8-2: never expand bare 8.
+            maCodes.push(normMa);
+            unitIds.push("ma:" + normMa);
+          }
+        }
+      } else if (rawU.indexOf("water:") === 0) {
+        if (rawU.indexOf("/") >= 0) {
+          var normR = normalizeReachId(rawU, null);
+          if (normR) {
+            reachIds.push(normR);
+            unitIds.push(normR);
+            waterIds.push(normR.slice(6, normR.indexOf("/")));
+          }
+        } else {
+          var normW = normalizeWaterId(rawU);
+          if (normW) {
+            waterIds.push(normW);
+            if (!unresolved) unitIds.push("water:" + normW);
+          }
+        }
+      } else if (/^(?:pier|mpa|group):[a-z0-9-]+$/.test(rawU)) {
+        placeUnitIds.push(rawU);
+        unitIds.push(rawU);
+      }
+    }
+
+    var rawWsr = asList(src.wsr_numbers).concat(asList(src.wsr), src === input ? [] : asList(input.wsr));
+    for (var wsi = 0; wsi < rawWsr.length; wsi++) {
+      var wm = String(rawWsr[wsi] || "").match(/(\d{2}-\d{2}-\d{3})/);
+      if (wm) wsrNumbers.push(wm[1]);
+    }
+    if (typeof input.title === "string" || typeof input.description === "string") {
+      var wsrText = (input.title || "") + " " + (input.description || "");
+      WSR_RE.lastIndex = 0;
+      var wMatch;
+      while ((wMatch = WSR_RE.exec(wsrText)) !== null) {
+        wsrNumbers.push(wMatch[1]);
+      }
+    }
+
+    // If explicit reach_ids exist for a water, strip bare parent water:<id> from unit_ids
+    // so reach-scoped notices/targets never blur into sibling reaches or generic river.
+    var reachParents = Object.create(null);
+    for (var rp = 0; rp < reachIds.length; rp++) {
+      reachParents[reachIds[rp].split("/")[0]] = 1;
+    }
+    var filteredUnitIds = [];
+    for (var fu = 0; fu < unitIds.length; fu++) {
+      if (!reachParents[unitIds[fu]]) filteredUnitIds.push(unitIds[fu]);
+    }
+
+    var outUnits = uniqueSorted(filteredUnitIds);
+    var outWaters = uniqueSorted(waterIds);
+    var outReaches = uniqueSorted(reachIds);
+    var outSubAreas = uniqueSorted(subAreaIds);
+    var outPlaces = uniqueSorted(placeUnitIds);
+    var outMas = uniqueSorted(maCodes);
+    var outWsrs = uniqueSorted(wsrNumbers);
+
+    return {
+      unit_ids: outUnits,
+      water_ids: outWaters,
+      reach_ids: outReaches,
+      sub_area_ids: outSubAreas,
+      place_unit_ids: outPlaces,
+      marine_area_codes: outMas,
+      wsr_numbers: outWsrs,
+      unresolved: unresolved,
+      mapped: !unresolved && (outUnits.length > 0 || outReaches.length > 0 || outSubAreas.length > 0 || outPlaces.length > 0 || outMas.length > 0)
+    };
+  }
+
+  function isNoticeMapped(notice) {
+    if (!notice || typeof notice !== "object") return false;
+    if (notice.unmapped === true || notice.unresolved === true) return false;
+    if (notice.scope && typeof notice.scope === "object") {
+      if (notice.scope.unmapped === true || notice.scope.unresolved === true ||
+          notice.scope.scope_level === "unmapped" || notice.scope.scope_level === "unverified") {
+        return false;
+      }
+      var ns = normalizeScope(notice);
+      return ns.mapped;
+    }
+    if (notice.flags && typeof notice.flags === "object" && Array.isArray(notice.flags.units)) {
+      return notice.flags.units.length > 0;
+    }
+    return false;
+  }
+
+  function isFeedFresh(feed, nowMs) {
+    var now = nowMs == null ? Date.now() : Number(nowMs);
+    if (!feed || typeof feed !== "object") return false;
+    if (feed.__fromCache === true) return false;
+    if (feed.status !== "ok" || feed.coverage !== "advisory_only") return false;
+    if (feed.feed_url !== FEED_URL) return false;
+    if (!isFreshTimestamp(feed.fetched_ok_at, now)) return false;
+    if (typeof feed.snapshot_hash !== "string" || !/^sha256:[0-9a-f]{64}$/.test(feed.snapshot_hash)) return false;
+    if (!Array.isArray(feed.notices) || feed.notices.length === 0) return false;
+    for (var i = 0; i < feed.notices.length; i++) {
+      var n = feed.notices[i];
+      if (!n || typeof n !== "object" || !n.guid || !n.title || !n.link || !n.hash) return false;
+    }
+    return true;
+  }
+
+  function classifyNoticeDate(notice, targetDatePT) {
+    if (!isValidDateString(targetDatePT)) return "unverified";
+    if (!notice || notice.date_status === "unverified") return "unverified";
+    var start = notice.effective_start != null ? notice.effective_start : notice.effective_date;
+    var end = notice.effective_end != null ? notice.effective_end : notice.expires_on;
+
+    // Require BOTH endpoints for deterministic PT inclusive date evaluation;
+    // partial, absent, malformed, or inverted date ranges fail closed as "unverified".
+    if (!isValidDateString(start) || !isValidDateString(end) || end < start) {
+      return "unverified";
+    }
+
+    // PT inclusive effective dates: expires *after* effective_end PT (active through end of effective_end PT).
+    if (targetDatePT > end) return "expired";
+    if (targetDatePT < start) return "scheduled";
+    return "active";
+  }
+
+  function noticeMatchesTarget(notice, target) {
+    var ns = normalizeScope(notice);
+    var ts = normalizeScope(target);
+    if (!ns.mapped || !ts.mapped) return false;
+
+    // 1. Place-specific notices (e.g. pier:edmonds, mpa:sund-rock) match ONLY that exact place unit.
+    if (ns.place_unit_ids.length > 0 && ns.marine_area_codes.length === 0 && ns.sub_area_ids.length === 0 && ns.water_ids.length === 0) {
+      for (var np = 0; np < ns.place_unit_ids.length; np++) {
+        if (ts.place_unit_ids.indexOf(ns.place_unit_ids[np]) >= 0) return true;
+      }
+      return false;
+    }
+
+    // 2. Marine sub-area notices (e.g. ma:8-2/tulalip-terminal) match ONLY that exact sub-area,
+    //    NEVER the entire parent marine area (ma:8-2).
+    if (ns.sub_area_ids.length > 0 && ns.marine_area_codes.length === 0) {
+      for (var nsa = 0; nsa < ns.sub_area_ids.length; nsa++) {
+        if (ts.sub_area_ids.indexOf(ns.sub_area_ids[nsa]) >= 0) return true;
+      }
+      return false;
+    }
+
+    // 3. Target with explicit reach_ids (e.g. water:green-river/kent-s-212th):
+    //    matches exact reach_id OR whole-water parent (water:<id> in ns.unit_ids with no sub-reaches).
+    if (ts.reach_ids.length > 0) {
+      for (var tr = 0; tr < ts.reach_ids.length; tr++) {
+        var tReach = ts.reach_ids[tr];
+        if (ns.reach_ids.indexOf(tReach) >= 0) return true;
+        var parentUnit = tReach.split("/")[0];
+        if (ns.unit_ids.indexOf(parentUnit) >= 0) return true;
+      }
+      return false;
+    }
+
+    // 4. Generic river/water target (water_ids without reach_ids):
+    //    matches ONLY whole-water notices (water:<id> in ns.unit_ids).
+    //    A reach-specific notice (e.g. Kent S 212th) MUST NOT match generic river here
+    //    (evaluate() separately flags generic river as "unverified" when child reach notices exist).
+    if (ts.water_ids.length > 0) {
+      for (var tw = 0; tw < ts.water_ids.length; tw++) {
+        if (ns.unit_ids.indexOf("water:" + ts.water_ids[tw]) >= 0) return true;
+      }
+      return false;
+    }
+
+    // 5. Target with marine sub_area_ids (e.g. ma:8-2/tulalip-terminal):
+    //    matches exact sub_area_id OR whole parent marine_area_code (ma:8-2).
+    if (ts.sub_area_ids.length > 0) {
+      for (var tsa = 0; tsa < ts.sub_area_ids.length; tsa++) {
+        if (ns.sub_area_ids.indexOf(ts.sub_area_ids[tsa]) >= 0) return true;
+        var parentMa = ts.sub_area_ids[tsa].slice(3).split("/")[0];
+        if (ns.marine_area_codes.indexOf(parentMa) >= 0) return true;
+      }
+      return false;
+    }
+
+    // 6. Place unit target (e.g. pier:edmonds) optionally carrying marineArea (e.g. 9):
+    //    matches exact pier:edmonds notice OR whole marine_area_code notice (ma:9).
+    if (ts.place_unit_ids.length > 0) {
+      for (var tp = 0; tp < ts.place_unit_ids.length; tp++) {
+        if (ns.place_unit_ids.indexOf(ts.place_unit_ids[tp]) >= 0) return true;
+      }
+    }
+
+    // 7. Strict marine_area_code matching: MA 8 != 8-1 != 8-2 (exact match only).
+    if (ts.marine_area_codes.length > 0) {
+      for (var tm = 0; tm < ts.marine_area_codes.length; tm++) {
+        if (ns.marine_area_codes.indexOf(ts.marine_area_codes[tm]) >= 0) return true;
+      }
+      return false;
+    }
+
+    return false;
+  }
+
+  function hasAmbiguousParentScope(notice, targetScope) {
+    var ns = normalizeScope(notice);
+    // Generic river target (no reach_id) when feed has a reach-specific notice on that same water -> unverified!
+    if (targetScope.water_ids.length > 0 && targetScope.reach_ids.length === 0 && ns.reach_ids.length > 0) {
+      for (var i = 0; i < ns.reach_ids.length; i++) {
+        var parentWater = ns.reach_ids[i].slice(6).split("/")[0];
+        if (targetScope.water_ids.indexOf(parentWater) >= 0) return true;
+      }
+    }
+    return false;
+  }
+
+  function unverifiedResult(reason, targetDatePT, feed) {
+    return {
+      status: "unverified",
+      verified: false,
+      suppressOpen: true,
+      reason: reason,
+      label: UNVERIFIED_COPY,
+      badge: "Unverified",
+      targetDatePT: targetDatePT,
+      fetched_ok_at: feed && typeof feed.fetched_ok_at === "string" ? feed.fetched_ok_at : null,
+      snapshot_hash: feed && typeof feed.snapshot_hash === "string" ? feed.snapshot_hash : null,
+      source_url: SOURCE_URL,
+      active: [],
+      scheduled: [],
+      expiredCount: 0
+    };
+  }
+
+  function evaluate(target, feed, opts) {
+    // True wall-clock now is used for <24h feed freshness; scrubber/targetDate applies to target date ONLY.
+    var freshnessNowMs = opts && opts.freshnessNow != null
+      ? Number(opts.freshnessNow)
+      : (opts && opts.now != null ? Number(opts.now) : Date.now());
+    var targetDatePT = (opts && opts.targetDate) ? String(opts.targetDate) : ptDate(freshnessNowMs);
+    if (!isValidDateString(targetDatePT)) {
+      return unverifiedResult("invalid_date", null, feed);
+    }
+
+    var targetScope = normalizeScope(target);
+    if (!targetScope.mapped) {
+      return unverifiedResult("unmapped_target", targetDatePT, feed);
+    }
+
+    if (!feed || typeof feed !== "object") {
+      return unverifiedResult("missing_feed", targetDatePT, null);
+    }
+    if (feed.status === "unmapped" || feed.mapped === false) {
+      return unverifiedResult("unmapped_feed", targetDatePT, feed);
+    }
+    if (!isFeedFresh(feed, freshnessNowMs)) {
+      var reason = feed.status === "stale" || (feed.fetched_ok_at && !isFreshTimestamp(feed.fetched_ok_at, freshnessNowMs))
+        ? "stale_feed"
+        : "invalid_feed";
+      return unverifiedResult(reason, targetDatePT, feed);
+    }
+
+    var active = [];
+    var scheduled = [];
+    var expiredCount = 0;
+
+    for (var i = 0; i < feed.notices.length; i++) {
+      var notice = feed.notices[i];
+      if (!isNoticeMapped(notice)) {
+        return unverifiedResult("unmapped_feed", targetDatePT, feed);
+      }
+      if (hasAmbiguousParentScope(notice, targetScope)) {
+        var ambClass = classifyNoticeDate(notice, targetDatePT);
+        if (ambClass !== "expired") {
+          return unverifiedResult("ambiguous_reach", targetDatePT, feed);
+        }
+        expiredCount++;
+        continue;
+      }
+      if (!noticeMatchesTarget(notice, targetScope)) continue;
+
+      var dateClass = classifyNoticeDate(notice, targetDatePT);
+      if (dateClass === "unverified") {
+        return unverifiedResult("invalid_notice_date", targetDatePT, feed);
+      }
+      if (dateClass === "expired") {
+        expiredCount++;
+        continue;
+      }
+
+      var entry = {
+        guid: notice.guid,
+        title: notice.title,
+        link: safeWdfwUrl(notice.link),
+        pub_date: notice.pub_date || null,
+        effective_start: notice.effective_start || notice.effective_date || null,
+        effective_end: notice.effective_end || notice.expires_on || null,
+        scope: normalizeScope(notice),
+        status: dateClass,
+        badge: dateClass === "scheduled" ? SCHEDULED_COPY : "Emergency rule"
+      };
+      if (dateClass === "scheduled") scheduled.push(entry);
+      else active.push(entry);
+    }
+
+    if (active.length > 0) {
+      return {
+        status: "active_rule",
+        verified: true,
+        suppressOpen: true,
+        reason: "active_emergency_rule",
+        label: ACTIVE_COPY,
+        badge: "Emergency rule",
+        targetDatePT: targetDatePT,
+        fetched_ok_at: feed.fetched_ok_at,
+        snapshot_hash: feed.snapshot_hash,
+        source_url: active[0].link || SOURCE_URL,
+        active: active,
+        scheduled: scheduled,
+        expiredCount: expiredCount
+      };
+    }
+
+    if (scheduled.length > 0) {
+      return {
+        status: "scheduled_change",
+        verified: true,
+        suppressOpen: false,
+        reason: "scheduled_rule_change",
+        label: SCHEDULED_COPY,
+        badge: SCHEDULED_COPY,
+        targetDatePT: targetDatePT,
+        fetched_ok_at: feed.fetched_ok_at,
+        snapshot_hash: feed.snapshot_hash,
+        source_url: scheduled[0].link || SOURCE_URL,
+        active: [],
+        scheduled: scheduled,
+        expiredCount: expiredCount
+      };
+    }
+
+    return {
+      status: "clear",
+      verified: true,
+      suppressOpen: false,
+      reason: null,
+      label: "",
+      badge: null,
+      targetDatePT: targetDatePT,
+      fetched_ok_at: feed.fetched_ok_at,
+      snapshot_hash: feed.snapshot_hash,
+      source_url: SOURCE_URL,
+      active: [],
+      scheduled: [],
+      expiredCount: expiredCount
+    };
+  }
+
+  function canShowOpen(target, feed, opts) {
+    var res = evaluate(target, feed, opts);
+    return res.verified === true && res.suppressOpen === false;
+  }
+
+  function summarizeForFinder(target, feed, opts) {
+    var res = evaluate(target, feed, opts);
+    return {
+      allowOpen: res.verified === true && res.suppressOpen === false,
+      status: res.status,
+      reason: res.reason,
+      badge: res.badge,
+      message: res.label,
+      sourceUrl: res.source_url,
+      active: res.active,
+      scheduled: res.scheduled,
+      targetDatePT: res.targetDatePT,
+      fetched_ok_at: res.fetched_ok_at,
+      snapshot_hash: res.snapshot_hash
+    };
+  }
+
+  function targetFromReconSpec(spec) {
+    if (!spec || typeof spec !== "object") return {};
+    var out = {};
+    if (spec.unit_id || spec.unitId || spec.unit) out.unit_id = spec.unit_id || spec.unitId || spec.unit;
+    if (spec.water_id || spec.waterId) out.water_id = spec.water_id || spec.waterId;
+    if (spec.reach_id || spec.reachId) out.reach_id = spec.reach_id || spec.reachId;
+    if (spec.marine_area_code || spec.marineArea || spec.marine_area) {
+      out.marine_area_code = spec.marine_area_code || spec.marineArea || spec.marine_area;
+    }
+    // Preserve exact pier:*, mpa:*, water:*, ma:* identity from spec.id even when marineArea is also present.
+    if (!out.unit_id && typeof spec.id === "string") {
+      if (/^(?:pier|mpa|water|ma):/i.test(spec.id)) {
+        out.unit_id = spec.id;
+      } else if (!out.water_id && !out.reach_id && (spec.kind === "river" || spec.kind === "lake" || spec.kind === "reservoir")) {
+        out.water_id = spec.id;
+      }
+    }
+    return out;
+  }
+
+  function evaluateForSpec(spec, feed, opts) {
+    var resolvedFeed = feed !== undefined ? feed : (cachedFeed || root.SalishEmergencyFeed || null);
+    var evalOpts = opts ? Object.assign({}, opts) : {};
+    // Scrubber SalishTime.now() applies to targetDate ONLY; feed freshness uses true Date.now() (or explicit opts.freshnessNow / opts.now).
+    if (evalOpts.freshnessNow == null && evalOpts.now == null) {
+      evalOpts.freshnessNow = Date.now();
+    }
+    if (!evalOpts.targetDate && root.SalishTime && typeof root.SalishTime.now === "function") {
+      var scrubbed = ptDate(root.SalishTime.now());
+      if (scrubbed) evalOpts.targetDate = scrubbed;
+    }
+    return evaluate(targetFromReconSpec(spec), resolvedFeed, evalOpts);
+  }
+
+  function renderBannerHTML(result) {
+    if (!result || result.status === "clear") return "";
+    if (result.status === "unavailable") {
+      return '<div class="rb-banner closed" data-rb-emergency="unavailable" role="alert"><b>Emergency rules</b>' +
+        '<a class="rb-link" href="' + esc(safeWdfwUrl(result.source_url)) +
+        '" target="_blank" rel="noopener noreferrer">' + esc(UNAVAILABLE_COPY) + "</a></div>";
+    }
+    if (result.status === "unverified") {
+      return '<div class="rb-banner" data-rb-emergency="unverified" role="status"><b>Emergency rules</b>' +
+        '<a class="rb-link" href="' + esc(safeWdfwUrl(result.source_url)) +
+        '" target="_blank" rel="noopener noreferrer">' + esc(UNVERIFIED_COPY) + "</a></div>";
+    }
+    if (result.status === "scheduled_change" && result.scheduled && result.scheduled.length > 0) {
+      var s0 = result.scheduled[0];
+      var sWhen = s0.effective_start ? " (effective " + s0.effective_start + " PT)" : "";
+      return '<div class="rb-banner" data-rb-emergency="scheduled" role="status"><b>' + esc(SCHEDULED_COPY) + "</b>" +
+        esc(s0.title + sWhen) + ' <a class="rb-link" href="' + esc(safeWdfwUrl(s0.link)) +
+        '" target="_blank" rel="noopener noreferrer">WDFW notice \u2197</a></div>';
+    }
+    if (result.status === "active_rule" && result.active && result.active.length > 0) {
+      var a0 = result.active[0];
+      var aEnd = a0.effective_end ? " (through " + a0.effective_end + " PT)" : "";
+      return '<div class="rb-banner closed" data-rb-emergency="active" role="status"><b>Emergency rule active</b>' +
+        esc(a0.title + aEnd) + ' <a class="rb-link" href="' + esc(safeWdfwUrl(a0.link)) +
+        '" target="_blank" rel="noopener noreferrer">Check WDFW \u2197</a></div>';
+    }
+    return "";
+  }
+
+  function invalidateInflight() {
+    feedGen++;
+    if (inflightAbort) {
+      try { inflightAbort.abort(); } catch (e) { /* ignore */ }
+      inflightAbort = null;
+    }
+    inflightFeed = null;
+  }
+
+  function setFeed(feed) {
+    invalidateInflight();
+    cachedFeed = feed || null;
+    cachedFeedAt = cachedFeed ? Date.now() : 0;
+    feedInvalidated = false;
+    reconnectFailed = false;
+    refreshActiveCards(false);
+    return cachedFeed;
+  }
+
+  function getFeed() {
+    return cachedFeed;
+  }
+
+  function hasCacheHeader(headers) {
+    if (!headers) return false;
+    if (typeof headers.get === "function") {
+      if (headers.get("x-st-from-cache") || headers.get("X-St-From-Cache") ||
+          headers.get("x-salish-cached") || headers.get("X-Salish-Cached")) return true;
+    }
+    if (typeof headers.has === "function") {
+      if (headers.has("x-st-from-cache") || headers.has("X-St-From-Cache") ||
+          headers.has("x-salish-cached") || headers.has("X-Salish-Cached")) return true;
+    }
+    return false;
+  }
+
+  function fetchLiveJson(fn, url, signal) {
+    var init = signal ? { cache: "no-store", signal: signal } : { cache: "no-store" };
+    return Promise.resolve().then(function () {
+      return fn(url, init);
+    }).then(function (r) {
+      if (!r || r.status !== 200 || r.redirected || hasCacheHeader(r.headers)) {
+        return null;
+      }
+      return Promise.resolve(r.json()).then(function (data) {
+        if (!data || typeof data !== "object" || data.__fromCache === true) return null;
+        return data;
+      });
+    }).catch(function () {
+      return null;
+    });
+  }
+
+  function raceWithTimeout(promise, ms, controller) {
+    var setT = typeof setTimeout === "function" ? setTimeout : (root && typeof root.setTimeout === "function" ? root.setTimeout : null);
+    var clrT = typeof clearTimeout === "function" ? clearTimeout : (root && typeof root.clearTimeout === "function" ? root.clearTimeout : null);
+    if (typeof setT !== "function" || !(ms > 0)) {
+      return Promise.resolve(promise).then(
+        function (data) { return { timedOut: false, aborted: false, data: data }; },
+        function () { return { timedOut: false, aborted: false, data: null }; }
+      );
+    }
+    var timer = null;
+    var settled = false;
+    function cleanup() {
+      if (timer != null && typeof clrT === "function") {
+        clrT(timer);
+        timer = null;
+      }
+    }
+    return new Promise(function (resolve) {
+      timer = setT(function () {
+        if (settled) return;
+        settled = true;
+        timer = null;
+        if (controller) {
+          try { controller.abort(); } catch (e) { /* ignore */ }
+        }
+        resolve({ timedOut: true, aborted: false, data: null });
+      }, ms);
+      if (timer && typeof timer.unref === "function") timer.unref();
+      if (controller && controller.signal && typeof controller.signal.addEventListener === "function") {
+        controller.signal.addEventListener("abort", function () {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve({ timedOut: false, aborted: true, data: null });
+        });
+      }
+      Promise.resolve(promise).then(function (data) {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve({ timedOut: false, aborted: false, data: data });
+      }, function () {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve({ timedOut: false, aborted: false, data: null });
+      });
+    });
+  }
+
+  function loadFeed(fetchFn, opts) {
+    var fn = fetchFn || (typeof fetch === "function" ? fetch : (root && typeof root.fetch === "function" ? root.fetch : null));
+    if (!fn) return Promise.resolve(null);
+    var force = !!(opts && opts.force);
+    if (force) invalidateInflight();
+    else if (inflightFeed) return inflightFeed;
+    var fromReconnect = !!(opts && opts.fromReconnect);
+    var bootOverride = (opts && opts.boot) || root.SalishBoot || null;
+    var timeoutMs = (opts && typeof opts.timeoutMs === "number" && opts.timeoutMs > 0) ? opts.timeoutMs : FEED_TIMEOUT_MS;
+    var myGen = ++feedGen;
+    var AC = typeof AbortController === "function" ? AbortController : (root && typeof root.AbortController === "function" ? root.AbortController : null);
+    var controller = AC ? new AC() : null;
+    var signal = controller ? controller.signal : null;
+    inflightAbort = controller;
+
+    var fetchWork = Promise.resolve().then(function () {
+      if (myGen !== feedGen) return null;
+      if (bootOverride) return bootOverride;
+      return fetchLiveJson(fn, "./data/boot.json", signal);
+    }).then(function (boot) {
+      if (myGen !== feedGen) return null;
+      // Gate emergency_rules.json fetch on boot.available_feeds to avoid unrestricted 404 fetches.
+      if (!boot || !Array.isArray(boot.available_feeds) || boot.available_feeds.indexOf("emergency_rules.json") < 0) {
+        return null;
+      }
+      return fetchLiveJson(fn, "./data/emergency_rules.json", signal);
+    });
+
+    var p = raceWithTimeout(fetchWork, timeoutMs, controller).then(function (outcome) {
+      if (myGen !== feedGen) return cachedFeed;
+      var data = outcome && !outcome.timedOut && !outcome.aborted ? outcome.data : null;
+      var valid = !!(data && data.status === "ok" && isFeedFresh(data, Date.now()));
+      if (data && (!fromReconnect || valid)) {
+        cachedFeed = data;
+        cachedFeedAt = Date.now();
+        feedInvalidated = !valid;
+        reconnectFailed = false;
+      } else {
+        cachedFeed = null;
+        cachedFeedAt = 0;
+        feedInvalidated = true;
+        if (fromReconnect || (outcome && outcome.timedOut)) reconnectFailed = true;
+      }
+      if (inflightAbort === controller) inflightAbort = null;
+      if (inflightFeed === p) inflightFeed = null;
+      return cachedFeed;
+    }).catch(function () {
+      if (myGen !== feedGen) return cachedFeed;
+      cachedFeed = null;
+      cachedFeedAt = 0;
+      feedInvalidated = true;
+      if (fromReconnect) reconnectFailed = true;
+      if (inflightAbort === controller) inflightAbort = null;
+      if (inflightFeed === p) inflightFeed = null;
+      return null;
+    });
+    inflightFeed = p;
+    return p;
+  }
+
+  function isInlandKind(kind) {
+    return kind === "lake" || kind === "river" || kind === "reservoir";
+  }
+
+  function cleanSpecAnswer(spec) {
+    var a = String((spec && spec.answer) || "").trim();
+    if (!a) return "";
+    var area = spec && (spec.marineArea || spec.marine_area || spec.marine_area_code);
+    if (area) {
+      var ma = String(area).replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&");
+      a = a.replace(new RegExp("\\s*\\u00b7\\s*MA\\s+" + ma, "ig"), "");
+      a = a.replace(new RegExp("^MA\\s+" + ma + "\\s*\\u00b7\\s*", "ig"), "");
+    }
+    a = a.replace(/\s*\u00b7\s*check WDFW\s*$/i, "");
+    return a.replace(/\s{2,}/g, " ").replace(/\s+\u00b7\s+$/g, "").trim();
+  }
+
+  function isCardCurrent(b) {
+    if (!b || !b.rootEl || b.rootEl.isConnected === false) return false;
+    if (typeof b.isStillCurrent === "function" && !b.isStillCurrent()) return false;
+    return true;
+  }
+
+  function feedNeedsRefresh(nowMs) {
+    var now = nowMs == null ? Date.now() : nowMs;
+    if (!cachedFeed) return true;
+    if (feedInvalidated) return true;
+    if (!isFeedFresh(cachedFeed, now)) return true;
+    if (!(cachedFeedAt > 0) || cachedFeedAt > now || now - cachedFeedAt >= FEED_TTL_MS) return true;
+    return false;
+  }
+
+  function applyCardEval(b, explicitFeed) {
+    if (!isCardCurrent(b)) return false;
+    var usesLiveFeed = b.spec.emergencyFeed === undefined && !root.SalishEmergencyFeed;
+    var isOffline = typeof navigator !== "undefined" && navigator && navigator.onLine === false;
+    var pendingRevalidation = usesLiveFeed && (isOffline || feedInvalidated || !!inflightFeed);
+    var feedArg = b.spec.emergencyFeed !== undefined ? b.spec.emergencyFeed : (pendingRevalidation ? null : explicitFeed);
+    var res = evaluateForSpec(b.spec, feedArg);
+    var useUnavailable = usesLiveFeed && reconnectFailed && !cachedFeed;
+    if (useUnavailable && res.status === "unverified") {
+      res = Object.assign({}, res, {
+        status: "unavailable",
+        unavailable: true,
+        suppressOpen: true,
+        label: UNAVAILABLE_COPY
+      });
+    }
+    var nextHtml = renderBannerHTML(res);
+    if (b.host.innerHTML !== nextHtml) b.host.innerHTML = nextHtml;
+    var ans = b.ans || (b.rootEl.querySelector ? b.rootEl.querySelector("[data-rb-answer]") : null);
+    if (ans) {
+      b.ans = ans;
+      if (isInlandKind(b.spec.kind)) {
+        var specClosed = !!(b.spec.answerTone === "closed" || (b.spec.when && b.spec.when.banner && b.spec.when.banner.closed));
+        var restricted = specClosed || res.status === "active_rule" || res.status === "unavailable";
+        var nextInland = res.status === "unavailable"
+          ? UNAVAILABLE_COPY
+          : (restricted ? "Restriction noted. Verify this reach with WDFW." : "Check local WDFW rules before fishing.");
+        if (ans.textContent !== nextInland) ans.textContent = nextInland;
+        if (ans.classList && typeof ans.classList.toggle === "function") ans.classList.toggle("closed", restricted);
+      } else if (res.suppressOpen) {
+        var cur = ans.textContent || "";
+        if (/\b(?:open|clear|no\s+restrictions?)\b/i.test(cur)) {
+          if (!b.baseAnswer) b.baseAnswer = cur;
+          ans.textContent = res.label;
+        } else if ((cur === UNVERIFIED_COPY || cur === ACTIVE_COPY || cur === UNAVAILABLE_COPY) && b.baseAnswer) {
+          ans.textContent = res.label;
+        }
+      } else if (b.baseAnswer && (ans.textContent === UNVERIFIED_COPY || ans.textContent === ACTIVE_COPY || ans.textContent === UNAVAILABLE_COPY)) {
+        ans.textContent = b.baseAnswer;
+      }
+    }
+    return true;
+  }
+
+  function ensureTimeWired() {
+    if (timeWired) return;
+    if (root && root.SalishTime && typeof root.SalishTime.onChange === "function") {
+      timeWired = true;
+      root.SalishTime.onChange(function () { refreshActiveCards(false); });
+    }
+  }
+
+  function pruneActiveCards() {
+    var kept = [];
+    for (var i = 0; i < activeCards.length; i++) {
+      if (isCardCurrent(activeCards[i])) kept.push(activeCards[i]);
+    }
+    activeCards = kept;
+    if (!activeCards.length && sweepTimer != null) {
+      var clr = typeof clearInterval === "function" ? clearInterval : (root && root.clearInterval);
+      if (typeof clr === "function") clr(sweepTimer);
+      sweepTimer = null;
+    }
+    return activeCards;
+  }
+
+  function refreshActiveCards(allowNetwork, opts) {
+    ensureTimeWired();
+    var o = opts || {};
+    var kept = pruneActiveCards();
+    var needFetch = false;
+    var now = Date.now();
+    for (var i = 0; i < kept.length; i++) {
+      var b = kept[i];
+      applyCardEval(b);
+      if (allowNetwork && b.spec.emergencyFeed === undefined && !root.SalishEmergencyFeed && (o.force || feedNeedsRefresh(now))) {
+        needFetch = true;
+      }
+    }
+    var isOnline = typeof navigator === "undefined" || !navigator || navigator.onLine !== false;
+    if (needFetch && isOnline) {
+      loadFeed(null, { force: !!o.force, fromReconnect: !!o.fromReconnect }).then(function () {
+        var current = pruneActiveCards();
+        for (var j = 0; j < current.length; j++) {
+          applyCardEval(current[j]);
+        }
+      }).catch(function () {});
+    }
+  }
+
+  var onlineRefreshPending = false;
+  function onEmergencyOnline() {
+    if (onlineRefreshPending) return;
+    onlineRefreshPending = true;
+    Promise.resolve().then(function () { onlineRefreshPending = false; });
+    if (typeof navigator !== "undefined" && navigator && navigator.onLine === false) return;
+    pruneActiveCards();
+    if (!activeCards.length && !cachedFeed && !reconnectFailed && !feedInvalidated && !inflightFeed) return;
+    invalidateInflight();
+    feedInvalidated = true;
+    cachedFeedAt = 0;
+    if (activeCards.length) refreshActiveCards(true, { force: true, fromReconnect: true });
+    else loadFeed(null, { force: true, fromReconnect: true }).catch(function () {});
+  }
+
+  function ensureLifecycleWired() {
+    ensureTimeWired();
+    if (!lifecycleWired) {
+      lifecycleWired = true;
+      if (root && typeof root.addEventListener === "function") {
+        root.addEventListener("salish:time", function () { refreshActiveCards(false); });
+        root.addEventListener("pageshow", onEmergencyOnline);
+        root.addEventListener("online", onEmergencyOnline);
+        root.addEventListener("salish:online", onEmergencyOnline);
+        root.addEventListener("offline", function () {
+          invalidateInflight();
+          feedInvalidated = true;
+          cachedFeedAt = 0;
+          refreshActiveCards(false);
+        });
+      }
+      var doc = (typeof document !== "undefined" && document) || (root && root.document) || null;
+      if (doc && typeof doc.addEventListener === "function") {
+        doc.addEventListener("visibilitychange", function () {
+          var visible = doc.visibilityState ? doc.visibilityState === "visible" : !doc.hidden;
+          if (visible) onEmergencyOnline();
+        });
+      }
+    }
+    if (sweepTimer == null && activeCards.length) {
+      var setInt = typeof setInterval === "function" ? setInterval : (root && typeof root.setInterval === "function" ? root.setInterval : null);
+      if (typeof setInt === "function") {
+        sweepTimer = setInt(function () {
+          var doc = (typeof document !== "undefined" && document) || (root && root.document) || null;
+          var visible = !doc || (doc.visibilityState ? doc.visibilityState === "visible" : !doc.hidden);
+          if (visible) refreshActiveCards(true);
+        }, 60000);
+        if (sweepTimer && typeof sweepTimer.unref === "function") sweepTimer.unref();
+      }
+    }
+  }
+
+  function hydrateReconCard(rootEl, spec, isStillCurrent) {
+    if (!rootEl || !spec) return;
+    var host = rootEl.querySelector("[data-rb-emergency-host]");
+    if (!host) return;
+    var ans = rootEl.querySelector("[data-rb-answer]");
+    var curAns = (ans && ans.textContent) || "";
+    var baseAnswer = "";
+    if (curAns && curAns !== UNVERIFIED_COPY && curAns !== ACTIVE_COPY && curAns !== UNAVAILABLE_COPY) {
+      baseAnswer = curAns;
+    } else if (/\b(?:open|clear|no\s+restrictions?)\b/i.test(String(spec.answer || ""))) {
+      baseAnswer = cleanSpecAnswer(spec);
+    }
+    var kept = [];
+    for (var i = 0; i < activeCards.length; i++) {
+      if (activeCards[i].rootEl !== rootEl && isCardCurrent(activeCards[i])) {
+        kept.push(activeCards[i]);
+      }
+    }
+    var binding = {
+      rootEl: rootEl,
+      host: host,
+      ans: ans,
+      baseAnswer: baseAnswer,
+      spec: spec,
+      isStillCurrent: isStillCurrent
+    };
+    kept.push(binding);
+    activeCards = kept;
+    ensureLifecycleWired();
+    applyCardEval(binding);
+    if (spec.emergencyFeed !== undefined || root.SalishEmergencyFeed) return;
+    var isOnline = typeof navigator === "undefined" || !navigator || navigator.onLine !== false;
+    if (!isOnline || !feedNeedsRefresh(Date.now())) return;
+    loadFeed().then(function () {
+      if (!isCardCurrent(binding)) return;
+      applyCardEval(binding);
+    }).catch(function () {});
+  }
+
+  root.SalishEmergency = {
+    FEED_URL: FEED_URL,
+    SOURCE_URL: SOURCE_URL,
+    MAX_AGE_MS: MAX_AGE_MS,
+    UNVERIFIED_COPY: UNVERIFIED_COPY,
+    UNAVAILABLE_COPY: UNAVAILABLE_COPY,
+    SCHEDULED_COPY: SCHEDULED_COPY,
+    ptDate: ptDate,
+    isValidDateString: isValidDateString,
+    isFeedFresh: isFeedFresh,
+    isNoticeMapped: isNoticeMapped,
+    normalizeScope: normalizeScope,
+    extractMarineAreasFromText: extractMarineAreasFromText,
+    classifyNoticeDate: classifyNoticeDate,
+    noticeMatchesTarget: noticeMatchesTarget,
+    evaluate: evaluate,
+    canShowOpen: canShowOpen,
+    summarizeForFinder: summarizeForFinder,
+    targetFromReconSpec: targetFromReconSpec,
+    evaluateForSpec: evaluateForSpec,
+    renderBannerHTML: renderBannerHTML,
+    setFeed: setFeed,
+    getFeed: getFeed,
+    loadFeed: loadFeed,
+    hydrateReconCard: hydrateReconCard
+  };
+})(typeof window !== "undefined" ? window : globalThis);

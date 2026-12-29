@@ -272,7 +272,53 @@
       return '<span class="s0' + cur + '"><i></i><span>' + m.charAt(0) + "</span></span>";
     }).join("") + "</div>";
   }
-  var activeRunId = null;
+  var activeRunId = null, spotGeneration = 0;
+  function namedSpots(r, sheet) {
+    var slot = sheet.querySelector("[data-run-spots]"), H = window.SalishHotspots;
+    var generation = ++spotGeneration, pick = 0;
+    if (!slot || !H || !H.load || !H.runTargets || !H.open) return;
+    function current() {
+      return generation === spotGeneration && activeRunId === r.id && slot.isConnected && !sheet.hidden;
+    }
+    H.load().then(function () {
+      if (!current()) return;
+      var targets = H.runTargets(r);
+      if (!targets.length) return;
+      slot.innerHTML = '<h4 class="rb-tag">Named Spots</h4>' +
+        '<p class="rb-meta">Surveyed bottom contours in feet below MLLW. Check the chart and current tide.</p>';
+      targets.forEach(function (spot) {
+        var row = document.createElement("div"), button = document.createElement("button");
+        row.className = "rs-target";
+        var note = document.createElement("strong");
+        note.textContent = spot.name + " · MA " + spot.area + " · " + spot.range.join("–") + " ft MLLW";
+        row.appendChild(note);
+        button.type = "button"; button.className = "rc-act ghost";
+        button.textContent = "Highlight Target Depth Contours";
+        button.setAttribute("aria-label", button.textContent + " at " + spot.name);
+        button.addEventListener("click", function () {
+          if (!current()) return;
+          var choice = ++pick;
+          function wanted() { return current() && choice === pick; }
+          H.open(spot.id, wanted, r).then(function (shown) {
+            if (!wanted()) return;
+            if (shown) close();
+            else slot.querySelector("[role=status]").textContent = "Contour preview unavailable. Try again when the map is ready.";
+          });
+        });
+        row.appendChild(button);
+        slot.appendChild(row);
+      });
+      var status = document.createElement("p");
+      status.setAttribute("role", "status");
+      slot.appendChild(status);
+      slot.hidden = false;
+    }).catch(function () { /* Sourced run details remain available offline. */ });
+  }
+  window.addEventListener("salish:hotspots-ready", function () {
+    if (!activeRunId || !panel || panel.hidden || !data) return;
+    var run = data.runs.find(function (r) { return r.id === activeRunId; });
+    if (run) namedSpots(run, panel.querySelector(".rc-sheet"));
+  });
   function renderWhereTags(r) {
     var T = window.SalishTap;
     if (!T || !T.placeTagHTML) {
@@ -314,6 +360,7 @@
       '<div class="rb-slot"><h4 class="rb-tag">' + (steps.length > 1 ? "The route" : "How it moves") + "</h4>" +
       (steps.length > 1 ? '<ol class="rs-path">' + steps.map(function (s, i) { return '<li style="--i:' + i + '">' + esc(s) + "</li>"; }).join("") + "</ol>" : '<p class="rs-move">' + esc(r.path) + "</p>") + "</div>" +
       '<div class="rb-slot"><h4 class="rb-tag">Where</h4><div class="rs-where">' + renderWhereTags(r) + "</div></div>" +
+      '<div class="rb-slot" data-run-spots hidden></div>' +
       '<div class="rb-slot"><h4 class="rb-tag">When &amp; go</h4>' +
       '<div class="rb-banner"><b>Check WDFW before you fish</b>' + esc(data.note) + "</div>" +
       '<div class="rb-links"><a class="rb-link" href="' + esc(rUrl) + '" target="_blank" rel="noopener noreferrer">WDFW rules ↗</a>' +
@@ -324,6 +371,7 @@
       }).join("") + "</ul></details>" +
       '<p class="rb-safe">Planning only — not for navigation.</p>';
     sheet.hidden = false;
+    namedSpots(r, sheet);
     sheet.scrollTop = 0;
     requestAnimationFrame(function () { sheet.classList.add("open"); panel.classList.add("sheeted"); });
     sheet.querySelector(".rs-close").focus({ preventScroll: true });
@@ -340,6 +388,7 @@
     var sheet = panel.querySelector(".rc-sheet");
     if (sheet.hidden) return false;
     activeRunId = null;
+    ++spotGeneration;
     sheet.classList.remove("open"); panel.classList.remove("sheeted");
     setTimeout(function () { if (!sheet.classList.contains("open")) sheet.hidden = true; }, 320);
     return true;

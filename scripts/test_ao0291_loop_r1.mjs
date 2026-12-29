@@ -96,7 +96,9 @@ test("§4.6: Light amber ink is ONE token, #92400E, clearing 4.5:1 text and 3:1 
   assert.ok(contrast("#B45309", "#F3EFE4") < 4.5, "why: the old ink failed AA on parchment");
   for (const f of fs.readdirSync(path.join(ROOT, "site")).filter((n) => /\.(js|css|html)$/.test(n))) {
     const s = read("site/" + f);
-    assert.equal(/#B45309|rgba\(180, ?83, ?9/i.test(s), false, f + " has no literal copy of the old amber");
+    // The sole allowed occurrence is a non-text stroke on the Light warning pill.
+    const inks = f === "tokens.css" ? s.replace("--st-warn-pill-border: 1.5px solid #B45309;", "") : s;
+    assert.equal(/#B45309|rgba\(180, ?83, ?9/i.test(inks), false, f + " has no literal copy of the old amber");
   }
   const app = read("site/app.css");
   for (const sel of [".pencil-gold-tx{fill:var(--st-amber-ink)}", ".swlab.big{fill:var(--st-amber-ink)}", ".tlegend .lg-b{color:var(--st-amber-ink)}", ".pencil-gold-line{stroke:var(--st-amber-ink)}"]) assert.ok(app.includes(sel), sel);

@@ -1,8 +1,8 @@
 // SalishTides opt-in rules overlays (DESIGN.md "Opt-in power layers": every
 // overlay starts OFF and vanishes when turned off). Two Layers toggles:
 //  - "Shellfish closures (WA DOH)": ./data/shellfish_zones.geojson + shellfish.json
-//    (scripts/fetch_shellfish.py). Closed zones get a muted red fill; open zones
-//    get no fill, only a faint edge. Tapping a zone opens a sheet with its DOH
+//    (scripts/fetch_shellfish.py). Closed zones get diagonal hatching and a red
+//    boundary. Other zones get a neutral edge. Tapping a zone opens its DOH
 //    status, the species affected, the DOH update time and the DOH link, always
 //    with "Check the DOH map before harvesting". If the data are more than 24 h
 //    old, of unknown age, not ok, or the app is offline, nothing is called open or
@@ -14,22 +14,218 @@
 // API: window.SalishOverlays.{setShellfish(on), setMarine(on)}
 (function () {
   "use strict";
-  var HOUR = 3600000, STALE_H = 24;
+  var HOUR = 3600000, STALE_H = 24, SHELL_TIMEOUT_MS = 10000;
   var DOH_MAP = "https://fortress.wa.gov/doh/biotoxin/biotoxin.html";
-  var SH_LAYERS = ["sh-fill", "sh-edge", "sh-hit"], MA_LAYERS = ["ma-line-casing", "ma-line", "ma-hit"];
-  var shell = null, shellMeta = null, marine = null, marineLines = null, shLoad = null, maLoad = null, want = { sh: false, ma: true };
+  var SH_LAYERS = ["sh-fill", "sh-neutral-case", "sh-neutral", "sh-unknown-halo", "sh-unknown-casing", "sh-unknown-edge", "sh-casing", "sh-edge", "sh-unknown-label", "sh-label", "sh-hit"], MA_LAYERS = ["ma-hit", "ma-line-casing", "ma-line"];
+  var CONTOUR_LAYERS = ["contours-minor-case", "contours-minor", "contours-case", "contours", "contours-label"];
+  var shell = null, shellMeta = null, marine = null, marineLines = null, shLoad = null, shReload = null, shReloadAbort = null, maLoad = null, want = { sh: false, ma: true };
+  var shellGen = 0, maGen = 0, shReqGen = 0, maReqGen = 0, shReconnectPending = false, shReconnectFailed = false, shRevalidating = false, shNeedLiveRetry = false, shHadLiveFetch = false, maNeedLiveRetry = false;
+  var shLastValidGenMs = -Infinity, shClosedAtGen = { genMs: -Infinity, keys: Object.create(null) };
+  var openZoneKey = "", openZoneFallback = null, spotChooseGen = 0, spotStatusTimer = null;
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
-  function getJSON(u) {
-    if (window.fetchOnce) return window.fetchOnce(u);
-    return fetch(u, { cache: "no-store" }).then(function (r) {
+  function hasCacheHeader(headers) {
+    if (!headers) return false;
+    if (typeof headers.get === "function") {
+      if (headers.get("x-st-from-cache") || headers.get("X-St-From-Cache") ||
+          headers.get("x-salish-cached") || headers.get("X-Salish-Cached")) return true;
+    }
+    if (typeof headers.has === "function") {
+      if (headers.has("x-st-from-cache") || headers.has("X-St-From-Cache") ||
+          headers.has("x-salish-cached") || headers.has("X-Salish-Cached")) return true;
+    }
+    return false;
+  }
+  function getJSON(u, opts) {
+    if (window.fetchOnce) return opts ? window.fetchOnce(u, opts) : window.fetchOnce(u);
+    var init = opts ? Object.assign({ cache: "no-store" }, opts) : { cache: "no-store" };
+    return fetch(u, init).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json().then(function (d) {
-        if (d && typeof d === "object") d.__fromCache = r.headers.get("x-st-from-cache") === "1";
+        if (d && typeof d === "object") d.__fromCache = d.__fromCache === true || hasCacheHeader(r.headers);
         return d;
       });
     });
+  }
+  function getFreshJSON(u) {
+    if (typeof fetch === "function") {
+      return fetch(u, { cache: "no-store" }).then(function (r) {
+        if (!r || !r.ok || r.redirected) throw new Error("HTTP " + (r ? r.status : 0));
+        return Promise.resolve(r.json());
+      });
+    }
+    return getJSON(u, { cache: "no-store" });
+  }
+  function getLiveJSON(u, signal) {
+    if (typeof fetch === "function") {
+      var init = signal ? { cache: "no-store", signal: signal } : { cache: "no-store" };
+      return fetch(u, init).then(function (r) {
+        if (!r || !r.ok || r.redirected) throw new Error("HTTP " + (r ? r.status : 0));
+        if (hasCacheHeader(r.headers)) throw new Error("cached");
+        return Promise.resolve(r.json()).then(function (d) {
+          if (!d || typeof d !== "object" || d.__fromCache === true) throw new Error("cached");
+          return d;
+        });
+      });
+    }
+    return getJSON(u, { cache: "no-store" }).then(function (d) {
+      if (!d || typeof d !== "object" || d.__fromCache === true) throw new Error("cached");
+      return d;
+    });
+  }
+  function raceShellTimeout(promise, ms, controller) {
+    if (typeof setTimeout !== "function" || !(ms > 0)) return promise;
+    var timer = null;
+    var settled = false;
+    function cleanup() {
+      if (timer != null && typeof clearTimeout === "function") {
+        clearTimeout(timer);
+        timer = null;
+      }
+    }
+    return new Promise(function (resolve, reject) {
+      timer = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        timer = null;
+        if (controller) {
+          try { controller.abort(); } catch (e) { /* ignore */ }
+        }
+        reject(new Error("timeout"));
+      }, ms);
+      if (timer && typeof timer.unref === "function") timer.unref();
+      if (controller && controller.signal && typeof controller.signal.addEventListener === "function") {
+        controller.signal.addEventListener("abort", function () {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error("aborted"));
+        });
+      }
+      Promise.resolve(promise).then(function (v) {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve(v);
+      }, function (err) {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(err);
+      });
+    });
+  }
+  function geomSig(g) {
+    if (!g || typeof g !== "object") return "";
+    var c = g.coordinates;
+    while (Array.isArray(c) && Array.isArray(c[0])) c = c[0];
+    if (Array.isArray(c) && c.length >= 2 && isFinite(c[0]) && isFinite(c[1])) {
+      return String(g.type || "") + ":" + Number(c[0]).toFixed(4) + "," + Number(c[1]).toFixed(4);
+    }
+    return String(g.type || "");
+  }
+  function stableZoneKey(f) {
+    if (!f || typeof f !== "object") return "";
+    var p = f.properties || {};
+    var rawId = p.zone_id != null && p.zone_id !== "" ? p.zone_id
+      : p.objectid != null && p.objectid !== "" ? p.objectid
+      : p.OBJECTID != null && p.OBJECTID !== "" ? p.OBJECTID
+      : p.dsh_id != null && p.dsh_id !== "" ? p.dsh_id
+      : p.DSH_ID != null && p.DSH_ID !== "" ? p.DSH_ID
+      : p.id != null && p.id !== "" ? p.id
+      : f.id != null && f.id !== "" ? f.id : null;
+    if (rawId != null) return "id:" + String(rawId).trim().toLowerCase();
+    var name = String(p.name || "").trim().toLowerCase().replace(/\s+/g, " ");
+    if (!name) return "";
+    var gs = geomSig(f.geometry);
+    return "name:" + name + (gs ? "|" + gs : "");
+  }
+  function inspectFeatureIdentity(f) {
+    if (!f || typeof f !== "object" || Array.isArray(f)) return { key: "", conflict: true, hasExplicit: false, name: "", zone_id: "" };
+    var p = (f.properties && typeof f.properties === "object" && !Array.isArray(f.properties)) ? f.properties : null;
+    var hasExplicit = !!(p && (Object.prototype.hasOwnProperty.call(p, "_zoneKey") ||
+      Object.prototype.hasOwnProperty.call(p, "zone_id") ||
+      Object.prototype.hasOwnProperty.call(p, "objectid") ||
+      Object.prototype.hasOwnProperty.call(p, "OBJECTID") ||
+      Object.prototype.hasOwnProperty.call(p, "dsh_id") ||
+      Object.prototype.hasOwnProperty.call(p, "DSH_ID") ||
+      Object.prototype.hasOwnProperty.call(p, "id") ||
+      Object.prototype.hasOwnProperty.call(p, "name")) || f.id != null);
+    if (!p) return { key: "", conflict: false, hasExplicit: hasExplicit, name: "", zone_id: "" };
+    var propKey = (typeof p._zoneKey === "string" && p._zoneKey.trim()) ? p._zoneKey.trim() : "";
+    var rawIds = [];
+    ["zone_id", "objectid", "OBJECTID", "dsh_id", "DSH_ID", "id"].forEach(function (k) {
+      if (p[k] != null && String(p[k]).trim() !== "") rawIds.push("id:" + String(p[k]).trim().toLowerCase());
+    });
+    if (f.id != null && String(f.id).trim() !== "") {
+      rawIds.push("id:" + String(f.id).trim().toLowerCase());
+    }
+    for (var i = 1; i < rawIds.length; i++) {
+      if (rawIds[i] !== rawIds[0]) return { key: "", conflict: true, hasExplicit: true, name: "", zone_id: "" };
+    }
+    var rawIdKey = rawIds.length ? rawIds[0] : "";
+    if (propKey && rawIdKey && propKey !== rawIdKey) return { key: "", conflict: true, hasExplicit: true, name: "", zone_id: "" };
+    var key = propKey || rawIdKey || stableZoneKey(f);
+    var normName = p.name != null && String(p.name).trim() !== "" ? String(p.name).trim().toLowerCase().replace(/\s+/g, " ") : "";
+    if (normName && key && key.indexOf("name:") === 0) {
+      var keyName = key.slice(5).split("|")[0];
+      if (keyName && keyName !== normName) return { key: "", conflict: true, hasExplicit: true, name: "", zone_id: "" };
+    }
+    return {
+      key: key || "",
+      conflict: false,
+      hasExplicit: hasExplicit,
+      name: p.name != null && String(p.name).trim() !== "" ? String(p.name) : "",
+      zone_id: p.zone_id != null && String(p.zone_id).trim() !== "" ? String(p.zone_id) : ""
+    };
+  }
+  function normZoneName(name) {
+    return String(name == null ? "" : name).trim().toLowerCase().replace(/\s+/g, " ");
+  }
+  function zoneFingerprint(f) {
+    if (!f || typeof f !== "object") return { name: "", geom: "" };
+    var p = (f.properties && typeof f.properties === "object") ? f.properties : {};
+    return { name: normZoneName(p.name), geom: geomSig(f.geometry) };
+  }
+  function hitFingerprint(sh) {
+    if (!sh || typeof sh !== "object") return { name: "", geom: "" };
+    var p = (sh.properties && typeof sh.properties === "object") ? sh.properties : {};
+    if (typeof p._zoneFp === "string" && p._zoneFp.indexOf("|") >= 0) {
+      var sep = p._zoneFp.indexOf("|");
+      return { name: p._zoneFp.slice(0, sep), geom: p._zoneFp.slice(sep + 1) };
+    }
+    return { name: normZoneName(p.name), geom: geomSig(sh.geometry) };
+  }
+  function fingerprintsConflict(a, b) {
+    if (!a || !b) return false;
+    var nameDiff = !!(a.name && b.name && a.name !== b.name);
+    var geomDiff = !!(a.geom && b.geom && a.geom !== b.geom);
+    return (nameDiff && geomDiff) || (nameDiff && (!a.geom || !b.geom));
+  }
+  function validateShellFeatures(z) {
+    if (!z || typeof z !== "object" || Array.isArray(z)) return { ok: false, reason: "invalid_root" };
+    if (!Array.isArray(z.features) || z.features.length === 0) return { ok: false, reason: "empty_features" };
+    var seen = Object.create(null), keys = [], closedKeys = Object.create(null), openKeys = Object.create(null);
+    for (var i = 0; i < z.features.length; i++) {
+      var f = z.features[i];
+      if (!f || typeof f !== "object" || Array.isArray(f)) return { ok: false, reason: "null_feature" };
+      if (!f.properties || typeof f.properties !== "object" || Array.isArray(f.properties)) return { ok: false, reason: "bad_properties" };
+      var ident = inspectFeatureIdentity(f);
+      if (ident.conflict || !ident.key) return { ok: false, reason: "bad_identity" };
+      if (seen[ident.key]) return { ok: false, reason: "duplicate_identity" };
+      seen[ident.key] = true;
+      keys.push(ident.key);
+      if (f.properties.biotoxin_closure === true) closedKeys[ident.key] = true;
+      else if (f.properties.biotoxin_closure === false) openKeys[ident.key] = true;
+    }
+    return { ok: true, keys: keys, closedKeys: closedKeys, openKeys: openKeys };
+  }
+  function validateShellCollection(z) {
+    if (!z || typeof z !== "object" || Array.isArray(z)) return { ok: false, reason: "invalid_root" };
+    if (z.__fromCache === true || z.stale === true || !!z.error) return { ok: false, reason: "untrusted_root" };
+    if (z.status !== "ok") return { ok: false, reason: "status_not_ok" };
+    return validateShellFeatures(z);
   }
   function when(iso) {
     var t = Date.parse(iso);
@@ -44,15 +240,16 @@
   // the summary (if any) is the same read, and we're online. Unknown or future
   // (> 1 h clock skew) read time fails closed.
   function shellFresh() {
-    if (navigator.onLine === false || !shell || shell.__fromCache || shell.status !== "ok") return false;
-    if (shellMeta && shellMeta !== shell && (shellMeta.__fromCache || shellMeta.status !== shell.status || shellMeta.generated_utc !== shell.generated_utc)) return false;
+    if (shReconnectFailed || shRevalidating || shReload || navigator.onLine === false || !shell || shell.__fromCache === true || shell.stale === true || !!shell.error || shell.status !== "ok") return false;
+    if (!validateShellCollection(shell).ok) return false;
+    if (shellMeta && shellMeta !== shell && (shellMeta.__fromCache === true || shellMeta.stale === true || !!shellMeta.error || shellMeta.status !== shell.status || shellMeta.generated_utc !== shell.generated_utc)) return false;
     var a = ageH(shell.generated_utc);
-    return a >= -1 && a <= STALE_H;
+    return a >= -1 && a < STALE_H;
   }
   // The one place a zone's status, badge and headline are decided.
-  function shellState(p) {
-    var fresh = shellFresh();
-    var state = !fresh ? "unknown" : p.biotoxin_closure === true ? "closed" : p.biotoxin_closure === false ? "open" : "unknown";
+  function shellState(p, forceUnknown) {
+    var fresh = !forceUnknown && shellFresh();
+    var state = !fresh ? "unknown" : p && p.biotoxin_closure === true ? "closed" : p && p.biotoxin_closure === false ? "open" : "unknown";
     var label = state === "closed" ? "Biotoxin closure" : state === "open" ? "No biotoxin closure listed" : "Status unknown · Check WA DOH today";
     return { fresh: fresh, state: state, label: label };
   }
@@ -60,22 +257,57 @@
   var expT = null;
   function restate() {
     if (!shell) return;
+    var col = validateShellCollection(shell);
+    var featCol = col.ok ? col : validateShellFeatures(shell);
+    var isFresh = col.ok && shellFresh();
     // One timer re-decides everything when the data cross 24 h, even with nothing tapped.
     if (expT) clearTimeout(expT);
-    expT = shellFresh() ? setTimeout(restate, Math.max(0, (STALE_H - ageH(shell.generated_utc)) * HOUR) + 1000) : null;
-    (shell.features || []).forEach(function (f, i) {
-      var p = f.properties || (f.properties = {});
-      p._i = i;
-      p._state = shellState(p).state;
-    });
+    expT = isFresh ? setTimeout(restate, Math.max(1, Date.parse(shell.generated_utc) + STALE_H * HOUR - Date.now())) : null;
+    var rawFeats = Array.isArray(shell.features) ? shell.features : [];
+    var safeFeats = [];
+    for (var i = 0; i < rawFeats.length; i++) {
+      var f = rawFeats[i];
+      if (!f || typeof f !== "object" || Array.isArray(f)) continue;
+      var p = (f.properties && typeof f.properties === "object" && !Array.isArray(f.properties)) ? f.properties : (f.properties = {});
+      p._i = safeFeats.length;
+      if (featCol.ok) {
+        var fp = zoneFingerprint(f);
+        p._zoneKey = featCol.keys[i];
+        p._zoneFp = fp.name + "|" + fp.geom;
+        p._state = col.ok ? shellState(p).state : "unknown";
+      } else {
+        p._zoneKey = "";
+        p._zoneFp = "";
+        p._state = "unknown";
+      }
+      safeFeats.push(f);
+    }
     var map = window.SalishMap, src = map && map.getSource && map.getSource("shellfish");
-    if (src && src.setData) src.setData(shell);
-    // An open shellfish sheet is rebuilt in place so its badge can't outlive the data.
+    if (src && src.setData) src.setData(featCol.ok ? shell : { type: "FeatureCollection", status: "unavailable", features: safeFeats });
+    // An open shellfish sheet is rebuilt in place by stable zone identity so its badge
+    // can't outlive the data or silently switch beaches on array reordering or ID reassignment.
     var c = document.getElementById("card"), o = c && !c.hidden && c.querySelector("[data-sh-zone]");
-    var f = o && shell.features[+o.getAttribute("data-sh-zone")];
-    if (f) {
+    if (o) {
+      var attrKey = o.getAttribute ? o.getAttribute("data-sh-zone-key") : "";
+      var attrIdx = o.getAttribute ? o.getAttribute("data-sh-zone") : "";
+      var key = (attrKey && attrKey !== attrIdx && attrKey.indexOf(":") >= 0) ? attrKey : openZoneKey;
+      var matches = (col.ok && key) ? safeFeats.filter(function (f) { return f && f.properties && f.properties._zoneKey === key; }) : [];
       var sc = c.querySelector(".card-scroll") || c, top = sc.scrollTop;
-      sc.innerHTML = shellSheet(f.properties);
+      var matchedFeature = (col.ok && matches.length === 1) ? matches[0] : null;
+      if (matchedFeature && openZoneFallback) {
+        var prevFp = { name: openZoneFallback._zoneName || normZoneName(openZoneFallback.name), geom: openZoneFallback._zoneGeom || "" };
+        if (fingerprintsConflict(prevFp, zoneFingerprint(matchedFeature))) matchedFeature = null;
+      }
+      if (matchedFeature) {
+        var mp = matchedFeature.properties;
+        var mfp = zoneFingerprint(matchedFeature);
+        openZoneKey = mp._zoneKey;
+        openZoneFallback = { zone_id: mp.zone_id || "", name: mp.name || "Shellfish zone", _zoneKey: mp._zoneKey, _zoneName: mfp.name, _zoneGeom: mfp.geom, _i: mp._i };
+        sc.innerHTML = shellSheet(mp, false);
+      } else {
+        var fb = openZoneFallback || { zone_id: "", name: "Shellfish zone", _zoneKey: key || "", _i: 0 };
+        sc.innerHTML = shellSheet(fb, true);
+      }
       if (sc !== c) sc.querySelectorAll(".x").forEach(function (x) { x.remove(); });
       sc.scrollTop = top;
     }
@@ -104,32 +336,262 @@
   document.head.appendChild(css);
 
   // ---- data ----
-  function loadShell() {
-    if (shLoad) return shLoad;
-    shLoad = Promise.all([getJSON("./data/shellfish_zones.geojson"), getJSON("./data/shellfish.json").catch(function () { return null; })]).then(function (r) {
-      shell = r[0];
-      shellMeta = r[1] || shell;
+  function metaMatchesZones(z, meta) {
+    if (!z || !meta || typeof meta !== "object" || Array.isArray(meta)) return false;
+    if (meta.__fromCache === true || meta.stale === true || !!meta.error) return false;
+    if (meta.status !== z.status || meta.generated_utc !== z.generated_utc) return false;
+    if (meta.layer_last_edit_utc && z.layer_last_edit_utc && meta.layer_last_edit_utc !== z.layer_last_edit_utc) return false;
+    return true;
+  }
+  function hasEqualTsContradiction(genMs, col) {
+    if (!col || !col.ok || !isFinite(genMs) || genMs !== shClosedAtGen.genMs) return false;
+    var openKeys = col.openKeys || {};
+    for (var k in openKeys) {
+      if (Object.prototype.hasOwnProperty.call(openKeys, k) && shClosedAtGen.keys[k]) return true;
+    }
+    return false;
+  }
+  function recordValidatedClosures(genMs, col) {
+    if (!col || !col.ok || !isFinite(genMs)) return;
+    if (genMs > shClosedAtGen.genMs) {
+      shClosedAtGen = { genMs: genMs, keys: Object.create(null) };
+    }
+    if (genMs === shClosedAtGen.genMs) {
+      var closedKeys = col.closedKeys || {};
+      for (var k in closedKeys) {
+        if (Object.prototype.hasOwnProperty.call(closedKeys, k)) shClosedAtGen.keys[k] = true;
+      }
+    }
+  }
+  function isValidLiveShell(z, meta, preCol) {
+    var col = preCol || validateShellCollection(z);
+    if (!col.ok) return false;
+    if (meta && meta !== z && !metaMatchesZones(z, meta)) return false;
+    var t = Date.parse(z.generated_utc);
+    if (isNaN(t) || t < shLastValidGenMs) return false;
+    if (hasEqualTsContradiction(t, col)) return false;
+    var a = (Date.now() - t) / HOUR;
+    return a >= -1 && a < STALE_H;
+  }
+  function setLayerHint(box, msg) {
+    if (!box) return;
+    box.disabled = false;
+    if (box.parentNode) box.parentNode.title = msg || "";
+  }
+  function loadShell(opts) {
+    var forceLive = !!(shNeedLiveRetry || shHadLiveFetch || shReconnectFailed || (opts && opts.live));
+    if (shLoad && !forceLive) return shLoad;
+    if (forceLive && navigator.onLine === false) {
+      shNeedLiveRetry = true;
+      shReconnectFailed = true;
+      shRevalidating = false;
+      shReload = null;
+      restate();
+      return Promise.reject(new Error("shellfish unavailable"));
+    }
+    var myGen = ++shellGen;
+    var controller = null;
+    var work;
+    if (forceLive) {
+      shHadLiveFetch = true;
+      shReload = null;
+      if (shReloadAbort) {
+        try { shReloadAbort.abort(); } catch (e) { /* ignore */ }
+        shReloadAbort = null;
+      }
+      shRevalidating = true;
+      var AC = typeof AbortController === "function" ? AbortController : (window && typeof window.AbortController === "function" ? window.AbortController : null);
+      controller = AC ? new AC() : null;
+      shReloadAbort = controller;
+      var signal = controller ? controller.signal : null;
+      var liveWork = Promise.all([
+        getLiveJSON("./data/shellfish_zones.geojson", signal),
+        getLiveJSON("./data/shellfish.json", signal).catch(function () { return null; })
+      ]);
+      work = raceShellTimeout(liveWork, SHELL_TIMEOUT_MS, controller);
+    } else {
+      work = Promise.all([
+        getJSON("./data/shellfish_zones.geojson"),
+        getJSON("./data/shellfish.json").catch(function () { return null; })
+      ]);
+    }
+    var p = work.then(function (r) {
+      if (shReloadAbort === controller) shReloadAbort = null;
+      if (myGen !== shellGen) {
+        if (shLoad === p) shLoad = null;
+        return shell;
+      }
+      var nextZones = r[0];
+      var nextMeta = r[1];
+      if (!nextZones || typeof nextZones !== "object") throw new Error("shellfish unavailable");
+      var col = validateShellCollection(nextZones);
+      var featCol = col.ok ? col : validateShellFeatures(nextZones);
+      var validPayload = navigator.onLine !== false && isValidLiveShell(nextZones, nextMeta, col);
+      var metaMatches = metaMatchesZones(nextZones, nextMeta);
+      var nextGenMs = Date.parse(nextZones.generated_utc);
+      var isRollback = !isNaN(nextGenMs) && nextGenMs < shLastValidGenMs;
+      var isContradiction = hasEqualTsContradiction(nextGenMs, col);
+      var safeToDisplayUnknown = featCol.ok && nextZones.__fromCache !== true && nextZones.stale !== true && !nextZones.error && !isRollback && !isContradiction;
+      shRevalidating = false;
+      if (validPayload) {
+        if (isFinite(nextGenMs) && nextGenMs > shLastValidGenMs) shLastValidGenMs = nextGenMs;
+        recordValidatedClosures(nextGenMs, col);
+        shell = nextZones;
+        shellMeta = metaMatches ? nextMeta : (nextMeta ? { source_url: safeURL(nextZones.source_url) || DOH_MAP } : shell);
+        shReconnectFailed = false;
+        shNeedLiveRetry = false;
+      } else {
+        shReconnectFailed = true;
+        shNeedLiveRetry = true;
+        if (shLoad === p) shLoad = null;
+        if (safeToDisplayUnknown) {
+          shell = nextZones;
+          shellMeta = metaMatches ? nextMeta : { source_url: safeURL((nextMeta && nextMeta.source_url) || nextZones.source_url) || DOH_MAP };
+        } else {
+          if (!shell) shell = { type: "FeatureCollection", status: "unavailable", features: [] };
+          shellMeta = { source_url: safeURL((shell && shell.source_url) || "") || DOH_MAP };
+        }
+      }
       // The map paints a fill only while the data are fresh; stale → every zone unknown.
       restate();
-    }).catch(function () { shLoad = null; shell = null; throw new Error("shellfish unavailable"); });
-    return shLoad;
+      return shell;
+    }).catch(function () {
+      if (shReloadAbort === controller) shReloadAbort = null;
+      if (shLoad === p) shLoad = null;
+      if (myGen !== shellGen) return shell;
+      shNeedLiveRetry = true;
+      shReconnectFailed = true;
+      shRevalidating = false;
+      restate();
+      throw new Error("shellfish unavailable");
+    });
+    shLoad = p;
+    return p;
   }
-  function loadMarine() {
-    if (maLoad) return maLoad;
-    maLoad = Promise.all([
-      getJSON("./data/marine_areas.geojson"),
-      getJSON("./data/marine_area_lines.geojson").catch(function () { return null; })
+  function invalidateShellReload() {
+    shellGen++;
+    if (shReloadAbort) {
+      try { shReloadAbort.abort(); } catch (e) { /* ignore */ }
+      shReloadAbort = null;
+    }
+    shReload = null;
+    shLoad = null;
+  }
+  function reloadShell(opts) {
+    if (navigator.onLine === false) { shRevalidating = true; invalidateShellReload(); restate(); return Promise.resolve(null); }
+    if (!shell && !want.sh) return Promise.resolve(null);
+    var force = !!(opts && opts.force);
+    if (force) invalidateShellReload();
+    else if (shReload) return shReload;
+    var myGen = ++shellGen;
+    shRevalidating = true;
+    shHadLiveFetch = true;
+    var AC = typeof AbortController === "function" ? AbortController : (window && typeof window.AbortController === "function" ? window.AbortController : null);
+    var controller = AC ? new AC() : null;
+    var signal = controller ? controller.signal : null;
+    var timeoutMs = (opts && typeof opts.timeoutMs === "number" && opts.timeoutMs > 0) ? opts.timeoutMs : SHELL_TIMEOUT_MS;
+    shReloadAbort = controller;
+
+    var work = Promise.all([
+      getLiveJSON("./data/shellfish_zones.geojson", signal),
+      getLiveJSON("./data/shellfish.json", signal).catch(function () { return null; })
+    ]);
+    var p = raceShellTimeout(work, timeoutMs, controller).then(function (r) {
+      if (shReloadAbort === controller) shReloadAbort = null;
+      if (shReload === p) shReload = null;
+      if (myGen !== shellGen) return shell;
+      var nextZones = r[0];
+      var nextMeta = r[1];
+      var col = validateShellCollection(nextZones);
+      var featCol = col.ok ? col : validateShellFeatures(nextZones);
+      var validPayload = isValidLiveShell(nextZones, nextMeta, col);
+      var metaMatches = metaMatchesZones(nextZones, nextMeta);
+      var nextGenMs = nextZones && typeof nextZones === "object" ? Date.parse(nextZones.generated_utc) : NaN;
+      var isRollback = !isNaN(nextGenMs) && nextGenMs < shLastValidGenMs;
+      var isContradiction = hasEqualTsContradiction(nextGenMs, col);
+      var safeToDisplayUnknown = featCol.ok && nextZones.__fromCache !== true && nextZones.stale !== true && !nextZones.error && !isRollback && !isContradiction;
+      if (validPayload) {
+        if (isFinite(nextGenMs) && nextGenMs > shLastValidGenMs) shLastValidGenMs = nextGenMs;
+        recordValidatedClosures(nextGenMs, col);
+        shell = nextZones;
+        shellMeta = nextMeta || shell;
+        shReconnectFailed = false;
+        shNeedLiveRetry = false;
+        setLayerHint(document.getElementById("shLayer"), "");
+      } else {
+        shReconnectFailed = true;
+        shNeedLiveRetry = true;
+        if (safeToDisplayUnknown) {
+          shell = nextZones;
+          shellMeta = metaMatches ? nextMeta : { source_url: safeURL((nextMeta && nextMeta.source_url) || nextZones.source_url) || DOH_MAP };
+        } else {
+          if (!shell) shell = { type: "FeatureCollection", status: "unavailable", features: [] };
+          shellMeta = { source_url: safeURL((shell && shell.source_url) || "") || DOH_MAP };
+        }
+      }
+      shRevalidating = false;
+      restate();
+      if (want.sh && shell) apply();
+      return validPayload ? shell : null;
+    }).catch(function () {
+      if (shReloadAbort === controller) shReloadAbort = null;
+      if (shReload === p) shReload = null;
+      if (myGen !== shellGen) return shell;
+      shReconnectFailed = true;
+      shNeedLiveRetry = true;
+      shRevalidating = false;
+      restate();
+      return null;
+    });
+    shReload = p;
+    return p;
+  }
+  function onShellReconnect() {
+    if (navigator.onLine !== false) {
+      var shBox = document.getElementById("shLayer");
+      if (shBox) setLayerHint(shBox, "");
+      var maBox = document.getElementById("maLayer");
+      if (maBox) setLayerHint(maBox, "");
+    }
+    if (navigator.onLine !== false && (shell || want.sh)) shRevalidating = true;
+    restate();
+    if (shReconnectPending) return;
+    shReconnectPending = true;
+    Promise.resolve().then(function () { shReconnectPending = false; });
+    if (navigator.onLine === false) return;
+    if (shell || want.sh) reloadShell({ force: true });
+  }
+  function loadMarine(opts) {
+    var forceFresh = !!(maNeedLiveRetry || (opts && opts.noStore));
+    if (maLoad && !forceFresh) return maLoad;
+    var myGen = ++maGen;
+    var fetchFn = forceFresh ? getFreshJSON : getJSON;
+    var p = Promise.all([
+      fetchFn("./data/marine_areas.geojson"),
+      fetchFn("./data/marine_area_lines.geojson").catch(function () { return null; })
     ]).then(function (r) {
+      if (myGen !== maGen) return marine;
       var g = r[0], lines = r[1];
+      if (!g || typeof g !== "object" || !Array.isArray(g.features)) throw new Error("marine areas unavailable");
       marine = g;
-      (g.features || []).forEach(function (f, i) { (f.properties || (f.properties = {}))._i = i; });
+      g.features.forEach(function (f, i) { if (f && typeof f === "object") (f.properties || (f.properties = {}))._i = i; });
       // Fail closed: draw boundary lines only from shared-edge LineStrings, never polygon outlines.
       var lf = lines && Array.isArray(lines.features)
         ? lines.features.filter(function (f) { return f && f.geometry && (f.geometry.type === "LineString" || f.geometry.type === "MultiLineString"); })
         : [];
       marineLines = lf.length ? { type: "FeatureCollection", features: lf } : null;
-    }).catch(function () { maLoad = null; marine = null; marineLines = null; throw new Error("marine areas unavailable"); });
-    return maLoad;
+      maNeedLiveRetry = false;
+      return marine;
+    }).catch(function () {
+      if (myGen !== maGen) return marine;
+      if (maLoad === p) maLoad = null;
+      marine = null;
+      marineLines = null;
+      maNeedLiveRetry = true;
+      throw new Error("marine areas unavailable");
+    });
+    maLoad = p;
+    return p;
   }
 
   // ---- map layers (added on first switch-on, below the app's markers) ----
@@ -140,13 +602,90 @@
     map.on("mouseleave", id, function () { map.getCanvas().style.cursor = ""; });
   }
   function isLight() { return document.documentElement.dataset.theme === "light"; }
+  // Vault 038-01. The continuous outer rail backs every hazard dash. All
+  // closure-specific layers use the same freshness-controlled source filter.
+  function shellCasing() { return isLight() ? "#FFFBEB" : "#070D14"; }
+  function shellEdge() { return isLight() ? "#881337" : "#FDA4AF"; }
+  function shellUnknownHalo() { return "#FFFBEB"; }
+  function shellUnknownCasing() { return isLight() ? "#1A2B2A" : "#070D14"; }
+  function shellUnknownEdge() { return isLight() ? "#D97706" : "#FBBF24"; }
+  function shellHatch(map) {
+    var key = "st-doh-hatch-" + (isLight() ? "light" : "dark");
+    if (!map.hasImage || !map.addImage) return null;
+    if (!map.hasImage(key)) {
+      var ink = parseInt(shellEdge().slice(1), 16);
+      var data = new Uint8Array(8 * 8 * 4);
+      for (var y = 0; y < 8; y++) {
+        for (var x = 0; x < 8; x++) {
+          if ((x + y) % 8 < 2) data.set([ink >> 16, (ink >> 8) & 255, ink & 255, 255], (y * 8 + x) * 4);
+        }
+      }
+      try { map.addImage(key, { width: 8, height: 8, data: data }); }
+      catch (e) { return null; }
+    }
+    return map.hasImage(key) ? key : null;
+  }
+  function shellPill(map) {
+    // Local high-density label avoids a remote sprite or glyph request.
+    var key = "st-doh-closed-" + (isLight() ? "light" : "dark");
+    if (!map.hasImage || !map.addImage) return null;
+    if (map.hasImage(key)) return key;
+    var canvas = document.createElement("canvas");
+    canvas.width = 152; canvas.height = 48;
+    var ctx = canvas.getContext && canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = shellCasing();
+    ctx.beginPath(); ctx.arc(24, 24, 24, Math.PI / 2, Math.PI * 1.5);
+    ctx.arc(128, 24, 24, -Math.PI / 2, Math.PI / 2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = shellEdge();
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 24px sans-serif";
+    ctx.fillText("CLOSED", 76, 25);
+    try { map.addImage(key, ctx.getImageData(0, 0, 152, 48), { pixelRatio: 2 }); }
+    catch (e) { return null; }
+    return map.hasImage(key) ? key : null;
+  }
+  function shellUnknownPill(map) {
+    var key = "st-doh-unknown-" + (isLight() ? "light" : "dark");
+    if (!map.hasImage || !map.addImage) return null;
+    if (map.hasImage(key)) return key;
+    var canvas = document.createElement("canvas");
+    canvas.width = 224; canvas.height = 48;
+    var ctx = canvas.getContext && canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.fillStyle = shellUnknownCasing();
+    ctx.beginPath(); ctx.arc(24, 24, 24, Math.PI / 2, Math.PI * 1.5);
+    ctx.arc(200, 24, 24, -Math.PI / 2, Math.PI / 2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = shellUnknownEdge();
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "bold 22px sans-serif";
+    ctx.fillText("? Unverified", 112, 25);
+    try { map.addImage(key, ctx.getImageData(0, 0, 224, 48), { pixelRatio: 2 }); }
+    catch (e) { return null; }
+    return map.hasImage(key) ? key : null;
+  }
   function applyTheme() {
     var map = window.SalishMap;
     if (!map) return;
-    var ink = isLight() ? "#1E3548" : "#E8EDF2";
-    if (map.getLayer("sh-edge")) {
-      map.setPaintProperty("sh-edge", "line-color", ["match", ["get", "_state"], "closed", "#F472B6", ink]);
-      map.setPaintProperty("sh-edge", "line-opacity", ["match", ["get", "_state"], "closed", 0.85, isLight() ? 0.45 : 0.3]);
+    if (map.getLayer("sh-casing")) map.setPaintProperty("sh-casing", "line-color", shellCasing());
+    if (map.getLayer("sh-edge")) map.setPaintProperty("sh-edge", "line-color", shellEdge());
+    if (map.getLayer("sh-unknown-halo")) {
+      map.setPaintProperty("sh-unknown-halo", "line-color", shellUnknownHalo());
+      map.setPaintProperty("sh-unknown-halo", "line-opacity", isLight() ? 1 : 0);
+    }
+    if (map.getLayer("sh-unknown-casing")) map.setPaintProperty("sh-unknown-casing", "line-color", shellUnknownCasing());
+    if (map.getLayer("sh-unknown-edge")) map.setPaintProperty("sh-unknown-edge", "line-color", shellUnknownEdge());
+    if (map.getLayer("sh-neutral-case")) map.setPaintProperty("sh-neutral-case", "line-color", isLight() ? "#F3EFE4" : "#020617");
+    if (map.getLayer("sh-neutral")) map.setPaintProperty("sh-neutral", "line-color", isLight() ? "#1E3548" : "#E8EDF2");
+    if (map.getLayer("sh-fill")) {
+      map.setPaintProperty("sh-fill", "fill-color", shellEdge());
+      map.setPaintProperty("sh-fill", "fill-pattern", shellHatch(map));
+    }
+    if (map.getLayer("sh-unknown-label")) {
+      var unkImage = shellUnknownPill(map);
+      if (unkImage) map.setLayoutProperty("sh-unknown-label", "icon-image", unkImage);
+    }
+    if (map.getLayer("sh-label")) {
+      var image = shellPill(map);
+      if (image) map.setLayoutProperty("sh-label", "icon-image", image);
     }
     if (map.getLayer("ma-line-casing")) {
       map.setPaintProperty("ma-line-casing", "line-color", isLight() ? "#1A2B2A" : "#020617");
@@ -156,31 +695,100 @@
       map.setPaintProperty("ma-line", "line-color", isLight() ? "#67E8F9" : "#22D3EE");
       map.setPaintProperty("ma-line", "line-opacity", isLight() ? 1 : 0.92);
     }
+    if (typeof syncLayerOrder === "function") syncLayerOrder(map);
   }
   function addShell(map) {
     if (!shell || map.getSource("shellfish")) return;
-    var ink = isLight() ? "#1E3548" : "#E8EDF2";
+    var closed = ["==", ["get", "_state"], "closed"];
+    var open = ["==", ["get", "_state"], "open"];
+    // Fail closed: any zone not explicitly verified closed or open renders as UNKNOWN/UNVERIFIED, never open.
+    var unknown = ["all", ["!=", ["get", "_state"], "closed"], ["!=", ["get", "_state"], "open"]];
     map.addSource("shellfish", { type: "geojson", data: shell, attribution: "Shellfish: WA DOH" });
-    map.addLayer({ id: "sh-fill", type: "fill", source: "shellfish", filter: ["==", ["get", "_state"], "closed"], layout: { visibility: "none" },
-      paint: { "fill-color": "#F472B6", "fill-opacity": 0.14 } });
-    map.addLayer({ id: "sh-edge", type: "line", source: "shellfish", layout: { visibility: "none" },
-      paint: { "line-color": ["match", ["get", "_state"], "closed", "#F472B6", ink], "line-opacity": ["match", ["get", "_state"], "closed", 0.85, isLight() ? 0.45 : 0.3], "line-width": ["match", ["get", "_state"], "closed", 2, 0.8] } });
+    var fill = { "fill-color": shellEdge(), "fill-opacity": 0.18 }, pattern = shellHatch(map);
+    if (pattern) fill["fill-pattern"] = pattern;
+    map.addLayer({ id: "sh-fill", type: "fill", source: "shellfish", filter: closed, layout: { visibility: "none" }, paint: fill });
+    map.addLayer({ id: "sh-neutral-case", type: "line", source: "shellfish", filter: open, layout: { visibility: "none" },
+      paint: { "line-color": isLight() ? "#F3EFE4" : "#020617", "line-opacity": 1, "line-width": 3 } });
+    map.addLayer({ id: "sh-neutral", type: "line", source: "shellfish", filter: open, layout: { visibility: "none" },
+      paint: { "line-color": isLight() ? "#1E3548" : "#E8EDF2", "line-opacity": 1, "line-width": 1 } });
+    map.addLayer({ id: "sh-unknown-halo", type: "line", source: "shellfish", filter: unknown, layout: { visibility: "none" },
+      paint: { "line-color": shellUnknownHalo(), "line-opacity": isLight() ? 1 : 0, "line-width": 6.5 } });
+    map.addLayer({ id: "sh-unknown-casing", type: "line", source: "shellfish", filter: unknown, layout: { visibility: "none" },
+      paint: { "line-color": shellUnknownCasing(), "line-opacity": 1, "line-width": 4.5 } });
+    // MapLibre line-dasharray units are multiples of line-width (2.25px): [2, 3] CSS px -> [2/2.25, 3/2.25].
+    map.addLayer({ id: "sh-unknown-edge", type: "line", source: "shellfish", filter: unknown, layout: { visibility: "none" },
+      paint: { "line-color": shellUnknownEdge(), "line-opacity": 1, "line-width": 2.25, "line-dasharray": [2 / 2.25, 3 / 2.25] } });
+    map.addLayer({ id: "sh-casing", type: "line", source: "shellfish", filter: closed, layout: { visibility: "none" },
+      paint: { "line-color": shellCasing(), "line-opacity": 1, "line-width": 4.5 } });
+    // MapLibre line-dasharray units are multiples of line-width (2.25px): [6, 3, 1.5, 3] CSS px -> divide by 2.25.
+    map.addLayer({ id: "sh-edge", type: "line", source: "shellfish", filter: closed, layout: { visibility: "none" },
+      paint: { "line-color": shellEdge(), "line-opacity": 1, "line-width": 2.25, "line-dasharray": [6 / 2.25, 3 / 2.25, 1.5 / 2.25, 3 / 2.25] } });
+    var unknownPill = shellUnknownPill(map);
+    if (unknownPill) map.addLayer({ id: "sh-unknown-label", type: "symbol", source: "shellfish", filter: unknown, minzoom: 10.5,
+      layout: { visibility: "none", "icon-image": unknownPill, "icon-padding": 6, "icon-allow-overlap": false } });
+    var pill = shellPill(map);
+    if (pill) map.addLayer({ id: "sh-label", type: "symbol", source: "shellfish", filter: closed, minzoom: 10.5,
+      layout: { visibility: "none", "icon-image": pill, "icon-padding": 6, "icon-allow-overlap": false } });
     map.addLayer({ id: "sh-hit", type: "fill", source: "shellfish", layout: { visibility: "none" }, paint: { "fill-color": "#000", "fill-opacity": 0.01 } });
     tap("sh-hit");
   }
   function addMarine(map) {
+    var before = shAnchor(map);
     if (marine && !map.getSource("marine-areas")) {
       map.addSource("marine-areas", { type: "geojson", data: marine, attribution: "Marine areas: WDFW" });
-      map.addLayer({ id: "ma-hit", type: "fill", source: "marine-areas", layout: { visibility: "none" }, paint: { "fill-color": "#000", "fill-opacity": 0.01 } });
+      map.addLayer({ id: "ma-hit", type: "fill", source: "marine-areas", layout: { visibility: "none" }, paint: { "fill-color": "#000", "fill-opacity": 0.01 } }, before);
       tap("ma-hit");
     }
     if (marineLines && !map.getSource("marine-area-lines")) {
       map.addSource("marine-area-lines", { type: "geojson", data: marineLines, attribution: "Marine areas: WDFW" });
+      // MapLibre scales dash lengths with line width. Keep the wider casing
+      // continuous so every dash stays backed even across coastlines.
       map.addLayer({ id: "ma-line-casing", type: "line", source: "marine-area-lines", layout: { visibility: "none", "line-join": "round", "line-cap": "round" },
-        paint: { "line-color": isLight() ? "#1A2B2A" : "#020617", "line-opacity": isLight() ? 0.92 : 0.85, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 3.5, 12, 5.0], "line-dasharray": [6, 4] } });
+        paint: { "line-color": isLight() ? "#1A2B2A" : "#020617", "line-opacity": isLight() ? 0.92 : 0.85, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 3.5, 12, 5.0] } }, before);
       map.addLayer({ id: "ma-line", type: "line", source: "marine-area-lines", layout: { visibility: "none", "line-join": "round" },
-        paint: { "line-color": isLight() ? "#67E8F9" : "#22D3EE", "line-opacity": isLight() ? 1 : 0.92, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 1.8, 12, 2.2], "line-dasharray": [6, 4] } });
+        paint: { "line-color": isLight() ? "#67E8F9" : "#22D3EE", "line-opacity": isLight() ? 1 : 0.92, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 1.8, 12, 2.2], "line-dasharray": [6, 4] } }, before);
     }
+  }
+  function shAnchor(map) {
+    if (!map || !map.getLayer) return undefined;
+    for (var i = 0; i < SH_LAYERS.length; i++) {
+      if (map.getLayer(SH_LAYERS[i])) return SH_LAYERS[i];
+    }
+    return undefined;
+  }
+  function syncLayerOrder(map) {
+    if (!map || !map.getStyle || !map.moveLayer) return;
+    var style = map.getStyle();
+    var list = style && Array.isArray(style.layers) ? style.layers.map(function (l) { return l.id; }) : [];
+    if (!list.length) return;
+    var firstSh = shAnchor(map);
+    if (!firstSh) return;
+    var shIdx = list.indexOf(firstSh);
+    if (shIdx < 0) return;
+    MA_LAYERS.forEach(function (id) {
+      var idx = list.indexOf(id);
+      if (idx > shIdx) {
+        map.moveLayer(id, firstSh);
+        list.splice(idx, 1);
+        list.splice(shIdx, 0, id);
+        shIdx++;
+      }
+    });
+    var belowAnchor = firstSh;
+    for (var j = 0; j < MA_LAYERS.length; j++) {
+      if (map.getLayer(MA_LAYERS[j])) { belowAnchor = MA_LAYERS[j]; break; }
+    }
+    var belowIdx = list.indexOf(belowAnchor);
+    if (belowIdx < 0) return;
+    CONTOUR_LAYERS.forEach(function (id) {
+      var idx = list.indexOf(id);
+      if (idx > belowIdx) {
+        map.moveLayer(id, belowAnchor);
+        list.splice(idx, 1);
+        list.splice(belowIdx, 0, id);
+        belowIdx++;
+      }
+    });
   }
   function vis(map, ids, on) { ids.forEach(function (l) { if (map.getLayer(l)) map.setLayoutProperty(l, "visibility", on ? "visible" : "none"); }); }
   function apply() {
@@ -188,31 +796,80 @@
     if (!map || !window.SalishReady) return;
     if (want.sh && shell) addShell(map);
     if (want.ma && marine) addMarine(map);
+    syncLayerOrder(map);
     vis(map, SH_LAYERS, want.sh);
     vis(map, MA_LAYERS, want.ma);
   }
   function setShellfish(on) {
     want.sh = !!on;
+    var reqGen = ++shReqGen;
     var box = document.getElementById("shLayer");
-    if (box) box.checked = want.sh;
+    if (box) {
+      box.checked = want.sh;
+      setLayerHint(box, "");
+    }
     if (!want.sh) return apply();
-    loadShell().then(apply).catch(function () { if (box) { box.checked = false; box.disabled = true; box.parentNode.title = "Shellfish data unavailable right now"; } want.sh = false; });
+    if (shell && shellFresh() && !shNeedLiveRetry && !shReconnectFailed && !shRevalidating) {
+      restate();
+      apply();
+      return;
+    }
+    loadShell({ live: shNeedLiveRetry || shHadLiveFetch || shReconnectFailed || !!shell }).then(function () {
+      if (reqGen !== shReqGen || !want.sh) return;
+      var curBox = document.getElementById("shLayer");
+      if (curBox) {
+        curBox.checked = true;
+        setLayerHint(curBox, shellFresh() ? "" : "Shellfish status unknown — check WA DOH today");
+      }
+      apply();
+    }).catch(function () {
+      if (reqGen !== shReqGen) return;
+      want.sh = false;
+      var curBox = document.getElementById("shLayer");
+      if (curBox) {
+        curBox.checked = false;
+        setLayerHint(curBox, "Shellfish data unavailable right now — toggle again to retry");
+      }
+      apply();
+    });
   }
   function setMarine(on) {
     want.ma = !!on;
+    var reqGen = ++maReqGen;
     var box = document.getElementById("maLayer");
-    if (box) box.checked = want.ma;
+    if (box) {
+      box.checked = want.ma;
+      setLayerHint(box, "");
+    }
     if (!want.ma) return apply();
-    loadMarine().then(apply).catch(function () { if (box) { box.checked = false; box.disabled = true; } want.ma = false; });
+    loadMarine({ noStore: maNeedLiveRetry }).then(function () {
+      if (reqGen !== maReqGen || !want.ma) return;
+      var curBox = document.getElementById("maLayer");
+      if (curBox) {
+        curBox.checked = true;
+        setLayerHint(curBox, "");
+      }
+      apply();
+    }).catch(function () {
+      if (reqGen !== maReqGen) return;
+      want.ma = false;
+      var curBox = document.getElementById("maLayer");
+      if (curBox) {
+        curBox.checked = false;
+        setLayerHint(curBox, "Marine areas unavailable right now — toggle again to retry");
+      }
+      apply();
+    });
   }
 
   // ---- sheets ----
-  function shellSheet(p) {
-    var s = shellState(p), fresh = s.fresh, state = s.state, label = s.label;
+  function shellSheet(p, forceUnknown) {
+    var s = shellState(p, forceUnknown), fresh = s.fresh, state = s.state, label = s.label;
     var species = state === "closed" ? (p.closed_species || p.doh_text || "Not stated") : state === "open" ? "None listed by DOH" : "—";
-    var meta = shellMeta || {};
-    var link = safeURL(meta.source_url) || DOH_MAP;
-    return '<div class="ov-head" data-sh-zone="' + esc(p._i) + '"><button class="x" aria-label="Close">×</button><p class="ov-kick">Shellfish · WA DOH biotoxin zone' + (p.zone_id ? " " + esc(p.zone_id) : "") + "</p>" +
+    var rawMeta = shellMeta || {};
+    var link = safeURL(rawMeta.source_url) || DOH_MAP;
+    var meta = forceUnknown ? { source_url: link } : rawMeta;
+    return '<div class="ov-head" data-sh-zone="' + esc(p._i) + '" data-sh-zone-key="' + esc(p._zoneKey || "") + '"><button class="x" aria-label="Close">×</button><p class="ov-kick">Shellfish · WA DOH biotoxin zone' + (p.zone_id ? " " + esc(p.zone_id) : "") + "</p>" +
       "<h3>" + esc(p.name || "Shellfish zone") + "</h3>" +
       '<span class="ov-stat ' + state + '"><i></i>' + esc(label) + "</span></div>" +
       '<div class="body" style="padding-top:0">' +
@@ -250,6 +907,172 @@
     return '<div class="rb-slot"><h4 class="rb-tag">Salmon runs · 12-month<span>' + list.length + ' sourced</span></h4>' +
       '<table class="rb-cal" aria-label="12-month salmon runs in Marine Area ' + esc(area) + '">' + head + rows + "</table></div>";
   }
+  // Match published area IDs exactly. A regional season never implies a local opening.
+  function areaSpots(area) {
+    var api = window.SalishHotspots;
+    return (api && api.list ? api.list() : []).filter(function (s) {
+      return s && s.spot_id && s.name && Number.isFinite(s.lat) && Number.isFinite(s.lon) &&
+        String(s.marine_area || "").replace(/^MA\s*/i, "") === String(area);
+    });
+  }
+  function showSpotFallback(msg, trigger) {
+    var statusEl = document.getElementById("mapStatus") || document.getElementById("ovSpotStatus");
+    if (!statusEl && document.body && document.createElement) {
+      statusEl = document.createElement("div");
+      statusEl.id = "ovSpotStatus";
+      if (statusEl.setAttribute) {
+        statusEl.setAttribute("role", "status");
+        statusEl.setAttribute("aria-live", "polite");
+      }
+      if (statusEl.style) statusEl.style.cssText = "position:fixed;left:50%;top:calc(var(--safe-t,0px) + 100px);transform:translateX(-50%);z-index:3;background:var(--card);color:var(--text);padding:6px 10px;border-radius:10px;font-size:12px;pointer-events:none;text-align:center;width:max-content;max-width:90vw";
+      document.body.appendChild(statusEl);
+    }
+    if (statusEl) {
+      statusEl.hidden = false;
+      statusEl.textContent = msg;
+      if (spotStatusTimer != null && typeof clearTimeout === "function") clearTimeout(spotStatusTimer);
+      if (typeof setTimeout === "function") {
+        spotStatusTimer = setTimeout(function () {
+          spotStatusTimer = null;
+          if (statusEl.textContent === msg) {
+            statusEl.textContent = "";
+            statusEl.hidden = true;
+          }
+        }, 4000);
+        if (spotStatusTimer && typeof spotStatusTimer.unref === "function") spotStatusTimer.unref();
+      }
+    }
+    var card = document.getElementById("card");
+    var active = document.activeElement;
+    var activeUsable = !!(active && active !== document.body && active.isConnected !== false && !active.hidden && !active.disabled);
+    var targetFocus = null;
+    if (trigger && trigger.isConnected !== false && !trigger.hidden && !trigger.disabled && typeof trigger.focus === "function") {
+      targetFocus = trigger;
+    } else if (!activeUsable) {
+      var cardClose = card && !card.hidden && card.querySelector ? card.querySelector(".x") : null;
+      var candidates = [cardClose, document.getElementById("searchBtn"), document.getElementById("layersBtn")];
+      for (var i = 0; i < candidates.length; i++) {
+        var el = candidates[i];
+        if (el && el.isConnected !== false && !el.hidden && !el.disabled && typeof el.focus === "function") {
+          targetFocus = el;
+          break;
+        }
+      }
+    }
+    if (targetFocus) {
+      try { targetFocus.focus({ preventScroll: true }); } catch (e) { try { targetFocus.focus(); } catch (e2) { /* ignore */ } }
+    }
+  }
+  function chooseSpot(s, triggerEl) {
+    var myGen = ++spotChooseGen;
+    var trigger = triggerEl || (document.activeElement && document.activeElement !== document.body ? document.activeElement : null);
+    var failMsg = "Spot details unavailable right now.";
+    if (!s || !s.spot_id) {
+      showSpotFallback(failMsg, trigger);
+      return Promise.resolve(false);
+    }
+    if (window.SalishRuns && document.querySelector && document.querySelector("#runs.open") && typeof window.SalishRuns.close === "function") {
+      window.SalishRuns.close();
+    }
+    var api = window.SalishHotspots;
+    if (!api || typeof api.open !== "function") {
+      showSpotFallback(failMsg, trigger);
+      return Promise.resolve(false);
+    }
+    var req;
+    try {
+      req = api.open(s.spot_id);
+    } catch (err) {
+      showSpotFallback(failMsg, trigger);
+      return Promise.resolve(false);
+    }
+    return Promise.resolve(req).then(function (shown) {
+      if (myGen !== spotChooseGen) return false;
+      if (shown !== true) {
+        showSpotFallback(failMsg, trigger);
+        return false;
+      }
+      var card = document.querySelector ? document.querySelector('#card [data-recon-brief="hole"]') : null;
+      if (card && card.getAttribute && card.getAttribute("data-rb-place-id") === "hole:" + s.spot_id &&
+          window.SalishMap && typeof window.SalishMap.easeTo === "function" &&
+          Number.isFinite(s.lon) && Number.isFinite(s.lat)) {
+        var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        window.SalishMap.easeTo({ center: [s.lon, s.lat], zoom: 12, duration: reduced ? 0 : 500 });
+      }
+      return true;
+    }, function () {
+      if (myGen !== spotChooseGen) return false;
+      showSpotFallback(failMsg, trigger);
+      return false;
+    });
+  }
+  function addSpotChips(container) {
+    var api = window.SalishHotspots;
+    if (!container || !api || !api.load) return;
+    api.load().then(function () {
+      if (!container.isConnected) return;
+      areaSpots(container.dataset.maSpots).forEach(function (spot) {
+        var button = document.createElement("button");
+        button.type = "button"; button.dataset.maSpot = spot.spot_id;
+        button.textContent = spot.name;
+        button.addEventListener("click", function () { chooseSpot(spot, button); });
+        container.appendChild(button);
+        container.hidden = false;
+      });
+    }).catch(function () { /* Rules and official sources remain available. */ });
+  }
+  function mountAreaPill(map) {
+    var card = document.getElementById("card"), selected = null, target = null;
+    if (!card || !map.getCenter || document.getElementById("stAreaPill")) return;
+    var pill = document.createElement("button");
+    pill.id = "stAreaPill"; pill.type = "button"; pill.hidden = true;
+    document.body.appendChild(pill);
+    function hide() { pill.hidden = true; target = null; }
+    function marineAt(ll) {
+      if (!ll || !Number.isFinite(ll.lng) || !Number.isFinite(ll.lat) || !map.getLayer("ma-hit") || !want.ma) return null;
+      var areas = map.queryRenderedFeatures(map.project(ll), { layers: ["ma-hit"] });
+      return areas && areas.length && areas[0] && areas[0].properties && areas[0].properties.area || null;
+    }
+    function offer() {
+      hide();
+      var holes = document.getElementById("hsLayer");
+      if (map.getZoom() < 10.5 || map.isMoving() || (holes && !holes.checked)) return;
+      var center = map.getCenter(), area = marineAt(center);
+      if (!area) return;
+      if (!card.hidden) {
+        if (!selected || !card.querySelector("[data-recon-brief]")) return;
+        if (center.distanceTo(selected.ll) <= 3000 && (!selected.area || selected.area === area)) return;
+      }
+      var nearest = 25000;
+      areaSpots(area).forEach(function (s) {
+        var dist = center.distanceTo({ lng: s.lon, lat: s.lat });
+        if (dist < nearest && (card.hidden || card.getAttribute("data-rb-place-id") !== "hole:" + s.spot_id)) {
+          target = s; nearest = dist;
+        }
+      });
+      if (!target) return;
+      pill.textContent = (card.hidden ? "Inspect " : "Use this area · ") + target.name + " · MA " + area + " ▸";
+      pill.title = pill.textContent;
+      pill.hidden = false;
+    }
+    window.addEventListener("salish:card", function (e) {
+      hide();
+      var d = e && e.detail;
+      if (!d || !Number.isFinite(d.lon) || !Number.isFinite(d.lat)) {
+        selected = null;
+        return;
+      }
+      var ll = { lng: d.lon, lat: d.lat };
+      selected = { ll: ll, area: marineAt(ll) };
+    });
+    pill.addEventListener("click", function () { var s = target; hide(); if (s) chooseSpot(s, pill); });
+    map.on("movestart", hide);
+    map.on("moveend", offer);
+    map.on("idle", offer);
+    if (window.MutationObserver) new MutationObserver(offer).observe(card, { attributes: true, attributeFilter: ["hidden"] });
+    var layersEl = document.getElementById("layers");
+    if (layersEl) layersEl.addEventListener("change", offer);
+  }
   function marineSheet(p) {
     var url = safeURL(p.wdfw_url) || "https://wdfw.wa.gov/fishing/regulations";
     // The card names a WAC only when the file carries one the collector saw served as a current section (fetch_marine_areas.py).
@@ -261,6 +1084,7 @@
       '<div class="rb-tier1"><span class="rb-kind">Marine Area</span>' +
       '<h3 class="ov-title">' + title + "</h3>" +
       '<p class="rb-meta">WDFW' + esc(wac) + "</p></div>" +
+      '<div class="rb-slot" data-ma-spots="' + esc(p.area) + '" hidden><h4 class="rb-tag">Named spots here</h4></div>' +
       maRunsHTML(p.area) +
       '<div class="rb-slot"><h4 class="rb-tag">When &amp; go</h4>' +
       '<div class="rb-banner"><b>Check WDFW before you fish</b>Seasons and limits change mid-season.</div>' +
@@ -281,6 +1105,7 @@
     var c = document.getElementById("card");
     if (c) {
       c.scrollTop = 0;
+      addSpotChips(c.querySelector("[data-ma-spots]"));
       c.querySelectorAll("[data-ma-run]").forEach(function (b) {
         b.addEventListener("click", function () {
           if (window.SalishRuns && window.SalishRuns.openRun) window.SalishRuns.openRun(b.getAttribute("data-ma-run"));
@@ -291,22 +1116,86 @@
   function openMarine(area) {
     return loadMarine().then(function () {
       var f = marine && (marine.features || []).filter(function (x) { return x.properties && String(x.properties.area) === String(area); })[0];
-      if (f) openSheet(marineSheet(f.properties));
+      if (f) {
+        openZoneKey = "";
+        openZoneFallback = null;
+        openSheet(marineSheet(f.properties));
+      }
     }).catch(function () {});
   }
 
+  function renderedZoneIdentity(sh) {
+    return inspectFeatureIdentity(sh);
+  }
   // One tap handler: other tap layers (places, hotspots, border...) win; then a
   // shellfish zone, then a marine area.
   function onClick(e) {
     var map = window.SalishMap, mine = ["sh-hit", "ma-hit"];
+    if (!map || !e || !e.point) return;
     var others = (window.SalishTapLayers || []).filter(function (l) { return mine.indexOf(l) < 0 && map.getLayer(l) && map.getLayoutProperty(l, "visibility") !== "none"; });
     if (others.length && map.queryRenderedFeatures(e.point, { layers: others }).length) return;
     var on = mine.filter(function (l) { return map.getLayer(l) && map.getLayoutProperty(l, "visibility") !== "none"; });
     if (!on.length) return;
-    var hits = map.queryRenderedFeatures(e.point, { layers: on });
-    var sh = hits.filter(function (f) { return f.layer.id === "sh-hit"; })[0], ma = hits.filter(function (f) { return f.layer.id === "ma-hit"; })[0];
-    if (sh && shell) { restate(); openSheet(shellSheet(shell.features[sh.properties._i].properties)); }
-    else if (ma && marine) openSheet(marineSheet(marine.features[ma.properties._i].properties));
+    var hits = map.queryRenderedFeatures(e.point, { layers: on }) || [];
+    var sh = hits.filter(function (f) { return f && f.layer && f.layer.id === "sh-hit"; })[0], ma = hits.filter(function (f) { return f && f.layer && f.layer.id === "ma-hit"; })[0];
+    if (sh && shell) {
+      restate();
+      var feats = Array.isArray(shell.features) ? shell.features : [];
+      var ident = renderedZoneIdentity(sh);
+      if (ident.conflict) {
+        openZoneKey = "";
+        openZoneFallback = { zone_id: "", name: "Shellfish zone", _zoneKey: "", _i: 0 };
+        openSheet(shellSheet(openZoneFallback, true));
+      } else if (ident.key) {
+        var matches = feats.filter(function (f) { return f && f.properties && f.properties._zoneKey === ident.key; });
+        var hitFp = hitFingerprint(sh);
+        var matchedClick = (matches.length === 1 && matches[0].properties && !fingerprintsConflict(hitFp, zoneFingerprint(matches[0]))) ? matches[0] : null;
+        if (matchedClick) {
+          var mp = matchedClick.properties;
+          var mfp = zoneFingerprint(matchedClick);
+          openZoneKey = mp._zoneKey;
+          openZoneFallback = { zone_id: mp.zone_id || "", name: mp.name || "Shellfish zone", _zoneKey: mp._zoneKey, _zoneName: mfp.name, _zoneGeom: mfp.geom, _i: mp._i };
+          openSheet(shellSheet(mp, false));
+        } else {
+          openZoneKey = matches.length === 0 ? ident.key : "";
+          openZoneFallback = { zone_id: ident.zone_id || "", name: ident.name || "Shellfish zone", _zoneKey: openZoneKey, _zoneName: hitFp.name, _zoneGeom: hitFp.geom, _i: 0 };
+          openSheet(shellSheet(openZoneFallback, true));
+        }
+      } else if (ident.hasExplicit) {
+        openZoneKey = "";
+        openZoneFallback = { zone_id: "", name: "Shellfish zone", _zoneKey: "", _i: 0 };
+        openSheet(shellSheet(openZoneFallback, true));
+      } else {
+        var sIdx = sh.properties && sh.properties._i != null ? Number(sh.properties._i) : -1;
+        var sf = Number.isInteger(sIdx) && sIdx >= 0 && sIdx < feats.length ? feats[sIdx] : null;
+        if (sf && sf.properties) {
+          var fk = sf.properties._zoneKey || stableZoneKey(sf);
+          var fMatches = fk ? feats.filter(function (f) { return f && f.properties && f.properties._zoneKey === fk; }) : [];
+          if (fMatches.length === 1) {
+            var sfp = zoneFingerprint(sf);
+            openZoneKey = fk;
+            openZoneFallback = { zone_id: sf.properties.zone_id || "", name: sf.properties.name || "Shellfish zone", _zoneKey: openZoneKey, _zoneName: sfp.name, _zoneGeom: sfp.geom, _i: sf.properties._i };
+            openSheet(shellSheet(sf.properties, false));
+          } else {
+            openZoneKey = "";
+            openZoneFallback = { zone_id: "", name: "Shellfish zone", _zoneKey: "", _i: 0 };
+            openSheet(shellSheet(openZoneFallback, true));
+          }
+        } else if (feats.length === 0 && sIdx === 0 && shell.status === "unavailable") {
+          openZoneKey = "";
+          openZoneFallback = { zone_id: "", name: "Shellfish zone", _zoneKey: "", _i: 0 };
+          openSheet(shellSheet(openZoneFallback, true));
+        }
+      }
+    } else if (ma && marine) {
+      var mIdx = ma.properties && ma.properties._i != null ? Number(ma.properties._i) : -1;
+      var mf = Array.isArray(marine.features) && Number.isInteger(mIdx) && mIdx >= 0 && mIdx < marine.features.length ? marine.features[mIdx] : null;
+      if (mf && mf.properties) {
+        openZoneKey = "";
+        openZoneFallback = null;
+        openSheet(marineSheet(mf.properties));
+      }
+    }
   }
 
   // ---- Layers panel: mount Marine areas & Shellfish closures under Rules ----
@@ -336,6 +1225,18 @@
     var map = window.SalishMap;
     if (!map) return;
     map.on("click", onClick);
+    map.on("styledata", function () { syncLayerOrder(map); });
+    if (typeof window.SalishSyncWaterMask === "function" && !window.SalishSyncWaterMask.__shOrderWrapped) {
+      var origSync = window.SalishSyncWaterMask;
+      var wrappedSync = function () {
+        var res = origSync.apply(this, arguments);
+        syncLayerOrder(map);
+        return res;
+      };
+      wrappedSync.__shOrderWrapped = true;
+      window.SalishSyncWaterMask = wrappedSync;
+    }
+    mountAreaPill(map);
     var bootMarine = function () {
       var box = document.getElementById("maLayer");
       want.ma = box ? box.checked : want.ma;
@@ -348,9 +1249,19 @@
   }
   if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
   window.addEventListener("salish:theme", applyTheme);
-  window.addEventListener("online", restate);
-  window.addEventListener("offline", restate);
-  document.addEventListener("visibilitychange", function () { if (document.visibilityState !== "hidden") restate(); });
+  window.addEventListener("pageshow", onShellReconnect);
+  window.addEventListener("online", onShellReconnect);
+  window.addEventListener("salish:online", onShellReconnect);
+  window.addEventListener("offline", function () {
+    shRevalidating = true;
+    shNeedLiveRetry = true;
+    invalidateShellReload();
+    restate();
+  });
+  document.addEventListener("visibilitychange", function () {
+    var visible = document.visibilityState ? document.visibilityState === "visible" : !document.hidden;
+    if (visible) onShellReconnect();
+  });
 
-  window.SalishOverlays = { setShellfish: setShellfish, setMarine: setMarine, openMarine: openMarine };
+  window.SalishOverlays = { setShellfish: setShellfish, setMarine: setMarine, openMarine: openMarine, syncLayerOrder: syncLayerOrder, reloadShell: reloadShell };
 })();

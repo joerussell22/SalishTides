@@ -175,8 +175,14 @@
     markChapter(el);
   }
   function markChapter(el) {
-    var ch = el && el.closest(".bk-ch"), links = document.querySelectorAll('.bk-toc-list a[href^="#"]');
-    if (ch) links.forEach(function (a) { if (a.getAttribute("href") === "#" + ch.id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+    if (!el) return;
+    var ch = el.closest(".bk-ch");
+    // The Appendix is a section outside all chapters. Clear the previous marker there.
+    if (!ch && el.id !== "sec-a-0") return;
+    document.querySelectorAll('.bk-toc-list a[href^="#"]').forEach(function (a) {
+      if (ch && a.getAttribute("href") === "#" + ch.id) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
   }
   function initSectionHistory() {
     var history = window.history;
@@ -254,9 +260,40 @@
   }
   function initMapReturn() {
     if (!window.location || !/[?&]from_map=1(&|$)/.test(window.location.search)) return;
+    // Only the map's same-tab click can supply this entry, never a copied link.
+    // Carry it across chapter fragments and reloads, without counting history steps.
+    var saved = window.history && window.history.state && window.history.state.stBookMap;
+    if (saved) window.addEventListener("hashchange", function () {
+      try { history.replaceState(Object.assign({}, history.state, { stBookMap: saved }), ""); }
+      catch (err) { /* A blocked write leaves the plain Map link available. */ }
+    });
+    function returnFromEntry(e) {
+      try {
+        if (!saved || !saved.stMapCard || !saved.stMapCamera || !history.pushState) return;
+        var dest = new URL("./map", window.location.href), path = saved.stMapCamera.path;
+        if (typeof path !== "string") return;
+        var q = path.indexOf("?"), name = q < 0 ? path : path.slice(0, q);
+        if (name !== dest.pathname && name !== dest.pathname + ".html") return;
+        // Only replay the exact public choices validated by nav.js. A
+        // manipulated entry, extra key, pin or camera falls back to the link.
+        var approved = window.SalishPlan && window.SalishPlan.get ? window.SalishPlan.get() : {};
+        var seen = Object.create(null);
+        if (q >= 0 && !path.slice(q + 1).split("&").every(function (part) {
+          var m = /^(activity|mode|view|area|target|month|skill)=([a-z][a-z0-9-]{0,39})$/.exec(part);
+          if (!m || seen[m[1]]) return false;
+          seen[m[1]] = true;
+          if (m[1] === "view") return m[2] === "live" || m[2] === "seasons";
+          return m[2] === approved[m[1]];
+        })) return;
+        history.pushState({ stMapCard: saved.stMapCard, stMapCamera: saved.stMapCamera,
+          stModes: saved.stModes }, "", path);
+        e.preventDefault();
+        window.location.reload();
+      } catch (err) { /* Direct or unverified visits retain the ordinary Map link. */ }
+    }
     var bk = document.createElement("a");
     bk.className = "bk-back";
-    bk.href = "./map";
+    bk.href = window.SalishPlan && window.SalishPlan.url ? window.SalishPlan.url("./map") : "./map";
     bk.textContent = "← Back to Map";
     var compact = window.matchMedia("(max-width:1080px)");
     function placeReturn() {
@@ -269,8 +306,8 @@
     // Never put private waypoint IDs, coordinates or stale session data in the link.
     bk.addEventListener("click", function (e) {
       var nav = window.navigation;
-      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ||
-          !nav || !nav.currentEntry || !nav.entries || !nav.traverseTo) return;
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (!nav || !nav.currentEntry || !nav.entries || !nav.traverseTo) return returnFromEntry(e);
       var entries = nav.entries(), i = nav.currentEntry.index - 1;
       while (i >= 0 && entries[i].sameDocument) i--;
       if (i < 0 || !entries[i].url) return;

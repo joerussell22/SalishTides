@@ -36,6 +36,6 @@ ev = lambda k, t, v=0: {"time_utc": "2026-12-25T" + t + ":00Z", "type": k, "spee
 weak = s.annotate([ev("ebb", "10:00", 1.0), ev("slack", "13:23"), ev("flood", "16:00", 1.0)])[1]["weak_min"]
 narrows = s.annotate([ev("flood", "11:00", 6.37), ev("slack", "15:07"), ev("ebb", "18:00", 3.04)], "The Narrows")[1]["weak_min"]
 print(weak, narrows)`;
-  const out = execFileSync("python3", ["-I", "-c", py], { cwd: ROOT, encoding: "utf8" }).trim();
+  const out = execFileSync(process.platform === "win32" ? "python" : "python3", ["-I", "-B", "-c", py], { cwd: ROOT, encoding: "utf8" }).trim();
   assert.equal(out, "120 28");
 });

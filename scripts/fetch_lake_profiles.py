@@ -45,12 +45,44 @@ PROFILE_M = {"Washington": (54, 55), "Sammamish": (24, 25)}
 PROFILE_VERSION = 4  # never reuse the old whole-profile threshold bands
 INTERVAL_METHOD = "half-peak-v1"  # invalidate earlier fixed-cutoff estimates in restored files
 MIN_COOLING = 0.2  # degrees C per metre, positive for cooling with depth
+UNAVAILABLE_MESSAGE = "Latest King County lake buoy profile unavailable in SalishTides"
+THERMOCLINE_HALF_WINDOW_M = 2.0  # ±2 m continuous analysis window around each candidate centre
+MIN_STEP_M = 0.5  # minimum spacing between consecutive depth stops
+MAX_STEP_M = 1.5  # maximum spacing between consecutive depth stops (never bridge a missing metre)
+MAX_DRIFT_M = 0.5  # maximum sensor drift from nominal 1 m stop
+ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+ISO_DATETIME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?)?$")
+COUNTY_TIME_RE = re.compile(r"^\d{1,2}/\d{1,2}/\d{4} \d{1,2}:\d{2}:\d{2} [AP]M$")
 PST = dt.timezone(dt.timedelta(hours=-8))  # the county stamps casts in Pacific Standard Time all year
 OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
 
 def zulu(t):
     return t.isoformat().replace("+00:00", "Z")
+
+
+def format_iso_date(t):
+    """Return full YYYY-MM-DD local (PST) calendar date for a buoy cast."""
+    return t.astimezone(PST).strftime("%Y-%m-%d")
+
+
+def parse_county_time(raw):
+    """Parse a King County cast timestamp in either M/D/YYYY H:MM:SS AM/PM or full YYYY-MM-DD format.
+    Rejects 2-digit years and invalid calendar dates."""
+    if not isinstance(raw, str):
+        raise ValueError("cast timestamp must be a string")
+    s = raw.strip()
+    if COUNTY_TIME_RE.match(s):
+        return dt.datetime.strptime(s, "%m/%d/%Y %I:%M:%S %p").replace(tzinfo=PST)
+    if ISO_DATE_RE.match(s):
+        d = dt.date.fromisoformat(s)
+        return dt.datetime(d.year, d.month, d.day, tzinfo=PST)
+    if ISO_DATETIME_RE.match(s):
+        parsed = dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            return parsed.replace(tzinfo=PST)
+        return parsed.astimezone(PST)
+    raise ValueError(f"unsupported or non-full-year date format: {s!r}")
 
 
 def to_f(c):
@@ -114,7 +146,7 @@ def parse_profiles(text):
         row = dict(zip(cols, line.split("\t")))
         try:
             depth, temp = float(row["Depth (m)"]), float(row["Temperature (\u00b0C)"])
-            start = dt.datetime.strptime(row["Date"], "%m/%d/%Y %I:%M:%S %p").replace(tzinfo=PST)
+            start = parse_county_time(row["Date"])
         except (KeyError, ValueError):
             continue  # blank or unparsable cells
         flags = row.get("ParametersOutOfRange", "").lower()
@@ -141,14 +173,33 @@ def parse_profiles(text):
     return casts
 
 
+def depth_continuous(z, center=None, half_window_m=THERMOCLINE_HALF_WINDOW_M):
+    """Verify strictly continuous depth sampling with no missing metre stops.
+    When `center` is given, also verify full ±half_window_m (±2 m) coverage inside the cast."""
+    if len(z) < 2 or not all(math.isfinite(d) for d in z):
+        return False
+    if any(not MIN_STEP_M <= b - a <= MAX_STEP_M for a, b in zip(z, z[1:])):
+        return False
+    if center is None:
+        return True
+    if not math.isfinite(center):
+        return False
+    lo, hi = center - half_window_m, center + half_window_m
+    if lo < z[0] or hi > z[-1]:
+        return False
+    return any(lo <= d < center for d in z) and any(center < d <= hi for d in z)
+
+
 def complete(z, buoy):
     """One sample per nominal metre. Allow sensor drift but never bridge a missing stop."""
     return (len(z) in PROFILE_M.get(buoy, ()) and
-            all(abs(d - metre) <= 0.5 for metre, d in enumerate(z, 1)) and
-            all(0.5 <= b - a <= 1.5 for a, b in zip(z, z[1:])))
+            depth_continuous(z) and
+            all(abs(d - metre) <= MAX_DRIFT_M for metre, d in enumerate(z, 1)))
 
 
 def temp_at(z, t, depth):
+    if not z or depth < z[0] or depth > z[-1]:
+        raise ValueError("depth outside measured cast")
     for i in range(1, len(z)):
         if z[i] >= depth:
             return t[i - 1] + (t[i] - t[i - 1]) * (depth - z[i - 1]) / (z[i] - z[i - 1])
@@ -156,13 +207,14 @@ def temp_at(z, t, depth):
 
 
 def thermal(z, t):
-    """Rank four-metre cooling windows and require a bounded local interval."""
+    """Rank four-metre (±2 m) cooling windows with strict depth continuity and a bounded local interval."""
     n = len(z)
     if (n < 5 or n != len(t) or not all(math.isfinite(v) for v in (*z, *t))
-            or any(not 0.5 <= b - a <= 1.5 for a, b in zip(z, z[1:]))):
+            or not depth_continuous(z)):
         return None
-    windows = [(i, (temp_at(z, t, d - 2) - temp_at(z, t, d + 2)) / 4)
-               for i, d in enumerate(z) if d >= 3 and d - 2 >= z[0] and d + 2 <= z[-1]]
+    half = THERMOCLINE_HALF_WINDOW_M
+    windows = [(i, (temp_at(z, t, d - half) - temp_at(z, t, d + half)) / (2 * half))
+               for i, d in enumerate(z) if d >= 3 and depth_continuous(z, center=d, half_window_m=half)]
     if not windows or t[0] - t[-1] < 1.0:
         return None
     peak = max(g for _, g in windows)
@@ -197,8 +249,8 @@ def thermal(z, t):
     return {"steepest_ft": round(d * FT, 1), "drop_f_per_ft": round(peak * 1.8 / FT, 2),
             "band_ft": [round(z[lo] * FT), round(z[hi] * FT)],
             "band_f": [to_f(t[lo]), to_f(t[hi])],
-            "window_ft": [round((d - 2) * FT, 1), round((d + 2) * FT, 1)],
-            "above_f": to_f(temp_at(z, t, d - 2)), "below_f": to_f(temp_at(z, t, d + 2))}
+            "window_ft": [round((d - half) * FT, 1), round((d + half) * FT, 1)],
+            "above_f": to_f(temp_at(z, t, d - half)), "below_f": to_f(temp_at(z, t, d + half))}
 
 
 def lake_record(text, label, buoy="Washington", now=None):
@@ -218,13 +270,14 @@ def lake_record(text, label, buoy="Washington", now=None):
     z = [p[0] for p in cast["pts"]]
     t = [p[1] for p in cast["pts"]]
     try:
-        named = dt.datetime.strptime(label, "%m/%d/%Y %I:%M:%S %p").replace(tzinfo=PST)
+        named = parse_county_time(label) if label else cast["start"]
     except ValueError:
         named = cast["start"]
     if named > now:
         raise ValueError("county profile time is in the future")
     rec = {"status": "ok", "profile_version": PROFILE_VERSION, "cast_label": label,
            "interval_method": INTERVAL_METHOD,
+           "observed_date": format_iso_date(cast["start"]),
            "observed_utc": zulu(cast["start"].astimezone(dt.timezone.utc)),
            "behind": named > cast["start"] + dt.timedelta(minutes=5),
            "bottom_ft": round(z[-1] * FT), "surface_f": to_f(t[0]), "surface_c": round(t[0], 1), "bottom_f": to_f(t[-1]),
@@ -245,14 +298,41 @@ def reusable(old, buoy, now):
                 or old.get("interval_method") != INTERVAL_METHOD or old.get("buoy") != buoy):
             return False
         json.dumps(old, allow_nan=False)
+        for row in old["profile"]:
+            if not isinstance(row, list) or len(row) < 2:
+                return False
+            if (isinstance(row[0], bool) or not isinstance(row[0], (int, float))
+                    or isinstance(row[1], bool) or not isinstance(row[1], (int, float))):
+                return False
+            if not (23 <= row[1] <= 122):
+                return False
+            if len(row) >= 3 and row[2] is not None:
+                if isinstance(row[2], bool) or not isinstance(row[2], (int, float)) or not (0 <= row[2] <= 50):
+                    return False
         if not complete([row[0] / FT for row in old["profile"]], buoy):
+            return False
+        obs_date = old.get("observed_date")
+        if not isinstance(obs_date, str) or not ISO_DATE_RE.match(obs_date):
+            return False
+        dt.date.fromisoformat(obs_date)
+        obs_dt = dt.datetime.fromisoformat(old["observed_utc"])
+        chk_dt = dt.datetime.fromisoformat(old["checked_utc"])
+        if obs_dt.tzinfo is None or chk_dt.tzinfo is None:
+            return False
+        if obs_date != format_iso_date(obs_dt):
             return False
         if old["layer"] is not None:
             a, b = old["layer"]["band_ft"]
             if not old["profile"][0][0] + 0.5 < a < b < old["profile"][-1][0] - 0.5:
                 return False
-        return (dt.datetime.fromisoformat(old["observed_utc"]) <=
-                dt.datetime.fromisoformat(old["checked_utc"]) <= now)
+            w0, w1 = old["layer"]["window_ft"]
+            steepest = old["layer"]["steepest_ft"]
+            if not (old["profile"][0][0] - 0.2 <= w0 < steepest < w1 <= old["profile"][-1][0] + 0.2):
+                return False
+            half_ft = THERMOCLINE_HALF_WINDOW_M * FT
+            if abs((steepest - w0) - half_ft) > 0.15 or abs((w1 - steepest) - half_ft) > 0.15:
+                return False
+        return obs_dt <= chk_dt <= now
     except (AttributeError, KeyError, IndexError, TypeError, ValueError, OverflowError):
         return False
 
@@ -287,20 +367,25 @@ def main():
             elif not label and old.get("checked_utc") and now - dt.datetime.fromisoformat(old["checked_utc"]) < dt.timedelta(hours=2):
                 rec.update(old)  # the county page shows no cast: look again at most every 2 h
             else:
-                when = dt.datetime.strptime(label, "%m/%d/%Y %I:%M:%S %p") if label else now.astimezone(PST)
-                first = when.month
-                if not label and when.day <= 3:  # no cast time to go by: the latest cast may be last month's
-                    first = 1 if when.month == 1 else when.month - 1
-                year = when.year if first <= when.month else when.year - 1
-                rec.update(lake_record(download(buoy, year, first, when.month), label, buoy, now), checked_utc=zulu(now))
-        except Exception as exc:  # fail closed, say why
-            rec.update({"status": "unavailable", "error": f"{type(exc).__name__}: {exc}"[:200]})
+                when = parse_county_time(label).astimezone(PST) if label else now.astimezone(PST)
+                if not label and when.month == 1 and when.day <= 3:
+                    try:
+                        rec.update(lake_record(download(buoy, when.year, 1, 1), label, buoy, now), checked_utc=zulu(now))
+                    except ValueError:
+                        rec.update(lake_record(download(buoy, when.year - 1, 12, 12), label, buoy, now), checked_utc=zulu(now))
+                else:
+                    first = when.month - 1 if (not label and when.day <= 3) else when.month
+                    rec.update(lake_record(download(buoy, when.year, first, when.month), label, buoy, now), checked_utc=zulu(now))
+        except Exception:  # fail closed with fixed public message only (never leak raw exceptions)
+            rec.update({"status": "unavailable", "message": UNAVAILABLE_MESSAGE,
+                        "error": UNAVAILABLE_MESSAGE})
         if rec.get("status") == "ok":
             rec["age_hours"] = round((now - dt.datetime.fromisoformat(rec["observed_utc"])).total_seconds() / 3600, 1)
         out["lakes"][wid] = rec
     if not any(v.get("status") == "ok" for v in out["lakes"].values()):
         out["status"] = "unavailable"
-        out["error"] = "no lake profile could be read"
+        out["message"] = UNAVAILABLE_MESSAGE
+        out["error"] = UNAVAILABLE_MESSAGE
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=1, allow_nan=False)

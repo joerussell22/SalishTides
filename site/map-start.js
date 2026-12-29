@@ -1,0 +1,497 @@
+// map-start runs before the panel markup and the parser-blocking map engine.
+// Show the real panels immediately, but do not accept layer edits before the
+// map owns those controls. Hand off state, never queued clicks.
+(function () {
+  "use strict";
+  var mode = "peek", layers = false, paused = [], notice, observer;
+  function byId(id) { return document.getElementById(id); }
+  function paint() {
+    var panel = byId("layers"), sheet = byId("sheet"), grip = byId("sheetGrip"), hot = byId("hotToggle");
+    var phone = innerWidth < 900, expanded = mode !== "peek";
+    byId("layersBtn").setAttribute("aria-expanded", String(layers));
+    document.body.classList.toggle("layers-open", layers);
+    if (panel) panel.hidden = !layers;
+    if (!sheet || !grip || !hot) {
+      if (!observer) {
+        observer = new MutationObserver(paint);
+        observer.observe(document.body, { childList:true, subtree:true });
+      }
+      return;
+    }
+    if (observer) { observer.disconnect(); observer = null; }
+    if (layers && !notice) {
+      notice = document.createElement("p");
+      notice.className = "fine";
+      notice.setAttribute("role", "status");
+      notice.textContent = "Layer switches are loading. Search is available.";
+      panel.querySelector(".ly-body").prepend(notice);
+      panel.querySelectorAll("input:enabled, button:enabled:not(#layersClose)").forEach(function (el) {
+        paused.push(el);
+        el.disabled = true;
+      });
+    }
+    sheet.classList.toggle("half", phone && mode === "half");
+    sheet.classList.toggle("open", phone && mode === "full");
+    sheet.classList.toggle("desk-collapsed", !phone && !expanded);
+    sheet.classList.toggle("desk-open", !phone && expanded);
+    document.body.classList.toggle("hot-open", !phone && expanded);
+    grip.setAttribute("aria-expanded", String(phone && expanded));
+    grip.setAttribute("aria-label", mode === "half" ? "Expand sheet" : mode === "full" ? "Collapse sheet" : "Show more");
+    hot.setAttribute("aria-expanded", String(!phone && expanded));
+    hot.setAttribute("aria-label", (!phone && expanded ? "Hide" : "Show") + " typical runs & patterns");
+  }
+  function click(e) {
+    var button = e.target.closest("button");
+    if (!button) return;
+    if (button.id === "layersBtn" || button.id === "layersClose") {
+      layers = button.id === "layersBtn" && !layers;
+      mode = "peek";
+      paint();
+      var focus = byId(layers ? "layersClose" : "layersBtn");
+      if (focus) focus.focus({ preventScroll:true });
+    } else if (button.id === "sheetGrip" || button.id === "hotToggle") {
+      layers = false;
+      if (button.id === "hotToggle") mode = mode === "peek" ? "full" : "peek";
+      else mode = mode === "peek" ? "half" : mode === "half" ? "full" : "peek";
+      paint();
+    }
+  }
+  function escape(e) {
+    if (e.key !== "Escape" || e.isComposing || e.defaultPrevented) return;
+    var search = byId("searchWait");
+    if (search && search.hidePopover && search.matches(":popover-open")) {
+      e.preventDefault();
+      search.hidePopover();
+      byId("searchBtn").focus({ preventScroll:true });
+      return;
+    }
+    if (!layers && mode === "peek") return;
+    e.preventDefault();
+    var focus = byId(layers ? "layersBtn" : innerWidth < 900 ? "sheetGrip" : "hotToggle");
+    layers = false;
+    mode = "peek";
+    paint();
+    if (focus) focus.focus({ preventScroll:true });
+  }
+  document.addEventListener("click", click);
+  document.addEventListener("keydown", escape, true);
+  window.takeSalishPanels = function () {
+    document.removeEventListener("click", click);
+    document.removeEventListener("keydown", escape, true);
+    if (observer) observer.disconnect();
+    if (notice) notice.remove();
+    paused.forEach(function (el) { el.disabled = false; });
+    delete window.takeSalishPanels;
+    return { layers:layers, mode:mode };
+  };
+})();
+
+// Independent first paint. Only public, build-time records enter the preview.
+(function () {
+  "use strict";
+  var data = window.SalishPreview, wait = document.getElementById("searchWait");
+  if (!data || !wait || !wait.showPopover) return;
+  var rows = data[0], coast = data[1], anchors = data[2], input = wait.querySelector("input");
+  var towns = (window.SalishTowns || []).map(function (t) {
+    return Object.freeze([t[0].toLowerCase(),t[0],"town",null,"town",t[1],t[2]]);
+  });
+  var status = document.getElementById("searchStatus"), results = document.createElement("div");
+  var badge = document.createElement("div"), canvas = document.createElement("canvas");
+  var ctx = canvas.getContext("2d"), pending, handoff, failTimer, returnFocus = null, offline = false, ready = false;
+  var active = [], freshUntil = 0, account = window.SalishIntent, engineMap;
+  var activity = account ? account.read().plan.activity : "all";
+  var pinTypes = {all:null, rivers:["water"], shore:["pier","beach"], clam:["beach"],
+    crab:["launch","pier"], boat:["hole","launch"]};
+  var polygons = coast.map(function (p) {
+    return p.map(function (r) {
+      return r.map(function (v) { return [v[0] / 1000 - 123, v[1] / 1000 + 48]; });
+    });
+  });
+
+  function hasPins() {
+    if (!engineMap) return active.length > 0;
+    var box = document.getElementById("wLayer");
+    if (box && box.checked && document.querySelector(".wpill[data-water]")) return true;
+    return ["hs-hit","pl-launch-hit","pl-beach-hit","pl-pier-hit"].some(function (id) {
+      return engineMap.getLayer(id) && engineMap.getLayoutProperty(id, "visibility") !== "none";
+    });
+  }
+  var WA_BOUNDS_FALLBACK = [[-124.85, 45.54], [-116.91, 49.00]];
+  function isPlainWaOverview() {
+    try {
+      if (location.hash) return false;
+      var q = new URLSearchParams(String(location.search || "").replace(/^\?/, ""));
+      var blocked = ["area", "spot", "kind", "target", "month", "skill"];
+      for (var i = 0; i < blocked.length; i++) { if (q.has(blocked[i])) return false; }
+      var act = q.get("activity") || q.get("mode");
+      if (act && String(act).trim().toLowerCase() !== "all") return false;
+      var vw = q.get("view");
+      if (vw && String(vw).trim().toLowerCase() !== "live") return false;
+      var c = history.state && history.state.stMapCamera;
+      if (c && !c.overview && c.path === location.pathname + location.search && Number.isFinite(c.lon) && Number.isFinite(c.lat)) return false;
+      if (account) {
+        var op = account.read();
+        if (op && (op.source !== "none" || op.request || (op.plan && (op.plan.activity !== "all" || op.plan.view !== "live" || op.plan.area || op.plan.target || op.plan.month || op.plan.skill)))) return false;
+      }
+      var hw = JSON.parse(localStorage.getItem("st_home_water") || "null");
+      if (hw && Number.isFinite(hw.lon) && Number.isFinite(hw.lat)) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  var plainOverviewStart = isPlainWaOverview();
+  function updateBadge() {
+    var text = "";
+    if (pending) text = pending[2] === "region"
+      ? pending[1] + " · Opening region"
+      : pending[1] + " · " + (pending[2] === "town" ? "Map" : pending[2] === "water" ? "Water details" : "Spot details") + " loading";
+    else if (offline) {
+      text = "Basemap offline";
+      if (hasPins()) text += freshUntil > Date.now() ? " - pins & tide data active" : " - pins active";
+    } else if (!ready) text = plainOverviewStart ? "Washington overview · Pick a region" : "WDFW regional overview · Planning only";
+    if (badge.textContent !== text) badge.textContent = text;
+    badge.hidden = !text;
+  }
+  badge.id = "mapStatus";
+  badge.setAttribute("role", "status");
+  badge.setAttribute("aria-live", "polite");
+  badge.style.cssText = "position:fixed;left:50%;top:calc(var(--safe-t,0px) + 100px);transform:translateX(-50%);z-index:3;background:var(--card);color:var(--text);padding:6px 10px;border-radius:10px;font-size:12px;pointer-events:none;text-align:center;width:max-content;max-width:90vw";
+  document.body.appendChild(badge);
+
+  function restoreFocus(preferred) {
+    var card = document.getElementById("card");
+    var active = document.activeElement;
+    if (card && !card.hidden && card.contains && active && card.contains(active)) return;
+    var candidates = [preferred, document.getElementById("searchBtn"), document.getElementById("layersBtn")];
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (!el || el === document.body || el.isConnected === false || el.hidden || el.disabled || typeof el.focus !== "function") continue;
+      if (wait && wait.contains && wait.contains(el) && !(wait.matches && wait.matches(":popover-open"))) continue;
+      try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) { /* ignore */ } }
+      return;
+    }
+  }
+  function cancel() { pending = null; clearTimeout(handoff); clearTimeout(failTimer); failTimer = null; updateBadge(); }
+  function open(row) {
+    if (!row || (row[2] === "town" && !towns.includes(row))) return;
+    if (window.SalishOverview && typeof window.SalishOverview.cancelPending === "function") {
+      window.SalishOverview.cancelPending();
+    }
+    var wasSearchOpen = !!(wait.isConnected && wait.matches(":popover-open"));
+    var activeEl = document.activeElement;
+    returnFocus = wasSearchOpen
+      ? document.getElementById("searchBtn")
+      : (activeEl && activeEl !== document.body ? activeEl : document.getElementById("searchBtn"));
+    if (wasSearchOpen) wait.hidePopover();
+    cancel();
+    pending = row;
+    updateBadge();
+    var deadline = Date.now() + 20000;
+    function current() { return pending === row; }
+    function commitNavigationTarget(target) {
+      var ov = window.SalishOverview;
+      if (!ov) return;
+      if (ov.isActive && ov.isActive() && ov.exit) {
+        ov.exit("search", target);
+      } else if (typeof ov.setTarget === "function") {
+        ov.setTarget(target);
+      } else if (typeof ov.clearTarget === "function") {
+        ov.clearTarget();
+      }
+    }
+    function failed() {
+      if (!current()) return;
+      var ret = returnFocus;
+      returnFocus = null;
+      cancel();
+      badge.hidden = false;
+      badge.textContent = "Details unavailable. Try searching again.";
+      failTimer = setTimeout(function () { failTimer = null; updateBadge(); }, 4000);
+      restoreFocus(ret);
+    }
+    function attempt() {
+      if (!current()) return;
+      if (Date.now() >= deadline) return failed();
+      var W = window.SalishWaters, H = window.SalishHotspots, P = window.SalishPlaces;
+      if (row[2] === "region") {
+        var ov = window.SalishOverview;
+        if (!ready || !ov || typeof ov.pickRegion !== "function") {
+          handoff = setTimeout(attempt, 75);
+          return;
+        }
+        var picked = false;
+        try {
+          picked = ov.pickRegion(row[0]) === true;
+        } catch (err) {
+          picked = false;
+        }
+        if (!current()) return;
+        if (picked) {
+          returnFocus = null;
+          cancel();
+        } else {
+          failed();
+        }
+        return;
+      }
+      if (row[2] === "town") {
+        if (!ready || document.readyState === "loading") { handoff = setTimeout(attempt, 75); return; }
+        returnFocus = null;
+        cancel();
+        if (account) account.activity(account.read().plan.activity);
+        engineMap.jumpTo({center:[row[6],row[5]], zoom:11});
+        commitNavigationTarget({ lat: row[5], lon: row[6], name: row[1], kind: "town", is_marine: row[6] <= -122.0 });
+        window.dispatchEvent(new CustomEvent("salish:town", {detail:{name:row[1],lat:row[5],lon:row[6]}}));
+        return;
+      }
+      if (window.SalishFetch && (ready || row[2] === "water")) window.SalishFetch.needDetails();
+      if (ready && row[2] === "water" && W) {
+        W.ready.then(function (d) {
+          if (!current()) return;
+          var matched = d && W.waters().find(function (w) { return w.id === row[0]; });
+          if (!matched) return failed();
+          var wLat = Number.isFinite(matched.lat) ? matched.lat : row[5];
+          var wLon = Number.isFinite(matched.lon) ? matched.lon : row[6];
+          returnFocus = null;
+          cancel();
+          if (engineMap && Number.isFinite(wLat) && Number.isFinite(wLon) && typeof engineMap.jumpTo === "function") {
+            engineMap.jumpTo({ center: [wLon, wLat], zoom: 11 });
+          }
+          commitNavigationTarget({ lat: wLat, lon: wLon, name: row[1], kind: "water", is_marine: false });
+          W.openWater(row[0]);
+        }, failed);
+      } else if (ready && row[2] === "hole" && H) {
+        if (typeof H.open !== "function") return failed();
+        var opened;
+        try {
+          opened = H.open(row[0], current);
+        } catch (err) {
+          return failed();
+        }
+        Promise.resolve(opened).then(function (shown) {
+          if (!current()) return;
+          if (shown === true) {
+            returnFocus = null;
+            cancel();
+            commitNavigationTarget({ lat: row[5], lon: row[6], name: row[1], kind: "hole", is_marine: true });
+          } else {
+            failed();
+          }
+        }, failed);
+      } else if (ready && row[2] === "place" && P) {
+        if (typeof P.openById !== "function") return failed();
+        var pOpened;
+        try {
+          pOpened = P.openById(row[0]);
+        } catch (err) {
+          return failed();
+        }
+        if (pOpened && typeof pOpened.then === "function") {
+          pOpened.then(function (shown) {
+            if (!current()) return;
+            if (shown) {
+              returnFocus = null;
+              cancel();
+              commitNavigationTarget({ lat: row[5], lon: row[6], name: row[1], kind: "place", is_marine: row[6] <= -122.0 });
+            } else {
+              failed();
+            }
+          }, failed);
+        } else if (pOpened === false || pOpened === null) {
+          return failed();
+        } else {
+          returnFocus = null;
+          cancel();
+          commitNavigationTarget({ lat: row[5], lon: row[6], name: row[1], kind: "place", is_marine: row[6] <= -122.0 });
+        }
+      } else handoff = setTimeout(attempt, 75);
+    }
+    attempt();
+  }
+  ["pagehide","pointerdown","touchstart","wheel","popstate","salish:activity","salish:card","keydown"].forEach(function (k) {
+    window.addEventListener(k, function (e) {
+      if (!pending) return;
+      var ret = returnFocus;
+      returnFocus = null;
+      cancel();
+      if (k === "keydown" && e && e.key === "Escape") restoreFocus(ret);
+    }, true);
+  });
+
+  function search(q) {
+    var key = q.trim().toLowerCase();
+    if (!key) return [];
+    return towns.concat(rows, anchors).filter(function (r) { return r[1].toLowerCase().includes(key); })
+      .sort(function (a, b) { return a[1].toLowerCase().indexOf(key) - b[1].toLowerCase().indexOf(key); });
+  }
+  function openTown(name) {
+    var row = towns.find(function (t) { return t[0] === String(name).trim().toLowerCase(); });
+    if (!row) return false;
+    open(row);
+    return true;
+  }
+  function render() {
+    results.textContent = "";
+    var found = search(input.value).slice(0, 6);
+    status.textContent = found.length ? "More results loading" : "Loading search results.";
+    found.forEach(function (row) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "ds-item";
+      b.textContent = row[1] + (row[2] === "town" ? " · WA" : "");
+      b.addEventListener("click", function () { open(row); });
+      results.appendChild(b);
+    });
+  }
+  results.style.cssText = "max-height:45vh;overflow:auto";
+  wait.insertBefore(results, status);
+  input.addEventListener("input", render);
+  input.addEventListener("keydown", function (e) {
+    if (!e.isComposing && e.key === "Enter" && results.firstChild) {
+      e.preventDefault();
+      results.firstChild.click();
+    }
+  });
+  wait.addEventListener("beforetoggle", function (e) {
+    if (e.newState !== "closed") return;
+    results.textContent = "";
+    input.value = "";
+    // A visitor can dismiss a #search link before nav.js has even parsed.
+    // Consume just that fragment, so its later deep-link fallback stays closed.
+    if (location.hash === "#search" && !window.SalishSearch) {
+      try { history.replaceState(history.state, "", location.pathname + location.search); } catch (err) { /* private mode */ }
+    }
+  });
+  if (input.value) render();
+  if (location.hash === "#search" && !wait.matches(":popover-open")) wait.showPopover();
+
+  // Project the simplified WDFW marine-area polygons and the actual public centres
+  // into a single regional or WA statewide overview until the full map can pan and zoom.
+  function draw() {
+    if (ready || !ctx) return;
+    var w = innerWidth, h = innerHeight, ratio = Math.min(1, 2160 / w);
+    canvas.width = Math.round(w * ratio);
+    canvas.height = Math.round(h * ratio);
+    ctx.scale(ratio, ratio);
+    var x, y;
+    if (plainOverviewStart) {
+      var wb = (window.SalishStatewide && window.SalishStatewide.WA_BOUNDS) || WA_BOUNDS_FALLBACK;
+      var lonMin = wb[0][0], latMin = wb[0][1], lonMax = wb[1][0], latMax = wb[1][1];
+      var lonMid = (lonMin + lonMax) / 2, latMid = (latMin + latMax) / 2;
+      var lonSpan = Math.max(1, lonMax - lonMin), latSpan = Math.max(1, latMax - latMin);
+      var waScale = Math.min(Math.max(80, w - 32) / lonSpan, Math.max(100, h - 190) / (latSpan / 0.67));
+      x = function (lon) { return w / 2 + (lon - lonMid) * waScale; };
+      y = function (lat) { return h / 2 + 12 - (lat - latMid) * waScale / 0.67; };
+    } else {
+      var scale = Math.min(w / 2.8, (h - 175) / 4.7);
+      x = function (lon) { return w / 2 + (lon + 122.65) * scale; };
+      y = function (lat) { return h / 2 + 24 - (lat - 47.85) * scale / .67; };
+    }
+    var light = document.documentElement.dataset.theme === "light";
+    ctx.fillStyle = light ? "#CECBB8" : "#121A24";
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = light ? "#35636E" : "#070D14";
+    ctx.strokeStyle = light ? "#223F44" : "#26384D";
+    polygons.forEach(function (p) {
+      ctx.beginPath();
+      p.forEach(function (ring) {
+        ring.forEach(function (v, i) { if (i) ctx.lineTo(x(v[0]), y(v[1])); else ctx.moveTo(x(v[0]), y(v[1])); });
+        ctx.closePath();
+      });
+      ctx.fill("evenodd"); ctx.stroke();
+    });
+    active = [];
+    var previewRows = plainOverviewStart
+      ? (window.SalishStatewide && Array.isArray(window.SalishStatewide.REGIONS) && window.SalishStatewide.REGIONS.length
+          ? window.SalishStatewide.REGIONS.map(function (rg) {
+              return [rg.id, rg.name, "region", null, rg.id, rg.anchor[1], rg.anchor[0]];
+            })
+          : [])
+      : rows.concat(anchors);
+    previewRows.forEach(function (r) {
+      var kinds = plainOverviewStart ? null : pinTypes[activity];
+      if (kinds && !kinds.includes(r[2] === "place" ? r[4] : r[2])) return;
+      if (!Number.isFinite(r[5]) || !Number.isFinite(r[6])) return;
+      var a = x(r[6]), b = y(r[5]);
+      if (a < 8 || a > w - 8 || b < 96 || b > h - 80) return;
+      ctx.beginPath();
+      ctx.fillStyle = light ? "#F8FAFC" : "#46D7C9";
+      ctx.arc(a, b, 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      active.push([a,b,r]);
+    });
+    updateBadge();
+  }
+  function engine(map) {
+    if (ready) return;
+    ready = true;
+    engineMap = map;
+    window.removeEventListener("resize", draw);
+    canvas.remove();
+    updateBadge();
+    function sync() { if (offline && !pending) updateBadge(); }
+    map.on("styledata", sync);
+    map.on("idle", sync);
+    function cancelOnGesture(e) {
+      if (!pending || !e || !e.originalEvent) return;
+      returnFocus = null;
+      cancel();
+    }
+    map.on("dragstart", cancelOnGesture);
+    map.on("zoomstart", cancelOnGesture);
+    var watch = new MutationObserver(sync);
+    watch.observe(map.getCanvasContainer(), {childList:true});
+    var layersEl = document.getElementById("layers");
+    if (layersEl) layersEl.addEventListener("change", sync);
+    function state(on) {
+      if (on === offline) return;
+      offline = on;
+      if (on && !map.getSource("st-overview")) {
+        map.addSource("st-overview", {type:"geojson", attribution:"Regional overview: WDFW", data:{
+          type:"Feature",properties:{},geometry:{type:"MultiPolygon",coordinates:polygons}
+        }});
+        map.addLayer({id:"st-overview",source:"st-overview",type:"fill",maxzoom:11,
+          paint:{"fill-color":map.getPaintProperty("water","fill-color")}}, "water");
+      } else if (!on && map.getSource("st-overview")) {
+        map.removeLayer("st-overview");
+        map.removeSource("st-overview");
+      }
+      updateBadge();
+    }
+    return state;
+  }
+  window.SalishStart = {search:search, open:open, openTown:openTown, engine:engine};
+  if (window.fetchOnce) window.fetchOnce("./data/boot.json").then(function (boot) {
+    if (Array.isArray(boot.search) && boot.search.length && boot.search.every(function (r) {
+      return Array.isArray(r) && r.length === 7 && typeof r[1] === "string" && ["hole","water"].includes(r[2]);
+    })) rows = boot.search;
+    var t = Date.parse(boot.as_of_iso || boot.as_of_utc || boot.generated_utc);
+    var tide = boot.tide;
+    if (tide && tide.status === "ok" && t <= Date.now() && [tide.next_high,tide.next_low].every(function (e) {
+      return e && Number.isFinite(e.height_ft_mllw) && Date.parse(e.time_utc) > Date.now();
+    })) {
+      freshUntil = Math.min(t + 7200000, Date.parse(tide.next_high.time_utc), Date.parse(tide.next_low.time_utc));
+      if (freshUntil > Date.now()) setTimeout(updateBadge, freshUntil - Date.now() + 1);
+    }
+    if (!ready) draw();
+    if (input.isConnected && input.value) render();
+    updateBadge();
+  }).catch(function () {});
+  if (!ctx) return;
+  canvas.id = "mapOverview";
+  canvas.setAttribute("aria-label", plainOverviewStart ? "Washington overview. Pick a region or use Search." : "Regional overview. Use Search for the list of public spots and waters.");
+  canvas.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:1";
+  canvas.addEventListener("click", function (e) {
+    var best, dist = 22;
+    active.forEach(function (a) {
+      var d = Math.hypot(e.clientX - a[0], e.clientY - a[1]);
+      if (d < dist) { dist = d; best = a[2]; }
+    });
+    if (best) open(best);
+  });
+  document.body.appendChild(canvas);
+  window.addEventListener("resize", draw);
+  draw();
+  if (active.length) {
+    window.SalishReady = true;
+    window.dispatchEvent(new Event("salish:ready"));
+  }
+})();

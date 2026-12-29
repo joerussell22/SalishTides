@@ -4,12 +4,43 @@
 // out (never a direction arrow from data over 2 h old; a wind reading only inside the window its feed states).
 (function () {
   "use strict";
-  var HOUR = 3600000, STALE = 2 * HOUR, STEADY_FT_HR = 0.1, RAD = Math.PI / 180;
+  var HOUR = 3600000, STALE = 2 * HOUR, STEADY_FT_HR = 0.1, RAD = Math.PI / 180, WIND_FUTURE_SKEW_MS = 5 * 60000;
+  var liveGate = window.SalishLiveGate || (window.SalishLiveGate = {
+    isTrulyLive: function (opts) {
+      if (!opts || typeof opts !== "object") return false;
+      var online = typeof opts.online === "boolean" ? opts.online
+        : typeof opts.offline === "boolean" ? !opts.offline
+        : (typeof navigator === "undefined" || navigator.onLine !== false);
+      var degraded = !!opts.degraded;
+      var showingSaved = !!(opts.showingSaved || opts.cached || opts.fromCache);
+      var fresh = typeof opts.freshWithinWindow === "boolean" ? opts.freshWithinWindow
+        : typeof opts.fresh === "boolean" ? opts.fresh
+        : typeof opts.stale === "boolean" ? !opts.stale
+        : false;
+      return !!(online && !degraded && !showingSaved && fresh);
+    },
+    statusLabel: function (opts) {
+      var o = opts || {};
+      var online = typeof o.online === "boolean" ? o.online
+        : typeof o.offline === "boolean" ? !o.offline
+        : (typeof navigator === "undefined" || navigator.onLine !== false);
+      var degraded = !!o.degraded;
+      var showingSaved = !!(o.showingSaved || o.cached || o.fromCache);
+      var stamp = o.stamp ? String(o.stamp) : "";
+      if (!online || degraded) return stamp ? "Offline · last obs " + stamp : "OFFLINE";
+      if (showingSaved) return stamp ? "Cached · " + stamp : "CACHED";
+      return "LIVE";
+    }
+  });
+  var isTrulyLive = liveGate.isTrulyLive;
   var COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
   var ARROWS = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
   var CLOCK = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" });
   function clock(t) { return CLOCK.format(t); }
-  function compass(deg) { return COMPASS[Math.round(deg / 22.5) % 16]; }
+  function compass(deg) {
+    if (typeof deg !== "number" || !Number.isFinite(deg) || deg < 0 || deg > 360) return "";
+    return COMPASS[Math.round((deg === 0 ? 0 : deg) / 22.5) % 16];
+  }
   function valueAt(series, t) {
     for (var i = 1; i < series.length; i++) {
       var a = Date.parse(series[i - 1][0]), b = Date.parse(series[i][0]);
@@ -62,7 +93,9 @@
     var window_ = w && w.stale_after_h;
     if (!w || w.status !== "ok" || !(typeof window_ === "number" && isFinite(window_) && window_ > 0) || !isFinite(seen) || now - seen > window_ * HOUR
         || (isFinite(builtMs) && builtMs > 0 && seen > builtMs)) return null;
-    return { text: compass(w.dir_deg) + " " + Math.round(w.kt) + " kt" };
+    if (seen > now + WIND_FUTURE_SKEW_MS || typeof w.kt !== "number" || !Number.isFinite(w.kt) || w.kt < 0) return null;
+    var dir = compass(w.dir_deg);
+    return { text: (dir ? dir + " " : "") + (Math.round(w.kt) + " kt") };
   }
   // An observation is named as one, apart from NOAA's predictions (AO-035): station · km from the picked water · time PT.
   // The distance only when both positions are known; the reading's own time, never the page's.
@@ -73,9 +106,25 @@
     parts.push(clock(Date.parse(w.observed_utc)) + " PT");
     return parts.join(" · ");
   }
-  // The bar's badge: LIVE only beside an observation the visitor can see; NOAA's predictions alone say PREDICTED (AO-035).
-  function badge(ok, generated, pred, obsShown, offline) {
-    return ok && obsShown ? "LIVE" : ok && pred ? "PREDICTED" : ok || !generated ? "NO DATA" : offline ? "OFFLINE" : "STALE";
+  // The bar's badge: LIVE only beside a truly live observation the visitor can see (online, not degraded, not cached,
+  // fresh within window); NOAA's predictions alone say PREDICTED (AO-035). Offline/cached/degraded always suppress LIVE.
+  function badge(ok, generated, pred, obsShown, offline, opts) {
+    var o = opts && typeof opts === "object" ? opts : {};
+    var isOffline = !!offline || !!o.degraded;
+    var isCached = !!(o.cached || o.showingSaved || o.fromCache);
+    if (!generated && !ok) return "NO DATA";
+    if (isOffline) {
+      if (!generated) return "NO DATA";
+      var offStamp = o.obsStamp || (obsShown && o.stamp) || "";
+      return offStamp ? "Offline · last obs " + offStamp : "OFFLINE";
+    }
+    if (isCached) {
+      if (!generated) return "NO DATA";
+      var cacheStamp = o.obsStamp || o.generatedStamp || o.stamp || "";
+      return cacheStamp ? "Cached · " + cacheStamp : "CACHED";
+    }
+    if (isTrulyLive({ online: !offline, degraded: !!o.degraded, showingSaved: isCached, freshWithinWindow: !!(ok && obsShown) })) return "LIVE";
+    return ok && pred ? "PREDICTED" : ok || !generated ? "NO DATA" : "STALE";
   }
   // The chart peek's compact pill (master design 4.3.2): the same two facts without the station names, as [text, class]
   // runs so the arrows take the bar's accent colour.
@@ -89,15 +138,15 @@
   }
 
   // ---- the bar ----
-  window.SalishPulse = { tide: tide, current: current, wind: wind, observed: observed, badge: badge, peek: peek };
+  window.SalishPulse = { tide: tide, current: current, wind: wind, observed: observed, badge: badge, peek: peek, isTrulyLive: isTrulyLive };
   var bar = document.querySelector(".pulse");
   if (!bar) return;
   var tideEl = bar.querySelector(".pulse-tide"), flowEl = bar.querySelector(".pulse-flow"), windEl = bar.querySelector(".pulse-wind");
   var peekEl = document.querySelector("#peekStatus");
   var liveEl = bar.querySelector(".pulse-live span"), spark = bar.querySelector(".pulse-spark");
   var line = spark.querySelector("path"), dot = spark.querySelector("circle");
-  var pulse = null, generated = 0;
-  function fresh() { return generated > 0 && Date.now() - generated <= STALE; }
+  var pulse = null, generated = 0, fromCache = false, degraded = false, bootGen = 0, windStationHw = {};
+  function fresh() { return generated > 0 && generated <= Date.now() + WIND_FUTURE_SKEW_MS && Date.now() - generated <= STALE; }
   function node(cls, text) { var n = document.createElement("span"); if (cls) n.className = "pulse-" + cls; if (text != null) n.textContent = text; return n; }
   function run(fact, extra) { var r = node("run" + (extra ? " " + extra : "")); fact.appendChild(r); return r; }
   function put(parent, cls, text) { var n = node(cls, text); parent.appendChild(n); return n; }
@@ -119,8 +168,22 @@
   function paint() {
     var now = Date.now(), ok = fresh(), t = tide(ok ? pulse : null, now), c = current(ok ? pulse : null, now), w = wind(ok ? pulse : null, now, generated);
     var live = ok && (t || c), phone = !!(window.matchMedia && window.matchMedia("(max-width: 640px)").matches); // home.css hides the wind there
-    liveEl.textContent = badge(ok, generated, !!live, !!w && !phone, navigator.onLine === false);
-    bar.classList.toggle("is-stale", !live);
+    var offline = typeof navigator !== "undefined" && navigator.onLine === false;
+    var obsMs = w && pulse && pulse.wind ? Date.parse(pulse.wind.observed_utc) : NaN;
+    var obsStamp = isFinite(obsMs) ? clock(obsMs) + " PT" : "";
+    var genStamp = generated > 0 ? clock(generated) + " PT" : "";
+    var windRowCached = !!(w && pulse && pulse.wind && pulse.wind.__fromCache);
+    var windRowDegraded = !!(w && pulse && pulse.wind && pulse.wind.__degraded);
+    var effCached = fromCache || windRowCached;
+    var effDegraded = degraded || windRowDegraded;
+    liveEl.textContent = badge(ok, generated, !!live, !!w && !phone, offline, {
+      degraded: effDegraded,
+      cached: effCached,
+      showingSaved: effCached,
+      obsStamp: obsStamp,
+      generatedStamp: genStamp
+    });
+    bar.classList.toggle("is-stale", !live || offline || effDegraded || effCached);
     // The bar's wording follows 4.2; where each fact was measured sits in its tooltip.
     var src = [], from = picked(), obs = w ? observed(pulse.wind, from) : "";
     if (t) src.push("tide at " + pulse.tide.name);
@@ -179,15 +242,79 @@
     dot.setAttribute("cx", x(now).toFixed(1)); dot.setAttribute("cy", y(hn == null ? s[s.length - 1][1] : hn).toFixed(1));
     spark.removeAttribute("hidden"); // an svg has no `hidden` property: the attribute itself has to go
   }
+  function isCachedHeader(r) {
+    var h = r && r.headers;
+    if (!h || typeof h.get !== "function") return false;
+    return h.get("x-st-from-cache") === "1" || h.get("X-Salish-Cached") === "1" || h.get("x-salish-cached") === "1";
+  }
   function fetchBoot() {
-    return fetch("./data/boot.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    return fetch("./data/boot.json", { cache: "no-cache" }).then(function (r) {
+      if (!r || !r.ok) return null;
+      var cached = isCachedHeader(r);
+      return r.json().then(function (b) {
+        if (b && typeof b === "object") b.__fromCache = cached || !!b.__fromCache;
+        return b;
+      });
+    }).catch(function () { return null; });
   }
   function load(once) {
+    var myGen = ++bootGen;
     fetchBoot().then(function (b) {
-      if (b && Date.parse(b.generated_utc) >= generated) { pulse = b.pulse || null; generated = Date.parse(b.generated_utc) || 0; }
+      if (myGen !== bootGen) return;
+      var now = Date.now();
+      var gen = b && typeof b === "object" && !Array.isArray(b) ? Date.parse(b.generated_utc) || 0 : 0;
+      var futureGen = gen > now + WIND_FUTURE_SKEW_MS;
+      if (!b || gen <= 0 || futureGen) {
+        degraded = true;
+      } else {
+        var nextPulse = b.pulse || null;
+        var inCached = !!b.__fromCache;
+        if (nextPulse && nextPulse.wind && typeof nextPulse.wind === "object") {
+          var pw = nextPulse.wind;
+          var pwOk = pw.status === "ok" && typeof pw.kt === "number" && Number.isFinite(pw.kt) && pw.kt >= 0;
+          if (pwOk) {
+            var pwSeen = Date.parse(pw.observed_utc || "");
+            if (!isFinite(pwSeen) || pwSeen > now + WIND_FUTURE_SKEW_MS || pwSeen > gen) {
+              nextPulse = Object.assign({}, nextPulse, { wind: { status: "unavailable" } });
+            } else {
+              var sid = pw.station_id || pw.name || "__default__";
+              var hw = windStationHw[sid] || 0;
+              var prevW = pulse && pulse.wind && typeof pulse.wind === "object" ? pulse.wind : null;
+              var prevSid = prevW ? (prevW.station_id || prevW.name || "__default__") : "";
+              if (hw > 0 && pwSeen < hw) {
+                if (prevW && prevSid === sid) {
+                  var rowCached = !!(prevW.__fromCache || fromCache || inCached);
+                  var rowDeg = !!(prevW.__degraded || degraded);
+                  nextPulse = Object.assign({}, nextPulse, { wind: Object.assign({}, prevW, { __fromCache: rowCached, __degraded: rowDeg }) });
+                } else {
+                  nextPulse = Object.assign({}, nextPulse, { wind: { status: "unavailable" } });
+                }
+              } else {
+                windStationHw[sid] = pwSeen;
+                nextPulse = Object.assign({}, nextPulse, { wind: Object.assign({}, pw, { __fromCache: inCached, __degraded: false }) });
+              }
+            }
+          }
+        }
+        if (b.__fromCache) {
+          if (gen > generated || !pulse) {
+            pulse = nextPulse;
+            generated = gen;
+          }
+          fromCache = true;
+          degraded = false;
+        } else if (gen >= generated || !pulse) {
+          pulse = nextPulse;
+          generated = gen;
+          fromCache = false;
+          degraded = false;
+        } else {
+          fromCache = true;
+        }
+      }
       paint();
       // The worker answers from its saved copy first and refreshes it behind the page; ask once more so a stale copy is not left showing.
-      if (!once && !(fresh() && pulse)) setTimeout(function () { load(true); }, 4000);
+      if (!once && !(fresh() && pulse && !fromCache && !degraded)) setTimeout(function () { if (myGen === bootGen) load(true); }, 4000);
     });
   }
   load();
@@ -196,7 +323,9 @@
   if (mq && mq.addEventListener) mq.addEventListener("change", paint); // the wind comes and goes with the width, and the badge with it
   setInterval(paint, 60000);
   setInterval(function () { if (!document.hidden) load(); }, 10 * 60000);
+  window.addEventListener("offline", function () { bootGen++; degraded = true; paint(); });
   window.addEventListener("online", function () { load(); });
+  window.addEventListener("salish:online", function () { load(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
 })();
 
@@ -204,13 +333,16 @@
 (function () {
   "use strict";
   var KEYS = ["mode", "target", "month", "area", "skill"], DEFAULT_SKILL = "weekend";
-  // The plan as a query string, written over `search`: other parameters stay; an empty choice and the default skill are left out.
-  // Only what was chosen goes in.
+  // Older cached nav files use this fallback. Never copy waypoint data or a
+  // private camera from the current address. The main serializer is nav.js.
   function planQuery(search, choice) {
-    var q = new URLSearchParams(search || "");
+    var q = new URLSearchParams(), source = new URLSearchParams(search || "");
+    var tags = source.get("utm");
+    if (tags && /^[a-z-]{1,30}$/i.test(tags)) q.set("utm", tags);
+    if (source.get("from_map") === "1") q.set("from_map", "1");
     KEYS.forEach(function (k) {
       var v = choice && choice[k];
-      if (v && !(k === "skill" && v === DEFAULT_SKILL)) q.set(k, v); else q.delete(k);
+      if (typeof v === "string" && /^[a-z]+(?:-[a-z]+)*$/.test(v) && !(k === "skill" && v === DEFAULT_SKILL)) q.set(k, v);
     });
     return q.toString() ? "?" + q.toString() : "";
   }
@@ -236,10 +368,10 @@
     for (var k in sel) sel[k].value = p[k] || (typeof SHOWN[k] === "function" ? SHOWN[k]() : SHOWN[k]);
     pills.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.skill === p.skill ? "true" : "false"); });
   }
-  // Every Live Map action means current conditions. Only location carries over.
-  // Strip any planning parameters after shared-link rewrites, including header and mobile navigation.
+  // A cached nav.js may lack the trip helper. Keep the area-only fallback for that case.
   var root = new URL("./", location.href).pathname;
   function carry() {
+    if (spine && spine.sync) { spine.sync(); return; }
     [].slice.call(document.querySelectorAll("a[href]")).forEach(function (a) {
       var u = new URL(a.getAttribute("href"), location.href), page = u.pathname.slice(root.length);
       if (u.origin !== location.origin || u.pathname.indexOf(root) || !(/^map(\.html)?$/.test(page) || a.id === "planBook")) return;
@@ -271,6 +403,15 @@
   carry();
   // Back may restore form values silently. Read the actual controls after restoration, including the month.
   function restore() {
+    if (spine && spine.sync) {
+      var plan = spine.get();
+      if (KEYS.some(function (k) { return value(k) !== plan[k]; })) {
+        show(plan);
+        window.dispatchEvent(new CustomEvent("salish:plan", {detail:plan}));
+      }
+      carry();
+      return;
+    }
     var restored = false;
     var saved = !spine && window.history && history.state && history.state.salishHome;
     if (saved && KEYS.some(function (k) { return value(k) !== saved[k]; })) {
@@ -341,7 +482,8 @@
     name.setAttribute("text-anchor", right ? "start" : "end");
     name.setAttribute("x", (p[0] + (right ? 16 * u : -16 * u)).toFixed(1));
     name.setAttribute("y", (p[1] + 4 * u).toFixed(1));
-    link.setAttribute("aria-label", "Open the live map near " + o.textContent);
+    var destination = new URL(link.getAttribute("href"), location.href);
+    link.setAttribute("aria-label", "Open the live map" + (destination.searchParams.get("area") === o.value ? " near " + o.textContent : ""));
     // The current arrow stands where the current was measured, while that station is in view and the reading is fresh.
     var cur = pulse && pulse.current, f = cur && window.SalishPulse.current(pulse, Date.now()), s = cur && at(cur.lon, cur.lat);
     var show = !!f && f.deg != null && s[0] > c[0] && s[0] < c[0] + w && s[1] > c[1] && s[1] < c[1] + h;

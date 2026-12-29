@@ -2,7 +2,8 @@
 (function () {
   var t = "light";
   try {
-    var v = localStorage.getItem("st_theme") || localStorage.getItem("st-theme");
+    var v = localStorage.getItem("st_theme");
+    if (v !== "light" && v !== "dark") v = localStorage.getItem("st-theme");
     if (v === "light" || v === "dark") t = v;
   } catch (e) {}
   document.documentElement.dataset.theme = t;

@@ -9,12 +9,20 @@
   "use strict";
   var NEAR_NM = 3, NM = 1852;
   var LAYERS = ["bd-halo", "bd-line", "bd-hit"];
-  var geo = null, rules = null, lines = [], loading = null, wanted = false;
+  var geo = null, rules = null, lines = [], wanted = false;
+  var activeRuleId = null, openGen = 0, pendingOpenGen = 0, onlinePending = false;
+  var sheetOpen = false, sheetDismissed = false, sheetSawOpenClass = false, sheetSawBodyCardOpen = false;
+  var inOwnOpenCard = false, cardGen = 0, cardDismissed = false, activeCard = null;
+  var geoRes = { url: "./data/border.geojson", loaded: false, failed: false, attempted: false, gen: 0, inFlight: null };
+  var rulesRes = { url: "./data/border.json", loaded: false, failed: false, attempted: false, gen: 0, inFlight: null };
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function safeURL(u) { return /^https:\/\//i.test(u || "") ? u : ""; }
-  function getJSON(u) {
-    if (window.fetchOnce) return window.fetchOnce(u);
+  function canFetch() {
+    return typeof fetch === "function" || (typeof window !== "undefined" && typeof window.fetchOnce === "function");
+  }
+  function getJSON(u, forceLive) {
+    if (window.fetchOnce) return forceLive ? window.fetchOnce(u, { cache: "no-store" }) : window.fetchOnce(u);
     return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
   }
   function fmtDate(d) {
@@ -69,21 +77,124 @@
   }
   function near(lat, lon) { var d = distanceNm(lat, lon); return d != null && d <= NEAR_NM; }
 
-  function load() {
-    if (loading) return loading;
-    loading = Promise.all([
-      getJSON("./data/border.geojson").then(function (g) {
-        geo = g;
-        lines = (g.features || []).filter(function (f) { return f.geometry && f.geometry.type === "LineString"; }).map(function (f) { return f.geometry.coordinates; });
-      }).catch(function () { geo = null; }),
-      getJSON("./data/border.json").then(function (r) { rules = Array.isArray(r) ? r : (r && r.rules) || []; }).catch(function () { rules = null; })
-    ]).then(function () { if (!rules || !rules.length) loading = null; });
-    return loading;
+  function storeGeo(g) {
+    if (!g || typeof g !== "object" || Array.isArray(g)) return false;
+    if (g.status === "unavailable" || g.status === "error" || g.error) return false;
+    if (!Array.isArray(g.features)) return false;
+    var parsed = g.features.filter(function (f) {
+      return f && f.geometry && f.geometry.type === "LineString" &&
+        Array.isArray(f.geometry.coordinates) && f.geometry.coordinates.length >= 2;
+    }).map(function (f) { return f.geometry.coordinates; });
+    if (!parsed.length) return false;
+    geo = g;
+    lines = parsed;
+    return true;
+  }
+
+  function storeRules(r) {
+    if (!r || typeof r !== "object") return false;
+    if (!Array.isArray(r) && (r.status === "unavailable" || r.status === "error" || r.error)) return false;
+    var arr = Array.isArray(r) ? r : (Array.isArray(r.rules) ? r.rules : null);
+    if (!arr || !arr.length) return false;
+    rules = arr;
+    return true;
+  }
+
+  function syncStatus() {
+    if (typeof document === "undefined") return;
+    var el = document.getElementById("bdStatus");
+    if (!el) return;
+    el.textContent = (wanted && !geoRes.loaded && geoRes.failed) ? "Boundary unavailable right now" : "NOAA boundary";
+  }
+
+  function loadResource(res, parseAndStore, forceLive) {
+    if (res.loaded) return Promise.resolve(true);
+    if (res.inFlight) return res.inFlight;
+    if (!canFetch()) return Promise.resolve(false);
+    res.attempted = true;
+    var reqGen = ++res.gen;
+    var bypass = !!(forceLive || res.failed);
+    var req;
+    try {
+      req = getJSON(res.url, bypass);
+    } catch (e) {
+      req = Promise.reject(e);
+    }
+    var p = Promise.resolve(req).then(function (data) {
+      if (reqGen !== res.gen || res.loaded) return res.loaded;
+      var ok = parseAndStore(data);
+      if (ok) {
+        res.loaded = true;
+        res.failed = false;
+      } else {
+        res.failed = true;
+      }
+      if (res.inFlight === p) res.inFlight = null;
+      return res.loaded;
+    }, function () {
+      if (reqGen !== res.gen) return res.loaded;
+      res.failed = true;
+      if (res.inFlight === p) res.inFlight = null;
+      return false;
+    });
+    res.inFlight = p;
+    return p;
+  }
+
+  function loadGeo(forceLive) {
+    return loadResource(geoRes, storeGeo, forceLive).then(function (ok) {
+      if (ok && wanted && window.SalishMap) addLayer(window.SalishMap);
+      syncStatus();
+      return ok;
+    });
+  }
+
+  function loadRules(forceLive) {
+    return loadResource(rulesRes, storeRules, forceLive);
+  }
+
+  function load(forceLive) {
+    return Promise.all([loadGeo(forceLive), loadRules(forceLive)]).then(function () {
+      return geoRes.loaded && rulesRes.loaded;
+    });
+  }
+
+  function invalidatePending() {
+    var invalidatedRules = false;
+    [geoRes, rulesRes].forEach(function (res) {
+      if (!res.loaded && res.inFlight) {
+        res.gen++;
+        res.inFlight = null;
+        if (res === rulesRes) invalidatedRules = true;
+      }
+    });
+    if (invalidatedRules) pendingOpenGen = 0;
+  }
+
+  function onOnline() {
+    if (onlinePending) return;
+    onlinePending = true;
+    Promise.resolve().then(function () { onlinePending = false; });
+    if (typeof navigator !== "undefined" && navigator && navigator.onLine === false) return;
+    invalidatePending();
+    var needGeo = !geoRes.loaded && (wanted || geoRes.attempted);
+    var needRules = !rulesRes.loaded && rulesRes.attempted;
+    if (!needGeo && !needRules) return;
+    if (needGeo) {
+      loadGeo(true).then(function (ok) {
+        if (ok && activeCard) attachNearWarning(activeCard);
+      });
+    }
+    if (needRules) {
+      loadRules(true).then(function (ok) {
+        if (ok && !pendingOpenGen) refreshOpenSheetIfUnavailable();
+      });
+    }
   }
 
   // ---- map layer ----
   function addLayer(map) {
-    if (!geo || map.getSource("border")) return;
+    if (!geo || !lines.length || map.getSource("border")) return;
     map.addSource("border", { type: "geojson", data: geo, attribution: "Border: NOAA Office of Coast Survey" });
     // Monochrome: a faint light halo under a thin dark dash reads on the light NOAA chart and on satellite.
     map.addLayer({ id: "bd-halo", type: "line", source: "border", layout: { visibility: "none" },
@@ -100,10 +211,14 @@
   }
   function setVisible(on) {
     wanted = !!on;
+    syncStatus();
     var map = window.SalishMap;
     if (!map) return;
     if (wanted && !map.getSource("border")) {
-      load().then(function () { if (wanted && window.SalishMap) addLayer(window.SalishMap); });
+      load().then(function () {
+        if (wanted && window.SalishMap) addLayer(window.SalishMap);
+        syncStatus();
+      });
       return;
     }
     LAYERS.forEach(function (l) { if (map.getLayer(l)) map.setLayoutProperty(l, "visibility", wanted ? "visible" : "none"); });
@@ -115,7 +230,7 @@
     if (!panel || document.getElementById("bdLayer")) return;
     var row = document.createElement("div");
     row.className = "bd-tools";
-    row.innerHTML = '<label class="ly-row"><i class="ly-key ly-border" aria-hidden="true"></i><span class="ly-tx"><b>US–CA border</b><small>NOAA boundary</small></span><input type="checkbox" id="bdLayer" class="ly-sw"></label>' +
+    row.innerHTML = '<label class="ly-row"><i class="ly-key ly-border" aria-hidden="true"></i><span class="ly-tx"><b>US–CA border</b><small id="bdStatus">NOAA boundary</small></span><input type="checkbox" id="bdLayer" class="ly-sw"></label>' +
       '<button type="button" class="bd-rulesbtn ly-pillbtn" id="bdRulesBtn" aria-label="US to Canada crossing rules checklist">Crossing rules <span aria-hidden="true">▸</span></button>';
     var target = panel.querySelector('[data-group="rules"] .ly-list') || panel.querySelector('[data-group="map"] .ly-list');
     if (target) target.appendChild(row);
@@ -161,54 +276,286 @@
       }).join("");
     }
     var src = geo ? esc(geo.source || "NOAA Office of Coast Survey") + (geo.as_of ? ", read " + fmtDate(geo.as_of) : "") : "NOAA Office of Coast Survey";
-    return '<div class="bd-head"><button class="x" aria-label="Close">×</button><p class="bd-kick">US–Canada border</p>' +
+    return '<div class="bd-head" data-bd-sheet="1"><button class="x" aria-label="Close">×</button><p class="bd-kick">US–Canada border</p>' +
       "<h3>Crossing into Canadian waters</h3>" +
       '<p class="bd-lede">A short checklist with the official pages. Plain-English pointers, not legal advice — rules change, so open each page before you cross.</p></div>' +
       '<div class="body" style="padding-top:0">' + body +
       '<p class="src">Line: ' + src + '. Planning only — not for navigation. <a href="' + esc(safeURL(geo && geo.source_url) || "https://nauticalcharts.noaa.gov/data/us-maritime-limits-and-boundaries.html") + '" target="_blank" rel="noopener noreferrer">Source ↗</a></p></div>';
   }
-  function open(ruleId) {
-    load().then(function () {
-      if (!window.SalishOpenCard) return;
+  function markDismissed() {
+    sheetOpen = false;
+    sheetDismissed = true;
+    activeRuleId = null;
+    openGen++;
+    pendingOpenGen = 0;
+    cardDismissed = true;
+    cardGen++;
+    activeCard = null;
+  }
+
+  function hookCardLifecycle() {
+    if (typeof window === "undefined") return;
+    if (typeof window.SalishCloseCard === "function" && !window.SalishCloseCard.__bdCloseWrapped) {
+      var origClose = window.SalishCloseCard;
+      var wrappedClose = function () {
+        markDismissed();
+        return origClose.apply(this, arguments);
+      };
+      wrappedClose.__bdCloseWrapped = true;
+      window.SalishCloseCard = wrappedClose;
+    }
+    if (typeof window.SalishOpenCard === "function" && !window.SalishOpenCard.__bdOpenWrapped) {
+      var origOpen = window.SalishOpenCard;
+      var wrappedOpen = function () {
+        if (!inOwnOpenCard) {
+          sheetOpen = false;
+          sheetDismissed = true;
+          activeRuleId = null;
+          openGen++;
+          pendingOpenGen = 0;
+          cardGen++;
+          activeCard = null;
+        }
+        return origOpen.apply(this, arguments);
+      };
+      wrappedOpen.__bdOpenWrapped = true;
+      window.SalishOpenCard = wrappedOpen;
+    }
+  }
+
+  function isBorderSheetOpen(card) {
+    if (!sheetOpen || sheetDismissed || !card || card.hidden) return false;
+    if (!card.querySelector || !card.querySelector("[data-bd-sheet]")) return false;
+    if (sheetSawBodyCardOpen && typeof document !== "undefined" && document.body && document.body.classList &&
+        typeof document.body.classList.contains === "function" && !document.body.classList.contains("card-open")) {
+      return false;
+    }
+    if (sheetSawOpenClass && card.classList && typeof card.classList.contains === "function" &&
+        !card.classList.contains("open")) {
+      return false;
+    }
+    return true;
+  }
+
+  function renderSheet(ruleId) {
+    if (!window.SalishOpenCard) return;
+    hookCardLifecycle();
+    inOwnOpenCard = true;
+    try {
       window.SalishOpenCard(sheetHTML(ruleId));
-      var card = document.getElementById("card");
-      if (card) {
-        card.scrollTop = 0;
-        var rb = card.querySelector("[data-st-retry]");
-        if (rb) rb.addEventListener("click", function () { open(ruleId); });
-        var hi = ruleId && card.querySelector('.bd-item[data-id="' + ruleId.replace(/[^\w-]/g, "") + '"]');
-        if (hi) setTimeout(function () { hi.scrollIntoView({ block: "center", behavior: "smooth" }); }, 320);
+    } finally {
+      inOwnOpenCard = false;
+    }
+    sheetOpen = true;
+    sheetDismissed = false;
+    cardDismissed = true;
+    cardGen++;
+    activeCard = null;
+    var card = typeof document !== "undefined" && document.getElementById("card");
+    sheetSawBodyCardOpen = !!(typeof document !== "undefined" && document.body && document.body.classList &&
+      typeof document.body.classList.contains === "function" && document.body.classList.contains("card-open"));
+    sheetSawOpenClass = !!(card && card.classList && typeof card.classList.contains === "function" && card.classList.contains("open"));
+    if (card) {
+      if (!sheetSawOpenClass && typeof requestAnimationFrame === "function" && card.classList && typeof card.classList.contains === "function") {
+        var myOpenGen = openGen;
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            if (sheetOpen && !sheetDismissed && myOpenGen === openGen && card.classList.contains("open")) {
+              sheetSawOpenClass = true;
+            }
+          });
+        });
       }
+      card.scrollTop = 0;
+      var cb = card.querySelector && card.querySelector(".x");
+      if (cb && typeof cb.addEventListener === "function" && !cb.__bdSheetCloseBound) {
+        cb.__bdSheetCloseBound = true;
+        cb.addEventListener("click", markDismissed);
+      }
+      var rb = card.querySelector("[data-st-retry]");
+      if (rb) rb.addEventListener("click", function () { open(ruleId); });
+      var hi = ruleId && card.querySelector('.bd-item[data-id="' + ruleId.replace(/[^\w-]/g, "") + '"]');
+      if (hi) setTimeout(function () { hi.scrollIntoView({ block: "center", behavior: "smooth" }); }, 320);
+    }
+  }
+
+  function refreshOpenSheetIfUnavailable() {
+    if (typeof document === "undefined" || !window.SalishOpenCard || !rulesRes.loaded) return;
+    var card = document.getElementById("card");
+    if (!isBorderSheetOpen(card)) return;
+    if (card.querySelector("[data-st-retry]")) {
+      openGen++;
+      pendingOpenGen = 0;
+      renderSheet(activeRuleId);
+    }
+  }
+
+  function open(ruleId) {
+    hookCardLifecycle();
+    var myGen = ++openGen;
+    pendingOpenGen = myGen;
+    activeRuleId = ruleId || null;
+    sheetDismissed = false;
+    load().then(function () {
+      if (pendingOpenGen === myGen) pendingOpenGen = 0;
+      if (myGen !== openGen || sheetDismissed) return;
+      renderSheet(ruleId);
     });
   }
 
   // ---- one quiet line inside nearby spot cards ----
   var LINE_SVG = '<svg viewBox="0 0 22 10" aria-hidden="true"><path d="M1 5h20" stroke="#E8EDF2" stroke-width="1.5" stroke-dasharray="4 3" opacity=".8"/></svg>';
+  function isHiddenNode(node) {
+    var cur = node;
+    var stop = typeof document !== "undefined" ? document.body : null;
+    while (cur) {
+      if (cur.hidden === true) return true;
+      if (cur.getAttribute) {
+        var hv = cur.getAttribute("hidden");
+        if (hv !== null && hv !== undefined && hv !== false) return true;
+        if (cur.getAttribute("aria-hidden") === "true") return true;
+      }
+      if (cur.style && (cur.style.display === "none" || cur.style.visibility === "hidden")) return true;
+      if (cur === stop) break;
+      cur = cur.parentNode || null;
+    }
+    return false;
+  }
+
+  function findCardBody(el) {
+    if (!el) return null;
+    if (el.querySelectorAll) {
+      var list = el.querySelectorAll(".body, .rb-body");
+      if (list && list.length) {
+        for (var i = 0; i < list.length; i++) {
+          if (!isHiddenNode(list[i])) return list[i];
+        }
+        return null;
+      }
+    }
+    if (el.querySelector) {
+      var single = el.querySelector(".body") || el.querySelector(".rb-body");
+      if (single && !isHiddenNode(single)) return single;
+    }
+    return null;
+  }
+
+  function isCardRecCurrent(rec) {
+    if (!rec || rec !== activeCard || rec.gen !== cardGen || cardDismissed) return false;
+    var el = rec.el;
+    if (!el || el.isConnected === false || el.hidden === true || isHiddenNode(el)) return false;
+    if (rec.sawBodyOpen && typeof document !== "undefined" && document.body && document.body.classList &&
+        typeof document.body.classList.contains === "function" && !document.body.classList.contains("card-open")) {
+      return false;
+    }
+    if (rec.sawElOpen && el.classList && typeof el.classList.contains === "function" && !el.classList.contains("open")) {
+      return false;
+    }
+    if (el.querySelector && el.querySelector("[data-bd-sheet]")) return false;
+    var curBody = findCardBody(el);
+    if (!curBody || (rec.body && curBody !== rec.body) || isHiddenNode(curBody)) return false;
+    if (rec.root) {
+      if (rec.root.isConnected === false) return false;
+      if (el.querySelector && el.querySelector("[data-recon-brief]") !== rec.root) return false;
+      if (rec.rootPlaceId != null && rec.root.getAttribute && rec.root.getAttribute("data-rb-place-id") !== rec.rootPlaceId) return false;
+    } else if (el.getAttribute) {
+      if (rec.token != null && el.getAttribute("data-rb-token") !== rec.token) return false;
+      if (rec.placeId != null && el.getAttribute("data-rb-place-id") !== rec.placeId) return false;
+    }
+    return true;
+  }
+
+  function attachNearWarning(rec) {
+    if (!isCardRecCurrent(rec)) return;
+    var el = rec.el, d = rec.detail || {};
+    var body = findCardBody(el);
+    if (!body || (rec.body && body !== rec.body) || isHiddenNode(body)) return;
+    if ((el.querySelector && el.querySelector(".bd-near")) || (body.querySelector && body.querySelector(".bd-near"))) return;
+    var j = String(d.jurisdiction || "").toLowerCase(), ref = d.border_rules_ref || null;
+    var flagged = j === "ca" || j === "border" || !!ref;
+    var dist = distanceNm(d.lat, d.lon);
+    if (!flagged && !(dist != null && dist <= NEAR_NM)) return;
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "bd-near";
+    b.innerHTML = LINE_SVG + "<span>" + (j === "ca" ? "In Canadian waters" : "Near the US–Canada line") + " — <b>see crossing rules</b></span>";
+    b.addEventListener("click", function () { open(typeof ref === "string" ? ref : null); });
+    var anchor = body.querySelector && (
+      body.querySelector(":scope > .src") ||
+      body.querySelector(':scope > [data-slot="sources"]') ||
+      body.querySelector(":scope > .rb-safe")
+    );
+    if (anchor && (!anchor.parentNode || anchor.parentNode === body)) body.insertBefore(b, anchor);
+    else body.appendChild(b);
+  }
+
   function onCard(e) {
     var d = e.detail || {}, el = d.el;
     if (!el) return;
-    load().then(function () {
-      if (el.querySelector(".bd-near")) return;
-      var j = String(d.jurisdiction || "").toLowerCase(), ref = d.border_rules_ref || null;
-      var flagged = j === "ca" || j === "border" || !!ref;
-      var dist = distanceNm(d.lat, d.lon);
-      if (!flagged && !(dist != null && dist <= NEAR_NM)) return;
-      var body = el.querySelector(".body");
-      if (!body) return;
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "bd-near";
-      b.innerHTML = LINE_SVG + "<span>" + (j === "ca" ? "In Canadian waters" : "Near the US–Canada line") + " — <b>see crossing rules</b></span>";
-      b.addEventListener("click", function () { open(typeof ref === "string" ? ref : null); });
-      var src = body.querySelector(":scope > .src");
-      if (src) body.insertBefore(b, src); else body.appendChild(b);
+    hookCardLifecycle();
+    sheetOpen = false;
+    sheetDismissed = true;
+    activeRuleId = null;
+    openGen++;
+    pendingOpenGen = 0;
+
+    var myCardGen = ++cardGen;
+    cardDismissed = false;
+    var root = el.querySelector ? el.querySelector("[data-recon-brief]") : null;
+    var rec = {
+      gen: myCardGen,
+      el: el,
+      body: findCardBody(el),
+      root: root,
+      rootPlaceId: root && root.getAttribute ? root.getAttribute("data-rb-place-id") : null,
+      token: !root && el.getAttribute ? el.getAttribute("data-rb-token") : null,
+      placeId: !root && el.getAttribute ? el.getAttribute("data-rb-place-id") : null,
+      detail: d,
+      sawBodyOpen: !!(typeof document !== "undefined" && document.body && document.body.classList &&
+        typeof document.body.classList.contains === "function" && document.body.classList.contains("card-open")),
+      sawElOpen: !!(el.classList && typeof el.classList.contains === "function" && el.classList.contains("open"))
+    };
+    activeCard = rec;
+    if (!rec.sawElOpen && typeof requestAnimationFrame === "function" && el.classList && typeof el.classList.contains === "function") {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          if (activeCard === rec && !cardDismissed && el.classList.contains("open")) rec.sawElOpen = true;
+        });
+      });
+    }
+    var closeBtn = el.querySelector ? el.querySelector(".x") : null;
+    if (closeBtn && typeof closeBtn.addEventListener === "function" && !closeBtn.__bdCardCloseBound) {
+      closeBtn.__bdCardCloseBound = true;
+      closeBtn.addEventListener("click", markDismissed);
+    }
+    var p = load();
+    var reqGeoGen = geoRes.gen;
+    p.then(function () {
+      if (reqGeoGen !== geoRes.gen) return;
+      attachNearWarning(rec);
     });
   }
-  window.addEventListener("salish:card", onCard);
+  if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+    document.addEventListener("click", function (e) {
+      var t = e && e.target;
+      if (t && t.closest && t.closest("#card .x, .card-ctrls .x, .bd-head .x")) markDismissed();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e && e.key === "Escape") markDismissed();
+    });
+  }
+  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+    window.addEventListener("salish:card", onCard);
+    window.addEventListener("salish:card-close", markDismissed);
+    window.addEventListener("offline", invalidatePending);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("salish:online", onOnline);
+  }
 
-  window.SalishBorder = { open: open, distanceNm: distanceNm, near: near, ready: function () { return load(); } };
+  window.SalishBorder = { open: open, distanceNm: distanceNm, near: near, setVisible: setVisible, ready: function () { return load(); } };
 
   addPanel();
+  hookCardLifecycle();
   // Lazy: never fetch border.geojson / border.json or call map.addSource("border") until toggled ON or a card opens.
-  function start() { if (wanted) setVisible(true); }
-  if (window.SalishReady) start(); else window.addEventListener("salish:ready", start);
+  function start() { hookCardLifecycle(); if (wanted) setVisible(true); }
+  if (window.SalishReady) start(); else if (typeof window.addEventListener === "function") window.addEventListener("salish:ready", start);
 })();

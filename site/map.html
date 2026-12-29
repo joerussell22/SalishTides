@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org https://basemap.nationalmap.gov https://gis.charttools.noaa.gov https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org; connect-src 'self' https://api.weather.gov https://tiles.openfreemap.org https://basemap.nationalmap.gov https://gis.charttools.noaa.gov https://cloudflareinsights.com; font-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preload" href="./frame-bust.js" as="script">
+<link rel="preload" href="./theme.js" as="script">
+<link rel="preload" href="./app.css" as="style">
+<link rel="preload" href="./map-preview.js" as="script" fetchpriority="high">
+<link rel="preload" href="./statewide-places.js" as="script">
+<link rel="preload" href="./towns.js" as="script">
+<link rel="preload" href="./map-start.js" as="script" fetchpriority="high">
+<link rel="preload" href="./fetch.js" as="script">
+<link rel="preload" href="./map-intent.js" as="script">
+<link rel="preload" href="./tokens.css" as="style">
+<link rel="preload" href="./nav.css" as="style">
+<link rel="preload" href="./discover.css" as="style">
+<link rel="preload" href="./vendor/maplibre-gl.css" as="style">
+<link rel="preload" href="./polish.css" as="style">
+<link rel="preload" href="./nav.js" as="script">
 <script src="./frame-bust.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B0E13">
@@ -12,20 +27,22 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <script src="./theme.js"></script>
-<link rel="preload" href="./fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./tokens.css">
 <link rel="stylesheet" href="./nav.css">
-<script src="./nav.js" defer></script>
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="./vendor/maplibre-gl.css">
 <link rel="stylesheet" href="./app.css">
 <link rel="stylesheet" href="./discover.css">
-<link rel="stylesheet" href="./polish.css">
-<link rel="stylesheet" href="./gps.css">
-<link rel="stylesheet" href="./map-modes.css">
+<!-- Fetch the map dependencies in parallel, keeping their execution order below. -->
+<link rel="preload" as="script" href="./vendor/maplibre-gl.js">
+<link rel="preload" as="script" href="./station-affinity.js">
+<link rel="preload" as="script" href="./time.js">
+<link rel="preload" as="script" href="./depth.js">
+<link rel="preload" as="script" href="./soundings.js">
+<link rel="preload" as="script" href="./app.js">
 </head>
 <body>
-<div id="map" aria-label="Fishing map of Puget Sound"></div>
+<div id="map" aria-label="Fishing map of Washington"></div>
 
 <header class="stnav is-fixed">
   <a class="stnav-brand" href="./"><img src="./icon.svg" alt="" width="24" height="24"><span>SalishTides</span></a>
@@ -40,8 +57,31 @@
     <button id="layersBtn" class="btn" type="button" aria-expanded="false" aria-controls="layers" aria-label="Map layers" title="Map layers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z" fill="currentColor" opacity=".9"/><path d="m3 12.5 9 5 9-5M3 16.5l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Layers</span><b id="layersCount" class="ly-dot" hidden></b></button>
   </div>
 </header>
-<div id="searchWait" popover="auto" role="status">Opening search…</div>
+<div id="stOverviewBar" class="wxstrip st-ov-bar" role="region" aria-label="Washington fishing map overview" hidden>
+  <button type="button" id="stAllRegionsBtn" class="st-ov-back" hidden>All regions</button>
+  <span class="st-ov-msg">Pick a region</span>
+  <span class="wx-sep" aria-hidden="true"></span>
+  <span class="st-ov-links"><a href="https://www.weather.gov/" target="_blank" rel="noopener noreferrer">NWS ↗</a> · <a href="https://fortress.wa.gov/doh/biotoxin/biotoxin.html" target="_blank" rel="noopener noreferrer">WA DOH ↗</a> · <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW ↗</a></span>
+</div>
+<div id="searchWait" popover="auto" role="dialog" aria-label="Search">
+  <div class="ds-top">
+    <button type="button" class="ds-back" aria-label="Close search" popovertarget="searchWait" popovertargetaction="hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+    <label class="ds-field"><input type="search" autocomplete="off" enterkeyhint="search" spellcheck="false" autofocus aria-label="Search places, waters, rigs and fish" aria-describedby="searchStatus" placeholder="Search places, waters, rigs and fish"></label>
+  </div>
+  <p id="searchStatus" role="status">Loading search results…</p>
+</div>
 
+<!-- Public search and the regional overview do not depend on the rest of the map UI. -->
+<script src="./fetch.js"></script>
+<script src="./map-intent.js"></script>
+<script src="./map-preview.js"></script>
+<script src="./statewide-places.js"></script>
+<script src="./towns.js"></script>
+<script src="./map-start.js"></script>
+<link rel="stylesheet" href="./polish.css">
+<link rel="stylesheet" href="./gps.css">
+<link rel="stylesheet" href="./map-modes.css">
+<link rel="stylesheet" href="./finder.css">
 <aside id="layers" class="panel" hidden aria-labelledby="layersTitle">
   <div class="ly-head">
     <h2 id="layersTitle">Layers</h2>
@@ -50,6 +90,7 @@
       <button type="button" class="ly-close" id="layersClose" aria-label="Close layers">×</button>
     </div>
   </div>
+  <p id="layersStatus" class="ly-status" role="status" aria-live="polite" hidden></p>
   <div class="ly-body">
     <section class="ly-grp" data-group="map" aria-label="Map base layers">
       <h3 id="lyGrpMap" class="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20Z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Map</h3>
@@ -59,6 +100,7 @@
       </div>
       <div class="ly-list">
         <label class="ly-row"><span class="ly-tx"><b>Roads overlay</b><small>Highways · above satellite</small></span><input type="checkbox" data-layer="roads" class="ly-sw" checked></label>
+        <button type="button" class="ly-actbtn" id="lyShowWaBtn"><span>Show Washington</span><span class="ly-chev" aria-hidden="true">↗</span></button>
       </div>
     </section>
 
@@ -66,7 +108,7 @@
       <h3 id="lyGrpDepth" class="group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18M5 12h14M8 17h8"/></svg>Depth</h3>
       <div class="ly-list">
         <label class="ly-row"><i class="ly-key ly-depth" aria-hidden="true"></i><span class="ly-tx"><b>Depth contours</b><small>60/120/300 ft · 30 ft close · NOAA</small></span><input type="checkbox" data-layer="depth" class="ly-sw" checked></label>
-        <label class="ly-row"><i class="ly-key ly-bands" aria-hidden="true"></i><span class="ly-tx"><b>Depth bands</b><small>Follows fish · NOAA</small></span><input type="checkbox" data-layer="bands" class="ly-sw"></label>
+        <label class="ly-row"><i class="ly-key ly-bands" aria-hidden="true"></i><span class="ly-tx"><b>Highlight target depth contours</b><small>Follows fish · NOAA</small></span><input type="checkbox" data-layer="bands" class="ly-sw"></label>
         <label class="ly-row"><i class="ly-key ly-chart" aria-hidden="true"></i><span class="ly-tx"><b>Nautical chart</b><small>NOAA ENC</small></span><input type="checkbox" data-layer="chart" class="ly-sw"></label>
       </div>
     </section>
@@ -118,6 +160,7 @@
       <div class="v-when" id="verdictWhen"><span class="st-skel st-skel-v" aria-hidden="true"></span><span class="vh">Loading next slack</span></div><div class="v-station" id="verdictStation" hidden></div><div class="v-dir" id="verdictDir" hidden></div><div class="v-wind" id="verdictWind">Wind loading</div><div class="v-age" id="verdictAge" hidden></div>
     </div>
   </div>
+  <div id="legalFinder"></div>
   <h2>Right now</h2>
   <p class="home-water" id="homeWater">Home water</p>
   <p class="answer-first st-salt" id="tideAnswer" hidden></p>
@@ -145,13 +188,19 @@
   </details>
 </section>
 
+<script src="./nav.js"></script>
+<script src="./station-affinity.js"></script>
 <script src="./vendor/maplibre-gl.js"></script>
-<script src="./fetch.js"></script>
 <script src="./time.js"></script>
 <script src="./depth.js"></script>
-<script src="./soundings.js"></script>
+<script src="./emergency.js"></script>
 <script src="./app.js"></script>
+<script src="./soundings.js"></script>
 <script src="./map-modes.js" defer></script>
+<script src="./drive-screen.js" defer></script>
+<script src="./travel_barriers.js" defer></script>
+<script src="./finder-rules.js" defer></script>
+<script src="./finder.js" defer></script>
 <script src="./loader.js"></script>
 </body>
 </html>

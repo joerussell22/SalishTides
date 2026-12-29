@@ -1,33 +1,9 @@
-// SalishTides depth bands: polygons for 0-30, 30-60, 60-90, 90-120, 120-200,
-// 200-300, 300-400 and 400+ ft below MLLW, plus 30 ft contours, from NOAA OCS
-// BlueTopo, cut to the NOAA chart shoreline (see tiles/README.md). Puget Sound,
-// Admiralty Inlet, the Strait of Juan de Fuca and the San Juans (US waters), one
-// PMTiles file from ./tiles/. Band edges are the surveyed MLLW depth lines, drawn
-// crisp on purpose: no blur that would hint at more precision than the data has.
-//
-// API (used by species.js when a species tab is picked):
-//   SalishDepth.highlight(minFt, maxFt)  bands overlapping [minFt, maxFt) glow teal; others dim
-//   SalishDepth.highlightRanges([[lo, hi], ...])  same, for the union of several ranges
-//   SalishDepth.clear()                  back to the default 90-120 ft highlight
-//   SalishDepth.setVisible(on)           the opt-in "glow follows your fish" mode on/off
-//   SalishDepth.setDepth(on)             the calm default depth shading + faint contours on/off
-//   SalishDepth.add(map)                 called once by app.js on map load
-//
-// Default look (Joe, Dec 23 2026: depth yes, nav chart off by default): on the dark
-// base map, a calm neutral depth layer: subtle blue shading by band (lighter =
-// shallower) and faint 30 ft contours. No species glow unless the Layers toggle
-// "Depth bands (glow follows your fish)" is on. Outside the BlueTopo coverage
-// (see tiles/README.md) nothing is drawn: no fake shading.
+// AO-038.6: show only surveyed NOAA OCS BlueTopo depth lines in ft below MLLW.
+// Keep the existing 'bands' setting as an opt-in target contour highlight.
+// Source archive and public API stay stable for saved layers and species tabs.
 (function () {
   "use strict";
   var SRC = "depth", URL = "./tiles/depth_bands.pmtiles";
-  var BASE = ["#d6ecf7", "#b9dcef", "#9ccbe6", "#7fb9dc", "#6aa6cf", "#5a92bf", "#4b7fae", "#3e6c9b"]; // shallow to deep
-  // Calm default on the dark base map: shallow water a touch lighter, deep water near the base.
-  var CALM = ["#4C86A3", "#3D7593", "#326683", "#295874", "#214B66", "#1A3F58", "#14344B", "#0F2A3E"];
-  // Calm default on the light base map: soft sea-chart blues, shallow to deep.
-  var CALM_LIGHT = ["#B4DDF0", "#99CEE6", "#7FBCDC", "#66A9CF", "#5096BF", "#3D82AD", "#2E6D98", "#225B84"];
-  var GLOW = "#00d1c1";
-  var GLOW_LIGHT = "#00a89b";
   var DEF = [90, 120];
   var state = { map: null, min: DEF[0], max: DEF[1], ranges: null, visible: false, depth: true, added: false };
   function isLight() { return document.documentElement.dataset.theme === "light"; }
@@ -40,15 +16,6 @@
     return !!window.__pmtilesProtocol;
   }
 
-  // A band [min_ft, max_ft) overlaps [lo, hi) when min_ft < hi and max_ft > lo.
-  function overlaps(lo, hi) {
-    return ["all", ["<", ["get", "min_ft"], hi], [">", ["get", "max_ft"], lo]];
-  }
-  function baseColor(P) {
-    P = P || BASE;
-    return ["step", ["get", "min_ft"], P[0], 30, P[1], 60, P[2], 90, P[3], 120, P[4], 200, P[5], 300, P[6], 400, P[7]];
-  }
-
   var MAJOR_DEPTHS = ["in", ["get", "depth_ft"], ["literal", [60, 120, 300]]];
   var MINOR_DEPTHS = ["all", ["<=", ["get", "depth_ft"], 300], ["!", MAJOR_DEPTHS]];
 
@@ -56,39 +23,31 @@
     var m = state.map;
     if (!m || !m.getLayer("contours")) return;
     var light = isLight();
-    // Master Design §4.4: Light #DCE6E4 @ 80% on #3E6B76 = 3.58:1 (>=3:1); labels #F3EFE4 (5.12:1) w/ 1.5px #1C343A halo.
-    // Dark: #B8DDF0 @ ~62% on #112233 = 5.18:1.
-    var lineColor = light ? "#DCE6E4" : "#B8DDF0";
+    var lineColor = light ? "#E2ECEA" : "#6B8BA4";
+    var target = light ? "#1A2B2A" : "#67E8F9";
+    var casing = light ? "#67E8F9" : "#070D14";
+    var width = 2;
+    var ranges = state.ranges || [[state.min, state.max]];
+    // Include both endpoints. Never synthesize a line for an unsurveyed depth.
+    var hit = ["any"].concat(ranges.map(function (r) {
+      return ["all", [">=", ["get", "depth_ft"], r[0]], ["<=", ["get", "depth_ft"], r[1]]];
+    }));
+    ["contours-minor", "contours"].forEach(function (id) {
+      if (!m.getLayer(id)) return;
+      m.setPaintProperty(id, "line-color", state.visible ? ["case", hit, target, lineColor] : lineColor);
+      m.setPaintProperty(id, "line-width", state.visible ? ["case", hit, width, 1] : 1);
+      // One CSS pixel on each side of the selected line, invisible on all others.
+      if (m.getLayer(id + "-case")) {
+        m.setPaintProperty(id + "-case", "line-color", casing);
+        m.setPaintProperty(id + "-case", "line-width", width + 2);
+        m.setPaintProperty(id + "-case", "line-opacity", state.visible ? ["case", hit, 1, 0] : 0);
+      }
+    });
     if (m.getLayer("contours-label")) {
       m.setPaintProperty("contours-label", "text-color", light ? "#F3EFE4" : "#CBE4F2");
-      m.setPaintProperty("contours-label", "text-halo-color", light ? "#1C343A" : "rgba(17,34,51,.92)");
+      m.setPaintProperty("contours-label", "text-halo-color", light ? "#1C343A" : "#070D14");
       m.setPaintProperty("contours-label", "text-halo-width", light ? 1.5 : 1.6);
     }
-    if (!state.visible) { // default (Joe): simple index contour LINES only (60/120/300 ft) from z8, no shaded fill
-      m.setPaintProperty("contours", "line-color", lineColor);
-      m.setPaintProperty("contours", "line-opacity", light
-        ? ["interpolate", ["linear"], ["zoom"], 8, 0.8, 10, 0.8, 12, 0.85]
-        : ["interpolate", ["linear"], ["zoom"], 8, 0.58, 10, 0.62, 12, 0.68]);
-      if (m.getLayer("contours-minor")) {
-        m.setPaintProperty("contours-minor", "line-color", lineColor);
-        m.setPaintProperty("contours-minor", "line-opacity", light
-          ? ["interpolate", ["linear"], ["zoom"], 11, 0.52, 12.5, 0.62, 14, 0.72]
-          : ["interpolate", ["linear"], ["zoom"], 11, 0.24, 12.5, 0.34, 14, 0.44]);
-      }
-      return;
-    }
-    m.setPaintProperty("contours", "line-opacity", light ? 0.72 : 0.7);
-    if (m.getLayer("contours-minor")) m.setPaintProperty("contours-minor", "line-opacity", light ? 0.56 : 0.52);
-    var rs = state.ranges && state.ranges.length ? state.ranges : [[state.min, state.max]];
-    var hit = ["any"].concat(rs.map(function (r) { return overlaps(r[0], r[1]); }));
-    var line = ["any"].concat(rs.map(function (r) { return ["all", [">=", ["get", "depth_ft"], r[0]], ["<=", ["get", "depth_ft"], r[1]]]; }));
-    if (m.getLayer("bands")) {
-      m.setPaintProperty("bands", "fill-color", ["case", hit, light ? GLOW_LIGHT : GLOW, baseColor(light ? CALM_LIGHT : BASE)]);
-      m.setPaintProperty("bands", "fill-opacity", ["case", hit, light ? 0.48 : 0.45, light ? 0.18 : 0.12]);
-    }
-    var hlColor = ["case", line, light ? "#0F7A6F" : "#00a89b", light ? "#356689" : "#3d6f96"];
-    m.setPaintProperty("contours", "line-color", hlColor);
-    if (m.getLayer("contours-minor")) m.setPaintProperty("contours-minor", "line-color", hlColor);
   }
 
   function ensureSource() {
@@ -98,14 +57,15 @@
     var ids = map.getStyle().layers.map(function (l) { return l.id; });
     var at = ids.indexOf("chart"), before = at >= 0 && at + 1 < ids.length ? ids[at + 1] : undefined;
     map.addSource(SRC, { type: "vector", url: "pmtiles://" + URL, attribution: "Depth contours: NOAA OCS BlueTopo, NOAA ENC shoreline (ft below MLLW)" });
-    // Shaded bands stay hidden unless the opt-in "Depth bands (glow follows your fish)" toggle is ON.
-    map.addLayer({ id: "bands", type: "fill", source: SRC, "source-layer": "bands", layout: { visibility: "none" },
-      paint: { "fill-color": baseColor(isLight() ? CALM_LIGHT : CALM), "fill-opacity": 0.45, "fill-antialias": false } }, before);
-    // Progressive disclosure: major NOAA index contours (60/120/300 ft) from z8; intermediate 30 ft contours only from z11+.
-    map.addLayer({ id: "contours-minor", type: "line", source: SRC, "source-layer": "contours", minzoom: 11, filter: MINOR_DEPTHS,
-      paint: { "line-color": "#B8DDF0", "line-width": ["interpolate", ["linear"], ["zoom"], 11, 0.5, 14, 0.9], "line-opacity": 0.24 } }, before);
-    map.addLayer({ id: "contours", type: "line", source: SRC, "source-layer": "contours", minzoom: 8, filter: MAJOR_DEPTHS,
-      paint: { "line-color": "#B8DDF0", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 1.0, 11, 1.1, 14, 1.4], "line-opacity": 0.6 } }, before);
+    // Give each casing the same zoom and feature filter as its centerline.
+    function addLines(id, zoom, depths) {
+      map.addLayer({ id: id + "-case", type: "line", source: SRC, "source-layer": "contours", minzoom: zoom, filter: depths,
+        paint: { "line-color": isLight() ? "#67E8F9" : "#070D14", "line-width": 4, "line-opacity": 0 } }, before);
+      map.addLayer({ id: id, type: "line", source: SRC, "source-layer": "contours", minzoom: zoom, filter: depths,
+        paint: { "line-color": isLight() ? "#E2ECEA" : "#6B8BA4", "line-width": 1, "line-opacity": 1 } }, before);
+    }
+    addLines("contours-minor", 11, MINOR_DEPTHS);
+    addLines("contours", 8, MAJOR_DEPTHS);
     map.addLayer({ id: "contours-label", type: "symbol", source: SRC, "source-layer": "contours", minzoom: 9, filter: MAJOR_DEPTHS,
       layout: {
         "symbol-placement": "line", "symbol-spacing": 220,
@@ -113,13 +73,13 @@
         "text-font": ["Noto Sans Regular"], "text-size": 12, "text-padding": 6,
         "text-max-angle": 50, "text-allow-overlap": false
       },
-      paint: { "text-color": "#CBE4F2", "text-halo-color": "rgba(17,34,51,.92)", "text-halo-width": 1.6 } }, before);
+      paint: { "text-color": "#CBE4F2", "text-halo-color": "#070D14", "text-halo-width": 1.6 } }, before);
     return true;
   }
 
   function add(map) {
     state.map = map;
-    // Glow is opt-in: start from the Layers checkboxes; never call map.addSource() while both are off.
+    // Highlighting is opt-in: start from the Layers checkboxes; never call map.addSource() while both are off.
     // When default-on contour lines are checked, defer PMTiles attach until after first interactive render.
     var box = document.querySelector('input[data-layer="bands"]'), dbox = document.querySelector('input[data-layer="depth"]');
     if (box) state.visible = box.checked;
@@ -136,8 +96,7 @@
     if (on && !state.added) {
       if (!ensureSource()) return;
     }
-    if (m.getLayer("bands")) m.setLayoutProperty("bands", "visibility", state.visible ? "visible" : "none");
-    ["contours", "contours-minor", "contours-label"].forEach(function (id) {
+    ["contours-minor-case", "contours-minor", "contours-case", "contours", "contours-label"].forEach(function (id) {
       if (m.getLayer(id)) m.setLayoutProperty(id, "visibility", on ? "visible" : "none");
     });
     apply();
@@ -160,11 +119,35 @@
   }
   function clear() { state.min = DEF[0]; state.max = DEF[1]; state.ranges = null; apply(); }
 
+  // Spot targets are chart depths in feet below MLLW, never lure depth or
+  // cable paid out. Only highlight existing 30 ft lines through 300 ft.
+  function targetRangeFtMLLW(band) {
+    if (!Array.isArray(band) || band.length !== 2 || !band.every(Number.isFinite) ||
+        band[0] < 0 || band[1] < band[0]) return null;
+    var lo = Math.max(30, band[0]), hi = Math.min(300, band[1]);
+    return Math.ceil(lo / 30) * 30 <= hi ? [lo, hi] : null;
+  }
+  function showTargetFtMLLW(band) {
+    var range = targetRangeFtMLLW(band);
+    if (!range || !state.map || (!state.added && !ensureProtocol())) return false;
+    state.min = range[0]; state.max = range[1]; state.ranges = null;
+    var box = document.querySelector('input[data-layer="bands"]');
+    if (box && !box.checked) {
+      var wasVisible = state.visible;
+      box.checked = true;
+      box.dispatchEvent(new Event("change", { bubbles: true }));
+      if (!wasVisible && state.visible) return state.added;
+    }
+    if (!state.visible || !state.added) setVisible(true);
+    else apply();
+    return state.added;
+  }
+
   function setVisible(on) { state.visible = !!on; show(); }
   function setDepth(on) { state.depth = !!on; show(); }
 
   window.addEventListener("salish:theme", apply);
   window.addEventListener("salish:pmtiles", function () { if (state.map && (state.visible || state.depth) && !state.added) show(); });
 
-  window.SalishDepth = { add: add, highlight: highlight, highlightRanges: highlightRanges, clear: clear, setVisible: setVisible, setDepth: setDepth, state: state };
+  window.SalishDepth = { targetRangeFtMLLW: targetRangeFtMLLW, showTargetFtMLLW: showTargetFtMLLW, add: add, highlight: highlight, highlightRanges: highlightRanges, clear: clear, setVisible: setVisible, setDepth: setDepth, state: state };
 })();
