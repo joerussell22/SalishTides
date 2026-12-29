@@ -1660,10 +1660,13 @@
   var initH = typeof window !== "undefined" && Number.isFinite(window.innerHeight) ? window.innerHeight : (typeof innerHeight === "number" ? innerHeight : 800);
   var overviewView = plainOverview ? computeWaOverviewCamera(initW, initH) : null;
   var corePugetView = (!camera && !hashView && !savedView && !overviewView) ? computeCorePugetCamera(initW, initH) : null;
-  var initialPort = !(opening && opening.request) && !window.SalishOpeningWaypoint && coastTown(new URLSearchParams(location.search || "").get("area"));
-  var portView = initialPort && { center:[initialPort.lon,initialPort.lat], zoom:11 };
+  var areaId = new URLSearchParams(location.search || "").get("area");
+  var tripPoints = window.SalishLakeTrips;
+  var initialPlace = !(opening && opening.request) && !window.SalishOpeningWaypoint &&
+    (coastTown(areaId) || (tripPoints && tripPoints.find(areaId)));
+  var areaView = initialPlace && { center:[initialPlace.lon,initialPlace.lat], zoom:11 };
   var startView = camera ? { center: [camera.lon, camera.lat], zoom: camera.zoom } :
-    hashView || savedView || portView || overviewView || corePugetView || FALLBACK_HOME_VIEW;
+    hashView || savedView || areaView || overviewView || corePugetView || FALLBACK_HOME_VIEW;
   var startBearing = camera ? camera.bearing : (savedView && Number.isFinite(savedView.bearing) ? savedView.bearing : 0);
   var startPitch = camera ? camera.pitch : (savedView && Number.isFinite(savedView.pitch) ? savedView.pitch : 0);
   var map = new maplibregl.Map({
@@ -2552,6 +2555,13 @@
     if (mapBooted) return;
     mapBooted = true;
     addCoastPorts();
+    if (tripPoints) {
+      tripPoints.mount(map, function (html, point) {
+        openCard(html, [point.lon,point.lat], {isMarine:false,preserveCamera:true});
+      });
+      if (openingLake && !openingLake.cancelled() && !activeCardRef &&
+          !(opening && (!intent.current(opening) || opening.request))) tripPoints.open(openingLake.id);
+    }
     if (window.SalishLand) window.SalishLand.start(map);
     var omt = map.getSource("openmaptiles");
     if (omt && omt.tiles && omt.tiles.length) landTileTpl = omt.tiles[0];
@@ -3845,6 +3855,7 @@
       map.on("zoomend",show);show();
     });
   }
+  var openingLake = null;
   // Open the local card after listener setup, even if remote tiles never load.
   function openPortOnEntry(port, skip) {
     Promise.resolve().then(function () {
@@ -3852,13 +3863,20 @@
       window.dispatchEvent(new CustomEvent("salish:town",{detail:port}));
     });
   }
+  // Local destinations have their own card. Never let a late response override a pan or a saved camera.
+  function openMappedArea(slug, cancelled) {
+    var port = coastTown(slug);
+    if (port) openPortOnEntry(port, cancelled);
+    else if (tripPoints && tripPoints.find(slug)) openingLake = {id:slug, cancelled:cancelled};
+    else return false;
+    return true;
+  }
   (function () {
     var slug = areaSlug(location.search);
     if (!slug) return;
-    var coastal = coastTown(slug);
-    var moved = !!camera || !!hashView || !!window.SalishOpeningWaypoint; // preserve history, a #map= view, a saved waypoint or a visitor's pan.
+    var moved = !!camera || !!hashView || !!window.SalishOpeningWaypoint;
     map.on("movestart", function (e) { if (e && e.originalEvent) moved = true; });
-    if (coastal) return openPortOnEntry(coastal, function () { return moved; });
+    if (openMappedArea(slug, function () { return moved; })) return;
     (window.fetchOnce ? window.fetchOnce("./data/places.geojson") : fetch("./data/places.geojson").then(function (r) { return r.json(); })).then(function (gj) {
       if (activeCardRef || (opening && (!intent.current(opening) || opening.request))) return;
       var p = areaPlace(slug, gj);
@@ -5922,6 +5940,13 @@
       }
     }
   }, true);
+  window.addEventListener("salish:lake-trip", function (e) {
+    var p = e && e.detail && tripPoints && tripPoints.find(e.detail.id);
+    if (!p) return;
+    overviewUserInteracted = true;
+    setSelectedOverviewTarget(p);
+    if (statewideOverview) exitStatewideOverview("water", p);
+  });
   window.addEventListener("salish:town", function (e) {
     overviewUserInteracted = true;
     var d = e && e.detail;

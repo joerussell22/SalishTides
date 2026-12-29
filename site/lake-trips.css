@@ -1,0 +1,75 @@
+/* Public reference markers and the lake sheet share the chart's theme tokens. */
+button.lt-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 12px 6px 9px;
+  color: var(--ink, var(--text));
+  background: var(--page, var(--card));
+  border: 1px solid var(--tide-ink, var(--teal));
+  border-radius: 999px;
+  box-shadow: 0 3px 9px #041a2933;
+  font: 650 14px/1.2 var(--sans, system-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+button.lt-pin[hidden] { display: none; }
+.lt-pin svg {
+  width: 20px;
+  height: 20px;
+  color: var(--tide-ink, var(--teal));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lt-trip {
+  padding: 16px 18px 24px;
+  font: 400 16px/1.45 var(--sans, system-ui);
+  color: var(--ink, var(--text));
+  overflow-wrap: anywhere;
+}
+.lt-trip .lt-label { font-size: 12px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--tide-ink, var(--teal)); }
+.lt-trip h2 { margin: 6px 0; font: 650 28px/1.12 var(--serif, Georgia); }
+.lt-trip h3 { margin: 0 0 6px; font: 650 20px/1.25 var(--serif, Georgia); }
+.lt-trip p { margin: 6px 0; }
+.lt-trip .lt-point, .lt-trip .lt-muted, .lt-trip .lt-sources p { font-size: 14px; color: var(--ink-2, var(--muted)); }
+.lt-trip .lt-point { font-variant-numeric: tabular-nums; }
+.lt-trip section { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--rule, var(--line)); }
+.lt-trip .lt-links { display: flex; flex-wrap: wrap; column-gap: 16px; }
+.lt-trip a, .lt-trip summary {
+  color: var(--tide-ink, var(--teal));
+  font: 650 14px/1.4 var(--sans, system-ui);
+  min-height: 44px;
+  cursor: pointer;
+}
+.lt-trip a { display: inline-flex; align-items: center; gap: 4px; text-underline-offset: 3px; }
+.lt-trip summary { box-sizing: border-box; padding: 12px 0; }
+.lt-trip .lt-choice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  margin: 8px 0 0;
+  color: inherit;
+  background: var(--page-2, var(--bg));
+  border: 1px solid var(--rule, var(--line));
+  border-radius: var(--r1, 12px);
+  font: inherit;
+  cursor: pointer;
+}
+.lt-choice small { display: block; margin-top: 2px; font-size: 14px; color: var(--ink-2, var(--muted)); }
+.lt-choice span:last-child { font-size: 20px; color: var(--tide-ink, var(--teal)); }
+.lt-choice:hover, button.lt-pin:hover { border-color: currentColor; }
+.lt-trip :focus-visible, button.lt-pin:focus-visible { outline: 3px solid var(--tide-ink, var(--teal)); outline-offset: 2px; }
+@media (max-width: 420px) {
+  .lt-trip { padding: 12px 14px 20px; }
+  button.lt-pin { padding-inline: 8px; font-size: 12px; gap: 4px; }
+}

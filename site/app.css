@@ -1566,6 +1566,9 @@ html[data-theme="light"] :is(.rg-th,.rg-zoom,.rg-sv){background:#0f171d}
 
 button.coast-pin{pointer-events:auto;cursor:pointer;min-height:44px;padding:6px 13px 6px 20px;border:1px solid var(--line,#397676);border-radius:22px;box-shadow:0 2px 7px #041a2933;background-color:var(--bg,#082e37);color:var(--ink,#fff);text-shadow:none}
 button.coast-pin[hidden]{display:none}
+@media(max-width:640px){
+  #mapStatus{left:auto!important;right:8px;transform:none!important;max-width:calc(100vw - 128px)!important;box-sizing:border-box}
+}
 .coast-plan{position:relative;padding:20px 18px;font:normal 15px/1.45 var(--sans,system-ui);color:var(--ink)}
 .coast-plan h2{font:700 26px/1.1 Georgia,serif;margin:4px 44px 12px 0}
 .coast-plan p{margin:6px 0 10px}

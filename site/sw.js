@@ -12,7 +12,7 @@ const FILES = [
   "./fonts/fraunces-700.woff2", "./fonts/inter-var.woff2", "./fonts/jetbrains-mono-var.woff2", "./frame-bust.js",
   "./gps.css", "./gps.js", "./home-trip.js", "./home.css",
   "./home.js", "./hotspots.js", "./icon.svg", "./index.html",
-  "./loader.js", "./manifest.webmanifest", "./map-intent.js", "./map-modes.css",
+  "./lake-trips.css", "./lake-trips.js", "./loader.js", "./manifest.webmanifest", "./map-intent.js", "./map-modes.css",
   "./map-modes.js", "./map-preview.js", "./map-start.js", "./map.html",
   "./my-water.css", "./my-water.html", "./my-water.js", "./nav.css",
   "./nav.js", "./overlays.js", "./places.js", "./polish.css",

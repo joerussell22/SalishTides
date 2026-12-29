@@ -92,13 +92,19 @@
   var data = window.SalishPreview, wait = document.getElementById("searchWait");
   if (!data || !wait || !wait.showPopover) return;
   var rows = data[0], coast = data[1], anchors = data[2], input = wait.querySelector("input");
+  var lakes = window.SalishLakeTrips;
+  var trips = lakes ? lakes.points().map(function (p) {
+    var parent = lakes.find(p.lake);
+    var sub = p.id === p.lake ? "Lake · fishing and camping" : (p.role === "Park entrance" ? "Camping · " : "") + p.role + " · " + parent.name;
+    return Object.freeze([p.id,p.name,"lake-trip",sub,"lake",p.lat,p.lon]);
+  }) : [];
   var towns = (window.SalishTowns || []).map(function (t) {
     return Object.freeze([t[0].toLowerCase(),t[0],"town",null,"town",t[1],t[2]]);
   });
   var status = document.getElementById("searchStatus"), results = document.createElement("div");
   var badge = document.createElement("div"), canvas = document.createElement("canvas");
   var ctx = canvas.getContext("2d"), pending, handoff, failTimer, returnFocus = null, offline = false, ready = false;
-  var active = [], freshUntil = 0, account = window.SalishIntent, engineMap;
+  var active = [], account = window.SalishIntent, engineMap;
   var activity = account ? account.read().plan.activity : "all";
   var pinTypes = {all:null, rivers:["water"], shore:["pier","beach"], clam:["beach"],
     crab:["launch","pier"], boat:["hole","launch"]};
@@ -112,6 +118,7 @@
     if (!engineMap) return active.length > 0;
     var box = document.getElementById("wLayer");
     if (box && box.checked && document.querySelector(".wpill[data-water]")) return true;
+    if (trips.length && document.querySelector(".lt-pin:not([hidden])")) return true;
     return ["hs-hit","pl-launch-hit","pl-beach-hit","pl-pier-hit"].some(function (id) {
       return engineMap.getLayer(id) && engineMap.getLayoutProperty(id, "visibility") !== "none";
     });
@@ -136,7 +143,7 @@
       : pending[1] + " · " + (pending[2] === "town" ? "Map" : pending[2] === "water" ? "Water details" : "Spot details") + " loading";
     else if (offline) {
       text = "Basemap offline";
-      if (hasPins()) text += freshUntil > Date.now() ? " - pins & tide data active" : " - pins active";
+      if (hasPins()) text += " · pins active";
     } else if (!ready && plainOverviewStart) text = "Washington overview · Pick a region";
     if (badge.textContent !== text) badge.textContent = text;
     badge.hidden = !text;
@@ -221,6 +228,13 @@
         } else {
           failed();
         }
+        return;
+      }
+      if (row[2] === "lake-trip") {
+        if (!ready) { handoff = setTimeout(attempt, 75); return; }
+        if (!trips.includes(row) || !lakes.open(row[0])) return failed();
+        returnFocus = null;
+        cancel();
         return;
       }
       if (row[2] === "town") {
@@ -315,8 +329,8 @@
       var i = row[1].toLowerCase().indexOf(key);
       return i === -1 ? Infinity : i;
     }
-    return towns.concat(rows, anchors).filter(function (r) {
-      var name = r[1].toLowerCase();
+    return towns.concat(rows, anchors, trips).filter(function (r) {
+      var name = (r[1] + (r[2] === "lake-trip" ? " " + r[3] : "")).toLowerCase();
       return terms.every(function (term) { return name.includes(term); });
     }).sort(function (a, b) { return rank(a) - rank(b); });
   }
@@ -334,7 +348,7 @@
       var b = document.createElement("button");
       b.type = "button";
       b.className = "ds-item";
-      b.textContent = row[1] + (row[2] === "town" ? " · WA" : "");
+      b.textContent = row[1] + (row[2] === "town" ? " · WA" : row[2] === "lake-trip" ? " · " + row[3] : "");
       b.addEventListener("click", function () { open(row); });
       results.appendChild(b);
     });
@@ -483,14 +497,6 @@
       // A cached boot snapshot can predate this build's new public waters.
       var ids = new Set(boot.search.map(function (r) { return r[2] + ":" + r[0]; }));
       if (rows.every(function (r) { return ids.has(r[2] + ":" + r[0]); })) rows = boot.search;
-    }
-    var t = Date.parse(boot.as_of_iso || boot.as_of_utc || boot.generated_utc);
-    var tide = boot.tide;
-    if (tide && tide.status === "ok" && t <= Date.now() && [tide.next_high,tide.next_low].every(function (e) {
-      return e && Number.isFinite(e.height_ft_mllw) && Date.parse(e.time_utc) > Date.now();
-    })) {
-      freshUntil = Math.min(t + 7200000, Date.parse(tide.next_high.time_utc), Date.parse(tide.next_low.time_utc));
-      if (freshUntil > Date.now()) setTimeout(updateBadge, freshUntil - Date.now() + 1);
     }
     if (!ready) draw();
     if (input.isConnected && input.value) render();

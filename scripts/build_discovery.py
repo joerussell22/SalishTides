@@ -1755,6 +1755,8 @@ def build_lakes(
         sources.append({"title": "WDFW Emergency Rules", "url": WDFW_EMERGENCY_URL})
 
         map_href = f"../../map.html?activity=rivers&spot=water:{lid}" if lid in water_ids else "../../map.html?activity=rivers"
+        if lid in {"potholes-reservoir"}:
+            map_href = f"../../map.html?activity=rivers&water=fresh&area={lid}"
         body = (
             f'<section class="disc-hero">'
             f'<p class="disc-eyebrow">Lake Profile{" &middot; " + esc(county) + " County" if county else ""}</p>'

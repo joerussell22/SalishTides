@@ -328,6 +328,13 @@
       return { title: s.spot, sub: sub, icon: "current", action: function () { window.SalishOpenCurrent && window.SalishOpenCurrent(s.__id); } };
     });
   } });
+  register({ name: "Lake trips", rank: 18, search: function (q) {
+    var start = window.SalishStart;
+    if (!start || !start.open || !start.search) return [];
+    return start.search(q).filter(function (r) { return r[2] === "lake-trip"; }).map(function (r) {
+      return { title:r[1], sub:r[3], icon:"lake", action:function () { start.open(r); } };
+    });
+  } });
   register({ name: "Washington towns", rank: 19, search: function (q) {
     var start = window.SalishStart;
     if (!start || !start.openTown) return [];

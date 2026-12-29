@@ -412,7 +412,7 @@
     mode: ["shore", "pier", "boat", "clam-beach"],
     target: ["salmon", "coho", "chinook", "shellfish", "crab", "steelhead", "lake-trout", "walleye", "halibut"],
     month: "jan feb mar apr may jun jul aug sep oct nov dec".split(" "),
-    area: "edmonds kingston poulsbo golden-gardens ballard silverdale alki bremerton des-moines vashon dash-point point-defiance neah-bay westport".split(" "),
+    area: "edmonds kingston poulsbo golden-gardens ballard silverdale alki bremerton des-moines vashon dash-point point-defiance neah-bay westport potholes-reservoir potholes-state-park glen-williams medicare-beach crab-creek-potholes".split(" "),
     skill: ["first-day", "weekend", "seasoned", "pro"],
     activity: ["all", "shore", "boat", "rivers", "crab", "clam"],
     water: ["fresh", "salt"],

@@ -308,9 +308,10 @@ test("Tapped holes keep zoom and move only enough to clear a sheet", () => {
 
 test("Startup search matches names with Lake on either side", () => {
   const script = read("map-start.js");
-  const context = {towns:[],anchors:[],rows:[["id1","Ballinger Lake"],["id2","Lake Sammamish"]]};
+  const context = {towns:[],anchors:[],trips:[["potholes-state-park","Potholes State Park","lake-trip","Camping · Park entrance · Potholes Reservoir"]],rows:[["id1","Ballinger Lake"],["id2","Lake Sammamish"]]};
   const search=vm.runInNewContext(script.slice(script.indexOf("function search(q)"),script.indexOf("function openTown("))+"\nsearch",context);
   assert.equal(search("lake   Ballinger")[0][0],"id1");
   assert.equal(search("sammamish LAKE")[0][0],"id2");
   assert.equal(search("unrelated lake").length,0);
+  assert.equal(search("camping potholes")[0][0],"potholes-state-park");
 });

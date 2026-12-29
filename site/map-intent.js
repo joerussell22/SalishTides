@@ -32,7 +32,7 @@
     target: "salmon coho chinook shellfish crab steelhead lake-trout walleye halibut",
     month: "jan feb mar apr may jun jul aug sep oct nov dec",
     skill: "first-day weekend seasoned pro",
-    area: "edmonds kingston poulsbo golden-gardens ballard silverdale alki bremerton des-moines vashon dash-point point-defiance neah-bay westport"
+    area: "edmonds kingston poulsbo golden-gardens ballard silverdale alki bremerton des-moines vashon dash-point point-defiance neah-bay westport potholes-reservoir potholes-state-park glen-williams medicare-beach crab-creek-potholes"
   };
   var aliases = { pier:"shore", "clam-beach":"clam", clams:"clam", shellfish:"clam", oyster:"clam",
     "rivers-lakes":"rivers", river:"rivers", lakes:"rivers", lake:"rivers", freshwater:"rivers", crabbing:"crab" };
