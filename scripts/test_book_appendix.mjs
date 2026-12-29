@@ -4,7 +4,7 @@ import test from "node:test";
 import vm from "node:vm";
 
 const book = readFileSync(new URL("../site/book.js", import.meta.url), "utf8");
-const start = book.indexOf("  function sectionId()");
+const start = book.indexOf("  var topicAliases = new Map(");
 const end = book.indexOf("  function initSectionHistory()", start);
 assert.ok(start >= 0 && end > start);
 const sections = new vm.Script(book.slice(start, end), { filename: "site/book.js" });

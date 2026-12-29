@@ -386,12 +386,13 @@
   window.SalishDialogA11y = { getTopDialog: getTopDialog, getFocusables: getFocusables, isDialogOpen: isDialogOpen };
 })();
 
-// Shared trip context. Only public planner choices travel in links. The map
-// clock, chart camera, waypoints, My Water and the browser's location stay out.
+// Shared trip context. Public trip fields may travel in links. The chart
+// camera, private waypoints and browser location always stay on the device.
 (function () {
   "use strict";
   var reader = /\/read(?:\.html)?$/.test(location.pathname);
-  if ((!document.querySelector(".plan, #map, #bookSpread") && !reader) || window.SalishPlan) return;
+  var dock = /\/community(?:\.html)?$/.test(location.pathname);
+  if ((!document.querySelector(".plan, #map, #bookSpread") && !reader && !dock) || window.SalishPlan) return;
   var opts = {
     mode: ["shore", "pier", "boat", "clam-beach"],
     target: ["salmon", "coho", "chinook", "shellfish", "crab", "steelhead", "lake-trout", "walleye"],
@@ -405,6 +406,16 @@
   var home = !!document.getElementById("planArea"), map = !!document.getElementById("map");
   var root = new URL("./", location.href), keys = Object.keys(opts);
   var query = new URLSearchParams(location.search), plan = {}, shown = {};
+  var fromMap = !map && query.getAll("from_map").length === 1 && query.get("from_map") === "1";
+  var pairSpot = "";
+  // A My Water lesson may carry the exact id from an independently verified
+  // public bookmark. Never promote a raw URL, chart selection or GPS point.
+  if (fromMap && window.SalishTripPair && window.SalishTripPair.publicSpot) {
+    try { pairSpot = window.SalishTripPair.publicSpot(location.search); } catch (err) {}
+  }
+  function forecast(raw) {
+    return /^\d{13}$/.test(String(raw)) && +raw >= Date.UTC(2000,0) && +raw < Date.UTC(2100,0) ? +raw : null;
+  }
   // Home and Book do not load map-intent.js. Keep its calendar validation here
   // too. A month-only plan stays monthly, including after a month change.
   function applyDay(target, day) {
@@ -419,6 +430,7 @@
     var clean = {};
     keys.forEach(function (k) { if (raw && opts[k].indexOf(raw[k]) >= 0) clean[k] = raw[k]; });
     if (raw) applyDay(clean, raw.date);
+    if (raw && forecast(raw.at)) clean.at = forecast(raw.at);
     return clean;
   }
   function activity(mode) { return mode === "pier" ? "shore" : mode === "clam-beach" ? "clam" : mode; }
@@ -441,6 +453,7 @@
     if (opened.water || opened.access) Object.assign(plan, filter(opened));
   }
   if (query.getAll("date").length === 1) applyDay(plan, query.get("date"));
+  if (query.getAll("at").length === 1 && forecast(query.get("at"))) plan.at = forecast(query.get("at"));
   if (home) {
     var month = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "short" }).format(new Date()).toLowerCase();
     shown = { mode: "shore", target: "coho", month: month, skill: "weekend", area: "edmonds" };
@@ -452,11 +465,14 @@
     try { u = new URL(to, root); } catch (e) { return ""; }
     if (u.origin !== root.origin || !u.pathname.startsWith(root.pathname)) return "";
     var page = u.pathname.slice(root.pathname.length);
-    if (!/^(?:index\.html|(?:map|book|read)(?:\.html)?)?$/.test(page)) return "";
+    if (!/^(?:index\.html|(?:map|book|read|community)(?:\.html)?)?$/.test(page)) return "";
     var out = new URLSearchParams();
-    if (/^(book|read)/.test(page) && u.searchParams.get("from_map") === "1") out.set("from_map", "1");
+    var trail = /^(book|read|community)/.test(page);
+    if (trail && (fromMap || u.searchParams.get("from_map") === "1" || (map && /^community/.test(page)))) out.set("from_map", "1");
     keys.forEach(function (k) { if (plan[k]) out.set(k, plan[k]); });
     if (plan.date) out.set("date", plan.date);
+    if (plan.at && (trail || /^map/.test(page))) out.set("at", plan.at);
+    if (pairSpot && (trail || /^map/.test(page))) out.set("spot", pairSpot);
     var hash = /^#(?:search|water|fish|rigs|tides-vs-currents|slack-current|salmon-id|ch-(?:salt|coast|rivers|lakes|species|rigs|tackle|events|charters|topics)|sec-[1-6]-[0-9])$/.test(u.hash) ? u.hash : "";
     return "./" + page + (out.toString() ? "?" + out : "") + hash;
   }
@@ -467,18 +483,19 @@
       var u = new URL(href, root);
       if (u.origin !== root.origin || !u.pathname.startsWith(root.pathname)) return false;
       var file = u.pathname.slice(root.pathname.length);
-      if (!/^(read|book)\.html$/.test(file)) return false;
+      if (!/^(read|book|community)\.html$/.test(file)) return false;
       if (u.hash && !/^#(?:ch-[a-z]+|tides-vs-currents|slack-current|salmon-id)$/.test(u.hash)) return false;
       return u.href === new URL(url("./" + file + "?from_map=1" + u.hash), root).href;
     } catch (e) { return false; }
   }
   function sync() {
-    if (!Object.keys(plan).length) return;
-    document.querySelectorAll(".stnav a[href], .zdock a[href], footer a[href], .chapter[href], .bk-pill[href], .bk-back, #planBook, #planMap, #peekMap, #peekLayers").forEach(function (a) {
+    if (!Object.keys(plan).length && !fromMap && !map) return;
+    document.querySelectorAll(".stnav a[href], .zdock a[href], footer a[href], .chapter[href], .bk-pill[href], .bk-back, .dock-contrib-item[href], #planBook, #planMap, #peekMap, #peekLayers").forEach(function (a) {
       var to = a.getAttribute("href");
       if (!to || to[0] === "#" || /^\.\/map#map=/.test(to)) return;
       var next = url(to);
       if (next && next !== to) a.setAttribute("href", next);
+      if (fromMap && /^\.\/map(?:\.html)?(?:\?|$)/.test(next) && !next.includes("#")) bindMapReturn(a);
     });
   }
   function set(changes) {
@@ -501,14 +518,32 @@
   }
   // Shared by the illustrated Book and the chapter reader. Public links
   // carry only planner fields. The selected record and camera stay in history.
-  function bindMapReturn(bk) {
-    bk.href = url("./map");
-    if (query.getAll("from_map").length !== 1 || query.get("from_map") !== "1") return;
-    var saved = window.history && window.history.state && window.history.state.stBookMap;
-    if (saved) window.addEventListener("hashchange", function () {
+  var bound = new WeakSet(), saved;
+  try { if (fromMap) saved = history.state && history.state.stBookMap; } catch (err) {}
+  if (saved) {
+    window.addEventListener("hashchange", function () {
       try { history.replaceState(Object.assign({}, history.state, { stBookMap: saved }), ""); }
       catch (err) {}
     });
+    // Browsers without Navigation API carry the local return entry across
+    // another same-tab reader/manual/Dock hop, including fragment changes.
+    window.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var link = e.target.closest && e.target.closest("a[href]");
+      if (!link || link.target || link.hasAttribute("download") || !readingDestination(link.href)) return;
+      var next = new URL(link.href, root);
+      if (next.pathname === location.pathname && next.search === location.search) return;
+      try {
+        history.pushState({ stBookMap:saved }, "", next.href);
+        e.preventDefault();
+        window.location.reload();
+      } catch (err) { /* Preserve normal navigation if history is unavailable. */ }
+    });
+  }
+  function bindMapReturn(bk) {
+    bk.href = url("./map");
+    if (!fromMap || pairSpot || bound.has(bk)) return;
+    bound.add(bk);
     function returnFromEntry(e) {
       try {
         if (!saved || !saved.stMapCard || !saved.stMapCamera || !history.pushState) return;
@@ -523,10 +558,10 @@
           // fallback may restore that exact record, never arbitrary URL data.
           if (part.startsWith("spot=")) {
             var ref = saved.stMapCard, id = ref.id;
-            if (seen.spot || !approved.date || ref.private || ref.public === false ||
+            if (seen.spot || (!approved.date && !approved.month) || ref.private || ref.public === false ||
                 typeof id !== "string" || id.length > 120 || id.trim() !== id ||
                 /(?:waypoint|(?:^|[^a-z])(?:wp|private|pin|gps|lat|lon|lng)(?:[^a-z]|$)|[+-]?\d+\.\d+\s*[,/ ]\s*[+-]?\d+\.\d+)/i.test(id)) return false;
-            if (!(ref.kind === "water" && /^[a-z0-9][a-z0-9_-]*$/i.test(id)) &&
+            if (!((ref.kind === "water" || ref.kind === "hole") && /^[a-z0-9][a-z0-9_-]*$/i.test(id)) &&
                 !(ref.kind === "place" && /^(?:launch|pier|beach):[\p{L}\p{M}0-9:_./ ()\[\]'\u2019,&#-]+$/u.test(id))) return false;
             seen.spot = true;
             return part === new URLSearchParams({spot:ref.kind + ":" + id}).toString();
@@ -534,6 +569,11 @@
           if (/^date=20\d\d-\d\d-\d\d$/.test(part)) {
             if (seen.date || part.slice(5) !== approved.date) return false;
             seen.date = true;
+            return true;
+          }
+          if (/^at=\d{13}$/.test(part)) {
+            if (seen.at || Number(part.slice(3)) !== approved.at) return false;
+            seen.at = true;
             return true;
           }
           var m = /^(activity|mode|water|access|view|area|target|month|skill)=([a-z][a-z0-9-]{0,39})$/.exec(part);
@@ -554,10 +594,19 @@
       if (bk.target || bk.hasAttribute("download") || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       if (!nav || !nav.currentEntry || !nav.entries || !nav.traverseTo) return returnFromEntry(e);
       var entries = nav.entries(), i = nav.currentEntry.index - 1;
-      while (i >= 0 && entries[i].sameDocument) i--;
-      if (i < 0 || !entries[i].url) return;
-      var prev = new URL(entries[i].url), map = new URL("./map", window.location.href);
-      if (prev.origin !== map.origin || (prev.pathname !== map.pathname && prev.pathname !== map.pathname + ".html")) return;
+      // Traverse only the contiguous same-origin reading trail. An unrelated
+      // page, different trip or opaque history entry ends the search.
+      for (; i >= 0; i--) {
+        if (!entries[i].url) return;
+        var prev = new URL(entries[i].url);
+        if (prev.origin !== root.origin || !prev.pathname.startsWith(root.pathname)) return;
+        var page = prev.pathname.slice(root.pathname.length), p = prev.searchParams;
+        if (p.get("date") !== (plan.date || null)) return;
+        if (/^map(?:\.html)?$/.test(page)) break;
+        if (!/^(?:read|book|community)(?:\.html)?$/.test(page) ||
+            p.getAll("from_map").length !== 1 || p.get("from_map") !== "1") return;
+      }
+      if (i < 0) return;
       var back = nav.traverseTo(entries[i].key);
       e.preventDefault();
       back.committed.catch(function (err) { if (err.name !== "AbortError") window.location.assign(bk.href); });
@@ -595,7 +644,7 @@
   }
   window.addEventListener("pageshow", sync);
   window.addEventListener("load", sync);
-  if (!home && !map && !reader && query.get("from_map") === "1") {
+  if (!home && !map && !reader && !dock && fromMap) {
     var observer = new MutationObserver(function () {
       if (document.querySelector(".bk-back")) { observer.disconnect(); sync(); }
     });

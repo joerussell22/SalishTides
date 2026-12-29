@@ -309,11 +309,8 @@
       if (typeof window.dispatchEvent === "function" && typeof CustomEvent === "function") {
         window.dispatchEvent(new CustomEvent("salish:bookdata", { detail: { topics: topics, rigs: rigs } }));
       }
-      var id = sectionId();
-      if (id && id.indexOf("topic-") === 0) {
-        var el = document.getElementById(id);
-        if (el && el.tagName === "DETAILS") { el.open = true; el.scrollIntoView(); }
-      }
+      // The initial hash event can precede the asynchronous topic catalogue.
+      if (!userMoved && sectionId().indexOf("topic-") === 0) openSection();
     });
   }
 
@@ -452,9 +449,18 @@
       });
     });
   }
+  // Public Recon fragments predate the manual's full catalogue IDs. Resolve
+  // them once for initial navigation, catalogue hydration and history changes.
+  var topicAliases = new Map([
+    ["tides-vs-currents", "topic-tides-vs-currents-50-min-rule"],
+    ["slack-current", "topic-slack-current-why-it-matters"],
+    ["salmon-id", "topic-salmon-identification"]
+  ]);
   function sectionId() {
-    try { return decodeURIComponent(((window.location && window.location.hash) || "").slice(1)); }
-    catch (e) { return ""; }
+    try {
+      var id = decodeURIComponent(((window.location && window.location.hash) || "").slice(1));
+      return topicAliases.get(id) || id;
+    } catch (e) { return ""; }
   }
   function openSection() {
     var id = sectionId();
@@ -464,7 +470,11 @@
     if (/^(sec|topic)-/.test(id)) {
       var d = el.tagName === "DETAILS" ? el : el.closest("details");
       if (d && !d.open) d.open = true;
-      el.scrollIntoView();
+      if (d && id.indexOf("topic-") === 0) {
+        var summary = d.querySelector("summary");
+        if (summary && document.activeElement !== summary) summary.focus({ preventScroll: true });
+        el.scrollIntoView({ block: "start", behavior: "instant" });
+      } else el.scrollIntoView();
     }
     markChapter(el);
   }

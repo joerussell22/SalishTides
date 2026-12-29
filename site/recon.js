@@ -45,8 +45,6 @@
     });
   }
   function safeURL(u) { return /^https?:\/\//i.test(String(u || "")) ? String(u) : ""; }
-  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
   function ptTime(ms) {
     if (window.SalishTime && window.SalishTime.clock) return window.SalishTime.clock(ms);
     return new Date(ms).toLocaleString("en-US", {
@@ -78,34 +76,53 @@
     }
     return part(lat, "N", "S") + ", " + part(lon, "E", "W");
   }
-  function loadWaypoints() {
+  // A missing key is a new list. An unreadable key must never be overwritten.
+  function readWaypoints() {
     try {
-      var raw = JSON.parse(lsGet(WP_KEY) || "[]");
-      return Array.isArray(raw) ? raw : [];
-    } catch (e) { return []; }
+      var value = localStorage.getItem(WP_KEY);
+      var list = value === null ? [] : JSON.parse(value);
+      return Array.isArray(list) ? list : null;
+    } catch (e) { return null; }
   }
-  function saveWaypoints(list) {
-    lsSet(WP_KEY, JSON.stringify(list));
-    try { window.dispatchEvent(new CustomEvent("salish:waypoints", { detail: { waypoints: list.slice() } })); } catch (e) { /* ignore */ }
-  }
+  function loadWaypoints() { return readWaypoints() || []; }
   function sameWaypoint(w, spec) {
     if (!w) return false;
     if (w.id === (spec.id || ((spec.kind || "place") + ":" + spec.name))) return true;
     return spec.kind === "launch" && w.kind === "launch" && /^launch:/.test(w.id) &&
       w.name === spec.name && w.lat === +spec.lat && w.lon === +spec.lon;
   }
-  function toggleWaypoint(spec) {
-    var list = loadWaypoints(), id = spec.id || (spec.kind + ":" + spec.name);
+  function toggleWaypoint(spec, pressed) {
+    var list = readWaypoints(), id = spec.id || ((spec.kind || "place") + ":" + spec.name);
+    if (!list) return { error: "Can't read My Water. Check this browser's storage and try again." };
     var idx = -1;
     for (var i = 0; i < list.length; i++) if (sameWaypoint(list[i], spec)) { idx = i; break; }
-    if (idx >= 0) {
-      list.splice(idx, 1);
-      saveWaypoints(list);
-      return false;
+    var add = idx === -1;
+    // A second tab or an unconfirmed write may already have made this change.
+    // Never turn a retry into the opposite operation.
+    if (pressed != null && pressed !== String(!add)) return { added: !add, synced: true };
+    if (add) list.push({ id: id, name: spec.name, kind: spec.kind || "place", lat: +spec.lat, lon: +spec.lon, saved_utc: new Date().toISOString() });
+    else list.splice(idx, 1);
+    var action = add ? "save" : "remove";
+    var encoded;
+    try {
+      encoded = JSON.stringify(list);
+      localStorage.setItem(WP_KEY, encoded);
+    } catch (e) {
+      var help = e && e.name === "QuotaExceededError" ? "Free up browser storage and try again." : "Check this browser's storage and try again.";
+      return { error: "Couldn't " + action + " this waypoint. " + help };
     }
-    list.push({ id: id, name: spec.name, kind: spec.kind || "place", lat: +spec.lat, lon: +spec.lon, saved_utc: new Date().toISOString() });
-    saveWaypoints(list);
-    return true;
+    // Some storage implementations silently drop writes. Do not undo a
+    // conflicting write from another tab or announce an unverified change.
+    try {
+      if (localStorage.getItem(WP_KEY) === encoded) {
+        // My Water's map pins reread local storage. The event needs no private data.
+        try { window.dispatchEvent(new CustomEvent("salish:waypoints")); } catch (e) { /* optional listeners */ }
+        return { added: add };
+      }
+    } catch (e) {
+      // Storage access can be revoked between writing and reading back.
+    }
+    return { error: "Couldn't confirm the " + (add ? "save" : "removal") + ". Check My Water before trying again." };
   }
   function downloadGPX(spec) {
     var x = function (s) { return String(s || "").replace(/[<>&"']/g, function (c) { return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&#39;" }[c]; }); };
@@ -189,6 +206,7 @@
     ".rb-btn.on{border-color:var(--st-accent-brass,#C9A441);color:var(--st-accent-brass-ink,#8A6A12)}",
     ".rb-btn.go{background:var(--st-cta-bg,#12362F);border-color:var(--st-cta-bg,#12362F);color:var(--st-cta-ink,#F8F3E6)}",
     ".rb-fb{margin:6px 0 0;font:600 12px/1.3 var(--st-font-sans,Inter,system-ui,sans-serif);color:var(--st-signal-active,#1F7F78);font-variant-numeric:tabular-nums}",
+    ".rb-card [data-rb-wp-error]:not(:empty){margin:8px 0;padding:4px 10px;border-inline-start:3px solid var(--rb-gold,#ad8b3b);font-size:14px;line-height:1.45;color:var(--ink,inherit)}",
     ".rb-slot{margin-top:14px;padding-top:14px;border-top:1px solid var(--st-chalk-line,rgba(27,43,39,.14))}",
     ".rb-tag{margin:0 0 8px;font:700 12px/1.2 var(--st-font-sans,Inter,system-ui,sans-serif);letter-spacing:.08em;text-transform:uppercase;color:var(--st-chalk-muted,#4E5F5A);display:flex;align-items:center;justify-content:space-between;gap:8px}",
     ".rb-tag span{font-weight:600;letter-spacing:0;text-transform:none;color:var(--st-signal-active,#1F7F78)}",
@@ -1032,6 +1050,7 @@
       '<button type="button" class="rb-btn" data-rb-share="1" disabled>Share</button>' +
       (ddm ? '<button type="button" class="rb-btn" data-rb-ddm="1" aria-label="Copy public coordinates" disabled>Copy location</button>' : "") +
       "</div>" +
+      '<div data-rb-wp-error role="alert" aria-atomic="true"></div>' +
       '<p class="rb-fb" data-rb-fb role="status" hidden></p>' +
       slotSources +
       '<p class="rb-safe">Planning only — not for navigation. <a href="' + WDFW_REGS + '" target="_blank" rel="noopener noreferrer">Check WDFW rules and seasons before you go ↗</a></p>' +
@@ -1128,6 +1147,7 @@
       (ddm ? '<button type="button" class="rb-btn" data-rb-ddm="1" aria-label="Copy public coordinates" disabled>Copy location</button>' : "") +
         dirBtn +
       "</div>" +
+      '<div data-rb-wp-error role="alert" aria-atomic="true"></div>' +
       '<p class="rb-fb" data-rb-fb role="status" hidden></p>';
 
     var nowLines = (spec.nowLines || []).filter(Boolean).slice(0, 2);
@@ -1677,12 +1697,23 @@
       }
       var wp = e.target.closest("[data-rb-wp]");
       if (wp) {
-        var added = toggleWaypoint(spec);
+        var notice = root.querySelector("[data-rb-wp-error]");
+        var result = toggleWaypoint(spec, wp.getAttribute && wp.getAttribute("aria-pressed"));
+        if (notice) notice.textContent = result.error || "";
+        if (result.error) {
+          if (fb) {
+            clearTimeout(fb._t);
+            fb.textContent = notice ? "" : result.error;
+            fb.hidden = !!notice;
+          }
+          return;
+        }
+        var added = result.added;
         wp.classList.toggle("on", added);
         wp.setAttribute("aria-pressed", String(added));
         if (spec.kind === "hole") wp.textContent = added ? "✓ Saved to My Water" : "Save to My Water";
         else wp.textContent = added ? "✓ Waypoint" : "+ Waypoint";
-        flash(added ? "Waypoint saved" : "Waypoint removed");
+        flash(result.synced ? "Waypoint list refreshed" : added ? "Waypoint saved" : "Waypoint removed");
         return;
       }
       var gpxBtn = e.target.closest("[data-rb-gpx]");

@@ -53,7 +53,8 @@
     return "";
   }
   function publicKey(kind, id) {
-    return safe(id) && (kind === "place" ? /^(?:launch|pier|beach):[\p{L}\p{M}0-9:_./ ()\[\]'’ ,&#-]+$/u.test(id)
+    return safe(id) && id.length <= 120 && !/(?:^|[^a-z])(?:wp|private|pin|gps|lat|lon|lng)(?:[^a-z]|$)/i.test(id) &&
+      (kind === "place" ? /^(?:launch|pier|beach):[\p{L}\p{M}0-9:_./ ()\[\]'’ ,&#-]+$/u.test(id)
       : (kind === "water" || kind === "hole") && /^[a-z0-9][a-z0-9_-]*$/i.test(id));
   }
 
@@ -82,11 +83,12 @@
   }
   function clean(item) {
     if (!item || item.private || item.public === false || !publicKey(item.kind, item.id) ||
-        !safe(item.name) || !Object.hasOwn(lessons, item.lesson) ||
+        !safe(item.name) || typeof item.lesson !== "string" || !Object.hasOwn(lessons, item.lesson) ||
         !(validDay(item.day) || (item.day == null && months.includes(item.month))) ||
         !(item.forecast == null || validTime(item.forecast))) return null;
     const result = { kind: item.kind, id: item.id, name: item.name, lesson: item.lesson,
       day: item.day || null, month: item.day ? null : item.month, forecast: item.forecast || null };
+    if (result.kind === "place" && result.id.slice(result.id.indexOf(":") + 1) !== result.name) return null;
     const access = item.access;
     if (access && agencyLink(access.source)) {
       result.access = { source: agencyLink(access.source) };
@@ -109,16 +111,63 @@
     else storage.removeItem(key);
     return pair;
   }
-  function lessonUrl(item) { return "./read.html#ch-" + item.lesson; }
-  function chartUrl(item) {
-    const params = new URLSearchParams({ spot: item.kind + ":" + item.id });
-    if (item.day) params.set("date", item.day);
-    else if (item.month) params.set("month", item.month);
-    return "./map?" + params;
+  // One public route for both slots. The trip day is independent of the
+  // forecast instant, which may fall on a different Pacific calendar day.
+  function tripUrl(item, lesson) {
+    const trip = clean(item);
+    if (!trip) return "";
+    const params = new URLSearchParams();
+    if (lesson) params.set("from_map", "1");
+    params.set("spot", trip.kind + ":" + trip.id);
+    if (trip.day) params.set("date", trip.day);
+    else params.set("month", trip.month);
+    if (trip.forecast != null) params.set("at", String(trip.forecast));
+    return lesson ? "./read.html?" + params + "#ch-" + trip.lesson : "./map?" + params;
+  }
+  function lessonUrl(item) { return tripUrl(item, true); }
+  function chartUrl(item) { return tripUrl(item, false); }
+
+  // A typed URL is not evidence of a public place. Match only the exact
+  // public record and date/time our inventory-backed save action persisted.
+  const routeFields = new Set(["from_map", "spot", "date", "month", "at",
+    "activity", "water", "access", "mode", "area", "target", "skill", "view"]);
+  function current(search, storage) {
+    try {
+      const params = new URLSearchParams(search);
+      if (!params.has("spot") || (params.has("from_map") && params.get("from_map") !== "1")) return null;
+      const seen = new Set();
+      for (const [field, value] of params) {
+        if (!routeFields.has(field) || !value || seen.has(field)) return null;
+        seen.add(field);
+      }
+      const pair = load(storage || root.localStorage);
+      for (const slot of slots) {
+        const item = pair[slot];
+        if (!item || params.get("spot") !== item.kind + ":" + item.id) continue;
+        if (params.get("date") !== item.day) continue;
+        const month = item.day ? months[Number(item.day.slice(5, 7)) - 1] : item.month;
+        if ((!item.day || params.has("month")) && params.get("month") !== month) continue;
+        if (params.get("at") !== (item.forecast === null ? null : String(item.forecast))) continue;
+        return item;
+      }
+    } catch (_) { /* A chapter still opens without browser storage. */ }
+    return null;
+  }
+  function publicSpot(search, storage) {
+    const item = current(search, storage);
+    return item ? item.kind + ":" + item.id : "";
+  }
+  function forecastNotice(item, now = Date.now()) {
+    if (item.forecast == null) return "";
+    if (item.forecast <= now) return "That forecast time has passed. Choose a new time on the chart.";
+    if (item.forecast > now + 36 * 3600000) return "That time is outside the chart’s 36-hour forecast window.";
+    return "";
   }
 
-  if (typeof module === "object" && module.exports) module.exports = { resolve, timing, update, load, lessonUrl, chartUrl, when };
+  const reader = Object.freeze({ current, publicSpot, chartUrl, lessonUrl, when, forecastNotice });
+  if (typeof module === "object" && module.exports) module.exports = { resolve, timing, update, load, ...reader };
   if (!root || !root.document) return;
+  root.SalishTripPair = reader;
   const doc = root.document;
   const node = (tag, text, cls) => {
     const el = doc.createElement(tag);
@@ -213,6 +262,8 @@
         box.append(p, link(primary ? "Choose a place →" : "Find an alternative →", "./map"));
       } else {
         box.append(node("h4", item.name), node("p", when(item), "trip-when"));
+        const notice = forecastNotice(item);
+        if (notice) box.append(node("p", notice, "trip-caution"));
         const access = item.access;
         if (access && access.address) box.append(node("p", access.name + " · " + access.address));
         else box.append(node("p", access ? "Verify entry with the site operator." : "No access point confirmed. Check before visiting."));

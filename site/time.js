@@ -107,16 +107,18 @@
     return inBounds(t) ? t : NaN;
   }
   function now() { return fixed == null ? Date.now() : fixed; }
-  function set(date) {
+  function set(date, restored) {
     var ms = date == null ? null : parse(date);
     if (ms != null && !Number.isFinite(ms)) return;
-    if (ms != null && Math.abs(ms - Date.now()) < 60000) ms = null;
+    if (!restored && ms != null && Math.abs(ms - Date.now()) < 60000) ms = null;
     if (ms === fixed) return;
     fixed = ms;
     document.documentElement.classList.toggle("tm-away", fixed != null);
     var t = now(), live = fixed == null;
     fns.slice().forEach(function (fn) { try { fn(t, live); } catch (e) { if (window.console) console.warn(e); } });
-    try { window.dispatchEvent(new CustomEvent("salish:time", { detail: { ms: t, live: live } })); } catch (e) { /* old browser */ }
+    var detail = { ms:t, live:live };
+    if (restored) detail.restored = true;
+    try { window.dispatchEvent(new CustomEvent("salish:time", { detail:detail })); } catch (e) { /* old browser */ }
   }
   function onChange(fn) { fns.push(fn); return fn; }
   function clock(ms) {
@@ -232,6 +234,8 @@
     var s = document.createElement("style");
     s.id = "salish-time-scrubber-css";
     s.textContent = [
+      ".st-time-notice{position:fixed;top:var(--below-wx,100px);left:50%;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px);width:max-content;box-sizing:border-box;padding:4px 6px 4px 14px;border:1px solid var(--st-border-interactive);border-radius:12px;background:var(--st-board-elevated);color:var(--st-ink-chalk);font:600 14px/1.4 var(--st-font-sans)}",
+      ".st-time-notice button{min-width:44px;min-height:44px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}",
       ".st-scrubber{display:grid;gap:6px;padding:10px 12px;border-radius:var(--st-radius-card,12px);border:1px solid var(--st-divider-passive,var(--st-chalk-line,rgba(27,43,39,.14)));background:var(--st-board-elevated,#F8F3E6);color:var(--st-ink-chalk,var(--st-chalk-primary,#1B2B27));font-family:var(--st-font-sans,Inter,system-ui,sans-serif)}",
       ".st-scrubber-top{display:flex;align-items:center;justify-content:space-between;gap:8px}",
       ".st-scrubber-label{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--st-ink-chalk,var(--st-chalk-primary,#1B2B27))}",
@@ -273,7 +277,9 @@
     });
   }
 
+  var timeNotice;
   function setOffset(hours, opts) {
+    if (timeNotice) { timeNotice.remove(); timeNotice = null; }
     var step = (opts && (opts.step === 1 || opts.step === 0.5)) ? opts.step : scrubState.step;
     var next = clampOffset(hours, step);
     var isNow = next === 0;
@@ -285,7 +291,7 @@
     scrubState.baseMs = isNow ? null : base;
     scrubState.targetMs = targetMs;
 
-    set(isNow ? null : targetMs);
+    set(isNow ? null : targetMs, !!(opts && opts.restored));
     var st = getScrubState(opts && opts.predictions);
     updateMountedUI(st);
     try {
@@ -302,6 +308,33 @@
 
   function reset(opts) {
     return setOffset(0, opts);
+  }
+
+  // Re-open an exact public forecast instant without rounding it to the
+  // current half hour or extrapolating any station measurements.
+  function restore(targetMs) {
+    var delta = targetMs - Date.now();
+    if (!Number.isSafeInteger(targetMs) || !inBounds(targetMs) || delta <= 0 || delta > SCRUB_MAX * HOUR) {
+      reset({restored:true});
+      var message = delta <= 0 ? "Saved forecast time has passed. Showing now." :
+        "Saved time is outside the 36-hour forecast window. Showing now.";
+      if (typeof document !== "undefined" && document.body && document.createElement) {
+        ensureScrubCSS();
+        timeNotice = document.createElement("div");
+        timeNotice.className = "st-time-notice";
+        timeNotice.setAttribute("role","status");
+        timeNotice.textContent = message;
+        var button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "Dismiss";
+        button.addEventListener("click", function () { timeNotice.remove(); timeNotice = null; });
+        timeNotice.appendChild(button);
+        document.body.appendChild(timeNotice);
+      }
+      return {notice:message};
+    }
+    var offset = Math.ceil(2 * delta / HOUR) / 2;
+    return setOffset(offset, {step:0.5, baseMs:targetMs - offset * HOUR, restored:true});
   }
 
   function mount(container, opts) {
@@ -368,6 +401,7 @@
 
   window.SalishTimeScrubber = {
     mount: mount,
+    restore: restore,
     setOffset: setOffset,
     reset: reset,
     getState: getScrubState,

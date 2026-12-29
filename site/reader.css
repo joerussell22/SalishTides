@@ -37,6 +37,14 @@ body:has(dialog[open]) { overflow: hidden; }
 #larger { font-size: 21px; }
 #searchBtn, #returnChart { padding-inline: 10px; }
 #returnChart { color: var(--tide-ink); }
+.reader-trip {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 16px;
+  margin-inline: auto; padding: 12px max(20px, (100% - 1280px) / 2);
+  color: var(--ink-2); background: var(--page); border-bottom: 1px solid var(--rule);
+  font: 500 14px/1.45 var(--sans); font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.reader-trip strong { font: 700 18px/1.3 var(--serif); color: var(--ink); }
+.reader-trip .trip-caution { flex-basis: 100%; color: var(--ink); }
 .book-name { position: absolute; left: 50%; transform: translateX(-50%); font: 700 18px/1.15 var(--serif); letter-spacing: -.015em; }
 .meter { height: 2px; background: var(--brass-fill); width: var(--progress, 0); position: absolute; bottom: -1px; left: 0; }
 #resume { display: block; width: fit-content; margin: 14px auto -8px; font-size: 14px; font-weight: 600; padding: 8px 16px; text-align: center; }
@@ -182,6 +190,8 @@ dialog::backdrop { background: rgb(4 24 21 / .62); }
   #counter, #find { display: none; }
   #returnChart { font-size: 0; gap: 0; padding: 0; }
   #returnChart span { font-size: 23px; }
+  #reader:has(.reader-trip) #returnChart { flex-direction: column; gap: 1px; font: 600 13px/1 var(--sans); }
+  #reader:has(.reader-trip) #returnChart span { font-size: 18px; }
   #searchBtn { font-size: 13px; gap: 5px; padding-inline: 6px; }
   .turn { gap: 10px; margin-block: 16px; }
   .turn small { font-size: 10px; letter-spacing: .08em; }
@@ -195,7 +205,7 @@ dialog::backdrop { background: rgb(4 24 21 / .62); }
   #searchBtn { font-size: 0; gap: 0; padding: 0; }
 }
 @media print {
-  .stnav, .zdock, .reader-bar, .turn, .colophon, #contents, #resume, #notice { display: none !important; }
+  .stnav, .zdock, .reader-bar, .turn, .colophon, #contents, .reader-trip, #resume, #notice { display: none !important; }
   body, .spread, .opening, .method { color: black; background: white; box-shadow: none; border: none; }
   .volume { width: 100%; margin: 0; }
   .spread { display: block; }

@@ -30,6 +30,7 @@
 .trip-choice h3 { color: var(--brass); text-transform: uppercase; letter-spacing: .11em; margin: 0 0 9px; font: 700 12px/1.4 var(--sans); }
 .trip-choice h4 { font: 700 23px/1.21 var(--serif); color: var(--ink); margin: 0; }
 .trip-choice p, #tripNotice { font: 400 14px/1.5 var(--sans); color: var(--ink-2); margin: 6px 0; }
+.trip-choice .trip-caution { border-left: 2px solid var(--brass); padding-left: 9px; color: var(--ink); }
 .trip-choice .trip-when { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
 .trip-paths { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: center; }
 .trip-choice button { border: 0; margin-left: auto; color: var(--ink-2); }

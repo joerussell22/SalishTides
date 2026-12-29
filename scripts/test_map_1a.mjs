@@ -166,7 +166,7 @@ function clockPage(search = "", initial = null) {
   w.self = w.window = w;
   vm.runInNewContext(read("time.js") + "\n" + read("map-modes.js"), w);
   return {
-    clock: w.SalishTime, modes: w.SalishModes, writes, dialogs,
+    clock: w.SalishTime, scrub: w.SalishTimeScrubber, modes: w.SalishModes, writes, dialogs,
     ready() {
       w.SalishRuns = {
         open() { dialogs.push("open"); expanded = true; },
@@ -181,6 +181,20 @@ function clockPage(search = "", initial = null) {
     pop(view) { this.restore({ stModes: { activity: "boat", view } }); }
   };
 }
+
+test("restoring an exact forecast never pushes a new route or replaces the chart selection", () => {
+  const at = Date.now() + 1234567, stMapCard = {kind:"water",id:"ballinger-lake"};
+  const page = clockPage("?spot=water%3Aballinger-lake&date=2028-02-29&at="+at,{stMapCard});
+  page.ready();
+  page.scrub.restore(at);
+  page.flush();
+  assert.equal(page.clock.now(),at);
+  assert.equal(page.modes.get().view,"seasons");
+  assert.equal(page.entry().stModes.at,at);
+  assert.equal(page.entry().stMapCard,stMapCard);
+  assert.deepEqual(page.writes,[]);
+  assert.deepEqual(page.dialogs,[]);
+});
 
 test("a planned month survives See on map, can reopen and returns to now in one action", () => {
   const p = clockPage("?target=coho");

@@ -15,19 +15,19 @@ const noop = () => {};
 function element() {
   return {hasAttribute:()=>false, parentElement:{}, children:[], append(child){this.children.push(child)},
     appendChild(child){this.append(child)}, replaceChildren(){this.children=[]},
-    addEventListener(event, fn){this[event]=fn}, setAttribute(k,v){this[k]=v}};
+    addEventListener(event, fn){this[event]=fn}, setAttribute(k,v){this[k]=v}, getAttribute(k){return this[k]}};
 }
 
 // Execute the actual shared planner and Book return handlers with narrow DOM stubs.
-function visit(path, state={}) {
+function visit(path, state={}, options={}) {
   const location = new URL(path, root), history = {state,
     replaceState(next){this.state=next}, pushState(next, _, url){this.saved={next,url}}};
   const title = element(), toc = element(), events = {};
   const document = {getElementById: id => id==="map" ? /\/map(?:\.html)?$/.test(location.pathname)
       : id==="planArea" && location.pathname.endsWith("/"),
-    querySelector: q => q==="#bookSpread .bk-title" ? title : q===".bk-toc-head" ? toc : q.startsWith(".plan,"),
-    createElement:element, querySelectorAll:()=>[]};
-  const window = {location, history, addEventListener:(k,f)=>events[k]=f,
+    querySelector: q => q==="#bookSpread .bk-title" ? title : q===".bk-toc-head" ? toc : q.startsWith(".plan,") && !location.pathname.endsWith("community.html"),
+    createElement:element, querySelectorAll:q=>q.includes(".stnav") ? options.controls || [] : []};
+  const window = {location, history, navigation:options.navigation, SalishTripPair:options.pair,addEventListener:(k,f)=>events[k]=f,
     matchMedia:()=>({matches:false, addEventListener:noop}), dispatchEvent:noop};
   const ctx = vm.createContext({window, document, history, location, URL, URLSearchParams,
     CustomEvent:class {}, MutationObserver:class {observe(){}}});
@@ -38,7 +38,7 @@ function visit(path, state={}) {
       const link = element();
       window.SalishPlan.bindMapReturn(link);
       toc.append(link);
-    } else vm.runInContext(book.slice(book.indexOf("function initMapReturn()"),book.indexOf("function initScrollSpy()"))
+    } else if (location.pathname.endsWith("/book.html")) vm.runInContext(book.slice(book.indexOf("function initMapReturn()"),book.indexOf("function initScrollSpy()"))
        + "\ninitMapReturn()", ctx);
   }
   return {plan:window.SalishPlan, events, history, back:toc.children[0], title:title.children[0]};
@@ -111,6 +111,92 @@ test("Finder -> chart -> Book -> dated entry with its selected water and camera"
     const bad=visit(dest,{stBookMap:{...saved,stMapCamera:{path:other}}});
     bad.back.click({button:0,preventDefault:noop});
     assert.equal(bad.history.saved,undefined);
+  }
+});
+
+const clickEvent = {button:0,preventDefault:noop};
+const anchor = href => ({...element(),href});
+const chartPath = "./map?spot=water%3Aballinger-lake&date=" + day + "&activity=rivers";
+const journey = "./read.html?from_map=1&month=feb&activity=rivers&date="+day+"#ch-lakes";
+test("Reader -> Reference or Dock -> every visible Chart control restores the originating Chart entry", () => {
+  for (const page of ["book","community"]) {
+    const outward = anchor("./"+page+".html");
+    const reader = visit(journey,{}, {controls:[outward]});
+    const dest = reader.plan.url("./"+page+".html");
+    assert.equal(outward.href,dest);
+    assert.equal(dest,"./"+page+".html?from_map=1&month=feb&activity=rivers&date="+day);
+    const before = [chartPath,journey,journey.replace("#ch-lakes","#ch-salt"),dest];
+    let key;
+    const navigation = {
+      currentEntry:{index:3},
+      entries:()=>before.map((href,i)=>({url:new URL(href,root).href,key:"entry"+i,sameDocument:false})),
+      traverseTo:k=>{key=k; return {committed:Promise.resolve()};}
+    };
+    const controls = [anchor("./map"),anchor("./map"),anchor("./map")];
+    const result = visit(dest,{}, {controls,navigation});
+    assert.ok(result.plan);
+    for(const control of controls) {
+      assert.equal(control.href,"./map?month=feb&activity=rivers&date="+day);
+      assert.equal(typeof control.click,"function");
+      key=undefined;
+      control.click(clickEvent);
+      assert.equal(key,"entry0");
+      before[1]="./privacy.html";
+      key=undefined;
+      control.click(clickEvent);
+      assert.equal(key,undefined,"must not jump over unrelated pages");
+      before[1]=journey;
+    }
+  }
+});
+test("Without Navigation API, a second local page retains the camera, day and public selection", () => {
+  const saved = {stMapCamera:{path:new URL(chartPath,root).pathname+new URL(chartPath,root).search,
+    lat:47.8,lon:-122.4,zoom:12,bearing:0,pitch:0},stMapCard:{kind:"water",id:"ballinger-lake"}};
+  const reader = visit(journey,{stBookMap:saved});
+  const dest = reader.plan.url("./community.html");
+  const link = anchor(new URL(dest,root).href);
+  reader.events.click({...clickEvent,target:{closest:()=>link}});
+  assert.deepEqual(reader.history.saved.next.stBookMap,saved);
+  const chart=anchor("./map");
+  const dock=visit(dest,reader.history.saved.next,{controls:[chart]});
+  chart.click(clickEvent);
+  assert.equal(dock.history.saved.url,saved.stMapCamera.path);
+  assert.deepEqual(dock.history.saved.next.stMapCard,saved.stMapCard);
+});
+test("My Water links keep the exact forecast, independent day and checked public id only", () => {
+  const stamp="1835342512345";
+  const url=journey.replace("#","&at="+stamp+"&spot=water%3Aballinger-lake#");
+  const trusted = visit(url,{}, {pair:{publicSpot:()=>"water:ballinger-lake"}});
+  const params = new URL(trusted.back.href,root).searchParams;
+  assert.equal(params.get("date"),day);
+  assert.equal(params.get("at"),stamp);
+  assert.equal(params.get("spot"),"water:ballinger-lake");
+  for (const query of ["&at=40","&at=1234567890000&at=1234567890000","&at=abc","&at=6100000000000"]) {
+    const untrusted=visit(journey.replace("#",query+"&spot=private%3Agps#"));
+    const q=new URL(untrusted.back.href,root).searchParams;
+    assert.equal(q.has("at"),false);
+    assert.equal(q.has("spot"),false);
+  }
+});
+test("Forecast restore keeps an exact future instant and rejects expired or out-of-range selections", () => {
+  const base=Date.parse("2028-02-28T22:00:00.000Z");
+  const context={document:{documentElement:{classList:{toggle:noop}}},addEventListener:noop,dispatchEvent:noop,
+    Date:class extends Date {static now(){return base}},CustomEvent:class{}};
+  context.window=context;
+  vm.runInNewContext(read("time.js"),context);
+  const scrub=context.SalishTimeScrubber, clock=context.SalishTime;
+  for (const delta of [0,-1,36*3600000+1]) {
+    const rejected=scrub.restore(base+delta);
+    assert.ok(rejected.notice);
+    assert.equal(clock.live(),true);
+  }
+  for (const delta of [1,4731234,36*3600000]) {
+    scrub.restore(base+delta);
+    assert.equal(clock.now(),base+delta);
+    assert.equal(scrub.getState().targetMs,base+delta);
+    assert.equal(scrub.getState().withinPredictionWindow,false);
+    assert.equal(scrub.getState().observationExtrapolated,false);
+    scrub.reset();
   }
 });
 

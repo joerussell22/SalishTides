@@ -6,13 +6,33 @@
   const chart = byId("returnChart"), plan = window.SalishPlan;
   const fromMap = new URLSearchParams(location.search).getAll("from_map");
   const returning = fromMap.length === 1 && fromMap[0] === "1";
+  const trips = window.SalishTripPair;
+  const trip = returning && trips ? trips.current(location.search) : null;
   if (plan && plan.url) {
     const manual = plan.url("./book.html" + (returning ? "?from_map=1" : ""));
     if (manual) document.querySelectorAll("a.reference").forEach(link => link.setAttribute("href", manual));
   }
   if (returning) {
     chart.hidden = false;
-    if (plan && plan.bindMapReturn) plan.bindMapReturn(chart);
+    if (plan && plan.bindMapReturn) plan.bindMapReturn(chart, trip ? trip.kind + ":" + trip.id : "");
+    else if (trip) chart.setAttribute("href", trips.chartUrl(trip));
+  }
+  if (book && trip) {
+    const details = document.createElement("aside");
+    details.className = "reader-trip";
+    details.setAttribute("aria-label", "Saved trip");
+    const name = document.createElement("strong"), when = document.createElement("span");
+    name.textContent = trip.name;
+    when.textContent = trips.when(trip);
+    details.append(name, when);
+    const notice = trips.forecastNotice(trip);
+    if (notice) {
+      const hint = document.createElement("span");
+      hint.className = "trip-caution";
+      hint.textContent = notice;
+      details.append(hint);
+    }
+    book.querySelector(".reader-bar").after(details);
   }
   if (!book || !drawer || !drawer.showModal) return;
 

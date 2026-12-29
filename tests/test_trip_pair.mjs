@@ -37,8 +37,8 @@ test("Independent primary and backup persist without conditions, coordinates, no
   assert.match(loaded.primary.access.address, /Lakeview Drive/);
   assert.equal(loaded.backup.access, undefined);
   assert.doesNotMatch(JSON.stringify(loaded), /secret|lat"|lon"|wind|rules|coordinates/);
-  assert.equal(trip.lessonUrl(loaded.backup), "./read.html#ch-rivers");
-  assert.equal(trip.chartUrl(loaded.backup), "./map?spot=water%3Agreen-river&date=2027-01-03");
+  assert.equal(trip.lessonUrl(loaded.backup), "./read.html?from_map=1&spot=water%3Agreen-river&date=2027-01-03&at=1799220300000#ch-rivers");
+  assert.equal(trip.chartUrl(loaded.backup), "./map?spot=water%3Agreen-river&date=2027-01-03&at=1799220300000");
   assert.equal(trip.resolve({kind: "water", id: "wp-private"}, waters), null);
   assert.equal(trip.resolve({kind: "water", id: "green-river", private: true}, waters), null);
   assert.equal(trip.resolve({kind: "place", id: "pier:47.123, -122.123"}, {}), null);
@@ -74,7 +74,7 @@ test("My Water shows the saved pair and local chapter links offline without writ
   assert.match(serialized, /Ballinger Lake/);
   assert.match(serialized, /Green \/ Duwamish River/);
   assert.match(serialized, /Jan 3, 2027.*11:25 PM PST/);
-  assert.match(serialized, /read\.html#ch-lakes/);
-  assert.match(serialized, /read\.html#ch-rivers/);
+  assert.match(serialized, /read\.html\?from_map=1&spot=water%3Aballinger-lake&date=2027-01-03&at=1799220300000#ch-lakes/);
+  assert.match(serialized, /read\.html\?from_map=1&spot=water%3Agreen-river&date=2027-01-03&at=1799220300000#ch-rivers/);
   assert.doesNotMatch(serialized, /Directions|weather|predicted|open now/i);
 });

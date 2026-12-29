@@ -108,9 +108,10 @@ function boot() {
     queued = want && !runsOpen();
   }
   document.addEventListener("salishruns:ready",() => { if (queued) syncRuns(); });
-  function reflect() {
+  function reflect(e) {
     if (restoring) return;
     const v = runsOpen() || planned() ? "seasons" : "live";
+    if (e?.detail?.restored) { state.view=v; paint(); remember(); return; }
     if (v !== state.view) setView(v,"sync");
     else if (v === "seasons") remember();
   }

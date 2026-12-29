@@ -156,6 +156,7 @@ def build():
 <link rel="stylesheet" href="./tokens.css">
 <link rel="stylesheet" href="./nav.css">
 <link rel="stylesheet" href="./reader.css">
+<script src="./trip-pair.js" defer></script>
 <script src="./nav.js" defer></script>
 <script src="./reader.js" defer></script>
 </head>

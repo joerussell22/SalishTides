@@ -1664,6 +1664,14 @@
       var view = { path: location.pathname + location.search, lon: p.lng, lat: p.lat,
         zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() };
       if (typeof tappedHole !== "undefined" && tappedHole && map.getPadding) view.tapPadding = map.getPadding();
+      var clock = typeof window !== "undefined" && window.SalishTime;
+      var scrub = clock && window.SalishTimeScrubber;
+      if (scrub && scrub.getState) {
+        var picked = scrub.getState();
+        if (!picked.isNow && picked.targetMs === clock.now()) {
+          view.readingTime = {baseMs:picked.baseMs, offsetHours:picked.offsetHours, step:picked.step};
+        } else if (clock.live() && new URLSearchParams(location.search).has("at")) view.returnedLive = true;
+      }
       // Persist last view for returning visits (restored with duration: 0, never on untouched first load).
       if (userMovedCamera && typeof localStorage !== "undefined" && !statewideOverview) {
         try {
@@ -3534,6 +3542,29 @@
     else window.addEventListener("salish:engine", start, { once: true });
   }
   window.SalishCardState = { restore: restorePublicCard };
+  // The calendar day describes the trip, while 'at' is the independently
+  // chosen prediction instant. Wait for the toolbar to read its entry first.
+  function restoreTripTime(event) {
+    var scrub = window.SalishTimeScrubber, clock = window.SalishTime;
+    if (!scrub || !scrub.restore || !clock) return;
+    var target, saved = camera && camera.readingTime;
+    if (event && event.persisted) {
+      if (clock.live() || clock.now() > Date.now()) return;
+      target = clock.now();
+    } else if (saved && Number.isFinite(saved.baseMs) && Number.isFinite(saved.offsetHours) &&
+               saved.offsetHours > 0 && saved.offsetHours <= 36 && [0.5,1].includes(saved.step)) {
+      target = saved.baseMs + saved.offsetHours * 3600000;
+    } else {
+      if (camera && camera.returnedLive) return;
+      var q = new URLSearchParams(location.search);
+      if (!q.has("at")) return;
+      target = window.SalishPlan && window.SalishPlan.get().at;
+    }
+    if (!clock.live() && clock.now() === target && target > Date.now() && target <= Date.now() + 36 * 3600000) return;
+    scrub.restore(target);
+  }
+  document.addEventListener("DOMContentLoaded", restoreTripTime, {once:true});
+  window.addEventListener("pageshow", function (e) { if (e.persisted) restoreTripTime(e); });
   // Without Navigation API, only a plain same-tab Book click with a public
   // card can carry a return entry. Keep the camera in history, never the URL.
   window.addEventListener("click", function (e) {
