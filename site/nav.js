@@ -1,5 +1,5 @@
 // Global 48 px masthead — Salish Tides field guide edition.
-// 4 primary destinations: Chart (./map), Book (./book.html), Dock (./community.html), My Water (./my-water).
+// 4 primary destinations: Chart (./map), Book (./read.html), Dock (./community.html), My Water (./my-water).
 // Preserves Search (Ctrl+K), Light | Dark theme pill, map tools (Layers, Runs), legacy routes in More sheet, and #fish/#water/#search/#rigs deep links.
 (function () {
   var nav = document.querySelector(".stnav"), menuBtn = document.getElementById("stnavBtn");
@@ -121,6 +121,8 @@
 
   // ---- Phone bottom nav (< 900 px): 4 primary destinations (Chart, Book, Dock, My Water) + More sheet ----
   var MAP = !!document.getElementById("map"), root = new URL("./", location.href).pathname, here = location.pathname.replace(root, "/");
+  var primaryBook = nav.querySelector('.stnav-list a[href="./book.html"], .stnav-list a[href="./book.html?from_map=1"]');
+  if (primaryBook) primaryBook.setAttribute("href", "./read.html" + (MAP ? "?from_map=1" : ""));
   if (here === "/index.html") here = "/";
   function cur(p) { return here === p ? ' aria-current="page"' : ""; }
   var I = {
@@ -138,7 +140,7 @@
   var dock = document.createElement("nav"); dock.className = "zdock"; dock.setAttribute("aria-label", "Sections");
   dock.innerHTML =
     '<a href="./map"' + (cur("/map") || cur("/map.html")) + ">" + I.map + "<span>Chart</span></a>" +
-    '<a href="./book.html' + (MAP ? "?from_map=1" : "") + '"' + (cur("/book.html") || cur("/book")) + ">" + I.book + "<span>Book</span></a>" +
+    '<a href="./read.html' + (MAP ? "?from_map=1" : "") + '"' + (cur("/read.html") || cur("/read") || cur("/book.html") || cur("/book")) + ">" + I.book + "<span>Book</span></a>" +
     '<a href="./community.html"' + (cur("/community.html") || cur("/community")) + ">" + I.dock + "<span>Dock</span></a>" +
     '<a href="./my-water"' + (cur("/my-water") || cur("/my-water.html")) + ">" + I.drop + "<span>My Water</span></a>" +
     '<button type="button" data-z="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="zMore">' + I.more + "<span>More</span></button>";
@@ -388,25 +390,44 @@
 // clock, chart camera, waypoints, My Water and the browser's location stay out.
 (function () {
   "use strict";
-  if (!document.querySelector(".plan, #map, #bookSpread") || window.SalishPlan) return;
+  var reader = /\/read(?:\.html)?$/.test(location.pathname);
+  if ((!document.querySelector(".plan, #map, #bookSpread") && !reader) || window.SalishPlan) return;
   var opts = {
     mode: ["shore", "pier", "boat", "clam-beach"],
     target: ["salmon", "coho", "chinook", "shellfish", "crab", "steelhead", "lake-trout", "walleye"],
     month: "jan feb mar apr may jun jul aug sep oct nov dec".split(" "),
     area: "edmonds kingston poulsbo golden-gardens ballard silverdale alki bremerton des-moines vashon dash-point point-defiance".split(" "),
     skill: ["first-day", "weekend", "seasoned", "pro"],
-    activity: ["all", "shore", "boat", "rivers", "crab", "clam"]
+    activity: ["all", "shore", "boat", "rivers", "crab", "clam"],
+    water: ["fresh", "salt"],
+    access: ["shore", "boat"]
   };
   var home = !!document.getElementById("planArea"), map = !!document.getElementById("map");
   var root = new URL("./", location.href), keys = Object.keys(opts);
   var query = new URLSearchParams(location.search), plan = {}, shown = {};
+  // Home and Book do not load map-intent.js. Keep its calendar validation here
+  // too. A month-only plan stays monthly, including after a month change.
+  function applyDay(target, day) {
+    if (typeof day !== "string" || !/^20\d\d-\d\d-\d\d$/.test(day)) return;
+    var d = new Date(day + "T00:00:00Z"), month = opts.month[d.getUTCMonth()];
+    if (Number.isFinite(+d) && d.toISOString().slice(0, 10) === day && (!target.month || target.month === month)) {
+      target.date = day;
+      target.month = month;
+    }
+  }
   function filter(raw) {
     var clean = {};
     keys.forEach(function (k) { if (raw && opts[k].indexOf(raw[k]) >= 0) clean[k] = raw[k]; });
+    if (raw) applyDay(clean, raw.date);
     return clean;
   }
   function activity(mode) { return mode === "pier" ? "shore" : mode === "clam-beach" ? "clam" : mode; }
   function applyActivity(a) {
+    if (plan.water && (a === "shore" || a === "boat") && !plan.access) plan.access = a;
+    if (plan.access && !plan.water && a === "rivers") plan.water = "fresh";
+    if (plan.water === "fresh") a = "rivers";
+    else if (plan.access) a = plan.access;
+    else if (plan.water === "salt" && (!a || a === "rivers")) a = "all";
     if (opts.activity.indexOf(a) < 0) return;
     plan.activity = a;
     if (a === "shore" && plan.mode !== "pier") plan.mode = "shore";
@@ -414,11 +435,16 @@
     if (a === "clam") plan.mode = "clam-beach";
     if (a === "rivers" || a === "crab" || a === "all") delete plan.mode;
   }
-  keys.forEach(function (k) { if (opts[k].includes(query.get(k))) plan[k] = query.get(k); });
+  keys.forEach(function (k) { if (query.getAll(k).length === 1 && opts[k].includes(query.get(k))) plan[k] = query.get(k); });
+  if (map && window.SalishIntent && window.SalishIntent.read) {
+    var opened = window.SalishIntent.read().plan;
+    if (opened.water || opened.access) Object.assign(plan, filter(opened));
+  }
+  if (query.getAll("date").length === 1) applyDay(plan, query.get("date"));
   if (home) {
     var month = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "short" }).format(new Date()).toLowerCase();
     shown = { mode: "shore", target: "coho", month: month, skill: "weekend", area: "edmonds" };
-    Object.assign(plan, filter(history.state && history.state.salishHome));
+    plan = filter(Object.assign(plan, filter(history.state && history.state.salishHome)));
   }
   applyActivity(plan.activity || activity(plan.mode));
   function url(to) {
@@ -426,12 +452,25 @@
     try { u = new URL(to, root); } catch (e) { return ""; }
     if (u.origin !== root.origin || !u.pathname.startsWith(root.pathname)) return "";
     var page = u.pathname.slice(root.pathname.length);
-    if (!/^(?:index\.html|map(?:\.html)?|book(?:\.html)?)?$/.test(page)) return "";
+    if (!/^(?:index\.html|(?:map|book|read)(?:\.html)?)?$/.test(page)) return "";
     var out = new URLSearchParams();
-    if (page.startsWith("book") && u.searchParams.get("from_map") === "1") out.set("from_map", "1");
+    if (/^(book|read)/.test(page) && u.searchParams.get("from_map") === "1") out.set("from_map", "1");
     keys.forEach(function (k) { if (plan[k]) out.set(k, plan[k]); });
-    var hash = /^#(?:search|water|fish|rigs|ch-(?:salt|coast|rivers|lakes|species|rigs|tackle|events|charters)|sec-[1-6]-[0-9])$/.test(u.hash) ? u.hash : "";
+    if (plan.date) out.set("date", plan.date);
+    var hash = /^#(?:search|water|fish|rigs|tides-vs-currents|slack-current|salmon-id|ch-(?:salt|coast|rivers|lakes|species|rigs|tackle|events|charters|topics)|sec-[1-6]-[0-9])$/.test(u.hash) ? u.hash : "";
     return "./" + page + (out.toString() ? "?" + out : "") + hash;
+  }
+  // Recognize only a canonical local destination, including the planner's
+  // allowlisted parameters and an optional known chapter or topic.
+  function readingDestination(href) {
+    try {
+      var u = new URL(href, root);
+      if (u.origin !== root.origin || !u.pathname.startsWith(root.pathname)) return false;
+      var file = u.pathname.slice(root.pathname.length);
+      if (!/^(read|book)\.html$/.test(file)) return false;
+      if (u.hash && !/^#(?:ch-[a-z]+|tides-vs-currents|slack-current|salmon-id)$/.test(u.hash)) return false;
+      return u.href === new URL(url("./" + file + "?from_map=1" + u.hash), root).href;
+    } catch (e) { return false; }
   }
   function sync() {
     if (!Object.keys(plan).length) return;
@@ -444,34 +483,119 @@
   }
   function set(changes) {
     var delta = filter(changes);
+    if (delta.month && delta.month !== plan.month) delete plan.date;
     Object.assign(plan, delta);
-    if (delta.mode) plan.activity = activity(delta.mode);
-    else if (delta.activity) applyActivity(delta.activity);
+    if (delta.mode || delta.activity) {
+      var a = delta.mode ? activity(delta.mode) : delta.activity;
+      if (a === "clam" || a === "crab") {
+        delete plan.access;
+        if (plan.water === "fresh") plan.water = "salt";
+      } else if ((plan.water || plan.access) && opts.access.includes(a)) plan.access = a;
+      applyActivity(a);
+    } else if (delta.water || delta.access) applyActivity(plan.activity);
     if (home) {
       try { history.replaceState(Object.assign({}, history.state, { salishHome: filter(plan) }), ""); } catch (e) { /* links still work */ }
     }
     sync();
     window.dispatchEvent(new CustomEvent("salish:plan", { detail: filter(plan) }));
   }
-  window.SalishPlan = { get: function () { return Object.assign({}, shown, filter(plan)); }, set: set, url: url, sync: sync };
+  // Shared by the illustrated Book and the chapter reader. Public links
+  // carry only planner fields. The selected record and camera stay in history.
+  function bindMapReturn(bk) {
+    bk.href = url("./map");
+    if (query.getAll("from_map").length !== 1 || query.get("from_map") !== "1") return;
+    var saved = window.history && window.history.state && window.history.state.stBookMap;
+    if (saved) window.addEventListener("hashchange", function () {
+      try { history.replaceState(Object.assign({}, history.state, { stBookMap: saved }), ""); }
+      catch (err) {}
+    });
+    function returnFromEntry(e) {
+      try {
+        if (!saved || !saved.stMapCard || !saved.stMapCamera || !history.pushState) return;
+        var dest = new URL("./map", window.location.href), path = saved.stMapCamera.path;
+        if (typeof path !== "string") return;
+        var q = path.indexOf("?"), name = q < 0 ? path : path.slice(0, q);
+        if (name !== dest.pathname && name !== dest.pathname + ".html") return;
+        var approved = filter(plan);
+        var seen = Object.create(null);
+        if (q >= 0 && !path.slice(q + 1).split("&").every(function (part) {
+          // Finder puts the public destination in the chart entry only. The
+          // fallback may restore that exact record, never arbitrary URL data.
+          if (part.startsWith("spot=")) {
+            var ref = saved.stMapCard, id = ref.id;
+            if (seen.spot || !approved.date || ref.private || ref.public === false ||
+                typeof id !== "string" || id.length > 120 || id.trim() !== id ||
+                /(?:waypoint|(?:^|[^a-z])(?:wp|private|pin|gps|lat|lon|lng)(?:[^a-z]|$)|[+-]?\d+\.\d+\s*[,/ ]\s*[+-]?\d+\.\d+)/i.test(id)) return false;
+            if (!(ref.kind === "water" && /^[a-z0-9][a-z0-9_-]*$/i.test(id)) &&
+                !(ref.kind === "place" && /^(?:launch|pier|beach):[\p{L}\p{M}0-9:_./ ()\[\]'\u2019,&#-]+$/u.test(id))) return false;
+            seen.spot = true;
+            return part === new URLSearchParams({spot:ref.kind + ":" + id}).toString();
+          }
+          if (/^date=20\d\d-\d\d-\d\d$/.test(part)) {
+            if (seen.date || part.slice(5) !== approved.date) return false;
+            seen.date = true;
+            return true;
+          }
+          var m = /^(activity|mode|water|access|view|area|target|month|skill)=([a-z][a-z0-9-]{0,39})$/.exec(part);
+          if (!m || seen[m[1]]) return false;
+          seen[m[1]] = true;
+          if (m[1] === "view") return m[2] === "live" || m[2] === "seasons";
+          return m[2] === approved[m[1]];
+        })) return;
+        if (!!seen.date !== !!approved.date) return;
+        history.pushState({ stMapCard: saved.stMapCard, stMapCamera: saved.stMapCamera,
+          stModes: saved.stModes }, "", path);
+        e.preventDefault();
+        window.location.reload();
+      } catch (err) {}
+    }
+    bk.addEventListener("click", function (e) {
+      var nav = window.navigation;
+      if (bk.target || bk.hasAttribute("download") || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (!nav || !nav.currentEntry || !nav.entries || !nav.traverseTo) return returnFromEntry(e);
+      var entries = nav.entries(), i = nav.currentEntry.index - 1;
+      while (i >= 0 && entries[i].sameDocument) i--;
+      if (i < 0 || !entries[i].url) return;
+      var prev = new URL(entries[i].url), map = new URL("./map", window.location.href);
+      if (prev.origin !== map.origin || (prev.pathname !== map.pathname && prev.pathname !== map.pathname + ".html")) return;
+      var back = nav.traverseTo(entries[i].key);
+      e.preventDefault();
+      back.committed.catch(function (err) { if (err.name !== "AbortError") window.location.assign(bk.href); });
+    });
+  }
+  window.SalishPlan = { bindMapReturn: bindMapReturn, readingDestination: readingDestination,
+    get: function () { return Object.assign({}, shown, filter(plan)); }, set: set, url: url, sync: sync };
   if (map) window.addEventListener("salish:activity", function (e) {
-    if (e.detail) { applyActivity(e.detail.activity); sync(); }
+    if (!e.detail) return;
+    delete plan.water; delete plan.access;
+    Object.assign(plan, filter(e.detail));
+    applyActivity(e.detail.activity);
+    sync();
+  });
+  if (map) window.addEventListener("salish:card", function (e) {
+    var card = e.detail && e.detail.el;
+    if (!card || !card.querySelectorAll) return;
+    card.querySelectorAll('a.rb-pill.book[href^="./book.html#"]').forEach(function (a) {
+      var hash = a.hash;
+      if (/^#(?:ch-rigs|tides-vs-currents|slack-current|salmon-id)$/.test(hash))
+        a.setAttribute("href", url("./book.html?from_map=1" + hash));
+    });
   });
   if (!home && !map && plan.month) {
     var heading = document.querySelector("#bookSpread .bk-title");
     if (heading) {
       var tag = document.createElement("p");
       tag.className = "bk-subtitle";
-      var words = [plan.mode, plan.target, plan.month, plan.area, plan.skill];
+      var words = [plan.water, plan.access || plan.mode, plan.target, plan.date || plan.month, plan.area, plan.skill];
       tag.textContent = "Trip plan · " + words.filter(Boolean).map(function (v) {
-        return v.replace(/-/g, " ").replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); });
+        return v === plan.date ? v : v.replace(/-/g, " ").replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); });
       }).join(" · ");
       heading.appendChild(tag);
     }
   }
   window.addEventListener("pageshow", sync);
   window.addEventListener("load", sync);
-  if (!home && !map && query.get("from_map") === "1") {
+  if (!home && !map && !reader && query.get("from_map") === "1") {
     var observer = new MutationObserver(function () {
       if (document.querySelector(".bk-back")) { observer.disconnect(); sync(); }
     });

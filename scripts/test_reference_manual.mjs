@@ -1,7 +1,5 @@
-// Field Book guard (GEMINI-GENERAL AO-035 §1, Joe OK 5:57 AM; reverses AO-034 §1's rename): the public name is "SalishTides Field Book",
-// subtitled "Illustrated Reference Manual · Sections §1.0–§6.2". Every page's tab 3 reads "Field Book" and opens /book (from the map:
-// book.html?from_map=1). No "Field Guide" / lower-case "Field book" in site/*.html|js. The manual keeps its stable § anchors
-// (#sec-1-0 … #sec-6-2, #sec-a-0) beside its old #ch-* ids, and every Home chapter card opens one of them.
+// Public Field Book branding, illustrated reading destinations and legacy reference links.
+// Preserve the print manual and its section IDs alongside the illustrated reader.
 // Run: node --test scripts/test_reference_manual.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -10,31 +8,36 @@ import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
-const OLD = /field[\s-]*guide|field[\s-]*book(?<!Field Book)/i;
+const NAMES = /field[\s-]*(?:guide|book)/gi;
 
 // Comments are for builders, not anglers: drop HTML comments, CSS/JS block comments and JS line comments (not "://" in URLs).
 const stripHtml = (s) => s.replace(/<!--[\s\S]*?-->/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
 const stripJs = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'\\])\/\/[^\n]*/g, "$1");
 
-test('the name is "Field Book" everywhere: no "Field Guide" or "Field book" in site/*.html|js, and every bar\'s tab 3 opens /book', () => {
+test('all public pages use Field Book consistently and the shared Book tab opens the reader', () => {
+  assert.match(read("site/nav.js"), /primaryBook\.setAttribute\("href", "\.\/read\.html" \+ \(MAP \? "\?from_map=1" : ""\)\)/);
   const files = fs.readdirSync(path.join(ROOT, "site")).filter((n) => /\.(html|js)$/.test(n) && n !== "sw.js");
   assert.ok(files.includes("book.html") && files.includes("index.html") && files.includes("nav.js"));
   for (const f of files) {
     const src = read("site/" + f), text = f.endsWith(".js") ? stripJs(src) : stripHtml(src);
-    const m = text.match(OLD);
-    assert.equal(m, null, `site/${f} shows "${m && m[0]}"`);
-    if (/<header class="stnav/.test(src)) assert.match(src, /<li><a href="\.\/book\.html(\?from_map=1)?"( aria-current="page")?>Field Book<\/a><\/li>/, `site/${f} tab 3`);
+    const old = (text.match(NAMES) || []).filter(name => name !== "Field Book");
+    assert.deepEqual(old, [], "site/" + f + " shows " + old.join(", "));
+    if (!/<header class="stnav/.test(src)) continue;
+    const href = f === "read.html" ? "./read.html" : f === "map.html" ? "./book.html?from_map=1" : "./book.html";
+    const current = ["read.html", "book.html"].includes(f) ? ' aria-current="page"' : "";
+    const header = src.match(/<header class="stnav[\s\S]*?<\/header>/)[0];
+    assert.ok(header.includes('<li><a href="' + href + '"' + current + '>Book</a></li>'), "site/" + f + " Book tab");
   }
 });
 
-test("the book is titled SalishTides Field Book on screen, in the tab and in print, subtitled Illustrated Reference Manual", () => {
+test("Salish Tides Field Book identifies the reference manual onscreen, in the tab and in print", () => {
   const html = read("site/book.html");
-  assert.match(html, /<title>SalishTides Field Book<\/title>/);
+  assert.match(html, /<title>Salish Tides Field Book<\/title>/);
   assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, "one h1");
-  assert.match(html, /<h1 id="bkTitle">SalishTides Field Book<\/h1><p class="bk-subtitle">Illustrated Reference Manual · Sections §1\.0–§6\.2<\/p>/);
+  assert.match(html, /<h1 id="bkTitle">Salish Tides Field Book<\/h1><p class="bk-subtitle">Illustrated Reference Manual · Sections §1\.0–§6\.2 · Events · Charters · 25 Topics<\/p>/);
   assert.match(html, /<p class="bk-cover-title">SalishTides Field Book<\/p>/);
   assert.match(read("site/book-print.css"), /@bottom-left\{content:"SalishTides Field Book · /);
-  assert.match(read("site/index.html"), /<a id="planBook" href="\.\/book\.html">Read Field Book<\/a>/);
+  assert.match(read("site/index.html"), /<a id="planBook" href="\.\/read\.html#ch-salt">Read the Field Book<\/a>/);
   assert.match(read("site/book.js"), /from_map=1[\s\S]+?bk\.textContent = "← Back to Map"/, "?from_map=1 shows ← Back to Map");
 });
 
@@ -61,16 +64,24 @@ test("§ section anchors exist once each, inside the right chapter, and the old 
 });
 
 test("every Home chapter card opens an existing Field Book section", () => {
-  const home = read("site/index.html"), book = read("site/book.html");
+  const home = read("site/index.html"), book = read("site/book.html"), reader = read("site/read.html");
   const sec = home.match(/<section class="chapters"[^>]*>([\s\S]*?)<\/section>/)[1];
   const cards = [...sec.matchAll(/<a class="chapter" href="([^"]+)" data-book-href="([^"]+)"/g)];
   assert.equal(cards.length, 3);
   for (const [, href, bookHref] of cards) {
     assert.equal(href, bookHref, "the card opens the section data-book-href names");
-    const m = href.match(/^\.\/book\.html#(sec-[1-6a]-\d)$/);
-    assert.ok(m, `${href} points into the Field Book`);
-    assert.ok(book.includes(`id="${m[1]}"`), `${href} resolves to an anchor in book.html`);
+    const m = href.match(/^\.\/read\.html#(ch-(?:salt|rivers|rigs))$/);
+    assert.ok(m, href + " points into the illustrated book");
+    assert.ok(reader.includes('id="' + m[1] + '"'), href + " resolves in read.html");
   }
+  const links = [...home.matchAll(/\shref="\.\/(read|book)\.html#([^"]+)"/g)];
+  for (const [, file, id] of links) {
+    const source = file === "book" ? book : reader;
+    assert.equal(source.split('id="' + id + '"').length - 1, 1, file + ".html#" + id + " is unique and reachable");
+  }
+  const ids = file => new Set(links.filter(link => link[1] === file).map(link => link[2]));
+  assert.deepEqual(ids("read"), new Set(Object.values(CH)), "all six lesson categories are reachable");
+  assert.deepEqual(ids("book"), new Set(["ch-salt", "ch-coast", "ch-rivers", "ch-lakes", "ch-tackle", "ch-topics"]));
   // The other way in: TOC links to #ch-* and every in-page # link in book.html resolves.
   for (const [, id] of book.matchAll(/href="#([^"]+)"/g)) assert.ok(book.includes(`id="${id}"`), `book.html #${id} resolves`);
 });

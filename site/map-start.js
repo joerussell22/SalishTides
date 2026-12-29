@@ -117,6 +117,9 @@
     });
   }
   var CORE_PUGET_BOUNDS = [[-122.98, 47.20], [-122.33, 48.64]];
+  function coreCamera(width) {
+    return { center: [-122.46, 47.80], zoom: width < 900 ? 8.6 : 9.25, bounds: CORE_PUGET_BOUNDS };
+  }
   var WA_BOUNDS_FALLBACK = [[-124.85, 45.54], [-116.91, 49.00]];
   function isPlainWaOverview() {
     try {
@@ -307,8 +310,15 @@
   function search(q) {
     var key = q.trim().toLowerCase();
     if (!key) return [];
-    return towns.concat(rows, anchors).filter(function (r) { return r[1].toLowerCase().includes(key); })
-      .sort(function (a, b) { return a[1].toLowerCase().indexOf(key) - b[1].toLowerCase().indexOf(key); });
+    var terms = key.split(/\s+/);
+    function rank(row) {
+      var i = row[1].toLowerCase().indexOf(key);
+      return i === -1 ? Infinity : i;
+    }
+    return towns.concat(rows, anchors).filter(function (r) {
+      var name = r[1].toLowerCase();
+      return terms.every(function (term) { return name.includes(term); });
+    }).sort(function (a, b) { return rank(a) - rank(b); });
   }
   function openTown(name) {
     var row = towns.find(function (t) { return t[0] === String(name).trim().toLowerCase(); });
@@ -369,12 +379,13 @@
       x = function (lon) { return w / 2 + (lon - lonMid) * waScale; };
       y = function (lat) { return h / 2 + 12 - (lat - latMid) * waScale / 0.67; };
     } else {
-      var cb = CORE_PUGET_BOUNDS;
-      var cLonMin = cb[0][0], cLatMin = cb[0][1], cLonMax = cb[1][0], cLatMax = cb[1][1];
-      var cLonMid = (cLonMin + cLonMax) / 2, cLatMid = (cLatMin + cLatMax) / 2;
-      var scale = Math.min(Math.max(80, w - 32) / (cLonMax - cLonMin), Math.max(100, h - 208) / ((cLatMax - cLatMin) / 0.67));
-      x = function (lon) { return w / 2 + (lon - cLonMid) * scale; };
-      y = function (lat) { return h / 2 + 16 - (lat - cLatMid) * scale / 0.67; };
+      // Project preview pins at MapLibre's world size. Handing the chart
+      // over to WebGL should not move the same hole across the screen.
+      var view = coreCamera(w), world = 512 * Math.pow(2, view.zoom);
+      var northing = function (lat) { return Math.asinh(Math.tan(lat * Math.PI / 180)); };
+      var mid = northing(view.center[1]);
+      x = function (lon) { return w / 2 + (lon - view.center[0]) * world / 360; };
+      y = function (lat) { return h / 2 + (mid - northing(lat)) * world / (2 * Math.PI); };
     }
     var light = document.documentElement.dataset.theme === "light";
     ctx.fillStyle = light ? "#EFE6D0" : "#0A1A17";
@@ -399,6 +410,7 @@
       : rows.concat(anchors);
     previewRows.forEach(function (r) {
       var kinds = plainOverviewStart ? null : pinTypes[activity];
+      if (!plainOverviewStart && account && account.read().plan.water === "salt" && r[2] === "water") return;
       if (kinds && !kinds.includes(r[2] === "place" ? r[4] : r[2])) return;
       if (!Number.isFinite(r[5]) || !Number.isFinite(r[6])) return;
       var a = x(r[6]), b = y(r[5]);
@@ -463,11 +475,15 @@
     }
     return state;
   }
-  window.SalishStart = {search:search, open:open, openTown:openTown, engine:engine};
+  window.SalishStart = {search:search, open:open, openTown:openTown, engine:engine, coreCamera:coreCamera};
   if (window.fetchOnce) window.fetchOnce("./data/boot.json").then(function (boot) {
     if (Array.isArray(boot.search) && boot.search.length && boot.search.every(function (r) {
       return Array.isArray(r) && r.length === 7 && typeof r[1] === "string" && ["hole","water"].includes(r[2]);
-    })) rows = boot.search;
+    })) {
+      // A cached boot snapshot can predate this build's new public waters.
+      var ids = new Set(boot.search.map(function (r) { return r[2] + ":" + r[0]; }));
+      if (rows.every(function (r) { return ids.has(r[2] + ":" + r[0]); })) rows = boot.search;
+    }
     var t = Date.parse(boot.as_of_iso || boot.as_of_utc || boot.generated_utc);
     var tide = boot.tide;
     if (tide && tide.status === "ok" && t <= Date.now() && [tide.next_high,tide.next_low].every(function (e) {

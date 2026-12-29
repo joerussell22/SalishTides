@@ -1,0 +1,39 @@
+/* Two commands on a public Recon card. No overlay or extra card chrome. */
+.rb-card .trip-actions {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 8px; margin: 8px 0 10px;
+}
+.trip-actions button, .trip-choice button {
+  min-height: 44px; min-width: 0; cursor: pointer;
+  border: 1px solid var(--st-border-interactive); border-radius: var(--r-sm);
+  background: var(--page); color: var(--ink);
+  font: 600 14px/1.24 var(--st-font-sans); padding: 6px 8px;
+}
+.trip-actions [data-trip-save="primary"] { background: var(--green); color: var(--green-ink); }
+.trip-actions button:hover, .trip-choice button:hover { border-color: var(--brass); }
+.trip-actions button:disabled { opacity: .6; cursor: progress; }
+.trip-actions [role="status"] { grid-column: 1 / -1; color: var(--ink-2); font: 500 13px/1.45 var(--st-font-sans); }
+.trip-actions [role="status"]:not(:empty) { padding-top: 5px; }
+.trip-actions a, .trip-choice a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: var(--tide-ink); text-decoration: underline; text-underline-offset: .19em;
+  font: 600 14px/1.35 var(--st-font-sans);
+}
+.trip-actions :focus-visible, .trip-choice :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+#tripPair { margin-top: 18px; }
+#tripHeading { margin: 0; font: 700 clamp(25px, 3vw, 34px)/1.18 var(--serif); }
+#tripChoices {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 32px;
+  margin-top: 18px;
+}
+.trip-choice { border-top: 1px solid var(--rule); min-width: 0; padding-top: 14px; overflow-wrap: anywhere; }
+.trip-choice h3 { color: var(--brass); text-transform: uppercase; letter-spacing: .11em; margin: 0 0 9px; font: 700 12px/1.4 var(--sans); }
+.trip-choice h4 { font: 700 23px/1.21 var(--serif); color: var(--ink); margin: 0; }
+.trip-choice p, #tripNotice { font: 400 14px/1.5 var(--sans); color: var(--ink-2); margin: 6px 0; }
+.trip-choice .trip-when { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+.trip-paths { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: center; }
+.trip-choice button { border: 0; margin-left: auto; color: var(--ink-2); }
+#tripNotice:empty { margin: 0; }
+@media (max-width: 720px) {
+  #tripChoices { grid-template-columns: minmax(0, 1fr); }
+}

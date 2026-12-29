@@ -447,7 +447,12 @@
         if (pick) { e.preventDefault(); pick.click(); }
       }
     });
-    el.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); closeSearch(); } });
+    el.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || e.isComposing || !ui || ui.el !== el) return;
+      e.preventDefault();
+      e.stopPropagation();
+      closeSearch();
+    });
     el.addEventListener("click", function (e) {
       var c = e.target.closest("[data-q]");
       if (c) { ui.input.value = c.getAttribute("data-q"); expanded = {}; syncClear(); render(); ui.input.focus(); return; }
@@ -458,7 +463,11 @@
     });
     render();
     rotate();
-    requestAnimationFrame(function () { el.classList.add("show"); ui && ui.input.focus(); });
+    requestAnimationFrame(function () {
+      if (!ui || ui.el !== el) return;
+      el.classList.add("show");
+      ui.input.focus();
+    });
     brandState(true);
   }
   function rotate() {
@@ -471,6 +480,8 @@
     if (!ui) return;
     var u = ui; ui = null;
     clearInterval(rot);
+    // Stop trapping clicks and keyboard focus while the old panel fades out.
+    u.el.inert = true;
     u.el.classList.remove("show");
     setTimeout(function () { u.el.remove(); }, 220);
     brandState(false);
@@ -1130,7 +1141,10 @@
         if (d === "currents") setBox('input[data-layer="currents"]', true);
         else if (d === "bands") setBox('input[data-layer="bands"]', true);
         else if (d === "zoom" && m) m.easeTo({ zoom: Math.max(7.5, m.getZoom() - 1.5), duration: 600 });
-        else if (d === "home" && m) m.flyTo({ center: [-122.48, 47.78], zoom: 9.2, duration: 900 });
+        else if (d === "home" && m) {
+          var view = pugetHome();
+          m.flyTo({ center: view.center, zoom: view.zoom, duration: 900 });
+        }
         else if (d === "search") openSearch();
         emptySoon();
       });
@@ -1140,7 +1154,8 @@
     var html = "";
     if (n === 0 && (!card || card.hidden)) {
       var picks = pickNames(), bands = document.querySelector('input[data-layer="bands"]'), m = map();
-      var home = m && (m.getZoom() < 7.5 || nm(m.getCenter().lat, m.getCenter().lng, 47.78, -122.48) > 60);
+      var center = pugetHome().center;
+      var home = m && (m.getZoom() < 7.5 || nm(m.getCenter().lat, m.getCenter().lng, center[1], center[0]) > 60);
       if (!on.length) html = "<span>The map is clear. Turn on currents for slack times.</span><button type=\"button\" data-do=\"currents\">Turn on currents</button>";
       else if (picks.length && bands && !bands.checked && picks[0].range && !home) html = "<span>Nothing marked here. See " + esc(picks[0].name) + " water (" + picks[0].range[0] + "–" + picks[0].range[1] + " ft) on the depth bands.</span><button type=\"button\" data-do=\"bands\">Show depth bands</button>";
       else if (home) html = "<span>Nothing marked out here.</span><button type=\"button\" data-do=\"home\">Back to Puget Sound</button>";
@@ -1148,6 +1163,11 @@
     }
     if (html) { if (hint.innerHTML !== html) hint.innerHTML = html; hint.hidden = false; }
     else hint.hidden = true;
+  }
+
+  function pugetHome() {
+    return window.SalishStart && window.SalishStart.coreCamera ? window.SalishStart.coreCamera(window.innerWidth) :
+      { center: [-122.46, 47.80], zoom: window.innerWidth < 900 ? 8.6 : 9.25 };
   }
 
   // ---------- declutter ----------

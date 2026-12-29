@@ -440,6 +440,55 @@ function createModesHarness({
 
 function plain(o) { return Object.assign({}, o); }
 
+test("Fresh + Shore or Boat are independent on the toolbar and survive Back and reload", () => {
+  const h = createModesHarness({ withIntent:true, search:"?month=feb&date=2028-02-29" });
+  const choose = key => {
+    const sel = h.getSelect();
+    sel.value = key;
+    sel.dispatchEvent(new FakeEvent("change"));
+  };
+  h.clickActivity("rivers");
+  h.clickActivity("shore");
+  function check(page, water, access) {
+    const plan = page.win.SalishIntent.read().plan;
+    assert.equal(plan.water, water);
+    assert.equal(plan.access, access);
+    const expected = water === "fresh" ? "rivers" : access;
+    assert.equal(plan.activity, expected);
+    const prefs = page.win.SalishModes.get();
+    assert.equal(prefs.water, water);
+    assert.equal(prefs.access, access);
+    assert.equal(page.boxes.wLayer.checked, water === "fresh");
+    assert.equal(page.boxes.stLayer.checked, water === "fresh");
+    assert.equal(page.boxes.depth.checked, water === "salt");
+    assert.equal(page.boxes.launch.checked, water === "salt" && access === "boat");
+    assert.equal(page.boxes.pier.checked, water === "salt" && access === "shore");
+  }
+  check(h,"fresh","shore");
+  assert.equal(h.storage.get("st_water"),"fresh");
+  assert.equal(h.storage.get("st_access"),"shore");
+  assert.equal(h.history.state.stModes.access,"shore");
+  choose("boat");
+  check(h,"fresh","boat");
+  choose("salt");
+  check(h,"salt","boat");
+  choose("shore");
+  check(h,"salt","shore");
+  h.back();
+  check(h,"salt","boat");
+  h.back();
+  check(h,"fresh","boat");
+  assert.equal(new URLSearchParams(h.location.search).get("date"),"2028-02-29");
+  h.back();
+  check(h,"fresh","shore");
+  const reload=createModesHarness({withIntent:true, initialStorage:h.storageObject()});
+  check(reload,"fresh","shore");
+  reload.layersClear.click();
+  assert.equal(reload.storage.has("st_access"),false);
+  assert.equal(reload.storage.has("st_water"),false);
+  assert.equal(reload.win.SalishModes.get().activity,"all");
+});
+
 test("1. Denied pushState/replaceState (SecurityError & QuotaExceededError) on activity change applies shore layers, emits exactly one salish:activity event, and never invents a URL", () => {
   const h = createModesHarness({ denyPush: true, denyReplace: true });
   const initialSearch = h.location.search;

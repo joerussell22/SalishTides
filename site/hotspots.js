@@ -532,8 +532,8 @@
   function runTargets(run) {
     return (data && data.spots || []).map(function (h) { return runTarget(h, run); }).filter(Boolean);
   }
-  var selectionGeneration = 0;
-  function open(id, wanted, run) {
+  var selectionGeneration = 0, fitOnResize = false;
+  function open(id, wanted, run, fromMapTap) {
     var generation = ++selectionGeneration;
     return load().then(function () {
       if (generation !== selectionGeneration) return false;
@@ -544,7 +544,8 @@
         if (!target || !map || !window.SalishDepth.showTargetFtMLLW ||
             !window.SalishDepth.showTargetFtMLLW(target.range)) return false;
       }
-      var opts = { ref: { kind: "hole", id: h.spot_id }, preserveCamera: !!wanted };
+      var opts = { ref: { kind: "hole", id: h.spot_id }, preserveCamera: !!wanted, fromMapTap: !!fromMapTap };
+      fitOnResize = !wanted && !fromMapTap && !run;
       if (window.SalishRecon) {
         window.SalishRecon.open(reconSpec(h), [h.lon, h.lat], opts);
       } else {
@@ -558,7 +559,7 @@
         // Minor lines are visible at z11+. Stop the preceding camera animation.
         if (map.stop) map.stop();
         map.easeTo({ center: [h.lon, h.lat], zoom: 12, duration: 0 });
-      } else if (!wanted) fit(h);
+      } else if (fitOnResize) fit(h);
       return true;
     }).catch(function () {});
   }
@@ -728,7 +729,7 @@
       m.on("click", l, function (e) {
         // A sub-hole ring wins over its complex pin when both are under the finger.
         var f = m.queryRenderedFeatures(e.point, { layers: ["hs-sub-hit"].filter(function (x) { return m.getLayer(x); }) })[0] || (e.features && e.features[0]);
-        if (f && f.properties && f.properties.id) open(f.properties.id);
+        if (f && f.properties && f.properties.id) open(f.properties.id, null, null, true);
       });
     });
     m.on("click", "hs-cl", function (e) {
@@ -861,7 +862,7 @@
     if (window.SalishTime) window.SalishTime.onChange(refresh);
     window.addEventListener("salish:predictions", refresh);
     window.addEventListener("salish:card-resize", function () {
-      if (openId && byId[openId] && cardEl && !cardEl.hidden) fit(byId[openId]);
+      if (fitOnResize && openId && byId[openId] && cardEl && !cardEl.hidden) fit(byId[openId]);
     });
     window.addEventListener("salish:theme", applyTheme);
     setInterval(refresh, 60000);

@@ -227,8 +227,10 @@
     }
     if (peekEl) {
       peekEl.textContent = "";
-      peek(t, c).forEach(function (p) { peekEl.appendChild(node(p[1], p[0])); });
-      if (t || c) peekEl.appendChild(node("sep", " · NOAA predictions"));
+      if (t || c) {
+        peek(t, c).forEach(function (p) { peekEl.appendChild(node(p[1], p[0])); });
+        peekEl.appendChild(node("sep", " · NOAA predictions"));
+      }
     }
     // The hero's chart peek draws its current arrow from the same reading.
     window.dispatchEvent(new CustomEvent("salish:pulse", { detail: ok ? pulse : null }));
@@ -346,7 +348,20 @@
     });
     return q.toString() ? "?" + q.toString() : "";
   }
-  window.SalishHomePlan = { planQuery: planQuery };
+  // Explicit trip links carry the displayed choices, including untouched defaults.
+  // Global navigation keeps its original behavior of carrying only changed fields.
+  function tripQuery(choice) {
+    var q = new URLSearchParams(planQuery("", choice));
+    var mode = q.get("mode");
+    if (mode) q.set("activity", mode === "clam-beach" ? "clam" : mode === "pier" ? "shore" : mode);
+    if (choice && /^20\d\d-\d\d-\d\d$/.test(choice.date)) {
+      var day = new Date(choice.date + "T00:00:00Z");
+      var month = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ")[day.getUTCMonth()];
+      if (isFinite(+day) && day.toISOString().slice(0, 10) === choice.date && choice.month === month) q.set("date", choice.date);
+    }
+    return q.toString() ? "?" + q.toString() : "";
+  }
+  window.SalishHomePlan = { planQuery: planQuery, tripQuery: tripQuery };
   var form = document.querySelector(".plan");
   if (!form) return;
   var spine = window.SalishPlan, pick = form.querySelector("#planArea"), pills = [].slice.call(form.querySelectorAll(".plan-skill button"));
@@ -368,6 +383,38 @@
     for (var k in sel) sel[k].value = p[k] || (typeof SHOWN[k] === "function" ? SHOWN[k]() : SHOWN[k]);
     pills.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.skill === p.skill ? "true" : "false"); });
   }
+  function completeLinks() {
+    var chart = form.querySelector("#tripMap"), lesson = form.querySelector("#planBook");
+    if (!chart || !lesson) return;
+    var choice = {};
+    KEYS.forEach(function (k) { choice[k] = value(k); });
+    if (spine && spine.get) choice.date = spine.get().date;
+    var result = form.querySelector("#tripResult");
+    var q = result && !result.hidden ? tripQuery(choice) : "";
+    // Preview defaults are suggestions. Only a displayed trip should take
+    // precedence over the visitor's home water on the chart.
+    function destination(page, hash) {
+      if (q) return page + q + hash;
+      return (spine && spine.url && spine.url(page + hash)) || page + hash;
+    }
+    chart.setAttribute("href", destination("./map", ""));
+    chart.textContent = "Open chart near " + pick.selectedOptions[0].textContent + " →";
+    // home-trip.js picks a chapter for the current target and method.
+    if (/^#ch-(salt|rivers|lakes|rigs|species|coast)$/.test(lesson.hash)) {
+      lesson.setAttribute("href", destination("./read.html", lesson.hash));
+    }
+    [].slice.call(document.querySelectorAll(".qa-chip[href], .reading-head a[href]")).forEach(function (link) {
+      var start = link.getAttribute("href").split(/[?#]/)[0];
+      if (start === "./read.html" || start === "./map") link.setAttribute("href", destination(start, link.hash));
+    });
+  }
+  // Let the deferred trip calendar choose its chapter before copying the choices.
+  document.addEventListener("DOMContentLoaded", function () {
+    completeLinks();
+    var toggle = form.querySelector("#showPlan");
+    if (toggle) toggle.addEventListener("click", completeLinks);
+    window.addEventListener("salish:plan", completeLinks);
+  });
   // A cached nav.js may lack the trip helper. Keep the area-only fallback for that case.
   var root = new URL("./", location.href).pathname;
   function carry() {
@@ -375,8 +422,7 @@
     [].slice.call(document.querySelectorAll("a[href]")).forEach(function (a) {
       var u = new URL(a.getAttribute("href"), location.href), page = u.pathname.slice(root.length);
       if (u.origin !== location.origin || u.pathname.indexOf(root) || !(/^map(\.html)?$/.test(page) || a.id === "planBook")) return;
-      var preview = ["planMap", "peekMap", "peekLayers", "planBook"].indexOf(a.id) >= 0;
-      a.setAttribute("href", "./" + page + planQuery(u.search, { area: preview || picked.area ? value("area") : "" }) + u.hash);
+      a.setAttribute("href", "./" + page + planQuery(u.search, { area: picked.area ? value("area") : "" }) + u.hash);
     });
   }
   if (spine) window.addEventListener("salish:plan", carry);
@@ -410,6 +456,7 @@
         window.dispatchEvent(new CustomEvent("salish:plan", {detail:plan}));
       }
       carry();
+      completeLinks();
       return;
     }
     var restored = false;
@@ -424,6 +471,7 @@
     });
     if (restored) window.dispatchEvent(new CustomEvent("salish:plan", { detail: picked }));
     carry();
+    completeLinks();
   }
   window.addEventListener("pageshow", function () {
     restore();

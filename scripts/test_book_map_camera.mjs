@@ -13,7 +13,7 @@ const init = new vm.Script(app.slice(start, end), { filename: "site/app.js" });
 const links = [...read("book.html").matchAll(/href="\.\/map(#map=[^"]+)"/g)].map(m => m[1]);
 const home = { lat: 47.51, lon: -122.34 };
 const pin = { id: "private point", lat: 47.73, lon: -122.24, notes: "private" };
-const fallback = [8, 47.925, -122.655];
+const fallback = [9.25, 47.80, -122.46];
 
 function openMap(hash, { search = "", saved = home, camera } = {}) {
   let options;

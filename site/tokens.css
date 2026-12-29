@@ -24,7 +24,7 @@
   --focus: #6CC9BD;
 
   /* Map & 8-step NOAA paper-chart depth ramp (shallow light -> deep dark) */
-  --m-water: #07191C; --m-land: #132720; --m-land-2: #0F2019; --m-road: #2A4038;
+  --m-water: #0D2833; --m-land: #1E362F; --m-land-2: #0F2019; --m-road: #2A4038;
   --m-label: #B7C4BC; --m-label-water: #5E9A95; --m-shore: #4F8C85;
   --m-depth-1: #1E5C5C; --m-depth-2: #1A5153; --m-depth-3: #17464A; --m-depth-4: #133C42;
   --m-depth-5: #10333A; --m-depth-6: #0C2A31; --m-depth-7: #092329; --m-depth-8: #071C22;
@@ -102,10 +102,10 @@ html[data-theme="light"] {
   --surface: var(--page); --surface-2: var(--page-2); --surface-raised: #FFFBF0; --surface-ink: var(--ink);
   --shadow: 0 1px 2px rgba(27, 43, 39, 0.06), 0 10px 30px rgba(27, 43, 39, 0.08);
   --shadow-lg: 0 2px 4px rgba(27, 43, 39, 0.08), 0 24px 60px rgba(27, 43, 39, 0.16);
-  --focus: #1F7F78;
+  --focus: var(--tide-ink);
 
   /* Map & 8-step NOAA paper-chart depth ramp (shallow light -> deep dark) */
-  --m-water: #CBDAD6; --m-land: #EEE7D4; --m-land-2: #E3DAC2; --m-road: #C9BFA5;
+  --m-water: #91B8BF; --m-land: #D5D6B9; --m-land-2: #E3DAC2; --m-road: #C9BFA5;
   --m-label: #5B6B65; --m-label-water: #4F7A7A; --m-shore: #7FA9A2;
   --m-depth-1: #B9D3CE; --m-depth-2: #A6C7C2; --m-depth-3: #8FB8B3; --m-depth-4: #76A7A3;
   --m-depth-5: #5D948F; --m-depth-6: #47807B; --m-depth-7: #356B68; --m-depth-8: #255755;
@@ -142,7 +142,7 @@ html[data-theme="light"] {
   --st-nav-bg: var(--green); --st-nav-ink: var(--green-ink); --st-nav-muted: var(--green-muted); --st-nav-accent: #D9B44A;
   --st-nav-hover: rgba(220, 233, 223, 0.12); --st-nav-active-bg: rgba(217, 180, 74, 0.16); --st-nav-line: rgba(220, 233, 223, 0.18);
   --st-on-canvas: var(--ink); --st-on-canvas-muted: var(--ink-2); --st-on-canvas-accent: var(--tide-ink);
-  --st-focus-ring: var(--focus); --st-focus-gap: 2px; --st-focus-halo: 0 0 0 2px var(--page);
+  --st-focus-ring: var(--focus); --st-focus-gap: 2px; --st-focus-halo: 0 0 0 2px var(--st-ink-on-pine);
   --st-cta-bg: var(--brass-fill); --st-cta-ink: var(--brass-ink); --st-input-bg: var(--page-2);
   --bg: var(--paper); --card: var(--page); --card-2: var(--page-2); --line: var(--rule);
   --text: var(--ink); --muted: var(--ink-2); --teal: var(--tide-ink); --teal-soft: var(--tide-soft);

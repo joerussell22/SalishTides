@@ -9,6 +9,9 @@ const SW_SRC = readFileSync(new URL("../site/sw.js", import.meta.url), "utf8");
 const ROOTS = ["https://site.test/", "https://site.test/SalishTides/"];
 
 const ESSENTIAL_MY_WATER_ASSETS = [
+  "./chart.css", "./chart.js", "./recon-reader.css", "./recon-reader.js", "./public-share.js",
+  "./read.html", "./reader.css", "./reader.js", "./assets/field/pier.webp",
+  "./chart-land.js", "./trip-pair.js", "./trip-pair.css",
   "./my-water.html",
   "./frame-bust.js",
   "./theme.js",
@@ -243,7 +246,7 @@ test("3. Optional activation warming populates my-water.html + bounded essential
     h.setOnline(false);
 
     // Cold offline navigation to clean /my-water and /my-water?x=1 works without prior user visit
-    for (const nav of ["./my-water", "./my-water?x=1", "./my-water.html"]) {
+    for (const nav of ["./my-water", "./my-water?x=1", "./my-water.html", "./read.html?from_map=1&date=2026-12-29#ch-lakes"]) {
       const { responded, res } = await h.get(nav);
       assert.equal(responded, true);
       assert.equal(res.status, 200, `${base} ${nav} must be ready offline after activate`);

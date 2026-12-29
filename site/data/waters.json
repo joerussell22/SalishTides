@@ -1,9 +1,9 @@
 {
- "generated_utc": "2026-12-24T05:42:03Z",
+ "generated_utc": "2026-12-29T19:14:31Z",
  "note": "A run being present doesn't mean fishing is open. River rules change often: check WDFW.",
  "rules_url": "https://wdfw.wa.gov/fishing/regulations",
  "coords_note": "Map positions only from official sources: WDFW FishWA lake points (lakes) and USGS GNIS river mouths (rivers). Waters without one are listed only.",
- "count": 53,
+ "count": 54,
  "run_count": 231,
  "waters": [
   {
@@ -9768,6 +9768,38 @@
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW.",
    "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+  },
+  {
+   "id": "ballinger-lake",
+   "name": "Ballinger Lake",
+   "type": "lake",
+   "region": "Snohomish County",
+   "enters": null,
+   "lat": 47.782021,
+   "lon": -122.326817,
+   "coords": {
+    "source": "WDFW",
+    "point": "lake center",
+    "url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/ballinger-lake"
+   },
+   "species": [
+    "trout",
+    "bass",
+    "perch"
+   ],
+   "runs": [],
+   "note": "WDFW lists rainbow trout, largemouth bass and yellow perch here. No seasonal calendar is available in this guide.",
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+   "accessPoint": {
+    "type": "address",
+    "name": "Ballinger Park Boat and Fishing Access",
+    "address": "23600 Lakeview Drive, Mountlake Terrace, WA 98043",
+    "landmark": "Fishing pier on the northeast shore",
+    "source": {
+     "title": "City of Mountlake Terrace",
+     "url": "https://www.cityofmlt.com/Facilities/Facility/Details/Ballinger-Park-Boat-and-Fishing-Access-1"
+    }
+   }
   },
   {
    "id": "lake-stevens",

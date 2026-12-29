@@ -66,7 +66,7 @@ test("focus moving onto a non-editable element is not an edit", () => {
 test("map Search (./map#search): discover.js opens and focuses the field; an editable activeElement at handover blocks", () => {
   const ds = readFileSync(new URL("../site/discover.js", import.meta.url), "utf8");
   assert.match(ds, /<input type="search"/);
-  assert.match(ds, /ui && ui\.input\.focus\(\)/);
+  assert.match(ds, /if \(!ui \|\| ui\.el !== el\) return;[\s\S]{0,80}ui\.input\.focus\(\)/);
   assert.deepEqual(tab({ active: SEARCH }, {}), [0, 1], "focused search, no events seen (focus came before nav.js listened)");
   assert.deepEqual(tab({ events: [["focusin", SEARCH], ["input", SEARCH]] }), [0]);
 });

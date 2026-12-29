@@ -1,0 +1,1458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org https://basemap.nationalmap.gov https://gis.charttools.noaa.gov https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org; connect-src 'self' https://api.weather.gov https://tiles.openfreemap.org https://basemap.nationalmap.gov https://gis.charttools.noaa.gov https://cloudflareinsights.com; font-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12362F">
+<title>Salish Tides · The Field Book</title>
+<meta name="description" content="An illustrated Washington fishing book. Read the water, recognize Pacific salmon and learn rigs and knots one step at a time.">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<script src="./frame-bust.js"></script>
+<script src="./theme.js"></script>
+<link rel="preload" href="./fonts/fraunces-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./nav.css">
+<link rel="stylesheet" href="./reader.css">
+<script src="./nav.js" defer></script>
+<script src="./reader.js" defer></script>
+</head>
+<body>
+<header class="stnav">
+  <a class="stnav-brand" href="./"><img src="./icon.svg" alt="" width="24" height="24"><span>Salish Tides</span></a>
+  <button class="stnav-menu" id="stnavBtn" type="button" aria-expanded="false" aria-controls="stnavMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <nav aria-label="Site"><ul class="stnav-list" id="stnavMenu">
+    <li><a href="./map">Chart</a></li><li><a href="./read.html" aria-current="page">Book</a></li>
+    <li><a href="./community.html">Dock</a></li><li><a href="./my-water">My Water</a></li>
+  </ul></nav>
+</header>
+<main id="reader">
+  <nav class="reader-bar" aria-label="Book controls">
+    <div class="tools">
+      <a class="bk-back" id="returnChart" hidden href="./map" aria-label="Back to Chart"><span aria-hidden="true">←</span> Chart</a>
+      <a class="contents-button" id="searchBtn" href="#contents" aria-label="Contents and search" aria-controls="contents">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1"/></svg>Contents
+      </a>
+      <button type="button" id="find" class="enhance" aria-label="Search the book" title="Search the book">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      </button>
+    </div>
+    <span class="book-name">The Field Book</span>
+    <div class="tools enhance">
+      <button type="button" id="smaller" aria-label="Decrease text size" title="Smaller text">A−</button>
+      <button type="button" id="larger" aria-label="Increase text size" title="Larger text">A+</button>
+      <button type="button" id="save" aria-pressed="false" aria-label="Bookmark chapter" title="Bookmark chapter">
+        <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M5 3h14v18l-7-5-7 5Z"/></svg>
+      </button>
+      <a id="prev" href="#ch-salt" aria-label="Previous chapter">‹</a>
+      <span id="counter" aria-live="polite">1 / 42</span>
+      <a id="next" href="#ch-coast" aria-label="Next chapter">›</a>
+    </div>
+    <div class="meter" aria-hidden="true"></div>
+  </nav>
+  <a id="resume" hidden href="#ch-salt"></a>
+  <div class="volume">
+<article id="ch-salt" data-part="The water" aria-label="First light on the pier">
+  <div class="spread opening">
+    <div class="leaf frontispiece">
+      <p class="kicker">Chapter 01 <span></span> The water</p><h1 tabindex="-1">First light on the pier</h1><p class="deck">A piling, a strand of kelp and a little time at the rail can teach you how Puget Sound moves.</p>
+      <figure class="painting"><img src="./assets/field/pier.webp" width="832" height="466" alt="An angler at dawn on a timber pier above mussel-covered pilings" fetchpriority="high" decoding="async"><figcaption>Puget Sound · Watching the pilings</figcaption></figure>
+    </div>
+    <div class="leaf prose first"><p>At first light on the Edmonds pier, the first thing you can make out across the Sound is a row of ferry windows. Then the gray water takes on a little color. By the time you can see the far shore, the fellow down the rail has poured himself a second cup of coffee. His jig is still hooked to the keeper on his rod.</p>
+<p>He’s watching a piling.</p>
+<p>Look down where the water laps against it. Just above the little waves, a wet band shines almost black. A torn blade of kelp slips past the piling, catches for a moment in a curl of water on the far side, then scoots away under the pier.</p>
+<p>Pick a particular barnacle at the waterline. Give it ten minutes while you thread your line through the guides. When you look again, the barnacle has a little daylight under it. The blade of kelp is long gone. In the time it took to tie a knot, you’ve made two useful observations about the Sound.</p>
+</div>
+  </div>
+  <div class="spread continuation">
+    <div class="leaf prose"><h3>Two questions for the morning</h3>
+<p>The barnacle helps you see the tide, the rise and fall of the water. The kelp gives you a glimpse of the current, the water moving past you. A passing ferry can wash a wave well up the piling, and a breeze can hurry a scrap of kelp along. Give each observation a few tries. Look at the water beyond the little swirl around the piling, too.</p>
+<p>Now open a NOAA tide table for the stretch of shore you’re fishing. Find today’s date and check the time zone. Read across from the next low tide to the predicted height. On a table marked MLLW, zero is the average height of the lower low tide of each tidal day over a long period. A minus sign means the prediction falls below that reference level. On a gently sloping beach, even a small drop can uncover a surprising amount of gravel.</p>
+<p>For the sideways motion, find the current prediction for a station near your water. Look for slack, the interval of weak flow around a reversal. Compare its time with the low tide you just found. Those two times can differ quite a bit. The shape of each passage matters, and a station out in the channel has its own stretch of water to describe.</p>
+</div>
+    <div class="leaf prose"><h3>The next drop</h3>
+<p>Back at the rail, the fellow with the coffee has lowered a little metal jig. His line runs away at an angle. He lifts the rod tip, lets the jig flutter down and takes up just enough loose line to feel it again. A few minutes later the same jig hangs nearly straight down.</p>
+<p>That’s a change you can feel for yourself. With the same jig and the same length of line out, watch where your line enters the water. Feel how much pull there is when you lift. At the softer part of the current, the jig gets more of its fall right under your rod tip.</p>
+<p>When you put the rod away, write one sentence about the morning. Something as simple as “The barnacle was high and dry by the time my jig hung straight.” Add the time and the name of the pier. On your next visit you’ll know exactly where to look first.</p>
+<p class="sources"><a href="https://wdfw.wa.gov/places-to-go/fishing-piers/edmonds-pier">Edmonds Pier, WDFW</a> · <a href="https://tidesandcurrents.noaa.gov/noaacurrents/Predictions">NOAA current predictions</a></p></div>
+  </div>
+</article>
+<article id="ch-coast" data-part="The water" aria-label="Where the Strait bends">
+  <div class="spread opening">
+    <div class="leaf frontispiece">
+      <p class="kicker">Chapter 02 <span></span> The water</p><h1 tabindex="-1">Where the Strait bends</h1><p class="deck">Follow a line on the chart out toward the coast, then follow the two lines running off the stern.</p>
+      <figure class="painting"><img src="./assets/field/offshore.webp" width="832" height="466" alt="A boat above a submerged downrigger ball" loading="lazy" decoding="async"><figcaption>Off the coast · A view below the boat</figcaption></figure>
+    </div>
+    <div class="leaf prose first"><p>Spread a chart of the Strait of Juan de Fuca across the kitchen table and run a finger west from Port Angeles. It slips into the long scoop of Freshwater Bay, rounds the next piece of high ground and keeps going toward Sekiu. Over on the Canadian shore the mountains of Vancouver Island fill the view from a boat. Here at the table you have the considerable advantage of being able to see under the boat, too.</p>
+<p>Find a patch of bottom with a few depth numbers printed on it. Check the units in the chart legend. Then pick one of the fine lines that winds among those numbers. It follows a particular depth around the bottom, much the way a trail might wind along the shoulder of a hill.</p>
+</div>
+  </div>
+  <div class="spread continuation">
+    <div class="leaf prose"><h3>Finding a shelf</h3>
+<p>Where neighboring depth lines crowd together, the bottom changes quickly over a short distance. Where they spread apart, the grade eases. You can find the lip of a shelf by following a broad stretch of easy ground to the place where those lines begin to bunch up.</p>
+<p>Off Sekiu, west of the Hoko River mouth, a stretch of bottom anglers call the Hoko Flats makes a good place to practice. Trace a path along a depth line, then take a pencil and point it across the lines. Imagine watching the bottom on a fishfinder as the boat follows each path. On the first pass the bottom trace might hold fairly steady. On the second it could climb the screen in a hurry.</p>
+<p>Now imagine a little school of bait suspended above the shelf. You’d like to run a spoon through the same band of water on a second pass. A friend asks how deep you’re fishing. It’s tempting to glance at the number on the downrigger and call it good.</p>
+</div>
+    <div class="leaf prose"><h3>Follow the wire with your eye</h3>
+<p>Start at the end of the downrigger boom. On this setup a stainless wire runs down to a short rubber snubber, which cushions the pull on the weight. The snubber fastens to the eye on top of the cannonball. There’s another eye at the back of its fin. A short tether runs from that rear eye to a release clip.</p>
+<p>Now start at the tip of the fishing rod. The fishing line runs down to the jaws of the clip and continues back toward the lure. When a fish pulls the line free, the rod bends into the fish and the cannonball stays on its own wire. You can trace the whole arrangement with your fingers while the gear is laid out on deck.</p>
+<p>Under way, water pushes against the wire and the weight. The wire bows aft. The counter records how much wire has gone out, and some of that length now carries the weight back behind the stern. A depth probe at the weight can tell you how far down it actually is. The spoon trails farther back and may ride a little higher or lower.</p>
+<p>On the return pass, look again. The boat has turned around in moving water. Even with the same number on the counter, the pull on the gear can feel different. If you write down what the probe read on each pass and which way you were going, you’ll have an answer worth giving your friend.</p>
+<p class="sources"><a href="https://nauticalcharts.noaa.gov/">NOAA nautical charts</a> · <a href="https://nauticalcharts.noaa.gov/publications/us-chart-1.html">NOAA chart symbols and depth markings</a></p></div>
+  </div>
+</article>
+<article id="ch-rivers" data-part="The water" aria-label="The seam below the stone">
+  <div class="spread opening">
+    <div class="leaf frontispiece">
+      <p class="kicker">Chapter 03 <span></span> The water</p><h1 tabindex="-1">The seam below the stone</h1><p class="deck">Follow two flecks of foam down the Green River and watch what happens when they part company.</p>
+      <figure class="painting"><img src="./assets/field/seam.webp" width="832" height="466" alt="A fish holding in the shelter of a boulder" loading="lazy" decoding="async"><figcaption>River water · The quiet side of a seam</figcaption></figure>
+    </div>
+    <div class="leaf prose first"><p>There’s a fine little stretch of river to study wherever a stone big enough to split the current sits just off the bank. On a walk along the Green, you might hear it first. The river makes a low, steady rush over the gravel, with a small, irregular chuckle where the water folds back on itself below the stone.</p>
+<p>Pick out two flecks of foam coming down together. Watch the one farther out. It slips past the shoulder of the rock and hurries down the long tongue of fast water. Its neighbor slows, drifts sideways and, for an instant, seems to be going upstream.</p>
+<p>There’s a place between those two paths where the surface keeps puckering and smoothing out. Anglers call that edge a seam. Some days it’s as plain as a line of cream in coffee. Other days you’ll need to follow half a dozen pairs of bubbles before you find it.</p>
+</div>
+  </div>
+  <div class="spread continuation">
+    <div class="leaf prose"><h3>A place to hold</h3>
+<p>Imagine a fish facing into the current. Out in the heavy push it has to work to stay in one place. Tucked into the softer water below the rock, it can hold close to the lane carrying drifting food. That makes the quiet side of the seam a good first place to look. Follow it well downstream. The edge can stay distinct long after the stone is behind you.</p>
+<p>If you’re fishing a float, choose one short section of that seam. Start the drift a little upstream so the tackle has time to settle. Watch the float and a patch of foam beside it. If the float suddenly scoots out of the lane, glance back along your line to the rod tip.</p>
+<p>A belly of loose line lying in fast water can pull the float along with it. Lift a little of that line off the surface and lay it gently upstream, keeping the float as still as you can. Anglers call that small adjustment a mend. Try the same drift again. A smoother trip past the rock is a useful result all by itself.</p>
+</div>
+    <div class="leaf prose"><h3>What changed since yesterday?</h3>
+<p>Suppose you come back on Saturday and the stone has disappeared. One little white curl of water marks the spot. The seam you practiced on has moved toward the bank.</p>
+<p>Pull up the USGS gauge for the Green River near Auburn. Find the last reading and its time, then look back over a few days. The line on that graph tells a story about the water that passed the gauge while you were away.</p>
+<p>Gauge height is the level of the river above a reference point at that station. Discharge is the volume of water moving past each second, often given in cubic feet per second. Check which one you’re reading. A number in feet at Auburn tells you very little about the depth beside your particular rock.</p>
+<p>What you can carry from the graph to the bank is a question. As the river rose, where did the slower water go? Start near your feet and work your eyes outward. Look for a gravel lip, a bend in the bank or a second stone just beginning to make a little noise. Find two flecks of foam and let them show you around again.</p>
+<p class="sources"><a href="https://waterdata.usgs.gov/monitoring-location/12113000/">USGS Green River gauge near Auburn</a> · <a href="https://waterdata.usgs.gov/wa/nwis/rt">Washington river gauges</a></p></div>
+  </div>
+</article>
+<article id="ch-lakes" data-part="The water" aria-label="A lake in layers">
+  <div class="spread opening">
+    <div class="leaf frontispiece">
+      <p class="kicker">Chapter 04 <span></span> The water</p><h1 tabindex="-1">A lake in layers</h1><p class="deck">Read a summer temperature profile and see why the most interesting water can be halfway to the bottom.</p>
+      <figure class="painting"><img src="./assets/field/lake.webp" width="832" height="466" alt="A cutaway of a forest lake, from the shallows to deep water" loading="lazy" decoding="async"><figcaption>The summer lake · Looking below the surface</figcaption></figure>
+    </div>
+    <div class="leaf prose first"><p>On a warm afternoon at the end of a Lake Washington pier, you can lean over the rail and see a surprising amount of the world upside down. A cottonwood. The pale underside of a gull. Every window in a house across the bay. Then a boat wake comes through and the whole neighborhood folds up like an accordion.</p>
+<p>Give it a minute. When the surface goes smooth again, consider how little of the lake you’ve seen.</p>
+<p>By summer, sunshine has warmed the upper water. A breeze stirs that warmth down through the top layer. Farther down, in the deep basin, the water can still be quite cold. Between those two layers there may be a stretch where the temperature changes sharply in just a few feet.</p>
+</div>
+  </div>
+  <div class="spread continuation">
+    <div class="leaf prose"><h3>Reading a lake from top to bottom</h3>
+<p>King County’s monitoring buoy on Lake Washington gives you a way to make that trip down through the water from a kitchen chair. Open a temperature profile and check when it was taken. Look for the units on each axis. Depth may be in meters, so take a moment to get your bearings if your fishing gear measures in feet. A meter is a little over three feet.</p>
+<p>Start at the surface and follow the readings down. In the mixed upper layer, several readings in a row may be nearly alike. Keep going until the temperature begins to drop quickly. Follow it down a little farther, to where the change eases off again.</p>
+<p>That steep stretch of cooling is the thermocline. You can describe it with two pencil marks, one at the depth where the quick change starts and one where it ends. The space between your marks is a band of water worth knowing about when you’re looking for trout or kokanee.</p>
+<p>Now look for a dissolved oxygen profile from the same place and time. Cold water appeals to these fish, and they need enough oxygen to use it. In some lakes, oxygen grows scarce down deep as summer goes on. Where the two profiles overlap, you can begin to narrow the stretch of water you want to explore. If the oxygen reading is missing, leave that part of the picture open.</p>
+</div>
+    <div class="leaf prose"><h3>Taking the pencil marks fishing</h3>
+<p>Out on the lake, imagine your fishfinder shows a loose cloud of little marks above the slope of a point. As you move out over the basin, the bottom falls away. The little marks keep showing up at about the same depth below the surface.</p>
+<p>Compare that depth with the band you marked at home. If they’re close, you have a good reason to spend another pass looking there. A fishfinder can show you a pattern of echoes. It takes more evidence to say which fish made them.</p>
+<p>From a pier, you can work the same idea on a smaller scale. Cast along the edge of a drop, let the lure sink for a short count and retrieve it steadily. On the next cast give it a little longer. Keep the lure and retrieve alike so you can repeat the count that drew a follow.</p>
+<p>Come back after a spell of wind and check the profile again. The cottonwood and the house will be right where you left them. Your two pencil marks may have moved.</p>
+<p class="sources"><a href="https://green2.kingcounty.gov/lake-buoy/">King County lake buoy</a> · <a href="https://apps.ecology.wa.gov/publications/documents/9710.pdf#page=10">Washington Ecology on oxygen in lakes</a></p></div>
+  </div>
+</article>
+<article id="ch-species" data-part="Fish &amp; seasons" aria-label="A flash of silver">
+  <div class="spread opening">
+    <div class="leaf frontispiece">
+      <p class="kicker">Chapter 05 <span></span> Fish &amp; seasons</p><h1 tabindex="-1">A flash of silver</h1><p class="deck">Learn to tell five Pacific salmon apart while they still wear their sea colors.</p>
+      <figure class="painting"><img src="./assets/field/salmon.webp" width="832" height="466" alt="A silver salmon swimming through kelp" loading="lazy" decoding="async"><figcaption>Pacific salmon · Sea colors</figcaption></figure>
+    </div>
+    <div class="leaf prose first"><p>Ask a Puget Sound angler what a silver is and you’ll hear “coho.” Ask what color a salmon is in salt water and “silver” could describe any of the five Pacific salmon. Even a sockeye, so famously red in pictures of spawning fish, comes in bright as a dime.</p>
+<p>Try a little exercise at the kitchen table. Bring up Washington’s salmon identification card, cover the names and start at the tails. Imagine folding each tail in half along the line of the backbone. Which fish would have spots on both halves?</p>
+<h3>Look twice at a spotted tail</h3>
+<p>A Chinook, also called a king, usually carries small dark spots across both lobes. A coho generally has spots on the upper lobe. Glare can wash out half a tail in a photograph, so check your first impression against the close views of the mouths.</p></div>
+  </div>
+  <div class="spread continuation">
+    <div class="leaf prose">
+<p>Look right where the lower teeth meet the gums. The edge of a coho’s mouth can look quite dark. At the foot of the teeth, though, there’s a narrow band of white. A Chinook usually shows black all the way to the teeth.</p>
+<p>Now try the pink salmon. Here’s another fish with dark gums and spots on both halves of the tail. Those spots are great oval blotches compared with a king’s finer sprinkling. Look for a paler mouth interior and very small scales, too. The extravagant hump that gives the male his nickname, humpy, develops as spawning approaches.</p>
+</div>
+    <div class="leaf prose"><h3>Where the spots run out</h3>
+<p>Chum and sockeye can both have beautifully plain backs and tails. Look for silver streaks in a chum’s tail and a white tip on the anal fin, the last fin underneath the fish before the tail. Compare the chum’s conspicuous teeth with the small teeth and large, golden eye of the sockeye.</p>
+<p>Once you can name each picture, go back and find the tiny fleshy fin between the tall dorsal fin and the tail. That’s the adipose fin. A healed clip there is a separate observation. It can matter under local fishing rules, and the fin alone can’t settle a fish’s origin. Check the current rules for the water, species and date before a trip.</p>
+<p class="sources"><a href="https://wdfw.wa.gov/sites/default/files/2024-08/pacific-salmon-id-card-2024-4.pdf">Washington’s Pacific salmon identification card</a> · <a href="https://wdfw.wa.gov/fishing/regulations">WDFW fishing regulations</a></p></div>
+  </div>
+</article>
+<article id="coho-chinook" data-part="Fish &amp; seasons" aria-label="The moving edge">
+  <div class="spread opening">
+    <div class="leaf frontispiece">
+      <p class="kicker">Chapter 06 <span></span> Fish &amp; seasons</p><h1 tabindex="-1">The moving edge</h1><p class="deck">Follow herring, coho and Chinook across the shoulders of Possession Bar.</p>
+      <figure class="painting"><img src="./assets/field/spoon.webp" width="832" height="466" alt="A hammered metal spoon reflecting light beneath the water" loading="lazy" decoding="async"><figcaption>The flash of a spoon</figcaption></figure>
+    </div>
+    <div class="leaf prose first"><p>Whidbey Island goes on for quite a way after the beach runs out. Look at a depth chart off its southern tip. Three long fingers of sand, gravel and shell reach south under the Sound, with troughs between them. Together they make up Possession Bar.</p>
+<p>On much of the broad top you’ll see depths of 30 to 70 feet. Along its flanks the contour lines draw close together and the bottom falls away into hundreds of feet of water. Trace the bend of the 100-foot line with a finger. Now picture the tide pushing a school of herring across it.</p>
+<h3>One edge stays put</h3>
+<p>The bank will be there tomorrow. The line of floating weed and little bits of wood that gathered over it this morning may be halfway across the bar by lunch. Where currents meet, a long crease can form on the surface. Watch for birds diving along one short stretch of that crease. There’s a good place to look for baitfish.</p></div>
+  </div>
+  <div class="spread continuation">
+    <div class="leaf prose">
+<p>In late summer, ocean coho work their way in past Sekiu and Port Angeles toward central Puget Sound. Schools can travel high in the water, often in the upper 50 feet. A coho chasing herring may run just under the surface in water hundreds of feet deep.</p>
+</div>
+    <div class="leaf prose"><h3>Two depths in the same place</h3>
+<p>Imagine a friend says the fish took a spoon 25 feet down over 120 feet of water. The first number tells you how far below the surface the lure was running. The second describes the water under the boat. Write down both. They’ll help you find the same part of the bank and put the spoon back where the fish saw it.</p>
+<p>Summer Chinook also come up to feed, especially around first light. By winter, anglers looking for resident Chinook, locally called blackmouth, often follow the bottom much more closely. Those crowded contour lines take on fresh importance when the bottom drops away beneath a school of bait.</p>
+<p>On a return visit, compare the direction of the drift with your notes. The local current can turn well before or after the time printed for high water. Look up the current prediction and see where today’s birds have gathered.</p>
+<p class="sources"><a href="https://wdfw.wa.gov/fishing/basics/salmon/marine-areas">WDFW marine salmon fishing</a> · <a href="https://tidesandcurrents.noaa.gov/">NOAA tides and currents</a></p></div>
+  </div>
+</article>
+<article id="green-river" data-part="Fish &amp; seasons" aria-label="Autumn on the Green">
+  <div class="spread opening">
+    <div class="leaf frontispiece">
+      <p class="kicker">Chapter 07 <span></span> Fish &amp; seasons</p><h1 tabindex="-1">Autumn on the Green</h1><p class="deck">Read the fall salmon run in the drift of a few leaves.</p>
+      <figure class="painting"><img src="./assets/field/net.webp" width="832" height="466" alt="A wooden landing net in the shallows" loading="lazy" decoding="async"><figcaption>On the river · At the water’s edge</figcaption></figure>
+    </div>
+    <div class="leaf prose first"><p>A salmon bound for the Green River comes through Elliott Bay and into the tidal Duwamish. Run a finger upstream on a map and the name changes to the Green. Follow a school of salmon inland and you get to know both names.</p>
+<p>In July, Chinook can already be gathering in the bay. By August some are moving up the Green, with more coming in September. In odd years pink salmon often share the lower river in August and early September. Then the first bigleaf maple leaves start coming down, just in time for a lesson in finding coho water.</p>
+<h3>Pick out a pair of leaves</h3>
+<p>From a public stretch of bank, choose one leaf close to shore and another a few yards farther out. Follow both past a fixed point, perhaps the end of a fallen branch. One leaf may shoot downstream while its neighbor dawdles or even circles back.</p></div>
+  </div>
+  <div class="spread continuation">
+    <div class="leaf prose">
+<p>Anglers call the boundary between those two speeds a seam. The slower side gives a traveling salmon a place to pause. Watch how the seam bends around the branch and widens below it. You may find a whole pocket of quiet water tucked into a very fast reach.</p>
+<p>September brings coho to the Green, and October is often a fine month to watch for them. Where the rules allow fishing with a spinner, try casting a little upstream into that slower pocket. Let the lure sink for a short count, then reel just fast enough to feel the steady pulse of the blade. Notice where the pulse quickens as the spinner swings into faster current.</p>
+</div>
+    <div class="leaf prose"><h3>Come back after rain</h3>
+<p>Before the next visit, look at the river’s flow graph. The graph shows how many cubic feet of water pass the gauge each second. Compare the last few days at the same gauge. If the flow has climbed, look for your branch again and see how far the quiet pocket has moved.</p>
+<p>Coho can keep arriving into November and even December. Counts from Soos Creek Hatchery offer another glimpse of the run upstream. Each count records fish that reached the hatchery. The leaves will tell you more about where to look along your own bank this afternoon.</p>
+<p class="sources"><a href="https://waterdata.usgs.gov/wa/nwis/rt">USGS Washington stream gauges</a> · <a href="https://wdfw.wa.gov/fishing/regulations">WDFW fishing regulations and updates</a></p></div>
+  </div>
+</article>
+<article id="lake-fish" data-part="Fish &amp; seasons" aria-label="Finding kokanee">
+  <div class="spread opening">
+    <div class="leaf frontispiece">
+      <p class="kicker">Chapter 08 <span></span> Fish &amp; seasons</p><h1 tabindex="-1">Finding kokanee</h1><p class="deck">Watch a spring trout lake become a summer home for kokanee.</p>
+      <figure class="painting"><img src="./assets/field/tackle.webp" width="832" height="466" alt="A tackle box with floats and colorful spoons" loading="lazy" decoding="async"><figcaption>Lake fishing · In the tackle box</figcaption></figure>
+    </div>
+    <div class="leaf prose first"><p>At Lake Stevens, a stocking report can make a better story if you read the smallest print first. Look for the size of the fish that went into the lake. A rainbow trout listed as a fingerling has some growing to do. Kokanee have gone into Stevens as fry, smaller still. A big number in the stocking column may tell you something about fishing a few years from now.</p>
+<h3>A trout within reach</h3>
+<p>April through June is a good time to get acquainted with rainbow trout from shore. In the cool of spring, a beginner with a float can explore a surprising amount of water from a single spot.</p></div>
+  </div>
+  <div class="spread continuation">
+    <div class="leaf prose">
+<p>Where bait is allowed, start with a small piece of worm on a single hook, a little split shot just above it for weight and a bobber about two feet up the line. Cast to the edge of the shallows. Once the bobber settles, take up enough slack that you can lift the rod when it dips.</p>
+<p>To try a foot deeper, slide the bobber a foot farther from the hook. Cast back to the same place. If you get a bite, you’ve learned something quite specific about where a trout was feeding. By fall, as the shallows cool again, it’s worth revisiting that spot.</p>
+</div>
+    <div class="leaf prose"><h3>Summer in the middle</h3>
+<p>Kokanee are sockeye salmon that spend their lives in fresh water. They feed out in the lake, suspended between the surface and the bottom. As the days lengthen, the distance down to those fish can change considerably.</p>
+<p>Think of swimming through warm water and dipping your toes into a sudden chill. In summer a lake can develop a band where the temperature falls quickly over a few feet. That band is the thermocline. Its depth varies from lake to lake, and so does the supply of oxygen in the cooler water below.</p>
+<p>On Stevens or American Lake, watch for groups of marks appearing at a similar depth on successive passes with a fish finder. The screen can suggest a depth to try, though the identity of the fish remains an open question. Draw a little line in your notebook for the surface, another for the bottom and a few dots for the marks. If you find kokanee, you’ll have a picture of where to start looking next time.</p>
+<p class="sources"><a href="https://wdfw.wa.gov/fishing/locations/lowland-lakes/lake-stevens">WDFW Lake Stevens</a> · <a href="https://wdfw.wa.gov/fishing/locations/lowland-lakes/american-lake">American Lake</a> · <a href="https://wdfw.wa.gov/fishing/reports/stocking/trout-plants">Trout stocking reports</a></p></div>
+  </div>
+</article>
+<article id="banks-lake" data-part="Fish &amp; seasons" aria-label="East of the Cascades">
+  <div class="spread opening">
+    <div class="leaf frontispiece">
+      <p class="kicker">Chapter 09 <span></span> Fish &amp; seasons</p><h1 tabindex="-1">East of the Cascades</h1><p class="deck">At Banks Lake, walleye and bass keep different spring calendars.</p>
+      <figure class="painting"><img src="./assets/field/charter.webp" width="832" height="466" alt="A fishing boat traveling past wooded cliffs" loading="lazy" decoding="async"><figcaption>An early start · Fishing by boat</figcaption></figure>
+    </div>
+    <div class="leaf prose first"><p>Suppose you could spend a morning at Banks Lake every month from April to October. Pick one stretch of shore with a good view into the shallows. Take a picture from the same spot each time. Somewhere between the first picture and the last you’ll have seen several quite different fishing seasons come and go.</p>
+<h3>Two springs on one lake</h3>
+<p>In April, walleye are already well into their spring routine. Fishing often picks up before they spawn, goes quiet during spawning and improves again afterward. Two people visiting a week apart can come home with very different accounts of April at Banks.</p></div>
+  </div>
+  <div class="spread continuation">
+    <div class="leaf prose">
+<p>Over those same weeks, smallmouth bass are warming up. A useful range to remember is 55 to 60 degrees Fahrenheit. As the water approaches those temperatures, smallmouth often become more active. On a sunny afternoon, compare the temperature in a sheltered stretch of shallows with the reading you took there early in the morning.</p>
+<p>By late May or June, both smallmouth and largemouth bass may be spawning at Banks. A hollow swept clean in the shallows, with a bass hovering close by, is worth watching from a little distance. Use the bright bottom of that hollow to see how the fish holds its position, making tiny adjustments with its fins.</p>
+</div>
+    <div class="leaf prose"><h3>The long days</h3>
+<p>Come July, move one of those visits to the very beginning of the day. Summer bass fishing often favors dawn and dusk. Walleye fishing can carry well into summer too, with a lull in the hottest weather. If your only free hours are in the middle of the day, spend some of them getting to know yellow perch. Their spring spawning period is over and summer is a particularly good time to find them at Banks.</p>
+<p>In fall, walleye and bass fishing can pick up again. Cooling shallows also draw rainbow trout back within reach of shore. Pull out that first April picture. Did a trout rise along the same stretch of shore in both seasons? Beside each picture, jot down the date, hour, water temperature and a few words about what you saw. Somewhere in that little album is the morning you’ll want to repeat next year.</p>
+<p class="sources"><a href="https://wdfw.wa.gov/fishing/locations/lowland-lakes/banks-lake">WDFW Banks Lake</a> · <a href="https://wdfw.wa.gov/species-habitats/species/micropterus-dolomieu">Smallmouth bass</a> · <a href="https://wdfw.wa.gov/species-habitats/species/micropterus-salmoides">Largemouth bass</a></p></div>
+  </div>
+</article>
+<article id="casting-jig-beach" data-part="Saltwater rigs" aria-label="Casting a jig from shore"><span class="alias" id="ch-rigs"></span>
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 10 <span></span> Saltwater rigs</p><h1 tabindex="-1">Casting a jig from shore</h1><p class="deck">Lift the rod about six inches and watch the line as the jig flutters back down.</p><p class="lesson-meta">Coho, pink, Chinook · Beginner</p>
+<p>Use single factory-barbless hooks. Check the rules for your water and species before choosing hooks or bait.</p>
+<figure class="lesson-figure"><img src="./rigs/print/casting-jig-beach.svg" width="360" height="420" alt="Casting a jig from shore, labeled diagram" loading="lazy" decoding="async"><figcaption>The complete setup · Diagram not to scale</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Rod 8½–10 ft</strong> — Medium-heavy spinning rod rated 1/2–3 oz, 200–300 size reel, 20 lb mono.</li>
+<li><strong>Casting jig</strong> — A heavy metal or plastic jig with fins that flutter on the fall. 1/2–2 oz from shore.</li>
+<li><strong>Swivel</strong> — Stops line twist.</li>
+<li><strong>Body with fins</strong> — The fins make it spin and flutter as it sinks.</li>
+<li><strong>Single factory-barbless hook</strong> — Use a 1/0 or 2/0 hook.</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><p>Fit the jig with a single factory-barbless hook in size 1/0 or 2/0.</p></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/casting-jig-beach-2.svg" width="360" height="214" alt="Casting a jig from shore, step 2" loading="lazy" decoding="async"><figcaption>Cast out and let the jig sink. Lift the rod about 6 in, then let the jig flutter back down on a slack line. Most strikes come on the fall.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>From shore use a lure of 1/2 to 2 oz. 1 oz is a good size. Pick one light enough to retrieve before it hangs bottom. <sup>[1]</sup></li><li>Buzz-Bomb-style jigs need a rise-and-fall motion. Rotator-style jigs work on a steady retrieve. <sup>[3]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://steelheader.net/Salmon/beach_fishing.htm" target="_blank" rel="noopener noreferrer">Steelheader.net: Beach fishing for salmon</a></li>
+<li value="2"><a href="https://northwestfishingreports.com/Articles/Details/1074" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: Summer Saltwater Shore Fishing for Salmon</a></li>
+<li value="3"><a href="https://www.peninsuladailynews.com/sports/outdoors-coho-moving-east-along-strait-of-juan-de-fuca-2" target="_blank" rel="noopener noreferrer">Peninsula Daily News: Coho moving east along Strait of Juan de Fuca (Michael Carman)</a></li>
+<li value="4"><a href="https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77" target="_blank" rel="noopener noreferrer">WDFW: It's time to think pink salmon (2025)</a></li>
+<li value="5"><a href="https://www.northwestfishingreports.com/Articles/Details/889" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: South Whidbey Island Beach Salmon (Mike Carey)</a></li>
+<li value="6"><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW: Sport fishing rules</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="pink-beach-rig" data-part="Saltwater rigs" aria-label="A beach jig for pink salmon">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 11 <span></span> Saltwater rigs</p><h1 tabindex="-1">A beach jig for pink salmon</h1><p class="deck">Cast past the school or let waves work a pink marabou jig under a float.</p><p class="lesson-meta">Pink · Beginner</p>
+<p>Use single factory-barbless hooks. Check the rules for your water and species before choosing hooks or bait.</p>
+<figure class="lesson-figure"><img src="./rigs/print/pink-beach-rig.svg" width="360" height="400" alt="A beach jig for pink salmon, labeled diagram" loading="lazy" decoding="async"><figcaption>The complete setup · Diagram not to scale</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Rod 8–9 ft</strong> — Salmon or trout rod with 8–12 lb line (or a 6–7 weight fly rod).</li>
+<li><strong>Small pink jig</strong> — Pink casting jig or dart. Carry several weights.</li>
+<li><strong>Float option</strong> — A bobber lets wave action work the jig.</li>
+<li><strong>Pink marabou jig</strong> — Hung under the float.</li>
+<li><strong>Cast past the school</strong> — Land past jumping fish and retrieve through. Casting into them scatters them.</li>
+<li><strong>Retrieve back</strong> — Bring the lure back through the fish.</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><p>Rig a small pink jig with a single factory-barbless hook. Cast past the school and retrieve the jig through the fish.</p></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/pink-beach-rig-2.svg" width="360" height="230" alt="A beach jig for pink salmon, step 2" loading="lazy" decoding="async"><figcaption>Or hang a pink marabou jig under a float and let the waves work it.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>Cast past jumping fish and bring the lure back through them. Casting into the school scatters them. <sup>[1]</sup></li><li>A float lets wave action work a pink marabou jig from shore. <sup>[1]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://mackslure.com/blogs/mack-attack/brooks-how-to-target-puget-sound-pink-salmon" target="_blank" rel="noopener noreferrer">Mack's Lure: How to target Puget Sound pink salmon (Jason Brooks)</a></li>
+<li value="2"><a href="https://wdfw.medium.com/its-time-to-think-pink-salmon-2fc151048c77" target="_blank" rel="noopener noreferrer">WDFW: It's time to think pink salmon (2025)</a></li>
+<li value="3"><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW: Sport fishing rules</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="mooching-rig" data-part="Saltwater rigs" aria-label="Mooching with herring">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 12 <span></span> Saltwater rigs</p><h1 tabindex="-1">Mooching with herring</h1><p class="deck">Pair a banana sinker with a spinning herring and work it through the water as you drift.</p><p class="lesson-meta">Chinook, coho · Beginner</p>
+<p><strong>Check the hook count first.</strong> This method uses two single factory-barbless hooks. Use it only where the rules for your water and species permit both hooks.</p>
+<figure class="lesson-figure"><img src="./rigs/print/mooching-rig.svg" width="360" height="470" alt="Mooching with herring, labeled diagram" loading="lazy" decoding="async"><figcaption>The complete setup · Diagram not to scale</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Rod + mainline</strong> — 8½–10½ ft rod, level-wind reel with a line counter, 15–20 lb mono.</li>
+<li><strong>Banana sinker</strong> — Curved weight, 2–6 oz. 3–4 oz covers most of Puget Sound.</li>
+<li><strong>Bead chain swivel</strong> — Small chain of swivels behind the sinker that keeps the spinning bait from twisting your line.</li>
+<li><strong>Leader 4–8 ft</strong> — 20–30 lb mono with two hooks.</li>
+<li><strong>Tandem hooks</strong> — 2/0–4/0 factory-barbless octopus hooks. Bigger hook in front.</li>
+<li><strong>Cut-plug herring</strong> — Head cut off at an angle so it rolls.</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/mooching-rig-1.svg" width="360" height="228" alt="Mooching with herring, step 1" loading="lazy" decoding="async"><figcaption>Snell two hooks on a 4–8 ft leader, about 3 in apart. Match hooks to the bait: 4/0 in front and 3/0 behind for green-label herring.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/mooching-rig-2.svg" width="360" height="210" alt="Mooching with herring, step 2" loading="lazy" decoding="async"><figcaption>Tie the mainline to the front eye of the banana sinker. Clip or tie the leader to the bead chain on the back eye.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/mooching-rig-3.svg" width="360" height="220" alt="Mooching with herring, step 3" loading="lazy" decoding="async"><figcaption>Drop the bait to your depth, then reel up slowly. Keep the line near 45 degrees. A straight-down line tangles.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>If the rig tangles on the way down, use a lighter sinker and drop it more slowly. <sup>[1]</sup></li><li>The bait should spin tight to its own axis, like a herring on a rotisserie, and start rolling at slow speed. <sup>[3]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://riptidefish.com/how-to-mooch-for-salmon-puget-sound/" target="_blank" rel="noopener noreferrer">Riptidefish: Mooching is Puget Sound's original salmon fishing method</a></li>
+<li value="2"><a href="https://wdfw.wa.gov/node/22027" target="_blank" rel="noopener noreferrer">WDFW: Salmon fishing in marine areas (rigging, leader-length table)</a></li>
+<li value="3"><a href="https://anglingunlimited.com/2013/12/18/spin-control-mooching/" target="_blank" rel="noopener noreferrer">Angling Unlimited: Spin control (mooching)</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="cut-plug-herring" data-part="Saltwater rigs" aria-label="Cut-plug herring">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 13 <span></span> Saltwater rigs</p><h1 tabindex="-1">Cut-plug herring</h1><p class="deck">Make one cut on two angles, place the hooks and check the roll alongside the boat.</p><p class="lesson-meta">Chinook, coho · Beginner</p>
+<p><strong>Check the hook count first.</strong> This method uses two single factory-barbless hooks. Use it only where the rules for your water and species permit both hooks.</p>
+<figure class="lesson-figure"><img src="./rigs/print/cut-plug-herring.svg" width="360" height="356" alt="Cut-plug herring, labeled diagram" loading="lazy" decoding="async"><figcaption>The complete setup · Diagram not to scale</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Angled cut</strong> — Head removed behind the gills with one cut that slants both down-and-back and side-to-side.</li>
+<li><strong>Cleaned cavity</strong> — Guts removed. The thin belly skin left whole.</li>
+<li><strong>Front hook</strong> — Goes in through the cut face and out the side near the backbone. It controls the roll.</li>
+<li><strong>Trailing hook</strong> — Buried in the side farther back. It usually hooks the fish.</li>
+<li><strong>Leader</strong> — The mooching leader enters the cut face.</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/cut-plug-herring-1.svg" width="360" height="222" alt="Cut-plug herring, step 1" loading="lazy" decoding="async"><figcaption>Hold the herring flat. Cut off the head just behind the gill plate, slanting the cut back toward the belly.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/cut-plug-herring-2.svg" width="360" height="214" alt="Cut-plug herring, step 2" loading="lazy" decoding="async"><figcaption>Angle the same cut side to side as well: about 45 degrees for coho (faster spin) or about 60 degrees for Chinook (slower roll).</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/cut-plug-herring-3.svg" width="360" height="210" alt="Cut-plug herring, step 3" loading="lazy" decoding="async"><figcaption>Pull out the guts without tearing the thin belly skin.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/cut-plug-herring-4.svg" width="360" height="222" alt="Cut-plug herring, step 4" loading="lazy" decoding="async"><figcaption>Push the front hook in through the cut face and out the side near the backbone.</figcaption></figure></li>
+<li><span class="step-no">Step 5</span><figure class="lesson-figure"><img src="./rigs/print/cut-plug-herring-5.svg" width="360" height="210" alt="Cut-plug herring, step 5" loading="lazy" decoding="async"><figcaption>Bury the trailing hook in the side of the bait, farther back toward the tail.</figcaption></figure></li>
+<li><span class="step-no">Step 6</span><figure class="lesson-figure"><img src="./rigs/print/cut-plug-herring-6.svg" width="360" height="204" alt="Cut-plug herring, step 6" loading="lazy" decoding="async"><figcaption>Pull the bait through the water beside the boat. It should roll in a tight, even spiral. If it does not, re-hook it or cut a new one.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>The front hook matters most for a good roll. The trailing hook usually catches the fish. Check the roll before you drop it. <sup>[3]</sup></li><li>Match hook size to the herring: for 5–6 in green-label herring, 4/0 in front and 3/0 behind. <sup>[1]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://wdfw.wa.gov/node/22027" target="_blank" rel="noopener noreferrer">WDFW: Salmon fishing in marine areas (rigging, leader-length table)</a></li>
+<li value="2"><a href="https://northwestfishingreports.com/Articles/Details/957" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: Fishing Herring for Salmon</a></li>
+<li value="3"><a href="https://islandfishermanmagazine.com/the-art-of-cut-plugging/" target="_blank" rel="noopener noreferrer">Island Fisherman: The art of cut plugging</a></li>
+<li value="4"><a href="https://sportfishingbc.com/threads/cut-plug-herring.41282" target="_blank" rel="noopener noreferrer">SportFishingBC forum: cut plug herring (2009 thread)</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="whole-herring-spin" data-part="Saltwater rigs" aria-label="Rigging a whole herring">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 14 <span></span> Saltwater rigs</p><h1 tabindex="-1">Rigging a whole herring</h1><p class="deck">Put a slight bend in a whole bait so it rolls as you pull it through the water.</p><p class="lesson-meta">Chinook, coho · Intermediate</p>
+<p><strong>Check the hook count first.</strong> This method uses two single factory-barbless hooks. Use it only where the rules for your water and species permit both hooks.</p>
+<figure class="lesson-figure"><img src="./rigs/print/whole-herring-spin.svg" width="360" height="300" alt="Rigging a whole herring, labeled diagram" loading="lazy" decoding="async"><figcaption>The complete setup · Diagram not to scale</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Leader</strong> — Mooching or trolling leader with two hooks 3–5 in apart (more for big baits).</li>
+<li><strong>Rear hook</strong> — Goes into the backbone near the tail.</li>
+<li><strong>Leader runs along the back</strong> — Pulled tight so the herring takes a slight bend.</li>
+<li><strong>Front hook</strong> — Through the head.</li>
+<li><strong>Half hitch</strong> — Optional loop of leader around the head to hold the bend.</li>
+<li><strong>Slight bend</strong> — The bend is what makes a whole bait roll.</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/whole-herring-spin-1.svg" width="360" height="200" alt="Rigging a whole herring, step 1" loading="lazy" decoding="async"><figcaption>Push the rear (far) hook into the backbone near the tail.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/whole-herring-spin-2.svg" width="360" height="206" alt="Rigging a whole herring, step 2" loading="lazy" decoding="async"><figcaption>Lay the leader forward along the fish and keep it tight so the body takes a slight bend.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/whole-herring-spin-3.svg" width="360" height="218" alt="Rigging a whole herring, step 3" loading="lazy" decoding="async"><figcaption>Run the front hook through the head, or throw a half hitch around the head. Pull it beside the boat to check that it rolls.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>Rig herring whole when baits won't hold together from poor brining or strong current. It is the most durable way to fish these soft baits. <sup>[1]</sup></li><li>Rear hook near the tail into the backbone, leader wrapped along the fish, front hook through the head. The bend makes it roll. A half hitch around the head also works. <sup>[1]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://northwestfishingreports.com/Articles/Details/957" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: Fishing Herring for Salmon</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="downrigger-trolling" data-part="Saltwater rigs" aria-label="Trolling with a downrigger">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 15 <span></span> Saltwater rigs</p><h1 tabindex="-1">Trolling with a downrigger</h1><p class="deck">Separate the weight cable from the fishing line and check the ball’s depth on sonar.</p><p class="lesson-meta">Chinook, coho, pink · Beginner</p>
+<p>Use single factory-barbless hooks. Check the rules for your water and species before choosing hooks or bait.</p>
+<p><strong>Trace both lines before setting out.</strong> Run the downrigger cable through a snubber to the ball’s top eye. Attach the release clip on a separate short tether to the rear fin eye.</p>
+<figure class="painting"><img src="./assets/field/tackle.webp" width="832" height="466" loading="lazy" alt="An open tackle box"></figure></div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Cable and snubber</strong> — The cable runs through a snubber to the ball’s top eye.</li>
+<li><strong>Cannonball</strong> — Match the weight to the current and the downrigger rating.</li>
+<li><strong>Release clip</strong> — A short tether joins the clip to the rear fin eye. The clip holds the rod line.</li>
+<li><strong>Rod + mainline</strong> — 8–10 ft rod rated 12–30 lb line, 20–30 lb mainline.</li>
+<li><strong>Flasher</strong> — 11 in deeper than about 60 ft, 8 in shallower. Rolls about once a second.</li>
+<li><strong>Leader</strong> — Flasher to lure. Length depends on species and flasher size.</li>
+<li><strong>Hoochie or spoon</strong> — The lure. A plug goes on its own 4–8 ft leader with no flasher.</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/downrigger-trolling-1.svg" width="360" height="200" alt="Trolling with a downrigger, step 1" loading="lazy" decoding="async"><figcaption>With the boat moving, free-spool the lure and flasher out 8–20 ft behind where the release clip will be. Make sure the flasher is turning.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><p>Place the fishing line in the release clip on the short tether from the ball’s rear fin eye.</p></li>
+<li><span class="step-no">Step 3</span><p>Lower the ball and check its depth on sonar. The counter measures cable paid out. Put the rod in the holder and reel up slack until the line is tight to the clip.</p></li>
+<li><span class="step-no">Step 4</span><p>When a fish hits, the clip lets go and the rod tip pops up. Grab the rod and reel. Raise the ball so the fish cannot tangle in the cable.</p></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>Use an 11 in flasher in water deeper than 60 ft and an 8 in flasher in shallower water with more light. <sup>[1]</sup></li><li>Plugs run on a 4–8 ft leader with no flasher or dodger. <sup>[1]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://northwestfishingreports.com/Articles/Details/545" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: Chinook Trolling Techniques A-Z (Gregg Fakkema)</a></li>
+<li value="2"><a href="https://wdfw.wa.gov/node/22027" target="_blank" rel="noopener noreferrer">WDFW: Salmon fishing in marine areas (rigging, leader-length table)</a></li>
+<li value="3"><a href="https://northwestfishingreports.com/Articles/Details/896" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: Using Downriggers to Catch More Fish</a></li>
+<li value="4"><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW: Sport fishing rules</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="flasher-hoochie-leader" data-part="Saltwater rigs" aria-label="A flasher and hoochie">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 16 <span></span> Saltwater rigs</p><h1 tabindex="-1">A flasher and hoochie</h1><p class="deck">Match the leader to the flasher so the plastic squid darts behind it.</p><p class="lesson-meta">Chinook, coho, pink · Beginner</p>
+<p><strong>Check the hook count first.</strong> This method uses two single factory-barbless hooks. Use it only where the rules for your water and species permit both hooks.</p>
+<figure class="lesson-figure"><img src="./rigs/print/flasher-hoochie-leader.svg" width="360" height="480" alt="A flasher and hoochie, labeled diagram" loading="lazy" decoding="async"><figcaption>The complete setup · Diagram not to scale</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Swivel</strong> — Front of the flasher, to the downrigger release or diver.</li>
+<li><strong>Flasher</strong> — 8 in or 11 in. It rolls and flashes. The leader whips the hoochie behind it.</li>
+<li><strong>Leader</strong> — 40–60 lb mono or fluorocarbon. Length from the chart.</li>
+<li><strong>Hoochie</strong> — Plastic squid skirt with tandem hooks inside.</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/flasher-hoochie-leader-1.svg" width="360" height="222" alt="A flasher and hoochie, step 1" loading="lazy" decoding="async"><figcaption>Thread the leader through the hoochie head and snell two hooks so the points sit at the ends of the skirt.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/flasher-hoochie-leader-2.svg" width="360" height="214" alt="A flasher and hoochie, step 2" loading="lazy" decoding="async"><figcaption>Cut the leader to the chart length for your species and flasher, and tie it to the flasher's rear ring. Put a swivel on the front ring.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/flasher-hoochie-leader-3.svg" width="360" height="220" alt="A flasher and hoochie, step 3" loading="lazy" decoding="async"><figcaption>Check it beside the boat: the flasher should roll about once per second at trolling speed.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>For hoochies or needlefish, one guide ties 30–38 in of 40 lb fluorocarbon behind an 11 in flasher. Use 11 in deeper than 60 ft, 8 in shallower. <sup>[2]</sup></li><li>A flasher at the right speed turns about once per second (60 rpm). <sup>[2]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://wdfw.wa.gov/node/22027" target="_blank" rel="noopener noreferrer">WDFW: Salmon fishing in marine areas (rigging, leader-length table)</a></li>
+<li value="2"><a href="https://northwestfishingreports.com/Articles/Details/545" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: Chinook Trolling Techniques A-Z (Gregg Fakkema)</a></li>
+<li value="3"><a href="https://www.northwestfishingreports.com/Articles/Details/820" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: Ten Rules of Coho Trolling (Mike Carey)</a></li>
+<li value="4"><a href="https://northwestfishingreports.com/Articles/Details/226" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: Proven Methods to get your limits of Pinks</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="diver-rig" data-part="Saltwater rigs" aria-label="A directional diver">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 17 <span></span> Saltwater rigs</p><h1 tabindex="-1">A directional diver</h1><p class="deck">Set the dive angle, adjust the trip and send the lure out to one side of the boat.</p><p class="lesson-meta">Chinook, coho · Intermediate</p>
+<p>Use single factory-barbless hooks. Check the rules for your water and species before choosing hooks or bait.</p>
+<figure class="lesson-figure"><img src="./rigs/print/diver-rig.svg" width="360" height="486" alt="A directional diver, labeled diagram" loading="lazy" decoding="async"><figcaption>The complete setup · Diagram not to scale</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Rod + braid mainline</strong> — Graphite rod rated 30–50 lb line. 30–40 lb mainline. Low-stretch braid helps the diver trip.</li>
+<li><strong>Snap + trip</strong> — Clips the diver to your line. A bite trips it so it stops pulling down.</li>
+<li><strong>Diver</strong> — A weighted plate that dives and steers to the side. Can reach about 100 ft.</li>
+<li><strong>Snubber</strong> — Optional shock cord behind the diver. Adds stretch to braid.</li>
+<li><strong>Leader 4–6 ft</strong> — Diver to flasher.</li>
+<li><strong>Flasher</strong> — Same as downrigger trolling.</li>
+<li><strong>Hoochie or spoon</strong> — On the flasher leader.</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/diver-rig-1.svg" width="360" height="228" alt="A directional diver, step 1" loading="lazy" decoding="async"><figcaption>Set the direction dial: 0 dives straight down. 1 to 3 steer the diver out to one side. Set the trip so it holds while trolling but lets go on a strike.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/diver-rig-2.svg" width="360" height="210" alt="A directional diver, step 2" loading="lazy" decoding="async"><figcaption>With the boat trolling, let line out slowly. More line means deeper. Use the depth chart on the diver package.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/diver-rig-3.svg" width="360" height="210" alt="A directional diver, step 3" loading="lazy" decoding="async"><figcaption>A bite trips the diver so it rides up flat. Then you just fight the fish.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>Divers can take gear down to about 100 ft and trip on a strike. Use a quality graphite rod rated for 30–50 lb line and 30–40 lb mainline. <sup>[1]</sup></li><li>Running two divers? Set them to opposite sides so the lines spread away from the wake. <sup>[2]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://wdfw.wa.gov/node/22027" target="_blank" rel="noopener noreferrer">WDFW: Salmon fishing in marine areas (rigging, leader-length table)</a></li>
+<li value="2"><a href="https://fishusa.com/how-to-fish-a-dipsy-diver" target="_blank" rel="noopener noreferrer">FishUSA (tackle shop how-to): What is a Dipsy Diver?</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="sardine-wrapped-plug" data-part="Saltwater rigs" aria-label="Wrapping a plug with sardine">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 18 <span></span> Saltwater rigs</p><h1 tabindex="-1">Wrapping a plug with sardine</h1><p class="deck">Center a thin fillet on the plug’s belly and tune the plug to dive straight.</p><p class="lesson-meta">Chinook, coho · Intermediate</p>
+<p>Use single factory-barbless hooks. Check the rules for your water and species before choosing hooks or bait.</p>
+<figure class="lesson-figure"><img src="./rigs/print/sardine-wrapped-plug.svg" width="360" height="448" alt="Wrapping a plug with sardine, labeled diagram" loading="lazy" decoding="async"><figcaption>The complete setup · Diagram not to scale</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Mainline</strong> — At least 20–25 lb on an 8½–9 ft rod rated 15–30 lb.</li>
+<li><strong>Three-way swivel</strong> — Joins mainline, weight dropper and leader.</li>
+<li><strong>Dropper 12–36 in</strong> — Lighter line than the mainline so it breaks first if the weight snags.</li>
+<li><strong>Weight 2–8 oz</strong> — Depends on current and boat speed.</li>
+<li><strong>Leader 4–8 ft</strong> — Plugs run with no flasher or dodger.</li>
+<li><strong>Plug + sardine wrap</strong> — A banana-shaped wobbling plug with a sardine fillet tied to the belly for scent.</li>
+<li><strong>Sardine fillet on the belly</strong> — About ¼–⅓ the plug's length, a little narrower than the plug.</li>
+<li><strong>Tie-on eye</strong> — Bend it slightly to make the plug run straight.</li>
+<li><strong>Hooks</strong> — Fit single factory-barbless hooks and check the permitted number.</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/sardine-wrapped-plug-1.svg" width="360" height="220" alt="Wrapping a plug with sardine, step 1" loading="lazy" decoding="async"><figcaption>Cut a sardine fillet about ¼ to ⅓ as long as the plug and a little narrower. Cut a slit down the middle.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/sardine-wrapped-plug-2.svg" width="360" height="208" alt="Wrapping a plug with sardine, step 2" loading="lazy" decoding="async"><figcaption>Lay the fillet on the plug's belly, centered around the belly hook eye.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/sardine-wrapped-plug-3.svg" width="360" height="234" alt="Wrapping a plug with sardine, step 3" loading="lazy" decoding="async"><figcaption>Anchor stretchy bait thread by wrapping over itself, then wrap the fillet tight, many times. Finish with a few overhand knots.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/sardine-wrapped-plug-4.svg" width="360" height="230" alt="Wrapping a plug with sardine, step 4" loading="lazy" decoding="async"><figcaption>Pull it beside the boat. It should wiggle and dive straight down. If it runs left, twist the eye slightly right (and the other way). Re-test.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>Fillet about one-quarter to one-third the plug's length and a little narrower than the plug. Thinner fillets for small plugs. The more wraps the better. <sup>[1]</sup></li><li>If it dives left, twist the eye slightly right. If right, slightly left. If it won't dive, the wrap is likely off-center. <sup>[1]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://riptidefish.com/quick-guide-to-rigging-and-wrapping-kwikfish-and-maglip-plugs/" target="_blank" rel="noopener noreferrer">Riptidefish: Quick guide to rigging and wrapping Kwikfish and MagLip plugs</a></li>
+<li value="2"><a href="https://wdfw.wa.gov/fishing/basics/salmon/tidewater" target="_blank" rel="noopener noreferrer">WDFW: Salmon fishing in estuaries and tidewater</a></li>
+<li value="3"><a href="https://northwestfishingreports.com/Articles/Details/545" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: Chinook Trolling Techniques A-Z (Gregg Fakkema)</a></li>
+<li value="4"><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW: Sport fishing rules</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="halibut-spreader-bar" data-part="Saltwater rigs" aria-label="A spreader bar for halibut">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 19 <span></span> Saltwater rigs</p><h1 tabindex="-1">A spreader bar for halibut</h1><p class="deck">Put the sinker on the short arm and the bait on the long arm to keep them apart.</p><p class="lesson-meta">Halibut · Beginner</p>
+<p>Use single factory-barbless hooks. Check the rules for your water and species before choosing hooks or bait.</p>
+<figure class="lesson-figure"><img src="./rigs/print/halibut-spreader-bar.svg" width="360" height="470" alt="A spreader bar for halibut, labeled diagram" loading="lazy" decoding="async"><figcaption>The complete setup · Diagram not to scale</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Heavy rod + braid</strong> — 65–80 lb braid. A reel that holds about 300 yards.</li>
+<li><strong>Swivel</strong> — Connects the mainline to the bar's corner loop.</li>
+<li><strong>Spreader bar</strong> — L-shaped wire. Keeps the bait from tangling with the heavy weight.</li>
+<li><strong>Breakaway line</strong> — Short, lighter line to the weight so only the weight is lost on a snag.</li>
+<li><strong>Weight 1–3 lb</strong> — Ball or square sinker on the short arm. Use enough to stay on bottom.</li>
+<li><strong>Leader 18–24 in</strong> — 100–150 lb mono on the long arm.</li>
+<li><strong>Hook + bait</strong> — 8/0–10/0 octopus or bait hook with whole herring, squid or octopus.</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/halibut-spreader-bar-1.svg" width="360" height="200" alt="A spreader bar for halibut, step 1" loading="lazy" decoding="async"><figcaption>Tie the mainline (through a swivel) to the loop at the bar's corner.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/halibut-spreader-bar-2.svg" width="360" height="200" alt="A spreader bar for halibut, step 2" loading="lazy" decoding="async"><figcaption>Hang the weight from the short arm on a short piece of lighter line, so a snag only costs the weight.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/halibut-spreader-bar-3.svg" width="360" height="222" alt="A spreader bar for halibut, step 3" loading="lazy" decoding="async"><figcaption>Snap a short heavy leader and baited hook to the long arm. Drop to the bottom and keep it bouncing as you drift.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>Snap a short 20–24 in leader to the long arm and the sinker to the short arm. Use 1–3 lb sinkers, 100–150 lb leader, 8/0–10/0 hooks and 65–80 lb braid. <sup>[1]</sup></li><li>Constant contact with the bottom is the No. 1 thing. If your line angles away, add weight. <sup>[3]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://riptidefish.com/best-halibut-fishing-lures/" target="_blank" rel="noopener noreferrer">Riptidefish: Best halibut fishing lures and rigs</a></li>
+<li value="2"><a href="https://www.leeroysramblings.com/Halibut.htm" target="_blank" rel="noopener noreferrer">Leeroy's Ramblings: Halibut fishing off Washington &amp; Canadian coasts (personal angler site)</a></li>
+<li value="3"><a href="https://www.peninsuladailynews.com/?p=268513" target="_blank" rel="noopener noreferrer">Peninsula Daily News: Keep it bouncing on the bottom during Port Angeles Halibut Derby</a></li>
+<li value="4"><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW: Sport fishing rules</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="lingcod-jig-swimbait" data-part="Saltwater rigs" aria-label="Jigging a swimbait for lingcod">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 20 <span></span> Saltwater rigs</p><h1 tabindex="-1">Jigging a swimbait for lingcod</h1><p class="deck">Thread a soft bait onto a jighead and lift it clear of the rocks between drops.</p><p class="lesson-meta">Lingcod · Beginner</p>
+<p>Use single factory-barbless hooks. Check the rules for your water and species before choosing hooks or bait.</p>
+<figure class="lesson-figure"><img src="./rigs/print/lingcod-jig-swimbait.svg" width="360" height="476" alt="Jigging a swimbait for lingcod, labeled diagram" loading="lazy" decoding="async"><figcaption>The complete setup · Diagram not to scale</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Rod 7–9 ft</strong> — Medium-heavy with a strong backbone.</li>
+<li><strong>Braid 30–50 lb</strong> — No stretch, so you feel the bottom and the bite.</li>
+<li><strong>Jighead 2–8 oz</strong> — 3–4 oz in shallow water or slack tide. Up to 8 oz in deep water or strong tide.</li>
+<li><strong>Swimbait or twin-tail grub</strong> — White, olive or UV/glow plastics.</li>
+<li><strong>Assist hook (optional)</strong> — Looped through the jig eye. Rides higher and snags less.</li>
+<li><strong>Rock pile / reef</strong> — Lingcod live on rocky bottom, reefs and breakwaters.</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/lingcod-jig-swimbait-1.svg" width="360" height="222" alt="Jigging a swimbait for lingcod, step 1" loading="lazy" decoding="async"><figcaption>Push the jighead hook into the nose of the swimbait and out its back so the bait rides straight.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/lingcod-jig-swimbait-2.svg" width="360" height="208" alt="Jigging a swimbait for lingcod, step 2" loading="lazy" decoding="async"><figcaption>Where the hook count permits it, you can loop a single factory-barbless assist hook through the jig’s eye so it rides above the bait.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/lingcod-jig-swimbait-3.svg" width="360" height="222" alt="Jigging a swimbait for lingcod, step 3" loading="lazy" decoding="async"><figcaption>Drop to the bottom, reel up a couple of cranks, then lift and let it fall. Touch bottom often to stay in contact, but don't drag it.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>Let the jig sink to bottom, reel up a couple of cranks, then lift and fall. Don't drop and drag. It costs gear. Look for rock piles, reefs and breakwaters, often 30–80 ft. <sup>[1]</sup></li><li>Keep a descending device rigged and ready to release rockfish. <sup>[2]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://riptidefish.com/puget-sound-lingcod-fishing/" target="_blank" rel="noopener noreferrer">Riptidefish: Lingcod fishing in Puget Sound</a></li>
+<li value="2"><a href="https://northwestfishingreports.com/Articles/Details/1044" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: Puget Sound Lingcod (Jason Brooks, 2021)</a></li>
+<li value="3"><a href="https://www.heraldnet.com/sports/hooking-a-ling-cod-isnt-easy" target="_blank" rel="noopener noreferrer">Everett Herald: Hooking a ling cod isn't easy (Gary Krein, All Star Charters)</a></li>
+<li value="4"><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW: Sport fishing rules</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="slip-bobber-river" data-part="Freshwater rigs" aria-label="The sliding river float"><span class="alias" id="ch-freshwater-rigs"></span>
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 21 <span></span> Freshwater rigs</p><h1 tabindex="-1">The sliding river float</h1><p class="deck">Use a bobber stop to set the depth of a drifting jig or bait above the riverbed.</p><p class="lesson-meta">Coho, Chinook, pink, chum, steelhead · Beginner</p>
+<p>Use single factory-barbless hooks. Check the rules for your water and species before choosing hooks or bait.</p>
+<figure class="lesson-figure"><img src="./rigs/print/slip-bobber-river.svg" width="360" height="560" alt="The sliding river float, labeled diagram" loading="lazy" decoding="async"><figcaption>The complete setup · Diagram not to scale</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Bobber stop</strong> — Small knot or rubber stop on the main line. Slide it to set how deep the bait rides.</li>
+<li><strong>Bead</strong> — Sits between the stop and the float so the stop can't pull into the float.</li>
+<li><strong>Slip float</strong> — The line runs through it, so you can fish deeper than your rod is long.</li>
+<li><strong>Sliding weight</strong> — A small sliding weight or a few split shot to stand the float up and sink the bait.</li>
+<li><strong>Swivel</strong> — Joins main line to leader and stops line twist.</li>
+<li><strong>Leader 12–24 in</strong> — Lighter than the main line, so a snag costs you only the leader.</li>
+<li><strong>Jig</strong> — Marabou jig, or bait such as an egg cluster or sand shrimp on a hook.</li>
+<li><strong>River bottom</strong> — Keep the bait 1–2 ft above it once the sun is on the water.</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/slip-bobber-river-1.svg" width="360" height="150" alt="The sliding river float, step 1" loading="lazy" decoding="async"><figcaption>Tie a bobber stop onto the main line and slide on a bead.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/slip-bobber-river-2.svg" width="360" height="150" alt="The sliding river float, step 2" loading="lazy" decoding="async"><figcaption>Thread the slip float onto the line under the bead.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/slip-bobber-river-3.svg" width="360" height="150" alt="The sliding river float, step 3" loading="lazy" decoding="async"><figcaption>Slide on the weight (or pinch on split shot), then a second bead to protect the knot.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/slip-bobber-river-4.svg" width="360" height="150" alt="The sliding river float, step 4" loading="lazy" decoding="async"><figcaption>Tie the main line to a swivel with an improved clinch knot.</figcaption></figure></li>
+<li><span class="step-no">Step 5</span><figure class="lesson-figure"><img src="./rigs/print/slip-bobber-river-5.svg" width="360" height="150" alt="The sliding river float, step 5" loading="lazy" decoding="async"><figcaption>Tie on 12–24 in of lighter leader, then a jig, or a hook with an egg cluster.</figcaption></figure></li>
+<li><span class="step-no">Step 6</span><figure class="lesson-figure"><img src="./rigs/print/slip-bobber-river-6.svg" width="360" height="260" alt="The sliding river float, step 6" loading="lazy" decoding="async"><figcaption>Set depth: find the bottom, then slide the stop down until the bait rides 1–2 ft above it. Shorten 6 in at a time if you snag.</figcaption></figure></li>
+<li><span class="step-no">Step 7</span><figure class="lesson-figure"><img src="./rigs/print/slip-bobber-river-7.svg" width="360" height="222" alt="The sliding river float, step 7" loading="lazy" decoding="async"><figcaption>Cast upstream of the fish. Let the float drift with the current, mend slack line upstream, and set the hook when the float dips.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>Use a sliding float, a swivel and a 12–24 in leader on a 10–12 ft rod. Set the bobber stop for depth. <sup>[1]</sup></li><li>Early in the morning fish may hold higher. Once the sun hits the water, set the bait within a foot of the bottom. <sup>[1]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://wdfw.wa.gov/fishing/basics/salmon/freshwater" target="_blank" rel="noopener noreferrer">WDFW: Freshwater salmon fishing (drift, float, plunking, trolling basics)</a></li>
+<li value="2"><a href="https://www.leeroysramblings.com/bobber_float_fishing.html" target="_blank" rel="noopener noreferrer">Leeroy's Ramblings: Bobber / float fishing for salmon and steelhead</a></li>
+<li value="3"><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW: Sport fishing rules (seasons, limits, hook and bait rules)</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="fixed-float-river" data-part="Freshwater rigs" aria-label="The fixed river float">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 22 <span></span> Freshwater rigs</p><h1 tabindex="-1">The fixed river float</h1><p class="deck">Pin the float in place with rubber stops and adjust it for shallow runs.</p><p class="lesson-meta">Coho, pink, chum, steelhead · Beginner</p>
+<p>Use single factory-barbless hooks. Check the rules for your water and species before choosing hooks or bait.</p>
+<figure class="lesson-figure"><img src="./rigs/print/fixed-float-river.svg" width="360" height="500" alt="The fixed river float, labeled diagram" loading="lazy" decoding="async"><figcaption>The complete setup · Diagram not to scale</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Rubber float stops</strong> — Short rubber sleeves pin the float in place on the line.</li>
+<li><strong>Fixed float</strong> — Stays where you put it. Slide it along the line to change depth.</li>
+<li><strong>Split shot</strong> — Spread a few shot down the line to sink the bait.</li>
+<li><strong>Swivel</strong> — Joins main line to leader.</li>
+<li><strong>Leader 18–24 in</strong> — Lighter than the main line.</li>
+<li><strong>Hook + bait</strong> — Egg cluster, sand shrimp or a small jig.</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/fixed-float-river-1.svg" width="360" height="150" alt="The fixed river float, step 1" loading="lazy" decoding="async"><figcaption>Thread the line through the float and pin it with the rubber stops.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/fixed-float-river-2.svg" width="360" height="150" alt="The fixed river float, step 2" loading="lazy" decoding="async"><figcaption>Pinch on a few split shot, spread down the line below the float.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/fixed-float-river-3.svg" width="360" height="150" alt="The fixed river float, step 3" loading="lazy" decoding="async"><figcaption>Tie on a swivel, an 18–24 in leader and your hook and bait.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/fixed-float-river-4.svg" width="360" height="236" alt="The fixed river float, step 4" loading="lazy" decoding="async"><figcaption>Slide the float up the line to fish deeper, down to fish shallower, until the bait rides just off the bottom.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>For jigs, place a couple of size 3 split shot near the swivel. For worms, spread split shot along the leader. <sup>[1]</sup></li><li>The float should stand straight up with little slack belly in the line. When it pulls under, reel up slack and set the hook. <sup>[1]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://www.leeroysramblings.com/bobber_float_fishing.html" target="_blank" rel="noopener noreferrer">Leeroy's Ramblings: Bobber / float fishing for salmon and steelhead</a></li>
+<li value="2"><a href="https://wdfw.wa.gov/fishing/basics/salmon/freshwater" target="_blank" rel="noopener noreferrer">WDFW: Freshwater salmon fishing (drift, float, plunking, trolling basics)</a></li>
+<li value="3"><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW: Sport fishing rules (seasons, limits, hook and bait rules)</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="drift-corky-yarn" data-part="Freshwater rigs" aria-label="Drifting a corky and yarn">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 23 <span></span> Freshwater rigs</p><h1 tabindex="-1">Drifting a corky and yarn</h1><p class="deck">Balance a light bouncing weight with a floating corky that lifts the hook off the rocks.</p><p class="lesson-meta">Steelhead, coho, Chinook, pink · Intermediate</p>
+<p>Use single factory-barbless hooks. Check the rules for your water and species before choosing hooks or bait.</p>
+<figure class="lesson-figure"><img src="./rigs/print/drift-corky-yarn.svg" width="360" height="450" alt="Drifting a corky and yarn, labeled diagram" loading="lazy" decoding="async"><figcaption>The complete setup · Diagram not to scale</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Mainline</strong> — 8½–9 ft rod rated for 15–30 lb line.</li>
+<li><strong>Sliding snap</strong> — A snap swivel that slides on the main line and carries the weight.</li>
+<li><strong>Rubber tubing</strong> — Short piece on the snap that grips the pencil lead.</li>
+<li><strong>Pencil lead</strong> — Or a slinky. Just enough to tick bottom now and then.</li>
+<li><strong>Bead</strong> — Keeps the snap off the knot.</li>
+<li><strong>Barrel swivel</strong> — Joins main line to leader.</li>
+<li><strong>Leader 12–48 in</strong> — Runs downstream from the swivel to the hook.</li>
+<li><strong>Corky</strong> — A floating drift bobber that lifts the hook off the rocks.</li>
+<li><strong>Hook + yarn</strong> — Single hook with an egg loop. A tuft of yarn pinched in the loop (bait optional where legal).</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/drift-corky-yarn-1.svg" width="360" height="150" alt="Drifting a corky and yarn, step 1" loading="lazy" decoding="async"><figcaption>Slide a snap swivel and a bead onto the main line, then tie on a barrel swivel.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/drift-corky-yarn-2.svg" width="360" height="150" alt="Drifting a corky and yarn, step 2" loading="lazy" decoding="async"><figcaption>Tie a 12–48 in leader to the swivel and snell a single hook to the other end with an egg-loop knot.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/drift-corky-yarn-3.svg" width="360" height="150" alt="Drifting a corky and yarn, step 3" loading="lazy" decoding="async"><figcaption>Slide a corky down the leader to the hook, then pinch a tuft of yarn in the egg loop.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/drift-corky-yarn-4.svg" width="360" height="150" alt="Drifting a corky and yarn, step 4" loading="lazy" decoding="async"><figcaption>Push a pencil lead into rubber tubing on the snap (or clip on a slinky).</figcaption></figure></li>
+<li><span class="step-no">Step 5</span><figure class="lesson-figure"><img src="./rigs/print/drift-corky-yarn-5.svg" width="360" height="222" alt="Drifting a corky and yarn, step 5" loading="lazy" decoding="async"><figcaption>Cast upstream at 30–45°, let the rig bounce along the bottom, and fish it until it is 30–45° downstream.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>Drift rig: a 12–48 in leader to a single hook with an egg loop, a corky above the hook and yarn on the hook. <sup>[1]</sup></li><li>For weight, push the snap swivel through ¾ in rubber tubing with a pencil lead, or use a slinky. <sup>[1]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://wdfw.wa.gov/fishing/basics/salmon/freshwater" target="_blank" rel="noopener noreferrer">WDFW: Freshwater salmon fishing (drift, float, plunking, trolling basics)</a></li>
+<li value="2"><a href="https://northwestfishingreports.com/Articles/Details/725" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: Steelhead side drifting 101</a></li>
+<li value="3"><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW: Sport fishing rules (seasons, limits, hook and bait rules)</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="plunking-winged-bobber" data-part="Freshwater rigs" aria-label="Plunking from the bank">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 24 <span></span> Freshwater rigs</p><h1 tabindex="-1">Plunking from the bank</h1><p class="deck">Anchor the sinker in a softer current and let the water turn a winged bobber.</p><p class="lesson-meta">Steelhead, Chinook, coho, sockeye · Beginner</p>
+<p>Use single factory-barbless hooks. Check the rules for your water and species before choosing hooks or bait.</p>
+<figure class="lesson-figure"><img src="./rigs/print/plunking-winged-bobber.svg" width="360" height="470" alt="Plunking from the bank, labeled diagram" loading="lazy" decoding="async"><figcaption>The complete setup · Diagram not to scale</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Rod in a sand-spike holder</strong> — Set the rod in a holder and watch the tip for a bite.</li>
+<li><strong>Mainline 15–25 lb</strong> — Heavy enough to hold a big sinker in fast water.</li>
+<li><strong>Sinker slider</strong> — A sleeve with a clip that slides on the main line.</li>
+<li><strong>Pyramid sinker</strong> — 4–8 oz, enough to hold bottom in the current.</li>
+<li><strong>Bead</strong> — Cushions the knot.</li>
+<li><strong>Swivel</strong> — Stops the line from sliding off and joins the leader.</li>
+<li><strong>Leader 1–3 ft</strong> — The current lifts it downstream off the bottom.</li>
+<li><strong>Winged bobber</strong> — A spinning, floating 'wing' bobber that adds color and lift.</li>
+<li><strong>Hook + yarn</strong> — Single hook with yarn, eggs or sand shrimp.</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/plunking-winged-bobber-1.svg" width="360" height="150" alt="Plunking from the bank, step 1" loading="lazy" decoding="async"><figcaption>Thread a sinker slider and a bead onto the main line, then tie on a swivel.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/plunking-winged-bobber-2.svg" width="360" height="150" alt="Plunking from the bank, step 2" loading="lazy" decoding="async"><figcaption>Tie a 1–3 ft leader: a bead, the winged bobber, then a hook with yarn or bait.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/plunking-winged-bobber-3.svg" width="360" height="150" alt="Plunking from the bank, step 3" loading="lazy" decoding="async"><figcaption>Clip a 4–8 oz pyramid sinker to the slider.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/plunking-winged-bobber-4.svg" width="360" height="222" alt="Plunking from the bank, step 4" loading="lazy" decoding="async"><figcaption>Cast a short way into soft water on an inside bend, set the rod in a holder and watch the tip.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>Plunk lower river sections, inside bends and the soft edge on the shallow side. Short casts of about 20 ft are enough. Fish may pass right at your feet. <sup>[2]</sup></li><li>Use roe or sand shrimp, set the rod in a sand-spike holder, and keep watching the rod tip. <sup>[2]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://wdfw.wa.gov/fishing/salmon/howtocatch/freshwater.html" target="_blank" rel="noopener noreferrer">WDFW: How to catch salmon in freshwater (older page; plunking lures, drifting spinners)</a></li>
+<li value="2"><a href="https://fishwithjd.com/2017/01/06/how-to-plunk-for-steelhead" target="_blank" rel="noopener noreferrer">Fish With JD: How to plunk for steelhead</a></li>
+<li value="3"><a href="https://www.oregonfishingforum.com/threads/bank-plunking-for-salmon-and-steelhead.7814/" target="_blank" rel="noopener noreferrer">Oregon Fishing Forum: Bank plunking for salmon and steelhead (thread)</a></li>
+<li value="4"><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW: Sport fishing rules (seasons, limits, hook and bait rules)</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="spinner-spoon-river" data-part="Freshwater rigs" aria-label="River spinners and spoons">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 25 <span></span> Freshwater rigs</p><h1 tabindex="-1">River spinners and spoons</h1><p class="deck">Cast upstream and follow the swing as the lure passes through the current.</p><p class="lesson-meta">Coho, pink · Beginner</p>
+<p>Use single factory-barbless hooks. Check the rules for your water and species before choosing hooks or bait.</p>
+<figure class="lesson-figure"><img src="./rigs/print/spinner-spoon-river.svg" width="360" height="520" alt="River spinners and spoons, labeled diagram" loading="lazy" decoding="async"><figcaption>The complete setup · Diagram not to scale</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Mainline</strong> — About 15 lb on a light to medium rod.</li>
+<li><strong>Swivel</strong> — Stops a spinning lure from twisting your line.</li>
+<li><strong>Blade</strong> — Spins and sends a thump you can feel.</li>
+<li><strong>Body</strong> — Beads or a weighted body that keeps the lure down.</li>
+<li><strong>Single factory-barbless Siwash hook</strong> — Use a 1/0 or 2/0 hook.</li>
+<li><strong>Spoon</strong> — A curved metal blade that wobbles side to side.</li>
+<li><strong>Split ring</strong> — Joins hook and line to the spoon.</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/spinner-spoon-river-1.svg" width="360" height="150" alt="River spinners and spoons, step 1" loading="lazy" decoding="async"><figcaption>Fit the lure with a single factory-barbless Siwash hook in size 1/0 or 2/0.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/spinner-spoon-river-2.svg" width="360" height="150" alt="River spinners and spoons, step 2" loading="lazy" decoding="async"><figcaption>Tie on a small swivel and short leader ahead of the lure.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/spinner-spoon-river-3.svg" width="360" height="210" alt="River spinners and spoons, step 3" loading="lazy" decoding="async"><figcaption>Cast about 45° upstream and count it down as it sinks.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/spinner-spoon-river-4.svg" width="360" height="210" alt="River spinners and spoons, step 4" loading="lazy" decoding="async"><figcaption>Reel slowly as the current swings it downstream. Reel just fast enough to feel the blade thump.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>Cast upstream 45°, let the spoon sink to depth, and reel slowly. The right speed is when you feel it thumping. <sup>[1]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://www.northwestfishingreports.com/Articles/Details/1078" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: Pink salmon river techniques</a></li>
+<li value="2"><a href="https://northwestfishingreports.com/Articles/Details/691" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: Coho river fishing primer</a></li>
+<li value="3"><a href="https://wdfw.wa.gov/fishing/basics/salmon/freshwater" target="_blank" rel="noopener noreferrer">WDFW: Freshwater salmon fishing (drift, float, plunking, trolling basics)</a></li>
+<li value="4"><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW: Sport fishing rules (seasons, limits, hook and bait rules)</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="back-trolling-plugs" data-part="Freshwater rigs" aria-label="Back-trolling plugs">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 26 <span></span> Freshwater rigs</p><h1 tabindex="-1">Back-trolling plugs</h1><p class="deck">Keep the plugs working downstream while the drift boat moves more slowly than the current.</p><p class="lesson-meta">Steelhead, Chinook, coho · Intermediate</p>
+<p>Use single factory-barbless hooks. Check the rules for your water and species before choosing hooks or bait.</p>
+<figure class="lesson-figure"><img src="./rigs/print/back-trolling-plugs.svg" width="360" height="380" alt="Back-trolling plugs, labeled diagram" loading="lazy" decoding="async"><figcaption>The complete setup · Diagram not to scale</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Rod in holder</strong> — 7½–8½ ft rod in a holder at the downstream end of the boat.</li>
+<li><strong>Distance marker</strong> — A bobber stop on the main line so every rod lets out the same length.</li>
+<li><strong>Mainline</strong> — 30 lb braid lets plugs dive deeper than mono.</li>
+<li><strong>Bead-chain swivel</strong> — Stops line twist.</li>
+<li><strong>Leader ~5 ft</strong> — 25 lb fluorocarbon.</li>
+<li><strong>Duo-lock snap</strong> — Lets the plug swing freely and changes fast.</li>
+<li><strong>Plug</strong> — A wobbling diving plug (banana or deep-lip style).</li>
+<li><strong>Diving lip</strong> — The bill at the nose that drives the plug down.</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/back-trolling-plugs-1.svg" width="360" height="150" alt="Back-trolling plugs, step 1" loading="lazy" decoding="async"><figcaption>Tie a bead-chain swivel to the braid main line.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/back-trolling-plugs-2.svg" width="360" height="150" alt="Back-trolling plugs, step 2" loading="lazy" decoding="async"><figcaption>Add about 5 ft of fluorocarbon leader with a duo-lock snap on the end.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/back-trolling-plugs-3.svg" width="360" height="150" alt="Back-trolling plugs, step 3" loading="lazy" decoding="async"><figcaption>Clip on the plug.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/back-trolling-plugs-4.svg" width="360" height="172" alt="Back-trolling plugs, step 4" loading="lazy" decoding="async"><figcaption>Let out 40–50 ft of line until the bobber-stop marker reaches the rod tip, so every plug runs the same distance back.</figcaption></figure></li>
+<li><span class="step-no">Step 5</span><figure class="lesson-figure"><img src="./rigs/print/back-trolling-plugs-5.svg" width="360" height="236" alt="Back-trolling plugs, step 5" loading="lazy" decoding="async"><figcaption>Row against the current so the boat slips down the run slower than the water, walking a 'wall' of plugs toward the fish.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>Run plugs about 40–50 ft back, equal on every rod, to form a 'wall'. A bobber stop on the main line marks the distance. <sup>[1]</sup></li><li>Deep-lip plugs dive deep even when small. Banana-style plugs run shallower. Use smaller plugs in low, clear water and bigger ones in high, colored water. <sup>[1]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://northwestfishingreports.com/Articles/Details/568" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: Basic plug fishing for steelhead</a></li>
+<li value="2"><a href="https://wdfw.wa.gov/fishing/basics/salmon/freshwater" target="_blank" rel="noopener noreferrer">WDFW: Freshwater salmon fishing (drift, float, plunking, trolling basics)</a></li>
+<li value="3"><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW: Sport fishing rules (seasons, limits, hook and bait rules)</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="side-drifting" data-part="Freshwater rigs" aria-label="Side-drifting from a boat">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 27 <span></span> Freshwater rigs</p><h1 tabindex="-1">Side-drifting from a boat</h1><p class="deck">Cast toward the bank and let the bait travel downstream beside the boat.</p><p class="lesson-meta">Steelhead, coho · Intermediate</p>
+<p>Use single factory-barbless hooks. Check the rules for your water and species before choosing hooks or bait.</p>
+<figure class="lesson-figure"><img src="./rigs/print/side-drifting.svg" width="360" height="470" alt="Side-drifting from a boat, labeled diagram" loading="lazy" decoding="async"><figcaption>The complete setup · Diagram not to scale</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Boat</strong> — Drifts sideways down the run with the current.</li>
+<li><strong>Kicker motor</strong> — In gear at low throttle, just enough to slow the boat.</li>
+<li><strong>Cast ~45° upstream</strong> — Toward the bank, seams and structure.</li>
+<li><strong>10 lb hi-vis mainline</strong> — On a long, light spinning rod, so you can see the drift.</li>
+<li><strong>Pencil lead</strong> — Just enough to tap bottom every 3–5 seconds.</li>
+<li><strong>Leader</strong> — Pre-tie plenty. You will lose some.</li>
+<li><strong>Yarnie or roe</strong> — Yarn ball, or a dime-size bit of roe.</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/side-drifting-1.svg" width="360" height="152" alt="Side-drifting from a boat, step 1" loading="lazy" decoding="async"><figcaption>Pre-tie lots of leaders with yarnies or roe rigs before the trip.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/side-drifting-2.svg" width="360" height="204" alt="Side-drifting from a boat, step 2" loading="lazy" decoding="async"><figcaption>Cast about 45° upstream, close to the bank, and take up slack right away.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/side-drifting-3.svg" width="360" height="200" alt="Side-drifting from a boat, step 3" loading="lazy" decoding="async"><figcaption>Use just enough pencil lead to feel it tap bottom every 3–5 seconds.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/side-drifting-4.svg" width="360" height="206" alt="Side-drifting from a boat, step 4" loading="lazy" decoding="async"><figcaption>Hold the rod at 10 o'clock and watch the tip. If it loads up, set the hook.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>The boat holds upstream on the kicker at minimal throttle, just enough to slow it so the gear drifts with it. <sup>[1]</sup></li><li>Cast at roughly a 45° angle upstream, very close to the shoreline or along seams and structure. <sup>[1]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://northwestfishingreports.com/Articles/Details/725" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: Steelhead side drifting 101</a></li>
+<li value="2"><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW: Sport fishing rules (seasons, limits, hook and bait rules)</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="worm-and-bobber" data-part="Freshwater rigs" aria-label="A worm and bobber">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 28 <span></span> Freshwater rigs</p><h1 tabindex="-1">A worm and bobber</h1><p class="deck">Set up a first fishing rod and learn when to reel in slack and lift.</p><p class="lesson-meta">Trout · Beginner</p>
+<p>Use single factory-barbless hooks. Check the rules for your water and species before choosing hooks or bait.</p>
+<figure class="lesson-figure"><img src="./rigs/print/worm-and-bobber.svg" width="360" height="400" alt="A worm and bobber, labeled diagram" loading="lazy" decoding="async"><figcaption>The complete setup · Diagram not to scale</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Round bobber</strong> — Clips onto the line 1½–3 ft above the hook.</li>
+<li><strong>Fishing line</strong> — Light line on a simple spinning or spincast rod.</li>
+<li><strong>Split shot</strong> — A small weight just above the hook.</li>
+<li><strong>Hook, size 8</strong> — Small bait hook.</li>
+<li><strong>Worm</strong> — A piece of worm is plenty.</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/worm-and-bobber-1.svg" width="360" height="150" alt="A worm and bobber, step 1" loading="lazy" decoding="async"><figcaption>Tie a size 8 hook to the end of the line.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/worm-and-bobber-2.svg" width="360" height="150" alt="A worm and bobber, step 2" loading="lazy" decoding="async"><figcaption>Pinch a small split shot onto the line just above the hook.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/worm-and-bobber-3.svg" width="360" height="150" alt="A worm and bobber, step 3" loading="lazy" decoding="async"><figcaption>Clip the bobber onto the line 1½–3 ft above the hook.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/worm-and-bobber-4.svg" width="360" height="150" alt="A worm and bobber, step 4" loading="lazy" decoding="async"><figcaption>Thread a piece of worm onto the hook.</figcaption></figure></li>
+<li><span class="step-no">Step 5</span><figure class="lesson-figure"><img src="./rigs/print/worm-and-bobber-5.svg" width="360" height="190" alt="A worm and bobber, step 5" loading="lazy" decoding="async"><figcaption>Cast out and watch the bobber. When it goes under, reel up slack and lift.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>Add a bobber 1½ to 3 ft above the hook, with a small weight just above the hook. <sup>[1]</sup></li><li>A basic kit: size 8 bait hooks, split shot, bobbers and worms. <sup>[1]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://myodfw.com/articles/how-fish-trout" target="_blank" rel="noopener noreferrer">MyODFW (Oregon Dept. of Fish &amp; Wildlife): How to fish for trout</a></li>
+<li value="2"><a href="https://www.northwestfishingreports.com/Articles/Details/1002" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: Stocker trout fishing 101</a></li>
+<li value="3"><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW: Sport fishing rules (seasons, limits, hook and bait rules)</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="slip-sinker-floating-bait" data-part="Freshwater rigs" aria-label="Floating bait above the weeds">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 29 <span></span> Freshwater rigs</p><h1 tabindex="-1">Floating bait above the weeds</h1><p class="deck">Let a sliding sinker rest on the lake bed while the bait lifts the leader.</p><p class="lesson-meta">Trout · Beginner</p>
+<p>Use single factory-barbless hooks. Check the rules for your water and species before choosing hooks or bait.</p>
+<figure class="painting"><img src="./assets/field/tackle.webp" width="832" height="466" loading="lazy" alt="An open tackle box"></figure></div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Mainline 4–6 lb</strong> — Monofilament.</li>
+<li><strong>Sliding egg sinker</strong> — ¼–½ oz egg or bullet sinker that slides on the line.</li>
+<li><strong>Bead</strong> — Protects the knot.</li>
+<li><strong>Swivel</strong> — Small swivel stops the sinker and joins the leader.</li>
+<li><strong>Leader 2–4 lb</strong> — Clear mono or fluorocarbon. Start at 2–3 ft. Go longer in spring.</li>
+<li><strong>Single factory-barbless hook</strong> — The floating bait covers the hook.</li>
+<li><strong>Floating dough bait</strong> — Molded over the whole hook so it floats.</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/slip-sinker-floating-bait-1.svg" width="360" height="150" alt="Floating bait above the weeds, step 1" loading="lazy" decoding="async"><figcaption>Slide an egg sinker, then a bead, onto the main line.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/slip-sinker-floating-bait-2.svg" width="360" height="150" alt="Floating bait above the weeds, step 2" loading="lazy" decoding="async"><figcaption>Tie on a small swivel.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><p>Tie a 2–3 ft light leader to the swivel and a single factory-barbless hook to the other end.</p></li>
+<li><span class="step-no">Step 4</span><p>Mold a small ball of floating dough bait around the hook.</p></li>
+<li><span class="step-no">Step 5</span><figure class="lesson-figure"><img src="./rigs/print/slip-sinker-floating-bait-5.svg" width="360" height="210" alt="Floating bait above the weeds, step 5" loading="lazy" decoding="async"><figcaption>Cast out, let it sink, reel up the slack and wait. A twitching rod tip means a bite.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>Rig order: main line, sliding sinker, bead, small snap swivel, leader. A ¼–½ oz weight is usually enough. <sup>[1]</sup></li><li>Use 4–6 lb main line and a 2–4 lb leader. Start with 2–3 ft leaders in winter. In spring you may need 6–10 ft. <sup>[1]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://www.northwestfishingreports.com/Articles/Details/1002" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: Stocker trout fishing 101</a></li>
+<li value="2"><a href="https://wdfw.wa.gov/node/22108" target="_blank" rel="noopener noreferrer">WDFW: Trout (where trout hold in lakes and rivers)</a></li>
+<li value="3"><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW: Sport fishing rules (seasons, limits, hook and bait rules)</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="lake-troll-wedding-ring" data-part="Freshwater rigs" aria-label="Trolling a wedding-ring spinner">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 30 <span></span> Freshwater rigs</p><h1 tabindex="-1">Trolling a wedding-ring spinner</h1><p class="deck">Run a small spinner behind flashing blades and use gentle turns to vary its speed.</p><p class="lesson-meta">Trout, kokanee · Beginner</p>
+<p>Use single factory-barbless hooks. Check the rules for your water and species before choosing hooks or bait.</p>
+<figure class="lesson-figure"><img src="./rigs/print/lake-troll-wedding-ring.svg" width="360" height="400" alt="Trolling a wedding-ring spinner, labeled diagram" loading="lazy" decoding="async"><figcaption>The complete setup · Diagram not to scale</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Mainline</strong> — From the rod to the front of the troll.</li>
+<li><strong>Trolling sinker</strong> — Optional, to run deeper.</li>
+<li><strong>Lake troll</strong> — A string of flashing blades (a 'gang troll') that draws fish in.</li>
+<li><strong>Rudder</strong> — Keeps the troll from twisting the line.</li>
+<li><strong>Swivel ring</strong> — Where the leader ties on.</li>
+<li><strong>Leader 12–18 in</strong> — Mono or fluorocarbon.</li>
+<li><strong>Wedding ring</strong> — A small spinner with beads.</li>
+<li><strong>Piece of worm</strong> — Or a kernel of corn on the hook.</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/lake-troll-wedding-ring-1.svg" width="360" height="150" alt="Trolling a wedding-ring spinner, step 1" loading="lazy" decoding="async"><figcaption>Tie the front of the lake troll to your main line (add a trolling sinker ahead of it if you need depth).</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/lake-troll-wedding-ring-2.svg" width="360" height="150" alt="Trolling a wedding-ring spinner, step 2" loading="lazy" decoding="async"><figcaption>Tie a 12–18 in leader to the troll's back ring.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/lake-troll-wedding-ring-3.svg" width="360" height="150" alt="Trolling a wedding-ring spinner, step 3" loading="lazy" decoding="async"><figcaption>Snap on a small wedding-ring spinner and add a piece of worm.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/lake-troll-wedding-ring-4.svg" width="360" height="190" alt="Trolling a wedding-ring spinner, step 4" loading="lazy" decoding="async"><figcaption>Troll at 1.2–2.0 mph and make gentle S-turns to vary speed.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>Wedding-ring style spinners troll well at 1.2–2.0 mph on a 12–18 in leader (10–12 lb mono or 8 lb fluoro). Shorter for wary fish. <sup>[1]</sup></li><li>For trout, 1.5–2.5 mph is usually preferred, with 8–20 in of leader behind the attractor. Nightcrawlers or maggots are good baits. <sup>[2]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://mackslure.com/blogs/fishing-tips-by-product/wedding-ring-spinner-series-product-guide" target="_blank" rel="noopener noreferrer">Mack's Lure: Wedding Ring spinner series product guide</a></li>
+<li value="2"><a href="https://northwestfishingreports.com/Articles/Details/813" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: Trolling tactics for trout and kokanee</a></li>
+<li value="3"><a href="https://northwestfishingreports.com/Articles/Details/92" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: Lake trolling trout techniques</a></li>
+<li value="4"><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW: Sport fishing rules (seasons, limits, hook and bait rules)</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="kokanee-dodger" data-part="Freshwater rigs" aria-label="A small dodger for kokanee">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 31 <span></span> Freshwater rigs</p><h1 tabindex="-1">A small dodger for kokanee</h1><p class="deck">A short leader carries the side-to-side motion of the dodger to the lure.</p><p class="lesson-meta">Kokanee · Beginner</p>
+<p><strong>Check the hook count first.</strong> This method uses two single factory-barbless hooks. Use it only where the rules for your water and species permit both hooks.</p>
+<figure class="lesson-figure"><img src="./rigs/print/kokanee-dodger.svg" width="360" height="400" alt="A small dodger for kokanee, labeled diagram" loading="lazy" decoding="async"><figcaption>The complete setup · Diagram not to scale</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Mainline</strong> — From the rod to the weight or downrigger.</li>
+<li><strong>Inline weight</strong> — Or a downrigger, to reach the fish's depth.</li>
+<li><strong>Bead-chain swivel</strong> — Stops line twist.</li>
+<li><strong>Dodger 4–6 in</strong> — Swings side to side to attract and give the lure action.</li>
+<li><strong>Leader</strong> — Short: about 2–2½ times the dodger length for lures with no action of their own.</li>
+<li><strong>Hoochie</strong> — A small squid skirt or spinner on two hooks.</li>
+<li><strong>White corn or maggots</strong> — One kernel or two small maggots per hook.</li>
+<li><strong>Shrimp scent</strong> — A dab of shrimp scent gel or a bit of cured shrimp.</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/kokanee-dodger-1.svg" width="360" height="150" alt="A small dodger for kokanee, step 1" loading="lazy" decoding="async"><figcaption>Tie a bead-chain swivel to the main line (behind an inline weight or downrigger release).</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/kokanee-dodger-2.svg" width="360" height="150" alt="A small dodger for kokanee, step 2" loading="lazy" decoding="async"><figcaption>Clip on a 4–6 in dodger.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/kokanee-dodger-3.svg" width="360" height="150" alt="A small dodger for kokanee, step 3" loading="lazy" decoding="async"><figcaption>Add a short leader and a small two-hook lure.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/kokanee-dodger-4.svg" width="360" height="176" alt="A small dodger for kokanee, step 4" loading="lazy" decoding="async"><figcaption>Bait each hook lightly with one kernel of corn or two small maggots, and add a little shrimp scent.</figcaption></figure></li>
+<li><span class="step-no">Step 5</span><figure class="lesson-figure"><img src="./rigs/print/kokanee-dodger-5.svg" width="360" height="190" alt="A small dodger for kokanee, step 5" loading="lazy" decoding="async"><figcaption>Troll slowly, about 0.8–1.4 mph, at the depth where fish show. S-turns and speed changes can trigger strikes.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>Leader length: 2–2½ times the dodger length for lures with no side-to-side action. 3–4 times for lures that have their own action. <sup>[1]</sup></li><li>Pink maggots, dyed cured shrimp and dyed white shoepeg corn are favorite baits. Shrimp or krill scents help. <sup>[1]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://mackslure.com/blogs/mack-attack/kokanee-fishing-101-learn-the-basics" target="_blank" rel="noopener noreferrer">Mack's Lure: Kokanee fishing 101, learn the basics</a></li>
+<li value="2"><a href="https://northwestfishingreports.com/Articles/Details/813" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: Trolling tactics for trout and kokanee</a></li>
+<li value="3"><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW: Sport fishing rules (seasons, limits, hook and bait rules)</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="sockeye-dodger-red-hook" data-part="Freshwater rigs" aria-label="A bare red hook for sockeye">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 32 <span></span> Freshwater rigs</p><h1 tabindex="-1">A bare red hook for sockeye</h1><p class="deck">Use a short, stout leader to carry a large dodger’s swing to a bare hook.</p><p class="lesson-meta">Sockeye · Intermediate</p>
+<p>Use single factory-barbless hooks. Check the rules for your water and species before choosing hooks or bait.</p>
+<figure class="lesson-figure"><img src="./rigs/print/sockeye-dodger-red-hook.svg" width="360" height="400" alt="A bare red hook for sockeye, labeled diagram" loading="lazy" decoding="async"><figcaption>The complete setup · Diagram not to scale</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Tackle and setup</h3><ul class="lesson-parts">
+<li><strong>Mainline</strong> — From the rod to the weight or downrigger.</li>
+<li><strong>Weight or downrigger</strong> — To put the rig at the fish's depth.</li>
+<li><strong>Bead-chain swivel</strong> — Stops line twist.</li>
+<li><strong>Big dodger</strong> — About 8 in or larger. It gives the hook its action.</li>
+<li><strong>Leader 12–16 in</strong> — Stout 20–25 lb mono. Heavy line helps the action.</li>
+<li><strong>Bare red hook(s)</strong> — Size 1 to 4/0, one hook or two in tandem.</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Step by step</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/sockeye-dodger-red-hook-1.svg" width="360" height="150" alt="A bare red hook for sockeye, step 1" loading="lazy" decoding="async"><figcaption>Tie a bead-chain swivel to the main line behind your weight or downrigger.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/sockeye-dodger-red-hook-2.svg" width="360" height="150" alt="A bare red hook for sockeye, step 2" loading="lazy" decoding="async"><figcaption>Clip on a big dodger.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/sockeye-dodger-red-hook-3.svg" width="360" height="150" alt="A bare red hook for sockeye, step 3" loading="lazy" decoding="async"><figcaption>Add a short, stout 12–16 in leader to one or two bare red hooks.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/sockeye-dodger-red-hook-4.svg" width="360" height="190" alt="A bare red hook for sockeye, step 4" loading="lazy" decoding="async"><figcaption>Troll very slowly, about 0.8–1.2 mph. Stagger rod depths until one gets bit, then match it.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>On the water</h3><ul><li>A bare red hook behind a dodger changed sockeye fishing. Hooks run size 1 to 4/0 on a 12–16 in leader. 20–25 lb is fine. <sup>[1]</sup></li><li>At Baker Lake a leader of about 10–12 in, a slow 0.8 mph troll and 35–45 ft depths are common starting points. <sup>[3]</sup></li></ul>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://northwestfishingreports.com/Articles/Details/540" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: Sockeye Washington 101</a></li>
+<li value="2"><a href="https://northwestfishingreports.com/Articles/Details/808" target="_blank" rel="noopener noreferrer">Northwest Fishing Reports: Columbia River sockeye techniques</a></li>
+<li value="3"><a href="https://mackslure.com/blogs/mack-attack/baker-lake-sockeye" target="_blank" rel="noopener noreferrer">Mack's Lure: Baker Lake sockeye</a></li>
+<li value="4"><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW: Sport fishing rules (seasons, limits, hook and bait rules)</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="improved-clinch" data-part="Knots" aria-label="Improved clinch knot"><span class="alias" id="ch-knots"></span>
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 33 <span></span> Knots</p><h1 tabindex="-1">Improved clinch knot</h1><p class="deck">Tie a hook, lure or swivel to monofilament with five turns and a final tuck.</p><p>The <strong>tag end</strong> is the short end you tie with. The <strong>standing line</strong> runs back toward the reel.</p>
+<figure class="lesson-figure"><img src="./rigs/print/improved-clinch.svg" width="360" height="200" alt="Improved clinch knot, labeled diagram" loading="lazy" decoding="async"><figcaption>The finished knot</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Parts of the knot</h3><ul class="lesson-parts">
+<li><strong>Eye</strong> — the ring on the hook, lure or swivel</li>
+<li><strong>Tag end</strong> — the short end you tie with</li>
+<li><strong>Standing line</strong> — the line that goes back to your reel</li>
+<li><strong>5 turns</strong> — wraps of the tag around the line</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Tie the knot</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/improved-clinch-1.svg" width="360" height="230" alt="Improved clinch knot, step 1" loading="lazy" decoding="async"><figcaption>Pass about 6 inches (15 cm) of line through the eye.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/improved-clinch-2.svg" width="360" height="230" alt="Improved clinch knot, step 2" loading="lazy" decoding="async"><figcaption>Wrap the tag end around the standing line 5 times, moving away from the eye.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/improved-clinch-3.svg" width="360" height="230" alt="Improved clinch knot, step 3" loading="lazy" decoding="async"><figcaption>Bring the tag back and push it through the small loop next to the eye.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/improved-clinch-4.svg" width="360" height="230" alt="Improved clinch knot, step 4" loading="lazy" decoding="async"><figcaption>Then tuck the tag back through the big loop you just made. That's the 'improved' part.</figcaption></figure></li>
+<li><span class="step-no">Step 5</span><figure class="lesson-figure"><img src="./rigs/print/improved-clinch-5.svg" width="360" height="230" alt="Improved clinch knot, step 5" loading="lazy" decoding="async"><figcaption>Wet the knot, hold the tag, pull the standing line so the coils snug down against the eye. Trim, leaving about 1/8 inch.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>Tying tips</h3><ul><li>Use 5 or more wraps. It gets hard to tie in line heavier than about 25 lb. <sup>[1]</sup></li><li>Not a good choice for braided line, which can slip. Use a palomar on braid. <sup>[1]</sup></li></ul>
+<p>Wet the wraps, draw them tight and test the knot with a firm pull before fishing.</p>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://www.netknots.com/fishing_knots/improved-clinch-knot" target="_blank" rel="noopener noreferrer">NetKnots: Improved clinch knot</a></li>
+<li value="2"><a href="https://myodfw.com/articles/tying-better-knots" target="_blank" rel="noopener noreferrer">ODFW: Tying better knots</a></li>
+</ol></div>
+  </div>
+</article>
+<article id="palomar" data-part="Knots" aria-label="Palomar knot">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 34 <span></span> Knots</p><h1 tabindex="-1">Palomar knot</h1><p class="deck">Double the line and pass a loop over the whole hook. This knot works well with braid.</p><p>The <strong>tag end</strong> is the short end you tie with. The <strong>standing line</strong> runs back toward the reel.</p>
+<figure class="lesson-figure"><img src="./rigs/print/palomar.svg" width="360" height="200" alt="Palomar knot, labeled diagram" loading="lazy" decoding="async"><figcaption>The finished knot</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Parts of the knot</h3><ul class="lesson-parts">
+<li><strong>Loop</strong> — the folded end of the doubled line, passed over the hook</li>
+<li><strong>Overhand knot</strong> — tied with the doubled line, snugged on the eye</li>
+<li><strong>Tag end</strong> — trimmed after tightening</li>
+<li><strong>Standing line</strong> — goes back to your reel</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Tie the knot</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/palomar-1.svg" width="360" height="230" alt="Palomar knot, step 1" loading="lazy" decoding="async"><figcaption>Double about 6 inches of line and push the loop through the eye. For a tiny eye, push the end through, then back through from the other side.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/palomar-2.svg" width="360" height="250" alt="Palomar knot, step 2" loading="lazy" decoding="async"><figcaption>Tie a loose overhand knot with the doubled line. Let the hook hang down from it.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/palomar-3.svg" width="360" height="250" alt="Palomar knot, step 3" loading="lazy" decoding="async"><figcaption>Pass the loop over the whole hook and slide it up above the eye.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/palomar-4.svg" width="360" height="230" alt="Palomar knot, step 4" loading="lazy" decoding="async"><figcaption>Wet it, pull the standing line and the tag together so everything snugs onto the eye. Trim the tag.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>Tying tips</h3><ul><li>Make sure the loop goes all the way over the hook and closes on top of the eye. A loop left sitting under the eye can fail. <sup>[1]</sup></li><li>Great for small lures and jigs. It is hard to pass a big plug or a long spinner through the loop. <sup>[1]</sup></li></ul>
+<p>Wet the wraps, draw them tight and test the knot with a firm pull before fishing.</p>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://www.netknots.com/fishing_knots/palomar-knot" target="_blank" rel="noopener noreferrer">NetKnots: Palomar knot</a></li>
+<li value="2"><a href="https://myodfw.com/articles/tying-better-knots" target="_blank" rel="noopener noreferrer">ODFW: Tying better knots</a></li>
+</ol></div>
+  </div>
+</article>
+<article id="uni" data-part="Knots" aria-label="Uni knot">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 35 <span></span> Knots</p><h1 tabindex="-1">Uni knot</h1><p class="deck">Make a sliding barrel of wraps and draw it down to a hook or swivel.</p><p>The <strong>tag end</strong> is the short end you tie with. The <strong>standing line</strong> runs back toward the reel.</p>
+<figure class="lesson-figure"><img src="./rigs/print/uni.svg" width="360" height="200" alt="Uni knot, labeled diagram" loading="lazy" decoding="async"><figcaption>The finished knot</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Parts of the knot</h3><ul class="lesson-parts">
+<li><strong>Eye</strong> — hook, swivel or lure</li>
+<li><strong>6 wraps</strong> — through the loop, around both lines</li>
+<li><strong>Tag end</strong> — trimmed short</li>
+<li><strong>Standing line</strong> — goes back to your reel</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Tie the knot</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/uni-1.svg" width="360" height="230" alt="Uni knot, step 1" loading="lazy" decoding="async"><figcaption>Run the line through the eye and lay the tag back alongside the standing line.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/uni-2.svg" width="360" height="230" alt="Uni knot, step 2" loading="lazy" decoding="async"><figcaption>Bend the tag over to make a loop, then wrap it 6 times around both lines, passing through the loop each time.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/uni-3.svg" width="360" height="230" alt="Uni knot, step 3" loading="lazy" decoding="async"><figcaption>Wet it and pull the tag to snug the wraps into a neat barrel.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/uni-4.svg" width="360" height="230" alt="Uni knot, step 4" loading="lazy" decoding="async"><figcaption>Pull the standing line so the knot slides down to the eye. Trim the tag.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>Tying tips</h3><ul><li>Braid is slippery: use more turns (about 8–10) when you tie it in braid. <sup>[2]</sup></li><li>Stop before the knot reaches the eye and you get a small loop that lets a lure swing freely. <sup>[1]</sup></li></ul>
+<p>Wet the wraps, draw them tight and test the knot with a firm pull before fishing.</p>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://www.netknots.com/fishing_knots/uni-knot" target="_blank" rel="noopener noreferrer">NetKnots: Uni knot</a></li>
+<li value="2"><a href="https://www.saltstrong.com/?p=16702" target="_blank" rel="noopener noreferrer">Salt Strong: Uni and double uni knot with braid and fluoro</a></li>
+</ol></div>
+  </div>
+</article>
+<article id="double-uni" data-part="Knots" aria-label="Double uni knot">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 36 <span></span> Knots</p><h1 tabindex="-1">Double uni knot</h1><p class="deck">Join the main line to a leader with two opposing knots that slide together.</p><p>The <strong>tag end</strong> is the short end you tie with. The <strong>standing line</strong> runs back toward the reel.</p>
+<figure class="lesson-figure"><img src="./rigs/print/double-uni.svg" width="360" height="200" alt="Double uni knot, labeled diagram" loading="lazy" decoding="async"><figcaption>The finished knot</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Parts of the knot</h3><ul class="lesson-parts">
+<li><strong>Main line</strong> — line from your reel</li>
+<li><strong>Leader</strong> — the line that goes to your hook or lure</li>
+<li><strong>Two uni knots</strong> — one tied with each tag, around both lines</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Tie the knot</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/double-uni-1.svg" width="360" height="230" alt="Double uni knot, step 1" loading="lazy" decoding="async"><figcaption>Lay the two line ends side by side so they overlap about 6 inches.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/double-uni-2.svg" width="360" height="230" alt="Double uni knot, step 2" loading="lazy" decoding="async"><figcaption>With the main-line tag, tie a uni knot around both lines (5 turns in mono, 8–10 in braid). Snug it.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/double-uni-3.svg" width="360" height="230" alt="Double uni knot, step 3" loading="lazy" decoding="async"><figcaption>With the leader tag, tie a second uni knot around both lines, facing the other way. Snug it.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/double-uni-4.svg" width="360" height="230" alt="Double uni knot, step 4" loading="lazy" decoding="async"><figcaption>Wet both, pull the two standing lines apart so the knots slide together and lock. Trim both tags.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>Tying tips</h3><ul><li>Wrap braid about 10 times and mono or fluoro about 5 times. <sup>[1]</sup></li><li>Pull hard on both standing lines before you fish it. Most failures are knots that slip. <sup>[3]</sup></li></ul>
+<p>Wet the wraps, draw them tight and test the knot with a firm pull before fishing.</p>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://www.saltstrong.com/?p=16702" target="_blank" rel="noopener noreferrer">Salt Strong: Uni and double uni knot with braid and fluoro</a></li>
+<li value="2"><a href="https://takemefishing.org/how-to-fish/how-tie-fishing-knots/line-joining-knots" target="_blank" rel="noopener noreferrer">Take Me Fishing: Line joining knots</a></li>
+<li value="3"><a href="https://myodfw.com/articles/tying-better-knots" target="_blank" rel="noopener noreferrer">ODFW: Tying better knots</a></li>
+</ol></div>
+  </div>
+</article>
+<article id="albright" data-part="Knots" aria-label="Albright knot">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 37 <span></span> Knots</p><h1 tabindex="-1">Albright knot</h1><p class="deck">Wrap thin braid around a doubled leader to make a slim connection.</p><p>The <strong>tag end</strong> is the short end you tie with. The <strong>standing line</strong> runs back toward the reel.</p>
+<figure class="lesson-figure"><img src="./rigs/print/albright.svg" width="360" height="200" alt="Albright knot, labeled diagram" loading="lazy" decoding="async"><figcaption>The finished knot</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Parts of the knot</h3><ul class="lesson-parts">
+<li><strong>Leader loop</strong> — bend in the heavier line</li>
+<li><strong>Braid</strong> — the thin main line</li>
+<li><strong>10–12 wraps</strong> — braid wrapped back over the loop</li>
+<li><strong>Tags</strong> — trimmed from both lines</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Tie the knot</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/albright-1.svg" width="360" height="230" alt="Albright knot, step 1" loading="lazy" decoding="async"><figcaption>Bend the end of the leader into a loop and push the braid in through it.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/albright-2.svg" width="360" height="230" alt="Albright knot, step 2" loading="lazy" decoding="async"><figcaption>Wrap the braid back over itself and both sides of the loop 10–12 times, working toward the loop end.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/albright-3.svg" width="360" height="230" alt="Albright knot, step 3" loading="lazy" decoding="async"><figcaption>Tuck the braid tag back out through the loop on the same side it went in.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/albright-4.svg" width="360" height="230" alt="Albright knot, step 4" loading="lazy" decoding="async"><figcaption>Wet it, slide the wraps toward the loop end, then pull all four ends tight. Trim both tags.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>Tying tips</h3><ul><li>Pack the 10–12 wraps tight and don't let them slide off the end of the loop. <sup>[1]</sup></li><li>For extra hold, add a few half hitches with the braid tag before you trim. <sup>[1]</sup></li></ul>
+<p>Wet the wraps, draw them tight and test the knot with a firm pull before fishing.</p>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://www.takemefishing.org/blog/september-2019/how-to-tie-an-albright-knot-braid-to-fluorocarbon/" target="_blank" rel="noopener noreferrer">Take Me Fishing: How to tie an Albright knot, braid to fluorocarbon</a></li>
+<li value="2"><a href="https://www.wired2fish.com/gear/how-to-tie-the-fg-knot/" target="_blank" rel="noopener noreferrer">Wired2Fish: How to tie the FG knot</a></li>
+</ol></div>
+  </div>
+</article>
+<article id="snell" data-part="Knots" aria-label="Snell knot">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 38 <span></span> Knots</p><h1 tabindex="-1">Snell knot</h1><p class="deck">Tie the leader along the hook shank so the line pulls straight.</p><p>Use single factory-barbless hooks. Check the rules for your water and species before choosing hooks or bait.</p>
+<p>The <strong>tag end</strong> is the short end you tie with. The <strong>standing line</strong> runs back toward the reel.</p>
+<figure class="lesson-figure"><img src="./rigs/print/snell.svg" width="360" height="200" alt="Snell knot, labeled diagram" loading="lazy" decoding="async"><figcaption>The finished knot</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Parts of the knot</h3><ul class="lesson-parts">
+<li><strong>Shank</strong> — straight part of the hook</li>
+<li><strong>Wraps</strong> — 7–8 turns around the shank and line</li>
+<li><strong>Point side</strong> — the line should come out the eye on this side</li>
+<li><strong>Standing line</strong> — goes to your leader</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Tie the knot</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/snell-1.svg" width="360" height="230" alt="Snell knot, step 1" loading="lazy" decoding="async"><figcaption>Push about 8 inches of line through the eye from the point side and lay the tag along the shank toward the bend.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/snell-2.svg" width="360" height="230" alt="Snell knot, step 2" loading="lazy" decoding="async"><figcaption>Bring the tag back toward the eye to make a loop alongside the shank.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/snell-3.svg" width="360" height="230" alt="Snell knot, step 3" loading="lazy" decoding="async"><figcaption>Wrap the tag around the shank and both lines 7 times, working toward the eye and through the loop.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/snell-4.svg" width="360" height="230" alt="Snell knot, step 4" loading="lazy" decoding="async"><figcaption>Hold the wraps, pull the tag to snug them, then pull the standing line hard. Trim. The line should come out of the eye on the point side.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>Tying tips</h3><ul><li>Hold the turns under your fingers while you tighten so they bed down neatly side by side. <sup>[1]</sup></li><li>The snell keeps the line in line with the shank, which is why salmon and steelhead bait anglers like it. <sup>[1]</sup></li></ul>
+<p>Wet the wraps, draw them tight and test the knot with a firm pull before fishing.</p>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://www.animatedknots.com/snell-knot" target="_blank" rel="noopener noreferrer">Animated Knots: Snell knot</a></li>
+</ol></div>
+  </div>
+</article>
+<article id="snell-tandem" data-part="Knots" aria-label="Tandem snell for herring">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 39 <span></span> Knots</p><h1 tabindex="-1">Tandem snell for herring</h1><p class="deck">Set the gap between two snelled hooks to match the length of the bait.</p><p><strong>Check the hook count first.</strong> This method uses two single factory-barbless hooks. Use it only where the rules for your water and species permit both hooks.</p>
+<p>The <strong>tag end</strong> is the short end you tie with. The <strong>standing line</strong> runs back toward the reel.</p>
+<figure class="lesson-figure"><img src="./rigs/print/snell-tandem.svg" width="360" height="210" alt="Tandem snell for herring, labeled diagram" loading="lazy" decoding="async"><figcaption>The finished knot</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Parts of the knot</h3><ul class="lesson-parts">
+<li><strong>Trailing hook</strong> — smaller hook at the end of the leader (about 3/0 for 5–6 in herring)</li>
+<li><strong>Front hook</strong> — bigger hook nearer the rod (about 4/0)</li>
+<li><strong>Gap</strong> — space between hooks, set to fit your herring</li>
+<li><strong>Leader</strong> — to the swivel or mooching sinker</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Tie the knot</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/snell-tandem-1.svg" width="360" height="230" alt="Tandem snell for herring, step 1" loading="lazy" decoding="async"><figcaption>Snell the trailing (smaller) hook at the end of your leader.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/snell-tandem-2.svg" width="360" height="230" alt="Tandem snell for herring, step 2" loading="lazy" decoding="async"><figcaption>Pass the long end of the leader through the front hook's eye twice, leaving a loop hanging under the shank.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/snell-tandem-3.svg" width="360" height="230" alt="Tandem snell for herring, step 3" loading="lazy" decoding="async"><figcaption>Wrap that loop around the shank and line 7 times, working from the eye toward the bend, then pull the rod end to close it.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/snell-tandem-4.svg" width="360" height="230" alt="Tandem snell for herring, step 4" loading="lazy" decoding="async"><figcaption>Before the final pull, slide the front hook to set the gap so both hooks sit in your herring. Pull tight.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>Tying tips</h3><ul><li>WDFW suggests a 4/0 hook closest to the rod and a 3/0 farther away for 5–6 inch 'green pack' herring. Match hook size to bait size. <sup>[1]</sup></li><li>A 5–6 foot leader handles well on an 8-foot rod. <sup>[2]</sup></li></ul>
+<p>Wet the wraps, draw them tight and test the knot with a firm pull before fishing.</p>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://wdfw.wa.gov/node/22027" target="_blank" rel="noopener noreferrer">WDFW: Salmon fishing basics, drift fishing and mooching</a></li>
+<li value="2"><a href="https://riptidefish.com/master-the-art-of-mooching-for-salmon/" target="_blank" rel="noopener noreferrer">Riptidefish: Master the art of mooching for salmon</a></li>
+<li value="3"><a href="https://www.animatedknots.com/snell-knot" target="_blank" rel="noopener noreferrer">Animated Knots: Snell knot</a></li>
+</ol>
+<p>Before heading out, check the <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Washington sport fishing rules</a> for your water and date.</p></div>
+  </div>
+</article>
+<article id="egg-loop" data-part="Knots" aria-label="Egg loop">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 40 <span></span> Knots</p><h1 tabindex="-1">Egg loop</h1><p class="deck">Build a sliding loop into a snell to hold roe, shrimp or yarn against the hook.</p><p>Use single factory-barbless hooks. Check the rules for your water and species before choosing hooks or bait.</p>
+<p>The <strong>tag end</strong> is the short end you tie with. The <strong>standing line</strong> runs back toward the reel.</p>
+<figure class="lesson-figure"><img src="./rigs/print/egg-loop.svg" width="360" height="200" alt="Egg loop, labeled diagram" loading="lazy" decoding="async"><figcaption>The finished knot</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Parts of the knot</h3><ul class="lesson-parts">
+<li><strong>Short end</strong> — laid along the shank</li>
+<li><strong>Wraps</strong> — about 15 turns total</li>
+<li><strong>Egg loop</strong> — line pushed back out of the eye to grip bait</li>
+<li><strong>Long end</strong> — goes to your main line or swivel</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Tie the knot</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/egg-loop-1.svg" width="360" height="230" alt="Egg loop, step 1" loading="lazy" decoding="async"><figcaption>Pass the leader through the eye and lay the short end along the shank toward the bend.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/egg-loop-2.svg" width="360" height="230" alt="Egg loop, step 2" loading="lazy" decoding="async"><figcaption>Wrap the long end around the shank and the short end 10–12 times, keeping the turns tight.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/egg-loop-3.svg" width="360" height="240" alt="Egg loop, step 3" loading="lazy" decoding="async"><figcaption>Push the long end back through the eye from the front, so a loop hangs below the shank.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/egg-loop-4.svg" width="360" height="240" alt="Egg loop, step 4" loading="lazy" decoding="async"><figcaption>Wrap that loop around the shank about 5 more times, then pull the long end to tighten.</figcaption></figure></li>
+<li><span class="step-no">Step 5</span><figure class="lesson-figure"><img src="./rigs/print/egg-loop-5.svg" width="360" height="220" alt="Egg loop, step 5" loading="lazy" decoding="async"><figcaption>Push a little line back through the eye to open the egg loop. Put roe or yarn in it and pull the line to pinch it.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>Tying tips</h3><ul><li>Keep the turns tight and don't let them overlap. Hold the hook and line firmly. <sup>[1]</sup></li><li>The first turn is the most awkward. Pinch it with your thumb and the rest go easy. <sup>[1]</sup></li></ul>
+<p>Wet the wraps, draw them tight and test the knot with a firm pull before fishing.</p>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://www.animatedknots.com/egg-loop-knot" target="_blank" rel="noopener noreferrer">Animated Knots: Egg loop knot</a></li>
+<li value="2"><a href="https://www.animatedknots.com/snell-knot" target="_blank" rel="noopener noreferrer">Animated Knots: Snell knot</a></li>
+</ol></div>
+  </div>
+</article>
+<article id="dropper-loop" data-part="Knots" aria-label="Dropper loop">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 41 <span></span> Knots</p><h1 tabindex="-1">Dropper loop</h1><p class="deck">Form a side loop in the middle of the line to carry a sinker.</p><p>The <strong>tag end</strong> is the short end you tie with. The <strong>standing line</strong> runs back toward the reel.</p>
+<figure class="lesson-figure"><img src="./rigs/print/dropper-loop.svg" width="360" height="200" alt="Dropper loop, labeled diagram" loading="lazy" decoding="async"><figcaption>The finished knot</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Parts of the knot</h3><ul class="lesson-parts">
+<li><strong>Dropper loop</strong> — the loop that sticks out from the line</li>
+<li><strong>Twists</strong> — 5 or more on each side of the loop</li>
+<li><strong>Main line</strong> — runs straight through the knot</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Tie the knot</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/dropper-loop-1.svg" width="360" height="230" alt="Dropper loop, step 1" loading="lazy" decoding="async"><figcaption>Make a loop in the line where you want the dropper.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/dropper-loop-2.svg" width="360" height="230" alt="Dropper loop, step 2" loading="lazy" decoding="async"><figcaption>Twist the two sides of the loop around each other 5 or more times, keeping a small gap open in the middle.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/dropper-loop-3.svg" width="360" height="230" alt="Dropper loop, step 3" loading="lazy" decoding="async"><figcaption>Push the top of the loop down through that middle gap. Hold it there with a finger or pencil.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/dropper-loop-4.svg" width="360" height="230" alt="Dropper loop, step 4" loading="lazy" decoding="async"><figcaption>Wet it and pull both ends of the line evenly. The twists tighten and the loop pops out to the side.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>Tying tips</h3><ul><li>Use at least 5 twists. <sup>[1]</sup></li><li>Pull the two ends evenly so the loop stands out at a right angle. <sup>[1]</sup></li></ul>
+<p>Wet the wraps, draw them tight and test the knot with a firm pull before fishing.</p>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://www.netknots.com/fishing_knots/dropper-loop" target="_blank" rel="noopener noreferrer">NetKnots: Dropper loop</a></li>
+</ol></div>
+  </div>
+</article>
+<article id="surgeons-loop" data-part="Knots" aria-label="Surgeon’s loop">
+  <div class="spread opening lesson">
+    <div class="leaf frontispiece"><p class="kicker">Chapter 42 <span></span> Knots</p><h1 tabindex="-1">Surgeon’s loop</h1><p class="deck">Double the line and make a second pass to form an end loop for a leader or snap.</p><p>The <strong>tag end</strong> is the short end you tie with. The <strong>standing line</strong> runs back toward the reel.</p>
+<figure class="lesson-figure"><img src="./rigs/print/surgeons-loop.svg" width="360" height="200" alt="Surgeon’s loop, labeled diagram" loading="lazy" decoding="async"><figcaption>The finished knot</figcaption></figure>
+</div>
+    <div class="leaf supplies"><h3>Parts of the knot</h3><ul class="lesson-parts">
+<li><strong>Loop</strong> — the finished loop</li>
+<li><strong>Double overhand</strong> — an overhand with one extra pass</li>
+<li><strong>Tag end</strong> — trimmed</li>
+<li><strong>Standing line</strong> — goes back to your reel</li>
+</ul>
+</div>
+  </div>
+  <section class="method"><h3>Tie the knot</h3>
+    <ol class="lesson-steps"><li><span class="step-no">Step 1</span><figure class="lesson-figure"><img src="./rigs/print/surgeons-loop-1.svg" width="360" height="230" alt="Surgeon’s loop, step 1" loading="lazy" decoding="async"><figcaption>Fold the end of the line back on itself to make a doubled section.</figcaption></figure></li>
+<li><span class="step-no">Step 2</span><figure class="lesson-figure"><img src="./rigs/print/surgeons-loop-2.svg" width="360" height="230" alt="Surgeon’s loop, step 2" loading="lazy" decoding="async"><figcaption>Tie a loose overhand knot with the doubled line.</figcaption></figure></li>
+<li><span class="step-no">Step 3</span><figure class="lesson-figure"><img src="./rigs/print/surgeons-loop-3.svg" width="360" height="230" alt="Surgeon’s loop, step 3" loading="lazy" decoding="async"><figcaption>Pass the loop through the overhand a second time.</figcaption></figure></li>
+<li><span class="step-no">Step 4</span><figure class="lesson-figure"><img src="./rigs/print/surgeons-loop-4.svg" width="360" height="230" alt="Surgeon’s loop, step 4" loading="lazy" decoding="async"><figcaption>Wet it and pull the loop against both lines to tighten. Trim the tag.</figcaption></figure></li></ol>
+  </section>
+  <div class="spread closing">
+    <div class="leaf tips">
+<h3>Tying tips</h3><ul><li>It is basically a double overhand, which makes it reliable and easy to learn. <sup>[1]</sup></li><li>Use it for loop-to-loop connections, like hooking two rubber bands together. <sup>[1]</sup></li></ul>
+<p>Wet the wraps, draw them tight and test the knot with a firm pull before fishing.</p>
+</div>
+    <div class="leaf credits"><h3>Sources</h3><ol class="lesson-sources">
+<li value="1"><a href="https://www.animatedknots.com/surgeons-loop-knot" target="_blank" rel="noopener noreferrer">Animated Knots: Surgeon's loop</a></li>
+<li value="2"><a href="https://myodfw.com/articles/tying-better-knots" target="_blank" rel="noopener noreferrer">ODFW: Tying better knots</a></li>
+</ol></div>
+  </div>
+</article>
+  </div>
+  <nav class="turn enhance" aria-label="Turn the page">
+    <a id="before" href="#ch-salt"><small>← Previous chapter</small><span></span></a>
+    <a id="after" href="#ch-coast"><small>Next chapter →</small><span></span></a>
+  </nav>
+  <section id="contents" aria-labelledby="contentsTitle">
+    <div class="index-top">
+      <h2 id="contentsTitle">Contents</h2>
+      <button type="button" class="dismiss enhance" aria-label="Close contents">×</button>
+      <input id="query" class="enhance" type="search" placeholder="Search chapters, fish, rigs and knots" aria-label="Search the Field Book" autocomplete="off" maxlength="100">
+      <span id="count" class="enhance" role="status"></span>
+    </div>
+    <div class="bookmarks" hidden><h3>Bookmarks</h3><div></div></div>
+    <section class="part"><h3>The water</h3>
+<a href="#ch-salt"><span>01</span>First light on the pier</a>
+<a href="#ch-coast"><span>02</span>Where the Strait bends</a>
+<a href="#ch-rivers"><span>03</span>The seam below the stone</a>
+<a href="#ch-lakes"><span>04</span>A lake in layers</a>
+</section>
+<section class="part"><h3>Fish &amp; seasons</h3>
+<a href="#ch-species"><span>05</span>A flash of silver</a>
+<a href="#coho-chinook"><span>06</span>The moving edge</a>
+<a href="#green-river"><span>07</span>Autumn on the Green</a>
+<a href="#lake-fish"><span>08</span>Finding kokanee</a>
+<a href="#banks-lake"><span>09</span>East of the Cascades</a>
+</section>
+<section class="part"><h3>Saltwater rigs</h3>
+<a href="#casting-jig-beach"><span>10</span>Casting a jig from shore</a>
+<a href="#pink-beach-rig"><span>11</span>A beach jig for pink salmon</a>
+<a href="#mooching-rig"><span>12</span>Mooching with herring</a>
+<a href="#cut-plug-herring"><span>13</span>Cut-plug herring</a>
+<a href="#whole-herring-spin"><span>14</span>Rigging a whole herring</a>
+<a href="#downrigger-trolling"><span>15</span>Trolling with a downrigger</a>
+<a href="#flasher-hoochie-leader"><span>16</span>A flasher and hoochie</a>
+<a href="#diver-rig"><span>17</span>A directional diver</a>
+<a href="#sardine-wrapped-plug"><span>18</span>Wrapping a plug with sardine</a>
+<a href="#halibut-spreader-bar"><span>19</span>A spreader bar for halibut</a>
+<a href="#lingcod-jig-swimbait"><span>20</span>Jigging a swimbait for lingcod</a>
+</section>
+<section class="part"><h3>Freshwater rigs</h3>
+<a href="#slip-bobber-river"><span>21</span>The sliding river float</a>
+<a href="#fixed-float-river"><span>22</span>The fixed river float</a>
+<a href="#drift-corky-yarn"><span>23</span>Drifting a corky and yarn</a>
+<a href="#plunking-winged-bobber"><span>24</span>Plunking from the bank</a>
+<a href="#spinner-spoon-river"><span>25</span>River spinners and spoons</a>
+<a href="#back-trolling-plugs"><span>26</span>Back-trolling plugs</a>
+<a href="#side-drifting"><span>27</span>Side-drifting from a boat</a>
+<a href="#worm-and-bobber"><span>28</span>A worm and bobber</a>
+<a href="#slip-sinker-floating-bait"><span>29</span>Floating bait above the weeds</a>
+<a href="#lake-troll-wedding-ring"><span>30</span>Trolling a wedding-ring spinner</a>
+<a href="#kokanee-dodger"><span>31</span>A small dodger for kokanee</a>
+<a href="#sockeye-dodger-red-hook"><span>32</span>A bare red hook for sockeye</a>
+</section>
+<section class="part"><h3>Knots</h3>
+<a href="#improved-clinch"><span>33</span>Improved clinch knot</a>
+<a href="#palomar"><span>34</span>Palomar knot</a>
+<a href="#uni"><span>35</span>Uni knot</a>
+<a href="#double-uni"><span>36</span>Double uni knot</a>
+<a href="#albright"><span>37</span>Albright knot</a>
+<a href="#snell"><span>38</span>Snell knot</a>
+<a href="#snell-tandem"><span>39</span>Tandem snell for herring</a>
+<a href="#egg-loop"><span>40</span>Egg loop</a>
+<a href="#dropper-loop"><span>41</span>Dropper loop</a>
+<a href="#surgeons-loop"><span>42</span>Surgeon’s loop</a>
+</section>
+    <a class="reference" href="./book.html">Open the reference manual →</a>
+  </section>
+  <footer class="colophon"><span>Salish Tides · Washington waters</span>
+    <a class="reference" href="./book.html">Reference manual and sources</a>
+    <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Check WDFW fishing rules ↗</a>
+    <span>Planning only · Not for navigation</span>
+  </footer>
+  <div id="notice" role="status"></div>
+</main>
+<dialog id="drawer" aria-labelledby="contentsTitle"></dialog>
+<dialog id="zoom" aria-label="Enlarged illustration">
+  <button type="button" class="dismiss" aria-label="Close illustration">×</button>
+  <figure><img alt=""><figcaption></figcaption></figure>
+</dialog>
+</body>
+</html>

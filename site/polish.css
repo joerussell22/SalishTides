@@ -793,7 +793,7 @@ html[data-theme="light"] body .x:focus-visible{
 html body .ly-row .ly-tx{flex:1;min-width:0}
 html body .ly-key{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;font-style:normal}
 /* Every swatch matches the real paint drawn on the map */
-html body .ly-depth{height:1px;background:#6B8BA4;box-shadow:0 0 0 2px #070D14}
+html body .ly-depth{height:1px;background:#97BFCA;box-shadow:0 0 0 2px #0D2833}
 html body .ly-bands{height:2px;background:#67E8F9;box-shadow:0 0 0 1px #070D14}
 html body .ly-snd{width:auto;min-width:16px;font:700 12px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#DCEBF7}
 html body .ly-chart{height:12px;border-radius:3px;border:1.5px solid rgba(241,245,249,.55);background:repeating-linear-gradient(90deg,transparent 0 4px,rgba(241,245,249,.18) 4px 5px)}
@@ -807,7 +807,7 @@ html body .ly-hole{width:14px;height:14px;margin:0 1px;border-radius:50%;border:
 html body .ly-wp{width:10px;height:10px;margin:0 3px;border-radius:50%;background:#fff;border:2px solid #0F141A;box-shadow:0 0 0 1px rgba(255,255,255,.6)}
 html body .ly-ma{height:0;border-top:2px dashed rgba(34,211,238,.65)}
 html body .ly-sh{height:12px;border-radius:3px;border:2px dashed var(--st-closure-edge);box-shadow:0 0 0 1px var(--st-closure-case);background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--st-closure-edge) 18%,transparent) 0 2px,transparent 2px 8px)}
-html[data-theme="light"] body .ly-depth{background:#E2ECEA;box-shadow:0 0 0 2px #35636E}
+html[data-theme="light"] body .ly-depth{background:#102F31;box-shadow:0 0 0 2px #91B8BF}
 html[data-theme="light"] body .ly-bands{height:2.5px;background:#1A2B2A;box-shadow:0 0 0 1px #67E8F9}
 html[data-theme="light"] body .ly-snd{color:#10324A}
 html[data-theme="light"] body .ly-chart{border-color:rgba(18,32,43,.5)}

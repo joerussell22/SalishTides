@@ -10,12 +10,17 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 const noop = () => {};
 // The line's pure parts run with the real time machine and no DOM.
-const sb = { document: { getElementById: () => null, addEventListener: noop }, console };
+// Use a fixed Pacific day so the 25-hour age check is independent of DST and midnight.
+class FixedDate extends Date {
+  static now() { return Date.parse("2026-12-29T19:00:00Z"); }
+  constructor(...args) { super(...(args.length ? args : [FixedDate.now()])); }
+}
+const sb = { document: { getElementById: () => null, addEventListener: noop }, console, Date: FixedDate };
 sb.window = sb; sb.window.addEventListener = noop;
 vm.runInNewContext(read("site/time.js"), sb);
 vm.runInNewContext(read("site/verdict.js"), sb, { filename: "site/verdict.js" });
 const V = sb.SalishVerdict, T = sb.SalishTime, HOUR = 3600000;
-const p = T.pt(Date.now()), at = (h, mi) => T.fromPT(p.y, p.m, p.d, h, mi);
+const p = T.pt(FixedDate.now()), at = (h, mi) => T.fromPT(p.y, p.m, p.d, h, mi);
 // Each slack carries the weak-current window the feed writes (scripts/slack_window.py, NOAA Table 4): 120 min is the 1.0 kt row.
 const slack = (h, mi, label, weak = 120) => ({ type: "slack", time_utc: new Date(at(h, mi)).toISOString(), label, weak_min: weak,
   win_start_utc: new Date(at(h, mi) - weak / 2 * 60000).toISOString(), win_end_utc: new Date(at(h, mi) + weak / 2 * 60000).toISOString() });
@@ -23,7 +28,7 @@ const base = { now: at(9, 0), live: true, home: { id: "PUG1509", name: "Jefferso
   windState: "ready", windText: "S 10–15 kt", windDegraded: false, windAsOf: "", windUpdated: at(10, 26), predAt: at(8, 46), predStale: false };
 const build = (o) => V.build(Object.assign({}, base, o));
 const text = (o) => build(o).text;
-const atJ = " at Jefferson Head", wind = " · S 10–15 kt", ages = " · NOAA 8:46 AM · NWS 10:26 AM", next = "Next slack 1:38–3:38 PM";
+const atJ = " at Jefferson Head", wind = " · NWS daily wind forecast S 10–15 kt", ages = " · NOAA 8:46 AM · NWS 10:26 AM", next = "Next slack 1:38–3:38 PM";
 
 test("the line says the next slack, where, which way, the wind and each input's age (§25.3)", () => {
   assert.equal(text({}), `${next}, before ebb${atJ}${wind}${ages}`);
@@ -63,6 +68,18 @@ test("the window is the feed's NOAA Table 4 window, not a fixed hour: short wher
   assert.equal(V.slackEvent({ events: [narrows] }, at(14, 10)).label, "before ebb", "outside every window: NOAA's next slack");
   assert.doesNotMatch(read("site/verdict.js"), /\\u00b11 h|±1 h/, "the glossary no longer says the window is a fixed hour");
 });
+test("planned marine and freshwater wind use the viewed day's forecast without implying a live observation", () => {
+  for (const slack of [base.slack, "freshwater"]) {
+    const o = build({live: false, slack});
+    assert.equal(o.wind, "NWS daily wind forecast S 10–15 kt · NWS 10:26 AM");
+    assert.ok(o.text.includes(wind));
+    assert.ok(o.age.startsWith("At 9:00 AM"));
+    assert.doesNotMatch(o.text + o.age, /observation|observed|live wind/i);
+    const missing = build({live: false, slack, windText: ""});
+    assert.match(missing.text, /Wind unavailable/);
+    assert.doesNotMatch(missing.text, /forecast|observation|NWS/);
+  }
+});
 test("a missing or stale input is named, never guessed", () => {
   assert.equal(text({ slack: "loading", predAt: NaN }), `Loading next slack${atJ}${wind} · NWS 10:26 AM`);
   assert.equal(build({ slack: "loading" }).when, '<span class="st-skel st-skel-v" aria-hidden="true"></span><span class="vh">Loading next slack</span>');
@@ -72,8 +89,8 @@ test("a missing or stale input is named, never guessed", () => {
   assert.equal(text({ slack: { ev: null } }), `No slack in loaded predictions${atJ}${wind}${ages}`);
   assert.equal(text({ windState: "loading" }), `${next}, before ebb${atJ} · Wind loading · NOAA 8:46 AM · NWS 10:26 AM`);
   assert.equal(text({ windText: "" }), `${next}, before ebb${atJ} · Wind unavailable · NOAA 8:46 AM`);
-  assert.equal(text({ windText: "S 10–15 kt (saved 2:05 PM)", windDegraded: true, windAsOf: "2:05 PM" }), `${next}, before ebb${atJ} · S 10–15 kt (saved 2:05 PM) · NOAA 8:46 AM`, "saved wind carries its own age");
-  assert.match(text({ live: false, predAt: at(9, 0) - 25 * HOUR, predStale: true }), /^Next slack 1:38–3:38 PM, before ebb at Jefferson Head · S 10–15 kt · At 9:00 AM · NOAA (Sun|Mon|Tue|Wed|Thu|Fri|Sat) 8:00 AM · stale · NWS 10:26 AM$/);
+  assert.equal(text({ windText: "S 10–15 kt (saved 2:05 PM)", windDegraded: true, windAsOf: "2:05 PM" }), `${next}, before ebb${atJ}${wind} (saved 2:05 PM) · NOAA 8:46 AM`, "saved wind carries its own age");
+  assert.equal(text({ live: false, predAt: at(9, 0) - 25 * HOUR, predStale: true }), `${next}, before ebb${atJ}${wind} · At 9:00 AM · NOAA Mon 8:00 AM · stale · NWS 10:26 AM`);
   assert.equal(build({ home: { id: 'a"b', name: "<b>&" } }).station, '<button type="button" class="tap-link v-link" data-tap-station="a&quot;b" aria-label="Open &lt;b&gt;&amp; station card"><span class="v-name">&lt;b&gt;&amp;</span></button>');
 });
 test("the window reads 1:38–3:38 PM, 10:52 PM–12:52 AM across midnight, and carries the day when it is not the viewed day", () => {
@@ -89,11 +106,36 @@ test("the map page wires the line in: markup in reading order, first add-on, hoo
   assert.ok(html.includes('<script src="./loader.js"></script>'), "index.html loads external loader.js");
   assert.match(read("site/loader.js"), /var list = \[\s*"\.\/verdict\.js",/, "verdict.js is the first add-on");
   assert.match(read("site/app.js"), /window\.SalishPredictionsFailed = true; try \{ window\.dispatchEvent\(new Event\("salish:predictions-failed"\)\)/);
-  assert.match(read("site/app.js"), /innerHeight \* 0\.24, Math\.min\(want, 160\)\)/, "the phone peek cap yields to the header");
+  assert.match(read("site/app.js"), /function measurePeek\(\)/);
   assert.match(read("site/weather.js"), /updated: d\.grid && d\.grid\.updateTime/);
   const css = read("site/app.css");
   for (const rule of [".verdict{display:flex;flex-wrap:wrap", ".v-first::before{visibility:hidden}", ".v-tall .gl{height:44px}", ".gl-pop{position:fixed", ".sheet-head.v-hint .verdict>:not(.v-when):not(.v-station){display:none}", "@media (max-width:899px) and (max-height:754px)", ".sheet.desk-collapsed .verdict{"]) assert.ok(css.includes(rule), `app.css has ${rule}`);
   const design = read("DESIGN.md").toLowerCase();
   assert.ok(design.includes("**today's verdict (joe, dec 24 2026):**"));
   for (const term of Object.keys(V.TERM)) assert.ok(design.includes(`**${term}**`), `DESIGN.md §25.11 lists ${term}`);
+});
+test("the peek fits the header and its hint within the map budget on a phone", () => {
+  const source = read("site/app.js").match(/  function measurePeek\(\) \{[\s\S]*?\n  \}/);
+  assert.ok(source, "actual sheet measurement is present");
+  function measure(width, height, header, extra = 0) {
+    let px, synced = 0;
+    const hint = { hidden: !extra, classList: { contains: k => k === "de" }, getBoundingClientRect: () => ({bottom: 100 + header + extra}) };
+    const head = { nextElementSibling: hint, getBoundingClientRect: () => ({bottom: 100 + header}) };
+    const ctx = {
+      sheet: { querySelector: s => s === ".sheet-head" ? head : null, getBoundingClientRect: () => ({top: 100}), scrollTop: 0 },
+      phone: () => width < 900, window: { innerHeight: height, innerWidth: width },
+      matchMedia: q => ({matches: width <= Number(q.match(/max-width:\s*(\d+)/)[1]) && height >= Number(q.match(/min-height:\s*(\d+)/)[1])}),
+      document: { documentElement: { style: { setProperty(name, value) { if (name === "--sheet-peek") px = value; } } } },
+      syncPhonePeek() { synced++; }
+    };
+    vm.runInNewContext(source[0] + "\nmeasurePeek();", ctx);
+    assert.equal(synced, width < 900 ? 1 : 0);
+    return px;
+  }
+  assert.equal(measure(600, 844, 142), "146px");
+  assert.equal(measure(600, 844, 142, 24), "170px", "visible hint grows the header");
+  assert.equal(measure(600, 844, 400), "241px", "60% map budget after reserving 96px");
+  assert.equal(measure(390, 844, 142), "112px", "compact portrait");
+  assert.equal(measure(740, 340, 142), "102px", "short landscape");
+  assert.equal(measure(1440, 900, 142), undefined);
 });

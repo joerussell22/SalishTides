@@ -500,7 +500,7 @@
       });
     }
     var accessUnknown = !!(restricted && d.status !== "closed");
-    var demoteDirections = stale || !!(d.status === "caution" && /road.*closed|launch.*closed/i.test(d.say || ""));
+    var demoteDirections = stale || d.status === "closed" || !!(d.status === "caution" && /road.*closed|launch.*closed/i.test(d.say || ""));
     return {
       id: "launch:" + (d.id || p.name),
       accessSource: accessUnknown ? launchAccessSource(p, srcs) : null,
@@ -844,33 +844,6 @@
       '<p class="src">Researched from the sources listed; check posted rules and conditions on site. Picture above: USGS imagery.</p></div>';
   }
 
-  // Map icons drawn on a canvas (no sprite files to fetch).
-  function drawIcon(kind, muted) {
-    var r = 2, s = 30 * r, c = document.createElement("canvas");
-    c.width = c.height = s;
-    var g = c.getContext("2d");
-    if (muted) g.globalAlpha = 0.7; // closed launch: grey, softer, same shape
-    g.fillStyle = muted ? "#6E7884" : KINDS[kind].color;
-    g.strokeStyle = muted ? "#C9D1D9" : "#fff";
-    g.lineWidth = 2.5 * r;
-    g.beginPath(); g.arc(s / 2, s / 2, s / 2 - 2 * r, 0, Math.PI * 2); g.fill(); g.stroke();
-    g.strokeStyle = "#0F141A"; g.fillStyle = "#0F141A"; g.lineWidth = 2.2 * r; g.lineCap = "round"; g.lineJoin = "round";
-    g.save(); g.translate(s / 2, s / 2); g.scale(r, r);
-    g.beginPath();
-    if (kind === "launch") { // boat on a ramp
-      g.moveTo(-8, 1); g.lineTo(8, 1); g.lineTo(5, 5); g.lineTo(-5, 5); g.closePath(); g.fill();
-      g.moveTo(0, 1); g.lineTo(0, -7); g.lineTo(5, -1); g.closePath(); g.fill();
-    } else if (kind === "pier") { // deck on pilings over a wave
-      g.moveTo(-8, -3); g.lineTo(8, -3); g.moveTo(-5, -3); g.lineTo(-5, 3); g.moveTo(0, -3); g.lineTo(0, 3); g.moveTo(5, -3); g.lineTo(5, 3); g.stroke();
-      g.beginPath(); g.moveTo(-8, 6.5); g.quadraticCurveTo(-4, 4, 0, 6.5); g.quadraticCurveTo(4, 9, 8, 6.5); g.stroke();
-    } else { // beach umbrella over sand
-      g.moveTo(-7, -1); g.quadraticCurveTo(0, -11, 7, -1); g.closePath(); g.fill();
-      g.beginPath(); g.moveTo(0, -1); g.lineTo(0, 6); g.moveTo(-8, 6.5); g.lineTo(8, 6.5); g.stroke();
-    }
-    g.restore();
-    return { width: s, height: s, data: g.getImageData(0, 0, s, s).data };
-  }
-
   var tapLayers = window.SalishTapLayers = window.SalishTapLayers || [];
   var placesP = null, placesFC = null, mounted = {};
 
@@ -908,18 +881,23 @@
     return placesP;
   }
 
-  function setKindVisible(map, openCard, kind, on) {
+  var placeLayers = ["-cl", "-cn", "-hit", "-pt", "-st-dot", "-lab"];
+  function setKindVisible(map, kind, on) {
     var id = "pl-" + kind;
+    function show(vis) {
+      placeLayers.forEach(function (s) {
+        if (map.getLayer(id + s)) map.setLayoutProperty(id + s, "visibility", vis);
+      });
+    }
     if (!on) {
-      if (mounted[kind]) ["-cl", "-cn", "-hit", "-pt", "-lab"].forEach(function (s) { if (map.getLayer(id + s)) map.setLayoutProperty(id + s, "visibility", "none"); });
+      if (mounted[kind]) show("none");
       return;
     }
     loadPlaces().then(function (fc) {
       if (!fc) return;
-      if (!mounted[kind]) addKind(map, openCard, kind, fc);
+      if (!mounted[kind]) addKind(map, kind, fc);
       var box = document.querySelector('input[data-place="' + kind + '"]');
-      var vis = (!box || box.checked) ? "visible" : "none";
-      ["-cl", "-cn", "-hit", "-pt", "-lab"].forEach(function (s) { if (map.getLayer(id + s)) map.setLayoutProperty(id + s, "visibility", vis); });
+      show((!box || box.checked) ? "visible" : "none");
     });
   }
 
@@ -936,63 +914,94 @@
   }
 
   function setup(map, openCard) {
+    // One pick across all three sources. Separate delegated layer handlers can
+    // open two cards and start a cluster zoom from the very same tap.
+    var accessHits = Object.keys(KINDS).map(function (kind) { return "pl-" + kind + "-hit"; });
+    var priorityHits = ["hs-hit", "hs-sub-hit", "hs-cl", "st-hit", "bd-hit"];
+    var pick = 0;
+    function supersede() { pick++; }
+    window.addEventListener("salish:card", supersede);
+    window.addEventListener("pointerdown", supersede, true);
+    map.on("click", function (e) {
+      var request = ++pick;
+      var target = e.originalEvent && e.originalEvent.target;
+      if (e.defaultPrevented || (target && target.closest && target.closest(".maplibregl-marker, .maplibregl-ctrl"))) return;
+      var layers = accessHits.concat(priorityHits).filter(function (id) {
+        return map.getLayer(id) && map.getLayoutProperty(id, "visibility") !== "none";
+      });
+      if (!layers.some(function (id) { return accessHits.indexOf(id) >= 0; })) return;
+      var hits = map.queryRenderedFeatures(e.point, { layers: layers });
+      var best = null, distance = Infinity;
+      for (var i = 0; i < hits.length; i++) {
+        var f = hits[i];
+        if (priorityHits.indexOf(f.layer.id) >= 0) return;
+        var pt = map.project(f.geometry.coordinates);
+        var d = Math.hypot(pt.x - e.point.x, pt.y - e.point.y);
+        if (d < distance) { best = f; distance = d; }
+      }
+      if (!best) return;
+      var c = best.geometry.coordinates;
+      if (best.properties.cluster_id == null) {
+        openPlace(best.properties, c[0], c[1], openCard);
+        return;
+      }
+      var src = map.getSource(best.layer.source), layer = best.layer.id;
+      Promise.resolve(src.getClusterExpansionZoom(best.properties.cluster_id)).then(function (z) {
+        if (request !== pick || !map.getLayer(layer) || map.getLayoutProperty(layer, "visibility") === "none") return;
+        map.easeTo({ center: c, zoom: Math.min(z + 0.3, 16), duration: 450 });
+      }).catch(function () {});
+    });
     Object.keys(KINDS).forEach(function (kind) {
       var box = document.querySelector('input[data-place="' + kind + '"]');
       if (box) {
-        if (box.checked) setKindVisible(map, openCard, kind, true);
-        box.addEventListener("change", function () { setKindVisible(map, openCard, kind, box.checked); });
+        if (box.checked) setKindVisible(map, kind, true);
+        box.addEventListener("change", function () { setKindVisible(map, kind, box.checked); });
       }
     });
   }
 
-  function addKind(map, openCard, kind, fc) {
+  function addKind(map, kind, fc) {
     if (mounted[kind] || map.getSource("pl-" + kind)) return;
     mounted[kind] = true;
-    var k = KINDS[kind], id = "pl-" + kind;
+    var id = "pl-" + kind;
     var vis = "visible";
-    map.addImage(id + "-icon", drawIcon(kind), { pixelRatio: 2 });
-    map.addImage(id + "-icon-muted", drawIcon(kind, true), { pixelRatio: 2 });
+    var surface = isLight() ? "#F8F3E6" : "#0A1A17";
+    var closed = ["==", ["get", "closed"], true];
     map.addSource(id, {
-      type: "geojson", cluster: true, clusterRadius: 40, clusterMaxZoom: 10,
+      type: "geojson", cluster: true, clusterRadius: 40, clusterMaxZoom: 8,
       data: { type: "FeatureCollection", features: fc.features.filter(function (f) { return f.properties.kind === kind; }) },
       attribution: "Places: WA Dept. of Ecology Coastal Atlas, WDFW"
     });
     map.addLayer({ id: id + "-cl", type: "circle", source: id, filter: ["has", "point_count"], layout: { visibility: vis },
-      paint: { "circle-color": k.color, "circle-opacity": 0.92, "circle-stroke-color": "#fff", "circle-stroke-width": 2,
-        "circle-radius": ["step", ["get", "point_count"], 17, 10, 21, 40, 25] } });
+      paint: { "circle-color": isLight() ? "#5B6B65" : "#244740", "circle-stroke-color": surface, "circle-stroke-width": 1,
+        "circle-radius": ["step", ["get", "point_count"], 8, 10, 10, 100, 12] } });
     map.addLayer({ id: id + "-cn", type: "symbol", source: id, filter: ["has", "point_count"],
-      layout: { visibility: vis, "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"], "text-size": 13, "text-allow-overlap": true },
-      paint: { "text-color": "#0F141A" } });
-    // Invisible 20 px-radius circle under each icon: a 40 px touch target.
-    map.addLayer({ id: id + "-hit", type: "circle", source: id, filter: ["!", ["has", "point_count"]], layout: { visibility: vis },
+      layout: { visibility: vis, "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"], "text-size": 11, "text-padding": 1 },
+      paint: { "text-color": "#FFFEF6" } });
+    // Both clusters and individual access dots retain a 40px touch target.
+    map.addLayer({ id: id + "-hit", type: "circle", source: id, layout: { visibility: vis },
       paint: { "circle-radius": 20, "circle-color": "#000", "circle-opacity": 0.01 } });
-    map.addLayer({ id: id + "-pt", type: "symbol", source: id, filter: ["!", ["has", "point_count"]],
-      layout: { visibility: vis, "icon-image": ["case", ["==", ["get", "closed"], true], id + "-icon-muted", id + "-icon"], "icon-size": 1, "icon-allow-overlap": true, "icon-ignore-placement": true } });
+    if (!map.getLayer(id + "-st-dot")) {
+      map.addLayer({ id: id + "-st-dot", type: "circle", source: id, filter: ["!", ["has", "point_count"]],
+        layout: { visibility: vis },
+        paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 2, 13, 3],
+          "circle-color": isLight() ? "#5B6B65" : "#8FA39E", "circle-opacity": ["case", closed, 0, 0.95],
+          "circle-stroke-color": surface, "circle-stroke-width": 1 } });
+    }
+    // The old pin layer now marks closures only. Preserve the explicit status
+    // in the label and card so it never depends on a color difference.
+    map.addLayer({ id: id + "-pt", type: "symbol", source: id, filter: closed,
+      layout: { visibility: vis, "text-field": "×", "text-font": ["Noto Sans Bold"], "text-size": 16,
+        "text-allow-overlap": true, "text-ignore-placement": true },
+      paint: { "icon-opacity": 0, "text-color": "#783528", "text-halo-color": "#F8F3E6", "text-halo-width": 1.5 } });
     // Readable launch/pier/beach names at close zoom (z11.5+), strictly non-overlapping.
     map.addLayer({ id: id + "-lab", type: "symbol", source: id, minzoom: 11.5, filter: ["!", ["has", "point_count"]],
-      layout: { visibility: vis, "text-field": ["get", "name"], "text-font": ["Noto Sans Bold"], "text-size": 12,
-        "text-anchor": "top", "text-offset": [0, 1.4], "text-max-width": 9, "text-padding": 6, "text-allow-overlap": false },
+      layout: { visibility: vis, "text-field": ["case", closed, ["concat", "Closed · ", ["get", "name"]], ["get", "name"]], "text-font": ["Noto Sans Bold"], "text-size": 12,
+        "text-anchor": "top", "text-offset": [0, 0.75], "text-max-width": 9, "text-padding": 6, "text-allow-overlap": false },
       paint: { "text-color": isLight() ? "#102030" : "#F1F5F9", "text-halo-color": isLight() ? "rgba(248,250,252,.94)" : "rgba(11,14,19,.92)", "text-halo-width": 1.6 } });
-    tapLayers.push(id + "-cl", id + "-hit");
-
-    map.on("click", id + "-hit", function (e) {
-      var f = e.features && e.features[0];
-      if (!f) return;
-      var c = f.geometry.coordinates;
-      openPlace(f.properties, c[0], c[1], openCard);
-    });
-    map.on("click", id + "-cl", function (e) {
-      var f = e.features && e.features[0];
-      if (!f) return;
-      var src = map.getSource(id), c = f.geometry.coordinates;
-      Promise.resolve(src.getClusterExpansionZoom(f.properties.cluster_id)).then(function (z) {
-        map.easeTo({ center: c, zoom: Math.min(z + 0.3, 16), duration: 600 });
-      }).catch(function () {});
-    });
-    [id + "-hit", id + "-cl"].forEach(function (l) {
-      map.on("mouseenter", l, function () { map.getCanvas().style.cursor = "pointer"; });
-      map.on("mouseleave", l, function () { map.getCanvas().style.cursor = ""; });
-    });
+    tapLayers.push(id + "-hit");
+    map.on("mouseenter", id + "-hit", function () { map.getCanvas().style.cursor = "pointer"; });
+    map.on("mouseleave", id + "-hit", function () { map.getCanvas().style.cursor = ""; });
   }
 
   var allFeatures = [];

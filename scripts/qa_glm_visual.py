@@ -42,6 +42,7 @@ THEMES = ("light", "dark")
 PAGES: list[dict[str, Any]] = [
     {"id": "chart", "path": "map.html", "full_page": False, "wait_ms": 1400},
     {"id": "home", "path": "index.html", "full_page": True, "wait_ms": 600},
+    {"id": "reader", "path": "read.html", "full_page": False, "wait_ms": 600},
     {"id": "book", "path": "book.html", "full_page": True, "wait_ms": 800},
     {"id": "dock", "path": "community.html", "full_page": True, "wait_ms": 600},
     {"id": "my-water", "path": "my-water.html", "full_page": True, "wait_ms": 600},
@@ -54,6 +55,7 @@ CLEAN_ALIASES = {
     "/map": "/map.html",
     "/my-water": "/my-water.html",
     "/book": "/book.html",
+    "/read": "/read.html",
 }
 
 EXTRA_MIME_TYPES = {
@@ -150,7 +152,9 @@ class QuietRangeHandler(http.server.SimpleHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", ctype)
         self.send_header("Accept-Ranges", "bytes")
-        self.send_header("Cache-Control", "no-store")
+        # Static assets may be revalidated and stored. A no-store success would
+        # make the production worker correctly reject its entire mandatory shell.
+        self.send_header("Cache-Control", "no-cache")
         if status == 206:
             self.send_header("Content-Range", f"bytes {start}-{end}/{file_size}")
         self.send_header("Content-Length", str(length))
@@ -451,42 +455,38 @@ def inspect_keyboard(page: Any, page_id: str) -> dict[str, Any]:
             {"name": "search_dialog", "open": "#searchBtn", "panel": "#searchWait", "type": "search"},
         ])
 
+    # The early popover has no [hidden] attribute when closed. The full dialog
+    # stays in the DOM for its 220 ms exit. Check only the search surfaces,
+    # wait for the transition, and fail if a button never opened its panel.
+    reached_state = """({probe: p, opened}) => {
+      const btn = document.querySelector(p.open);
+      const panel = document.querySelector(p.panel);
+      if (!btn) return false;
+      if (p.type === 'aria_expanded') return btn.getAttribute('aria-expanded') === String(opened);
+      if (p.type === 'hidden_attr') return panel && panel.hidden !== opened;
+      const early = panel && panel.matches(':popover-open');
+      const full = document.querySelector('.ds[role="dialog"][aria-label="Search"]');
+      if (opened) {
+        const visible = early ? panel : full && full.classList.contains('show') ? full : null;
+        return !!visible && visible.contains(document.activeElement);
+      }
+      return !early && !full && btn.getAttribute('aria-expanded') === 'false' && document.activeElement === btn;
+    }"""
     for probe in dismiss_probes:
         try:
             btn = page.locator(probe["open"]).first
             if btn.count() == 0 or not btn.is_visible():
                 continue
             btn.click(timeout=1500)
-            page.wait_for_timeout(180)
-            before = page.evaluate(
-                """(p) => {
-                  const b = document.querySelector(p.open);
-                  const pnl = document.querySelector(p.panel);
-                  if (p.type === 'aria_expanded') return b ? b.getAttribute('aria-expanded') === 'true' : false;
-                  if (p.type === 'hidden_attr') return pnl ? !pnl.hidden : false;
-                  const openDlg = document.querySelector('[role="dialog"]:not([hidden]), :popover-open');
-                  return Boolean(openDlg);
-                }""",
-                probe,
-            )
+            page.wait_for_function(reached_state, arg={"probe": probe, "opened": True}, timeout=2500)
             page.keyboard.press("Escape")
-            page.wait_for_timeout(180)
-            after = page.evaluate(
-                """(p) => {
-                  const b = document.querySelector(p.open);
-                  const pnl = document.querySelector(p.panel);
-                  if (p.type === 'aria_expanded') return b ? b.getAttribute('aria-expanded') === 'true' : false;
-                  if (p.type === 'hidden_attr') return pnl ? !pnl.hidden : false;
-                  const openDlg = document.querySelector('[role="dialog"]:not([hidden]), :popover-open');
-                  return Boolean(openDlg);
-                }""",
-                probe,
-            )
+            page.wait_for_function(reached_state, arg={"probe": probe, "opened": False}, timeout=2500)
             result["escape_tests"].append({
                 "probe": probe["name"],
-                "opened": bool(before),
-                "open_after_escape": bool(after),
-                "ok": (not before) or (not after),
+                "opened": True,
+                "open_after_escape": False,
+                "focus_returned": page.evaluate("(s) => document.activeElement === document.querySelector(s)", probe["open"]),
+                "ok": True,
             })
         except Exception as exc:
             result["escape_tests"].append({
@@ -576,38 +576,30 @@ def run_saved_water_check(browser: Any, base_url: str, offline_external: bool) -
         context.close()
 
 
+def visit_controlled_chart(page: Any, base_url: str) -> None:
+    """Exercise the app's own registration and wait through activation and claim."""
+    page.goto(f"{base_url}/map.html", wait_until="domcontentloaded", timeout=15000)
+    page.wait_for_function(
+        """() => {
+          const worker = navigator.serviceWorker?.controller;
+          return worker?.state === 'activated' && worker.scriptURL === new URL('./sw.js', location.href).href;
+        }""",
+        timeout=12000,
+    )
+
+
 def run_offline_warning_check(browser: Any, base_url: str, offline_external: bool) -> dict[str, Any]:
     """Verify offline warning / fallback visibility when the browser goes offline."""
     context = browser.new_context(viewport={"width": 1440, "height": 900})
     page = context.new_page()
     events = attach_listeners(page, base_url, offline_external)
     try:
-        # First visit online so SW (if registered) can install/warm
-        page.goto(f"{base_url}/my-water.html", wait_until="domcontentloaded", timeout=15000)
-        page.wait_for_timeout(700)
-        page.evaluate(
-            """async () => {
-              if (!navigator.serviceWorker) return;
-              try {
-                const reg = await navigator.serviceWorker.register('./sw.js');
-                if (reg.installing) {
-                  await new Promise(resolve => {
-                    const timer = setTimeout(resolve, 4000);
-                    reg.installing.addEventListener('statechange', () => {
-                      if (reg.active || reg.waiting) { clearTimeout(timer); resolve(); }
-                    });
-                  });
-                }
-                const waitReady = Promise.race([
-                  navigator.serviceWorker.ready,
-                  new Promise(resolve => setTimeout(() => resolve(null), 5000))
-                ]);
-                await waitReady;
-              } catch (e) {}
-            }"""
-        )
-        page.wait_for_timeout(500)
-
+        # Visit both pages online under the real chart registration before
+        # disconnecting. Optional assets are only cached when a visitor uses them.
+        visit_controlled_chart(page, base_url)
+        page.reload(wait_until="load", timeout=15000)
+        page.wait_for_function("() => !!window.SalishSearch", timeout=6000)
+        page.goto(f"{base_url}/my-water.html", wait_until="load", timeout=15000)
         # Go offline and inspect my-water.html and map.html warning state
         context.set_offline(True)
         offline_results: dict[str, Any] = {}
@@ -632,7 +624,7 @@ def run_offline_warning_check(browser: Any, base_url: str, offline_external: boo
                     }"""
                 )
                 offline_results[name] = {
-                    "loaded": True,
+                    "loaded": bool(resp and resp.ok and resp.headers.get("x-st-from-cache") == "1"),
                     "status": resp.status if resp else None,
                     "x_st_from_cache": resp.headers.get("x-st-from-cache") if resp else None,
                     "x_salish_cached": resp.headers.get("x-salish-cached") if resp else None,
@@ -670,42 +662,35 @@ def run_service_worker_check(browser: Any, base_url: str, offline_external: bool
             }"""
         )
 
+        visit_controlled_chart(page, base_url)
         sw_result = page.evaluate(
             """async () => {
-              if (!navigator.serviceWorker) return { supported: false, ok: false, error: 'serviceWorker unsupported' };
-              try {
-                const reg = await navigator.serviceWorker.register('./sw.js');
-                const readyReg = await Promise.race([
-                  navigator.serviceWorker.ready,
-                  new Promise(resolve => setTimeout(() => resolve(null), 5000))
-                ]);
-                const activeReg = readyReg || reg;
-                const beforeState = activeReg.active ? activeReg.active.state : (activeReg.installing ? activeReg.installing.state : null);
-                let updateOk = false;
-                let updateError = null;
-                try {
-                  await Promise.race([
-                    activeReg.update(),
-                    new Promise((_, reject) => setTimeout(() => reject(new Error('update timeout')), 5000))
-                  ]);
-                  updateOk = true;
-                } catch (e) {
-                  updateError = String(e);
-                }
-                const cacheKeys = typeof caches !== 'undefined' ? await caches.keys() : [];
-                return {
-                  supported: true,
-                  ok: Boolean(activeReg.active && updateOk),
-                  scope: activeReg.scope,
-                  activeScriptURL: activeReg.active ? activeReg.active.scriptURL : null,
-                  activeState: beforeState,
-                  updateOk,
-                  updateError,
-                  cacheKeys,
-                };
-              } catch (e) {
-                return { supported: true, ok: false, error: String(e) };
+              const reg = await navigator.serviceWorker.ready;
+              const cacheKeys = await caches.keys();
+              const bucket = cacheKeys.find(k => k.startsWith('st-shell-'));
+              const shell = bucket && await caches.open(bucket);
+              const missing = [];
+              for (const path of ['index.html', 'map.html', 'app.css', 'fetch.js', 'app.js']) {
+                if (!shell || !(await shell.match(new URL(path, reg.scope)))) missing.push(path);
               }
+              let updateError = null;
+              try {
+                await Promise.race([
+                  reg.update(),
+                  new Promise((_, reject) => setTimeout(() => reject(new Error('update timeout')), 5000))
+                ]);
+              } catch (e) { updateError = String(e); }
+              return {
+                supported: true,
+                ok: !missing.length && !updateError && reg.active?.state === 'activated',
+                scope: reg.scope,
+                activeScriptURL: reg.active?.scriptURL,
+                activeState: reg.active?.state,
+                updateOk: !updateError,
+                updateError,
+                cacheKeys,
+                missing,
+              };
             }"""
         )
         return {
@@ -782,7 +767,6 @@ def main() -> int:
                 headless=True,
                 args=[
                     "--disable-dev-shm-usage",
-                    "--disable-gpu-sandbox",
                     "--no-first-run",
                     "--disable-background-networking",
                 ],

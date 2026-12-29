@@ -64,7 +64,8 @@ test("First visit fits core Puget Sound holes with zoom in [8.0, 9.5] and no WA 
     assert.equal(res.statewideOverview, false, `No blocking WA overview at ${vw}x${vh}`);
     assert.deepEqual(res.corePugetBounds, [[-122.98, 47.20], [-122.33, 48.64]]);
     assert.ok(res.map.zoom >= 8 && res.map.zoom <= 9.5, `Zoom ${res.map.zoom} at ${vw}x${vh} must be in [8, 9.5]`);
-    assert.deepEqual(Array.from(res.map.center), Array.from(res.map.center));
+    assert.deepEqual(Array.from(res.map.center), [-122.46, 47.80]);
+    assert.equal(res.map.zoom, vw < 900 ? 8.6 : 9.25);
     const [lon, lat] = res.map.center;
     assert.ok(lon >= -122.98 && lon <= -122.33, `Center lon ${lon} inside Puget Sound`);
     assert.ok(lat >= 47.20 && lat <= 48.64, `Center lat ${lat} inside Puget Sound`);

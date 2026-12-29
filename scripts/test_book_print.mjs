@@ -57,13 +57,15 @@ test("Print / Save as PDF button exists, is labelled, 44 px, and calls window.pr
   assert.match(js, /window\.print\(\)/);
 });
 
-test("print cover: title, brand, edition date, chapter list matches the TOC, disclaimer", () => {
+test("print cover: title, brand, print date, chapter list matches the TOC, disclaimer", () => {
   const cover = (html.match(/<section class="bk-cover"[\s\S]*?<\/section>/) || [""])[0];
   assert.ok(cover, "cover section exists");
   assert.match(cover, /<p class="bk-cover-title">SalishTides Field Book<\/p>/);
   assert.match(cover, /<p class="bk-cover-sub">Illustrated Reference Manual · Sections §1\.0–§6\.2<\/p>/);
   assert.match(cover, /SalishTides/);
-  assert.match(cover, /Edition: <span id="bkEdition"><\/span>/);
+  assert.match(cover, /Printed on <span id="bkEdition"><\/span>/);
+  assert.match(js, /getElementById\("bkEdition"\);\s*if \(el\) el\.textContent = new Date\(\)\.toLocaleDateString\("en-US", \{ year: "numeric", month: "long", day: "numeric" \}\)/);
+  assert.match(js, /function enterPrint\(\) \{[\s\S]*?editionDate\(\);/, "refresh the print date when printing");
   assert.match(cover, /Planning only, not navigation\./);
   const toc = [...html.matchAll(/<a href="#ch-[a-z]+"[^>]*><span class="bk-num">(\d+)<\/span>([^<]+)<\/a>/g)].map((m) => m[1] + " " + m[2]);
   const list = [...cover.matchAll(/<li><span class="bk-num">(\d+)<\/span> · ([^<]+)<\/li>/g)].map((m) => m[1] + " " + m[2]);

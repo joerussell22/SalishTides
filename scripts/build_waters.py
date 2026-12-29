@@ -6,7 +6,8 @@ Checks per run (bad runs are dropped with a warning, never block the build):
   - species is a known id (see SPECIES)
   - months is a non-empty list, each m in 1..12 once, s in 1..3
   - at least one source with an https URL
-A water with no valid runs left is dropped too.
+A water with no valid runs left is dropped too. A lake with an agency
+species list and a sourced fishing facility can explicitly omit timing.
 
 Map positions come ONLY from official sources, never from guesswork:
   - lakes: WDFW FishWA Lowland Lakes points (the same service
@@ -161,11 +162,27 @@ def load_waters():
                 continue
             rids.add(run["id"])
             runs.append(run)
-        if not runs:
+        # A civic street address is useful without a verified entrance pin.
+        # Whitelist display fields so a lake center cannot become a route.
+        address = None
+        access = w.get("accessPoint")
+        if isinstance(access, dict) and access.get("type") == "address":
+            source = access.get("source")
+            if (isinstance(source, dict) and https(source.get("url")) and source.get("title")
+                    and all(isinstance(access.get(k), str) and access[k].strip()
+                            for k in ("name", "address", "landmark"))):
+                address = {k: access[k] for k in ("type", "name", "address", "landmark")}
+                address["source"] = {"title": source["title"], "url": source["url"]}
+        listed_only = (w["type"] == "lake" and address is not None and w.get("runs") == []
+                       and in_wa(w.get("lat"), w.get("lon"))
+                       and re.match(r"^https://wdfw\.wa\.gov/fishing/locations/lowland-lakes/", str(w.get("coords_url")))
+                       and isinstance(w.get("species"), list) and bool(w["species"])
+                       and all(isinstance(s, str) and s in SPECIES for s in w["species"]))
+        if not runs and not listed_only:
             warn(f"{base}: no valid runs; water dropped")
             continue
         ids.add(wid)
-        species = []
+        species = list(dict.fromkeys(w["species"])) if listed_only else []
         for r in runs:
             if r["species"] not in species:
                 species.append(r["species"])
@@ -180,6 +197,10 @@ def load_waters():
             "species": species, "runs": runs, "note": note,
             "rules_url": w.get("rules_url") if https(w.get("rules_url")) else RULES,
         })
+        if address:
+            out[-1]["accessPoint"] = address
+        if listed_only:
+            out[-1]["coords"] = {"source": "WDFW", "point": "lake center", "url": w["coords_url"]}
     return out
 
 

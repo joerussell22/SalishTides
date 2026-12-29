@@ -48,10 +48,10 @@
     var tr = document.createElement("tr"), note = document.createElement("input"), go = document.createElement("a"), r = { id: id, tr: tr, note: note, shown: "" };
     r.th = cell(tr, "th", ""); r.th.scope = "row";
     r.pos = cell(tr, "td", ""); r.pos.className = "mw-pos";
-    note.type = "text"; note.maxLength = 200; note.placeholder = "Add a note";
+    note.type = "text"; note.maxLength = 200; note.placeholder = "Tide, lure or conditions";
     ["change", "blur"].forEach(function (ev) { note.addEventListener(ev, function () { commit(r); }); });
     cell(tr, "td", note);
-    go.href = "./map#wp=" + encodeURIComponent(id); go.textContent = "Show on map"; // the id only: no coordinates in a link
+    go.href = "./map#wp=" + encodeURIComponent(id); go.textContent = "Show on map"; r.link = go; // the id only: no coordinates in a link
     cell(tr, "td", go);
     return r;
   }
@@ -64,7 +64,7 @@
     });
     old.forEach(function (r) { // removed elsewhere: it stays removed, and typed words are handed back, not dropped
       var text = r.note.value.trim();
-      if (r.note.value !== r.shown) lost.push(r.th.textContent + " was removed in another tab. Its unsaved note: " + text);
+      if (r.note.value !== r.shown) lost.push(r.th.textContent + " was removed in another tab. Copy your unsaved note below.\n" + text);
       r.tr.remove();
     });
     rows.forEach(function (r, i) {
@@ -73,28 +73,77 @@
       r.th.textContent = name;
       r.pos.textContent = decimal ? w.lat.toFixed(5) + ", " + w.lon.toFixed(5) : ddm(w.lat, w.lon);
       r.note.setAttribute("aria-label", "Notes for " + name);
+      r.link.setAttribute("aria-label", "Show " + name + " on the chart");
       if (r.note.value === r.shown && r.shown !== (w.notes || "")) { r.note.value = w.notes || ""; r.shown = r.note.value; }
     });
-    if (lost.length) $("mwSaid").textContent = lost.join(" ");
+    if (lost.length) $("mwSaid").textContent = lost.join("\n\n");
+    ["mwActions", "mwCount", "mwHint"].forEach(function (id) {
+      if ($(id)) $(id).hidden = !list.length;
+    });
+    if ($("mwCount")) $("mwCount").textContent = String(list.length);
     $("mwTable").hidden = !list.length; $("mwEmpty").hidden = !!list.length; $("mwGpx").disabled = !list.length;
   }
-  function stations(cur) {
-    var sel = $("mwHome"), saved = read(HOME, null), ids = Object.keys(cur || {});
-    if (!ids.length) throw new Error("no stations");
-    sel.textContent = "";
-    sel.add(new Option("None (Puget Sound view)", ""));
-    ids.forEach(function (id) { sel.add(new Option(cur[id].spot + (cur[id].status === "ok" ? "" : " (no predictions right now)"), id)); });
-    sel.value = saved && cur[saved.id] ? saved.id : "";
-    sel.disabled = false;
+  function homeChoices(boot, currents) {
+    var choices = Object.create(null);
+    (Array.isArray(boot.search) ? boot.search : []).forEach(function (entry) {
+      if (!Array.isArray(entry) || !entry[0] || typeof entry[1] !== "string" || !entry[1] || !["hole", "water"].includes(entry[2])) return;
+      var place = { name: entry[1], lat: entry[5], lon: entry[6], group: entry[2] === "hole" ? "Salt water" : entry[4] === "river" ? "Rivers" : "Lakes" };
+      if (usable(place)) choices[entry[2] + "-" + entry[0]] = place;
+    });
+    Object.keys(currents || {}).forEach(function (id) {
+      var current = currents[id];
+      if (usable(current) && typeof current.spot === "string" && current.spot) choices[id] = {
+        name: current.spot, lat: current.lat, lon: current.lon, group: "NOAA current stations",
+        station: current.station_name || current.spot, unavailable: current.status !== "ok"
+      };
+    });
+    return choices;
+  }
+
+  function stations(catalog) {
+    var sel = $("mwHome"), savedId = "", choices;
     function say() {
-      var s = cur[sel.value];
-      $("mwHomeNote").textContent = s ? "NOAA current station " + sel.value + ": " + s.station_name + ". The live map opens here." : "The live map opens on Puget Sound.";
+      var place = choices[sel.value];
+      $("mwHomeNote").textContent = place
+        ? "The chart opens at " + place.name + "." + (place.station ? " NOAA current station " + sel.value + " · " + place.station : "")
+        : "Without a home water, the chart uses your last view when available.";
+    }
+    function restore() {
+      var saved = read(HOME, null);
+      choices = Object.assign(Object.create(null), catalog);
+      // Keep a home station selectable when the prediction feed is offline.
+      if (usable(saved) && saved.id && typeof saved.name === "string" && saved.name && !choices[saved.id]) {
+        choices[saved.id] = { name: saved.name, lat: saved.lat, lon: saved.lon, group: "Saved in this browser" };
+      }
+      sel.textContent = "";
+      sel.add(new Option("No home water", ""));
+      var ids = Object.keys(choices).sort(function (a, b) {
+        return choices[a].name.localeCompare(choices[b].name);
+      });
+      ["Saved in this browser", "NOAA current stations", "Salt water", "Rivers", "Lakes"].forEach(function (group) {
+        var section = document.createElement("optgroup");
+        section.label = group;
+        ids.forEach(function (id) {
+          var place = choices[id];
+          if (place.group === group) section.appendChild(new Option(place.name + (place.unavailable ? " (no predictions right now)" : ""), id));
+        });
+        if (section.children.length) sel.appendChild(section);
+      });
+      savedId = saved && choices[saved.id] ? saved.id : "";
+      sel.value = savedId;
+      sel.disabled = !ids.length;
+      say();
+      if (sel.disabled) $("mwHomeNote").textContent = "Water names are unavailable right now. Try again when you’re online.";
     }
     sel.addEventListener("change", function () {
-      var s = cur[sel.value], ok = write(HOME, s ? { id: sel.value, name: s.spot, lat: s.lat, lon: s.lon } : null);
-      if (ok) say(); else $("mwHomeNote").textContent = "Could not save on this device.";
+      var s = choices[sel.value], ok = write(HOME, s ? { id: sel.value, name: s.name, lat: s.lat, lon: s.lon } : null);
+      if (ok) { savedId = sel.value; say(); }
+      else { sel.value = savedId; $("mwHomeNote").textContent = "Could not save this change in your browser."; }
     });
-    say();
+    window.addEventListener("storage", function (e) {
+      if (e.key === HOME || e.key === null) restore();
+    });
+    restore();
   }
   $("mwUnits").addEventListener("click", function () { decimal = !decimal; this.setAttribute("aria-pressed", String(decimal)); paint(); });
   $("mwGpx").addEventListener("click", function () {
@@ -102,15 +151,21 @@
     a.href = url; a.download = "salishtides-waypoints.gpx";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-    $("mwSaid").textContent = "GPX file saved. Planning only, not navigation.";
+    $("mwSaid").textContent = "GPX download requested. Keep this file private.";
   });
   window.addEventListener("storage", function (e) { if (e.key === WP || e.key === null) paint(); }); // null: all storage was cleared
   paint();
-  fetch("./data/predictions.json").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-    .then(function (p) { stations(p.currents); })
-    .catch(function () {
-      var saved = read(HOME, null);
-      $("mwHome").options[0].textContent = saved ? saved.name : "Stations unavailable";
-      $("mwHomeNote").textContent = "NOAA stations are unavailable right now." + (saved ? " Your saved Home Water is kept." : "");
-    });
+  function readFeed(file) {
+    return fetch("./data/" + file).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).catch(function () { return {}; });
+  }
+  readFeed("boot.json").then(function (boot) {
+    if (Array.isArray(boot.available_feeds) && !boot.available_feeds.includes("predictions.json")) {
+      stations(homeChoices(boot, {}));
+      return;
+    }
+    readFeed("predictions.json").then(function (p) { stations(homeChoices(boot, p.currents)); });
+  });
 })();

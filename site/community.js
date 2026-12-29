@@ -23,7 +23,8 @@
   var PRIVATE_MARKER_PATTERNS = [
     /\b(?:home|street|mailing)\s+address\b/i,
     /\b(?:license|licence|dl|driver'?s?\s*license|ssn)\s*(?:#|no\.?|number)\s*[:=]?\s*[A-Za-z0-9\-]{3,}\b/i,
-    /\bprivate\s+note[s]?\s*:/i
+    /\bprivate\s+note[s]?\s*:/i,
+    /(?:[?#&]|%3[fF]|%26|%23)(?:gps|wp|waypoint|private(?:_note)?|pin|lat|lon|lng|coordinates?|token|address)(?:=|%3[dD])/i
   ];
 
   function esc(s) {
@@ -117,13 +118,13 @@
     var notes = String(draft.notes || "").trim();
     var source = String(draft.source || "").trim();
 
-    var combined = [water, conditions, species, method, notes, source].join("\n");
+    var combined = [region, date, water, conditions, species, method, notes, source].join("\n");
     var privacy = scrubPrivacy(combined);
     var missing = [];
     if (!water) missing.push("general water name");
     if (!date) missing.push("trip date");
-    if (!conditions) missing.push("tide phase / flow / conditions");
-    if (!notes) missing.push("honest observation notes");
+    if (!conditions) missing.push("conditions");
+    if (!notes) missing.push("notes");
 
     return {
       region: region,
@@ -159,12 +160,16 @@
     return lines.join("\n");
   }
 
-  function buildSharePayload(item, baseHref) {
-    if (!item || !item.relHref || !item.title) return null;
-    var resolved = item.relHref;
-    try {
-      resolved = new URL(item.relHref, baseHref || (typeof location !== "undefined" ? location.href : "https://example.invalid/")).href;
-    } catch (e) {}
+  function buildSharePayload(item) {
+    // The UI only supplies a validated, frozen catalogue item. The pure
+    // formatter never resolves a destination from the visitor's address.
+    if (!item || !item.title || item.private || item.public === false ||
+        typeof item.relHref !== "string" ||
+        !/^\.\/(?:spots|areas|events)\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/.test(item.relHref)) return null;
+    var guard = window.SalishPublicShare;
+    var base = guard ? guard.base : "https://joerussell22.github.io/SalishTides/";
+    if (!base) return null;
+    var resolved = new URL(item.relHref, base).href;
     var text = item.title + (item.summary ? " — " + item.summary : "") + " · Salish Tides (Planning only — not for navigation.)";
     var check = scrubPrivacy(text + " " + resolved);
     if (check.blocked) {
@@ -214,7 +219,7 @@
         '<span class="dock-tag ' + tone + '">' + esc(it.tag || "Info") + '</span>' +
       '</a>';
     }).join("");
-    if (noteEl && data && data.note) noteEl.textContent = data.note;
+    if (noteEl) noteEl.textContent = "Dates show when a source was checked. Follow the links for current details.";
   }
 
   function renderReports(container, data, region) {
@@ -228,8 +233,8 @@
       container.innerHTML =
         '<div class="dock-empty">' +
           '<p><strong>No verified angler reports published yet' + scopeText + '.</strong></p>' +
-          '<p>Submitted reports appear here only after privacy screening (general water only — no GPS, emails, phone numbers, or minor names) and explicit local approval via <code>scripts/import_dock_report.py --approve</code>.</p>' +
-          '<a class="dock-inline-link" href="#report">Draft a general-water report below</a>' +
+          '<p>A few lines about the water and the weather can help the next angler, even on a quiet day.</p><!-- Editorial review via scripts/import_dock_report.py --approve -->' +
+          '<a class="dock-inline-link" href="#report">Write the first report</a>' +
         '</div>';
       return;
     }
@@ -282,6 +287,10 @@
   function wireTabs(containerId, attr, onPick) {
     var root = document.getElementById(containerId);
     if (!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll("button[" + attr + "]"), function (tab) {
+      tab.tabIndex = tab.getAttribute("aria-selected") === "true" ? 0 : -1;
+      tab.setAttribute("aria-controls", attr === "data-region" ? "reportsPanel" : "dirGrid");
+    });
     root.addEventListener("click", function (e) {
       var btn = e.target.closest("button[" + attr + "]");
       if (!btn) return;
@@ -290,50 +299,37 @@
         var on = btns[i] === btn;
         btns[i].classList.toggle("is-on", on);
         btns[i].setAttribute("aria-selected", String(on));
+        btns[i].tabIndex = on ? 0 : -1;
       }
       onPick(btn.getAttribute(attr));
     });
     root.addEventListener("keydown", function (e) {
-      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
       var btns = Array.prototype.slice.call(root.querySelectorAll("button[" + attr + "]"));
       var idx = btns.indexOf(document.activeElement);
       if (idx < 0) return;
       e.preventDefault();
-      var next = btns[(idx + (e.key === "ArrowRight" ? 1 : btns.length - 1)) % btns.length];
+      var next = btns[e.key === "Home" ? 0 : e.key === "End" ? btns.length - 1 :
+        (idx + (e.key === "ArrowRight" ? 1 : btns.length - 1)) % btns.length];
       next.focus();
       next.click();
     });
   }
 
   function copyText(text, msgEl, okLabel) {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-      return navigator.clipboard.writeText(text).then(function () {
-        if (msgEl) msgEl.textContent = okLabel;
-        return true;
-      }).catch(function () {
-        return fallbackCopy(text, msgEl, okLabel);
-      });
-    }
-    return Promise.resolve(fallbackCopy(text, msgEl, okLabel));
-  }
-
-  function fallbackCopy(text, msgEl, okLabel) {
-    try {
-      var ta = document.createElement("textarea");
-      ta.value = text;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      var ok = document.execCommand("copy");
-      document.body.removeChild(ta);
-      if (msgEl) msgEl.textContent = ok ? okLabel : "Select the preview text and copy manually.";
-      return ok;
-    } catch (e) {
+    function manual() {
       if (msgEl) msgEl.textContent = "Select the preview text and copy manually.";
       return false;
     }
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        return Promise.resolve(navigator.clipboard.writeText(text)).then(function () {
+          if (msgEl) msgEl.textContent = okLabel;
+          return true;
+        }, manual);
+      }
+    } catch (err) { /* Clipboard access can be unavailable or denied. */ }
+    return Promise.resolve(manual());
   }
 
   function fetchJson(path) {
@@ -378,19 +374,20 @@
     }
 
     function update() {
+      if (msgEl) msgEl.textContent = "";
       var draft = getDraft();
       var v = validateReportDraft(draft);
       var anyTyped = !!(v.water || v.conditions || v.notes || v.species || v.method || v.source);
 
       previewEl.textContent = anyTyped
         ? buildReportText(draft)
-        : "Fill in the fields above to generate a formatted trip report preview.";
+        : "Your draft will appear here as you type.";
 
       if (redactBtn) redactBtn.hidden = !v.privacy.redactable;
 
       if (v.privacy.blocked) {
         statusEl.className = "dock-status is-blocked";
-        statusEl.innerHTML = "<p><strong>Blocked by privacy scrubber:</strong> Fix these before copying or submitting:</p><ul>" +
+        statusEl.innerHTML = "<p><strong>Check your draft.</strong> Remove these details before sharing.</p><ul>" +
           v.privacy.issues.map(function (it) { return "<li>" + esc(it) + "</li>"; }).join("") + "</ul>";
         if (copyBtn) copyBtn.disabled = true;
         if (issueLink) issueLink.setAttribute("aria-disabled", "true");
@@ -402,14 +399,14 @@
       } else if (v.missing.length > 0 || !v.attested) {
         statusEl.className = "dock-status is-neutral";
         var todo = [];
-        if (v.missing.length) todo.push("Add: " + v.missing.join(", "));
-        if (!v.attested) todo.push("Check the privacy attestation box");
+        if (v.missing.length) todo.push("Add your " + v.missing.join(", "));
+        if (!v.attested) todo.push("Confirm that you left out private details");
         statusEl.innerHTML = "<p><strong>No privacy flags found.</strong> " + esc(todo.join(" · ")) + ".</p>";
-        if (copyBtn) copyBtn.disabled = v.missing.length > 0;
+        if (copyBtn) copyBtn.disabled = true;
         if (issueLink) issueLink.removeAttribute("aria-disabled");
       } else {
         statusEl.className = "dock-status is-ok";
-        statusEl.innerHTML = "<p><strong>Ready to copy or submit.</strong> No GPS, emails, phone numbers, minor-name markers, or private notes detected.</p>";
+        statusEl.innerHTML = "<p><strong>Ready to copy.</strong> Read the preview once more before sharing it publicly.</p>";
         if (copyBtn) copyBtn.disabled = false;
         if (issueLink) issueLink.removeAttribute("aria-disabled");
       }
@@ -430,19 +427,19 @@
         ["water", "conditions", "species", "method", "notes", "source"].forEach(function (k) {
           if (ids[k]) ids[k].value = scrubPrivacy(ids[k].value).redacted;
         });
-        if (msgEl) msgEl.textContent = "Flagged GPS, email, and phone patterns redacted. Please review before copying.";
         update();
+        if (msgEl) msgEl.textContent = "Removed matching coordinates and contact details. Check your draft again.";
       });
     }
 
     if (copyBtn) {
       copyBtn.addEventListener("click", function () {
-        var v = validateReportDraft(getDraft());
-        if (v.privacy.blocked) {
-          if (msgEl) msgEl.textContent = "Blocked: remove flagged private details first.";
+        var draft = getDraft(), v = validateReportDraft(draft);
+        if (!v.ready) {
+          if (msgEl) msgEl.textContent = "Finish your report and check it for private details first.";
           return;
         }
-        copyText(buildReportText(getDraft()), msgEl, "Copied report text (#SalishTides) ✓");
+        copyText(buildReportText(draft), msgEl, "Copied report text (#SalishTides) ✓");
       });
     }
 
@@ -451,7 +448,7 @@
         var v = validateReportDraft(getDraft());
         if (v.privacy.blocked) {
           e.preventDefault();
-          if (msgEl) msgEl.textContent = "Blocked: remove flagged private details before opening GitHub.";
+          if (msgEl) msgEl.textContent = "Remove flagged private details before opening GitHub.";
         }
       });
     }
@@ -478,22 +475,37 @@
     };
     if (!picker) return;
 
-    var catalog = {};
+    var catalog = Object.create(null);
+    function sharingReady(ready) {
+      if (copyBtn) copyBtn.disabled = !ready;
+      [openLocal].concat(Object.values(links)).forEach(function (a) {
+        if (!a) return;
+        a.hidden = !ready;
+        if (!ready) a.removeAttribute("href");
+      });
+      if (!ready && urlPrev) urlPrev.textContent = "No place selected";
+    }
+    sharingReady(false);
 
     function applySelected(key) {
+      sharingReady(false);
       var item = catalog[key];
-      if (!item) return;
-      var payload = buildSharePayload(item, location.href);
+      var payload = buildSharePayload(item);
       if (!payload || payload.blocked) {
-        if (msgEl) msgEl.textContent = "Share blocked by privacy guard.";
+        if (msgEl) msgEl.textContent = key ? "Choose a verified public place." : "";
+        if (scEyebrow) scEyebrow.textContent = "Washington waters";
+        if (scTitle) scTitle.textContent = "Select a place";
+        if (scSummary) scSummary.textContent = "Preview the public guide link here.";
+        if (scMeta) scMeta.textContent = "Field Book";
         return;
       }
+      sharingReady(true);
       if (scEyebrow) scEyebrow.textContent = item.group;
       if (scTitle) scTitle.textContent = item.title;
       if (scSummary) scSummary.textContent = item.summary;
       if (scMeta) scMeta.textContent = item.meta;
       if (urlPrev) urlPrev.textContent = payload.url;
-      if (openLocal) openLocal.setAttribute("href", item.relHref);
+      if (openLocal) openLocal.setAttribute("href", payload.url);
       Object.keys(links).forEach(function (k) {
         if (links[k] && payload.links[k]) links[k].setAttribute("href", payload.links[k]);
       });
@@ -506,85 +518,51 @@
       fetchJson("./data/derbies/derbies.json").catch(function () { return null; })
     ]).then(function (res) {
       var hotspots = res[0], marine = res[1], derbies = res[2];
-      var html = "";
-      var firstKey = "";
-
-      if (hotspots && Array.isArray(hotspots.spots) && hotspots.spots.length) {
-        html += '<optgroup label="Fishing holes (' + hotspots.spots.length + ')">';
-        hotspots.spots.forEach(function (s) {
-          var key = "spot:" + s.spot_id;
-          var band = Array.isArray(s.prime_depth_band_ft_mllw) ? s.prime_depth_band_ft_mllw[0] + "–" + s.prime_depth_band_ft_mllw[1] + " ft MLLW" : "Depth varies";
-          var maLabel = s.marine_area ? "Marine Area " + s.marine_area : (s.country === "CA" ? "Canadian water (DFO)" : "Public spot");
-          catalog[key] = {
-            group: "Fishing hole · " + maLabel,
-            title: s.name,
-            summary: band + (s.prime_tide_phase ? " · best near " + s.prime_tide_phase + " tide" : "") + ".",
-            meta: maLabel,
-            relHref: "./spots/" + encodeURIComponent(s.spot_id) + "/"
-          };
-          if (!firstKey) firstKey = key;
-          html += '<option value="' + esc(key) + '">' + esc(s.name) + (s.marine_area ? " (MA " + esc(s.marine_area) + ")" : "") + '</option>';
+      var guard = window.SalishPublicShare;
+      if (guard) catalog = guard.dockCatalog(hotspots, marine, derbies);
+      var keys = Object.keys(catalog), html = '<option value="">Choose a public place</option>';
+      ["Fishing holes", "Marine areas", "Derbies"].forEach(function (category) {
+        var members = keys.filter(function (key) { return catalog[key].category === category; });
+        if (!members.length) return;
+        html += '<optgroup label="' + esc(category) + ' (' + members.length + ')">';
+        members.forEach(function (key) {
+          html += '<option value="' + esc(key) + '">' + esc(catalog[key].title) + '</option>';
         });
         html += "</optgroup>";
-      }
-
-      if (marine && Array.isArray(marine.features) && marine.features.length) {
-        html += '<optgroup label="Marine areas (' + marine.features.length + ')">';
-        marine.features.forEach(function (f) {
-          var p = f && f.properties ? f.properties : {};
-          if (!p.area) return;
-          var key = "ma:" + p.area;
-          catalog[key] = {
-            group: "WDFW Marine Area",
-            title: "Marine Area " + p.area + " · " + (p.name || ""),
-            summary: "Public marine area reference and rules links. Check WDFW before fishing.",
-            meta: "MA " + p.area,
-            relHref: "./areas/ma-" + encodeURIComponent(String(p.area)) + "/"
-          };
-          if (!firstKey) firstKey = key;
-          html += '<option value="' + esc(key) + '">Marine Area ' + esc(p.area) + " · " + esc(p.name || "") + '</option>';
-        });
-        html += "</optgroup>";
-      }
-
-      if (Array.isArray(derbies) && derbies.length) {
-        var activeDerbies = derbies.filter(function (d) { return d && d.id && d.name && d.status !== "past"; });
-        if (activeDerbies.length) {
-          html += '<optgroup label="Derbies (' + activeDerbies.length + ')">';
-          activeDerbies.forEach(function (d) {
-            var key = "event:" + d.id;
-            catalog[key] = {
-              group: "Derby · " + (d.status || "Listed"),
-              title: d.name,
-              summary: (d.dates || "Date check required") + (d.location_town ? " · " + d.location_town : "") + ".",
-              meta: d.date_checked ? "Checked " + d.date_checked : "Verify with organizer",
-              relHref: "./events/" + encodeURIComponent(d.id) + "/"
-            };
-            if (!firstKey) firstKey = key;
-            html += '<option value="' + esc(key) + '">' + esc(d.name) + '</option>';
-          });
-          html += "</optgroup>";
-        }
-      }
-
-      if (!firstKey) {
-        picker.innerHTML = '<option value="">Public datasets unavailable offline</option>';
-        if (scTitle) scTitle.textContent = "Datasets unavailable";
+      });
+      if (!keys.length) {
+        picker.innerHTML = '<option value="">Places unavailable</option>';
+        picker.disabled = true;
+        if (scTitle) scTitle.textContent = "Couldn’t load places";
+        if (scSummary) scSummary.textContent = "Try again when your connection is back.";
         return;
       }
       picker.innerHTML = html;
-      picker.value = firstKey;
-      applySelected(firstKey);
+      picker.value = "";
+      applySelected("");
     });
 
-    picker.addEventListener("change", function () { applySelected(picker.value); });
+    function selected() { applySelected(picker.value); }
+    picker.addEventListener("input", selected);
+    picker.addEventListener("change", selected);
+    window.addEventListener("pageshow", selected);
+    // Recheck the current selection even after form restoration or a stale
+    // displayed preview. A mismatched link must be reviewed before leaving.
+    [openLocal].concat(Object.values(links)).forEach(function (a) {
+      if (!a) return;
+      a.addEventListener("click", function (e) {
+        var before = a.getAttribute("href");
+        selected();
+        if (!before || before !== a.getAttribute("href")) e.preventDefault();
+      });
+    });
 
     if (copyBtn) {
       copyBtn.addEventListener("click", function () {
-        var item = catalog[picker.value];
-        var payload = buildSharePayload(item, location.href);
-        if (!payload || payload.blocked) {
-          if (msgEl) msgEl.textContent = "Share blocked by privacy guard.";
+        var payload = buildSharePayload(catalog[picker.value]);
+        if (!payload || payload.blocked || !urlPrev || urlPrev.textContent !== payload.url) {
+          selected();
+          if (msgEl) msgEl.textContent = "Review the selected public link before copying.";
           return;
         }
         copyText(payload.url, msgEl, "Link copied ✓");
@@ -593,44 +571,43 @@
   }
 
   function init() {
-    var digestData = null, reportsData = null, dirData = null;
+    var reportsData = null, dirData = null, activeRegion = "All", activeKind = "All";
 
     fetchJson("./data/dock_digest.json")
       .then(function (d) {
-        digestData = d;
-        if (d && d.subtitle) {
-          var sub = document.getElementById("digestSubtitle");
-          if (sub) sub.textContent = d.subtitle;
-        }
-        renderDigest(document.getElementById("digestList"), document.getElementById("digestNote"), digestData);
+        renderDigest(document.getElementById("digestList"), document.getElementById("digestNote"), d);
       })
       .catch(function () {
-        renderDigest(document.getElementById("digestList"), document.getElementById("digestNote"), { items: [] });
+        document.getElementById("digestList").innerHTML = '<div class="dock-empty">Notices are unavailable. Check <a class="dock-inline-link" href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW fishing rules ↗</a> directly.</div>';
       });
 
     fetchJson("./data/dock_reports.json")
       .then(function (d) {
         reportsData = d;
-        renderReports(document.getElementById("reportsPanel"), reportsData, "All");
+        renderReports(document.getElementById("reportsPanel"), reportsData, activeRegion);
       })
       .catch(function () {
-        renderReports(document.getElementById("reportsPanel"), { reports: [] }, "All");
+        document.getElementById("reportsPanel").textContent = "Couldn’t load angler reports. You can still draft a report below.";
+        document.getElementById("reportFilters").hidden = true;
       });
 
     fetchJson("./data/dock_directory.json")
       .then(function (d) {
         dirData = d;
-        renderDirectory(document.getElementById("dirGrid"), dirData, "All");
+        renderDirectory(document.getElementById("dirGrid"), dirData, activeKind);
       })
       .catch(function () {
-        renderDirectory(document.getElementById("dirGrid"), { groups: [] }, "All");
+        document.getElementById("dirGrid").textContent = "Couldn’t load community links. Please try again later.";
+        document.getElementById("dirFilters").hidden = true;
       });
 
     wireTabs("reportFilters", "data-region", function (region) {
-      renderReports(document.getElementById("reportsPanel"), reportsData || { reports: [] }, region);
+      activeRegion = region;
+      if (reportsData) renderReports(document.getElementById("reportsPanel"), reportsData, region);
     });
     wireTabs("dirFilters", "data-kind", function (kind) {
-      renderDirectory(document.getElementById("dirGrid"), dirData || { groups: [] }, kind);
+      activeKind = kind;
+      if (dirData) renderDirectory(document.getElementById("dirGrid"), dirData, kind);
     });
 
     initBuilder();

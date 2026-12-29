@@ -92,11 +92,13 @@
       o.text = isReg ? "Region overview: pick a place or zoom in" : "Washington overview: pick a region";
       return o;
     }
+    // SalishWeather.day() supplies the NWS grid for the viewed day. Buoy
+    // observations belong to the live weather strip, never to this forecast.
+    o.wind = i.windState === "loading" ? "Wind loading" : i.windText ? "NWS daily wind forecast " + esc(i.windText) : "Wind unavailable";
+    if (!i.live) age.push("At " + stamp(now, Date.now()));
     if (s === "freshwater") {
       var fwName = (i.home && i.home.name) ? i.home.name + " · freshwater" : "Freshwater";
       o.when = esc(fwName);
-      o.wind = i.windState === "loading" ? "Wind loading" : i.windText ? esc(i.windText) : "Wind unavailable";
-      if (!i.live) age.push("At " + stamp(now, Date.now()) + " \u00b7 wind is current observation only \u2014 not extrapolated");
       var fwNAge = age.length;
       if (i.windText && !(i.windDegraded && i.windAsOf) && isFinite(i.windUpdated)) {
         var fwWindLive = isTrulyLive({ online: online, degraded: degraded || !!i.windDegraded, showingSaved: predCached, freshWithinWindow: true });
@@ -136,8 +138,6 @@
         ? '<button type="button" class="tap-link v-link" data-tap-station="' + esc(i.home.id) + '" aria-label="Open ' + esc(i.home.name) + ' station card">' + name + "</button>"
         : '<span class="v-link">' + name + "</span>";
     }
-    o.wind = i.windState === "loading" ? "Wind loading" : i.windText ? esc(i.windText) : "Wind unavailable";
-    if (!i.live) age.push("At " + stamp(now, Date.now()) + " \u00b7 wind is current observation only \u2014 not extrapolated");
     if (isFinite(i.predAt)) {
       if (i.predStale) age.push("NOAA " + stamp(i.predAt, Date.now()) + " \u00b7 stale");
       else if (!online || degraded) age.push(liveStatusLabel({ online: online, degraded: degraded, showingSaved: predCached, stamp: stamp(i.predAt, Date.now()) }));

@@ -1,6 +1,6 @@
 {
   "schema": "salishtides.book_topics.v1",
-  "verified_date": "2026-12-29",
+  "edition_date": "2026-12-29",
   "count": 25,
   "topics": [
     {
@@ -33,7 +33,7 @@
         { "label": "NOAA CO-OPS 9447130 Seattle Datums (MLLW)", "url": "https://tidesandcurrents.noaa.gov/datums.html?id=9447130" },
         { "label": "NOAA Tides and Currents Education", "url": "https://tidesandcurrents.noaa.gov/education2.html" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["tide", "table", "noaa", "mllw", "high", "low", "minus tide", "datum", "height", "prediction"]
     },
     {
@@ -66,7 +66,7 @@
         { "label": "NOAA CO-OPS Tidal Current Predictions", "url": "https://tidesandcurrents.noaa.gov/noaacurrents/Predictions" },
         { "label": "NOAA Understanding Tides and Currents", "url": "https://tidesandcurrents.noaa.gov/education2.html" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["tides", "currents", "50 minute", "offset", "lag", "flood", "ebb", "slack", "knots", "noaa"]
     },
     {
@@ -99,7 +99,7 @@
         { "label": "NOAA CO-OPS Tidal Current Predictions", "url": "https://tidesandcurrents.noaa.gov/noaacurrents/Predictions" },
         { "label": "WDFW Salmon Fishing in Marine Areas", "url": "https://wdfw.wa.gov/fishing/basics/salmon/marine-areas" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["slack", "current", "flood", "ebb", "reverse", "drift", "trolling", "noaa", "bite", "salmon"]
     },
     {
@@ -110,7 +110,7 @@
       "lead": "Washington divides saltwater into numbered Catch Record Card Marine Areas, each with its own seasons, mark rules, and emergency updates.",
       "quick_facts": [
         { "label": "Saltwater Zones", "value": "Marine Areas 1–13 (check boundary lines)" },
-        { "label": "Required For", "value": "Salmon, steelhead, sturgeon, halibut, Dungeness crab (verify current WDFW list)" },
+        { "label": "Species to check", "value": "See the WDFW Catch Record Card list for your species and area" },
         { "label": "Check Morning Of", "value": "WDFW Emergency Rules" }
       ],
       "sections": [
@@ -119,8 +119,8 @@
           "body": "Two adjacent Marine Areas can have completely different retention rules on the same day. Know the exact landmarks and coordinates separating them before setting lines, especially near headlands, buoys, and inlets."
         },
         {
-          "heading": "Recording immediately",
-          "body": "When a species requires a Catch Record Card, enter the Catch Area code, date, and species immediately upon retaining the fish — before fishing resumes — whether you use a paper card or WDFW's mobile reporting option."
+          "heading": "When to record a catch",
+          "body": "Check the instructions for your species and card before fishing. Look up the area code, when to record a catch, and whether electronic reporting is available."
         }
       ],
       "on_water_note": "Save screenshots or paper copies of both your Marine Area boundary map and the current WDFW emergency rule notice before leaving cell service.",
@@ -132,7 +132,7 @@
         { "label": "WDFW Sport Fishing Rules", "url": "https://wdfw.wa.gov/fishing/regulations" },
         { "label": "WDFW Catch Record Card", "url": "https://wdfw.wa.gov/licenses/fishing/catch-record-card" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["marine area", "crc", "catch record card", "boundary", "code", "ma9", "ma10", "wdfw", "rules"]
     },
     {
@@ -140,7 +140,7 @@
       "chapter": "ch-species",
       "chapter_label": "Species Guide",
       "title": "Hatchery vs wild: fin clips",
-      "lead": "Under Washington rules, an intact adipose fin is treated as unmarked/wild for fishing regulations — even though the fin clip alone cannot prove where a fish hatched.",
+      "lead": "An intact adipose fin means unmarked. The fin alone cannot tell you where the fish hatched. Check the current WDFW rule for your water and species.",
       "quick_facts": [
         { "label": "Where To Look", "value": "Small fleshy fin between dorsal fin and tail" },
         { "label": "Legal Standard", "value": "WAC 220-300-210 (verify current WDFW rules)" },
@@ -165,7 +165,7 @@
         { "label": "Washington Administrative Code 220-300-210", "url": "https://app.leg.wa.gov/wac/default.aspx?cite=220-300-210" },
         { "label": "WDFW Pacific Salmon ID Card (PDF)", "url": "https://wdfw.wa.gov/sites/default/files/2024-08/pacific-salmon-id-card-2024-4.pdf" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["hatchery", "wild", "adipose", "fin clip", "unmarked", "marked", "selective", "wac", "release"]
     },
     {
@@ -198,7 +198,7 @@
         { "label": "NWS Portland / USCG Local Bar Observations", "url": "https://www.weather.gov/pqr/allbars" },
         { "label": "NWS Portland Bar Cameras", "url": "https://www.weather.gov/pqr/barcams" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["bar", "closure", "westport", "ilwaco", "la push", "columbia", "uscg", "swell", "ebb", "safety"]
     },
     {
@@ -231,7 +231,7 @@
         { "label": "USGS National Water Information System — WA", "url": "https://waterdata.usgs.gov/wa/nwis/rt" },
         { "label": "WDFW River Fishing Regulations", "url": "https://wdfw.wa.gov/fishing/regulations" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["usgs", "river", "gauge", "cfs", "discharge", "flow", "height", "hydrograph", "clarity", "runoff"]
     },
     {
@@ -264,7 +264,7 @@
         { "label": "King County Lake Washington Buoy", "url": "https://green2.kingcounty.gov/lake-buoy/" },
         { "label": "Washington Dept. of Ecology — Oxygen in Lakes (PDF)", "url": "https://apps.ecology.wa.gov/publications/documents/9710.pdf#page=10" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["thermocline", "kokanee", "lake", "temperature", "oxygen", "stratification", "buoy", "epilimnion", "hypolimnion"]
     },
     {
@@ -297,7 +297,7 @@
         { "label": "WA DOH Shellfish Safety Map", "url": "https://doh.wa.gov/shellfishsafety" },
         { "label": "WA DOH Identifying Bivalve Shellfish", "url": "https://doh.wa.gov/community-and-environment/shellfish/recreational-shellfish/illness-prevention/identification" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["biotoxin", "psp", "domoic acid", "dsp", "asp", "vibrio", "shellfish", "closure", "doh", "clam", "oyster"]
     },
     {
@@ -305,7 +305,7 @@
       "chapter": "ch-rigs",
       "chapter_label": "Rigs & Knots",
       "title": "Barbless hooks and knotless nets",
-      "lead": "Single-point barbless hooks are required in many Washington marine salmon fisheries and simplify quick, low-impact releases when paired with a rubber-mesh knotless net.",
+      "lead": "This guide pairs single-point barbless hooks with a rubber-mesh knotless net. Check which tackle is allowed for the water and species you plan to fish.",
       "quick_facts": [
         { "label": "Marine Salmon Rule", "value": "Check WAC 220-311-030 & local regs" },
         { "label": "Hook Tip", "value": "Single factory-barbless hooks avoid weak pinched stubs" },
@@ -330,7 +330,7 @@
         { "label": "Washington Administrative Code 220-311-030", "url": "https://app.leg.wa.gov/WAC/default.aspx?cite=220-311-030" },
         { "label": "NOAA Fisheries Catch and Release Best Practices", "url": "https://www.fisheries.noaa.gov/national/resources-fishing/catch-and-release-fishing-best-practices" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["barbless", "hook", "knotless", "net", "forceps", "release", "single point", "wac", "gear"]
     },
     {
@@ -338,7 +338,7 @@
       "chapter": "ch-salt",
       "chapter_label": "Puget Sound Salt",
       "title": "Crab: dates, sex, size, gear",
-      "lead": "Puget Sound crabbing requires checking your exact Marine Area's open days, keeping only legal-sized hard-shell males for Dungeness, and carrying compliant escapement-ring pots.",
+      "lead": "Look up your marine area and crab species in the WDFW rules. Check open days, size, sex, shell condition and pot requirements before setting gear.",
       "quick_facts": [
         { "label": "Species ID", "value": "Dungeness (white-tipped claws) vs. Red Rock (black-tipped claws)" },
         { "label": "Seasons & Limits", "value": "Set by Marine Area — verify WDFW live" },
@@ -363,7 +363,7 @@
         { "label": "WDFW Shellfish & Crab Regulations", "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/crab" },
         { "label": "WDFW Shellfishing Regulations Hub", "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["crab", "dungeness", "red rock", "pot", "buoy", "rot cord", "gauge", "male", "female", "season"]
     },
     {
@@ -396,7 +396,7 @@
         { "label": "WDFW Shrimp Fishing Regulations", "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/shrimp" },
         { "label": "WDFW Emergency Rules", "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["shrimp", "spot shrimp", "coonstripe", "pink shrimp", "hood canal", "pot", "mesh", "quota", "opener"]
     },
     {
@@ -429,7 +429,7 @@
         { "label": "WDFW Shellfishing Regulations", "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations" },
         { "label": "WDFW Public Fishing Piers", "url": "https://wdfw.wa.gov/fishing/locations/marine-areas" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["squid", "calamari", "jig", "pier", "night", "light", "edmonds", "seattle", "fall", "winter"]
     },
     {
@@ -462,7 +462,7 @@
         { "label": "NOAA Nautical Charts & ENC Viewer", "url": "https://nauticalcharts.noaa.gov/" },
         { "label": "NOAA Chart No. 1 Symbols Guide", "url": "https://nauticalcharts.noaa.gov/publications/us-chart-1.html" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["nautical chart", "soundings", "mllw", "contour", "depth", "bathymetry", "fathom", "enc", "noaa"]
     },
     {
@@ -495,7 +495,7 @@
         { "label": "WDFW Salmon Fishing in Marine Areas", "url": "https://wdfw.wa.gov/fishing/basics/salmon/marine-areas" },
         { "label": "Northwest Fishing Reports — Trolling Basics", "url": "https://northwestfishingreports.com/Articles/Details/545" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["downrigger", "blowback", "cannonball", "release clip", "fin eye", "snubber", "trolling", "wire", "depth"]
     },
     {
@@ -528,7 +528,7 @@
         { "label": "WDFW Salmon Fishing in Marine Areas", "url": "https://wdfw.wa.gov/fishing/basics/salmon/marine-areas" },
         { "label": "WAC 220-311-030 Marine Salmon Gear", "url": "https://app.leg.wa.gov/WAC/default.aspx?cite=220-311-030" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["mooching", "trolling", "herring", "banana sinker", "flasher", "spoon", "hoochie", "salmon", "comparison"]
     },
     {
@@ -561,7 +561,7 @@
         { "label": "WDFW Salmon Fishing in Marine Areas", "url": "https://wdfw.wa.gov/fishing/basics/salmon/marine-areas" },
         { "label": "WA Dept. of Fish & Wildlife Regulations", "url": "https://wdfw.wa.gov/fishing/regulations" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["beach", "shore", "surf", "point", "bluff", "jig", "eelgrass", "salmon", "tide", "access"]
     },
     {
@@ -582,7 +582,7 @@
         },
         {
           "heading": "Handling wild steelhead responsibly",
-          "body": "Unmarked steelhead must be released carefully in most waters. Land the fish quickly in calm edge water, keep it submerged throughout unhooking, never squeeze the belly or touch the gills, and let it swim away under its own power."
+          "body": "Check the WDFW rule for your river reach and run before fishing. Land the fish quickly in calm edge water, keep it submerged throughout unhooking, never squeeze the belly or touch the gills, and let it swim away under its own power."
         }
       ],
       "on_water_note": "If you need a quick photo of a wild steelhead you plan to release, frame the fish in the water next to the net rather than lifting it out into cold air.",
@@ -594,7 +594,7 @@
         { "label": "WDFW Steelhead & River Regulations", "url": "https://wdfw.wa.gov/fishing/regulations" },
         { "label": "NOAA Fisheries Catch and Release", "url": "https://www.fisheries.noaa.gov/national/resources-fishing/catch-and-release-fishing-best-practices" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["steelhead", "wild", "release", "river", "winter", "summer", "selective gear", "float", "drift"]
     },
     {
@@ -602,7 +602,7 @@
       "chapter": "ch-rivers",
       "chapter_label": "Rivers & Runs",
       "title": "Sockeye: Baker, Wenatchee, the Columbia",
-      "lead": "Washington's major sockeye fisheries — Baker Lake, Lake Wenatchee, and the Columbia River — open only when run-size forecasts meet escapement thresholds.",
+      "lead": "Look up separate opening notices for Baker Lake, Lake Wenatchee and the Columbia River. A forecast of returning sockeye does not confirm an opening.",
       "quick_facts": [
         { "label": "Primary Waters", "value": "Baker Lake · Lake Wenatchee · Columbia River" },
         { "label": "Openings", "value": "Announced in season via WDFW emergency rules" },
@@ -627,7 +627,7 @@
         { "label": "WDFW Sport Fishing Regulations", "url": "https://wdfw.wa.gov/fishing/regulations" },
         { "label": "WDFW Pacific Salmon ID Card (PDF)", "url": "https://wdfw.wa.gov/sites/default/files/2024-08/pacific-salmon-id-card-2024-4.pdf" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["sockeye", "baker lake", "lake wenatchee", "columbia", "red salmon", "dodger", "emergency rules", "opener"]
     },
     {
@@ -639,7 +639,7 @@
       "quick_facts": [
         { "label": "ID Check", "value": "Right-eyed flatfish · crescent tail · arched lateral line" },
         { "label": "Schedules", "value": "Quota-based specific open days — check WDFW" },
-        { "label": "Record Keeping", "value": "Catch Record Card required" }
+        { "label": "Record Keeping", "value": "Check current Catch Record Card requirements" }
       ],
       "sections": [
         {
@@ -660,7 +660,7 @@
         { "label": "WDFW Species — Pacific Halibut", "url": "https://wdfw.wa.gov/species-habitats/species/hippoglossus-stenolepis" },
         { "label": "WDFW Halibut Regulations", "url": "https://wdfw.wa.gov/fishing/regulations/halibut" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["halibut", "quota", "closed area", "groundfish", "descender", "spreader bar", "strait", "westport", "neah bay"]
     },
     {
@@ -672,7 +672,7 @@
       "quick_facts": [
         { "label": "ID Check", "value": "Wide mouth, sharp teeth, unscaled head, flap over eye" },
         { "label": "Depth Rule", "value": "Verify current MA depth limits on WDFW" },
-        { "label": "Bycatch Tool", "value": "Rockfish descending device required" }
+        { "label": "Bycatch Tool", "value": "Check local descending device requirements" }
       ],
       "sections": [
         {
@@ -693,7 +693,7 @@
         { "label": "WDFW Species — Lingcod", "url": "https://wdfw.wa.gov/species-habitats/species/ophiodon-elongatus" },
         { "label": "WDFW Sport Fishing Regulations", "url": "https://wdfw.wa.gov/fishing/regulations" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["lingcod", "deep water", "depth rule", "bottomfish", "rockfish", "barotrauma", "descender", "slot", "jig"]
     },
     {
@@ -708,7 +708,7 @@
         { "label": "Municipal/Port", "value": "Separate launch fees often apply" }
       ],
       "sections": [
-        { "heading": "Match the pass to the landowner", "body": "WDFW ramps accept the Vehicle Access Pass issued with eligible fishing licenses, while Washington State Parks and DNR sites require a Discover Pass. City marinas, county parks, and port districts frequently charge their own day-use launch fees." },
+        { "heading": "Match the pass to the landowner", "body": "Read the ramp operator’s parking and launch instructions. Check which passes the site accepts and whether there is a separate launch fee." },
         { "heading": "Tide clearance and ramp etiquette", "body": "Low minus tides leave some saltwater ramps too shallow or slick with algae to launch safely. Prep gear, tie-downs, drain plug, and electronics in the staging lane — not blocking the concrete slope." }
       ],
       "on_water_note": "Check both the ramp condition and the return tide before backing down; retrieving a heavy trailer on a steep, exposed low-tide ramp is far harder than launching.",
@@ -720,7 +720,7 @@
         { "label": "Washington Discover Pass", "url": "https://www.discoverpass.wa.gov/" },
         { "label": "WDFW Water Access Sites & Passes", "url": "https://wdfw.wa.gov/places-to-go/water-access-sites" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["boat launch", "ramp", "discover pass", "vehicle access pass", "parking", "fee", "wdfw", "marina", "tide"]
     },
     {
@@ -753,7 +753,7 @@
         { "label": "WA State Parks Boating Program", "url": "https://parks.wa.gov/about/programs/boating-program" },
         { "label": "USCG Boating Safety", "url": "https://uscgboating.org/" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["life jacket", "pfd", "cold water", "safety", "vhf", "float plan", "boating", "uscg", "weather"]
     },
     {
@@ -763,7 +763,7 @@
       "title": "Catch Record Card reporting",
       "lead": "Reporting your Catch Record Card on time — even when you caught nothing — feeds the harvest data managers use to set future Washington fishing seasons.",
       "quick_facts": [
-        { "label": "Zero-Catch Cards", "value": "Still required to report on time" },
+        { "label": "Zero-Catch Cards", "value": "Check reporting instructions for a card with no catch" },
         { "label": "Reporting Portal", "value": "WDFW Fish & Wildlife Licensing System" },
         { "label": "Deadline", "value": "Verify printed date on your specific card" }
       ],
@@ -777,7 +777,7 @@
           "body": "Separate deadlines apply to summer/winter Dungeness crab and annual salmon/steelhead/halibut cards. Check the return deadline printed on your card and WDFW's official reporting page so you avoid late-reporting penalties."
         }
       ],
-      "on_water_note": "Keep a soft waterproof pencil or ballpoint pen clipped inside your card sleeve — regular gel pens smudge immediately in salt spray.",
+      "on_water_note": "Read the instructions on your card before leaving. Pack the writing tool specified there and keep the card dry.",
       "rules_links": [
         { "label": "WDFW Catch Record Card Reporting", "url": "https://wdfw.wa.gov/licenses/fishing/catch-record-card" },
         { "label": "WDFW Licensing Portal", "url": "https://wdfw.wa.gov/licenses/fishing" }
@@ -786,7 +786,7 @@
         { "label": "WDFW Catch Record Card Instructions", "url": "https://wdfw.wa.gov/licenses/fishing/catch-record-card" },
         { "label": "WDFW Sport Fishing Licenses", "url": "https://wdfw.wa.gov/licenses/fishing" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["catch record card", "crc", "report", "deadline", "crab card", "salmon card", "wdfw", "license", "zero"]
     },
     {
@@ -807,7 +807,7 @@
         },
         {
           "heading": "Fin clip check before retention",
-          "body": "After confirming the species, check for the small adipose fin between the dorsal fin and tail. Under WAC 220-300-210, an unclipped adipose fin is treated as wild for fishing rules — though the fin mark alone cannot prove where a fish hatched."
+          "body": "After confirming the species, check for the small adipose fin between the dorsal fin and tail. An intact fin means unmarked. Check the current WDFW marking rule before deciding what to do."
         }
       ],
       "on_water_note": "Keep a laminated copy of the official WDFW Pacific Salmon ID Card in your boat or tackle bag. Illustrations are guides — confirm against the official card and current regulations before keeping any fish.",
@@ -820,7 +820,7 @@
         { "label": "DFO Canada — Pacific Salmon Identification", "url": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/identify-identifier-eng.html" },
         { "label": "WAC 220-300-210 Wild Salmon Definition", "url": "https://app.leg.wa.gov/wac/default.aspx?cite=220-300-210" }
       ],
-      "verified_date": "2026-12-29",
+      "edition_date": "2026-12-29",
       "keywords": ["salmon", "identification", "id", "chinook", "coho", "pink", "chum", "sockeye", "gums", "tail spots", "adipose"]
     }
   ]

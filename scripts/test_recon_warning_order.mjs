@@ -5,8 +5,12 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 let style, copied;
-const window = {}, document = { createElement: () => ({}), head: { appendChild(node) {style = node;} } };
+const window = {location:{origin:'https://preview.invalid'}}, document = {
+  currentScript:{src:'https://preview.invalid/site/public-share.js'},
+  createElement: () => ({}), head: { appendChild(node) {style = node;} }
+};
 const navigator = {clipboard:{async writeText(value){copied = value;}}};
+vm.runInNewContext(readFileSync(new URL('../site/public-share.js', import.meta.url), 'utf8'), {window, document, URL});
 vm.runInNewContext(readFileSync(new URL('../site/recon.js', import.meta.url), 'utf8'), {window, document, navigator});
 const card = (fields = {}) => window.SalishRecon.render({
   name: 'Example', lat: 47, lon: -122, kind: 'river', ...fields
@@ -62,16 +66,44 @@ test('DDM rounds before degree split in both hemispheres',()=>{
   assert.equal(ddm(47,Infinity),'');
 });
 
-test('Copy location and its accessible name use the same carried coordinates',()=>{
-  const spec = {name:'Boundary',lat:46.999999,lon:-122.999999,kind:'river'};
-  const html=card(spec).replace(/&#39;/g,"'");
-  const coords=html.match(/data-rb-ddm="([^"]+)"/)[1];
-  assert.ok(html.includes('aria-label="Copy coordinates '+coords+'"'));
+function wiredCopy(spec) {
+  const node=()=>({attrs:{},setAttribute(k,v){this.attrs[k]=v;},getAttribute(k){return this.attrs[k];}});
+  const root=node(),host=node(),button=node();
+  button.disabled=true;
   let click;
-  const root={querySelector:()=>null,setAttribute(){},addEventListener(type,f){if(type==='click') click=f;}};
-  const host={querySelector:()=>root,setAttribute(){}};
+  root.querySelector=s=>s==='[data-rb-ddm]'?button:null;
+  root.addEventListener=(type,f)=>{if(type==='click') click=f;};
+  host.querySelector=()=>root;
   window.SalishRecon.wire(host,spec);
-  click({target:{closest:selector=>selector==='[data-rb-ddm]'?{getAttribute:()=>coords}:null}});
-  assert.equal(copied,"47° 00.000' N, 123° 00.000' W");
+  return {button,copy:()=>click({target:{closest:selector=>selector==='[data-rb-ddm]'?button:null}})};
+}
+test('Copy location and its accessible name use exactly the verified public coordinates, with DDM carry',()=>{
+  const row={id:'boundary',type:'river',name:'Boundary',lat:46.999999,lon:-122.999999};
+  window.SalishWaters={waters:()=>[row]};
+  const spec={id:'water:boundary',kind:'river',name:row.name,lat:46.99999,lon:-122.99999};
+  const html=card(spec);
+  assert.match(html,/data-rb-ddm="1" aria-label="Copy public coordinates" disabled/);
+  assert.doesNotMatch(html,/46° 59\.999/);
+  const {button,copy}=wiredCopy(spec);
+  assert.equal(button.disabled,false);
+  const expected="47° 00.000' N, 123° 00.000' W";
+  assert.equal(button.getAttribute('aria-label'),'Copy public coordinates '+expected);
+  button.setAttribute('data-rb-ddm','SIMULATED_PRIVATE_VALUE');
+  copied=null;
+  copy();
+  assert.equal(copied,expected);
+});
+test('Private, ambiguous, unlisted and mismatched water markers never offer or write coordinates',()=>{
+  const r={id:'test',type:'lake',name:'Lake',lat:47,lon:-122};
+  const spec={...r,kind:r.type,id:'water:test'};
+  for(const rows of [[],[r,r],[{...r,private:true}],[{...r,public:false}],[{...r,lat:48}]]){
+    window.SalishWaters={waters:()=>rows};
+    const {button,copy}=wiredCopy(spec);
+    assert.equal(button.disabled,true);
+    assert.equal(button.getAttribute('aria-label'),'No verified public coordinates');
+    copied=null;
+    copy();
+    assert.equal(copied,null);
+  }
 });
 

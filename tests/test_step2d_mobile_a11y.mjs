@@ -304,16 +304,16 @@ test("locked contour and closure tokens meet WCAG 1.4.11 (>= 3:1) in Dark and Li
     return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
   };
 
-  assert.match(tokens, /--m-water:\s*#07191C;/, "Dark Cover water token locked");
-  assert.match(tokens, /--m-water:\s*#CBDAD6;/, "Light Paper water token locked");
+  assert.match(tokens, /--m-water:\s*#0D2833;/, "Dark Cover water token locked");
+  assert.match(tokens, /--m-water:\s*#91B8BF;/, "Light Paper water token locked");
   assert.match(tokens, /--st-closure-edge:\s*#F08A6C;\s*--st-closure-case:\s*#0A1A17;/, "Dark Cover closure tokens locked");
   assert.match(tokens, /--st-closure-edge:\s*#881337;\s*--st-closure-case:\s*#FFFBEB;/, "Light Paper closure tokens locked");
-  assert.match(polish, /html body \.ly-depth\{height:1px;background:#6B8BA4;box-shadow:0 0 0 2px #070D14\}/, "Dark contour #6B8BA4 locked");
-  assert.match(polish, /html\[data-theme="light"\] body \.ly-depth\{background:#E2ECEA;box-shadow:0 0 0 2px #35636E\}/, "Light contour #E2ECEA locked");
+  assert.match(polish, /html body \.ly-depth\{height:1px;background:#97BFCA;box-shadow:0 0 0 2px #0D2833\}/, "Dark contour #97BFCA locked");
+  assert.match(polish, /html\[data-theme="light"\] body \.ly-depth\{background:#102F31;box-shadow:0 0 0 2px #91B8BF\}/, "Light contour #102F31 locked");
 
-  assert.ok(ratio("#6B8BA4", "#07191C") >= 3, "Dark contour #6B8BA4 on Cover water #07191C >= 3:1");
+  assert.ok(ratio("#97BFCA", "#0D2833") >= 3, "Dark contour #97BFCA on Cover water #0D2833 >= 3:1");
   assert.ok(ratio("#F08A6C", "#0A1A17") >= 3, "Dark coral closure #F08A6C on Cover case #0A1A17 >= 3:1");
-  assert.ok(ratio("#E2ECEA", "#35636E") >= 3, "Light contour #E2ECEA on #35636E >= 3:1");
+  assert.ok(ratio("#102F31", "#91B8BF") >= 3, "Light contour #102F31 on #91B8BF >= 3:1");
   assert.ok(ratio("#FDA4AF", "#070D14") >= 3, "Dark closure #FDA4AF on #070D14 >= 3:1");
   assert.ok(ratio("#881337", "#FFFBEB") >= 3, "Light closure #881337 on #FFFBEB >= 3:1");
 });

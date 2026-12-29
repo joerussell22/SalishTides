@@ -78,8 +78,11 @@ function fixture(fetch, online = true) {
 }
 
 test("boot may not follow a pan, an invalidated zone, an opening pin or a late failed check", () => {
-  for (const step of ["move","invalid","deep link","outside"]) {
+  for (const step of ["move","invalid","deep link","outside","nearby"]) {
     const f=fixture(); f.alerts();
+    // The regional snapshot is checked only at fetch_boot.py's home point.
+    // The original fixture's buoy location remains an off-point control.
+    if (step !== "nearby") Object.assign(f.center, {lat:47.80, lng:-122.46});
     if (step==="deep link") f.ctx.opening = {source:"spot"};
     if (step==="outside") f.center.lng = -126.5;
     f.ctx.paintBoot(boot);

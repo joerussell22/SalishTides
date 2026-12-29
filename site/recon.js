@@ -368,6 +368,64 @@
     });
     return out.slice(0, 4);
   }
+  // These are generic habitat illustrations. Keep the actual mapped outline
+  // separate so a chart boundary can never be composited over a painting.
+  function readingFor(spec) {
+    var kind = spec.kind || "place";
+    if (isInland(kind, spec)) {
+      var river = [kind, spec.waterType, spec.water_type].some(function (t) { return /^river$/i.test(t); });
+      return river
+        ? { art: "seam", chapter: "rivers", title: "Reading river seams" }
+        : { art: "lake", chapter: "lakes", title: "A lake in layers" };
+    }
+    // Pacific coast and the Strait. Canadian banks have no Washington MA code.
+    var coast = /^[1-7](?:-\d+)?$/.test(String(spec.marineArea || "")) || canadianBank(spec);
+    var art = kind === "pier" ? "pier" : kind === "beach" ? "tide" :
+      kind === "launch" ? "charter" : coast ? "offshore" : "charter";
+    return coast
+      ? { art: art, chapter: "coast", title: "Coast & Strait" }
+      : { art: art, chapter: "salt", title: "Puget Sound salt" };
+  }
+
+  function canadianBank(spec) {
+    return /^(?:hole:)?(?:constance-bank|swiftsure-bank)$/.test(spec.id || "");
+  }
+
+  // These two public records contain DFO links. Surface their source and any
+  // closure note up front, before a typical depth or seasonal pattern.
+  function bankNotice(spec) {
+    if (!canadianBank(spec)) return "";
+    var dfo = (spec.when && spec.when.links || []).find(function (l) {
+      return l && /^https:\/\/(?:[a-z0-9-]+\.)*dfo-mpo\.gc\.ca\//i.test(l.url || "");
+    });
+    var closed = /\bclosed\b/i.test(spec.summary || "");
+    return '<div class="rb-banner' + (closed ? " closed" : "") + '" role="note"><b>Canadian waters</b>' +
+      (closed ? esc(spec.summary) + " " : "") +
+      (dfo ? '<a class="rb-link" href="' + esc(dfo.url) + '" target="_blank" rel="noopener noreferrer">Check DFO notices ↗</a>' : "Check DFO notices.") +
+      "</div>";
+  }
+
+  function renderHeading(spec, label, reading, numbered) {
+    var kind = spec.kind || "place";
+    var area = !isInland(kind, spec) && spec.marineArea ? " · MA " + spec.marineArea : "";
+    if (canadianBank(spec)) area = " · Canada";
+    return '<div class="rb-head-hero"' + (numbered ? ' data-slot="header" data-slot-num="1"' : "") +
+      ' data-rb-art="' + reading.art + '">' +
+      '<img class="rb-art" alt="" src="./assets/field/' + reading.art + '.webp" width="832" height="466" decoding="async">' +
+      '<div class="shade"></div><button type="button" class="x" aria-label="Close">×</button>' +
+      '<div class="rb-htitle"><span class="rb-kind ' + esc(kind) + '">' + esc(label + area) + "</span>" +
+      "<h3>" + esc(spec.name) + "</h3></div></div>";
+  }
+
+  function readingLink(reading) {
+    var dest = "./read.html?from_map=1#ch-" + reading.chapter;
+    var href = window.SalishPlan && window.SalishPlan.url ? window.SalishPlan.url(dest) || dest : dest;
+    return '<a class="rb-reading" data-rb-chapter="' + reading.chapter + '" href="' + esc(href) + '">' +
+      '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14"/></svg>' +
+      '<span>Field Book</span><strong>' + esc(reading.title) + '</strong><span aria-hidden="true">→</span></a>';
+  }
+
   function renderFold(title, bodyHtml, open, extraAttr) {
     if (!bodyHtml) return "";
     return '<details class="rb-fold"' + (extraAttr ? " " + extraAttr : "") + (open ? " open" : "") + "><summary>" + esc(title) + "</summary>" + bodyHtml + "</details>";
@@ -534,6 +592,24 @@
     var prediction = slackAnswer(root._rbCurrentStation);
     var next = prediction || SLACK_UNKNOWN;
     if (line.textContent !== next) line.textContent = next;
+    var spec = root._rbSpot;
+    if (spec) {
+      var t = nowMs(), current = validLocalStation(spec.currentStation);
+      var tide = tideFor(spec, t);
+      var slack = root.querySelector("[data-rb-slack-chip]");
+      if (slack) {
+        slack.classList.toggle("on", !!current);
+        slack.innerHTML = "<b>Slack</b> " + (current ? esc(ptTime(current.slackMs)) : "—");
+      }
+      var height = root.querySelector("[data-rb-tide-chip]");
+      if (height) height.innerHTML = "<b>Tide</b> " + tideLabel(tide);
+      var note = root.querySelector("[data-rb-prediction]");
+      if (note) note.textContent = predictionNote(current, tide);
+      var row = root.querySelector("[data-rb-cond-tide]");
+      if (row) row.textContent = tideDetails(tide);
+      var chart = root.querySelector("[data-rb-curves]");
+      if (chart) chart.innerHTML = buildCurvesHTML(spec, current, tide, t);
+    }
     var host = root.querySelector("[data-rb-station]");
     if (!host) return;
     var button = host.querySelector("[data-tap-station]");
@@ -581,18 +657,53 @@
     return words.length > 16 ? words.slice(0, 16).join(" ") : words.join(" ");
   }
 
-  function nearestTideStation(lat, lon) {
+  function tideFor(spec, t) {
+    var lat = +spec.lat, lon = +spec.lon;
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || String(spec.marineArea) === "12") return null;
     var pred = window.SalishPredictions;
     if (!pred || pred.__fromCache || !pred.tides || typeof pred.tides !== "object") return null;
+    // Respect the map's station, distance, freshness and coverage checks.
+    // A subordinate station can supply a turn time without a height series.
+    var T = window.SalishTide;
+    if (T && T.at) {
+      var local = T.at(lat, lon, { marineArea: spec.marineArea, maxNm: 15, timeMs: t });
+      if (!local || !local.st || local.unknown) return null;
+      var sample = Number.isFinite(local.h) ? sampleSeriesAt(local.st.series_ft, t) : null;
+      if (sample) sample.value = local.h;
+      return { id: local.id, st: local.st, name: local.name, sample: sample,
+        turn: local.next && T.turn ? T.turn(local, true) : "", asOf: local.stale ? local.asOf : "" };
+    }
+    // Older fixtures and standalone embeds use the basic series shape.
     var best = null, bestD = Infinity;
     Object.keys(pred.tides).forEach(function (id) {
       var st = pred.tides[id];
       if (!st || st.status !== "ok" || !Array.isArray(st.series) || !st.series.length) return;
-      var d = (isFinite(lat) && isFinite(lon) && isFinite(st.lat) && isFinite(st.lon))
-        ? Math.pow(st.lat - lat, 2) + Math.pow(st.lon - lon, 2) : 0;
+      if (!Number.isFinite(st.lat) || !Number.isFinite(st.lon)) return;
+      var d = Math.hypot(st.lat - lat, (st.lon - lon) * Math.cos(lat * Math.PI / 180)) * 60;
       if (d < bestD) { bestD = d; best = { id: id, st: st }; }
     });
-    return best;
+    if (!best || bestD > 15) return null;
+    best.name = best.st.station_name || best.st.name || best.id;
+    best.sample = sampleSeriesAt(best.st.series, t);
+    return best.sample ? best : null;
+  }
+
+  function tideLabel(tide) {
+    return tide && tide.sample ? tide.sample.value.toFixed(1) + " ft" : "—";
+  }
+  function tideDetails(tide) {
+    if (tide && tide.sample) return tideLabel(tide) + " · " + (tide.sample.rising ? "rising" : "falling");
+    return tide && tide.turn || "Unavailable";
+  }
+  function predictionNote(current, tide) {
+    var parts = [];
+    if (isOffline()) parts.push("Offline · check saved data");
+    if (tide) parts.push("NOAA tide at " + tide.name + (tide.turn ? " · " + tide.turn : "") +
+      (tide.asOf ? " · saved " + tide.asOf : ""));
+    if (!current && !tide) parts.push("NOAA prediction unavailable");
+    if (current && current.pred.generated_utc) parts.push("NOAA prediction · " + ptTime(Date.parse(current.pred.generated_utc)));
+    if (isScrubbed()) parts.push(OBS_ONLY_NOTE);
+    return parts.join(" · ");
   }
 
   function sampleSeriesAt(series, targetMs) {
@@ -601,8 +712,9 @@
     for (var i = 0; i < series.length; i++) {
       var row = series[i];
       var t = Date.parse(Array.isArray(row) ? row[0] : (row && (row.time_utc || row.t)));
-      var v = Number(Array.isArray(row) ? row[1] : (row && (row.v != null ? row.v : (row.ft != null ? row.ft : row.kt))));
-      if (isFinite(t) && isFinite(v)) pts.push([t, v]);
+      var v = Array.isArray(row) ? row[1] : (row && (row.v != null ? row.v : (row.ft != null ? row.ft : row.kt)));
+      if (!Number.isFinite(t) || !Number.isFinite(v)) return null;
+      pts.push([t, v]);
     }
     if (!pts.length) return null;
     pts.sort(function (a, b) { return a[0] - b[0]; });
@@ -670,18 +782,19 @@
         '<p class="rb-curve-empty">No valid NOAA tide height series loaded for this time.</p></div>';
     }
     // 2. Current speed & direction (kt, flood / ebb)
-    if (localValid && Array.isArray(localValid.feed.series) && localValid.feed.series.length >= 2) {
+    var speedSeries = localValid && (localValid.feed.series_kt || localValid.feed.series);
+    var curSample = Array.isArray(speedSeries) && speedSeries.length >= 2 ? sampleSeriesAt(speedSeries, tNow) : null;
+    if (curSample) {
       var cName = spec.currentStation.spot || spec.currentStation.name || spec.currentStation.id;
-      var curSample = sampleSeriesAt(localValid.feed.series, tNow);
       var wins = (localValid.feed.events || []).filter(function (e) {
         return e && e.type === "slack" && e.win_start_utc && e.win_end_utc;
       }).map(function (e) {
         return [Date.parse(e.win_start_utc), Date.parse(e.win_end_utc)];
       }).filter(function (w) { return isFinite(w[0]) && isFinite(w[1]) && w[1] > w[0]; });
-      var dirTxt = curSample ? (curSample.value > 0.05 ? "flood" : curSample.value < -0.05 ? "ebb" : "near slack") : "";
+      var dirTxt = localValid.state.phase === "slack" ? "near slack" : localValid.state.phase;
       html += '<div class="rb-curve-box" data-curve="current">' +
-        '<div class="rb-curve-head"><b>Current speed &amp; direction (kt)</b><span>' + esc(cName) + (curSample ? " · " + Math.abs(curSample.value).toFixed(1) + " kt " + dirTxt : "") + "</span></div>" +
-        curveSVG({ pts: curSample ? curSample.pts : [], zero: true, color: "var(--st-ebb,#5C7FA3)", slackWindows: wins, targetMs: tNow, ariaLabel: "NOAA predicted current velocity in knots flood and ebb at " + cName + (wins.length ? " with shaded slack windows" : "") }) +
+        '<div class="rb-curve-head"><b>Current speed &amp; direction (kt)</b><span>' + esc(cName) + " · " + Math.abs(curSample.value).toFixed(1) + " kt " + esc(dirTxt) + "</span></div>" +
+        curveSVG({ pts: curSample.pts, zero: true, color: "var(--st-ebb,#5C7FA3)", slackWindows: wins, targetMs: tNow, ariaLabel: "NOAA predicted current velocity in knots flood and ebb at " + cName + (wins.length ? " with shaded slack windows" : "") }) +
         (wins.length ? '<p class="rb-curve-empty">Shaded bands mark NOAA Table 4 slack windows (≤0.5 kt).</p>' : "") +
         "</div>";
     } else if (localValid) {
@@ -754,28 +867,20 @@
     var scrubbed = isScrubbed();
     var offline = isOffline();
     var localValid = validLocalStation(spec.currentStation);
-    var tideRaw = nearestTideStation(+spec.lat, +spec.lon);
-    var tideSample = tideRaw ? sampleSeriesAt(tideRaw.st.series, tNow) : null;
-    var tideInfo = tideRaw ? { id: tideRaw.id, st: tideRaw.st, sample: tideSample } : null;
+    var tideInfo = tideFor(spec, tNow);
 
     var emerg = window.SalishEmergency && window.SalishEmergency.evaluateForSpec
       ? window.SalishEmergency.evaluateForSpec(spec, spec.emergencyFeed)
       : null;
 
     // Slot 1: Name, Marine Area, kind (<= 8 words)
-    var kindLabel = spec.kindLabel || "Hole";
-    var heroBg = spec.heroUrl ? "background-image:url('" + esc(spec.heroUrl) + "')" : "";
-    var areaWord = spec.marineArea ? "MA " + spec.marineArea : "";
-    var slot1 = '<div class="rb-head-hero" data-slot="header" data-slot-num="1">' +
-      '<div class="img" style="' + heroBg + '">' + (spec.heroSvg || "") + '</div><div class="shade"></div>' +
-      '<button type="button" class="x" aria-label="Close">×</button>' +
-      '<div class="rb-htitle"><span class="rb-kind hole">Recon Card · ' + esc(areaWord ? areaWord + " · " + kindLabel : kindLabel) + "</span>" +
-      "<h3>" + esc(spec.name) + "</h3></div></div>";
+    var reading = readingFor(spec);
+    var slot1 = renderHeading(spec, spec.kindLabel || "Hole", reading, true);
 
     // Slot 2: Fraunces serif answer line + honest NOAA slack prediction line
     var prediction = slackAnswer(spec.currentStation);
     var slackText = prediction || SLACK_UNKNOWN;
-    var answerLine = holeAnswerLine(spec);
+    var answerLine = canadianBank(spec) && /\bclosed\b/i.test(spec.summary || "") ? "" : holeAnswerLine(spec);
     var metaHtml = renderMetaHTML(spec);
     var slot2 = '<div class="rb-tier1" data-recon-tier1 data-slot="answer" data-slot-num="2">' +
       (metaHtml ? '<p class="rb-meta">' + metaHtml + "</p>" : "") +
@@ -786,28 +891,19 @@
 
     // Slot 3: 4 live chips + muted freshness line (never a noisy box)
     var slackChip = localValid
-      ? '<span class="rb-lchip on"><b>Slack</b> ' + esc(ptTime(localValid.slackMs)) + "</span>"
-      : '<span class="rb-lchip"><b>Slack</b> —</span>';
+      ? '<span class="rb-lchip on" data-rb-slack-chip><b>Slack</b> ' + esc(ptTime(localValid.slackMs)) + "</span>"
+      : '<span class="rb-lchip" data-rb-slack-chip><b>Slack</b> —</span>';
     var windChip = '<span class="rb-lchip" data-rb-wind-chip><b>Wind</b> —</span>';
-    var tideChip = tideSample
-      ? '<span class="rb-lchip"><b>Tide</b> ' + esc(tideSample.value.toFixed(1) + " ft") + "</span>"
-      : '<span class="rb-lchip"><b>Tide</b> —</span>';
+    var tideChip = '<span class="rb-lchip" data-rb-tide-chip><b>Tide</b> ' + tideLabel(tideInfo) + "</span>";
     var alertActive = emerg && emerg.status === "active_rule";
     var alertChip = alertActive
-      ? '<span class="rb-lchip alert"><b>Alert</b> Rule active</span>'
-      : (offline
-        ? '<span class="rb-lchip warn"><b>Alert</b> Offline</span>'
-        : (emerg && emerg.status === "unverified"
-          ? '<span class="rb-lchip warn"><b>Alert</b> Unverified</span>'
-          : '<span class="rb-lchip"><b>Alert</b> Clear</span>'));
-    var freshParts = [];
-    if (offline) freshParts.push("Offline · showing saved/unverified state");
-    else if (localValid && localValid.pred.generated_utc) freshParts.push("NOAA prediction · " + ptTime(Date.parse(localValid.pred.generated_utc)));
-    else freshParts.push("NOAA prediction unavailable");
-    if (scrubbed) freshParts.push(OBS_ONLY_NOTE);
+      ? '<span class="rb-lchip alert"><b>Rules</b> Active</span>'
+      : offline ? '<span class="rb-lchip warn"><b>Rules</b> Offline</span>'
+      : emerg && emerg.status === "scheduled_change" ? '<span class="rb-lchip warn"><b>Rules</b> Scheduled</span>'
+      : '<span class="rb-lchip warn"><b>Rules</b> Check</span>';
     var slot3 = '<section class="rb-slot" data-slot="live-strip" data-slot-num="3">' +
       '<div class="rb-live-chips">' + slackChip + windChip + tideChip + alertChip + "</div>" +
-      '<p class="rb-fresh">' + esc(freshParts.join(" · ")) + "</p>" +
+      '<p class="rb-fresh" data-rb-prediction>' + esc(predictionNote(localValid, tideInfo)) + "</p>" +
       '<ul class="rb-now" data-rb-now hidden></ul></section>';
 
     // Slot 4: Typical month strip per species (explicitly labeled "Typical")
@@ -843,6 +939,9 @@
     var stFact = prediction && spec.currentStation
       ? esc((spec.currentStation.spot || spec.currentStation.name) + (Number.isFinite(spec.currentStation.distance_nm) ? " · " + spec.currentStation.distance_nm.toFixed(1) + " nm" : ""))
       : "No valid station ≤5 nm";
+    var footprint = spec.heroSvg && safeURL(spec.heroUrl) ? renderFold("Area outline",
+      '<div class="rb-footprint"><img loading="lazy" alt="Area overview from USGS imagery" src="' +
+      esc(spec.heroUrl) + '" width="800" height="400" referrerpolicy="no-referrer">' + spec.heroSvg + "</div>", false) : "";
     var slot6 = '<section class="rb-slot" data-slot="facts" data-slot-num="6">' +
       '<p class="rb-tag">Facts</p>' +
       '<div class="rb-facts-grid">' +
@@ -850,7 +949,7 @@
       '<div class="rb-fact"><b>Rig</b><span>' + rigFact + "</span></div>" +
       '<div class="rb-fact"><b>Shore access</b><span>' + esc(shoreFact) + "</span></div>" +
       '<div class="rb-fact"><b>Current station</b><span>' + stFact + "</span></div>" +
-      "</div></section>";
+      "</div>" + footprint + "</section>";
 
     // Slot 7: Relevant Field Book rig & topic drill-through chips
     var slot7 = '<section class="rb-slot" data-slot="book-chips" data-slot-num="7">' +
@@ -860,10 +959,10 @@
     // Slot 8: NOAA tide & current curves
     var slot8 = '<section class="rb-slot" data-slot="curves" data-slot-num="8">' +
       '<p class="rb-tag">NOAA tide &amp; current</p>' +
-      buildCurvesHTML(spec, localValid, tideInfo, tNow) + "</section>";
+      '<div data-rb-curves>' + buildCurvesHTML(spec, localValid, tideInfo, tNow) + "</div></section>";
 
     // Slot 9: Conditions now (nearest buoy, tide, alerts)
-    var condTide = tideSample ? (tideSample.value.toFixed(1) + " ft · " + (tideSample.rising ? "rising" : "falling")) : "Unavailable";
+    var condTide = tideDetails(tideInfo);
     var condAlert = alertActive
       ? (emerg.active[0] ? emerg.active[0].title : "Active emergency rule")
       : (offline ? "Offline — check NWS directly" : "Check NWS marine forecast");
@@ -871,7 +970,7 @@
       '<p class="rb-tag">Conditions now' + (scrubbed ? "<span>obs only</span>" : "") + "</p>" +
       '<dl class="rb-cond-rows">' +
       "<dt>Wind / buoy</dt><dd data-rb-cond-wind>Loading NWS forecast…</dd>" +
-      "<dt>Tide</dt><dd>" + esc(condTide) + "</dd>" +
+      "<dt>Tide</dt><dd data-rb-cond-tide>" + esc(condTide) + "</dd>" +
       "<dt>Alerts</dt><dd>" + esc(condAlert) + "</dd>" +
       "</dl>" +
       (scrubbed ? '<p class="rb-fresh">' + esc(OBS_ONLY_NOTE) + "</p>" : "") + "</section>";
@@ -930,8 +1029,8 @@
     var slot12 = '<section class="rb-slot" data-slot="footer" data-slot-num="12">' +
       '<div class="rb-acts">' +
       '<button type="button" class="rb-btn go' + (hasWp ? " on" : "") + '" data-rb-wp="1" aria-pressed="' + hasWp + '">' + (hasWp ? "✓ Saved to My Water" : "Save to My Water") + "</button>" +
-      '<button type="button" class="rb-btn" data-rb-share="1">Share</button>' +
-      (ddm ? '<button type="button" class="rb-btn" data-rb-ddm="' + esc(ddm) + '" aria-label="Copy coordinates ' + esc(ddm) + '">Copy location</button>' : "") +
+      '<button type="button" class="rb-btn" data-rb-share="1" disabled>Share</button>' +
+      (ddm ? '<button type="button" class="rb-btn" data-rb-ddm="1" aria-label="Copy public coordinates" disabled>Copy location</button>' : "") +
       "</div>" +
       '<p class="rb-fb" data-rb-fb role="status" hidden></p>' +
       slotSources +
@@ -939,9 +1038,10 @@
       '<div class="sp" hidden></div><div class="wxcard" hidden></div><div class="cr-strip" hidden></div>' +
       "</section>";
 
-    return '<div class="rb-card" data-recon-brief="hole" data-rb-layout="12-slot" data-rb-place-id="' + esc(placeId) + '">' +
+    return '<div class="rb-card" data-recon-brief="hole" data-rb-layout="12-slot" data-rb-place-id="' + esc(placeId) +
+      '" role="region" aria-label="Recon Card · ' + esc(spec.name) + '">' +
       slot1 + '<div class="rb-body">' +
-      slot2 + slot3 + slot4 + slot5 + slot6 + slot7 + slot8 + slot9 + slot10 + slot11 + slot12 +
+      bankNotice(spec) + slot2 + slot3 + readingLink(reading) + slot4 + slot5 + slot6 + slot7 + slot8 + slot9 + slot10 + slot11 + slot12 +
       "</div></div>";
   }
 
@@ -956,10 +1056,8 @@
     var hasWp = loadWaypoints().some(function (w) { return sameWaypoint(w, spec); });
     var ddm = formatDDM(+spec.lat, +spec.lon);
 
-    var heroBg = spec.heroUrl ? "background-image:url('" + esc(spec.heroUrl) + "')" : "";
-    var header = '<div class="rb-head-hero"><div class="img" style="' + heroBg + '">' + (spec.heroSvg || "") + '</div><div class="shade"></div>' +
-      '<button type="button" class="x" aria-label="Close">×</button>' +
-      '<div class="rb-htitle"><span class="rb-kind ' + esc(kind) + '">' + "Recon Card · " + esc(kindLabel) + "</span><h3>" + esc(spec.name) + "</h3></div></div>";
+    var reading = readingFor(spec);
+    var header = renderHeading(spec, kindLabel, reading, false);
 
     var inland = isInland(kind, spec), beach = kind === "beach";
     if (inland) {
@@ -972,7 +1070,10 @@
     }
     var mapped = spec.lat != null && spec.lon != null && isFinite(+spec.lat) && isFinite(+spec.lon);
     var route = inland ? spec.accessPoint : spec;
-    if (inland && !(route && Number.isFinite(route.lat) && Number.isFinite(route.lon) &&
+    var facility = inland && route && route.type === "address" && route.address &&
+      route.source && route.source.title && /^https:\/\/[^/\s]+/i.test(route.source.url || "") ? route : null;
+    if (inland && !(route && route.type !== "address" && Number.isFinite(route.lat) && Number.isFinite(route.lon) &&
+        (route.lat !== +spec.lat || route.lon !== +spec.lon) &&
         Math.abs(route.lat) <= 90 && Math.abs(route.lon) <= 180 &&
         route.source && route.source.title && /^https:\/\/[^/\s]+/i.test(route.source.url || ""))) route = null;
     var dirUrl = "";
@@ -1024,14 +1125,14 @@
       "</div>";
     var actions = '<div class="rb-acts">' +
         '<button type="button" class="rb-btn' + (hasWp ? " on" : "") + '" data-rb-wp="1" aria-pressed="' + hasWp + '">' + (hasWp ? "✓ Waypoint" : "+ Waypoint") + "</button>" +
-        (ddm ? '<button type="button" class="rb-btn" data-rb-ddm="' + esc(ddm) + '" aria-label="Copy coordinates ' + esc(ddm) + '">Copy location</button>' : "") +
+      (ddm ? '<button type="button" class="rb-btn" data-rb-ddm="1" aria-label="Copy public coordinates" disabled>Copy location</button>' : "") +
         dirBtn +
       "</div>" +
       '<p class="rb-fb" data-rb-fb role="status" hidden></p>';
 
     var nowLines = (spec.nowLines || []).filter(Boolean).slice(0, 2);
     var slotNow = '<section class="rb-slot" data-slot="now"' + (nowLines.length ? "" : " hidden") + ">" +
-      '<p class="rb-tag">NOW</p>' +
+      '<p class="rb-tag">' + (inland ? "Local conditions" : "At the site") + "</p>" +
       '<ul class="rb-now" data-rb-now>' + nowLines.map(renderNowItem).join("") + "</ul></section>";
 
     var fish = beach ? {} : spec.fish || {};
@@ -1083,7 +1184,7 @@
     if (recon && (recon.plate || facts.length || recon.playbookHtml || recon.photo || (recon.subHoles && recon.subHoles.length))) {
       var plateSvg = recon.plate ? depthPlateSVG(recon.plate) : "";
       var reconFolds = "";
-      if (facts.length) reconFolds += renderFold("Place notes (" + facts.length + ")", renderList(facts), false);
+      if (facts.length) reconFolds += inland ? renderList(facts) : renderFold("Place notes (" + facts.length + ")", renderList(facts), false);
       if (recon.playbookHtml) reconFolds += renderFold("Tide playbook", recon.playbookHtml, false);
       if (recon.band && window.SalishDepth) {
         reconFolds += '<div class="rb-acts"><button type="button" class="rb-btn" data-rb-band="' + esc(recon.band[0] + "," + recon.band[1]) + '">Show ' + esc(recon.band[0] + "–" + recon.band[1] + " ft") + " on map</button></div>";
@@ -1101,7 +1202,7 @@
           "<figcaption>" + (ph.caption ? esc(ph.caption) + " · " : "") + esc(ph.author || "") + (ph.license ? " (" + esc(ph.license) + ")" : "") + "</figcaption></figure>", false);
       }
       slotRecon = '<section class="rb-slot" data-slot="' + (inland ? "water-notes" : "recon") + '">' +
-        '<p class="rb-tag">RECON</p>' + plateSvg + reconFolds + "</section>";
+        '<p class="rb-tag">' + (inland ? "Water notes" : "Site notes") + "</p>" + plateSvg + reconFolds + "</section>";
     }
 
     var stCr = beach ? null : spec.stockedCreel || null;
@@ -1122,9 +1223,15 @@
     var bannerHtml = banner && !bannerRepeatsCheck
       ? '<div class="rb-banner' + (banner.closed ? " closed" : "") + '" role="status"><b>' + esc(banner.title) + "</b>" + esc(banner.text) + "</div>"
       : "";
-    if (dirBtn || (inland && mapped)) {
+    if (dirBtn || (inland && mapped) || facility) {
       var markerNote = "";
-      if (inland) {
+      if (facility) {
+        markerNote = '<div class="rb-facility" role="note" data-rb-address>' +
+          '<b>' + esc(facility.landmark || "Fishing access") + "</b>" +
+          "<p>" + esc(facility.name) + "</p><p>" + esc(facility.address) + "</p>" +
+          '<a href="' + esc(facility.source.url) + '" target="_blank" rel="noopener noreferrer">' + esc(facility.source.title) + " ↗</a>" +
+          '<p>Driving entrance coordinates unverified. The map marker shows the lake center.</p></div>';
+      } else if (inland) {
         markerNote = '<p class="rb-meta" role="note">' + (dirBtn
           ? 'Access point <a class="rb-link" href="' + esc(route.source.url) + '" target="_blank" rel="noopener noreferrer">' + esc(route.source.title) + "</a>. Waypoints use the water marker."
           : "The map marker locates the water. No public access point is verified here.") + "</p>";
@@ -1173,9 +1280,10 @@
 
     var placeId = spec.id || (kind + ":" + spec.name);
     var body = inland
-      ? checks + emergHtml + (bannerHtml ? slotWhen : "") + actions + slotNow + tier1 + slotRecon + slotStocked + slotFish + (bannerHtml ? "" : slotWhen)
-      : tier1 + slotFish + checks + emergHtml + actions + slotNow + slotRecon + slotStocked + slotWhen;
-    return '<div class="rb-card" data-recon-brief="' + esc(kind) + '" data-rb-place-id="' + esc(placeId) + '">' + header +
+      ? checks + emergHtml + (bannerHtml ? slotWhen : "") + actions + slotNow + tier1 + slotRecon + slotStocked + readingLink(reading) + slotFish + (bannerHtml ? "" : slotWhen)
+      : tier1 + slotFish + checks + emergHtml + actions + slotNow + readingLink(reading) + slotRecon + slotStocked + slotWhen;
+    return '<div class="rb-card" data-recon-brief="' + esc(kind) + '" data-rb-place-id="' + esc(placeId) +
+      '" role="region" aria-label="Recon Card · ' + esc(spec.name) + '">' + header +
       '<div class="rb-body">' + body + slotSources + safety + "</div></div>";
   }
 
@@ -1453,7 +1561,10 @@
     var root = cardEl.querySelector("[data-recon-brief]");
     if (!root || root._rbWired) return;
     root._rbWired = true;
-    if (spec.kind === "hole") root._rbCurrentStation = spec.currentStation;
+    if (spec.kind === "hole" && !isInland(spec.kind, spec)) {
+      root._rbCurrentStation = spec.currentStation;
+      root._rbSpot = spec;
+    }
     var placeId = String(spec.id || ((spec.kind || "place") + ":" + (spec.name || "")));
     var token = String(++HYDRATE_SEQ);
     root.setAttribute("data-rb-place-id", placeId);
@@ -1461,12 +1572,49 @@
     cardEl.setAttribute("data-rb-place-id", placeId);
     cardEl.setAttribute("data-rb-token", token);
     var fb = root.querySelector("[data-rb-fb]");
+    var guard = window.SalishPublicShare;
+    var shareAction = root.querySelector("[data-rb-share]");
+    var copyAction = root.querySelector("[data-rb-ddm]");
+    var verifiedPoint = null, initialKind = spec.kind;
+    function selected(preparing) {
+      return (preparing || !cardEl.hidden) && cardEl.querySelector("[data-recon-brief]") === root &&
+        cardEl.getAttribute("data-rb-token") === token && root.getAttribute("data-rb-token") === token &&
+        spec.id === placeId && spec.kind === initialKind && !spec.private && spec.public !== false;
+    }
+    function enableCopy(point) {
+      if (!selected(true)) return;
+      verifiedPoint = point;
+      copyAction.disabled = !point;
+      copyAction.title = point ? "Copy public coordinates" : "No verified public coordinates";
+      copyAction.setAttribute("aria-label", point ? "Copy public coordinates " + formatDDM(point.lat, point.lon) : copyAction.title);
+    }
+    if (shareAction) {
+      shareAction.disabled = !(guard && guard.marine(spec));
+      shareAction.title = shareAction.disabled ? "No verified public link for this spot." : "Share public map link";
+      if (shareAction.disabled && fb) fb.textContent = shareAction.title;
+    }
+    if (copyAction && guard) {
+      var point = guard.coordinates(spec);
+      if (point && typeof point.then === "function") point.then(enableCopy);
+      else enableCopy(point);
+    }
     function flash(msg) {
       if (!fb) return;
       fb.textContent = msg;
       fb.hidden = false;
       clearTimeout(fb._t);
       fb._t = setTimeout(function () { fb.hidden = true; }, 2600);
+    }
+    function copyPublic(value, success) {
+      try {
+        if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          Promise.resolve(navigator.clipboard.writeText(value)).then(function () {
+            if (selected()) flash(success);
+          }, function () { if (selected()) flash(value); });
+          return;
+        }
+      } catch (err) { /* Manual copy can still use the verified value. */ }
+      flash(value);
     }
     root.addEventListener("click", function (e) {
       var closeBtn = e.target.closest(".x");
@@ -1492,14 +1640,16 @@
       }
       var shareBtn = e.target.closest("[data-rb-share]");
       if (shareBtn) {
-        var shareUrl = (typeof location !== "undefined" && location.href) ? location.href : "";
-        if (typeof navigator !== "undefined" && navigator.share) {
-          navigator.share({ title: spec.name, text: spec.summary || spec.name, url: shareUrl }).catch(function () {});
-        } else if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(shareUrl).then(function () { flash("Link copied"); }).catch(function () { flash("Copy link from address bar"); });
-        } else {
-          flash("Copy link from address bar");
-        }
+        var share = selected() && shareBtn === shareAction && guard && guard.marine(spec);
+        if (!share) { flash("No verified public link for this spot."); return; }
+        // Cancellation or denial never implicitly copies anything.
+        try {
+          if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+            Promise.resolve(navigator.share(share)).catch(function (err) {
+              if (selected() && (!err || err.name !== "AbortError")) flash("Sharing unavailable.");
+            });
+          } else copyPublic(share.url, "Public link copied");
+        } catch (err) { flash("Sharing unavailable."); }
         return;
       }
       var station = e.target.closest("[data-rb-station] [data-tap-station]");
@@ -1543,12 +1693,11 @@
       }
       var ddmBtn = e.target.closest("[data-rb-ddm]");
       if (ddmBtn) {
-        var txt = ddmBtn.getAttribute("data-rb-ddm");
-        if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(txt).then(function () { flash("Copied " + txt); }).catch(function () { flash(txt); });
-        } else {
-          flash(txt);
+        if (!selected() || ddmBtn !== copyAction || !verifiedPoint || !guard) {
+          flash("No verified public coordinates."); return;
         }
+        var txt = formatDDM(verifiedPoint.lat, verifiedPoint.lon);
+        if (txt) copyPublic(txt, "Copied " + txt);
         return;
       }
       var rig = e.target.closest("[data-rb-rig]");

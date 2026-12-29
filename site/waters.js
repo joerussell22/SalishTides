@@ -176,6 +176,7 @@
     return "";
   }
   function chipsHTML(w, max) {
+    if (!w.runs.length) return '<span class="rc-none">Seasonal timing unavailable</span>';
     var now = inNow(w), n = pacificNow();
     if (useFilter(w)) now = now.filter(function (x) { return filter.indexOf(x.run.species) >= 0; });
     if (!now.length) {
@@ -308,6 +309,7 @@
   // One water's calendar block (embedded inside Recon Brief or stocked-lake cards).
   function calendarHTML(w, opts) {
     opts = opts || {};
+    if (!w.runs.length) return opts.embedded ? "" : '<p class="ws-fine">' + esc(w.note) + "</p>";
     var ids = useFilter(w) ? w.species.filter(function (s) { return filter.indexOf(s) >= 0; }) : w.species.slice();
     var n = pacificNow();
     var oddRuns = w.runs.some(function (r) { return r.odd_years_only; });
@@ -454,6 +456,9 @@
       var ck = /wdfw/i.test(w.coords.source) ? "WDFW" : /usgs|gnis/i.test(w.coords.source) ? "USGS" : "Agency";
       push("Position: " + w.coords.source + (w.coords.point ? " (" + w.coords.point + ")" : ""), w.coords.url, ck);
     }
+    if (w.accessPoint && w.accessPoint.source) {
+      push(w.accessPoint.source.title, w.accessPoint.source.url, "Agency");
+    }
     if (w.lat != null) push("USGS The National Map imagery", "https://apps.nationalmap.gov/", "USGS");
     return out;
   }
@@ -548,6 +553,7 @@
   // Seasonal timing copy explicitly separated from WDFW/tribal legal opening status.
   // Never returns green "active" tone and never uses the word "check" (so recon.js keeps caveat banners visible).
   function waterSeasonalAnswer(w, now, n, bannerInfo) {
+    if (!w.runs.length && !(bannerInfo && bannerInfo.demoteDirections)) return { tone: "", text: "Seasonal timing unavailable. Verify current WDFW rules." };
     var nxt = !now.length ? nextRunLabel(w, false) : "";
     var restricted = !!(bannerInfo && (bannerInfo.closed || bannerInfo.demoteDirections));
     var runList = now.slice(0, 3).map(function (x) { return x.run.name + (!restricted && x.s === 3 ? " (peak)" : ""); }).join(", ");
@@ -603,7 +609,7 @@
     } : {};
     // Never mark inland species pills with green .now active glow (seasonal timing != legal opening).
     var species = w.species.map(function (id) {
-      return { label: SP[id] ? SP[id].name : id, inSeason: false, waterSp: id };
+      return { label: SP[id] ? SP[id].name : id, inSeason: false, waterSp: w.runs.length ? id : "" };
     });
     var rigMatch = matchRigsForWater(w, now);
     var fishLines = [];
@@ -687,7 +693,7 @@
         var pills = root.querySelectorAll('[data-slot="fish"] .rb-pill:not([data-rb-rig])');
         pills.forEach(function (btn, idx) {
           var sp = species[idx];
-          if (!sp || btn.hasAttribute("data-tap-species")) return;
+          if (!sp || !sp.waterSp || btn.hasAttribute("data-tap-species")) return;
           btn.classList.remove("static");
           btn.setAttribute("aria-label", "Show " + sp.label + " in Run months");
           btn.addEventListener("click", function () {

@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var manifestP = null, SIZES = "(max-width: 1080px) 94vw, 796px";
-  var CHECKLIST_KEY = "salish.book.checklist.v1";
+  var CHECKLIST_KEY = "salish.book.checklist.v2";
 
   function getJSON(url) {
     return fetch(url, { cache: "no-store" })
@@ -82,7 +82,7 @@
       if (status) status.textContent = "Unable to load topic entries right now. Reload when online to browse all 25 plain-English topics.";
       return [];
     }
-    if (status) status.textContent = topics.length + " plain-English topics loaded · verified " + (data.verified_date || "date pending") + ".";
+    if (status) status.textContent = topics.length + " topics" + (data.edition_date ? " · Guide edition " + data.edition_date : "");
     topics.forEach(function (t) {
       var d = mkEl("details", "bk-topic-card");
       d.id = "topic-" + t.id;
@@ -124,7 +124,7 @@
       }
       if (Array.isArray(t.rules_links) && t.rules_links.length) {
         var rr = mkEl("div", "bk-rules-row");
-        var lbl = mkEl("strong", "", "Rules (verified " + (t.verified_date || "check live") + "): ");
+        var lbl = mkEl("strong", "", "Check current sources ");
         rr.appendChild(lbl);
         t.rules_links.forEach(function (lnk, idx) {
           var href = safeUrl(lnk.url);
@@ -132,7 +132,7 @@
           if (idx > 0) rr.appendChild(document.createTextNode(" · "));
           var a = mkEl("a", "", (lnk.label || href) + " ↗");
           a.href = href; a.target = "_blank";
-a.rel = "noopener noreferrer";
+          a.rel = "noopener noreferrer";
           rr.appendChild(a);
         });
         body.appendChild(rr);
@@ -145,7 +145,7 @@ a.rel = "noopener noreferrer";
           if (href) {
             var a = mkEl("a", "", s.label || href);
             a.href = href; a.target = "_blank";
-a.rel = "noopener noreferrer";
+            a.rel = "noopener noreferrer";
             li.appendChild(a);
           } else {
             li.textContent = s.label || "";
@@ -193,10 +193,13 @@ a.rel = "noopener noreferrer";
       if (status) status.textContent = "Open the Interactive Rigs & Knots viewer on the chart to browse step-by-step diagrams.";
       return [];
     }
-    if (status) status.textContent = items.length + " sourced entries loaded from data/rigs.json — open any item on the interactive viewer.";
+    if (status) status.textContent = items.length + " rigs and knots. Choose one to read the illustrated steps.";
     items.forEach(function (item) {
       var a = mkEl("a", "bk-rig-item");
-      a.href = "./map#rigs";
+      var fromMap = /[?&]from_map=1(&|$)/.test((window.location || {}).search || "");
+      var book = "./read.html" + (fromMap ? "?from_map=1" : "");
+      var destination = window.SalishPlan && window.SalishPlan.url ? window.SalishPlan.url(book) : book;
+      a.href = /^[a-z0-9-]+$/.test(item.id || "") ? (destination || book) + "#" + item.id : "./map#rigs";
       a.appendChild(mkEl("span", "", item.name || item.title || item.id));
       a.appendChild(mkEl("small", "", "Open ▸"));
       host.appendChild(a);
@@ -224,7 +227,7 @@ a.rel = "noopener noreferrer";
       if (!/^https:\/\//i.test(href)) return;
       var li = mkEl("li"), a = mkEl("a", "", (p.network || k) + " ↗");
       a.href = href; a.target = "_blank";
-a.rel = "noopener noreferrer sponsored";
+      a.rel = "noopener noreferrer sponsored";
       li.appendChild(a);
       if (p.fits) li.appendChild(document.createTextNode(" — " + p.fits));
       list.appendChild(li);
@@ -260,7 +263,7 @@ a.rel = "noopener noreferrer sponsored";
         var linkP = mkEl("p", "bk-verified");
         var a = mkEl("a", "", "Organizer site ↗");
         a.href = href; a.target = "_blank";
-a.rel = "noopener noreferrer";
+        a.rel = "noopener noreferrer";
         linkP.appendChild(a);
         if (ev.date_checked) linkP.appendChild(document.createTextNode(" · checked " + ev.date_checked));
         card.appendChild(linkP);
@@ -314,28 +317,42 @@ a.rel = "noopener noreferrer";
     });
   }
 
-  // ---- Printable checklist persistence
+  // Checklist entries belong to a single session and Pacific calendar day.
   function initChecklist() {
     var box = document.getElementById("bkChecklist");
     if (!box) return;
     var inputs = box.querySelectorAll('input[type="checkbox"][data-check]');
-    var saved = {};
-    try { saved = JSON.parse(localStorage.getItem(CHECKLIST_KEY) || "{}") || {}; } catch (e) {}
+    function day() {
+      return new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles" }).format(new Date());
+    }
+    var saved = { day: day() };
+    try {
+      var previous = JSON.parse(sessionStorage.getItem(CHECKLIST_KEY) || "null");
+      if (previous && previous.day === saved.day) saved = previous;
+    } catch (e) {}
+    function reset() {
+      saved = { day: day() };
+      inputs.forEach(function (inp) { inp.checked = false; });
+      try { sessionStorage.removeItem(CHECKLIST_KEY); } catch (e) {}
+    }
+    function freshDay() { if (saved.day !== day()) reset(); }
+    window.addEventListener("pageshow", freshDay);
+    window.addEventListener("beforeprint", freshDay);
+    document.addEventListener("visibilitychange", freshDay);
+    window.setInterval(freshDay, 60000);
     inputs.forEach(function (inp) {
       var k = inp.getAttribute("data-check");
       inp.checked = !!saved[k];
       inp.addEventListener("change", function () {
-        saved[k] = inp.checked;
-        try { localStorage.setItem(CHECKLIST_KEY, JSON.stringify(saved)); } catch (e) {}
+        var current = inp.checked;
+        freshDay();
+        inp.checked = saved[k] = current;
+        try { sessionStorage.setItem(CHECKLIST_KEY, JSON.stringify(saved)); } catch (e) {}
       });
     });
     var resetBtn = document.getElementById("bkChecklistReset");
     if (resetBtn) {
-      resetBtn.addEventListener("click", function () {
-        saved = {};
-        inputs.forEach(function (inp) { inp.checked = false; });
-        try { localStorage.removeItem(CHECKLIST_KEY); } catch (e) {}
-      });
+      resetBtn.addEventListener("click", reset);
     }
     var printBtn = document.getElementById("bkChecklistPrint");
     if (printBtn) {
@@ -525,36 +542,10 @@ a.rel = "noopener noreferrer";
   }
   function initMapReturn() {
     if (!window.location || !/[?&]from_map=1(&|$)/.test(window.location.search)) return;
-    var saved = window.history && window.history.state && window.history.state.stBookMap;
-    if (saved) window.addEventListener("hashchange", function () {
-      try { history.replaceState(Object.assign({}, history.state, { stBookMap: saved }), ""); }
-      catch (err) {}
-    });
-    function returnFromEntry(e) {
-      try {
-        if (!saved || !saved.stMapCard || !saved.stMapCamera || !history.pushState) return;
-        var dest = new URL("./map", window.location.href), path = saved.stMapCamera.path;
-        if (typeof path !== "string") return;
-        var q = path.indexOf("?"), name = q < 0 ? path : path.slice(0, q);
-        if (name !== dest.pathname && name !== dest.pathname + ".html") return;
-        var approved = window.SalishPlan && window.SalishPlan.get ? window.SalishPlan.get() : {};
-        var seen = Object.create(null);
-        if (q >= 0 && !path.slice(q + 1).split("&").every(function (part) {
-          var m = /^(activity|mode|view|area|target|month|skill)=([a-z][a-z0-9-]{0,39})$/.exec(part);
-          if (!m || seen[m[1]]) return false;
-          seen[m[1]] = true;
-          if (m[1] === "view") return m[2] === "live" || m[2] === "seasons";
-          return m[2] === approved[m[1]];
-        })) return;
-        history.pushState({ stMapCard: saved.stMapCard, stMapCamera: saved.stMapCamera,
-          stModes: saved.stModes }, "", path);
-        e.preventDefault();
-        window.location.reload();
-      } catch (err) {}
-    }
     var bk = document.createElement("a");
     bk.className = "bk-back";
-    bk.href = window.SalishPlan && window.SalishPlan.url ? window.SalishPlan.url("./map") : "./map";
+    if (window.SalishPlan && window.SalishPlan.bindMapReturn) window.SalishPlan.bindMapReturn(bk);
+    else bk.href = "./map";
     bk.textContent = "← Back to Map";
     var compact = window.matchMedia("(max-width:1080px)");
     function placeReturn() {
@@ -563,19 +554,6 @@ a.rel = "noopener noreferrer";
     }
     placeReturn();
     compact.addEventListener("change", placeReturn);
-    bk.addEventListener("click", function (e) {
-      var nav = window.navigation;
-      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (!nav || !nav.currentEntry || !nav.entries || !nav.traverseTo) return returnFromEntry(e);
-      var entries = nav.entries(), i = nav.currentEntry.index - 1;
-      while (i >= 0 && entries[i].sameDocument) i--;
-      if (i < 0 || !entries[i].url) return;
-      var prev = new URL(entries[i].url), map = new URL("./map", window.location.href);
-      if (prev.origin !== map.origin || (prev.pathname !== map.pathname && prev.pathname !== map.pathname + ".html")) return;
-      var back = nav.traverseTo(entries[i].key);
-      e.preventDefault();
-      back.committed.catch(function (err) { if (err.name !== "AbortError") window.location.assign(bk.href); });
-    });
   }
   function initScrollSpy() {
     if (!("IntersectionObserver" in window)) return;

@@ -26,6 +26,9 @@ const weatherJs = fs.readFileSync(path.join(ROOT, "site", "weather.js"), "utf8")
 const HOUR = 3600000;
 const NOW = Date.parse("2026-12-26T18:00:00Z"); // Sat Dec 26 2026, 10:00 AM PST
 const iso = (ms) => new Date(ms).toISOString();
+// The tiny boot feed is local to scripts/fetch_boot.py's HOME_CENTRE.
+// Use its actual point for the timing tests. Other waters are tested separately.
+const BOOT_HOME = Object.freeze({lat: 47.80, lng: -122.46});
 
 function block(src, start, end) {
   const i = src.indexOf(start);
@@ -85,15 +88,16 @@ function makeAppHarness(opts = {}) {
     dispatchEvent() {},
     console: { warn() {}, error() {}, log() {} },
     Math, Object, Number, Array, String, Boolean, isFinite, isNaN, Intl,
-    map: { getCenter: () => opts.center || { lat: 47.78, lng: -122.48 } },
+    map: { getCenter: () => opts.center || BOOT_HOME },
     activeCardRef: null,
     opening: null,
     predData: opts.predData || null,
     waterPoint: () => {
-      const c = opts.center || { lat: 47.78, lng: -122.48 };
+      const c = opts.center || BOOT_HOME;
       return { lat: c.lat, lon: c.lng };
     },
     getJSON: opts.getJSON || (() => Promise.reject(new Error("no mock"))),
+    paintTideAnswer() {},
     ...(opts.extra || {})
   };
   ctx.window = ctx;
@@ -111,8 +115,10 @@ function makeAppHarness(opts = {}) {
     block(appJs, "  function currentState(", "  function hero(") +
     block(appJs, "  function tideInfoFor(", "  function showTide(") +
     block(appJs, "  var bootRequest =", "  loadBoot();") +
+    block(appJs, "  function loadMapData(", '  window.addEventListener("online"') +
     `\nthis._exp = {
-      parseTs, coverageBoundsFor, paintBoot, loadBoot, renderAlertsRow, refreshAlertsRow,
+      parseTs, coverageBoundsFor, paintBoot, loadBoot, loadMapData, renderAlertsRow, refreshAlertsRow,
+      refreshBootRows, invalidateMovedAlerts,
       pt, valueAt, covers, cosSeries, currentFromEvents, tideFromEvents, inRange, scanEvents,
       slackWin, slackWindows, tideTags, turns, nextTurn, exchanges, currentState,
       tideInfoFor, formatTideNow, tideTurn,
@@ -266,6 +272,128 @@ test("time.js & app.js: declared coverage bounds enforced strictly at both lower
 // ============================================================================
 // 2. app.js paintBoot defects (#1, #2) + temporal holes + declared coverage edges
 // ============================================================================
+function validHomeBoot() {
+  return {
+    generated_utc: iso(NOW - 60000),
+    alerts: {status: "ok", alerts: [{status: "Actual", event: "Gale Warning", ends: iso(NOW + 4 * HOUR)}]},
+    tide: {status: "ok", name: "Seattle", upcoming: [
+      {type: "high", time_utc: iso(NOW + HOUR), height_ft_mllw: 10.5},
+      {type: "low", time_utc: iso(NOW + 7 * HOUR), height_ft_mllw: 1.2}
+    ]},
+    slack: {status: "ok", upcoming: [{spot: "Admiralty Inlet", time_utc: iso(NOW + 2 * HOUR), label: "before ebb"}]}
+  };
+}
+test("app.js paintBoot: the home snapshot is withheld at other waters and on deep links", () => {
+  const boot = validHomeBoot();
+  const home = makeAppHarness();
+  home.exp.paintBoot(boot);
+  assert.match(home.els.alertNow.textContent, /Gale Warning/);
+  assert.match(home.els.tideNow.textContent, /High 10\.5 ft/);
+  assert.match(home.els.slackNow.textContent, /Admiralty Inlet/);
+  for (const opts of [
+    {center: {lat: 47.78, lng: -122.48}}, // the old test point is outside the 50 m limit
+    {center: {lat: BOOT_HOME.lat + 0.0005, lng: BOOT_HOME.lng}},
+    {extra: {opening: {source: "link"}}},
+    {extra: {activeCardRef: {kind: "lake"}}}
+  ]) {
+    const h = makeAppHarness(opts);
+    h.exp.paintBoot(boot);
+    const snapshot = h.exp.getAlertSnapshot();
+    assert.equal(snapshot.list.length, 0);
+    assert.equal(snapshot.opts.checkedAt, 0);
+    assert.equal(snapshot.opts.scope, "unknown");
+    assert.match(h.els.alertNow.textContent, /Alerts unavailable/);
+    assert.doesNotMatch(h.els.alertNow.textContent, /Gale Warning|No warnings/);
+    assert.doesNotMatch(h.els.tideNow.textContent + h.els.slackNow.textContent, /10\.5|1\.2|Admiralty Inlet|before ebb/);
+    assert.equal(h.els.tideLab.textContent, "Tide");
+  }
+});
+
+test("a failed NOAA request preserves only in-scope, unexpired snapshot rows and keeps the advisory independent", async () => {
+  const center = {...BOOT_HOME}, events = [];
+  const h = makeAppHarness({center, extra: {dispatchEvent: e => events.push(e.type)}});
+  h.exp.paintBoot(validHomeBoot());
+  h.exp.loadMapData(true);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(h.ctx.SalishPredictionsFailed, true);
+  assert.ok(events.includes("salish:predictions-failed"));
+  assert.match(h.els.bootAsOf.textContent, /predictions unavailable.*Snapshot Sat 9:59 AM PT/);
+  assert.match(h.els.tideNow.textContent, /High 10\.5 ft/);
+  assert.match(h.els.slackNow.textContent, /Admiralty Inlet/);
+  assert.match(h.els.alertNow.textContent, /Gale Warning/);
+  assert.equal(h.exp.getAlertSnapshot().opts.checkedAt, NOW - 60000);
+  h.setNow(NOW + HOUR);
+  h.exp.refreshBootRows();
+  assert.match(h.els.tideNow.textContent, /Unavailable.*check NOAA CO-OPS/);
+  assert.equal(h.els.tideLab.textContent, "Tide");
+  assert.match(h.els.slackNow.textContent, /Admiralty Inlet/);
+  h.exp.refreshAlertsRow();
+  assert.match(h.els.alertNow.textContent, /Gale Warning until Sat 2:00 PM/);
+  center.lng -= 0.02;
+  h.exp.invalidateMovedAlerts();
+  assert.match(h.els.slackNow.textContent, /Unavailable.*check NOAA CO-OPS/);
+  assert.doesNotMatch(h.els.bootAsOf.textContent, /Snapshot/);
+  assert.doesNotMatch(h.els.alertNow.textContent, /Gale Warning/);
+  assert.equal(h.exp.getAlertSnapshot().opts.checkedAt, 0);
+});
+
+test("a delayed home response or late failure cannot restore the old water or replace station predictions", async () => {
+  const center = {...BOOT_HOME};
+  const h = makeAppHarness({center});
+  const boot = validHomeBoot();
+  h.exp.paintBoot(boot);
+  center.lng -= 0.02;
+  h.exp.invalidateMovedAlerts();
+  assert.doesNotMatch(h.els.tideNow.textContent + h.els.slackNow.textContent, /10\.5|Admiralty Inlet/);
+  h.exp.paintBoot(boot);
+  h.exp.loadMapData(true);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(h.ctx.SalishPredictionsFailed, true);
+  assert.equal(h.els.bootAsOfRow.hidden, false);
+  for (const el of [h.els.tideNow, h.els.slackNow]) assert.match(el.textContent, /Unavailable.*check NOAA CO-OPS/);
+  h.exp.paintBoot(boot);
+  assert.doesNotMatch(h.els.tideNow.textContent + h.els.slackNow.textContent, /Loading|10\.5|Admiralty Inlet/);
+
+  const fresh = makeAppHarness({center: {...BOOT_HOME}});
+  fresh.exp.paintBoot(boot);
+  fresh.exp.loadMapData(true);
+  fresh.exp.setPredData({currents: {}, tides: {}});
+  fresh.els.tideNow.textContent = "Station tide";
+  fresh.els.slackNow.textContent = "Station slack";
+  fresh.ctx.map.getCenter().lng -= 0.02;
+  fresh.exp.invalidateMovedAlerts();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(fresh.els.tideNow.textContent, "Station tide");
+  assert.equal(fresh.els.slackNow.textContent, "Station slack");
+  assert.ok(!fresh.ctx.SalishPredictionsFailed);
+});
+
+test("planning drops only the current snapshot, and feed failure preserves freshwater and overview prompts", async () => {
+  const h = makeAppHarness();
+  h.exp.paintBoot(validHomeBoot());
+  h.ctx.SalishTime.set(new Date(NOW + 6 * HOUR));
+  h.exp.refreshBootRows();
+  h.exp.refreshAlertsRow();
+  assert.match(h.els.alertNow.textContent, /Gale Warning until Sat 2:00 PM/);
+  for (const el of [h.els.tideNow, h.els.slackNow]) assert.match(el.textContent, /selected time/);
+  const moved = makeAppHarness();
+  moved.exp.paintBoot(validHomeBoot());
+  moved.ctx.activeCardRef = {kind: "water"};
+  moved.exp.invalidateMovedAlerts();
+  assert.equal(moved.els.tideNow.textContent, "Not applicable (freshwater)");
+  assert.equal(moved.els.slackNow.textContent, "Not applicable");
+  for (const extra of [{statewideOverview: true}, {selectedOverviewTarget: {is_marine: false}}, {activeCardRef: {kind:"water"}}]) {
+    const ctx = makeAppHarness({extra});
+    const prompt = extra.statewideOverview ? "Pick a region" : "Not applicable (freshwater)";
+    for (const id of ["tideNow","slackNow"]) ctx.ctx.document.getElementById(id).textContent = prompt;
+    ctx.exp.paintBoot(validHomeBoot());
+    ctx.exp.loadMapData(true);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(ctx.ctx.SalishPredictionsFailed, true);
+    for (const el of [ctx.els.tideNow, ctx.els.slackNow]) assert.equal(el.textContent, prompt);
+  }
+});
+
 test("app.js paintBoot: malformed high before valid high/low never throws RangeError, never selects NaN, keeps hole unknown", () => {
   for (const withTime of [true, false]) {
     const h = makeAppHarness({ withTime });
@@ -351,8 +479,9 @@ test("app.js warning isolation: unrelated injected paintBoot exception leaves Ga
   const galeEnds = iso(NOW + 4 * HOUR); // Sat 2:00 PM PT
   const bootGen = iso(NOW - 5 * 60000); // Sat 9:55 AM PT
   const gale = { status: "Actual", event: "Gale Warning", ends: galeEnds };
+  let injected = false;
   const throwingTideEl = {
-    set textContent(_v) { throw new Error("injected unrelated paintBoot DOM exception"); }
+    set textContent(_v) { injected = true; throw new Error("injected unrelated paintBoot DOM exception"); }
   };
   const h = makeAppHarness({
     elements: { tideNow: throwingTideEl },
@@ -374,6 +503,7 @@ test("app.js warning isolation: unrelated injected paintBoot exception leaves Ga
   h.exp.loadBoot();
   await new Promise((r) => setTimeout(r, 20));
 
+  assert.equal(injected, true, "the tide renderer reached the simulated fault");
   const alertText = h.els.alertNow.textContent;
   assert.match(alertText, /Gale Warning until Sat 2:00 PM/, "Gale Warning & expiry remain visible");
   assert.doesNotMatch(alertText, /Alerts unavailable/, "must NEVER be wiped to Alerts unavailable");
@@ -675,7 +805,7 @@ test("weather.js gridHours: enforces declared validTimes coverage at both lower 
 // 6. C1-follow regression controls (Atlas follow-up on fa1a4a49)
 // ============================================================================
 test("C1-follow #1: malformed reload (status:error OR status:ok same-ID) cannot cancel prior in-force warning or advance timestamp; preserves good siblings, true clear, valid extension, and movement", () => {
-  let center = { lat: 47.78, lng: -122.48 };
+  let center = {...BOOT_HOME};
   const h = makeAppHarness({ now: NOW, center });
   h.ctx.map = { getCenter: () => center };
   h.ctx.waterPoint = () => ({ lat: center.lat, lon: center.lng });

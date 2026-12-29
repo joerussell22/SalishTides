@@ -38,8 +38,10 @@ def check(browser, width, theme):
             el.click()
 
     initial = urlsplit(loc("#planBook").get_attribute("href"))
-    assert initial.path == "./book.html" and initial.fragment == "ch-salt"
+    assert initial.path == "./read.html" and initial.fragment == "ch-salt"
     assert not initial.query, initial  # Home's preview must not override saved Home Water via Book.
+    for element in loc('.qa-chip[href^="./read.html"], .qa-chip[href^="./map"]').all():
+        assert not urlsplit(element.get_attribute("href")).query
     if width <= 640:
         expect(loc(".plan-skill")).to_be_hidden()
         hit(".plan-adjust summary")
@@ -87,18 +89,18 @@ def check(browser, width, theme):
     loc("#planMonth").select_option("mar")
     expect(loc("#tripTiming")).to_contain_text("freshwater")
     trip = "mode=pier&target=steelhead&month=mar&area=alki&skill=pro&activity=shore"
-    expect(loc("#planBook")).to_have_attribute("href", "./book.html?" + trip + "#ch-rivers")
+    expect(loc("#planBook")).to_have_attribute("href", "./read.html?" + trip + "#ch-rivers")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     for link in loc('a[href*="map"]').all():
         params = urlsplit(link.get_attribute("href")).query
         assert parse_qs(params) == parse_qs(trip), params
     hit("#planBook")
-    expect(page).to_have_url(URL + "book.html?" + trip + "#ch-rivers")
+    expect(page).to_have_url(URL + "read.html?" + trip + "#ch-rivers")
     expect(loc("#ch-rivers")).to_be_visible()
     page.go_back()
     expect(loc('[data-skill="pro"]')).to_have_attribute("aria-pressed", "true")
     page.go_forward()
-    expect(page).to_have_url(URL + "book.html?" + trip + "#ch-rivers")
+    expect(page).to_have_url(URL + "read.html?" + trip + "#ch-rivers")
     page.go_back()
     page.reload()  # Exercise a fresh Home document, even if Back used the in-memory page.
     for field, value in [("Mode", "pier"), ("Target", "steelhead"), ("Month", "mar"), ("Area", "alki")]:
@@ -106,7 +108,7 @@ def check(browser, width, theme):
     expect(loc('.plan-skill [aria-pressed="true"]')).to_have_attribute("data-skill", "pro")
     expect(loc("#tripNote")).to_contain_text("Regional timing only")
     expect(loc("#tripTitle")).to_have_text("Steelhead in March · Alki")
-    expect(loc("#planBook")).to_have_attribute("href", "./book.html?" + trip + "#ch-rivers")
+    expect(loc("#planBook")).to_have_attribute("href", "./read.html?" + trip + "#ch-rivers")
     hit("#planMap")
     expect(page).to_have_url(URL + "map?" + trip)
     assert not errors, errors

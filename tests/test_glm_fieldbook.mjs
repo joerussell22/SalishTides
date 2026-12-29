@@ -39,11 +39,13 @@ test("all existing #sec-* anchors are preserved", () => {
 
 test("book_topics.json contains exactly 25 complete, sourced, plain-English topics", () => {
   assert.equal(topicsDoc.count, 25);
+  assert.doesNotMatch(html, /rules \(verified \d{4}|<dt>Verified<\/dt>|submit credentials/i);
+  assert.doesNotMatch(bookJs, /\bt\.verified_date\b|\bdata\.verified_date\b/);
   assert.ok(Array.isArray(topicsDoc.topics));
   assert.equal(topicsDoc.topics.length, 25);
   const ids = new Set();
   const validChapters = new Set(["ch-salt", "ch-coast", "ch-rivers", "ch-lakes", "ch-species", "ch-rigs"]);
-  const requiredKeys = ["id", "chapter", "title", "lead", "sections", "on_water_note", "rules_links", "sources", "verified_date", "keywords"];
+  const requiredKeys = ["id", "chapter", "title", "lead", "sections", "on_water_note", "rules_links", "sources", "edition_date", "keywords"];
 
   for (const t of topicsDoc.topics) {
     for (const k of requiredKeys) {
@@ -59,7 +61,9 @@ test("book_topics.json contains exactly 25 complete, sourced, plain-English topi
     assert.ok(t.on_water_note.length >= 20, `topic ${t.id} needs on_water_note`);
     assert.ok(Array.isArray(t.rules_links) && t.rules_links.length >= 1, `topic ${t.id} needs rules_links`);
     assert.ok(Array.isArray(t.sources) && t.sources.length >= 1, `topic ${t.id} needs sources`);
-    assert.match(t.verified_date, /^\d{4}-\d{2}-\d{2}$/, `topic ${t.id} verified_date format`);
+    assert.match(t.edition_date, /^\d{4}-\d{2}-\d{2}$/, "Edition date must be ISO formatted");
+    assert.equal(t.edition_date, topicsDoc.edition_date);
+    assert.ok(!t.verified_date, "Edition dates must not masquerade as rules verification");
     assert.ok(Array.isArray(t.keywords) && t.keywords.length >= 3, `topic ${t.id} needs keywords`);
 
     for (const link of [...t.rules_links, ...t.sources]) {

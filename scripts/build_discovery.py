@@ -1927,7 +1927,7 @@ def build_topics(
         chapter = str(t.get("chapter") or "Guide")
         chapter_label = str(t.get("chapter_label") or chapter)
         lead = str(t.get("lead") or "")
-        verified = parse_iso_date(t.get("verified_date"))
+        edition = parse_iso_date(t.get("edition_date"))
         keywords = [str(k) for k in (t.get("keywords") or [])]
         quick_facts = [qf for qf in (t.get("quick_facts") or []) if isinstance(qf, dict) and qf.get("label")]
         description = lead or f"{title} — plain-English Washington fishing reference from the Salish Tides Field Book."
@@ -1986,9 +1986,9 @@ def build_topics(
             f'<p class="disc-eyebrow">Field Book &middot; {esc(chapter_label)}</p>'
             f"<h1>{esc(title)}</h1>"
             f'<p class="disc-lead">{esc(lead)}</p>'
-            + (f'<div class="disc-badges"><span class="disc-badge is-tide">Verified {esc(verified)}</span></div>' if verified else "")
+            + (f'<div class="disc-badges"><span class="disc-badge is-tide">Guide edition {esc(edition)}</span></div>' if edition else "")
             + f'<div class="disc-actions">'
-            f'<a class="disc-btn primary" href="../../book.html{esc(chapter_anchor or "#topic-" + tid)}">Read in Field Book</a>'
+            f'<a class="disc-btn primary" href="../../book.html#topic-{esc(tid)}">Read in Field Book</a>'
             f'<a class="disc-btn" href="../../map.html">Open Live Chart</a>'
             f"</div></section>"
             f'{qf_html}{"".join(sections_html)}{on_water_html}'
@@ -2007,8 +2007,8 @@ def build_topics(
             "author": {"@type": "Organization", "name": "Salish Tides"},
             "publisher": {"@type": "Organization", "name": "Salish Tides", "url": f"{base_url}/"},
         }
-        if verified:
-            article_ld["dateModified"] = verified
+        if edition:
+            article_ld["dateModified"] = edition
         if keywords:
             article_ld["keywords"] = ", ".join(keywords)
 
@@ -2024,10 +2024,10 @@ def build_topics(
             json_ld_nodes=[article_ld],
             body_html=body,
             nav_current="book",
-            modified_date=verified,
+            modified_date=edition,
         )
         writer.write_text(SITE_DIR / "topics" / tid / "index.html", page_html)
-        sitemap_entries.append((f"topics/{tid}/", verified))
+        sitemap_entries.append((f"topics/{tid}/", edition))
 
     return sitemap_entries, len(sitemap_entries)
 

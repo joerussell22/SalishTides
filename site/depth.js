@@ -116,11 +116,16 @@
     return ["all", ["<", ["get", "min_ft"], hi], [">", ["get", "max_ft"], tb.min]];
   }
 
+  // Switch ink where the band darkens. Keep the contour legible on both sides.
+  function contourInk(light) {
+    return light ? ["step", ["get", "depth_ft"], "#102F31", 200, "#FEFCF0"] : "#97BFCA";
+  }
+
   function apply() {
     var m = state.map;
     if (!m || !m.getLayer("contours")) return;
     var light = isLight();
-    var lineColor = light ? "#E2ECEA" : "#6B8BA4";
+    var lineColor = contourInk(light);
     var hasTarget = !!state.targetBand;
     var target = hasTarget ? (light ? BRASS_EDGE_LIGHT : BRASS_DARK) : (light ? "#1A2B2A" : "#67E8F9");
     var casing = light ? (hasTarget ? "#F8F3E6" : "#67E8F9") : (hasTarget ? "#0A1A17" : "#070D14");
@@ -177,7 +182,8 @@
     state.added = true;
     var light = isLight();
     var ids = map.getStyle().layers.map(function (l) { return l.id; });
-    var at = ids.indexOf("chart"), before = at >= 0 && at + 1 < ids.length ? ids[at + 1] : undefined;
+    var at = ids.indexOf("chart"), before = at >= 0 && at + 1 < ids.length ? ids[at + 1] :
+      (ids.indexOf("landuse_residential") >= 0 ? "landuse_residential" : undefined);
     map.addSource(SRC, {
       type: "vector",
       url: "pmtiles://" + URL,
@@ -192,7 +198,7 @@
       paint: {
         "fill-color": bandFillExpr(light),
         "fill-opacity": light ? 0.95 : 1,
-        "fill-antialias": true
+        "fill-antialias": false
       }
     }, before);
     map.addLayer({
@@ -231,7 +237,7 @@
       }, before);
       map.addLayer({
         id: id, type: "line", source: SRC, "source-layer": "contours", minzoom: zoom, filter: depths,
-        paint: { "line-color": light ? "#E2ECEA" : "#6B8BA4", "line-width": baseWidth, "line-opacity": 1 }
+        paint: { "line-color": contourInk(light), "line-width": baseWidth, "line-opacity": 1 }
       }, before);
     }
     addLines("contours-minor", 11, MINOR_DEPTHS, MINOR_WIDTH);

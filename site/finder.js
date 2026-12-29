@@ -11,8 +11,9 @@
       <label>When<select id="lfWhen"><option value="today">Today</option><option value="weekend">This weekend</option><option value="pick">Pick date</option></select></label>
       <label hidden>Date in Washington<input disabled type="date" id="lfDate"></label>
       <label>Within<select id="lfWithin"><option value="30">30 min</option><option value="90">90 min</option><option value="180">3 hr</option></select></label>
-      <label>Mode<select id="lfMode"><option value="all">All Legal Open</option><option value="shore">Shore &amp; pier</option>
-        <option value="boat">Boat launches</option><option value="rivers">Rivers &amp; lakes</option>
+      <label>Water<select id="lfWater"><option value="any">Any water</option><option value="fresh">Fresh</option><option value="salt">Salt</option></select></label>
+      <label>Access or activity<select id="lfMode"><option value="all">All</option><option value="shore">Shore &amp; pier</option>
+        <option value="boat">Boat</option><option value="rivers" hidden>Rivers &amp; lakes</option>
         <option value="clam">Clam beaches</option><option value="crab">Crab</option></select></label>
       <button type="submit">Check options</button>
     </form>
@@ -26,7 +27,7 @@
       <a href="https://doh.wa.gov/data-and-statistical-reports/washington-tracking-network-wtn/fish-advisories/fish-consumption-advisories-washington-state">DOH fish advisories</a>
       <a href="https://wsdot.com/Travel/Real-time/Map/">Road conditions</a></div></details>`;
   const q = s => box.querySelector(s), from = q("#lfFrom"), when = q("#lfWhen"), pick = q("#lfDate"),
-    mode = q("#lfMode"), info = q("[role=status]"), results = q(".lf-results");
+    water = q("#lfWater"), mode = q("#lfMode"), info = q("[role=status]"), results = q(".lf-results");
   const towns = (window.SalishTowns || []).map(([name,lat,lon]) => ({name,lat,lon}));
   let version = 0, gps = null, catalog, expiry, travel;
   function add(parent, tag, label, href) {
@@ -42,12 +43,27 @@
     results.replaceChildren();
     info.textContent = "";
   }
-  function activity(value) {
+  function activity(state) {
     reset();
-    mode.value = Array.from(mode.options).some(o => o.value === value) ? value : "all";
+    const value = state?.access || state?.activity;
+    water.value = state?.water || (state?.activity === "rivers" ? "fresh" : "any");
+    mode.value = ["shore","boat","crab","clam"].includes(value) ? value : "all";
   }
-  if (window.SalishModes?.get) activity(window.SalishModes.get()?.activity);
-  window.addEventListener("salish:activity", e => activity(e.detail && e.detail.activity));
+  if (window.SalishModes?.get) activity(window.SalishModes.get());
+  else if (window.SalishPlan?.get) activity(window.SalishPlan.get());
+  window.addEventListener("salish:activity", e => activity(e.detail));
+  water.onchange = () => {
+    if (mode.value === "rivers" || (water.value === "fresh" && ["crab","clam"].includes(mode.value))) mode.value = "all";
+  };
+  mode.onchange = () => {
+    if (["crab","clam"].includes(mode.value)) water.value = "salt";
+    else if (mode.value === "rivers") water.value = "fresh";
+  };
+  function filters() {
+    const access = ["shore","boat"].includes(mode.value) ? mode.value : "";
+    const type = ["fresh","salt"].includes(water.value) ? water.value : "";
+    return {activity:type === "fresh" ? "rivers" : mode.value, water:type, access:type && access};
+  }
   window.addEventListener("salish:town", e => {
     if (towns.some(t => t.name === e.detail.name)) { reset(); gps = null; from.value = e.detail.name; }
   });
@@ -57,9 +73,17 @@
   });
   when.onchange = () => {
     pick.min = rules.day(Date.now());
+    pick.max = "2099-12-31";
     pick.required = when.value === "pick";
     pick.parentElement.hidden = pick.disabled = !pick.required;
   };
+  // Reopen the planning day, never the previous origin, GPS or results.
+  const tripDay = window.SalishPlan?.get?.().date;
+  if (tripDay && rules.dates("pick",tripDay,Date.now()).length) {
+    when.value = "pick";
+    when.onchange();
+    pick.value = tripDay;
+  }
   window.addEventListener("pagehide", () => { reset(); if (gps) from.value = ""; gps = null; });
   q("#lfGPS").onclick = () => {
     reset(); gps = null; from.value = "";
@@ -100,8 +124,8 @@
         const [lon,lat] = f.geometry.coordinates;
         return {kind,name,lon,lat,spot:"place:" + kind + ":" + name,unit:marine_area ? "ma:" + marine_area : ""};
       });
-      for (const {id,name,lon,lat} of waters?.waters || [])
-        candidates.push({kind:"water",name,lon,lat,spot:"water:" + id,unit:"water:" + id});
+      for (const {id,name,lon,lat,accessPoint} of waters?.waters || [])
+        candidates.push({kind:"water",name,lon,lat,accessPoint,spot:"water:" + id,unit:"water:" + id});
       // An offline index can supply origins. It cannot certify fishing destinations.
       if (!waters && travel) {
         for (const point of travel.listPlaces()) {
@@ -128,11 +152,22 @@
       if (rendered.has(dest.spot + date)) continue;
       rendered.add(dest.spot + date);
       const item = add(panel,"div","");
-      const params = new URLSearchParams({spot:dest.spot,month:"jan feb mar apr may jun jul aug sep oct nov dec".split(" ")[Number(date.slice(5,7))-1]});
+      const params = new URLSearchParams({spot:dest.spot,month:"jan feb mar apr may jun jul aug sep oct nov dec".split(" ")[Number(date.slice(5,7))-1],date});
       const skill = window.SalishPlan?.get?.().skill;
       if (["first-day","weekend","seasoned","pro"].includes(skill)) params.set("skill",skill);
-      params.set("activity",mode.value);
+      const options = filters();
+      if (options.water === "fresh") params.set("activity","rivers");
+      else params.set("activity",mode.value);
+      if (options.water) params.set("water",options.water);
+      if (options.access) params.set("access",options.access);
       add(item,"a",dest.name,"./map.html?" + params);
+      if (dest.kind === "water" && options.access) {
+        const point = dest.accessPoint;
+        if (point?.name && rules.trusted(point.source?.url,"www.cityofmlt.com"))
+          add(item,"a",point.name + " · " + point.source.title,point.source.url);
+        add(item,"small",options.access === "shore" ? "Check shore or pier access before you go." :
+          "Confirm launch access and boating restrictions before you go.");
+      }
       add(item,"small",date + " · ~" + route.minutes + " min · " + route.via);
       if (emergency?.status === "active_rule" || emergency?.status === "scheduled_change") {
         const notices = emergency.status === "active_rule" ? emergency.active : emergency.scheduled;
@@ -167,7 +202,10 @@
       const places = await load();
       if (token !== version) return;
       const key = from.value.trim().toLowerCase();
-      const matches = choices(places).filter(c => c.label.toLowerCase() === key).map(c => c.point);
+      const words = name => name.toLowerCase().split(/\s+/).sort().join(" ");
+      const tokens = words(key);
+      const matches = choices(places).filter(c => c.label.toLowerCase() === key ||
+        (c.point.kind === "water" && words(c.label) === tokens)).map(c => c.point);
       const origin = gps || (matches.length === 1 && matches[0]) || towns.find(t => t.name.toLowerCase() === key);
       if (!origin) { info.textContent = "Select one unambiguous town, park or water from the list."; return; }
       const boot = await get("boot.json",true);
@@ -179,10 +217,20 @@
       if (!days.length) { info.textContent = "Pick today or a future date in Washington."; return; }
       if (!places.length || !window.SalishDrive || !travel) throw Error();
       const ready = index?.schema === 1 && Array.isArray(index.rules) && index.rules.length;
-      const report = rules.screen(origin,days,mode.value,+q("#lfWithin").value,places,
+      const options = filters();
+      const destinations = options.water === "salt" ? places.filter(p => p.unit.startsWith("ma:")) : places;
+      const report = rules.screen(origin,days,options.activity,+q("#lfWithin").value,destinations,
         ready ? index : {rules:[]},feed,now,travel.estimate);
+      // A water's schedule never establishes that a particular access method
+      // is available. Keep closures excluded and show the source for a lead.
+      const checkAccess = options.water === "fresh" && options.access;
+      if (checkAccess) {
+        report.verify.push(...report.open.splice(0), ...report.scheduled.splice(0));
+        report.verify.sort((a,b) => a.route.minutes - b.route.minutes || a.date.localeCompare(b.date));
+      }
       info.textContent = (ready ? "" : "Schedule unavailable. ") +
-        (report.open.length ? "Read all conditions before fishing. " : "No opening verified for this trip. ");
+        (checkAccess ? "Water markers do not confirm " + (options.access === "shore" ? "shore" : "boat") + " access. " :
+        report.open.length ? "Read all conditions before fishing. " : "No opening verified for this trip. ");
       if (report.unverified)
         add(info,"a","Emergency rules unverified — check WDFW ↗","https://wdfw.wa.gov/fishing/regulations/emergency-rules");
       else add(info,"span","Emergency notices checked " + feed.fetched_ok_at + ".");
@@ -190,7 +238,7 @@
       if (days.some(d => d > rules.day(now))) group("Scheduled / Verify Day-of-Trip",report.scheduled,true);
       add(results,"p","Filtered Out: Closed/Restricted (" + report.excluded + ")");
       add(results,"small","Counts cover place, species and date combinations. Area schedules do not confirm access, gear, limits or local exceptions.");
-      if (report.verify.length) group("Verify first · other places",report.verify,false);
+      if (report.verify.length) group(checkAccess ? "Verify first · freshwater access" : "Verify first · other places",report.verify,!!checkAccess);
       if (!travel.estimate(origin,origin) && !report.verify.length && !report.scheduled.length && !report.open.length)
         add(results,"p","No road estimates from this origin yet. Choose a nearby town or check the road map below.");
       else if (!report.verify.length && !report.scheduled.length && !report.open.length)

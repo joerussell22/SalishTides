@@ -2,6 +2,9 @@
 const SHELL = "st-shell-__BUILD__";
 const FILES = ["./index.html", "./map.html", "./app.css", "./fetch.js", "./app.js"];
 const OPTIONAL_SHELL = [
+  "./chart.css", "./chart.js", "./recon-reader.css", "./recon-reader.js", "./public-share.js",
+  "./read.html", "./reader.css", "./reader.js", "./assets/field/pier.webp",
+  "./chart-land.js", "./trip-pair.js", "./trip-pair.css",
   "./my-water.html", "./frame-bust.js", "./theme.js", "./tokens.css", "./directory.css",
   "./nav.css", "./my-water.css", "./field-banner.css", "./nav.js", "./my-water.js",
   "./icon.svg", "./fonts/inter-var.woff2", "./fonts/fraunces-700.woff2",
@@ -118,7 +121,7 @@ self.addEventListener("fetch", e => {
       req.headers.has("Range") || req.headers.has("Authorization") || req.headers.has("Cookie") ||
       req.cache === "no-store" || restricted(req) || noCacheFeed(url.pathname)) return;
   const page = clean === root ? "./index.html" : clean === root + "map" ? "./map.html" : "";
-  const shellPage = page || (clean === root + "index" ? "./index.html" : clean === root + "my-water" ? "./my-water.html" : "");
+  const shellPage = page || (clean === root + "index" ? "./index.html" : clean === root + "my-water" ? "./my-water.html" : clean === root + "read" ? "./read.html" : "");
   if (!shellPage && !/\.(?:html|css|js|webmanifest|svg|woff2?|webp|avif|png|jpe?g|geojson|json)$/i.test(url.pathname)) return;
   const allowCache = Boolean(shellPage) || !url.search;
   e.respondWith(networkFirst(e, req, shellPage || req, freshFeed(url.pathname) ? "no-store" : "reload", shellPage || req, allowCache));

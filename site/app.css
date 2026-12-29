@@ -217,12 +217,12 @@ button,input,select,textarea{font-family:inherit;font-size:var(--st-t14)}
 .srcbox small{font-size:12px}
 .sheet-links a,.sheet-support a{color:var(--teal);text-decoration:none;font-weight:600}
 .sheet-links a:hover,.sheet-support a:hover{text-decoration:underline}
-.mk{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2.5px solid var(--st-tide,#1F7F78);background:var(--st-board-elevated,#0A1A17);color:var(--st-tide,#6CC9BD);box-shadow:0 2px 6px rgba(0,0,0,.38);cursor:pointer}
+.mk{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2.5px solid var(--st-tide,#1F7F78);color:var(--st-marker-ink);background:var(--st-board-elevated,#0A1A17);box-shadow:0 2px 6px rgba(0,0,0,.38);cursor:pointer}
 .mk svg{width:20px;height:20px}
 .st-area-pin{padding:2px 8px 2px 14px;font-size:13px;font-weight:700;color:var(--st-marker-ink);text-shadow:0 1px 3px rgba(0,0,0,.9);background:radial-gradient(circle at 5px 50%,var(--st-brass,#C9A441) 4px,transparent 5px);pointer-events:none}
-.mk.flood{background:var(--st-board-elevated,#0A1A17);border-color:var(--st-tide,#6CC9BD);color:var(--st-tide,#6CC9BD)}
+.mk.flood{background:var(--st-board-elevated,#0A1A17);border-color:var(--st-accent-cyan,#6CC9BD);color:var(--st-accent-cyan,#6CC9BD)}
 .mk.ebb{background:var(--st-board-elevated,#0A1A17);border-color:var(--st-tide,#6CC9BD);color:var(--st-ebb,#93B0CC)}
-.mk.slack{background:var(--st-board-elevated,#0A1A17);border-color:var(--st-tide,#6CC9BD);color:var(--st-tide,#6CC9BD)}
+.mk.slack{background:var(--st-board-elevated,#0A1A17);border-color:var(--st-accent-cyan,#6CC9BD);color:var(--st-accent-cyan,#6CC9BD)}
 .mk.cl{width:34px;height:34px;background:var(--st-board-elevated,#0A1A17);border:2px solid var(--st-tide,#6CC9BD);color:var(--st-chalk-primary,#EFE7D3);font:700 12px/1 var(--st-font-sans,Inter,system-ui,sans-serif);font-variant-numeric:tabular-nums}
 .mk.wind{background:var(--st-board-elevated,#0F2622);border-color:var(--st-ebb,#93B0CC);color:var(--st-chalk-primary,#EFE7D3);width:36px;height:36px}
 html[data-theme="light"] .mk{background:#F8F3E6;border-color:var(--st-tide,#1F7F78);color:var(--st-tide,#1F7F78)}

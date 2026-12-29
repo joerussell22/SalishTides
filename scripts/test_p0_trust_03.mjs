@@ -108,9 +108,12 @@ test("fallback planner: a picked water reaches every map link and the Field Book
   const sel = { "#planMode": select("shore", [opt("shore", true)]), "#planTarget": select("coho", [opt("coho", true)]), "#planMonth": select("dec", [opt("dec", true)]), "#planArea": area };
   const form = { querySelector: (q) => sel[q], querySelectorAll: () => [] };
   const sb = { console, URLSearchParams, URL, location: new URL("https://example.test/"), CustomEvent: class { constructor(n, o) { this.type = n; this.detail = o && o.detail; } },
-    document: { querySelector: (q) => (q === ".plan" ? form : q === "#planArea" ? area : null), querySelectorAll: () => links } };
-  sb.window = sb; sb.addEventListener = (n, f) => { (on[n] = on[n] || []).push(f); }; sb.dispatchEvent = () => {};
+    document: { querySelector: (q) => (q === ".plan" ? form : q === "#planArea" ? area : null), querySelectorAll: q => q === "a[href]" ? links : [],
+      addEventListener(n, f) { (on[n] = on[n] || []).push(f); } } };
+  sb.window = sb; sb.addEventListener = sb.document.addEventListener;
+  sb.dispatchEvent = e => (on[e.type] || []).forEach(f => f(e));
   vm.runInNewContext(read("site/home.js"), sb);
+  sb.dispatchEvent({type:"DOMContentLoaded"});
   const hrefs = () => Object.fromEntries(links.map((a) => [a.id, a.h]));
   area.value = "point-defiance"; area.fire();
   const want = { planMap: "./map?area=point-defiance", planBook: "./book.html?area=point-defiance", peekMap: "./map?area=point-defiance", peekLayers: "./map?area=point-defiance",
