@@ -81,7 +81,7 @@
       var west = area === "westport", day = byId("planDate") && byId("planDate").value;
       var when = day && Number(day.slice(5,7)) === m ? day : months[m - 1];
       byId("tripTitle").textContent = "Pacific halibut · " + (west ? "Westport" : "Neah Bay") + " · " + when;
-      output.textContent = west ? "Marine Area 2 · Westport–Ocean Shores" : "Marine Area 4 · west of the Bonilla–Tatoosh line";
+      output.textContent = west ? "Marine Area 2 · Westport–Ocean Shores" : "Access point for Marine Area 4 · North Coast. Check your exact fishing ground, subarea and current WDFW rules.";
       note.textContent = "Check the season and emergency rules for your fishing date. A port alone doesn’t identify the fishing grounds.";
       rules.href = "https://wdfw.wa.gov/fishing/regulations/halibut/" + (west ? "south-coast" : "north-coast");
       rules.textContent = "Check " + (west ? "South" : "North") + " Coast dates at WDFW ↗";

@@ -122,8 +122,9 @@ def check(browser, width, theme):
     expect(loc("#coastPorts")).to_be_visible()
     expect(loc(".pulse")).to_be_hidden()
     expect(loc("#peekSvg")).to_be_hidden()
-    expect(loc("#tripTiming")).to_contain_text("Marine Area 4")
-    expect(loc("#tripTiming")).to_contain_text("Bonilla")
+    neah_scope = "Access point for Marine Area 4 · North Coast. Check your exact fishing ground, subarea and current WDFW rules."
+    expect(loc("#tripTiming")).to_have_text(neah_scope)
+    expect(loc('#coastPorts a[data-port="neah-bay"] span')).to_have_text(neah_scope)
     expect(loc("#coastPlan a")).to_have_attribute("href", "https://wdfw.wa.gov/fishing/regulations/halibut")
     expect(loc("#tripRules")).to_have_attribute("href", "https://wdfw.wa.gov/fishing/regulations/halibut/north-coast")
     expect(loc("#tripNote")).to_contain_text("emergency rules")

@@ -3818,7 +3818,7 @@
     var sid = west ? "9441102" : "9443090";
     var rules = "https://wdfw.wa.gov/fishing/regulations/halibut/" + (west ? "south-coast" : "north-coast");
     var tideURL = "https://tidesandcurrents.noaa.gov/noaatidepredictions.html?id=" + sid;
-    var zone = west ? "Marine Area 2 · South Coast" : "Marine Area 4 · North Coast west of the Bonilla–Tatoosh line";
+    var zone = west ? "Marine Area 2 · South Coast" : "Access point for Marine Area 4 · North Coast. Check your exact fishing ground, subarea and current WDFW rules.";
     var query = new URLSearchParams(location.search);
     var date = query.get("date") || "";
     var planned = /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date+"T12:00:00Z")) &&
