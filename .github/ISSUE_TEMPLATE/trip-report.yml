@@ -1,0 +1,106 @@
+name: Submit a trip report (The Dock)
+description: Submit a general-water Washington trip report for privacy screening and human moderation before publishing on SalishTides ($0, no backend).
+title: "[trip-report] "
+labels:
+  - dock
+  - report-review
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for sharing a trip report with **SalishTides · The Dock**.
+
+        **This issue is public.** Do **not** include GPS coordinates (DD, DDM, or DMS), private spots, phone numbers, email addresses, home addresses, license numbers, or the names of minors.
+
+        **How moderation works:**
+        - Every report is screened and reviewed by a human locally (`scripts/import_dock_report.py --approve`) before it is added to `site/data/dock_reports.json`.
+        - Unapproved submissions **never** appear automatically on the site.
+        - General water names only (for example, *Point No Point*, *Edmonds fishing pier*, or *Skagit River near Lyman*).
+
+  - type: dropdown
+    id: region
+    attributes:
+      label: Region
+      description: Broad Washington region for filtering on The Dock.
+      options:
+        - Puget Sound
+        - Coast & Strait
+        - Rivers
+        - Lakes
+    validations:
+      required: true
+
+  - type: input
+    id: water
+    attributes:
+      label: General water name
+      description: General water or public access name only. Do NOT enter GPS coordinates or private/secret spots.
+      placeholder: e.g. Point No Point, Edmonds fishing pier, Skagit River (lower)
+    validations:
+      required: true
+
+  - type: input
+    id: trip_date
+    attributes:
+      label: Trip date (YYYY-MM-DD)
+      description: Date you fished this water.
+      placeholder: e.g. 2027-01-16
+    validations:
+      required: true
+
+  - type: input
+    id: conditions
+    attributes:
+      label: Tide phase, flow, or conditions
+      description: Describe the water state honestly (e.g. "Early flood, light chop", "USGS gauge falling", or "Calm overcast"). Do not invent tide-turn rules.
+      placeholder: e.g. Moderate ebb, light SE wind, overcast
+    validations:
+      required: true
+
+  - type: input
+    id: species
+    attributes:
+      label: Target or caught species (optional)
+      description: Optional comma-separated list (note hatchery/wild release honestly).
+      placeholder: e.g. Coho (hatchery), Squid
+    validations:
+      required: false
+
+  - type: input
+    id: method
+    attributes:
+      label: Mode or method (optional)
+      description: Optional fishing mode or technique (e.g. Pier, Beach, Boat, Float rig, Trolling).
+      placeholder: e.g. Pier jigging
+    validations:
+      required: false
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Honest observation
+      description: One to three short sentences on what you saw, depth or gear notes, and anything that would help another angler. No GPS, phone numbers, emails, or minor names.
+      placeholder: Describe conditions, general timing, and what worked or did not work.
+    validations:
+      required: true
+
+  - type: input
+    id: source
+    attributes:
+      label: Source / attribution
+      description: How should this observation be attributed (e.g. "Firsthand public report via GitHub issue")? No real names or contact info required.
+      placeholder: Firsthand public report via GitHub issue
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: privacy_attestation
+    attributes:
+      label: Privacy & house rules attestation
+      options:
+        - label: I used a general water name only and did NOT include GPS coordinates (DD, DDM, or DMS) or secret/private locations.
+          required: true
+        - label: I did NOT include personal emails, phone numbers, home addresses, license numbers, or names of minors.
+          required: true
+        - label: This report is an honest, firsthand observation (or clearly cites its public source) and I understand it requires human approval before publishing.
+          required: true

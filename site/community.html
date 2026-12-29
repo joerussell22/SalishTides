@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tiles.openfreemap.org https://basemap.nationalmap.gov https://gis.charttools.noaa.gov https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org; connect-src 'self' https://api.weather.gov https://tiles.openfreemap.org https://basemap.nationalmap.gov https://gis.charttools.noaa.gov https://cloudflareinsights.com; font-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="./frame-bust.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12362F">
+<title>The Dock · Salish Tides</title>
+<meta name="description" content="Where Washington anglers compare notes: sourced weekly water checks, moderated general-water trip reports, a privacy-screened report builder, verified community directory, and plain-link spot sharing.">
+<link rel="canonical" href="https://joerussell22.github.io/SalishTides/community.html">
+<meta property="og:site_name" content="Salish Tides">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Dock · Salish Tides">
+<meta property="og:description" content="Where Washington anglers compare notes: sourced weekly water checks, moderated general-water trip reports, a privacy-screened report builder, verified community directory, and plain-link spot sharing.">
+<meta property="og:url" content="https://joerussell22.github.io/SalishTides/community.html">
+<meta property="og:image" content="https://joerussell22.github.io/SalishTides/og/dock.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Salish Tides — The Dock">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Dock · Salish Tides">
+<meta name="twitter:description" content="Where Washington anglers compare notes: sourced weekly water checks, moderated general-water trip reports, a privacy-screened report builder, verified community directory, and plain-link spot sharing.">
+<meta name="twitter:image" content="https://joerussell22.github.io/SalishTides/og/dock.png">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<script src="./theme.js"></script>
+<link rel="preload" href="./fonts/fraunces-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./nav.css">
+<link rel="stylesheet" href="./community.css">
+<script src="./nav.js" defer></script>
+</head>
+<body>
+<header class="stnav">
+  <a class="stnav-brand" href="./"><img src="./icon.svg" alt="" width="24" height="24"><span>Salish Tides</span></a>
+  <button class="stnav-menu" id="stnavBtn" type="button" aria-expanded="false" aria-controls="stnavMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <nav aria-label="Site"><ul class="stnav-list" id="stnavMenu">
+    <li><a href="./map">Chart</a></li>
+    <li><a href="./book.html">Book</a></li>
+    <li><a href="./community.html" aria-current="page">Dock</a></li>
+    <li><a href="./my-water">My Water</a></li>
+  </ul></nav>
+</header>
+
+<main class="dock-wrap" id="main">
+  <section class="dock-masthead" aria-labelledby="dockTitle">
+    <p class="dock-eyebrow">Community · Free · No account required</p>
+    <h1 class="dock-display" id="dockTitle">The Dock</h1>
+    <p class="dock-lead">Where Washington anglers compare notes without tracking or noise. Check official sources first, read moderated general-water reports, draft a privacy-screened report, and share real spots with plain links.</p>
+    <div class="dock-actions">
+      <a class="dock-btn dock-btn-brass" href="#report">Report your trip</a>
+      <a class="dock-btn dock-btn-ghost" href="#directory">Find WA communities</a>
+      <a class="dock-btn dock-btn-ghost" href="#share">Share a spot</a>
+    </div>
+    <p class="dock-safety-line">Sources linked on every item · Planning only — not for navigation.</p>
+  </section>
+
+  <!-- 01 This week on the water -->
+  <section class="dock-sec" id="week" aria-labelledby="weekHeading">
+    <div class="dock-sec-head">
+      <span class="dock-sec-num" aria-hidden="true">01</span>
+      <div>
+        <h2 class="dock-h2" id="weekHeading">This week on the water</h2>
+        <p class="dock-sub" id="digestSubtitle">Dated items from verified SalishTides repo datasets and official Washington agency check pages. Not a claim of live openings — always verify current WDFW rules before fishing.</p>
+      </div>
+    </div>
+    <div id="digestList" class="dock-digest" aria-live="polite">
+      <div class="dock-empty">
+        <p><strong>Loading verified digest…</strong></p>
+        <p>If this stays empty, no verified weekly digest items are published yet.</p>
+      </div>
+    </div>
+    <p class="dock-source-note" id="digestNote"></p>
+  </section>
+
+  <!-- 02 Angler reports -->
+  <section class="dock-sec" id="reports" aria-labelledby="reportsHeading">
+    <div class="dock-sec-head">
+      <span class="dock-sec-num" aria-hidden="true">02</span>
+      <div>
+        <h2 class="dock-h2" id="reportsHeading">Angler reports</h2>
+        <p class="dock-sub">Short, dated, general-water observations published only after privacy screening and explicit local human approval. No accounts, no automatic publishing, and no fabricated sample posts.</p>
+      </div>
+    </div>
+    <div class="dock-tabs" role="tablist" aria-label="Filter angler reports by region" id="reportFilters">
+      <button type="button" class="dock-chip is-on" role="tab" aria-selected="true" data-region="All">All</button>
+      <button type="button" class="dock-chip" role="tab" aria-selected="false" data-region="Puget Sound">Puget Sound</button>
+      <button type="button" class="dock-chip" role="tab" aria-selected="false" data-region="Coast &amp; Strait">Coast &amp; Strait</button>
+      <button type="button" class="dock-chip" role="tab" aria-selected="false" data-region="Rivers">Rivers</button>
+      <button type="button" class="dock-chip" role="tab" aria-selected="false" data-region="Lakes">Lakes</button>
+    </div>
+    <div id="reportsPanel" role="tabpanel" aria-label="Angler reports list" aria-live="polite">
+      <div class="dock-empty">
+        <p><strong>No verified angler reports published yet.</strong></p>
+        <p>Submitted reports stay off The Dock until screened for privacy (general water only — no GPS, emails, phone numbers, or minor names) and explicitly approved locally via <code>scripts/import_dock_report.py --approve</code>.</p>
+        <a class="dock-inline-link" href="#report">Draft a general-water report below</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 Report your trip (client-side region only; CSP form-action 'none') -->
+  <section class="dock-sec" id="report" aria-labelledby="reportHeading">
+    <div class="dock-sec-head">
+      <span class="dock-sec-num" aria-hidden="true">03</span>
+      <div>
+        <h2 class="dock-h2" id="reportHeading">Report your trip</h2>
+        <p class="dock-sub">Client-side report builder. Nothing leaves your browser automatically. A built-in privacy scrubber blocks GPS coordinates (DD, DDM, DMS), email addresses, phone numbers, and flags potential names of minors or private notes before you copy or submit.</p>
+      </div>
+    </div>
+
+    <div class="dock-builder" role="region" aria-labelledby="reportHeading" id="reportBuilder">
+      <div class="dock-fields">
+        <label class="dock-field">
+          <span>Region</span>
+          <select id="rptRegion">
+            <option value="Puget Sound">Puget Sound</option>
+            <option value="Coast &amp; Strait">Coast &amp; Strait</option>
+            <option value="Rivers">Rivers</option>
+            <option value="Lakes">Lakes</option>
+          </select>
+        </label>
+        <label class="dock-field">
+          <span>General water name (required)</span>
+          <input id="rptWater" type="text" maxlength="80" autocomplete="off" placeholder="Point No Point, Edmonds pier, lower Skagit…">
+        </label>
+        <label class="dock-field">
+          <span>Trip date (required)</span>
+          <input id="rptDate" type="date">
+        </label>
+        <label class="dock-field">
+          <span>Tide phase / flow / conditions (required)</span>
+          <input id="rptConditions" type="text" maxlength="160" autocomplete="off" placeholder="Early flood, light SE wind, overcast…">
+        </label>
+        <label class="dock-field">
+          <span>Species (optional)</span>
+          <input id="rptSpecies" type="text" maxlength="120" autocomplete="off" placeholder="Coho (hatchery), squid, trout…">
+        </label>
+        <label class="dock-field">
+          <span>Mode / method (optional)</span>
+          <input id="rptMethod" type="text" maxlength="100" autocomplete="off" placeholder="Pier jigging, beach, boat, float rig…">
+        </label>
+        <label class="dock-field dock-field-full">
+          <span>Notes &amp; honest observation (required)</span>
+          <textarea id="rptNotes" rows="4" maxlength="800" placeholder="Share timing, general depth, and what worked or did not. Never include GPS coordinates, emails, phone numbers, or names of minors."></textarea>
+        </label>
+        <label class="dock-field dock-field-full">
+          <span>Attribution / source (optional)</span>
+          <input id="rptSource" type="text" maxlength="120" autocomplete="off" placeholder="Anonymous angler report (no real name or contact info needed)">
+        </label>
+      </div>
+
+      <label class="dock-check">
+        <input id="rptAttest" type="checkbox">
+        <span>I used a general water name only and removed any GPS coordinates, emails, phone numbers, home addresses, license numbers, and names of minors.</span>
+      </label>
+
+      <div id="privacyStatus" class="dock-status is-neutral" role="status" aria-live="polite">
+        <p><strong>Privacy check ready.</strong> Enter your trip details to screen and preview your report.</p>
+      </div>
+
+      <div class="dock-preview-box">
+        <div class="dock-preview-head">
+          <span class="dock-eyebrow-sm">Preview (#SalishTides)</span>
+          <button type="button" class="dock-btn dock-btn-outline dock-btn-sm" id="redactBtn" hidden>Redact GPS / email / phone</button>
+        </div>
+        <pre id="rptPreview" class="dock-preview-text" tabindex="0">Fill in the fields above to generate a formatted trip report preview.</pre>
+      </div>
+
+      <div class="dock-actions">
+        <button type="button" class="dock-btn dock-btn-brass" id="copyReportBtn">Copy as text</button>
+        <a class="dock-btn dock-btn-outline" id="openIssueLink" href="https://github.com/joerussell22/SalishTides/issues/new?template=trip-report.yml" target="_blank" rel="noopener noreferrer" data-external-warn="true">Open public GitHub issue ↗</a>
+        <span class="dock-action-msg" id="reportActionMsg" role="status" aria-live="polite"></span>
+      </div>
+      <p class="dock-warn-leave">
+        <strong>Warn before leaving:</strong> The GitHub link opens <code>github.com/joerussell22/SalishTides</code> in a new tab. GitHub issues are public and governed by GitHub's privacy policy. Salish Tides never posts automatically — submissions require local human review before appearing here.
+      </p>
+    </div>
+  </section>
+
+  <!-- 04 Where Washington anglers talk -->
+  <section class="dock-sec" id="directory" aria-labelledby="dirHeading">
+    <div class="dock-sec-head">
+      <span class="dock-sec-num" aria-hidden="true">04</span>
+      <div>
+        <h2 class="dock-h2" id="dirHeading">Where Washington anglers talk</h2>
+        <p class="dock-sub">Verified Washington agencies, report archives, forums, and angler rooms. Unconfirmed member and subscriber counts are omitted rather than guessed. Read each room's rules before posting.</p>
+      </div>
+    </div>
+    <p class="dock-warn-leave dock-warn-compact">
+      <strong>External links notice:</strong> Every link marked ↗ leaves Salish Tides for a third-party site with its own privacy policy, account requirements, and moderation rules.
+    </p>
+    <div class="dock-tabs" role="tablist" aria-label="Filter community directory" id="dirFilters">
+      <button type="button" class="dock-chip is-on" role="tab" aria-selected="true" data-kind="All">All</button>
+      <button type="button" class="dock-chip" role="tab" aria-selected="false" data-kind="Agency">Agency</button>
+      <button type="button" class="dock-chip" role="tab" aria-selected="false" data-kind="Reports">Reports</button>
+      <button type="button" class="dock-chip" role="tab" aria-selected="false" data-kind="Forum">Forum</button>
+      <button type="button" class="dock-chip" role="tab" aria-selected="false" data-kind="Reddit">Reddit</button>
+      <button type="button" class="dock-chip" role="tab" aria-selected="false" data-kind="Facebook">Facebook</button>
+      <button type="button" class="dock-chip" role="tab" aria-selected="false" data-kind="Education">Education</button>
+    </div>
+    <div id="dirGrid" class="dock-grid" aria-live="polite">
+      <div class="dock-empty"><p>Loading verified community directory…</p></div>
+    </div>
+  </section>
+
+  <!-- 05 Share a spot -->
+  <section class="dock-sec" id="share" aria-labelledby="shareHeading">
+    <div class="dock-sec-head">
+      <span class="dock-sec-num" aria-hidden="true">05</span>
+      <div>
+        <h2 class="dock-h2" id="shareHeading">Share a spot</h2>
+        <p class="dock-sub">Pick a real fishing hole, marine area, or derby from SalishTides' public datasets. Plain-link share buttons need no embeds or trackers — and private notes, GPS coordinates, minor names, and saved browser data are never included.</p>
+      </div>
+    </div>
+
+    <div class="dock-share-layout">
+      <div class="dock-share-card" id="shareCardPreview" aria-label="Share card preview">
+        <div class="dock-share-brand">
+          <img src="./icon.svg" alt="" width="24" height="24">
+          <span>Salish Tides · Washington Waters</span>
+        </div>
+        <div class="dock-share-main">
+          <p class="dock-share-eyebrow" id="scEyebrow">Public dataset</p>
+          <h3 class="dock-share-title" id="scTitle">Loading spots…</h3>
+          <p class="dock-share-summary" id="scSummary">Choose a hole, marine area, or derby to preview its plain-link card.</p>
+        </div>
+        <div class="dock-share-foot">
+          <span id="scMeta">Public reference</span>
+          <span>Planning only — not for navigation</span>
+        </div>
+      </div>
+
+      <div class="dock-share-controls">
+        <label class="dock-field">
+          <span>Select a public spot, marine area, or derby</span>
+          <select id="sharePicker">
+            <option value="">Loading public datasets…</option>
+          </select>
+        </label>
+        <p class="dock-share-url-row">
+          <span class="dock-eyebrow-sm">Share link</span>
+          <code id="shareUrlPreview" class="dock-share-url">./map</code>
+        </p>
+        <div class="dock-actions">
+          <button type="button" class="dock-btn dock-btn-brass" id="copyShareLinkBtn">Copy link</button>
+          <a class="dock-btn dock-btn-outline" id="shareOpenLocal" href="./map">Open on site</a>
+          <span class="dock-action-msg" id="shareActionMsg" role="status" aria-live="polite"></span>
+        </div>
+        <div class="dock-plain-shares" aria-label="Plain-link share targets">
+          <a class="dock-chip-link" id="shareX" href="./community.html#share" target="_blank" rel="noopener noreferrer" data-external-warn="true">Share on X ↗</a>
+          <a class="dock-chip-link" id="shareFb" href="./community.html#share" target="_blank" rel="noopener noreferrer" data-external-warn="true">Facebook ↗</a>
+          <a class="dock-chip-link" id="shareWa" href="./community.html#share" target="_blank" rel="noopener noreferrer" data-external-warn="true">WhatsApp ↗</a>
+          <a class="dock-chip-link" id="shareSms" href="./community.html#share">SMS</a>
+          <a class="dock-chip-link" id="shareEmail" href="./community.html#share">Email</a>
+        </div>
+        <p class="dock-warn-leave dock-warn-compact">
+          <strong>Privacy guard:</strong> Share payloads contain only public dataset fields (name, general area, depth/date summary, and public page URL). Your <code>localStorage</code>, saved places, GPS, and private notes are never read or shared. External share buttons (↗) leave Salish Tides.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 Contribute, privacy & house rules -->
+  <section class="dock-sec" id="rules" aria-labelledby="rulesHeading">
+    <div class="dock-sec-head">
+      <span class="dock-sec-num" aria-hidden="true">06</span>
+      <div>
+        <h2 class="dock-h2" id="rulesHeading">Contribute, privacy &amp; house rules</h2>
+        <p class="dock-sub">Every number and listing in SalishTides is public, sourced, and reviewed by a human before it ships. No accounts, no tracking cookies, and $0 extra spend.</p>
+      </div>
+    </div>
+
+    <div class="dock-rules-grid">
+      <article class="dock-card">
+        <h3>House rules</h3>
+        <ul class="dock-rule-list">
+          <li><strong>General location only:</strong> Name the public water or access site — never GPS coordinates (DD, DDM, DMS) or someone's private spot.</li>
+          <li><strong>No private info or minors:</strong> Never post email addresses, phone numbers, home addresses, license numbers, or names of minors.</li>
+          <li><strong>Source every claim:</strong> Separate typical patterns, dated observations, and official WDFW/NOAA rules. Include the date checked.</li>
+          <li><strong>Human moderation first:</strong> Every report and directory listing is reviewed locally before publishing. Nothing posts automatically.</li>
+        </ul>
+      </article>
+
+      <article class="dock-card">
+        <h3>Ways to contribute</h3>
+        <div class="dock-contrib-links">
+          <a class="dock-contrib-item" href="https://github.com/joerussell22/SalishTides/issues/new?template=trip-report.yml" target="_blank" rel="noopener noreferrer">
+            <strong>Submit a trip report ↗</strong>
+            <span>Public GitHub issue template (reviewed locally before publishing).</span>
+          </a>
+          <a class="dock-contrib-item" href="https://github.com/joerussell22/SalishTides/issues/new?template=guide-listing.yml" target="_blank" rel="noopener noreferrer">
+            <strong>List a guide or charter ↗</strong>
+            <span>Verified against WDFW's public lookup before appearing in the directory.</span>
+          </a>
+          <a class="dock-contrib-item" href="./privacy.html">
+            <strong>Read our privacy summary</strong>
+            <span>No accounts, no personal data, and on-device GPS only.</span>
+          </a>
+          <a class="dock-contrib-item" href="./book.html">
+            <strong>Browse the Field Book</strong>
+            <span>Check regulations, rigs, species ID, and planning checklists.</span>
+          </a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <footer class="dock-foot">
+    <p>Planning only — not for navigation. Verify current <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW rules ↗</a> and <a href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener noreferrer">emergency rule changes ↗</a> before every trip.</p>
+    <p class="dock-foot-links">
+      <a href="./map">Chart</a>
+      <a href="./book.html">Book</a>
+      <a href="./community.html">Dock</a>
+      <a href="./my-water">My Water</a>
+      <a href="./derbies.html">Derbies</a>
+      <a href="./privacy.html">Privacy</a>
+    </p>
+  </footer>
+</main>
+
+<script defer src="./config.js"></script>
+<script defer src="./analytics.js"></script>
+<script defer src="./community.js"></script>
+</body>
+</html>
