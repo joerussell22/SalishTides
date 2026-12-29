@@ -1,15 +1,30 @@
-// SalishTides Reference Manual (/book.html) — manifest-gated dual-theme native plate loader, mobile TOC & lightbox.
+// Salish Tides Field Book (./book.html) — manifest-gated dual-theme plate loader, unified entry data hydration,
+// print edition, section history, mobile TOC, lightbox, and printable pre-trip checklist.
 (function () {
   "use strict";
   var manifestP = null, SIZES = "(max-width: 1080px) 94vw, 796px";
+  var CHECKLIST_KEY = "salish.book.checklist.v1";
+
   function getJSON(url) {
     return fetch(url, { cache: "no-store" })
-      .then(function (r) { return r.ok ? r.json() : {}; })
-      .catch(function () { return {}; });
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
   }
+  function mkEl(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function safeUrl(u) {
+    if (typeof u !== "string") return "";
+    if (/^https?:\/\//i.test(u) || /^\.\//.test(u) || /^#/.test(u)) return u;
+    return "";
+  }
+
   // Fact gate (site/assets/plates/facts.json, enforced for static pages by
   // scripts/check_plates.py): a plate shows only when its painted text is
-  // CLEAR. Missing or unreadable facts fail closed to "coming soon".
+  // CLEAR. Missing or unreadable facts fail closed to "Plate under fact review".
   function loadManifest() {
     if (!manifestP) {
       manifestP = Promise.all([getJSON("./assets/plates/manifest.json"), getJSON("./assets/plates/facts.json")])
@@ -55,6 +70,279 @@
       });
     });
   }
+
+  // ---- Dynamic Field Book content hydration (topics, rigs index, affiliate gate, events, charters)
+  function renderTopics(data) {
+    var host = document.getElementById("bkTopicsList");
+    var status = document.getElementById("bkTopicsStatus");
+    if (!host) return [];
+    var topics = (data && Array.isArray(data.topics)) ? data.topics : [];
+    host.replaceChildren();
+    if (!topics.length) {
+      if (status) status.textContent = "Unable to load topic entries right now. Reload when online to browse all 25 plain-English topics.";
+      return [];
+    }
+    if (status) status.textContent = topics.length + " plain-English topics loaded · verified " + (data.verified_date || "date pending") + ".";
+    topics.forEach(function (t) {
+      var d = mkEl("details", "bk-topic-card");
+      d.id = "topic-" + t.id;
+      d.setAttribute("data-chapter", t.chapter || "");
+      var sum = mkEl("summary");
+      var wrap = mkEl("span", "bk-topic-sum-text");
+      wrap.appendChild(mkEl("small", "", t.chapter_label || t.chapter || "Reference"));
+      wrap.appendChild(mkEl("strong", "", t.title || t.id));
+      sum.appendChild(wrap);
+      sum.appendChild(mkEl("span", "bk-caret", "▾"));
+      d.appendChild(sum);
+
+      var body = mkEl("div", "bk-topic-body");
+      if (t.lead) body.appendChild(mkEl("p", "bk-lead", t.lead));
+      if (Array.isArray(t.quick_facts) && t.quick_facts.length) {
+        var facts = mkEl("div", "bk-topic-facts");
+        t.quick_facts.forEach(function (qf) {
+          var pill = mkEl("span", "bk-topic-fact");
+          pill.appendChild(mkEl("strong", "", qf.label + ":"));
+          pill.appendChild(document.createTextNode(qf.value));
+          facts.appendChild(pill);
+        });
+        body.appendChild(facts);
+      }
+      if (Array.isArray(t.sections)) {
+        t.sections.forEach(function (sec) {
+          var block = mkEl("div", "fb-copy");
+          if (sec.heading) block.appendChild(mkEl("h3", "", sec.heading));
+          if (sec.body) block.appendChild(mkEl("p", "", sec.body));
+          body.appendChild(block);
+        });
+      }
+      if (t.on_water_note) {
+        var note = mkEl("div", "bk-callout");
+        note.setAttribute("role", "note");
+        note.appendChild(mkEl("strong", "", "On the water"));
+        note.appendChild(mkEl("p", "", t.on_water_note));
+        body.appendChild(note);
+      }
+      if (Array.isArray(t.rules_links) && t.rules_links.length) {
+        var rr = mkEl("div", "bk-rules-row");
+        var lbl = mkEl("strong", "", "Rules (verified " + (t.verified_date || "check live") + "): ");
+        rr.appendChild(lbl);
+        t.rules_links.forEach(function (lnk, idx) {
+          var href = safeUrl(lnk.url);
+          if (!href) return;
+          if (idx > 0) rr.appendChild(document.createTextNode(" · "));
+          var a = mkEl("a", "", (lnk.label || href) + " ↗");
+          a.href = href; a.target = "_blank";
+a.rel = "noopener noreferrer";
+          rr.appendChild(a);
+        });
+        body.appendChild(rr);
+      }
+      if (Array.isArray(t.sources) && t.sources.length) {
+        var srcBox = mkEl("div", "bk-src");
+        var ol = mkEl("ol");
+        t.sources.forEach(function (s) {
+          var li = mkEl("li"), href = safeUrl(s.url);
+          if (href) {
+            var a = mkEl("a", "", s.label || href);
+            a.href = href; a.target = "_blank";
+a.rel = "noopener noreferrer";
+            li.appendChild(a);
+          } else {
+            li.textContent = s.label || "";
+          }
+          ol.appendChild(li);
+        });
+        srcBox.appendChild(mkEl("p", "bk-eyebrow", "Sources (" + t.sources.length + ")"));
+        srcBox.appendChild(ol);
+        body.appendChild(srcBox);
+      }
+      if (t.chapter) {
+        var back = mkEl("p", "bk-verified");
+        var ca = mkEl("a", "", "Read parent chapter: " + (t.chapter_label || t.chapter) + " →");
+        ca.href = "#" + t.chapter;
+        back.appendChild(ca);
+        body.appendChild(back);
+      }
+      d.appendChild(body);
+      host.appendChild(d);
+    });
+    var filters = document.getElementById("bkTopicFilters");
+    if (filters) {
+      filters.addEventListener("click", function (e) {
+        var b = e.target.closest && e.target.closest("button[data-filter]");
+        if (!b) return;
+        var f = b.getAttribute("data-filter");
+        filters.querySelectorAll("button[data-filter]").forEach(function (x) {
+          x.classList.toggle("is-active", x === b);
+        });
+        host.querySelectorAll(".bk-topic-card").forEach(function (card) {
+          card.hidden = f !== "all" && card.getAttribute("data-chapter") !== f;
+        });
+      });
+    }
+    return topics;
+  }
+
+  function renderRigs(data) {
+    var host = document.getElementById("bkRigsList");
+    var status = document.getElementById("bkRigsStatus");
+    if (!host) return [];
+    var items = (data && Array.isArray(data.items)) ? data.items : [];
+    host.replaceChildren();
+    if (!items.length) {
+      if (status) status.textContent = "Open the Interactive Rigs & Knots viewer on the chart to browse step-by-step diagrams.";
+      return [];
+    }
+    if (status) status.textContent = items.length + " sourced entries loaded from data/rigs.json — open any item on the interactive viewer.";
+    items.forEach(function (item) {
+      var a = mkEl("a", "bk-rig-item");
+      a.href = "./map#rigs";
+      a.appendChild(mkEl("span", "", item.name || item.title || item.id));
+      a.appendChild(mkEl("small", "", "Open ▸"));
+      host.appendChild(a);
+    });
+    return items;
+  }
+
+  function renderAffiliates(data) {
+    var host = document.getElementById("bkTackleLinks");
+    if (!host) return;
+    var programs = (data && data.programs) || {};
+    var approved = Object.keys(programs).filter(function (k) {
+      var p = programs[k];
+      return p && typeof p.link_template === "string" && p.link_template.trim() !== "" && typeof p.tag === "string" && p.tag.trim() !== "";
+    });
+    if (!approved.length) return; // Keep honest static empty state.
+    host.replaceChildren();
+    host.appendChild(mkEl("p", "bk-age", (data && data.disclosure) || "We may earn a commission when you buy through these links."));
+    var list = mkEl("ul", "bk-bul");
+    approved.forEach(function (k) {
+      var p = programs[k];
+      var target = p.target || "";
+      if (!target || target.indexOf("{q}") >= 0) return;
+      var href = p.link_template.replace("{url}", p.enc ? encodeURIComponent(target) : target);
+      if (!/^https:\/\//i.test(href)) return;
+      var li = mkEl("li"), a = mkEl("a", "", (p.network || k) + " ↗");
+      a.href = href; a.target = "_blank";
+a.rel = "noopener noreferrer sponsored";
+      li.appendChild(a);
+      if (p.fits) li.appendChild(document.createTextNode(" — " + p.fits));
+      list.appendChild(li);
+    });
+    if (list.children.length) host.appendChild(list);
+  }
+
+  function renderEvents(data) {
+    var host = document.getElementById("bkEventsList");
+    var intro = document.getElementById("bkEventsIntro");
+    var countEl = document.getElementById("bkEventsCount");
+    if (!host) return;
+    var list = Array.isArray(data) ? data : [];
+    host.replaceChildren();
+    if (!list.length) {
+      if (intro) intro.textContent = "Open the full Derbies directory to view dated Washington events and records.";
+      return;
+    }
+    var confirmed = list.filter(function (d) { return d && d.status === "2027 confirmed"; });
+    var unannounced = list.filter(function (d) { return d && d.status === "2027 not announced"; }).length;
+    if (countEl) countEl.textContent = list.length + " tracked · " + confirmed.length + " confirmed 2027";
+    if (intro) intro.textContent = confirmed.length + " confirmed 2027 events are shown below (" + unannounced + " annual events await 2027 date announcements). Confirm rules and dates directly with organizers.";
+    confirmed.slice(0, 8).forEach(function (ev) {
+      var card = mkEl("div", "bk-event-item");
+      var top = mkEl("div", "bk-event-top");
+      top.appendChild(mkEl("h4", "", ev.name || ev.id));
+      top.appendChild(mkEl("span", "bk-event-badge", ev.status || "Confirmed"));
+      card.appendChild(top);
+      var metaParts = [ev.dates, ev.location_town, ev.target_species].filter(Boolean);
+      card.appendChild(mkEl("p", "bk-event-meta", metaParts.join(" · ")));
+      var href = safeUrl(ev.official_website);
+      if (href) {
+        var linkP = mkEl("p", "bk-verified");
+        var a = mkEl("a", "", "Organizer site ↗");
+        a.href = href; a.target = "_blank";
+a.rel = "noopener noreferrer";
+        linkP.appendChild(a);
+        if (ev.date_checked) linkP.appendChild(document.createTextNode(" · checked " + ev.date_checked));
+        card.appendChild(linkP);
+      }
+      host.appendChild(card);
+    });
+  }
+
+  function renderCharters(data) {
+    var host = document.getElementById("bkChartersList");
+    var countEl = document.getElementById("bkChartersCount");
+    if (!host) return;
+    var listings = (data && Array.isArray(data.listings)) ? data.listings : [];
+    if (countEl) countEl.textContent = listings.length + " verified " + (listings.length === 1 ? "guide" : "guides");
+    if (!listings.length) return; // Preserve honest empty state.
+    host.replaceChildren();
+    host.classList.remove("bk-empty-panel");
+    listings.forEach(function (g) {
+      var card = mkEl("div", "bk-event-item");
+      var top = mkEl("div", "bk-event-top");
+      top.appendChild(mkEl("h4", "", g.name || "Verified guide"));
+      if (g.sponsored) top.appendChild(mkEl("span", "bk-event-badge", "Sponsored"));
+      card.appendChild(top);
+      card.appendChild(mkEl("p", "bk-event-meta", [g.area, g.verified_date ? "checked " + g.verified_date : ""].filter(Boolean).join(" · ")));
+      host.appendChild(card);
+    });
+  }
+
+  function loadBookData() {
+    if (typeof fetch !== "function") return;
+    Promise.all([
+      getJSON("./data/book_topics.json"),
+      getJSON("./data/rigs.json"),
+      getJSON("./data/affiliates.json"),
+      getJSON("./data/derbies/derbies.json"),
+      getJSON("./data/guides.json")
+    ]).then(function (r) {
+      var topics = renderTopics(r[0]);
+      var rigs = renderRigs(r[1]);
+      renderAffiliates(r[2]);
+      renderEvents(r[3]);
+      renderCharters(r[4]);
+      if (typeof window.dispatchEvent === "function" && typeof CustomEvent === "function") {
+        window.dispatchEvent(new CustomEvent("salish:bookdata", { detail: { topics: topics, rigs: rigs } }));
+      }
+      var id = sectionId();
+      if (id && id.indexOf("topic-") === 0) {
+        var el = document.getElementById(id);
+        if (el && el.tagName === "DETAILS") { el.open = true; el.scrollIntoView(); }
+      }
+    });
+  }
+
+  // ---- Printable checklist persistence
+  function initChecklist() {
+    var box = document.getElementById("bkChecklist");
+    if (!box) return;
+    var inputs = box.querySelectorAll('input[type="checkbox"][data-check]');
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(CHECKLIST_KEY) || "{}") || {}; } catch (e) {}
+    inputs.forEach(function (inp) {
+      var k = inp.getAttribute("data-check");
+      inp.checked = !!saved[k];
+      inp.addEventListener("change", function () {
+        saved[k] = inp.checked;
+        try { localStorage.setItem(CHECKLIST_KEY, JSON.stringify(saved)); } catch (e) {}
+      });
+    });
+    var resetBtn = document.getElementById("bkChecklistReset");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function () {
+        saved = {};
+        inputs.forEach(function (inp) { inp.checked = false; });
+        try { localStorage.removeItem(CHECKLIST_KEY); } catch (e) {}
+      });
+    }
+    var printBtn = document.getElementById("bkChecklistPrint");
+    if (printBtn) {
+      printBtn.addEventListener("click", function () { window.print(); });
+    }
+  }
+
   // ---- Print edition (book-print.css): Light/parchment, every <details> open, cover edition date. Restored after printing.
   var printState = null, printMedia = null, lastScreen = null;
   function editionDate() {
@@ -64,8 +352,6 @@
   function enterPrint() {
     if (printState) return;
     var root = document.documentElement, opened = [];
-    // Capture the screen position once, before a print button or the browser
-    // expands the reference tables. Subsequent beforeprint events share it.
     var view = printMedia && printMedia.matches && lastScreen || window;
     printState = { theme: root.getAttribute("data-theme"), opened: opened, x: view.scrollX, y: view.scrollY };
     restoring = printState;
@@ -86,7 +372,6 @@
         link.href = href; link.textContent = a.textContent.replace(/[\s↗▸]+$/, "");
         li.setAttribute("data-print-added", ""); li.appendChild(link); ul.appendChild(li); added.push(li);
       });
-      // The summary's "Sources (N)" must count what prints, including the URLs just listed; exitPrint() puts the text back.
       var sum = ch.querySelector(".bk-src > summary"), tn = sum && sum.firstChild;
       if (tn && tn.nodeType === 3 && /Sources \(\d+\)/.test(tn.nodeValue)) {
         var n = ul.querySelectorAll("li").length;
@@ -110,7 +395,6 @@
     if (st.theme && st.theme !== "light") document.documentElement.setAttribute("data-theme", st.theme);
     restorePosition(st);
   }
-  // Light plates for paper: the button switches first and waits (max 4 s) for plate images before opening the print dialog.
   function printBook() {
     enterPrint();
     syncPlates();
@@ -127,8 +411,6 @@
     if (window.matchMedia) {
       var mq = window.matchMedia("print"), on = function (e) { if (e.matches) enterPrint(); else exitPrint(); };
       printMedia = mq;
-      // A media-only change can arrive after the shorter paper layout has
-      // already clamped scrollY. Retain the last screen coordinates for it.
       window.addEventListener("scroll", function () {
         if (!printState && !mq.matches) lastScreen = { scrollX: window.scrollX, scrollY: window.scrollY };
       }, { passive: true });
@@ -137,14 +419,9 @@
     var pb = document.getElementById("bkPrintBtn");
     if (pb) pb.addEventListener("click", printBook);
   }
-  // ---- § section links (#sec-1-0 … #sec-6-2, #sec-a-0; Home's chapter cards link here): a closed reference table opens when
-  // its section is the target, and the TOC marks the chapter that holds it. Old #ch-* links keep working as they are.
-  // Plates settle after the browser's first jump to the hash, so the section is brought back into view once they have, unless the
-  // reader has scrolled, tapped or pressed a key by then.
+
   var userMoved = false, restoring = null;
   ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (t) { window.addEventListener(t, function () { userMoved = true; restoring = null; }, { passive: true }); });
-  // The browser may adjust scroll after switching back to the screen layout.
-  // A gesture, a new print cycle or another history entry takes precedence.
   function restorePosition(saved) {
     function position() {
       if (restoring === saved) window.scrollTo({ left: saved.x, top: saved.y, behavior: "instant" });
@@ -160,14 +437,14 @@
   }
   function sectionId() {
     try { return decodeURIComponent(((window.location && window.location.hash) || "").slice(1)); }
-    catch (e) { return ""; } // A malformed fragment must not disable the book.
+    catch (e) { return ""; }
   }
   function openSection() {
     var id = sectionId();
     if (!id) id = "ch-salt";
-    if (!/^(sec|ch)-/.test(id)) return;
+    if (!/^(sec|ch|topic)-/.test(id)) return;
     var el = document.getElementById(id); if (!el) return;
-    if (/^sec-/.test(id)) {
+    if (/^(sec|topic)-/.test(id)) {
       var d = el.tagName === "DETAILS" ? el : el.closest("details");
       if (d && !d.open) d.open = true;
       el.scrollIntoView();
@@ -177,7 +454,6 @@
   function markChapter(el) {
     if (!el) return;
     var ch = el.closest(".bk-ch");
-    // The Appendix is a section outside all chapters. Clear the previous marker there.
     if (!ch && el.id !== "sec-a-0") return;
     document.querySelectorAll('.bk-toc-list a[href^="#"]').forEach(function (a) {
       if (ch && a.getAttribute("href") === "#" + ch.id) a.setAttribute("aria-current", "true");
@@ -191,8 +467,6 @@
       window.addEventListener("hashchange", openSection);
       return;
     }
-    // A fragment is the shareable destination. Keep the full set of open tables
-    // in this entry only, so Back can undo an opening even after several others.
     function save(push, hash) {
       var ids = tables.filter(function (d) { return d.open; }).map(function (d) { return d.id; });
       var state = Object.assign({}, history.state, {
@@ -201,8 +475,6 @@
       if (push) history.pushState(state, "", hash);
       else history.replaceState(state, "", hash || window.location.href);
     }
-    // Native summary activation covers taps, Enter and Space. A toggle listener
-    // would also catch printing, deep links and restoration of earlier entries.
     document.addEventListener("click", function (e) {
       if (printState || e.defaultPrevented || e.button || !e.target.closest) return;
       var link = e.target.closest('a[href]');
@@ -222,8 +494,6 @@
       else save(false, current ? "#" + chapter.id : null);
       markChapter(d);
     });
-    // Restore layout on popstate, including for same-URL entries. Recheck once
-    // after native scroll restoration and the Resume link's layout have settled.
     function restore(saved) {
       if (!saved || !Array.isArray(saved.tables)) return;
       restoring = saved;
@@ -238,20 +508,15 @@
     window.addEventListener("hashchange", function () {
       if (!history.state || !history.state.salishBook) openSection();
     });
-    // Save this visit even when no table was opened or the reader leaves
-    // through browser controls. A new document may have no popstate event.
     window.addEventListener("pagehide", function () {
       if (!printState && !restoring) save(false);
     });
     var entry = history.state && history.state.salishBook;
     if (entry) restore(entry);
-    // Keep the last reading position if the reader scrolls before leaving.
     window.addEventListener("scrollend", function () {
       var saved = history.state && history.state.salishBook;
       if (!printState && !restoring && saved && (saved.x !== window.scrollX || saved.y !== window.scrollY)) save(false);
     });
-    // Reapply the original entry after the plate manifest and fonts settle.
-    // An explicit new gesture or history destination always takes precedence.
     return function () {
       if (userMoved) return;
       if (entry && history.state && history.state.salishBook) restore(entry);
@@ -260,12 +525,10 @@
   }
   function initMapReturn() {
     if (!window.location || !/[?&]from_map=1(&|$)/.test(window.location.search)) return;
-    // Only the map's same-tab click can supply this entry, never a copied link.
-    // Carry it across chapter fragments and reloads, without counting history steps.
     var saved = window.history && window.history.state && window.history.state.stBookMap;
     if (saved) window.addEventListener("hashchange", function () {
       try { history.replaceState(Object.assign({}, history.state, { stBookMap: saved }), ""); }
-      catch (err) { /* A blocked write leaves the plain Map link available. */ }
+      catch (err) {}
     });
     function returnFromEntry(e) {
       try {
@@ -274,8 +537,6 @@
         if (typeof path !== "string") return;
         var q = path.indexOf("?"), name = q < 0 ? path : path.slice(0, q);
         if (name !== dest.pathname && name !== dest.pathname + ".html") return;
-        // Only replay the exact public choices validated by nav.js. A
-        // manipulated entry, extra key, pin or camera falls back to the link.
         var approved = window.SalishPlan && window.SalishPlan.get ? window.SalishPlan.get() : {};
         var seen = Object.create(null);
         if (q >= 0 && !path.slice(q + 1).split("&").every(function (part) {
@@ -289,7 +550,7 @@
           stModes: saved.stModes }, "", path);
         e.preventDefault();
         window.location.reload();
-      } catch (err) { /* Direct or unverified visits retain the ordinary Map link. */ }
+      } catch (err) {}
     }
     var bk = document.createElement("a");
     bk.className = "bk-back";
@@ -302,8 +563,6 @@
     }
     placeReturn();
     compact.addEventListener("change", placeReturn);
-    // Return to the original visit, including its camera, across chapter jumps.
-    // Never put private waypoint IDs, coordinates or stale session data in the link.
     bk.addEventListener("click", function (e) {
       var nav = window.navigation;
       if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -318,6 +577,22 @@
       back.committed.catch(function (err) { if (err.name !== "AbortError") window.location.assign(bk.href); });
     });
   }
+  function initScrollSpy() {
+    if (!("IntersectionObserver" in window)) return;
+    var targets = document.querySelectorAll(".bk-ch[id], #sec-before-you-go");
+    if (!targets.length) return;
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var id = entry.target.id;
+        document.querySelectorAll('.bk-toc-list a[href^="#"]').forEach(function (a) {
+          if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "true");
+          else a.removeAttribute("aria-current");
+        });
+      });
+    }, { rootMargin: "-15% 0px -70% 0px" });
+    targets.forEach(function (el) { observer.observe(el); });
+  }
   function init() {
     initMapReturn();
     openSection();
@@ -326,11 +601,15 @@
     loadManifest().then(function () { setTimeout(settle, 50); });
     if (document.readyState === "complete") setTimeout(settle, 50); else window.addEventListener("load", function () { setTimeout(settle, 50); });
     syncPlates();
+    loadBookData();
+    initChecklist();
+    initScrollSpy();
     initPrint();
     window.addEventListener("salish:theme", syncPlates);
     new MutationObserver(syncPlates).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     var toc = document.querySelector(".bk-toc"), btn = document.getElementById("bkTocBtn"), links = document.querySelectorAll('.bk-toc-list a[href^="#"]');
     function closeChapters(restore) {
+      if (!toc || !btn) return;
       toc.classList.remove("is-open");
       btn.setAttribute("aria-expanded", "false");
       if (restore) btn.focus({ preventScroll: true });
@@ -353,24 +632,20 @@
       a.addEventListener("click", function () {
         links.forEach(function (x) { x.removeAttribute("aria-current"); });
         a.setAttribute("aria-current", "true");
-        if (toc && btn) closeChapters(false);
+        closeChapters(false);
       });
     });
     var dlg = document.getElementById("bkZoom"), img = document.getElementById("bkZoomImg"), cap = document.getElementById("bkZoomCap"), x = document.getElementById("bkZoomX");
     if (dlg && img && x) {
-      // Both illustration types share this dialog. A touch or assisted click
-      // need not focus the opener, so native dialog restoration alone can miss it.
       var opener = null;
       document.addEventListener("click", function (e) {
-        var b = e.target.closest && e.target.closest(".bk-plate-btn, .fb-enlarge");
+        var b = e.target.closest && e.target.closest(".bk-plate-btn");
         if (!b || dlg.open) return;
-        var study = b.classList.contains("fb-enlarge");
         var fig = b.closest("figure"), src = b.querySelector("img");
         if (!fig || fig.classList.contains("is-pending") || !src) return;
-        if (!dlg.showModal) { if (study) location.href = src.src; return; }
+        if (!dlg.showModal) return;
         img.src = src.currentSrc || src.src; img.alt = src.alt;
-        var caption = study && fig.querySelector("figcaption");
-        if (cap) cap.textContent = caption ? caption.textContent.trim().replace(/\s+/g, " ") : fig.getAttribute("data-title") || "";
+        if (cap) cap.textContent = fig.getAttribute("data-title") || "";
         opener = b;
         b.focus({ preventScroll: true });
         dlg.showModal();

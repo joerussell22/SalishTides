@@ -1,0 +1,827 @@
+{
+  "schema": "salishtides.book_topics.v1",
+  "verified_date": "2026-12-29",
+  "count": 25,
+  "topics": [
+    {
+      "id": "read-noaa-tide-table",
+      "chapter": "ch-salt",
+      "chapter_label": "Puget Sound Salt",
+      "title": "How to read a NOAA tide table",
+      "lead": "A tide table lists predicted water heights in feet above or below Mean Lower Low Water — not current speed or direction.",
+      "quick_facts": [
+        { "label": "Datum", "value": "MLLW (Mean Lower Low Water)" },
+        { "label": "Reference Station", "value": "NOAA CO-OPS (e.g., 9447130 Seattle)" },
+        { "label": "Time Basis", "value": "Local standard or daylight time (verify table header)" }
+      ],
+      "sections": [
+        {
+          "heading": "What the numbers measure",
+          "body": "Each entry pairs a clock time with a height in feet relative to MLLW — the average of the lower low water height of each tidal day. Negative numbers (minus tides) fall below that average and expose the lowest intertidal beaches."
+        },
+        {
+          "heading": "Predictions versus observations",
+          "body": "Published tide tables are astronomical predictions. Barometric pressure, sustained wind, and river runoff can push actual water levels higher or lower than predicted, so pair tables with live station observations and NWS marine forecasts."
+        }
+      ],
+      "on_water_note": "Check the station name at the top of the table before launching. Water heights shift significantly between Admiralty Inlet, Seattle, and South Sound — never substitute a distant city's table for your beach or bar.",
+      "rules_links": [
+        { "label": "NOAA CO-OPS Tide Predictions", "url": "https://tidesandcurrents.noaa.gov/tide_predictions.html" },
+        { "label": "WDFW Emergency Rules", "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules" }
+      ],
+      "sources": [
+        { "label": "NOAA CO-OPS 9447130 Seattle Datums (MLLW)", "url": "https://tidesandcurrents.noaa.gov/datums.html?id=9447130" },
+        { "label": "NOAA Tides and Currents Education", "url": "https://tidesandcurrents.noaa.gov/education2.html" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["tide", "table", "noaa", "mllw", "high", "low", "minus tide", "datum", "height", "prediction"]
+    },
+    {
+      "id": "tides-vs-currents-50-min-rule",
+      "chapter": "ch-salt",
+      "chapter_label": "Puget Sound Salt",
+      "title": "Tides vs currents: the 50-minute rule",
+      "lead": "Tide is vertical water height; current is horizontal flow — and the delay between them changes from one station to the next.",
+      "quick_facts": [
+        { "label": "Key Distinction", "value": "Height (ft MLLW) vs. velocity (kt)" },
+        { "label": "Offset Caveat", "value": "No single universal lag across Puget Sound" },
+        { "label": "Check Instead", "value": "Nearest NOAA tidal current station" }
+      ],
+      "sections": [
+        {
+          "heading": "Why the rule of thumb misleads",
+          "body": "Anglers often repeat a rough \"50-minute\" lag between high/low tide and slack current, but Washington's narrows, sills, and basins behave differently. At some stations current reverses near the tide extremum; at others the offset is much shorter or longer."
+        },
+        {
+          "heading": "Use both curves together",
+          "body": "Read the nearest tide station for launch clearance and beach exposure, and the nearest current station for flood direction, ebb direction, and slack timestamps. Treat any rule of thumb as a reminder to check the actual current table — never as a substitute for it."
+        }
+      ],
+      "on_water_note": "On the water, watch buoys, kelp blades, and crab pot floats to confirm when flow actually shifts against the predicted NOAA current curve for your station.",
+      "rules_links": [
+        { "label": "NOAA Tidal Current Predictions", "url": "https://tidesandcurrents.noaa.gov/noaacurrents/Predictions" },
+        { "label": "WDFW Marine Area Regulations", "url": "https://wdfw.wa.gov/fishing/regulations" }
+      ],
+      "sources": [
+        { "label": "NOAA CO-OPS Tidal Current Predictions", "url": "https://tidesandcurrents.noaa.gov/noaacurrents/Predictions" },
+        { "label": "NOAA Understanding Tides and Currents", "url": "https://tidesandcurrents.noaa.gov/education2.html" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["tides", "currents", "50 minute", "offset", "lag", "flood", "ebb", "slack", "knots", "noaa"]
+    },
+    {
+      "id": "slack-current-why-it-matters",
+      "chapter": "ch-salt",
+      "chapter_label": "Puget Sound Salt",
+      "title": "Slack current and why it matters",
+      "lead": "Slack is the brief period when horizontal tidal current slows near zero before reversing direction between flood and ebb.",
+      "quick_facts": [
+        { "label": "Direction", "value": "Transition between flood and ebb" },
+        { "label": "Boat Control", "value": "Minimal line angle and blowback" },
+        { "label": "Source", "value": "Station-specific NOAA slack prediction" }
+      ],
+      "sections": [
+        {
+          "heading": "Gear control and bait positioning",
+          "body": "During strong flood or ebb, moving water bows downrigger wire, pushes lures off structure, and makes holding bottom difficult. Around predicted slack, vertical presentations stay closer to marked bait and anglers can reach deeper structure cleanly."
+        },
+        {
+          "heading": "Always check the station prediction",
+          "body": "Slack duration varies sharply with the tidal exchange and bathymetry — a small exchange in a broad basin holds slow water longer than a big exchange through a narrow pass. Check the exact NOAA current station prediction rather than guessing a fixed interval around high or low tide."
+        }
+      ],
+      "on_water_note": "Position your drift or tack so you are already over the structure as predicted slack begins, and watch wind-against-tide chop as current rebuilds.",
+      "rules_links": [
+        { "label": "NOAA Tidal Current Predictions", "url": "https://tidesandcurrents.noaa.gov/noaacurrents/Predictions" },
+        { "label": "NWS Seattle Marine Forecast", "url": "https://www.weather.gov/sew/Marine_SEW" }
+      ],
+      "sources": [
+        { "label": "NOAA CO-OPS Tidal Current Predictions", "url": "https://tidesandcurrents.noaa.gov/noaacurrents/Predictions" },
+        { "label": "WDFW Salmon Fishing in Marine Areas", "url": "https://wdfw.wa.gov/fishing/basics/salmon/marine-areas" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["slack", "current", "flood", "ebb", "reverse", "drift", "trolling", "noaa", "bite", "salmon"]
+    },
+    {
+      "id": "marine-areas-catch-record-card",
+      "chapter": "ch-salt",
+      "chapter_label": "Puget Sound Salt",
+      "title": "Marine Areas and the Catch Record Card",
+      "lead": "Washington divides saltwater into numbered Catch Record Card Marine Areas, each with its own seasons, mark rules, and emergency updates.",
+      "quick_facts": [
+        { "label": "Saltwater Zones", "value": "Marine Areas 1–13 (check boundary lines)" },
+        { "label": "Required For", "value": "Salmon, steelhead, sturgeon, halibut, Dungeness crab (verify current WDFW list)" },
+        { "label": "Check Morning Of", "value": "WDFW Emergency Rules" }
+      ],
+      "sections": [
+        {
+          "heading": "Why the boundary line matters",
+          "body": "Two adjacent Marine Areas can have completely different retention rules on the same day. Know the exact landmarks and coordinates separating them before setting lines, especially near headlands, buoys, and inlets."
+        },
+        {
+          "heading": "Recording immediately",
+          "body": "When a species requires a Catch Record Card, enter the Catch Area code, date, and species immediately upon retaining the fish — before fishing resumes — whether you use a paper card or WDFW's mobile reporting option."
+        }
+      ],
+      "on_water_note": "Save screenshots or paper copies of both your Marine Area boundary map and the current WDFW emergency rule notice before leaving cell service.",
+      "rules_links": [
+        { "label": "WDFW Emergency Rules", "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules" },
+        { "label": "WDFW Catch Record Card Info", "url": "https://wdfw.wa.gov/licenses/fishing/catch-record-card" }
+      ],
+      "sources": [
+        { "label": "WDFW Sport Fishing Rules", "url": "https://wdfw.wa.gov/fishing/regulations" },
+        { "label": "WDFW Catch Record Card", "url": "https://wdfw.wa.gov/licenses/fishing/catch-record-card" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["marine area", "crc", "catch record card", "boundary", "code", "ma9", "ma10", "wdfw", "rules"]
+    },
+    {
+      "id": "hatchery-vs-wild-fin-clips",
+      "chapter": "ch-species",
+      "chapter_label": "Species Guide",
+      "title": "Hatchery vs wild: fin clips",
+      "lead": "Under Washington rules, an intact adipose fin is treated as unmarked/wild for fishing regulations — even though the fin clip alone cannot prove where a fish hatched.",
+      "quick_facts": [
+        { "label": "Where To Look", "value": "Small fleshy fin between dorsal fin and tail" },
+        { "label": "Legal Standard", "value": "WAC 220-300-210 (verify current WDFW rules)" },
+        { "label": "Check Before Keeping", "value": "Species ID + mark-selective rule" }
+      ],
+      "sections": [
+        {
+          "heading": "Healed clip versus intact fin",
+          "body": "A hatchery-marked fish typically shows a smooth, healed scar where the adipose fin was removed as a juvenile. An intact adipose fin indicates an unmarked fish — never label an intact fin as absolute proof of wild lineage, because some hatchery fish are not clipped."
+        },
+        {
+          "heading": "Mark-selective rules change in season",
+          "body": "Some fisheries allow keeping only adipose-clipped salmon, while others allow unmarked retention or close entirely by emergency rule. When in doubt about a mark or species, release the fish promptly in the water."
+        }
+      ],
+      "on_water_note": "Keep a wet net and forceps ready before bringing a fish alongside. Confirm both species (mouth/gums and tail spots) and adipose fin status before lifting it aboard.",
+      "rules_links": [
+        { "label": "WAC 220-300-210 (Wild Salmon Definition)", "url": "https://app.leg.wa.gov/wac/default.aspx?cite=220-300-210" },
+        { "label": "WDFW Emergency Rules", "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules" }
+      ],
+      "sources": [
+        { "label": "Washington Administrative Code 220-300-210", "url": "https://app.leg.wa.gov/wac/default.aspx?cite=220-300-210" },
+        { "label": "WDFW Pacific Salmon ID Card (PDF)", "url": "https://wdfw.wa.gov/sites/default/files/2024-08/pacific-salmon-id-card-2024-4.pdf" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["hatchery", "wild", "adipose", "fin clip", "unmarked", "marked", "selective", "wac", "release"]
+    },
+    {
+      "id": "bar-closures-how-to-check",
+      "chapter": "ch-coast",
+      "chapter_label": "Ocean Coast & Strait",
+      "title": "Bar closures and how to check",
+      "lead": "Coastal harbor entrances can close to recreational vessels with little notice when swell and ebb current steepen breaking waves across the bar.",
+      "quick_facts": [
+        { "label": "Primary Source", "value": "NWS Portland Local Bar Observations & USCG" },
+        { "label": "Worst Combination", "value": "Heavy swell meeting a strong ebb tide" },
+        { "label": "Check Timing", "value": "Night before towing and again at the ramp" }
+      ],
+      "sections": [
+        {
+          "heading": "What to verify before crossing",
+          "body": "Read the official USCG bar restriction notice, the NWS bar forecast, wave period and height, and the coastal bar cameras. Bar status applies specifically to boat length and vessel category — check the wording directly rather than relying on hearsay."
+        },
+        {
+          "heading": "Conditions change on the return",
+          "body": "A calm morning crossing during slack or flood can turn hazardous by afternoon when ebb current stacks incoming swell. Check marine weather updates on VHF before running back in."
+        }
+      ],
+      "on_water_note": "If a bar restriction applies to your boat length or conditions look uncertain, stay inside the harbor. No fish justifies crossing a marginal bar.",
+      "rules_links": [
+        { "label": "NWS Local Bar Observations", "url": "https://www.weather.gov/pqr/allbars" },
+        { "label": "NWS Coastal Bar Cameras", "url": "https://www.weather.gov/pqr/barcams" }
+      ],
+      "sources": [
+        { "label": "NWS Portland / USCG Local Bar Observations", "url": "https://www.weather.gov/pqr/allbars" },
+        { "label": "NWS Portland Bar Cameras", "url": "https://www.weather.gov/pqr/barcams" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["bar", "closure", "westport", "ilwaco", "la push", "columbia", "uscg", "swell", "ebb", "safety"]
+    },
+    {
+      "id": "reading-usgs-river-gauge",
+      "chapter": "ch-rivers",
+      "chapter_label": "Rivers & Runs",
+      "title": "Reading a USGS river gauge",
+      "lead": "Real-time USGS river gauges track discharge (CFS), gauge height (feet), and trend — telling you whether a river is rising, peaking, or dropping.",
+      "quick_facts": [
+        { "label": "Key Metrics", "value": "Discharge (CFS) & Gauge Height (ft)" },
+        { "label": "Trend Matters", "value": "Look at the 24–72 hour hydrograph" },
+        { "label": "Data Source", "value": "USGS National Water Information System" }
+      ],
+      "sections": [
+        {
+          "heading": "CFS versus gauge height",
+          "body": "Gauge height measures water surface elevation relative to an arbitrary station datum, while discharge measures volume flowing past per second in cubic feet per second (CFS). Compare both against your river's recent hydrograph and local ramp safety notes."
+        },
+        {
+          "heading": "Rising, cresting, and dropping",
+          "body": "A steep upward spike signals storm runoff or dam release — often carrying heavy debris, turbid water, and faster seams. A steady drop after a rise frequently improves clarity, though cold snowmelt or glacial silt behave differently depending on the watershed."
+        }
+      ],
+      "on_water_note": "Verify which river reach the gauge sits on; tributaries entering below the gauge can add substantial flow and color that the sensor does not capture.",
+      "rules_links": [
+        { "label": "USGS Real-Time WA River Gauges", "url": "https://waterdata.usgs.gov/wa/nwis/rt" },
+        { "label": "WDFW Emergency Rules", "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules" }
+      ],
+      "sources": [
+        { "label": "USGS National Water Information System — WA", "url": "https://waterdata.usgs.gov/wa/nwis/rt" },
+        { "label": "WDFW River Fishing Regulations", "url": "https://wdfw.wa.gov/fishing/regulations" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["usgs", "river", "gauge", "cfs", "discharge", "flow", "height", "hydrograph", "clarity", "runoff"]
+    },
+    {
+      "id": "thermocline-kokanee-depth",
+      "chapter": "ch-lakes",
+      "chapter_label": "Lakes & Eastside Recon",
+      "title": "Thermocline and kokanee depth",
+      "lead": "In stratified summer lakes, the thermocline is the transition band where water temperature drops sharply with depth — shifting by lake, wind, and date.",
+      "quick_facts": [
+        { "label": "Layers", "value": "Epilimnion · Thermocline · Hypolimnion" },
+        { "label": "Depth Variability", "value": "Varies by lake, season, and wind" },
+        { "label": "Reference Data", "value": "King County Lake Washington buoy profile" }
+      ],
+      "sections": [
+        {
+          "heading": "Why temperature and oxygen matter together",
+          "body": "Coldwater fish such as kokanee and trout balance cooler temperatures against available dissolved oxygen. When surface layers warm, fish frequently drop toward the thermocline or upper hypolimnion — unless deep oxygen is depleted."
+        },
+        {
+          "heading": "Use real buoy profiles and sonar",
+          "body": "Avoid fixed depth rules copied from another lake or month. Where available, inspect real buoy temperature traces alongside your fishfinder to locate suspended schools and forage bands on the day you fish."
+        }
+      ],
+      "on_water_note": "If you mark kokanee suspended over deep water, note both the depth and surface temperature so you can relocate the same band as sun angle and wind shift.",
+      "rules_links": [
+        { "label": "King County Lake Washington Buoy", "url": "https://green2.kingcounty.gov/lake-buoy/" },
+        { "label": "WDFW Trout Stocking Reports", "url": "https://wdfw.wa.gov/fishing/reports/stocking/trout-plants" }
+      ],
+      "sources": [
+        { "label": "King County Lake Washington Buoy", "url": "https://green2.kingcounty.gov/lake-buoy/" },
+        { "label": "Washington Dept. of Ecology — Oxygen in Lakes (PDF)", "url": "https://apps.ecology.wa.gov/publications/documents/9710.pdf#page=10" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["thermocline", "kokanee", "lake", "temperature", "oxygen", "stratification", "buoy", "epilimnion", "hypolimnion"]
+    },
+    {
+      "id": "biotoxin-closures-psp-domoic-acid",
+      "chapter": "ch-salt",
+      "chapter_label": "Puget Sound Salt",
+      "title": "Biotoxin closures (PSP, domoic acid)",
+      "lead": "Marine biotoxins such as PSP and domoic acid cannot be seen, smelled, or destroyed by cooking — always check WA DOH before harvesting any shellfish.",
+      "quick_facts": [
+        { "label": "Official Status", "value": "WA DOH Shellfish Safety Map" },
+        { "label": "Cooking Effect", "value": "Does NOT destroy marine biotoxins" },
+        { "label": "High Retainers", "value": "Butter & varnish clams retain toxins longer" }
+      ],
+      "sections": [
+        {
+          "heading": "Two separate checks are required",
+          "body": "A beach must be open under BOTH WDFW harvest season rules and WA DOH public health status. Biotoxin and pollution closures can take effect rapidly without physical signs posted at every access point."
+        },
+        {
+          "heading": "Bacteria versus biotoxins",
+          "body": "Prompt icing and thorough cooking help reduce risk from Vibrio bacteria, especially in warm weather. However, heat, freezing, and rinsing NEVER eliminate marine biotoxins such as paralytic shellfish poison (PSP), diarrhetic shellfish poison (DSP), or domoic acid (ASP)."
+        }
+      ],
+      "on_water_note": "If you cannot verify live WA DOH safety status for your exact beach and species right before harvest, do not dig or keep shellfish. If anyone feels unwell after eating shellfish, seek immediate medical attention.",
+      "rules_links": [
+        { "label": "WA DOH Shellfish Safety Map", "url": "https://doh.wa.gov/shellfishsafety" },
+        { "label": "WDFW Shellfish Regulations", "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations" }
+      ],
+      "sources": [
+        { "label": "WA DOH Shellfish Safety Map", "url": "https://doh.wa.gov/shellfishsafety" },
+        { "label": "WA DOH Identifying Bivalve Shellfish", "url": "https://doh.wa.gov/community-and-environment/shellfish/recreational-shellfish/illness-prevention/identification" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["biotoxin", "psp", "domoic acid", "dsp", "asp", "vibrio", "shellfish", "closure", "doh", "clam", "oyster"]
+    },
+    {
+      "id": "barbless-hooks-knotless-nets",
+      "chapter": "ch-rigs",
+      "chapter_label": "Rigs & Knots",
+      "title": "Barbless hooks and knotless nets",
+      "lead": "Single-point barbless hooks are required in many Washington marine salmon fisheries and simplify quick, low-impact releases when paired with a rubber-mesh knotless net.",
+      "quick_facts": [
+        { "label": "Marine Salmon Rule", "value": "Check WAC 220-311-030 & local regs" },
+        { "label": "Hook Tip", "value": "Single factory-barbless hooks avoid weak pinched stubs" },
+        { "label": "Net Choice", "value": "Knotless rubber or soft coated mesh" }
+      ],
+      "sections": [
+        {
+          "heading": "Why factory-barbless matters",
+          "body": "Where barbless hooks are mandated, single factory-barbless hooks provide a clean, smooth shank without sharp pinched remnants that can fail a visual check or snag tissue. Always verify specific hook counts, single-point rules, and selective gear requirements for the exact water you fish."
+        },
+        {
+          "heading": "Keep fish submerged during release",
+          "body": "A knotless rubber net reduces fin splitting and protective slime loss. Wet your hands, keep the fish's gills in the water, grip the hook shank with forceps for shallow hooks, and cut the line close to any deeply swallowed hook."
+        }
+      ],
+      "on_water_note": "Keep steady rod pressure while fighting a fish on barbless tackle — slack line lets the hook back out easily. Test hook smoothness with a fingernail before dropping gear.",
+      "rules_links": [
+        { "label": "WAC 220-311-030 (Marine Salmon Gear)", "url": "https://app.leg.wa.gov/WAC/default.aspx?cite=220-311-030" },
+        { "label": "NOAA Catch & Release Best Practices", "url": "https://www.fisheries.noaa.gov/national/resources-fishing/catch-and-release-fishing-best-practices" }
+      ],
+      "sources": [
+        { "label": "Washington Administrative Code 220-311-030", "url": "https://app.leg.wa.gov/WAC/default.aspx?cite=220-311-030" },
+        { "label": "NOAA Fisheries Catch and Release Best Practices", "url": "https://www.fisheries.noaa.gov/national/resources-fishing/catch-and-release-fishing-best-practices" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["barbless", "hook", "knotless", "net", "forceps", "release", "single point", "wac", "gear"]
+    },
+    {
+      "id": "crab-dates-sex-size-gear",
+      "chapter": "ch-salt",
+      "chapter_label": "Puget Sound Salt",
+      "title": "Crab: dates, sex, size, gear",
+      "lead": "Puget Sound crabbing requires checking your exact Marine Area's open days, keeping only legal-sized hard-shell males for Dungeness, and carrying compliant escapement-ring pots.",
+      "quick_facts": [
+        { "label": "Species ID", "value": "Dungeness (white-tipped claws) vs. Red Rock (black-tipped claws)" },
+        { "label": "Seasons & Limits", "value": "Set by Marine Area — verify WDFW live" },
+        { "label": "Gear Essentials", "value": "Legal buoy, ID tag, rot cord, escape rings" }
+      ],
+      "sections": [
+        {
+          "heading": "Seasons, sex, and size checks",
+          "body": "Open days, weekly schedules, and summer/winter seasons vary by Marine Area and can close early by emergency rule. Measure carapace width accurately with a crab gauge, verify sex using the abdominal flap, and release soft-shell or female crabs gently back to the water."
+        },
+        {
+          "heading": "Gear compliance and buoys",
+          "body": "Use weighted line that sinks out of prop lanes, compliant biodegradable rot cord, proper escape rings, and clearly marked buoys bearing required angler identification. Record retained Dungeness crab on your Catch Record Card where required."
+        }
+      ],
+      "on_water_note": "Set pots off main ferry routes and shipping channels, check slack timing so buoys don't submerge in heavy current, and never block boat ramps while sorting catch.",
+      "rules_links": [
+        { "label": "WDFW Crabbing Seasons & Rules", "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/crab" },
+        { "label": "WDFW Emergency Rules", "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules" }
+      ],
+      "sources": [
+        { "label": "WDFW Shellfish & Crab Regulations", "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/crab" },
+        { "label": "WDFW Shellfishing Regulations Hub", "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["crab", "dungeness", "red rock", "pot", "buoy", "rot cord", "gauge", "male", "female", "season"]
+    },
+    {
+      "id": "shrimp-spot-vs-coonstripe",
+      "chapter": "ch-salt",
+      "chapter_label": "Puget Sound Salt",
+      "title": "Shrimp: spot vs coonstripe",
+      "lead": "Spot shrimp and coonstripe/pink shrimp occupy different depths and carry separate Puget Sound seasons, quotas, and pot mesh requirements.",
+      "quick_facts": [
+        { "label": "Spot Shrimp", "value": "White horizontal carapace lines & tail spots" },
+        { "label": "Openers", "value": "Short quota-based windows — verify WDFW" },
+        { "label": "Pot Mesh", "value": "Minimum mesh rules apply by fishery" }
+      ],
+      "sections": [
+        {
+          "heading": "Tell them apart before keeping",
+          "body": "Spot shrimp display distinct white horizontal lines along the carapace and paired white spots on the tail segments. Smaller coonstripe, dock, and pink shrimp lack those paired tail spots and are managed under separate retention limits and depth rules."
+        },
+        {
+          "heading": "Quota windows close fast",
+          "body": "Many Puget Sound spot shrimp Marine Areas open for only a handful of days — sometimes hours — based on harvest quotas. Check WDFW's live emergency rules and exact open hours before buying bait or launching."
+        }
+      ],
+      "on_water_note": "Heavy current drags shrimp pots off steep shelves and pulls buoys under. Use weighted line, verify depth contours before dropping, and respect posted launch traffic queues on opener mornings.",
+      "rules_links": [
+        { "label": "WDFW Recreational Shrimp Rules", "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/shrimp" },
+        { "label": "WDFW Emergency Rules", "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules" }
+      ],
+      "sources": [
+        { "label": "WDFW Shrimp Fishing Regulations", "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations/shrimp" },
+        { "label": "WDFW Emergency Rules", "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["shrimp", "spot shrimp", "coonstripe", "pink shrimp", "hood canal", "pot", "mesh", "quota", "opener"]
+    },
+    {
+      "id": "squid-lights-jigs-season",
+      "chapter": "ch-salt",
+      "chapter_label": "Puget Sound Salt",
+      "title": "Squid: lights, jigs, season",
+      "lead": "Puget Sound market squid fishing centers on illuminated public piers after dark during cooler fall and winter nights, using small weighted barbless jigs.",
+      "quick_facts": [
+        { "label": "Habitat", "value": "Lit piers, pilings & drop-offs" },
+        { "label": "Gear", "value": "Small squid jigs (verify WDFW gear rules)" },
+        { "label": "Season & Limit", "value": "Verify current WDFW shellfish/squid rules" }
+      ],
+      "sections": [
+        {
+          "heading": "Timing and light",
+          "body": "Squid gather around light that concentrates baitfish along pier pilings and edges. Check local pier hours, light-power rules, and safety railings before rigging portable lanterns or headlamps."
+        },
+        {
+          "heading": "Simple jigging technique",
+          "body": "Lower small squid jigs vertically or cast slightly beyond the lit edge, let them sink in stages, and work short lift-and-pause twitches. Keep a bucket ready and dress warmly for damp night wind on exposed docks."
+        }
+      ],
+      "on_water_note": "Point headlamps down toward your hands and bucket — shining bright beams directly into other anglers' eyes spoils night vision on crowded piers. Check WDFW's current daily limit and any pier closures first.",
+      "rules_links": [
+        { "label": "WDFW Shellfish & Squid Regulations", "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations" },
+        { "label": "WDFW Emergency Rules", "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules" }
+      ],
+      "sources": [
+        { "label": "WDFW Shellfishing Regulations", "url": "https://wdfw.wa.gov/fishing/shellfishing-regulations" },
+        { "label": "WDFW Public Fishing Piers", "url": "https://wdfw.wa.gov/fishing/locations/marine-areas" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["squid", "calamari", "jig", "pier", "night", "light", "edmonds", "seattle", "fall", "winter"]
+    },
+    {
+      "id": "reading-nautical-chart-soundings-mllw",
+      "chapter": "ch-coast",
+      "chapter_label": "Ocean Coast & Strait",
+      "title": "Reading a nautical chart: soundings and MLLW",
+      "lead": "Chart soundings show water depth below MLLW — helping you plan structure drifts, never replacing official NOAA navigation charts or live depth sounders.",
+      "quick_facts": [
+        { "label": "Units", "value": "Check legend: feet, fathoms, or meters" },
+        { "label": "Vertical Datum", "value": "MLLW (lower low water baseline)" },
+        { "label": "Safety Rule", "value": "Planning only — never sole navigation" }
+      ],
+      "sections": [
+        {
+          "heading": "Reading contours and drop-offs",
+          "body": "Closely spaced contour lines mark steep shelves, bars, and walls where current accelerates and pushes baitfish upward. Wide-spaced lines indicate gentler flats and basins suited to covering water systematically."
+        },
+        {
+          "heading": "Soundings change with tide height",
+          "body": "Because soundings reference MLLW, add predicted tide height (subtracting negative minus tides) to estimate approximate total depth at a given time — remembering wind and pressure can alter actual water depth."
+        }
+      ],
+      "on_water_note": "Always navigate with official up-to-date NOAA charts, local Notice to Mariners, and onboard sonar. Web planning maps are reference tools only.",
+      "rules_links": [
+        { "label": "NOAA Office of Coast Survey Charts", "url": "https://nauticalcharts.noaa.gov/" },
+        { "label": "NOAA CO-OPS Seattle Datums", "url": "https://tidesandcurrents.noaa.gov/datums.html?id=9447130" }
+      ],
+      "sources": [
+        { "label": "NOAA Nautical Charts & ENC Viewer", "url": "https://nauticalcharts.noaa.gov/" },
+        { "label": "NOAA Chart No. 1 Symbols Guide", "url": "https://nauticalcharts.noaa.gov/publications/us-chart-1.html" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["nautical chart", "soundings", "mllw", "contour", "depth", "bathymetry", "fathom", "enc", "noaa"]
+    },
+    {
+      "id": "downrigger-basics",
+      "chapter": "ch-coast",
+      "chapter_label": "Ocean Coast & Strait",
+      "title": "Downrigger basics",
+      "lead": "Two separate lines do two jobs: the downrigger wire supports the weight at its top eye, while a short release-clip tether attaches to the rear fin eye to hold your rod line.",
+      "quick_facts": [
+        { "label": "Wire Attachment", "value": "Boom → wire → snubber → ball top eye" },
+        { "label": "Release Clip", "value": "Short tether on the ball's rear fin eye" },
+        { "label": "True Depth", "value": "Verify on sonar or depth probe (not wire math)" }
+      ],
+      "sections": [
+        {
+          "heading": "Why straight-cable math is wrong",
+          "body": "Moving water bows downrigger cable into a curve behind the boat, so a reel counter measures wire paid out — not vertical ball depth. Never estimate true depth with straight-triangle cosine math; watch the ball trace on your sonar or use a depth probe."
+        },
+        {
+          "heading": "Clean release and retrieval",
+          "body": "Set clip tension light enough to pop on a strike or firm sweep, but firm enough not to false-release in chop. When a fish releases the rod line, the weight stays cleanly on the wire so you can fight the fish without dead weight."
+        }
+      ],
+      "on_water_note": "Keep a pair of wire cutters accessible whenever running downrigger cable, and confirm your trolling path clears kelp beds, pinnacles, and shallow bars before dropping weights.",
+      "rules_links": [
+        { "label": "WDFW Marine Area Regulations", "url": "https://wdfw.wa.gov/fishing/regulations" },
+        { "label": "WDFW Salmon Basics — Marine Areas", "url": "https://wdfw.wa.gov/fishing/basics/salmon/marine-areas" }
+      ],
+      "sources": [
+        { "label": "WDFW Salmon Fishing in Marine Areas", "url": "https://wdfw.wa.gov/fishing/basics/salmon/marine-areas" },
+        { "label": "Northwest Fishing Reports — Trolling Basics", "url": "https://northwestfishingreports.com/Articles/Details/545" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["downrigger", "blowback", "cannonball", "release clip", "fin eye", "snubber", "trolling", "wire", "depth"]
+    },
+    {
+      "id": "mooching-vs-trolling",
+      "chapter": "ch-coast",
+      "chapter_label": "Ocean Coast & Strait",
+      "title": "Mooching vs trolling",
+      "lead": "Mooching drifts a spinning cut-plug herring vertically on a banana sinker; trolling pulls flashers, spoons, or hoochies across contour lines to cover water.",
+      "quick_facts": [
+        { "label": "Mooching", "value": "Vertical drift · cut-plug herring · gentle bite feel" },
+        { "label": "Trolling", "value": "Covers water · flasher/spoon/hoochie · boat speed controls action" },
+        { "label": "Hook Compliance", "value": "Verify barbless & tandem hook rules per area" }
+      ],
+      "sections": [
+        {
+          "heading": "When mooching shines",
+          "body": "When bait and salmon stack tightly on a rip, shelf, or headland during softer current, drifting a natural rolling herring lets you stay directly inside the strike zone without motor noise or extra flasher drag."
+        },
+        {
+          "heading": "When trolling shines",
+          "body": "When fish are scattered along miles of shoreline or moving rapidly across open water, trolling lets you locate active depth bands efficiently and keep gear swimming consistently along a chosen contour."
+        }
+      ],
+      "on_water_note": "Follow right-of-way and courtesy spacing in crowded Puget Sound lanes — trollers holding a contour and drifting moochers share water best when everyone announces turns early and avoids crossing lines.",
+      "rules_links": [
+        { "label": "WDFW Marine Area Rules", "url": "https://wdfw.wa.gov/fishing/regulations" },
+        { "label": "WAC 220-311-030 (Marine Salmon Gear)", "url": "https://app.leg.wa.gov/WAC/default.aspx?cite=220-311-030" }
+      ],
+      "sources": [
+        { "label": "WDFW Salmon Fishing in Marine Areas", "url": "https://wdfw.wa.gov/fishing/basics/salmon/marine-areas" },
+        { "label": "WAC 220-311-030 Marine Salmon Gear", "url": "https://app.leg.wa.gov/WAC/default.aspx?cite=220-311-030" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["mooching", "trolling", "herring", "banana sinker", "flasher", "spoon", "hoochie", "salmon", "comparison"]
+    },
+    {
+      "id": "beach-fishing-tides-structure",
+      "chapter": "ch-salt",
+      "chapter_label": "Puget Sound Salt",
+      "title": "Beach fishing: tides and structure",
+      "lead": "From shore, gravel points, kelp edges, and subtle current seams concentrate migrating salmon within casting range as moving water pushes bait along the bluff.",
+      "quick_facts": [
+        { "label": "Key Structure", "value": "Points, drop-offs, kelp edges & seam lines" },
+        { "label": "Shoreline Access", "value": "Public tidelands only — respect private beaches" },
+        { "label": "Safety Check", "value": "Watch incoming tide behind you" }
+      ],
+      "sections": [
+        {
+          "heading": "Reading the beach line",
+          "body": "Look for subtle outward bends where tidal current sweeps closer to shore and forms visible rips or color changes. Moving a few hundred yards to a point that intercepts current often outperforms blindly casting over flat sand."
+        },
+        {
+          "heading": "Plan your exit as water rises",
+          "body": "Long walks along base-of-bluff beaches can trap anglers quickly when tide turns incoming and wind waves narrow the dry gravel strip. Check the tide schedule and glance back often so your return route stays open."
+        }
+      ],
+      "on_water_note": "Tread lightly on upper-beach fine gravel and native eelgrass — those habitats incubate forage fish eggs that feed the salmon you came to catch.",
+      "rules_links": [
+        { "label": "WDFW Public Beach Access", "url": "https://wdfw.wa.gov/fishing/locations/marine-areas" },
+        { "label": "WDFW Emergency Rules", "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules" }
+      ],
+      "sources": [
+        { "label": "WDFW Salmon Fishing in Marine Areas", "url": "https://wdfw.wa.gov/fishing/basics/salmon/marine-areas" },
+        { "label": "WA Dept. of Fish & Wildlife Regulations", "url": "https://wdfw.wa.gov/fishing/regulations" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["beach", "shore", "surf", "point", "bluff", "jig", "eelgrass", "salmon", "tide", "access"]
+    },
+    {
+      "id": "steelhead-timing-wild-release",
+      "chapter": "ch-rivers",
+      "chapter_label": "Rivers & Runs",
+      "title": "Steelhead timing and wild release",
+      "lead": "Steelhead fisheries vary sharply by watershed and run; check river-specific WDFW emergency rules before every outing and keep wild fish submerged during release.",
+      "quick_facts": [
+        { "label": "Run Types", "value": "Summer & winter runs (watershed-specific)" },
+        { "label": "Rule Status", "value": "Frequent in-season emergency updates" },
+        { "label": "Handling", "value": "Wet hands · keep gills submerged" }
+      ],
+      "sections": [
+        {
+          "heading": "Verify every river reach separately",
+          "body": "Closures, selective-gear rules, anti-snagging rules, and retention limits can shift rapidly by reach based on escapement updates. Never assume last winter's opening carries over without checking live WDFW notices."
+        },
+        {
+          "heading": "Handling wild steelhead responsibly",
+          "body": "Unmarked steelhead must be released carefully in most waters. Land the fish quickly in calm edge water, keep it submerged throughout unhooking, never squeeze the belly or touch the gills, and let it swim away under its own power."
+        }
+      ],
+      "on_water_note": "If you need a quick photo of a wild steelhead you plan to release, frame the fish in the water next to the net rather than lifting it out into cold air.",
+      "rules_links": [
+        { "label": "WDFW Emergency Rules", "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules" },
+        { "label": "NOAA Catch & Release Best Practices", "url": "https://www.fisheries.noaa.gov/national/resources-fishing/catch-and-release-fishing-best-practices" }
+      ],
+      "sources": [
+        { "label": "WDFW Steelhead & River Regulations", "url": "https://wdfw.wa.gov/fishing/regulations" },
+        { "label": "NOAA Fisheries Catch and Release", "url": "https://www.fisheries.noaa.gov/national/resources-fishing/catch-and-release-fishing-best-practices" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["steelhead", "wild", "release", "river", "winter", "summer", "selective gear", "float", "drift"]
+    },
+    {
+      "id": "sockeye-baker-wenatchee-columbia",
+      "chapter": "ch-rivers",
+      "chapter_label": "Rivers & Runs",
+      "title": "Sockeye: Baker, Wenatchee, the Columbia",
+      "lead": "Washington's major sockeye fisheries — Baker Lake, Lake Wenatchee, and the Columbia River — open only when run-size forecasts meet escapement thresholds.",
+      "quick_facts": [
+        { "label": "Primary Waters", "value": "Baker Lake · Lake Wenatchee · Columbia River" },
+        { "label": "Openings", "value": "Announced in season via WDFW emergency rules" },
+        { "label": "ID Check", "value": "White gums · no tail spots · large glassy gold eye" }
+      ],
+      "sections": [
+        {
+          "heading": "Why seasons shift every year",
+          "body": "Sockeye returns fluctuate widely year to year, so state and tribal co-managers monitor dam counts and trap numbers before opening retention fisheries. Always verify current year opening notices and daily limits directly on WDFW."
+        },
+        {
+          "heading": "Confirming ID from chum",
+          "body": "Both sockeye and chum have white mouths and white gums without prominent tail spots. Sockeye show a large, bright glassy gold eye and small teeth, whereas chum have prominent teeth and a white tip on the anal fin."
+        }
+      ],
+      "on_water_note": "On Baker Lake and Lake Wenatchee during peak mornings, expect tight trolling traffic — follow local boat spacing patterns and check trailer parking availability before sunrise.",
+      "rules_links": [
+        { "label": "WDFW Emergency Rules", "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules" },
+        { "label": "WDFW Pacific Salmon ID Card (PDF)", "url": "https://wdfw.wa.gov/sites/default/files/2024-08/pacific-salmon-id-card-2024-4.pdf" }
+      ],
+      "sources": [
+        { "label": "WDFW Sport Fishing Regulations", "url": "https://wdfw.wa.gov/fishing/regulations" },
+        { "label": "WDFW Pacific Salmon ID Card (PDF)", "url": "https://wdfw.wa.gov/sites/default/files/2024-08/pacific-salmon-id-card-2024-4.pdf" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["sockeye", "baker lake", "lake wenatchee", "columbia", "red salmon", "dodger", "emergency rules", "opener"]
+    },
+    {
+      "id": "halibut-seasons-closed-areas",
+      "chapter": "ch-coast",
+      "chapter_label": "Ocean Coast & Strait",
+      "title": "Halibut: seasons, closed areas",
+      "lead": "Pacific halibut fisheries operate under strict federal and state quota days, area-specific schedules, and rockfish conservation closures.",
+      "quick_facts": [
+        { "label": "ID Check", "value": "Right-eyed flatfish · crescent tail · arched lateral line" },
+        { "label": "Schedules", "value": "Quota-based specific open days — check WDFW" },
+        { "label": "Record Keeping", "value": "Catch Record Card required" }
+      ],
+      "sections": [
+        {
+          "heading": "Quota days and depth restrictions",
+          "body": "Open days in the Strait, coast, and Puget Sound are set annually with IPHC/NMFS and can close early once area quotas fill. Always confirm exact open dates, depth restrictions, and mandatory descender-device rules for your Marine Area."
+        },
+        {
+          "heading": "Closed areas protect yelloweye and rockfish",
+          "body": "Certain offshore banks and contours remain closed to groundfish/halibut fishing to rebuild slow-growing rockfish populations. Plot verified boundary coordinates into your GPS before departing the harbor."
+        }
+      ],
+      "on_water_note": "Heavy spreader-bar weights and strong Strait currents make deep halibut fishing demanding — carry a working rockfish descending device onboard and monitor wind-against-tide chop closely.",
+      "rules_links": [
+        { "label": "WDFW Pacific Halibut Season Info", "url": "https://wdfw.wa.gov/fishing/regulations/halibut" },
+        { "label": "WDFW Emergency Rules", "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules" }
+      ],
+      "sources": [
+        { "label": "WDFW Species — Pacific Halibut", "url": "https://wdfw.wa.gov/species-habitats/species/hippoglossus-stenolepis" },
+        { "label": "WDFW Halibut Regulations", "url": "https://wdfw.wa.gov/fishing/regulations/halibut" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["halibut", "quota", "closed area", "groundfish", "descender", "spreader bar", "strait", "westport", "neah bay"]
+    },
+    {
+      "id": "lingcod-opening-deep-water-rule",
+      "chapter": "ch-coast",
+      "chapter_label": "Ocean Coast & Strait",
+      "title": "Lingcod: opening and the deep-water rule",
+      "lead": "Lingcod openings, slot limits, and marine area bottomfish depth restrictions are designed to protect nesting fish and slow-growing rockfish.",
+      "quick_facts": [
+        { "label": "ID Check", "value": "Wide mouth, sharp teeth, unscaled head, flap over eye" },
+        { "label": "Depth Rule", "value": "Verify current MA depth limits on WDFW" },
+        { "label": "Bycatch Tool", "value": "Rockfish descending device required" }
+      ],
+      "sections": [
+        {
+          "heading": "Why seasons and slot limits vary",
+          "body": "Puget Sound, Strait, and coastal Marine Areas carry different opening dates, minimum/maximum slot lengths, and retention limits. Always verify the exact current year rules for the area you plan to launch in."
+        },
+        {
+          "heading": "Deep-water restrictions and barotrauma",
+          "body": "Many inside marine areas restrict fishing for bottomfish deeper than WDFW's specified depth threshold to reduce rockfish barotrauma mortality. Carry a rigged descending device ready to return incidentally caught rockfish to depth."
+        }
+      ],
+      "on_water_note": "If you hook an undersized or overslot lingcod, avoid gaffing and release it cleanly at boatside. Check depth contours carefully before dropping jigs near steep rocky walls.",
+      "rules_links": [
+        { "label": "WDFW Bottomfish & Lingcod Rules", "url": "https://wdfw.wa.gov/fishing/regulations" },
+        { "label": "WDFW Emergency Rules", "url": "https://wdfw.wa.gov/fishing/regulations/emergency-rules" }
+      ],
+      "sources": [
+        { "label": "WDFW Species — Lingcod", "url": "https://wdfw.wa.gov/species-habitats/species/ophiodon-elongatus" },
+        { "label": "WDFW Sport Fishing Regulations", "url": "https://wdfw.wa.gov/fishing/regulations" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["lingcod", "deep water", "depth rule", "bottomfish", "rockfish", "barotrauma", "descender", "slot", "jig"]
+    },
+    {
+      "id": "boat-launches-discover-pass",
+      "chapter": "ch-lakes",
+      "chapter_label": "Lakes & Eastside Recon",
+      "title": "Boat launches and the Discover Pass",
+      "lead": "Different agencies manage Washington ramps — confirm whether a ramp requires a Discover Pass, WDFW Vehicle Access Pass, city fee, or tribal permit before parking.",
+      "quick_facts": [
+        { "label": "State Lands", "value": "Discover Pass (State Parks, DNR, WDFW)" },
+        { "label": "With WA License", "value": "Check WDFW Vehicle Access Pass eligibility" },
+        { "label": "Municipal/Port", "value": "Separate launch fees often apply" }
+      ],
+      "sections": [
+        { "heading": "Match the pass to the landowner", "body": "WDFW ramps accept the Vehicle Access Pass issued with eligible fishing licenses, while Washington State Parks and DNR sites require a Discover Pass. City marinas, county parks, and port districts frequently charge their own day-use launch fees." },
+        { "heading": "Tide clearance and ramp etiquette", "body": "Low minus tides leave some saltwater ramps too shallow or slick with algae to launch safely. Prep gear, tie-downs, drain plug, and electronics in the staging lane — not blocking the concrete slope." }
+      ],
+      "on_water_note": "Check both the ramp condition and the return tide before backing down; retrieving a heavy trailer on a steep, exposed low-tide ramp is far harder than launching.",
+      "rules_links": [
+        { "label": "WA Discover Pass Official Site", "url": "https://www.discoverpass.wa.gov/" },
+        { "label": "WDFW Water Access Sites", "url": "https://wdfw.wa.gov/places-to-go/water-access-sites" }
+      ],
+      "sources": [
+        { "label": "Washington Discover Pass", "url": "https://www.discoverpass.wa.gov/" },
+        { "label": "WDFW Water Access Sites & Passes", "url": "https://wdfw.wa.gov/places-to-go/water-access-sites" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["boat launch", "ramp", "discover pass", "vehicle access pass", "parking", "fee", "wdfw", "marina", "tide"]
+    },
+    {
+      "id": "life-jackets-cold-water-safety",
+      "chapter": "ch-coast",
+      "chapter_label": "Ocean Coast & Strait",
+      "title": "Life jackets and cold-water safety",
+      "lead": "Puget Sound, coastal bays, and snow-fed rivers stay cold year-round — wearing a properly fitted life jacket helps buy critical time in an unexpected immersion.",
+      "quick_facts": [
+        { "label": "Gear Habit", "value": "Wear your USCG-approved PFD (don't stow it)" },
+        { "label": "Communications", "value": "VHF marine radio & filed float plan" },
+        { "label": "Authority", "value": "WA State Parks Boating & USCG" }
+      ],
+      "sections": [
+        {
+          "heading": "Cold-water shock hits immediately",
+          "body": "Sudden immersion in cold Washington water can trigger an involuntary gasp reflex and rapidly impair swimming and grip strength — long before hypothermia develops. A life jacket worn and fastened before leaving the dock keeps your airway clear without relying on arm strength."
+        },
+        {
+          "heading": "Layering, radios, and float plans",
+          "body": "Dress for water temperature, not just afternoon air warmth. Tell someone onshore your launch site, general area, and return time, monitor NWS marine weather, and carry a waterproof VHF radio or personal locator beacon where cell coverage drops out."
+        }
+      ],
+      "on_water_note": "Test kill-switch lanyards, navigation lights, bilge pump, and VHF radio at the ramp — and verify current USCG safety equipment requirements for your exact vessel length.",
+      "rules_links": [
+        { "label": "WA State Parks Boating Safety", "url": "https://parks.wa.gov/about/programs/boating-program" },
+        { "label": "NWS Seattle Marine Forecast", "url": "https://www.weather.gov/sew/Marine_SEW" }
+      ],
+      "sources": [
+        { "label": "WA State Parks Boating Program", "url": "https://parks.wa.gov/about/programs/boating-program" },
+        { "label": "USCG Boating Safety", "url": "https://uscgboating.org/" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["life jacket", "pfd", "cold water", "safety", "vhf", "float plan", "boating", "uscg", "weather"]
+    },
+    {
+      "id": "catch-record-card-reporting",
+      "chapter": "ch-salt",
+      "chapter_label": "Puget Sound Salt",
+      "title": "Catch Record Card reporting",
+      "lead": "Reporting your Catch Record Card on time — even when you caught nothing — feeds the harvest data managers use to set future Washington fishing seasons.",
+      "quick_facts": [
+        { "label": "Zero-Catch Cards", "value": "Still required to report on time" },
+        { "label": "Reporting Portal", "value": "WDFW Fish & Wildlife Licensing System" },
+        { "label": "Deadline", "value": "Verify printed date on your specific card" }
+      ],
+      "sections": [
+        {
+          "heading": "Record promptly, report completely",
+          "body": "Log every required retained catch immediately with its exact Catch Area code, date, and species code. Keep paper cards dry in a zip pouch or use the official WDFW electronic reporting option where authorized."
+        },
+        {
+          "heading": "Don't miss the seasonal deadline",
+          "body": "Separate deadlines apply to summer/winter Dungeness crab and annual salmon/steelhead/halibut cards. Check the return deadline printed on your card and WDFW's official reporting page so you avoid late-reporting penalties."
+        }
+      ],
+      "on_water_note": "Keep a soft waterproof pencil or ballpoint pen clipped inside your card sleeve — regular gel pens smudge immediately in salt spray.",
+      "rules_links": [
+        { "label": "WDFW Catch Record Card Reporting", "url": "https://wdfw.wa.gov/licenses/fishing/catch-record-card" },
+        { "label": "WDFW Licensing Portal", "url": "https://wdfw.wa.gov/licenses/fishing" }
+      ],
+      "sources": [
+        { "label": "WDFW Catch Record Card Instructions", "url": "https://wdfw.wa.gov/licenses/fishing/catch-record-card" },
+        { "label": "WDFW Sport Fishing Licenses", "url": "https://wdfw.wa.gov/licenses/fishing" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["catch record card", "crc", "report", "deadline", "crab card", "salmon card", "wdfw", "license", "zero"]
+    },
+    {
+      "id": "salmon-identification",
+      "chapter": "ch-species",
+      "chapter_label": "Species Guide",
+      "title": "Salmon identification",
+      "lead": "Because all five Pacific salmon can appear bright silver in saltwater, identify each fish by checking both tail lobes first and the gum line along the teeth second.",
+      "quick_facts": [
+        { "label": "Step 1", "value": "Check spots on BOTH upper & lower tail lobes" },
+        { "label": "Step 2", "value": "Check gum line color at the lower teeth" },
+        { "label": "Official Key", "value": "WDFW Pacific Salmon ID Card (PDF)" }
+      ],
+      "sections": [
+        {
+          "heading": "Five-species marine comparison",
+          "body": "Chinook have a dark mouth with black gums and spots on both tail lobes. Coho have a light mouth with white gums and spots usually on the upper tail lobe. Pink have a white mouth with black gums, tiny scales, and large oval tail blotches. Chum have white gums, prominent teeth, silver tail streaks with no spots, and a white anal-fin tip. Sockeye have white gums, small teeth, no tail spots, and a large glassy gold eye."
+        },
+        {
+          "heading": "Fin clip check before retention",
+          "body": "After confirming the species, check for the small adipose fin between the dorsal fin and tail. Under WAC 220-300-210, an unclipped adipose fin is treated as wild for fishing rules — though the fin mark alone cannot prove where a fish hatched."
+        }
+      ],
+      "on_water_note": "Keep a laminated copy of the official WDFW Pacific Salmon ID Card in your boat or tackle bag. Illustrations are guides — confirm against the official card and current regulations before keeping any fish.",
+      "rules_links": [
+        { "label": "WDFW Pacific Salmon ID Card (PDF)", "url": "https://wdfw.wa.gov/sites/default/files/2024-08/pacific-salmon-id-card-2024-4.pdf" },
+        { "label": "WAC 220-300-210 (Wild Salmon)", "url": "https://app.leg.wa.gov/wac/default.aspx?cite=220-300-210" }
+      ],
+      "sources": [
+        { "label": "WDFW Pacific Salmon ID Card (2024 PDF)", "url": "https://wdfw.wa.gov/sites/default/files/2024-08/pacific-salmon-id-card-2024-4.pdf" },
+        { "label": "DFO Canada — Pacific Salmon Identification", "url": "https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/identify-identifier-eng.html" },
+        { "label": "WAC 220-300-210 Wild Salmon Definition", "url": "https://app.leg.wa.gov/wac/default.aspx?cite=220-300-210" }
+      ],
+      "verified_date": "2026-12-29",
+      "keywords": ["salmon", "identification", "id", "chinook", "coho", "pink", "chum", "sockeye", "gums", "tail spots", "adipose"]
+    }
+  ]
+}

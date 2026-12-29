@@ -6,9 +6,23 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="./frame-bust.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0B0E13">
-<title>SalishTides Field Book</title>
-<meta name="description" content="SalishTides Field Book — Illustrated Reference Manual, Washington Marine &amp; Freshwater Technical Reference, Sections §1.0–§6.2: Puget Sound Salt, Ocean Coast & Strait, Rivers & Runs, Lakes & Eastside Recon, Species Guide, and Rigs & Knots.">
+<meta name="theme-color" content="#12362F">
+<title>Salish Tides Field Book</title>
+<meta name="description" content="Salish Tides Field Book — Illustrated Reference Manual for Washington marine and freshwater fishing: Puget Sound Salt, Ocean Coast &amp; Strait, Rivers &amp; Runs, Lakes &amp; Eastside Recon, Species Guide, Rigs &amp; Knots, Events, Charters, and 25 plain-English topics.">
+<link rel="canonical" href="https://joerussell22.github.io/SalishTides/book.html">
+<meta property="og:site_name" content="Salish Tides">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Salish Tides Field Book">
+<meta property="og:description" content="Illustrated Reference Manual for Washington marine and freshwater fishing: Puget Sound, Ocean Coast &amp; Strait, Rivers, Lakes, Species, Rigs &amp; Knots, Events, Charters, and 25 plain-English topics.">
+<meta property="og:url" content="https://joerussell22.github.io/SalishTides/book.html">
+<meta property="og:image" content="https://joerussell22.github.io/SalishTides/og/book.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Salish Tides — Field Book">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Salish Tides Field Book">
+<meta name="twitter:description" content="Illustrated Reference Manual for Washington marine and freshwater fishing: Puget Sound, Ocean Coast &amp; Strait, Rivers, Lakes, Species, Rigs &amp; Knots, Events, Charters, and 25 plain-English topics.">
+<meta name="twitter:image" content="https://joerussell22.github.io/SalishTides/og/book.png">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <script src="./theme.js"></script>
 <link rel="preload" href="./fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
@@ -17,15 +31,15 @@
 </head>
 <body>
 <header class="stnav">
-  <a class="stnav-brand" href="./"><img src="./icon.svg" alt="" width="24" height="24"><span>SalishTides</span></a>
+  <a class="stnav-brand" href="./"><img src="./icon.svg" alt="" width="24" height="24"><span>Salish Tides</span></a>
   <button class="stnav-menu" id="stnavBtn" type="button" aria-expanded="false" aria-controls="stnavMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <nav aria-label="Site"><ul class="stnav-list" id="stnavMenu">
-    <li><a href="./">Home</a></li><li><a href="./map">Live map</a></li><li><a href="./book.html" aria-current="page">Field Book</a></li>
-    <li><a href="./coming-soon.html">Gear</a></li><li><a href="./charters.html">Charters</a></li><li><a href="./my-water">My water</a></li>
+    <li><a href="./map">Chart</a></li><li><a href="./book.html" aria-current="page">Book</a></li>
+    <li><a href="./community.html">Dock</a></li><li><a href="./my-water">My Water</a></li>
   </ul></nav>
 </header>
 <div class="bk-stage">
-  <aside class="bk-rail bk-toc" aria-label="SalishTides Field Book sections">
+  <aside class="bk-rail bk-toc" aria-label="Salish Tides Field Book sections">
     <div class="bk-toc-head"><p class="bk-eyebrow">Field Book</p><button type="button" class="bk-toc-btn" id="bkTocBtn" aria-expanded="false" aria-controls="bkTocList">Chapters ▾</button></div>
     <nav id="bkTocList" class="bk-toc-list">
       <a href="#ch-salt" aria-current="true"><span class="bk-num">01</span>Puget Sound Salt</a>
@@ -35,12 +49,18 @@
       <a href="#ch-species"><span class="bk-num">05</span>Species Guide</a>
       <a href="#ch-rigs"><span class="bk-num">06</span>Rigs &amp; Knots</a>
       <hr class="bk-div">
-      <a href="./map#fish">Interactive Fish Guide ▸</a><a href="./derbies.html">Fishing Derbies ▸</a><a href="./guides.html">Local Guides &amp; Charters ▸</a>
+      <a href="#ch-tackle"><span class="bk-toc-tag">Gear</span>Tackle &amp; Gear</a>
+      <a href="#ch-events"><span class="bk-toc-tag">Dir</span>Events &amp; Derbies</a>
+      <a href="#ch-charters"><span class="bk-toc-tag">Dir</span>Charters &amp; Guides</a>
+      <a href="#ch-topics"><span class="bk-toc-tag">Ref</span>25 Plain-English Topics</a>
+      <a href="#sec-before-you-go"><span class="bk-toc-tag">Go</span>Before You Go Checklist</a>
+      <hr class="bk-div">
+      <a href="./map#fish">Interactive Fish Guide ▸</a><a href="./derbies.html">Full Derbies Directory ▸</a><a href="./charters.html">Charters Directory ▸</a>
     </nav>
     <button type="button" class="bk-print-btn" id="bkPrintBtn" aria-label="Print the Field Book or save it as a PDF">Print / Save as PDF</button>
   </aside>
   <main class="bk-spread" id="bookSpread">
-    <header class="bk-title"><h1 id="bkTitle">SalishTides Field Book</h1><p class="bk-subtitle">Illustrated Reference Manual · Sections §1.0–§6.2</p></header>
+    <header class="bk-title"><h1 id="bkTitle">Salish Tides Field Book</h1><p class="bk-subtitle">Illustrated Reference Manual · Sections §1.0–§6.2 · Events · Charters · 25 Topics</p></header>
     <section class="bk-cover" aria-label="Printed edition cover">
       <img class="bk-cover-emblem" src="./icon.svg" alt="" width="56" height="56">
       <p class="bk-cover-brand">SalishTides</p>
@@ -55,64 +75,111 @@
         <li><span class="bk-num">05</span> · Species Guide</li>
         <li><span class="bk-num">06</span> · Rigs &amp; Knots</li>
       </ol>
-      <figure class="bk-plate bk-cover-hero is-16x9" data-plate="P07" data-title="P07 · River Seam Hydraulics &amp; Steelhead Float Rig"><div class="bk-plate-btn"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P07: river seam hydraulics and steelhead float rig" loading="eager"></picture></div><figcaption><strong>Plate P07</strong> · River Seam Hydraulics &amp; Steelhead Float Rig <span class="bk-pending">Field illustration coming soon</span></figcaption></figure>
+      <figure class="bk-plate bk-cover-hero is-16x9" data-plate="P07" data-title="P07 · River Seam Hydraulics &amp; Steelhead Float Rig"><div class="bk-plate-btn"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P07: river seam hydraulics and steelhead float rig" loading="eager"></picture></div><figcaption><strong>Plate P07</strong> · River Seam Hydraulics &amp; Steelhead Float Rig <span class="bk-pending">Plate under fact review</span></figcaption></figure>
       <div class="bk-cover-note">
         <p class="bk-cover-warn">Planning only, not navigation.</p>
         <p>Seasons, limits &amp; biotoxin status live only on WDFW / WA DOH — check data age before launch. Verify <a href="https://wdfw.wa.gov/fishing/regulations">WDFW rules</a>, <a href="https://wdfw.wa.gov/fishing/regulations/emergency-rules">Emergency Rules</a> and <a href="https://doh.wa.gov/shellfishsafety">WA DOH Shellfish Safety</a> before every trip.</p>
       </div>
     </section>
+
     <section class="fb-opening" id="contents" aria-label="Cover and contents">
-    <a href="#ch-salt" class="fb-hardback" aria-label="Open the Field Book at Puget Sound Salt"><img src="./assets/field/cover.webp" width="900" height="1200" fetchpriority="high" alt="SalishTides Field Book · Washington Waters. A salmon leaps below Mount Rainier."></a>
-    <div class="fb-flyleaf">
-      <div class="fb-run">Washington waters <span>Illustrated edition</span></div>
-      <h2>Contents</h2>
-      <form id="fbFind" role="search" hidden>
-        <label for="fbTerm" class="fb-vh">Search the Field Book</label>
-        <input type="search" id="fbTerm" autocomplete="off" placeholder="Find a fish, knot or technique" aria-controls="fbResults">
-        <button type="submit">Find</button>
-      </form>
-      <div id="fbResults" hidden><p id="fbStatus" role="status"></p><div id="fbMatches"></div></div>
-      <ol class="fb-list">
-        <li><a href="#ch-salt"><span>01</span><strong>Puget Sound Salt <small>Shellfish, crab and pier fishing</small></strong><span aria-label="Page 1">01</span></a></li>
-        <li><a href="#ch-coast"><span>02</span><strong>Ocean Coast &amp; Strait <small>Downriggers, divers and spoons</small></strong><span aria-label="Page 3">03</span></a></li>
-        <li><a href="#ch-rivers"><span>03</span><strong>Rivers &amp; Runs <small>Current, steelhead and release</small></strong><span aria-label="Page 5">05</span></a></li>
-        <li><a href="#ch-lakes"><span>04</span><strong>Lakes &amp; Eastside Recon <small>Lake layers and trout</small></strong><span aria-label="Page 7">07</span></a></li>
-        <li><a href="#ch-species"><span>05</span><strong>Species Guide <small>Chinook, coho, pink, chum and sockeye</small></strong><span aria-label="Page 9">09</span></a></li>
-        <li><a href="#ch-rigs"><span>06</span><strong>Rigs &amp; Knots <small>Flasher, spoon, Palomar, FG and Snell</small></strong><span aria-label="Page 11">11</span></a></li>
+      <a href="#ch-salt" class="fb-hardback" aria-label="Open the Field Book at Puget Sound Salt"><img src="./assets/field/cover.webp" width="900" height="1200" fetchpriority="high" alt="Salish Tides Field Book · Washington Waters cover."></a>
+      <div class="fb-flyleaf">
+        <div class="fb-run">Washington waters <span>Illustrated edition</span></div>
+        <h2>Contents</h2>
+        <p class="bk-lead">Six core chapters, sourced reference directories, a printable pre-trip checklist, and 25 plain-English topics — every claim traced to official agency sources.</p>
+        <form id="fbFind" role="search" hidden>
+          <label for="fbTerm" class="fb-vh">Search the Field Book</label>
+          <input type="search" id="fbTerm" autocomplete="off" placeholder="Find a fish, knot, rig, event or topic" aria-controls="fbResults">
+          <button type="submit">Find</button>
+        </form>
+        <div id="fbResults" hidden><p id="fbStatus" role="status"></p><div id="fbMatches"></div></div>
+        <ol class="fb-list">
+          <li><a href="#ch-salt"><span>01</span><strong>Puget Sound Salt <small>Intertidal shore, shellfish, crab, squid and piers</small></strong><span aria-label="Chapter 1">01</span></a></li>
+          <li><a href="#ch-coast"><span>02</span><strong>Ocean Coast &amp; Strait <small>Downriggers, divers, bars, halibut and lingcod</small></strong><span aria-label="Chapter 2">02</span></a></li>
+          <li><a href="#ch-rivers"><span>03</span><strong>Rivers &amp; Runs <small>Current seams, USGS gauges, steelhead and release</small></strong><span aria-label="Chapter 3">03</span></a></li>
+          <li><a href="#ch-lakes"><span>04</span><strong>Lakes &amp; Eastside Recon <small>Thermal layers, dissolved oxygen and launches</small></strong><span aria-label="Chapter 4">04</span></a></li>
+          <li><a href="#ch-species"><span>05</span><strong>Species Guide <small>Chinook, coho, pink, chum, sockeye and mark checks</small></strong><span aria-label="Chapter 5">05</span></a></li>
+          <li><a href="#ch-rigs"><span>06</span><strong>Rigs &amp; Knots <small>Flasher, hoochie, knots, and Tackle &amp; Gear</small></strong><span aria-label="Chapter 6">06</span></a></li>
+        </ol>
+        <div class="bk-dir-links" aria-label="Directories and reference">
+          <a href="#ch-events">Events &amp; Derbies</a>
+          <a href="#ch-charters">Charters &amp; Guides</a>
+          <a href="#ch-topics">25 Topics</a>
+          <a href="#sec-before-you-go">Before You Go</a>
+        </div>
+        <div class="fb-start"><a href="#ch-salt">Start reading &nbsp; →</a><a id="fbResume" hidden></a></div>
+      </div>
+    </section>
+
+    <section class="bk-checklist-card" id="sec-before-you-go" aria-labelledby="h-checklist">
+      <div class="bk-checklist-head">
+        <div>
+          <p class="bk-kicker">Pre-Trip Reference · Printable</p>
+          <h2 id="h-checklist">Before you go</h2>
+          <p class="bk-lead">Six checks that decide whether a Washington trip happens — in the order that cancels the most mornings.</p>
+        </div>
+        <div class="bk-checklist-actions">
+          <button type="button" class="bk-pill" id="bkChecklistReset">Reset checks</button>
+          <button type="button" class="bk-pill pri" id="bkChecklistPrint">Print checklist</button>
+        </div>
+      </div>
+      <ol class="bk-checklist" id="bkChecklist">
+        <li><label><input type="checkbox" data-check="emergency-rules"><span><strong>1. Emergency rules</strong><small>In-season changes to openings, closures, and limits. Verify the morning you fish. <a href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener noreferrer">WDFW Emergency Rules ↗</a></small></span></label></li>
+        <li><label><input type="checkbox" data-check="season-limits"><span><strong>2. Season &amp; limits</strong><small>Exact Marine Area or river reach, target species, hatchery-mark rules, and daily limit. <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW Regulations ↗</a></small></span></label></li>
+        <li><label><input type="checkbox" data-check="shellfish-closures"><span><strong>3. Shellfish / biotoxin closures</strong><small>Biotoxin and pollution closures can close beaches with no sign at the ramp. Cooking does not destroy marine biotoxins. <a href="https://doh.wa.gov/shellfishsafety" target="_blank" rel="noopener noreferrer">WA DOH Shellfish Safety ↗</a></small></span></label></li>
+        <li><label><input type="checkbox" data-check="license-crc"><span><strong>4. Licence &amp; Catch Record Card</strong><small>Valid Washington license, required endorsements, Discover Pass / launch fee, and Catch Record Card ready. <a href="https://wdfw.wa.gov/licenses/fishing" target="_blank" rel="noopener noreferrer">WDFW Licensing ↗</a></small></span></label></li>
+        <li><label><input type="checkbox" data-check="marine-forecast"><span><strong>5. Marine forecast</strong><small>Wind, swell, fog, and advisories for your exact zone. <a href="https://www.weather.gov/sew/Marine_SEW" target="_blank" rel="noopener noreferrer">NWS Seattle Marine ↗</a></small></span></label></li>
+        <li><label><input type="checkbox" data-check="bar-conditions"><span><strong>6. Bar conditions</strong><small>Coastal harbor entrances close to small craft when swell stacks on the ebb. Check status and cameras before towing west. <a href="https://www.weather.gov/pqr/allbars" target="_blank" rel="noopener noreferrer">NWS / USCG Bar Obs ↗</a></small></span></label></li>
       </ol>
-      <div class="fb-start"><a href="#ch-salt">Start reading &nbsp; →</a><a id="fbResume" hidden></a></div>
-    </div>
-  </section>
-    <article class="bk-ch" id="ch-salt" aria-labelledby="h-salt">
-      
-      <div class="fb-leaf fb-left">
-      <header class="bk-ch-head" id="sec-1-0"><div><p class="bk-kicker"><span class="bk-sec">§1.0</span> · Chapter 01 · Marine Areas 8–13</p><h2 id="h-salt">Puget Sound Salt</h2><p class="bk-coord">47° 36.156′ N 122° 20.358′ W · NOAA 9447130 Seattle · MLLW</p></div></header>
-      <figure class="fb-study"><button type="button" class="fb-enlarge" aria-label="Enlarge illustration · The intertidal shore"><img loading="lazy" decoding="async" width="832" height="466" src="./assets/field/tide.webp" alt="A driftwood beach in cross-section, with oysters, a crab and eelgrass."></button><figcaption>The intertidal shore</figcaption></figure>
-      <div class="fb-copy"><h3>At the tide line</h3><p>A receding tide uncovers a new shoreline. Start at the driftwood and follow the change from rock to gravel to sand. A few steps can take you from a bed of oysters to a patch of burrowing clams.</p><a href="#ch-coast">Read the coastal water →</a></div>
-      <div class="fb-run fb-page"><span>SalishTides</span> 01</div>
+      <p class="bk-verified">Planning only — not for navigation. Official agency pages govern all legal, health, and marine safety decisions. Checklist verified 2026-12-29.</p>
+    </section>
+
+    <article class="bk-ch bk-entry" id="ch-salt" aria-labelledby="h-salt">
+      <header class="bk-ch-head" id="sec-1-0">
+        <div>
+          <p class="bk-kicker"><span class="bk-sec">§1.0</span> · Chapter 01 · Marine Areas 8–13</p>
+          <h2 id="h-salt">Puget Sound Salt</h2>
+          <p class="bk-coord">47° 36.156′ N 122° 20.358′ W · NOAA 9447130 Seattle · MLLW</p>
+        </div>
+        <div class="bk-pills"><a class="bk-pill pri" href="./map#map=11/47.812/-122.384">Open on Live Map ▸</a><a class="bk-pill" href="https://wdfw.wa.gov/fishing/shellfishing-regulations" target="_blank" rel="noopener noreferrer">WDFW Rules ↗</a></div>
+      </header>
+      <aside class="bk-infobox" aria-label="Puget Sound Salt quick facts">
+        <div class="bk-ib-head">Quick Facts · Marine Areas 8–13</div>
+        <figure id="sec-1-1" class="bk-plate is-16x10" data-plate="P01" data-title="P01 · Intertidal Shore, Tideline &amp; Shellfish Cross-Section"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P01"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P01: Puget Sound intertidal shore, tideline and shellfish cross-section showing MLLW beach bands and dig depths" loading="eager"></picture></button><figcaption><strong>Plate P01</strong> · Intertidal Shore &amp; Shellfish Cross-Section <span class="bk-pending">Plate under fact review</span></figcaption></figure>
+        <dl class="bk-ib-dl">
+          <dt>Target</dt><dd>Salmon, Clam, Oyster, Crab, Squid</dd>
+          <dt>Depth</dt><dd>Intertidal beaches to Sound basins</dd>
+          <dt>Datum</dt><dd>MLLW (NOAA 9447130 Seattle)</dd>
+          <dt>Hook Rule</dt><dd><a href="https://app.leg.wa.gov/WAC/default.aspx?cite=220-311-030" target="_blank" rel="noopener noreferrer">Single barbless · WAC ↗</a></dd>
+          <dt>Verified</dt><dd>2026-12-29</dd>
+        </dl>
+      </aside>
+      <p class="bk-lead">A receding tide uncovers a shifting shelf from driftwood to eelgrass — read both the beach height and your nearest NOAA current station before stepping down.</p>
+      <div class="fb-copy">
+        <h3>At the tide line</h3>
+        <p>Start at the driftwood line and follow the transition from rock to gravel to sand. Habitat bands dictate what lives underfoot, from surface Pacific oysters on rocky shore to burrowing littleneck and butter clams in mid-to-lower gravel. Always check both WDFW harvest season rules and WA DOH public health status for the exact beach before harvesting.</p>
+        <h3>The beach and the pier</h3>
+        <p>Public piers reach past low-tide gravel to pilings and drop-offs where baitfish hold. From shore, glance back as often as you scan the water: base-of-bluff beaches narrow rapidly on an incoming flood tide, and your exit path changes with water height.</p>
+        <p><a href="#ch-coast">Continue to Ocean Coast &amp; Strait →</a></p>
       </div>
-      <div class="fb-leaf fb-right">
-      <div class="fb-run">Field notes <span>01 / 06</span></div>
-      <div class="fb-copy"><h3>The beach and the pier</h3><p>The pier reaches beyond the low-tide line. Look along the pilings and out toward the drop-off. From shore, look back as often as you look down. The return route changes with the tide.</p></div>
-      <figure class="fb-study"><button type="button" class="fb-enlarge" aria-label="Enlarge illustration · From the pier"><img loading="lazy" decoding="async" width="832" height="466" src="./assets/field/pier.webp" alt="An angler fishing from a timber pier at sunrise."></button><figcaption>From the pier</figcaption></figure>
-      <div class="bk-pills"><a class="bk-pill pri" href="./map#map=11/47.812/-122.384">Open on Live Map ▸</a><a class="bk-pill" href="https://wdfw.wa.gov/fishing/shellfishing-regulations" target="_blank" rel="noopener noreferrer">WDFW Rules ↗</a></div>
-      <div class="fb-run fb-page"><span>Chapter 01</span> 02</div>
+      <div class="bk-callout" role="note">
+        <strong>On the water</strong>
+        <p>Refill clam holes, leave oyster shells on the same beach height where shucked, and protect native <em>Zostera marina</em> eelgrass and upper-beach forage fish spawning gravel. Current lag after high or low tide varies by station — never assume one offset fits all of Puget Sound.</p>
       </div>
+      <figure class="bk-plate is-16x9 bk-plate-inline" data-plate="P05" data-title="P05 · Shore &amp; Pier Salmon Jigging (Buzz Bomb / Dart)"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P05"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P05: Shore and pier salmon jigging with Buzz Bomb or dart and single barbless hook swap" loading="lazy"></picture></button><figcaption><strong>Plate P05</strong> · Shore &amp; Pier Salmon Jigging — Single Barbless Swap <span class="bk-pending">Plate under fact review</span></figcaption></figure>
       <div class="fb-notes">
-        <div class="fb-guides"><figure id="sec-1-1" class="bk-plate is-16x10" data-plate="P01" data-title="P01 · Intertidal Shore, Tideline &amp; Shellfish Cross-Section"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P01"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P01: Puget Sound intertidal shore, tideline and shellfish cross-section showing MLLW beach bands and dig depths" loading="eager"></picture></button><figcaption><strong>Plate P01</strong> · Intertidal Shore, Tideline &amp; Shellfish Cross-Section (16:10) <span class="bk-pending">Field illustration coming soon</span></figcaption></figure>
-        <figure class="bk-plate is-16x9" data-plate="P05" data-title="P05 · Shore &amp; Pier Salmon Jigging (Buzz Bomb / Dart)"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P05"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P05: Shore and pier salmon jigging with Buzz Bomb or dart and single barbless hook swap" loading="lazy"></picture></button><figcaption><strong>Plate P05</strong> · Shore &amp; Pier Salmon Jigging — Buzz Bomb / Dart + Single Barbless Swap (16:9) <span class="bk-pending">Field illustration coming soon</span></figcaption></figure></div>
-        
-      <details class="bk-ref" id="sec-1-2"><summary><span class="bk-sec">§1.2</span> Reference table: P01 Intertidal Zones &amp; Dig Depths (WA DOH) <span class="bk-caret" aria-hidden="true">▾</span></summary><div class="bk-tbl-wrap"><table class="bk-tbl"><thead><tr><th>Species</th><th>Habitat / Zone</th><th>Dig Depth (<a href="https://doh.wa.gov/community-and-environment/shellfish/recreational-shellfish/illness-prevention/identification" target="_blank" rel="noopener noreferrer">WA DOH ↗</a>)</th><th>ID &amp; Safety Notes</th></tr></thead><tbody>
-        <tr><td>Pacific Oyster</td><td class="bk-mono">Rocky intertidal beaches</td><td class="bk-mono">Surface</td><td>Irregular wavy edges; shuck on beach &amp; leave shells at same tide height; cool promptly &amp; cook thoroughly (Vibrio).</td></tr>
-        <tr><td>Manila vs. Native Littleneck</td><td class="bk-mono">Above half-tide / Mid-tide gravel &amp; mud</td><td class="bk-mono">2–4 in / 6–10 in</td><td>Manila: oblong, smooth inner rim, split siphon tips. Native Littleneck: rounder, fused siphon tips. Refill all holes.</td></tr>
-        <tr><td>Nuttall's Cockle</td><td class="bk-mono">Intertidal to subtidal sand/mud</td><td class="bk-mono">1–2 in</td><td>Prominent radiating ridges; check live WDFW Shellfish Regulations for sizes and limits.</td></tr>
-        <tr class="is-warn"><td>Varnish &amp; Butter Clam (Biotoxin Retainers)</td><td class="bk-mono">Upper 1/3 intertidal / Lower intertidal</td><td class="bk-mono">1–2 in / 12–18 in</td><td><strong>Biotoxin alert:</strong> retain PSP/DSP/ASP far longer than steamers. Cooking kills Vibrio bacteria but NEVER destroys marine biotoxins — check <a href="https://doh.wa.gov/shellfishsafety" target="_blank" rel="noopener noreferrer">WA DOH Shellfish Safety Map ↗</a>.</td></tr>
-        <tr><td>Horse Clam vs. Geoduck</td><td class="bk-mono">Lower intertidal / Extreme low tides</td><td class="bk-mono">1–2 ft / 2–3 ft</td><td>Horse clam: leather-like flap on siphon tip. Geoduck: smooth neck, no flap. Check WDFW link for daily limits.</td></tr>
-        <tr><td>Dungeness vs. Red Rock Crab</td><td class="bk-mono">Low intertidal &amp; eelgrass</td><td class="bk-mono">Surface / sand</td><td>Dungeness: white-tipped claws. Red Rock: black-tipped claws near boulders/pilings. Protect native <em>Zostera marina</em> eelgrass &amp; upper-beach forage fish spawning gravel.</td></tr>
-      </tbody></table></div></details>
-      
-      <dl class="bk-specs"><div><dt>Target</dt><dd>Salmon, Clam, Oyster, Crab</dd></div><div><dt>Depth</dt><dd>Intertidal beaches to Puget Sound basins</dd></div><div><dt>Tide / Flow Window</dt><dd>Low/minus tides (shellfish); tide changes &amp; slack (salmon)</dd></div><div><dt>Hook Rule</dt><dd><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Single barbless · WDFW ↗</a></dd></div></dl>
-      <details class="bk-src"><summary>Sources (4) <span class="bk-caret" aria-hidden="true">▾</span></summary><ul><li><a href="https://doh.wa.gov/community-and-environment/shellfish/recreational-shellfish/illness-prevention/identification" target="_blank" rel="noopener noreferrer">WA DOH Identifying Bivalve Shellfish (dig depths &amp; ID) ↗</a></li><li><a href="https://tidesandcurrents.noaa.gov/datums.html?id=9447130" target="_blank" rel="noopener noreferrer">NOAA CO-OPS 9447130 Seattle Datums (MLLW) ↗</a></li><li><a href="https://doh.wa.gov/shellfishsafety" target="_blank" rel="noopener noreferrer">WA DOH Shellfish Safety Map ↗</a></li><li><a href="https://wdfw.wa.gov/fishing/shellfishing-regulations" target="_blank" rel="noopener noreferrer">WDFW Shellfish &amp; Marine Regulations ↗</a></li></ul></details>
+        <details class="bk-ref" id="sec-1-2"><summary><span class="bk-sec">§1.2</span> Reference table: P01 Intertidal Zones &amp; Dig Depths (WA DOH) <span class="bk-caret" aria-hidden="true">▾</span></summary><div class="bk-tbl-wrap"><table class="bk-tbl"><thead><tr><th>Species</th><th>Habitat / Zone</th><th>Dig Depth (<a href="https://doh.wa.gov/community-and-environment/shellfish/recreational-shellfish/illness-prevention/identification" target="_blank" rel="noopener noreferrer">WA DOH ↗</a>)</th><th>ID &amp; Safety Notes</th></tr></thead><tbody>
+          <tr><td>Pacific Oyster</td><td class="bk-mono">Rocky intertidal beaches</td><td class="bk-mono">Surface</td><td>Irregular wavy edges; shuck on beach &amp; leave shells at same tide height; cool promptly &amp; cook thoroughly (Vibrio).</td></tr>
+          <tr><td>Manila vs. Native Littleneck</td><td class="bk-mono">Above half-tide / Mid-tide gravel &amp; mud</td><td class="bk-mono">2–4 in / 6–10 in</td><td>Manila: oblong, smooth inner rim, split siphon tips. Native Littleneck: rounder, fused siphon tips. Refill all holes.</td></tr>
+          <tr><td>Nuttall's Cockle</td><td class="bk-mono">Intertidal to subtidal sand/mud</td><td class="bk-mono">1–2 in</td><td>Prominent radiating ridges; check live WDFW Shellfish Regulations for sizes and limits.</td></tr>
+          <tr class="is-warn"><td>Varnish &amp; Butter Clam (Biotoxin Retainers)</td><td class="bk-mono">Upper 1/3 intertidal / Lower intertidal</td><td class="bk-mono">1–2 in / 12–18 in</td><td><strong>Biotoxin alert:</strong> retain PSP/DSP/ASP far longer than steamers. Cooking kills Vibrio bacteria but NEVER destroys marine biotoxins — check <a href="https://doh.wa.gov/shellfishsafety" target="_blank" rel="noopener noreferrer">WA DOH Shellfish Safety Map ↗</a>.</td></tr>
+          <tr><td>Horse Clam vs. Geoduck</td><td class="bk-mono">Lower intertidal / Extreme low tides</td><td class="bk-mono">1–2 ft / 2–3 ft</td><td>Horse clam: leather-like flap on siphon tip. Geoduck: smooth neck, no flap. Check WDFW link for daily limits.</td></tr>
+          <tr><td>Dungeness vs. Red Rock Crab</td><td class="bk-mono">Low intertidal &amp; eelgrass</td><td class="bk-mono">Surface / sand</td><td>Dungeness: white-tipped claws. Red Rock: black-tipped claws near boulders/pilings. Protect native <em>Zostera marina</em> eelgrass &amp; upper-beach forage fish spawning gravel.</td></tr>
+        </tbody></table></div></details>
+        <div class="bk-rules-row"><span><strong>Rules (verified 2026-12-29):</strong></span> <a href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener noreferrer">WDFW Emergency Rules ↗</a> · <a href="https://wdfw.wa.gov/fishing/shellfishing-regulations" target="_blank" rel="noopener noreferrer">WDFW Shellfish ↗</a> · <a href="https://doh.wa.gov/shellfishsafety" target="_blank" rel="noopener noreferrer">WA DOH Safety Map ↗</a></div>
+        <dl class="bk-specs"><div><dt>Target</dt><dd>Salmon, Clam, Oyster, Crab</dd></div><div><dt>Depth</dt><dd>Intertidal beaches to Puget Sound basins</dd></div><div><dt>Tide / Flow</dt><dd>Low/minus tides (shellfish); check station predictions (salmon)</dd></div><div><dt>Hook Rule</dt><dd><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Check local gear · WDFW ↗</a></dd></div></dl>
+        <details class="bk-src"><summary>Sources (4) <span class="bk-caret" aria-hidden="true">▾</span></summary><ul><li><a href="https://doh.wa.gov/community-and-environment/shellfish/recreational-shellfish/illness-prevention/identification" target="_blank" rel="noopener noreferrer">WA DOH Identifying Bivalve Shellfish (dig depths &amp; ID) ↗</a></li><li><a href="https://tidesandcurrents.noaa.gov/datums.html?id=9447130" target="_blank" rel="noopener noreferrer">NOAA CO-OPS 9447130 Seattle Datums (MLLW) ↗</a></li><li><a href="https://doh.wa.gov/shellfishsafety" target="_blank" rel="noopener noreferrer">WA DOH Shellfish Safety Map ↗</a></li><li><a href="https://wdfw.wa.gov/fishing/shellfishing-regulations" target="_blank" rel="noopener noreferrer">WDFW Shellfish &amp; Marine Regulations ↗</a></li></ul></details>
       </div>
       <nav class="fb-turn" aria-label="Puget Sound Salt pages">
         <a href="#contents">← Cover</a>
@@ -120,33 +187,49 @@
         <a href="#ch-coast">Next →</a>
       </nav>
     </article>
-    <article class="bk-ch" id="ch-coast" aria-labelledby="h-coast">
-      
-      <div class="fb-leaf fb-left">
-      <header class="bk-ch-head" id="sec-2-0"><div><p class="bk-kicker"><span class="bk-sec">§2.0</span> · Chapter 02 · Marine Areas 1–7</p><h2 id="h-coast">Ocean Coast &amp; Strait</h2><p class="bk-coord">48° 13.800′ N 124° 07.200′ W · Strait &amp; Offshore</p></div></header>
-      <figure class="fb-study"><button type="button" class="fb-enlarge" aria-label="Enlarge illustration · A downrigger beneath the boat"><img loading="lazy" decoding="async" width="832" height="466" src="./assets/field/offshore.webp" alt="A boat above a cutaway of the water, with a downrigger weight below the stern."></button><figcaption>A downrigger beneath the boat</figcaption></figure>
-      <div class="fb-copy"><h3>Below the wake</h3><p>A downrigger lowers a weight on a cable. The line counter tells you how much cable is out. It cannot tell you how far below the boat the weight is when the current sweeps it astern.</p><a href="#ch-rigs">Explore trolling tackle →</a></div>
-      <div class="fb-run fb-page"><span>SalishTides</span> 03</div>
+
+    <article class="bk-ch bk-entry" id="ch-coast" aria-labelledby="h-coast">
+      <header class="bk-ch-head" id="sec-2-0">
+        <div>
+          <p class="bk-kicker"><span class="bk-sec">§2.0</span> · Chapter 02 · Marine Areas 1–7</p>
+          <h2 id="h-coast">Ocean Coast &amp; Strait</h2>
+          <p class="bk-coord">48° 13.800′ N 124° 07.200′ W · Strait &amp; Offshore</p>
+        </div>
+        <div class="bk-pills"><a class="bk-pill pri" href="./map#map=9/48.23/-124.12">Open on Live Map ▸</a><a class="bk-pill" href="https://www.weather.gov/pqr/allbars" target="_blank" rel="noopener noreferrer">Bar Observations ↗</a></div>
+      </header>
+      <aside class="bk-infobox" aria-label="Ocean Coast and Strait quick facts">
+        <div class="bk-ib-head">Quick Facts · Marine Areas 1–7</div>
+        <figure id="sec-2-1" class="bk-plate is-16x9" data-plate="P03" data-title="P03 · Downrigger Spread &amp; Blowback Depth Cutaway"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P03"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P03: Downrigger spread and wire blowback depth cutaway" loading="lazy"></picture></button><figcaption><strong>Plate P03</strong> · Downrigger Spread &amp; Blowback <span class="bk-pending">Plate under fact review</span></figcaption></figure>
+        <dl class="bk-ib-dl">
+          <dt>Target</dt><dd>Chinook, Coho, Halibut, Lingcod</dd>
+          <dt>Depth</dt><dd>Nearshore shelves to offshore canyons</dd>
+          <dt>Rigging</dt><dd>Wire to top eye; clip tether on rear fin eye</dd>
+          <dt>Bar Check</dt><dd><a href="https://www.weather.gov/pqr/allbars" target="_blank" rel="noopener noreferrer">NWS / USCG Bars ↗</a></dd>
+          <dt>Verified</dt><dd>2026-12-29</dd>
+        </dl>
+      </aside>
+      <p class="bk-lead">Two lines, two jobs: downrigger wire carries the weight at its top eye, while a short release-clip tether from the rear fin eye holds your rod line — and sonar confirms true depth.</p>
+      <div class="fb-copy">
+        <h3>Two lines, two jobs</h3>
+        <p>On a properly rigged downrigger, the cable runs from the boom through a snubber to the cannonball's <strong>top eye</strong>. A separate short tether runs from the ball's <strong>rear fin eye</strong> to the release clip holding your rod line. When a fish pops the clip free, the weight stays cleanly on the downrigger wire.</p>
+        <h3>Checking depth without guesswork</h3>
+        <p>Moving water bows downrigger cable aft into a curve. The line counter measures wire paid out — never vertical depth below the boat. Read the ball's actual trace on your sounder or use a depth probe. Without a downrigger, an inline diving planer uses water pressure to pull your leader and spoon down behind the boat.</p>
+        <p><a href="#ch-rigs">Review terminal tackle &amp; knots →</a></p>
       </div>
-      <div class="fb-leaf fb-right">
-      <div class="fb-run">Field notes <span>02 / 06</span></div>
-      <div class="fb-copy"><h3>Watch the angle</h3><p>Imagine the cable as the sloping side of a triangle. As it trails farther back, the same length reaches less deeply. Compare the weight’s position on the sounder with the number on the reel.</p></div>
-      <figure class="fb-study"><button type="button" class="fb-enlarge" aria-label="Enlarge illustration · A hammered spoon"><img loading="lazy" decoding="async" width="832" height="466" src="./assets/field/spoon.webp" alt="Colored pencil study of a hammered silver trolling spoon."></button><figcaption>A hammered spoon</figcaption></figure>
-      <div class="bk-pills"><a class="bk-pill pri" href="./map#map=9/48.23/-124.12">Open on Live Map ▸</a><a class="bk-pill" href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW Rules ↗</a></div>
-      <div class="fb-run fb-page"><span>Chapter 02</span> 04</div>
+      <div class="bk-callout" role="note">
+        <strong>On the water</strong>
+        <p>Always verify USCG bar status, wave period, and ebb timing before towing to Westport, Ilwaco, or La Push. Check NWS bar observations again before returning across the entrance on an afternoon ebb.</p>
       </div>
+      <figure class="bk-plate is-16x9 bk-plate-inline" data-plate="P04" data-title="P04 · Thin-Blade Trolling Spoon &amp; Diver Spread"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P04"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P04: Thin-blade trolling spoon and directional diver spread" loading="lazy"></picture></button><figcaption><strong>Plate P04</strong> · Thin-Blade Trolling Spoon &amp; Diver Spread <span class="bk-pending">Plate under fact review</span></figcaption></figure>
       <div class="fb-notes">
-        <div class="fb-guides"><figure id="sec-2-1" class="bk-plate is-16x9" data-plate="P03" data-title="P03 · Downrigger Spread &amp; Blowback Depth Cutaway"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P03"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P03: Downrigger spread and wire blowback depth cutaway at 30 and 45 degrees" loading="lazy"></picture></button><figcaption><strong>Plate P03</strong> · Downrigger Spread &amp; Blowback Depth Cutaway (16:9) <span class="bk-pending">Field illustration coming soon</span></figcaption></figure>
-        <figure class="bk-plate is-16x9" data-plate="P04" data-title="P04 · Thin-Blade Trolling Spoon &amp; Diver Spread"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P04"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P04: Thin-blade trolling spoon and directional diver spread" loading="lazy"></picture></button><figcaption><strong>Plate P04</strong> · Thin-Blade Trolling Spoon &amp; Diver Spread (16:9) <span class="bk-pending">Field illustration coming soon</span></figcaption></figure></div>
-        
-      <details class="bk-ref" id="sec-2-2"><summary><span class="bk-sec">§2.2</span> Reference table: P03 Blowback Geometry &amp; P04 Diver Spread <span class="bk-caret" aria-hidden="true">▾</span></summary><div class="bk-tbl-wrap"><table class="bk-tbl"><thead><tr><th>Setup</th><th>Geometry / Spread</th><th>Ball depth</th><th>Notes</th></tr></thead><tbody>
-        <tr><td>Downrigger with blowback</td><td class="bk-mono">Wire angles back from vertical</td><td class="bk-mono">Shallower than the line counter</td><td>Match cannonball weight to cable angle and tidal current so blowback stays controllable in moving water.</td></tr>
-        <tr><td>Downrigger in heavy current</td><td class="bk-mono">Wire angles back further</td><td class="bk-mono">Shallower still</td><td>Steeper wire angle raises gear in heavy ebb/flood; verify true depth on sonar.</td></tr>
-        <tr><td>Thin-Blade Spoon &amp; Diver (P04)</td><td>Directional diver spread</td><td>Sonar / diver chart</td><td>Non-downrigger spread; check dial setting and USCG bar status before crossing.</td></tr>
-      </tbody></table></div></details>
-      
-      <dl class="bk-specs"><div><dt>Target</dt><dd>Chinook, Coho, Halibut, Lingcod</dd></div><div><dt>Depth</dt><dd>Nearshore shelves to offshore canyons</dd></div><div><dt>Tide / Flow Window</dt><dd>Slack &amp; soft ebb/flood; bar check</dd></div><div><dt>Hook Rule</dt><dd><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Check MA 1–7 WDFW ↗</a></dd></div></dl>
-      <details class="bk-src"><summary>Sources (2) <span class="bk-caret" aria-hidden="true">▾</span></summary><ul><li><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW Marine Areas 1–7 Regulations ↗</a></li><li><a href="https://www.weather.gov/pqr/allbars" target="_blank" rel="noopener noreferrer">NWS Portland / USCG Local Bar Observations ↗</a></li></ul></details>
+        <details class="bk-ref" id="sec-2-2"><summary><span class="bk-sec">§2.2</span> Reference table: P03 Blowback Geometry &amp; P04 Diver Spread <span class="bk-caret" aria-hidden="true">▾</span></summary><div class="bk-tbl-wrap"><table class="bk-tbl"><thead><tr><th>Setup</th><th>Follow the Line</th><th>Depth Check</th><th>What to Watch</th></tr></thead><tbody>
+          <tr><td>Downrigger weight (P03)</td><td>Boom → wire → snubber → ball top eye; clip tether on rear fin eye</td><td>Read ball trace on sonar or depth probe (counter measures wire paid out)</td><td>Drag bows cable aft in moving current; keep wire cutters within reach.</td></tr>
+          <tr><td>Downrigger in heavy current</td><td>Wire bows steeper behind the stern</td><td>Shallower than counter reading</td><td>Verify clearance over bars, pinnacles, and kelp edges before dropping.</td></tr>
+          <tr><td>Thin-Blade Spoon &amp; Diver (P04)</td><td>Rod line → directional diver → leader → spoon</td><td>Sonar &amp; manufacturer dial chart</td><td>Non-downrigger spread; check USCG bar status before crossing.</td></tr>
+        </tbody></table></div></details>
+        <div class="bk-rules-row"><span><strong>Rules (verified 2026-12-29):</strong></span> <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">MA 1–7 Regulations ↗</a> · <a href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener noreferrer">Emergency Rules ↗</a> · <a href="https://www.weather.gov/pqr/allbars" target="_blank" rel="noopener noreferrer">NWS Local Bars ↗</a></div>
+        <dl class="bk-specs"><div><dt>Target</dt><dd>Chinook, Coho, Halibut, Lingcod</dd></div><div><dt>Depth</dt><dd>Nearshore shelves to offshore canyons</dd></div><div><dt>Tide / Flow</dt><dd>Station-specific slack &amp; bar check</dd></div><div><dt>Hook Rule</dt><dd><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Check MA 1–7 WDFW ↗</a></dd></div></dl>
+        <details class="bk-src"><summary>Sources (3) <span class="bk-caret" aria-hidden="true">▾</span></summary><ul><li><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW Marine Areas 1–7 Regulations ↗</a></li><li><a href="https://www.weather.gov/pqr/allbars" target="_blank" rel="noopener noreferrer">NWS Portland / USCG Local Bar Observations ↗</a></li><li><a href="https://www.weather.gov/pqr/barcams" target="_blank" rel="noopener noreferrer">NWS Coastal Bar Cameras ↗</a></li></ul></details>
       </div>
       <nav class="fb-turn" aria-label="Ocean Coast &amp; Strait pages">
         <a href="#ch-salt">← Previous</a>
@@ -154,32 +237,48 @@
         <a href="#ch-rivers">Next →</a>
       </nav>
     </article>
-    <article class="bk-ch" id="ch-rivers" aria-labelledby="h-rivers">
-      
-      <div class="fb-leaf fb-left">
-      <header class="bk-ch-head" id="sec-3-0"><div><p class="bk-kicker"><span class="bk-sec">§3.0</span> · Chapter 03 · WA Rivers &amp; Reaches</p><h2 id="h-rivers">Rivers &amp; Runs</h2><p class="bk-coord">47° 50.100′ N 121° 58.200′ W · USGS Gauges</p></div></header>
-      <figure class="fb-study"><button type="button" class="fb-enlarge" aria-label="Enlarge illustration · A pocket behind a boulder"><img loading="lazy" decoding="async" width="832" height="466" src="./assets/field/seam.webp" alt="A river cutaway showing a trout in slower water beside a boulder."></button><figcaption>A pocket behind a boulder</figcaption></figure>
-      <div class="fb-copy"><h3>Read the seam</h3><p>Where a current slips past a boulder, broken water can run beside a smooth pocket. Watch two flecks of foam on opposite sides. Where one races away and the other lingers, you can see the seam.</p><a href="#ch-species">Compare salmon markings →</a></div>
-      <div class="fb-run fb-page"><span>SalishTides</span> 05</div>
+
+    <article class="bk-ch bk-entry" id="ch-rivers" aria-labelledby="h-rivers">
+      <header class="bk-ch-head" id="sec-3-0">
+        <div>
+          <p class="bk-kicker"><span class="bk-sec">§3.0</span> · Chapter 03 · WA Rivers &amp; Reaches</p>
+          <h2 id="h-rivers">Rivers &amp; Runs</h2>
+          <p class="bk-coord">47° 50.100′ N 121° 58.200′ W · USGS Gauges</p>
+        </div>
+        <div class="bk-pills"><a class="bk-pill pri" href="./map#map=10/47.835/-121.97">Open on Live Map ▸</a><a class="bk-pill" href="https://waterdata.usgs.gov/wa/nwis/rt" target="_blank" rel="noopener noreferrer">USGS WA Gauges ↗</a></div>
+      </header>
+      <aside class="bk-infobox" aria-label="Rivers and Runs quick facts">
+        <div class="bk-ib-head">Quick Facts · Freshwater Rivers</div>
+        <figure id="sec-3-1" class="bk-plate is-16x9" data-plate="P07" data-title="P07 · River Seam Hydraulics &amp; Steelhead Float Rig"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P07"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P07: River seam hydraulics and steelhead float rig anatomy" loading="lazy"></picture></button><figcaption><strong>Plate P07</strong> · River Seam Hydraulics &amp; Steelhead Float Rig</figcaption></figure>
+        <dl class="bk-ib-dl">
+          <dt>Target</dt><dd>Salmon, Steelhead, Cutthroat</dd>
+          <dt>Depth</dt><dd>Tailouts to holding seams</dd>
+          <dt>Gauge</dt><dd>Real-time USGS CFS &amp; trend</dd>
+          <dt>Release</dt><dd>Submerged · wet hands · factory-barbless</dd>
+          <dt>Verified</dt><dd>2026-12-29</dd>
+        </dl>
+      </aside>
+      <p class="bk-lead">Where fast water breaks beside a boulder, fish hold on the walking-speed seam — read the USGS gauge trend before driving, and release unmarked fish right at water level.</p>
+      <div class="fb-copy">
+        <h3>Read the seam</h3>
+        <p>Watch two flecks of foam drift side by side past a boulder or gravel shelf. Where one races ahead and the other pauses, you can see the hydraulic seam. Drifting presentations cleanly along that slower edge keeps gear near resting fish with minimal drag.</p>
+        <h3>Release at water level</h3>
+        <p>Keep the fish submerged in calm edge water. Wet your hands before touching it, and use forceps to grip the metal of a shallow hook clear of the lip. If a hook is swallowed deeply and will not back out cleanly, cut the line close to the hook rather than tearing tissue. Support the belly facing into gentle current until the fish kicks free on its own.</p>
+        <p><a href="#ch-species">Compare Pacific salmon markings →</a></p>
       </div>
-      <div class="fb-leaf fb-right">
-      <div class="fb-run">Field notes <span>03 / 06</span></div>
-      <div class="fb-copy"><h3>A release at water level</h3><p>Keep the fish submerged. Wet your hands before handling it. For a shallow hook, hold the hook itself with forceps. If a swallowed hook will not come out easily, cut the line close to it. Support the belly and tail until the fish swims away.</p></div>
-      <figure class="fb-study"><button type="button" class="fb-enlarge" aria-label="Enlarge illustration · Barbless hook · grip the metal, clear of the lip"><img loading="lazy" decoding="async" width="1440" height="810" src="./assets/field/barbless.webp" alt="A brown hand holds the two forceps rings. The silver jaws meet the black shank of a single hook above the lower lip. A gold line is tied to the eye."></button><figcaption>Barbless hook · grip the metal, clear of the lip</figcaption></figure>
-      <div class="bk-pills"><a class="bk-pill pri" href="./map#map=10/47.835/-121.97">Open on Live Map ▸</a><a class="bk-pill" href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener noreferrer">Emergency Rules ↗</a></div>
-      <div class="fb-run fb-page"><span>Chapter 03</span> 06</div>
+      <div class="bk-callout" role="note">
+        <strong>On the water</strong>
+        <p>River rules change quickly by reach during salmon and steelhead returns. Always check the exact river stretch on WDFW emergency rules — and watch rising USGS hydrographs for debris and sudden current shifts.</p>
       </div>
+      <figure class="bk-plate is-16x9 bk-plate-inline" data-plate="P10" data-title="P10 · Wet-Hands Catch &amp; Release Survival Sequence"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P10"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P10: Wet-hands catch and release survival sequence for wild salmon and steelhead" loading="lazy"></picture></button><figcaption><strong>Plate P10</strong> · Wet-Hands Catch &amp; Release Sequence</figcaption></figure>
       <div class="fb-notes">
-        <div class="fb-guides"><figure id="sec-3-1" class="bk-plate is-16x9" data-plate="P07" data-title="P07 · River Seam Hydraulics &amp; Steelhead Float Rig"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P07"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P07: River seam hydraulics and steelhead float rig anatomy" loading="lazy"></picture></button><figcaption><strong>Plate P07</strong> · River Seam Hydraulics &amp; Steelhead Float Rig (16:9) <span class="bk-pending">Field illustration coming soon</span></figcaption></figure>
-        <figure class="bk-plate is-16x9" data-plate="P10" data-title="P10 · Wet-Hands Catch &amp; Release Survival Sequence"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P10"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P10: Wet-hands catch and release survival sequence for wild salmon and steelhead" loading="lazy"></picture></button><figcaption><strong>Plate P10</strong> · Wet-Hands Catch &amp; Release Survival Sequence (16:9) <span class="bk-pending">Field illustration coming soon</span></figcaption></figure></div>
-        
-      
-      <details class="bk-ref" id="sec-3-2"><summary><span class="bk-sec">§3.2</span> Reference table: P07 River Seams &amp; P10 Release Sequence <span class="bk-caret" aria-hidden="true">▾</span></summary><div class="bk-tbl-wrap"><table class="bk-tbl"><thead><tr><th>Element</th><th>Target Zone</th><th>Key Practice</th></tr></thead><tbody>
-        <tr><td>Current Seam (P07)</td><td>Walking-speed edge beside fast chute</td><td>Drift float vertical with shot tapered to keep jig/bait ticking off bottom without dragging.</td></tr>
-        <tr><td>Wet-Hands Release (P10)</td><td>Calm eddy, fish submerged</td><td>Wet hands, keep gills underwater, support belly, face upstream until fish kicks free on its own.</td></tr>
-      </tbody></table></div></details>
-      <dl class="bk-specs"><div><dt>Target</dt><dd>Salmon, Steelhead, Cutthroat</dd></div><div><dt>Depth</dt><dd>Shallow tailouts to deep holding seams</dd></div><div><dt>Tide / Flow Window</dt><dd>Dropping, clearing USGS CFS</dd></div><div><dt>Hook Rule</dt><dd><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Selective gear · WDFW ↗</a></dd></div></dl>
-      <details class="bk-src"><summary>Sources (3) <span class="bk-caret" aria-hidden="true">▾</span></summary><ul><li><a href="https://waterdata.usgs.gov/wa/nwis/rt" target="_blank" rel="noopener noreferrer">USGS Real-Time WA River Gauges ↗</a></li><li><a href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener noreferrer">WDFW Emergency Rules ↗</a></li><li><a href="https://www.fisheries.noaa.gov/national/resources-fishing/catch-and-release-fishing-best-practices" target="_blank" rel="noopener noreferrer">NOAA Fisheries · Catch and release</a></li></ul></details>
+        <details class="bk-ref" id="sec-3-2"><summary><span class="bk-sec">§3.2</span> Reference table: P07 River Seams &amp; P10 Release Sequence <span class="bk-caret" aria-hidden="true">▾</span></summary><div class="bk-tbl-wrap"><table class="bk-tbl"><thead><tr><th>Element</th><th>Target Zone</th><th>Key Practice</th></tr></thead><tbody>
+          <tr><td>Current Seam (P07)</td><td>Walking-speed edge beside fast chute</td><td>Drift float vertical with shot tapered to keep jig/bait ticking off bottom without dragging.</td></tr>
+          <tr><td>Wet-Hands Release (P10)</td><td>Calm eddy, fish submerged</td><td>Wet hands, keep gills underwater, support belly, face upstream until fish kicks free on its own.</td></tr>
+        </tbody></table></div></details>
+        <div class="bk-rules-row"><span><strong>Rules (verified 2026-12-29):</strong></span> <a href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener noreferrer">Emergency Rules ↗</a> · <a href="https://waterdata.usgs.gov/wa/nwis/rt" target="_blank" rel="noopener noreferrer">USGS WA Gauges ↗</a> · <a href="https://www.fisheries.noaa.gov/national/resources-fishing/catch-and-release-fishing-best-practices" target="_blank" rel="noopener noreferrer">NOAA Release Practices ↗</a></div>
+        <dl class="bk-specs"><div><dt>Target</dt><dd>Salmon, Steelhead, Cutthroat</dd></div><div><dt>Depth</dt><dd>Shallow tailouts to deep holding seams</dd></div><div><dt>Flow Check</dt><dd>USGS real-time CFS &amp; trend</dd></div><div><dt>Hook Rule</dt><dd><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Selective gear · WDFW ↗</a></dd></div></dl>
+        <details class="bk-src"><summary>Sources (3) <span class="bk-caret" aria-hidden="true">▾</span></summary><ul><li><a href="https://waterdata.usgs.gov/wa/nwis/rt" target="_blank" rel="noopener noreferrer">USGS Real-Time WA River Gauges ↗</a></li><li><a href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener noreferrer">WDFW Emergency Rules ↗</a></li><li><a href="https://www.fisheries.noaa.gov/national/resources-fishing/catch-and-release-fishing-best-practices" target="_blank" rel="noopener noreferrer">NOAA Fisheries · Catch and release ↗</a></li></ul></details>
       </div>
       <nav class="fb-turn" aria-label="Rivers &amp; Runs pages">
         <a href="#ch-coast">← Previous</a>
@@ -187,31 +286,48 @@
         <a href="#ch-lakes">Next →</a>
       </nav>
     </article>
-    <article class="bk-ch" id="ch-lakes" aria-labelledby="h-lakes">
-      
-      <div class="fb-leaf fb-left">
-      <header class="bk-ch-head" id="sec-4-0"><div><p class="bk-kicker"><span class="bk-sec">§4.0</span> · Chapter 04 · Freshwater &amp; Eastside</p><h2 id="h-lakes">Lakes &amp; Eastside Recon</h2><p class="bk-coord">47° 37.800′ N 122° 15.600′ W · Lake WA &amp; Basin</p></div></header>
-      <figure class="fb-study"><button type="button" class="fb-enlarge" aria-label="Enlarge illustration · A summer lake in section"><img loading="lazy" decoding="async" width="832" height="466" src="./assets/field/lake.webp" alt="An illustrative cutaway of a forest lake, from bright shallows to a deep basin."></button><figcaption>A summer lake in section</figcaption></figure>
-      <div class="fb-copy"><h3>Look below the surface</h3><p>The surface of a summer lake may feel warm while the water below stays cold. The band where the temperature changes quickly with depth is called the thermocline.</p><a href="#ch-rivers">Compare moving water →</a></div>
-      <div class="fb-run fb-page"><span>SalishTides</span> 07</div>
+
+    <article class="bk-ch bk-entry" id="ch-lakes" aria-labelledby="h-lakes">
+      <header class="bk-ch-head" id="sec-4-0">
+        <div>
+          <p class="bk-kicker"><span class="bk-sec">§4.0</span> · Chapter 04 · Freshwater &amp; Eastside</p>
+          <h2 id="h-lakes">Lakes &amp; Eastside Recon</h2>
+          <p class="bk-coord">47° 37.800′ N 122° 15.600′ W · Lake WA &amp; Basin</p>
+        </div>
+        <div class="bk-pills"><a class="bk-pill pri" href="./map#map=11/47.63/-122.26">Open on Live Map ▸</a><a class="bk-pill" href="https://wdfw.wa.gov/fishing/reports/stocking/trout-plants" target="_blank" rel="noopener noreferrer">WDFW Stocking ↗</a></div>
+      </header>
+      <aside class="bk-infobox" aria-label="Lakes and Eastside Recon quick facts">
+        <div class="bk-ib-head">Quick Facts · Lakes &amp; Reservoirs</div>
+        <figure id="sec-4-1" class="bk-plate is-16x9" data-plate="P08" data-title="P08 · Lake Washington Summer Thermal Stratification Cutaway"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P08"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P08: Lake thermal stratification cutaway showing epilimnion, thermocline, and hypolimnion" loading="lazy"></picture></button><figcaption><strong>Plate P08</strong> · Summer Lake Stratification <span class="bk-pending">Plate under fact review</span></figcaption></figure>
+        <dl class="bk-ib-dl">
+          <dt>Target</dt><dd>Trout, Kokanee, Bass, Walleye</dd>
+          <dt>Depth</dt><dd>Shifts by lake, wind &amp; date</dd>
+          <dt>Compare</dt><dd>Temperature &amp; dissolved oxygen</dd>
+          <dt>Access</dt><dd>Discover Pass / WDFW / municipal fees</dd>
+          <dt>Verified</dt><dd>2026-12-29</dd>
+        </dl>
+      </aside>
+      <p class="bk-lead">A summer lake's warm surface hides colder layers below — read real temperature and dissolved-oxygen profiles instead of guessing a fixed thermocline depth.</p>
+      <div class="fb-copy">
+        <h3>Read the layers</h3>
+        <p>Warm weather stratifies deep Washington lakes into a warmer surface band (epilimnion), a rapid temperature-drop transition (thermocline), and a colder deep layer (hypolimnion). Because coldwater trout and kokanee need both cool water and adequate dissolved oxygen, exact holding depth changes with each lake, wind event, and date.</p>
+        <h3>Stocking reports and launches</h3>
+        <p>Pair WDFW trout plant reports with ramp pass checks before driving east or north. State Parks and DNR sites require a Discover Pass; WDFW sites accept the Vehicle Access Pass included with eligible licenses; city and port ramps may carry separate fees.</p>
+        <p><a href="#ch-rivers">Compare moving river water →</a></p>
       </div>
-      <div class="fb-leaf fb-right">
-      <div class="fb-run">Field notes <span>04 / 06</span></div>
-      <div class="fb-copy"><h3>Read the layers</h3><p>Picture taking a temperature reading at each depth. A string of similar readings followed by a sudden drop tells you more than the surface reading alone. The illustration shows a general pattern. Each lake is different.</p></div>
-      <figure class="fb-study"><button type="button" class="fb-enlarge" aria-label="Enlarge illustration · Inside the tackle box"><img loading="lazy" decoding="async" width="832" height="466" src="./assets/field/tackle.webp" alt="A pencil study of a tackle box with spoons, a float and spare line."></button><figcaption>Inside the tackle box</figcaption></figure>
-      <div class="bk-pills"><a class="bk-pill pri" href="./map#map=11/47.63/-122.26">Open on Live Map ▸</a><a class="bk-pill" href="https://wdfw.wa.gov/fishing/reports/stocking/trout-plants" target="_blank" rel="noopener noreferrer">WDFW Stocking ↗</a></div>
-      <div class="fb-run fb-page"><span>Chapter 04</span> 08</div>
+      <div class="bk-callout" role="note">
+        <strong>On the water</strong>
+        <p>Freshwater lakes have no marine tides. Verify whether a lake is year-round or seasonal under WDFW lowland-lake rules before packing rods, and stage trailer gear clear of the launch slope.</p>
       </div>
       <div class="fb-notes">
-        <div class="fb-guides"><figure id="sec-4-1" class="bk-plate is-16x9" data-plate="P08" data-title="P08 · Lake Washington Summer Thermal Stratification Cutaway"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P08"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P08: Lake Washington summer thermal stratification cutaway showing epilimnion, thermocline, and cold deep water" loading="lazy"></picture></button><figcaption><strong>Plate P08</strong> · Lake Washington Summer Thermal Stratification Cutaway (16:9) <span class="bk-pending">Field illustration coming soon</span></figcaption></figure></div>
-        
-      <details class="bk-ref" id="sec-4-2"><summary><span class="bk-sec">§4.2</span> Reference table: P08 Lake Thermal Stratification (No Tide) <span class="bk-caret" aria-hidden="true">▾</span></summary><p class="bk-age">Summer stratification divides deep Washington lakes into a warm surface layer (epilimnion), a rapid temperature-drop zone (thermocline) where dissolved oxygen and forage concentrate trout, kokanee, and sockeye, and a cold deep layer (hypolimnion); exact thermocline depth shifts by lake and month.</p><div class="bk-tbl-wrap"><table class="bk-tbl"><thead><tr><th>Layer</th><th>Zone</th><th>Typical Fish Use</th></tr></thead><tbody>
-        <tr><td>Epilimnion</td><td>Warm surface layer</td><td>Warmwater bass, perch, and cool dawn/dusk trout feed.</td></tr>
-        <tr><td>Thermocline</td><td>Rapid temperature-drop zone</td><td>Concentrates dissolved oxygen and forage for trout, kokanee, and sockeye; depth shifts by lake and month.</td></tr>
-        <tr><td>Hypolimnion</td><td>Cold deep layer</td><td>Cold-water refuge; pair with live King County Lake WA buoy trace on Live Map.</td></tr>
-      </tbody></table></div></details>
-      <dl class="bk-specs"><div><dt>Target</dt><dd>Trout, Kokanee, Bass, Walleye</dd></div><div><dt>Depth</dt><dd>Shifts by lake &amp; month (live buoy trace)</dd></div><div><dt>Thermal Window</dt><dd>Dawn/dusk surface; thermocline midday</dd></div><div><dt>Hook Rule</dt><dd><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Lake rules · WDFW ↗</a></dd></div></dl>
-      <details class="bk-src"><summary>Sources (2) <span class="bk-caret" aria-hidden="true">▾</span></summary><ul><li><a href="https://green2.kingcounty.gov/lake-buoy/" target="_blank" rel="noopener noreferrer">King County Lake Washington Buoy ↗</a></li><li><a href="https://wdfw.wa.gov/fishing/reports/stocking/trout-plants" target="_blank" rel="noopener noreferrer">WDFW Trout Stocking Reports ↗</a></li></ul></details>
+        <details class="bk-ref" id="sec-4-2"><summary><span class="bk-sec">§4.2</span> Reference table: P08 Lake Thermal Stratification (No Tide) <span class="bk-caret" aria-hidden="true">▾</span></summary><p class="bk-age">Summer stratification divides deep Washington lakes into a warm surface layer (epilimnion), a rapid temperature-drop zone (thermocline) where dissolved oxygen and forage can concentrate trout, kokanee, and sockeye, and a cold deep layer (hypolimnion); exact thermocline depth shifts by lake and month.</p><div class="bk-tbl-wrap"><table class="bk-tbl"><thead><tr><th>Layer</th><th>Zone</th><th>Typical Fish Use</th></tr></thead><tbody>
+          <tr><td>Epilimnion</td><td>Warm surface layer</td><td>Warmwater bass, perch, and cool dawn/dusk trout feed.</td></tr>
+          <tr><td>Thermocline</td><td>Rapid temperature-drop zone</td><td>Concentrates dissolved oxygen and forage for trout, kokanee, and sockeye; depth shifts by lake and month.</td></tr>
+          <tr><td>Hypolimnion</td><td>Cold deep layer</td><td>Cold-water refuge where oxygen remains adequate; pair with live King County Lake WA buoy trace.</td></tr>
+        </tbody></table></div></details>
+        <div class="bk-rules-row"><span><strong>Rules (verified 2026-12-29):</strong></span> <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Lake Rules · WDFW ↗</a> · <a href="https://wdfw.wa.gov/fishing/reports/stocking/trout-plants" target="_blank" rel="noopener noreferrer">Trout Plants ↗</a> · <a href="https://www.discoverpass.wa.gov/" target="_blank" rel="noopener noreferrer">Discover Pass ↗</a></div>
+        <dl class="bk-specs"><div><dt>Target</dt><dd>Trout, Kokanee, Bass, Walleye</dd></div><div><dt>Depth</dt><dd>Varies by lake and date</dd></div><div><dt>Compare</dt><dd>Temperature &amp; dissolved oxygen</dd></div><div><dt>Hook Rule</dt><dd><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Lake rules · WDFW ↗</a></dd></div></dl>
+        <details class="bk-src"><summary>Sources (3) <span class="bk-caret" aria-hidden="true">▾</span></summary><ul><li><a href="https://green2.kingcounty.gov/lake-buoy/" target="_blank" rel="noopener noreferrer">King County Lake Washington Buoy ↗</a></li><li><a href="https://wdfw.wa.gov/fishing/reports/stocking/trout-plants" target="_blank" rel="noopener noreferrer">WDFW Trout Stocking Reports ↗</a></li><li><a href="https://apps.ecology.wa.gov/publications/documents/9710.pdf#page=10" target="_blank" rel="noopener noreferrer">Washington Ecology on oxygen in lakes ↗</a></li></ul></details>
       </div>
       <nav class="fb-turn" aria-label="Lakes &amp; Eastside Recon pages">
         <a href="#ch-rivers">← Previous</a>
@@ -219,32 +335,49 @@
         <a href="#ch-species">Next →</a>
       </nav>
     </article>
-    <article class="bk-ch" id="ch-species" aria-labelledby="h-species">
-      
-      <div class="fb-leaf fb-left">
-      <header class="bk-ch-head" id="sec-5-0"><div><p class="bk-kicker"><span class="bk-sec">§5.0</span> · Chapter 05 · Identification &amp; Timing</p><h2 id="h-species">Species Guide</h2><p class="bk-coord">Chinook · Coho · Pink · Chum · Sockeye · Halibut · Lingcod</p></div></header>
-      <figure class="fb-study"><button type="button" class="fb-enlarge" aria-label="Enlarge illustration · A salmon at sea"><img loading="lazy" decoding="async" width="832" height="466" src="./assets/field/salmon.webp" alt="A salmon swimming through sunlight and kelp. An illustration, not an identification key."></button><figcaption>A salmon at sea</figcaption></figure>
-      <div class="fb-copy"><h3>Look past the silver</h3><p>Several Pacific salmon look silver at sea. Follow the fish from mouth to tail. Compare the gum line, then look for spots on each lobe of the tail. The combination is more useful than color alone.</p><a href="#ch-rivers">Review the release sequence →</a></div>
-      <div class="fb-run fb-page"><span>SalishTides</span> 09</div>
+
+    <article class="bk-ch bk-entry" id="ch-species" aria-labelledby="h-species">
+      <header class="bk-ch-head" id="sec-5-0">
+        <div>
+          <p class="bk-kicker"><span class="bk-sec">§5.0</span> · Chapter 05 · Identification &amp; Timing</p>
+          <h2 id="h-species">Species Guide</h2>
+          <p class="bk-coord">Chinook · Coho · Pink · Chum · Sockeye · Halibut · Lingcod</p>
+        </div>
+        <div class="bk-pills"><a class="bk-pill pri" href="./map#fish">Open Interactive Fish Guide ▸</a><a class="bk-pill" href="https://wdfw.wa.gov/sites/default/files/2024-08/pacific-salmon-id-card-2024-4.pdf" target="_blank" rel="noopener noreferrer">WDFW Salmon ID Card (PDF) ↗</a></div>
+      </header>
+      <aside class="bk-infobox" aria-label="Species Guide quick facts">
+        <div class="bk-ib-head">Quick Facts · Pacific Salmon ID</div>
+        <figure id="sec-5-1" class="bk-plate is-16x9" data-plate="P06" data-title="P06 · Pacific Salmon 5-Species Marine ID &amp; Adipose Check"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P06"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P06: Pacific salmon five-species marine identification and adipose fin clip check" loading="lazy"></picture></button><figcaption><strong>Plate P06</strong> · Pacific Salmon 5-Species ID <span class="bk-pending">Plate under fact review</span></figcaption></figure>
+        <dl class="bk-ib-dl">
+          <dt>Step 1</dt><dd>Check spots on both tail lobes</dd>
+          <dt>Step 2</dt><dd>Check gum line at the teeth</dd>
+          <dt>Step 3</dt><dd>Check adipose fin &amp; WDFW rule</dd>
+          <dt>Official Key</dt><dd><a href="https://wdfw.wa.gov/sites/default/files/2024-08/pacific-salmon-id-card-2024-4.pdf" target="_blank" rel="noopener noreferrer">WDFW ID Card ↗</a></dd>
+          <dt>Verified</dt><dd>2026-12-29</dd>
+        </dl>
+      </aside>
+      <p class="bk-lead">All five Pacific salmon can look bright silver in saltwater — read the tail lobes first, the gum line second, and verify the adipose mark rule before keeping any fish.</p>
+      <div class="fb-copy">
+        <h3>One clue at a time</h3>
+        <p>Start with the tail: spots on both lobes narrow the choice to Chinook or pink (large oval blotches, tiny scales). Spots mainly on the upper lobe point toward coho. No distinct tail spots suggest chum (silver streaks, prominent teeth, white anal-fin tip) or sockeye (large glassy gold eye, small teeth).</p>
+        <h3>Adipose fin check</h3>
+        <p>Under Washington regulation (WAC 220-300-210), an unclipped adipose fin is treated as wild for fishing rules — even though fin mark alone cannot prove where a fish hatched. Always compare against the official WDFW Pacific Salmon ID Card and verify current mark-selective openings.</p>
+        <p><a href="#ch-rivers">Review the wet-hands release sequence →</a></p>
       </div>
-      <div class="fb-leaf fb-right">
-      <div class="fb-run">Field notes <span>05 / 06</span></div>
-      <div class="fb-copy"><h3>One clue at a time</h3><p>Use the comparison table and the official identification card together. A painted fish can show where to look. It cannot confirm what you caught or whether you may keep it.</p></div>
-      <figure class="fb-study"><button type="button" class="fb-enlarge" aria-label="Enlarge illustration · Fishing from a boat"><img loading="lazy" decoding="async" width="832" height="466" src="./assets/field/charter.webp" alt="A pilothouse boat in open water off a wooded island."></button><figcaption>Fishing from a boat</figcaption></figure>
-      <div class="bk-pills"><a class="bk-pill pri" href="./map#fish">Open Interactive Fish Guide ▸</a><a class="bk-pill" href="https://wdfw.wa.gov/species-habitats/species" target="_blank" rel="noopener noreferrer">WDFW Species ID ↗</a></div>
-      <div class="fb-run fb-page"><span>Chapter 05</span> 10</div>
+      <div class="bk-callout" role="note">
+        <strong>On the water</strong>
+        <p>Carry a laminated copy of the official WDFW Pacific Salmon ID Card. An illustration shows where to look — never rely on color alone to confirm species or legality.</p>
       </div>
       <div class="fb-notes">
-        <div class="fb-guides"><figure id="sec-5-1" class="bk-plate is-16x9" data-plate="P06" data-title="P06 · Pacific Salmon 5-Species Marine ID &amp; Adipose Check"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P06"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P06: Pacific salmon five-species marine identification and adipose fin clip check" loading="lazy"></picture></button><figcaption><strong>Plate P06</strong> · Pacific Salmon 5-Species Marine ID &amp; Adipose Check (16:9) <span class="bk-pending">Field illustration coming soon</span></figcaption></figure></div>
-        
-      <details class="bk-ref" id="sec-5-2"><summary><span class="bk-sec">§5.2</span> Reference table: P06 5-Species Salmon ID &amp; Adipose Check <span class="bk-caret" aria-hidden="true">▾</span></summary><div class="bk-tbl-wrap"><table class="bk-tbl"><thead><tr><th>Species</th><th>Mouth / Gums</th><th>Tail Spots</th><th>Hatchery Check</th></tr></thead><tbody>
-        <tr><td>Chinook (King)</td><td>Black gums &amp; mouth</td><td>Spots on both upper &amp; lower lobes</td><td>Check adipose fin clip per WDFW selective rules.</td></tr>
-        <tr><td>Coho (Silver)</td><td>White mouth, white gums</td><td>Spots on upper lobe only</td><td>Healed fin-clip scar = marked hatchery; intact adipose = unmarked (verify <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW mark-selective rules ↗</a>).</td></tr>
-        <tr><td>Pink (Humpy)</td><td>White mouth, black gums</td><td>Large oval spots on both lobes</td><td>Odd years (2027) primary Puget Sound return.</td></tr>
-        <tr><td>Chum &amp; Sockeye</td><td>White gums (chum: well-developed teeth; sockeye: almost toothless)</td><td>No distinct tail spots (silver streaks on chum)</td><td>Verify current WDFW emergency openings before retention.</td></tr>
-      </tbody></table></div></details>
-      <dl class="bk-specs"><div><dt>Target</dt><dd>All 5 Salmon + Bottomfish</dd></div><div><dt>Depth</dt><dd>Nearshore shallows to deep basins</dd></div><div><dt>Tide / Flow Window</dt><dd>Run timing + slack windows</dd></div><div><dt>Hook Rule</dt><dd><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Verify clip rules · WDFW ↗</a></dd></div></dl>
-      <details class="bk-src"><summary>Sources (2) <span class="bk-caret" aria-hidden="true">▾</span></summary><ul><li><a href="https://wdfw.wa.gov/sites/default/files/2024-08/pacific-salmon-id-card-2024-4.pdf" target="_blank" rel="noopener noreferrer">WDFW Pacific Salmon ID Card (PDF) ↗</a></li><li><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW Sport Fishing Rules ↗</a></li></ul></details>
+        <details class="bk-ref" id="sec-5-2"><summary><span class="bk-sec">§5.2</span> Reference table: P06 5-Species Salmon ID &amp; Adipose Check <span class="bk-caret" aria-hidden="true">▾</span></summary><div class="bk-tbl-wrap"><table class="bk-tbl"><thead><tr><th>Species</th><th>Mouth / Gums</th><th>Tail Spots</th><th>Hatchery Check</th></tr></thead><tbody>
+          <tr><td>Chinook (King)</td><td>Black gums &amp; mouth</td><td>Spots on both upper &amp; lower lobes</td><td>Check adipose fin clip per WDFW selective rules.</td></tr>
+          <tr><td>Coho (Silver)</td><td>White mouth, white gums</td><td>Spots on upper lobe only</td><td>Healed fin-clip scar = marked hatchery; intact adipose = unmarked (verify <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW mark-selective rules ↗</a>).</td></tr>
+          <tr><td>Pink (Humpy)</td><td>White mouth, black gums</td><td>Large oval spots on both lobes</td><td>Odd years (2027) primary Puget Sound return.</td></tr>
+          <tr><td>Chum &amp; Sockeye</td><td>White gums (chum: well-developed teeth; sockeye: almost toothless)</td><td>No distinct tail spots (silver streaks on chum)</td><td>Verify current WDFW emergency openings before retention.</td></tr>
+        </tbody></table></div><p class="bk-age"><strong>Note on WAC 220-300-210:</strong> Washington treats salmon with an unclipped adipose fin as wild for fishing rules; that mark alone cannot prove hatchery or wild origin. Sockeye have small teeth in both jaws (not completely toothless), and coho may show a dark mouth edge with white gums.</p></details>
+        <div class="bk-rules-row"><span><strong>Rules (verified 2026-12-29):</strong></span> <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW Regulations ↗</a> · <a href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener noreferrer">Emergency Rules ↗</a> · <a href="https://app.leg.wa.gov/wac/default.aspx?cite=220-300-210" target="_blank" rel="noopener noreferrer">WAC 220-300-210 ↗</a></div>
+        <dl class="bk-specs"><div><dt>Target</dt><dd>All 5 Salmon + Bottomfish</dd></div><div><dt>Depth</dt><dd>Nearshore shallows to deep basins</dd></div><div><dt>ID Sequence</dt><dd>Tail spots → gum line → adipose fin</dd></div><div><dt>Hook Rule</dt><dd><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Verify clip rules · WDFW ↗</a></dd></div></dl>
+        <details class="bk-src"><summary>Sources (4) <span class="bk-caret" aria-hidden="true">▾</span></summary><ul><li><a href="https://wdfw.wa.gov/sites/default/files/2024-08/pacific-salmon-id-card-2024-4.pdf" target="_blank" rel="noopener noreferrer">WDFW Pacific Salmon ID Card (PDF) ↗</a></li><li><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW Sport Fishing Rules ↗</a></li><li><a href="https://www.pac.dfo-mpo.gc.ca/fm-gp/rec/identify-identifier-eng.html" target="_blank" rel="noopener noreferrer">Fisheries and Oceans Canada · Pacific salmon features ↗</a></li><li><a href="https://app.leg.wa.gov/wac/default.aspx?cite=220-300-210" target="_blank" rel="noopener noreferrer">Washington WAC 220-300-210 (Wild salmon definition) ↗</a></li></ul></details>
       </div>
       <nav class="fb-turn" aria-label="Species Guide pages">
         <a href="#ch-lakes">← Previous</a>
@@ -252,40 +385,188 @@
         <a href="#ch-rigs">Next →</a>
       </nav>
     </article>
-    <article class="bk-ch" id="ch-rigs" aria-labelledby="h-rigs">
-      
-      <div class="fb-leaf fb-left">
-      <header class="bk-ch-head" id="sec-6-0"><div><p class="bk-kicker"><span class="bk-sec">§6.0</span> · Chapter 06 · Terminal Tackle</p><h2 id="h-rigs">Rigs &amp; Knots</h2><p class="bk-coord">Sourced Rigs &amp; Knots · Step-by-Step</p></div></header>
-      <figure class="fb-study"><button type="button" class="fb-enlarge" aria-label="Enlarge illustration · A flasher and squid skirt"><img loading="lazy" decoding="async" width="832" height="466" src="./assets/field/flasher.webp" alt="A pearlescent flasher and a pink squid skirt, shown separately."></button><figcaption>A flasher and squid skirt</figcaption></figure>
-      <div class="fb-copy"><h3>Follow the line</h3><p>Start at the lure and work back toward the rod. A leader joins the lure to the rest of the rig. A swivel gives two parts of the rig room to turn independently.</p><a href="#ch-coast">See the downrigger in use →</a></div>
-      <div class="fb-run fb-page"><span>SalishTides</span> 11</div>
+
+    <article class="bk-ch bk-entry" id="ch-rigs" aria-labelledby="h-rigs">
+      <header class="bk-ch-head" id="sec-6-0">
+        <div>
+          <p class="bk-kicker"><span class="bk-sec">§6.0</span> · Chapter 06 · Terminal Tackle</p>
+          <h2 id="h-rigs">Rigs &amp; Knots</h2>
+          <p class="bk-coord">Sourced Rigs &amp; Knots · Step-by-Step</p>
+        </div>
+        <div class="bk-pills"><a class="bk-pill pri" href="./map#rigs">Open Interactive Rigs &amp; Knots ▸</a><a class="bk-pill" href="https://app.leg.wa.gov/WAC/default.aspx?cite=220-311-030" target="_blank" rel="noopener noreferrer">WAC 220-311-030 ↗</a></div>
+      </header>
+      <aside class="bk-infobox" aria-label="Rigs and Knots quick facts">
+        <div class="bk-ib-head">Quick Facts · Terminal Tackle</div>
+        <figure id="sec-6-1" class="bk-plate is-16x9" data-plate="P09" data-title="P09 · Essential PNW Knots &amp; Line-Match Wall"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P09"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P09: Essential PNW knots and line-match wall featuring FG, Palomar, and Snell knots" loading="lazy"></picture></button><figcaption><strong>Plate P09</strong> · Essential PNW Knots &amp; Line-Match Wall</figcaption></figure>
+        <dl class="bk-ib-dl">
+          <dt>Core Knots</dt><dd>Palomar · Snell · FG · Double Uni</dd>
+          <dt>Hook Prep</dt><dd>Single factory-barbless hooks</dd>
+          <dt>Rule Ref</dt><dd><a href="https://app.leg.wa.gov/WAC/default.aspx?cite=220-311-030" target="_blank" rel="noopener noreferrer">WAC 220-311-030 ↗</a></dd>
+          <dt>Catalog</dt><dd><a href="./map#rigs">Interactive diagram viewer ▸</a></dd>
+          <dt>Verified</dt><dd>2026-12-29</dd>
+        </dl>
+      </aside>
+      <p class="bk-lead">Start at the hook and work back toward the rod — match knot type to the connection, and rig single factory-barbless hooks wherever marine salmon rules require them.</p>
+      <div class="fb-copy">
+        <h3>Which connection?</h3>
+        <p>Every terminal setup separates into two jobs: line-to-line knots joining leader to mainline (such as FG, Albright, or Double Uni), and terminal knots securing a line to a hook shank or swivel eye (such as Palomar, Improved Clinch, or Snell). Wet every knot before seating and inspect leader abrasion regularly.</p>
+        <h3>Single factory-barbless hooks</h3>
+        <p>Where WDFW requires single-point barbless hooks, factory-barbless hooks keep a smooth point with no sharp pinched stub that can snag tissue or fail inspection. Verify hook count and selective-gear rules for your exact Marine Area or river reach.</p>
+        <p><a href="#ch-coast">See downrigger &amp; diver setups →</a></p>
       </div>
-      <div class="fb-leaf fb-right">
-      <div class="fb-run">Field notes <span>06 / 06</span></div>
-      <div class="fb-copy"><h3>Which connection?</h3><p>First decide what you are joining. A line-to-line knot connects a leader to the main line. A terminal knot fastens a line to an eye. Trace the two strands in the diagram before you try a knot.</p></div>
-      <figure class="fb-study"><button type="button" class="fb-enlarge" aria-label="Enlarge illustration · Line and swivel"><img loading="lazy" decoding="async" width="832" height="466" src="./assets/field/swivel.webp" alt="Braided fishing line beside a brass barrel swivel, drawn on blackboard."></button><figcaption>Line and swivel</figcaption></figure>
-      <div class="bk-pills"><a class="bk-pill pri" href="./map#rigs">Open Interactive Rigs &amp; Knots ▸</a><a class="bk-pill" href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW Gear Rules ↗</a></div>
-      <div class="fb-run fb-page"><span>Chapter 06</span> 12</div>
+      <div class="bk-callout" role="note">
+        <strong>On the water</strong>
+        <p>Test your flasher and hoochie leader alongside the boat before lowering weights so the lure swims cleanly without line twist. Keep spare pre-tied leaders coiled in a dry sleeve.</p>
       </div>
+      <figure class="bk-plate is-16x9 bk-plate-inline" data-plate="P02" data-title="P02 · 11-inch Flasher &amp; Squid Hoochie Rig"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P02"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P02: 11-inch flasher and squid hoochie rig with Palomar, Snell, and barbless hook insets" loading="lazy"></picture></button><figcaption><strong>Plate P02</strong> · 11″ Flasher &amp; Squid Hoochie Rig <span class="bk-pending">Plate under fact review</span></figcaption></figure>
+
+      <div class="bk-subentry" id="bkRigsIndexWrap">
+        <h3>Sourced rig &amp; knot index</h3>
+        <p class="bk-age" id="bkRigsStatus">Loading sourced catalog from data/rigs.json…</p>
+        <div class="bk-rig-index" id="bkRigsList"></div>
+      </div>
+
+      <section class="bk-subentry" id="ch-tackle" aria-labelledby="h-tackle">
+        <p class="bk-kicker">Included in Chapter 06 · Independent Reference</p>
+        <h3 id="h-tackle">Tackle &amp; Gear</h3>
+        <p class="bk-lead">Gear follows the rig it belongs to — never a hype catalogue. Store links appear only when an affiliate program is explicitly approved and disclosed.</p>
+        <figure class="bk-plate is-16x9 bk-plate-inline" data-plate="P11" data-title="P11 · Tackle &amp; Foraging Kit"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P11"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P11: Tackle and foraging kit" loading="lazy"></picture></button><figcaption><strong>Plate P11</strong> · Tackle &amp; Foraging Kit <span class="bk-pending">Plate under fact review</span></figcaption></figure>
+        <div id="bkTackleLinks" class="bk-empty-panel">
+          <p><strong>No approved store links active yet.</strong> Links appear here only after explicit affiliate approval with FTC disclosure (<em>"We may earn a commission when you buy through these links."</em>). Sponsorship never affects WDFW rules, safety notices, depths, or tide data.</p>
+        </div>
+        <div class="bk-rules-row"><span><strong>Gear rules (verified 2026-12-29):</strong></span> <a href="https://app.leg.wa.gov/WAC/default.aspx?cite=220-311-030" target="_blank" rel="noopener noreferrer">Marine Salmon Gear (WAC 220-311-030) ↗</a> · <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW Regulations ↗</a></div>
+      </section>
+
       <div class="fb-notes">
-        <div class="fb-guides"><figure id="sec-6-1" class="bk-plate is-16x9" data-plate="P02" data-title="P02 · 11-inch Flasher &amp; Squid Hoochie Rig"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P02"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P02: 11-inch flasher and squid hoochie rig with Palomar, Snell, and barbless hook insets" loading="lazy"></picture></button><figcaption><strong>Plate P02</strong> · 11″ Flasher &amp; Squid Hoochie Rig + Palomar/Snell/Barbless Insets (16:9) <span class="bk-pending">Field illustration coming soon</span></figcaption></figure>
-        <figure class="bk-plate is-16x9" data-plate="P09" data-title="P09 · Essential PNW Knots &amp; Line-Match Wall"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P09"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P09: Essential PNW knots and line-match wall featuring FG, Palomar, and Snell knots" loading="lazy"></picture></button><figcaption><strong>Plate P09</strong> · Essential PNW Knots &amp; Line-Match Wall (FG, Palomar, Snell) (16:9) <span class="bk-pending">Field illustration coming soon</span></figcaption></figure></div>
-        
-      
-      <details class="bk-ref" id="sec-6-2"><summary><span class="bk-sec">§6.2</span> Reference table: P02 Flasher/Hoochie &amp; P09 Knot Match <span class="bk-caret" aria-hidden="true">▾</span></summary><div class="bk-tbl-wrap"><table class="bk-tbl"><thead><tr><th>Component / Knot</th><th>Line Pairing</th><th>Role</th></tr></thead><tbody>
-        <tr><td>11″ Flasher + Hoochie (P02)</td><td>Mono or fluorocarbon leader</td><td>Leader length tuned to flasher whip and target species; see Interactive Rigs &amp; Knots for sourced specs.</td></tr>
-        <tr><td>Palomar / Snell / FG (P09)</td><td>Braid-to-fluoro (FG) · Swivel (Palomar) · Mooching hooks (Snell)</td><td>Core three knots covering Puget Sound saltwater &amp; river terminal tackle.</td></tr>
-      </tbody></table></div></details>
-      <dl class="bk-specs"><div><dt>Target</dt><dd>Salmon, Bottomfish, Steelhead</dd></div><div><dt>Depth</dt><dd>Surface to deepwater marine &amp; river zones</dd></div><div><dt>Tide / Flow Window</dt><dd>Tie at home; check barbless on water</dd></div><div><dt>Hook Rule</dt><dd><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Barbless required · WDFW ↗</a></dd></div></dl>
-      <details class="bk-src"><summary>Sources (2) <span class="bk-caret" aria-hidden="true">▾</span></summary><ul><li><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW Hook &amp; Gear Regulations ↗</a></li><li><a href="./map#rigs">SalishTides Interactive Rigs &amp; Knots Catalog ▸</a></li></ul></details>
+        <details class="bk-ref" id="sec-6-2"><summary><span class="bk-sec">§6.2</span> Reference table: P02 Flasher/Hoochie &amp; P09 Knot Match <span class="bk-caret" aria-hidden="true">▾</span></summary><div class="bk-tbl-wrap"><table class="bk-tbl"><thead><tr><th>Component / Knot</th><th>Line Pairing</th><th>Role</th></tr></thead><tbody>
+          <tr><td>11″ Flasher + Hoochie (P02)</td><td>Mono or fluorocarbon leader</td><td>Leader length tuned to flasher whip and target species; see Interactive Rigs &amp; Knots for sourced specs.</td></tr>
+          <tr><td>Palomar / Snell / FG (P09)</td><td>Braid-to-fluoro (FG) · Swivel (Palomar) · Mooching hooks (Snell)</td><td>Core three knots covering Puget Sound saltwater &amp; river terminal tackle.</td></tr>
+        </tbody></table></div></details>
+        <dl class="bk-specs"><div><dt>Target</dt><dd>Salmon, Bottomfish, Steelhead</dd></div><div><dt>Depth</dt><dd>Surface to deepwater marine &amp; river zones</dd></div><div><dt>Hook Prep</dt><dd>Single factory-barbless hooks</dd></div><div><dt>Hook Rule</dt><dd><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">Check local gear rules · WDFW ↗</a></dd></div></dl>
+        <details class="bk-src"><summary>Sources (3) <span class="bk-caret" aria-hidden="true">▾</span></summary><ul><li><a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW Hook &amp; Gear Regulations ↗</a></li><li><a href="./map#rigs">SalishTides Interactive Rigs &amp; Knots Catalog ▸</a></li><li><a href="https://app.leg.wa.gov/WAC/default.aspx?cite=220-311-030" target="_blank" rel="noopener noreferrer">Marine salmon single-point barbless hook rule (WAC 220-311-030) ↗</a></li></ul></details>
       </div>
       <nav class="fb-turn" aria-label="Rigs &amp; Knots pages">
         <a href="#ch-species">← Previous</a>
         <a href="#contents">Contents</a>
-        <a href="#sec-a-0">Appendix →</a>
+        <a href="#ch-events">Events →</a>
       </nav>
     </article>
+
+    <article class="bk-ch bk-entry" id="ch-events" aria-labelledby="h-events">
+      <header class="bk-ch-head">
+        <div>
+          <p class="bk-kicker">Directory · Derbies &amp; Contests</p>
+          <h2 id="h-events">Events &amp; Derbies</h2>
+          <p class="bk-coord">Dated &amp; Sourced · Washington &amp; Border Waters</p>
+        </div>
+        <div class="bk-pills"><a class="bk-pill pri" href="./derbies.html">Full Derbies Directory ▸</a><a class="bk-pill" href="https://wdfw.wa.gov/fishing/contests" target="_blank" rel="noopener noreferrer">WDFW Contests ↗</a></div>
+      </header>
+      <aside class="bk-infobox" aria-label="Events quick facts">
+        <div class="bk-ib-head">Quick Facts · Event Calendar</div>
+        <dl class="bk-ib-dl">
+          <dt>Dataset</dt><dd id="bkEventsCount">Loaded from derbies.json</dd>
+          <dt>Confirmed</dt><dd>2027 WDFW / organizer verified</dd>
+          <dt>Unannounced</dt><dd>Labeled clearly — never guessed</dd>
+          <dt>Directory</dt><dd><a href="./derbies.html">Browse all derbies ▸</a></dd>
+          <dt>Verified</dt><dd>2026-12-29</dd>
+        </dl>
+      </aside>
+      <p class="bk-lead">Confirmed Washington fishing derbies and community tournaments — separated cleanly from unannounced annual dates and historical records.</p>
+      <div class="fb-copy">
+        <h3>Confirmed upcoming events</h3>
+        <p id="bkEventsIntro">Loading verified derby entries from the Salish Tides dataset…</p>
+        <div class="bk-events-list" id="bkEventsList"></div>
+      </div>
+      <div class="bk-callout" role="note">
+        <strong>On the water</strong>
+        <p>Derby dates never override WDFW emergency closures or bar restrictions. Confirm event rules, registration deadlines, and weigh-in limits directly with the organizer before traveling.</p>
+      </div>
+      <div class="fb-notes">
+        <div class="bk-rules-row"><span><strong>Sources (verified 2026-12-29):</strong></span> <a href="https://wdfw.wa.gov/fishing/contests" target="_blank" rel="noopener noreferrer">WDFW Fishing Contest Calendar ↗</a> · <a href="./derbies.html">Salish Tides Derbies Page ▸</a></div>
+        <details class="bk-src"><summary>Sources (2) <span class="bk-caret" aria-hidden="true">▾</span></summary><ul><li><a href="https://wdfw.wa.gov/fishing/contests" target="_blank" rel="noopener noreferrer">WDFW Fishing Contests &amp; Permits ↗</a></li><li><a href="https://wdfw.wa.gov/fishing/regulations/emergency-rules" target="_blank" rel="noopener noreferrer">WDFW Emergency Rules ↗</a></li></ul></details>
+      </div>
+      <nav class="fb-turn" aria-label="Events pages">
+        <a href="#ch-rigs">← Previous</a>
+        <a href="#contents">Contents</a>
+        <a href="#ch-charters">Charters →</a>
+      </nav>
+    </article>
+
+    <article class="bk-ch bk-entry" id="ch-charters" aria-labelledby="h-charters">
+      <header class="bk-ch-head">
+        <div>
+          <p class="bk-kicker">Directory · Human-Verified Listings</p>
+          <h2 id="h-charters">Charters &amp; Guides</h2>
+          <p class="bk-coord">WDFW License &amp; USCG Credential Policy</p>
+        </div>
+        <div class="bk-pills"><a class="bk-pill pri" href="./charters.html">Open Charters Page ▸</a><a class="bk-pill" href="./map">Open Chart ▸</a></div>
+      </header>
+      <aside class="bk-infobox" aria-label="Charters quick facts">
+        <div class="bk-ib-head">Quick Facts · Charter Vetting</div>
+        <figure class="bk-plate is-16x9" data-plate="P12" data-title="P12 · Puget Sound Offshore Hull &amp; Charter Vetting"><button type="button" class="bk-plate-btn" aria-label="Zoom Plate P12"><picture class="st-plate-frame"><source type="image/avif" srcset=""><source type="image/webp" srcset=""><img alt="Plate P12: Aluminum charter boat with checklist to verify captain credential, charter license, and safety brief" loading="lazy"></picture></button><figcaption><strong>Plate P12</strong> · Offshore Hull &amp; Charter Vetting</figcaption></figure>
+        <dl class="bk-ib-dl">
+          <dt>Listings</dt><dd id="bkChartersCount">0 verified guides</dd>
+          <dt>Marine Check</dt><dd>WDFW license + USCG credential</dd>
+          <dt>FTC Rule</dt><dd>Paid placements labeled Sponsored</dd>
+          <dt>Lookup</dt><dd><a href="https://wdfw.wa.gov/fishing/commercial/charters-guides" target="_blank" rel="noopener noreferrer">WDFW lookup ↗</a></dd>
+          <dt>Verified</dt><dd>2026-12-29</dd>
+        </dl>
+      </aside>
+      <p class="bk-lead">No verified guides listed yet — every listing is checked by a person against WDFW licensing and USCG captain credentials before publication.</p>
+      <div class="fb-copy">
+        <div id="bkChartersList" class="bk-empty-panel">
+          <p><strong>0 verified guides listed in this directory.</strong> We do not invent placeholder listings or scrape unverified reviews. Guides may submit credentials through the review template below, and anglers can verify any charter directly with WDFW.</p>
+          <p><a class="bk-pill" href="https://github.com/joerussell22/SalishTides/issues/new?template=guide-listing.yml" target="_blank" rel="noopener noreferrer">Submit a guide listing ↗</a> <a class="bk-pill" href="https://wdfw.wa.gov/fishing/commercial/charters-guides" target="_blank" rel="noopener noreferrer">Verify a WDFW licence ↗</a></p>
+        </div>
+        <h3>What to ask before you book</h3>
+        <ul class="bk-bul">
+          <li><strong>"Which Marine Area or river reach is open this week?"</strong> A dependable charter answers with the current rule rather than a guarantee of fish.</li>
+          <li><strong>"What happens if weather or bar conditions turn?"</strong> Confirm rescheduling terms before a Small Craft Advisory posts.</li>
+          <li><strong>"What gear and retention rules apply?"</strong> Ask about barbless hooks, wild release rules, and Catch Record Cards before boarding.</li>
+        </ul>
+      </div>
+      <div class="bk-callout" role="note">
+        <strong>On the water</strong>
+        <p>Sponsorship never affects WDFW regulations, safety notices, or open/closed status. Always request a pre-departure safety briefing covering life jackets, VHF radio, and emergency procedures.</p>
+      </div>
+      <div class="fb-notes">
+        <details class="bk-src"><summary>Sources (2) <span class="bk-caret" aria-hidden="true">▾</span></summary><ul><li><a href="https://wdfw.wa.gov/fishing/commercial/charters-guides" target="_blank" rel="noopener noreferrer">WDFW Charter &amp; Guide Licence Lookup ↗</a></li><li><a href="https://www.ecfr.gov/current/title-16/chapter-I/subchapter-B/part-255" target="_blank" rel="noopener noreferrer">FTC Endorsement Guides (16 CFR Part 255) ↗</a></li></ul></details>
+      </div>
+      <nav class="fb-turn" aria-label="Charters pages">
+        <a href="#ch-events">← Previous</a>
+        <a href="#contents">Contents</a>
+        <a href="#ch-topics">25 Topics →</a>
+      </nav>
+    </article>
+
+    <section class="bk-ch bk-topics-section" id="ch-topics" aria-labelledby="h-topics">
+      <header class="bk-ch-head">
+        <div>
+          <p class="bk-kicker">Plain-English Reference Library</p>
+          <h2 id="h-topics">25 Angler Topics</h2>
+          <p class="bk-coord">Searchable · Unified Field-Guide Entries · Verified Dates</p>
+        </div>
+        <div class="bk-topic-filters" id="bkTopicFilters" role="group" aria-label="Filter topics by chapter">
+          <button type="button" class="bk-chip is-active" data-filter="all">All (25)</button>
+          <button type="button" class="bk-chip" data-filter="ch-salt">Puget Sound</button>
+          <button type="button" class="bk-chip" data-filter="ch-coast">Coast &amp; Strait</button>
+          <button type="button" class="bk-chip" data-filter="ch-rivers">Rivers</button>
+          <button type="button" class="bk-chip" data-filter="ch-lakes">Lakes</button>
+          <button type="button" class="bk-chip" data-filter="ch-species">Species</button>
+          <button type="button" class="bk-chip" data-filter="ch-rigs">Rigs &amp; Gear</button>
+        </div>
+      </header>
+      <p class="bk-lead">Short, sourced answers to the questions Washington anglers search most — each using the same entry template: eyebrow, serif title, quick-facts infobox, lead line, short sections, "On the water" callout, rules links, and numbered sources.</p>
+      <p class="bk-age" id="bkTopicsStatus">Loading 25 topics from data/book_topics.json…</p>
+      <div class="bk-topics-list" id="bkTopicsList"></div>
+      <nav class="fb-turn" aria-label="Topics pages">
+        <a href="#ch-charters">← Previous</a>
+        <a href="#contents">Contents</a>
+        <a href="#sec-a-0">Appendix →</a>
+      </nav>
+    </section>
   </main>
+
   <aside class="bk-rail bk-side" aria-label="Live map and official agency links">
     <p class="bk-eyebrow">Quick Launch</p><a class="bk-cta" href="./map">Open on Live Map ▸</a>
     <div class="bk-side-grp" id="sec-a-0"><p class="bk-eyebrow"><span class="bk-sec">§A</span> · Agency Data &amp; Datum</p>
@@ -297,7 +578,7 @@
       <p class="bk-age">Seasons, limits &amp; biotoxin status live only on WDFW / WA DOH — check data age before launch.</p>
     </div>
     <div class="bk-side-grp" data-hold="1" hidden></div>
-    <footer class="bk-foot"><p>Planning only — not for navigation. Verify <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW rules ↗</a> before every trip.</p><p class="bk-foot-links"><a href="./derbies.html">Derbies</a> · <a href="./guides.html">Guides</a> · <a href="./sponsors.html">Sponsors</a> · <a href="./privacy.html">Privacy</a></p></footer>
+    <footer class="bk-foot"><p>Planning only — not for navigation. Verify <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW rules ↗</a> before every trip.</p><p class="bk-foot-links"><a href="./derbies.html">Derbies</a> · <a href="./charters.html">Charters</a> · <a href="./community.html">Dock</a> · <a href="./sponsors.html">Sponsors</a> · <a href="./privacy.html">Privacy</a></p></footer>
   </aside>
 </div>
 <dialog class="bk-zoom" id="bkZoom" aria-label="Plate zoom view"><div class="bk-zoom-top"><span id="bkZoomCap"></span><button type="button" id="bkZoomX" aria-label="Close plate zoom">×</button></div><img id="bkZoomImg" alt=""></dialog>
