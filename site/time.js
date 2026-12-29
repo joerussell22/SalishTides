@@ -415,6 +415,19 @@
   window.SalishTimeScrubber = {
     mount: mount,
     restore: restore,
+    history: function (at, forecast) {
+      // Older history lacks a forecast flag. Recover the exact instant when
+      // representable. Never clamp a separate calendar selection to 36 hours.
+      var delta = at - Date.now();
+      if (forecast || (delta > 0 && delta <= SCRUB_MAX * HOUR)) return restore(at);
+      if (scrubState.offsetHours) {
+        scrubState.offsetHours = 0;
+        scrubState.baseMs = null;
+        scrubState.targetMs = null;
+        updateMountedUI(getScrubState());
+      }
+      set(at);
+    },
     setOffset: setOffset,
     reset: reset,
     getState: getScrubState,

@@ -27,7 +27,7 @@
 <script src="../../theme.js"></script>
 <link rel="stylesheet" href="../../tokens.css">
 <link rel="stylesheet" href="../../nav.css">
-<style>.disc{max-width:960px;margin:0 auto;padding:24px 18px 56px;font-family:var(--font-sans,'Inter',system-ui,sans-serif);color:var(--ink,#1B2B27);line-height:1.55}
+<style>.disc{overflow-wrap:anywhere;max-width:960px;margin:0 auto;padding:24px 18px 56px;font-family:var(--font-sans,'Inter',system-ui,sans-serif);color:var(--ink,#1B2B27);line-height:1.55}
 .disc a{color:var(--st-tide-ink,var(--tide,#1F7F78));text-decoration-thickness:1px;text-underline-offset:2px}
 .disc a:hover{color:var(--ink,#1B2B27)}
 .disc a:focus-visible,.disc summary:focus-visible{outline:2px solid var(--brass,#C9A441);outline-offset:2px;border-radius:4px}
@@ -60,7 +60,7 @@
 .disc-callout{border-left:4px solid var(--brass,#C9A441);background:var(--surface,var(--board-elevated,#F8F3E6));border-radius:0 12px 12px 0;padding:12px 16px;margin:12px 0;font-size:14px}
 .disc-callout.warn{border-left-color:#C9573B}
 .disc-table-wrap{overflow-x:auto;border:1px solid var(--rule,#D6CBB3);border-radius:12px;background:var(--surface,var(--board-elevated,#F8F3E6))}
-.disc-table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.disc-table{overflow-wrap:normal;width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .disc-table th,.disc-table td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--rule,#D6CBB3);vertical-align:top}
 .disc-table tr:last-child td{border-bottom:0}
 .disc-table th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#4D5F59);background:var(--canvas,#EFE6D0)}
@@ -73,6 +73,11 @@
 .disc-links a{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--rule,#D6CBB3);background:var(--surface,var(--board-elevated,#F8F3E6));text-decoration:none;font-size:13px;font-weight:500}
 .disc-sources{font-size:13px;color:var(--muted,#4D5F59);padding-left:20px;margin:8px 0}
 .disc-sources li{margin:4px 0}
+.disc .camp-sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:12px;padding:0;list-style:none}
+.disc .camp-sites li{padding:8px 16px 12px;border:1px solid var(--rule,#D6CBB3);border-radius:12px;background:var(--surface,var(--board-elevated,#F8F3E6))}
+.disc .camp-sites p{margin:2px 0;font-size:15px;line-height:1.45}
+.disc .camp-sites a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere}
+.disc #camping{scroll-margin-top:12px}
 .disc-foot{margin-top:36px;padding-top:16px;border-top:1px solid var(--rule,#D6CBB3);font-size:13px;color:var(--muted,#4D5F59)}
 .disc-foot p{margin:4px 0}
 html[data-theme="dark"] .disc{color:#EFE7D3}

@@ -5254,6 +5254,7 @@
       '<div class="rb-tier1"><span class="rb-kind">' + esc(region + " WA · " + basin) + '</span>' +
       '<h3 class="ov-title">' + esc(p.name) + '</h3></div>' +
       statewideProvenanceHTML(p) + access +
+      (record && window.SalishLakeTrips ? window.SalishLakeTrips.camping(record[1]) : "") +
       '<div class="rb-slot"><p class="hs-sum">' + esc(summary) + '</p></div>' +
       '<div class="rb-slot"><h4 class="rb-tag">Check before you go</h4>' +
       '<div class="rb-banner"><b>Verify current rules &amp; conditions</b>Seasons, limits and closures change mid-season.</div>' +

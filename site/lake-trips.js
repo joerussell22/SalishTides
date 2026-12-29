@@ -14,7 +14,6 @@
     level: "https://www.usbr.gov/pn/hydromet/daily_grapha.html?list=pot%20fb",
     levelNote: "Irrigation can lower the reservoir. Check the reading date and confirm ramp conditions before towing a boat.",
     park: "potholes-state-park",
-    privateName: "MarDon Resort", privateUrl: "https://mardonresort.com/rvcamping.html",
     places: [{
       id: "potholes-state-park", name: "Potholes State Park", role: "Park entrance",
       lat: 46.97079, lon: -119.3486, zoom: 13, min: 10, icon: "tent",
@@ -60,16 +59,21 @@
     return '<button type="button" class="lt-choice" data-lt-point="' + esc(p.id) + '"><span><strong>' + esc(p.name) +
       '</strong><small>' + esc(label) + '</small></span><span aria-hidden="true">→</span></button>';
   }
+  // Shared with the public profiles. Entries are escaped by the discovery builder.
+  function camping(id, expanded) {
+    const byLake = root.SalishCampData;
+    if (!byLake || !Object.prototype.hasOwnProperty.call(byLake, id)) return "";
+    return '<details class="rb-slot lake-camp"' + (expanded ? ' open' : '') +
+      '><summary>Nearby camping</summary>' + byLake[id].html + '</details>';
+  }
   function stay(lake, selected) {
     const park = lake.places.find(p => p.id === lake.park);
-    if (!park) return "";
-    return '<section><h3>Camping</h3><p><strong>Public · ' + esc(park.name) +
-      '</strong><br>Use designated campsites. November–February campsites are first come, first served. Search for ' + esc(park.name) + ' in Washington State Parks reservations.</p>' +
-      '<div class="lt-links">' + link("https://washington.goingtocamp.com/", "WA reservations") + link(park.map, "Park map (PDF)") + '</div>' +
+    if (!park) return camping(lake.id);
+    return '<section>' + (camping(lake.id, true) || link(park.source,park.name)) +
+      '<p>Use designated campsites. Search for ' + esc(park.name) + ' in Washington State Parks reservations.</p>' +
+      '<div class="lt-links">' + link(park.map, "Park map (PDF)") + '</div>' +
       '<details' + (selected === park ? ' open' : '') + '><summary>Winter facilities and limits</summary><p>' + esc(park.winter) + '</p><div class="lt-links">' +
-      link(parks + "find-activities/winter-schedule", "Winter schedule") + link(parks + "about/news-announcements/alerts", "Park alerts") + '</div></details>' +
-      '<p><strong>Private · ' + esc(lake.privateName) + '</strong><br>Ask the operator about tent or RV sites, fees and dock access.</p>' +
-      link(lake.privateUrl, "Private camping details") + '</section>';
+      link(parks + "find-activities/winter-schedule", "Winter schedule") + link(parks + "about/news-announcements/alerts", "Park alerts") + '</div></details></section>';
   }
   function render(row) {
     const lake = row.lake, p = row.record, main = p === lake;
@@ -159,5 +163,5 @@
     update();
     return true;
   }
-  root.SalishLakeTrips = Object.freeze({mount, open, find, points});
+  root.SalishLakeTrips = Object.freeze({mount, open, find, points, camping});
 })(window);

@@ -918,6 +918,7 @@
       '<span class="ov-stat ' + state + '"><i></i>' + esc(label) + "</span></div>" +
       '<div class="body" style="padding-top:0">' +
       (!fresh && !forceUnknown ? historyNote(p) : "") +
+      '<p class="ov-note">This check covers the dated report only. Status on a future trip day is unknown. Recheck WA DOH before harvest.</p>' +
       '<div class="ov-rows">' +
         '<div class="ov-row"><span>Species</span><b>' + esc(species) + "</b></div>" +
         '<div class="ov-row"><span>DOH updated</span>' + esc(when(meta.layer_last_edit_utc)) + "</div>" +

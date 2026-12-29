@@ -147,7 +147,7 @@ function boot() {
       restoring = true;
       const at = v !== "live" && Number.isFinite(saved?.at) ? saved.at : null;
       try {
-        if (at && saved.forecast && scrub) scrub.restore(at);
+        if (at && scrub) scrub.history(at,saved.forecast);
         else if (v === "live" || saved) clock?.set(at);
       } finally { restoring = false; }
       syncRuns(saved);

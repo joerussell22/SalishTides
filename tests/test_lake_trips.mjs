@@ -23,6 +23,7 @@ function setup() {
   };
   const window = {maplibregl:{Marker},dispatchEvent:e=>events.push(e)};
   class CustomEvent { constructor(type,{detail}){this.type=type;this.detail=detail;} }
+  vm.runInNewContext(read("site/lake-camping.js"),{window});
   vm.runInNewContext(read("site/lake-trips.js"),{window,document,CustomEvent});
   return {api:window.SalishLakeTrips,show:(html,p)=>shown.push({html,p}),pins,map,events,shown,changes,handlers};
 }

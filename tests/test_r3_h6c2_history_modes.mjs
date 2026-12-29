@@ -447,7 +447,7 @@ function createModesHarness({
 
 function plain(o) { return Object.assign({}, o); }
 
-test("Back restores the original forecast, mounted controls and trip save after a filter change", () => {
+for (const version of ["current", "untagged", "no-flag"]) test("Back restores forecast controls and save after filter change / " + version, () => {
   const hour = 3600000, base = Date.parse("2026-12-30T00:00:00.123Z");
   const h = createModesHarness({ withIntent: true, realClockAt: base });
   const { SalishTime: clock, SalishTimeScrubber: slider } = h.win;
@@ -465,6 +465,9 @@ test("Back restores the original forecast, mounted controls and trip save after 
   assert.equal(later.targetMs, base + 9 * hour);
   assert.match(controls["[data-scrub-label]"].textContent, /Wed 1:00 AM \(\+9h\)/);
   const index = h.stackIndex;
+  const previous = h.stack[index - 1].state.stModes;
+  if (version === "untagged") delete previous.forecast;
+  if (version === "no-flag") previous.forecast = false;
   h.back();
   const target = base + 6 * hour;
   assert.equal(h.stackIndex, index - 1);

@@ -678,7 +678,7 @@ class IncrementalWriter:
 # HTML Template Shell (Paper / Cover tokens, 4-destination stnav, relative ../)
 # ---------------------------------------------------------------------------
 PAGE_STYLE = """
-.disc{max-width:960px;margin:0 auto;padding:24px 18px 56px;font-family:var(--font-sans,'Inter',system-ui,sans-serif);color:var(--ink,#1B2B27);line-height:1.55}
+.disc{overflow-wrap:anywhere;max-width:960px;margin:0 auto;padding:24px 18px 56px;font-family:var(--font-sans,'Inter',system-ui,sans-serif);color:var(--ink,#1B2B27);line-height:1.55}
 .disc a{color:var(--st-tide-ink,var(--tide,#1F7F78));text-decoration-thickness:1px;text-underline-offset:2px}
 .disc a:hover{color:var(--ink,#1B2B27)}
 .disc a:focus-visible,.disc summary:focus-visible{outline:2px solid var(--brass,#C9A441);outline-offset:2px;border-radius:4px}
@@ -711,7 +711,7 @@ PAGE_STYLE = """
 .disc-callout{border-left:4px solid var(--brass,#C9A441);background:var(--surface,var(--board-elevated,#F8F3E6));border-radius:0 12px 12px 0;padding:12px 16px;margin:12px 0;font-size:14px}
 .disc-callout.warn{border-left-color:#C9573B}
 .disc-table-wrap{overflow-x:auto;border:1px solid var(--rule,#D6CBB3);border-radius:12px;background:var(--surface,var(--board-elevated,#F8F3E6))}
-.disc-table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.disc-table{overflow-wrap:normal;width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .disc-table th,.disc-table td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--rule,#D6CBB3);vertical-align:top}
 .disc-table tr:last-child td{border-bottom:0}
 .disc-table th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#4D5F59);background:var(--canvas,#EFE6D0)}
@@ -724,6 +724,11 @@ PAGE_STYLE = """
 .disc-links a{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--rule,#D6CBB3);background:var(--surface,var(--board-elevated,#F8F3E6));text-decoration:none;font-size:13px;font-weight:500}
 .disc-sources{font-size:13px;color:var(--muted,#4D5F59);padding-left:20px;margin:8px 0}
 .disc-sources li{margin:4px 0}
+.disc .camp-sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:12px;padding:0;list-style:none}
+.disc .camp-sites li{padding:8px 16px 12px;border:1px solid var(--rule,#D6CBB3);border-radius:12px;background:var(--surface,var(--board-elevated,#F8F3E6))}
+.disc .camp-sites p{margin:2px 0;font-size:15px;line-height:1.45}
+.disc .camp-sites a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere}
+.disc #camping{scroll-margin-top:12px}
 .disc-foot{margin-top:36px;padding-top:16px;border-top:1px solid var(--rule,#D6CBB3);font-size:13px;color:var(--muted,#4D5F59)}
 .disc-foot p{margin:4px 0}
 html[data-theme="dark"] .disc{color:#EFE7D3}
@@ -1658,6 +1663,41 @@ def build_rivers(
     return sitemap_entries
 
 
+def camping_guide(lake_files: list[str], retired: dict[str, str | None]) -> dict[str, dict[str, str]]:
+    """The public lake profiles and interactive cards use the same validated links."""
+    from urllib.parse import urlsplit
+
+    data = json.loads((DATA_DIR / "lake_camping.json").read_text(encoding="utf-8"))
+    by_id = data["lakes"]
+    if set(by_id) != {Path(lf).stem for lf in lake_files}:
+        raise ValueError("Check camping coverage when adding or removing lake profiles")
+    updated = esc(data["checked_on"])
+    result = {}
+    for lf in lake_files:
+        key = Path(lf).stem
+        lake = load_json(Path(lf), {})
+        seen = set()
+        rows = []
+        for site in by_id[key]:
+            name = site["name"].strip()
+            description = site["description"].strip()
+            if not name or not description or name.casefold() in seen:
+                raise ValueError(f"Empty or duplicated campground at {key}")
+            seen.add(name.casefold())
+            for url in [site["url"]] + ([site["booking"]] if site.get("booking") else []):
+                parsed = urlsplit(url)
+                if parsed.scheme != "https" or not parsed.hostname or parsed.username or safe_url(url, retired) != url:
+                    raise ValueError(f"Invalid or retired campground link for {key} / {name}")
+            more = ext_link(site["booking"], "WA reservations" if site["booking"].startswith("https://washington.goingtocamp.com/") else "Reservations", retired) if site.get("booking") else ""
+            rows.append('<li><strong>' + ext_link(site["url"], name, retired) +
+                        '</strong><p>' + esc(description) + '</p>' + more + '</li>')
+        listing = '<ul class="camp-sites">' + "".join(rows) + '</ul>' if rows else (
+            '<p>We haven’t verified a nearby campground. Check with the land manager before staying overnight.</p>')
+        result[key] = {"name": lake.get("name") or key.replace("-", " ").title(),
+                       "html": listing + f'<small>Checked {updated}. Confirm dates, fees and availability with the operator.</small>'}
+    return result
+
+
 def build_lakes(
     writer: IncrementalWriter,
     base_url: str,
@@ -1666,6 +1706,10 @@ def build_lakes(
 ) -> list[tuple[str, str | None]]:
     water_ids = {w["id"] for w in waters}
     lake_files = sorted(glob.glob(str(DATA_DIR / "lake_recon" / "*.json")))
+    camping = camping_guide(lake_files, retired)
+    js = "// Generated by scripts/build_discovery.py from data/lake_camping.json\n"
+    js += "window.SalishCampData = " + json.dumps(camping, ensure_ascii=True, separators=(",", ":")) + ";\n"
+    writer.write_text(SITE_DIR / "lake-camping.js", js)
     sitemap_entries: list[tuple[str, str | None]] = []
 
     for lf in lake_files:
@@ -1764,10 +1808,13 @@ def build_lakes(
             f'<p class="disc-lead">{esc(description)}</p>'
             f'<div class="disc-actions">'
             f'<a class="disc-btn primary" href="{esc(map_href)}">Open on Chart</a>'
+            f'<a class="disc-btn" href="#camping">Nearby camping</a>'
             f'<a class="disc-btn" href="../../book.html#ch-lakes">Field Book: Lakes Recon</a>'
             f"</div></section>"
             f'<dl class="disc-grid">{"".join(facts)}</dl>'
-            f"{sp_html}{kf_html}{spots_html}{notes_html}"
+            f"{sp_html}{kf_html}"
+            f'<section class="disc-sec" id="camping"><h2>Nearby camping</h2>{camping[lid]["html"]}</section>'
+            f"{spots_html}{notes_html}"
             f'<section class="disc-sec"><h2>Sources &amp; Official Rules</h2>{render_sources_list(sources, retired)}</section>'
         )
 

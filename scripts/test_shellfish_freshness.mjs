@@ -127,6 +127,7 @@ test("fresh (2 h) online data may say no biotoxin closure listed", async () => {
   const b = badge(t.tap());
   assert.equal(b.cls, "open");
   assert.equal(b.text, OPEN);
+  assert.match(t.tap(), /Status on a future trip day is unknown/);
 });
 
 test("data read more than 24 h ago (30 h) fails closed", async () => {

@@ -73,3 +73,20 @@ button.lt-pin[hidden] { display: none; }
   .lt-trip { padding: 12px 14px 20px; }
   button.lt-pin { padding-inline: 8px; font-size: 12px; gap: 4px; }
 }
+
+/* Shared by water cards, access cards and the lake sheet. */
+.lake-camp { color:var(--ink,var(--text)); margin-block:14px; }
+.lake-camp summary {
+  list-style-position:inside; cursor:pointer; min-height:44px;
+  box-sizing:border-box; padding:12px 0;
+  font:700 16px/1.35 var(--sans,system-ui); color:var(--tide-ink,var(--teal));
+}
+.lake-camp .camp-sites { margin:0; padding:0; list-style:none; }
+.lake-camp .camp-sites li { margin:0 0 12px; padding:0 0 10px; border-bottom:1px solid var(--line,#97a89b66); }
+.lake-camp .camp-sites a {
+  display:inline-flex; align-items:center; min-height:44px; max-width:100%;
+  text-underline-offset:3px; overflow-wrap:anywhere; color:var(--tide-ink,var(--teal));
+}
+.lake-camp .camp-sites p { margin:0; font-size:15px; line-height:1.45; }
+.lake-camp small { font-size:13px; line-height:1.45; color:var(--ink-2,var(--muted)); }
+.lake-camp :focus-visible { outline:3px solid currentColor; outline-offset:2px; }

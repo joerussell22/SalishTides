@@ -151,11 +151,11 @@
    "lat": 46.99188,
    "lon": -119.17089,
    "coord_source": "https://geodataservices.wdfw.wa.gov/arcgis/rest/services/WP_RealEstate/WaterAccessSites/MapServer/1",
-   "access": "No ramp; upper Lind Coulee arm. WDFW site (Discover Pass/WDFW Vehicle Access Pass).",
+   "access": "Hand launch only. No vehicle access October 1–December 31. Upper Lind Coulee arm. WDFW site (Discover Pass/WDFW Vehicle Access Pass).",
    "species": [],
    "species_note": "source gives no site-specific species; lake-wide list applies",
-   "source_url": "https://wdfw.wa.gov/fishing/locations/lowland-lakes/potholes-reservoir",
-   "checked_on": "2026-12-23"
+   "source_url": "https://wdfw.wa.gov/places-to-go/water-access-sites/warden-outfall-1736",
+   "checked_on": "2026-12-29"
   },
   {
    "lake": "potholes-reservoir",

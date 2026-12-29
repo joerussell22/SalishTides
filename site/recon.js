@@ -221,8 +221,8 @@
     ".rb-pill.static{cursor:default}",
     ".rb-card .rb-kind{max-width:100%;flex-wrap:wrap}",
     "@media(max-width:899px){.card-scroll .rb-card .rb-head-hero .rb-htitle{padding-right:16px}.card-scroll .rb-card .rb-head-hero{min-height:84px}.rb-card[data-recon-brief=hole] .rb-meta{margin-top:0}}",
-    ".rb-card .rb-quick{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:4px 8px;margin:6px 0 0}",
-    ".rb-quick .rb-tag{margin:0;line-height:1.35}",
+    ".rb-card .rb-quick{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:4px 8px;margin:6px 0 0}",
+    ".rb-quick .rb-tag{margin:0;line-height:1.35;overflow-wrap:normal;letter-spacing:.045em}",
     ".rb-quick .rb-pill{max-width:100%;padding:5px 10px;line-height:1.25;text-align:left;overflow-wrap:anywhere;white-space:normal}",
     ".rb-quick .rb-unknown,.rb-station{color:var(--st-chalk-muted,#4E5F5A);font:500 13px/1.35 var(--st-font-sans,Inter,system-ui,sans-serif)}",
     ".rb-station{margin:2px 0 0;overflow-wrap:anywhere}.rb-station .tap-link{background:transparent;border:0;padding:0 2px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-width:44px;min-height:44px;max-width:100%;white-space:normal;color:var(--st-signal-active,#1F7F78);font-size:13px}",
@@ -1328,8 +1328,10 @@
       '<div class="sp" hidden></div><div class="wxcard" hidden></div><div class="cr-strip" hidden></div>';
 
     var placeId = spec.id || (kind + ":" + spec.name);
+    var camping = kind === "lake" && window.SalishLakeTrips && window.SalishLakeTrips.camping
+      ? window.SalishLakeTrips.camping(String(spec.id || "").replace(/^water:/, "")) : "";
     var body = inland
-      ? checks + emergHtml + (bannerHtml ? slotWhen : "") + actions + slotNow + tier1 + slotRecon + slotStocked + readingLink(reading) + slotFish + (bannerHtml ? "" : slotWhen)
+      ? checks + emergHtml + (bannerHtml ? slotWhen : "") + actions + slotNow + tier1 + slotRecon + slotStocked + readingLink(reading) + slotFish + camping + (bannerHtml ? "" : slotWhen)
       : tier1 + slotFish + checks + emergHtml + actions + slotNow + readingLink(reading) + slotRecon + slotStocked + slotWhen;
     return '<div class="rb-card" data-recon-brief="' + esc(kind) + '" data-rb-place-id="' + esc(placeId) +
       '" role="region" aria-label="Recon Card · ' + esc(spec.name) + '">' + header +
