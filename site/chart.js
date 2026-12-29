@@ -95,7 +95,9 @@
     if(controls && !controls.querySelector('.chart-sources')){
       const source=document.createElement('a');
       source.className='chart-sources';
-      source.href='./book.html#ch-topics';source.target='_blank';source.rel='noopener';
+      source.href='./book.html#ch-topics';
+      source.target='_blank';
+      source.rel='noopener noreferrer';
       source.setAttribute('aria-label','Planning only. Not for navigation. Open sources in the reference manual in a new tab.');
       source.textContent='Planning only · Sources ↗';
       controls.prepend(source);
