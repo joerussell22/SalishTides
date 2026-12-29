@@ -6,7 +6,7 @@
   display:flex;align-items:center;gap:4px;padding:0 max(8px,var(--safe-r,0px)) 0 max(8px,var(--safe-l,0px));
   background:var(--st-board-elevated,#0F1622);color:var(--st-ink-chalk,#F1F5F9);border-bottom:1px solid var(--st-divider-passive,rgba(241,245,249,.12));
   font:600 13px/1 var(--st-font-sans,Inter,system-ui,sans-serif)}
-html[data-theme="light"] .stm-bar{background:var(--st-panel-moss,#3A4C46);color:var(--st-ink-on-pine,#F5F2E8);border-bottom-color:var(--st-nav-line,rgba(245,242,232,.18))}
+html[data-theme="light"] .stm-bar{background:var(--st-panel-moss,#12362F);color:var(--st-ink-on-pine,#F8F3E6);border-bottom-color:var(--st-nav-line,rgba(248,243,230,.18))}
 /* Everything that floated under the old stacked rows now starts under this one strip. */
 html:root{--wx-top:calc(var(--safe-t,0px) + 48px);--wx-h:44px}
 @media (max-height:500px){html:root{--wx-top:calc(var(--safe-t,0px) + 48px);--below-wx:calc(var(--safe-t,0px) + 100px)}}
@@ -20,8 +20,8 @@ html:root{--wx-top:calc(var(--safe-t,0px) + 48px);--wx-h:44px}
   background:transparent;transition:background-color .15s}
 .stm-pill:hover::before,.stm-help:hover::before{background:var(--st-pill-subtle,rgba(255,255,255,.08))}
 html[data-theme="light"] .stm-pill:hover::before,html[data-theme="light"] .stm-help:hover::before{background:rgba(245,242,232,.12)}
-.stm-pill[aria-checked="true"]{color:var(--st-cta-ink,#0B0E13)}
-.stm-pill[aria-checked="true"]::before{background:var(--st-cta-bg,#22D3EE)}
+.stm-pill[aria-checked="true"]{color:var(--st-cta-ink,#0A1A17)}
+.stm-pill[aria-checked="true"]::before{background:var(--st-brass,var(--st-cta-bg,#C9A441))}
 .stm-pill:focus,.stm-help:focus,.stm-sel:focus{outline:none}
 .stm-pill:focus-visible,.stm-help:focus-visible,.stm-sel:focus-visible,.stm-bar .wxstrip:focus-visible{outline:2px solid var(--st-focus-ring,#22D3EE);outline-offset:-2px;box-shadow:var(--st-focus-halo,none)}
 .stm-glyph{font-size:12px;line-height:1}

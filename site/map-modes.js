@@ -19,12 +19,12 @@
   var ALIASES = {pier:"shore","clam-beach":"clam",clams:"clam",shellfish:"clam",oyster:"clam","rivers-lakes":"rivers",
     river:"rivers",lakes:"rivers",lake:"rivers",freshwater:"rivers",crabbing:"crab"};
   var LAYERS = {
-    all:{launch:true,pier:true,beach:true,hsLayer:true,wLayer:true,stLayer:true,wind:true,currents:true,depth:true,maLayer:true,shLayer:false},
-    shore:{pier:true,beach:true,maLayer:true,currents:true,depth:true,launch:false,hsLayer:false,shLayer:false,stLayer:false,wLayer:false},
-    boat:{hsLayer:true,launch:true,currents:true,depth:true,maLayer:true,pier:false,beach:false,shLayer:false,stLayer:false,wLayer:false},
-    rivers:{wLayer:true,stLayer:true,maLayer:false,currents:false,depth:false,shLayer:false,launch:false,pier:false,beach:false,hsLayer:false},
-    crab:{pier:true,launch:true,currents:true,maLayer:true,depth:true,beach:false,hsLayer:false,shLayer:false,stLayer:false,wLayer:false},
-    clam:{beach:true,shLayer:true,launch:false,pier:false,hsLayer:false,maLayer:false,currents:false,depth:false,stLayer:false,wLayer:false}
+    all:{launch:true,pier:true,beach:true,shoreAccess:true,placeNames:true,hsLayer:true,wLayer:true,stLayer:true,wind:true,currents:true,depth:true,maLayer:true,shLayer:false},
+    shore:{pier:true,beach:true,shoreAccess:true,placeNames:true,maLayer:true,currents:true,depth:true,launch:false,hsLayer:false,shLayer:false,stLayer:false,wLayer:false},
+    boat:{hsLayer:true,launch:true,shoreAccess:true,placeNames:true,currents:true,depth:true,maLayer:true,pier:false,beach:false,shLayer:false,stLayer:false,wLayer:false},
+    rivers:{wLayer:true,stLayer:true,placeNames:true,maLayer:false,currents:false,depth:false,shLayer:false,launch:false,pier:false,beach:false,shoreAccess:false,hsLayer:false},
+    crab:{pier:true,launch:true,shoreAccess:true,placeNames:true,currents:true,maLayer:true,depth:true,beach:false,hsLayer:false,shLayer:false,stLayer:false,wLayer:false},
+    clam:{beach:true,shoreAccess:true,placeNames:true,shLayer:true,launch:false,pier:false,hsLayer:false,maLayer:false,currents:false,depth:false,stLayer:false,wLayer:false}
   };
 
   function has(list, id) { return list.some(function (x) { return x.id === id; }); }

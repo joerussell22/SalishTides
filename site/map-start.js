@@ -116,26 +116,13 @@
       return engineMap.getLayer(id) && engineMap.getLayoutProperty(id, "visibility") !== "none";
     });
   }
+  var CORE_PUGET_BOUNDS = [[-122.98, 47.20], [-122.33, 48.64]];
   var WA_BOUNDS_FALLBACK = [[-124.85, 45.54], [-116.91, 49.00]];
   function isPlainWaOverview() {
     try {
-      if (location.hash) return false;
       var q = new URLSearchParams(String(location.search || "").replace(/^\?/, ""));
-      var blocked = ["area", "spot", "kind", "target", "month", "skill"];
-      for (var i = 0; i < blocked.length; i++) { if (q.has(blocked[i])) return false; }
-      var act = q.get("activity") || q.get("mode");
-      if (act && String(act).trim().toLowerCase() !== "all") return false;
-      var vw = q.get("view");
-      if (vw && String(vw).trim().toLowerCase() !== "live") return false;
-      var c = history.state && history.state.stMapCamera;
-      if (c && !c.overview && c.path === location.pathname + location.search && Number.isFinite(c.lon) && Number.isFinite(c.lat)) return false;
-      if (account) {
-        var op = account.read();
-        if (op && (op.source !== "none" || op.request || (op.plan && (op.plan.activity !== "all" || op.plan.view !== "live" || op.plan.area || op.plan.target || op.plan.month || op.plan.skill)))) return false;
-      }
-      var hw = JSON.parse(localStorage.getItem("st_home_water") || "null");
-      if (hw && Number.isFinite(hw.lon) && Number.isFinite(hw.lat)) return false;
-      return true;
+      // First-visit default opens on core Puget Sound holes; Washington overview is explicit (?overview=wa).
+      return q.get("overview") === "wa";
     } catch (e) { return false; }
   }
   var plainOverviewStart = isPlainWaOverview();
@@ -147,7 +134,7 @@
     else if (offline) {
       text = "Basemap offline";
       if (hasPins()) text += freshUntil > Date.now() ? " - pins & tide data active" : " - pins active";
-    } else if (!ready) text = plainOverviewStart ? "Washington overview · Pick a region" : "WDFW regional overview · Planning only";
+    } else if (!ready && plainOverviewStart) text = "Washington overview · Pick a region";
     if (badge.textContent !== text) badge.textContent = text;
     badge.hidden = !text;
   }
@@ -382,15 +369,18 @@
       x = function (lon) { return w / 2 + (lon - lonMid) * waScale; };
       y = function (lat) { return h / 2 + 12 - (lat - latMid) * waScale / 0.67; };
     } else {
-      var scale = Math.min(w / 2.8, (h - 175) / 4.7);
-      x = function (lon) { return w / 2 + (lon + 122.65) * scale; };
-      y = function (lat) { return h / 2 + 24 - (lat - 47.85) * scale / .67; };
+      var cb = CORE_PUGET_BOUNDS;
+      var cLonMin = cb[0][0], cLatMin = cb[0][1], cLonMax = cb[1][0], cLatMax = cb[1][1];
+      var cLonMid = (cLonMin + cLonMax) / 2, cLatMid = (cLatMin + cLatMax) / 2;
+      var scale = Math.min(Math.max(80, w - 32) / (cLonMax - cLonMin), Math.max(100, h - 208) / ((cLatMax - cLatMin) / 0.67));
+      x = function (lon) { return w / 2 + (lon - cLonMid) * scale; };
+      y = function (lat) { return h / 2 + 16 - (lat - cLatMid) * scale / 0.67; };
     }
     var light = document.documentElement.dataset.theme === "light";
-    ctx.fillStyle = light ? "#CECBB8" : "#121A24";
+    ctx.fillStyle = light ? "#EFE6D0" : "#0A1A17";
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = light ? "#35636E" : "#070D14";
-    ctx.strokeStyle = light ? "#223F44" : "#26384D";
+    ctx.fillStyle = light ? "#B9D3CE" : "#10333A";
+    ctx.strokeStyle = light ? "#5D948F" : "#244740";
     polygons.forEach(function (p) {
       ctx.beginPath();
       p.forEach(function (ring) {
@@ -413,9 +403,24 @@
       if (!Number.isFinite(r[5]) || !Number.isFinite(r[6])) return;
       var a = x(r[6]), b = y(r[5]);
       if (a < 8 || a > w - 8 || b < 96 || b > h - 80) return;
+      var isHole = r[2] === "hole", isPlace = r[2] === "place";
       ctx.beginPath();
-      ctx.fillStyle = light ? "#F8FAFC" : "#46D7C9";
-      ctx.arc(a, b, 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      if (isHole) {
+        ctx.fillStyle = light ? "#F8F3E6" : "#0A1A17";
+        ctx.strokeStyle = light ? "#C9A441" : "#D9B44A";
+        ctx.lineWidth = 2.2;
+        ctx.arc(a, b, 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      } else if (isPlace) {
+        ctx.fillStyle = light ? "#5B6B65" : "#8FA39E";
+        ctx.strokeStyle = light ? "#F8F3E6" : "#0A1A17";
+        ctx.lineWidth = 1;
+        ctx.arc(a, b, 3.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.fillStyle = light ? "#F8F3E6" : "#0A1A17";
+        ctx.strokeStyle = light ? "#1F7F78" : "#6CC9BD";
+        ctx.lineWidth = 2;
+        ctx.arc(a, b, 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      }
       active.push([a,b,r]);
     });
     updateBadge();
@@ -477,7 +482,7 @@
   }).catch(function () {});
   if (!ctx) return;
   canvas.id = "mapOverview";
-  canvas.setAttribute("aria-label", plainOverviewStart ? "Washington overview. Pick a region or use Search." : "Regional overview. Use Search for the list of public spots and waters.");
+  canvas.setAttribute("aria-label", plainOverviewStart ? "Washington overview. Pick a region or use Search." : "Puget Sound fishing chart. Drag to pan, pinch or scroll to zoom, or use Search.");
   canvas.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;z-index:1";
   canvas.addEventListener("click", function (e) {
     var best, dist = 22;

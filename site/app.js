@@ -1448,22 +1448,80 @@
     return { center: [lon, lat], zoom: z };
   }
   // The fragment contains just a local waypoint ID. A history return or an
-  // explicit destination takes precedence over the optional Home Water.
+  // explicit destination takes precedence over saved Home Water / last view.
+  var LAST_VIEW_KEY = "st_last_view_v1";
+  var CORE_PUGET_BOUNDS = [[-122.98, 47.20], [-122.33, 48.64]];
+  var CORE_PUGET_MIN_ZOOM = 8;
+  var CORE_PUGET_MAX_ZOOM = 9.5;
+  function readLastView() {
+    try {
+      if (typeof localStorage === "undefined") return null;
+      var v = JSON.parse(localStorage.getItem(LAST_VIEW_KEY) || "null");
+      if (v && Number.isFinite(v.lon) && Number.isFinite(v.lat) && Number.isFinite(v.zoom) &&
+          Math.abs(v.lon) <= 180 && Math.abs(v.lat) <= 85.051129 && v.zoom >= 3.5 && v.zoom <= 17) {
+        return {
+          center: [v.lon, v.lat],
+          zoom: v.zoom,
+          bearing: Number.isFinite(v.bearing) && Math.abs(v.bearing) <= 180 ? v.bearing : 0,
+          pitch: Number.isFinite(v.pitch) && v.pitch >= 0 && v.pitch <= 60 ? v.pitch : 0,
+          duration: 0,
+          source: "last-view"
+        };
+      }
+    } catch (e) { /* storage disabled */ }
+    return null;
+  }
   function savedWaterView() {
     try {
       var link = /^#wp=(.+)$/.exec(location.hash || ""), id, point;
       if (link) {
         id = decodeURIComponent(link[1]);
-        var points = JSON.parse(localStorage.getItem("st-waypoints") || "[]");
+        var points = typeof localStorage !== "undefined" ? JSON.parse(localStorage.getItem("st-waypoints") || "[]") : [];
         if (Array.isArray(points)) point = points.find(function (p) { return p && p.id === id; });
       } else if (!/^#map=/.test(location.hash || "") && !new URLSearchParams(location.search).has("area")) {
-        point = JSON.parse(localStorage.getItem("st_home_water"));
+        point = typeof localStorage !== "undefined" ? JSON.parse(localStorage.getItem("st_home_water") || "null") : null;
       }
       if (point && Number.isFinite(point.lon) && Number.isFinite(point.lat) &&
           Math.abs(point.lon) <= 180 && Math.abs(point.lat) <= 85.051129)
-        return { center: [point.lon, point.lat], zoom: link ? 12 : 9.2, pin: id };
+        return { center: [point.lon, point.lat], zoom: link ? 12 : 9.2, pin: id, duration: 0, source: link ? "waypoint" : "home-water" };
+      if (!link && !/^#map=/.test(location.hash || "") && !new URLSearchParams(location.search).has("area")) {
+        return readLastView();
+      }
     } catch (e) { /* Storage may be disabled, or a private link may be stale. */ }
     return null;
+  }
+  function computeCorePugetCamera(vw, vh, pad) {
+    var b = CORE_PUGET_BOUNDS;
+    var lonMin = b[0][0], latMin = b[0][1], lonMax = b[1][0], latMax = b[1][1];
+    var W = Number.isFinite(vw) && vw > 0 ? vw : 1280;
+    var H = Number.isFinite(vh) && vh > 0 ? vh : 800;
+    var isPhone = W < 900;
+    var p = pad || {
+      top: isPhone ? 96 : 100,
+      bottom: isPhone ? 120 : 32,
+      left: isPhone ? 16 : 32,
+      right: isPhone ? 16 : 32
+    };
+    function mercY(lat) { return Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)); }
+    var yMin = mercY(latMin), yMax = mercY(latMax);
+    var centerLon = (lonMin + lonMax) / 2;
+    var centerLat = (2 * Math.atan(Math.exp((yMin + yMax) / 2)) - Math.PI / 2) * 180 / Math.PI;
+    var availW = Math.max(120, W - p.left - p.right);
+    var availH = Math.max(120, H - p.top - p.bottom);
+    var dxWorld = Math.max(0.0001, (lonMax - lonMin) / 360);
+    var dyWorld = Math.max(0.0001, (yMax - yMin) / (2 * Math.PI));
+    var zoomX = Math.log2(availW / (512 * dxWorld));
+    var zoomY = Math.log2(availH / (512 * dyWorld));
+    // Clamp first-visit zoom to [8.0, 9.5] so real PMTiles depth loads immediately on Puget Sound water.
+    var zoom = Math.max(CORE_PUGET_MIN_ZOOM, Math.min(CORE_PUGET_MAX_ZOOM, Math.min(zoomX, zoomY)));
+    return {
+      center: [Math.round(centerLon * 10000) / 10000, Math.round(centerLat * 10000) / 10000],
+      zoom: Math.round(zoom * 100) / 100,
+      padding: p,
+      bounds: b,
+      duration: 0,
+      source: "core-puget"
+    };
   }
   var DEFAULT_WA_BOUNDS = [[-124.85, 45.54], [-116.91, 49.00]];
   function getWaBounds() {
@@ -1526,33 +1584,41 @@
   function isPlainStatewideEntry(cam, hv, sv, op, hash, search) {
     if (cam || hv || sv) return false;
     if (String(hash || "")) return false;
-    if (hasNonDefaultIntent(op, search)) return false;
-    return true;
+    // First-visit default opens on core Puget Sound holes; WA statewide overview is explicit (?overview=wa).
+    var q = new URLSearchParams(String(search || "").replace(/^\?/, ""));
+    return q.get("overview") === "wa";
   }
   var camera = returnCamera(), hashView = camera ? null : parseMapHash(location.hash);
   var intent = window.SalishIntent, opening = intent && intent.read();
-  var savedView = (camera || hashView || (opening && opening.request)) ? null : savedWaterView();
+  var hasAreaQuery = new URLSearchParams(String(location.search || "").replace(/^\?/, "")).has("area");
+  var savedView = (camera || hashView || (opening && opening.request) || hasAreaQuery) ? null : savedWaterView();
   if (savedView && savedView.pin) window.SalishOpeningWaypoint = savedView.pin;
   var plainOverview = isPlainStatewideEntry(camera, hashView, savedView, opening, location.hash, location.search);
   var statewideOverview = plainOverview;
   var initW = typeof window !== "undefined" && Number.isFinite(window.innerWidth) ? window.innerWidth : (typeof innerWidth === "number" ? innerWidth : 1280);
   var initH = typeof window !== "undefined" && Number.isFinite(window.innerHeight) ? window.innerHeight : (typeof innerHeight === "number" ? innerHeight : 800);
   var overviewView = plainOverview ? computeWaOverviewCamera(initW, initH) : null;
+  var corePugetView = (!camera && !hashView && !savedView && !overviewView) ? computeCorePugetCamera(initW, initH) : null;
+  var FALLBACK_HOME_VIEW = { center: [-122.48, 47.78], zoom: 9.2 };
   var startView = camera ? { center: [camera.lon, camera.lat], zoom: camera.zoom } :
-    hashView || savedView || overviewView || { center: [-122.48, 47.78], zoom: 9.2 };
+    hashView || savedView || overviewView || corePugetView || FALLBACK_HOME_VIEW;
+  var startBearing = camera ? camera.bearing : (savedView && Number.isFinite(savedView.bearing) ? savedView.bearing : 0);
+  var startPitch = camera ? camera.pitch : (savedView && Number.isFinite(savedView.pitch) ? savedView.pitch : 0);
   var map = new maplibregl.Map({
     container: "map",
     style: buildBaseStyle(theme),
     center: startView.center,
     zoom: startView.zoom,
-    bearing: camera ? camera.bearing : 0,
-    pitch: camera ? camera.pitch : 0,
+    bearing: startBearing,
+    pitch: startPitch,
     minZoom: 3.5,
     maxZoom: 17,
     fadeDuration: 0,
     attributionControl: { compact: true, customAttribution: "Depth: NOAA OCS BlueTopo · Nautical chart (opt-in): NOAA ENC · Imagery: USGS · Data: NOAA CO-OPS, NDBC" }
   });
   var activeCardRef = null;
+  var userMovedCamera = false;
+  if (typeof map.on === "function") map.on("movestart", function (e) { if (e && e.originalEvent) userMovedCamera = true; });
   function keepCamera() {
     try {
       if (history.state && history.state.stBookMap) return; // Already leaving for the Book.
@@ -1569,6 +1635,18 @@
       var p = map.getCenter().wrap();
       var view = { path: location.pathname + location.search, lon: p.lng, lat: p.lat,
         zoom: map.getZoom(), bearing: map.getBearing(), pitch: map.getPitch() };
+      // Persist last view for returning visits (restored with duration: 0, never on untouched first load).
+      if (userMovedCamera && typeof localStorage !== "undefined" && !statewideOverview) {
+        try {
+          localStorage.setItem(LAST_VIEW_KEY, JSON.stringify({
+            lon: Math.round(p.lng * 100000) / 100000,
+            lat: Math.round(p.lat * 100000) / 100000,
+            zoom: Math.round(view.zoom * 100) / 100,
+            bearing: Math.round(view.bearing * 10) / 10,
+            pitch: Math.round(view.pitch * 10) / 10
+          }));
+        } catch (e2) { /* private mode */ }
+      }
       // A mode change can create a fresh history entry while a card stays open.
       var state = Object.assign({}, history.state, { stMapCamera: view });
       if (activeCardRef) state.stMapCard = activeCardRef;
@@ -2068,6 +2146,324 @@
     map.addSource("chart", { type: "raster", tiles: [CHART], tileSize: 512, attribution: "NOAA Office of Coast Survey" });
     map.addLayer({ id: "chart", type: "raster", source: "chart", paint: theme === "light" ? CHART_PAINT_LIGHT : CHART_PAINT, layout: { visibility: "visible" } }, before);
   }
+  // Reversible raster-first basemap mode (?raster=1 or layer switch).
+  // Uses ONLY existing CSP-allowed sources (USGS National Map imagery + optional NOAA ENC overlay).
+  var RASTER_PARAM = new URLSearchParams(String(location.search || "").replace(/^\?/, "")).get("raster") === "1";
+  var basemapMode = RASTER_PARAM ? "raster" : "vector";
+  function setBasemapMode(mode, persist) {
+    basemapMode = mode === "raster" ? "raster" : "vector";
+    var wantRaster = basemapMode === "raster";
+    satOn = wantRaster;
+    if (wantRaster && mapBooted) ensureSat();
+    if (map.getLayer("sat")) map.setLayoutProperty("sat", "visibility", wantRaster ? "visible" : "none");
+    if (wantRaster && roadsOn && !roadsAdded) setRoadsVisible(true, false);
+    else if (mapBooted) applyMapTheme(theme);
+    var rb = document.querySelector('input[data-layer="rasterBase"]');
+    if (rb && rb.checked !== wantRaster) rb.checked = wantRaster;
+    var satRadio = document.querySelector('input[name="base"][value="' + (wantRaster ? "sat" : "map") + '"]');
+    if (satRadio && !satRadio.checked) satRadio.checked = true;
+    if (persist) {
+      try {
+        var q = new URLSearchParams(location.search);
+        if (wantRaster) q.set("raster", "1"); else q.delete("raster");
+        var qs = q.toString();
+        history.replaceState(history.state, "", location.pathname + (qs ? "?" + qs : "") + (location.hash || ""));
+      } catch (e) { /* private mode */ }
+    }
+    syncWaterMask();
+    return basemapMode;
+  }
+  window.SalishBasemap = {
+    getMode: function () { return basemapMode; },
+    setMode: setBasemapMode,
+    isRaster: function () { return basemapMode === "raster"; },
+    sources: {
+      rasterImagery: SAT,
+      nauticalOverlay: CHART_EXPORT
+    }
+  };
+
+  // Place names master toggle (controls base map text label layers cleanly).
+  var PLACE_NAME_LAYERS = ["water_name", "label_village", "label_town", "label_city", "label_state"];
+  function setPlaceNamesVisible(on) {
+    var vis = on ? "visible" : "none";
+    PLACE_NAME_LAYERS.forEach(function (id) {
+      if (map.getLayer(id)) {
+        try { map.setLayoutProperty(id, "visibility", vis); } catch (e) {}
+      }
+    });
+  }
+
+  // Shore access master toggle (groups launches, piers, and beaches together).
+  function setShoreAccessVisible(on) {
+    var want = !!on;
+    ["launch", "pier", "beach"].forEach(function (k) {
+      var cb = document.querySelector('input[data-place="' + k + '"]');
+      if (cb && !cb.disabled && cb.checked !== want) {
+        cb.checked = want;
+        cb.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+  }
+
+  // Unified 3-shape markers (brass accent):
+  // - Fishing holes: brass ring (6px radius, 2.2px stroke); selected 8px brass fill + halo.
+  // - Tide & current stations: hollow tide-teal ring (.mk CSS).
+  // - Shore access (launches/piers/beaches): small muted grey dot.
+  var selectedHoleId = null;
+  var unifiedStylesAppliedKey = "";
+  function brassColor(light) { return light ? "#C9A441" : "#D9B44A"; }
+  function surfaceColor(light) { return light ? "#F8F3E6" : "#0A1A17"; }
+  function shoreDotColor(light) { return light ? "#5B6B65" : "#8FA39E"; }
+  function applyUnifiedMarkerStyles(force) {
+    if (!mapBooted || !map.getStyle()) return;
+    var light = theme === "light";
+    var hasHs = !!map.getLayer("hs-pt");
+    var hasPl = !!(map.getLayer("pl-launch-pt") || map.getLayer("pl-pier-pt") || map.getLayer("pl-beach-pt"));
+    var key = (light ? "L" : "D") + "|" + (hasHs ? 1 : 0) + "|" + (hasPl ? 1 : 0) + "|" + (selectedHoleId || "");
+    if (!force && key === unifiedStylesAppliedKey) return;
+    unifiedStylesAppliedKey = key;
+    var brass = brassColor(light), surf = surfaceColor(light), shore = shoreDotColor(light);
+    if (map.getLayer("hs-pt")) {
+      try {
+        map.setPaintProperty("hs-pt", "circle-radius", 6);
+        map.setPaintProperty("hs-pt", "circle-color", surf);
+        map.setPaintProperty("hs-pt", "circle-stroke-color", brass);
+        map.setPaintProperty("hs-pt", "circle-stroke-width", 2.2);
+        map.setPaintProperty("hs-pt", "circle-stroke-opacity", 1);
+      } catch (e) {}
+    }
+    if (map.getLayer("hs-dot")) {
+      try { map.setPaintProperty("hs-dot", "circle-opacity", 0); } catch (e) {}
+    }
+    if (map.getLayer("hs-cl")) {
+      try {
+        map.setPaintProperty("hs-cl", "circle-color", surf);
+        map.setPaintProperty("hs-cl", "circle-stroke-color", brass);
+        map.setPaintProperty("hs-cl", "circle-stroke-width", 2.2);
+      } catch (e) {}
+    }
+    if (map.getLayer("hs-cn")) {
+      try { map.setPaintProperty("hs-cn", "text-color", light ? "#1B2B27" : "#EFE7D3"); } catch (e) {}
+    }
+    // Selected hole: 8px solid brass fill + halo on top of hs-pt.
+    if (map.getSource("hs-pts")) {
+      var selFilter = selectedHoleId ? ["all", ["!", ["has", "point_count"]], ["==", ["get", "spot_id"], selectedHoleId]] : ["==", ["get", "spot_id"], "__none__"];
+      if (!map.getLayer("st-hole-sel-halo")) {
+        try {
+          map.addLayer({ id: "st-hole-sel-halo", type: "circle", source: "hs-pts", filter: selFilter,
+            paint: { "circle-radius": 15, "circle-color": brass, "circle-opacity": 0.24, "circle-stroke-width": 0 } });
+          map.addLayer({ id: "st-hole-sel", type: "circle", source: "hs-pts", filter: selFilter,
+            paint: { "circle-radius": 8, "circle-color": brass, "circle-stroke-color": surf, "circle-stroke-width": 2 } });
+        } catch (e) {}
+      } else {
+        try {
+          map.setFilter("st-hole-sel-halo", selFilter);
+          map.setFilter("st-hole-sel", selFilter);
+          map.setPaintProperty("st-hole-sel-halo", "circle-color", brass);
+          map.setPaintProperty("st-hole-sel", "circle-color", brass);
+          map.setPaintProperty("st-hole-sel", "circle-stroke-color", surf);
+        } catch (e) {}
+      }
+    }
+    // Shore access (launches/piers/beaches): unified small muted grey dot.
+    ["pl-launch", "pl-pier", "pl-beach"].forEach(function (src) {
+      if (!map.getSource(src)) return;
+      var ptLayer = src + "-pt";
+      if (map.getLayer(ptLayer)) {
+        try { map.setPaintProperty(ptLayer, "icon-opacity", 0); } catch (e) {}
+      }
+      var dotId = src + "-st-dot";
+      if (!map.getLayer(dotId)) {
+        try {
+          var vis = map.getLayer(ptLayer) ? (map.getLayoutProperty(ptLayer, "visibility") || "visible") : "visible";
+          map.addLayer({ id: dotId, type: "circle", source: src, filter: ["!", ["has", "point_count"]],
+            layout: { visibility: vis },
+            paint: { "circle-radius": 4, "circle-color": shore, "circle-stroke-color": surf, "circle-stroke-width": 1 } },
+            map.getLayer(src + "-lab") ? src + "-lab" : undefined);
+        } catch (e) {}
+      } else {
+        try {
+          map.setPaintProperty(dotId, "circle-color", shore);
+          map.setPaintProperty(dotId, "circle-stroke-color", surf);
+          if (map.getLayer(ptLayer)) {
+            map.setLayoutProperty(dotId, "visibility", map.getLayoutProperty(ptLayer, "visibility") || "visible");
+          }
+        } catch (e) {}
+      }
+      if (map.getLayer(src + "-cl")) {
+        try {
+          map.setPaintProperty(src + "-cl", "circle-radius", ["step", ["get", "point_count"], 9, 10, 11, 40, 13]);
+          map.setPaintProperty(src + "-cl", "circle-color", light ? "#5B6B65" : "#244740");
+          map.setPaintProperty(src + "-cl", "circle-opacity", 0.78);
+          map.setPaintProperty(src + "-cl", "circle-stroke-color", surf);
+          map.setPaintProperty(src + "-cl", "circle-stroke-width", 1.2);
+        } catch (e) {}
+      }
+    });
+  }
+  function setSelectedHole(id, band) {
+    selectedHoleId = id ? String(id) : null;
+    applyUnifiedMarkerStyles(true);
+    if (window.SalishDepth) {
+      if (selectedHoleId && band && typeof window.SalishDepth.setTargetBand === "function") {
+        try { window.SalishDepth.setTargetBand(band); } catch (e) {}
+      } else if (!selectedHoleId && typeof window.SalishDepth.clearTargetBand === "function") {
+        try { window.SalishDepth.clearTargetBand(); } catch (e) {}
+      }
+    }
+    renderDepthLegend();
+  }
+  function parseTargetBand(raw) {
+    if (Array.isArray(raw) && raw.length === 2 && Number.isFinite(Number(raw[0])) && Number.isFinite(Number(raw[1]))) {
+      return [Number(raw[0]), Number(raw[1])];
+    }
+    if (typeof raw === "string") {
+      var m = /(\d+(?:\.\d+)?)\s*[-–to]+\s*(\d+(?:\.\d+)?)/i.exec(raw);
+      if (m) return [Number(m[1]), Number(m[2])];
+    }
+    return null;
+  }
+  function renderDepthLegend() {
+    var host = document.getElementById("stDepthLegend");
+    if (!host) {
+      var sheetEl = document.getElementById("sheet");
+      if (!sheetEl) return;
+      host = document.createElement("div");
+      host.id = "stDepthLegend";
+      host.className = "st-depth-legend";
+      host.setAttribute("aria-label", "Chart legend");
+      var safeEl = document.getElementById("sheetSafe");
+      if (safeEl && safeEl.parentNode === sheetEl) sheetEl.insertBefore(host, safeEl);
+      else sheetEl.appendChild(host);
+    }
+    var depthOn = true;
+    var depthCb = document.querySelector('input[data-layer="depth"]');
+    if (depthCb) depthOn = !!depthCb.checked;
+    var leg = window.SalishDepth && typeof window.SalishDepth.getLegend === "function" ? window.SalishDepth.getLegend() : null;
+    var html = '<div class="st-lg-markers" aria-hidden="true">' +
+      '<span><i class="lg-hole"></i>Hole</span>' +
+      '<span><i class="lg-stn"></i>Station</span>' +
+      '<span><i class="lg-shore"></i>Shore</span>' +
+      '</div>';
+    if (depthOn && leg && Array.isArray(leg.bands) && leg.bands.length) {
+      html += '<div class="st-lg-ramp"><b>Depth (' + esc(leg.unit || "ft MLLW") + ')</b>' +
+        '<div class="st-lg-swatches">' +
+        leg.bands.map(function (b, idx) {
+          var t = leg.activeTarget;
+          var active = false;
+          if (t) {
+            if (Array.isArray(t.bandIndexes)) active = t.bandIndexes.indexOf(idx) >= 0;
+            else if (Array.isArray(t)) active = b.min === t[0] && b.max === t[1];
+            else if (typeof t.min === "number") active = b.min === t.min && (t.max == null ? b.max == null : b.max === t.max);
+          }
+          return '<span class="st-lg-step' + (active ? ' is-target' : '') + '" title="' + esc(b.label) + '"><i style="background:' + esc(b.color) + '"></i><small>' + esc(b.label) + '</small></span>';
+        }).join("") +
+        '</div></div>';
+    }
+    host.innerHTML = html;
+  }
+  function mountTimeScrubber() {
+    if (!window.SalishTimeScrubber || typeof window.SalishTimeScrubber.mount !== "function") return;
+    var host = document.getElementById("stTimeScrubber");
+    if (!host) {
+      var sheetEl = document.getElementById("sheet");
+      if (!sheetEl) return;
+      host = document.createElement("div");
+      host.id = "stTimeScrubber";
+      host.className = "st-time-scrubber-slot";
+      var rows = sheetEl.querySelector(".rows");
+      if (rows && rows.parentNode) rows.parentNode.insertBefore(host, rows.nextSibling);
+      else sheetEl.appendChild(host);
+    }
+    if (host.dataset.mounted === "1") return;
+    try {
+      window.SalishTimeScrubber.mount(host);
+      host.dataset.mounted = "1";
+    } catch (e) { /* safe feature detect */ }
+  }
+  // Compact 1-tap Regions & Freshwater jump control (no intrusive blocking banner).
+  function mountRegionJump() {
+    if (document.getElementById("stRegionJump")) return;
+    var wrap = document.createElement("div");
+    wrap.id = "stRegionJump";
+    wrap.className = "st-region-jump";
+    var trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.id = "stRegionJumpBtn";
+    trigger.className = "st-region-btn";
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.setAttribute("aria-haspopup", "menu");
+    trigger.setAttribute("aria-controls", "stRegionMenu");
+    trigger.innerHTML = '<span>Regions</span><span aria-hidden="true">▾</span>';
+    var menu = document.createElement("div");
+    menu.id = "stRegionMenu";
+    menu.className = "st-region-menu";
+    menu.setAttribute("role", "menu");
+    menu.hidden = true;
+    function buildMenu() {
+      var regions = (window.SalishStatewide && Array.isArray(window.SalishStatewide.REGIONS)) ? window.SalishStatewide.REGIONS : [];
+      var items = [
+        '<button type="button" role="menuitem" data-rj="core"><b>Puget Sound</b><small>Core holes &amp; depth</small></button>',
+        '<button type="button" role="menuitem" data-rj="freshwater"><b>Freshwater</b><small>Rivers &amp; lakes</small></button>',
+        '<button type="button" role="menuitem" data-rj="wa"><b>All Washington</b><small>Statewide overview</small></button>'
+      ].concat(regions.map(function (rg) {
+        return '<button type="button" role="menuitem" data-rj-region="' + esc(rg.id) + '"><span>' + esc(rg.name) + '</span></button>';
+      }));
+      menu.innerHTML = items.join("");
+    }
+    function setOpen(on) {
+      if (on) buildMenu();
+      menu.hidden = !on;
+      trigger.setAttribute("aria-expanded", String(!!on));
+    }
+    trigger.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      setOpen(menu.hidden);
+    });
+    menu.addEventListener("click", function (ev) {
+      var b = ev.target.closest("button");
+      if (!b) return;
+      ev.stopPropagation();
+      setOpen(false);
+      var act = b.getAttribute("data-rj"), regId = b.getAttribute("data-rj-region");
+      if (act === "core") {
+        if (window.SalishOverview && window.SalishOverview.isActive()) window.SalishOverview.exit("core-puget");
+        var v = computeCorePugetCamera(window.innerWidth, window.innerHeight);
+        map.jumpTo({ center: v.center, zoom: v.zoom });
+      } else if (act === "freshwater") {
+        if (window.SalishOverview && window.SalishOverview.isActive()) window.SalishOverview.exit("freshwater");
+        if (window.SalishModes && typeof window.SalishModes.setActivity === "function") window.SalishModes.setActivity("rivers");
+      } else if (act === "wa") {
+        if (window.SalishOverview && typeof window.SalishOverview.showWashington === "function") window.SalishOverview.showWashington();
+      } else if (regId && window.SalishOverview && typeof window.SalishOverview.pickRegion === "function") {
+        window.SalishOverview.pickRegion(regId);
+      }
+      trigger.focus({ preventScroll: true });
+    });
+    document.addEventListener("click", function (ev) {
+      if (!menu.hidden && !wrap.contains(ev.target)) setOpen(false);
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && !menu.hidden) {
+        setOpen(false);
+        trigger.focus({ preventScroll: true });
+      }
+    });
+    wrap.appendChild(trigger);
+    wrap.appendChild(menu);
+    document.body.appendChild(wrap);
+  }
+  window.SalishChart = {
+    CORE_PUGET_BOUNDS: CORE_PUGET_BOUNDS,
+    CORE_PUGET_MIN_ZOOM: CORE_PUGET_MIN_ZOOM,
+    CORE_PUGET_MAX_ZOOM: CORE_PUGET_MAX_ZOOM,
+    computeCorePugetCamera: computeCorePugetCamera,
+    selectHole: setSelectedHole,
+    setPlaceNamesVisible: setPlaceNamesVisible,
+    setShoreAccessVisible: setShoreAccessVisible,
+    refreshLegend: renderDepthLegend
+  };
 
   // Fallback for any missing sprite symbol so MapLibre logs zero console warnings.
   map.on("styleimagemissing", function (e) {
@@ -2080,12 +2476,17 @@
     mapBooted = true;
     var omt = map.getSource("openmaptiles");
     if (omt && omt.tiles && omt.tiles.length) landTileTpl = omt.tiles[0];
-    // Only mount opt-in raster sources if already checked; default boot stays minimal & fast.
+    // Only mount opt-in raster sources if already checked or ?raster=1; default boot stays minimal & fast.
     var satRadio = document.querySelector('input[name="base"][value="sat"]');
-    satOn = !!(satRadio && satRadio.checked);
+    var rasterBox = document.querySelector('input[data-layer="rasterBase"]');
+    satOn = RASTER_PARAM || !!(satRadio && satRadio.checked) || !!(rasterBox && rasterBox.checked);
+    basemapMode = satOn ? "raster" : "vector";
     if (satOn) ensureSat();
+    if (rasterBox) rasterBox.checked = satOn;
     var chartBox = document.querySelector('input[data-layer="chart"]');
     if (chartBox && chartBox.checked) ensureChart();
+    var placeNamesBox = document.querySelector('input[data-layer="placeNames"]');
+    if (placeNamesBox && !placeNamesBox.checked) setPlaceNamesVisible(false);
     // Roads stay ON by default (DESIGN.md §25.1) on the existing openmaptiles source (0 extra sources);
     // defer layer attach until after first idle when on map base to keep TTI fast.
     if (roadsOn) {
@@ -2095,6 +2496,30 @@
     }
     if (window.SalishDepth) window.SalishDepth.add(map); // registers lazily; never calls addSource until active/idle
     syncWaterMask();
+    applyUnifiedMarkerStyles(true);
+    mountRegionJump();
+    mountTimeScrubber();
+    renderDepthLegend();
+    map.on("sourcedata", function (e) {
+      if (!e || !e.sourceId) return;
+      if (e.sourceId === "hs-pts" || e.sourceId === "pl-launch" || e.sourceId === "pl-pier" || e.sourceId === "pl-beach") {
+        applyUnifiedMarkerStyles(false);
+      }
+      if (e.sourceId === "sat" && e.tile && e.tile.state === "errored" && basemapMode === "raster" && window.SalishStart) {
+        // Offline/error fallback keeps vector water/land underneath visible cleanly.
+        try { map.setLayoutProperty("water", "visibility", "visible"); } catch (err) {}
+      }
+    });
+    window.addEventListener("salish:theme", function () { applyUnifiedMarkerStyles(true); renderDepthLegend(); });
+    window.addEventListener("salish:depth-legend", renderDepthLegend);
+    window.addEventListener("salish:timechange", function () {
+      if (typeof showMoon === "function") showMoon();
+      if (predData) {
+        Object.keys(currentEls).forEach(paintMarker);
+        paintHome();
+        refreshCurrentCard();
+      }
+    });
     window.SalishEngineReady = true;
     var state = window.SalishStart && window.SalishStart.engine(map);
     if (state) {
@@ -2128,7 +2553,7 @@
   var layersClose = document.getElementById("layersClose"), layersClear = document.getElementById("layersClear"), lyWxBtn = document.getElementById("lyWxBtn");
   var layersCountEl = document.getElementById("layersCount");
   var LAYERS_OPEN_KEY = "st_layers_v2", LAYERS_STATE_KEY = "st-layers-v1";
-  var DEFAULT_ON = { depth: 1, currents: 1, roads: 1, maLayer: 1, hsLayer: 1, launch: 1, pier: 1, beach: 1, wLayer: 1, stLayer: 1, wind: 1, wpLayer: 1, spNow: 1 };
+  var DEFAULT_ON = { depth: 1, currents: 1, roads: 1, maLayer: 1, hsLayer: 1, launch: 1, pier: 1, beach: 1, wLayer: 1, stLayer: 1, wind: 1, wpLayer: 1, spNow: 1, placeNames: 1, shoreAccess: 1 };
   var layersReturnAfterCard = false, restoringLayers = false;
   function lsGetSafe(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSetSafe(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
@@ -2299,9 +2724,12 @@
   document.querySelectorAll("input[data-layer]").forEach(function (c) {
     c.addEventListener("change", function () {
       var id = c.getAttribute("data-layer");
-      if (id === "bands") { if (window.SalishDepth) window.SalishDepth.setVisible(c.checked); syncWaterMask(); return; }
-      if (id === "depth") { if (window.SalishDepth && window.SalishDepth.setDepth) window.SalishDepth.setDepth(c.checked); syncWaterMask(); return; }
+      if (id === "bands") { if (window.SalishDepth) window.SalishDepth.setVisible(c.checked); syncWaterMask(); renderDepthLegend(); return; }
+      if (id === "depth") { if (window.SalishDepth && window.SalishDepth.setDepth) window.SalishDepth.setDepth(c.checked); syncWaterMask(); renderDepthLegend(); return; }
       if (id === "roads") { setRoadsVisible(c.checked, true); return; }
+      if (id === "placeNames") { setPlaceNamesVisible(c.checked); return; }
+      if (id === "shoreAccess") { setShoreAccessVisible(c.checked); return; }
+      if (id === "rasterBase") { setBasemapMode(c.checked ? "raster" : "vector", true); return; }
       if (id === "chart") {
         if (c.checked) ensureChart();
         if (map.getLayer("chart")) map.setLayoutProperty("chart", "visibility", c.checked ? "visible" : "none");
@@ -2313,7 +2741,10 @@
   });
   window.SalishLayers = {
     mount: function (groupId, el) {
-      var target = panel && panel.querySelector('[data-group="' + groupId + '"] .ly-list');
+      var aliasMap = { map: "advanced", depth: "water", places: "access", water: "conditions" };
+      var target = panel && (panel.querySelector('[data-group="' + groupId + '"] .ly-list') ||
+        (aliasMap[groupId] && panel.querySelector('[data-group="' + aliasMap[groupId] + '"] .ly-list')) ||
+        panel.querySelector('[data-group="advanced"] .ly-list'));
       if (target && el) { target.appendChild(el); restoreLayerToggles(); updateLayersBadge(); return true; }
       return false;
     },
@@ -2333,7 +2764,7 @@
   function drawerPx() {
     var saved = readPanelWidths().sheet;
     if (typeof saved === "number" && isFinite(saved)) return Math.round(Math.max(PANEL_MIN_W, Math.min(panelMaxW(), saved)));
-    return Math.round(Math.max(320, Math.min(440, window.innerWidth * 0.22)));
+    return 392;
   }
   function rightPanelPx(overrideW) {
     if (overrideW) return overrideW;
@@ -2416,10 +2847,11 @@
     if (!sheet || !phone()) return;
     var head = sheet.querySelector(".sheet-head"), r = sheet.getBoundingClientRect();
     var hint = head && head.nextElementSibling && head.nextElementSibling.classList.contains("de") && !head.nextElementSibling.hidden ? head.nextElementSibling : null;
-    var want = head ? (hint || head).getBoundingClientRect().bottom - r.top + sheet.scrollTop + 4 : 88;
-    var cap = window.innerHeight <= 500 ? window.innerHeight * 0.30 : Math.max(window.innerHeight * 0.24, Math.min(want, 160));
+    var want = head ? (hint || head).getBoundingClientRect().bottom - r.top + sheet.scrollTop + 4 : 112;
+    var maxFor60 = Math.max(72, Math.floor(window.innerHeight * 0.40 - 96));
+    var cap = window.innerHeight <= 500 ? Math.min(112, window.innerHeight * 0.30) : Math.min(maxFor60, Math.max(112, want));
     var compact = matchMedia("(max-width:500px) and (min-height:501px)").matches;
-    var px = compact ? 45 : Math.round(Math.max(72, Math.min(cap, want)));
+    var px = compact ? Math.min(112, maxFor60) : Math.round(Math.max(72, Math.min(cap, Math.max(112, want))));
     document.documentElement.style.setProperty("--sheet-peek", px + "px");
     syncPhonePeek();
   }
@@ -2434,7 +2866,7 @@
       var onGrip = !!e.target.closest(".grip"), m = sheetMode();
       if (!onGrip && (m !== "peek" || e.target.closest("input,select,textarea"))) return;
       var h = sheet.offsetHeight, peek = peekPx(), max = h - peek;
-      var base = m === "full" ? 0 : m === "half" ? Math.round(h * 0.48) : max;
+      var base = m === "full" ? 0 : m === "half" ? Math.round(h - Math.min(h - 44, window.innerHeight * 0.56)) : max;
       sheetDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, mode: m, h: h, peek: peek, base: base, on: false, dy: 0 };
     });
     window.addEventListener("pointermove", function (e) {
@@ -2456,7 +2888,7 @@
       if (!d.on) return;
       sheet.classList.remove("dragging");
       sheetMoved = true; setTimeout(function () { sheetMoved = false; }, 0);
-      var max = d.h - d.peek, halfY = Math.round(d.h * 0.48), y = d.base + d.dy;
+      var max = d.h - d.peek, halfY = Math.round(d.h - Math.min(d.h - 44, window.innerHeight * 0.56)), y = d.base + d.dy;
       if (d.dy < -40) setSheet(d.mode === "peek" ? "half" : "full");
       else if (d.dy > 40) setSheet(d.mode === "full" ? "half" : "peek");
       else setSheet(y < halfY * 0.5 ? "full" : y < (halfY + max) * 0.5 ? "half" : "peek");
@@ -2526,7 +2958,8 @@
   var ICON_RESTORE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 10V5m0 5h5M10 14v5m0-5H5M20 4l-6 6M4 20l6-6"/></svg>';
 
   function defaultCardW() {
-    return Math.round(Math.max(360, Math.min(480, window.innerWidth * 0.24)));
+    // Unified desktop field-guide panel width (392px default).
+    return 392;
   }
   function panelMaxW() { return Math.max(PANEL_MIN_W, Math.floor(Math.min(window.innerWidth, 2160) * 0.5) - 16); }
   function readPanelWidths() {
@@ -2543,7 +2976,7 @@
   function activeLayersW() {
     var saved = readPanelWidths().layers;
     if (typeof saved === "number" && isFinite(saved)) return Math.round(Math.max(PANEL_MIN_W, Math.min(panelMaxW(), saved)));
-    return defaultCardW();
+    return 392;
   }
   function savePanelWidth(key, px) {
     try {
@@ -2784,10 +3217,10 @@
     var dockH = (phone() && dock && dock.offsetHeight) ? dock.offsetHeight : (phone() ? (land ? 48 : 52) : 0);
     var avail = Math.max(160, Math.round(H - topLim - dockH));
     var full = avail;
-    // DESIGN.md §25.2: phone bottom sheet snaps to peek 88 px / half / full above the thumb dock,
-    // scaled cleanly on short landscape viewports so a snapped card never hides behind #phoneDock.
-    var peek = Math.min(88, Math.max(64, Math.round(avail * 0.34)));
-    var half = Math.min(full, Math.max(peek + 48, Math.min(full - 44, Math.round(full * 0.56))));
+    // Phone sheet spec: peek 112px (keeping map >=60% at rest), half 56vh, full.
+    var maxPeekFor60 = Math.max(64, Math.floor(H * 0.40 - topLim));
+    var peek = land ? Math.min(88, Math.max(64, Math.round(avail * 0.34))) : Math.min(112, Math.max(88, maxPeekFor60));
+    var half = Math.min(full, Math.max(peek + 48, Math.min(full - 44, Math.round(H * 0.56))));
     return { peek: peek, half: half, full: full };
   }
   function snapHeight(name) {
@@ -3135,6 +3568,16 @@
     var sc = card.querySelector(".card-scroll");
     if (sc) sc.scrollTop = 0;
     if (window.SalishSpecies) window.SalishSpecies.render(card); // species.js: "How to fish here" tabs
+    // Cross-worker hole highlight & SalishDepth.setTargetBand hook.
+    if (typeof setSelectedHole === "function") {
+      if (activeCardRef && activeCardRef.kind === "hole") {
+        var bandEl = card.querySelector("[data-target-band]");
+        var band = (opts && parseTargetBand(opts.targetBand)) || (bandEl && parseTargetBand(bandEl.getAttribute("data-target-band")));
+        setSelectedHole(activeCardRef.id, band);
+      } else if (typeof selectedHoleId !== "undefined" && selectedHoleId) {
+        setSelectedHole(null, null);
+      }
+    }
     if (cardLngLat) {
       var cardIsMarine;
       if (opts && typeof opts.isMarine === "boolean") {
@@ -3178,6 +3621,7 @@
     openWind = null;
     cardLngLat = null;
     placeArea = null;
+    if (typeof setSelectedHole === "function" && typeof selectedHoleId !== "undefined" && selectedHoleId) setSelectedHole(null, null);
     paintHome();
     card.classList.remove("open");
     document.body.classList.remove("card-open", "card-resizing");
@@ -3605,6 +4049,8 @@
   var groups = { currents: { on: true, items: [], cl: [] }, wind: { on: false, items: [], cl: [], obs: null } };
   var CL_PX = 52;
   function recluster() {
+    var z = (map && typeof map.getZoom === "function") ? map.getZoom() : 9;
+    var clRadius = z < 9 ? 64 : CL_PX;
     Object.keys(groups).forEach(function (g) {
       var G = groups[g];
       G.cl.forEach(function (m) { m.remove(); }); G.cl = [];
@@ -3613,7 +4059,7 @@
       pts.forEach(function (p) {
         if (p.used) return;
         var c = [p]; p.used = true;
-        pts.forEach(function (q) { if (!q.used && Math.hypot(q.x - p.x, q.y - p.y) < CL_PX) { q.used = true; c.push(q); } });
+        pts.forEach(function (q) { if (!q.used && Math.hypot(q.x - p.x, q.y - p.y) < clRadius) { q.used = true; c.push(q); } });
         clusters.push(c);
       });
       clusters.forEach(function (c) {
@@ -4024,7 +4470,10 @@
   }
   showMoon();
 
-  map.on("move", invalidateMovedAlerts);
+  var isDragging = false;
+  map.on("dragstart", function () { isDragging = true; });
+  map.on("dragend", function () { isDragging = false; invalidateMovedAlerts(); });
+  map.on("move", function () { if (!isDragging) invalidateMovedAlerts(); });
   setInterval(function () {
     refreshAlertsRow();
     if (typeof refreshWindState === "function") refreshWindState();
@@ -5205,11 +5654,11 @@
     clearSelectedOverviewTarget();
   });
   window.addEventListener("salish:card", function (e) {
-    var d = e && e.detail;
-    if (!selectedOverviewTarget || !d || !Number.isFinite(d.lat) || !Number.isFinite(d.lon)) return;
-    if (Math.abs(d.lat - selectedOverviewTarget.lat) > 0.02 || Math.abs(d.lon - selectedOverviewTarget.lon) > 0.02) {
-      selectedOverviewTarget = null;
-    }
+      var d = e && e.detail;
+      if (!selectedOverviewTarget || !d || !Number.isFinite(d.lat) || !Number.isFinite(d.lon)) return;
+      if (Math.abs(d.lat - selectedOverviewTarget.lat) > 0.02 || Math.abs(d.lon - selectedOverviewTarget.lon) > 0.02) {
+        selectedOverviewTarget = null;
+      }
   });
   window.addEventListener("keydown", function (e) {
     if (!e || e.key !== "Escape") return;

@@ -17,7 +17,7 @@
   var HOUR = 3600000, STALE_H = 24, SHELL_TIMEOUT_MS = 10000;
   var DOH_MAP = "https://fortress.wa.gov/doh/biotoxin/biotoxin.html";
   var SH_LAYERS = ["sh-fill", "sh-neutral-case", "sh-neutral", "sh-unknown-halo", "sh-unknown-casing", "sh-unknown-edge", "sh-casing", "sh-edge", "sh-unknown-label", "sh-label", "sh-hit"], MA_LAYERS = ["ma-hit", "ma-line-casing", "ma-line"];
-  var CONTOUR_LAYERS = ["contours-minor-case", "contours-minor", "contours-case", "contours", "contours-label"];
+  var CONTOUR_LAYERS = ["depth-bands", "depth-target", "depth-target-edge", "contours-minor-case", "contours-minor", "contours-case", "contours", "contours-label"];
   var shell = null, shellMeta = null, marine = null, marineLines = null, shLoad = null, shReload = null, shReloadAbort = null, maLoad = null, want = { sh: false, ma: true };
   var shellGen = 0, maGen = 0, shReqGen = 0, maReqGen = 0, shReconnectPending = false, shReconnectFailed = false, shRevalidating = false, shNeedLiveRetry = false, shHadLiveFetch = false, maNeedLiveRetry = false;
   var shLastValidGenMs = -Infinity, shClosedAtGen = { genMs: -Infinity, keys: Object.create(null) };
