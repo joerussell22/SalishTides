@@ -1,22 +1,23 @@
-// Global top bar (DESIGN.md §25.2): the Menu button on narrow screens, and on the map the Field Book / My water links.
+// Global 48 px masthead — Salish Tides field guide edition.
+// 4 primary destinations: Chart (./map), Book (./book.html), Dock (./community.html), My Water (./my-water).
+// Preserves Search (Ctrl+K), Light | Dark theme pill, map tools (Layers, Runs), legacy routes in More sheet, and #fish/#water/#search/#rigs deep links.
 (function () {
   var nav = document.querySelector(".stnav"), menuBtn = document.getElementById("stnavBtn");
   if (!nav || !menuBtn) return;
   function isOpen() { return nav.hasAttribute("data-open"); }
   function setOpen(open) { nav.toggleAttribute("data-open", !!open); menuBtn.setAttribute("aria-expanded", String(!!open)); }
   menuBtn.addEventListener("click", function () { setOpen(!isOpen()); });
-  // Picking a page link, tapping or moving focus outside the bar, or Esc (focus goes back to the Menu button) all close the menu.
   nav.addEventListener("click", function (e) { if (e.target.closest(".stnav-list") && isOpen()) setOpen(false); });
   nav.addEventListener("keydown", function (e) { if (e.key === "Escape" && isOpen()) { e.stopPropagation(); setOpen(false); menuBtn.focus(); } });
   document.addEventListener("pointerdown", function (e) { if (isOpen() && !nav.contains(e.target)) setOpen(false); });
   document.addEventListener("focusin", function (e) { if (isOpen() && !nav.contains(e.target)) setOpen(false); });
 
-  // ---- the right-hand cluster (master design §4.1): Search, then the Light | Dark pill. theme.js sets the pre-paint theme ----
+  // ---- Right-hand cluster: Search (Ctrl+K), then the Light | Dark pill. theme.js sets pre-paint theme ----
   var tools = nav.querySelector(".stnav-tools");
   if (!tools) { tools = document.createElement("div"); tools.className = "stnav-tools"; nav.appendChild(tools); }
   var searchBtn = document.getElementById("searchBtn");
-  function openSearch() { if (searchBtn) searchBtn.click(); else location.href = window.SalishPlan ? window.SalishPlan.url("./map#search") : "./map#search"; } // Ctrl+K: the map opens its search, any other page goes to the map with it open
-  if (!searchBtn) { // a page without the map: Search is a plain link to the map with its search open
+  function openSearch() { if (searchBtn) searchBtn.click(); else location.href = window.SalishPlan ? window.SalishPlan.url("./map#search") : "./map#search"; }
+  if (!searchBtn) {
     var sLink = document.createElement("a"); sLink.className = "stnav-search"; sLink.href = "./map#search";
     sLink.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search</span>';
     tools.insertBefore(sLink, tools.firstChild);
@@ -32,7 +33,7 @@
   function setTheme(next) {
     if (window.SalishTheme && typeof window.SalishTheme.set === "function") return window.SalishTheme.set(next);
     document.documentElement.dataset.theme = next;
-    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", next === "light" ? "#1C343A" : "#0B0E13");
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", next === "light" ? "#12362F" : "#0A1A17");
     try { localStorage.setItem("st_theme", next); } catch (e) {}
     syncTheme(next);
     try { window.dispatchEvent(new CustomEvent("salish:theme", { detail: { theme: next } })); } catch (e) {}
@@ -47,28 +48,27 @@
     if (b && b.getAttribute("aria-pressed") !== "true") setTheme(b.getAttribute("data-theme"));
   });
   tools.appendChild(pill);
-  syncTheme(document.documentElement.dataset.theme || "light"); // theme.js sets it before paint; Light is the first visit's default (AO-028.8 §1)
+  syncTheme(document.documentElement.dataset.theme || "light");
   window.addEventListener("salish:theme", function (e) { if (e && e.detail && e.detail.theme) syncTheme(e.detail.theme); });
 
-  // Map-only shortcuts for existing #fish, #rigs, #water (typical runs) and #search links.
+  // Map-only shortcuts for existing #fish, #rigs, #water (typical runs) and #search deep links.
   var sheet = document.getElementById("sheet"), water = document.getElementById("navWater"), fish = document.getElementById("fishBtn");
   if (sheet && water) {
-    water.addEventListener("click", function () { // phone: the What's hot sheet; desktop: the left drawer
+    water.addEventListener("click", function () {
       if (window.innerWidth < 900) { if (window.SalishSheet) window.SalishSheet.open("half"); }
       else if (document.getElementById("hotToggle")) document.getElementById("hotToggle").click();
     });
-    var sync = function () { // the button reads as expanded while the drawer (desktop) or the sheet (phone) is showing
+    var sync = function () {
       water.setAttribute("aria-expanded", String(window.innerWidth < 900 ? sheet.classList.contains("half") || sheet.classList.contains("open") : sheet.classList.contains("desk-open")));
     };
     new MutationObserver(sync).observe(sheet, { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("resize", sync);
     sync();
-    // Deep links have no visible opener. Once the guide has faded out, restore
-    // keyboard focus to Search only if the reader did not choose another control.
-    new MutationObserver(function () {
-      if (fish.getAttribute("aria-expanded") === "false") setTimeout(function () { if (document.activeElement === document.body && searchBtn) searchBtn.focus(); }, 300);
-    }).observe(fish, { attributes: true, attributeFilter: ["aria-expanded"] });
-    // Wait only for the requested provider. A new hash or gesture cancels an older pending open.
+    if (fish) {
+      new MutationObserver(function () {
+        if (fish.getAttribute("aria-expanded") === "false") setTimeout(function () { if (document.activeElement === document.body && searchBtn) searchBtn.focus(); }, 300);
+      }).observe(fish, { attributes: true, attributeFilter: ["aria-expanded"] });
+    }
     function deepLink() {
       var h = location.hash, visit = deepLink.pending = {};
       if (h !== "#fish" && h !== "#water" && h !== "#search" && h !== "#rigs") return;
@@ -83,8 +83,6 @@
         if (++tries < 80) setTimeout(go, 100);
       })();
     }
-    // The native search field is usable before the map engine and add-ons arrive.
-    // A canceled initial #search must stay closed when window.load finally fires.
     var wait = document.getElementById("searchWait");
     var early = wait && wait.showPopover && wait.querySelector("input");
     if (early && searchBtn) {
@@ -99,7 +97,6 @@
       early.addEventListener("keydown", function (e) {
         if (e.key === "Escape" && !e.isComposing) { e.preventDefault(); wait.hidePopover(); searchBtn.focus(); }
       });
-      // Start the existing public inventories once the visitor types. Never transmit a search term.
       early.addEventListener("input", function prime() {
         if (early.value.trim().length < 2 || !window.fetchOnce) return;
         early.removeEventListener("input", prime);
@@ -113,7 +110,7 @@
       var initial = deepLink.pending = {};
       document.addEventListener("DOMContentLoaded", function () {
         if (deepLink.pending === initial) deepLink();
-      }, { once:true });
+      }, { once: true });
     }
     else deepLink();
     ["pointerdown", "keydown", "pagehide", "salish:activity"].forEach(function (name) {
@@ -121,9 +118,8 @@
     });
     window.addEventListener("hashchange", deepLink);
   }
-  // ---- phones, under 900 px (master design §4.1): the five-icon dock and its More sheet. The six tabs live here, so the Menu
-  // button and its list step aside (CSS). On the map, Book is the Field Book, and More also holds My water, the Run calendar and
-  // Layers (under 353 px the header has no room for its Layers button). ----
+
+  // ---- Phone bottom nav (< 900 px): 4 primary destinations (Chart, Book, Dock, My Water) + More sheet ----
   var MAP = !!document.getElementById("map"), root = new URL("./", location.href).pathname, here = location.pathname.replace(root, "/");
   if (here === "/index.html") here = "/";
   function cur(p) { return here === p ? ' aria-current="page"' : ""; }
@@ -131,34 +127,37 @@
     home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7v9a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1v-9Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
     map: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Zm0 0v14m6-12v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
     book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2Zm0 0v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+    dock: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16M7 17V9l5-3 5 3v8M10 17v-4h4v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    drop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.7 12 3.5 12 3.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
     gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 12h2.5m5 0h8.5M4 17h10m5 0h1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
     more: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>',
     boat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15h16l-2 4H6l-2-4Zm8-12v12M12 3l6 8H6l6-8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
-    drop: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.7 12 3.5 12 3.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
     layers: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z" fill="currentColor" opacity=".9"/><path d="m3 12.5 9 5 9-5M3 16.5l9 5 9-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 3v4M8 3v4M3.5 10h17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
   };
   var dock = document.createElement("nav"); dock.className = "zdock"; dock.setAttribute("aria-label", "Sections");
   dock.innerHTML =
-    '<a href="./"' + cur("/") + ">" + I.home + "<span>Home</span></a>" +
-    '<a href="./map"' + (cur("/map") || cur("/map.html")) + ">" + I.map + "<span>Map</span></a>" +
+    '<a href="./map"' + (cur("/map") || cur("/map.html")) + ">" + I.map + "<span>Chart</span></a>" +
     '<a href="./book.html' + (MAP ? "?from_map=1" : "") + '"' + (cur("/book.html") || cur("/book")) + ">" + I.book + "<span>Book</span></a>" +
-    '<a href="./coming-soon.html"' + cur("/coming-soon.html") + ">" + I.gear + "<span>Gear</span></a>" +
+    '<a href="./community.html"' + (cur("/community.html") || cur("/community")) + ">" + I.dock + "<span>Dock</span></a>" +
+    '<a href="./my-water"' + (cur("/my-water") || cur("/my-water.html")) + ">" + I.drop + "<span>My Water</span></a>" +
     '<button type="button" data-z="more" aria-haspopup="dialog" aria-expanded="false" aria-controls="zMore">' + I.more + "<span>More</span></button>";
   document.body.appendChild(dock);
-  if (!MAP) document.body.classList.add("zdock-body"); // keeps a page's end clear of the dock; the map reserves its own room
+  if (!MAP) document.body.classList.add("zdock-body");
   var more = document.createElement("div"); more.id = "zMore"; more.className = "zmore"; more.hidden = true;
   more.setAttribute("role", "dialog"); more.setAttribute("aria-modal", "true"); more.setAttribute("aria-label", "More");
   more.innerHTML = '<div class="zmore-bk" data-z="close"></div><div class="zmore-sh"><h2>More</h2>' +
+    '<a href="./"' + cur("/") + ">" + I.home + "<span>Home</span></a>" +
+    '<a href="./derbies.html"' + (cur("/derbies.html") || cur("/derbies")) + ">" + I.cal + "<span>Derbies</span></a>" +
     '<a href="./charters.html"' + cur("/charters.html") + ">" + I.boat + "<span>Charters</span></a>" +
-    '<a href="./my-water"' + (cur("/my-water") || cur("/my-water.html")) + ">" + I.drop + "<span>My water</span></a>" +
+    '<a href="./coming-soon.html"' + cur("/coming-soon.html") + ">" + I.gear + "<span>Gear &amp; Tackle</span></a>" +
     (MAP ? '<button type="button" data-z="runs">' + I.cal + "<span>Run calendar</span></button>" : "") +
     (MAP ? '<button type="button" data-z="layers">' + I.layers + "<span>Layers</span></button>" : "") +
     "<h2>Theme</h2>" +
     '<button type="button" data-z="light" aria-pressed="false">' + SUN + "<span>Light theme</span></button>" +
     '<button type="button" data-z="dark" aria-pressed="false">' + MOON + "<span>Dark theme</span></button></div>";
   document.body.appendChild(more);
-  syncTheme(document.documentElement.dataset.theme || "light"); // the sheet's theme rows start in step with the pill
+  syncTheme(document.documentElement.dataset.theme || "light");
   var moreBtn = dock.querySelector('[data-z="more"]'), moreFocus = null;
   function setMore(open) {
     more.hidden = !open; moreBtn.setAttribute("aria-expanded", String(open));
@@ -173,11 +172,11 @@
     var t = e.target.closest("[data-z]"); if (!t) return;
     var k = t.getAttribute("data-z");
     if (k === "light" || k === "dark") setTheme(k);
-    else if (k === "runs") { var rb = document.querySelector(".rc-btn"); if (rb) rb.click(); }
-    else if (k === "layers") document.getElementById("layersBtn").click();
+    else if (k === "runs") { var rb = document.querySelector(".rc-btn") || document.getElementById("runsBtn"); if (rb) rb.click(); }
+    else if (k === "layers") { var lb = document.getElementById("layersBtn"); if (lb) lb.click(); }
     setMore(false);
   });
-  more.addEventListener("keydown", function (e) { // Esc closes; Tab and Shift+Tab stay inside while it is open
+  more.addEventListener("keydown", function (e) {
     if (e.key === "Escape") { e.stopPropagation(); return setMore(false); }
     if (e.key !== "Tab" || e.defaultPrevented) return;
     var f = more.querySelectorAll(".zmore-sh a, .zmore-sh button"), first = f[0], last = f[f.length - 1];
@@ -186,13 +185,7 @@
   });
 })();
 
-// SW-FRESH-01: a returning visitor's first page after a deploy comes from the OLD service worker's cache (sw.js serves
-// pages cache-first), while the new worker installs and takes control a moment later (skipWaiting + clients.claim). Without
-// this, that first visit shows the previous build until the next load. When control passes from the worker that served this
-// page to a different one within 15 s of navigation, and the visitor hasn't started using or editing the page, load once more.
-// The tab's one reload is spent only when it happens. First-ever visit (no controller) never reloads.
-// Limits: a page whose cached nav.js predates this block has no listener (so this works from the deploy after it lands), and a
-// handover that lands before this deferred script runs is not seen (the controller is already the new one).
+// SW-FRESH-01: reload once if a new service worker takes control within 15 s of navigation before the visitor interacts.
 (function () {
   var sw = navigator.serviceWorker, c0 = sw && sw.controller, busy = false, KEY = "st-sw-fresh";
   if (!c0) return;
@@ -203,7 +196,7 @@
     });
   }
   on(["pointerdown", "keydown", "wheel", "touchstart", "click"], false);
-  on(["input", "compositionstart", "focusin"], true); // dictation and IME edits send no key or pointer event
+  on(["input", "compositionstart", "focusin"], true);
   sw.addEventListener("controllerchange", function () {
     var c = sw.controller;
     if (!c || c === c0 || busy || editable(document.activeElement) || performance.now() > 15000) return;
@@ -212,8 +205,7 @@
   });
 })();
 
-// AO-038.13 universal modal dialog focus-trap + Escape focus-return (#wxPanel -> #wxStrip,
-// and Stocking, Creel, Search, Welcome, Waters, Rigs, Runs, Species, More dialogs).
+// AO-038.13 universal modal dialog focus-trap + Escape focus-return.
 (function () {
   "use strict";
   if (typeof document === "undefined" || typeof window === "undefined" || !document.addEventListener || !window.addEventListener) return;
@@ -424,10 +416,8 @@
   }
   keys.forEach(function (k) { if (opts[k].includes(query.get(k))) plan[k] = query.get(k); });
   if (home) {
-    var month = new Intl.DateTimeFormat("en-US", { timeZone:"America/Los_Angeles", month:"short" }).format(new Date()).toLowerCase();
-    // Examples on Home are display values only. Serializing them would force
-    // Shore layers and override the visitor's saved Home Water with Edmonds.
-    shown = { mode:"shore", target:"coho", month:month, skill:"weekend", area:"edmonds" };
+    var month = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "short" }).format(new Date()).toLowerCase();
+    shown = { mode: "shore", target: "coho", month: month, skill: "weekend", area: "edmonds" };
     Object.assign(plan, filter(history.state && history.state.salishHome));
   }
   applyActivity(plan.activity || activity(plan.mode));
@@ -440,14 +430,13 @@
     var out = new URLSearchParams();
     if (page.startsWith("book") && u.searchParams.get("from_map") === "1") out.set("from_map", "1");
     keys.forEach(function (k) { if (plan[k]) out.set(k, plan[k]); });
-    var hash = /^#(?:search|water|fish|rigs|ch-(?:salt|coast|rivers|lakes|species|rigs)|sec-[1-6]-[0-9])$/.test(u.hash) ? u.hash : "";
+    var hash = /^#(?:search|water|fish|rigs|ch-(?:salt|coast|rivers|lakes|species|rigs|tackle|events|charters)|sec-[1-6]-[0-9])$/.test(u.hash) ? u.hash : "";
     return "./" + page + (out.toString() ? "?" + out : "") + hash;
   }
   function sync() {
     if (!Object.keys(plan).length) return;
     document.querySelectorAll(".stnav a[href], .zdock a[href], footer a[href], .chapter[href], .bk-pill[href], .bk-back, #planBook, #planMap, #peekMap, #peekLayers").forEach(function (a) {
       var to = a.getAttribute("href");
-      // Leave hand-authored book camera links, in-page anchors and unrelated pages alone.
       if (!to || to[0] === "#" || /^\.\/map#map=/.test(to)) return;
       var next = url(to);
       if (next && next !== to) a.setAttribute("href", next);
@@ -459,12 +448,12 @@
     if (delta.mode) plan.activity = activity(delta.mode);
     else if (delta.activity) applyActivity(delta.activity);
     if (home) {
-      try { history.replaceState(Object.assign({}, history.state, {salishHome: filter(plan)}), ""); } catch (e) { /* links still work */ }
+      try { history.replaceState(Object.assign({}, history.state, { salishHome: filter(plan) }), ""); } catch (e) { /* links still work */ }
     }
     sync();
-    window.dispatchEvent(new CustomEvent("salish:plan", {detail:filter(plan)}));
+    window.dispatchEvent(new CustomEvent("salish:plan", { detail: filter(plan) }));
   }
-  window.SalishPlan = { get:function () { return Object.assign({}, shown, filter(plan)); }, set:set, url:url, sync:sync };
+  window.SalishPlan = { get: function () { return Object.assign({}, shown, filter(plan)); }, set: set, url: url, sync: sync };
   if (map) window.addEventListener("salish:activity", function (e) {
     if (e.detail) { applyActivity(e.detail.activity); sync(); }
   });
@@ -475,20 +464,18 @@
       tag.className = "bk-subtitle";
       var words = [plan.mode, plan.target, plan.month, plan.area, plan.skill];
       tag.textContent = "Trip plan · " + words.filter(Boolean).map(function (v) {
-        return v.replace(/-/g," ").replace(/\b[a-z]/g,function (c) { return c.toUpperCase(); });
+        return v.replace(/-/g, " ").replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); });
       }).join(" · ");
       heading.appendChild(tag);
     }
   }
   window.addEventListener("pageshow", sync);
   window.addEventListener("load", sync);
-  // book.js inserts Back to Map after this deferred script. Keep its native
-  // history traversal intact and update just the fallback destination.
   if (!home && !map && query.get("from_map") === "1") {
     var observer = new MutationObserver(function () {
       if (document.querySelector(".bk-back")) { observer.disconnect(); sync(); }
     });
-    observer.observe(document.body, {childList:true, subtree:true});
+    observer.observe(document.body, { childList: true, subtree: true });
   }
   sync();
 })();

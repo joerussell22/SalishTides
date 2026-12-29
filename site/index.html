@@ -18,9 +18,23 @@
 <script src="./frame-bust.js"></script>
 <script src="./redirect.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0B0E13">
-<title>SalishTides · Puget Sound tides, slack and fishing map</title>
-<meta name="description" content="Scout Washington waters with a free fishing map and Field Book. Check Puget Sound tides and currents, learn to tie a rig and make your own plan. No sign-up needed.">
+<meta name="theme-color" content="#12362F">
+<title>Salish Tides · Washington waters field guide &amp; live chart</title>
+<meta name="description" content="The free field guide to Washington water: Puget Sound tides, currents, depth and local knowledge on one clean chart. No sign-up needed.">
+<link rel="canonical" href="https://joerussell22.github.io/SalishTides/">
+<meta property="og:site_name" content="Salish Tides">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Salish Tides · Washington waters field guide &amp; live chart">
+<meta property="og:description" content="The free field guide to Washington water: Puget Sound tides, currents, depth and local knowledge on one clean chart. No sign-up needed.">
+<meta property="og:url" content="https://joerussell22.github.io/SalishTides/">
+<meta property="og:image" content="https://joerussell22.github.io/SalishTides/og/default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Salish Tides — Washington waters field guide &amp; live chart">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Salish Tides · Washington waters field guide &amp; live chart">
+<meta name="twitter:description" content="The free field guide to Washington water: Puget Sound tides, currents, depth and local knowledge on one clean chart. No sign-up needed.">
+<meta name="twitter:image" content="https://joerussell22.github.io/SalishTides/og/default.png">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <script src="./theme.js"></script>
 <link rel="stylesheet" href="./tokens.css">
@@ -32,11 +46,11 @@
 </head>
 <body>
 <header class="stnav">
-  <a class="stnav-brand" href="./"><img src="./icon.svg" alt="" width="24" height="24"><span>SalishTides</span></a>
+  <a class="stnav-brand" href="./"><img src="./icon.svg" alt="" width="24" height="24"><span>Salish Tides</span></a>
   <button class="stnav-menu" id="stnavBtn" type="button" aria-expanded="false" aria-controls="stnavMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <nav aria-label="Site"><ul class="stnav-list" id="stnavMenu">
-    <li><a href="./" aria-current="page">Home</a></li><li><a href="./map">Live map</a></li><li><a href="./book.html">Field Book</a></li>
-    <li><a href="./coming-soon.html">Gear</a></li><li><a href="./charters.html">Charters</a></li><li><a href="./my-water">My water</a></li>
+    <li><a href="./map">Chart</a></li><li><a href="./book.html">Book</a></li>
+    <li><a href="./community.html">Dock</a></li><li><a href="./my-water">My Water</a></li>
   </ul></nav>
 </header>
 
@@ -51,9 +65,9 @@
 
   <section class="hero">
     <div class="plan">
-      <p class="plan-eyebrow"><i aria-hidden="true"></i>Free map &amp; Field Book</p>
-      <h1>Washington Waters,<br>Mapped Clean.</h1>
-      <p class="plan-welcome">Ever cross a bridge and wonder what’s biting down there? We built this for you.</p>
+      <p class="plan-eyebrow"><i aria-hidden="true"></i>Field Guide · Chart · Live NOAA Data</p>
+      <h1>Washington waters,<br>read like a chart.</h1>
+      <p class="plan-welcome">Open the Sound first, or dial in your trip for typical timing and Field Book guidance.</p>
       <div id="legalFinder"></div>
       <p class="plan-line">
         <span class="plan-slot"><span>I am fishing from</span> <span class="plan-chip"><select id="planMode" aria-label="Fishing from"><option value="shore" selected>Shore</option><option value="pier">Pier</option><option value="boat">Boat</option><option value="clam-beach">Clam Beach</option></select></span></span>
@@ -83,7 +97,7 @@
         <a id="planBook" href="./book.html">Read Field Book</a>
       </div>
     </div>
-    <div class="peek" role="region" aria-label="Current conditions">
+    <div class="peek" role="region" aria-label="Live chart preview">
       <a class="peek-map" id="peekMap" href="./map" aria-label="Open the live map">
         <svg class="peek-svg" id="peekSvg" viewBox="230.5 928.4 760 429" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
           <mask id="peekShore" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="2568"><image href="./assets/home-shore.png" x="0" y="0" width="1000" height="2568"/></mask>
@@ -104,25 +118,43 @@
       <p class="peek-status" id="peekStatus"></p>
     </div>
   </section>
+
+  <nav class="quick-access" aria-label="Jump by water type or destination">
+    <span class="qa-label">Jump to</span>
+    <a class="qa-chip" href="./map#search">Search waters</a>
+    <a class="qa-chip" href="./book.html#ch-salt">Puget Sound salt</a>
+    <a class="qa-chip" href="./book.html#ch-coast">Coast &amp; Strait</a>
+    <a class="qa-chip" href="./book.html#ch-rivers">Rivers &amp; runs</a>
+    <a class="qa-chip" href="./book.html#ch-lakes">Lakes &amp; Eastside</a>
+    <a class="qa-chip" href="./my-water">My Water</a>
+  </nav>
+
   <section class="chapters" aria-label="Field Book sections">
     <a class="chapter" href="./book.html#sec-1-0" data-book-href="./book.html#sec-1-0" aria-label="Puget Sound Salt: shellfish, and fishing from the shore and pier">
-      <h2>Puget Sound Salt</h2>
+      <h2><span class="chapter-no">01</span>Puget Sound Salt</h2>
+      <p class="chapter-sub">Holes, shore &amp; pier tactics, crabbing, shellfish and Sound tides.</p>
       <div class="chapter-art"><img class="field-preview" width="832" height="466" loading="lazy" decoding="async" alt="" src="./assets/field/pier.webp"></div>
     </a>
     <a class="chapter" href="./book.html#sec-3-0" data-book-href="./book.html#sec-3-0" aria-label="Rivers & Lakes: rivers and lakes">
-      <h2>Rivers &amp; Lakes</h2>
+      <h2><span class="chapter-no">03</span>Rivers &amp; Lakes</h2>
+      <p class="chapter-sub">River gauges, run timing, lake contours and Eastside profiles.</p>
       <div class="chapter-art"><img class="field-preview" width="832" height="466" loading="lazy" decoding="async" alt="" src="./assets/field/seam.webp"></div>
     </a>
     <a class="chapter" href="./book.html#sec-6-0" data-book-href="./book.html#sec-6-0" aria-label="Rigs & Knots: Puget Sound trolling setups, shore jigs, river float rigs, and barbless knots.">
-      <h2>Rigs &amp; Knots</h2>
-      <p class="chapter-sub">Puget Sound trolling setups, shore jigs, river float rigs, and barbless knots.</p>
+      <h2><span class="chapter-no">06</span>Rigs &amp; Knots</h2>
+      <p class="chapter-sub">Trolling setups, shore jigs, river float rigs, tackle notes and barbless knots.</p>
       <div class="chapter-art"><img class="field-preview" width="832" height="466" loading="lazy" decoding="async" alt="" src="./assets/field/swivel.webp"></div>
     </a>
   </section>
 
-  <section class="hold" aria-label="Coming soon">
-    <p class="hold-label"><b>Gear &amp; charters</b><span class="hold-sep" aria-hidden="true"> · </span>Educational blueprints</p>
-    <span class="hold-pill">Coming Soon</span>
+  <section class="hold" aria-label="Book chapters and community">
+    <p class="hold-label"><b>Inside the guide</b> Tackle notes, verified charters, derbies, and The Dock.</p>
+    <div class="hold-links">
+      <a class="hold-link is-primary" href="./community.html">Visit The Dock</a>
+      <a class="hold-link" href="./book.html#ch-tackle">Tackle &amp; Gear</a>
+      <a class="hold-link" href="./charters.html">Charters</a>
+      <a class="hold-link" href="./derbies.html">Derbies</a>
+    </div>
   </section>
 
   <footer class="site-foot">
@@ -130,6 +162,8 @@
     <p class="foot-safety">Planning only · Not for navigation · Verify <a href="https://wdfw.wa.gov/fishing/regulations" target="_blank" rel="noopener noreferrer">WDFW rules ↗</a></p>
     <div class="foot-links">
       <a href="./derbies.html">Derbies</a>
+      <a href="./charters.html">Charters</a>
+      <a href="./coming-soon.html">Gear preview</a>
       <a href="./privacy.html">Privacy</a>
     </div>
   </footer>
