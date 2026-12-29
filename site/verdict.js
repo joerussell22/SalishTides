@@ -96,7 +96,7 @@
       var fwName = (i.home && i.home.name) ? i.home.name + " · freshwater" : "Freshwater";
       o.when = esc(fwName);
       o.wind = i.windState === "loading" ? "Wind loading" : i.windText ? esc(i.windText) : "Wind unavailable";
-      if (!i.live) age.push("At " + stamp(now, Date.now()));
+      if (!i.live) age.push("At " + stamp(now, Date.now()) + " \u00b7 wind is current observation only \u2014 not extrapolated");
       var fwNAge = age.length;
       if (i.windText && !(i.windDegraded && i.windAsOf) && isFinite(i.windUpdated)) {
         var fwWindLive = isTrulyLive({ online: online, degraded: degraded || !!i.windDegraded, showingSaved: predCached, freshWithinWindow: true });
@@ -137,7 +137,7 @@
         : '<span class="v-link">' + name + "</span>";
     }
     o.wind = i.windState === "loading" ? "Wind loading" : i.windText ? esc(i.windText) : "Wind unavailable";
-    if (!i.live) age.push("At " + stamp(now, Date.now()));
+    if (!i.live) age.push("At " + stamp(now, Date.now()) + " \u00b7 wind is current observation only \u2014 not extrapolated");
     if (isFinite(i.predAt)) {
       if (i.predStale) age.push("NOAA " + stamp(i.predAt, Date.now()) + " \u00b7 stale");
       else if (!online || degraded) age.push(liveStatusLabel({ online: online, degraded: degraded, showingSaved: predCached, stamp: stamp(i.predAt, Date.now()) }));
@@ -171,7 +171,10 @@
     var overviewActive = !!(ov && typeof ov.isActive === "function" && ov.isActive());
     var overviewLevel = overviewActive && typeof ov.getLevel === "function" ? ov.getLevel() : null;
     var ovTarget = ov && typeof ov.getTarget === "function" ? ov.getTarget() : null;
-    var freshwater = !overviewActive && ((ovTarget && ovTarget.is_marine === false) || !!(home && home.inland === true));
+    var freshwater = !overviewActive && (
+      (ovTarget && (ovTarget.is_marine === false || /^(river|lake|pond|reservoir|freshwater)$/i.test(String(ovTarget.water_type || "")))) ||
+      !!(home && (home.inland === true || /^(river|lake|pond|reservoir|freshwater)$/i.test(String(home.water_type || ""))))
+    );
     var st = pred && home && home.id ? pred.currents && pred.currents[home.id] : null;
     var state = st && window.SalishCurrentState ? window.SalishCurrentState(home.id, now) : null;
     var i = { now: now, prediction: !!st, depth: st && st.depth_ft, live: !T || T.live(), home: home || (ovTarget ? { id: null, name: ovTarget.name || "", inland: ovTarget.is_marine === false } : null), link: !!pred, slack: null, overviewLevel: overviewLevel, windState: "ready", windText: "",
@@ -253,7 +256,7 @@
   window.addEventListener("resize", function () { closePop(); layout(); hintPlace(); });
   if (box && window.MutationObserver) new MutationObserver(hintPlace).observe(box.parentNode.parentNode, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] }); // the hint comes and goes
 
-  ["salish:predictions", "salish:predictions-failed", "salish:home", "salish:overview", "salish:weather", "salish:time", "salish:online", "online", "offline"].forEach(function (n) { window.addEventListener(n, paint); });
+  ["salish:predictions", "salish:predictions-failed", "salish:home", "salish:overview", "salish:weather", "salish:time", "salish:timechange", "salish:online", "online", "offline"].forEach(function (n) { window.addEventListener(n, paint); });
   var strip = document.getElementById("wxStrip"); // the weather strip repainting without an event (another day viewed, no forecast)
   if (window.MutationObserver && strip) new MutationObserver(paint).observe(strip, { childList: true, attributes: true, attributeFilter: ["hidden"] });
   if (typeof setInterval === "function") setInterval(paint, 60000); // "Slack now" starts and ends with the clock, with no event to listen for
