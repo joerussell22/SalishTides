@@ -204,21 +204,27 @@ self.addEventListener("fetch", e => {
 
 // Assets are versioned by the shell build. A slow cold fetch has no
 // arbitrary deadline. Leave its cancellation to the browser.
+function cachedAsset(hit) {
+  const headers = new Headers(hit.headers);
+  headers.set("x-st-from-cache", "1");
+  headers.set("X-Salish-Cached", "1");
+  return new Response(hit.body, {headers});
+}
 async function staticAsset(e, req, allowCache) {
   const cache = allowCache && await caches.open(BUCKET).catch(() => null);
   const hit = cache && await cache.match(req).catch(() => null);
-  if (reusable(hit)) {
-    const headers = new Headers(hit.headers);
-    headers.set("x-st-from-cache", "1");
-    headers.set("X-Salish-Cached", "1");
-    return new Response(hit.body, {headers});
-  }
+  // Local editing uses a single unstamped build. Revalidate it while online
+  // so a reload after a file change never mixes old scripts with new markup.
+  const editing = SHELL.endsWith("__" + "BUILD__") &&
+    ["localhost", "127.0.0.1", "[::1]"].includes(new URL(self.location).hostname);
+  if (reusable(hit) && !editing) return cachedAsset(hit);
   try {
     const response = await fetch(req);
     if (cache && reusable(response)) e.waitUntil(cache.put(req, response.clone()).catch(() => {}));
     return response;
   } catch (err) {
     if (req.signal && req.signal.aborted) throw err;
+    if (reusable(hit)) return cachedAsset(hit);
     return new Response("", {status:503, statusText:"Offline"});
   }
 }
