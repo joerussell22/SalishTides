@@ -388,3 +388,8 @@ html[data-theme="dark"] .hold-link { border-color: var(--rule); color: var(--ink
  .home .plan-chip select { font-size: 16px; }
  .home .reading-head { flex-wrap: wrap; margin: 24px 0 10px; }
 }
+
+.home .hero .plan-eyebrow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;width:100%;margin-bottom:10px}
+.home .plan-eyebrow .plan-chip{letter-spacing:normal}
+.home #planWater{min-height:44px;font-size:16px;padding-inline:10px 26px}
+@media(max-width:420px){.home .hero .plan-eyebrow{font-size:11px;letter-spacing:.09em;margin-bottom:4px}.home .plan:has(.plan-adjust){padding-top:12px}}

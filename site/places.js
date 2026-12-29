@@ -311,7 +311,7 @@
       ' · <span data-dose-note="park">' + esc(notes.park) + '</span></p>' : "";
     return '<div class="rb-slot rb-beach-checks">' + preserveHtml + '<p>' + season + '</p><p>' + link(DOH_BEACH, "WA DOH") +
       ' · <span data-rb-biotoxin>Biotoxin status unknown. Check WA DOH today.</span></p>' +
-      park + '<p>' + esc(minusTide(tide, t)) + '</p></div>';
+      park + '<p data-rb-minus-tide>' + esc(minusTide(tide, t)) + '</p></div>';
   }
 
   function placeReconSpec(p, lng, lat) {
@@ -420,7 +420,8 @@
     var lim = typeof d.low_tide_limit_ft === "number" ? d.low_tide_limit_ft : null;
     var tInfo = nearestLocalTide(lat, lng, area, nowMs);
     var nowLines = [];
-    if (lim != null && tInfo) {
+    var hasHeight = !!(tInfo && !tInfo.unknown && !tInfo.stale && Number.isFinite(tInfo.h));
+    if (lim != null && hasHeight) {
       var ok = tInfo.h >= lim;
       nowLines.push({ text: "Tide · " + tInfo.name + " " + ft(tInfo.h) + " · " + (ok ? "above" : "below") + " " + ft(lim) + " limit", tone: ok ? "active" : "warn" });
     } else if (tInfo) {
@@ -435,11 +436,14 @@
     } else if (restricted) {
       answer = "Access restricted or unverified — verify entry before launching.";
       tone = "warn";
-    } else if (!stale && lim != null && tInfo) {
+    } else if (!stale && lim != null && hasHeight) {
       answer = (tInfo.h >= lim ? "Above " : "Below ") + ft(lim) + " low-tide limit";
       tone = tInfo.h >= lim ? "active" : "warn";
     } else if (d.status === "caution" || stale) {
       answer = "Check status before launching";
+      tone = "warn";
+    } else if (lim != null && !hasHeight) {
+      answer = "No verified tide height. Check the launch limit before going.";
       tone = "warn";
     } else {
       var feePart = feeClass === "free" ? "free launch" : feeClass === "paid" ? "fee required" : feeClass === "pass" ? "Discover Pass" : "";
@@ -519,7 +523,7 @@
       nowLines: nowLines,
       fish: d.nearby_fishing ? { lines: [{ k: "Nearby water", v: d.nearby_fishing }], foldLabel: "Nearby fishing" } : null,
       recon: (lim != null || reconFacts.length || ph) ? {
-        plate: lim != null ? { mode: "ramp", limitFt: lim, tideFt: tInfo ? tInfo.h : null, station: tInfo ? tInfo.name : "" } : null,
+        plate: lim != null ? { mode: "ramp", limitFt: lim, tideFt: hasHeight ? tInfo.h : null, station: tInfo ? tInfo.name : "" } : null,
         facts: reconFacts.slice(0, 3),
         photo: ph ? { url: ph.url, alt: ph.caption_note || "Photo of " + d.name, caption: ph.caption_note, author: ph.author, license: ph.license } : null
       } : null,
@@ -628,8 +632,14 @@
       next.querySelectorAll("details > summary").forEach(function (el) {
         if (expanded.indexOf(el.textContent) !== -1) el.parentNode.open = true;
       });
+      var weather = shown.querySelector && shown.querySelector("[data-rb-alerts]");
+      if (weather) {
+        var now = next.querySelector('[data-slot="now"]');
+        if (now) now.parentNode.insertBefore(weather, now);
+      }
       shown.replaceWith(next);
       shown = next;
+      shown._tideSite = { p: p, lng: lng, lat: lat };
       window.SalishRecon.wire(card, spec);
       if (active) {
         var same = Array.from(next.querySelectorAll("a,button,summary")).find(function (el) {
@@ -654,6 +664,9 @@
     var opts = { ref: { kind: "place", id: placePublicId(p) }, preserveCamera: preserveCamera === true };
     if (window.SalishRecon) {
       window.SalishRecon.open(placeReconSpec(p, lng, lat), [lng, lat], opts);
+      var card = document.getElementById("card");
+      var brief = card && card.querySelector("[data-recon-brief]");
+      if (brief) brief._tideSite = { p: p, lng: lng, lat: lat };
       if (p.kind === "launch") updateLaunchWhenReady(p, lng, lat);
     } else {
       openCard(placeCard(p, lng, lat), [lng, lat], opts);
@@ -765,6 +778,27 @@
     return when + "<b>" + ft(info.h) + "</b> — " + (info.h >= limit ? "above" : "below") + " the launch limit" + station;
   }
   function refreshTide() {
+    // Recompute only the time-dependent content of the open Recon card.
+    // Keep the wired actions, wind, advisory host and biotoxin status in place.
+    var card = document.getElementById("card");
+    var brief = card && !card.hidden && card.querySelector("[data-recon-brief]");
+    var site = brief && brief._tideSite;
+    if (site && window.SalishRecon) {
+      var template = document.createElement("template");
+      template.innerHTML = window.SalishRecon.render(placeReconSpec(site.p, site.lng, site.lat));
+      var next = template.content.firstElementChild;
+      ["[data-rb-answer]", ".rb-plate", "[data-rb-minus-tide]"].forEach(function (selector) {
+        var before = brief.querySelector(selector), after = next.querySelector(selector);
+        if (before && after) before.replaceWith(after);
+      });
+      var list = brief.querySelector("[data-rb-now]"), nextList = next.querySelector("[data-rb-now]");
+      if (list && nextList) {
+        var wind = list.querySelector("[data-rb-wind]");
+        if (wind) nextList.appendChild(wind);
+        list.replaceWith(nextList);
+        nextList.parentNode.hidden = !nextList.children.length;
+      }
+    }
     document.querySelectorAll(".ld-tide[data-limit] .now").forEach(function (el) {
       var p = el.parentNode;
       var html = tideNowHTML(+p.getAttribute("data-limit"), +p.getAttribute("data-lat"), +p.getAttribute("data-lon"), p.getAttribute("data-area") || "");

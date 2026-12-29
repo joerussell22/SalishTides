@@ -354,6 +354,11 @@
     var q = new URLSearchParams(planQuery("", choice));
     var mode = q.get("mode");
     if (mode) q.set("activity", mode === "clam-beach" ? "clam" : mode === "pier" ? "shore" : mode);
+    if (choice && /^(fresh|salt)$/.test(choice.water)) {
+      q.set("water", choice.water);
+      if (mode && mode !== "clam-beach") q.set("access", mode === "boat" ? "boat" : "shore");
+      if (choice.water === "fresh") q.set("activity", "rivers");
+    }
     if (choice && /^20\d\d-\d\d-\d\d$/.test(choice.date)) {
       var day = new Date(choice.date + "T00:00:00Z");
       var month = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ")[day.getUTCMonth()];
@@ -366,9 +371,10 @@
   if (!form) return;
   var spine = window.SalishPlan, pick = form.querySelector("#planArea"), pills = [].slice.call(form.querySelectorAll(".plan-skill button"));
   var sel = { mode: form.querySelector("#planMode"), target: form.querySelector("#planTarget"), month: form.querySelector("#planMonth"), area: pick };
+  if (form.querySelector("#planWater")) sel.water = form.querySelector("#planWater");
   var PACIFIC = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", month: "short" });
   // What the controls show when nothing says otherwise: the plates' choices, and the current month.
-  var SHOWN = { mode: "shore", target: "coho", month: function () { return PACIFIC.format(new Date()).toLowerCase(); }, area: "edmonds" };
+  var SHOWN = { water: "any", mode: "shore", target: "coho", month: function () { return PACIFIC.format(new Date()).toLowerCase(); }, area: "edmonds" };
   function value(k) {
     if (k !== "skill") return sel[k].value;
     var active = pills.find(function (b) { return b.getAttribute("aria-pressed") === "true"; });
@@ -388,6 +394,7 @@
     if (!chart || !lesson) return;
     var choice = {};
     KEYS.forEach(function (k) { choice[k] = value(k); });
+    if (sel.water) choice.water = sel.water.value;
     if (spine && spine.get) choice.date = spine.get().date;
     var result = form.querySelector("#tripResult");
     var q = result && !result.hidden ? tripQuery(choice) : "";
@@ -429,7 +436,9 @@
   var picked = {}; // what the visitor chose, key by key: what the controls merely show is not written until it is chosen
   function commit(k) {
     picked[k] = value(k);
-    if (spine) { var change = {}; change[k] = picked[k]; spine.set(change); show(spine.get()); return; } // the spine rewrites the address and every link
+    if (spine) { var change = {}; change[k] = picked[k];
+      if (k === "water") change.mode = picked[k] === "fresh" && value("mode") === "clam-beach" ? "shore" : value("mode");
+      spine.set(change); show(spine.get()); return; } // the spine rewrites the address and every link
     // Keep the five controls with this Home entry, including the skill buttons that browsers do not restore.
     // No extra Back step, shared storage or planning filters on the Live Map.
     var snapshot = {};

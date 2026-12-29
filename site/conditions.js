@@ -502,10 +502,14 @@
     return best;
   }
   var THERMO = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#9FD3C7" stroke-width="2" stroke-linecap="round"><path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0Z"/><path d="M3 20c2-1.3 3.5-1.3 5 0" opacity=".7"/></svg>';
+  // The card element is reused for every location, even during a pending load.
+  var cardGeneration = 0;
   function onCard(e) {
+    var visit = ++cardGeneration;
     var d = e.detail || {}, el = d.el;
-    if (!el) return;
+    if (!el || d.isMarine === false) return;
     ready.then(function () {
+      if (visit !== cardGeneration || el.hidden || el.isConnected === false) return;
       var body = el.querySelector(".body");
       // Fresh-water cards (rivers, lakes, stocked lakes) get the river row instead.
       if (!body || body.querySelector(".cx-sea") || el.querySelector(".wpin,.st-pin,.wc,.cx-slot")) return;
@@ -530,6 +534,7 @@
     });
   }
   window.addEventListener("salish:card", onCard);
+  window.addEventListener("salish:card-close", function () { ++cardGeneration; });
 
   // ---- load ----
   var readyResolve;

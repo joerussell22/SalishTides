@@ -516,7 +516,8 @@ def load_retired_urls() -> dict[str, str | None]:
 def safe_url(url: str | None, retired: dict[str, str | None]) -> str | None:
     if not url or not isinstance(url, str):
         return None
-    u = url.strip()
+    # Some source notes include an agency or second URL.
+    u = url.strip().split()[0] if url.strip() else ""
     if not (u.startswith("https://") or u.startswith("http://")):
         return None
     if u in retired:
@@ -598,9 +599,14 @@ def species_label(sp: str) -> str:
 def parse_ma_list(raw: Any) -> list[str]:
     if not raw:
         return []
-    found = re.findall(r"\b(1[0-3]|[1-9]|2-[12]|8-[12])\b", str(raw))
+    found = re.findall(r"\b(2-[12]|8-[12](?!\d)|1[0-3]|[1-9])\b", str(raw))
     seen: list[str] = []
     for item in found:
+        if item == "8":
+            for part in ("8-1", "8-2"):
+                if part not in seen:
+                    seen.append(part)
+            continue
         if item not in seen:
             seen.append(item)
     return seen
@@ -960,7 +966,7 @@ def build_spots(
         sid = s["spot_id"]
         name = s["name"]
         ma = str(s.get("marine_area") or "").strip()
-        ma_label = f"MA {ma}" if ma else "Puget Sound"
+        ma_label = f"MA {ma}" if ma else "Verify jurisdiction"
         ma_name = ma_names.get(ma, "")
         band = s.get("prime_depth_band_ft_mllw") or []
         band_txt = f"{band[0]}\u2013{band[1]} ft MLLW" if len(band) == 2 and band[0] is not None else "Check chart depth"
@@ -1057,7 +1063,10 @@ def build_spots(
         # Hazards / border / rules note
         safety_blocks = []
         if s.get("border_alert"):
-            safety_blocks.append(f'<div class="disc-callout warn"><strong>Border / jurisdiction alert:</strong> {esc(s["border_alert"])}</div>')
+            alert = s["border_alert"]
+            if isinstance(alert, dict):
+                alert = alert.get("text") or "Verify the boundary before fishing."
+            safety_blocks.append(f'<div class="disc-callout warn"><strong>Border / jurisdiction alert:</strong> {esc(str(alert).replace("site/data/border.json", "the boundary reference"))}</div>')
         if isinstance(s.get("chop_trigger"), dict) and s["chop_trigger"].get("text"):
             safety_blocks.append(f'<div class="disc-callout warn"><strong>Wind &amp; chop:</strong> {esc(s["chop_trigger"]["text"])}</div>')
         if s.get("hazards"):
@@ -1069,9 +1078,14 @@ def build_spots(
         # Launches
         launches = list(s.get("nearest_launches") or []) + list(s.get("extra_launches") or [])
         launch_rows = []
+        seen_launches = set()
         for ln in launches:
             if not isinstance(ln, dict):
                 continue
+            launch_key = str(ln.get("name", "")).strip().casefold()
+            if launch_key and launch_key in seen_launches:
+                continue
+            seen_launches.add(launch_key)
             launch_rows.append(
                 f'<tr><td><strong>{esc(ln.get("name", "Launch"))}</strong></td>'
                 f'<td>{esc(ln.get("notes") or "See access directory for amenities.")}</td></tr>'
@@ -1272,7 +1286,7 @@ def build_marine_areas(
                 sp = species_label(str(r.get("species") or ""))
                 status = str(r.get("status") or "check").replace("_", " ")
                 window = f'{r.get("start") or "?"} to {r.get("end") or "?"}'
-                txt = str(r.get("rule_text") or "")[:160]
+                txt = str(r.get("rule_text") or "")
                 chk = parse_iso_date(r.get("checked_on")) or ""
                 rows_html.append(
                     f"<tr><td><strong>{esc(sp)}</strong></td>"

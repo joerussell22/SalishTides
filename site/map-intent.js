@@ -65,7 +65,7 @@
     var p = Object.assign({}, plan);
     delete p.water; delete p.access;
     Object.assign(p, filters(activity, choice && choice.water, choice && choice.access));
-    activity = p.activity;
+    activity = p.access || p.activity;
     if (activity === "shore") p.mode = p.mode === "pier" ? "pier" : "shore";
     else if (activity === "boat") p.mode = "boat";
     else if (activity === "clam") p.mode = "clam-beach";

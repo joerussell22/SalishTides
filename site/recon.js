@@ -37,7 +37,6 @@
   var DOH_SHELL = "https://fortress.wa.gov/doh/biotoxin/biotoxin.html";
   var DOH_FISH = "https://doh.wa.gov/data-and-statistical-reports/washington-tracking-network-wtn/fish-advisories/fish-consumption-advisories-washington-state";
   var SLACK_UNKNOWN = "Slack current unknown here";
-  var OBS_ONLY_NOTE = "Current observation only \u2014 not extrapolated.";
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -614,6 +613,10 @@
     if (spec) {
       var t = nowMs(), current = validLocalStation(spec.currentStation);
       var tide = tideFor(spec, t);
+      var answer = root.querySelector(".rb-answer-line");
+      if (answer) answer.textContent = holeAnswerLine(spec);
+      var months = root.querySelector('[data-slot="months"]');
+      if (months) months.innerHTML = monthContent(spec, t);
       var slack = root.querySelector("[data-rb-slack-chip]");
       if (slack) {
         slack.classList.toggle("on", !!current);
@@ -715,12 +718,19 @@
   }
   function predictionNote(current, tide) {
     var parts = [];
+    var clock = window.SalishTime, day = clock && clock.planningDay && clock.planningDay();
+    if (day) parts.push("Trip day " + day);
+    if (day || isScrubbed()) {
+      var t = nowMs();
+      parts.push((isScrubbed() ? "Selected time " : "Viewing now ") +
+        new Date(t).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", month: "short", day: "numeric" }) +
+        ", " + ptTime(t) + " PT");
+    }
     if (isOffline()) parts.push("Offline · check saved data");
     if (tide) parts.push("NOAA tide at " + tide.name + (tide.turn ? " · " + tide.turn : "") +
       (tide.asOf ? " · saved " + tide.asOf : ""));
     if (!current && !tide) parts.push("NOAA prediction unavailable");
     if (current && current.pred.generated_utc) parts.push("NOAA prediction · " + ptTime(Date.parse(current.pred.generated_utc)));
-    if (isScrubbed()) parts.push(OBS_ONLY_NOTE);
     return parts.join(" · ");
   }
 
@@ -877,12 +887,17 @@
     }).join("") + "</div>";
   }
 
+  function monthContent(spec, t) {
+    return '<p class="rb-tag">Typical months<span>' + esc(MONTHS[ptMonthYear(t).m - 1]) + " ringed</span></p>" +
+      buildMonthStripHTML(spec) +
+      '<p class="rb-fresh">Typical patterns only — not a live opening. Verify WDFW rules.</p>';
+  }
+
   function renderHole12(spec) {
     var placeId = spec.id || ("hole:" + spec.name);
     var ddm = formatDDM(+spec.lat, +spec.lon);
     var hasWp = loadWaypoints().some(function (w) { return sameWaypoint(w, spec); });
     var tNow = nowMs();
-    var scrubbed = isScrubbed();
     var offline = isOffline();
     var localValid = validLocalStation(spec.currentStation);
     var tideInfo = tideFor(spec, tNow);
@@ -902,7 +917,7 @@
     var metaHtml = renderMetaHTML(spec);
     var slot2 = '<div class="rb-tier1" data-recon-tier1 data-slot="answer" data-slot-num="2">' +
       (metaHtml ? '<p class="rb-meta">' + metaHtml + "</p>" : "") +
-      (answerLine ? '<p class="rb-answer-line">' + esc(answerLine) + "</p>" : "") +
+      (answerLine || !canadianBank(spec) ? '<p class="rb-answer-line">' + esc(answerLine) + "</p>" : "") +
       '<p class="rb-answer" data-rb-answer>' + esc(slackText) + "</p>" +
       '<div data-rb-station>' + (prediction ? stationLine(spec.currentStation) : "") + "</div>" +
       "</div>";
@@ -913,12 +928,11 @@
       : '<span class="rb-lchip" data-rb-slack-chip><b>Slack</b> —</span>';
     var windChip = '<span class="rb-lchip" data-rb-wind-chip><b>Wind</b> —</span>';
     var tideChip = '<span class="rb-lchip" data-rb-tide-chip><b>Tide</b> ' + tideLabel(tideInfo) + "</span>";
-    var alertActive = emerg && emerg.status === "active_rule";
-    var alertChip = alertActive
-      ? '<span class="rb-lchip alert"><b>Rules</b> Active</span>'
-      : offline ? '<span class="rb-lchip warn"><b>Rules</b> Offline</span>'
-      : emerg && emerg.status === "scheduled_change" ? '<span class="rb-lchip warn"><b>Rules</b> Scheduled</span>'
-      : '<span class="rb-lchip warn"><b>Rules</b> Check</span>';
+    var ruleSummary = window.SalishEmergency && window.SalishEmergency.reconSummary
+      ? window.SalishEmergency.reconSummary(emerg, offline)
+      : { chip: offline ? "Offline" : "Check", alert: offline ? "Offline — check NWS directly" : "Check NWS marine forecast", date: "Check before going" };
+    var alertChip = '<span class="rb-lchip ' + (ruleSummary.chip === "Active" ? "alert" : "warn") +
+      '" data-rb-rules-chip><b>Rules</b> ' + esc(ruleSummary.chip) + "</span>";
     var slot3 = '<section class="rb-slot" data-slot="live-strip" data-slot-num="3">' +
       '<div class="rb-live-chips">' + slackChip + windChip + tideChip + alertChip + "</div>" +
       '<p class="rb-fresh" data-rb-prediction>' + esc(predictionNote(localValid, tideInfo)) + "</p>" +
@@ -926,9 +940,7 @@
 
     // Slot 4: Typical month strip per species (explicitly labeled "Typical")
     var slot4 = '<section class="rb-slot" data-slot="months" data-slot-num="4">' +
-      '<p class="rb-tag">Typical months<span>' + esc(MONTHS[ptMonthYear(tNow).m - 1]) + " ringed</span></p>" +
-      buildMonthStripHTML(spec) +
-      '<p class="rb-fresh">Typical patterns only — not a live opening. Verify WDFW rules.</p></section>';
+      monthContent(spec, tNow) + "</section>";
 
     // Slot 5: Flood / Ebb play toggle
     var floodText = (spec.floodPlan && spec.floodPlan.text) || "";
@@ -981,17 +993,13 @@
 
     // Slot 9: Conditions now (nearest buoy, tide, alerts)
     var condTide = tideDetails(tideInfo);
-    var condAlert = alertActive
-      ? (emerg.active[0] ? emerg.active[0].title : "Active emergency rule")
-      : (offline ? "Offline — check NWS directly" : "Check NWS marine forecast");
     var slot9 = '<section class="rb-slot" data-slot="conditions" data-slot-num="9">' +
-      '<p class="rb-tag">Conditions now' + (scrubbed ? "<span>obs only</span>" : "") + "</p>" +
+      '<p class="rb-tag">Conditions<span>Pacific time</span></p>' +
       '<dl class="rb-cond-rows">' +
-      "<dt>Wind / buoy</dt><dd data-rb-cond-wind>Loading NWS forecast…</dd>" +
+      "<dt>Wind</dt><dd data-rb-cond-wind>Loading NWS forecast…</dd>" +
       "<dt>Tide</dt><dd data-rb-cond-tide>" + esc(condTide) + "</dd>" +
-      "<dt>Alerts</dt><dd>" + esc(condAlert) + "</dd>" +
-      "</dl>" +
-      (scrubbed ? '<p class="rb-fresh">' + esc(OBS_ONLY_NOTE) + "</p>" : "") + "</section>";
+      "<dt>Alerts</dt><dd data-rb-cond-alert>" + esc(ruleSummary.alert) + "</dd>" +
+      "</dl></section>";
 
     // Slot 10: Hazards & shore access
     var hz = (spec.when && Array.isArray(spec.when.hazards)) ? spec.when.hazards : [];
@@ -1019,9 +1027,8 @@
         rulesWarnFallback = '<div class="rb-banner" data-rb-emergency="unverified" role="status"><b>Emergency rules</b><a class="rb-link" href="' + WDFW_EMERG + '" target="_blank" rel="noopener noreferrer">Emergency rules unverified — check WDFW ↗</a></div>';
       }
     }
-    var verifiedDate = (emerg && emerg.verified && emerg.targetDatePT) ? "Verified " + emerg.targetDatePT : (spec.asOf ? "Read " + spec.asOf : "Check before going");
     var slot11 = '<section class="rb-slot" data-slot="rules" data-slot-num="11">' +
-      '<p class="rb-tag">Rules<span>' + esc(verifiedDate) + "</span></p>" +
+      '<p class="rb-tag">Rules<span data-rb-rules-date>' + esc(ruleSummary.date) + "</span></p>" +
       emergHtml + rulesWarnFallback +
       '<div class="rb-links">' + links.map(function (l) {
         return '<a class="rb-link" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + " ↗</a>";
@@ -1250,6 +1257,8 @@
           '<b>' + esc(facility.landmark || "Fishing access") + "</b>" +
           "<p>" + esc(facility.name) + "</p><p>" + esc(facility.address) + "</p>" +
           '<a href="' + esc(facility.source.url) + '" target="_blank" rel="noopener noreferrer">' + esc(facility.source.title) + " ↗</a>" +
+          '<a href="https://www.google.com/maps/search/?api=1&amp;query=' + encodeURIComponent(facility.address) +
+          '" target="_blank" rel="noopener noreferrer">Look up the park address ↗</a>' +
           '<p>Driving entrance coordinates unverified. The map marker shows the lake center.</p></div>';
       } else if (inland) {
         markerNote = '<p class="rb-meta" role="note">' + (dirBtn
@@ -1411,6 +1420,9 @@
   function ensureWindLifecycleWired() {
     if (windLifecycleWired) return;
     windLifecycleWired = true;
+    if (window.SalishTime && window.SalishTime.onChange) window.SalishTime.onChange(function () {
+      pruneWindCards().forEach(function (b) { if (b.repaint) b.repaint(); });
+    });
     if (typeof window !== "undefined" && window.addEventListener) {
       window.addEventListener("online", function () { onWindReconnect(true); });
       window.addEventListener("salish:online", function () { onWindReconnect(true); });
@@ -1504,16 +1516,17 @@
         root._rbWindReqSeq = reqSeq;
         windBinding.state = "pending";
         var req;
-        try { req = Promise.resolve(window.SalishWeather.hours(lat, lon)); }
+        windBinding.repaint = null;
+        try { req = Promise.resolve(window.SalishWeather.hours(lat, lon, cardEl)); }
         catch (err) { req = Promise.reject(err); }
-        req.then(function (r) {
+        function paintForecast(r) {
           if (!isNewestWindReq(reqSeq)) return;
           var tMs = nowMs();
           var hours = r && Array.isArray(r.hours) ? r.hours : [];
           var hr = hours.filter(function (x) {
-            return x && Number.isFinite(x.t) && Math.abs(x.t - tMs) <= 90 * 60000 &&
+            return x && Number.isFinite(x.t) && x.t <= tMs && tMs < x.t + 3600000 &&
               typeof x.kt === "number" && Number.isFinite(x.kt) && x.kt >= 0;
-          }).sort(function (a, b) { return Math.abs(a.t - tMs) - Math.abs(b.t - tMs); })[0];
+          }).sort(function (a, b) { return b.t - a.t; })[0];
           var asOf = r && r.asOf ? String(r.asOf).trim() : "";
           if (!hr || (r && r.degraded && !asOf)) {
             showWindUnavailable(reqSeq);
@@ -1526,10 +1539,18 @@
           var gust = (typeof hr.gust === "number" && Number.isFinite(hr.gust) && hr.gust >= 0)
             ? ", gusts " + (hr.gust === 0 ? 0 : hr.gust) + " kt" : "";
           var saved = r && r.degraded && asOf ? " (saved " + asOf + ")" : "";
-          var text = "Wind " + dir + kt + " kt (NWS fcst)" + gust + " · " + ptTime(hr.t) + saved;
-          if (writeWindRow(text, saved ? "saved" : "ok", dir + kt + " kt")) {
+          var stamp = new Date(hr.t).toLocaleDateString("en-US", { timeZone: "America/Los_Angeles", weekday: "short", month: "short", day: "numeric" }) + " " + ptTime(hr.t) + " PT";
+          var text = "Wind " + dir + kt + " kt (NWS fcst)" + gust + " · " + stamp + saved;
+          if (writeWindRow(text, saved ? "saved" : "ok", dir + kt + " kt · NWS forecast for " + stamp + saved)) {
+            var cond = root.querySelector("[data-rb-cond-wind]");
+            if (cond) cond.textContent = "NWS forecast for " + stamp + " · " + dir + kt + " kt" + gust + saved;
             appendSource(root, "NWS point wind forecast", "https://forecast.weather.gov/MapClick.php?lat=" + lat.toFixed(4) + "&lon=" + lon.toFixed(4));
           }
+        }
+        req.then(function (r) {
+          if (!isNewestWindReq(reqSeq)) return;
+          windBinding.repaint = function () { paintForecast(r); };
+          windBinding.repaint();
         }).catch(function () {
           showWindUnavailable(reqSeq);
         });
@@ -1623,7 +1644,7 @@
       fb.textContent = msg;
       fb.hidden = false;
       clearTimeout(fb._t);
-      fb._t = setTimeout(function () { fb.hidden = true; }, 2600);
+      if (!/^https?:\/\//i.test(msg)) fb._t = setTimeout(function () { fb.hidden = true; }, 2600);
     }
     function copyPublic(value, success) {
       try {

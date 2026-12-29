@@ -450,7 +450,7 @@
         },
         {
           "heading": "Soundings change with tide height",
-          "body": "Because soundings reference MLLW, add predicted tide height (subtracting negative minus tides) to estimate approximate total depth at a given time — remembering wind and pressure can alter actual water depth."
+          "body": "Because soundings reference MLLW, add the signed tide height to the charted depth. For example, a 6 ft sounding and a tide of −3 ft give an estimated depth of 3 ft — remembering wind and pressure can alter actual water depth."
         }
       ],
       "on_water_note": "Always navigate with official up-to-date NOAA charts, local Notice to Mariners, and onboard sonar. Web planning maps are reference tools only.",

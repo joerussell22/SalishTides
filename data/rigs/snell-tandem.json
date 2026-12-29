@@ -33,7 +33,7 @@
   "steps": [
     {
       "n": 1,
-      "text": "Snell the trailing (smaller) hook at the end of your leader.",
+      "text": "Use two single factory-barbless hooks only where the rules for your water and species permit both hooks. Snell the trailing (smaller) hook at the end of your leader.",
       "svg": "rigs/snell-tandem-1.svg"
     },
     {
@@ -66,7 +66,7 @@
       "source": 2
     },
     {
-      "text": "Washington salmon rules generally require barbless hooks. Pinch barbs flat and check the current rules for your area.",
+      "text": "Check the rules for your water and species before choosing hooks or bait.",
       "source": 2
     }
   ],

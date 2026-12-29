@@ -39,7 +39,7 @@ test("page-break rules: chapter per page, plates and rows whole", () => {
 
 test("source links print their URL and the running footer is set", () => {
   assert.match(flat, /\.bk-src a\[href\^="http"\]::after\{content:attr\(href\);display:block;font:400 8\.5pt\/1\.35 var\(--st-font-mono\)/);
-  assert.match(flat, /@bottom-left\{content:"SalishTides Field Book · Planning only, not navigation · salishvibes\.com"/);
+  assert.match(flat, /@bottom-left\{content:"SalishTides Field Book · Planning only, not navigation · joerussell22\.github\.io\/SalishTides"/);
   assert.match(flat, /counter\(page\)/);
 });
 

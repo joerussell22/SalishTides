@@ -130,12 +130,12 @@ test("map.html includes the bar's CSS and JS once each, JS after app.js", () => 
   }
 });
 
-test("budget and fences: under 15 KB each, no network, no sw.js, focus ring and 44 px targets", () => {
+test("budget and fences: under 15 KB each, no network in modes, offline shell, focus ring and 44 px targets", () => {
   const js = read("map-modes.js"), css = read("map-modes.css");
   assert.ok(Buffer.byteLength(js) < 15 * 1024, `map-modes.js is ${Buffer.byteLength(js)} B`);
   assert.ok(Buffer.byteLength(css) < 15 * 1024);
   assert.ok(!/\bfetch\(|XMLHttpRequest|serviceWorker/.test(js));
-  assert.ok(!read("sw.js").includes("map-modes"));
+  for (const ext of ["js","css"]) assert.ok(read("sw.js").includes("./map-modes." + ext));
   assert.match(css, /--st-focus-ring/);
   assert.match(css, /min-height:44px/); assert.match(css, /min-width:44px/);
   assert.match(css, /--st-panel-moss,#3A4C46/); assert.match(css, /--st-board-elevated,#0F1622/);

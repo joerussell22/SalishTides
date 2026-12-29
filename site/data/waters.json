@@ -68,7 +68,11 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. In past sockeye fisheries WDFW required release of bull trout, steelhead and chinook (2008 rules): check current rules.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+   "accessLeads": [
+    "boat",
+    "shore"
+   ]
   },
   {
    "id": "skykomish-river",
@@ -1439,7 +1443,11 @@
     }
    ],
    "note": "Drano Lake is a backwater bay at the mouth of the Little White Salmon River. A run being present doesn't mean fishing is open: check WDFW.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+   "accessLeads": [
+    "boat",
+    "shore"
+   ]
   },
   {
    "id": "lake-sammamish",
@@ -1759,7 +1767,11 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. Sammamish kokanee are a protected native run: check WDFW rules.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+   "accessLeads": [
+    "boat",
+    "shore"
+   ]
   },
   {
    "id": "banks-lake",
@@ -2101,7 +2113,11 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. WDFW says lake whitefish peak in summer and again in early–mid December when they spawn along shore.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+   "accessLeads": [
+    "boat",
+    "shore"
+   ]
   },
   {
    "id": "chehalis-river",
@@ -3819,7 +3835,11 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+   "accessLeads": [
+    "boat",
+    "shore"
+   ]
   },
   {
    "id": "chico-creek",
@@ -5376,7 +5396,10 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+   "accessLeads": [
+    "boat"
+   ]
   },
   {
    "id": "lake-shannon",
@@ -5524,7 +5547,11 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+   "accessLeads": [
+    "boat",
+    "shore"
+   ]
   },
   {
    "id": "lake-chelan",
@@ -5814,7 +5841,11 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. WDFW says a few landlocked chinook are caught while fishing for mackinaw and kokanee.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+   "accessLeads": [
+    "boat",
+    "shore"
+   ]
   },
   {
    "id": "hoh-river",
@@ -8867,7 +8898,10 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+   "accessLeads": [
+    "boat"
+   ]
   },
   {
    "id": "cedar-river",
@@ -9767,7 +9801,11 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+   "accessLeads": [
+    "boat",
+    "shore"
+   ]
   },
   {
    "id": "ballinger-lake",
@@ -9799,7 +9837,10 @@
      "title": "City of Mountlake Terrace",
      "url": "https://www.cityofmlt.com/Facilities/Facility/Details/Ballinger-Park-Boat-and-Fishing-Access-1"
     }
-   }
+   },
+   "accessLeads": [
+    "shore"
+   ]
   },
   {
    "id": "lake-stevens",
@@ -10085,7 +10126,11 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+   "accessLeads": [
+    "boat",
+    "shore"
+   ]
   },
   {
    "id": "deschutes-river",
@@ -10687,7 +10732,11 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+   "accessLeads": [
+    "boat",
+    "shore"
+   ]
   },
   {
    "id": "spanaway-lake",
@@ -10897,7 +10946,11 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. WDFW says black crappie pick up September–November, and rock bass fishing is some of the best in the area.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+   "accessLeads": [
+    "boat",
+    "shore"
+   ]
   },
   {
    "id": "mayfield-lake",
@@ -11087,7 +11140,11 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. WDFW says surplus hatchery coho and fall chinook may be placed in the lake.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+   "accessLeads": [
+    "boat",
+    "shore"
+   ]
   },
   {
    "id": "riffe-lake",
@@ -11289,7 +11346,11 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. WDFW says there are no kokanee in Riffe.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+   "accessLeads": [
+    "boat",
+    "shore"
+   ]
   },
   {
    "id": "lake-merwin",
@@ -11433,7 +11494,10 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW. Tiger muskie were planted in 1995 (WDFW) and are a popular target, but we found no sourced best months for them here.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+   "accessLeads": [
+    "boat"
+   ]
   },
   {
    "id": "dungeness-river",
@@ -12604,7 +12668,11 @@
     }
    ],
    "note": "A run or bite being listed doesn't mean fishing is open. Lake rules and salmon openings change often: check WDFW.",
-   "rules_url": "https://wdfw.wa.gov/fishing/regulations"
+   "rules_url": "https://wdfw.wa.gov/fishing/regulations",
+   "accessLeads": [
+    "boat",
+    "shore"
+   ]
   }
  ]
 }

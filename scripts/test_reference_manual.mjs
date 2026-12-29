@@ -60,7 +60,7 @@ test("§ section anchors exist once each, inside the right chapter, and the old 
   assert.match(html, /<details class="bk-ref" id="sec-1-2"><summary><span class="bk-sec">§1\.2<\/span> Reference table: P01 Intertidal Zones/);
   assert.match(html, /<details class="bk-ref" id="sec-6-2"><summary><span class="bk-sec">§6\.2<\/span> Reference table: P02 Flasher\/Hoochie &amp; P09 Knot Match/);
   assert.match(html, /<div class="bk-side-grp" id="sec-a-0"><p class="bk-eyebrow"><span class="bk-sec">§A<\/span> · Agency Data &amp; Datum<\/p>/);
-  assert.match(read("site/book.js"), /function openSection\(\)[\s\S]*?d\.open = true/, "a § link into a closed reference table opens it");
+  assert.match(read("site/book.js"), /function openSection\(quiet\)[\s\S]*?d\.open = true/, "a § link into a closed reference table opens it");
 });
 
 test("every Home chapter card opens an existing Field Book section", () => {

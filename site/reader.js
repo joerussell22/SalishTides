@@ -99,9 +99,9 @@
     smaller.disabled = fontSize === 0;
     larger.disabled = fontSize === scale.length - 1;
     if (change) {
-      put(sizeKey, fontSize);
+      const savedSize = put(sizeKey, fontSize);
       if (place && place.y > 0) move(place);
-      say("Text size " + Math.round(scale[fontSize] * 100) + "%");
+      say("Text size " + Math.round(scale[fontSize] * 100) + "%" + (savedSize ? "" : " for this tab only"));
     }
   }
   smaller.addEventListener("click", () => size(-1));

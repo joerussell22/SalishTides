@@ -533,6 +533,13 @@
     return (data && data.spots || []).map(function (h) { return runTarget(h, run); }).filter(Boolean);
   }
   var selectionGeneration = 0, fitOnResize = false;
+  function cancelPendingHole() { ++selectionGeneration; }
+  ["salish:card", "salish:card-close", "pagehide", "popstate", "pointerdown"].forEach(function (type) {
+    window.addEventListener(type, cancelPendingHole, true);
+  });
+  window.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") cancelPendingHole();
+  }, true);
   function open(id, wanted, run, fromMapTap) {
     var generation = ++selectionGeneration;
     return load().then(function () {
@@ -768,7 +775,7 @@
     var lab = document.createElement("label");
     lab.className = "ly-row";
     lab.innerHTML = '<i class="ly-key ly-hole" aria-hidden="true"></i><span class="ly-tx"><b>Named holes</b><small>Local playbooks</small></span><input type="checkbox" id="hsLayer" class="ly-sw">';
-    var placesList = panel.querySelector('[data-group="places"] .ly-list') || panel.querySelector('[data-group="fish"] .ly-list');
+    var placesList = panel.querySelector('[data-group="access"] .ly-list') || panel.querySelector('[data-group="places"] .ly-list') || panel.querySelector('[data-group="fish"] .ly-list');
     if (placesList) placesList.insertBefore(lab, placesList.firstChild);
     else panel.appendChild(lab);
     var box = lab.querySelector("input");

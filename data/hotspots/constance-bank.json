@@ -777,7 +777,7 @@
     ]
   },
   "rules_note": {
-    "text": "Canadian water: no WDFW marine area. DFO sets seasons, limits and closures; this file does not state them. See site/data/border.json for crossing and licence rules.",
+    "text": "Canadian water: no WDFW marine area. DFO sets seasons, limits and closures; this file does not state them. Verify crossing requirements and licence rules with the relevant authorities.",
     "src": [
       4
     ]

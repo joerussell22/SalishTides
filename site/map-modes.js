@@ -47,9 +47,11 @@ function writeSearch(search,s) {
   if (v === "seasons") q.set("view",v); else q.delete("view");
   return query(q);
 }
-function layersFor(activity,water) {
+function layersFor(activity,water,access) {
   const layers = {...LAYERS[water === "fresh" ? "rivers" : normActivity(activity) || "all"]};
+  if (!water && (activity === "shore" || activity === "boat")) layers.wLayer = true;
   if (water === "salt") layers.wLayer = layers.stLayer = false;
+  if (water === "fresh" && access) layers.stLayer = false;
   return layers;
 }
 const api = {ACTIVITIES,VIEWS,LAYERS,DEFAULT_ACTIVITY,DEFAULT_VIEW,ACT_KEY,
@@ -95,7 +97,7 @@ function boot() {
     });
   }
   function apply() {
-    pending = layersFor(state.activity,state.water);
+    pending = layersFor(state.activity,state.water,state.access);
     if (!pending.depth) pending.bands = false;
     flush();
   }
@@ -160,7 +162,7 @@ function boot() {
     paint();
     if (how !== "pop") push(how === "reset");
     apply();
-    emit("salish:activity",{...state,layers:layersFor(state.activity,state.water)});
+    emit("salish:activity",{...state,layers:layersFor(state.activity,state.water,state.access)});
   }
   function pickWater(w) {
     if (item(WATERS,w)) change(choice(w === "fresh" && shellfish(method()) ? "all" : method(),w));

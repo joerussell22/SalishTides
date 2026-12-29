@@ -37,8 +37,8 @@
       var run = water.runs.find(function (r) { return r.species === target && season(r, m); });
       if (run) matches.push(water.name + " · " + timing(run, m));
     });
-    return "The selected place is on Puget Sound. " + (matches.length
-      ? "Typical freshwater patterns elsewhere in Washington include " + matches.slice(0, 2).join(" and ") + "."
+    return "Choose a specific lake or river on the chart. " + (matches.length
+      ? "Typical freshwater patterns in Washington include " + matches.slice(0, 2).join(" and ") + "."
       : "No matching freshwater runs listed this month.");
   }
   var byId = function (id) { return document.getElementById(id); };
@@ -62,6 +62,8 @@
     var m = byId("planMonth").selectedIndex + 1, area = byId("planArea").value;
     var fresh = ["steelhead", "lake-trout", "walleye"].includes(target);
     var shell = target === "shellfish" || target === "crab";
+    var water = byId("planWater") && byId("planWater").value;
+    if (water === "fresh" && !shell) fresh = true;
     var chapter = fresh ? (target === "steelhead" ? "rivers" : "lakes") : !shell && mode === "boat" ? "rigs" : "salt";
     var names = { rivers: "Rivers", lakes: "Lakes", rigs: "Trolling rigs", salt: "Puget Sound" };
     book.href = window.SalishPlan && window.SalishPlan.url ? window.SalishPlan.url("./read.html#ch-" + chapter) :
@@ -76,6 +78,11 @@
     health.hidden = target !== "shellfish";
     rules.href = "https://wdfw.wa.gov/fishing/" + (shell
       ? "shellfishing-regulations" + (target === "crab" ? "/crab" : "") : "regulations");
+    if ((water === "fresh" && shell) || (water === "salt" && ["walleye","lake-trout"].includes(target))) {
+      output.textContent = "That target and water type do not match the available calendar.";
+      note.textContent = "Change the water type or target to see matching timing.";
+      return;
+    }
     if (shell) {
       output.textContent = target === "crab" ? "Check the crab area and exact date on the WDFW calendar."
         : "Check your specific beach and date with WDFW and the state health department.";

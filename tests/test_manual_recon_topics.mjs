@@ -19,7 +19,16 @@ for(const [alias,id] of labels){
     ctx.openSection();
     assert.equal(scrolled,0);
     mounted=true;
-    ctx.openSection();
+    const hydration=source.split("\n").find(l=>l.includes('if (sectionId().indexOf("topic-") === 0)'));
+    assert.ok(hydration);
+    ctx.userMoved=true;
+    vm.runInNewContext(hydration,ctx);
+    assert.equal(el.open,true);
+    assert.equal(focused,0);
+    assert.equal(scrolled,0);
+    el.open=false;
+    ctx.userMoved=false;
+    vm.runInNewContext(hydration,ctx);
     assert.equal(el.open,true);
     assert.equal(focused,1);
     assert.equal(scrolled,1);
@@ -27,6 +36,8 @@ for(const [alias,id] of labels){
     assert.equal(ctx.sectionId(),el.id);
     ctx.window.location.hash="#%";
     assert.equal(ctx.sectionId(),"");
-    assert.match(source,/sectionId\(\)\.indexOf\("topic-"\) === 0\) openSection\(\)/);
+    el.open=false;
+    vm.runInNewContext(hydration,ctx);
+    assert.equal(el.open,false);
   });
 }

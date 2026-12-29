@@ -62,7 +62,7 @@
   function filters() {
     const access = ["shore","boat"].includes(mode.value) ? mode.value : "";
     const type = ["fresh","salt"].includes(water.value) ? water.value : "";
-    return {activity:type === "fresh" ? "rivers" : mode.value, water:type, access:type && access};
+    return {activity:type === "fresh" ? "rivers" : mode.value, water:type, access:access};
   }
   window.addEventListener("salish:town", e => {
     if (towns.some(t => t.name === e.detail.name)) { reset(); gps = null; from.value = e.detail.name; }
@@ -124,8 +124,8 @@
         const [lon,lat] = f.geometry.coordinates;
         return {kind,name,lon,lat,spot:"place:" + kind + ":" + name,unit:marine_area ? "ma:" + marine_area : ""};
       });
-      for (const {id,name,lon,lat,accessPoint} of waters?.waters || [])
-        candidates.push({kind:"water",name,lon,lat,accessPoint,spot:"water:" + id,unit:"water:" + id});
+      for (const {id,name,lon,lat,accessPoint,accessLeads} of waters?.waters || [])
+        candidates.push({kind:"water",name,lon,lat,accessPoint,accessLeads,spot:"water:" + id,unit:"water:" + id});
       // An offline index can supply origins. It cannot certify fishing destinations.
       if (!waters && travel) {
         for (const point of travel.listPlaces()) {
@@ -163,21 +163,21 @@
       add(item,"a",dest.name,"./map.html?" + params);
       if (dest.kind === "water" && options.access) {
         const point = dest.accessPoint;
-        if (point?.name && rules.trusted(point.source?.url,"www.cityofmlt.com"))
+        if (point?.name && ["www.cityofmlt.com","wdfw.wa.gov","parks.wa.gov"].some(host => rules.trusted(point.source?.url,host)))
           add(item,"a",point.name + " · " + point.source.title,point.source.url);
         add(item,"small",options.access === "shore" ? "Check shore or pier access before you go." :
           "Confirm launch access and boating restrictions before you go.");
       }
       add(item,"small",date + " · ~" + route.minutes + " min · " + route.via);
-      if (emergency?.status === "active_rule" || emergency?.status === "scheduled_change") {
-        const notices = emergency.status === "active_rule" ? emergency.active : emergency.scheduled;
-        for (const n of notices) {
-          const title = (emergency.status === "active_rule" ? "Emergency rule in effect" : "Scheduled rule change") +
-            " · " + n.title;
+      for (const [key,label] of [["active","Emergency rule in effect"],["scheduled","Scheduled rule change"],["unresolved","WDFW notice · dates unverified"]]) {
+        for (const n of emergency?.[key] || []) {
+          const title = label + " · " + n.title + (key === "unresolved" ? "" : " (" + n.effective_start + " through " + n.effective_end + " PT)");
           if (rules.trusted(n.link,"wdfw.wa.gov")) add(item,"a",title,n.link);
           else add(item,"small",title);
         }
       }
+      if (emergency?.coverageWarning)
+        add(item,"a",emergency.coverageWarning,"https://wdfw.wa.gov/fishing/regulations/emergency-rules");
       for (const entry of list.filter(x => x.dest === dest && x.date === date)) {
         const r = entry.row;
         if (!r) { add(item,"small","No exact schedule. Verify this water and access point."); continue; }
@@ -218,27 +218,39 @@
       if (!places.length || !window.SalishDrive || !travel) throw Error();
       const ready = index?.schema === 1 && Array.isArray(index.rules) && index.rules.length;
       const options = filters();
-      const destinations = options.water === "salt" ? places.filter(p => p.unit.startsWith("ma:")) : places;
+      const destinations = places.filter(p => {
+        if (options.water === "salt") return p.unit.startsWith("ma:");
+        if (p.kind !== "water") return options.water !== "fresh";
+        return !options.access || p.accessLeads?.includes(options.access);
+      });
       const report = rules.screen(origin,days,options.activity,+q("#lfWithin").value,destinations,
         ready ? index : {rules:[]},feed,now,travel.estimate);
       // A water's schedule never establishes that a particular access method
       // is available. Keep closures excluded and show the source for a lead.
-      const checkAccess = options.water === "fresh" && options.access;
+      const checkAccess = options.water !== "salt" && options.access;
+      if (checkAccess && !options.water) {
+        for (const tier of ["open", "scheduled"]) {
+          report.verify.push(...report[tier].filter(item => item.dest.kind === "water"));
+          report[tier] = report[tier].filter(item => item.dest.kind !== "water");
+        }
+      }
       if (checkAccess) {
-        report.verify.push(...report.open.splice(0), ...report.scheduled.splice(0));
+        if (options.water) report.verify.push(...report.open.splice(0), ...report.scheduled.splice(0));
         report.verify.sort((a,b) => a.route.minutes - b.route.minutes || a.date.localeCompare(b.date));
       }
       info.textContent = (ready ? "" : "Schedule unavailable. ") +
         (checkAccess ? "Water markers do not confirm " + (options.access === "shore" ? "shore" : "boat") + " access. " :
         report.open.length ? "Read all conditions before fishing. " : "No opening verified for this trip. ");
-      if (report.unverified)
+      const incomplete = (Array.isArray(feed?.notices) && feed.notices.some(n => !window.SalishEmergency?.isNoticeMapped?.(n))) ||
+        [report.open,report.verify,report.scheduled].some(list => list.some(x => x.emergency?.coverageWarning));
+      if (report.unverified || incomplete)
         add(info,"a","Emergency rules unverified — check WDFW ↗","https://wdfw.wa.gov/fishing/regulations/emergency-rules");
       else add(info,"span","Emergency notices checked " + feed.fetched_ok_at + ".");
       group("Rule-Checked Open",report.open,true);
       if (days.some(d => d > rules.day(now))) group("Scheduled / Verify Day-of-Trip",report.scheduled,true);
       add(results,"p","Filtered Out: Closed/Restricted (" + report.excluded + ")");
       add(results,"small","Counts cover place, species and date combinations. Area schedules do not confirm access, gear, limits or local exceptions.");
-      if (report.verify.length) group(checkAccess ? "Verify first · freshwater access" : "Verify first · other places",report.verify,!!checkAccess);
+      if (report.verify.length) group(checkAccess && options.water ? "Verify first · freshwater access" : "Verify first · other places",report.verify,!!checkAccess);
       if (!travel.estimate(origin,origin) && !report.verify.length && !report.scheduled.length && !report.open.length)
         add(results,"p","No road estimates from this origin yet. Choose a nearby town or check the road map below.");
       else if (!report.verify.length && !report.scheduled.length && !report.open.length)

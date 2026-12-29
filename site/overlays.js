@@ -255,11 +255,16 @@
   }
   // Re-decide every zone and repaint the map (load, tap, resume, online/offline).
   var expT = null;
+  function shellWarning(show) {
+    var tip = document.getElementById("shellWarning");
+    if (tip) tip.hidden = !show;
+  }
   function restate() {
     if (!shell) return;
     var col = validateShellCollection(shell);
     var featCol = col.ok ? col : validateShellFeatures(shell);
     var isFresh = col.ok && shellFresh();
+    if (want.sh) shellWarning(!isFresh);
     // One timer re-decides everything when the data cross 24 h, even with nothing tapped.
     if (expT) clearTimeout(expT);
     expT = isFresh ? setTimeout(restate, Math.max(1, Date.parse(shell.generated_utc) + STALE_H * HOUR - Date.now())) : null;
@@ -802,6 +807,7 @@
   }
   function setShellfish(on) {
     want.sh = !!on;
+    shellWarning(want.sh && !shellFresh());
     var reqGen = ++shReqGen;
     var box = document.getElementById("shLayer");
     if (box) {
@@ -825,6 +831,7 @@
     }).catch(function () {
       if (reqGen !== shReqGen) return;
       want.sh = false;
+      shellWarning(true);
       var curBox = document.getElementById("shLayer");
       if (curBox) {
         curBox.checked = false;
@@ -1252,6 +1259,9 @@
   window.addEventListener("pageshow", onShellReconnect);
   window.addEventListener("online", onShellReconnect);
   window.addEventListener("salish:online", onShellReconnect);
+  window.addEventListener("salish:activity", function (event) {
+    if (!want.sh && event.detail && event.detail.activity !== "clam") shellWarning(false);
+  });
   window.addEventListener("offline", function () {
     shRevalidating = true;
     shNeedLiveRetry = true;

@@ -30,15 +30,15 @@
       "note": "The fins make it spin and flutter as it sinks."
     },
     {
-      "name": "Single barbless hook",
-      "note": "Replace store trebles; 1/0–2/0."
+      "name": "Single factory-barbless hook",
+      "note": "Use a 1/0 or 2/0 hook."
     }
   ],
   "diagram": "rigs/casting-jig-beach.svg",
   "steps": [
     {
       "n": 1,
-      "text": "Take off the store treble and add a single barbless hook (1/0–2/0).",
+      "text": "Fit the jig with a single factory-barbless hook in size 1/0 or 2/0.",
       "svg": "rigs/casting-jig-beach-1.svg"
     },
     {
@@ -61,8 +61,8 @@
       "source": 3
     },
     {
-      "text": "Store-bought trebles are illegal for salmon in Marine Areas 1–13. Bend the jig's eyelets in and use a 1/0 or 2/0 single barbless hook.",
-      "source": 4
+      "text": "Check the rules for your water and species before choosing hooks or bait.",
+      "source": 6
     },
     {
       "text": "Beach rod: 8½–10 ft medium-heavy spinning rod rated 1/2–3 oz, a 200–300 size reel and 20 lb mono.",

@@ -154,10 +154,11 @@ dialog::backdrop { background: rgb(4 24 21 / .62); }
 #contents .reference { margin-top: 26px; color: var(--tide-ink); font: 600 15px/1.4 var(--sans); }
 #zoom { width: fit-content; max-width: 96vw; max-height: 95dvh; padding: 0 16px 18px; border-radius: 8px; }
 #zoom .dismiss { display: flex; margin-left: auto; }
-#zoom img { object-fit: contain; width: auto; min-width: min(80vw, 920px); max-width: 90vw; max-height: 75dvh; margin: auto; }
+#zoom img { background: #fff; object-fit: contain; width: auto; min-width: min(80vw, 920px); max-width: 90vw; max-height: 75dvh; margin: auto; }
 #zoom figcaption { margin: 10px auto 0; max-width: 58ch; font: 18px/1.4 Georgia, serif; }
 #notice:not(:empty) { position: fixed; left: 50%; bottom: calc(79px + env(safe-area-inset-bottom)); transform: translateX(-50%); color: var(--green-ink); background: var(--green); box-shadow: var(--shadow); border: 1px solid var(--brass); border-radius: 6px; padding: 10px 15px; font-size: 14px; text-align: center; width: max-content; max-width: 90vw; z-index: 7; }
 
+@media (max-width: 70em) { .book-name { display: none; } }
 @media (max-width: 940px) {
   .book-name { display: none; }
   .volume, .turn, .colophon { width: min(720px, calc(100% - 38px)); }

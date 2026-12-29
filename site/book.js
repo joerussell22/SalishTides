@@ -6,7 +6,8 @@
   var CHECKLIST_KEY = "salish.book.checklist.v2";
 
   function getJSON(url) {
-    return fetch(url, { cache: "no-store" })
+    var reference = url === "./data/book_topics.json" || url === "./data/rigs.json";
+    return fetch(url, { cache: reference ? "no-cache" : "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; });
   }
@@ -168,12 +169,16 @@
     });
     var filters = document.getElementById("bkTopicFilters");
     if (filters) {
+      filters.querySelectorAll("button[data-filter]").forEach(function (x) {
+        x.setAttribute("aria-pressed", String(x.classList.contains("is-active")));
+      });
       filters.addEventListener("click", function (e) {
         var b = e.target.closest && e.target.closest("button[data-filter]");
         if (!b) return;
         var f = b.getAttribute("data-filter");
         filters.querySelectorAll("button[data-filter]").forEach(function (x) {
           x.classList.toggle("is-active", x === b);
+          x.setAttribute("aria-pressed", String(x === b));
         });
         host.querySelectorAll(".bk-topic-card").forEach(function (card) {
           card.hidden = f !== "all" && card.getAttribute("data-chapter") !== f;
@@ -310,7 +315,7 @@
         window.dispatchEvent(new CustomEvent("salish:bookdata", { detail: { topics: topics, rigs: rigs } }));
       }
       // The initial hash event can precede the asynchronous topic catalogue.
-      if (!userMoved && sectionId().indexOf("topic-") === 0) openSection();
+      if (sectionId().indexOf("topic-") === 0) openSection(userMoved);
     });
   }
 
@@ -462,7 +467,7 @@
       return topicAliases.get(id) || id;
     } catch (e) { return ""; }
   }
-  function openSection() {
+  function openSection(quiet) {
     var id = sectionId();
     if (!id) id = "ch-salt";
     if (!/^(sec|ch|topic)-/.test(id)) return;
@@ -470,6 +475,7 @@
     if (/^(sec|topic)-/.test(id)) {
       var d = el.tagName === "DETAILS" ? el : el.closest("details");
       if (d && !d.open) d.open = true;
+      if (quiet === true) return;
       if (d && id.indexOf("topic-") === 0) {
         var summary = d.querySelector("summary");
         if (summary && document.activeElement !== summary) summary.focus({ preventScroll: true });
@@ -499,8 +505,10 @@
       var state = Object.assign({}, history.state, {
         salishBook: { tables: ids, x: window.scrollX, y: window.scrollY }
       });
-      if (push) history.pushState(state, "", hash);
-      else history.replaceState(state, "", hash || window.location.href);
+      try {
+        if (push) history.pushState(state, "", hash);
+        else history.replaceState(state, "", hash || window.location.href);
+      } catch (error) { /* Native disclosure controls still work without history. */ }
     }
     document.addEventListener("click", function (e) {
       if (printState || e.defaultPrevented || e.button || !e.target.closest) return;

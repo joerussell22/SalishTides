@@ -34,6 +34,28 @@
     const month = !day && months.includes(plan.month) ? plan.month : null;
     return { day: day || (month ? null : dayPT(now)), month, forecast: selected };
   }
+  // Keep the chart selection separate from item.access, the verified entry address.
+  // Legacy saves have no filters. An explicit "all" still overrides later preferences.
+  const filterKeys = ["activity", "water", "access"];
+  function filters(value) {
+    if (!value) return null;
+    const a = value.activity || value.mode;
+    const activity = ["all", "rivers", "shore", "boat", "crab", "clam"].includes(a) ? a : null;
+    const water = ["fresh", "salt"].includes(value.water) ? value.water : null;
+    const method = value.access || (a === "pier" ? "shore" : activity);
+    const access = ["shore", "boat"].includes(method) ? method : null;
+    if (!activity && !water && !access) return null;
+    const result = { activity: water === "fresh" ? "rivers" : access || activity || "all" };
+    if (water) result.water = water;
+    if (access) result.access = access;
+    return result;
+  }
+  function selectionLabel(choice) {
+    const water = choice.water === "fresh" || choice.activity === "rivers" ? "Fresh water" :
+      choice.water === "salt" ? "Salt water" : "Any water";
+    const access = { shore: "Shore", boat: "Boat", crab: "Crab", clam: "Clam" };
+    return water + " · " + (access[choice.access || choice.activity] || "All access");
+  }
   function when(item) {
     const day = item.day ? dayFormat.format(new Date(item.day + "T12:00:00Z")) :
       item.month[0].toUpperCase() + item.month.slice(1) + " · Day not chosen";
@@ -88,6 +110,11 @@
         !(item.forecast == null || validTime(item.forecast))) return null;
     const result = { kind: item.kind, id: item.id, name: item.name, lesson: item.lesson,
       day: item.day || null, month: item.day ? null : item.month, forecast: item.forecast || null };
+    const choice = filters(item.filters);
+    if (choice) {
+      result.filters = choice;
+      if (choice.access === "boat" && result.lesson === "salt") result.lesson = "coast";
+    }
     if (result.kind === "place" && result.id.slice(result.id.indexOf(":") + 1) !== result.name) return null;
     const access = item.access;
     if (access && agencyLink(access.source)) {
@@ -107,8 +134,12 @@
     if (!slots.includes(slot) || (item && !clean(item))) throw new Error("Invalid trip");
     const pair = load(storage);
     pair[slot] = clean(item);
-    if (pair.primary || pair.backup) storage.setItem(key, JSON.stringify(pair));
-    else storage.removeItem(key);
+    const written = pair.primary || pair.backup ? JSON.stringify(pair) : null;
+    if (written === null) storage.removeItem(key);
+    else storage.setItem(key, written);
+    // A browser can silently discard writes. Do not report success until
+    // both slots (or the final deletion) survive an immediate readback.
+    if ((storage.getItem(key) ?? null) !== written) throw new Error("Trip storage did not persist");
     return pair;
   }
   // One public route for both slots. The trip day is independent of the
@@ -122,6 +153,9 @@
     if (trip.day) params.set("date", trip.day);
     else params.set("month", trip.month);
     if (trip.forecast != null) params.set("at", String(trip.forecast));
+    if (trip.filters) for (const k of filterKeys) {
+      if (trip.filters[k]) params.set(k, trip.filters[k]);
+    }
     return lesson ? "./read.html?" + params + "#ch-" + trip.lesson : "./map?" + params;
   }
   function lessonUrl(item) { return tripUrl(item, true); }
@@ -145,6 +179,7 @@
         const item = pair[slot];
         if (!item || params.get("spot") !== item.kind + ":" + item.id) continue;
         if (params.get("date") !== item.day) continue;
+        if (filterKeys.some(k => params.get(k) !== (item.filters?.[k] || null))) continue;
         const month = item.day ? months[Number(item.day.slice(5, 7)) - 1] : item.month;
         if ((!item.day || params.has("month")) && params.get("month") !== month) continue;
         if (params.get("at") !== (item.forecast === null ? null : String(item.forecast))) continue;
@@ -202,7 +237,10 @@
   }
   function snapshot() {
     const plan = root.SalishPlan?.get?.() || root.SalishIntent?.read?.().plan || {};
-    return timing(plan, root.SalishTimeScrubber?.getState?.(), root.SalishTime, Date.now());
+    // Read the visible strip at click time, before any catalog request.
+    const modes = root.SalishModes?.get?.() || plan;
+    const choice = root.SalishMapIntent?.filters?.(modes.activity || modes.mode, modes.water, modes.access) || modes;
+    return { ...timing(plan, root.SalishTimeScrubber?.getState?.(), root.SalishTime, Date.now()), filters: filters(choice) };
   }
   const serial = { primary: 0, backup: 0 };
   function attach(host) {
@@ -227,10 +265,10 @@
         button.disabled = true;
         status.textContent = "Saving…";
         try {
-          const time = snapshot(), spot = resolve(ref, await catalog(ref.kind));
+          const selection = snapshot(), spot = resolve(ref, await catalog(ref.kind));
           if (request !== serial[slot]) return;
           if (!spot) { status.textContent = "Couldn’t confirm this place in the public guide."; return; }
-          update(root.localStorage, slot, { ...spot, ...time, lesson: lesson.dataset.rbChapter });
+          update(root.localStorage, slot, { ...spot, ...selection, lesson: lesson.dataset.rbChapter });
           status.replaceChildren(doc.createTextNode(primary ? "Trip saved · " : "Backup saved · "), link("My Water →", "./my-water"));
         } catch (_) { status.textContent = "Couldn’t save here. Check the connection and browser storage."; }
         finally { button.disabled = false; }
@@ -262,6 +300,7 @@
         box.append(p, link(primary ? "Choose a place →" : "Find an alternative →", "./map"));
       } else {
         box.append(node("h4", item.name), node("p", when(item), "trip-when"));
+        if (item.filters) box.append(node("p", selectionLabel(item.filters)));
         const notice = forecastNotice(item);
         if (notice) box.append(node("p", notice, "trip-caution"));
         const access = item.access;

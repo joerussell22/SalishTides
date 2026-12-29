@@ -107,10 +107,23 @@
     return inBounds(t) ? t : NaN;
   }
   function now() { return fixed == null ? Date.now() : fixed; }
+  // Date-only plans never select a forecast instant. Pacific calendar days
+  // can disagree even when the two UTC timestamps share a day.
+  function planningDay() {
+    var plan = window.SalishPlan && window.SalishPlan.get && window.SalishPlan.get();
+    return plan && /^20\d\d-\d\d-\d\d$/.test(plan.date) ? plan.date : "";
+  }
+  function differentTripDay() {
+    var day = planningDay(), view = day && pt(now());
+    return !!(view && day !== [view.y, ("0" + view.m).slice(-2), ("0" + view.d).slice(-2)].join("-"));
+  }
   function set(date, restored) {
     var ms = date == null ? null : parse(date);
     if (ms != null && !Number.isFinite(ms)) return;
     if (!restored && ms != null && Math.abs(ms - Date.now()) < 60000) ms = null;
+    // Today, Live mode and Back to now also reset all mounted sliders.
+    // reset() clears the offset before re-entering set(null).
+    if (ms == null && scrubState && scrubState.offsetHours) { reset(); return; }
     if (ms === fixed) return;
     fixed = ms;
     document.documentElement.classList.toggle("tm-away", fixed != null);
@@ -131,7 +144,7 @@
 
   window.SalishTime = {
     now: now, set: set, onChange: onChange, live: function () { return fixed == null; },
-    pt: pt, fromPT: fromPT, clock: clock,
+    pt: pt, fromPT: fromPT, clock: clock, planningDay: planningDay, differentTripDay: differentTripDay,
     parse: parse, isValid: isValid, parseInterval: parseInterval,
     MIN_MS: MIN_MS, MAX_MS: MAX_MS
   };

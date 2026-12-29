@@ -519,6 +519,66 @@ function makeIntegratedAlertHarness({
   };
 }
 
+test("rapid card changes abort the abandoned weather request, including a final close", async () => {
+  const signals = [];
+  const h = makeIntegratedAlertHarness({overviewActive:true, fetchImpl:(url,opts) => {
+    if (!url.includes("/points/")) return makeErrResp(404);
+    signals.push(opts.signal);
+    return new Promise((_,reject) => opts.signal.addEventListener("abort",()=>reject(Error("aborted"))));
+  }});
+  function open(lat) {
+    const el = makeFakeElement("div");
+    const body = el.appendChild(makeFakeElement("div"));
+    body.className = "rb-body";
+    const placeholder = body.appendChild(makeFakeElement("div"));
+    placeholder.className = "wxcard";
+    placeholder.hidden = true;
+    h.win.dispatchEvent(new h.win.CustomEvent("salish:card",{detail:{el,lat,lon:-122.4}}));
+  }
+  open(47.2);
+  assert.equal(signals[0].aborted,false);
+  open(47.8);
+  assert.equal(signals[0].aborted,true);
+  assert.equal(signals[1].aborted,false);
+  h.win.dispatchEvent(new h.win.CustomEvent("salish:card-close"));
+  assert.equal(signals[1].aborted,true);
+  await flush();
+  assert.equal(signals.length,2);
+});
+
+test("a marine advisory and hourly graph mount before a nested hole footer, with no trip-day all-clear", async () => {
+  const key = [EDMONDS.lat, EDMONDS.lon].map(n=>n.toFixed(4)).join(",");
+  const h = makeIntegratedAlertHarness({overviewActive:true, fetchImpl:makeStandardFetch({
+    pointsByKey:{[key]:{properties:{gridId:"SEW",forecastGridData:"https://api.weather.gov/gridpoints/SEW/90,50"}}},
+    zonesByKey:{[key]:{features:[{properties:{id:"PZZ135",name:"Puget Sound and Hood Canal"}}]}},
+    alertsByKey:{PZZ135:{features:[{properties:{id:"adv",event:"Small Craft Advisory",status:"Actual",severity:"Moderate",ends:hourIso(6)}}]}}
+  })});
+  const el = makeFakeElement("div");
+  const body = el.appendChild(makeFakeElement("div"));
+  body.className = "rb-body";
+  const footer = body.appendChild(makeFakeElement("section"));
+  footer.appendChild(makeFakeElement("div")).className = "rb-actions";
+  const hidden = footer.appendChild(makeFakeElement("div"));
+  hidden.className = "wxcard";
+  hidden.hidden = true;
+  const insert = body.insertBefore;
+  body.insertBefore = (child, ref) => {
+    assert.equal(ref.parentNode,body,"insertBefore requires a direct child");
+    return insert(child,ref);
+  };
+  h.win.dispatchEvent(new h.win.CustomEvent("salish:card", {detail:{el,lat:EDMONDS.lat,lon:EDMONDS.lon,isMarine:true}}));
+  await flush(12);
+  const host = body.querySelector("[data-rb-alerts]");
+  assert.equal(body.children[0],host);
+  assert.match(host.innerHTML,/Small Craft Advisory/);
+  assert.match(host.innerHTML,/Hourly|hourly wind/);
+  assert.match(host.innerHTML,/<svg/);
+  h.win.SalishTime = {differentTripDay:()=>true,live:()=>true,now:()=>NOW};
+  host._wxPaint({...host._wxData,alerts:[]});
+  assert.match(host.innerHTML,/Trip-day alerts are unknown/);
+  assert.doesNotMatch(host.innerHTML,/No active NWS alerts/);
+});
+
 function makeStandardFetch({
   pointsByKey = {},
   zonesByKey = {},

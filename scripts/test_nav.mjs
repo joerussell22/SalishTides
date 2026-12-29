@@ -113,16 +113,20 @@ test("/ is Home, /map is the live map, /home.html is a thin redirect to Home, an
   assert.ok(map.includes('<div id="map" aria-label="Fishing map of Washington"></div>') && map.includes('src="./app.js"'), "the live map is /map (map.html)");
   assert.equal(JSON.parse(read("manifest.webmanifest")).start_url, "./map", "the PWA starts on the live map (relative: the site lives under /SalishTides/)");
   const sw = read("sw.js");
-  assert.ok(sw.includes('"./index.html", "./map.html", "./app.css"'), "the service worker precaches Home and the live map");
-  assert.match(sw, /const page = clean === root \? "\.\/index\.html" : clean === root \+ "map" \? "\.\/map\.html" : "";/, "the clean URLs / and /map are served their precached page by name");
-  assert.match(sw, /fetch\(f, \{ cache: "reload" }\)[\s\S]{0,160}await cache\.put\(f, resp\)/, "the install precache skips the HTTP cache, so a returning visitor gets the new files");
+  const precache = JSON.parse(sw.match(/const FILES = (\[[\s\S]*?\]);/)[1]);
+  for (const page of ["index", "map", "read", "book", "community", "my-water"]) {
+    assert.ok(precache.includes("./" + page + ".html"), "must install " + page);
+  }
+  assert.ok(sw.includes('clean === root ? "./index.html"') && sw.includes('test(slug) ? "./" + slug + ".html"'), "clean URLs share installed shell pages");
+  assert.match(sw, /fetch\(f, \{ cache: "no-cache", credentials: "omit" }\)[\s\S]{0,160}await cache\.put\(f, resp\)/, "the install revalidates public files anonymously");
+
 });
 
 test("the desktop bar follows master design §4.1: four centred tabs, the current one ruled in the accent, Search and the Light | Dark pill at the right", () => {
   const css = read("nav.css"), js = read("nav.js");
   for (const rule of [".stnav>nav{position:absolute;left:50%", ".stnav-brand>span:first-of-type{font-family:var(--st-font-display", ".stnav-list [aria-current=\"page\"]::after{", '.stnav-theme button::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}', '.stnav-theme button[aria-pressed="true"]{background:var(--nav-pill)', '.stnav{--nav-pill:var(--brass-fill);--nav-pill-ink:var(--brass-ink)}', ".stnav-search{"]) assert.ok(css.includes(rule), `nav.css has ${rule}`);
   assert.match(js, /pill\.className = "stnav-theme"; pill\.setAttribute\("role", "group"\)/, "the toggle is a two-half pill");
-  assert.match(js, /sLink\.href = "\.\/map#search"/, "Search on the other pages links to the map with its search open");
+  assert.match(js, /sLink\.href = local\("\.\/map#search"\)/, "Search on the other pages links to the map with its search open");
   assert.match(js, /\(e\.ctrlKey \|\| e\.metaKey\) && !e\.altKey && !e\.shiftKey && e\.key\.toLowerCase\(\) === "k"/, "Ctrl+K opens search");
   assert.match(js, /h !== "#fish" && h !== "#water" && h !== "#search"/, "#search is followed on the map");
   assert.match(js, /aria-label="Light theme"/, "each half keeps its name where the words are hidden");
@@ -169,7 +173,7 @@ test("phone More selects Charters only on the directory page", () => {
     const href = "https://example.test/SalishTides/" + page;
     let bookTarget;
     const header = {querySelector: () => ({setAttribute(name,v){ if (name === "href") bookTarget = v; }})};
-    const ctx = { nav:header, URL, location: new URL(href), document, SUN: "", MOON: "", syncTheme() {} };
+    const ctx = { nav:header, URL, base: new URL("./",href), local: x => x, nested:false, location: new URL(href), document, SUN: "", MOON: "", syncTheme() {} };
     vm.runInNewContext(markup, ctx);
     assert.equal(bookTarget, "./read.html" + (page === "map" ? "?from_map=1" : ""));
     assert.ok(ctx.dock.innerHTML.includes('href="' + bookTarget + '"'));
@@ -195,4 +199,36 @@ test("Z1a theme default (AO-028.8 §1): if theme.js has not run, the pill and th
   const js = read("nav.js");
   assert.equal((js.match(/dataset\.theme \|\| "light"/g) || []).length, 2, "both syncTheme calls fall back to light");
   assert.equal(js.includes('|| "dark"'), false, "no dark fallback is left in the bar");
+});
+
+test("global registration, desktop Search, Ctrl+K, phone dock and More resolve from nav.js on nested pages", () => {
+  const nav = read("nav.js");
+  const source = nav.slice(nav.indexOf("(function () {"),nav.indexOf("  var moreBtn = "))+"})();";
+  for (const root of ["https://example.test/", "https://example.test/SalishTides/"]) {
+    for (const page of ["spots/jefferson-head/", "access/edmonds/", "topics/tides-vs-currents-50-min-rule/"]) {
+      const location = new URL(page, root);
+      const links = [], registrations = [], events = {};
+      const element = () => ({children:[], setAttribute(){},addEventListener(){},appendChild(){},
+        insertBefore(el) { links.push(el.href); },querySelectorAll() {
+          return [...this.innerHTML.matchAll(/<a href="([^"]+)"/g)].map(([,href]) => ({
+            getAttribute: () => href, setAttribute(key, value) { links.push(value); }
+          }));
+        }});
+      const header = {...element(),querySelector: s => s === ".stnav-tools" ? element() : null,
+        querySelectorAll: () => [{pathname:new URL("book.html",root).pathname,setAttribute(k,v){links.push(v);}}]};
+      const document = {
+        currentScript: {src: root+"nav.js"}, querySelector: () => header, querySelectorAll: () => [],
+        getElementById: id => id === "stnavBtn" ? element() : null, createElement:element,
+        addEventListener: (k,fn) => { events[k]=fn; }, documentElement:{dataset:{}},
+        body: { appendChild(){}, classList: { add(){} } }
+      };
+      const navigator = { serviceWorker: { async register(url, options) { registrations.push([url,options.scope]); } } };
+      vm.runInNewContext(source, {location, navigator, document, URL, window:{addEventListener(){}}});
+      assert.deepEqual(registrations, [[root+"sw.js",new URL(root).pathname]]);
+      assert.deepEqual(links, ["map#search","map","read.html","community.html","my-water","",
+        "derbies.html","charters.html","coming-soon.html","read.html"].map(f => root+f));
+      events.keydown({ctrlKey:true,key:"k",preventDefault(){}});
+      assert.equal(location.href,root+"map#search");
+    }
+  }
 });

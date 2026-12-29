@@ -324,7 +324,10 @@
       if (w.region) parts.push(w.region);
       if (sp) parts.push(sp);
       return { title: w.name, sub: parts.join(" · "), icon: w.type === "lake" ? "lake" : "river",
-        action: function () { W.openWater(w.id); } };
+        action: function () {
+          if (W.openCard && Number.isFinite(w.lat) && Number.isFinite(w.lon)) W.openCard(w.id);
+          else W.openWater(w.id);
+        } };
     });
   } });
   register({ name: "Stocked waters", rank: 35, search: function (q) {
@@ -892,7 +895,26 @@
   function readWps() { try { var a = JSON.parse(lsGet(WP_KEY) || "[]"); return Array.isArray(a) ? a.filter(function (w) { return w && isFinite(w.lat) && isFinite(w.lon); }) : []; } catch (e) { return []; } }
   var wps = readWps();
   var pins = {}, tempPin = null, pinsOn = true;
-  function saveWps() { lsSet(WP_KEY, JSON.stringify(wps)); countWp(); }
+  function saveWps(next, card) {
+    try {
+      var json = JSON.stringify(next);
+      localStorage.setItem(WP_KEY, json);
+      if (localStorage.getItem(WP_KEY) !== json) throw Error("write not verified");
+    } catch (e) {
+      var feedback = card.querySelector(".wp-ok");
+      if (feedback) {
+        clearTimeout(feedback._t);
+        feedback.textContent = "Could not confirm this change. Check device storage and retry.";
+        feedback.setAttribute("role","alert");
+        feedback.classList.remove("gone");
+        feedback.hidden = false;
+      }
+      return false;
+    }
+    wps = next;
+    countWp();
+    return true;
+  }
   // Spot cards (recon.js) and My Water write the same list. Take their change at once, or the next save here would erase it.
   function syncWps() {
     var had = wps;
@@ -1024,13 +1046,23 @@
     function nameNow() { return (input && input.value.trim()) || (cur ? cur.name : "Waypoint"); }
     if (input) input.addEventListener("input", function () {
       if (h3) h3.textContent = nameNow();
-      if (cur) { cur.name = nameNow(); saveWps(); var p = pins[cur.id]; if (p) p.getElement().setAttribute("aria-label", "My waypoint: " + cur.name); }
+      if (cur) {
+        var edit = Object.assign({}, cur, {name:nameNow()});
+        if (!saveWps(wps.map(function (w) { return w.id === edit.id ? edit : w; }), card)) {
+          if (h3) h3.textContent = cur.name;
+          return;
+        }
+        cur.name = edit.name;
+        var p = pins[cur.id];
+        if (p) p.getElement().setAttribute("aria-label", "My waypoint: " + cur.name);
+      }
     });
     var body = card.querySelector(".body");
     if (body) body.addEventListener("click", function (e) { // .body is rebuilt with each card, so no stale listeners
       if (e.target.closest(".wp-save")) {
         cur = { id: "w" + Date.now().toString(36), name: nameNow(), lat: +lat.toFixed(6), lon: +lon.toFixed(6), t: new Date().toISOString() };
-        wps.push(cur); saveWps(); clearTemp(); addPin(cur);
+        if (!saveWps(wps.concat([cur]), card)) { cur = null; return; }
+        clearTemp(); addPin(cur);
         e.target.closest(".wp-save").remove();
         card.querySelector(".wp-top .chip").textContent = "MY WAYPOINT";
         flash(card, "Saved on this device");
@@ -1038,7 +1070,7 @@
         gpx({ name: nameNow(), lat: lat, lon: lon });
         flash(card, "GPX file ready: open it in your plotter's app or copy it to its card");
       } else if (e.target.closest(".wp-del") && cur) {
-        wps = wps.filter(function (w) { return w.id !== cur.id; }); saveWps();
+        if (!saveWps(wps.filter(function (w) { return w.id !== cur.id; }), card)) return;
         if (pins[cur.id]) { pins[cur.id].remove(); delete pins[cur.id]; }
         if (window.SalishCloseCard) window.SalishCloseCard();
       } else if (e.target.closest(".wp-st")) {

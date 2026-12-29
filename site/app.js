@@ -1522,7 +1522,8 @@
       }
       if (point && Number.isFinite(point.lon) && Number.isFinite(point.lat) &&
           Math.abs(point.lon) <= 180 && Math.abs(point.lat) <= 85.051129)
-        return { center: [point.lon, point.lat], zoom: link ? 12 : 9.2, pin: id, duration: 0, source: link ? "waypoint" : "home-water" };
+        return { center: [point.lon, point.lat], zoom: link ? 12 : 9.2,
+          inlandName: !link && /^water-[a-z0-9-]+$/.test(point.id) ? String(point.name || "Freshwater") : "", pin: id, duration: 0, source: link ? "waypoint" : "home-water" };
       if (!link && !/^#map=/.test(location.hash || "") && !new URLSearchParams(location.search).has("area")) {
         return readLastView();
       }
@@ -3475,7 +3476,7 @@
 
   // Remember only a public catalogue key in this visit. Rebuild the card
   // from current records, never from cached HTML, directions or a private pin.
-  var VALID_CARD_KINDS = { place: 1, hole: 1, water: 1, station: 1 };
+  var VALID_CARD_KINDS = { place: 1, hole: 1, water: 1, station: 1, wind: 1 };
   function cleanCardRef(ref) {
     if (!ref || typeof ref.kind !== "string" || typeof ref.id !== "string") return null;
     var kind = ref.kind, id = ref.id;
@@ -3490,6 +3491,7 @@
   }
   function writeCardState(ref) {
     pendingCard = null;
+    if (arrival) arrival.hidden = true;
     activeCardRef = cleanCardRef(ref);
     try {
       if (activeCardRef) {
@@ -3508,7 +3510,20 @@
   if (!pendingCard && opening && opening.request) {
     pendingCard = opening.request.kind ? cleanCardRef(opening.request) : opening.request;
   }
-  function cancelReturn() { pendingCard = null; }
+  var arrival = document.getElementById("placeArrival");
+  function cancelReturn() {
+    if (arrival && pendingCard && opening && opening.source === "spot") {
+      arrival.textContent = "Selection cancelled. Use Search to return to the place.";
+      setTimeout(function () { arrival.hidden = true; }, 3200);
+    }
+    pendingCard = null;
+  }
+  if (arrival && pendingCard && opening && opening.source === "spot") {
+    arrival.hidden = false;
+    setTimeout(function () {
+      if (!arrival.hidden && pendingCard) arrival.textContent = "Still locating this place. Try Search if the connection is slow.";
+    }, 7000);
+  }
   if (pendingCard) {
     ["pointerdown", "wheel", "keydown", "pagehide", "hashchange", "popstate"].forEach(function (event) {
       window.addEventListener(event, cancelReturn, { capture: true, passive: true, once: true });
@@ -3701,6 +3716,7 @@
   function closeCard() {
     var animToken = ++cardAnimToken;
     clearCardAsync();
+    try { window.dispatchEvent(new Event("salish:card-close")); } catch (e) { /* old browser */ }
     writeCardState(null);
     tappedHole = false;
     var ret = cardTrigger;
@@ -4017,10 +4033,12 @@
     var selOv = typeof selectedOverviewTarget !== "undefined" ? selectedOverviewTarget : null;
     if (!predData && !activeCardRef && !selOv) return;
     var point = waterPoint();
-    var inlandTarget = !!(selOv && selOv.is_marine !== true) || point.lon > -121.0;
+    var homeInland = !selOv && !activeCardRef && typeof savedView !== "undefined" && savedView && savedView.inlandName &&
+      Math.abs(point.lon - savedView.center[0]) < 0.001 && Math.abs(point.lat - savedView.center[1]) < 0.001;
+    var inlandTarget = homeInland || point.kind === "water" || !!(selOv && selOv.is_marine !== true) || point.lon > -121.0;
     if (inlandTarget) {
       var homeElIn = document.getElementById("homeWater");
-      if (homeElIn) homeElIn.textContent = (selOv && selOv.name) || "Freshwater";
+      if (homeElIn) homeElIn.textContent = (selOv && selOv.name) || (homeInland && savedView.inlandName) || "Freshwater";
       lastSlackId = null;
       var slackIn = document.getElementById("slackNow");
       if (slackIn) slackIn.textContent = "Not applicable";
@@ -4583,18 +4601,24 @@
       }
       item.refresh = refresh;
       refresh(obs);
-      el.addEventListener("click", function (ev) {
-        ev.stopPropagation();
+      function showWind(preserveCamera) {
         refresh((groups.wind && groups.wind.obs) || obs);
-        openCard(item.html, [s.lon, s.lat]);
+        openCard(item.html, [s.lon, s.lat], { ref: { kind: "wind", id: id }, isMarine: true, preserveCamera: preserveCamera });
         if (typeof openWind !== "undefined") openWind = id;
         if (typeof openWindMeta !== "undefined") openWindMeta = { id: id, name: s.name || id, lat: s.lat, lon: s.lon };
         if (typeof lastOpenWindHtml !== "undefined") lastOpenWindHtml = item.html;
+      }
+      el.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        showWind(false);
       });
       item.marker = new maplibregl.Marker({ element: el }).setLngLat([s.lon, s.lat]).addTo(map);
       // MapLibre supplies its own generic label when the marker mounts.
       el.setAttribute("aria-label", el.getAttribute("title"));
       groups.wind.items.push(item);
+      if (typeof pendingCard !== "undefined" && pendingCard && pendingCard.kind === "wind" && pendingCard.id === id) {
+        restorePublicCard("wind", function (_, wanted) { if (wanted()) showWind(true); });
+      }
     });
   }
 
@@ -5115,13 +5139,17 @@
     var region = String(p.region || "wa").toUpperCase();
     var basin = p.basin ? String(p.basin).replace(/[_-]+/g, " ") : "Washington";
     var summary = p.summary || "Check official WDFW regulations and local conditions before fishing.";
+    var record = p.open_action && p.open_action.type === "recon_spot" && /^([a-z0-9-]+):/.exec(p.open_action.id);
+    var access = record ? '<div class="rb-slot"><h4 class="rb-tag">Access record</h4><p>' +
+      esc(p.source_id || p.name) + ' · ' + esc(p.access_note || p.access_type || "Verify access") +
+      '</p><a class="rb-link" href="./lakes/' + record[1] + '/">Lake profile, access sites and sources →</a></div>' : "";
     var isMarine = isMarinePlace(p);
     var srcHref = /^https:\/\//i.test(p.source_url || "") ? p.source_url : "https://wdfw.wa.gov/fishing/regulations";
     var agency = p.source_agency || "WDFW";
     return '<div class="rb-card" data-wa-place-card="' + esc(p.id) + '" data-region="' + esc(p.region || "") + '"><div class="rb-body">' +
       '<div class="rb-tier1"><span class="rb-kind">' + esc(region + " WA · " + basin) + '</span>' +
       '<h3 class="ov-title">' + esc(p.name) + '</h3></div>' +
-      statewideProvenanceHTML(p) +
+      statewideProvenanceHTML(p) + access +
       '<div class="rb-slot"><p class="hs-sum">' + esc(summary) + '</p></div>' +
       '<div class="rb-slot"><h4 class="rb-tag">Check before you go</h4>' +
       '<div class="rb-banner"><b>Verify current rules &amp; conditions</b>Seasons, limits and closures change mid-season.</div>' +

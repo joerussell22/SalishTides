@@ -17,7 +17,7 @@
     },
     {
       "name": "Small pink jig",
-      "note": "Pink casting jig or dart; carry several weights."
+      "note": "Choose a pink casting jig with a single factory-barbless hook."
     },
     {
       "name": "Float option",
@@ -40,7 +40,7 @@
   "steps": [
     {
       "n": 1,
-      "text": "Bend the jig's eyelets in and add single barbless hooks, 1/0 or 2/0, tied tandem with about 1 in or less between them.",
+      "text": "Rig a small pink jig with a single factory-barbless hook. Cast past the school and retrieve the jig through the fish.",
       "svg": "rigs/pink-beach-rig-1.svg"
     },
     {
@@ -59,8 +59,8 @@
       "source": 2
     },
     {
-      "text": "Store-bought trebles are illegal for salmon in Marine Areas 1–13. Use 1/0 or 2/0 single barbless hooks, tied tandem with a gap of about 1 in or less.",
-      "source": 2
+      "text": "Check the rules for your water and species before choosing hooks or bait.",
+      "source": 3
     },
     {
       "text": "Let a jig sink about a foot per second and keep it moving; reel up when the line goes slack.",

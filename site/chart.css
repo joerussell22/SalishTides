@@ -119,3 +119,8 @@ html[data-theme=dark] .chart-key i:nth-child(1){border-color:#1e5c5c}html[data-t
 @media(min-width:761px) and (max-width:1180px) {
   #stModes #wxStrip.liefi:has(.wx-off) .wx-obs{display:none}
 }
+
+#shellWarning:not([hidden]){position:absolute;z-index:12;top:calc(var(--nav-h,56px) + 66px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(80vw,425px);padding:10px 14px;background:#fff0cb;color:#352511;border:1px solid #855e24;border-radius:9px;box-shadow:0 3px 10px #0002;font:600 14px/1.45 system-ui,sans-serif}
+#shellWarning a{color:#125145;text-decoration:underline}
+
+#placeArrival:not([hidden]){position:absolute;pointer-events:none;top:36%;left:50%;transform:translate(-50%,-50%);z-index:9;max-width:80vw;padding:10px 14px;background:#11352f;color:white;border-radius:8px;box-shadow:0 3px 12px #0002;font:600 14px/1.45 system-ui,sans-serif}

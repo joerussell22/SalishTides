@@ -61,6 +61,8 @@ def serve(r):
     if not u.startswith(base):
         return r.fulfill(status=204,body="",headers=cors)
     path=urlsplit(u).path[len("/SalishTides/"):]
+    if path=="data/shellfish_zones.geojson":
+        return r.fulfill(status=404,body="missing test layer")
     if path=="data/boot.json":
         payload=json.loads((site/path).read_text(encoding="utf-8"))
         payload["available_feeds"]=["predictions.json"]
@@ -105,7 +107,7 @@ def check(browser,mode):
         # The mock has no closure feed. Wait for the failure to settle, then
         # require an unchecked, retryable layer on both visits to Clam.
         retryable="""()=>{const b=document.getElementById('shLayer');
-            return !b.disabled && !b.checked &&
+            return !b.disabled && !b.checked && !document.getElementById("shellWarning").hidden &&
                 /Shellfish data unavailable.*retry/i.test(b.parentElement.title)}"""
         p.wait_for_function(retryable)
         p.evaluate("SalishModes.setActivity('boat');SalishModes.setActivity('clam')")

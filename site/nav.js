@@ -2,6 +2,13 @@
 // 4 primary destinations: Chart (./map), Book (./read.html), Dock (./community.html), My Water (./my-water).
 // Preserves Search (Ctrl+K), Light | Dark theme pill, map tools (Layers, Runs), legacy routes in More sheet, and #fish/#water/#search/#rigs deep links.
 (function () {
+  // Resolve against this script, including on /spots/<name>/ and project subpaths.
+  var base = new URL("./", document.currentScript && document.currentScript.src || location.href);
+  var nested = base.pathname !== new URL("./", location.href).pathname;
+  function local(path) { return nested ? new URL(path, base).href : path; }
+  if (base.origin === location.origin && navigator.serviceWorker && navigator.serviceWorker.register) {
+    navigator.serviceWorker.register(new URL("sw.js", base).href, {scope: base.pathname}).catch(function () {});
+  }
   var nav = document.querySelector(".stnav"), menuBtn = document.getElementById("stnavBtn");
   if (!nav || !menuBtn) return;
   function isOpen() { return nav.hasAttribute("data-open"); }
@@ -16,9 +23,9 @@
   var tools = nav.querySelector(".stnav-tools");
   if (!tools) { tools = document.createElement("div"); tools.className = "stnav-tools"; nav.appendChild(tools); }
   var searchBtn = document.getElementById("searchBtn");
-  function openSearch() { if (searchBtn) searchBtn.click(); else location.href = window.SalishPlan ? window.SalishPlan.url("./map#search") : "./map#search"; }
+  function openSearch() { if (searchBtn) searchBtn.click(); else location.href = local(window.SalishPlan ? window.SalishPlan.url("./map#search") : "./map#search"); }
   if (!searchBtn) {
-    var sLink = document.createElement("a"); sLink.className = "stnav-search"; sLink.href = "./map#search";
+    var sLink = document.createElement("a"); sLink.className = "stnav-search"; sLink.href = local("./map#search");
     sLink.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search</span>';
     tools.insertBefore(sLink, tools.firstChild);
   }
@@ -120,7 +127,7 @@
   }
 
   // ---- Phone bottom nav (< 900 px): 4 primary destinations (Chart, Book, Dock, My Water) + More sheet ----
-  var MAP = !!document.getElementById("map"), root = new URL("./", location.href).pathname, here = location.pathname.replace(root, "/");
+  var MAP = !!document.getElementById("map"), root = base.pathname, here = location.pathname.replace(root, "/");
   var primaryBook = nav.querySelector('.stnav-list a[href="./book.html"], .stnav-list a[href="./book.html?from_map=1"]');
   if (primaryBook) primaryBook.setAttribute("href", "./read.html" + (MAP ? "?from_map=1" : ""));
   if (here === "/index.html") here = "/";
@@ -158,6 +165,14 @@
     "<h2>Theme</h2>" +
     '<button type="button" data-z="light" aria-pressed="false">' + SUN + "<span>Light theme</span></button>" +
     '<button type="button" data-z="dark" aria-pressed="false">' + MOON + "<span>Dark theme</span></button></div>";
+  if (nested) {
+    [dock, more].forEach(function (section) {
+      section.querySelectorAll("a[href]").forEach(function (a) { a.setAttribute("href", local(a.getAttribute("href"))); });
+    });
+    nav.querySelectorAll(".stnav-list a[href]").forEach(function (a) {
+      if (a.pathname === root + "book.html") a.setAttribute("href", local("./read.html"));
+    });
+  }
   document.body.appendChild(more);
   syncTheme(document.documentElement.dataset.theme || "light");
   var moreBtn = dock.querySelector('[data-z="more"]'), moreFocus = null;
@@ -445,7 +460,8 @@
     if (a === "shore" && plan.mode !== "pier") plan.mode = "shore";
     if (a === "boat") plan.mode = "boat";
     if (a === "clam") plan.mode = "clam-beach";
-    if (a === "rivers" || a === "crab" || a === "all") delete plan.mode;
+    if (a === "rivers" && plan.access) plan.mode = plan.access;
+    else if (a === "rivers" || a === "crab" || a === "all") delete plan.mode;
   }
   keys.forEach(function (k) { if (query.getAll(k).length === 1 && opts[k].includes(query.get(k))) plan[k] = query.get(k); });
   if (map && window.SalishIntent && window.SalishIntent.read) {
@@ -500,6 +516,11 @@
   }
   function set(changes) {
     var delta = filter(changes);
+    if (changes.water === "any") {
+      delete plan.water;
+      delete plan.access;
+      applyActivity(activity(changes.mode || plan.mode) || "all");
+    }
     if (delta.month && delta.month !== plan.month) delete plan.date;
     Object.assign(plan, delta);
     if (delta.mode || delta.activity) {

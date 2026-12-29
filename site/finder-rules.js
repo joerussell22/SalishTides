@@ -76,6 +76,7 @@
       byUnit.get(r.unit).push(r);
     }
     const eligible = places.filter(p => {
+      if (p.kind === "water" && (mode === "boat" || mode === "shore")) return !!p.accessLeads?.includes(mode);
       if (mode === "clam") return p.kind === "beach";
       if (mode === "boat") return p.kind === "launch";
       if (mode === "shore") return p.kind === "pier" || p.kind === "beach";

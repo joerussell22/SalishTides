@@ -164,7 +164,8 @@
   }
   function todayLine() {
     var tp = todayPct();
-    return '<div class="rc-todaywrap"><div class="rc-today' + (tp > 88 ? " end" : tp < 8 ? " start" : "") + '" style="left:' + tp.toFixed(2) + '%"><span>Today</span></div></div>';
+    var chosen = window.SalishTime && window.SalishTime.live && !window.SalishTime.live();
+    return '<div class="rc-todaywrap"><div class="rc-today' + (tp > 88 ? " end" : tp < 8 ? " start" : "") + '" style="left:' + tp.toFixed(2) + '%"><span>' + (chosen ? "Selected" : "Today") + '</span></div></div>';
   }
   function nextRunLabel(w, filtered) {
     var n = pacificNow(), runs = filtered ? w.runs.filter(function (r) { return filter.indexOf(r.species) >= 0; }) : w.runs;
@@ -655,6 +656,7 @@
       onWire: function (cardEl) {
         var root = cardEl.querySelector("[data-recon-brief]");
         if (!root) return;
+        root._waterDay = waterDay();
         // Inject live USGS flow / WDFW hatchery counts into Slot 2 NOW.
         var nowSec = root.querySelector('[data-slot="now"]');
         if (nowSec && !nowSec.querySelector(".cx-slot")) {
@@ -679,30 +681,7 @@
             reconLi.innerHTML = "<b>Connects to:</b> " + linked;
           }
         }
-        // Enhance suggested rig links with exact lesson titles from data/rigs.json while preserving data-rb-rig wiring.
-        var rigBtns = root.querySelectorAll('[data-slot="fish"] [data-rb-rig]');
-        rigBtns.forEach(function (btn) {
-          var rid = btn.getAttribute("data-rb-rig");
-          var item = rid && rigById[rid];
-          if (item && item.name) {
-            btn.textContent = item.name;
-            btn.setAttribute("aria-label", "Open rig " + item.name);
-          }
-        });
-        // Make freshwater species pills (never rig pills) open the Run months fold to that species.
-        var pills = root.querySelectorAll('[data-slot="fish"] .rb-pill:not([data-rb-rig])');
-        pills.forEach(function (btn, idx) {
-          var sp = species[idx];
-          if (!sp || !sp.waterSp || btn.hasAttribute("data-tap-species")) return;
-          btn.classList.remove("static");
-          btn.setAttribute("aria-label", "Show " + sp.label + " in Run months");
-          btn.addEventListener("click", function () {
-            var det = root.querySelector('[data-slot="when"] details.rb-fold');
-            if (det) det.open = true;
-            var runEl = root.querySelector('.wr[data-sp="' + sp.waterSp + '"]');
-            if (runEl) openRunIn(root.querySelector(".wc"), runEl.getAttribute("data-run"));
-          });
-        });
+        wireWaterFish(root, species);
         var acts = root.querySelector(".rb-acts");
         if (w.lat == null) {
           var wpBtn = root.querySelector("[data-rb-wp]");
@@ -745,6 +724,61 @@
   }
   // conditions.js (optional): "River now" (USGS) + "Fish at the hatchery" (WDFW trap counts).
   function liveHTML(w) { var C = window.SalishConditions; return C && C.waterHTML ? C.waterHTML(w.id) : ""; }
+  function wireWaterFish(root, species) {
+    // Enhance suggested rig links with exact lesson titles from data/rigs.json while preserving data-rb-rig wiring.
+    var rigBtns = root.querySelectorAll('[data-slot="fish"] [data-rb-rig]');
+    rigBtns.forEach(function (btn) {
+      var rid = btn.getAttribute("data-rb-rig");
+      var item = rid && rigById[rid];
+      if (item && item.name) {
+        btn.textContent = item.name;
+        btn.setAttribute("aria-label", "Open rig " + item.name);
+      }
+    });
+    // Make freshwater species pills (never rig pills) open the Run months fold to that species.
+    var pills = root.querySelectorAll('[data-slot="fish"] .rb-pill:not([data-rb-rig])');
+    pills.forEach(function (btn, idx) {
+      var sp = species[idx];
+      if (!sp || !sp.waterSp || btn.hasAttribute("data-tap-species")) return;
+      btn.classList.remove("static");
+      btn.setAttribute("aria-label", "Show " + sp.label + " in Run months");
+      btn.addEventListener("click", function () {
+        var det = root.querySelector('[data-slot="when"] details.rb-fold');
+        if (det) det.open = true;
+        var runEl = root.querySelector('.wr[data-sp="' + sp.waterSp + '"]');
+        if (runEl) openRunIn(root.querySelector(".wc"), runEl.getAttribute("data-run"));
+      });
+    });
+  }
+  function waterDay() {
+    var n = pacificNow(), clock = window.SalishTime;
+    return [n.y, n.m, n.d, !!(clock && clock.live && clock.live())].join("-");
+  }
+  function refreshWaterTime() {
+    var day = waterDay();
+    document.querySelectorAll('[data-recon-brief="lake"],[data-recon-brief="river"]').forEach(function (root) {
+      if (!root._waterDay || root._waterDay === day) return;
+      var key = root.getAttribute("data-rb-place-id") || "";
+      var w = key.indexOf("water:") === 0 && byId(key.slice(6));
+      if (!w) return;
+      var spec = waterReconSpec(w), template = document.createElement("template");
+      template.innerHTML = window.SalishRecon.render(spec);
+      var next = template.content.firstElementChild;
+      // Preserve live gauge readings, warnings, open folds and selected run.
+      ["[data-rb-answer]", ".wc", '[data-slot="fish"]'].forEach(function (selector) {
+        var before = root.querySelector(selector), after = next.querySelector(selector);
+        if (!before || !after) return;
+        var folds = before.querySelectorAll("details");
+        after.querySelectorAll("details").forEach(function (fold, i) {
+          if (folds[i]) fold.open = folds[i].open;
+        });
+        before.replaceWith(after);
+        if (selector === '[data-slot="fish"]') wireWaterFish(root, spec.fish.species);
+      });
+      root._waterDay = day;
+    });
+  }
+  if (window.SalishTime && window.SalishTime.onChange) window.SalishTime.onChange(refreshWaterTime);
   function openSheet(id, runId) {
     var w = byId(id);
     if (!w) return;
@@ -934,7 +968,10 @@
     if (clearanceWired) return;
     clearanceWired = true;
     window.addEventListener("resize", function () { syncZoomDots(); schedulePillClearance(); });
-    window.addEventListener("salish:activity", function () { syncZoomDots(); schedulePillClearance(); });
+    window.addEventListener("salish:activity", function () {
+      var layer = document.getElementById("wLayer");
+      if (layer) setLayer(layer.checked);
+    });
     document.addEventListener("transitionend", function (e) {
       var t = e && e.target;
       if (t && (t.id === "sheet" || t.id === "card" || t.id === "layers")) schedulePillClearance();
@@ -985,7 +1022,16 @@
   function setLayer(on) {
     var box = document.getElementById("wLayer");
     if (box) box.checked = !!on;
-    markers.forEach(function (m) { m.getElement().style.display = on ? "" : "none"; });
+    var state = window.SalishModes && window.SalishModes.get && window.SalishModes.get();
+    var access = state && (state.access || state.activity);
+    var specific = access === "boat" || access === "shore";
+    markers.forEach(function (m) {
+      var el = m.getElement(), w = byId(el.getAttribute("data-water"));
+      var match = !specific || (w && Array.isArray(w.accessLeads) && w.accessLeads.includes(access));
+      el.style.display = on && match ? "" : "none";
+    });
+    var label = document.getElementById("wSub");
+    if (label) label.textContent = specific ? (access === "shore" ? "Shore or pier" : "Launch") + " records · verify access" : "WA waters · WDFW · USGS";
     if (on) { syncZoomDots(); schedulePillClearance(); }
   }
 

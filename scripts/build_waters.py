@@ -128,6 +128,25 @@ def clean_run(wid, r, i):
     }, None
 
 
+def access_leads(wid):
+    """Documented site types only. These never certify current access."""
+    path = os.path.join(ROOT, "data", "lake_recon", wid + ".json")
+    if not os.path.isfile(path):
+        return []
+    with open(path, encoding="utf-8") as source:
+        row = json.load(source)
+    methods = set()
+    for p in row.get("spots", []):
+        kind = p.get("type")
+        if not https(p.get("source_url")):
+            continue
+        if kind == "boat-launch":
+            methods.add("boat")
+        if kind in {"pier/dock", "shore"}:
+            methods.add("shore")
+    return sorted(methods)
+
+
 def load_waters():
     out, ids = [], set()
     for path in sorted(glob.glob(os.path.join(SRC, "*.json"))):
@@ -199,6 +218,9 @@ def load_waters():
         })
         if address:
             out[-1]["accessPoint"] = address
+        leads = access_leads(wid)
+        if leads:
+            out[-1]["accessLeads"] = leads
         if listed_only:
             out[-1]["coords"] = {"source": "WDFW", "point": "lake center", "url": w["coords_url"]}
     return out

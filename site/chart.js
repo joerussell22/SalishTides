@@ -42,7 +42,8 @@
     title.dataset.inland=String(Boolean(fresh));
     title.querySelector('strong').textContent=h.name||h.tide||(fresh?'Inland waters':'On the water');
     title.querySelector('span').textContent=fresh?'Fresh water':h.name?'Current station':'Washington waters';
-    if(!api||fresh||!p||p.__fromCache||!byId('bootAsOfRow')?.hidden||!Number.isFinite(Date.parse(p.generated_utc))||Math.abs(Date.now()-Date.parse(p.generated_utc))>6*H)return rangeHidden();
+    const age=Date.now()-Date.parse(p?.generated_utc);
+    if(!api||fresh||!p||p.__fromCache||!byId('bootAsOfRow')?.hidden||!Number.isFinite(age)||age< -5*60000||age>24*H)return rangeHidden();
     const tide=h.tide&&byId('tideChart')?.querySelector('svg')&&Object.values(p.tides||{}).find(t=>t&&t.name===h.tide&&t.status==='ok'&&t.datum==='MLLW'&&t.series_ft?.length);
     const station=tide||p.currents?.[h.id];
     if(!station||station.status!=='ok')return rangeHidden();

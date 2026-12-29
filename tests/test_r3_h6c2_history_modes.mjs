@@ -459,7 +459,8 @@ test("Fresh + Shore or Boat are independent on the toolbar and survive Back and 
     assert.equal(prefs.water, water);
     assert.equal(prefs.access, access);
     assert.equal(page.boxes.wLayer.checked, water === "fresh");
-    assert.equal(page.boxes.stLayer.checked, water === "fresh");
+    assert.equal(page.boxes.stLayer.checked, false, "Stocking alone is not proof of shore or launch access");
+    assert.equal(plan.mode, access, "the Home control should reflect the selected method");
     assert.equal(page.boxes.depth.checked, water === "salt");
     assert.equal(page.boxes.launch.checked, water === "salt" && access === "boat");
     assert.equal(page.boxes.pier.checked, water === "salt" && access === "shore");
